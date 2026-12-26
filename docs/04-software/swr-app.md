@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.100
+version: 1.101
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 379 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172 and SWR-APP-195 are deprecated. Of the 374 in force, 333 are for the pilot, 37 for the launch and 4 for later.
+This file has 384 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172 and SWR-APP-195 are deprecated. Of the 379 in force, 338 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -6484,6 +6484,74 @@ verification: test
 rationale: A house, a tree or a truck can hide a sign in the scene, and the learner needs every sign to decide.
 ```
 
+### SWR-APP-381 Lost scene built again
+
+When the device takes back the scene of a traffic situation that stands on the screen, the app shall build it again while the learner is in the app, with the learner's answer as it was.
+
+```req
+id: SWR-APP-381
+title: Lost scene built again
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-180
+sources: ADR-013, D-215
+verification: test
+rationale: A phone needs its memory while the learner is in another app, and may take it from the scene. The learner goes on where they were.
+```
+
+### SWR-APP-382 When a device cannot draw
+
+The app shall take it that the device cannot draw the scene of a traffic situation when the device refuses it, when the scene has not come after 20 seconds in the app, and when the device takes it back twice within 30 seconds.
+
+```req
+id: SWR-APP-382
+title: When a device cannot draw
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-193
+sources: ADR-013, D-215
+verification: test
+rationale: The learner always gets a situation to answer, and never waits for a picture that will not come.
+```
+
+### SWR-APP-383 No buttons without a scene
+
+When the device cannot draw the scene, a traffic situation shall have no buttons for its views, its light and its weather.
+
+```req
+id: SWR-APP-383
+title: No buttons without a scene
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-193
+sources: D-215
+verification: test
+rationale: A button that changes nothing on the screen makes the learner believe that something is wrong.
+```
+
+### SWR-APP-384 Replay only with motion
+
+The app shall offer to play a right-of-way situation again only when its road users move on the screen.
+
+```req
+id: SWR-APP-384
+title: Replay only with motion
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-193, SYS-194
+sources: D-215
+verification: test
+rationale: The still pictures and the list look the same after a replay as before it.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -6589,3 +6657,4 @@ rationale: A house, a tree or a truck can hide a sign in the scene, and the lear
 | 1.98 | 2026-12-26 | WP-102, D-209, D-210, D-213: section 24 is new. SWR-APP-350 to SWR-APP-378 describe a traffic situation in the app, with who drives first as the first kind: the scene and its views, the order that the learner gives, what it leads to, the reasons with their provisions, the list for a screen reader and reduced motion, and the pace on every phone. |
 | 1.99 | 2026-12-26 | D-214: SWR-APP-379 shows the sign of everyone's road beside the number, and the list of SWR-APP-370 has the signs too (WP-102). |
 | 1.100 | 2026-12-26 | WP-102: the first kind of traffic situation is built. SWR-APP-352 to SWR-APP-354, SWR-APP-357, SWR-APP-358, SWR-APP-360 to SWR-APP-363, SWR-APP-365 to SWR-APP-372 and SWR-APP-376 to SWR-APP-379 are verified, because TC-APP-286 to TC-APP-295, TC-APP-298 and TC-APP-299 pass. SWR-APP-350, SWR-APP-351, SWR-APP-355, SWR-APP-356, SWR-APP-359, SWR-APP-364, SWR-APP-374 and SWR-APP-375 are implemented and wait for TC-APP-296 and TC-APP-297 on a phone, and SWR-APP-373 is approved until its time is measured there. SWR-APP-380 is new and verified: a tester reads how the simulator runs on the phone. |
+| 1.101 | 2026-12-26 | D-215: SWR-APP-381 to SWR-APP-384 are new, after the scene was taken from the app in the emulator, as a phone does that needs its memory. The app builds it again, says when a device cannot draw it, and shows no button that would change nothing. TC-APP-293, TC-APP-294 and TC-APP-301 pass, so they are verified (WP-102). |

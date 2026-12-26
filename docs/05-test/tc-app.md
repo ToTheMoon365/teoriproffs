@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.98
+version: 1.99
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 300 test cases: 45 unit, 138 component, 9 integration, 95 system, 6 review, 7 analysis.
+This file has 301 test cases: 45 unit, 139 component, 9 integration, 95 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -3572,24 +3572,24 @@ status: passed
 
 ### TC-APP-293 Situation in a list
 
-Open the sample situation with a screen reader on, and then with reduced motion. Give a wrong order in the list, and then the right one. Expected: the list names each road user with where it comes from, the sign of that road and where it goes, a press gives and takes its number, the picture is one image whose text is the situation in one sentence, what the sheet says after the answer is announced, and with reduced motion the scene gets still pictures only.
+Open the sample situation with a screen reader on, and then with reduced motion. Give a wrong order in the list, and then the right one. Expected: the list names each road user with where it comes from, the sign of that road and where it goes, a press gives and takes its number, the picture is one image whose text is the situation in one sentence, what the sheet says after the answer is announced, and with reduced motion the scene gets still pictures only. Nothing moves, so there is no button to see it again.
 
 ```test
 id: TC-APP-293
 title: Situation in a list
-verifies: SWR-APP-370, SWR-APP-371, SYS-193, SYS-194
+verifies: SWR-APP-370, SWR-APP-371, SWR-APP-384, SYS-193, SYS-194
 level: component
 status: passed
 ```
 
 ### TC-APP-294 Situation without its picture
 
-Open the sample situation on a device that cannot draw it. Expected: the page shows the list at once, without an error, and the learner can answer it to the end.
+Open the sample situation on a device that cannot draw it, and then on one whose web view never answers, where the learner spends a minute in another app on the way. Expected: the page shows the list at once, or after 20 seconds in the app, without an error, and the learner can answer it to the end. The buttons of the views, the light and the weather and the one to see it again are not there. The button that reads aloud is.
 
 ```test
 id: TC-APP-294
 title: Situation without its picture
-verifies: SWR-APP-372
+verifies: SWR-APP-372, SWR-APP-382, SWR-APP-383, SWR-APP-384
 level: component
 status: passed
 ```
@@ -3608,12 +3608,12 @@ status: passed
 
 ### TC-APP-296 Situation on the phone
 
-Install the production build on the reference device, switch to flight mode and open the sample situation. Go through a mistake and a right order from above, from behind and from the seat, turn the head with a finger, and tap the names at the edge. Expected: the lines of the roads come first and then the scene, with the road users, the signs, the light and the weather of the description. From the seat, everyone can get a number, the view turns to who drives first and follows the finger, and no request is made.
+Install the production build on the reference device, switch to flight mode and open the sample situation. Go through a mistake and a right order from above, from behind and from the seat, turn the head with a finger, and tap the names at the edge. In the middle of an answer, leave the app for others that need much memory, and come back. Expected: the lines of the roads come first and then the scene, with the road users, the signs, the light and the weather of the description. From the seat, everyone can get a number, the view turns to who drives first and follows the finger, and no request is made. After the other apps the scene stands there with the answer as it was, or is built again.
 
 ```test
 id: TC-APP-296
 title: Situation on the phone
-verifies: SWR-APP-350, SWR-APP-351, SWR-APP-355, SWR-APP-356, SWR-APP-359, SWR-APP-364, SWR-APP-375, SYS-180, SYS-236, SYS-243, SYS-244, SYS-254, SYS-255, SYS-256, SYS-275, SYS-276
+verifies: SWR-APP-350, SWR-APP-351, SWR-APP-355, SWR-APP-356, SWR-APP-359, SWR-APP-364, SWR-APP-375, SWR-APP-381, SYS-180, SYS-236, SYS-243, SYS-244, SYS-254, SYS-255, SYS-256, SYS-275, SYS-276
 level: system
 status: approved
 ```
@@ -3662,6 +3662,18 @@ Open the facts of the build on a device that has shown no traffic situation, and
 id: TC-APP-300
 title: Pace of the simulator
 verifies: SWR-APP-380
+level: component
+status: passed
+```
+
+### TC-APP-301 Scene that the phone takes back
+
+Open a situation, give two numbers, and take the scene from the web view. Do it again after more than 30 seconds, while everyone drives, once while the learner is in another app, and then twice within 30 seconds. Expected: each time the app builds the scene again with the numbers and the drive as they were, but not before the learner is back in the app. After the second loss within 30 seconds the learner goes on in the list with the same numbers, without the buttons that change the scene, and an answer that was playing comes at once.
+
+```test
+id: TC-APP-301
+title: Scene that the phone takes back
+verifies: SWR-APP-381, SWR-APP-382, SWR-APP-383
 level: component
 status: passed
 ```
@@ -3769,3 +3781,4 @@ status: passed
 | 1.96 | 2026-12-26 | WP-102: section 24 with TC-APP-286 to TC-APP-298 tests the first kind of traffic situation: the rules, the playback, the order that the learner gives, the reasons, the views, the list, the light and the weather, the scene on a phone and its frame time (SWR-APP-350 to SWR-APP-378). |
 | 1.97 | 2026-12-26 | D-214: TC-APP-299 is new, for the signs of the road users, and TC-APP-293 reads them in the list (SWR-APP-379, SWR-APP-370). |
 | 1.98 | 2026-12-26 | WP-102: TC-APP-286 to TC-APP-295, TC-APP-298 and TC-APP-299 are passed, because their automated tests pass. TC-APP-296 and TC-APP-297 are approved and wait for a production build on a phone. TC-APP-293 says what a screen reader gets: the picture as one image with the situation in one sentence, and what the sheet says after the answer. TC-APP-300 is new, for the pace that a tester reads (SWR-APP-380). |
+| 1.99 | 2026-12-26 | WP-102: TC-APP-301 is new, for a scene that the phone takes back (SWR-APP-381 to SWR-APP-383). TC-APP-293 and TC-APP-294 also look at the buttons, and TC-APP-294 at a web view that never answers. TC-APP-296 leaves the app for other apps and comes back. The same was done in the emulator, by taking the graphics from the web view and by ending its process. |
