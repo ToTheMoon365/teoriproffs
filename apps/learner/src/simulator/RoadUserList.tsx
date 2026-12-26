@@ -61,7 +61,7 @@ export function RoadUserList({
                 borderRadius: 16 * fit,
                 paddingVertical: 8 * fit,
                 paddingHorizontal: 14 * fit,
-                borderWidth: chosen ? 2 : 1.5,
+                borderWidth: 1.5,
               },
               chosen && styles.chosen,
             ]}

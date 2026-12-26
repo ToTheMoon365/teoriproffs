@@ -384,6 +384,8 @@ export class Stage {
     const glance = clamp(this.facing(props, task, you) + this.turn, -headMost, headMost);
     const inside = camera.step(seconds, you.pose, glance, this.size);
     cockpit.object.visible = inside;
+    // The ring lies on the road where the two meet, and from the seat it would go through the car.
+    this.marks.visible = !inside;
     this.actors.detail(camera.lens.position, inside);
     const falls = props.weather === 'rain' || props.weather === 'snow';
     glass.all.visible = inside && falls;
@@ -502,7 +504,9 @@ export class Stage {
         },
         {
           of: new THREE.Vector3(line.x, line.y, 0),
-          look: 'waits',
+          // The label lies outside the crossing, so that it covers nothing of what happens there.
+          look: waits.user.from === 'north' ? 'waitsBeyond' : 'waits',
+          before: { east: 0.2, west: 0.8, north: 0.5, south: 0.5 }[waits.user.from],
           sign: signOf(mistake.who),
           text: mistake.who === learner ? words.youWait : words.waits,
         },

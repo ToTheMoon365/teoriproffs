@@ -25,10 +25,12 @@ export interface LabelWords {
 /** A label that belongs to someone, or to a point on the road. */
 export interface Label {
   readonly of: string | THREE.Vector3;
-  readonly look: 'plate' | 'number' | 'free' | 'say' | 'waits';
+  readonly look: 'plate' | 'number' | 'free' | 'say' | 'waits' | 'waitsBeyond';
   readonly sign?: PrioritySign | undefined;
   readonly number?: number | undefined;
   readonly text?: string | undefined;
+  /** How much of its width lies to the left of its point, which is half of it otherwise. */
+  readonly before?: number;
   /** True when a tap on it is a tap on its road user, who then also has a name at the edge of the picture. */
   readonly tapped?: boolean;
 }
@@ -64,12 +66,13 @@ export const labelStyle = `
 .plate :is(i, b, u) { width: 32px; height: 32px; border-radius: 16px; font-size: 17px; line-height: 32px; text-align: center; }
 .plate b { font-size: 15px; line-height: 31px; }
 .plate b.long { width: auto; min-width: 32px; padding: 0 4px; }
-.say, .waits { height: 28px; padding: 0 11px 1px; border-radius: 14px; font-size: 14px; }
+.say, .waits, .waitsBeyond { height: 28px; padding: 0 11px 1px; border-radius: 14px; font-size: 14px; }
 .say { margin-top: -9px; }
-.waits { margin-top: 12px; background: #ffd777; }
+.waits, .waitsBeyond { margin-top: 12px; background: #ffd777; }
+.waitsBeyond { margin-top: -12px; }
 .signed { height: 36px; padding: 0 12px 0 5px; gap: 7px; border-radius: 13px; }
 .signed img { width: 27px; height: 27px; }
-.plate::after, .say::after, .waits::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 2px; background: inherit; transform: rotate(45deg); }
+.plate::after, .say::after, .waits::after, .waitsBeyond::after { content: ''; position: absolute; left: var(--point, 50%); bottom: -4px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 2px; background: inherit; transform: rotate(45deg); }
 .waits::after { top: -4px; bottom: auto; }
 .edge { height: 34px; padding: 0 12px 1px 10px; gap: 7px; border-radius: 17px; font-size: 14px; }
 .edge.right { padding: 0 10px 1px 12px; }
@@ -81,8 +84,8 @@ export const labelStyle = `
 const signImage = (sign: PrioritySign): string =>
   `<img alt="" src="data:image/svg+xml,${encodeURIComponent(signPictures[sign])}">`;
 /** Whether a label over someone looks as before, without making its inside again in every picture. */
-const keyOf = (looks: string, { sign, number, text }: Label, name: string): string =>
-  [looks, sign, number, text, name].join(' ');
+const keyOf = (looks: string, { sign, number, text, before }: Label, name: string): string =>
+  [looks, sign, number, text, before, name].join(' ');
 const chevron = (side: 'left' | 'right'): string =>
   `<svg viewBox="0 0 8 14" width="7" height="12"><path d="${
     side === 'left' ? 'M7 1 1 7l6 6' : 'm1 1 6 6-6 6'
@@ -236,11 +239,13 @@ export class Labels {
         drawn.is = is;
         element.className = looks;
         element.innerHTML = named ? edgeOf(side, label, name) : insideOf(label);
+        element.style.setProperty('--point', `${String(100 * (label.before ?? 0.5))}%`);
         drawn.half = element.offsetWidth / 2;
       }
       let [x, y] = [((point.x + 1) / 2) * wide, ((1 - point.y) / 2) * high];
-      let shift = label.look === 'waits' ? '-50%, 0' : '-50%, -100%';
       const { half } = drawn;
+      const before = label.before ?? 0.5;
+      let shift = `${String(-100 * before)}%, ${label.look === 'waits' ? '0' : '-100%'}`;
       if (named) {
         x = side === 'left' ? 8 : wide - 8;
         // Under the buttons of the views, and under each other.
@@ -251,7 +256,7 @@ export class Labels {
         // A label beside the buttons of the views stays clear of them.
         const room = y > bar.from && y < bar.to ? bar.wide : 6;
         const [left, right] = bar.side === 'left' ? [room, 6] : [6, room];
-        x = clamp(x, half + left, wide - right - half);
+        x = clamp(x, 2 * half * before + left, wide - right - 2 * half * (1 - before));
       }
       element.style.transform = `translate(${String(x)}px, ${String(y)}px) translate(${shift})`;
       if (id !== undefined && label.tapped === true) {
