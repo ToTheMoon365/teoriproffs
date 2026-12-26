@@ -36,4 +36,4 @@ A driver slows down for the bends of its way and keeps room to those ahead of it
 
 ## The place
 
-`crossingOf(place)` gives the crossing: how far a point is from the edge of the asphalt, the paint, the wear of the wheels, the pavement, the ways through it and where the signs stand. The picture and the rules use the same numbers, so what the learner sees is what the rules look at.
+`crossingOf(place)` gives the crossing: how far a point is from the edge of the asphalt, the paint, the wear of the wheels, the pavement, the ways through it and where the signs stand. The picture and the rules use the same numbers, so what the learner sees is what the rules look at. `edgesOf(crossing)` gives the lines where the asphalt ends, for the kerbs and for the drawing that shows while the scene is built.

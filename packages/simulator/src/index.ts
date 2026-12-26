@@ -1,6 +1,7 @@
 // The engine of the traffic simulator: the places, the right-of-way rules and
 // how everyone drives. It draws nothing (ADR-013).
 export { crossingOf, wayStart, type Crossing } from './crossing.ts';
+export { edgesOf } from './edges.ts';
 export { clamp, mix, smooth, type Point, type Shape } from './geometry.ts';
 export {
   momentsAt,
