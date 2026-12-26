@@ -710,7 +710,7 @@ function number(id) {
     S.turn = towards([at.x, at.y], A.by.you.o.userData.at);
     S.until = S.clock + 1.4;
   }
-  S.picked = i >= 0 ? S.picked.slice(0, i) : [...S.picked, id];
+  S.picked = i >= 0 ? S.picked.filter((each) => each !== id) : [...S.picked, id];
   question();
 }
 /** Who was tapped: the one whose label it was, or the one who stands nearest. */
