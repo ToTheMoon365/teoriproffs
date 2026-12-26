@@ -1,0 +1,26 @@
+kind: situation
+id: se-b-situation-give-way-8
+package: se-b
+version: 1
+state: draft
+exercise: give-way
+number: 8
+knowledgePoint: showing-give-way
+task: order
+summary:
+  sv: 'En cyklist kommer på huvudleden.'
+place:
+  signs: { south: B1, east: B4, north: B1, west: B4 }
+  turned: 2
+roadUsers:
+  - { id: you, kind: car, from: south, to: north }
+  - { id: bike, kind: bike, from: west, to: east }
+  - { id: taxi, kind: taxi, from: east, to: west }
+order: [bike, taxi, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 21 §
+origin:
+  work: original
+  ai: true

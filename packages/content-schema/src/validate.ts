@@ -80,7 +80,10 @@ function requirementFor(path: readonly PropertyKey[], kind: string | undefined):
   if (kind === 'course-plan') return 'SWR-CMS-056';
   if (kind === 'moment') return field === 'goals' ? 'SWR-CMS-056' : 'SWR-CMS-055';
   if (kind === 'lesson') return field === 'check' ? 'SWR-CMS-058' : 'SWR-CMS-010';
-  if (kind === 'situation') return field === 'order' ? 'SWR-CMS-068' : 'SWR-CMS-067';
+  if (kind === 'situation') {
+    if (field === 'exercise' || field === 'number') return 'SWR-CMS-077';
+    return field === 'order' ? 'SWR-CMS-068' : 'SWR-CMS-067';
+  }
   if (kind === 'question') return path.includes('alt') ? 'SWR-CMS-015' : 'SWR-CMS-023';
   return 'SWR-CMS-024';
 }
@@ -92,6 +95,7 @@ function packageRequirement(path: readonly PropertyKey[]): string {
     if (part === 'moment') return 'SWR-CMS-064';
     return part === 'sign' ? 'SWR-CMS-066' : 'SWR-CMS-050';
   }
+  if (field === 'simulatorPlaces') return 'SWR-CMS-076';
   if (field === 'freeTier') return child === 'examFormat' ? 'SWR-CMS-053' : 'SWR-CMS-038';
   return 'SWR-CMS-036';
 }

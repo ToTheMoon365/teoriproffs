@@ -284,11 +284,19 @@ const roadUserSchema = z.strictObject({
 export const situationSchema = z.strictObject({
   kind: z.literal('situation'),
   ...itemFields,
+  /** The ID of the exercise of one of the package's places that the situation belongs to (SWR-CMS-077), such as a left turn. */
+  exercise: slug,
+  /** The place of the situation among those of its exercise, from 1, which starts with the easiest. */
+  number: place,
   /** The knowledge point that the situation trains. It belongs to a moment, as that of a question does. */
   knowledgePoint: slug,
   /** What the learner does. In `order` the learner says who drives first, and who after that. */
   task: z.literal('order'),
-  /** The scene in one sentence, for example Three meet in a crossing without signs. */
+  /**
+   * The scene in one sentence, for example Somebody comes from the right. It
+   * names a cyclist, but never a taxi, a bus or a truck, because the situation
+   * can come back with other vehicles in it (SWR-CMS-080).
+   */
   summary: localizedTextSchema,
   place: z.strictObject({
     /** The sign at the crossing on each road that has one, by its code. */
@@ -448,6 +456,23 @@ export const packageSchema = z.strictObject({
         moment: slug.optional(),
         /** The ID of the sign that stands for the category, one of its own with its shape and colours (SWR-CMS-066). */
         sign: slug,
+      }),
+    )
+    .default([]),
+  /**
+   * The places of the simulator in the order in which the app shows them, such
+   * as crossings and roundabouts, each with its exercises in the order in which
+   * one learns them (SWR-CMS-076). A place without exercises is one that is
+   * still to come, and the app only names it.
+   */
+  simulatorPlaces: z
+    .array(
+      z.strictObject({
+        id: slug,
+        name: localizedTextSchema,
+        /** What one practises at the place, in two short sentences. */
+        about: localizedTextSchema.optional(),
+        exercises: z.array(z.strictObject({ id: slug, name: localizedTextSchema })).default([]),
       }),
     )
     .default([]),

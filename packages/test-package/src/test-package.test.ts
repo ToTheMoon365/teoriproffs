@@ -104,6 +104,19 @@ describe('the test package', () => {
     expect(provisions.filter(({ name }) => name === 'Trafikförordningen')).toHaveLength(4);
   });
 
+  it('TC-CMS-045 has its situations in the exercises of two places, and two places that are still to come', () => {
+    const { definition, situations } = loadTestPackage();
+    const places = definition.simulatorPlaces.map(({ exercises }) =>
+      exercises.map(({ id }) =>
+        situations
+          .filter(({ exercise }) => exercise === id)
+          .sort((one, other) => one.number - other.number)
+          .map((situation) => Number(situation.id.split('-').at(-1))),
+      ),
+    );
+    expect(places).toEqual([[[1, 2, 5], [3, 7], [8], [6]], [[4, 9]], [], []]);
+  });
+
   it('has a free tier of 5 practice questions and an exam of 10 others, with both road sign questions', () => {
     const { definition, questions } = loadTestPackage();
     const { practiceQuestions = [], examQuestions = [], examFormat } = definition.freeTier ?? {};

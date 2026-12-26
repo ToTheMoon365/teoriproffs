@@ -1,0 +1,25 @@
+kind: situation
+id: se-b-situation-stop-1
+package: se-b
+version: 1
+state: draft
+exercise: stop
+number: 1
+knowledgePoint: stopping-at-a-stop-line
+task: order
+summary:
+  sv: 'En stoppskylt, och någon från vänster.'
+place:
+  signs: { south: B2, east: B4, north: B2, west: B4 }
+  turned: 2
+roadUsers:
+  - { id: you, kind: car, from: south, to: north }
+  - { id: truck, kind: truck, from: west, to: east }
+order: [truck, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 19 §
+origin:
+  work: original
+  ai: true

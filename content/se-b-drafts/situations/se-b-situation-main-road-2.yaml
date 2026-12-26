@@ -1,0 +1,26 @@
+kind: situation
+id: se-b-situation-main-road-2
+package: se-b
+version: 1
+state: draft
+exercise: main-road
+number: 2
+knowledgePoint: main-road-signs
+task: order
+summary:
+  sv: 'Huvudled, och någon från varje håll.'
+place:
+  signs: { south: B4, east: B2, north: B4, west: B2 }
+  turned: 0
+roadUsers:
+  - { id: you, kind: car, from: south, to: north }
+  - { id: bus, kind: bus, from: east, to: west }
+  - { id: truck, kind: truck, from: west, to: east }
+order: [you, bus, truck]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 19 §
+origin:
+  work: original
+  ai: true

@@ -176,6 +176,52 @@ roadSignCategories:
       so: Nalalka iyo tilmaamaha booliska iyo ilaalada. Sidoo kale qalab kale oo waddada agteeda yaal.
     moment: se-b-moment-traffic-signals
     sign: se-b-sign-sig5
+# The places of the simulator, and the exercises of each in the order in which one
+# learns them (SWR-CMS-076, D-218). A place without exercises is still to come. The
+# names are only in Swedish so far (D-219).
+simulatorPlaces:
+  - id: crossings
+    name:
+      sv: Korsningar
+    about:
+      sv: Med skyltar och utan. Du visar vem som kör först.
+    exercises:
+      - id: no-signs
+        name:
+          sv: Utan skyltar
+      - id: give-way
+        name:
+          sv: Väjningsplikt
+      - id: stop
+        name:
+          sv: Stopplikt
+      - id: main-road
+        name:
+          sv: Huvudled
+      - id: left-turn
+        name:
+          sv: Vänstersväng
+      - id: right-turn
+        name:
+          sv: Högersväng
+  - id: roundabouts
+    name:
+      sv: Rondeller
+  - id: town
+    name:
+      sv: Stadskörning
+  - id: country-road
+    name:
+      sv: Landsväg
+  - id: overtaking
+    name:
+      sv: Omkörning
+  - id: motorway
+    name:
+      sv: Motorväg
+  - id: parking
+    name:
+      sv: Parkera och vända
 examFormat:
   questions: 70
   scored: 65

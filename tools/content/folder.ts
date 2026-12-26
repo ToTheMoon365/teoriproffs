@@ -19,28 +19,43 @@ export interface FolderResult {
   problems: ContentProblem[];
 }
 
-/**
- * Reads and checks every YAML file below `folder`. Each file gets the content
- * checks on single items, and each media file that an item names must exist.
- */
-export function readPackageFolder(folder: string): FolderResult {
-  const problems: ContentProblem[] = [];
-  const items: ContentItem[] = [];
-  const provisions: Provision[] = [];
-  const coursePlans: CoursePlan[] = [];
-  const definitions: ContentPackage[] = [];
+/** What the YAML files below a folder hold, with the problems of the content checks on single files. */
+interface FolderFiles {
+  items: ContentItem[];
+  provisions: Provision[];
+  coursePlans: CoursePlan[];
+  definitions: ContentPackage[];
+  problems: ContentProblem[];
+}
 
-  const files = listFiles(folder).filter((file) => file.endsWith('.yaml'));
-  for (const file of files) {
+/** Reads and checks every YAML file below `folder`. */
+export function readContentFiles(folder: string): FolderFiles {
+  const read: FolderFiles = {
+    items: [],
+    provisions: [],
+    coursePlans: [],
+    definitions: [],
+    problems: [],
+  };
+  for (const file of listFiles(folder).filter((name) => name.endsWith('.yaml'))) {
     const result = readContentFile(file, readFileSync(path.join(folder, file), 'utf8'));
-    problems.push(...result.problems);
+    read.problems.push(...result.problems);
     const { content } = result;
     if (content === undefined) continue;
-    if (content.kind === 'package') definitions.push(content);
-    else if (content.kind === 'provision') provisions.push(content);
-    else if (content.kind === 'course-plan') coursePlans.push(content);
-    else items.push(content);
+    if (content.kind === 'package') read.definitions.push(content);
+    else if (content.kind === 'provision') read.provisions.push(content);
+    else if (content.kind === 'course-plan') read.coursePlans.push(content);
+    else read.items.push(content);
   }
+  return read;
+}
+
+/**
+ * Reads the package in `folder`. Each file gets the content checks on single
+ * items, and each media file that an item names must exist.
+ */
+export function readPackageFolder(folder: string): FolderResult {
+  const { items, provisions, coursePlans, definitions, problems } = readContentFiles(folder);
 
   for (const item of items) {
     for (const file of mediaFiles(item)) {

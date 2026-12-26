@@ -14,15 +14,20 @@ import {
   type PackageContent,
 } from '@teoriproffs/content-schema';
 
-import { loadTestPackage } from '@teoriproffs/test-package';
-
 import type { NextDevelopmentRelease } from './development.ts';
-import { readPackageFolder } from './folder.ts';
+import { readContentFiles, readPackageFolder } from './folder.ts';
 
 const repoRoot = path.join(import.meta.dirname, '..', '..');
 
 /** The package folder whose drafts the preview shows. */
 export const previewPackageFolder = path.join(repoRoot, 'content', 'se-b');
+
+/**
+ * What is written for the package, but still waits for the check that every
+ * text of AI needs before it comes in (D-037): the traffic situations, until
+ * WP-106 checks them. Nothing but the preview reads this folder.
+ */
+export const previewDraftsFolder = path.join(repoRoot, 'content', 'se-b-drafts');
 
 /** The file in the learner app that holds the preview. */
 export const previewReleaseFile = path.join(
@@ -49,9 +54,9 @@ export function previewPackageId(packageId: string): string {
  * - The package need not have its free tier yet (SWR-CMS-038), which is
  *   chosen once the questions are approved. A free tier that is there must
  *   be right.
- * - Until the package has traffic situations of its own (WP-106), the preview
- *   shows those of the test package, whose knowledge points the package does
- *   not have (SWR-CMS-074).
+ * - The preview also shows what waits in the folder of drafts for its check.
+ * - The places and the exercises of the simulator may wait for their
+ *   translation (SWR-CMS-081, D-219).
  * - A draft may change without a new version number until it is published
  *   (SWR-CMS-033), so the preview is built without the earlier releases.
  *
@@ -63,19 +68,26 @@ export function nextPreviewRelease(options: {
   previous: ContentRelease | undefined;
   builtAt: string;
   packageFolder?: string;
+  draftsFolder?: string;
 }): NextDevelopmentRelease {
-  const { previous, builtAt, packageFolder = previewPackageFolder } = options;
+  const {
+    previous,
+    builtAt,
+    packageFolder = previewPackageFolder,
+    draftsFolder = previewDraftsFolder,
+  } = options;
   const { content, problems } = readPackageFolder(packageFolder);
   if (content === undefined) return { release: undefined, problems, changed: false };
 
-  const borrowed = !content.items.some(({ kind }) => kind === 'situation');
-  if (borrowed) content.items.push(...loadTestPackage().situations);
+  const drafts = readContentFiles(draftsFolder);
+  problems.push(...drafts.problems);
+  content.items.push(...drafts.items);
   const built = buildRelease(previewContent(content), { builtAt });
   const releaseProblems = built.problems.filter(
     (problem) =>
       problem.requirement !== 'SWR-CMS-009' &&
-      !isMissingFreeTier(problem) &&
-      !(borrowed && problem.requirement === 'SWR-CMS-074'),
+      problem.requirement !== 'SWR-CMS-081' &&
+      !isMissingFreeTier(problem),
   );
   const all = [...problems, ...releaseProblems];
   if (all.length > 0) return { release: undefined, problems: all, changed: false };

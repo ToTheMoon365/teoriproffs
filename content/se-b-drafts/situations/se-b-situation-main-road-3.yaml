@@ -1,0 +1,25 @@
+kind: situation
+id: se-b-situation-main-road-3
+package: se-b
+version: 1
+state: draft
+exercise: main-road
+number: 3
+knowledgePoint: main-road-signs
+task: order
+summary:
+  sv: 'Huvudled, och en cyklist från höger.'
+place:
+  signs: { south: B4, east: B1, north: B4, west: B1 }
+  turned: 3
+roadUsers:
+  - { id: you, kind: car, from: south, to: north }
+  - { id: bike, kind: bike, from: east, to: west }
+order: [you, bike]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 21 §
+origin:
+  work: original
+  ai: true

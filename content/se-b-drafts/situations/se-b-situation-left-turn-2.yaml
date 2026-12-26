@@ -1,0 +1,25 @@
+kind: situation
+id: se-b-situation-left-turn-2
+package: se-b
+version: 1
+state: draft
+exercise: left-turn
+number: 2
+knowledgePoint: turning-across-oncoming-traffic
+task: order
+summary:
+  sv: 'En mötande ska samma väg som du.'
+place:
+  signs: {}
+  turned: 2
+roadUsers:
+  - { id: you, kind: car, from: south, to: west }
+  - { id: taxi, kind: taxi, from: north, to: west }
+order: [taxi, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 24 §
+origin:
+  work: original
+  ai: true

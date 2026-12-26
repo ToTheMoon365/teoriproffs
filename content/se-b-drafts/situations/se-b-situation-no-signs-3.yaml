@@ -1,0 +1,26 @@
+kind: situation
+id: se-b-situation-no-signs-3
+package: se-b
+version: 1
+state: draft
+exercise: no-signs
+number: 3
+knowledgePoint: right-hand-rule
+task: order
+summary:
+  sv: 'Någon kommer från varje håll.'
+place:
+  signs: {}
+  turned: 2
+roadUsers:
+  - { id: you, kind: car, from: south, to: north }
+  - { id: taxi, kind: taxi, from: east, to: west }
+  - { id: truck, kind: truck, from: west, to: east }
+order: [taxi, you, truck]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 18 §
+origin:
+  work: original
+  ai: true

@@ -1,13 +1,23 @@
 // The traffic situations of the test package: the nine crossings of the
-// approved design (D-213), with the light and the weather that the simulator
-// can draw. The rules of the road decide their order, so they cite
-// Trafikförordningen with its official wording, and not the fictional statute.
+// approved design (D-213), each in an exercise of a place, with the light and
+// the weather that the simulator can draw, so that `pnpm world` has all of
+// them. In the app the learner chooses both (D-218). The rules of the road
+// decide their order, so they cite Trafikförordningen with its official
+// wording, and not the fictional statute.
 import type { ContentFileInput } from '@teoriproffs/content-schema';
 
 type Situation = Extract<ContentFileInput, { kind: 'situation' }>;
 type Scene = Pick<
   Situation,
-  'summary' | 'place' | 'light' | 'weather' | 'roadUsers' | 'order' | 'sources'
+  | 'exercise'
+  | 'number'
+  | 'summary'
+  | 'place'
+  | 'light'
+  | 'weather'
+  | 'roadUsers'
+  | 'order'
+  | 'sources'
 >;
 type RoadUser = Situation['roadUsers'][number];
 type Road = RoadUser['from'];
@@ -73,9 +83,19 @@ const signs = (own: Sign, across: Sign): Situation['place']['signs'] => ({
 const cites = (...sections: string[]): Scene['sources'] =>
   sections.map((section) => ({ ...trafficStatute, section }));
 
-/** The nine scenes: the right-hand rule, the signs, and a turn to the left. */
+/** The ID of an exercise of a place in the test package, by their numbers. */
+export const exerciseId = (place: number, exercise: number): string =>
+  `test-exercise-${String(place)}-${String(exercise)}`;
+
+/**
+ * The nine scenes. Exercise 1 of place 1 has the right-hand rule, exercise 2 the
+ * give-way sign, exercise 3 the stop sign and exercise 4 the main road, and
+ * exercise 1 of place 2 has a turn to the left.
+ */
 export const trafficScenes: readonly Scene[] = [
   {
+    exercise: exerciseId(1, 1),
+    number: 1,
     summary: {
       sv: 'Tre möts i en korsning utan skyltar.',
       en: 'Three meet at a junction without signs.',
@@ -88,11 +108,13 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(rightHand),
   },
   {
+    exercise: exerciseId(1, 1),
+    number: 2,
     summary: {
-      sv: 'En cyklist och en buss i en korsning.',
-      en: 'A cyclist and a bus at a junction.',
-      ar: 'راكب دراجة وحافلة عند تقاطع.',
-      so: 'Baaskiil-wade iyo bas baa isgoys jooga.',
+      sv: 'En cyklist kommer från höger.',
+      en: 'A cyclist is coming from the right.',
+      ar: 'راكب دراجة قادم من اليمين.',
+      so: 'Baaskiil-wade baa midigta ka imanaya.',
     },
     place: { signs: {}, turned: 1 },
     roadUsers: [you('north'), other('bike', 'east', 'west'), other('bus', 'west', 'east')],
@@ -100,6 +122,8 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(rightHand),
   },
   {
+    exercise: exerciseId(1, 2),
+    number: 1,
     summary: {
       sv: 'Din väg korsar en större väg.',
       en: 'Your road crosses a larger road.',
@@ -113,11 +137,13 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(giveWay),
   },
   {
+    exercise: exerciseId(2, 1),
+    number: 1,
     summary: {
-      sv: 'En buss kommer emot dig.',
-      en: 'A bus is coming towards you.',
-      ar: 'حافلة تأتي نحوك.',
-      so: 'Bas baa kaa soo horjeeda.',
+      sv: 'En mötande, och någon från vänster.',
+      en: 'One oncoming, and one from the left.',
+      ar: 'مركبة من المقابل وأخرى من اليسار.',
+      so: 'Mid kaa soo horjeeda iyo mid bidixda ka imanaya.',
     },
     place: { signs: {}, turned: 3 },
     light: 'dusk',
@@ -126,11 +152,13 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(rightHand, leftTurn),
   },
   {
+    exercise: exerciseId(1, 1),
+    number: 3,
     summary: {
-      sv: 'En cyklist och en taxi i en korsning.',
-      en: 'A cyclist and a taxi at a junction.',
-      ar: 'راكب دراجة وسيارة أجرة عند تقاطع.',
-      so: 'Baaskiil-wade iyo taksi baa isgoys jooga.',
+      sv: 'En cyklist från vänster, och en mötande.',
+      en: 'A cyclist from the left, and one oncoming.',
+      ar: 'راكب دراجة من اليسار ومركبة من المقابل.',
+      so: 'Baaskiil-wade bidixda ka yimid iyo gaari kaa soo horjeeda.',
     },
     place: { signs: {}, turned: 1 },
     roadUsers: [you('north'), other('bike', 'west', 'east'), other('taxi', 'north', 'south')],
@@ -138,6 +166,8 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(rightHand),
   },
   {
+    exercise: exerciseId(1, 4),
+    number: 1,
     summary: {
       sv: 'Tre möts vid en större väg.',
       en: 'Three meet at a larger road.',
@@ -151,6 +181,8 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(stop, leftTurn),
   },
   {
+    exercise: exerciseId(1, 2),
+    number: 2,
     summary: {
       sv: 'Du ska ut på en större väg.',
       en: 'You are going out onto a larger road.',
@@ -164,6 +196,8 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(giveWay),
   },
   {
+    exercise: exerciseId(1, 3),
+    number: 1,
     summary: {
       sv: 'En väg med en skylt som säger stopp.',
       en: 'A road with a sign that says stop.',
@@ -177,11 +211,13 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(stop),
   },
   {
+    exercise: exerciseId(2, 1),
+    number: 2,
     summary: {
-      sv: 'En lastbil kommer emot dig.',
-      en: 'A lorry is coming towards you.',
-      ar: 'شاحنة تأتي نحوك.',
-      so: 'Gaari xamuul ah baa kaa soo horjeeda.',
+      sv: 'En mötande, och en cyklist från vänster.',
+      en: 'One oncoming, and a cyclist from the left.',
+      ar: 'مركبة من المقابل، وراكب دراجة من اليسار.',
+      so: 'Mid kaa soo horjeeda iyo baaskiil-wade bidixda ka imanaya.',
     },
     place: { signs: {}, turned: 2 },
     roadUsers: [you('west'), other('bike', 'west', 'south'), other('truck', 'north', 'south')],

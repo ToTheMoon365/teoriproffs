@@ -4,7 +4,8 @@ import path from 'node:path';
 import { formatProblem, formatSourceReference } from '@teoriproffs/content-schema';
 import { describe, expect, it } from 'vitest';
 
-import { readPackageFolder } from './folder.ts';
+import { readContentFiles, readPackageFolder } from './folder.ts';
+import { previewDraftsFolder } from './preview.ts';
 
 const folder = path.resolve(import.meta.dirname, '../../content/se-b');
 const { content, problems } = readPackageFolder(folder);
@@ -203,5 +204,51 @@ describe('the moments of car B and their course plan (WP-124)', () => {
       expect(book.length).toBeGreaterThan(0);
       expect(places(book)).toEqual(oneTo(book.length));
     }
+  });
+});
+
+describe('the traffic situations that wait for their check (WP-127, WP-106)', () => {
+  const drafts = readContentFiles(previewDraftsFolder);
+  const situations = drafts.items.flatMap((item) => (item.kind === 'situation' ? [item] : []));
+
+  it('pass the content checks, and are drafts that nobody has verified', () => {
+    expect(drafts.problems.map(formatProblem)).toEqual([]);
+    expect(situations).toHaveLength(drafts.items.length);
+    expect(new Set(situations.map(({ state }) => state))).toEqual(new Set(['draft']));
+    expect(situations.flatMap(({ verifications }) => verifications)).toEqual([]);
+    const own = new Set(content?.items.map(({ id }) => id));
+    expect(situations.filter(({ id }) => own.has(id))).toEqual([]);
+  });
+
+  it('fill each exercise of the crossings, numbered from 1 and named after it', () => {
+    const [crossings, ...others] = content?.definition.simulatorPlaces ?? [];
+    const numbers = crossings?.exercises.map(({ id }) =>
+      situations
+        .filter(({ exercise }) => exercise === id)
+        .map(({ number }) => number)
+        .sort((one, other) => one - other),
+    );
+    const oneTo = (count: number): number[] => Array.from({ length: count }, (_, i) => i + 1);
+    expect(numbers).toEqual([9, 8, 5, 6, 8, 5].map(oneTo));
+    expect(others.flatMap(({ exercises }) => exercises)).toEqual([]);
+    const misnamed = situations.filter(
+      ({ id, exercise, number }) => id !== `se-b-situation-${exercise}-${String(number)}`,
+    );
+    expect(misnamed.map(({ id }) => id)).toEqual([]);
+  });
+
+  it('belong to a moment, cite a wording of the package, and say the scene in a line that names no vehicle', () => {
+    const points = new Set(
+      content?.items.flatMap((item) => (item.kind === 'moment' ? item.knowledgePoints : [])),
+    );
+    const provisions = new Set(content?.provisions.map(formatSourceReference));
+    const faults = situations.filter(
+      ({ knowledgePoint, sources, summary }) =>
+        !points.has(knowledgePoint) ||
+        !sources.every((source) => provisions.has(formatSourceReference(source))) ||
+        summary.sv.length > 42 ||
+        /taxi|buss|lastbil/i.test(summary.sv),
+    );
+    expect(faults.map(({ id }) => id)).toEqual([]);
   });
 });

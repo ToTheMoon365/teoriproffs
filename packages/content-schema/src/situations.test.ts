@@ -42,6 +42,14 @@ describe('traffic situations', () => {
     expect(problemsOf(removed(approvedSituation(), 'order'))).toEqual([
       'situation-1: order: is required (SWR-CMS-068)',
     ]);
+    for (const field of ['exercise', 'number']) {
+      expect(problemsOf(removed(approvedSituation(), field))).toEqual([
+        `situation-1: ${field}: is required (SWR-CMS-077)`,
+      ]);
+    }
+    expect(problemsOf(changed(approvedSituation(), ['number'], 0))).toEqual([
+      'situation-1: number: must be 1 or more (SWR-CMS-077)',
+    ]);
     // Daylight and dry weather go without saying.
     const { content } = validateContent(removed(removed(approvedSituation(), 'light'), 'weather'));
     expect(content).toMatchObject({ light: 'day', weather: 'dry' });
@@ -128,6 +136,13 @@ describe('traffic situations', () => {
     ]);
   });
 
+  it('TC-CMS-046 rejects a crossing whose signs make every road wait, because no provision says who begins', () => {
+    const signs = { south: 'B2', east: 'B2', north: 'B2', west: 'B2' };
+    expect(problemsOf(changed(approvedSituation(), ['place', 'signs'], signs))).toEqual([
+      'situation-1: place.signs: has signs that make every road wait, and no provision says who begins then (SWR-CMS-079)',
+    ]);
+  });
+
   it('TC-CMS-042 requires the provision of each rule that makes someone wait', () => {
     const example = crossings['a main road, and the others have a stop sign'];
     const scene = { ...example, duties: undefined, right: undefined, order: example?.right[0] };
@@ -181,6 +196,28 @@ describe('traffic situations', () => {
     vi.mocked(simulator.showsWhy).mockImplementation((_, { who }) => who !== 'truck');
     expect(problemsOf(approvedSituation())).toEqual([
       'situation-1: roadUsers: shows nothing when truck drives before you, because they never come near each other (SWR-CMS-072)',
+    ]);
+  });
+
+  it('TC-CMS-047 rejects a situation when a variant of it does not play as it should', () => {
+    const hasBus = (task: simulator.RightOfWay): boolean =>
+      task.waiting.some(({ id }) => id === 'bus');
+    // The situation itself has a taxi and a truck. In two of its variants a bus comes in place of the taxi.
+    vi.mocked(simulator.playOrder).mockImplementation((task, order) => ({
+      seconds: 3,
+      movers: [],
+      touched: hasBus(task) && order[0] === 'bus',
+      frames: [],
+    }));
+    expect(problemsOf(approvedSituation())).toEqual([
+      'situation-1: roadUsers: with bus and taxi in it, has two who touch in the order bus, you, taxi, which the rules allow (SWR-CMS-080)',
+      'situation-1: roadUsers: with bus and truck in it, has two who touch in the order bus, you, truck, which the rules allow (SWR-CMS-080)',
+    ]);
+    vi.mocked(simulator.playOrder).mockReset();
+    vi.mocked(simulator.showsWhy).mockImplementation((_, { who }) => who !== 'bus');
+    expect(problemsOf(approvedSituation())).toEqual([
+      'situation-1: roadUsers: with truck and bus in it, shows nothing when bus drives before you, because they never come near each other (SWR-CMS-080)',
+      'situation-1: roadUsers: with taxi and bus in it, shows nothing when bus drives before you, because they never come near each other (SWR-CMS-080)',
     ]);
   });
 

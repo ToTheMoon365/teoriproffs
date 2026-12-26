@@ -15,7 +15,7 @@ import {
 } from '@teoriproffs/content-schema';
 import { Document, isMap, isScalar, visit } from 'yaml';
 
-import { trafficScenes, trafficStatute, trafficWordings } from './traffic.ts';
+import { exerciseId, trafficScenes, trafficStatute, trafficWordings } from './traffic.ts';
 
 type Texts = Record<ContentLanguage, string>;
 type Input<Kind extends ContentFileInput['kind']> = Extract<ContentFileInput, { kind: Kind }>;
@@ -38,6 +38,8 @@ export const shape = {
   theorySectionsPerArea: 2,
   /** Each moment teaches 5 knowledge points, so the 3 moments of a test area hold its 15. */
   momentsPerArea: 3,
+  /** The exercises of each place of the simulator, in order. The last two places are still to come. */
+  exercisesPerPlace: [4, 1, 0, 0],
 } as const;
 
 /** Files in content/ that the generator does not write, because they are binary. */
@@ -193,6 +195,9 @@ function definition(): Input<'package'> {
     contentLanguages: [...contentLanguages],
     testAreas: areas,
     roadSignCategories: categories,
+    simulatorPlaces: shape.exercisesPerPlace.map((count, index) =>
+      simulatorPlace(index + 1, count),
+    ),
     examFormat: {
       questions: 12,
       scored: 10,
@@ -585,6 +590,43 @@ function categoryAbout(category: number): Texts {
     en: `The test signs in test category ${c} have a yellow triangle with a red border.`,
     ar: `علامات الاختبار في فئة الاختبار ${c} لها مثلث أصفر بحافة حمراء.`,
     so: `Calaamadaha tijaabada ee kooxda tijaabada ${c} waxay leeyihiin saddex-xagal jaale ah oo gees cas leh.`,
+  };
+}
+
+/** A place of the simulator with its exercises, or one that is still to come (SWR-CMS-076). */
+function simulatorPlace(
+  number: number,
+  exercises: number,
+): NonNullable<Input<'package'>['simulatorPlaces']>[number] {
+  const p = String(number);
+  return {
+    id: `test-place-${p}`,
+    name: {
+      sv: `Testplats ${p}`,
+      en: `Test place ${p}`,
+      ar: `موقع الاختبار ${p}`,
+      so: `Goobta tijaabada ${p}`,
+    },
+    ...(exercises > 0 && {
+      about: {
+        sv: `Det här är testplats ${p}. Du visar vem som kör först.`,
+        en: `This is test place ${p}. You show who drives first.`,
+        ar: `هذا موقع الاختبار ${p}. أنت تبيّن من يسير أولًا.`,
+        so: `Tani waa goobta tijaabada ${p}. Adigaa tusaya cidda marka hore wadda.`,
+      },
+      exercises: range(exercises).map((exercise) => {
+        const e = `${p}.${String(exercise)}`;
+        return {
+          id: exerciseId(number, exercise),
+          name: {
+            sv: `Testövning ${e}`,
+            en: `Test exercise ${e}`,
+            ar: `تمرين الاختبار ${e}`,
+            so: `Layliga tijaabada ${e}`,
+          },
+        };
+      }),
+    }),
   };
 }
 

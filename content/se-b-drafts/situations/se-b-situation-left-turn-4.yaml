@@ -1,0 +1,25 @@
+kind: situation
+id: se-b-situation-left-turn-4
+package: se-b
+version: 1
+state: draft
+exercise: left-turn
+number: 4
+knowledgePoint: turning-across-oncoming-traffic
+task: order
+summary:
+  sv: 'En cyklist kommer emot dig.'
+place:
+  signs: {}
+  turned: 3
+roadUsers:
+  - { id: you, kind: car, from: south, to: west }
+  - { id: bike, kind: bike, from: north, to: south }
+order: [bike, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 24 §
+origin:
+  work: original
+  ai: true
