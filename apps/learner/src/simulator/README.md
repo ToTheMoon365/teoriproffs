@@ -12,7 +12,7 @@ The approved pictures are [s36-order.jpg and s36-calm.jpg](../../../../docs/06-u
 | The page | The files of this folder, from `SituationPlayer.tsx` | Asks, takes the learner's order, explains it, and has the sheets and the buttons. It is ordinary React Native. |
 | The world | `world/`, from `World.tsx` | Draws the scene in 3D with three, in a web view of its own inside the app (a DOM component of Expo). |
 
-The page tells the world everything through the properties `StageProps` in `world/stage.ts`: the scene, the light, the weather, the view, the numbers, and whether everyone drives. The world calls back with five things: it is ready, somebody was tapped, everyone has driven, how sharp the picture can be, and that it cannot draw. Both work out the drive with the same engine, so the sheet never says anything else than the picture shows.
+The page tells the world everything through the properties `StageProps` in `world/stage.ts`: the scene, the light, the weather, the view, the numbers, and whether everyone drives. The world calls back with six things: it is ready, somebody was tapped, everyone has driven and how fast the pictures came, how sharp the picture can be, the learner turned the head, and that it cannot draw. Both work out the drive with the same engine, so the sheet never says anything else than the picture shows.
 
 **The border between the page and the world is `StageProps` and `WorldProps`.** The two sides can be worked on at the same time as long as those stay as they are.
 
@@ -42,6 +42,8 @@ Start the app's development server with `pnpm demo`. Then `pnpm world` opens the
 | `pnpm world models` | Makes the models again from the kit. It needs no server. |
 
 `cost` slows the processor to a fourth, as a phone's might be, and draws three points for each dp. It cannot slow the graphics chip, so compare the graphics time before and after a change on the same computer, and never with a phone. The first of its three times is the surest, because a slow picture also waits for the screen.
+
+**On a phone** a development build measures itself. Play a situation to its end, and then open Test och utveckling in the settings, signed in as the tester. Om bygget has the pictures in a second and their sharpness in the last drive, the time within which 95 % of them came, and how long the first scene took. Dela sends it as text (SWR-APP-380).
 
 The nine situations: 1 day, 2 a cyclist, 3 rain with give-way signs, 4 dusk with a left turn, 5 a cyclist from the other side, 6 snow with a stop sign, 7 fog, 8 night with a stop sign, 9 a left turn.
 

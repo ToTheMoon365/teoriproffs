@@ -57,6 +57,8 @@ The start screen also leads to Teorikunskap, Teoriproffs' own book: the test are
 
 The start screen also leads to an exam simulation. The app shows the exam format: 70 questions, of which 65 count, a pass mark of 52, and 50 minutes, or an extended 75 or 90. For a shorter exam, choose Testpaketet under Innehåll in Test och utveckling: 12 questions, of which 10 count, a pass mark of 8, and 10 minutes. During the exam the time left counts down on every screen, no answer is marked right or wrong, and the overview leads to any question. The back action switches between the question and the overview, so the exam ends only when you submit it or the time runs out, also if you close the app in the meantime. The result shows pass or fail, the score, the pass mark and each test area, and the review goes through every question with its explanation.
 
+The start screen also leads to the simulator, a crossing in 3D that asks who drives first. Tap the road users in the order that they may drive, and press Kör: everyone drives as you said, the scene stops before two would touch, and the app says who had to wait and by which provision. Se rätt ordning plays it right, and Nästa goes to the next one. The buttons at the edge change the view, the light and the weather, and read the question aloud. In the driver's seat a finger turns the head. With a screen reader or with reduced motion, the same question is a list. The nine situations are those of the test package, which the preview of car B borrows until it has its own. Afterwards, Om bygget in Test och utveckling says how many pictures a second the phone drew.
+
 ## Folder structure
 
 | Path | Contents |
@@ -75,6 +77,7 @@ The start screen also leads to an exam simulation. The app shows the exam format
 | [packages/coach/](packages/coach/) | The core of the AI gateway: the coach question check, the grounded model request, the answer events, the daily limit and the cost cap |
 | [packages/content-schema/](packages/content-schema/) | The content schema, the content checks and the release build, with the content file format |
 | [packages/local-store/](packages/local-store/) | The learner's local store on the device: the installed content releases and the answer events in SQLite |
+| [packages/simulator/](packages/simulator/) | The engine of the simulator without a picture: the crossing, who drives first by the traffic rules, and how everyone drives |
 | [packages/test-package/](packages/test-package/) | The synthetic test package of the test plan, for the tests of every subsystem. It is never shipped. |
 | [content/](content/README.md) | The study content: the car B package for Sweden, and how a question is written, checked and recorded |
 | [services/api/](services/api/) | The API: invitations, sign-in and the learner's data |
@@ -106,6 +109,7 @@ Everything is described in the [process handbook](docs/01-process/process-handbo
 | `pnpm check:texts` | Fails when an interface text of the app lacks a translation or a plural form (SWR-APP-059) |
 | `pnpm check:trackers` | Fails on advertising and tracking libraries in the app (SWR-APP-140) |
 | `pnpm check:licences` | Bundles the app for production, and fails when a package that ships in the app or in the API's container, or a native library of the Android build, has a licence outside the allow-list, when the app's open-source notices do not match the packages that ship, when the native libraries were listed from other npm packages with native code, or when test content or the preview of the drafts ships |
+| `pnpm world` | Draws the simulator's 3D world on a computer, compares its pictures and measures it ([how](apps/learner/src/simulator/README.md)) |
 | `pnpm notices` | Writes the open-source notices that the app shows, after a dependency of the app changes ([tools/deps/licence-texts](tools/deps/licence-texts/README.md)) |
 | `pnpm notices:native` | Lists the native libraries of the Android build with their licence texts, when the licence check asks for it. It needs Java 17 and the Android SDK ([tools/deps/licence-texts](tools/deps/licence-texts/README.md)) |
 | `pnpm check:audit` | Fails on high or critical security advisories |

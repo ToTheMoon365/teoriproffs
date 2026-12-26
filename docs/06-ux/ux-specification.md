@@ -3,7 +3,7 @@ id: UXS-001
 title: UX Specification
 type: specification
 status: draft
-version: 0.72
+version: 0.73
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -175,7 +175,7 @@ Today the app is a stack of screens. Home (S01) leads to the seven doors of D-16
 
 **Decided (D-148):** Home is a hub, with no tab bar. Home shows where the learner stands, the next step with Börja, and one door to each part of the app, and scrolls to its last door under the next step and Börja, which stand still (D-157). The doors lead to Din plan, Teorikunskap, Vägmärken, Övning, Prov, Simulator and Övningskörning, in that order (D-163). Teorikunskap, Teoriproffs' own digital book, got its door on 2026-12-20 as Boken (D-154) and its name on 2026-12-21. Övning, where the learner practises many questions, sees their strong and weak test areas and gets ready for Prov, got its door on 2026-12-21 (D-163). Each part has a page of its own with its sub-pages. Each part has a colour of its own, which no other part shares, and every page of the part follows it. Din plan is green, the colour of progress, and its green deepens as the learner comes closer to provklar, from light at the start; the road of the plan is green behind the car, light where the plan begins and deeper up to the car. Every page shows its part's name at the top, next to the back button, in a tag of that colour, and is at most two steps from Home. The PO approved the design of Home and of the pages of the parts on 2026-12-20, and the [chart of the hub](../03-system/flowcharts/04-home/hub.drawio.svg) shows it. The pages of the parts are saved before their code, so the app does not have them yet (D-153). The PO approved the door of Boken and its pages on 2026-12-21, with Home's top as one card in the plan's green (D-157). The same day the PO approved a new design of Home (D-162, D-163): a head in the wave's blue that ends in an arc with the learner's card in its ring on its edge (C36), Din plan as a wide card with the road of the plan, the other parts as the rows of one white card (C37), and the foot as a white sheet with the next step over Börja (C38). WP-060 (#190) built Home with this design, with a head that shrinks to a slim bar as Home scrolls, which the PO approved on the phone (D-164), and WP-074, WP-125 to WP-128, WP-132 and WP-137 build the pages of the parts. The home screen must appear from the data on the device within 2.5 seconds of a cold start (SWR-APP-126, SWR-APP-127).
 
-**Decided (D-161):** Until a part has its page, its door opens S42, a plain page that says that the part is under development, with the part's tag and the back button. Vägmärken opens the road signs (S18) as the app has them today, until the designed S18 is built. Simulator and Övningskörning open S42 until WP-127 and WP-128 build their pages. Din plan opens its page S32, Teorikunskap S39 and Övning S43 (D-163), and Prov S33, which WP-126 built in place of the start of an exam (S11, D-184).
+**Decided (D-161):** Until a part has its page, its door opens S42, a plain page that says that the part is under development, with the part's tag and the back button. Vägmärken opens the road signs (S18) as the app has them today, until the designed S18 is built. Simulator opens its first kind of situation (S36) since WP-102, and S42 only when the content has none, until WP-127 builds its page. Övningskörning opens S42 until WP-128 builds its page. Din plan opens its page S32, Teorikunskap S39 and Övning S43 (D-163), and Prov S33, which WP-126 built in place of the start of an exam (S11, D-184).
 
 The table lists the pilot's screens. "Built" means that a working version exists in the app today. "With its design" means that the screen is built as its screenshots in [mockups](mockups/README.md) show it; the other screens are plain test versions of their functions until their design is made (D-143). The designer may change everything about how a test version looks, and its flow where this document allows it. The [flowcharts](../03-system/flowcharts/README.md) show what each screen does today.
 
@@ -216,13 +216,13 @@ The table lists the pilot's screens. "Built" means that a working version exists
 | S33 | Prov: the learner's exams, the start of the next one and the real test | Yes, with its design (D-184) | WP-126 (#279) |
 | S34 | Simulator: the situation of the day, the ways to a scene of one's own, the kinds of situation and the learner's own scenes | No: designed and approved on 2026-12-26 (D-211), for the flow of D-209 and D-210 | WP-102 (#253), WP-127 (#280), EP-023 (#252) |
 | S35 | Övningskörning: the recorded drives, and before a driving lesson | No: designed and approved on 2026-12-20 (D-148, D-153); the recorded drives come in the pilot (D-149) | WP-128 (#281), EP-024 (#271) |
-| S36 | A situation of the simulator: who drives first, the learner who drives with a teacher, and the way to a stop | No: designed and approved on 2026-12-26 (D-213) | WP-102 (#253), WP-103 (#254), WP-104 (#255) |
+| S36 | A situation of the simulator: who drives first, the learner who drives with a teacher, and the way to a stop | Who drives first, with its design (D-213, D-214), one situation after the other. The rounds and the two other kinds are designed and not built | WP-102 (#253), WP-103 (#254), WP-104 (#255) |
 | S37 | Recording a practice drive | No | WP-119 (#272) |
 | S38 | A recorded drive: the route, the driving and its questions | No | WP-122 (#275) |
 | S39 | Teorikunskap, named Boken until D-163: the test areas as chapters, with every moment and its state | Yes, with its design, and with the meaning of a state on a tap (C34, D-159) | WP-132 (#285), WP-152 (#329) |
 | S40 | A lesson | Yes, with its design, without read-aloud, and with the description of each scene until the scenes play (WP-110), and with the easier reading of D-160 | WP-132 (#285), WP-129 (#282) |
 | S41 | The check of a moment | Yes, with its design, without the practice of the moment after the check | WP-132 (#285), WP-129 (#282) |
-| S42 | A part under development | Yes, for Simulator and Övningskörning (D-161) | WP-060 (#190) |
+| S42 | A part under development | Yes, for Övningskörning (D-161), and for Simulator when the content has no situation | WP-060 (#190) |
 | S43 | Övning: the strong and weak test areas, and practice in each before an exam | Yes, with its design (D-175, D-176) | WP-137 (#304) |
 | S44 | The end of a practice session: the answers, the area's share before and after, and where the mistakes and the minutes went. A round of the simulator has the same end, in coral | Yes, with its design (D-175), and for the simulator designed and approved on 2026-12-26 (D-213) | WP-137 (#304), WP-104 (#255) |
 | S45 | AI-coachen: the coach's conversations, with a search and choices | Yes, with its design, which the PO approved on the phone on 2026-12-22 (D-180); its pictures come with WP-153 (#330) | WP-151 (#327) |
@@ -672,7 +672,7 @@ Each screen lists what it is for, what it shows, what the learner can do, its st
   - "Kontot": Gratis or Köpt with one press, "Tid kvar" with Hela tiden, 7 dagar kvar and Har tagit slut, and "Simulera ett köp" with the package and how it ends, Betalt, Väntar på godkännande or Återbetalt. The receipt (S51) opens at once;
   - "Hoppa till": Första starten, Dag 1, Två veckor in, Provklar, Provdagen and Dagen efter, on a line, with "Nu" at the one that holds. Each asks first and lists what the app will hold;
   - "Ändra en sak": Dag, Innehåll, Uppdatering, and "Utan uppkoppling", whose row is a switch (C65) and puts the app as in flight mode (D-208, SWR-APP-349). What is not as in the real app stands in orange;
-  - "Om bygget": the version, the content with its day, the answers to its questions on the phone and how many wait to be sent, with Dela, which hands them to the phone's own sheet as text (SWR-APP-345);
+  - "Om bygget": the version, the content with its day, the answers to its questions on the phone and how many wait to be sent, with Dela, which hands them to the phone's own sheet as text (SWR-APP-345). After a situation in the simulator it also says how that ran on the phone: the pictures in a second, the time within which 95 % of them came, and the wait for the first scene (SWR-APP-380);
   - at the foot, "Nollställ appen", which asks first.
 - **Requirements:** SWR-APP-334 to SWR-APP-347, SWR-APP-349.
 
@@ -826,7 +826,7 @@ Each screen lists what it is for, what it shows, what the learner can do, its st
 
 ### S36 A situation of the simulator
 
-- **Purpose:** the learner acts in a scene in traffic, sees what the choice leads to, and learns the rule behind it (D-209, D-212, D-213). It is designed and approved, and not built yet (WP-102 to WP-104).
+- **Purpose:** the learner acts in a scene in traffic, sees what the choice leads to, and learns the rule behind it (D-209, D-212, D-213). The app has "Vem kör först?" (WP-102). The two other kinds, the rounds and the scenes that explain are designed and approved, and not built yet (WP-103, WP-104, WP-170).
 - **Shows**, over the whole screen:
   - the scene in 3D, from above until the learner chooses another view. The chosen view stays from scene to scene (SYS-236, SYS-254);
   - the close button at the top, and on the right the buttons of the views, from above, behind the car and the driver's seat, with "Ljus och väder" and the speaker under them. The scene of a stop has no "Ljus och väder", because the light is one of its facts;
@@ -845,14 +845,14 @@ Each screen lists what it is for, what it shows, what the learner can do, its st
   - The answer says "Du behöver 39 meter och har 35." and "Du når barnet i 20 km/h.". The reaction and the braking lie on the road in the same colours as in the bar under the text, and a line in the bar is the child.
   - Then a tap on one of the four tiles shows its choices, in the place of the row with the provision, and the scene plays again with what the learner changed. Only the first answer counts.
   - The street has no lamps at night, so the headlights show how far one sees.
-- **After every answer** one row has the provision, which opens its wording (S10), the coach (S17) and the report of an error (S20). "Se igen", "Kör igen" or "Försök igen" stands beside "Nästa".
+- **After every answer** one row has the provision, which opens its wording (S10), the coach (S17) and the report of an error (S20). The app has only the provision there until the two others know situations (WP-177, #363). "Se igen", "Kör igen" or "Försök igen" stands beside "Nästa".
 - **A round** has five situations of one kind. A missed rule comes back after two others, in a new picture. Between two situations the sheet says what comes, while the lines of the next place are drawn where it will stand. After the last one "Se resultatet" opens the end of the round (S44). The situation of the day is one situation, and it ends with "Klar".
 - **A scene that explains** has a line of steps at the top, one sentence and its provision for each step, and ends with "Nu är det din tur" and "Prova själv". A tap on the scene stops the time.
 - **Ljus och väder** is a sheet with Dag, Skymning and Natt, and with Torrt, Regn, Snö and Dimma. The scene changes behind it, and everyone waits until it is closed.
 - **Actions:** the close button and the phone's Back lead to the end of the round when something is answered, and otherwise back to where the situation opened.
-- **States:** each kind before and after the answer, right and wrong; each view; the light and the weather; the lines of a place that is not built yet; the list. With a screen reader or less motion, the phone gives the list by itself: the same sheet with a row for each road user or action, and the scene as a still picture (SYS-193, SYS-194).
+- **States:** each kind before and after the answer, right and wrong; each view; the light and the weather; the lines of a place that is not built yet; the list. With a screen reader or less motion, the phone gives the list by itself: the same sheet with a row for each road user or action, and the scene as a still picture (SYS-193, SYS-194). A phone that cannot draw the scene gets the list too, over the lines of the roads (D-215).
 - **Design:** `s36-order.jpg`, `s36-drive.jpg`, `s36-stop.jpg`, `s36-round.jpg` and `s36-calm.jpg` in [mockups/13-simulator](mockups/13-simulator/README.md), which the PO approved on 2026-12-26 (D-213).
-- **Requirements:** SYS-180 to SYS-188, SYS-193 to SYS-195, SYS-236 to SYS-244, SYS-254 to SYS-259, SYS-262 to SYS-273 and SYS-275. The software requirements come with the code (WP-102 to WP-104, WP-170).
+- **Requirements:** SYS-180 to SYS-188, SYS-193 to SYS-195, SYS-236 to SYS-244, SYS-254 to SYS-259, SYS-262 to SYS-273 and SYS-275. SWR-APP-350 to SWR-APP-379 for "Vem kör först?". Those of the other kinds come with their code (WP-103, WP-104, WP-170).
 
 ### S39 Teorikunskap
 
@@ -1081,6 +1081,12 @@ These are the building blocks that the designer specifies with all their variant
 | C65 | Switch (Switch) | S24, S50 | Filled with a large knob at its end when it is on, and an outline with a small knob at its start when it is off, so that the shape says it as well as the colour. The whole row turns it | SWR-APP-227, SWR-APP-146 |
 | C66 | Receipt (Receipt) | S51 | A white paper with a torn lower edge: the app's logo, Teoriproffs and Kvitto with the state, "Hela vägen, 3 månader" and its last day, Köpt with the day and the time, Betalsätt and Köpnummer, and under a dashed line Totalt with the VAT in it. The state has a word and a colour: Betalt in green, Återbetalt in grey, Väntar in orange and Test in the orange of a tester | SWR-APP-328, SWR-APP-329 |
 | C67 | Tag of a tester (TestTag) | S01 | A small orange tag beside the gear on Home as long as a tester has changed anything: "Test: gratis", "Test: dag 14" or "Test: 5 februari". A press leads to S50. No release has it | SWR-APP-346 |
+| C68 | Buttons over a scene (SceneButtons) | S36 | A white bar with round ends at the end edge of the scene: a button for each view, a thin line, and under it the light and the weather, and the speaker. The one that is chosen has Simulator's light coral. A button is a circle of 36 dp, and a finger has 44 dp for each | SWR-APP-353, SWR-APP-376, SWR-APP-377 |
+| C69 | Sheet under a scene (ScenePanel) | S36 | A white sheet with round corners at the foot of a scene that is not dimmed, because the learner looks at both. It rises and goes down on the curve of the app's sheets (C31), and the scene moves up so that everyone stays in sight. Behind a right and a wrong answer its ground is the light green or red of the answer | SWR-APP-365, SWR-APP-367, SWR-APP-376 |
+| C70 | List of road users (RoadUserList) | S36 | A white card for each road user, with the ring where its number comes, who it is, where it comes from and where it goes, and the sign of its road at the end. A press gives it the next number, and the card gets Simulator's coral line. It is for a screen reader, for less motion, and for a phone that cannot draw the scene | SWR-APP-370, SWR-APP-372 |
+| C71 | Label over a road user | S36 | A white label with a small point at its foot: the official sign of the road, and beside it the ring where the number comes, or "Du". A given number is white on the app's accent colour, and green in the right order. Whoever is outside the picture has the name in the label, at the edge where they are. After a mistake it says why in two words, white for the one who drives first and yellow for the one who waits. Labels never cover each other | SWR-APP-358, SWR-APP-359, SWR-APP-364, SWR-APP-379 |
+| C72 | Lines of a place (PlaceLines) | S36 | The edges of the roads in Simulator's coral on milk white, drawn one after the other where the scene will stand, until it is built. They stay behind the list on a phone that cannot draw the scene | SWR-APP-372, SWR-APP-375 |
+| C73 | Note over a scene (SceneNote) | S36 | A dark pill in the middle over the sheet that goes away by itself, such as "Dra i sidled för att se dig om" the first time in the driver's seat | SWR-APP-355, SWR-APP-377 |
 
 ## 11. The web pages of the pilot
 
@@ -1221,3 +1227,4 @@ Practical notes:
 | 0.70 | 2026-12-26 | D-211: the PO approved the design of S34, and section 7 describes the page with its window into the world, the two ways to a scene of one's own, the kinds of situation and Fråga simulatorn. D-212: the learner drives with a teacher in S36, whose design comes next (WP-102). |
 | 0.71 | 2026-12-26 | D-213: the PO approved the design of the situations of the simulator. Section 7 describes S36 with its three kinds, the round, the scene that explains and the list, and S44 after a round of the simulator (WP-102). |
 | 0.72 | 2026-12-26 | D-214: in "Vem kör först?" of S36 a label over each road user has the sign of its road and the place of its number (WP-102). |
+| 0.73 | 2026-12-26 | WP-102: "Vem kör först?" of S36 is in the app, and the door Simulator on Home leads to it. Section 7 says what waits for later work packages, section 10 has the components C68 to C73, and the settings of a tester say how the simulator runs on the phone. D-215: a phone that cannot draw the scene gets the list. |

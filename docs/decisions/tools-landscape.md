@@ -3,8 +3,8 @@ id: TOOLS
 title: Tools Landscape
 type: register
 status: living document
-version: 1.29
-date: 2026-12-25
+version: 1.30
+date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
 sources: D-004, D-007, D-023, D-026, D-039, D-042, D-103, D-104, D-105, D-110, D-128, ADR-001 to ADR-013
@@ -152,13 +152,16 @@ In the learner app tables, the column **Expo Go** says whether a library runs in
 
 ### 4.6 The simulator
 
-ADR-013 is proposed. Nothing here is in the app, and the rows move when the scene has been measured on a phone.
+ADR-013 decides how the simulator is drawn. The first kind of situation is in the app (WP-102).
 
 | Tool | Ring | Expo Go | Use | Notes |
 |---|---|---|---|---|
-| three | Assess | JS | Draws the scenes of the simulator in 3D | MIT License. The [playable page](../06-ux/mockups/README.md#sources) uses version 0.188.0 and shows what it can do. |
-| react-native-webview | Assess | built in | The page inside the app in which three draws, as a DOM component of Expo | MIT License. Works offline, with everything embedded in the app. |
-| expo-gl | Assess | built in | The other way to draw with three | MIT License. three would share the app's own thread. The way back if a web view is too slow or too heavy. |
+| three | Adopt | JS | Draws the scenes of the simulator in 3D | MIT License, without dependencies. It runs in the web view of a DOM component, so its code is in a bundle of its own and never on the app's own thread. |
+| DOM components of Expo, with `@expo/dom-webview` | Adopt | built in | The page inside the app in which three draws | MIT License. The web view comes with Expo 58, and everything in it is embedded in the app, so that it works offline. |
+| react-native-web | Adopt | JS | What Expo needs to run a DOM component | MIT License. Declared in the app with the version that Expo SDK 58 names. Only the simulator's page holds it, with react-dom. |
+| meshoptimizer | Adopt | – | Makes the simple models of what stands far away, in `pnpm world models` | MIT License. A tool on a developer computer, and nothing of it ships. |
+| react-native-webview | Hold | built in | A web view of its own | Expo's own web view does it without another dependency. |
+| expo-gl | Hold | built in | The other way to draw with three | MIT License. three would share the app's own thread. The way back if a web view is too slow or too heavy. |
 | NVDB, Trafikverket's road database | Assess | – | The roads, signs and speed limits of a real place | CC0. Checked on a real drive in WP-114. |
 | OpenStreetMap | Assess | – | The exact shape of a real place, with its crossings, trees and houses | Open Database License, with a credit line. The playable page has one place from it. |
 | osm2streets | Assess | – | Lanes and junctions from OpenStreetMap | Apache License 2.0. Its interface is not stable yet. |
@@ -387,3 +390,4 @@ None at the moment. A requirement that needs a new technology decision adds a ro
 | 1.27 | 2026-12-25 | D-203: Idura Verify, Signicat and Scrive eID Hub move to Hold, because the account is enough and nothing needs an eID (WP-080). |
 | 1.28 | 2026-12-25 | WP-167 adds expo-print 58.0.9, expo-file-system 58.0.15 and expo-sharing 58.0.24 to the learner app for the receipt as a PDF. All three are built into Expo Go, under the MIT License, and expo-file-system already came with Expo. |
 | 1.29 | 2026-12-25 | ADR-013, proposed: section 4.6 lists what the simulator could be drawn with, the open data of the roads, and what was looked at and left out (WP-102). No dependency in the app. |
+| 1.30 | 2026-12-26 | WP-102, ADR-013: three 0.187.0 and react-native-web 0.21.4 come to the learner app, and meshoptimizer 1.3.0 to the tools, all under the MIT License. The scene is drawn in the web view that Expo brings itself. react-native-webview and expo-gl move to Hold. |

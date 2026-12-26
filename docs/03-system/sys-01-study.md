@@ -4,7 +4,7 @@ title: System Requirements - Study and Practice
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.16
+version: 1.17
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -1322,7 +1322,7 @@ phase: pilot
 parents: STK-065
 sources: D-209, D-210
 verification: test
-rationale: From above the learner sees everyone who takes part (D-209), and the PO asked for this view first after trying the playable page (D-210). A phone that cannot draw the scene shows the flat view from above.
+rationale: From above the learner sees everyone who takes part (D-209), and the PO asked for this view first after trying the playable page (D-210). A phone that cannot draw the scene shows the list of its road users (D-215).
 ```
 
 ### SYS-237 Every allowed order
@@ -2404,3 +2404,4 @@ rationale: Din plan said "Provklar runt 20 januari", and the learner booked the 
 | 1.14 | 2026-12-26 | D-211: the PO approved the design of S34, and with it SYS-245 to SYS-249, SYS-260 and SYS-261 for the question to the simulator. The PO's merge baselines them. Change request for D-212: the drafts SYS-262 to SYS-274 for the teacher who sits beside the learner, for what counts as a fault, for the pace of the traffic, and for the rules to practise, which the new [simulator-rules.md](simulator-rules.md) lists. They wait for the design of S36, as SYS-236 to SYS-244 and SYS-254 to SYS-259 do. SYS-250 to SYS-253 wait for the design of the learner's own road (WP-102). |
 | 1.15 | 2026-12-26 | D-213: the PO approved the design of S36 with the end of a round, and with it SYS-236 to SYS-244, SYS-254 to SYS-259 and SYS-262 to SYS-274. Change request in the same approval: the choice from a list in SYS-182 is for the learner who does not drive, and SYS-275 is new, for the order from every view. The PO's merge baselines them. SYS-250 to SYS-253 wait for the design of the learner's own road (WP-102). |
 | 1.16 | 2026-12-26 | SYS-276 is new: the learner's own light and weather, which the approved design of S36 has (D-213) and no requirement had (WP-102). |
+| 1.17 | 2026-12-26 | D-215: the rationale of SYS-236 names the list of the road users in place of the flat view, for a phone that cannot draw the scene. No requirement changes (WP-102). |
