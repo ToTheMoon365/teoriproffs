@@ -53,5 +53,7 @@ make() {
 }
 { make car car & make people bike & wait }
 { make heavy bus bus & make heavy truck truck & wait }
-{ make cockpit cockpit & make driver driver & make far car-far & wait }
+{ make cockpit cockpit & make driver driver & wait }
+{ make far car-far car & make far bus-far bus & wait }
+{ make far truck-far truck & make far driver-far driver & wait }
 echo "Ready in $OUT"
