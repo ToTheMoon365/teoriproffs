@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.97
+version: 1.98
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 299 test cases: 45 unit, 137 component, 9 integration, 95 system, 6 review, 7 analysis.
+This file has 300 test cases: 45 unit, 138 component, 9 integration, 95 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -3495,7 +3495,7 @@ id: TC-APP-286
 title: Right-of-way rules
 verifies: SWR-APP-361, SYS-181, SYS-237
 level: unit
-status: draft
+status: passed
 ```
 
 ### TC-APP-287 Playback of an order
@@ -3507,7 +3507,7 @@ id: TC-APP-287
 title: Playback of an order
 verifies: SWR-APP-362, SWR-APP-363, SWR-APP-366, SYS-184, SYS-185
 level: unit
-status: draft
+status: passed
 ```
 
 ### TC-APP-288 Pace by the clock
@@ -3519,7 +3519,7 @@ id: TC-APP-288
 title: Pace by the clock
 verifies: SWR-APP-357, SYS-272
 level: unit
-status: draft
+status: passed
 ```
 
 ### TC-APP-289 Order by taps
@@ -3531,7 +3531,7 @@ id: TC-APP-289
 title: Order by taps
 verifies: SWR-APP-358, SWR-APP-360
 level: component
-status: draft
+status: passed
 ```
 
 ### TC-APP-290 Wrong order
@@ -3543,7 +3543,7 @@ id: TC-APP-290
 title: Wrong order
 verifies: SWR-APP-362, SWR-APP-364, SWR-APP-365, SWR-APP-366, SWR-APP-367
 level: component
-status: draft
+status: passed
 ```
 
 ### TC-APP-291 Right order
@@ -3555,7 +3555,7 @@ id: TC-APP-291
 title: Right order
 verifies: SWR-APP-361, SWR-APP-366, SWR-APP-367, SWR-APP-368, SWR-APP-369, SYS-186
 level: component
-status: draft
+status: passed
 ```
 
 ### TC-APP-292 Views of a situation
@@ -3567,19 +3567,19 @@ id: TC-APP-292
 title: Views of a situation
 verifies: SWR-APP-352, SWR-APP-353, SWR-APP-354
 level: component
-status: draft
+status: passed
 ```
 
 ### TC-APP-293 Situation in a list
 
-Open the sample situation with a screen reader on, and then with reduced motion. Give a wrong order in the list, and then the right one. Expected: the list names each road user with where it comes from, the sign of that road and where it goes, a press gives and takes its number, the picture is hidden from the screen reader, the reason is announced, and with reduced motion the scene gets still pictures only.
+Open the sample situation with a screen reader on, and then with reduced motion. Give a wrong order in the list, and then the right one. Expected: the list names each road user with where it comes from, the sign of that road and where it goes, a press gives and takes its number, the picture is one image whose text is the situation in one sentence, what the sheet says after the answer is announced, and with reduced motion the scene gets still pictures only.
 
 ```test
 id: TC-APP-293
 title: Situation in a list
 verifies: SWR-APP-370, SWR-APP-371, SYS-193, SYS-194
 level: component
-status: draft
+status: passed
 ```
 
 ### TC-APP-294 Situation without its picture
@@ -3591,7 +3591,7 @@ id: TC-APP-294
 title: Situation without its picture
 verifies: SWR-APP-372
 level: component
-status: draft
+status: passed
 ```
 
 ### TC-APP-295 Light, weather and sound
@@ -3603,7 +3603,7 @@ id: TC-APP-295
 title: Light, weather and sound
 verifies: SWR-APP-376, SWR-APP-377
 level: component
-status: draft
+status: passed
 ```
 
 ### TC-APP-296 Situation on the phone
@@ -3615,7 +3615,7 @@ id: TC-APP-296
 title: Situation on the phone
 verifies: SWR-APP-350, SWR-APP-351, SWR-APP-355, SWR-APP-356, SWR-APP-359, SWR-APP-364, SWR-APP-375, SYS-180, SYS-236, SYS-243, SYS-244, SYS-254, SYS-255, SYS-256, SYS-275, SYS-276
 level: system
-status: draft
+status: approved
 ```
 
 ### TC-APP-297 Frame time of the simulator
@@ -3627,7 +3627,7 @@ id: TC-APP-297
 title: Frame time of the simulator
 verifies: SWR-APP-373, SWR-APP-374, SYS-195
 level: analysis
-status: draft
+status: approved
 ```
 
 ### TC-APP-298 Door of the simulator
@@ -3639,7 +3639,7 @@ id: TC-APP-298
 title: Door of the simulator
 verifies: SWR-APP-378
 level: component
-status: draft
+status: passed
 ```
 
 ### TC-APP-299 Signs of the road users
@@ -3651,7 +3651,19 @@ id: TC-APP-299
 title: Signs of the road users
 verifies: SWR-APP-379
 level: component
-status: draft
+status: passed
+```
+
+### TC-APP-300 Pace of the simulator
+
+Open the facts of the build on a device that has shown no traffic situation, and then after a situation that was played to its end. Expected: the first time nothing says how the simulator runs. Then the pictures in a second with their sharpness, the time within which 95 % of them came and the time to the first scene stand among the facts, and the shared text has them too.
+
+```test
+id: TC-APP-300
+title: Pace of the simulator
+verifies: SWR-APP-380
+level: component
+status: passed
 ```
 
 ## Change log
@@ -3756,3 +3768,4 @@ status: draft
 | 1.95 | 2026-12-25 | TC-APP-262 to TC-APP-285 are passed: their automated tests pass, and the whole way was walked in the emulator in Swedish at 393 × 852 dp. TC-APP-264 also has a day whose goal is reached, TC-APP-274 also changes the address of the tester, TC-APP-277 names the mark of each end, and TC-APP-281 shares the facts. The tests of the test server, which 1.80 names, lie in `apps/learner/src/tester/testServer.test.ts` now. Other screens and text sizes are tested with WP-165 (WP-076 to WP-079, WP-166, WP-167). |
 | 1.96 | 2026-12-26 | WP-102: section 24 with TC-APP-286 to TC-APP-298 tests the first kind of traffic situation: the rules, the playback, the order that the learner gives, the reasons, the views, the list, the light and the weather, the scene on a phone and its frame time (SWR-APP-350 to SWR-APP-378). |
 | 1.97 | 2026-12-26 | D-214: TC-APP-299 is new, for the signs of the road users, and TC-APP-293 reads them in the list (SWR-APP-379, SWR-APP-370). |
+| 1.98 | 2026-12-26 | WP-102: TC-APP-286 to TC-APP-295, TC-APP-298 and TC-APP-299 are passed, because their automated tests pass. TC-APP-296 and TC-APP-297 are approved and wait for a production build on a phone. TC-APP-293 says what a screen reader gets: the picture as one image with the situation in one sentence, and what the sheet says after the answer. TC-APP-300 is new, for the pace that a tester reads (SWR-APP-380). |

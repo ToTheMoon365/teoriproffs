@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.99
+version: 1.100
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -5951,6 +5951,23 @@ verification: test
 rationale: Answers that wait, a sign-out while they wait, the offer and the version look different without a network, and flight mode would also cut a development build from its computer.
 ```
 
+### SWR-APP-380 Pace of the simulator
+
+The settings of a tester shall show how many pictures a second the last drive of a traffic situation had on the device, the time within which 95 % of them came, how sharp they were, and how long the last visit waited for its first scene.
+
+```req
+id: SWR-APP-380
+title: Pace of the simulator
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-235, SYS-195
+sources: ADR-013
+verification: test
+rationale: Whoever holds a phone can then say how the simulator runs on it, without a cable or a tool.
+```
+
 ## 24. Simulator
 
 A traffic situation is one description in the content release (SWR-CMS-067). The right-of-way rules and the drive are worked out from it by code that draws nothing, in `packages/simulator`, which the content build, the tests and the phone share (ADR-013).
@@ -5963,7 +5980,7 @@ The app shall draw each traffic situation in 3D from its description in the cont
 id: SWR-APP-350
 title: Scene from its description
 type: functional
-status: draft
+status: implemented
 priority: must
 phase: pilot
 parents: SYS-180, SYS-244
@@ -5980,7 +5997,7 @@ The app shall draw traffic situations without a network request.
 id: SWR-APP-351
 title: Scene without a connection
 type: constraint
-status: draft
+status: implemented
 priority: must
 phase: pilot
 parents: SYS-066, SYS-180
@@ -5997,7 +6014,7 @@ The app shall show a traffic situation from above until the learner has chosen a
 id: SWR-APP-352
 title: From above at first
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-236
@@ -6014,7 +6031,7 @@ A traffic situation shall have one button for each of its views: from above, fro
 id: SWR-APP-353
 title: Buttons of the views
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-243
@@ -6031,7 +6048,7 @@ The app shall store the view that the learner last chose on the device, and show
 id: SWR-APP-354
 title: Chosen view on the device
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-254
@@ -6048,7 +6065,7 @@ In the view from the driver's seat, the app shall turn the view with the learner
 id: SWR-APP-355
 title: Head that follows the finger
 type: functional
-status: draft
+status: implemented
 priority: must
 phase: pilot
 parents: SYS-256
@@ -6065,7 +6082,7 @@ When a right-of-way situation plays in the view from the driver's seat, the app 
 id: SWR-APP-356
 title: Head that turns by itself
 type: functional
-status: draft
+status: implemented
 priority: should
 phase: pilot
 parents: SYS-255
@@ -6082,7 +6099,7 @@ The app shall move a traffic situation on by the time that has passed since its 
 id: SWR-APP-357
 title: Pace by the clock
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-272
@@ -6099,7 +6116,7 @@ In a right-of-way situation, a tap on a road user shall give it the next number 
 id: SWR-APP-358
 title: Number by a tap
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-181
@@ -6116,7 +6133,7 @@ While the learner gives the order, the app shall show the name of each road user
 id: SWR-APP-359
 title: Name at the edge
 type: functional
-status: draft
+status: implemented
 priority: must
 phase: pilot
 parents: SYS-275
@@ -6133,7 +6150,7 @@ The button Kör of a right-of-way situation shall open when every road user has 
 id: SWR-APP-360
 title: Kör when everyone has a number
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-181
@@ -6150,7 +6167,7 @@ The app shall take every order that the right-of-way rules of the simulator allo
 id: SWR-APP-361
 title: Right orders
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-237
@@ -6167,7 +6184,7 @@ After a wrong order, the app shall play the situation with the two road users of
 id: SWR-APP-362
 title: Learner's order plays
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-184
@@ -6184,7 +6201,7 @@ The app shall stop the playback of a wrong order while the two road users of the
 id: SWR-APP-363
 title: Stop before a touch
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-185
@@ -6201,7 +6218,7 @@ When the playback of a wrong order has stopped, the app shall mark the place whe
 id: SWR-APP-364
 title: Marks of the conflict
 type: functional
-status: draft
+status: implemented
 priority: must
 phase: pilot
 parents: SYS-185
@@ -6218,7 +6235,7 @@ After a wrong order, the app shall say which road user had to wait, for whom, an
 id: SWR-APP-365
 title: Reason of a mistake
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-186
@@ -6235,7 +6252,7 @@ After a right-of-way situation is answered, the app shall play it in a right ord
 id: SWR-APP-366
 title: Right order plays
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-184, SYS-186
@@ -6252,7 +6269,7 @@ With the right order, the app shall show one reason for each road user's place i
 id: SWR-APP-367
 title: Reason for each road user
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-186
@@ -6269,7 +6286,7 @@ When two road users of a right-of-way situation may drive at the same time, the 
 id: SWR-APP-368
 title: Two at the same time
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-237
@@ -6286,7 +6303,7 @@ The explanation of a right-of-way situation shall name the provision of each rul
 id: SWR-APP-369
 title: Provisions of a situation
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-186
@@ -6303,7 +6320,7 @@ When a screen reader is on or the device asks for reduced motion, the app shall 
 id: SWR-APP-370
 title: List of the road users
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-193, SYS-194
@@ -6320,7 +6337,7 @@ When the device asks for reduced motion, the app shall show a right-of-way situa
 id: SWR-APP-371
 title: Still pictures
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-194
@@ -6337,7 +6354,7 @@ When the device cannot draw the scene, the app shall show the situation with the
 id: SWR-APP-372
 title: Situation without its picture
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-193
@@ -6354,7 +6371,7 @@ On the reference Android device, at least 95 % of the pictures of a right-of-way
 id: SWR-APP-373
 title: Frame time of the simulator
 type: performance
-status: draft
+status: approved
 priority: must
 phase: pilot
 parents: SYS-195
@@ -6373,7 +6390,7 @@ When the app draws fewer than 48 pictures of a traffic situation in a second, it
 id: SWR-APP-374
 title: Fewer points on a slow phone
 type: functional
-status: draft
+status: implemented
 priority: must
 phase: pilot
 parents: SYS-195
@@ -6390,7 +6407,7 @@ While the app builds a scene, it shall draw the lines of the roads where the sce
 id: SWR-APP-375
 title: Lines of the place
 type: functional
-status: draft
+status: implemented
 priority: should
 phase: pilot
 parents: SYS-180
@@ -6407,7 +6424,7 @@ A right-of-way situation shall have a button that lets the learner change its li
 id: SWR-APP-376
 title: Learner's light and weather
 type: functional
-status: draft
+status: verified
 priority: should
 phase: pilot
 parents: SYS-276
@@ -6424,7 +6441,7 @@ The app shall read the question of a traffic situation aloud, with what the lear
 id: SWR-APP-377
 title: Question of a situation read aloud
 type: functional
-status: draft
+status: verified
 priority: should
 phase: pilot
 parents: SYS-059
@@ -6441,7 +6458,7 @@ The door Simulator on Home shall open the traffic situations when the content re
 id: SWR-APP-378
 title: Door of the simulator
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-180
@@ -6458,7 +6475,7 @@ In a right-of-way situation, the app shall show the official sign of the road th
 id: SWR-APP-379
 title: Sign of each road user
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-181, SYS-275
@@ -6571,3 +6588,4 @@ rationale: A house, a tree or a truck can hide a sign in the scene, and the lear
 | 1.97 | 2026-12-25 | SWR-APP-157 and SWR-APP-316 to SWR-APP-349 are verified, because the automated tests of TC-APP-262 to TC-APP-285 pass (WP-076 to WP-079, WP-166, WP-167). Four statements say what the app does: SWR-APP-187 plans the exam simulation that the level asks for whatever its minutes, SWR-APP-324 counts the answers that the app uploads, SWR-APP-334 lets the settings of a tester follow the account to a new address, and SWR-APP-345 hands the facts to the phone's own sheet in place of the clipboard. |
 | 1.98 | 2026-12-26 | WP-102, D-209, D-210, D-213: section 24 is new. SWR-APP-350 to SWR-APP-378 describe a traffic situation in the app, with who drives first as the first kind: the scene and its views, the order that the learner gives, what it leads to, the reasons with their provisions, the list for a screen reader and reduced motion, and the pace on every phone. |
 | 1.99 | 2026-12-26 | D-214: SWR-APP-379 shows the sign of everyone's road beside the number, and the list of SWR-APP-370 has the signs too (WP-102). |
+| 1.100 | 2026-12-26 | WP-102: the first kind of traffic situation is built. SWR-APP-352 to SWR-APP-354, SWR-APP-357, SWR-APP-358, SWR-APP-360 to SWR-APP-363, SWR-APP-365 to SWR-APP-372 and SWR-APP-376 to SWR-APP-379 are verified, because TC-APP-286 to TC-APP-295, TC-APP-298 and TC-APP-299 pass. SWR-APP-350, SWR-APP-351, SWR-APP-355, SWR-APP-356, SWR-APP-359, SWR-APP-364, SWR-APP-374 and SWR-APP-375 are implemented and wait for TC-APP-296 and TC-APP-297 on a phone, and SWR-APP-373 is approved until its time is measured there. SWR-APP-380 is new and verified: a tester reads how the simulator runs on the phone. |

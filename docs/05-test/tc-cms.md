@@ -4,7 +4,7 @@ title: Test Cases - Content System (CMS)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.15
+version: 1.16
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -223,7 +223,7 @@ id: TC-CMS-040
 title: Situation model
 verifies: SWR-CMS-067, SWR-CMS-068
 level: unit
-status: draft
+status: passed
 ```
 
 ### TC-CMS-041 Order by the rules
@@ -235,7 +235,7 @@ id: TC-CMS-041
 title: Order by the rules
 verifies: SWR-CMS-069, SYS-188
 level: unit
-status: draft
+status: passed
 ```
 
 ### TC-CMS-042 Provisions of the rules
@@ -247,19 +247,19 @@ id: TC-CMS-042
 title: Provisions of the rules
 verifies: SWR-CMS-070
 level: unit
-status: draft
+status: passed
 ```
 
 ### TC-CMS-043 Situation played by the build
 
-Validate a situation in which nobody crosses the way of another, and the nine crossings of the design with every order of their road users. Expected: the check rejects the first, because every order would be right, and passes the nine.
+Validate a situation in which nobody crosses the way of another, and the nine crossings of the design with every order of their road users. Then validate the sample situation with an engine that lets two touch in a right order, and with one in which a mistake brings nobody near anybody. Expected: the check rejects the first, because every order would be right, passes the nine, and rejects the last two with a message that names the order or the mistake.
 
 ```test
 id: TC-CMS-043
 title: Situation played by the build
 verifies: SWR-CMS-071, SWR-CMS-072, SWR-CMS-075
 level: unit
-status: draft
+status: passed
 ```
 
 ### TC-CMS-044 Situations in a release
@@ -271,7 +271,7 @@ id: TC-CMS-044
 title: Situations in a release
 verifies: SWR-CMS-073, SWR-CMS-074
 level: integration
-status: draft
+status: passed
 ```
 
 ## 4. Languages and translations
@@ -580,3 +580,4 @@ status: approved
 | 1.13 | 2026-12-21 | TC-CMS-037 passes in the Vitest tests of packages/content-schema (WP-132). |
 | 1.14 | 2026-12-23 | WP-154, D-189: TC-CMS-038 checks the signs that a learner easily takes a sign for, and TC-CMS-039 the description, the moment and the typical sign of a road sign category. Both pass in the Vitest tests of packages/content-schema, packages/test-package and tools/content. |
 | 1.15 | 2026-12-26 | WP-102: TC-CMS-040 to TC-CMS-044 check a traffic situation, its order by the rules, its provisions, its playback and its place in a release. |
+| 1.16 | 2026-12-26 | WP-102: TC-CMS-040 to TC-CMS-044 pass in the Vitest tests of packages/content-schema, packages/test-package and tools/content. TC-CMS-043 also has a playback in which two touch, and a mistake that shows nothing. |

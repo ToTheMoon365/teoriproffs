@@ -4,7 +4,7 @@ title: Software Requirements - Content System (CMS)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.18
+version: 1.19
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -486,7 +486,7 @@ The content schema shall store each traffic situation with its package, its know
 id: SWR-CMS-067
 title: Situation model
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-180, SYS-244
@@ -503,7 +503,7 @@ The content schema shall store with each right-of-way situation the order in whi
 id: SWR-CMS-068
 title: Right order of a situation
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-181
@@ -520,7 +520,7 @@ The content build shall reject a right-of-way situation whose order the right-of
 id: SWR-CMS-069
 title: Order by the rules
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-188
@@ -537,7 +537,7 @@ The content build shall reject a right-of-way situation that does not cite the p
 id: SWR-CMS-070
 title: Provisions of the rules
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-186
@@ -554,7 +554,7 @@ The content build shall reject a right-of-way situation in which two road users 
 id: SWR-CMS-071
 title: Right orders without a touch
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-185, SYS-188
@@ -571,7 +571,7 @@ The content build shall reject a right-of-way situation with a wrong order in wh
 id: SWR-CMS-072
 title: Wrong orders that show why
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-184, SYS-186
@@ -588,7 +588,7 @@ Each content release shall contain the approved traffic situations of its packag
 id: SWR-CMS-073
 title: Situations in a release
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-180
@@ -605,7 +605,7 @@ The content build shall reject a traffic situation whose knowledge point belongs
 id: SWR-CMS-074
 title: Moment of a situation
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-190
@@ -622,7 +622,7 @@ The content build shall reject a right-of-way situation in which the right-of-wa
 id: SWR-CMS-075
 title: Someone who yields
 type: functional
-status: draft
+status: verified
 priority: must
 phase: pilot
 parents: SYS-181
@@ -1321,3 +1321,4 @@ rationale: A compromised content tool could publish wrong rules to every learner
 | 1.16 | 2026-12-23 | The PO accepted SWR-CMS-062 to SWR-CMS-066 on 2026-12-23. They are verified, because TC-CMS-038 and TC-CMS-039 passed (WP-154). SWR-CMS-054 is implemented: the package of car B has its 15 free questions, which the PO approved the same day (D-197). TC-CMS-031 is recorded with the first release of car B, whose questions have to be approved first (WP-089). |
 | 1.17 | 2026-12-24 | D-198: the name is Teoriproffs in place of the working name. No requirement changes its meaning (WP-159). |
 | 1.18 | 2026-12-26 | WP-102, D-209, D-213: SWR-CMS-067 to SWR-CMS-075 store a traffic situation as one description, and check its order, its provisions and its playback before a release. |
+| 1.19 | 2026-12-26 | WP-102: SWR-CMS-067 to SWR-CMS-075 are verified, because TC-CMS-040 to TC-CMS-044 pass. |
