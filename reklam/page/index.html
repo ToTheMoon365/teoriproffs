@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Teoriproffs simulator</title>
+<meta name="claude:search" content="En reklamfilm på 46 sekunder för simulatorn i Teoriproffs, en app för den som läser till körkort. En korsning i 3D, och sedan en enda åktur utan klipp: stan i sol, en rondell i regn, landsvägen i dimma och låg sol med en älg, och motorvägen i mörker, snö och norrsken. Stående video med ljud, stor bild på ljus botten med en blå våg. Trailer, promo, körkortsteori.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf7f2,#0c1a30);--ink:light-dark(#0f2340,#f6f1e8);--soft:light-dark(#4a5568,#c0cbdb);--wave:light-dark(#8db3de,#1c3c63);--line:light-dark(#a9c7e8,#2b5181);--go:light-dark(#0b7a56,#3ecf9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Readex Pro","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+main{position:relative;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,84px);align-items:center;width:min(1080px,100%);margin:auto;padding:28px max(5vw,16px)}
+.wave{position:fixed;left:0;right:0;bottom:0;width:100%;height:46vh;z-index:-1;display:block}
+h1{font-size:clamp(34px,5.4vw,60px);font-weight:700;line-height:1.04;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+p{margin:0;max-width:32ch;color:var(--soft);font-size:18px}
+.soon{display:inline-block;margin-top:22px;padding:10px 20px 11px;border-radius:22px;background:#10b07c;color:#06291d;font-size:16px;font-weight:600}
+video{display:block;width:auto;height:min(86vh,860px);aspect-ratio:9/16;border-radius:30px;background:#0f2340;box-shadow:0 0 0 6px #0f2340,0 26px 60px rgba(15,35,64,.34);object-fit:cover}
+video:focus-visible{outline:3px solid var(--ink);outline-offset:9px}
+@media(max-width:900px){
+  main{grid-template-columns:minmax(0,1fr);justify-items:center;gap:18px;padding-block:20px 34px;align-content:start}
+  .words{text-align:center}h1{font-size:clamp(28px,8vw,38px);margin-bottom:8px}p{font-size:16px;margin:auto}.soon{margin-top:14px}
+  video{height:auto;width:min(100%,max(250px,(100svh - 272px)*.5625))}
+}
+</style>
+</head>
+<body>
+<svg class="wave" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="var(--wave)" d="M0 150C120 60 250 40 390 96C560 164 690 250 880 210C1080 168 1190 40 1440 84V420H0Z"/>
+  <g fill="none" stroke="var(--line)" stroke-width="1.6" vector-effect="non-scaling-stroke">
+    <path d="M0 196C120 106 250 86 390 142C560 210 690 296 880 256C1080 214 1190 86 1440 130"/>
+    <path d="M0 246C130 152 250 134 392 190C560 256 700 340 890 302C1090 262 1200 136 1440 178"/>
+    <path d="M0 300C140 204 260 186 396 240C560 304 710 384 900 350C1100 312 1210 190 1440 230"/>
+    <path d="M0 356C150 260 270 242 402 292C570 354 720 428 910 398C1110 364 1220 246 1440 284"/>
+  </g>
+</svg>
+<main>
+  <div class="words">
+    <h1>Vem kör först? Se det själv.</h1>
+    <p>Träna på korsningar i 3D, från förarplatsen, uppifrån och bakifrån. I alla väder, direkt i mobilen.</p>
+    <span class="soon">Kommer snart</span>
+  </div>
+  <video controls playsinline preload="metadata" poster="cover.jpg" width="1080" height="1920" aria-label="Reklamfilm för simulatorn i Teoriproffs, 46 sekunder med ljud">
+    <source src="teoriproffs-simulator.mp4" type="video/mp4">
+  </video>
+</main>
+</body>
+</html>

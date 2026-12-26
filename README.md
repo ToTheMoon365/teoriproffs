@@ -82,6 +82,7 @@ The start screen also leads to the simulator, a crossing in 3D that asks who dri
 | [content/](content/README.md) | The study content: the car B package for Sweden, and how a question is written, checked and recorded |
 | [services/api/](services/api/) | The API: invitations, sign-in and the learner's data |
 | [tools/](tools/) | Traceability, git and dependency checks, the content build, the evaluation of the coach and the admin scripts of the pilot |
+| [reklam/](reklam/) | The promo film of the simulator, with the studio and the music that make it. It is not part of the product. |
 | [.claude/skills/](.claude/skills/) | Skills that monitor the requirements, development and git processes |
 | [CLAUDE.md](CLAUDE.md) | Guidance for Claude Code sessions: roles, hard rules and where things are |
 | [.github/](.github/) | CI, Dependabot and the pull request template |

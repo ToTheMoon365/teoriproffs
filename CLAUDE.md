@@ -54,6 +54,7 @@ The repository is a pnpm workspace with one app, one service, the shared package
 | The content of car B in Sweden | `content/se-b/` |
 | The tools behind the `pnpm` scripts: the trace, the git checks, the texts, the licences and trackers, the content build, the admin commands, the AI evaluation and the pictures of the simulator's 3D world | `tools/` |
 | The sources of the mockups by part, which headless Chrome renders | `docs/06-ux/mockups/src/`, with the command in `docs/06-ux/mockups/README.md` |
+| The promo film of the simulator: its studio, its music and its page. The [README](reklam/README.md) says how to make it and change it | `reklam/` |
 | The specs of the flowcharts, which `docs/03-system/flowcharts/src/build.sh` draws | `docs/03-system/flowcharts/src/specs/` |
 
 The learner app, `apps/learner`, runs on Expo Router:
