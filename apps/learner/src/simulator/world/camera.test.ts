@@ -1,5 +1,6 @@
 // The camera flies softly between the views (SWR-APP-353), and never through the body of the car.
 import { describe, expect, test } from '@jest/globals';
+import { Vector3 } from 'three';
 
 import { views, type View } from '../view';
 import { Camera } from './camera';
@@ -62,6 +63,15 @@ describe('the flight of the camera', () => {
     // The stage draws such a picture when the light changes, and melts it into the next one.
     camera.step(0, car, 0, size);
     expect(jolt([...start, ...film(camera, 2.6)])).toBeLessThan(6);
+  });
+
+  test('a still picture has the head where the finger turned it', () => {
+    const camera = cameraIn('seat');
+    camera.jump();
+    camera.step(0, car, -0.9, size);
+    const way = camera.lens.getWorldDirection(new Vector3());
+    // To the right of the way that the car points.
+    expect(Math.atan2(way.y, way.x) - car.angle).toBeCloseTo(-0.9, 1);
   });
 
   test('keeps its speed when another view is chosen on the way', () => {

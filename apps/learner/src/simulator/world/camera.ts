@@ -104,7 +104,8 @@ export class Camera {
     [wide, high]: readonly [number, number],
   ): boolean {
     const { now, ways, speeds } = this;
-    this.head.step(seconds, glance, this.held ? 20 : undefined);
+    if (this.cut) this.head.rest(glance);
+    else this.head.step(seconds, glance, this.held ? 20 : undefined);
     this.follow(seconds, car);
     this.aim(car, wide / high);
     const [to, last] = [this.places[this.view], this.before[this.view]];

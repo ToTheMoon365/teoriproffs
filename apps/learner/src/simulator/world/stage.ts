@@ -284,6 +284,8 @@ export class Stage {
     this.ended = false;
     this.time = 0;
     this.gaps = [];
+    // In still pictures the head stays where it was turned, until the next phase.
+    if (props.still) this.turn = 0;
     if (atTheLine(props)) return;
     const { play, mistake } = this.driveOf(props.order);
     const almost = props.phase === 'mistake';
@@ -435,6 +437,7 @@ export class Stage {
     const glance = clamp(this.facing(props, task, you) + this.turn, -headMost, headMost);
     camera.lean = you.lean;
     camera.held = this.drag?.moved === true;
+    if (props.still) camera.jump();
     const inside = camera.step(seconds, you.pose, glance, this.size);
     cockpit.object.visible = inside;
     // The ring lies on the road where the two meet, and from the seat it would go through the car.
