@@ -358,14 +358,18 @@ interface Card {
   readonly sway: number;
 }
 
-const cardCorners = [
-  [-1, -1],
-  [1, -1],
-  [1, 1],
-  [-1, 1],
-] as const;
+/** From where to where each tile goes in the picture, as whole numbers, a little inside its edges. */
+const rims = Object.fromEntries(
+  Object.entries(tiles).map(([tile, corner]) => [
+    tile,
+    corner.map((from) => [from + 0.004, from + 0.496].map((part) => Math.round(part * 65_535))),
+  ]),
+) as unknown as Readonly<Record<Tile, readonly [Point, Point]>>;
 
-/** Cards as the graphics chip reads them, with four points each. */
+/**
+ * Cards as the graphics chip reads them, with four points each. There are some
+ * fifty thousand of them, so nothing in here makes a list for each one.
+ */
 class Cards {
   count = 0;
   places = new Float32Array(12 * 256);
@@ -390,53 +394,53 @@ class Cards {
 
   add({ middle, across, along, facing, open, tint, tile, sway }: Card): void {
     this.room(this.count + 1);
-    const [left, top] = tiles[tile];
-    const rim = 0.004;
-    cardCorners.forEach(([i, j], corner) => {
+    const { places, lights, spots, tints } = this;
+    const [aside, down] = rims[tile];
+    for (let corner = 0; corner < 4; corner += 1) {
       const point = this.count * 4 + corner;
-      this.places.set(
-        [
-          middle.x + across.x * i + along.x * j,
-          middle.y + across.y * i + along.y * j,
-          middle.z + across.z * i + along.z * j,
-        ],
-        point * 3,
-      );
-      this.lights.set(
-        [facing.x, facing.y, facing.z, open].map((part) => Math.round(part * 127)),
-        point * 4,
-      );
-      this.spots.set(
-        [left + (i < 0 ? rim : 0.5 - rim), top + (j < 0 ? 0.5 - rim : rim)].map((part) =>
-          Math.round(part * 65_535),
-        ),
-        point * 2,
-      );
-      this.tints.set(
-        [...tint, sway].map((part) => Math.min(Math.round(part * 127.5), 255)),
-        point * 4,
-      );
-    });
+      const i = corner === 1 || corner === 2 ? 1 : -1;
+      const j = corner > 1 ? 1 : -1;
+      places[point * 3] = middle.x + across.x * i + along.x * j;
+      places[point * 3 + 1] = middle.y + across.y * i + along.y * j;
+      places[point * 3 + 2] = middle.z + across.z * i + along.z * j;
+      lights[point * 4] = Math.round(facing.x * 127);
+      lights[point * 4 + 1] = Math.round(facing.y * 127);
+      lights[point * 4 + 2] = Math.round(facing.z * 127);
+      lights[point * 4 + 3] = Math.round(open * 127);
+      spots[point * 2] = aside[i < 0 ? 0 : 1];
+      spots[point * 2 + 1] = down[j < 0 ? 1 : 0];
+      for (let part = 0; part < 3; part += 1) {
+        tints[point * 4 + part] = Math.min(Math.round(tint[part]! * 127.5), 255);
+      }
+      tints[point * 4 + 3] = Math.min(Math.round(sway * 127.5), 255);
+    }
     this.count += 1;
   }
 
   /** Adds all the cards of a tree where it stands. */
   plant(tree: Cards, { x, y, size, turn = 0 }: TreeAt): void {
     this.room(this.count + tree.count);
-    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const { places, lights } = this;
+    const { places: own, lights: ownLights } = tree;
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
     const first = this.count * 4;
     for (let point = 0; point < tree.count * 4; point += 1) {
-      const [from, to] = [point * 3, (first + point) * 3];
-      const [px, py] = [tree.places[from]! * size, tree.places[from + 1]! * size];
-      this.places[to] = x + px * cos - py * sin;
-      this.places[to + 1] = y + px * sin + py * cos;
-      this.places[to + 2] = 0.1 + tree.places[from + 2]! * size;
-      const [lit, put] = [point * 4, (first + point) * 4];
-      const [nx, ny] = [tree.lights[lit]!, tree.lights[lit + 1]!];
-      this.lights[put] = Math.round(nx * cos - ny * sin);
-      this.lights[put + 1] = Math.round(nx * sin + ny * cos);
-      this.lights[put + 2] = tree.lights[lit + 2]!;
-      this.lights[put + 3] = tree.lights[lit + 3]!;
+      const from = point * 3;
+      const to = (first + point) * 3;
+      const px = own[from]! * size;
+      const py = own[from + 1]! * size;
+      places[to] = x + px * cos - py * sin;
+      places[to + 1] = y + px * sin + py * cos;
+      places[to + 2] = 0.1 + own[from + 2]! * size;
+      const lit = point * 4;
+      const put = (first + point) * 4;
+      const nx = ownLights[lit]!;
+      const ny = ownLights[lit + 1]!;
+      lights[put] = Math.round(nx * cos - ny * sin);
+      lights[put + 1] = Math.round(nx * sin + ny * cos);
+      lights[put + 2] = ownLights[lit + 2]!;
+      lights[put + 3] = ownLights[lit + 3]!;
     }
     this.spots.set(tree.spots.subarray(0, tree.count * 8), first * 2);
     this.tints.set(tree.tints.subarray(0, tree.count * 16), first * 4);
@@ -462,10 +466,9 @@ class Cards {
     shape.setAttribute('normal', new THREE.InterleavedBufferAttribute(light, 3, 0, true));
     shape.setAttribute('open', new THREE.InterleavedBufferAttribute(light, 1, 3, true));
     const index = new (count * 4 < 65_536 ? Uint16Array : Uint32Array)(count * 6);
-    for (let card = 0; card < count; card += 1) {
-      for (const [corner, point] of [0, 1, 2, 0, 2, 3].entries()) {
-        index[card * 6 + corner] = card * 4 + point;
-      }
+    const corners = [0, 1, 2, 0, 2, 3];
+    for (let at = 0; at < index.length; at += 1) {
+      index[at] = Math.floor(at / 6) * 4 + corners[at % 6]!;
     }
     shape.setIndex(new THREE.BufferAttribute(index, 1));
     const mesh = new THREE.Mesh(shape, material);
@@ -518,21 +521,25 @@ class Wood {
   /** Adds the wood of a tree where it stands. */
   plant(tree: Wood, { kind, x, y, size, turn = 0 }: TreeAt): void {
     const first = this.places.length / 3;
-    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
     const hex = new THREE.Color(bark[kind]).getHex();
     for (let point = 0; point < tree.places.length; point += 3) {
-      const [px, py, pz] = [tree.places[point]!, tree.places[point + 1]!, tree.places[point + 2]!];
-      const [nx, ny, nz] = [tree.ways[point]!, tree.ways[point + 1]!, tree.ways[point + 2]!];
+      const px = tree.places[point]!;
+      const py = tree.places[point + 1]!;
+      const pz = tree.places[point + 2]!;
+      const nx = tree.ways[point]!;
+      const ny = tree.ways[point + 1]!;
       this.places.push(
         x + (px * cos - py * sin) * size,
         y + (px * sin + py * cos) * size,
         0.1 + pz * size,
       );
-      this.ways.push(nx * cos - ny * sin, nx * sin + ny * cos, nz);
+      this.ways.push(nx * cos - ny * sin, nx * sin + ny * cos, tree.ways[point + 2]!);
       this.own.push(px, py, pz);
       this.tints.push(hex >> 16, (hex >> 8) & 255, hex & 255, kind === 'birch' ? 255 : 0);
     }
-    for (const point of tree.corners) this.corners.push(first + point);
+    for (const corner of tree.corners) this.corners.push(first + corner);
   }
 
   mesh(material: THREE.Material): THREE.Mesh {

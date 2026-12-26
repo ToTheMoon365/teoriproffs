@@ -169,6 +169,11 @@ const hedge: Look = { colour: '#1d2a12', rough: 1, bare: true };
 const stone: Surface = { material: plaster, colour: '#9a9890' };
 const chimney: Surface = { material: bricks, colour: '#8b5a46' };
 const lampHead: Surface = { material: lampGlass, colour: '#ffffff' };
+const panes: Surface = { material: pane(), colour: '#ffffff' };
+/** What each house has in its own colour. */
+const wall: Surface = { material: boards, colour: '#ffffff' };
+const cover: Surface = { material: tiles, colour: '#ffffff' };
+const leaf: Look = { colour: '#ffffff', rough: 0.5, bare: true };
 
 type Corner = readonly [x: number, y: number, z: number];
 /** Where a piece is on its pattern: its left, lower, right and upper edge, in metres. */
@@ -190,11 +195,28 @@ export interface HouseLook {
   readonly wide?: number;
 }
 
+/** Everything of one or more things that stand together, by what it is made of. */
+type Stock = Map<Stuff, Pieces>;
+
+/**
+ * The sides of a box, against the clock from outside. A corner is a number whose
+ * bits say whether it is to the east, to the north and up.
+ */
+const boxSides = [
+  ['u', [4, 5, 7, 6]],
+  ['d', [2, 3, 1, 0]],
+  ['s', [0, 1, 5, 4]],
+  ['n', [3, 2, 6, 7]],
+  ['e', [1, 3, 7, 5]],
+  ['w', [2, 0, 4, 6]],
+] as const;
+
 const [edge, up, facing] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 
 export class Town {
-  private readonly panes: Surface = { material: pane(), colour: '#ffffff' };
-  private readonly stuffs = new Map<Stuff, Pieces>();
+  private stock: Stock = new Map();
+  /** Each shape of a house, by how wide it is, as it stands in the middle. */
+  private readonly houses = new Map<number, Stock>();
   /** Where the thing stands that is built now, and which side of it is being built. */
   private readonly ground = new THREE.Matrix4();
   private readonly here = new THREE.Matrix4();
@@ -217,10 +239,10 @@ export class Town {
   }
 
   private piecesOf(stuff: Stuff): Pieces {
-    let pieces = this.stuffs.get(stuff);
+    let pieces = this.stock.get(stuff);
     if (pieces === undefined) {
       pieces = { places: [], ways: [], spots: [], corners: [] };
-      this.stuffs.set(stuff, pieces);
+      this.stock.set(stuff, pieces);
     }
     return pieces;
   }
@@ -230,16 +252,16 @@ export class Town {
     const { places, ways, spots: on, corners: index } = this.piecesOf(stuff);
     const first = places.length / 3;
     const [a, b, c] = corners as readonly [Corner, Corner, Corner];
-    up.set(...c).sub(edge.set(...a));
-    edge.set(...b).sub(facing.set(...a));
+    edge.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    up.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
     facing.crossVectors(edge, up).transformDirection(this.here);
-    for (const [number, corner] of corners.entries()) {
-      edge.set(...corner).applyMatrix4(this.here);
+    corners.forEach((corner, number) => {
+      edge.set(corner[0], corner[1], corner[2]).applyMatrix4(this.here);
       places.push(edge.x, edge.y, edge.z);
       ways.push(facing.x, facing.y, facing.z);
-      on.push(...spots[number]!);
+      on.push(spots[number]![0], spots[number]![1]);
       if (number > 1) index.push(first, first + number - 1, first + number);
-    }
+    });
   }
 
   private quad(
@@ -268,61 +290,54 @@ export class Town {
   }
 
   /** A box between two corners, without the sides that `without` names: up, down, south, north, east and west. */
-  private box(stuff: Stuff, [x0, y0, z0]: Corner, [x1, y1, z1]: Corner, without = ''): void {
-    const sides: Readonly<Record<string, readonly [Corner, Corner, Corner, Corner]>> = {
-      u: [
-        [x0, y0, z1],
-        [x1, y0, z1],
-        [x1, y1, z1],
-        [x0, y1, z1],
-      ],
-      d: [
-        [x0, y1, z0],
-        [x1, y1, z0],
-        [x1, y0, z0],
-        [x0, y0, z0],
-      ],
-      s: [
-        [x0, y0, z0],
-        [x1, y0, z0],
-        [x1, y0, z1],
-        [x0, y0, z1],
-      ],
-      n: [
-        [x1, y1, z0],
-        [x0, y1, z0],
-        [x0, y1, z1],
-        [x1, y1, z1],
-      ],
-      e: [
-        [x1, y0, z0],
-        [x1, y1, z0],
-        [x1, y1, z1],
-        [x1, y0, z1],
-      ],
-      w: [
-        [x0, y1, z0],
-        [x0, y0, z0],
-        [x0, y0, z1],
-        [x0, y1, z1],
-      ],
-    };
-    for (const [side, corners] of Object.entries(sides)) {
-      if (!without.includes(side)) this.quad(stuff, ...corners);
+  private box(stuff: Stuff, low: Corner, high: Corner, without = ''): void {
+    const corner = (bits: number): Corner => [
+      ((bits & 1) === 0 ? low : high)[0],
+      ((bits & 2) === 0 ? low : high)[1],
+      ((bits & 4) === 0 ? low : high)[2],
+    ];
+    for (const [side, [a, b, c, d]] of boxSides) {
+      if (without.includes(side)) continue;
+      this.quad(stuff, corner(a), corner(b), corner(c), corner(d));
     }
+  }
+
+  /** Pieces that are made already, at the place where we are now. */
+  private put(stuff: Stuff, pieces: Pieces): void {
+    const { places, ways, spots, corners } = this.piecesOf(stuff);
+    const first = places.length / 3;
+    const m = this.here.elements;
+    for (let at = 0; at < pieces.places.length; at += 3) {
+      const x = pieces.places[at]!;
+      const y = pieces.places[at + 1]!;
+      const z = pieces.places[at + 2]!;
+      places.push(
+        m[0] * x + m[4] * y + m[8] * z + m[12],
+        m[1] * x + m[5] * y + m[9] * z + m[13],
+        m[2] * x + m[6] * y + m[10] * z + m[14],
+      );
+      const a = pieces.ways[at]!;
+      const b = pieces.ways[at + 1]!;
+      const c = pieces.ways[at + 2]!;
+      ways.push(
+        m[0] * a + m[4] * b + m[8] * c,
+        m[1] * a + m[5] * b + m[9] * c,
+        m[2] * a + m[6] * b + m[10] * c,
+      );
+    }
+    for (const spot of pieces.spots) spots.push(spot);
+    for (const corner of pieces.corners) corners.push(first + corner);
   }
 
   /** Any shape, at the place where we are now. */
   private shape(stuff: Stuff, geometry: THREE.BufferGeometry): void {
-    const { places, ways, spots, corners } = this.piecesOf(stuff);
-    const first = places.length / 3;
-    const own = geometry.clone().applyMatrix4(this.here);
-    const count = own.getAttribute('position').count;
-    places.push(...own.getAttribute('position').array);
-    ways.push(...own.getAttribute('normal').array);
-    spots.push(...own.getAttribute('uv').array);
-    const index = own.getIndex()?.array ?? Array.from({ length: count }, (_, point) => point);
-    for (const point of index) corners.push(first + point);
+    const points = geometry.getAttribute('position').count;
+    this.put(stuff, {
+      places: Array.from(geometry.getAttribute('position').array),
+      ways: Array.from(geometry.getAttribute('normal').array),
+      spots: Array.from(geometry.getAttribute('uv').array),
+      corners: Array.from(geometry.getIndex()?.array ?? Array(points).keys()),
+    });
   }
 
   /** A round pipe through points. */
@@ -345,7 +360,7 @@ export class Town {
   ): void {
     const [w, h, frame] = [wide / 2, high / 2, 0.09];
     this.quad(
-      this.panes,
+      panes,
       [x - w, y - 0.012, z - h],
       [x + w, y - 0.012, z - h],
       [x + w, y - 0.012, z + h],
@@ -365,10 +380,31 @@ export class Town {
     this.box(white, [x - w, y - 0.03, bar - 0.018], [x + w, y, bar + 0.018], 'n');
   }
 
-  /** A wooden house of a storey and a half. Its front faces -y before it is turned. */
+  /** A wooden house of a storey and a half, in its own colours. */
   house({ colour, roof, seed, wide = 9.2 }: HouseLook, x: number, y: number, turn: number): void {
-    const wall: Surface = { material: boards, colour };
-    const cover: Surface = { material: tiles, colour: roof };
+    const shape = this.houses.get(wide) ?? this.houseShape(wide);
+    const own = new Map<Stuff, Stuff>([
+      [wall, { ...wall, colour }],
+      [cover, { ...cover, colour: roof }],
+      [leaf, { ...leaf, colour: random(seed)() < 0.5 ? '#2f4a46' : '#28415c' }],
+    ]);
+    this.stand(x, y, 0.1, turn);
+    for (const [stuff, pieces] of shape) this.put(own.get(stuff) ?? stuff, pieces);
+  }
+
+  /** Builds the shape of the houses of this width, once for all of them. */
+  private houseShape(wide: number): Stock {
+    const { stock } = this;
+    const shape: Stock = new Map();
+    this.stock = shape;
+    this.build(wide);
+    this.stock = stock;
+    this.houses.set(wide, shape);
+    return shape;
+  }
+
+  /** The shape of a house in the middle of the place. Its front faces -y. */
+  private build(wide: number): void {
     const [w, d, foot, high] = [wide / 2, 3.6, 0.38, 3];
     const top = foot + high;
     const pitch = 0.74;
@@ -377,16 +413,16 @@ export class Town {
     const front = (half: 0 | 1): void => {
       this.to(0, 0, 0, half * Math.PI);
     };
-    this.stand(x, y, 0.1, turn);
+    this.stand(0, 0, 0, 0);
     this.box(stone, [-w - 0.05, -d - 0.05, -0.1], [w + 0.05, d + 0.05, foot], 'd');
     for (const half of [0, 1] as const) {
       front(half);
       this.quad(wall, [-w, -d, foot], [w, -d, foot], [w, -d, top], [-w, -d, top]);
       this.posts(w, d, foot, top);
       this.box(white, [-w - 0.4, -d - 0.06, top - 0.16], [w + 0.4, -d + 0.02, top + 0.02], 'n');
-      this.roof(cover, size, pitch);
+      this.roof(size, pitch);
       this.to(0, 0, 0, (half + 0.5) * Math.PI);
-      this.gable(wall, size);
+      this.gable(size);
     }
     front(0);
     this.pipe(
@@ -403,7 +439,7 @@ export class Town {
     this.box(metal, [flue - 0.42, -0.36, over], [flue + 0.42, 0.48, over + 0.09]);
     this.window([-w * 0.62, -d, foot + 1.55], [1.15, 1.3], 0);
     this.window([w * 0.62, -d, foot + 1.55], [1.15, 1.3], 1);
-    this.door(size, wall, cover, random(seed)() < 0.5 ? '#2f4a46' : '#28415c');
+    this.door(size);
     front(1);
     this.window([-w * 0.6, -d, foot + 1.55], [1.15, 1.3], 1);
     this.window([0, -d, foot + 1.55], [1.15, 1.3], 0);
@@ -417,7 +453,7 @@ export class Town {
   }
 
   /** The end of a house, up to the ridge. */
-  private gable(wall: Surface, { w, d, foot, top, rise }: HouseSize): void {
+  private gable({ w, d, foot, top, rise }: HouseSize): void {
     this.quad(wall, [-d, -w, foot], [d, -w, foot], [d, -w, top], [-d, -w, top]);
     this.flat(
       wall,
@@ -439,7 +475,7 @@ export class Town {
   }
 
   /** One side of the roof, with the boards under its edges, the gutter and the pipe down from it. */
-  private roof(cover: Surface, { w, d, top, rise }: HouseSize, pitch: number): void {
+  private roof({ w, d, top, rise }: HouseSize, pitch: number): void {
     const [half, out] = [w + 0.42, -d - 0.5];
     const eaves = top - 0.5 * Math.tan(pitch) + 0.1;
     const ridge = top + rise + 0.1;
@@ -506,13 +542,12 @@ export class Town {
   }
 
   /** The door with its steps, and the small roof over them. */
-  private door({ d, foot }: HouseSize, wall: Surface, cover: Surface, colour: string): void {
+  private door({ d, foot }: HouseSize): void {
     const x = 0.2;
-    const leaf: Look = { colour, rough: 0.5, bare: true };
     this.box(white, [x - 0.62, -d - 0.05, foot], [x + 0.62, -d + 0.02, foot + 2.22], 'n');
     this.box(leaf, [x - 0.48, -d - 0.075, foot], [x + 0.48, -d, foot + 2.08], 'n');
     this.quad(
-      this.panes,
+      panes,
       [x - 0.24, -d - 0.08, foot + 1.35],
       [x + 0.24, -d - 0.08, foot + 1.35],
       [x + 0.24, -d - 0.08, foot + 1.88],
@@ -649,7 +684,7 @@ export class Town {
     const plain = new Pile();
     const surfaces = new Map<THREE.Material, [Surface, Pieces][]>();
     const shapes: THREE.BufferGeometry[] = [];
-    for (const [stuff, pieces] of this.stuffs) {
+    for (const [stuff, pieces] of this.stock) {
       if ('material' in stuff) {
         surfaces.set(stuff.material, [...(surfaces.get(stuff.material) ?? []), [stuff, pieces]]);
       } else {

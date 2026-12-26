@@ -1,7 +1,7 @@
 // The ground of a crossing: the asphalt with its paint, the pavements, the
 // grass and the kerbs. It is one drawing, in which every point knows from a
 // map what it is.
-import { clamp, edgesOf, mix, type Crossing } from '@teoriproffs/simulator';
+import { clamp, edgesOf, smooth, type Crossing } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { random } from './random';
@@ -11,46 +11,78 @@ import { shared } from './shared';
 /** So many metres of the ground are in its maps. */
 const SPAN = 120;
 
+/** Adds a grid of random numbers to a square picture, soft between them and fitting itself on every side. */
+function addLayer(
+  to: Float64Array,
+  size: number,
+  cells: number,
+  part: number,
+  chance: () => number,
+): void {
+  const grid = new Float32Array(cells * cells);
+  for (let cell = 0; cell < grid.length; cell += 1) grid[cell] = chance();
+  const wide = size / cells;
+  const soft = new Float64Array(wide);
+  for (let step = 0; step < wide; step += 1) soft[step] = smooth(0, wide, step);
+  // The rows of the grid come first, and then what lies between them.
+  const rows = new Float64Array(cells * size);
+  let point = 0;
+  for (let cell = 0; cell < grid.length; cell += 1) {
+    const from = grid[cell]!;
+    const next = grid[cell % cells === cells - 1 ? cell + 1 - cells : cell + 1]!;
+    for (let step = 0; step < wide; step += 1) rows[point++] = from + (next - from) * soft[step]!;
+  }
+  point = 0;
+  for (let row = 0; row < size; row += 1) {
+    const on = soft[row % wide]!;
+    let from = Math.floor(row / wide) * size;
+    let next = (from + size) % rows.length;
+    for (let column = 0; column < size; column += 1) {
+      const value = rows[from++]!;
+      to[point++]! += part * (value + (rows[next++]! - value) * on);
+    }
+  }
+}
+
 let noise: THREE.DataTexture | null = null;
 /** A picture of noise that fits itself on every side: soft spots, small bumps and grain. */
 export function noiseMap(): THREE.DataTexture {
   if (noise) return noise;
-  const N = 512,
-    r = random(7),
-    out = new Uint8Array(N * N * 4),
-    lattice = (n: number) => {
-      const g = new Float32Array(n * n);
-      for (let i = 0; i < n * n; i++) g[i] = r();
-      return (x: number, y: number) => {
-        const u = x * n,
-          v = y * n,
-          i = Math.floor(u),
-          j = Math.floor(v),
-          a = u - i,
-          b = v - j,
-          p = a * a * (3 - 2 * a),
-          q = b * b * (3 - 2 * b),
-          at = (k: number, l: number) => g[(((k % n) + n) % n) + (((l % n) + n) % n) * n];
-        return mix(mix(at(i, j)!, at(i + 1, j)!, p), mix(at(i, j + 1)!, at(i + 1, j + 1)!, p), q);
-      };
-    };
-  const L = [4, 8, 16, 32, 64, 128, 256].map(lattice),
-    soft = (x: number, y: number) =>
-      0.45 * L[0]!(x, y) + 0.27 * L[1]!(x, y) + 0.16 * L[2]!(x, y) + 0.12 * L[3]!(x, y),
-    fine = (x: number, y: number) => 0.35 * L[4]!(x, y) + 0.35 * L[5]!(x, y) + 0.3 * L[6]!(x, y);
-  const H = new Float32Array(N * N);
-  for (let j = 0; j < N; j++)
-    for (let i = 0; i < N; i++) H[j * N + i] = fine(i / N, j / N) * 0.6 + r() * 0.4;
-  for (let j = 0; j < N; j++)
-    for (let i = 0; i < N; i++) {
-      const k = 4 * (j * N + i),
-        h = (a: number, b: number) => H[((b + N) % N) * N + ((a + N) % N)];
-      out[k] = 255 * soft(i / N, j / N);
-      out[k + 1] = 255 * clamp(0.5 + (h(i + 1, j)! - h(i - 1, j)!) * 0.9, 0, 1);
-      out[k + 2] = 255 * clamp(0.5 + (h(i, j + 1)! - h(i, j - 1)!) * 0.9, 0, 1);
-      out[k + 3] = 255 * H[j * N + i]!;
-    }
-  noise = new THREE.DataTexture(out, N, N, THREE.RGBAFormat);
+  const size = 512;
+  const chance = random(7);
+  const [soft, fine] = [new Float64Array(size * size), new Float64Array(size * size)];
+  // Each layer is a grid of random numbers, drawn soft between them. The coarse ones are the soft spots.
+  for (const [cells, part] of [
+    [4, 0.45],
+    [8, 0.27],
+    [16, 0.16],
+    [32, 0.12],
+    [64, 0.35],
+    [128, 0.35],
+    [256, 0.3],
+  ] as const) {
+    addLayer(cells < 64 ? soft : fine, size, cells, part, chance);
+  }
+  const high = new Float32Array(size * size);
+  for (let point = 0; point < high.length; point += 1) {
+    high[point] = fine[point]! * 0.6 + chance() * 0.4;
+  }
+  const out = new Uint8Array(size * size * 4);
+  /** How steep it is between two points that lie on either side of one. */
+  const steep = (to: number, from: number): number =>
+    255 * clamp(0.5 + (high[to]! - high[from]!) * 0.9, 0, 1);
+  for (let point = 0; point < high.length; point += 1) {
+    const column = point % size;
+    const row = point - column;
+    out[4 * point] = 255 * soft[point]!;
+    out[4 * point + 1] = steep(row + ((column + 1) % size), row + ((column + size - 1) % size));
+    out[4 * point + 2] = steep(
+      (point + size) % high.length,
+      (point + high.length - size) % high.length,
+    );
+    out[4 * point + 3] = 255 * high[point]!;
+  }
+  noise = new THREE.DataTexture(out, size, size, THREE.RGBAFormat);
   noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
   noise.minFilter = THREE.LinearMipmapLinearFilter;
   noise.magFilter = THREE.LinearFilter;
@@ -65,7 +97,7 @@ export function noiseMap(): THREE.DataTexture {
  * points: how far it is from the edge of the road in metres, below zero on it,
  * how worn the asphalt is, and how much of a pavement it is.
  */
-export async function fieldMap(crossing: Crossing): Promise<THREE.DataTexture> {
+export async function fieldMap({ road, worn, pavement }: Crossing): Promise<THREE.DataTexture> {
   const points = 512;
   const step = SPAN / points;
   const half = (value: number): number => THREE.DataUtils.toHalfFloat(value);
@@ -75,10 +107,11 @@ export async function fieldMap(crossing: Crossing): Promise<THREE.DataTexture> {
       const x = (column + 0.5) * step - SPAN / 2;
       const y = (row + 0.5) * step - SPAN / 2;
       const at = 4 * (row * points + column);
-      const off = crossing.road(x, y);
+      const off = road(x, y);
       field[at] = half(off);
-      if (off < 1) field[at + 1] = half(crossing.worn(x, y));
-      if (off > -1) field[at + 2] = half(clamp(crossing.pavement(off), 0, 1));
+      if (off < 1) field[at + 1] = half(worn(x, y));
+      const paved = off > -1 ? pavement(off) : 0;
+      if (paved > 0) field[at + 2] = half(Math.min(paved, 1));
     }
     if (row % 4 === 3) await rest();
   }

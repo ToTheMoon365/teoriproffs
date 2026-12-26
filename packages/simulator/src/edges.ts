@@ -75,6 +75,8 @@ export function edgesOf(
   for (let row = 0; row < count; row += 1) {
     for (let column = 0; column < count; column += 1) {
       const paved = corners.map(([right, up]) => off(column + right, row + up) < 0);
+      // Most squares lie wholly on the road or wholly beside it.
+      if (paved.every((one) => one === paved[0])) continue;
       const begins = (side: number): boolean => paved[side]! && !paved[(side + 1) % 4]!;
       const ends = (side: number): boolean => !paved[side]! && paved[(side + 1) % 4]!;
       for (const side of [0, 1, 2, 3].filter(ends)) {

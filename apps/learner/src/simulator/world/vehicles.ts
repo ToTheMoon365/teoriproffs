@@ -67,7 +67,10 @@ function doorMirror(both: THREE.BufferGeometry, way: number): THREE.BufferGeomet
     0.5 + way * (0.44 - ((at.getY(point) * way - 0.9) / 0.22) * 0.36),
     0.12 + ((at.getZ(point) - 1) / 0.14) * 0.8,
   ]);
-  return shape.setAttribute('uv', new THREE.Float32BufferAttribute(spots, 2));
+  shape.setAttribute('uv', new THREE.Float32BufferAttribute(spots, 2));
+  // Without the way that it faces, three would make shaders of its own for it.
+  shape.computeVertexNormals();
+  return shape;
 }
 
 /** The wheels of a kind, all drawn at once. */

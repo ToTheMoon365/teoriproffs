@@ -265,16 +265,18 @@ export function casterOf(
   const total = shapes.reduce((sum, shape) => sum + shape.getAttribute('position').count, 0);
   const places = new Float32Array(total * 3);
   const corners: number[] = [];
+  const near = (point: number): boolean =>
+    Math.abs(places[3 * point]!) < reach && Math.abs(places[3 * point + 1]!) < reach;
   let first = 0;
   for (const shape of shapes) {
     const position = shape.getAttribute('position');
     places.set(position.array, first * 3);
-    const near = (point: number): boolean =>
-      Math.max(Math.abs(position.getX(point)), Math.abs(position.getY(point))) < reach;
     const index = shape.getIndex()!.array;
     for (let at = 0; at < index.length; at += 3) {
-      const triangle = [index[at]!, index[at + 1]!, index[at + 2]!] as const;
-      if (triangle.some(near)) corners.push(...triangle.map((point) => first + point));
+      const a = first + index[at]!;
+      const b = first + index[at + 1]!;
+      const c = first + index[at + 2]!;
+      if (near(a) || near(b) || near(c)) corners.push(a, b, c);
     }
     first += position.count;
   }
