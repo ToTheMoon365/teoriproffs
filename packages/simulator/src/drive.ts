@@ -1,0 +1,225 @@
+// A drive through a roundabout, from the pedal to what the teacher saw. It
+// draws nothing. The picture asks for the moments, and the app for what the
+// teacher says and what it saw (SYS-262 to SYS-273).
+import { comersOf } from './comers.ts';
+import { mix } from './geometry.ts';
+import { OwnCar } from './own-car.ts';
+import type { Moment } from './playback.ts';
+import { RingTraffic, signalOf, type Other } from './ring-traffic.ts';
+import { roundaboutOf, type Roundabout } from './roundabout.ts';
+import type { Road, TrafficKind, Turn } from './scene.ts';
+import { StandIn, type Manner } from './stand-in.ts';
+import { Teacher, type Help, type Judged, type Line } from './teacher.ts';
+import type { Mover } from './traffic.ts';
+import type { Way } from './way.ts';
+
+/** What a drive asks for: the place, the road out and the traffic there. */
+export interface DriveTask {
+  readonly place: { readonly turned: number };
+  readonly to: Road;
+  readonly traffic: TrafficKind;
+}
+
+/** The steps in which a drive is worked out, in seconds. Every second one is written down. */
+const step = 1 / 60;
+const perSecond = 30;
+/** The learner comes from the south. */
+const own: Road = 'south';
+
+/** Where everyone is at one moment, the learner first, and the way that the learner's car takes then. */
+export interface Shot {
+  readonly moments: readonly Moment[];
+  readonly way: Way;
+}
+
+export class Drive {
+  readonly ring: Roundabout;
+  /** Everyone in the drive, the learner first, in the order of the moments. */
+  readonly movers: readonly Mover[];
+  /** The others, with their colours. */
+  readonly others: readonly Other[];
+  readonly to: Road;
+  private readonly car: OwnCar;
+  private readonly traffic: RingTraffic;
+  private readonly teacher: Teacher;
+  private standIn: StandIn | undefined;
+  private readonly frames: Shot[] = [];
+  private steps = 0;
+  /** The time that has passed and is not worked out yet, in seconds. */
+  private owed = 0;
+
+  constructor({ place, to, traffic }: DriveTask, { seed, help }: { seed: number; help: Help }) {
+    const ring = roundaboutOf(place);
+    const car = new OwnCar(ring, own);
+    this.ring = ring;
+    this.to = to;
+    this.car = car;
+    this.traffic = new RingTraffic(ring, car.driver, comersOf(ring, { traffic, own, seed }), {
+      foot: (pull) => car.foot(pull),
+      behindLine: () => car.behindLine(),
+    });
+    this.others = this.traffic.others;
+    this.movers = [car.driver, ...this.others];
+    this.teacher = new Teacher({ ring, car, traffic: this.traffic, to, help });
+    this.write();
+  }
+
+  /** The number of the road out that the teacher asks for, counted from the learner's own road. */
+  get exit(): number {
+    return this.car.exits.indexOf(this.to) + 1;
+  }
+
+  /** The number of the road by which the learner drove out. */
+  get took(): number {
+    return this.car.exits.indexOf(this.car.heads) + 1;
+  }
+
+  /** How long the drive has taken, in seconds. */
+  get seconds(): number {
+    return this.steps * step;
+  }
+
+  /** What the teacher says now. */
+  get line(): Line {
+    return this.teacher.line;
+  }
+
+  /** The ID of the road user to mark now: who had to brake, or whom the teacher braked for. */
+  get marks(): string | undefined {
+    return this.teacher.marks;
+  }
+
+  /** The IDs of those who have used their horn since the last time. */
+  horns(): string[] {
+    return this.teacher.heard();
+  }
+
+  /** How the drive ended, or undefined while it goes on. */
+  get ended(): 'out' | 'stopped' | undefined {
+    return this.teacher.ended;
+  }
+
+  get signal(): Turn {
+    return this.car.signal;
+  }
+
+  /** How far the nose of the learner's car is from the line of the roundabout, in metres. Below zero it is over it. */
+  get toLine(): number {
+    return this.car.toLine();
+  }
+
+  /** Whether a careful driver would drive in now. */
+  get mayDriveIn(): boolean {
+    return this.traffic.inTheWay(this.car.driver) === undefined;
+  }
+
+  /** The way that the learner's car takes now. */
+  get way(): Way {
+    return this.car.driver.way;
+  }
+
+  /** The learner holds the pedal, or lets go of it. */
+  press(down: boolean): void {
+    this.car.pressed = down;
+  }
+
+  /** The learner taps an arrow. */
+  tap(turn: Exclude<Turn, 'straight'>): void {
+    if (this.ended !== undefined || this.car.where === 'out') return;
+    this.car.show(turn);
+    this.traffic.turned();
+    if (this.car.signal === 'right') this.teacher.signalled();
+  }
+
+  /** Somebody drives in the learner's place from now on. */
+  letDrive(manner: Manner): void {
+    this.standIn = new StandIn(this.car, this.traffic, this.to, manner);
+  }
+
+  /** Lets time pass, in seconds. */
+  step(seconds: number): void {
+    this.owed += seconds;
+    while (this.owed >= step && this.ended === undefined) {
+      this.owed -= step;
+      this.once();
+    }
+  }
+
+  private once(): void {
+    const { car, traffic, teacher } = this;
+    if (this.standIn?.act(step) === true) this.tap('right');
+    traffic.step(step);
+    const before = car.driver.way;
+    const milestone = car.follow();
+    if (car.driver.way !== before) traffic.turned();
+    if (milestone?.kind === 'passed' && milestone.road === this.to) this.standIn?.missed();
+    teacher.watch(step, milestone);
+    this.steps += 1;
+    if (this.steps % 2 === 0 || this.ended !== undefined) this.write();
+  }
+
+  /** What the teacher saw, one for each subject. */
+  judge(): Judged[] {
+    return this.teacher.judge();
+  }
+
+  /** For how long the car stood in the ring without a reason, in whole seconds. */
+  get stoodFor(): number {
+    return this.teacher.stoodFor;
+  }
+
+  /** Where everyone is now. Between two steps they go on as fast as before. */
+  now(): Shot {
+    const on = this.ended === undefined ? this.owed : 0;
+    const moments = this.moments().map((moment) => ({
+      ...moment,
+      at: moment.at + moment.speed * on,
+    }));
+    return { moments, way: this.way };
+  }
+
+  /** Where everyone was so many seconds into the drive. */
+  shotAt(seconds: number): Shot {
+    const { frames } = this;
+    const place = Math.min(Math.max(seconds, 0) * perSecond, frames.length - 1);
+    const index = Math.min(Math.floor(place), Math.max(frames.length - 2, 0));
+    const from = frames[index]!;
+    const to = frames[index + 1] ?? from;
+    const part = place - index;
+    return {
+      way: from.way,
+      moments: from.moments.map((moment, who) => {
+        const next = to.moments[who]!;
+        // The learner's car may be on another way in the next one, with other metres.
+        const at =
+          who === 0 && from.way !== to.way
+            ? moment.at + (moment.speed * part) / perSecond
+            : mix(moment.at, next.at, part);
+        return {
+          ...moment,
+          at,
+          speed: mix(moment.speed, next.speed, part),
+          pull: mix(moment.pull, next.pull, part),
+        };
+      }),
+    };
+  }
+
+  private moments(): Moment[] {
+    const moment = ({ at, speed, pull, gone }: Mover, signal: Turn): Moment => ({
+      at,
+      speed,
+      pull,
+      signal,
+      gone,
+    });
+    return [
+      moment(this.car.driver, this.car.signal),
+      ...this.others.map((other) => moment(other, signalOf(other))),
+    ];
+  }
+
+  private write(): void {
+    this.frames.push({ moments: this.moments(), way: this.way });
+  }
+}
