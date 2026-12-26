@@ -2,7 +2,7 @@
 // the tests can run it.
 import { clamp, type Point } from './geometry.ts';
 import type { RoadUser, RoadUserKind } from './scene.ts';
-import type { Way } from './way.ts';
+import type { Passing, Way } from './way.ts';
 
 /** What a road user takes up on the ground, in metres from its middle, and where its axles are. */
 export interface Size {
@@ -76,9 +76,24 @@ export function poseOf({ way, size }: Pick<Mover, 'way' | 'size'>, at: number): 
   };
 }
 
+/**
+ * Where everyone stood when somebody last asked. All ask of all in every step,
+ * and who waits stands in one place for many of them.
+ */
+const lastPoses = new WeakMap<Mover, { readonly at: number; readonly pose: Pose }>();
+
+/** Where someone stands now: the same answer for as long as it stands there. */
+function poseNow(mover: Mover): Pose {
+  const last = lastPoses.get(mover);
+  if (last?.at === mover.at) return last.pose;
+  const pose = poseOf(mover, mover.at);
+  lastPoses.set(mover, { at: mover.at, pose });
+  return pose;
+}
+
 /** The four corners of the ground that someone covers, with a margin round it. */
 export function cornersOf(mover: Mover, margin = 0): Point[] {
-  const { x, y, angle } = poseOf(mover, mover.at);
+  const { x, y, angle } = poseNow(mover);
   const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
   const { front, rear, half } = mover.size;
   const [ahead, behind, aside] = [front + margin, rear + margin, half + margin];
@@ -109,7 +124,8 @@ function overlap(one: readonly Point[], other: readonly Point[]): boolean {
 
 /** Whether two road users touch, or come nearer to each other than twice the margin. */
 export function touch(one: Mover, other: Mover, margin = 0): boolean {
-  const [a, b] = [poseOf(one, one.at), poseOf(other, other.at)];
+  const a = poseNow(one);
+  const b = poseNow(other);
   const reach = one.size.front + other.size.front + 2 * margin + 1;
   if (Math.hypot(a.x - b.x, a.y - b.y) > reach) return false;
   return overlap(cornersOf(one, margin), cornersOf(other, margin));
@@ -152,6 +168,8 @@ export class Traffic {
   /** Seconds since the start. */
   time = 0;
   private readonly waits: (mover: Mover, traffic: Traffic) => boolean;
+  /** Where the tail of someone who stands in a place lies on the ways of the others. */
+  private readonly tails = new WeakMap<Pose, Map<Way, Passing>>();
 
   /** `waits` says who stands still for now, such as those whose turn has not come. */
   constructor(movers: readonly Mover[], waits: (mover: Mover, traffic: Traffic) => boolean) {
@@ -162,9 +180,8 @@ export class Traffic {
   /** Moves everyone on by a short time, in seconds. */
   step(time: number): void {
     this.time += time;
-    const poses = new Map(this.movers.map((mover) => [mover, poseOf(mover, mover.at)]));
     const driving = this.movers.filter((mover) => !mover.gone && !this.waits(mover, this));
-    const pulls = driving.map((mover) => this.pullOf(mover, poses, time));
+    const pulls = driving.map((mover) => this.pullOf(mover, time));
     driving.forEach((mover, index) => {
       const before = mover.speed;
       mover.speed = Math.max(0, before + pulls[index]! * time);
@@ -176,7 +193,7 @@ export class Traffic {
   }
 
   /** How much someone pulls away or brakes: towards the speed that the way allows, and behind those ahead. */
-  private pullOf(mover: Mover, poses: ReadonlyMap<Mover, Pose>, time: number): number {
+  private pullOf(mover: Mover, time: number): number {
     const { way, size, allowed, speed, at } = mover;
     const { pull: most, brake } = tempers[mover.kind];
     const nose = Math.round((at + size.axles[0]) / way.step);
@@ -185,15 +202,12 @@ export class Traffic {
       speed > wanted
         ? Math.max(-brake, (wanted - speed) * 2.2)
         : most * (1 - (speed / wanted) ** 4);
-    const me = poses.get(mover)!;
+    const me = poseNow(mover);
     for (const other of this.movers) {
       if (other === mover || other.gone) continue;
-      const pose = poses.get(other)!;
+      const pose = poseNow(other);
       if (Math.hypot(pose.x - me.x, pose.y - me.y) > 40) continue;
-      const tail = way.near(
-        pose.x - Math.cos(pose.angle) * other.size.rear,
-        pose.y - Math.sin(pose.angle) * other.size.rear,
-      );
+      const tail = this.tailOn(way, pose, other.size.rear);
       const sameWay = Math.cos(way.at(tail.at).angle - pose.angle) >= 0.35;
       if (!sameWay || tail.at < at || tail.off >= (size.half + other.size.half) * 0.92) continue;
       // The model of a driver who follows another (IDM): room enough to brake for who is ahead.
@@ -207,6 +221,21 @@ export class Traffic {
       if (gap < 0.08 && other.speed < 0.1) pull = Math.min(pull, -speed / time);
     }
     return clamp(pull, -7.5, most);
+  }
+
+  /** Where the tail of someone in a pose passes a way. It looks again only when that one has moved. */
+  private tailOn(way: Way, pose: Pose, rear: number): Passing {
+    let tails = this.tails.get(pose);
+    if (tails === undefined) {
+      tails = new Map();
+      this.tails.set(pose, tails);
+    }
+    let tail = tails.get(way);
+    if (tail === undefined) {
+      tail = way.near(pose.x - Math.cos(pose.angle) * rear, pose.y - Math.sin(pose.angle) * rear);
+      tails.set(way, tail);
+    }
+    return tail;
   }
 }
 
