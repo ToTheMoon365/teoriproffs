@@ -2,7 +2,7 @@
 
 The simulator is organised by place, and inside a place by exercise (D-218). A place is a kind of place in traffic, such as crossings. An exercise is one thing to practise there, such as a left turn. A situation is one scene of an exercise. The PO asked on 2026-12-26 for every kind of crossing and roundabout, with as many situations as possible, seen with the eyes of a senior traffic teacher.
 
-This list has 18 exercises for crossings and 17 for roundabouts, with 179 situations. The [rules of the simulator](simulator-rules.md) are the same traffic seen by rule. The lists of the other places, driving in town, country roads, overtaking, motorways, and to park and turn round, wait in WP-173 (#358) until their turn.
+This list has 18 exercises for crossings and 17 for roundabouts, with 186 situations. The first 41, the orders of step 1, are written as content in `content/se-b-drafts`, with the same numbers as here. The [rules of the simulator](simulator-rules.md) are the same traffic seen by rule. The lists of the other places, driving in town, country roads, overtaking, motorways, and to park and turn round, wait in WP-173 (#358) until their turn.
 
 ## How it works
 
@@ -41,12 +41,12 @@ Every crossing asks the same things: what kind it is, where one is going, who dr
 
 | Exercise | In the app | Situations | Rules | What the engine and the world have to learn | Step |
 |---|---|---|---|---|---|
-| No signs | Utan skyltar | 12 | 3 kap. 18 § | Nothing for 1 to 8. A queue for 9, an answer that says that nobody begins for 10, a hedge for 11 and new vehicles for 12 | 1 |
+| No signs | Utan skyltar | 13 | 3 kap. 18 § | Nothing for 1 to 9. A queue for 10, an answer that says that nobody begins for 11, a hedge for 12 and new vehicles for 13 | 1 |
 | Give way | Väjningsplikt | 12 | 3 kap. 21 § and 5 § | Nothing for 1 to 8 | 1 |
-| Stop | Stopplikt | 8 | 3 kap. 19 § and 5 § | Nothing for 1 to 4. For the drives, a teacher who sees whether the wheels stand still | 1 |
-| Main road | Huvudled | 9 | 3 kap. 21 § and 18 § | Nothing for 1 to 4. The plate that shows how the main road turns (T15) for 5 to 7, and the sign that ends it (B5) for 8 | 1 |
-| Left turn | Vänstersväng | 12 | 3 kap. 24 §, 25 § and 26 § | Nothing for 1 to 6. A one-way street for 10 | 1 |
-| Right turn | Högersväng | 9 | 3 kap. 24 §, 26 § and 61 § | Nothing for 1 to 4. Cycle tracks for 6 and 7 | 1 |
+| Stop | Stopplikt | 9 | 3 kap. 19 § and 5 § | Nothing for 1 to 5. For the drives, a teacher who sees whether the wheels stand still | 1 |
+| Main road | Huvudled | 11 | 3 kap. 21 § and 18 § | Nothing for 1 to 6. The plate that shows how the main road turns (T15) for 7 to 9, and the sign that ends it (B5) for 10 | 1 |
+| Left turn | Vänstersväng | 14 | 3 kap. 18 §, 24 §, 25 § and 26 § | Nothing for 1 to 8. A one-way street for 12 | 1 |
+| Right turn | Högersväng | 10 | 3 kap. 18 §, 24 §, 26 § and 61 § | Nothing for 1 to 5. Cycle tracks for 7 and 8 | 1 |
 | T-crossing | T-korsning | 8 | 3 kap. 18 § and 21 § | A crossing with three roads, and an exit for 8 | 2 |
 | Skewed crossing | Sned korsning | 3 | 3 kap. 18 § | Roads that meet at any angle, and five of them | 6 |
 | Traffic signals | Trafiksignaler | 12 | 2 kap. 2 §, 3 kap. 19 § and 60 §, and VMF 3 kap. 5 § and 6 § | Signals with their phases, and people on foot | 4 |
@@ -59,7 +59,7 @@ Every crossing asks the same things: what kind it is, where one is going, who dr
 | Emergency vehicle | Utryckning | 4 | 2 kap. 5 § | An ambulance with its lights and its sound | 7 |
 | Officer and guard | Polis och vakt | 3 | 2 kap. 2 § and 3 § | An officer who gives signs | 7 |
 | A real crossing | En riktig korsning | 1 | All of the above | A crossing from the open road data, which the PO chooses | 8 |
-| All | | 119 | | | |
+| All | | 126 | | | |
 
 ### No signs: "Utan skyltar"
 
@@ -68,15 +68,16 @@ Every crossing asks the same things: what kind it is, where one is going, who dr
 | 1 | One comes from the right | It drives first, and you wait | Order |
 | 2 | One comes from the left | You drive first. To stop without a reason hinders those behind you (3 kap. 16 §) | Order |
 | 3 | One comes from each side | The one from the right, you, and then the one from the left | Order |
-| 4 | A cyclist comes from the right | The cyclist drives first, because a bicycle is a vehicle too | Order |
-| 5 | A bus comes from the left | You drive first. Size gives no right | Order |
-| 6 | One comes from the right, and you turn right | Your ways never meet, so both may drive at once | Order |
-| 7 | One comes from the right and turns right, into the road that you take | It drives first | Order |
-| 8 | One comes towards you and one from the right, all straight on | The one towards you has nobody on its right and drives first, then the one from the right, and you last | Order |
-| 9 | Two come in a row from the right | Both drive before you | Order |
-| 10 | One comes on every road | No rule says who begins. You look at each other, and one lets another go | Order |
-| 11 | A hedge hides the road to the right | You drive so slowly that you can stop, and creep forward until you see | Drive |
-| 12 | A tractor, a moped or a rider comes from the right | The same rule as for a car | Order |
+| 4 | A cyclist comes from the right, and a bus from the left | The cyclist, because a bicycle is a vehicle too, then you, and then the bus. Size gives no right | Order |
+| 5 | One comes from the right and turns left | It drives first, although it turns | Order |
+| 6 | One comes from the right and turns right, into the road that you take, and one comes from the left | The one from the right, you, and then the one from the left | Order |
+| 7 | You turn right, and one comes from each side | Your way and that of the one from the right never meet, so both may drive at once. The one from the left comes last | Order |
+| 8 | A cyclist comes from the left, and one comes towards you | You have nobody on your right and drive first, then the cyclist, and then the one towards you | Order |
+| 9 | One comes towards you and one from the right, all straight on | The one towards you has nobody on its right and drives first, then the one from the right, and you last | Order |
+| 10 | Two come in a row from the right | Both drive before you | Order |
+| 11 | One comes on every road | No rule says who begins. You look at each other, and one lets another go | Order |
+| 12 | A hedge hides the road to the right | You drive so slowly that you can stop, and creep forward until you see | Drive |
+| 13 | A tractor, a moped or a rider comes from the right | The same rule as for a car | Order |
 
 ### Give way: "Väjningsplikt"
 
@@ -84,12 +85,12 @@ Every crossing asks the same things: what kind it is, where one is going, who dr
 |---|---|---|---|
 | 1 | One comes from the left on the main road | It drives first. Without the sign it would have waited for you | Order |
 | 2 | One comes from each side | Both drive before you | Order |
-| 3 | You turn right, and one comes from the right | Your ways never meet, so you do not have to wait for it | Order |
-| 4 | You turn right, and one comes from the left | It drives first | Order |
+| 3 | You turn right, and one comes from the left | It drives first | Order |
+| 4 | You turn right, and one comes from each side | The one from the left drives before you. Your way and that of the one from the right never meet, so you do not have to wait for it | Order |
 | 5 | You turn left, and one comes from each side | Both drive before you | Order |
-| 6 | You turn left, and one towards you has the sign too | Those on the main road, the one towards you, and then you | Order |
-| 7 | You drive straight on, and one towards you has the sign too and turns left | You drive before it | Order |
-| 8 | A cyclist comes on the main road | The cyclist drives first | Order |
+| 6 | You turn left, one towards you has the sign too, and one comes on the main road | The one on the main road, the one towards you, and then you | Order |
+| 7 | You drive straight on, one towards you has the sign too and turns left, and one comes on the main road | The one on the main road, you, and then the one towards you | Order |
+| 8 | A cyclist comes from the left on the main road, and one from the right | Both drive before you | Order |
 | 9 | Nobody comes | You slow down, look both ways and drive on without a halt | Drive |
 | 10 | Cars come in a row with gaps | You drive when nobody has to brake for you. The speed decides, and not only the distance | Drive |
 | 11 | One from the left shows that it will turn into your road | You wait until it has begun to turn, because a turn signal promises nothing | Drive |
@@ -101,12 +102,13 @@ Every crossing asks the same things: what kind it is, where one is going, who dr
 |---|---|---|---|
 | 1 | One comes from the left | It drives first | Order |
 | 2 | One comes from each side | Both drive before you | Order |
-| 3 | You turn right, and one comes from the left | It drives first | Order |
-| 4 | You turn left, and one towards you has the sign too | Those on the main road, the one towards you, and then you | Order |
-| 5 | Nobody comes | The wheels stand still at the line, and then you drive | Drive |
-| 6 | The car in front of you has stopped and drives on | You stop at the line too | Drive |
-| 7 | The road has no line | You stop before you drive into the road that you cross | Drive |
-| 8 | You see nothing from the line | You stop at the line, and once more where you see | Drive |
+| 3 | You turn right, and a cyclist comes from the left | The cyclist drives first | Order |
+| 4 | You turn left, and one comes from each side | Both drive before you | Order |
+| 5 | You turn left, one towards you has the sign too, and one comes on the main road | The one on the main road, the one towards you, and then you | Order |
+| 6 | Nobody comes | The wheels stand still at the line, and then you drive | Drive |
+| 7 | The car in front of you has stopped and drives on | You stop at the line too | Drive |
+| 8 | The road has no line | You stop before you drive into the road that you cross | Drive |
+| 9 | You see nothing from the line | You stop at the line, and once more where you see | Drive |
 
 ### Main road: "Huvudled"
 
@@ -114,13 +116,15 @@ Every crossing asks the same things: what kind it is, where one is going, who dr
 |---|---|---|---|
 | 1 | One comes from the right and has the give-way sign | You drive first. Without signs it would have been the other way round | Order |
 | 2 | One comes from each side, and both have the stop sign | You drive first | Order |
-| 3 | You turn left, and one comes towards you on the main road | It drives first, then you, and then those who have the sign | Order |
+| 3 | A cyclist comes from the right and has the give-way sign | You drive first, because the sign holds for who cycles too | Order |
 | 4 | You turn right, and one from the left has the sign | You drive first | Order |
-| 5 | The main road turns, and you follow it | Those on the two other roads wait for you | Order |
-| 6 | The main road turns, and you leave it straight on. One comes from the right on it | It drives first, because you are both on the main road | Order |
-| 7 | The main road turns, and your road does not belong to it | You wait for everyone on it | Order |
-| 8 | The main road has ended, and one comes from the right in the next crossing | It drives first, because the right-hand rule is back | Order |
-| 9 | One who should wait drives out in front of you | You see it in time and can brake. The sign does not brake for others | Drive |
+| 5 | You turn left, one comes towards you on the main road, and one from the right has the stop sign | The one towards you, you, and then the one who has the sign | Order |
+| 6 | One comes towards you on the main road and turns left, and one from the right has the sign | You, the one who turns, and then the one who has the sign | Order |
+| 7 | The main road turns, and you follow it | Those on the two other roads wait for you | Order |
+| 8 | The main road turns, and you leave it straight on. One comes from the right on it | It drives first, because you are both on the main road | Order |
+| 9 | The main road turns, and your road does not belong to it | You wait for everyone on it | Order |
+| 10 | The main road has ended, and one comes from the right in the next crossing | It drives first, because the right-hand rule is back | Order |
+| 11 | One who should wait drives out in front of you | You see it in time and can brake. The sign does not brake for others | Drive |
 
 ### Left turn: "Vänstersväng"
 
@@ -128,30 +132,33 @@ Every crossing asks the same things: what kind it is, where one is going, who dr
 |---|---|---|---|
 | 1 | One comes towards you, straight on | It drives first | Order |
 | 2 | One comes towards you and turns right, into the same road as you | It drives first | Order |
-| 3 | One comes towards you and turns left too | You pass in front of each other, so both may turn at once | Order |
-| 4 | One comes towards you and one from the right, without signs | The one towards you, the one from the right, and then you | Order |
-| 5 | One comes from the left, without signs | You drive first | Order |
-| 6 | A cyclist or a motorcycle comes towards you | It drives first, and it is easy to miss | Order |
-| 7 | Cars come towards you in a row with a gap | You turn when nobody has to brake for you | Drive |
-| 8 | A lorry towards you turns left too, and hides who comes behind it | You wait until you see | Drive |
-| 9 | Somebody walks over the road that you turn into | You yield to who is on the crossing or about to walk out (3 kap. 61 §) | Drive |
-| 10 | Your road is one-way | You place the car furthest to the left before the turn | Drive |
-| 11 | The car behind you has begun to pass you on the left | You look in the mirror and over your shoulder before you turn, and let it pass | Drive |
-| 12 | The whole turn, from the mirror to the new road | The turn signal in time, a place near the middle, and out on the right side of the new road | Drive |
+| 3 | One comes from the left, from the road that you turn into | You drive first | Order |
+| 4 | A cyclist comes towards you | The cyclist drives first, and is easy to miss | Order |
+| 5 | One comes towards you and one from the right | The one towards you, the one from the right, and then you | Order |
+| 6 | One comes towards you, and one from the left turns right | The one from the left, the one towards you, and then you | Order |
+| 7 | One comes towards you, and a cyclist from the left turns right | The cyclist, the one towards you, and then you | Order |
+| 8 | You are on a main road. One comes towards you and turns left too, and one from the right has the give-way sign | You and the one towards you pass in front of each other, so both may turn at once. The one with the sign comes last | Order |
+| 9 | Cars come towards you in a row with a gap | You turn when nobody has to brake for you | Drive |
+| 10 | A lorry towards you turns left too, and hides who comes behind it | You wait until you see | Drive |
+| 11 | Somebody walks over the road that you turn into | You yield to who is on the crossing or about to walk out (3 kap. 61 §) | Drive |
+| 12 | Your road is one-way | You place the car furthest to the left before the turn | Drive |
+| 13 | The car behind you has begun to pass you on the left | You look in the mirror and over your shoulder before you turn, and let it pass | Drive |
+| 14 | The whole turn, from the mirror to the new road | The turn signal in time, a place near the middle, and out on the right side of the new road | Drive |
 
 ### Right turn: "Högersväng"
 
 | # | Situation | What is right | Question |
 |---|---|---|---|
 | 1 | One comes towards you and turns left, into the same road as you | You drive first | Order |
-| 2 | One comes from the left, without signs | You drive first | Order |
-| 3 | One comes from the right and turns left | Your ways never meet, so both may drive at once | Order |
+| 2 | One comes from the left, into the same road as you | You drive first | Order |
+| 3 | One comes towards you, and one from the right turns left | Your way meets nobody's. The one towards you drives before the one from the right | Order |
 | 4 | One comes towards you and turns left, and one comes from the right straight on | You, the one towards you, and then the one from the right | Order |
-| 5 | Somebody walks over the road that you turn into | You turn slowly and yield | Drive |
-| 6 | Somebody cycles beside you, straight on, over a cycle passage | You look over your right shoulder and let the cyclist pass | Drive |
-| 7 | The same place has the sign of a cycle crossing | You yield to the cyclist (3 kap. 61 a §) | Drive |
-| 8 | A lorry in front of you swings out to the left before it turns right | You stay behind it, and not on its right side | Drive |
-| 9 | The corner is tight | You turn slowly and close to the right, and do not come over on the wrong side | Drive |
+| 5 | A cyclist comes from the left, and one towards you turns left | You, the cyclist, and then the one towards you | Order |
+| 6 | Somebody walks over the road that you turn into | You turn slowly and yield | Drive |
+| 7 | Somebody cycles beside you, straight on, over a cycle passage | You look over your right shoulder and let the cyclist pass | Drive |
+| 8 | The same place has the sign of a cycle crossing | You yield to the cyclist (3 kap. 61 a §) | Drive |
+| 9 | A lorry in front of you swings out to the left before it turns right | You stay behind it, and not on its right side | Drive |
+| 10 | The corner is tight | You turn slowly and close to the right, and do not come over on the wrong side | Drive |
 
 ### T-crossing: "T-korsning"
 

@@ -4,8 +4,8 @@ title: System Requirements - Accounts and Purchases
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.14
-date: 2026-12-25
+version: 1.15
+date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -529,7 +529,7 @@ rationale: The PO set the free taste (D-134). Seven minutes for ten questions ke
 
 ### SYS-203 Free situations
 
-The free tier of each package shall hold three traffic situations: one right-of-way order, one decision and one stopping distance.
+The free tier of each package shall hold the first traffic situation of each place of the simulator that has any.
 
 ```req
 id: SYS-203
@@ -539,9 +539,9 @@ status: approved
 priority: should
 phase: pilot
 parents: STK-025, STK-065
-sources: D-146
+sources: D-146, D-218
 verification: test
-rationale: The situations are what makes Teoriproffs different, so a learner who tries it for free meets one of each kind of the pilot (D-146). They are marked as free in the content, as the free questions are (SYS-095).
+rationale: The situations are what makes Teoriproffs different, so a learner who tries it for free meets one of every place (D-146, D-218). It can be played again and again (D-211). The first one is free without a mark in the content.
 ```
 
 ### SYS-219 Free moments
@@ -909,3 +909,4 @@ rationale: Learners often get BankID later, for example at 18, and shall lose no
 | 1.12 | 2026-12-25 | Change request for D-203, which the PO decided in chat: the account is enough to buy and use a package, without BankID or another eID, and the pass guarantee gives more time in place of money back. SYS-070 to SYS-072 and SYS-163 to SYS-167 are deprecated. SYS-073 signs in with a code by email, SYS-076 limits the devices of every account, SYS-079 asks the learner to confirm the age, and SYS-082 needs no BankID. SYS-099 to SYS-101 take the picture of the result, and SYS-094 no longer serves the guarantee. SYS-097 moves to the launch, because a guardian buys a gift code on the web. The PO's merge approves them (WP-080). |
 | 1.13 | 2026-12-25 | SYS-084, SYS-086 and SYS-230 to SYS-232 are approved, as the PO approved the flow and the design of Hela vägen in chat (D-203, D-204). The PO's merge baselines them (WP-080). |
 | 1.14 | 2026-12-25 | Change request for the settings (D-206, D-207): SYS-233 shows the purchases and their receipts, which the learner can keep as a file, and SYS-234 has every setting in one place with what holds now. The PO approved the flow and the design in chat, and the merge baselines them (WP-076, WP-167). |
+| 1.15 | 2026-12-26 | Change request for D-218, which the PO decided in chat: the free tier has the first traffic situation of each place in place of one of each kind (SYS-203). The PO's merge baselines it (WP-127). |
