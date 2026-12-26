@@ -1,0 +1,68 @@
+# The simulator in the app
+
+This folder holds S36, a traffic situation in which the learner says who drives first and then sees it happen. This page says how it is put together, how to look at its 3D world on a computer, how to measure it, and what may not change without a word from the PO.
+
+The approved pictures are [s36-order.jpg and s36-calm.jpg](../../../../docs/06-ux/mockups/13-simulator/README.md), and [ADR-013](../../../../docs/decisions/adr/ADR-013-scene-engine-of-the-simulator.md) says why it is built this way.
+
+## Three parts
+
+| Part | Where | What it does |
+|---|---|---|
+| The engine | [packages/simulator](../../../../packages/simulator/README.md) | Works out the crossing, who drives first by the rules, and how everyone drives. It draws nothing. |
+| The page | The files of this folder, from `SituationPlayer.tsx` | Asks, takes the learner's order, explains it, and has the sheets and the buttons. It is ordinary React Native. |
+| The world | `world/`, from `World.tsx` | Draws the scene in 3D with three, in a web view of its own inside the app (a DOM component of Expo). |
+
+The page tells the world everything through the properties `StageProps` in `world/stage.ts`: the scene, the light, the weather, the view, the numbers, and whether everyone drives. The world calls back with five things: it is ready, somebody was tapped, everyone has driven, how sharp the picture can be, and that it cannot draw. Both work out the drive with the same engine, so the sheet never says anything else than the picture shows.
+
+**The border between the page and the world is `StageProps` and `WorldProps`.** The two sides can be worked on at the same time as long as those stay as they are.
+
+## The files of the world
+
+| Files | What they draw |
+|---|---|
+| `stage.ts`, `camera.ts`, `pace.ts` | The loop, the three views and the soft moves between them, and how sharp the picture is |
+| `place.ts`, `ground.ts`, `town.ts`, `green.ts`, `signs.ts` | The crossing: the asphalt with its paint, the houses and lamps, the trees and hedges, the signs |
+| `vehicles.ts`, `people.ts`, `actors.ts`, `cockpit.ts` | The vehicles, the cyclist, who stands where, and the inside of the learner's car |
+| `sky.ts`, `light.ts`, `lamps.ts`, `weather.ts` | The sky, the sun with its shadow, the lamps of the night, the rain, the snow and the fog |
+| `labels.ts`, `marks.ts` | The signs, numbers and names over the scene, and the marks of a mistake |
+| `solid.ts`, `models.ts`, `shared.ts` | The material that nearly everything shares, the models, and what every material reads |
+
+The models are our own. The kit in `docs/06-ux/mockups/src/simulator/kit` describes each shape with distance functions and writes the files in `apps/learner/assets/simulator`.
+
+## Look at it and measure it
+
+Start the app's development server with `pnpm demo`. Then `pnpm world` opens the real `World.tsx` in a headless Chrome, with the nine situations of the test package. It runs on macOS, Windows and Linux. `CHROME=<path>` names another Chrome or Edge, and `--port` another port than 8081. Keep the pictures outside the repository.
+
+| Command | Does |
+|---|---|
+| `pnpm world look ../before` | Saves six pictures of each situation in the folder `../before`: the three views, the mistake from above and from the seat, and the right order. They are the same each time, point by point. |
+| `pnpm world look ../before 3,8` | Only situations 3 and 8. |
+| `pnpm world compare ../before ../after ../diff` | Says how many points differ between two such folders, and draws where. |
+| `pnpm world cost 1,8` | Measures each view, at rest and while everyone drives: pictures a second, the time of the processor and of the graphics chip, drawings and triangles. |
+| `pnpm world models` | Makes the models again from the kit. It needs no server. |
+
+`cost` slows the processor to a fourth, as a phone's might be, and draws three points for each dp. It cannot slow the graphics chip, so compare the graphics time before and after a change on the same computer, and never with a phone. The first of its three times is the surest, because a slow picture also waits for the screen.
+
+The nine situations: 1 day, 2 a cyclist, 3 rain with give-way signs, 4 dusk with a left turn, 5 a cyclist from the other side, 6 snow with a stop sign, 7 fog, 8 night with a stop sign, 9 a left turn.
+
+## How it stays fast
+
+A picture has to take at most 17 ms on the phone (SYS-195). This is what we have learnt:
+
+- **Few drawings.** Everything of one material is one drawing. Each point knows its colour, how it shines and how much light reaches it, so a whole vehicle is one drawing and all fences are one. A scene takes about 40 drawings from above and 70 from the seat.
+- **Shapes of their own for the shadow and for far away.** What throws a shadow lies in a layer of its own (`shadowLayer`) and is simple. A vehicle some way off has a simpler model.
+- **The shadow is drawn only when someone has moved**, and the mirror at half the pace.
+- **The place is built once.** From one situation to the next only the paint and the signs change, and the gardens turn.
+- **Never one material for a `Mesh` and an `InstancedMesh`.** three then looks up its program in every picture. The same goes for the material of the shadow: use `customDepthMaterial`.
+- **Every view is drawn once before the scene shows** (`warm` in `stage.ts`), so that no picture waits for the graphics chip in the middle of a drive.
+- **The picture gets fewer points before it gets slow** (`pace.ts`). It is the last way out, because the PO wants sharp pictures.
+- **Texts are HTML over the picture**, so they are always sharp.
+
+## What has to hold
+
+- **It works without a network.** In a release the page is served from `file://`, so files are read as `world/files.ts` does it, and nothing comes from the internet.
+- **The engine decides.** The world never works out who drives first or where somebody is.
+- **The approved look is the least.** A change that one can see is shown to the PO as pictures before and after, and the PO says yes before it is merged. The PO wants sharp pictures, a smooth flow and no lag, round and lifelike vehicles, people and trees, and clear signs for everyone.
+- **Models and textures are our own.** A downloaded or bought one needs the PO's yes and a licence in the [tools landscape](../../../../docs/decisions/tools-landscape.md). There are no real brands and no real people.
+- **Reduced motion gives still pictures** (`still`), and the labels never cover each other or the buttons (`bar`).
+- **The test of the PO's phone decides**, not the computer.

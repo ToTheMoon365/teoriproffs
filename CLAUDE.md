@@ -52,7 +52,7 @@ The repository is a pnpm workspace with one app, one service, the shared package
 | The synthetic test package: 90 questions and 9 moments in 3 test areas, and 9 traffic situations | `packages/test-package/`, in the app's development build as `apps/learner/src/dev/test-release.json` |
 | The API: accounts, entitlements, the sync, the content releases, the payments and the AI gateway | `services/api/src/` |
 | The content of car B in Sweden | `content/se-b/` |
-| The tools behind the `pnpm` scripts: the trace, the git checks, the texts, the licences and trackers, the content build, the admin commands and the AI evaluation | `tools/` |
+| The tools behind the `pnpm` scripts: the trace, the git checks, the texts, the licences and trackers, the content build, the admin commands, the AI evaluation and the pictures of the simulator's 3D world | `tools/` |
 | The sources of the mockups by part, which headless Chrome renders | `docs/06-ux/mockups/src/`, with the command in `docs/06-ux/mockups/README.md` |
 | The specs of the flowcharts, which `docs/03-system/flowcharts/src/build.sh` draws | `docs/03-system/flowcharts/src/specs/` |
 
@@ -70,6 +70,7 @@ The learner app, `apps/learner`, runs on Expo Router:
 | Teorikunskap: the chapters, the lessons, the checks and the states of the moments | `src/book/`, and the screens `BookScreen`, `LessonScreen` and `CheckScreen` |
 | Vägmärken: the page of the groups, a group, a sign in its sheet, the search and the rounds of practice | `src/signs/`, and the screens `SignsScreen`, `SignGroupScreen`, `SignSearchScreen` and `SignRoundScreen` |
 | Practice, the exam and the progress | `src/practice/`, `src/exam/` and `src/progress/` |
+| Simulator (S36): the page with its question and its sheets, and the world in 3D in `world/`. Its [README](apps/learner/src/simulator/README.md) says how to look at the world on a computer and measure it with `pnpm world` | `src/simulator/`, and the screen `SimulatorScreen` |
 | The locks, and Hela vägen with its offer and its purchase | `src/access/` and `src/purchase/` |
 | The settings (S24 to S27), and the purchases with their receipts (S51) | `src/settings/` and `src/receipts/`, and the screens `SettingsScreen`, `ChangeEmailScreen`, `LegalScreen`, `OpenSourceScreen` and `ReceiptsScreen` |
 | The settings of a tester (S50) for `haidar@test.se`, and the test server of the development build with its accounts and its purchases. No release contains them | `src/tester/` |

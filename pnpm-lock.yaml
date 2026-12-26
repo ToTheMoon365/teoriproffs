@@ -566,9 +566,15 @@ importers:
       '@teoriproffs/local-store':
         specifier: workspace:*
         version: link:../packages/local-store
+      '@teoriproffs/simulator':
+        specifier: workspace:*
+        version: link:../packages/simulator
       '@teoriproffs/test-package':
         specifier: workspace:*
         version: link:../packages/test-package
+      meshoptimizer:
+        specifier: ^1.3.0
+        version: 1.3.0
       yaml:
         specifier: 'catalog:'
         version: 2.9.1
@@ -5327,6 +5333,9 @@ packages:
 
   meshoptimizer@1.1.1:
     resolution: {integrity: sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g==}
+
+  meshoptimizer@1.3.0:
+    resolution: {integrity: sha512-2oZqMAcEEiCtXWUjIGtZ71oPx1B0ZxYGTqIKsXB1wzWFhleNsCFxQuUJzgCV706bRcwPWtMGf1odmQvAcqKkIw==}
 
   metro-babel-transformer@0.87.1:
     resolution: {integrity: sha512-orvRIGpb0yK1yMbk5YP3dhVKjmoxUkRB9fdltGJxNppEqus/1tFpNuf9KnGFR3Qjg0izoUrJ4z6WgoBvdkXPrA==}
@@ -12091,6 +12100,8 @@ snapshots:
   merge-stream@2.0.0: {}
 
   meshoptimizer@1.1.1: {}
+
+  meshoptimizer@1.3.0: {}
 
   metro-babel-transformer@0.87.1(supports-color@8.1.1):
     dependencies:
