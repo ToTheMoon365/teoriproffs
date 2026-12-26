@@ -251,7 +251,7 @@ describe('who drives first (SWR-APP-350, SWR-APP-358 to SWR-APP-369)', () => {
     },
   );
 
-  it('goes on to the next situation, and begins next time after the last answered', async () => {
+  it('TC-APP-302 goes on to the next situation, and begins next time after the last answered', async () => {
     await open(8);
     await drive('bus', 'taxi', 'you');
     await press('Nästa');

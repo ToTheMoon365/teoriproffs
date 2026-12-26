@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 384 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172 and SWR-APP-195 are deprecated. Of the 379 in force, 338 are for the pilot, 37 for the launch and 4 for later.
+This file has 385 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172 and SWR-APP-195 are deprecated. Of the 380 in force, 339 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -6552,6 +6552,23 @@ verification: test
 rationale: The still pictures and the list look the same after a replay as before it.
 ```
 
+### SWR-APP-385 Next situation
+
+The app shall open Simulator with the traffic situation after the one that the learner answered last, and go on to the one after that when the learner taps Nästa.
+
+```req
+id: SWR-APP-385
+title: Next situation
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-180
+sources: D-209
+verification: test
+rationale: The learner meets something new at each visit. The rounds of WP-104 choose the situations by what the learner knows, and take its place.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -6657,4 +6674,4 @@ rationale: The still pictures and the list look the same after a replay as befor
 | 1.98 | 2026-12-26 | WP-102, D-209, D-210, D-213: section 24 is new. SWR-APP-350 to SWR-APP-378 describe a traffic situation in the app, with who drives first as the first kind: the scene and its views, the order that the learner gives, what it leads to, the reasons with their provisions, the list for a screen reader and reduced motion, and the pace on every phone. |
 | 1.99 | 2026-12-26 | D-214: SWR-APP-379 shows the sign of everyone's road beside the number, and the list of SWR-APP-370 has the signs too (WP-102). |
 | 1.100 | 2026-12-26 | WP-102: the first kind of traffic situation is built. SWR-APP-352 to SWR-APP-354, SWR-APP-357, SWR-APP-358, SWR-APP-360 to SWR-APP-363, SWR-APP-365 to SWR-APP-372 and SWR-APP-376 to SWR-APP-379 are verified, because TC-APP-286 to TC-APP-295, TC-APP-298 and TC-APP-299 pass. SWR-APP-350, SWR-APP-351, SWR-APP-355, SWR-APP-356, SWR-APP-359, SWR-APP-364, SWR-APP-374 and SWR-APP-375 are implemented and wait for TC-APP-296 and TC-APP-297 on a phone, and SWR-APP-373 is approved until its time is measured there. SWR-APP-380 is new and verified: a tester reads how the simulator runs on the phone. |
-| 1.101 | 2026-12-26 | D-215: SWR-APP-381 to SWR-APP-384 are new, after the scene was taken from the app in the emulator, as a phone does that needs its memory. The app builds it again, says when a device cannot draw it, and shows no button that would change nothing. TC-APP-293, TC-APP-294 and TC-APP-301 pass, so they are verified (WP-102). |
+| 1.101 | 2026-12-26 | D-215: SWR-APP-381 to SWR-APP-384 are new, after the scene was taken from the app in the emulator, as a phone does that needs its memory. The app builds it again, says when a device cannot draw it, and shows no button that would change nothing. SWR-APP-385 says with which situation Simulator opens, as the app has done from the start. TC-APP-293, TC-APP-294, TC-APP-301 and TC-APP-302 pass, so they are verified (WP-102). |

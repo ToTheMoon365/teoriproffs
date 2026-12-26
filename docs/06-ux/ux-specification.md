@@ -852,7 +852,7 @@ Each screen lists what it is for, what it shows, what the learner can do, its st
 - **Actions:** the close button and the phone's Back lead to the end of the round when something is answered, and otherwise back to where the situation opened.
 - **States:** each kind before and after the answer, right and wrong; each view; the light and the weather; the lines of a place that is not built yet; the list. With a screen reader or less motion, the phone gives the list by itself: the same sheet with a row for each road user or action, and the scene as a still picture (SYS-193, SYS-194). A phone that cannot draw the scene gets the list too, over the lines of the roads, and the speaker stands alone at the top, because no other button would change anything (D-215). "Se igen" is there only when something moves. A scene that the phone takes back, as it may while the learner is in another app, is built again over the same lines, with the answer as it was.
 - **Design:** `s36-order.jpg`, `s36-drive.jpg`, `s36-stop.jpg`, `s36-round.jpg` and `s36-calm.jpg` in [mockups/13-simulator](mockups/13-simulator/README.md), which the PO approved on 2026-12-26 (D-213).
-- **Requirements:** SYS-180 to SYS-188, SYS-193 to SYS-195, SYS-236 to SYS-244, SYS-254 to SYS-259, SYS-262 to SYS-273 and SYS-275. SWR-APP-350 to SWR-APP-379 and SWR-APP-381 to SWR-APP-384 for "Vem kör först?". Those of the other kinds come with their code (WP-103, WP-104, WP-170).
+- **Requirements:** SYS-180 to SYS-188, SYS-193 to SYS-195, SYS-236 to SYS-244, SYS-254 to SYS-259, SYS-262 to SYS-273 and SYS-275. SWR-APP-350 to SWR-APP-379 and SWR-APP-381 to SWR-APP-385 for "Vem kör först?". Those of the other kinds come with their code (WP-103, WP-104, WP-170).
 
 ### S39 Teorikunskap
 

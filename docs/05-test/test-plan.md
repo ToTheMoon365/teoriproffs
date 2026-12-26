@@ -22,14 +22,14 @@ Each file holds the test cases of one subsystem and has its own change log.
 
 | File | Subsystem | Test cases |
 |---|---|---|
-| [tc-app.md](tc-app.md) | Learner app | 301 |
+| [tc-app.md](tc-app.md) | Learner app | 302 |
 | [tc-api.md](tc-api.md) | Backend | 65 |
 | [tc-ai.md](tc-ai.md) | AI services | 17 |
 | [tc-cms.md](tc-cms.md) | Content system | 44 |
 | [tc-adm.md](tc-adm.md) | Admin | 8 |
 | [tc-web.md](tc-web.md) | Web pages | 9 |
 
-The 444 test cases verify all 630 software requirements in force and 218 of the 260 system requirements in force. The others are about the simulator and the lessons with scenes: SYS-182, SYS-183, SYS-187, SYS-189 to SYS-192, SYS-196 to SYS-201, SYS-203, SYS-204, SYS-238 to SYS-242, SYS-245 to SYS-249, SYS-257 to SYS-271, SYS-273 and SYS-274, which get their test cases with the work packages that build them (D-144 to D-146, D-209 to D-213). TC-APP-104, TC-APP-115, TC-APP-135, TC-APP-147, TC-APP-154, TC-API-014, TC-API-016, TC-API-018, TC-API-019 and TC-API-030 verify only deprecated requirements and are not run. A test case lists in `verifies` every software requirement that it tests. It also lists a system requirement when passing the test case shows that the system requirement is met. For a system requirement that several subsystems share, that is usually a system test.
+The 445 test cases verify all 631 software requirements in force and 218 of the 260 system requirements in force. The others are about the simulator and the lessons with scenes: SYS-182, SYS-183, SYS-187, SYS-189 to SYS-192, SYS-196 to SYS-201, SYS-203, SYS-204, SYS-238 to SYS-242, SYS-245 to SYS-249, SYS-257 to SYS-271, SYS-273 and SYS-274, which get their test cases with the work packages that build them (D-144 to D-146, D-209 to D-213). TC-APP-104, TC-APP-115, TC-APP-135, TC-APP-147, TC-APP-154, TC-API-014, TC-API-016, TC-API-018, TC-API-019 and TC-API-030 verify only deprecated requirements and are not run. A test case lists in `verifies` every software requirement that it tests. It also lists a system requirement when passing the test case shows that the system requirement is met. For a system requirement that several subsystems share, that is usually a system test.
 
 A test case may verify requirements of other subsystems, for example an app test that also checks the API's part. It is kept in the file of the subsystem whose behaviour it drives.
 
@@ -154,4 +154,4 @@ An error in the content that a learner reports follows the error report flow of 
 | 1.39 | 2026-12-26 | 441 test cases with TC-APP-286 to TC-APP-298 and TC-CMS-040 to TC-CMS-044 for the first kind of traffic situation. The summary names the system requirements that wait for their work packages. The test package has 9 traffic situations (WP-102). |
 | 1.40 | 2026-12-26 | 442 test cases with TC-APP-299 for the signs of the road users (D-214). The table of files has the counts of today again, and so have the introductions of the test cases of the learner app, the admin and the web pages (WP-102). |
 | 1.41 | 2026-12-26 | 443 test cases with TC-APP-300 for the pace of the simulator on a tester's phone (WP-102). |
-| 1.42 | 2026-12-26 | 444 test cases with TC-APP-301 for a scene that the phone takes back (WP-102). |
+| 1.42 | 2026-12-26 | 445 test cases with TC-APP-301 for a scene that the phone takes back and TC-APP-302 for the situation that comes next (WP-102). |

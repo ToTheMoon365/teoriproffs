@@ -73,7 +73,7 @@ export function keepHeadTurned(): void {
   if (!headHasTurned()) Storage.setItemSync(keys.headTurned, 'yes');
 }
 
-/** The ID of the situation that the learner met last in a package. */
+/** The ID of the situation that the learner answered last in a package (SWR-APP-385). */
 export function readLastSituation(packageId: string): string | undefined {
   return learnerStorage.getItemSync(`${keys.last}/${packageId}`) ?? undefined;
 }
