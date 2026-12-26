@@ -74,17 +74,34 @@ export interface Dashboard {
   readonly at: number;
 }
 
-/** The glass of the mirrors on the doors, which shows the edges of the picture in the middle mirror. */
-export function doorMirror(back: THREE.Texture): THREE.Material {
-  const glass = new THREE.MeshBasicMaterial({ map: back });
-  glass.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader.replace(
-      '#include <uv_vertex>',
-      `#include <uv_vertex>
-float out_ = abs(position.y), side_ = sign(position.y); vMapUv = vec2(0.5 + side_ * (0.44 - (out_ - 0.90) / 0.22 * 0.36), 0.12 + (position.z - 1.0) / 0.14 * 0.80);`,
-    );
+/**
+ * What is behind the car. three takes the picture for a screen of its own, so
+ * everything in it is drawn with the shaders of the screen, and the phone does
+ * not have to make each of them twice.
+ */
+function behindTheCar(): THREE.WebGLRenderTarget {
+  const picture = new THREE.WebGLRenderTarget(512, 124, {
+    samples: 2,
+    internalFormat: 'RGBA8',
+    colorSpace: THREE.SRGBColorSpace,
+  });
+  return Object.assign(picture, { isXRRenderTarget: true });
+}
+
+/** Shows a picture that has the colours of the screen already. */
+function screen(map: THREE.Texture): THREE.Material {
+  const material = new THREE.MeshBasicMaterial({ map, toneMapped: false });
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <colorspace_fragment>', '');
   };
-  return glass;
+  return material;
+}
+
+/** A canvas for one of the screens in the car. */
+function display(wide: number, high: number): ReturnType<typeof drawing> {
+  const [context, texture] = drawing(wide, high);
+  texture.colorSpace = THREE.NoColorSpace;
+  return [context, texture];
 }
 
 /** The speed limit in the streets of the crossings, as the car reads it from the signs, in km/h. */
@@ -98,34 +115,36 @@ const mapPoints = 480;
 
 export class Cockpit {
   readonly object = new THREE.Group();
-  /** What the mirror over the windscreen shows, which the mirror on the door shows too. */
-  readonly back = new THREE.WebGLRenderTarget(512, 124, {
-    samples: 2,
-    type: THREE.HalfFloatType,
-  });
-  private readonly gauge = drawing(...gaugeSize);
-  private readonly map = drawing(...mapSize);
+  private readonly back = behindTheCar();
+  /** The glass of the mirror over the windscreen, and of those on the doors. */
+  readonly mirrors = screen(this.back.texture);
+  private readonly gauge = display(...gaugeSize);
+  private readonly map = display(...mapSize);
   private readonly wheel: THREE.Object3D;
   private readonly hands: readonly THREE.Object3D[];
   private readonly eye = new THREE.PerspectiveCamera(17, 512 / 124, 0.3, 1500);
   private readonly behind = new THREE.Vector3();
+  /** Whether a mirror has been in the picture since the last time that it was drawn. */
+  private looked = true;
   private roads: HTMLCanvasElement | null = null;
   /** What the gauge shows, and where the car is on the map, so that they are drawn only when they change. */
   private shown = '';
   private here = '';
 
   constructor(model: Model<CabinMeta>) {
-    this.back.texture.colorSpace = THREE.LinearSRGBColorSpace;
     this.eye.up.set(0, 0, 1);
-    const screens: Readonly<Record<string, THREE.Texture>> = {
-      map: this.map[1],
-      gauge: this.gauge[1],
-      rearview: this.back.texture,
+    this.mirrors.onBeforeRender = () => {
+      this.looked = true;
+    };
+    const screens: Readonly<Record<string, THREE.Material>> = {
+      map: screen(this.map[1]),
+      gauge: screen(this.gauge[1]),
+      rearview: this.mirrors,
     };
     const [still, wheel, left, right] = [new Pile(), new Pile(), new Pile(), new Pile()];
     for (const { geometry, material, turn, hand } of model.parts) {
-      const picture = screens[material];
-      if (picture === undefined) {
+      const shown = screens[material];
+      if (shown === undefined) {
         const held = hand === 1 ? left : right;
         const pile = turn === undefined ? (hand === undefined ? still : held) : wheel;
         pile.add(geometry, cloths[material]!);
@@ -135,8 +154,7 @@ export class Cockpit {
       const mirrors = material === 'rearview';
       const corners = mirrors ? [1, 0, 0, 0, 0, 1, 1, 1] : [0, 0, 1, 0, 1, 1, 0, 1];
       geometry.setAttribute('uv', new THREE.Float32BufferAttribute(corners, 2));
-      const screen = new THREE.MeshBasicMaterial({ map: picture, toneMapped: mirrors });
-      this.object.add(new THREE.Mesh(geometry, screen));
+      this.object.add(new THREE.Mesh(geometry, shown));
     }
     const cabin = cabinMaterial();
     const column = new THREE.Group();
@@ -281,18 +299,21 @@ export class Cockpit {
     texture.needsUpdate = true;
   }
 
-  /** Draws what is behind the car. The car itself is not in the mirror, but its shadow is. */
+  /**
+   * Draws what is behind the car, unless no mirror is in the picture, as when
+   * one looks straight ahead on a phone. The car itself is not in the mirror,
+   * but its shadow is.
+   */
   mirror(renderer: THREE.WebGLRenderer, scene: THREE.Scene, { object, body }: Vehicle): void {
+    if (!this.looked) return;
+    this.looked = false;
     object.updateWorldMatrix(true, false);
     object.localToWorld(this.eye.position.set(-1.9, 0, 1.32));
     this.eye.lookAt(object.localToWorld(this.behind.set(-12, 0, 1)));
-    const tone = renderer.toneMapping;
     body.visible = false;
-    renderer.toneMapping = THREE.NoToneMapping;
     renderer.setRenderTarget(this.back);
     renderer.render(scene, this.eye);
     renderer.setRenderTarget(null);
-    renderer.toneMapping = tone;
     body.visible = true;
   }
 }

@@ -24,7 +24,7 @@ import * as THREE from 'three';
 import type { View } from '../view';
 import { Actors, blinks, type Actor } from './actors';
 import { Camera } from './camera';
-import { Cockpit, doorMirror } from './cockpit';
+import { Cockpit } from './cockpit';
 import { Labels, anchorOf, type Bar, type Label, type LabelWords } from './labels';
 import { hang } from './lamps';
 import { loadTypeface } from './files';
@@ -221,7 +221,7 @@ export class Stage {
     const [{ models, seams }] = await Promise.all([loadModels(), loadTypeface()]);
     setSeams(seams);
     const cockpit = new Cockpit(models.cockpit);
-    const actors = new Actors(models, doorMirror(cockpit.back.texture));
+    const actors = new Actors(models, cockpit.mirrors);
     const scene = new THREE.Scene();
     const daylight = new Daylight(renderer, scene, 2048);
     return new Stage({
@@ -373,11 +373,6 @@ export class Stage {
     const seen = hidden.map(({ visible }) => visible);
     for (const object of hidden) object.visible = true;
     await renderer.compileAsync(scene, camera.lens);
-    // The mirror is a picture of another kind, with drawings of its own.
-    renderer.setRenderTarget(cockpit.back);
-    const mirror = renderer.compileAsync(scene, camera.lens);
-    renderer.setRenderTarget(null);
-    await mirror;
     hidden.forEach((object, index) => {
       object.visible = seen[index]!;
     });

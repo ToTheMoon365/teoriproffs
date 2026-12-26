@@ -52,6 +52,24 @@ const white: Look = { colour: '#f0eee4', rough: 0.4, bare: true };
 type Axle = VehicleMeta['wheels'][number];
 const turned = (y: number): number => (y < 0 ? Math.PI : 0);
 
+/**
+ * The glass of the mirror on the left door, 1, or on the right one, -1. It shows
+ * an edge of the picture of what is behind the car. Each is a shape of its own,
+ * so that three knows when it is out of sight.
+ */
+function doorMirror(both: THREE.BufferGeometry, way: number): THREE.BufferGeometry {
+  const at = both.getAttribute('position');
+  const points = Array.from(both.getIndex()!.array).filter((point) => at.getY(point) * way > 0);
+  const shape = new THREE.BufferGeometry().setFromPoints(
+    points.map((point) => new THREE.Vector3().fromBufferAttribute(at, point)),
+  );
+  const spots = points.flatMap((point) => [
+    0.5 + way * (0.44 - ((at.getY(point) * way - 0.9) / 0.22) * 0.36),
+    0.12 + ((at.getZ(point) - 1) / 0.14) * 0.8,
+  ]);
+  return shape.setAttribute('uv', new THREE.Float32BufferAttribute(spots, 2));
+}
+
 /** The wheels of a kind, all drawn at once. */
 interface Wheels {
   readonly mesh: THREE.InstancedMesh;
@@ -118,8 +136,9 @@ export class Vehicle {
         pane.renderOrder = 5;
         if (material === 'glass') this.outside.push(pane);
       } else if (material === 'board' && board) single(part, board);
-      else if (material === 'mirror' && mirrors) single(part, mirrors);
-      else if (material === 'caster') shadow.push(geometry);
+      else if (material === 'mirror' && mirrors) {
+        this.near.add(...[1, -1].map((way) => new THREE.Mesh(doorMirror(geometry, way), mirrors)));
+      } else if (material === 'caster') shadow.push(geometry);
       else {
         const pile = mirrors && outer.has(material) ? cabin : body;
         pile.add(geometry, Vehicle.lookOf(part, parts));
