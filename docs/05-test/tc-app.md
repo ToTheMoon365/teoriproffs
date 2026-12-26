@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.96
+version: 1.97
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 296 test cases: 45 unit, 134 component, 9 integration, 95 system, 6 review, 7 analysis.
+This file has 299 test cases: 45 unit, 137 component, 9 integration, 95 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -3572,7 +3572,7 @@ status: draft
 
 ### TC-APP-293 Situation in a list
 
-Open the sample situation with a screen reader on, and then with reduced motion. Give a wrong order in the list, and then the right one. Expected: the list names each road user with where it comes from and where it goes, a press gives and takes its number, the picture is hidden from the screen reader, the reason is announced, and with reduced motion the scene gets still pictures only.
+Open the sample situation with a screen reader on, and then with reduced motion. Give a wrong order in the list, and then the right one. Expected: the list names each road user with where it comes from, the sign of that road and where it goes, a press gives and takes its number, the picture is hidden from the screen reader, the reason is announced, and with reduced motion the scene gets still pictures only.
 
 ```test
 id: TC-APP-293
@@ -3638,6 +3638,18 @@ Press the door Simulator on Home with a content release that has a situation, an
 id: TC-APP-298
 title: Door of the simulator
 verifies: SWR-APP-378
+level: component
+status: draft
+```
+
+### TC-APP-299 Signs of the road users
+
+Open a situation on a crossing with signs, give two of the road users their number, and answer it to the end. Then open one on a crossing without signs. Expected: each road user has the sign of the road that it comes from, and the place of its number beside it is empty until the number comes, from every view, at the edge of the picture and in the list. While they drive, the numbers go with them without the signs, and the signs come back with the reasons. On the crossing without signs nobody has a sign, and the place of the number stands alone.
+
+```test
+id: TC-APP-299
+title: Signs of the road users
+verifies: SWR-APP-379
 level: component
 status: draft
 ```
@@ -3743,3 +3755,4 @@ status: draft
 | 1.94 | 2026-12-25 | Change request for D-208: TC-APP-284 tests what the first row of the settings says, and TC-APP-285 the app of a tester without a connection. TC-APP-259 has the new name of the row (SWR-APP-348, SWR-APP-349). |
 | 1.95 | 2026-12-25 | TC-APP-262 to TC-APP-285 are passed: their automated tests pass, and the whole way was walked in the emulator in Swedish at 393 × 852 dp. TC-APP-264 also has a day whose goal is reached, TC-APP-274 also changes the address of the tester, TC-APP-277 names the mark of each end, and TC-APP-281 shares the facts. The tests of the test server, which 1.80 names, lie in `apps/learner/src/tester/testServer.test.ts` now. Other screens and text sizes are tested with WP-165 (WP-076 to WP-079, WP-166, WP-167). |
 | 1.96 | 2026-12-26 | WP-102: section 24 with TC-APP-286 to TC-APP-298 tests the first kind of traffic situation: the rules, the playback, the order that the learner gives, the reasons, the views, the list, the light and the weather, the scene on a phone and its frame time (SWR-APP-350 to SWR-APP-378). |
+| 1.97 | 2026-12-26 | D-214: TC-APP-299 is new, for the signs of the road users, and TC-APP-293 reads them in the list (SWR-APP-379, SWR-APP-370). |

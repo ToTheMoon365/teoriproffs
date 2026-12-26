@@ -3,8 +3,8 @@ id: UXS-001
 title: UX Specification
 type: specification
 status: draft
-version: 0.71
-date: 2026-12-25
+version: 0.72
+date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -832,9 +832,9 @@ Each screen lists what it is for, what it shows, what the learner can do, its st
   - the close button at the top, and on the right the buttons of the views, from above, behind the car and the driver's seat, with "Ljus och väder" and the speaker under them. The scene of a stop has no "Ljus och väder", because the light is one of its facts;
   - a white sheet at the bottom with the question, two short rows and the buttons. Which one of the round it is stands beside the title, "2 av 5", or "En gång till" when a missed rule has come back.
 - **Vem kör först?** The learner taps the road users in the order that they may drive.
-  - "Du" stands over the learner's own car, and the learner's own sign stands large beside it. One row says what to go by, such as "Inga skyltar, och alla ska rakt fram.", and it never names the rule. Who the picture does not show has a name at its edge, on the side where they are. A tap there gives the number too, and from the seat the head turns there for a moment. From the seat, "Du" stands on the wheel (SYS-275).
+  - A white label stands over each road user, with the official sign of the road that it comes from and the place of its number beside it. The place is an empty ring until the number comes, and "Du" for the learner. On a road without a sign the ring or "Du" stands alone (D-214). One row says what to go by, such as "Inga skyltar, och alla ska rakt fram.", and it never names the rule. Who the picture does not show has a name and the sign at its edge, on the side where they are. A tap there gives the number too, and from the seat the head turns there for a moment. From the seat, the learner's own label stands on the wheel (SYS-275).
   - A tap on a number takes it back. "Kör" is grey until everyone has one.
-  - After a mistake everyone drives as the learner said, and the scene stops just before two would touch. A red ring shows where, a blue way belongs to the one who drives first with two words over them, such as "Från höger", "Mötande" or "Huvudled", and a yellow line shows where the other one waits, "Här väntar du". "Se rätt ordning" plays it right, with the numbers in green, and then one reason for each road user stands under "Rätt ordning".
+  - After a mistake everyone drives as the learner said, and the scene stops just before two would touch. A red ring shows where, a blue way belongs to the one who drives first with two words over them, such as "Från höger", "Mötande" or "Huvudled", and a yellow line shows where the other one waits, "Här väntar du". When the signs decide it, each one's sign stands beside its words. "Se rätt ordning" plays it right, with the numbers in green and without the signs, and then one reason for each road user stands under "Rätt ordning".
   - After a right answer the same reasons stand under "Rätt". When two may drive at the same time, a row says so.
 - **Vad gör du?** The learner drives, with a teacher in the seat beside (D-212).
   - The wide button "Håll in för att köra" drives while it is held, and the car brakes when it is let go. Two arrows are the turn signals. The car follows its lane by itself. Time stands still until the learner drives off.
@@ -1220,3 +1220,4 @@ Practical notes:
 | 0.69 | 2026-12-26 | WP-102 (#253): section 6 says that S34 is drawn again for the flow of the simulator (D-209) and its two ways to a scene of one's own (D-210). The new design is in mockups/13-simulator and waits for the PO, and the description of the page follows its approval. |
 | 0.70 | 2026-12-26 | D-211: the PO approved the design of S34, and section 7 describes the page with its window into the world, the two ways to a scene of one's own, the kinds of situation and Fråga simulatorn. D-212: the learner drives with a teacher in S36, whose design comes next (WP-102). |
 | 0.71 | 2026-12-26 | D-213: the PO approved the design of the situations of the simulator. Section 7 describes S36 with its three kinds, the round, the scene that explains and the list, and S44 after a round of the simulator (WP-102). |
+| 0.72 | 2026-12-26 | D-214: in "Vem kör först?" of S36 a label over each road user has the sign of its road and the place of its number (WP-102). |

@@ -337,7 +337,14 @@ function draw(dt) {
 }
 /** What one sees of the rule in the scene, by who had to wait and why. */
 const SAYS = { right: 'Från höger', left: 'Mötande', give: 'Huvudled', stop: 'Huvudled' };
-/** What stands over the scene: a mark, the numbers of the order, which car is the learner's, and its sign. */
+/** What the signs that say who drives first are called. */
+const NAMED = { 'b1-1': 'Väjningsplikt', 'b2-1': 'Stopplikt', 'b4-1': 'Huvudled' };
+/** The official picture of the sign on the road that someone comes from, or nothing where there is none. */
+const signOf = (id) => {
+  const sign = sc.plan.signs?.[sc.by[id].from];
+  return sign ? `<img src="signs/sign-${sign}.svg" alt="${NAMED[sign]}">` : '';
+};
+/** What stands over the scene: a mark, and for each one the sign of its road with its number or whose it is. */
 function labels() {
   if (S.mark) return [{ id: S.mark, kind: 'mark', html: '!' }];
   if (S.mode === 'stopWait') return [{ id: 'ball', kind: 'say', html: `${S.what.gap} m` }];
@@ -345,42 +352,41 @@ function labels() {
     return [{ id: 'kid', kind: 'say', html: 'Barnet' }];
   if (sc.kind !== 'order' || !['order', 'orderRun', 'judged'].includes(S.mode)) return [];
   if (S.bad && S.mode === 'judged') {
-    const { a, b, rule } = S.bad;
+    const { a, b, rule } = S.bad,
+      // The signs say why only when they decide it.
+      signs = rule === 'give' || rule === 'stop';
     return [
-      { id: b, kind: 'say', html: b === 'you' ? 'Du' : SAYS[rule] },
+      {
+        id: b,
+        kind: `say${signs ? ' signed' : ''}`,
+        html: (signs ? signOf(b) : '') + (b === 'you' ? 'Du' : SAYS[rule]),
+      },
       {
         ...A.by[a].u.way.at(70 - sc.plan.line),
         z: 0,
-        kind: 'say waits',
+        kind: `say waits${signs ? ' signed' : ''}`,
         on: '-50%, 0',
-        html: a === 'you' ? 'Här väntar du' : 'Väntar här',
+        html: (signs ? signOf(a) : '') + (a === 'you' ? 'Här väntar du' : 'Väntar här'),
       },
     ];
   }
-  const sign = sc.plan.signs.S,
-    list = S.picked.map((id, i) => ({
-      id,
-      kind: S.solved ? 'good' : '',
-      html: i + 1,
-      asked: true,
-    }));
-  // Who has no number yet is only named at the edge, when the picture does not show it.
-  if (S.mode === 'order')
-    for (const id of sc.order.filter((q) => !S.picked.includes(q)))
-      list.push({ id, kind: 'say', html: id === 'you' ? 'Du' : '', asked: true });
-  if (sign && S.mode !== 'orderRun' && cam.view !== 'seat') {
-    const [x, y] = sc.plan.post('S').at;
-    // Beside the car, so that its number has room.
-    list.push({
-      x,
-      y,
-      z: 3,
-      kind: 'sign',
-      lean: 0.22,
-      html: `<img src="signs/sign-${sign}.svg" alt="">`,
-    });
-  }
-  return list;
+  // While they drive only the numbers go with them, because a sign belongs to the road.
+  const plates = S.mode !== 'orderRun';
+  return sc.order.flatMap((id) => {
+    const i = S.picked.indexOf(id) + 1,
+      sign = plates ? signOf(id) : '',
+      good = S.solved ? ' good' : '';
+    if (sign) {
+      // The place of the number stands empty until it comes, so that nothing moves.
+      const what = i ? `<i>${i}</i>` : id === 'you' ? '<em>Du</em>' : '<u></u>';
+      return { id, kind: `plate${good}`, html: sign + what, asked: true };
+    }
+    if (i) return { id, kind: good.trim(), html: i, asked: true };
+    if (S.mode !== 'order') return [];
+    return id === 'you'
+      ? { id, kind: 'say', html: 'Du', asked: true }
+      : { id, kind: 'free', html: '<u></u>', asked: true };
+  });
 }
 /** How high what stands over someone is. */
 const TOPS = { truck: 3.4, bus: 3.3, ball: 0.5, walk: 1.5 };
@@ -404,11 +410,12 @@ function anchor(v, { id, x, y, z, kind }) {
     top,
   );
 }
-/** A label at the edge of the picture: which way to look, who stands there, and its number when it has one. */
+/** A label at the edge of the picture: which way to look, who stands there, its sign, and its number when it has one. */
 const beside = (side, id, i) => {
   const parts = [
     `<svg viewBox="0 0 8 14" width="7" height="12" aria-hidden="true"><path d="${side === 'left' ? 'M7 1 1 7l6 6' : 'm1 1 6 6-6 6'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     i ? `<i>${i}</i>` : '',
+    signOf(id),
     big(A.by[id].u),
   ];
   return (side === 'left' ? parts : parts.reverse()).join('');
@@ -436,7 +443,7 @@ function pins() {
       named = out && id !== 'you' && S.mode !== 'orderRun';
     if (named) {
       html = beside(side, id, S.picked.indexOf(id) + 1);
-      kind = `beside ${side}${S.solved ? ' good' : ''}`;
+      kind = `beside ${side}${signOf(id) ? ' high' : ''}${S.solved ? ' good' : ''}`;
       on = side === 'left' ? '0, -50%' : '-100%, -50%';
     }
     const words = `${kind}|${html}`,
@@ -454,7 +461,7 @@ function pins() {
       y_ = ((1 - v.y) / 2) * H;
     if (named) {
       x_ = side === 'left' ? 8 : W - 8;
-      y_ = BAR[1] - 14 + 42 * count[side]++;
+      y_ = BAR[1] - 14 + 48 * count[side]++;
     } else {
       // The buttons of the views stand at the right, so a label beside them stays clear of them.
       const over = 2 * b.wide * lean,
@@ -661,7 +668,7 @@ function question() {
   tell({
     title: sc.title,
     text: [sc.facts, 'Tryck i den ordning de får köra.'],
-    more: S.list ? listed(Object.values(sc.by), S.picked, heads, big) : '',
+    more: S.list ? listed(Object.values(sc.by), S.picked, heads, big, (u) => signOf(u.id)) : '',
     buttons: [['Kör', 'drive', 0, S.picked.length < sc.order.length]],
   });
 }

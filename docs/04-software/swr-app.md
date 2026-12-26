@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.98
+version: 1.99
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 378 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172 and SWR-APP-195 are deprecated. Of the 373 in force, 332 are for the pilot, 37 for the launch and 4 for later.
+This file has 379 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172 and SWR-APP-195 are deprecated. Of the 374 in force, 333 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -6297,7 +6297,7 @@ rationale: The app shows where every rule comes from, as for the questions (SYS-
 
 ### SWR-APP-370 List of the road users
 
-When a screen reader is on or the device asks for reduced motion, the app shall list the road users of a right-of-way situation, each with its name, where it comes from and where it goes, and the learner shall give the order in the list.
+When a screen reader is on or the device asks for reduced motion, the app shall list the road users of a right-of-way situation, each with its name, where it comes from, the sign of that road and where it goes, and the learner shall give the order in the list.
 
 ```req
 id: SWR-APP-370
@@ -6450,6 +6450,23 @@ verification: test
 rationale: The content decides, so a release without situations never opens an empty part.
 ```
 
+### SWR-APP-379 Sign of each road user
+
+In a right-of-way situation, the app shall show the official sign of the road that a road user comes from beside the number of that road user, while the learner gives the order and when the right order is explained.
+
+```req
+id: SWR-APP-379
+title: Sign of each road user
+type: functional
+status: draft
+priority: must
+phase: pilot
+parents: SYS-181, SYS-275
+sources: D-214
+verification: test
+rationale: A house, a tree or a truck can hide a sign in the scene, and the learner needs every sign to decide.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -6553,3 +6570,4 @@ rationale: The content decides, so a release without situations never opens an e
 | 1.96 | 2026-12-25 | Change request for D-208: SWR-APP-348 says in the first row of the settings whether the learner has the free version or access, and SWR-APP-349 lets a tester put the app without a connection (WP-076, WP-166). |
 | 1.97 | 2026-12-25 | SWR-APP-157 and SWR-APP-316 to SWR-APP-349 are verified, because the automated tests of TC-APP-262 to TC-APP-285 pass (WP-076 to WP-079, WP-166, WP-167). Four statements say what the app does: SWR-APP-187 plans the exam simulation that the level asks for whatever its minutes, SWR-APP-324 counts the answers that the app uploads, SWR-APP-334 lets the settings of a tester follow the account to a new address, and SWR-APP-345 hands the facts to the phone's own sheet in place of the clipboard. |
 | 1.98 | 2026-12-26 | WP-102, D-209, D-210, D-213: section 24 is new. SWR-APP-350 to SWR-APP-378 describe a traffic situation in the app, with who drives first as the first kind: the scene and its views, the order that the learner gives, what it leads to, the reasons with their provisions, the list for a screen reader and reduced motion, and the pace on every phone. |
+| 1.99 | 2026-12-26 | D-214: SWR-APP-379 shows the sign of everyone's road beside the number, and the list of SWR-APP-370 has the signs too (WP-102). |
