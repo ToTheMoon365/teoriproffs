@@ -32,6 +32,8 @@ export interface ExerciseGroup {
   exercise: Place['exercises'][number];
   /** Its situations, the easiest first. */
   situations: readonly StoredSituation[];
+  /** The one whose picture stands for it. */
+  face: StoredSituation;
   /** Whether the learner may play one of them (SWR-APP-401). */
   open: boolean;
   /** How many of them are in each state (SWR-APP-392). */
@@ -45,6 +47,8 @@ export interface PlaceGroup {
   exercises: readonly ExerciseGroup[];
   /** The situations of all its exercises. */
   situations: readonly StoredSituation[];
+  /** The one whose picture stands for it. */
+  face: StoredSituation;
   counts: Readonly<Record<SituationState, number>>;
 }
 
@@ -59,6 +63,12 @@ export interface SituationFacts {
   coming: readonly Place[];
   answers: readonly SituationAnswer[];
   records: ReadonlyMap<string, SituationRecord>;
+}
+
+/** The first situation with the most road users, whose picture says most of a place or an exercise. */
+function faceOf(situations: readonly StoredSituation[]): StoredSituation | undefined {
+  const most = Math.max(...situations.map(({ roadUsers }) => roadUsers.length));
+  return situations.find(({ roadUsers }) => roadUsers.length === most);
 }
 
 /** Reads the situations of the package on the device, and what the learner has solved. */
@@ -77,14 +87,17 @@ export function readSituationFacts(
         : [];
   const answers = situationAnswers(db, release.package);
   const records = situationRecords(answers);
-  const groups = simulatorPlaces.map((place): PlaceGroup => {
+  const coming: Place[] = [];
+  const places = simulatorPlaces.flatMap((place): PlaceGroup[] => {
     const exercises = place.exercises.flatMap((exercise): ExerciseGroup[] => {
       const situations = all.filter((situation) => situation.exercise === exercise.id);
-      if (situations.length === 0) return [];
+      const face = faceOf(situations);
+      if (face === undefined) return [];
       return [
         {
           exercise,
           situations,
+          face,
           open: situations.some((situation) => open.includes(situation)),
           counts: situationCounts(situations, records),
           state: exerciseState(situations, records),
@@ -92,13 +105,18 @@ export function readSituationFacts(
       ];
     });
     const situations = exercises.flatMap((group) => group.situations);
-    return { place, exercises, situations, counts: situationCounts(situations, records) };
+    const face = faceOf(situations);
+    if (face === undefined) {
+      coming.push(place);
+      return [];
+    }
+    return [{ place, exercises, situations, face, counts: situationCounts(situations, records) }];
   });
   return {
     all,
     open,
-    places: groups.filter(({ situations }) => situations.length > 0),
-    coming: groups.filter(({ situations }) => situations.length === 0).map(({ place }) => place),
+    places,
+    coming,
     answers,
     records,
   };

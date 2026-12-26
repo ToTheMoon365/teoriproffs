@@ -10,6 +10,7 @@ import {
   type InstalledRelease,
 } from '@teoriproffs/local-store';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { Fragment, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -47,8 +48,8 @@ import { stateSymbols } from './situationTally';
 
 const look = partColours.sim;
 
-/** How the page comes over the milk white that the scene leaves behind, in milliseconds. */
-const comes = 240;
+/** How the page comes over the last scene, in milliseconds. */
+export const endComes = 280;
 
 interface EndOfRoundProps {
   release: InstalledRelease;
@@ -114,79 +115,82 @@ export function EndOfRound({ release, roundId, more, onDone, onGoOn, onPlan }: E
     end.gained > 0 ? t('simulator.end.gained', { number: end.gained }) : t('simulator.end.solved');
 
   return (
-    <View style={[styles.screen, { direction }]} testID="situations-end">
-      <Animated.View entering={FadeIn.duration(comes)} style={styles.screen}>
-        <BookBar kind="close" onPress={onDone} scrolled={false}>
-          <PartTag label={t('home.parts.sim')} pill={look.pill} ink={look.ink} />
-        </BookBar>
-        <ScrollView
-          contentContainerStyle={{
-            paddingHorizontal: pageMargin * fit,
-            paddingTop: 14 * fit,
-            paddingBottom: spacing.l * fit,
-          }}
+    <Animated.View
+      entering={FadeIn.duration(endComes)}
+      style={[StyleSheet.absoluteFill, styles.screen, { direction }]}
+      testID="situations-end"
+    >
+      <StatusBar style="dark" />
+      <BookBar kind="close" onPress={onDone} scrolled={false}>
+        <PartTag label={t('home.parts.sim')} pill={look.pill} ink={look.ink} />
+      </BookBar>
+      <ScrollView
+        contentContainerStyle={{
+          paddingHorizontal: pageMargin * fit,
+          paddingTop: 14 * fit,
+          paddingBottom: spacing.l * fit,
+        }}
+      >
+        <AppText accessibilityRole="header" style={styles.title}>
+          {t('signs.end.title')}
+        </AppText>
+        <AppText
+          style={[styles.subtitle, { marginTop: spacing.xs * fit }]}
+          testID="situations-end-sub"
         >
-          <AppText accessibilityRole="header" style={styles.title}>
-            {t('signs.end.title')}
-          </AppText>
-          <AppText
-            style={[styles.subtitle, { marginTop: spacing.xs * fit }]}
-            testID="situations-end-sub"
-          >
-            {t('simulator.end.subtitle', {
-              situations: t('simulator.count', { count: end.met }),
-              minutes: t('practice.sessionEnd.minutes', { count: minutes }),
-            })}
-          </AppText>
-          <HeroCard
-            label={t('signs.end.firstTry')}
-            title={figure}
-            art={<PartDrawing part="sim" size={56 * fit} />}
-            meter={<ProgressMeter share={end.solved / end.total} testID="situations-end-solved" />}
-            figure={t('practice.page.ofCount', { done: end.solved, total: end.total })}
-            figureColour={end.solved === end.total ? meaningColours.good.ink : colours.text}
-            line={line}
-            spoken={`${t('signs.end.firstTry')}: ${figure}. ${t('simulator.page.solvedSpoken', { solved: end.solved, total: end.total })} ${line}`}
-            look={look}
-            testID="situations-end-card"
-          />
-          <WhiteCard title={t('simulator.end.practised')} testID="practised">
-            {end.exercises.map((practised, index) => (
-              <Fragment key={practised.exercise.id}>
-                {index === 0 ? null : <Hairline />}
-                <PractisedRow practised={practised} lesson={lessons.get(practised.situation.id)} />
-              </Fragment>
-            ))}
-          </WhiteCard>
-          {planToday === undefined ? null : (
-            <WhiteCard>
-              <CardRow
-                ink={look.ink}
-                art={
-                  <View style={[styles.art, { borderRadius: 12 * fit }]}>
-                    <PartDrawing part="plan" size={44 * fit} share={planToday.today?.share ?? 0} />
-                  </View>
-                }
-                name={t('home.parts.plan')}
-                line={planToday.line}
-                onPress={onPlan}
-                testID="situations-end-plan"
-              />
-            </WhiteCard>
-          )}
-        </ScrollView>
-        <BookFooter
-          label={t('practice.sessionEnd.done')}
-          onPress={onDone}
-          link={{
-            label: more === undefined ? t('signs.end.again') : t('signs.end.more', { count: more }),
-            onPress: onGoOn,
-            testID: 'situations-go-on',
-          }}
-          testID="situations-done"
+          {t('simulator.end.subtitle', {
+            situations: t('simulator.count', { count: end.met }),
+            minutes: t('practice.sessionEnd.minutes', { count: minutes }),
+          })}
+        </AppText>
+        <HeroCard
+          label={t('signs.end.firstTry')}
+          title={figure}
+          art={<PartDrawing part="sim" size={56 * fit} />}
+          meter={<ProgressMeter share={end.solved / end.total} testID="situations-end-solved" />}
+          figure={t('practice.page.ofCount', { done: end.solved, total: end.total })}
+          figureColour={end.solved === end.total ? meaningColours.good.ink : colours.text}
+          line={line}
+          spoken={`${t('signs.end.firstTry')}: ${figure}. ${t('simulator.page.solvedSpoken', { solved: end.solved, total: end.total })} ${line}`}
+          look={look}
+          testID="situations-end-card"
         />
-      </Animated.View>
-    </View>
+        <WhiteCard title={t('simulator.end.practised')} testID="practised">
+          {end.exercises.map((practised, index) => (
+            <Fragment key={practised.exercise.id}>
+              {index === 0 ? null : <Hairline />}
+              <PractisedRow practised={practised} lesson={lessons.get(practised.situation.id)} />
+            </Fragment>
+          ))}
+        </WhiteCard>
+        {planToday === undefined ? null : (
+          <WhiteCard>
+            <CardRow
+              ink={look.ink}
+              art={
+                <View style={[styles.art, { borderRadius: 12 * fit }]}>
+                  <PartDrawing part="plan" size={44 * fit} share={planToday.today?.share ?? 0} />
+                </View>
+              }
+              name={t('home.parts.plan')}
+              line={planToday.line}
+              onPress={onPlan}
+              testID="situations-end-plan"
+            />
+          </WhiteCard>
+        )}
+      </ScrollView>
+      <BookFooter
+        label={t('practice.sessionEnd.done')}
+        onPress={onDone}
+        link={{
+          label: more === undefined ? t('signs.end.again') : t('signs.end.more', { count: more }),
+          onPress: onGoOn,
+          testID: 'situations-go-on',
+        }}
+        testID="situations-done"
+      />
+    </Animated.View>
   );
 }
 
@@ -246,7 +250,6 @@ function PractisedRow({
 
 const styles = StyleSheet.create({
   screen: {
-    flex: 1,
     backgroundColor: colours.background,
   },
   title: {

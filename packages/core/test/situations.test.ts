@@ -124,11 +124,11 @@ describe('TC-APP-308 the situations of a round (SWR-APP-394, SWR-APP-395)', () =
   it('repeats at most two solved ones while there are new ones, and more when there are none', () => {
     const solved = (ids: string[]) => ids.map((id, index) => answer(id, true, 'r1', index));
     const four = solved(['signs-1', 'signs-2', 'left-1', 'right-1']);
-    // Two days later all four are due.
+    // Two days later all four are due. The round begins with a new one all the same.
     expect(roundAfter(four, 2 * dayMs)).toEqual([
+      'signs-3',
       'signs-1',
       'signs-2',
-      'signs-3',
       'left-2',
       'right-2',
     ]);
@@ -143,11 +143,26 @@ describe('TC-APP-308 the situations of a round (SWR-APP-394, SWR-APP-395)', () =
     // With one new one left, the due ones fill the round.
     const most = solved(idsOf(situations).filter((id) => id !== 'left-3'));
     expect(roundAfter(most, 2 * dayMs)).toEqual([
+      'left-3',
       'signs-1',
       'signs-2',
       'signs-3',
       'signs-4',
-      'left-3',
+    ]);
+  });
+
+  it('puts a missed one before the new one, and the new one before the solved ones', () => {
+    const answers = [
+      answer('signs-1', true, 'r1'),
+      answer('left-1', false, 'r1', 1),
+      answer('right-1', true, 'r1', 2),
+    ];
+    expect(roundAfter(answers, 2 * dayMs)).toEqual([
+      'left-1',
+      'signs-2',
+      'signs-1',
+      'right-1',
+      'left-2',
     ]);
   });
 

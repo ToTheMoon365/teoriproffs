@@ -125,6 +125,21 @@ describe('the page of the simulator (S34)', () => {
     ).toBeTruthy();
   });
 
+  it('TC-APP-305 begins with the situation on the card, as its picture shows it', async () => {
+    // Two days later both are due, and come later in the round with others in them.
+    answered(1, true, 48);
+    answered(3, true, 48);
+    await open('/simulator');
+    expect(card().getByText('Nästa situation')).toBeOnTheScreen();
+    expect(
+      screen.getByTestId(`next-situation-${idOf(2)}`, { includeHiddenElements: true }),
+    ).toBeTruthy();
+    await press('Börja');
+    await wait(600);
+    const { place: stands, roadUsers } = testRelease.situations[1] ?? {};
+    expect(told().scene).toMatchObject({ place: stands, roadUsers });
+  });
+
   it('TC-APP-305 says when every situation is solved, and still practises', async () => {
     for (let number = 1; number <= 9; number += 1) answered(number);
     await open('/simulator');
@@ -170,6 +185,12 @@ describe('the page of a place (S53)', () => {
     await press('Öva testplats 1');
     await wait(600);
     expect(place()).toHaveTextContent('1 av 5');
+  });
+
+  it('TC-APP-306 counts one of a kind in the singular', async () => {
+    answered(4);
+    await open('/simulator/place?id=test-place-2');
+    expect(screen.getByTestId('place-tally')).toHaveTextContent('1 klarad0 öva igen1 ny');
   });
 
   it('TC-APP-306 says so when the package has no such place', async () => {
@@ -269,7 +290,12 @@ describe('the end of a round (S44)', () => {
     await goOn();
     await answer();
     await press('Se resultatet');
-    await wait(600);
+    // The end comes over the last scene, which goes once it is covered.
+    await wait(400);
+    title('Omgången är klar');
+    expect(screen.getByTestId('situation')).toBeOnTheScreen();
+    await wait(400);
+    expect(screen.queryByTestId('situation')).toBeNull();
 
     title('Omgången är klar');
     expect(screen.getByTestId('situations-end-sub')).toHaveTextContent('2 situationer på 1 minut.');

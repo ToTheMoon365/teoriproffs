@@ -90,13 +90,21 @@ const answers =
 interface SituationPlayerProps {
   round: SituationRound;
   provisions: readonly Provision[];
+  /** Whether the end of the round comes over the scene, which stands still meanwhile. */
+  ended: boolean;
   /** The learner leaves before any answer. */
   onClose: () => void;
-  /** The round has an end to show, and the scene has gone. */
+  /** The round has an end to show, and the sheet has gone down. */
   onEnd: () => void;
 }
 
-export function SituationPlayer({ round, provisions, onClose, onEnd }: SituationPlayerProps) {
+export function SituationPlayer({
+  round,
+  provisions,
+  ended,
+  onClose,
+  onEnd,
+}: SituationPlayerProps) {
   const { t } = useTranslation();
   const { language, direction } = useLanguage();
   const fit = useFit();
@@ -147,7 +155,7 @@ export function SituationPlayer({ round, provisions, onClose, onEnd }: Situation
 
   const withList = list || scene.lost;
   const stepUp = phase !== 'drive' && !airOpen && leaving === undefined;
-  const built = scene.stands && leaving === undefined;
+  const built = scene.stands && leaving !== 'next';
   const panel = airOpen ? heights.air : stepUp ? heights.step : undefined;
   const covered = panel === undefined ? 0 : Math.max(0, panel - panelCorner * fit);
   const top = insets.top + 12 * fit;
@@ -227,7 +235,7 @@ export function SituationPlayer({ round, provisions, onClose, onEnd }: Situation
     }
   }
 
-  /** Lets the sheet go down and the lines come over the scene, and does the rest behind them. */
+  /** Lets the sheet go down, and the lines come over the scene when another one follows, and does the rest then. */
   function leaveScene(to: 'next' | 'end', then: () => void) {
     if (leaving !== undefined) return;
     voice.stop();
@@ -318,7 +326,7 @@ export function SituationPlayer({ round, provisions, onClose, onEnd }: Situation
             words={words.labels(mistake)}
             holds={airOpen}
             still={list}
-            sleeps={!focused}
+            sleeps={!focused || ended}
             sharpness={sharpness}
             onReady={answers(scene.onBuilt)}
             onPick={answers(pick)}
@@ -351,7 +359,6 @@ export function SituationPlayer({ round, provisions, onClose, onEnd }: Situation
       </View>
       <PlaceLines
         shown={!built}
-        empty={leaving === 'end'}
         size={{ width, height }}
         covered={
           heights.step === undefined ? undefined : Math.max(0, heights.step - panelCorner * fit)

@@ -6,7 +6,7 @@
 import { situationRoundSize } from '@teoriproffs/core';
 import type { InstalledRelease } from '@teoriproffs/local-store';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AccessGate } from '../access/AccessGate';
@@ -15,7 +15,7 @@ import { useOffer } from '../access/useAccess';
 import { Fit } from '../design/fit';
 import { MessageScreen } from '../design/MessageScreen';
 import { useStudyPackage } from '../practice/useStudyPackage';
-import { EndOfRound } from '../simulator/EndOfRound';
+import { EndOfRound, endComes } from '../simulator/EndOfRound';
 import { roundParams, roundScopeOf, situationsOf, type RoundScope } from '../simulator/roundScope';
 import { readSituationFacts, type SituationFacts } from '../simulator/situationFacts';
 import { SituationPlayer } from '../simulator/SituationPlayer';
@@ -73,6 +73,17 @@ function Round({
   const { situations } = situationsOf(scope, facts);
   const round = useSituationRound(release.package, facts, situations);
   const [ended, setEnded] = useState(false);
+  /** The end comes over the scene, so the screen is never empty, and then the scene goes. */
+  const [covered, setCovered] = useState(false);
+  useEffect(() => {
+    if (!ended) return;
+    const timer = setTimeout(() => {
+      setCovered(true);
+    }, endComes + 40);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [ended]);
   // The round's study time is kept as the end shows, so that the end can say its minutes.
   useStudyActivity(
     ended ? undefined : { package: release.package, activity: 'situation', id: round.roundId },
@@ -83,30 +94,33 @@ function Round({
     else router.replace('/simulator');
   }
 
-  if (!ended) {
-    return (
-      <SituationPlayer
-        round={round}
-        provisions={release.provisions}
-        onClose={leave}
-        onEnd={() => {
-          setEnded(true);
-        }}
-      />
-    );
-  }
   return (
-    <EndOfRound
-      release={release}
-      roundId={round.roundId}
-      more={situations.length > situationRoundSize ? situationRoundSize : undefined}
-      onDone={leave}
-      onGoOn={() => {
-        router.replace({ pathname: '/simulator/practice', params: roundParams(scope) });
-      }}
-      onPlan={() => {
-        router.dismissTo('/plan');
-      }}
-    />
+    <>
+      {covered ? null : (
+        <SituationPlayer
+          round={round}
+          provisions={release.provisions}
+          ended={ended}
+          onClose={leave}
+          onEnd={() => {
+            setEnded(true);
+          }}
+        />
+      )}
+      {ended ? (
+        <EndOfRound
+          release={release}
+          roundId={round.roundId}
+          more={situations.length > situationRoundSize ? situationRoundSize : undefined}
+          onDone={leave}
+          onGoOn={() => {
+            router.replace({ pathname: '/simulator/practice', params: roundParams(scope) });
+          }}
+          onPlan={() => {
+            router.dismissTo('/plan');
+          }}
+        />
+      ) : null}
+    </>
   );
 }

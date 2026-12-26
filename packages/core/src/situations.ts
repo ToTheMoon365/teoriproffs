@@ -119,8 +119,10 @@ const solvedInRound = 2;
  * at most two solved ones that are due; and then the new ones, one from each
  * exercise in turn, so that the round is not about one rule. When too few are
  * left, the solved ones that are due next fill the round, and last those that
- * the learner solved in this sitting. In the round, the ones that the learner
- * met in this sitting come after the others.
+ * the learner solved in this sitting. The first new one comes before the solved
+ * ones, because a round should begin with something new, and because only a new
+ * one looks like its picture (SWR-APP-397). In the round, the ones that the
+ * learner met in this sitting come after the others.
  *
  * `scope` is the situations that the round may take, in the order of the
  * package: every one that the learner may open, those of a place or those of an
@@ -155,7 +157,11 @@ export function nextSituations<Situation extends PracticeSituation>(
   const dueInRound = Math.max(Math.min(solvedInRound, room), room - fresh.length);
   const inOrder = [...missed, ...due.slice(0, dueInRound)].map(({ situation }) => situation);
   const toFill = [...earlier, ...solved].map(({ situation }) => situation);
-  const round = [...new Set([...inOrder, ...fresh, ...toFill])].slice(0, situationRoundSize);
+  const chosen = [...new Set([...inOrder, ...fresh, ...toFill])].slice(0, situationRoundSize);
+  const begins = chosen.filter(
+    (situation) => records.get(situation.id)?.state === 'missed' || situation === fresh[0],
+  );
+  const round = [...new Set([...begins, ...chosen])];
   return [
     ...round.filter(({ id }) => !justMet.has(id)),
     ...round.filter(({ id }) => justMet.has(id)),

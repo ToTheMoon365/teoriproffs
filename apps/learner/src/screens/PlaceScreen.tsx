@@ -141,19 +141,18 @@ function Place({ release, id }: { release: InstalledRelease; id: string }) {
 }
 
 /** How many situations of the place the learner has solved: a part of the bar for each state, and its number. */
-function PlaceCard({ group: { situations, counts } }: { group: PlaceGroup }) {
+function PlaceCard({ group: { situations, face, counts } }: { group: PlaceGroup }) {
   const { t } = useTranslation();
   const tally = useSituationTally()(counts);
   const figure = t('simulator.place.figure', {
     solved: counts.solved,
     count: situations.length,
   });
-  const [face] = situations;
   return (
     <HeroCard
       label={t('simulator.place.solved')}
       title={figure}
-      art={face === undefined ? null : <SituationPicture situation={face} style={styles.art} />}
+      art={<SituationPicture situation={face} style={styles.art} />}
       meter={<StateBar counts={tally} testID="place-bar" />}
       meterHeight={14}
       figure=""

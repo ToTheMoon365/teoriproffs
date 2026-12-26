@@ -1529,9 +1529,12 @@
       "new": "ny"
     },
     "tally": {
-      "solved": "klarade",
-      "missed": "öva igen",
-      "new": "nya"
+      "solved_one": "klarad",
+      "solved_other": "klarade",
+      "missed_one": "öva igen",
+      "missed_other": "öva igen",
+      "new_one": "ny",
+      "new_other": "nya"
     },
     "round": {
       "again": "En gång till"

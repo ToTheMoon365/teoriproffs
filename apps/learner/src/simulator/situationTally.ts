@@ -27,6 +27,6 @@ export function useSituationTally(): (
       state,
       symbol: stateSymbols[state],
       count: counts[state],
-      word: t(`simulator.tally.${state}`),
+      word: t(`simulator.tally.${state}`, { count: counts[state] }),
     }));
 }

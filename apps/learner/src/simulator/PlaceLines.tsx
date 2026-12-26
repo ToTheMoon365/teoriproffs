@@ -27,18 +27,14 @@ const goes = 480;
 
 /**
  * The lines of the roads on milk white, where the scene will stand, while it
- * is built (SWR-APP-375). The scene then comes in their place. After the last
- * situation of a round nothing comes, so the ground lies there without lines.
+ * is built (SWR-APP-375). The scene then comes in their place.
  */
 export function PlaceLines({
   shown,
-  empty = false,
   size,
   covered,
 }: {
   shown: boolean;
-  /** Whether no scene comes. */
-  empty?: boolean;
   size: { readonly width: number; readonly height: number };
   /** How much of the screen the sheet covers from below, in dp, or undefined until it is known. */
   covered: number | undefined;
@@ -58,7 +54,7 @@ export function PlaceLines({
   }, [shown, known, still, drawn]);
 
   const fading = useAnimatedStyle(() => ({ opacity: cover.get() }));
-  const lines = known && !empty ? linesOfRoads(size.width, size.height, covered / size.height) : [];
+  const lines = known ? linesOfRoads(size.width, size.height, covered / size.height) : [];
   return (
     <Animated.View
       pointerEvents="none"

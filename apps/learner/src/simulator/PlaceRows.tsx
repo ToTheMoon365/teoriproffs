@@ -87,7 +87,7 @@ function listed(names: readonly string[], and: string): string {
 }
 
 function PlaceRow({
-  place: { place, situations, counts },
+  place: { place, situations, face, counts },
   onPress,
 }: {
   place: PlaceGroup;
@@ -100,7 +100,6 @@ function PlaceRow({
   const { solved } = counts;
   const total = situations.length;
   const size = 56 * fit;
-  const [face] = situations;
   return (
     <Pressable
       accessibilityRole="button"
@@ -121,12 +120,10 @@ function PlaceRow({
       {({ pressed }) => (
         <>
           <RowGround pressed={pressed} lines />
-          {face === undefined ? null : (
-            <SituationPicture
-              situation={face}
-              style={{ width: size, height: size, borderRadius: 15 * fit }}
-            />
-          )}
+          <SituationPicture
+            situation={face}
+            style={{ width: size, height: size, borderRadius: 15 * fit }}
+          />
           <View style={styles.text}>
             <ContentText language={name.language} style={styles.name}>
               {name.text}

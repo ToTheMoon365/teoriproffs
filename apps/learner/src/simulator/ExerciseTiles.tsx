@@ -1,5 +1,5 @@
 // What one practises at a place (S53, SWR-APP-391): each exercise as a picture
-// of its first situation, with its name, how many of its situations the learner
+// of one of its situations, with its name, how many of its situations the learner
 // has solved, and the symbol of its state on the corner, as the signs of a
 // group stand on S46. One that comes with Hela vägen has a lock there instead
 // (SWR-APP-401).
@@ -63,11 +63,10 @@ function ExerciseTile({ group, onPress }: { group: ExerciseGroup; onPress: () =>
   const { t } = useTranslation();
   const { language } = useLanguage();
   const fit = useFit();
-  const { exercise, situations, open, counts, state } = group;
+  const { exercise, situations, face, open, counts, state } = group;
   const name = textIn(exercise.name, language);
   const total = situations.length;
   const count = t('simulator.count', { count: total });
-  const [face] = situations;
   const round = 20 * fit;
   return (
     <Pressable
@@ -91,16 +90,14 @@ function ExerciseTile({ group, onPress }: { group: ExerciseGroup; onPress: () =>
       ]}
       testID={`exercise-${exercise.id}`}
     >
-      {face === undefined ? null : (
-        <SituationPicture
-          situation={face}
-          style={{
-            aspectRatio: pictureShape,
-            borderTopStartRadius: round,
-            borderTopEndRadius: round,
-          }}
-        />
-      )}
+      <SituationPicture
+        situation={face}
+        style={{
+          aspectRatio: pictureShape,
+          borderTopStartRadius: round,
+          borderTopEndRadius: round,
+        }}
+      />
       <View style={{ paddingHorizontal: 14 * fit, paddingTop: 9 * fit, paddingBottom: 11 * fit }}>
         <ContentText language={name.language} style={[styles.name, !open && styles.muted]}>
           {name.text}
