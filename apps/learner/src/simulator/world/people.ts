@@ -179,6 +179,8 @@ interface Riding {
   /** Where an arm points, and how far out it is, from 0 to 1. */
   readonly signal: Turn;
   readonly out: number;
+  /** How much the bicycle leans to the left in a bend, in radians. */
+  readonly left: number;
 }
 
 export interface Cyclist {
@@ -233,7 +235,7 @@ export function cyclist(bike: Model<BikeMeta>, rider: Model<BodyMeta>): Cyclist 
   const shows = [V(-0.02, 0.86, 1.52), V(-0.02, -0.86, 1.52)] as const;
   const ground = V(-0.02, -0.3, 0.075);
   const place = new THREE.Matrix4();
-  const ride = ({ metres, stands, signal, out }: Riding): void => {
+  const ride = ({ metres, stands, signal, out, left }: Riding): void => {
     const spin = metres / 0.364;
     axles.forEach(([x], index) => {
       place.makeRotationY(spin).setPosition(x, 0, hubs);
@@ -252,7 +254,7 @@ export function cyclist(bike: Model<BikeMeta>, rider: Model<BodyMeta>): Cyclist 
     // The right foot goes to the ground.
     posture.feet[1].lerp(ground, stands);
     posture.pitch[1] = stands > 0 ? 0 : 0.05;
-    leans.rotation.x = stands * 0.07;
+    leans.rotation.x = stands * 0.07 - left;
     const bob = Math.sin(angle * 2) * 0.004 * (1 - stands);
     posture.hips.set(-0.265 + stands * 0.03, 0, 1.075 + bob - stands * 0.02);
     (['left', 'right'] as const).forEach((side, index) => {
@@ -260,6 +262,6 @@ export function cyclist(bike: Model<BikeMeta>, rider: Model<BodyMeta>): Cyclist 
     });
     body.pose(posture);
   };
-  ride({ metres: 0, stands: 1, signal: 'straight', out: 0 });
+  ride({ metres: 0, stands: 1, signal: 'straight', out: 0, left: 0 });
   return { object, ride };
 }

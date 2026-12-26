@@ -2,6 +2,7 @@
 // at once, and some way off a simpler shape is enough.
 import * as THREE from 'three';
 
+import type { Lean } from './camera';
 import type { Model, Part, VehicleMeta } from './models';
 import { Pile, casterOf, looks, manySolid, paint, solid, solidWithSeams, type Look } from './solid';
 
@@ -59,8 +60,10 @@ interface Wheels {
 
 export class Vehicle {
   readonly object = new THREE.Group();
-  /** All of it that one sees, which leaves out its shadow. */
+  /** All of it that stands on its springs. */
   readonly body = new THREE.Group();
+  /** The wheels, which stay on the road when the body leans. */
+  private readonly axles = new THREE.Group();
   private readonly near = new THREE.Group();
   private readonly simple = new THREE.Group();
   /** What is hidden from the driver's seat. */
@@ -72,7 +75,7 @@ export class Vehicle {
 
   constructor(parts: VehicleParts) {
     this.radius = parts.near.meta.radius;
-    this.object.add(this.body);
+    this.object.add(this.body, this.axles);
     this.body.add(this.near, this.simple);
     this.build(parts);
     this.simplify(parts);
@@ -141,7 +144,7 @@ export class Vehicle {
       const mesh = new THREE.InstancedMesh(pile.shape(), manySolid, axles.length);
       mesh.receiveShadow = true;
       this.wheels.push({ mesh, axles });
-      this.near.add(mesh);
+      this.axles.add(mesh);
     }
   }
 
@@ -189,9 +192,14 @@ export class Vehicle {
     }
   }
 
+  /** Leans the body on its springs: with its nose up, and with its left side up, in radians. */
+  lean({ pitch, roll }: Lean): void {
+    this.body.rotation.set(roll, -pitch, 0);
+  }
+
   /** Shows as much as one sees from so many metres away, or from the driver's seat. */
   detail(away: number, inside: boolean): void {
-    this.near.visible = inside || away < far;
+    this.near.visible = this.axles.visible = inside || away < far;
     this.simple.visible = !this.near.visible;
     for (const part of this.outside) part.visible = !inside;
   }

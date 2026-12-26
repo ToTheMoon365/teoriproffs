@@ -108,7 +108,7 @@ export function windscreen(): Windscreen {
       vertexShader:
         'attribute vec2 spot; varying vec2 q; void main() { q = spot; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `varying vec2 q; uniform float clock, much, snowy, glow; float h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
-const float T = 2.6; float since(vec2 p) { float best = 9.0; for (int i = 0; i < 2; i++) { vec2 c = p - vec2(i == 0 ? 0.50 : -0.12, -0.04); float r = length(c), a = atan(c.y, -c.x); if (r < 0.10 || r > 0.63 || a < 0.02 || a > 2.2) continue; float w = a / 2.2, up = w * 0.5, back = 1.0 - w * 0.5, f = fract(clock / T) * 2.4; float g1 = f - up, g2 = f - back; if (g1 < 0.0) g1 += 2.4; if (g2 < 0.0) g2 += 2.4; best = min(best, min(g1, g2) * T / 2.4); } return best; }
+const float T = 2.6; float since(vec2 p) { float best = 9.0; for (int i = 0; i < 2; i++) { vec2 c = p - vec2(i == 0 ? 0.50 : -0.12, -0.04); float r = length(c), a = atan(c.y, -c.x); if (r < 0.10 || r > 0.63 || a < 0.02 || a > 2.2) continue; float w = a / 2.2, up = acos(1.0 - 2.0 * min(w, 1.0)) / 6.283185, back = 1.0 - up, f = fract(clock / T) * 2.4; float g1 = f - up, g2 = f - back; if (g1 < 0.0) g1 += 2.4; if (g2 < 0.0) g2 += 2.4; best = min(best, min(g1, g2) * T / 2.4); } return best; }
 void main() { float s = since(q); vec4 c = vec4(0.0); for (int k = 0; k < 2; k++) { float z = (k == 0 ? 46.0 : 27.0) * (snowy > 0.5 ? 1.75 : 1.0); vec2 p = q * z + float(k) * 7.3, i = floor(p), f = fract(p) - 0.5; float a = h(i + 3.1), b = h(i + 9.7), e = h(i + 17.3); f -= (vec2(a, b) - 0.5) * 0.6; float r = (0.12 + 0.22 * e) * (k == 0 ? 0.9 : 1.0), d = length(f * vec2(1.0, 0.86)); float there = step(b, much * (snowy > 0.5 ? clamp(s * (k == 0 ? 0.11 : 0.045), 0.0, s > 8.0 ? 0.5 : 0.3) : clamp(s * (k == 0 ? 0.42 : 0.2), 0.0, s > 8.0 ? 0.62 : 0.7))); float m = smoothstep(r, r * 0.72, d) * there; if (snowy > 0.5) c = max(c, vec4(vec3(0.93, 0.95, 0.98) * glow, m * (0.42 + 0.3 * e))); else { float lit = smoothstep(0.1, -0.9, f.y / r), rim = smoothstep(r * 0.5, r, d); vec3 col = mix(vec3(0.10, 0.12, 0.14), vec3(0.92, 0.95, 0.98), lit) * glow; c = max(c, vec4(col, m * mix(0.26, 0.62, rim))); } } gl_FragColor = c; }`,
     }),
   );
@@ -136,9 +136,9 @@ void main() { float s = since(q); vec4 c = vec4(0.0); for (int k = 0; k < 2; k++
     snowy: u.snowy,
     glow: u.glow,
     move(t: number) {
-      const f = ((t / 2.6) % 1) * 2.4,
-        w = f < 0.5 ? f * 2 : f < 1 ? 2 - f * 2 : 0,
-        a = 2.2 * w;
+      // They turn softly at both ends, as the drops on the glass expect it.
+      const f = Math.min(((t / 2.6) % 1) * 2.4, 1),
+        a = 1.1 * (1 - Math.cos(2 * Math.PI * f));
       for (const b of blades) b.g2.rotation.x = Math.PI / 2 - a;
     },
   };

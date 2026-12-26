@@ -1,70 +1,101 @@
 // The three views of a scene, from above, from behind the car and from the
-// driver's seat, and the soft moves between them (SWR-APP-353).
-import { clamp, mix, type Pose } from '@teoriproffs/simulator';
+// driver's seat, and how the camera flies between them (SWR-APP-353).
+import { clamp, mix, smooth, type Pose } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { eyeAbove, fieldAbove, zoomFor } from '../fromAbove';
-import type { View } from '../view';
+import { views, type View } from '../view';
+import { Glide, Spring } from './springs';
 
-/** Where a camera stands, what it looks at, and how wide it sees, in degrees. */
-interface Shot {
-  readonly eye: THREE.Vector3;
-  readonly at: THREE.Vector3;
-  fov: number;
+/** How the body of a car leans on its springs, in radians: with its nose up, and with its left side up. */
+export interface Lean {
+  readonly pitch: number;
+  readonly roll: number;
 }
-const shot = (): Shot => ({ eye: new THREE.Vector3(), at: new THREE.Vector3(), fov: 45 });
 
-const ease = (part: number): number =>
-  part < 0.5 ? 4 * part * part * part : 1 - (-2 * part + 2) ** 3 / 2;
+/**
+ * Where a camera stands, what it looks at, how wide it sees in degrees, and how
+ * much its top leans to the east and to the north.
+ */
+type Shot = [
+  x: number,
+  y: number,
+  z: number,
+  atX: number,
+  atY: number,
+  atZ: number,
+  field: number,
+  east: number,
+  north: number,
+];
+const shot = (): Shot => [0, 0, 0, 0, 0, 0, 45, 0, 0];
+const shots = (): Record<View, Shot> => ({ above: shot(), behind: shot(), seat: shot() });
+
+/**
+ * The paces of a short flight, in the order of a shot. The camera first looks
+ * where it goes, and comes down before it is there. A long flight is calmer.
+ */
+const paces: Shot = [7, 7, 8, 8.5, 8.5, 8.5, 7, 7, 7];
+const calm = { from: 8, to: 34, pace: 0.76 };
 
 /** Where the eyes of the driver are in the car: ahead of its middle, to the left, and up. */
 const eyes = { ahead: -0.12, left: 0.36, high: 1.2 };
-/** How long the move from one view to another takes, in seconds. */
-const travel = 1.5;
+/** So near the seat the camera is in the car, and from so far away it sees the car from outside, in metres. */
+const [seated, clear] = [0.45, 3.1];
+
+const far = (one: Shot, other: Shot): number =>
+  Math.hypot(one[0] - other[0], one[1] - other[1], one[2] - other[2]);
 
 export class Camera {
   readonly lens = new THREE.PerspectiveCamera(30, 1, 0.12, 900);
   view: View = 'above';
   /** How much of the screen the sheet covers from below, from 0 to 1. The picture has its middle over it. */
   covered = 0;
-  private part = 1;
+  /** How the learner's car leans, and whether a finger holds the head. */
+  lean: Lean = { pitch: 0, roll: 0 };
+  held = false;
+  /** Whether the camera is in the learner's car. */
+  inside = false;
+  /** True when the next picture is on the other side of the body of the car, which the camera does not fly through. */
+  crosses = false;
+  /** Whether the camera is on its way from one view to another. */
+  travels = false;
   private readonly now = shot();
-  private readonly from = { ...shot(), zoom: 1, up: 0 };
-  private readonly to = shot();
-  private zoom = 1;
-  private up = 0;
-  /** How far the head is turned, against the clock and in radians, and how fast it turns. */
-  private head = 0;
-  private turning = 0;
-  /** True when the next picture stands where the view does, without a move to it. */
+  /** How fast each part of the shot changes, in a second. */
+  private readonly speeds = shot();
+  /** Where each view has its camera, and where it had it in the last picture. */
+  private readonly places = shots();
+  private readonly before = shots();
+  /** What is left of the flight to the view. */
+  private readonly ways = paces.map(() => new Glide());
+  /** How far the head is turned, against the clock and in radians. */
+  private readonly head = new Spring(6.5, 0.89);
+  /** What the camera behind the car follows: the place of the car, and its way with some delay. */
+  private readonly follows = { x: new Spring(12), y: new Spring(12), angle: new Spring(5.5) };
+  /** True when the next picture stands where the view does, without a flight to it. */
   private cut = true;
+  /** True when the view has changed since the last picture. */
+  private turns = false;
 
   constructor() {
     this.lens.up.set(0, 0, 1);
   }
 
-  /** Whether the camera is on its way from one view to another. */
-  get travels(): boolean {
-    return this.part < 1;
-  }
-
   /** Goes to a view: softly, or at once. */
   look(view: View, atOnce = false): void {
-    if (atOnce) {
-      this.part = 1;
-      this.cut = true;
-    } else if (view !== this.view) {
-      this.from.eye.copy(this.now.eye);
-      this.from.at.copy(this.now.at);
-      Object.assign(this.from, { fov: this.now.fov, zoom: this.zoom, up: this.up });
-      this.part = 0;
-    }
+    if (atOnce) this.jump();
+    else if (view !== this.view) this.turns = true;
     this.view = view;
+  }
+
+  /** The next picture stands where its view does, as after everyone has moved back to the line. */
+  jump(): void {
+    this.cut = true;
   }
 
   /**
    * Moves the camera on with the learner's car. `glance` is where the head
-   * turns to in the driver's seat. Gives whether the camera is inside the car.
+   * turns to in the driver's seat. Gives whether the camera is in the car.
    */
   step(
     seconds: number,
@@ -72,73 +103,152 @@ export class Camera {
     glance: number,
     [wide, high]: readonly [number, number],
   ): boolean {
-    // A head starts and stops softly, so it follows as a spring does.
-    for (let left = Math.min(seconds, 0.1); left > 0; left -= 1 / 120) {
-      const time = Math.min(left, 1 / 120);
-      this.turning += ((glance - this.head) * 42 - this.turning * 11.5) * time;
-      this.head += this.turning * time;
-    }
+    const { now, ways, speeds } = this;
+    this.head.step(seconds, glance, this.held ? 20 : undefined);
+    this.follow(seconds, car);
     this.aim(car, wide / high);
-    this.part = Math.min(1, this.part + seconds / travel);
-    this.zoom = zoomFor(this.covered);
-    this.up = (this.covered * high) / 2;
-    const { now, from, to } = this;
-    if (this.part < 1) {
-      const part = ease(this.part);
-      this.zoom = Math.exp(mix(Math.log(from.zoom), Math.log(this.zoom), part));
-      this.up = mix(from.up, this.up, part);
-      now.eye.lerpVectors(from.eye, to.eye, part);
-      now.at.lerpVectors(from.at, to.at, part);
-      now.eye.z += Math.sin(Math.PI * part) * from.eye.distanceTo(to.eye) * 0.06;
-      now.fov = mix(from.fov, to.fov, part);
-    } else {
-      // Behind the car the camera follows as someone on an elastic does.
-      const follows = this.view === 'behind' && !this.cut ? 1 - Math.exp(-5 * seconds) : 1;
-      now.eye.lerp(to.eye, follows);
-      now.at.lerp(to.at, follows);
-      now.fov = to.fov;
+    const [to, last] = [this.places[this.view], this.before[this.view]];
+    if (this.cut) {
+      for (const way of ways) way.end();
+      this.inside = this.view === 'seat';
+      this.cut = this.turns = this.crosses = false;
+    } else if (this.turns && seconds > 0) {
+      this.turns = false;
+      const pace = mix(1, calm.pace, smooth(calm.from, calm.to, far(now, to)));
+      ways.forEach((way, part) => {
+        const speed = speeds[part]! - (to[part]! - last[part]!) / seconds;
+        way.turn(now[part]! - last[part]!, speed, paces[part]! * pace);
+      });
     }
-    this.cut = false;
-    const { lens } = this;
-    lens.position.copy(now.eye);
-    lens.near = this.view === 'seat' || this.part < 1 ? 0.05 : 0.5;
-    lens.fov = (2 * Math.atan(Math.tan((now.fov * Math.PI) / 360) * this.zoom) * 180) / Math.PI;
-    lens.aspect = wide / high;
-    lens.setViewOffset(wide, high, 0, this.up, wide, high);
-    lens.updateProjectionMatrix();
-    lens.lookAt(now.at);
-    lens.updateMatrixWorld();
-    const [dx, dy] = [now.eye.x - car.x, now.eye.y - car.y];
+    this.fly(seconds, to);
+    if (this.crosses) this.cross(to);
+    this.crosses = this.shallCross();
+    // The last bit of the way is less than one sees.
+    this.travels = ways.some(({ left, speed }) => Math.abs(left) > 0.03 || Math.abs(speed) > 0.1);
+    this.set(wide, high);
+    return this.inside;
+  }
+
+  /** Flies on for some seconds. */
+  private fly(seconds: number, to: Shot): void {
+    const { now, ways, speeds } = this;
+    ways.forEach((way, part) => {
+      const place = to[part]! + way.step(seconds);
+      if (seconds > 0) speeds[part] = (place - now[part]!) / seconds;
+      now[part] = place;
+    });
+  }
+
+  /** Whether the camera has come so near the body of the car that the next picture is on its other side. */
+  private shallCross(): boolean {
+    const away = far(this.now, this.places.seat);
+    return this.inside
+      ? this.view !== 'seat' && away > seated
+      : this.view === 'seat' && away < clear;
+  }
+
+  /** Leaves out the part of the flight that goes through the body of the car. */
+  private cross(to: Shot): void {
+    if (this.inside === (this.view === 'seat')) return;
+    this.inside = !this.inside;
+    const there = (): boolean => {
+      const away = far(this.now, this.places.seat);
+      return this.inside ? away < seated : away > clear;
+    };
+    for (let count = 0; count < 120 && !there(); count += 1) this.fly(1 / 120, to);
+  }
+
+  /** Follows the car as someone on an elastic does. */
+  private follow(seconds: number, car: Pose): void {
+    const { x, y, angle } = this.follows;
+    if (this.cut) {
+      x.rest(car.x);
+      y.rest(car.y);
+      angle.rest(car.angle);
+      return;
+    }
+    x.step(seconds, car.x);
+    y.step(seconds, car.y);
+    angle.step(seconds, this.angleNear(car.angle));
+  }
+
+  /** The same angle, counted so that the camera takes the short way round to it. */
+  private angleNear(to: number): number {
+    const from = this.follows.angle.at;
+    return from + Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  }
+
+  /** Works out where the camera stands in each view. */
+  private aim(car: Pose, aspect: number): void {
+    const { places } = this;
+    for (const view of views) {
+      places[view].forEach((value, part) => {
+        this.before[view][part] = value;
+      });
+    }
+    const eye = eyeAbove(aspect, this.covered);
+    places.above.splice(0, 9, ...eye, 0, 0, 0, fieldAbove, 0, 0);
+
+    // A phone sees a narrow picture, so the camera looks along its own way more than along that of the car.
+    const { x, y, angle } = this.follows;
+    const ahead = mix(angle.at, this.angleNear(car.angle), 0.4);
+    // The faster the car goes, the wider one sees.
+    const pace = Math.min(Math.hypot(x.speed, y.speed), 14);
+    places.behind.splice(
+      0,
+      9,
+      x.at - 8.4 * Math.cos(angle.at),
+      y.at - 8.4 * Math.sin(angle.at),
+      3.7,
+      car.x + 7.5 * Math.cos(ahead),
+      car.y + 7.5 * Math.sin(ahead),
+      0.9,
+      50 + 0.45 * pace,
+      0,
+      0,
+    );
+
     const [cos, sin] = [Math.cos(car.angle), Math.sin(car.angle)];
-    const [ahead, left] = [dx * cos + dy * sin, dy * cos - dx * sin];
-    return (
-      ahead > -2 && ahead < 1.2 && Math.abs(left) < 0.86 && now.eye.z > 0.4 && now.eye.z < 1.52
+    // Who sits in the car leans with it. Who turns the head sees wider, and looks closer to the horizon.
+    const { pitch, roll } = this.lean;
+    const place = (ahead: number, left: number, high: number): [number, number, number] => {
+      const [on, aside] = [ahead - high * pitch, left - high * roll];
+      return [
+        car.x + on * cos - aside * sin,
+        car.y + on * sin + aside * cos,
+        high + ahead * pitch + left * roll,
+      ];
+    };
+    const head = this.head.at;
+    const turned = Math.min(1, Math.abs(head) / 0.75);
+    const way = head + clamp(car.steer * 0.9, -0.42, 0.42) * (1 - turned);
+    const down = 6 * mix(0.135, 0.085, turned);
+    places.seat.splice(
+      0,
+      9,
+      ...place(eyes.ahead + 0.05 * turned, eyes.left + 0.05 * head, eyes.high),
+      ...place(eyes.ahead + 6 * Math.cos(way), eyes.left + 6 * Math.sin(way), eyes.high - down),
+      mix(67, 78, turned),
+      roll * sin,
+      -roll * cos,
     );
   }
 
-  /** Works out where the camera should stand in its view. */
-  private aim(car: Pose, aspect: number): void {
-    const { eye, at } = this.to;
-    const [cos, sin] = [Math.cos(car.angle), Math.sin(car.angle)];
-    const place = (point: THREE.Vector3, ahead: number, left: number, high: number) =>
-      point.set(car.x + ahead * cos - left * sin, car.y + ahead * sin + left * cos, high);
-    if (this.view === 'above') {
-      eye.set(...eyeAbove(aspect, this.covered));
-      at.set(0, 0, 0);
-      this.to.fov = fieldAbove;
-    } else if (this.view === 'behind') {
-      const turn = clamp(car.steer * 1.2, -0.5, 0.5);
-      place(eye, -8.4, -turn * 3.2, 3.7);
-      place(at, 7.5, turn * 6.5, 0.9);
-      this.to.fov = 50;
-    } else {
-      // Who turns the head sees wider, and looks closer to the horizon.
-      const turned = Math.min(1, Math.abs(this.head) / 0.75);
-      const way = this.head + clamp(car.steer * 0.9, -0.42, 0.42) * (1 - turned);
-      const down = 6 * mix(0.135, 0.085, turned);
-      place(eye, eyes.ahead + 0.05 * turned, eyes.left + 0.05 * this.head, eyes.high);
-      place(at, eyes.ahead + 6 * Math.cos(way), eyes.left + 6 * Math.sin(way), eyes.high - down);
-      this.to.fov = mix(67, 78, turned);
-    }
+  /** Sets the lens to what the camera sees now. */
+  private set(wide: number, high: number): void {
+    const { lens, now } = this;
+    const [x, y, z, atX, atY, atZ, field, east, north] = now;
+    // The camera stays under the roof of the car, and over the ground when it turns back in the middle of a dive.
+    const roof = this.places.seat[2] + 0.06;
+    lens.position.set(x, y, this.inside ? Math.min(z, roof) : Math.max(z, 0.9));
+    lens.up.set(east, north, 1);
+    lens.near = this.inside ? 0.05 : 0.4;
+    const zoom = zoomFor(this.covered);
+    lens.fov = (2 * Math.atan(Math.tan((field * Math.PI) / 360) * zoom) * 180) / Math.PI;
+    lens.aspect = wide / high;
+    lens.setViewOffset(wide, high, 0, (this.covered * high) / 2, wide, high);
+    lens.updateProjectionMatrix();
+    lens.lookAt(atX, atY, atZ);
+    lens.updateMatrixWorld();
   }
 }

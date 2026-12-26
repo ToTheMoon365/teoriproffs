@@ -6,6 +6,7 @@ import {
   clamp,
   crossingOf,
   learner,
+  mix,
   momentsAt,
   momentsAtTheLine,
   playMistake,
@@ -29,6 +30,7 @@ import { hang } from './lamps';
 import { loadTypeface } from './files';
 import { Daylight } from './light';
 import { marksOf } from './marks';
+import { Melt, screenLayer } from './melt';
 import { labelsOver } from './over';
 import { loadModels } from './models';
 import { drivePace, Pace, type DrivePace, type Sharpness } from './pace';
@@ -84,6 +86,24 @@ export interface StageEvents {
 /** The most that the head turns to each side: 90 degrees (SWR-APP-355). */
 const headMost = Math.PI / 2;
 
+/** How long the last picture takes to melt away, in seconds: at the car, at the line, and with another light. */
+const melts = { car: 0.32, line: 0.5, light: 0.9 };
+
+/** How long before two would touch the time goes slower, in seconds. */
+const slows = 0.7;
+
+/**
+ * Where a drive is after some seconds more. Where two almost touch the time
+ * goes slower and slower until it stands, so that the learner sees it coming.
+ */
+function later(time: number, seconds: number, end: number, softly: boolean): number {
+  if (!softly) return Math.min(end, time + seconds);
+  const free = Math.max(0, end - slows - time);
+  if (seconds <= free) return time + seconds;
+  const left = Math.sqrt(Math.min(slows, end - time));
+  return end - Math.max(0, left - (seconds - free) / (2 * Math.sqrt(slows))) ** 2;
+}
+
 /** Whether everyone stands at the line. A still picture of the right order shows where they have come instead. */
 const atTheLine = ({ phase, still }: StageProps): boolean =>
   phase === 'ask' || (phase === 'solved' && !still);
@@ -96,6 +116,16 @@ const same = (scene: Scene, other: Scene | undefined): boolean =>
 interface Drive {
   readonly play: Playback;
   readonly mistake: Duty | undefined;
+}
+
+/** A finger on the scene: where it began, how far the head was turned then, and how fast it turns it now, in a second. */
+interface Drag {
+  readonly id: number;
+  readonly from: number;
+  readonly turn: number;
+  moved: boolean;
+  speed: number;
+  last: number;
 }
 
 /** What a stage is made of. */
@@ -122,6 +152,7 @@ export class Stage {
   private readonly pace: Pace;
   private readonly events: StageEvents;
   private readonly camera = new Camera();
+  private readonly melt = new Melt();
   private readonly glass = windscreen();
   private readonly marks = new THREE.Group();
   private readonly size: [number, number] = [1, 1];
@@ -150,7 +181,7 @@ export class Stage {
   /** How far the finger has turned the head, and until when it stays so. */
   private turn = 0;
   private turnUntil = 0;
-  private drag: { id: number; from: number; turn: number; moved: boolean } | null = null;
+  private drag: Drag | null = null;
   private frame = 0;
   private readonly pose = new Float32Array(32);
 
@@ -164,7 +195,8 @@ export class Stage {
     this.labels = parts.labels;
     this.pace = parts.pace;
     this.events = parts.events;
-    this.scene.add(this.actors.object, this.marks);
+    this.scene.add(this.actors.object, this.marks, this.melt.object);
+    this.camera.lens.layers.enable(screenLayer);
     this.listen();
   }
 
@@ -226,12 +258,16 @@ export class Stage {
   /** What the scene shows changes, and the place and those in it stay. */
   private change(props: StageProps): void {
     const before = this.props!;
+    const relit = props.light !== before.light || props.weather !== before.weather;
+    if (!props.still && (relit || (atTheLine(props) && this.away))) {
+      // The scene jumps, so the last picture melts into the next one.
+      this.draw(0);
+      this.melt.take(this.renderer, relit ? melts.light : melts.line);
+    }
     this.props = props;
     this.stands = null;
     this.quiet = 0;
-    if (props.light !== before.light || props.weather !== before.weather) {
-      this.daylight.set(props.light, props.weather);
-    }
+    if (relit) this.daylight.set(props.light, props.weather);
     if (props.view !== before.view) this.camera.look(props.view, props.still);
     const ready = props.order.length === this.task!.waiting.length;
     if (props.order.join() !== before.order.join()) {
@@ -314,6 +350,7 @@ export class Stage {
     this.enter(props);
     this.turn = 0;
     this.sitIn();
+    this.melt.end();
     this.resize();
     this.camera.look(props.view, true);
     this.camera.covered = props.covered / this.size[1];
@@ -374,6 +411,11 @@ export class Stage {
     this.marks.add(marksOf(this.task!.crossing, waits!, first!));
   }
 
+  /** Whether someone has left the line. */
+  private get away(): boolean {
+    return this.now.some(({ at }, index) => at !== this.task!.waiting[index]!.at);
+  }
+
   /** One picture: where everyone is, the camera, and the inside of the car when we sit in it. */
   private draw(seconds: number): void {
     const { props, task, camera, cockpit, glass, renderer, scene, daylight } = this;
@@ -381,14 +423,18 @@ export class Stage {
     if (props === null || task === null || you === undefined) return;
     this.clock += seconds;
     shared.clock.value = this.clock;
+    this.melt.step(seconds);
     const drives = this.play(props, task, seconds);
-    const beams = this.actors.show(this.now, this.clock, daylight.dark);
+    const { clock } = this;
+    const beams = this.actors.show(this.now, { seconds, clock, dark: daylight.dark });
     if (daylight.dark > 0) daylight.shine(beams);
 
     const covered = props.covered / this.size[1];
     camera.covered += (covered - camera.covered) * (props.still ? 1 : 1 - Math.exp(-7 * seconds));
     if (this.drag === null && this.clock > this.turnUntil) this.turn *= Math.exp(-3.4 * seconds);
     const glance = clamp(this.facing(props, task, you) + this.turn, -headMost, headMost);
+    camera.lean = you.lean;
+    camera.held = this.drag?.moved === true;
     const inside = camera.step(seconds, you.pose, glance, this.size);
     cockpit.object.visible = inside;
     // The ring lies on the road where the two meet, and from the seat it would go through the car.
@@ -406,6 +452,8 @@ export class Stage {
       cockpit.mirror(renderer, scene, you.figure.vehicle!);
     }
     renderer.render(scene, camera.lens);
+    // The camera goes through the body of the car with a picture that melts, and into it with one that grows.
+    if (camera.crosses) this.melt.take(renderer, melts.car, camera.view === 'seat' ? 0.1 : 0);
     this.stands ??= labelsOver(
       props,
       task,
@@ -430,13 +478,18 @@ export class Stage {
   private play(props: StageProps, task: RightOfWay, seconds: number): boolean {
     const { phase } = props;
     if (atTheLine(props)) {
-      const back = this.now.some(({ at }, index) => at !== task.waiting[index]!.at);
-      if (back) this.now = momentsAtTheLine(task);
+      const back = this.away;
+      if (back) {
+        this.now = momentsAtTheLine(task);
+        this.camera.jump();
+      }
       return back;
     }
-    const { play } = this.driveOf(props.order);
+    const { play, mistake } = this.driveOf(props.order);
     const before = this.time;
-    if (phase === 'drive' && !props.holds) this.time = Math.min(play.seconds, before + seconds);
+    if (phase === 'drive' && !props.holds) {
+      this.time = later(before, seconds, play.seconds, mistake !== undefined);
+    }
     this.now = momentsAt(play, this.time);
     if (phase === 'drive' && this.time >= play.seconds && !this.ended) {
       this.ended = true;
@@ -479,14 +532,14 @@ export class Stage {
     return next === undefined ? 0 : this.towards(next, you);
   }
 
-  /** Whether the camera stands somewhere else than in the last picture. */
+  /** Whether one sees that the camera stands somewhere else than in the last picture. */
   private cameraMoved(): boolean {
     const { matrixWorld, projectionMatrix } = this.camera.lens;
     let moved = false;
     for (let index = 0; index < 32; index += 1) {
       const value =
         index < 16 ? matrixWorld.elements[index]! : projectionMatrix.elements[index - 16]!;
-      if (Math.abs(value - this.pose[index]!) > 2e-4) moved = true;
+      if (Math.abs(value - this.pose[index]!) > 1e-3) moved = true;
       this.pose[index] = value;
     }
     return moved;
@@ -497,7 +550,14 @@ export class Stage {
   private listen(): void {
     const { canvas } = this;
     canvas.addEventListener('pointerdown', (event) => {
-      this.drag = { id: event.pointerId, from: event.clientX, turn: this.turn, moved: false };
+      this.drag = {
+        id: event.pointerId,
+        from: event.clientX,
+        turn: this.turn,
+        moved: false,
+        speed: 0,
+        last: event.timeStamp,
+      };
       canvas.setPointerCapture(event.pointerId);
     });
     canvas.addEventListener('pointermove', (event) => {
@@ -507,7 +567,11 @@ export class Stage {
       if (Math.abs(by) > 6) drag.moved = true;
       if (!drag.moved || this.camera.view !== 'seat') return;
       this.quiet = 0;
+      const before = this.turn;
       this.turn = clamp(drag.turn + (by / this.size[0]) * 2.1, -headMost, headMost);
+      const time = Math.max(event.timeStamp - drag.last, 1) / 1000;
+      drag.last = event.timeStamp;
+      drag.speed = mix(drag.speed, (this.turn - before) / time, Math.min(1, time * 25));
       this.events.turned();
     });
     const up = (event: PointerEvent): void => {
@@ -515,6 +579,9 @@ export class Stage {
       if (drag?.id !== event.pointerId) return;
       this.drag = null;
       this.turnUntil = this.clock + 1.6;
+      // The head goes on for a bit after a quick finger, unless that had stopped.
+      const flung = event.timeStamp - drag.last < 80 ? drag.speed * 0.16 : 0;
+      this.turn = clamp(this.turn + flung, -headMost, headMost);
       if (!drag.moved && event.type === 'pointerup') this.tap(event.offsetX, event.offsetY);
     };
     canvas.addEventListener('pointerup', up);
