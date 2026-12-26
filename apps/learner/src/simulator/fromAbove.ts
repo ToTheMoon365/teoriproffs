@@ -1,14 +1,31 @@
-// Where the camera stands that sees a crossing from above. The world draws with
-// it, and the app draws the lines of the roads with it while the world is built
+// Where the camera stands that sees a place from above. The world draws with it,
+// and the app draws the lines of the roads with it while the world is built
 // (SWR-APP-375), so that the scene comes exactly where its lines stood.
-
-import { crossingOf, edgesOf } from '@teoriproffs/simulator';
+import {
+  clamp,
+  crossingOf,
+  edgesOf,
+  isRoundabout,
+  learnersRoad,
+  roundaboutOf,
+  startOf,
+  type Place as Crossing,
+  type RoundaboutPlace,
+  type Way,
+} from '@teoriproffs/simulator';
 
 /** A place in the world in metres: to the east, to the north and up. */
 export type Place = readonly [x: number, y: number, z: number];
 
-/** How far from the middle of a crossing the view reaches, in metres. */
-const reach = 17;
+/** What the view from above shows of the world: where its middle is, and how far it reaches from there, in metres. */
+export interface Part {
+  readonly middle: readonly [x: number, y: number];
+  readonly reach: number;
+}
+
+/** How far the view reaches from the middle of a crossing, and of a roundabout, in metres. */
+const reaches = { crossing: 17, roundabout: 20.5 };
+
 /** How steeply the camera looks down, in radians. */
 const tilt = 0.88;
 /** How wide the camera sees, in degrees from the top to the bottom. */
@@ -20,8 +37,47 @@ const least = 0.3;
 /** How much wider the camera sees when a sheet covers a share of the picture from below. */
 export const zoomFor = (covered: number): number => 1 / Math.max(1 - covered, least);
 
-/** Where the camera stands, for a picture of a shape (its width by its height) of which a sheet covers a share. */
-export function eyeAbove(shape: number, covered: number): Place {
+/** The whole of a place. */
+export const wholeOf = (place: Crossing | RoundaboutPlace): Part => ({
+  middle: [0, 0],
+  reach: isRoundabout(place) ? reaches.roundabout : reaches.crossing,
+});
+
+/** How much of the picture the pedal and the arrows cover from below, while the learner drives. */
+export const underControls = 0.13;
+/** How near the sides and the top of the picture the car and what it comes to may be, as shares of how far it reaches. */
+const room = [0.55, 0.8] as const;
+
+/**
+ * What the view from above shows in a drive (SWR-APP-437): the car and where it
+ * is in two and a half seconds, and as much of the roundabout as there is room for.
+ */
+export function partOfDrive(way: Way, at: number, speed: number): Part {
+  const reach = reaches.roundabout;
+  const car = way.at(at);
+  const next = way.at(at + clamp(speed * 2.5, 13, 24));
+  const along = (one: number, other: number, most: number): number => {
+    const [from, to] = [Math.min(one, other), Math.max(one, other)];
+    return to - from > 2 * most ? (from + to) / 2 : clamp(0, to - most, from + most);
+  };
+  return {
+    middle: [along(car.x, next.x, reach * room[0]), along(car.y, next.y, reach * room[1])],
+    reach,
+  };
+}
+
+/** What it shows when the drive begins. */
+let start: Part | undefined;
+export function partAtStart(): Part {
+  if (start === undefined) {
+    const { route, at, speed } = startOf(roundaboutOf({ turned: 0 }), learnersRoad);
+    start = partOfDrive(route.way, at, speed);
+  }
+  return start;
+}
+
+/** Where the camera stands from the middle of what it shows, for a picture of a shape (its width by its height) of which a sheet covers a share. */
+export function eyeAbove(shape: number, covered: number, reach = reaches.crossing): Place {
   const half = Math.atan(
     Math.tan((fieldAbove * Math.PI) / 360) * Math.min(1, shape / (1 - covered)),
   );
@@ -46,19 +102,21 @@ export function projectionAbove(
   wide: number,
   high: number,
   covered: number,
+  { middle, reach }: Part,
 ): (place: Place) => [x: number, y: number] {
-  const eye = eyeAbove(wide / high, covered);
-  const ahead = unit([-eye[0], -eye[1], -eye[2]]);
+  const from = eyeAbove(wide / high, covered, reach);
+  const eye: Place = [middle[0] + from[0], middle[1] + from[1], from[2]];
+  const ahead = unit([-from[0], -from[1], -from[2]]);
   const right = unit(cross(ahead, [0, 0, 1]));
   const up = cross(right, ahead);
   const scale = high / 2 / (Math.tan((fieldAbove * Math.PI) / 360) * zoomFor(covered));
   return (place) => {
-    const from = minus(place, eye);
-    const deep = dot(from, ahead);
+    const away = minus(place, eye);
+    const deep = dot(away, ahead);
     return [
-      wide / 2 + (dot(from, right) / deep) * scale,
+      wide / 2 + (dot(away, right) / deep) * scale,
       // The middle of the scene stands in the middle of what the sheet leaves.
-      high / 2 - (dot(from, up) / deep) * scale - (covered * high) / 2,
+      high / 2 - (dot(away, up) / deep) * scale - (covered * high) / 2,
     ];
   };
 }
@@ -69,15 +127,25 @@ export interface RoadLine {
   readonly long: number;
 }
 
-/** Where the asphalt of a crossing ends, in metres. Every crossing has the same roads, and only the signs differ. */
-let edges: ReturnType<typeof edgesOf> | undefined;
+/** Where the asphalt ends, in metres. Every crossing has the same roads, and only the signs differ, and so has every roundabout. */
+const edges: Partial<Record<'crossing' | 'roundabout', ReturnType<typeof edgesOf>>> = {};
 
-/** The lines of the roads of a crossing, in a picture from above of which a sheet covers a share (SWR-APP-375). */
-export function linesOfRoads(wide: number, high: number, covered: number): RoadLine[] {
-  edges ??= edgesOf(crossingOf({ signs: {}, turned: 0 }), { square: 0.8 });
-  const project = projectionAbove(wide, high, covered);
-  return edges.map((edge) => {
-    const points = edge.map(([x, y]) => project([x, y, 0.12]));
+/** The lines of the roads of a place, in a picture from above of which a sheet covers a share (SWR-APP-375). */
+export function linesOfRoads(
+  wide: number,
+  high: number,
+  covered: number,
+  place: Crossing | RoundaboutPlace,
+  part = wholeOf(place),
+): RoadLine[] {
+  const kind = isRoundabout(place) ? 'roundabout' : 'crossing';
+  const ground = isRoundabout(place)
+    ? roundaboutOf({ turned: 0 })
+    : crossingOf({ signs: {}, turned: 0 });
+  const lines = (edges[kind] ??= edgesOf(ground, { square: 0.8 }));
+  const project = projectionAbove(wide, high, covered, part);
+  return lines.map((line) => {
+    const points = line.map(([x, y]) => project([x, y, 0.12]));
     const long = points.reduce((sum, [x, y], index) => {
       const from = points[index - 1];
       return from === undefined ? sum : sum + Math.hypot(x - from[0], y - from[1]);

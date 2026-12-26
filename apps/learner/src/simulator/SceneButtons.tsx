@@ -25,7 +25,7 @@ export const barWidth = sizes.wide;
 /**
  * The buttons over a scene (S36): one for each view (SWR-APP-353), the light
  * and the weather (SWR-APP-376), and the voice that reads the question
- * (SWR-APP-377).
+ * (SWR-APP-377), or the sound of a drive (SWR-APP-434).
  */
 export function SceneButtons({
   view,
@@ -34,6 +34,7 @@ export function SceneButtons({
   onAir,
   speaking,
   onVoice,
+  sound,
 }: {
   view: SceneView;
   onView: (view: SceneView) => void;
@@ -41,6 +42,8 @@ export function SceneButtons({
   onAir: () => void;
   speaking: boolean;
   onVoice: () => void;
+  /** The sound of a drive, while the learner drives. There is nothing to read then. */
+  sound?: { readonly on: boolean; readonly toggle: () => void } | undefined;
 }) {
   const { t } = useTranslation();
   const fit = useFit();
@@ -93,19 +96,33 @@ export function SceneButtons({
       >
         <SceneIcon of="air" colour={airOpen ? partColours.sim.ink : ink} />
       </BarButton>
-      <BarButton
-        accessibilityRole="button"
-        accessibilityLabel={speaking ? t('readAloud.stop') : t('readAloud.read')}
-        chosen={speaking}
-        onPress={onVoice}
-        testID="read-aloud"
-      >
-        {speaking ? (
-          <Icon icon={Square} colour={partColours.sim.ink} size={18} />
-        ) : (
-          <SceneIcon of="voice" colour={ink} />
-        )}
-      </BarButton>
+      {sound === undefined ? (
+        <BarButton
+          accessibilityRole="button"
+          accessibilityLabel={speaking ? t('readAloud.stop') : t('readAloud.read')}
+          chosen={speaking}
+          onPress={onVoice}
+          testID="read-aloud"
+        >
+          {speaking ? (
+            <Icon icon={Square} colour={partColours.sim.ink} size={18} />
+          ) : (
+            <SceneIcon of="voice" colour={ink} />
+          )}
+        </BarButton>
+      ) : (
+        <BarButton
+          accessibilityRole="button"
+          accessibilityLabel={t(
+            sound.on ? 'simulator.driving.soundOff' : 'simulator.driving.soundOn',
+          )}
+          chosen={false}
+          onPress={sound.toggle}
+          testID="drive-sound"
+        >
+          <SceneIcon of={sound.on ? 'voice' : 'mute'} colour={ink} />
+        </BarButton>
+      )}
     </View>
   );
 }

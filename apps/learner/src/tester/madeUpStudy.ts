@@ -141,6 +141,12 @@ export const provklarFrom = 48;
 const second = 1000;
 const minute = 60 * second;
 
+/** What the learner did in a situation: the order that it gave, or what the teacher remarked on in a drive. */
+function givenIn(situation: StoredSituation, right: boolean): readonly string[] {
+  if (situation.task === 'drive') return right ? [] : ['yielding:braked'];
+  return right ? situation.order : [...situation.order].reverse();
+}
+
 /**
  * What the learner has done in the days before `today`, such as 2027-02-05,
  * with nothing yet today. A shorter time is the beginning of a longer one.
@@ -366,7 +372,8 @@ export function madeUpStudy(content: StudyContent, days: number, today: string):
     if (situations.length === 0) return;
     const ownId = () => uuidV7(now, bytes(chance));
     const roundId = ownId();
-    situations.forEach(({ id, version, order }, index) => {
+    situations.forEach((situation, index) => {
+      const { id, version } = situation;
       now += between(45, 80, chance) * second;
       const right = round % 2 === 0 || index !== 2;
       study.situations.push({
@@ -375,7 +382,7 @@ export function madeUpStudy(content: StudyContent, days: number, today: string):
         situationId: id,
         situationVersion: version,
         release: content.release,
-        given: right ? order : [...order].reverse(),
+        given: givenIn(situation, right),
         right,
         roundId,
         answeredAt: now,

@@ -36,7 +36,7 @@ export function RoadUserList({
       {task.waiting.map(({ id, user }) => {
         const place = order.indexOf(id) + 1;
         const chosen = place > 0;
-        const sign = task.crossing.signs[user.from];
+        const sign = task.signOn(user.from);
         const [name, way] = [words.name(id), words.way(user)];
         return (
           <Pressable

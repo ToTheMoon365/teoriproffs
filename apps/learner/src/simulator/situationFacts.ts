@@ -10,7 +10,6 @@ import {
   situationCounts,
   situationRecords,
   type ExerciseState,
-  type SituationAnswer,
   type SituationRecord,
   type SituationState,
 } from '@teoriproffs/core';
@@ -20,6 +19,7 @@ import {
   type Database,
   type InstalledRelease,
   type StoredSituation,
+  type StoredSituationAnswer,
 } from '@teoriproffs/local-store';
 
 import type { Offer } from '../access/offer';
@@ -61,14 +61,18 @@ export interface SituationFacts {
   places: readonly PlaceGroup[];
   /** The places that have none yet (SWR-APP-390). */
   coming: readonly Place[];
-  answers: readonly SituationAnswer[];
+  answers: readonly StoredSituationAnswer[];
   records: ReadonlyMap<string, SituationRecord>;
 }
 
+/** How many meet in a situation. In a drive that differs from time to time, so its picture shows the learner alone. */
+const meets = (situation: StoredSituation): number =>
+  situation.task === 'order' ? situation.roadUsers.length : 1;
+
 /** The first situation with the most road users, whose picture says most of a place or an exercise. */
 function faceOf(situations: readonly StoredSituation[]): StoredSituation | undefined {
-  const most = Math.max(...situations.map(({ roadUsers }) => roadUsers.length));
-  return situations.find(({ roadUsers }) => roadUsers.length === most);
+  const most = Math.max(...situations.map(meets));
+  return situations.find((situation) => meets(situation) === most);
 }
 
 /** Reads the situations of the package on the device, and what the learner has solved. */

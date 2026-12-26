@@ -1,3 +1,4 @@
+import type { Place, RoundaboutPlace } from '@teoriproffs/simulator';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
@@ -14,7 +15,7 @@ import Svg, { Path } from 'react-native-svg';
 import { colours } from '../design/tokens';
 import { partColours } from '../home/parts';
 
-import { linesOfRoads, type RoadLine } from './fromAbove';
+import { linesOfRoads, type Part, type RoadLine } from './fromAbove';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -31,10 +32,15 @@ const goes = 480;
  */
 export function PlaceLines({
   shown,
+  place,
+  part,
   size,
   covered,
 }: {
   shown: boolean;
+  place: Place | RoundaboutPlace;
+  /** What the scene shows of the place at first, or undefined when it is the whole. */
+  part?: Part | undefined;
   size: { readonly width: number; readonly height: number };
   /** How much of the screen the sheet covers from below, in dp, or undefined until it is known. */
   covered: number | undefined;
@@ -54,7 +60,9 @@ export function PlaceLines({
   }, [shown, known, still, drawn]);
 
   const fading = useAnimatedStyle(() => ({ opacity: cover.get() }));
-  const lines = known ? linesOfRoads(size.width, size.height, covered / size.height) : [];
+  const lines = known
+    ? linesOfRoads(size.width, size.height, covered / size.height, place, part)
+    : [];
   return (
     <Animated.View
       pointerEvents="none"

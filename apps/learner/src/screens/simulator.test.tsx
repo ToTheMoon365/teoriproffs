@@ -16,7 +16,14 @@ import { openStore } from '../store/StoreProvider';
 import { clearStoredChoices, deleteStore, setDeviceLanguage } from '../test/device';
 import { takeHaptics } from '../test/haptics';
 import { expectRoundPresses } from '../test/press';
-import { drive, layOutSheets, press, releaseOfTestPackage, wait } from '../test/situations';
+import {
+  drive,
+  layOutSheets,
+  press,
+  releaseOfTestPackage,
+  sceneOfCrossing,
+  wait,
+} from '../test/situations';
 import {
   endDrive,
   hasWorld,
@@ -25,6 +32,7 @@ import {
   takeMadeWorlds,
   tapInScene,
   told,
+  toldCrossing,
 } from '../test/world';
 
 import { PartUnderDevelopmentScreen } from './PartUnderDevelopmentScreen';
@@ -49,14 +57,6 @@ async function open(number: number) {
 async function openRound(scope: string) {
   await renderRouter(routes, { initialUrl: `/simulator/practice?${scope}` });
   await layOutSheets();
-}
-
-/** The scene of a situation, as the world gets it: the light and the weather belong to none (SWR-APP-400). */
-function sceneOf(number: number) {
-  const situation = testRelease.situations[number - 1];
-  if (situation === undefined) throw new Error(`No situation has the number ${String(number)}.`);
-  const { place, roadUsers } = situation;
-  return { place, light: 'day', weather: 'dry', roadUsers };
 }
 
 function title(name: string) {
@@ -95,7 +95,7 @@ function takeAppState() {
 /** What stands over the scene, as the world works it out from what the app has told it. */
 function overScene() {
   const props = told();
-  const task = new RightOfWay(props.scene);
+  const task = new RightOfWay(toldCrossing());
   return labelsOver(props, task, task.mistakeIn(props.order));
 }
 
@@ -468,7 +468,11 @@ describe('without the scene (SWR-APP-370 to SWR-APP-372, SWR-APP-381 to SWR-APP-
     await tapInScene('bus', 'truck');
     await loseScene();
     expect(takeMadeWorlds()).toBe(1);
-    expect(told()).toMatchObject({ phase: 'ask', order: ['bus', 'truck'], scene: sceneOf(3) });
+    expect(told()).toMatchObject({
+      phase: 'ask',
+      order: ['bus', 'truck'],
+      scene: sceneOfCrossing(3),
+    });
     expect(rows()).toEqual([]);
 
     // The next time is later, and in the middle of the drive.
@@ -523,6 +527,7 @@ describe('without the scene (SWR-APP-370 to SWR-APP-372, SWR-APP-381 to SWR-APP-
     await press('Kör');
     takeHaptics();
     await loseScene();
+    await wait(10);
     title('Inte riktigt');
     expect(takeHaptics()).toEqual(['warning']);
   });

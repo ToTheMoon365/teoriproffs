@@ -3,14 +3,23 @@
 // The 3D world of the simulator, in a web view of its own inside the app
 // (ADR-013). It draws the scene and the labels over it. The texts, the buttons
 // and the list lie around it and are the app's own.
+import { isRoundabout, type Place, type RoundaboutPlace, type Scene } from '@teoriproffs/simulator';
 import type { DOMProps } from 'expo/dom';
 import { useEffect, useRef } from 'react';
+
+import type { RideOrders, RideState } from '../ride';
 
 import { labelStyle } from './labels';
 import type { DrivePace, Sharpness } from './pace';
 import { Stage, type StageProps } from './stage';
 
-export interface WorldProps extends StageProps {
+export interface WorldProps extends Omit<StageProps, 'scene'> {
+  /** A crossing or a roundabout, with those who wait there. */
+  readonly scene: Scene<Place | RoundaboutPlace>;
+  /** What the learner does in a drive, and whether it has sound (SWR-APP-434). */
+  readonly drive?: (RideOrders & { readonly sounds: boolean }) | undefined;
+  /** The drive has come to something new. */
+  readonly onDrive: (state: RideState) => Promise<void>;
   /** How sharp the picture was the last time on this phone. */
   readonly sharpness?: Sharpness | undefined;
   readonly onReady: () => Promise<void>;
@@ -29,6 +38,12 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 * { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 `;
 
+/** What the stage draws, or undefined when it is a roundabout, which it cannot draw yet. */
+function inCrossing({ scene, ...props }: WorldProps): StageProps | undefined {
+  const { place } = scene;
+  return isRoundabout(place) ? undefined : { ...props, scene: { ...scene, place } };
+}
+
 export default function World(props: WorldProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const labels = useRef<HTMLDivElement>(null);
@@ -37,7 +52,9 @@ export default function World(props: WorldProps) {
 
   useEffect(() => {
     latest.current = props;
-    void stage.current?.update(props);
+    const drawn = inCrossing(props);
+    if (drawn === undefined) void props.onLost();
+    else void stage.current?.update(drawn);
   });
 
   useEffect(() => {
@@ -63,7 +80,8 @@ export default function World(props: WorldProps) {
           return;
         }
         stage.current = made;
-        await made.update(latest.current);
+        const drawn = inCrossing(latest.current);
+        if (drawn !== undefined) await made.update(drawn);
       })
       .catch(lost);
     return () => {

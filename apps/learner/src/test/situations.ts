@@ -8,7 +8,7 @@ import * as releases from '../content/releases';
 
 import { endDrive, tapInScene } from './world';
 
-/** The release of the test package, with its nine situations. */
+/** The release of the test package, with its nine crossings and six roundabouts. */
 export function releaseOfTestPackage() {
   const release = releases
     .bundledReleases()
@@ -16,6 +16,15 @@ export function releaseOfTestPackage() {
     .find((candidate) => candidate.package.id === 'test');
   if (release === undefined) throw new Error('The development build has no test package.');
   return release;
+}
+
+/** What the world draws of a crossing, by its number in the test package: the light and the weather belong to none (SWR-APP-400). */
+export function sceneOfCrossing(number: number) {
+  const id = `test-situation-${String(number)}`;
+  const situation = releaseOfTestPackage().situations.find((one) => one.id === id);
+  if (situation?.task !== 'order') throw new Error(`No crossing has the number ${String(number)}.`);
+  const { place, roadUsers } = situation;
+  return { place, light: 'day', weather: 'dry', roadUsers };
 }
 
 /** Lets what comes by itself come, in short steps, because React runs its effects when an act() ends. */

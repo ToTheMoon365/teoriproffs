@@ -20,8 +20,8 @@ const { screen, top, height } = pictureFrame;
 /** The shape of a picture: its width by its height. */
 export const pictureShape = screen.width / height;
 
-/** The lines of the roads where the picture has them, once something needs them. */
-let lines: string | undefined;
+/** The lines of the roads where the picture has them, of a crossing and of a roundabout, once something needs them. */
+const lines: Record<string, string> = {};
 
 /**
  * The picture of a situation, which fills its place. The app has none of a
@@ -33,7 +33,7 @@ export function SituationPicture({
   style,
   testID,
 }: {
-  situation: Pick<StoredSituation, 'id'>;
+  situation: Pick<StoredSituation, 'id' | 'place'>;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
@@ -46,7 +46,7 @@ export function SituationPicture({
       testID={testID}
     >
       {picture === undefined ? (
-        <Roads />
+        <Roads place={situation.place} />
       ) : (
         <Image
           source={picture}
@@ -61,10 +61,15 @@ export function SituationPicture({
   );
 }
 
-function Roads() {
-  lines ??= linesOfRoads(screen.width, screen.height, screen.covered / screen.height)
-    .map(({ path }) => path)
-    .join('');
+function Roads({ place }: Pick<StoredSituation, 'place'>) {
+  const path = (lines[place.kind ?? 'crossing'] ??= linesOfRoads(
+    screen.width,
+    screen.height,
+    screen.covered / screen.height,
+    place,
+  )
+    .map((line) => line.path)
+    .join(''));
   return (
     <Svg
       width="100%"
@@ -73,7 +78,7 @@ function Roads() {
       preserveAspectRatio="xMidYMid slice"
     >
       <Path
-        d={lines}
+        d={path}
         fill="none"
         stroke={partColours.sim.line}
         strokeWidth={5}
