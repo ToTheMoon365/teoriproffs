@@ -28,6 +28,7 @@ import { Cockpit } from './cockpit';
 import { Labels, anchorOf, type Bar, type Label, type LabelWords } from './labels';
 import { hang } from './lamps';
 import { loadTypeface } from './files';
+import { LeafPainting } from './leaves';
 import { Daylight } from './light';
 import { marksOf } from './marks';
 import { Melt, screenLayer } from './melt';
@@ -218,12 +219,14 @@ export class Stage {
     renderer.shadowMap.enabled = true;
     // The shadows are drawn again only when someone has moved.
     renderer.shadowMap.autoUpdate = false;
+    const leaves = new LeafPainting(renderer);
     const [{ models, seams }] = await Promise.all([loadModels(), loadTypeface()]);
     setSeams(seams);
     const cockpit = new Cockpit(models.cockpit);
     const actors = new Actors(models, cockpit.mirrors);
     const scene = new THREE.Scene();
     const daylight = new Daylight(renderer, scene, 2048);
+    leaves.paint();
     return new Stage({
       canvas,
       renderer,

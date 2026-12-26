@@ -1,316 +1,19 @@
-// The trees, the hedges, the grass and the edge of the forest. The leaves are
-// drawn in code, and each tree grows from a number of its own. What stands in
-// the same direction is one drawing, so that what is out of sight costs nothing.
+// The trees, the hedges, the grass and the edge of the forest. Each tree grows
+// from a number of its own. What stands in the same direction is one drawing,
+// so that what is out of sight costs nothing.
 import { clamp, mix, type Point } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { noiseMap } from './ground';
-import { lampLight } from './lamps';
+import { leafMaterial, tiles, type Tile } from './leaves';
 import { random } from './random';
 import { rest } from './rest';
 import { shared, throwsShadow } from './shared';
 import { drawing } from './signs';
 import { linear } from './solid';
 
-type Tile = 'broad' | 'birch' | 'spruce' | 'grass';
-/** Where each tile begins in the picture of the leaves, as a part of it. */
-const tiles: Readonly<Record<Tile, Point>> = {
-  broad: [0, 0],
-  birch: [0.5, 0],
-  spruce: [0, 0.5],
-  grass: [0.5, 0.5],
-};
-/** The colour that a tile has between its leaves, so that they keep theirs from far away. */
-const between: Readonly<Record<Tile, readonly [number, number, number]>> = {
-  broad: [0.2, 0.27, 0.11],
-  birch: [0.3, 0.38, 0.14],
-  spruce: [0.1, 0.16, 0.11],
-  grass: [0.27, 0.36, 0.13],
-};
-const tileSize = 512;
-
-const hsl = (hue: number, saturation: number, light: number, alpha = 1): string =>
-  `hsla(${String(hue)},${String(saturation)}%,${String(light)}%,${String(alpha)})`;
-
-/** Draws the leaves of one tile, round the middle of it. */
-class LeafPainter {
-  private readonly context: CanvasRenderingContext2D;
-  private readonly chance = random(11);
-
-  constructor(context: CanvasRenderingContext2D) {
-    this.context = context;
-  }
-
-  private line(width: number, style: string, draw: (to: CanvasRenderingContext2D) => void): void {
-    const { context } = this;
-    context.strokeStyle = style;
-    context.lineWidth = width;
-    context.beginPath();
-    draw(context);
-    context.stroke();
-  }
-
-  /** One leaf from its stalk, turned by an angle. */
-  private leaf(
-    [x, y]: Point,
-    turn: number,
-    [long, wide]: readonly [long: number, wide: number],
-    [hue, saturation, light]: readonly [number, number, number],
-  ): void {
-    const { context } = this;
-    context.save();
-    context.translate(x, y);
-    context.rotate(turn);
-    context.beginPath();
-    context.moveTo(0, 0);
-    const teeth = 7;
-    const half = (part: number): number =>
-      wide * Math.sin(Math.PI * part ** 0.72) * (1 - 0.15 * part);
-    for (let tooth = 1; tooth <= teeth; tooth += 1) {
-      const part = tooth / teeth;
-      context.lineTo(long * part - long * 0.02, -half(part));
-      context.lineTo(long * part, -half(part) * 0.9);
-    }
-    for (let tooth = teeth - 1; tooth >= 0; tooth -= 1) {
-      const part = tooth / teeth;
-      context.lineTo(long * part, half(part) * 0.9);
-      context.lineTo(long * part - long * 0.02, half(part));
-    }
-    context.closePath();
-    const shade = context.createLinearGradient(0, -wide, 0, wide);
-    shade.addColorStop(0, hsl(hue, saturation, light + 6));
-    shade.addColorStop(0.5, hsl(hue - 4, saturation, light));
-    shade.addColorStop(1, hsl(hue + 3, saturation, light - 6));
-    context.fillStyle = shade;
-    context.fill();
-    this.line(Math.max(1, wide * 0.07), hsl(hue - 14, saturation - 6, light + 16, 0.7), (to) => {
-      to.moveTo(0, 0);
-      to.lineTo(long * 0.94, 0);
-    });
-    context.restore();
-  }
-
-  /** A ball of leaves on nine twigs. */
-  broad(): void {
-    const { chance } = this;
-    for (let twig = 0; twig < 9; twig += 1) {
-      const angle = (2 * Math.PI * twig) / 9 + chance();
-      const on = (turn: number, far: number): Point => [
-        Math.cos(angle + turn) * far,
-        Math.sin(angle + turn) * far,
-      ];
-      this.line(4, 'hsl(35,28%,24%)', (to) => {
-        to.moveTo(0, 0);
-        to.quadraticCurveTo(...on(0, 90), ...on(0.3, 190));
-      });
-    }
-    for (let number = 0; number < 118; number += 1) {
-      const angle = chance() * 6.283;
-      const far = 205 * Math.sqrt(chance());
-      const long = 46 + chance() * 26;
-      this.leaf(
-        [Math.cos(angle) * far, Math.sin(angle) * far],
-        angle + (chance() - 0.5) * 1.8,
-        [long, long * 0.36],
-        [84 + chance() * 22, 38 + chance() * 14, 22 + chance() * 17 + far * 0.02],
-      );
-    }
-  }
-
-  /** Seven long twigs that hang, with a leaf on each side. */
-  birch(): void {
-    const { chance } = this;
-    for (let twig = 0; twig < 7; twig += 1) {
-      const aim = (twig - 3) * 62 + (chance() - 0.5) * 30;
-      let [x, y] = [aim * 0.35, -236];
-      for (let joint = 0; joint < 15; joint += 1) {
-        const [from, down] = [x, y];
-        x += (aim - x) * 0.14 + (chance() - 0.5) * 9;
-        y += 30;
-        const [to, low] = [x, y];
-        this.line(2.4, 'hsl(20,20%,26%)', (path) => {
-          path.moveTo(from, down);
-          path.lineTo(to, low);
-        });
-        for (const side of [-1, 1]) {
-          if (chance() >= 0.86) continue;
-          const long = 27 + chance() * 15;
-          this.leaf(
-            [x, y],
-            Math.PI / 2 + side * (0.5 + chance() * 0.8),
-            [long, long * 0.36],
-            [74 + chance() * 20, 44 + chance() * 14, 29 + chance() * 18],
-          );
-        }
-      }
-    }
-  }
-
-  /** A twig of a spruce with its needles. */
-  private needles([x, y]: Point, turn: number, long: number, wide: number): void {
-    const { chance } = this;
-    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-    const count = Math.round(long / 3.1);
-    for (let number = 0; number < count; number += 1) {
-      const part = number / count;
-      const at: Point = [x + cos * long * part, y + sin * long * part];
-      for (const side of [-1, 1]) {
-        const angle = turn + side * (0.75 + 0.35 * chance());
-        const needle = wide * (1 - 0.45 * part) * (0.75 + 0.5 * chance());
-        const colour = hsl(118 + chance() * 34, 24 + chance() * 16, 13 + chance() * 17);
-        this.line(2.2, colour, (to) => {
-          to.moveTo(...at);
-          to.lineTo(at[0] + Math.cos(angle) * needle, at[1] + Math.sin(angle) * needle);
-        });
-      }
-    }
-    this.line(3, 'hsl(24,30%,20%)', (to) => {
-      to.moveTo(x, y);
-      to.lineTo(x + cos * long * 0.9, y + sin * long * 0.9);
-    });
-  }
-
-  /** A branch of a spruce with twigs on both sides. */
-  spruce(): void {
-    for (let twig = 0; twig < 12; twig += 1) {
-      const part = twig / 12;
-      for (const side of [-1, 1]) {
-        const long = (205 - 145 * part) * (0.85 + 0.25 * this.chance());
-        this.needles([-236 + 440 * part, 0], side * (0.95 - 0.25 * part), long, 19);
-      }
-    }
-    this.needles([-250, 0], 0, 490, 21);
-  }
-
-  /** A tuft of grass. */
-  grass(): void {
-    const { chance, context } = this;
-    for (let straw = 0; straw < 74; straw += 1) {
-      const x = (chance() - 0.5) * 330;
-      const high = 190 + chance() * 270;
-      const lean = (chance() - 0.5) * 150;
-      const half = 4 + chance() * 4.5;
-      context.fillStyle = hsl(72 + chance() * 34, 36 + chance() * 20, 23 + chance() * 24);
-      context.beginPath();
-      context.moveTo(x - half, 250);
-      context.quadraticCurveTo(x - half + lean * 0.25, 250 - high * 0.6, x + lean, 250 - high);
-      context.quadraticCurveTo(x + half + lean * 0.25, 250 - high * 0.6, x + half, 250);
-      context.fill();
-    }
-  }
-}
-
-/** The leaves, the needles and the grass: four tiles in one picture. */
-function leafPicture(): THREE.Texture {
-  const size = 2 * tileSize;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const context = canvas.getContext('2d', { willReadFrequently: true })!;
-  const painter = new LeafPainter(context);
-  for (const [tile, [left, top]] of Object.entries(tiles) as [Tile, Point][]) {
-    context.save();
-    context.beginPath();
-    context.rect(left * size + 2, top * size + 2, tileSize - 4, tileSize - 4);
-    context.clip();
-    context.translate(left * size + tileSize / 2, top * size + tileSize / 2);
-    painter[tile]();
-    context.restore();
-  }
-  const { data } = context.getImageData(0, 0, size, size);
-  for (let point = 0; point < size * size; point += 1) {
-    if (data[4 * point + 3]! >= 200) continue;
-    const solid = data[4 * point + 3]! / 255;
-    const [right, low] = [point % size >= tileSize, point >= size * tileSize];
-    const colour = between[low ? (right ? 'grass' : 'spruce') : right ? 'birch' : 'broad'];
-    for (const [part, value] of colour.entries()) {
-      data[4 * point + part] = data[4 * point + part]! * solid + 255 * value * (1 - solid);
-    }
-  }
-  const picture = new THREE.DataTexture(new Uint8Array(data.buffer), size, size);
-  picture.colorSpace = THREE.SRGBColorSpace;
-  picture.minFilter = THREE.LinearMipmapLinearFilter;
-  picture.magFilter = THREE.LinearFilter;
-  picture.generateMipmaps = true;
-  picture.anisotropy = 4;
-  picture.needsUpdate = true;
-  return picture;
-}
-
-/**
- * The shaders of the leaves: they sway, the sun shines through them, and snow
- * lies on those that face up. Leaves hide each other many times over, so a
- * point of them has to cost little. A card of leaves faces one way, so its
- * corners know all of its light except the shadow.
- */
-const leafShaders = {
-  vertex: `#include <common>
-#include <fog_pars_vertex>
-#include <shadowmap_pars_vertex>
-${lampLight}
-attribute float open; attribute vec4 tint;
-uniform float clock, snow, wet, envMapIntensity; uniform vec3 sunWay, sunColour; uniform samplerCube envMap;
-varying vec2 vSpot; varying vec4 vTint; varying vec3 vShade, vSunned;
-void main() {
-  float sway = tint.a * 2.0, wind = position.x * 0.12 + position.y * 0.17, gust = sin(clock * 1.3 + wind + position.z * 0.5) + 0.5 * sin(clock * 3.1 + position.x * 2.0 + wind);
-  vec3 swayed = position + vec3(vec2(0.9, 0.5) * gust * 0.022 * sway, 0.012 * sway * sin(clock * 4.3 + position.x * 5.0 + position.y * 3.0));
-  vec4 worldPosition = modelMatrix * vec4(swayed, 1.0), mvPosition = viewMatrix * worldPosition;
-  gl_Position = projectionMatrix * mvPosition;
-  vec3 way = normalize(mat3(modelMatrix) * normal), transformedNormal = mat3(viewMatrix) * way;
-  #include <shadowmap_vertex>
-  #include <fog_vertex>
-  float opened = clamp(open, 0.0, 1.0), direct = mix(0.35, 1.0, opened);
-  float cover = smoothstep(0.62 - snow * 0.6, 0.95 - snow * 0.45, way.z * 0.6 + 0.5 * open) * snow * mix(0.35, 0.92, opened);
-  vSpot = uv; vTint = vec4(tint.rgb * 2.0 * mix(1.0, 0.72, wet), cover);
-  // The light of the sky and of the sun, less what the surface of a leaf throws back.
-  vec3 toEye = normalize(cameraPosition - worldPosition.xyz);
-  float away = 1.0 - max(dot(way, toEye), 0.0), through = max(dot(-toEye, sunWay), 0.0);
-  vec3 sky = textureLod(envMap, way, 99.0).rgb * envMapIntensity * (0.977 - 0.08 * away * away * away);
-  float glance = 1.0 - max(dot(toEye, normalize(sunWay + toEye)), 0.0);
-  vSunned = sunColour * ${(3.6 / Math.PI).toFixed(6)} * max(dot(way, sunWay), 0.0) * (0.96 - 0.96 * pow(glance, 5.0)) * direct;
-  vShade = sky * opened + sunColour * vec3(1.05, 1.1, 0.45) * (0.10 + 0.5 * through * through) * opened * opened;
-  if (lampsOn > 0.0) vShade += lampLight(worldPosition.xyz, way) * direct;
-}`,
-  fragment: `#include <common>
-#include <fog_pars_fragment>
-#include <shadowmap_pars_fragment>
-uniform sampler2D map; uniform float alphaTest; uniform bool receiveShadow;
-varying vec2 vSpot; varying vec4 vTint; varying vec3 vShade, vSunned;
-void main() {
-  vec4 leaf = texture2D(map, vSpot);
-  // Far away the holes between the leaves would take over.
-  vec2 dx = dFdx(vSpot) * ${String(2 * tileSize)}.0, dy = dFdy(vSpot) * ${String(2 * tileSize)}.0;
-  leaf.a *= 1.0 + 0.28 * max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
-  leaf.a = smoothstep(alphaTest, alphaTest + fwidth(leaf.a), leaf.a);
-  if (leaf.a == 0.0) discard;
-  float sunlit = 1.0;
-  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
-  DirectionalLightShadow of = directionalLightShadows[0];
-  if (receiveShadow && vSunned.g > 0.0) sunlit = getShadow(directionalShadowMap[0], of.shadowMapSize, of.shadowIntensity, of.shadowBias, of.shadowRadius, vDirectionalShadowCoord[0]);
-  #endif
-  gl_FragColor = vec4(mix(leaf.rgb * vTint.rgb, vec3(0.80, 0.85, 0.92), vTint.a) * (vShade + vSunned * sunlit), leaf.a);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-  #include <fog_fragment>
-}`,
-};
-
-/** The leaves. It is a material of three's own, so that three gives it the sky, the haze and the shadows. */
-function leafMaterial(): THREE.Material {
-  const material = new THREE.MeshLambertMaterial({
-    name: 'leaves',
-    map: leafPicture(),
-    alphaTest: 0.45,
-    alphaToCoverage: true,
-    side: THREE.DoubleSide,
-  });
-  material.onBeforeCompile = (shader) => {
-    const { clock, snow, wet, sunWay, sunColour } = shared;
-    Object.assign(shader.uniforms, { clock, snow, wet, sunWay, sunColour });
-    shader.vertexShader = leafShaders.vertex;
-    shader.fragmentShader = leafShaders.fragment;
-  };
-  return material;
-}
+const hsl = (hue: number, saturation: number, light: number): string =>
+  `hsl(${String(hue)},${String(saturation)}%,${String(light)}%)`;
 
 /** The bark, where `own` is a place on its own tree. The white one is that of a birch. */
 function barkMaterial(): THREE.Material {
@@ -770,7 +473,6 @@ function grow(kind: TreeKind, seed: number, far: boolean): Tree {
   return kind === 'spruce' ? spruce(far, between) : leafy(kind, far, between);
 }
 
-let leaves: THREE.Material | null = null;
 let trunks: THREE.Material | null = null;
 
 /** Trees, hedges and grass, gathered by where they stand. */
@@ -896,10 +598,9 @@ export class Greenery {
   /** Everything that has been planted. */
   async object(): Promise<THREE.Group> {
     const all = new THREE.Group();
-    leaves ??= leafMaterial();
     trunks ??= barkMaterial();
     for (const [name, cards] of this.areas) {
-      const mesh = cards.mesh(leaves);
+      const mesh = cards.mesh(leafMaterial);
       all.add(name.endsWith('shades') ? throwsShadow(mesh) : mesh);
       await rest();
     }
