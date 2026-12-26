@@ -189,7 +189,7 @@ export class CrossingPlace {
     this.gardens.updateMatrixWorld();
     this.lamps = this.lights.map((light): Lamp => {
       const { x, y, z } = light.clone().applyMatrix4(this.gardens.matrixWorld);
-      return [x, y, z, 1];
+      return [x, y, z];
     });
   }
 
