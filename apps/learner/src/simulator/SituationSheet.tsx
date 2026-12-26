@@ -224,6 +224,7 @@ function Law({
   );
   const opens = sources.some((source) => provisionOf(provisions, source) !== undefined);
   const place = {
+    minWidth: minTouchSize * fit,
     minHeight: minTouchSize * fit,
     marginTop: 10 * fit,
     gap: 10 * fit,

@@ -11,7 +11,9 @@ import { BackHandler } from 'react-native';
 import * as config from '../account/config';
 import * as releases from '../content/releases';
 import { openStore } from '../store/StoreProvider';
+import { expectAccessible } from '../test/accessibility';
 import { clearStoredChoices, deleteStore, lockAsTheApp, setDeviceLanguage } from '../test/device';
+import { expectRoundPresses } from '../test/press';
 import { drive, layOutSheets, press, releaseOfTestPackage, wait } from '../test/situations';
 import { endDrive, setDrawing, tapInScene, told } from '../test/world';
 
@@ -413,5 +415,53 @@ describe('TC-APP-315 the door of the simulator (SWR-APP-402)', () => {
     await wait(500);
     expect(screen.getByTestId('door-sim-line')).toHaveTextContent('2 av 9');
     expect(screen.getByTestId('door-sim-flag')).toHaveTextContent('1 att öva igen');
+  });
+});
+
+describe('TC-APP-053 and TC-APP-055: the states of the simulator', () => {
+  async function checkShown() {
+    expectAccessible();
+    await expectRoundPresses();
+  }
+
+  it('the page, a place, a round with a mistake, the light and the weather, and the end', async () => {
+    answered(1);
+    answered(3, false);
+    await open('/simulator');
+    await checkShown();
+    await tap('place-test-place-1');
+    await wait(300);
+    await checkShown();
+
+    await press('Öva testplats 1');
+    await wait(600);
+    await layOutSheets();
+    expectAccessible();
+    await press('Ljus och väder');
+    await wait(300);
+    expectAccessible();
+    await press('Klar');
+    await wait(300);
+    await answer(false);
+    expectAccessible();
+    await press('Stäng simulatorn');
+    await wait(800);
+    title('Omgången är klar');
+    await checkShown();
+  });
+
+  it('the free version, with the popup of a lock', async () => {
+    jest.spyOn(config, 'apiUrl').mockReturnValue(undefined);
+    lockAsTheApp();
+    await open('/simulator');
+    await wait(3000);
+    await checkShown();
+    await tap('place-test-place-1');
+    await wait(500);
+    await checkShown();
+    await tap('exercise-test-exercise-1-3');
+    await wait(500);
+    title('Alla 9 situationer');
+    expectAccessible();
   });
 });

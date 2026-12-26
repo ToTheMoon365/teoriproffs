@@ -12,7 +12,7 @@ import { AppText } from '../design/AppText';
 import { ContentText } from '../design/ContentText';
 import { useFit } from '../design/fit';
 import { Pressable } from '../design/Pressable';
-import { colours } from '../design/tokens';
+import { colours, minTouchSize } from '../design/tokens';
 import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -122,6 +122,7 @@ const styles = StyleSheet.create({
   place: {
     flex: 1,
     minWidth: 0,
+    minHeight: minTouchSize,
   },
   tile: {
     backgroundColor: colours.surface,

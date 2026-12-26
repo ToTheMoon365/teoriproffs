@@ -11,7 +11,8 @@ import { ContentText } from '../design/ContentText';
 import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
-import { colours } from '../design/tokens';
+import { PressGround } from '../design/PressGround';
+import { colours, minTouchSize } from '../design/tokens';
 import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -54,7 +55,7 @@ export function NextSituationCard({
       {({ pressed }) => (
         <>
           <HeroGround look={look} />
-          {pressed ? <View style={[StyleSheet.absoluteFill, styles.pressed]} /> : null}
+          <PressGround pressed={pressed} start={0} end={0} radius={24} onTint />
           <SituationPicture
             situation={situation}
             style={styles.picture}
@@ -94,10 +95,8 @@ export function NextSituationCard({
 
 const styles = StyleSheet.create({
   card: {
+    minHeight: minTouchSize,
     overflow: 'hidden',
-  },
-  pressed: {
-    backgroundColor: colours.pressGroundOnTint,
   },
   picture: {
     aspectRatio: pictureShape,
