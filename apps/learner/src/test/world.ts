@@ -3,6 +3,7 @@
 import { jest } from '@jest/globals';
 import { act } from '@testing-library/react-native';
 
+import type { DrivePace } from '../simulator/world/pace';
 import type { WorldProps } from '../simulator/world/World';
 
 const { mockWorld: world } = jest.requireMock<{
@@ -20,9 +21,9 @@ export async function tapInScene(...ids: string[]) {
   for (const id of ids) await act(() => told().onPick(id));
 }
 
-/** Lets the drive come to its end: everyone has passed, or two almost touch. */
-export async function endDrive() {
-  await act(() => told().onPlayed());
+/** Lets the drive come to its end, at a pace: everyone has passed, or two almost touch. */
+export async function endDrive(pace: DrivePace | null = null) {
+  await act(() => told().onPlayed(pace));
 }
 
 /** Makes a device that can draw the scenes from now on, or one that cannot. */

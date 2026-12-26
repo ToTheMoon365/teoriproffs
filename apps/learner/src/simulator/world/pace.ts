@@ -20,6 +20,27 @@ export interface Sharpness {
   readonly rests: number;
 }
 
+/** How a drive went on the phone (SYS-195), which a tester can read (SWR-APP-380). */
+export interface DrivePace {
+  /** Pictures in a second. */
+  readonly pictures: number;
+  /** The time within which 95 % of the pictures came after the one before, in milliseconds. */
+  readonly within: number;
+  /** The points for each dp. */
+  readonly sharpness: number;
+}
+
+/** What the times between the pictures of a drive say, or null when it was shown as a still picture. */
+export function drivePace(gaps: readonly number[], sharpness: number): DrivePace | null {
+  if (gaps.length < 10) return null;
+  const sorted = [...gaps].sort((a, b) => a - b);
+  return {
+    pictures: (1000 * gaps.length) / gaps.reduce((sum, gap) => sum + gap, 0),
+    within: sorted[Math.ceil(0.95 * gaps.length) - 1]!,
+    sharpness,
+  };
+}
+
 /** The sharpness of a scene that moves, or of one that rests. */
 interface Level {
   step: number;

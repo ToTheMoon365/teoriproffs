@@ -1,18 +1,21 @@
 // What the phone remembers of the simulator between two visits: the view that
 // the learner chose (SWR-APP-354), how sharp the scene can be on this phone,
 // and whether the learner has turned the head in the car, so that the hint of
-// it shows no more. The last situation belongs to the learner.
+// it shows no more. The last situation belongs to the learner. A development
+// build also keeps how the phone kept up, which a tester can read.
 import Storage from 'expo-sqlite/kv-store';
 
 import { learnerStorage } from '../store/learnerStorage';
 
 import { views, type View } from './view';
-import type { Sharpness } from './world/pace';
+import type { DrivePace, Sharpness } from './world/pace';
 
 const keys = {
   view: 'simulatorView',
   sharpness: 'simulatorSharpness',
   headTurned: 'simulatorHeadTurned',
+  pace: 'simulatorPace',
+  firstScene: 'simulatorFirstScene',
   last: 'simulatorLast',
 } as const;
 
@@ -38,6 +41,28 @@ export function readSharpness(): Sharpness | undefined {
 
 export function keepSharpness({ moves, rests }: Sharpness): void {
   Storage.setItemSync(keys.sharpness, `${String(moves)} ${String(rests)}`);
+}
+
+/** How the last drive went on this phone, for a tester (SWR-APP-380). */
+export function readPace(): DrivePace | undefined {
+  const [pictures, within, sharpness] = (Storage.getItemSync(keys.pace) ?? '').split(' ');
+  return pictures !== undefined && within !== undefined && sharpness !== undefined
+    ? { pictures: Number(pictures), within: Number(within), sharpness: Number(sharpness) }
+    : undefined;
+}
+
+export function keepPace({ pictures, within, sharpness }: DrivePace): void {
+  Storage.setItemSync(keys.pace, [pictures, within, sharpness].join(' '));
+}
+
+/** How long the last visit waited for its first scene, in milliseconds, for a tester. */
+export function readFirstScene(): number | undefined {
+  const kept = Storage.getItemSync(keys.firstScene);
+  return kept === null ? undefined : Number(kept);
+}
+
+export function keepFirstScene(milliseconds: number): void {
+  Storage.setItemSync(keys.firstScene, String(milliseconds));
 }
 
 export function headHasTurned(): boolean {

@@ -30,8 +30,10 @@ import { newActivityId, useStudyActivity } from '../studyTime/StudyClockProvider
 import { next, noAnswer, type Answer, type Step } from './answer';
 import {
   headHasTurned,
+  keepFirstScene,
   keepHeadTurned,
   keepLastSituation,
+  keepPace,
   keepSharpness,
   keepView,
   readSharpness,
@@ -81,6 +83,7 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
   const focused = useIsFocused();
   const list = useListInstead();
 
+  const [opened] = useState(() => performance.now());
   const [visit] = useState(newActivityId);
   useStudyActivity({ package: first.package, activity: 'situation', id: visit });
 
@@ -101,6 +104,7 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
   const [note, setNote] = useState<string>();
   const [law, setLaw] = useState<readonly SourceReference[]>([]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const drawn = useRef(false);
 
   const words = new SituationWords(t, task);
   const mistake = task.mistakeIn(answer.order);
@@ -143,6 +147,13 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
       clearTimeout(gaveUp);
     };
   }, [ready, lost, situation]);
+
+  // A tester can read how long the first scene took (SWR-APP-380).
+  useEffect(() => {
+    if (!__DEV__ || !ready || drawn.current) return;
+    drawn.current = true;
+    keepFirstScene(performance.now() - opened);
+  }, [ready, opened]);
 
   /** The next moment of the answer, and what goes with it. */
   function go(step: Step) {
@@ -273,7 +284,8 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
               setReady(true);
             })}
             onPick={answers(pick)}
-            onPlayed={answers(() => {
+            onPlayed={answers((pace) => {
+              if (__DEV__ && pace !== null) keepPace(pace);
               played(answer);
             })}
             onSharpness={answers(keepSharpness)}

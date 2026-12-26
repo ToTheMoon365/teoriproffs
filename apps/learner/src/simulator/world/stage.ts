@@ -29,7 +29,7 @@ import { Daylight } from './light';
 import { marksOf } from './marks';
 import { labelsOver } from './over';
 import { loadModels } from './models';
-import { Pace, type Sharpness } from './pace';
+import { drivePace, Pace, type DrivePace, type Sharpness } from './pace';
 import { CrossingPlace } from './place';
 import { rest } from './rest';
 import { shared } from './shared';
@@ -71,8 +71,8 @@ export interface StageEvents {
   readonly ready: () => void;
   /** The learner tapped a road user. */
   readonly pick: (id: string) => void;
-  /** Everyone has driven, or two almost touch. */
-  readonly played: () => void;
+  /** Everyone has driven, or two almost touch, and this is how the phone kept up. */
+  readonly played: (pace: DrivePace | null) => void;
   /** The phone keeps up with another sharpness than before. */
   readonly sharpness: (kept: Sharpness) => void;
   /** The learner turned the head with a finger. */
@@ -140,6 +140,8 @@ export class Stage {
   private time = 0;
   private ended = false;
   private last = 0;
+  /** The time between the pictures of the drive, in milliseconds. */
+  private gaps: number[] = [];
   private moves = true;
   private mirrored = 0;
   /** How far the finger has turned the head, and until when it stays so. */
@@ -238,6 +240,7 @@ export class Stage {
     this.marks.clear();
     this.ended = false;
     this.time = 0;
+    this.gaps = [];
     if (props.phase === 'drive') {
       const { play } = this.driveOf(props.order);
       if (props.still) this.time = play.seconds;
@@ -267,6 +270,7 @@ export class Stage {
         this.events.sharpness(pace.kept);
       }
       this.last = now;
+      if (props.phase === 'drive' && !props.holds) this.gaps.push(gap);
       this.draw(props.still ? 0 : Math.min(0.1, gap / 1000));
     };
     cancelAnimationFrame(this.frame);
@@ -434,7 +438,7 @@ export class Stage {
     this.now = momentsAt(play, this.time);
     if (phase === 'drive' && this.time >= play.seconds && !this.ended) {
       this.ended = true;
-      this.events.played();
+      this.events.played(drivePace(this.gaps, this.pace.ratio));
     }
     return this.time !== before || seconds === 0;
   }

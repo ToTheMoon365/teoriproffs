@@ -7,7 +7,7 @@ import type { DOMProps } from 'expo/dom';
 import { useEffect, useRef } from 'react';
 
 import { labelStyle } from './labels';
-import type { Sharpness } from './pace';
+import type { DrivePace, Sharpness } from './pace';
 import { Stage, type StageProps } from './stage';
 
 export interface WorldProps extends StageProps {
@@ -15,7 +15,7 @@ export interface WorldProps extends StageProps {
   readonly sharpness?: Sharpness | undefined;
   readonly onReady: () => Promise<void>;
   readonly onPick: (id: string) => Promise<void>;
-  readonly onPlayed: () => Promise<void>;
+  readonly onPlayed: (pace: DrivePace | null) => Promise<void>;
   readonly onSharpness: (kept: Sharpness) => Promise<void>;
   readonly onTurned: () => Promise<void>;
   /** The phone cannot draw the scene. */
@@ -51,7 +51,7 @@ export default function World(props: WorldProps) {
     Stage.create(element, over, latest.current.sharpness, {
       ready: () => void latest.current.onReady(),
       pick: (id) => void latest.current.onPick(id),
-      played: () => void latest.current.onPlayed(),
+      played: (pace) => void latest.current.onPlayed(pace),
       sharpness: (kept) => void latest.current.onSharpness(kept),
       turned: () => void latest.current.onTurned(),
     })

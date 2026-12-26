@@ -1,7 +1,7 @@
 // How sharp the picture is on phones of different kinds (SWR-APP-374).
 import { describe, expect, test } from '@jest/globals';
 
-import { Pace, type Sharpness } from './pace';
+import { drivePace, Pace, type Sharpness } from './pace';
 
 /** A phone: its screen, and how long it takes to draw a picture, in milliseconds. */
 interface Phone {
@@ -76,6 +76,15 @@ describe('the sharpness of a scene that moves', () => {
     expect(draws(own, { ...middle, perPoint: 5 }, 6).ratio).toBe(1.65);
     expect(draws(own, middle, 25).ratio).toBe(2);
   });
+});
+
+test('a drive says how many pictures a second it had, and the time within which 95 % of them came', () => {
+  // 95 pictures at the pace of the screen, and five that came late.
+  const gaps = Array.from({ length: 100 }, (_, index) => (index % 20 === 7 ? 25 : 8));
+  expect(drivePace(gaps, 3)).toEqual({ pictures: 100_000 / 885, within: 8, sharpness: 3 });
+  expect(drivePace([...gaps, 25], 3)?.within).toBe(25);
+  // A still picture has no pace.
+  expect(drivePace([16], 3)).toBeNull();
 });
 
 test('a scene that rests has the points of the screen, and the phone remembers both', () => {

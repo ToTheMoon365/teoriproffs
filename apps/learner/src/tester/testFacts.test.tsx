@@ -8,6 +8,7 @@ import { screen } from 'expo-router/testing-library';
 import { Share } from 'react-native';
 
 import { bundledReleases } from '../content/releases';
+import { keepFirstScene, keepPace } from '../simulator/choices';
 import { openStore } from '../store/StoreProvider';
 import { noteChange } from '../sync/changes';
 import { signedIn } from '../test/offer';
@@ -81,6 +82,33 @@ describe('TC-APP-281 the facts of the build (SWR-APP-345)', () => {
     await wait(3000);
     expect(facts().slice(2)).toEqual(['Svar på telefonen, 2', 'Synk, Allt är skickat']);
   }, 20_000);
+});
+
+describe('TC-APP-300 the pace of the simulator (SWR-APP-380)', () => {
+  it('says how the last drive went on the phone, and nothing before there has been one', async () => {
+    await start('/tester');
+    expect(screen.queryByText('Simulatorn')).toBeNull();
+    keepPace({ pictures: 119.6, within: 8.35, sharpness: 3 });
+    keepFirstScene(3249);
+    await startAgain('/tester');
+    expect(['pictures', 'within', 'first-scene'].map((fact) => rowSays(`fact-${fact}`))).toEqual([
+      'Simulatorn, 120 bilder/s, skärpa 3',
+      '95 % av bilderna, inom 8,4 ms',
+      'Första scenen, 3,2 s',
+    ]);
+
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    await pressOn('share-facts');
+    expect(plain(share.mock.calls[0]?.[0].message)).toContain(
+      [
+        'Simulatorn: 120 bilder/s, skärpa 3',
+        '95 % av bilderna: inom 8,4 ms',
+        'Första scenen: 3,2 s',
+      ].join('\n'),
+    );
+  });
 });
 
 describe('TC-APP-282 the tag on Home (SWR-APP-346)', () => {
