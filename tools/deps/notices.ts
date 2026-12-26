@@ -88,7 +88,8 @@ export function parseLicenceTextSources(json: unknown): LicenceTextSources {
 /**
  * The notices of the shipped packages. A package without a licence file of
  * its own takes its text from the source that licence-texts.json gives:
- * another shipped package of the same repository, or a file.
+ * another shipped package of the same repository, or a file. An entry can
+ * name one version, as `name@version`, and then goes before that of the name.
  */
 export function buildNotices(
   packages: readonly FoundPackage[],
@@ -105,9 +106,10 @@ export function buildNotices(
     const id = `${name}@${version}`;
     let text = own.get(item);
     if (text === undefined) {
-      needed.add(name);
-      const from = sources.fromPackage[name];
-      const file = sources.fromFile[name];
+      const entry = id in sources.fromPackage || id in sources.fromFile ? id : name;
+      needed.add(entry);
+      const from = sources.fromPackage[entry];
+      const file = sources.fromFile[entry];
       if (from !== undefined) {
         const source = packages.find((candidate) => candidate.name === from);
         if (source === undefined) {

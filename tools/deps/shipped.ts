@@ -4,8 +4,10 @@
 // Two kinds of packages reach the user's device: packages with code in the
 // JavaScript bundles, and packages whose native code autolinking links into
 // the app. The app is bundled for Android and iOS with source maps to find
-// the first kind, and Expo autolinking names the second. Build tools such as
-// Metro and Babel stay on the build machine.
+// the first kind, and Expo autolinking names the second. What the app shows in
+// a web view, such as the world of the simulator (ADR-013), has a bundle of
+// its own that both share. Build tools such as Metro and Babel stay on the
+// build machine.
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -30,7 +32,7 @@ export interface FoundPackage extends ShippedPackage {
 export interface ShippedApp {
   /** One entry per package version, in the order of name and version. */
   readonly packages: readonly FoundPackage[];
-  /** The production bundles for Android and iOS. */
+  /** The production bundles for Android and iOS, and those of the web views in the app. */
   readonly bundles: readonly Bundle[];
 }
 
@@ -148,7 +150,7 @@ function packagesIn(folders: ReadonlyMap<string, ReadonlySet<Delivery>>): FoundP
   );
 }
 
-/** The app's production bundles for Android and iOS, with their source maps. */
+/** The app's production bundles for Android and iOS, and those of its web views, with their source maps. */
 function exportBundles(): Bundle[] {
   const outputDir = mkdtempSync(path.join(tmpdir(), 'teoriproffs-licences-'));
   try {
@@ -159,26 +161,41 @@ function exportBundles(): Bundle[] {
       const output = (error as { stdout?: unknown }).stdout;
       throw new Error(`${appPackage} did not bundle:\n${String(output)}`, { cause: error });
     }
-    return ['android', 'ios'].flatMap((platform) => {
-      const bundleDir = path.join(outputDir, '_expo', 'static', 'js', platform);
-      return readdirSync(bundleDir)
-        .filter((name) => !name.endsWith('.map'))
+    const folders = [
+      ...['android', 'ios'].map((platform) => ({
+        name: platform,
+        folder: path.join(outputDir, '_expo', 'static', 'js', platform),
+      })),
+      { name: 'web view', folder: path.join(outputDir, 'www.bundle') },
+    ];
+    return folders.flatMap(({ name, folder }) =>
+      readdirSync(folder)
+        .filter((file) => !/\.(?:map|html)$/.test(file))
         .map((file) => {
-          const mapFile = `${file}.map`;
-          const map: unknown = JSON.parse(readFileSync(path.join(bundleDir, mapFile), 'utf8'));
-          if (!isRecord(map) || !Array.isArray(map.sources)) {
-            throw new Error(`the source map ${mapFile} has no "sources" list`);
-          }
-          return {
-            name: `${platform}/${file}`,
-            code: readFileSync(path.join(bundleDir, file)),
-            sources: (map.sources as unknown[]).filter(isText),
-          };
-        });
-    });
+          const code = readFileSync(path.join(folder, file));
+          const mapFile = mapFileOf(file, code.subarray(-500).toString('utf8'));
+          const map: unknown = JSON.parse(readFileSync(path.join(folder, mapFile), 'utf8'));
+          const sources = sourcesOf(map);
+          if (sources.length === 0) throw new Error(`the source map ${mapFile} has no "sources"`);
+          return { name: `${name}/${file}`, code, sources };
+        }),
+    );
   } finally {
     rmSync(outputDir, { recursive: true, force: true });
   }
+}
+
+/** The source map of a bundle: the one that its last lines name, as in a web view, or the one beside it. */
+export function mapFileOf(file: string, end: string): string {
+  return /^\/\/# sourceMappingURL=(\S+)$/m.exec(end)?.[1] ?? `${file}.map`;
+}
+
+/** The source paths of a source map, also of one that is made of parts, as that of a web view is. */
+export function sourcesOf(map: unknown): string[] {
+  if (!isRecord(map)) return [];
+  if (Array.isArray(map.sources)) return (map.sources as unknown[]).filter(isText);
+  if (!Array.isArray(map.sections)) return [];
+  return (map.sections as unknown[]).flatMap((part) => (isRecord(part) ? sourcesOf(part.map) : []));
 }
 
 /**

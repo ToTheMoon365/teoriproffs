@@ -9,6 +9,7 @@
     "expo-updates": "expo"
   },
   "fromFile": {
+    "@react-native/normalize-colors@0.74.89": "licence-texts/react-native-0.74.txt",
     "standard-navigation": "licence-texts/standard-navigation.txt"
   }
 }

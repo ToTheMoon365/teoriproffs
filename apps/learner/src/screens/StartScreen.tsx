@@ -4,6 +4,7 @@ import {
   lessonOf,
   momentsWithLessons,
   publishedMoments,
+  publishedSituations,
   type InstalledRelease,
 } from '@teoriproffs/local-store';
 import { useFocusEffect, useIsFocused, useNavigation, useRouter } from 'expo-router';
@@ -303,8 +304,10 @@ function Hub({ release }: { release: InstalledRelease }) {
 
   /** Opens a part, or says in a popup why it is locked (SWR-APP-262). */
   function openPart(part: Part) {
-    if (locks[part] === 'open') router.push(doorTarget(part));
-    else if (part === 'signs' || part === 'practice' || part === 'exam') {
+    if (locks[part] === 'open') {
+      const hasSituations = part === 'sim' && publishedSituations(db, release.package).length > 0;
+      router.push(doorTarget(part, hasSituations));
+    } else if (part === 'signs' || part === 'practice' || part === 'exam') {
       explainLock({ what: part, target: { pathname: `/${part}` } });
     }
   }

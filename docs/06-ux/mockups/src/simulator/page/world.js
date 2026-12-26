@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { shine } from './lamps.js';
 import { Falling } from './weather.js';
-import { clamp, mix, random } from './flat.js';
-import { TIME, WEATHER, groundMap, groundMaterial, kerbs, stoneMaterial } from './ground.js';
+import { clamp, mix, random, rest } from './flat.js';
+import { TIME, WEATHER, groundMaps, groundMaterial, kerbs, stoneMaterial } from './ground.js';
 import { SUN, forest, grass, hedge, horizon } from './green.js';
 import {
   NIGHT,
@@ -28,6 +28,8 @@ export class World {
     }));
     r.setPixelRatio(ratio);
     r.shadowMap.enabled = true;
+    // The shadows are drawn again only when something that throws one has moved.
+    r.shadowMap.autoUpdate = false;
     r.toneMapping = THREE.ACESFilmicToneMapping;
     const s = (this.s = new THREE.Scene());
     this.cam = new THREE.PerspectiveCamera(30, 1, 0.12, 900);
@@ -50,7 +52,7 @@ export class World {
     if (this.dome) this.s.remove(this.dome);
     this.dome = skyDome(l);
     this.dome.scale.setScalar(700);
-    this.dome.renderOrder = -5;
+    this.dome.renderOrder = 4;
     this.s.add(this.dome);
     this.s.environment = environment(this.r, l);
     this.s.environmentIntensity = l.env;
@@ -126,15 +128,33 @@ export class World {
     c.updateProjectionMatrix();
     this.sun.target.position.set(x, y, 0);
     this.sun.position.copy(this.L.sun).multiplyScalar(80).add(this.sun.target.position);
+    this.r.shadowMap.needsUpdate = true;
+  }
+  /** Moves the square of the shadows with the view, by whole points of its picture, so that no shadow stirs. */
+  follow([dx, dy]) {
+    const [x, y, reach] = this.at,
+      { shadow, target } = this.sun,
+      { matrixWorld } = shadow.camera,
+      step = (2 * reach) / shadow.mapSize.x,
+      to = new THREE.Vector3(x, y, 0);
+    for (const i of [0, 1]) {
+      const way = new THREE.Vector3().setFromMatrixColumn(matrixWorld, i);
+      to.addScaledVector(way, Math.round((dx * way.x + dy * way.y) / step) * step);
+    }
+    if (to.distanceToSquared(target.position) < 1e-8) return;
+    target.position.copy(to);
+    this.sun.position.copy(this.L.sun).multiplyScalar(80).add(to);
+    this.r.shadowMap.needsUpdate = true;
   }
   size(w, h) {
     this.r.setSize(w, h, false);
     this.cam.aspect = w / h;
     this.cam.updateProjectionMatrix();
   }
-  place(plan) {
+  /** Lays out the ground of a place and what stands far away, in short turns. */
+  async place(plan) {
     this.plan = plan;
-    const map = groundMap(plan),
+    const maps = await groundMaps(plan),
       grid = () => {
         const at = [
             -450,
@@ -168,15 +188,22 @@ export class World {
         return g;
       },
       big = grid(),
-      road = new THREE.Mesh(big, groundMaterial(map, false)),
-      land = new THREE.Mesh(big, groundMaterial(map, true));
+      road = new THREE.Mesh(big, groundMaterial(maps, false)),
+      land = new THREE.Mesh(big, groundMaterial(maps, true));
     land.position.z = 0.12;
+    // What stands on the ground is drawn first and the ground under it last, so that no point is worked
+    // out that something else hides. The sky comes after everything.
+    land.renderOrder = 2;
+    road.renderOrder = 3;
+    this.maps = maps;
     road.receiveShadow = land.receiveShadow = true;
+    await rest();
     const kerb = new THREE.Mesh(kerbs(plan), stoneMaterial());
     kerb.receiveShadow = kerb.castShadow = true;
     const g = (this.here = new THREE.Group());
     this.s.add(g);
     g.add(road, land, kerb);
+    await rest();
     const far = [],
       r = random(21);
     for (let i = 0; i < 130; i++) {
@@ -205,6 +232,7 @@ export class World {
       this.here.traverse((o) => {
         if (o.geometry && !o.userData.shared) o.geometry.dispose();
       });
+      for (const map of Object.values(this.maps)) map.dispose();
     }
     this.here = null;
     this.lamps = [];
@@ -260,14 +288,19 @@ export class World {
         );
     this.lamps = [];
     if (plan.kind === 'crossing') {
-      put(house({ colour: '#8c2b20', roof: '#3b3735', seed: 1 }), 17.2, 17.8, 0.0);
-      put(house({ colour: '#d9a441', roof: '#8a3f2c', seed: 2, w: 8.6 }), -18.2, 17.4, 0.06);
-      put(house({ colour: '#e9e4d6', roof: '#43403f', seed: 3 }), 38, 18.5, 0);
-      put(house({ colour: '#7f281e', roof: '#7c3a2a', seed: 4 }), -39, 18, 0);
-      put(house({ colour: '#5b7684', roof: '#3b3735', seed: 5 }), 15.5, 41, Math.PI / 2);
-      put(house({ colour: '#8c2b20', roof: '#8a3f2c', seed: 6 }), -16.5, 43, -Math.PI / 2);
-      put(house({ colour: '#cfc7b2', roof: '#7c3a2a', seed: 7 }), 21, -21, Math.PI);
-      put(house({ colour: '#8c2b20', roof: '#3b3735', seed: 8 }), -23, -23, Math.PI);
+      for (const [how, ...where] of [
+        [{ colour: '#8c2b20', roof: '#3b3735', seed: 1 }, 17.2, 17.8, 0.0],
+        [{ colour: '#d9a441', roof: '#8a3f2c', seed: 2, w: 8.6 }, -18.2, 17.4, 0.06],
+        [{ colour: '#e9e4d6', roof: '#43403f', seed: 3 }, 38, 18.5, 0],
+        [{ colour: '#7f281e', roof: '#7c3a2a', seed: 4 }, -39, 18, 0],
+        [{ colour: '#5b7684', roof: '#3b3735', seed: 5 }, 15.5, 41, Math.PI / 2],
+        [{ colour: '#8c2b20', roof: '#8a3f2c', seed: 6 }, -16.5, 43, -Math.PI / 2],
+        [{ colour: '#cfc7b2', roof: '#7c3a2a', seed: 7 }, 21, -21, Math.PI],
+        [{ colour: '#8c2b20', roof: '#3b3735', seed: 8 }, -23, -23, Math.PI],
+      ]) {
+        put(house(how), ...where);
+        await rest();
+      }
       g.add(
         fence(
           round([
@@ -278,49 +311,18 @@ export class World {
           ]),
         ),
         flag(...spin([9.6, 11.2]), 8.6),
-        hedge(
-          round([
-            [-6.6, 30],
-            [-6.6, 12.2],
-          ]),
-          { seed: 1 },
-        ),
-        hedge(
-          round([
-            [-12.4, 6.7],
-            [-32, 6.7],
-          ]),
-          { seed: 2 },
-        ),
-        hedge(
-          round([
-            [6.6, -30],
-            [6.6, -12.6],
-          ]),
-          { seed: 3 },
-        ),
-        hedge(
-          round([
-            [12.6, -6.7],
-            [34, -6.7],
-          ]),
-          { seed: 4 },
-        ),
-        hedge(
-          round([
-            [-12.6, -6.7],
-            [-30, -6.7],
-          ]),
-          { seed: 5, high: 0.85 },
-        ),
-        hedge(
-          round([
-            [-6.6, -12.6],
-            [-6.6, -30],
-          ]),
-          { seed: 6, high: 0.85 },
-        ),
       );
+      for (const [seed, from, to, high] of [
+        [1, [-6.6, 30], [-6.6, 12.2]],
+        [2, [-12.4, 6.7], [-32, 6.7]],
+        [3, [6.6, -30], [6.6, -12.6]],
+        [4, [12.6, -6.7], [34, -6.7]],
+        [5, [-12.6, -6.7], [-30, -6.7], 0.85],
+        [6, [-6.6, -12.6], [-6.6, -30], 0.85],
+      ]) {
+        g.add(hedge(round([from, to]), { seed, high }));
+        await rest();
+      }
       trees([
         ['birch', 1, 10.6, 25, 1],
         ['birch', 2, 27, 12, 0.95],
@@ -344,6 +346,7 @@ export class World {
         ['broad', 1, 9.6, 48, 1],
         ['birch', 2, -10, 50, 1],
       ]);
+      await rest();
       lamps([
         [6.0, 13.5, Math.PI],
         [-6.0, -13.5, 0],
@@ -354,6 +357,7 @@ export class World {
         [-6.0, -42, 0],
         [-42, 6.0, -Math.PI / 2],
       ]);
+      await rest();
       tufts(
         [
           [
@@ -395,6 +399,7 @@ export class World {
         ],
         2600,
       );
+      await rest();
       await Promise.all(
         Object.entries(plan.signs).map(async ([road, sign]) => {
           const { at, turn } = plan.post(road),

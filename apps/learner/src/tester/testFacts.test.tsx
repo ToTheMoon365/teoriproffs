@@ -2,15 +2,27 @@
 // the tag on Home while something is changed (C67, SWR-APP-346), through the
 // app's real layout, router and local store.
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { parseRelease } from '@teoriproffs/content-schema';
 import { recordAnswer } from '@teoriproffs/local-store';
 import { screen } from 'expo-router/testing-library';
 import { Share } from 'react-native';
 
+import { bundledReleases } from '../content/releases';
+import { keepFirstScene, keepPace } from '../simulator/choices';
 import { openStore } from '../store/StoreProvider';
 import { noteChange } from '../sync/changes';
 import { signedIn } from '../test/offer';
 import { rowSays } from '../test/settings';
 import { phoneOfTester, plain, pressOn, start, startAgain, tester, wait } from '../test/tester';
+
+/** The day on which the content of the test package was built, as the page writes it. */
+const [built] = bundledReleases()
+  .map(parseRelease)
+  .filter((release) => release.package.id === 'test')
+  .map(({ builtAt }) =>
+    new Intl.DateTimeFormat('sv-SE', { day: 'numeric', month: 'long' }).format(new Date(builtAt)),
+  );
+if (built === undefined) throw new Error('The development build has no test package.');
 
 beforeEach(phoneOfTester);
 
@@ -30,7 +42,7 @@ describe('TC-APP-281 the facts of the build (SWR-APP-345)', () => {
     await start('/tester');
     expect(facts()).toEqual([
       'Version, unknown, utveckling',
-      'Innehåll, Testpaketet, 23 december',
+      `Innehåll, Testpaketet, ${built}`,
       'Svar på telefonen, 0',
       'Synk, Allt är skickat',
     ]);
@@ -49,7 +61,7 @@ describe('TC-APP-281 the facts of the build (SWR-APP-345)', () => {
     await wait(1000);
     expect(facts()).toEqual([
       'Version, unknown, utveckling',
-      'Innehåll, Testpaketet, 23 december',
+      `Innehåll, Testpaketet, ${built}`,
       'Svar på telefonen, 2',
       'Synk, 2 svar väntar',
     ]);
@@ -59,7 +71,7 @@ describe('TC-APP-281 the facts of the build (SWR-APP-345)', () => {
     expect(plain(share.mock.calls[0]?.[0].message)).toBe(
       [
         'Version: unknown, utveckling',
-        'Innehåll: Testpaketet, 23 december',
+        `Innehåll: Testpaketet, ${built}`,
         'Svar på telefonen: 2',
         'Synk: 2 svar väntar',
       ].join('\n'),
@@ -70,6 +82,33 @@ describe('TC-APP-281 the facts of the build (SWR-APP-345)', () => {
     await wait(3000);
     expect(facts().slice(2)).toEqual(['Svar på telefonen, 2', 'Synk, Allt är skickat']);
   }, 20_000);
+});
+
+describe('TC-APP-300 the pace of the simulator (SWR-APP-380)', () => {
+  it('says how the last drive went on the phone, and nothing before there has been one', async () => {
+    await start('/tester');
+    expect(screen.queryByText('Simulatorn')).toBeNull();
+    keepPace({ pictures: 119.6, within: 8.35, sharpness: 3 });
+    keepFirstScene(3249);
+    await startAgain('/tester');
+    expect(['pictures', 'within', 'first-scene'].map((fact) => rowSays(`fact-${fact}`))).toEqual([
+      'Simulatorn, 120 bilder/s, skärpa 3',
+      '95 % av bilderna, inom 8,4 ms',
+      'Första scenen, 3,2 s',
+    ]);
+
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    await pressOn('share-facts');
+    expect(plain(share.mock.calls[0]?.[0].message)).toContain(
+      [
+        'Simulatorn: 120 bilder/s, skärpa 3',
+        '95 % av bilderna: inom 8,4 ms',
+        'Första scenen: 3,2 s',
+      ].join('\n'),
+    );
+  });
 });
 
 describe('TC-APP-282 the tag on Home (SWR-APP-346)', () => {

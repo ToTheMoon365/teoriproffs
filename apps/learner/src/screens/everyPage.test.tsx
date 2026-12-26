@@ -319,6 +319,13 @@ const pages: Record<string, { address?: () => string; meets: Record<Learner, Mee
       text('Bilden finns inte.');
     }),
   },
+  // The first situations are open to everyone.
+  '/simulator': {
+    meets: everybody(() => {
+      header('Vem kör först?');
+      button('Kör');
+    }),
+  },
   '/soon': {
     address: () => '/soon?part=sim',
     meets: everybody(() => {

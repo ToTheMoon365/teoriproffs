@@ -2,7 +2,7 @@
   "name": "@teoriproffs/tools",
   "version": "0.0.0",
   "private": true,
-  "description": "Repository tools: traceability, git checks, dependency checks and the content build. They run with Node.js and no build step.",
+  "description": "Repository tools: traceability, git checks, dependency checks, the content build and the world of the simulator. They run with Node.js and no build step.",
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit"
@@ -12,7 +12,9 @@
     "@teoriproffs/content-schema": "workspace:*",
     "@teoriproffs/core": "workspace:*",
     "@teoriproffs/local-store": "workspace:*",
+    "@teoriproffs/simulator": "workspace:*",
     "@teoriproffs/test-package": "workspace:*",
+    "meshoptimizer": "^1.3.0",
     "yaml": "catalog:",
     "zod": "catalog:"
   },

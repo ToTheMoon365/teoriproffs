@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the public web pages. System tests run with Playwright against the test backend and Mollie's test mode. Some web requirements are verified together with the API in [tc-api.md](tc-api.md).
 
-This file has 7 test cases: 6 system, 1 review.
+This file has 9 test cases: 8 system, 1 review.
 
 ## 1. Web checkout
 

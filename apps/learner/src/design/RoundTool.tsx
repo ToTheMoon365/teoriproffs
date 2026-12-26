@@ -5,6 +5,9 @@ import { useFit } from './fit';
 import { Pressable } from './Pressable';
 import { colours, minTouchSize } from './tokens';
 
+/** The shadow of a control that stands over a picture. */
+export const overPictureShadow = '0 2px 10px rgba(16, 22, 32, 0.22)';
+
 /** The size of a round tool at the top of a question, in dp at a fit of 1. */
 const toolSize = 40;
 
@@ -18,6 +21,8 @@ interface RoundToolProps {
   checked?: boolean;
   /** The colour that fills the round, such as a part's ink while a question is saved. */
   fill?: string;
+  /** Whether it stands over a picture, such as a scene of the simulator, where it needs a deeper shadow. */
+  overPicture?: boolean;
   onPress: () => void;
   testID: string;
   children: ReactNode;
@@ -35,6 +40,7 @@ export function RoundTool({
   role = 'button',
   checked,
   fill,
+  overPicture = false,
   onPress,
   testID,
   children,
@@ -59,6 +65,7 @@ export function RoundTool({
           style={[
             styles.round,
             { borderRadius: size / 2 },
+            overPicture && styles.overPicture,
             fill !== undefined && { backgroundColor: fill },
             pressed && styles.pressed,
           ]}
@@ -77,6 +84,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colours.surface,
     boxShadow: '0 1px 2px rgba(30, 42, 59, 0.06), 0 4px 12px rgba(30, 42, 59, 0.06)',
+  },
+  overPicture: {
+    boxShadow: overPictureShadow,
   },
   pressed: {
     backgroundColor: colours.pressed,

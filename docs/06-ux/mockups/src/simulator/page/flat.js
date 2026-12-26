@@ -70,3 +70,18 @@ export const ringDash = (cx, cy, r, w, a0, a1) => {
     },
   };
 };
+
+// ---------------------------------------------------------------- long work in short turns
+const line = [],
+  bell = new MessageChannel();
+bell.port1.onmessage = () => line.shift()?.();
+let since = performance.now();
+/** Lets the page draw and answer a finger, when the work has gone on for as long as `ms`. */
+export async function rest(ms = 7) {
+  if (performance.now() - since < ms) return;
+  await new Promise((next) => {
+    line.push(next);
+    bell.port2.postMessage(0);
+  });
+  since = performance.now();
+}

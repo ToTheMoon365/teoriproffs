@@ -29,11 +29,11 @@ export const aid = (laws, instead = '') =>
 export const ordered = (reasons) =>
   `<ol class="order">${reasons.map((text, i) => `<li><i>${i + 1}</i>${text}</li>`).join('')}</ol>`;
 /** The same choice as a list, for who does not see the scene or has asked for less motion. */
-export const listed = (users, picked, heads, big) =>
+export const listed = (users, picked, heads, big, sign) =>
   `<div class="listed">${users
     .map((u) => {
       const n = picked.indexOf(u.id) + 1;
-      return `<button data-pick="${u.id}" aria-pressed="${n > 0}" class="${n ? 'on' : ''}"><i>${n || ''}</i><span><b>${big(u)}</b>${heads(u)}</span></button>`;
+      return `<button data-pick="${u.id}" aria-pressed="${n > 0}" class="${n ? 'on' : ''}"><i>${n || ''}</i><span><b>${big(u)}</b>${heads(u)}</span>${sign(u)}</button>`;
     })
     .join('')}</div>`;
 

@@ -38,8 +38,8 @@ export function legalDocument(
 
 function privacyNotice(name: string, email: string): LegalDocument {
   return {
-    version: '1.13',
-    date: '2026-12-25',
+    version: '1.14',
+    date: '2026-12-26',
     sections: [
       {
         heading: 'Vem som ansvarar',
@@ -61,7 +61,8 @@ function privacyNotice(name: string, email: string): LegalDocument {
           'Appen sparar dina svar på frågorna, med tiden och om svaret var rätt, dina provsimuleringar, de frågor som du har sparat och dina inställningar, till exempel språk och uppläsningens hastighet. Vi använder dem för att visa hur det går för dig, välja frågor åt dig, uppskatta hur redo du är för provet och synka mellan dina enheter. Dina svar och inställningar synkas till servern när du är inloggad. De frågor som du har sparat finns bara på telefonen.',
           'I Teorikunskap sparar appen dina svar i kontrollerna, med tiden och om svaret var rätt, för att visa vilka moment du har förstått, och vilken lektion du senast öppnade, för att visa den överst. Båda finns än så länge bara på telefonen.',
           'I Vägmärken sparar appen dina svar om skyltarna, med tiden, vilken skylt frågan gällde och vilken du valde, för att visa vilka skyltar du kan, välja vilka som kommer härnäst och ställa skyltar som du har blandat ihop mot varandra. Svaren finns än så länge bara på telefonen.',
-          'Appen räknar hur länge du pluggar varje dag och i vilken del av appen, till exempel Teorikunskap eller Övning, för att planera din dag och visa hur dina dagar har gått. Tiden räknas medan du har en lektion, en kontroll, en övning eller ett prov framför dig, och den stannar efter tre minuter utan att du rör skärmen. Uppgiften finns än så länge bara på telefonen.',
+          'I Simulatorn sparar appen vilken trafiksituation du senast svarade på, för att börja med nästa, och från vilket håll du valde att se trafiken. Båda finns bara på telefonen.',
+          'Appen räknar hur länge du pluggar varje dag och i vilken del av appen, till exempel Teorikunskap eller Övning, för att planera din dag och visa hur dina dagar har gått. Tiden räknas medan du har en lektion, en kontroll, en övning, en trafiksituation eller ett prov framför dig, och den stannar efter tre minuter utan att du rör skärmen. Uppgiften finns än så länge bara på telefonen.',
           'Medan du gör ett prov sparar appen vilka frågor du har markerat för att se dem igen. Markeringarna tas bort när du lämnar in eller avslutar provet. Appen minns också vilken provtid du valde senast, så att du slipper välja om. Uppgifterna finns bara på telefonen.',
           'Din plan sparar den ordning och det dagsmål som planen satte när du började dagen, så att de gäller hela dagen, vilken dag du blev provklar, för att visa det överst, och att du har sett din första bild av var du står, så att den bara visas en gång. Uppgifterna hör till ditt konto och finns än så länge bara på telefonen.',
           'Provar du appen utan konto finns dina svar bara på telefonen. När du loggar in skickas dina svar på gratisfrågorna till ditt konto, så att du behåller det du har gjort.',
@@ -100,7 +101,7 @@ function privacyNotice(name: string, email: string): LegalDocument {
       {
         heading: 'På din telefon',
         paragraphs: [
-          'På telefonen sparar appen dina svar, dina svar i kontrollerna i Teorikunskap, dina svar om skyltarna i Vägmärken och den lektion som du senast öppnade, hur länge du har pluggat varje dag, din plan för dagen, den provtid som du senast valde, dina inställningar, de frågor som du har sparat, dina frågor till coachen med svaren, dina svar om dig själv, dina köp och vilken dag din tillgång tog slut. Rapporter som väntar på att skickas ligger kvar tills servern har tagit emot dem. Appen sparar också när du senast använde den, för att kunna fråga varför efter ett uppehåll, och den uppgiften lämnar aldrig telefonen. Din inloggning sparas i telefonens säkra lagring.',
+          'På telefonen sparar appen dina svar, dina svar i kontrollerna i Teorikunskap, dina svar om skyltarna i Vägmärken, den lektion som du senast öppnade, den trafiksituation som du senast svarade på, hur länge du har pluggat varje dag, din plan för dagen, den provtid som du senast valde, dina inställningar, de frågor som du har sparat, dina frågor till coachen med svaren, dina svar om dig själv, dina köp och vilken dag din tillgång tog slut. Rapporter som väntar på att skickas ligger kvar tills servern har tagit emot dem. Appen sparar också när du senast använde den, för att kunna fråga varför efter ett uppehåll, och den uppgiften lämnar aldrig telefonen. Din inloggning sparas i telefonens säkra lagring.',
           'Loggar flera personer in på samma telefon har varje konto sina egna uppgifter där, och de blandas aldrig. Det första kontot tar med sig det som har gjorts utan konto. När du loggar ut visar appen dina uppgifter tills någon annan loggar in.',
           'Laddar du ner ett kvitto får du en fil med köpet och din e-postadress. Appen gör filen på telefonen, och den skickas bara dit du själv väljer.',
           'Uppgifterna på telefonen finns kvar tills du tar bort appen eller rensar dess data.',

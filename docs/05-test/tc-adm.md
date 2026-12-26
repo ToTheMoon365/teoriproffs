@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the admin functions. In the pilot they test the admin scripts against the test backend. From the launch they run as Playwright tests of the admin web app. Some admin requirements are verified together with the API in [tc-api.md](tc-api.md) and [tc-ai.md](tc-ai.md).
 
-This file has 6 test cases: 1 integration, 5 system.
+This file has 8 test cases: 1 integration, 7 system.
 
 ## 1. Error reports
 

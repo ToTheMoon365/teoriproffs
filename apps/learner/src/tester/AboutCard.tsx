@@ -9,6 +9,7 @@ import { colours } from '../design/tokens';
 import { WhiteCard } from '../design/WhiteCard';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { FootRow } from '../settings/FootRow';
+import { readFirstScene, readPace } from '../simulator/choices';
 import { useStore } from '../store/StoreProvider';
 import { onStudy } from '../sync/changes';
 import { useWaitingAnswers } from '../sync/waiting';
@@ -26,11 +27,42 @@ function answersIn(db: Database, packageId: string | undefined): number {
 }
 
 const number = new Intl.NumberFormat('sv-SE');
+const tenth = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 1 });
+
+/** How the last drive in the simulator went on this phone, once there has been one (SWR-APP-380). */
+function drawing(): { name: string; value: string; testID: string }[] {
+  const [pace, first] = [readPace(), readFirstScene()];
+  return [
+    ...(pace === undefined
+      ? []
+      : [
+          {
+            name: 'Simulatorn',
+            value: `${number.format(Math.round(pace.pictures))} bilder/s, skärpa ${tenth.format(pace.sharpness)}`,
+            testID: 'fact-pictures',
+          },
+          {
+            name: '95 % av bilderna',
+            value: `inom ${tenth.format(pace.within)} ms`,
+            testID: 'fact-within',
+          },
+        ]),
+    ...(first === undefined
+      ? []
+      : [
+          {
+            name: 'Första scenen',
+            value: `${tenth.format(first / 1000)} s`,
+            testID: 'fact-first-scene',
+          },
+        ]),
+  ];
+}
 
 /**
- * Om bygget: what the app is and holds, and Dela, which sends the same facts
- * as text, so that a tester who finds a fault can say in which build it was
- * (SWR-APP-345).
+ * Om bygget: what the app is and holds, how the simulator draws on this
+ * phone, and Dela, which sends the same facts as text, so that a tester who
+ * finds a fault can say in which build it was (SWR-APP-345).
  */
 export function AboutCard() {
   const fit = useFit();
@@ -51,6 +83,7 @@ export function AboutCard() {
       value: waiting === 0 ? 'Allt är skickat' : `${number.format(waiting)} svar väntar`,
       testID: 'fact-sync',
     },
+    ...drawing(),
   ];
   return (
     <WhiteCard

@@ -1,13 +1,26 @@
-// The car as it looks some way off: the same car with far fewer triangles, made from its finished model.
+// A vehicle, or the driver in it, as it looks some way off: the same one with far fewer triangles, made
+// from its finished model. node build-far.mjs <car, bus, truck or driver>
 import { readFileSync } from 'node:fs';
 import { DIR, Model, simplifier } from './model.mjs';
-const GONE = new Set(['beam', 'lens', 'glow', 'mirror']),
-  COARSE = { paint: 0.007, glass: 0.007, tyre: 0.006, alloy: 0.008, caster: 0.03 };
-const file = readFileSync(`${DIR}/car.bin`),
+const NAME = process.argv[2] ?? 'car',
+  // The head lamps of a car are dark until they shine. The other vehicles throw the shadow of their finished models.
+  GONE = new Set(['lens', 'mirror', ...(NAME === 'car' ? ['beam', 'glow'] : ['caster'])]),
+  COARSE = {
+    paint: 0.007,
+    second: 0.007,
+    glass: 0.007,
+    alloy: 0.008,
+    caster: 0.03,
+    // The wheels of a bus and a truck are larger, and what is inside them is seen through the windows.
+    ...(NAME === 'car' ? { tyre: 0.006 } : { tyre: 0.03, hub: 0.02, cloth: 0.04, lining: 0.03 }),
+    // The joints of the load are narrow, and one sees them from far away.
+    ...(NAME === 'truck' && { steel: 0.006 }),
+  };
+const file = readFileSync(`${DIR}/${NAME}.bin`),
   n = file.readUInt32LE(0),
   head = JSON.parse(file.subarray(4, 4 + n).toString()),
   at = 4 + n,
-  m = new Model('car-far');
+  m = new Model(`${NAME}-far`);
 const slice = (Kind, from, count) =>
   new Kind(
     file.buffer.slice(
@@ -43,7 +56,7 @@ for (const part of head.parts) {
     pick(N, 3),
     [...ids].map((id) => where.get(id)),
     used.map((id) => packed[id * 4 + 3] / 127),
-    part.wheel && { wheel: 1 },
+    part.wheel && { wheel: 1, ...(part.deep !== undefined && { deep: part.deep }) },
   );
 }
 m.save(DIR, head.meta);

@@ -62,14 +62,14 @@ export function OpenSourceScreen() {
 
 /** A card with a row for each package or library. */
 function Notices({ title, list }: { title?: string; list: readonly Notice[] }) {
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const [open, setOpen] = useState<ReadonlySet<Notice>>(new Set());
 
   // One function for every row, so that only the row that opens or closes
   // renders again, which matters with more than 200 rows.
-  const toggle = useCallback((name: string) => {
+  const toggle = useCallback((notice: Notice) => {
     setOpen((current) => {
       const next = new Set(current);
-      if (!next.delete(name)) next.add(name);
+      if (!next.delete(notice)) next.add(notice);
       return next;
     });
   }, []);
@@ -77,9 +77,10 @@ function Notices({ title, list }: { title?: string; list: readonly Notice[] }) {
   return (
     <WhiteCard title={title}>
       {list.map((notice, index) => (
-        <Fragment key={notice.name}>
+        // Two versions of a package can be in the app at once.
+        <Fragment key={`${notice.name}@${notice.version}`}>
           {index === 0 ? null : <Hairline start={0} />}
-          <NoticeRow notice={notice} expanded={open.has(notice.name)} onToggle={toggle} />
+          <NoticeRow notice={notice} expanded={open.has(notice)} onToggle={toggle} />
         </Fragment>
       ))}
     </WhiteCard>
@@ -89,8 +90,8 @@ function Notices({ title, list }: { title?: string; list: readonly Notice[] }) {
 interface NoticeRowProps {
   notice: Notice;
   expanded: boolean;
-  /** Opens or closes the row of the package or library with this name. */
-  onToggle: (name: string) => void;
+  /** Opens or closes the row of a package or library. */
+  onToggle: (notice: Notice) => void;
 }
 
 /**
@@ -112,7 +113,7 @@ const NoticeRow = memo(function NoticeRow({ notice, expanded, onToggle }: Notice
         })}`}
         accessibilityState={{ expanded }}
         onPress={() => {
-          onToggle(notice.name);
+          onToggle(notice);
         }}
         style={[
           styles.row,

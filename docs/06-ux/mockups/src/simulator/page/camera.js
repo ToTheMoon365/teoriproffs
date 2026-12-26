@@ -22,24 +22,38 @@ export class Camera {
     this.zoom = 1;
     this.up = 0;
     this.pace = 1.5;
-    // Whether the view from above goes with the car, when the learner drives.
-    this.goes = false;
+    // The place that the car comes to next, when the learner drives. The view from above goes with it.
+    this.ahead = null;
     this.shift = [0, 0];
+    this.drift = [0, 0];
     // The part of a street that the view from above has to show: how far to the side, from and to.
     this.stretch = null;
     this.seen = null;
   }
-  /** How far the view from above has moved to keep the car in the picture. It starts and stops softly. */
+  /** The least that the middle of a place has to move for the car and what it comes to next to be near it. */
+  fits(me, room) {
+    const car = [me.x, me.y];
+    return this.w.plan.mid.map((m, i) => {
+      if (!this.ahead) return 0;
+      const [from, far] = [car[i] - m, this.ahead[i] - m].sort((a, b) => a - b);
+      if (far - from > 2 * room[i]) return (from + far) / 2;
+      return clamp(0, far - room[i], from + room[i]);
+    });
+  }
+  /**
+   * Where the middle of the view from above is. It goes with the car and shows what comes next, so that
+   * who walks over at an exit is seen in good time. It starts and stops softly, as a spring that never
+   * swings.
+   */
   after(me, R, dt) {
-    const [mx, my] = this.w.plan.mid,
-      over = (v, room) => {
-        const e = Math.abs(v) - room;
-        return e > 0 ? (Math.sign(v) * e * e) / (e + 7) : 0;
-      },
-      to = this.goes ? [over(me.x - mx, R * 0.62), over(me.y - my, R * 1.05)] : [0, 0],
-      k = this.t < 1 || !dt ? 1 : Math.min(1, dt * 4);
-    this.shift = this.shift.map((v, i) => v + (to[i] - v) * k);
-    return [mx + this.shift[0], my + this.shift[1]];
+    const to = this.fits(me, [R * 0.55, R * 0.8]);
+    if (this.t < 1 || !dt) [this.shift, this.drift] = [to, [0, 0]];
+    for (let left = Math.min(dt, 0.1); left > 0; left -= 1 / 120) {
+      const h = Math.min(left, 1 / 120);
+      this.drift = this.drift.map((v, i) => v + ((to[i] - this.shift[i]) * 6.8 - v * 5.2) * h);
+      this.shift = this.shift.map((v, i) => v + this.drift[i] * h);
+    }
+    return this.w.plan.mid.map((m, i) => m + this.shift[i]);
   }
   /**
    * The whole screen shows the world, and a sheet or the card leaves only a part of it to be seen. This

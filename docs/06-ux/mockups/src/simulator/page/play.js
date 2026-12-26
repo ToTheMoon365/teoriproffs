@@ -14,6 +14,7 @@ import { Learner } from './learner.js';
 import { load, seams } from './load.js';
 import { Marks } from './marks.js';
 import { sideMirror, useSeams } from './materials.js';
+import { Pace } from './pace.js';
 import { Round } from './round.js';
 import { RULES, called, heads, mistake, reason, together, why } from './rules.js';
 import { SCENES, build, nearMiss, playOrder, stopping } from './scenes.js';
@@ -34,9 +35,10 @@ const film = { now: 0, due: [] },
   wait = (ms) =>
     new Promise((r) => (FILM ? film.due.push({ at: film.now + ms, r }) : setTimeout(r, ms))),
   breathe = () => new Promise((r) => setTimeout(r, FILM ? 0 : 20));
-const kept = !FILM && Number(localStorage.getItem('ratio'));
+// How sharp the picture is. The device remembers it to the next time.
+const pace = new Pace(devicePixelRatio, JSON.parse(localStorage.getItem('pace') || '{}'));
 const w = new World($('canvas'), {
-    ratio: Number(Q.get('ratio')) || Math.min(devicePixelRatio, 2, kept || 2),
+    ratio: Number(Q.get('ratio')) || (FILM ? 2 : pace.ratio),
     shadow: Number(Q.get('shadow')) || 2048,
   }),
   cam = new Camera(w),
@@ -208,7 +210,7 @@ async function open(sit) {
   if (w.here) w.clear();
   sc = build(sit.scene, { meet: sit.meet, ...given(sit) });
   cam.close = sc.close || 0;
-  w.place(sc.plan);
+  await w.place(sc.plan);
   await breathe();
   await w.village();
   w.weather(S.kind, S.light);
@@ -260,6 +262,22 @@ function stretch(at) {
     Math.max(sc.line + 20, S.mode === 'judged' ? from + S.run.need + 9 : 0),
   ];
 }
+/** Where the car is in two and a half seconds, or so far ahead that one sees the next thing on the way. */
+function ahead() {
+  const { o, u } = A.by.you,
+    { s, v } = o.userData.at,
+    { x, y } = u.way.at(s + clamp(v * 2.5, 13, 24));
+  return [x, y];
+}
+/** Whether the camera has moved since the last picture. */
+const pose = new Float32Array(32);
+function moved() {
+  w.cam.updateMatrixWorld();
+  const now = [...w.cam.matrixWorld.elements, ...w.cam.projectionMatrix.elements],
+    far = now.some((v, i) => Math.abs(v - pose[i]) > 2e-4);
+  pose.set(now);
+  return far;
+}
 /** One picture: where everyone is, the camera, and the inside of the car when we sit in it. */
 function draw(dt) {
   let a, b, k;
@@ -285,9 +303,13 @@ function draw(dt) {
     k = q - i;
   }
   A.show(a, b, k, S.clock, w.L.night || 0);
+  const drives = live ? live.going : S.t !== S.shown;
+  S.shown = S.t;
+  // Shadows are drawn again only when somebody has moved.
+  if (drives || FILM) w.r.shadowMap.needsUpdate = true;
   if (live && S.mode === 'live') course.show(live.me, live.me.s, 13 + live.me.v * 1.3);
   else course.hide();
-  cam.goes = Boolean(live && S.mode !== 'held') || S.mode === 'review';
+  cam.ahead = (live && S.mode !== 'held') || S.mode === 'review' ? ahead() : null;
   cam.stretch = S.run.o && S.mode !== 'held' ? stretch(A.by.you.o.userData.at) : null;
   const you = A.by.you,
     me = you.o,
@@ -299,6 +321,7 @@ function draw(dt) {
   if (!drag && S.clock > (S.until || 0)) S.turn *= Math.exp(-dt * 3.4);
   const inside = cam.step(dt, at, { glance: clamp(facing(at) + S.turn, -1.7, 1.9) });
   if (S.door) swing();
+  w.follow(cam.view === 'above' ? cam.shift : cam.fits(at, [sc.plan.reach, sc.plan.reach]));
   C.g.visible = inside;
   G.all.visible = inside && (S.kind === 'rain' || S.kind === 'snow');
   me.userData.own.forEach((q) => (q.visible = !inside));
@@ -321,8 +344,13 @@ function draw(dt) {
       next: live ? live.task : sc.next || '',
     });
     me.updateMatrixWorld(true);
-    if (FILM || (S.n = (S.n || 0) + 1) % 2 === 0) C.mirror(w.r, w.s, me);
+    // The mirror goes at half the pace of the picture, or 40 times a second.
+    if (FILM || S.clock - (S.glass || 0) > 0.024) {
+      S.glass = S.clock;
+      C.mirror(w.r, w.s, me);
+    }
   }
+  S.moving = drives || Boolean(drag) || moved();
   // In the card only the window is seen, so only that part of the picture is drawn, and some more over
   // and under it while the page moves.
   const only = cam.view === 'card' && cam.t === 1 && !S.door;
@@ -337,7 +365,14 @@ function draw(dt) {
 }
 /** What one sees of the rule in the scene, by who had to wait and why. */
 const SAYS = { right: 'Från höger', left: 'Mötande', give: 'Huvudled', stop: 'Huvudled' };
-/** What stands over the scene: a mark, the numbers of the order, which car is the learner's, and its sign. */
+/** What the signs that say who drives first are called. */
+const NAMED = { 'b1-1': 'Väjningsplikt', 'b2-1': 'Stopplikt', 'b4-1': 'Huvudled' };
+/** The official picture of the sign on the road that someone comes from, or nothing where there is none. */
+const signOf = (id) => {
+  const sign = sc.plan.signs?.[sc.by[id].from];
+  return sign ? `<img src="signs/sign-${sign}.svg" alt="${NAMED[sign]}">` : '';
+};
+/** What stands over the scene: a mark, and for each one the sign of its road with its number or whose it is. */
 function labels() {
   if (S.mark) return [{ id: S.mark, kind: 'mark', html: '!' }];
   if (S.mode === 'stopWait') return [{ id: 'ball', kind: 'say', html: `${S.what.gap} m` }];
@@ -345,42 +380,41 @@ function labels() {
     return [{ id: 'kid', kind: 'say', html: 'Barnet' }];
   if (sc.kind !== 'order' || !['order', 'orderRun', 'judged'].includes(S.mode)) return [];
   if (S.bad && S.mode === 'judged') {
-    const { a, b, rule } = S.bad;
+    const { a, b, rule } = S.bad,
+      // The signs say why only when they decide it.
+      signs = rule === 'give' || rule === 'stop';
     return [
-      { id: b, kind: 'say', html: b === 'you' ? 'Du' : SAYS[rule] },
+      {
+        id: b,
+        kind: `say${signs ? ' signed' : ''}`,
+        html: (signs ? signOf(b) : '') + (b === 'you' ? 'Du' : SAYS[rule]),
+      },
       {
         ...A.by[a].u.way.at(70 - sc.plan.line),
         z: 0,
-        kind: 'say waits',
+        kind: `say waits${signs ? ' signed' : ''}`,
         on: '-50%, 0',
-        html: a === 'you' ? 'Här väntar du' : 'Väntar här',
+        html: (signs ? signOf(a) : '') + (a === 'you' ? 'Här väntar du' : 'Väntar här'),
       },
     ];
   }
-  const sign = sc.plan.signs.S,
-    list = S.picked.map((id, i) => ({
-      id,
-      kind: S.solved ? 'good' : '',
-      html: i + 1,
-      asked: true,
-    }));
-  // Who has no number yet is only named at the edge, when the picture does not show it.
-  if (S.mode === 'order')
-    for (const id of sc.order.filter((q) => !S.picked.includes(q)))
-      list.push({ id, kind: 'say', html: id === 'you' ? 'Du' : '', asked: true });
-  if (sign && S.mode !== 'orderRun' && cam.view !== 'seat') {
-    const [x, y] = sc.plan.post('S').at;
-    // Beside the car, so that its number has room.
-    list.push({
-      x,
-      y,
-      z: 3,
-      kind: 'sign',
-      lean: 0.22,
-      html: `<img src="signs/sign-${sign}.svg" alt="">`,
-    });
-  }
-  return list;
+  // While they drive only the numbers go with them, because a sign belongs to the road.
+  const plates = S.mode !== 'orderRun';
+  return sc.order.flatMap((id) => {
+    const i = S.picked.indexOf(id) + 1,
+      sign = plates ? signOf(id) : '',
+      good = S.solved ? ' good' : '';
+    if (sign) {
+      // The place of the number stands empty until it comes, so that nothing moves.
+      const what = i ? `<i>${i}</i>` : id === 'you' ? '<em>Du</em>' : '<u></u>';
+      return { id, kind: `plate${good}`, html: sign + what, asked: true };
+    }
+    if (i) return { id, kind: good.trim(), html: i, asked: true };
+    if (S.mode !== 'order') return [];
+    return id === 'you'
+      ? { id, kind: 'say', html: 'Du', asked: true }
+      : { id, kind: 'free', html: '<u></u>', asked: true };
+  });
 }
 /** How high what stands over someone is. */
 const TOPS = { truck: 3.4, bus: 3.3, ball: 0.5, walk: 1.5 };
@@ -404,11 +438,12 @@ function anchor(v, { id, x, y, z, kind }) {
     top,
   );
 }
-/** A label at the edge of the picture: which way to look, who stands there, and its number when it has one. */
+/** A label at the edge of the picture: which way to look, who stands there, its sign, and its number when it has one. */
 const beside = (side, id, i) => {
   const parts = [
     `<svg viewBox="0 0 8 14" width="7" height="12" aria-hidden="true"><path d="${side === 'left' ? 'M7 1 1 7l6 6' : 'm1 1 6 6-6 6'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     i ? `<i>${i}</i>` : '',
+    signOf(id),
     big(A.by[id].u),
   ];
   return (side === 'left' ? parts : parts.reverse()).join('');
@@ -436,7 +471,7 @@ function pins() {
       named = out && id !== 'you' && S.mode !== 'orderRun';
     if (named) {
       html = beside(side, id, S.picked.indexOf(id) + 1);
-      kind = `beside ${side}${S.solved ? ' good' : ''}`;
+      kind = `beside ${side}${signOf(id) ? ' high' : ''}${S.solved ? ' good' : ''}`;
       on = side === 'left' ? '0, -50%' : '-100%, -50%';
     }
     const words = `${kind}|${html}`,
@@ -454,7 +489,7 @@ function pins() {
       y_ = ((1 - v.y) / 2) * H;
     if (named) {
       x_ = side === 'left' ? 8 : W - 8;
-      y_ = BAR[1] - 14 + 42 * count[side]++;
+      y_ = BAR[1] - 14 + 48 * count[side]++;
     } else {
       // The buttons of the views stand at the right, so a label beside them stays clear of them.
       const over = 2 * b.wide * lean,
@@ -661,7 +696,7 @@ function question() {
   tell({
     title: sc.title,
     text: [sc.facts, 'Tryck i den ordning de får köra.'],
-    more: S.list ? listed(Object.values(sc.by), S.picked, heads, big) : '',
+    more: S.list ? listed(Object.values(sc.by), S.picked, heads, big, (u) => signOf(u.id)) : '',
     buttons: [['Kör', 'drive', 0, S.picked.length < sc.order.length]],
   });
 }
@@ -675,7 +710,7 @@ function number(id) {
     S.turn = towards([at.x, at.y], A.by.you.o.userData.at);
     S.until = S.clock + 1.4;
   }
-  S.picked = i >= 0 ? S.picked.slice(0, i) : [...S.picked, id];
+  S.picked = i >= 0 ? S.picked.filter((each) => each !== id) : [...S.picked, id];
   question();
 }
 /** Who was tapped: the one whose label it was, or the one who stands nearest. */
@@ -1296,7 +1331,9 @@ function weather() {
   if (S.sheet !== 'weather') {
     S.back = S.sheet;
     picks();
-    $('#weather .note').textContent = S.fps ? `${S.fps} bilder i sekunden på din telefon` : '';
+    $('#weather .note').textContent = pace.speed
+      ? `${pace.speed} bilder i sekunden på din telefon`
+      : '';
     sheet('weather');
     show('.drive', false);
     return;
@@ -1585,52 +1622,25 @@ async function frame(dt) {
     else a.finish();
   }
 }
-/** How many points the picture has for each of the page's. The device remembers it to the next time. */
-const LEAST = 0.9,
-  sharp = (ratio) => {
-    w.r.setPixelRatio(ratio);
-    w.size(...size());
-    localStorage.setItem('ratio', ratio.toFixed(2));
-  };
-/**
- * A device that draws fewer than 48 pictures in a second gets fewer points in each, after half a second.
- * When that does not help, something else holds it back, such as a phone that saves its battery, and the
- * picture is as sharp as before again.
- */
-let slower = null;
-function suit(fps) {
-  const ratio = w.r.getPixelRatio();
-  if (slower) {
-    if (slower.settled) return;
-    if (fps < slower.fps * 1.08) {
-      slower.settled = true;
-      sharp(slower.ratio);
-      return;
-    }
-    slower = null;
-  }
-  if (fps >= 48 || ratio <= LEAST) return;
-  slower = { fps, ratio };
-  sharp(Math.max(LEAST, ratio * Math.min(0.88, Math.sqrt(fps / 54))));
-}
-let last = 0,
-  count = 0,
-  since = 0;
+const sharp = (ratio) => {
+  w.r.setPixelRatio(ratio);
+  w.size(...size());
+  localStorage.setItem('pace', JSON.stringify(pace.kept));
+};
+let last = 0;
 function loop(now) {
-  const dt = Math.min(0.1, (now - last) / 1000 || 0.016);
-  last = now;
-  tick(dt);
-  count++;
-  if (S.busy || !S.away) {
-    count = 0;
-    since = now;
-  } else if (now - since > 500) {
-    S.fps = Math.round((count * 1000) / (now - since));
-    count = 0;
-    since = now;
-    if (!Q.has('ratio')) suit(S.fps);
-  }
   requestAnimationFrame(loop);
+  const gap = now - last;
+  // The card has its own pace, and a scene that is being built shows nothing yet.
+  if (S.away && !S.busy) {
+    if (pace.waits(gap, S.moving)) return;
+    if (!Q.has('ratio')) {
+      const ratio = pace.next(gap, S.moving);
+      if (ratio) sharp(ratio);
+    }
+  }
+  last = now;
+  tick(Math.min(0.1, gap / 1000 || 0.016));
 }
 try {
   LAWS = await (await fetch('provisions.json')).json();
@@ -1661,6 +1671,7 @@ try {
     S,
     w,
     cam,
+    pace,
     tick,
     frame,
     DO,

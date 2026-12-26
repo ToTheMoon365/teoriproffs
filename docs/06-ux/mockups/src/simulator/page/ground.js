@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { clamp, mix, random } from './flat.js';
+import { clamp, mix, random, rest } from './flat.js';
 export const TIME = { value: 0 },
   WEATHER = { wet: { value: 0 }, snow: { value: 0 }, rain: { value: 0 } };
 export const SPAN = 120,
@@ -53,64 +53,54 @@ export function noiseMap() {
   return noise;
 }
 
-// ---------------------------------------------------------------- the shapes of the paint on the road, as distances
-
-/** Works out the map of the ground: the edge of the road, the paint, the walk and the tracks of the wheels. */
-export function groundMap(plan) {
+// ---------------------------------------------------------------- the maps of the ground
+/**
+ * What each point of the ground is, in a map that is drawn soft between its points: how far it is from
+ * the edge of the road in metres, below zero on it, how worn the asphalt is, and how much of a walk it is.
+ */
+async function fieldMap(plan, n = 512) {
+  const k = SPAN / n,
+    half = THREE.DataUtils.toHalfFloat,
+    D = new Uint16Array(n * n * 4),
+    one = half(1);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) * k - SPAN / 2,
+        y = (j + 0.5) * k - SPAN / 2,
+        q = 4 * (j * n + i),
+        e = plan.road(x, y);
+      D[q] = half(e);
+      D[q + 1] = e < 1 ? half(plan.track(x, y)) : 0;
+      D[q + 2] = e > -1 ? half(clamp(plan.walk(x, y, e), 0, 1)) : 0;
+      D[q + 3] = one;
+    }
+    if (j % 4 === 3) await rest();
+  }
+  const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat, THREE.HalfFloatType);
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+/** How far each point is from the edge of the paint, below zero on it. Only what is near paint is worked out. */
+async function paintMap(plan) {
   const n = PIX,
     k = SPAN / n,
-    D = new Uint8Array(n * n * 4),
-    edge = new Float32Array(n * n),
-    paint = new Float32Array(n * n).fill(1);
-  const c = 4,
-    m = n / c + 2,
-    E = new Float32Array(m * m),
-    T = new Float32Array(m * m),
-    W = new Float32Array(m * m),
-    q0 = (i) => ((i - 1) * c + 0.5 * c) * k - SPAN / 2;
-  for (let j = 0; j < m; j++)
-    for (let i = 0; i < m; i++) {
-      const x = q0(i),
-        y = q0(j),
-        e = plan.road(x, y);
-      E[j * m + i] = e;
-      if (e < 1) T[j * m + i] = plan.track(x, y);
-      if (e > -1) W[j * m + i] = clamp(plan.walk(x, y, e), 0, 1);
-    }
-  const soft = (F, i, j) => {
-    const u = (i + 0.5) / c + 0.5,
-      v = (j + 0.5) / c + 0.5,
-      a = Math.floor(u),
-      b = Math.floor(v),
-      s = u - a,
-      t = v - b,
-      p = b * m + a;
-    return (F[p] * (1 - s) + F[p + 1] * s) * (1 - t) + (F[p + m] * (1 - s) + F[p + m + 1] * s) * t;
-  };
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) edge[j * n + i] = soft(E, i, j);
+    D = new Uint8Array(n * n).fill(255),
+    q = 0.3,
+    at = (v) => clamp((v + SPAN / 2) / k, 0, n - 1);
   for (const s of plan.paint) {
-    const q = 0.3,
-      i0 = clamp(Math.floor((s.box[0] - q + SPAN / 2) / k), 0, n - 1),
-      i1 = clamp(Math.ceil((s.box[2] + q + SPAN / 2) / k), 0, n - 1),
-      j0 = clamp(Math.floor((s.box[1] - q + SPAN / 2) / k), 0, n - 1),
-      j1 = clamp(Math.ceil((s.box[3] + q + SPAN / 2) / k), 0, n - 1);
+    const i0 = Math.floor(at(s.box[0] - q)),
+      i1 = Math.ceil(at(s.box[2] + q)),
+      j0 = Math.floor(at(s.box[1] - q)),
+      j1 = Math.ceil(at(s.box[3] + q));
     for (let j = j0; j <= j1; j++)
       for (let i = i0; i <= i1; i++) {
-        const v = s.d((i + 0.5) * k - SPAN / 2, (j + 0.5) * k - SPAN / 2);
-        if (v < paint[j * n + i]) paint[j * n + i] = v;
+        const v = 128 + (s.d((i + 0.5) * k - SPAN / 2, (j + 0.5) * k - SPAN / 2) / 0.25) * 127;
+        if (v < D[j * n + i]) D[j * n + i] = Math.max(v, 0);
       }
+    await rest();
   }
-  for (let j = 0; j < n; j++)
-    for (let i = 0; i < n; i++) {
-      const q = j * n + i,
-        x = (i + 0.5) * k - SPAN / 2,
-        y = (j + 0.5) * k - SPAN / 2;
-      D[4 * q] = clamp(128 + (edge[q] / 3) * 127, 0, 255);
-      D[4 * q + 1] = clamp(128 + (paint[q] / 0.25) * 127, 0, 255);
-      D[4 * q + 2] = clamp((edge[q] < 0 ? soft(T, i, j) : soft(W, i, j)) * 255, 0, 255);
-      D[4 * q + 3] = 255;
-    }
-  const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat);
+  const t = new THREE.DataTexture(D, n, n, THREE.RedFormat);
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.magFilter = THREE.LinearFilter;
   t.generateMipmaps = true;
@@ -118,6 +108,10 @@ export function groundMap(plan) {
   t.needsUpdate = true;
   return t;
 }
+export const groundMaps = async (plan) => ({
+  field: await fieldMap(plan),
+  paint: await paintMap(plan),
+});
 /** The lines where the road ends, with the land on their left. */
 export function edges(plan, reach = 46) {
   const h = 0.4,
@@ -260,16 +254,17 @@ export function kerbs(plan, high = 0.12) {
   return g;
 }
 
-const COMMON = `uniform sampler2D groundTex, noiseTex; uniform float wet, snow, rainy, clock; varying vec3 vWorld;
+const COMMON = `uniform sampler2D groundTex, paintTex, noiseTex; uniform float wet, snow, rainy, clock; varying vec3 vWorld;
 vec4 gmap(vec2 p) { return texture2D(groundTex, p / ${SPAN.toFixed(1)} + 0.5); }
-float edgeOf(vec4 m) { return (m.r * 255.0 - 128.0) / 127.0 * 3.0; } float paintOf(vec4 m) { return (m.g * 255.0 - 128.0) / 127.0 * 0.25; }
+float paintOf(vec2 p) { return (texture2D(paintTex, p / ${SPAN.toFixed(1)} + 0.5).r * 255.0 - 128.0) / 127.0 * 0.25; }
 vec4 nz(vec2 p) { return texture2D(noiseTex, p); }
 float ripple(vec2 p, float t) { vec2 c = floor(p), f = fract(p) - 0.5; vec4 r = nz(c * 0.0371 + 0.013); float k = fract(t * 1.3 + r.r * 7.0 + r.a * 3.0), d = length(f - (r.gb - 0.5) * 0.5); return sin((d - k * 0.45) * 60.0) * smoothstep(0.06, 0.0, abs(d - k * 0.45)) * (1.0 - k); }`;
 /** The road and the land in one drawing: a point on the ground knows what it is from the map. */
-export function groundMaterial(map, land, colours) {
+export function groundMaterial({ field, paint }, land, colours) {
   const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }),
     u = {
-      groundTex: { value: map },
+      groundTex: { value: field },
+      paintTex: { value: paint },
       noiseTex: { value: noiseMap() },
       wet: WEATHER.wet,
       snow: WEATHER.snow,
@@ -295,13 +290,13 @@ export function groundMaterial(map, land, colours) {
         '#include <color_fragment>',
         land
           ? `
-vec2 p = vWorld.xy; vec4 m = gmap(p); float d = edgeOf(m); if (d < 0.13) discard; vec4 a = nz(p * 0.021), b = nz(p * 0.13), c = nz(p * 0.9), e = nz(p * 3.1); float walk = smoothstep(0.46, 0.54, m.b), aaw = fwidth(m.b);
+vec2 p = vWorld.xy; vec4 m = gmap(p); float d = m.r; if (d < 0.13) discard; vec4 a = nz(p * 0.021), b = nz(p * 0.13), c = nz(p * 0.9), e = nz(p * 3.1); float walk = smoothstep(0.46, 0.54, m.b);
 vec3 grass = mix(grassA, grassB, smoothstep(0.35, 0.75, a.r + (b.r - 0.5) * 0.7)); grass *= 0.62 + 0.75 * (c.a * 0.55 + e.a * 0.45); grass = mix(grass, vec3(0.20, 0.15, 0.09), smoothstep(0.66, 0.8, b.r + (e.a - 0.5) * 0.25) * 0.35);
 vec3 path = vec3(0.36, 0.355, 0.345) * (0.8 + 0.28 * e.a + 0.16 * (c.a - 0.5)) * (0.88 + 0.24 * a.r); vec3 col = mix(grass, path, walk); gNorm = normalize(vec3((e.gb - 0.5) * mix(1.1, 0.35, walk) + (c.gb - 0.5) * mix(0.9, 0.1, walk), 1.0)); gRough = mix(0.95, 0.88, walk);
 col = mix(col, col * vec3(0.5, 0.52, 0.56), wet * mix(0.4, 0.85, walk)); gRough = mix(gRough, mix(0.8, 0.22 + 0.3 * smoothstep(0.35, 0.6, b.r), walk), wet);
 float cover = smoothstep(0.0, 0.35, snow * 1.5 - (e.a * 0.35 + b.r * 0.35) * (1.0 - walk * 0.2)); col = mix(col, vec3(0.86, 0.9, 0.96) * (0.93 + 0.09 * c.a), cover); gNorm = normalize(mix(gNorm, vec3((b.gb - 0.5) * 0.35 + (c.gb - 0.5) * 0.12, 1.0), cover)); gRough = mix(gRough, 0.72, cover); diffuseColor.rgb = col;`
           : `
-vec2 p = vWorld.xy; vec4 m = gmap(p); float d = edgeOf(m), pd = paintOf(m), tr = m.b; vec4 a = nz(p * 0.017), b = nz(p * 0.11), c = nz(p * 1.3), e = nz(p * 4.7), g = nz(p * 0.043 + 0.4);
+vec2 p = vWorld.xy; vec4 m = gmap(p); float d = m.r, pd = paintOf(p), tr = m.g; vec4 a = nz(p * 0.017), b = nz(p * 0.11), c = nz(p * 1.3), e = nz(p * 4.7), g = nz(p * 0.043 + 0.4);
 vec4 h = nz(p * 9.7 + 0.3); float old = 0.86 + 0.42 * (a.r - 0.5) + 0.26 * (b.r - 0.5) + 0.12 * (c.r - 0.5), chip = e.a * 0.5 + h.a * 0.5; vec3 col = vec3(0.168, 0.164, 0.157) * old * (0.42 + 1.16 * chip); col += vec3(0.20, 0.19, 0.17) * smoothstep(0.70, 0.86, chip); col *= 1.0 + tr * (0.10 + 0.10 * (b.r - 0.5)); float oil = smoothstep(0.62, 0.8, nz(p * 0.31 + 0.7).r) * (1.0 - tr); col *= 1.0 - 0.16 * oil; col *= mix(1.0, 0.74, smoothstep(0.55, 0.0, -d) * (0.5 + 0.5 * b.r));
 vec4 g2 = nz(p * 0.21 + g.rg * 0.4); float crack = (1.0 - smoothstep(0.0, 0.006 + fwidth(g2.r) * 0.8, abs(g2.r - 0.5))) * smoothstep(0.60, 0.72, a.r) ; col *= 1.0 - 0.42 * crack;
 gNorm = normalize(vec3((e.gb - 0.5) * 0.62 + (c.gb - 0.5) * 0.22, 1.0)); gRough = 0.93 - 0.08 * tr; float aa = max(fwidth(pd), 0.002), mark = (1.0 - smoothstep(-aa, aa, pd)) * (1.0 - 0.75 * smoothstep(0.55, 0.78, c.a * 0.5 + b.r * 0.62 + tr * 0.06)); col = mix(col, vec3(0.80, 0.80, 0.77) * (0.86 + 0.2 * e.a), mark * 0.94); gRough = mix(gRough, 0.62, mark);

@@ -1,0 +1,154 @@
+import Square from 'lucide-react-native/icons/square';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+
+import { useFit } from '../design/fit';
+import { Icon } from '../design/Icon';
+import { Pressable, type PressableProps } from '../design/Pressable';
+import { overPictureShadow } from '../design/RoundTool';
+import { colours } from '../design/tokens';
+import { partColours } from '../home/parts';
+
+import { SceneIcon } from './SceneIcon';
+import { views, type View as SceneView } from './view';
+
+/**
+ * The sizes of the bar in dp: its width, a button in it, the room round and
+ * between them, and the line. Half the gap belongs to each button, so that a
+ * finger has 44 dp for each (SWR-APP-071).
+ */
+const sizes = { wide: 44, button: 36, room: 4, gap: 8, line: 1 };
+/** How high the bar is, in dp at a fit of 1: five buttons and a line, with the gaps between them. */
+export const barHeight = 5 * sizes.button + sizes.line + 5 * sizes.gap + 2 * sizes.room;
+export const barWidth = sizes.wide;
+
+/**
+ * The buttons over a scene (S36): one for each view (SWR-APP-353), the light
+ * and the weather (SWR-APP-376), and the voice that reads the question
+ * (SWR-APP-377).
+ */
+export function SceneButtons({
+  view,
+  onView,
+  airOpen,
+  onAir,
+  speaking,
+  onVoice,
+}: {
+  view: SceneView;
+  onView: (view: SceneView) => void;
+  airOpen: boolean;
+  onAir: () => void;
+  speaking: boolean;
+  onVoice: () => void;
+}) {
+  const { t } = useTranslation();
+  const fit = useFit();
+  const ink = colours.mutedText;
+  return (
+    <View
+      style={[
+        styles.bar,
+        {
+          width: sizes.wide * fit,
+          borderRadius: (sizes.wide / 2) * fit,
+          padding: sizes.room * fit,
+          gap: sizes.gap * fit,
+        },
+      ]}
+      testID="scene-buttons"
+    >
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel={t('simulator.views.label')}
+        style={{ gap: sizes.gap * fit }}
+      >
+        {views.map((each) => {
+          const chosen = each === view;
+          return (
+            <BarButton
+              key={each}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: chosen }}
+              accessibilityLabel={t(`simulator.views.${each}`)}
+              chosen={chosen}
+              onPress={() => {
+                onView(each);
+              }}
+              testID={`view-${each}`}
+            >
+              <SceneIcon of={each} colour={chosen ? partColours.sim.ink : ink} />
+            </BarButton>
+          );
+        })}
+      </View>
+      <View style={[styles.line, { marginHorizontal: 6 * fit, height: sizes.line * fit }]} />
+      <BarButton
+        accessibilityRole="button"
+        accessibilityLabel={t('simulator.air.title')}
+        accessibilityState={{ expanded: airOpen }}
+        chosen={airOpen}
+        onPress={onAir}
+        testID="air"
+      >
+        <SceneIcon of="air" colour={airOpen ? partColours.sim.ink : ink} />
+      </BarButton>
+      <BarButton
+        accessibilityRole="button"
+        accessibilityLabel={speaking ? t('readAloud.stop') : t('readAloud.read')}
+        chosen={speaking}
+        onPress={onVoice}
+        testID="read-aloud"
+      >
+        {speaking ? (
+          <Icon icon={Square} colour={partColours.sim.ink} size={18} />
+        ) : (
+          <SceneIcon of="voice" colour={ink} />
+        )}
+      </BarButton>
+    </View>
+  );
+}
+
+/** A button in the bar. A finger finds it also beside the bar. */
+function BarButton({ chosen, ...props }: PressableProps & { chosen: boolean }) {
+  const fit = useFit();
+  const side = (6 + sizes.room) * fit;
+  const half = (sizes.gap / 2) * fit;
+  return (
+    <Pressable
+      hitSlop={{ left: side, right: side, top: half, bottom: half }}
+      style={({ pressed }) => [
+        styles.button,
+        {
+          width: sizes.button * fit,
+          height: sizes.button * fit,
+          borderRadius: (sizes.button / 2) * fit,
+        },
+        pressed && styles.pressed,
+        chosen && styles.chosen,
+      ]}
+      {...props}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    boxShadow: overPictureShadow,
+  },
+  button: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: {
+    backgroundColor: colours.pressed,
+  },
+  chosen: {
+    backgroundColor: '#f8ded4',
+  },
+  line: {
+    backgroundColor: colours.divider,
+  },
+});

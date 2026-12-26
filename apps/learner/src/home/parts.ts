@@ -90,9 +90,10 @@ export function coloursOf(part: Part, share = 0): PartColours {
  * and Övning to the choice of what to practise (S06), Prov to the start of an
  * exam (S11) and Vägmärken to the road signs (S18) as the app has them, until
  * S43, S33 and the designed S18 are built, and the parts whose pages the app
- * does not have yet to S42.
+ * does not have yet to S42. Simulator leads to its situations (S36) when the
+ * release on the device has any (SWR-APP-378).
  */
-export function doorTarget(part: Part): Href {
+export function doorTarget(part: Part, hasSituations = false): Href {
   switch (part) {
     case 'plan':
       return '/plan';
@@ -105,7 +106,9 @@ export function doorTarget(part: Part): Href {
     case 'signs':
       return '/signs';
     default:
-      return { pathname: '/soon', params: { part } };
+      return part === 'sim' && hasSituations
+        ? '/simulator'
+        : { pathname: '/soon', params: { part } };
   }
 }
 

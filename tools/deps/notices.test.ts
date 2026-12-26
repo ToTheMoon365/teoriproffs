@@ -108,6 +108,27 @@ describe('the notices', () => {
     ]);
   });
 
+  it('take the text of one version before that of the package', () => {
+    const [now, before] = ['github.com/owner/mono', 'github.com/former/mono'];
+    const packages = [
+      found('main', packageFolder({ LICENSE: 'Licence of the repository' }), now),
+      found('part', packageFolder({}), now),
+      { ...found('part', packageFolder({}), before), version: '0.9.0' },
+    ];
+    const sources = {
+      fromPackage: { part: 'main' },
+      fromFile: { 'part@0.9.0': 'mono-0.9.txt', 'part@0.8.0': 'mono-0.8.txt' },
+    };
+    const built = buildNotices(packages, sources, (file) => `Text of ${file}`);
+    expect(built.problems).toEqual([]);
+    expect(built.notices.map(({ version, text }) => [version, text])).toEqual([
+      ['1.0.0', 'Licence of the repository'],
+      ['1.0.0', 'Licence of the repository'],
+      ['0.9.0', 'Text of mono-0.9.txt'],
+    ]);
+    expect(built.unused).toEqual(['part@0.8.0']);
+  });
+
   it('refuse a source of another repository, one that does not ship, or one without a text', () => {
     const packages = [
       found('other', packageFolder({ LICENSE: 'Other licence' }), 'github.com/owner/other'),

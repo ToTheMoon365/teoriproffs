@@ -40,6 +40,8 @@ export const sheetRise = rise;
  * fifth of the way in its first frame, which looked like a jump (D-141).
  */
 const fall = { duration: 280, easing: Easing.bezier(0.42, 0, 0.58, 1) } as const;
+/** How a panel goes down again as the sheet does, such as the one under a scene of the simulator (S36). */
+export const sheetFall = fall;
 /** How long the sheet takes to go out, after which the screen below can take the focus again. */
 export const sheetLeaving = fall.duration;
 /** The round top corners of the sheet. */
@@ -301,6 +303,7 @@ export function Sheet({
   quiet,
   note,
   still = false,
+  toRead = false,
   children,
   testID,
 }: {
@@ -322,6 +325,11 @@ export function Sheet({
   note?: string;
   /** Whether the sheet stands still while the keyboard comes over it, for one whose field stands high enough. */
   still?: boolean;
+  /**
+   * Whether its content is a text to read from the top. A text that can be
+   * selected takes the focus when the sheet opens, and Android scrolls to it.
+   */
+  toRead?: boolean;
   children?: ReactNode;
   testID?: string;
 }) {
@@ -345,6 +353,7 @@ export function Sheet({
         contentContainerStyle={sheetRoom(fit)}
         alwaysBounceVertical={false}
         overScrollMode="never"
+        scrollsChildToFocus={!toRead}
         // A press on a choice counts while the keyboard is up, and the keyboard stays.
         keyboardShouldPersistTaps="handled"
       >

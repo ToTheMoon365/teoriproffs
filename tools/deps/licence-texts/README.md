@@ -5,9 +5,12 @@ Some packages that ship in the learner app carry no licence file in their npm pa
 - `fromPackage` names another shipped package from the same repository whose licence file covers the package. The packages of the React Native repository take the text of `react-native`, and `expo-router` takes the text of `expo` from the Expo repository. The notices check that both packages name the same repository.
 - `fromFile` names a file in this folder with the licence file of the package's repository.
 
+An entry can name one version, as `name@version`, and then goes before the entry of the name. Two versions of a package can ship at once, such as `@react-native/normalize-colors`, whose older version comes with `react-native-web` and names the repository's former address.
+
 | File | Source |
 |---|---|
 | `standard-navigation.txt` | The LICENSE file of github.com/react-navigation/standard-navigation, commit 33f3d3c976 of 6 August 2026. Version 0.0.5 states MIT in its package.json. |
+| `react-native-0.74.txt` | The LICENSE file of github.com/facebook/react-native, now github.com/react/react-native, on its branch 0.74-stable at commit 961a274dc9 of 16 June 2025 (git blob b93be90515), for `@react-native/normalize-colors` 0.74.89. |
 
 When a package stops shipping or starts to carry its own licence file, the licence check says that its entry is no longer needed.
 
