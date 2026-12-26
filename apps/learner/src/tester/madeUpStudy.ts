@@ -11,8 +11,9 @@ import {
   inMixedOrder,
   inPlaceOrder,
   inSignOrder,
+  nextSituations,
   seededRandom,
-  situationRoundSize,
+  situationRecords,
   type StudyActivity,
 } from '@teoriproffs/core';
 import {
@@ -357,12 +358,12 @@ export function madeUpStudy(content: StudyContent, days: number, today: string):
     spent('signs', roundId, from, signs.length);
   }
 
-  /** The next round of traffic situations: five new ones, of which the learner misses one now and then. */
+  /** The next round of traffic situations, as the app chooses it. The learner misses one now and then. */
   function solveSituations(round: number) {
-    const from = round * situationRoundSize;
-    const situations = content.situations.slice(from, from + situationRoundSize);
-    if (situations.length === 0) return;
     const began = now;
+    const solved = situationRecords(study.situations);
+    const situations = nextSituations(content.situations, solved, began);
+    if (situations.length === 0) return;
     const ownId = () => uuidV7(now, bytes(chance));
     const roundId = ownId();
     situations.forEach(({ id, version, order }, index) => {
