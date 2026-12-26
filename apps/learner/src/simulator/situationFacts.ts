@@ -138,11 +138,14 @@ export function nextSituationOf(
   now: number,
 ): NextSituation | undefined {
   const solved = situationCounts(open, records).solved === open.length;
-  const locked = solved && open.length < all.length;
-  const scope = locked ? all.filter((situation) => !open.includes(situation)) : open;
-  const [situation] = nextSituations(scope, records, now);
+  const closed = all.filter((situation) => !open.includes(situation));
+  if (solved && closed[0] !== undefined) {
+    // The one that comes once the learner has Hela vägen.
+    const comes = nextSituations(all, records, now).find((one) => closed.includes(one));
+    return { kind: 'locked', situation: comes ?? closed[0] };
+  }
+  const [situation] = nextSituations(open, records, now);
   if (situation === undefined) return undefined;
-  if (locked) return { kind: 'locked', situation };
   if (open.every(({ id }) => !records.has(id))) return { kind: 'first', situation };
   if (records.get(situation.id)?.state === 'missed') return { kind: 'again', situation };
   return { kind: solved ? 'done' : 'next', situation };

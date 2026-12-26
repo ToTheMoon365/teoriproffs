@@ -389,6 +389,10 @@ describe('TC-APP-314 the free version of the simulator (SWR-APP-401)', () => {
     await open('/simulator');
     await wait(3000);
     expect(screen.getByTestId('next-situation-lock', { includeHiddenElements: true })).toBeTruthy();
+    // It is the one that a round would go on with: the first of the next exercise.
+    expect(
+      screen.getByTestId(`next-situation-${idOf(3)}`, { includeHiddenElements: true }),
+    ).toBeTruthy();
     expect(screen.queryByTestId('simulator-unlock')).toBeNull();
     await press('Lås upp');
     await wait(500);
