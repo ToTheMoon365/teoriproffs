@@ -10,7 +10,13 @@ import { StatusBar } from 'expo-status-bar';
 import X from 'lucide-react-native/icons/x';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  BackHandler,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { textIn } from '../i18n/contentText';
@@ -56,6 +62,10 @@ const waitForScene = 20_000;
 const hintAfter = 1_700;
 
 const airOf = ({ light, weather }: StoredSituation): Air => ({ light, weather });
+
+/** Sentences as one text, in which a screen reader pauses after each. */
+const inOne = (sentences: readonly string[]): string =>
+  sentences.map((text) => (/[.?؟]$/u.test(text) ? text : `${text}.`)).join(' ');
 
 /** What the web view calls in the app has to give a promise, which it waits for. */
 const answers =
@@ -105,6 +115,7 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
   const [law, setLaw] = useState<readonly SourceReference[]>([]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const drawn = useRef(false);
+  const read = useRef(false);
 
   const words = new SituationWords(t, task);
   const mistake = task.mistakeIn(answer.order);
@@ -155,6 +166,14 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
     keepFirstScene(performance.now() - opened);
   }, [ready, opened]);
 
+  // A screen reader says what the sheet says each time it has come up again. What
+  // the page opens with it reads by itself. iPhone has no live regions for this.
+  const says = stepUp ? inOne(spoken) : undefined;
+  useEffect(() => {
+    if (read.current && says !== undefined) AccessibilityInfo.announceForAccessibility(says);
+    read.current = true;
+  }, [says]);
+
   /** The next moment of the answer, and what goes with it. */
   function go(step: Step) {
     const then = next(task, answer, step);
@@ -184,6 +203,14 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
     if (phase !== 'ask' || airOpen) return;
     choiceHaptic();
     go({ type: 'pick', id });
+  }
+
+  /** A press in the list, which says the number that it gave, because a screen reader has already read the row. */
+  function pickInList(id: string) {
+    const step = { type: 'pick', id } as const;
+    const number = next(task, answer, step).order.indexOf(id) + 1;
+    go(step);
+    if (number > 0) AccessibilityInfo.announceForAccessibility(t('simulator.numbered', { number }));
   }
 
   function look(view: SceneView) {
@@ -362,9 +389,7 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
           mistake={mistake}
           list={withList}
           provisions={provisions}
-          onPick={(id) => {
-            go({ type: 'pick', id });
-          }}
+          onPick={pickInList}
           onDrive={() => {
             go({ type: 'drive' });
           }}

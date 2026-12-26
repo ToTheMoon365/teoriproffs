@@ -166,8 +166,6 @@ describe('who drives first (SWR-APP-350, SWR-APP-358 to SWR-APP-369)', () => {
     expect(screen.getByTestId('why')).toHaveTextContent(
       'Taxin kommer från höger. Du väjer för den.',
     );
-    // A screen reader says it by itself.
-    expect(screen.getByTestId('why').props.accessibilityLiveRegion).toBe('polite');
     expect(screen.getByRole('link', { name: 'Trafikförordningen 3 kap. 18 §' })).toBeOnTheScreen();
     expect(takeHaptics()).toEqual(['warning']);
     // The scene marks the one who drives first, and the line of the one who waits.
@@ -369,12 +367,20 @@ describe('without the scene (SWR-APP-370 to SWR-APP-372)', () => {
 
   it('TC-APP-293 lists the road users for a screen reader, which reads the reason', async () => {
     jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockClear();
     await open(3);
+    // What the page opens with a screen reader reads by itself.
+    expect(announce).not.toHaveBeenCalled();
     expect(rows()).toEqual([
       'Du. Kör rakt fram. Väjningsplikt',
       'Bussen. Från höger, kör rakt fram. Huvudled',
       'Lastbilen. Från vänster, kör rakt fram. Huvudled',
     ]);
+    expect(
+      screen.getAllByTestId(/^sign-/u, { includeHiddenElements: true }).map(({ props }) => {
+        return String(props.testID);
+      }),
+    ).toEqual(['sign-B1', 'sign-B4', 'sign-B4']);
     // The picture is one image, whose text says what it shows.
     expect(screen.getByRole('image', { name: 'Din väg korsar en större väg.' })).toBeOnTheScreen();
 
@@ -384,6 +390,7 @@ describe('without the scene (SWR-APP-370 to SWR-APP-372)', () => {
       'Du. Kör rakt fram. Väjningsplikt. Nummer 1',
       'Bussen. Från höger, kör rakt fram. Huvudled. Nummer 2',
     ]);
+    expect(announce.mock.calls).toEqual([['Nummer 1'], ['Nummer 2']]);
     // Another press takes the number back.
     await fireEvent.press(screen.getByTestId('road-user-you'));
     expect(rows().slice(0, 2)).toEqual([
@@ -394,8 +401,19 @@ describe('without the scene (SWR-APP-370 to SWR-APP-372)', () => {
     await fireEvent.press(screen.getByTestId('road-user-truck'));
     await press('Kör');
     await endDrive();
-    expect(screen.getByTestId('why')).toHaveTextContent(
-      'Du har väjningsplikt. Lastbilen är på huvudled och kör först.',
+    expect(announce).toHaveBeenLastCalledWith(
+      'Inte riktigt. Du har väjningsplikt. Lastbilen är på huvudled och kör först.',
+    );
+    await press('Se rätt ordning');
+    await endDrive();
+    expect(announce).toHaveBeenLastCalledWith(
+      'Rätt ordning. Bussen och lastbilen kan köra samtidigt. Bussen är på huvudled. ' +
+        'Lastbilen är på huvudled. Du har väjningsplikt.',
+    );
+    await press('Nästa');
+    await wait(500);
+    expect(announce).toHaveBeenLastCalledWith(
+      'Vem kör först? Inga skyltar, och du ska till vänster. Tryck i den ordning de får köra.',
     );
   });
 

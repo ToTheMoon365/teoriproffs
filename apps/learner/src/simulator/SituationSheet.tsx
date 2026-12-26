@@ -25,7 +25,7 @@ import { sectionsText, sourcesOf, type SituationWords } from './situationWords';
 /** What the sheet says in a phase: nothing new while everyone drives, when it is down. */
 export type Said = Exclude<Answer['phase'], 'drive'>;
 
-/** Everything that the sheet says, one text for each sentence, for the voice (SWR-APP-377). */
+/** Everything that the sheet says, one text for each sentence, for the voice (SWR-APP-377) and a screen reader. */
 export function textsOf(
   said: Said,
   answer: Answer,
@@ -108,11 +108,7 @@ export function SituationSheet({
         <Head mark="wrong" title={t('book.notQuite')} />
         {mistake === undefined ? null : (
           <>
-            <AppText
-              accessibilityLiveRegion="polite"
-              style={[styles.text, { marginTop: 5 * fit }]}
-              testID="why"
-            >
+            <AppText style={[styles.text, { marginTop: 5 * fit }]} testID="why">
               {words.mistake(mistake)}
             </AppText>
             <Law sources={sourcesOf([mistake.by])} provisions={provisions} onOpen={onLaw} />
@@ -173,7 +169,7 @@ export function SituationSheet({
 function Head({ title, mark }: { title: string; mark?: 'right' | 'wrong' }) {
   const fit = useFit();
   return (
-    <View accessibilityLiveRegion="polite" style={[styles.head, { gap: 10 * fit }]}>
+    <View style={[styles.head, { gap: 10 * fit }]}>
       {mark === 'right' ? <RightMark /> : null}
       {mark === 'wrong' ? <WrongMark /> : null}
       <AppText
