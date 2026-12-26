@@ -23,7 +23,8 @@ const cloths: Readonly<Record<string, Look>> = {
   seat: { colour: '#6d7278', rough: 0.95, pattern: 'grain' },
   leather: { colour: '#1d1f22', rough: 0.62, pattern: 'grain' },
   spoke: { colour: '#3b3f44', rough: 0.4, metal: 0.4 },
-  skin: { colour: '#d9a07c', rough: 0.6 },
+  skin: { colour: '#d6a488', rough: 0.6, pattern: 'skin' },
+  nail: { colour: '#e8bfab', rough: 0.35, pattern: 'skin' },
   sleeve: { colour: '#3c6382', rough: 0.95, pattern: 'grain' },
 };
 
@@ -43,17 +44,25 @@ function cabinMaterial(): THREE.Material {
       )
       .replace(
         '#include <color_fragment>',
-        `diffuseColor.rgb = vTint.rgb;
+        `diffuseColor.rgb = vTint.rgb; float skin = 0.0;
 if (vTint.a > 0.75) { float ry = vObj.y * 0.35, rz = vObj.z * 6.0 + vObj.x * 2.0; vec4 w1 = texture2D(noiseTex, vec2(ry, rz)), w2 = texture2D(noiseTex, vec2(ry * 3.0, rz * 4.0)); diffuseColor.rgb *= 0.72 + 0.5 * w1.r * (0.75 + 0.5 * w2.a); }
-else if (vTint.a > 0.25) { vec4 gr = texture2D(noiseTex, vObj.yx * 7.0 + vObj.z * 5.0); diffuseColor.rgb *= 0.78 + 0.44 * gr.a; }`,
+else if (vTint.a > 0.25) { vec4 gr = texture2D(noiseTex, vObj.yx * 7.0 + vObj.z * 5.0); diffuseColor.rgb *= 0.78 + 0.44 * gr.a; }
+// Light goes through the skin and comes out red, which shows in the folds between the fingers.
+else if (vTint.a > 0.1) { skin = 1.0; vec4 sk = texture2D(noiseTex, vObj.yz * 6.0 + vObj.x * 4.0); diffuseColor.rgb *= mix(vec3(1.0, 0.6, 0.48), vec3(1.0), smoothstep(0.1, 0.85, vOpen)) * mix(vec3(1.0, 0.93, 0.9), vec3(1.0, 1.03, 1.04), sk.r); }`,
       )
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vFeel.y;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFeel.x;')
-      .replace('#include <lights_fragment_end>', lampsByCorner.lights_fragment_end)
+      // The street lamps do not gleam on skin.
+      .replace(
+        '#include <lights_fragment_end>',
+        `vec3 sheen = reflectedLight.directSpecular;
+${lampsByCorner.lights_fragment_end}
+if (skin > 0.5) reflectedLight.directSpecular = sheen;`,
+      )
       .replace(
         '#include <aomap_fragment>',
         `float od = clamp(vOpen, 0.0, 1.0), lit = smoothstep(0.55, 1.05, vObj.x + vObj.z * 0.25); od = mix(0.10, 1.0, od);
-float grey = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.59, 0.11)); reflectedLight.indirectDiffuse = mix(vec3(grey) * vec3(1.03, 1.0, 0.96), reflectedLight.indirectDiffuse, 0.25) * od * mix(1.25, 1.75, lit);
+float grey = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.59, 0.11)); reflectedLight.indirectDiffuse = mix(vec3(grey) * vec3(1.03, 1.0, 0.96), reflectedLight.indirectDiffuse, mix(0.25, 0.85 - 0.45 * dark_, skin)) * mix(vec3(1.0), vec3(1.05, 1.0, 0.97), skin * (1.0 - dark_)) * od * mix(1.25, 1.75, lit);
 reflectedLight.directDiffuse *= od * mix(0.16, 0.5, lit); reflectedLight.directSpecular *= 0.25; reflectedLight.indirectSpecular *= od * 0.55;
 if (dark_ > 0.0) { vec3 g1 = vObj - vec3(0.50, 0.36, 1.0), g2 = vObj - vec3(0.44, -0.04, 1.02); reflectedLight.directDiffuse += dark_ * material.diffuseColor * vec3(0.62, 0.80, 1.0) * (0.022 + 0.010 / (0.03 + dot(g1, g1)) + 0.012 / (0.03 + dot(g2, g2))) * 0.9; }`,
       );
@@ -104,6 +113,45 @@ function display(wide: number, high: number): ReturnType<typeof drawing> {
   return [context, texture];
 }
 
+const roundWheel = new THREE.Vector3(1, 0, 0);
+const turned = new THREE.Quaternion();
+const [wristNow, elbowNow, bone] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+
+/** One of the learner's arms: a hand that holds the wheel, and the arm behind it, which bends at the wrist. */
+class Arm {
+  readonly hand: THREE.Object3D;
+  readonly arm: THREE.Object3D;
+  private readonly wrist: THREE.Vector3;
+  private readonly elbow: THREE.Vector3;
+
+  /** `side` is 1 for the left one and -1 for the right one. */
+  constructor(
+    hand: THREE.Object3D,
+    arm: THREE.Object3D,
+    { wrist, elbow }: CabinMeta,
+    side: number,
+  ) {
+    this.hand = hand;
+    this.arm = arm;
+    this.wrist = new THREE.Vector3(wrist[0], wrist[1] * side, wrist[2]);
+    this.elbow = new THREE.Vector3(elbow[0], elbow[1] * side, elbow[2]);
+  }
+
+  /** Turns the hand with the wheel. The elbow comes along less than half of the way. */
+  hold(angle: number): void {
+    const { hand, arm, wrist, elbow } = this;
+    hand.rotation.x = angle;
+    wristNow.copy(wrist).applyAxisAngle(roundWheel, angle);
+    elbowNow.copy(elbow).applyAxisAngle(roundWheel, angle * 0.4);
+    // First with the hand, and then round the wrist until the arm points at the elbow.
+    bone.subVectors(elbow, wrist).applyAxisAngle(roundWheel, angle).normalize();
+    arm.quaternion
+      .setFromUnitVectors(bone, elbowNow.sub(wristNow).normalize())
+      .multiply(turned.setFromAxisAngle(roundWheel, angle));
+    arm.position.copy(wristNow).sub(bone.copy(wrist).applyQuaternion(arm.quaternion));
+  }
+}
+
 /** The speed limit in the streets of the crossings, as the car reads it from the signs, in km/h. */
 const limit = 40;
 
@@ -121,7 +169,7 @@ export class Cockpit {
   private readonly gauge = display(...gaugeSize);
   private readonly map = display(...mapSize);
   private readonly wheel: THREE.Object3D;
-  private readonly hands: readonly THREE.Object3D[];
+  private readonly arms: readonly Arm[];
   private readonly eye = new THREE.PerspectiveCamera(17, 512 / 124, 0.3, 1500);
   private readonly behind = new THREE.Vector3();
   /** Whether a mirror has been in the picture since the last time that it was drawn. */
@@ -141,13 +189,14 @@ export class Cockpit {
       gauge: screen(this.gauge[1]),
       rearview: this.mirrors,
     };
-    const [still, wheel, left, right] = [new Pile(), new Pile(), new Pile(), new Pile()];
-    for (const { geometry, material, turn, hand } of model.parts) {
+    const [still, wheel] = [new Pile(), new Pile()];
+    const sides = [1, -1].map((side) => ({ side, hand: new Pile(), arm: new Pile() }));
+    for (const { geometry, material, turn, hand, arm } of model.parts) {
       const shown = screens[material];
       if (shown === undefined) {
-        const held = hand === 1 ? left : right;
-        const pile = turn === undefined ? (hand === undefined ? still : held) : wheel;
-        pile.add(geometry, cloths[material]!);
+        const own = sides.find(({ side }) => side === hand);
+        const held = own?.[arm === undefined ? 'hand' : 'arm'];
+        (held ?? (turn === undefined ? still : wheel)).add(geometry, cloths[material]!);
         continue;
       }
       // The corners of the screen on its picture. The mirror shows it the other way round.
@@ -161,8 +210,10 @@ export class Cockpit {
     column.position.set(...model.meta.wheel);
     column.rotation.y = -model.meta.tilt;
     this.wheel = wheel.mesh(cabin);
-    this.hands = [left.mesh(cabin), right.mesh(cabin)];
-    column.add(this.wheel, ...this.hands);
+    this.arms = sides.map(
+      ({ side, hand, arm }) => new Arm(hand.mesh(cabin), arm.mesh(cabin), model.meta, side),
+    );
+    column.add(this.wheel, ...this.arms.flatMap(({ hand, arm }) => [hand, arm]));
     this.object.add(still.mesh(cabin), column);
     // The roof keeps the sun out, so there are no shadows to look for.
     this.object.traverse((part) => {
@@ -203,7 +254,7 @@ export class Cockpit {
     const { speed, signal, pose } = now;
     const angle = clamp(pose.steer * -5.2, -1.9, 1.9);
     this.wheel.rotation.x = angle;
-    for (const hand of this.hands) hand.rotation.x = clamp(angle, -0.95, 0.95);
+    for (const arm of this.arms) arm.hold(clamp(angle, -0.95, 0.95));
     const shown = `${String(Math.round(speed))} ${signal}`;
     if (shown !== this.shown) {
       this.shown = shown;

@@ -17,8 +17,8 @@ export interface Look {
   readonly glow?: number;
   /** Lit as if nothing stood round it. */
   readonly bare?: boolean;
-  /** What is drawn on it: the lines between the doors of a car, or grain or wood in the cabin. */
-  readonly pattern?: 'seams' | 'grain' | 'wood';
+  /** What is drawn on it: the lines between the doors of a car, or grain, wood or skin in the cabin. */
+  readonly pattern?: 'seams' | 'grain' | 'wood' | 'skin';
 }
 
 /** What the parts of the models are made of, by the names that the models use. */
@@ -141,7 +141,7 @@ interface Piece {
 }
 
 const still = new THREE.Matrix4();
-const patterns = { seams: 1, grain: 0.5, wood: 1 };
+const patterns = { seams: 1, grain: 0.5, wood: 1, skin: 0.2 };
 const byte = (part: number): number => Math.round(Math.min(Math.max(part, 0), 1) * 255);
 
 /** Gathers pieces of any looks into one shape, which is drawn at once. */

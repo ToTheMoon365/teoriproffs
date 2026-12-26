@@ -65,6 +65,7 @@ export class Cockpit {
         leather: inside(S({ color: '#1d1f22', roughness: 0.62 }), GRAIN),
         spoke: inside(S({ color: '#3b3f44', roughness: 0.4, metalness: 0.4 })),
         skin: inside(S({ color: '#d9a07c', roughness: 0.6 })),
+        nail: inside(S({ color: '#e8bfab', roughness: 0.35 })),
         sleeve: inside(S({ color: '#3c6382', roughness: 0.95 }), GRAIN),
         map: glowing(this.map),
         gauge: glowing(this.gauge),
