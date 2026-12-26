@@ -1475,5 +1475,181 @@
       "withdrawal": "You wanted to start at once and know that the 14-day right to withdraw then does not apply.",
       "guarantee": "The guarantee gives {{days}} days for free if you were test-ready but did not pass the test."
     }
+  },
+  "simulator": {
+    "question": "Who drives first?",
+    "instruction": "Tap them in the order they may drive.",
+    "drive": "Drive",
+    "rightOrder": "The right order",
+    "seeRightOrder": "See the right order",
+    "again": "See again",
+    "next": "Next",
+    "empty": "There are no traffic situations on the device yet.",
+    "back": "Back to the situation",
+    "lookAround": "Drag sideways to look around",
+    "close": "Close the simulator",
+    "and": "and",
+    "numbered": "Number {{number}}",
+    "names": {
+      "you": "You",
+      "taxi": "The taxi",
+      "bus": "The bus",
+      "truck": "The lorry",
+      "bike": "The cyclist"
+    },
+    "inside": {
+      "taxi": "the taxi",
+      "bus": "the bus",
+      "truck": "the lorry",
+      "bike": "the cyclist"
+    },
+    "signs": {
+      "B1": "Give way",
+      "B2": "Stop",
+      "B4": "Main road"
+    },
+    "clues": {
+      "B1": {
+        "left": "You must give way, and you are turning left.",
+        "straight": "You must give way, and you are going straight on.",
+        "right": "You must give way, and you are turning right."
+      },
+      "B2": {
+        "left": "You must stop, and you are turning left.",
+        "straight": "You must stop, and you are going straight on.",
+        "right": "You must stop, and you are turning right."
+      },
+      "B4": {
+        "left": "You are on the main road, turning left.",
+        "straight": "You are on the main road, going straight on.",
+        "right": "You are on the main road, turning right."
+      },
+      "none": {
+        "left": "No signs, and you are turning left.",
+        "straight": "No signs, and you are going straight on.",
+        "right": "No signs, and you are turning right."
+      },
+      "allStraight": "No signs, and everyone is going straight on."
+    },
+    "ways": {
+      "south": {
+        "left": "Turning left",
+        "straight": "Going straight on",
+        "right": "Turning right"
+      },
+      "east": {
+        "left": "From the right, turning left",
+        "straight": "From the right, going straight on",
+        "right": "From the right, turning right"
+      },
+      "north": {
+        "left": "Towards you, turning left",
+        "straight": "Towards you, going straight on",
+        "right": "Towards you, turning right"
+      },
+      "west": {
+        "left": "From the left, turning left",
+        "straight": "From the left, going straight on",
+        "right": "From the left, turning right"
+      }
+    },
+    "marks": {
+      "rightHand": "From the right",
+      "leftTurn": "Oncoming",
+      "mainRoad": "Main road",
+      "first": "Drives first",
+      "youWait": "You wait here",
+      "waits": "Waits here"
+    },
+    "mistakes": {
+      "mainRoad": {
+        "you": "You are on the main road and drive first.",
+        "other": "{{to}} is on the main road and drives first.",
+        "other_bike": "{{to}} is on the main road and goes first."
+      },
+      "first": {
+        "you": "You drive first.",
+        "other": "{{to}} drives first.",
+        "other_bike": "{{to}} goes first."
+      },
+      "leftTurn": {
+        "you": "You are turning left. Then you wait for {{to}}, which is oncoming.",
+        "you_bike": "You are turning left. Then you wait for {{to}}, who is oncoming.",
+        "forYou": "{{who}} is turning left and waits for you.",
+        "forYou_bike": "{{who}} is turning left and waits for you.",
+        "others": "{{who}} is turning left and waits for {{to}}.",
+        "others_bike": "{{who}} is turning left and waits for {{to}}."
+      },
+      "rightHand": {
+        "you": "{{to}} is coming from the right. You give way to it.",
+        "you_bike": "{{to}} is coming from the right. You give way to them.",
+        "forYou": "You come from the right of {{who}}. It gives way to you.",
+        "forYou_bike": "You come from the right of {{who}}. They give way to you.",
+        "others": "{{to}} comes from the right of {{who}} and drives first.",
+        "others_bike": "{{to}} comes from the right of {{who}} and goes first."
+      }
+    },
+    "reasons": {
+      "mainRoad": {
+        "you": "You are on the main road.",
+        "other": "{{who}} is on the main road.",
+        "other_bike": "{{who}} is on the main road."
+      },
+      "crossesNobody": {
+        "you": "You cross nobody's path.",
+        "other": "{{who}} crosses nobody's path.",
+        "other_bike": "{{who}} crosses nobody's path."
+      },
+      "nobodyToTheRight": {
+        "you": "You have nobody on your right.",
+        "other": "{{who}} has nobody on its right.",
+        "other_bike": "{{who}} has nobody on their right."
+      },
+      "giveWay": {
+        "you": "You must give way.",
+        "other": "{{who}} must give way.",
+        "other_bike": "{{who}} must give way."
+      },
+      "stop": {
+        "you": "You must stop.",
+        "other": "{{who}} must stop.",
+        "other_bike": "{{who}} must stop."
+      },
+      "leftTurn": {
+        "you": "You turn across the oncoming lane.",
+        "other": "{{who}} turns across the oncoming lane.",
+        "other_bike": "{{who}} turns across the oncoming lane."
+      },
+      "rightHand": {
+        "you": "You have {{to}} on your right.",
+        "forYou": "{{who}} has you on its right.",
+        "forYou_bike": "{{who}} has you on their right.",
+        "others": "{{who}} has {{to}} on its right.",
+        "others_bike": "{{who}} has {{to}} on their right."
+      }
+    },
+    "atOnce": {
+      "you": "You and {{other}} can drive at the same time.",
+      "others": "{{one}} and {{other}} can drive at the same time."
+    },
+    "views": {
+      "label": "View",
+      "above": "From above",
+      "behind": "Behind the car",
+      "seat": "The driver's seat"
+    },
+    "air": {
+      "title": "Light and weather",
+      "light": "Time of day",
+      "weather": "Weather",
+      "day": "Day",
+      "dusk": "Dusk",
+      "night": "Night",
+      "dry": "Dry",
+      "rain": "Rain",
+      "snow": "Snow",
+      "fog": "Fog",
+      "done": "Done"
+    }
   }
 }

@@ -3,6 +3,7 @@
 import { clamp, mix, type Pose } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
+import { eyeAbove, fieldAbove, zoomFor } from '../fromAbove';
 import type { View } from '../view';
 
 /** Where a camera stands, what it looks at, and how wide it sees, in degrees. */
@@ -16,8 +17,6 @@ const shot = (): Shot => ({ eye: new THREE.Vector3(), at: new THREE.Vector3(), f
 const ease = (part: number): number =>
   part < 0.5 ? 4 * part * part * part : 1 - (-2 * part + 2) ** 3 / 2;
 
-/** How far from the middle of a crossing the view from above reaches, in metres. */
-const reach = 17;
 /** Where the eyes of the driver are in the car: ahead of its middle, to the left, and up. */
 const eyes = { ahead: -0.12, left: 0.36, high: 1.2 };
 /** How long the move from one view to another takes, in seconds. */
@@ -81,7 +80,7 @@ export class Camera {
     }
     this.aim(car, wide / high);
     this.part = Math.min(1, this.part + seconds / travel);
-    this.zoom = 1 / Math.max(1 - this.covered, 0.3);
+    this.zoom = zoomFor(this.covered);
     this.up = (this.covered * high) / 2;
     const { now, from, to } = this;
     if (this.part < 1) {
@@ -124,14 +123,9 @@ export class Camera {
     const place = (point: THREE.Vector3, ahead: number, left: number, high: number) =>
       point.set(car.x + ahead * cos - left * sin, car.y + ahead * sin + left * cos, high);
     if (this.view === 'above') {
-      const tilt = 0.88;
-      const half = Math.atan(
-        Math.tan((22 * Math.PI) / 180) * Math.min(1, aspect / (1 - this.covered)),
-      );
-      const far = (reach / Math.tan(half)) * 0.93;
-      eye.set(-0.17 * far * Math.cos(tilt), -far * Math.cos(tilt), far * Math.sin(tilt));
+      eye.set(...eyeAbove(aspect, this.covered));
       at.set(0, 0, 0);
-      this.to.fov = 44;
+      this.to.fov = fieldAbove;
     } else if (this.view === 'behind') {
       const turn = clamp(car.steer * 1.2, -0.5, 0.5);
       place(eye, -8.4, -turn * 3.2, 3.7);

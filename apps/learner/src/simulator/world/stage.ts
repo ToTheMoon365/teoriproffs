@@ -405,6 +405,9 @@ export class Stage {
       bar: props.bar,
       actors: this.byId,
       words: props.words,
+      right:
+        props.phase === 'solved' ||
+        (props.phase === 'drive' && this.driveOf(props.order).mistake === undefined),
     });
   }
 

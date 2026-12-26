@@ -1475,5 +1475,181 @@
       "withdrawal": "Waxaad rabtay inaad isla markiiba bilowdo, waana ogtahay in xaqa ka noqoshada ee 14 maalmood markaas aanu shaqaynayn.",
       "guarantee": "Dammaanaddu waxay bixisaa {{days}} maalmood oo bilaash ah haddii aad diyaar ahayd laakiin aadan imtixaanka ka gudbin."
     }
+  },
+  "simulator": {
+    "question": "Yaa marka hore wada?",
+    "instruction": "U taabo siday u kala mari karaan.",
+    "drive": "Wad",
+    "rightOrder": "Kala horreynta saxda ah",
+    "seeRightOrder": "Arag kala horreynta saxda ah",
+    "again": "Mar kale arag",
+    "next": "Xiga",
+    "empty": "Weli qalabka kuma jiraan xaalado taraafik.",
+    "back": "Ku noqo xaaladda",
+    "lookAround": "Dhinac u jiid si aad u fiiriso",
+    "close": "Xir simulator-ka",
+    "and": "iyo",
+    "numbered": "Lambar {{number}}",
+    "names": {
+      "you": "Adiga",
+      "taxi": "Taksigu",
+      "bus": "Basku",
+      "truck": "Gaariga xamuulka ahi",
+      "bike": "Baaskiil-wadaha"
+    },
+    "inside": {
+      "taxi": "taksiga",
+      "bus": "baska",
+      "truck": "gaariga xamuulka ah",
+      "bike": "baaskiil-wadaha"
+    },
+    "signs": {
+      "B1": "Waajibka mudnaan-siinta",
+      "B2": "Waajibka joogsiga",
+      "B4": "Waddo weyn"
+    },
+    "clues": {
+      "B1": {
+        "left": "Waa inaad mudnaanta siiso, bidixna waad u leexanaysaa.",
+        "straight": "Waa inaad mudnaanta siiso, toosna waad u socotaa.",
+        "right": "Waa inaad mudnaanta siiso, midigna waad u leexanaysaa."
+      },
+      "B2": {
+        "left": "Waa inaad joogsato, bidixna waad u leexanaysaa.",
+        "straight": "Waa inaad joogsato, toosna waad u socotaa.",
+        "right": "Waa inaad joogsato, midigna waad u leexanaysaa."
+      },
+      "B4": {
+        "left": "Waddo weyn baad ku jirtaa, bidixna waad u leexanaysaa.",
+        "straight": "Waddo weyn baad ku jirtaa, toosna waad u socotaa.",
+        "right": "Waddo weyn baad ku jirtaa, midigna waad u leexanaysaa."
+      },
+      "none": {
+        "left": "Calaamado ma jiraan, bidixna waad u leexanaysaa.",
+        "straight": "Calaamado ma jiraan, toosna waad u socotaa.",
+        "right": "Calaamado ma jiraan, midigna waad u leexanaysaa."
+      },
+      "allStraight": "Calaamado ma jiraan, qof walbana toos buu u socdaa."
+    },
+    "ways": {
+      "south": {
+        "left": "Bidix baad u leexanaysaa",
+        "straight": "Toos baad u socotaa",
+        "right": "Midig baad u leexanaysaa"
+      },
+      "east": {
+        "left": "Midigta ka imanaya, bidix u leexanaya",
+        "straight": "Midigta ka imanaya, toos u socda",
+        "right": "Midigta ka imanaya, midig u leexanaya"
+      },
+      "north": {
+        "left": "Kaa soo horjeeda, bidix u leexanaya",
+        "straight": "Kaa soo horjeeda, toos u socda",
+        "right": "Kaa soo horjeeda, midig u leexanaya"
+      },
+      "west": {
+        "left": "Bidixda ka imanaya, bidix u leexanaya",
+        "straight": "Bidixda ka imanaya, toos u socda",
+        "right": "Bidixda ka imanaya, midig u leexanaya"
+      }
+    },
+    "marks": {
+      "rightHand": "Midigta",
+      "leftTurn": "Ka soo horjeeda",
+      "mainRoad": "Waddo weyn",
+      "first": "Marka hore",
+      "youWait": "Halkan sug",
+      "waits": "Halkan ayuu sugayaa"
+    },
+    "mistakes": {
+      "mainRoad": {
+        "you": "Adigu waddo weyn baad ku jirtaa, marka hore ayaadna wadaysaa.",
+        "other": "{{to}} waddo weyn buu ku jiraa, marka hore ayuuna wadaa.",
+        "other_bike": "{{to}} waddo weyn buu ku jiraa, marka hore ayuuna wadaa."
+      },
+      "first": {
+        "you": "Adigaa marka hore wada.",
+        "other": "{{to}} marka hore ayuu wadaa.",
+        "other_bike": "{{to}} marka hore ayuu wadaa."
+      },
+      "leftTurn": {
+        "you": "Bidix baad u leexanaysaa. Markaas waxaad sugaysaa {{to}} oo kaa soo horjeeda.",
+        "you_bike": "Bidix baad u leexanaysaa. Markaas waxaad sugaysaa {{to}} oo kaa soo horjeeda.",
+        "forYou": "{{who}} bidix buu u leexanayaa, adiga ayuuna ku sugayaa.",
+        "forYou_bike": "{{who}} bidix buu u leexanayaa, adiga ayuuna ku sugayaa.",
+        "others": "{{who}} bidix buu u leexanayaa, wuxuuna sugayaa {{to}}.",
+        "others_bike": "{{who}} bidix buu u leexanayaa, wuxuuna sugayaa {{to}}."
+      },
+      "rightHand": {
+        "you": "{{to}} midigta ayuu ka imanayaa. Adigu mudnaanta sii.",
+        "you_bike": "{{to}} midigta ayuu ka imanayaa. Adigu mudnaanta sii.",
+        "forYou": "Waxaad ka imanaysaa midigta {{who}}. Mudnaanta ayuu ku siinayaa.",
+        "forYou_bike": "Waxaad ka imanaysaa midigta {{who}}. Mudnaanta ayuu ku siinayaa.",
+        "others": "{{to}} wuxuu ka imanayaa midigta {{who}}, marka hore ayuuna wadaa.",
+        "others_bike": "{{to}} wuxuu ka imanayaa midigta {{who}}, marka hore ayuuna wadaa."
+      }
+    },
+    "reasons": {
+      "mainRoad": {
+        "you": "Waddo weyn baad ku jirtaa.",
+        "other": "{{who}} waddo weyn buu ku jiraa.",
+        "other_bike": "{{who}} waddo weyn buu ku jiraa."
+      },
+      "crossesNobody": {
+        "you": "Qofna waddadiisa ma gooysid.",
+        "other": "{{who}} qofna waddadiisa ma gooyo.",
+        "other_bike": "{{who}} qofna waddadiisa ma gooyo."
+      },
+      "nobodyToTheRight": {
+        "you": "Midigtaada cidna ma joogto.",
+        "other": "{{who}} midigtiisa cidna ma joogto.",
+        "other_bike": "{{who}} midigtiisa cidna ma joogto."
+      },
+      "giveWay": {
+        "you": "Waa inaad mudnaanta siiso.",
+        "other": "{{who}} waa inuu mudnaanta siiyo.",
+        "other_bike": "{{who}} waa inuu mudnaanta siiyo."
+      },
+      "stop": {
+        "you": "Waa inaad joogsato.",
+        "other": "{{who}} waa inuu joogsado.",
+        "other_bike": "{{who}} waa inuu joogsado."
+      },
+      "leftTurn": {
+        "you": "Waxaad ka gudbaysaa haadka ka soo horjeeda.",
+        "other": "{{who}} wuxuu ka gudbayaa haadka ka soo horjeeda.",
+        "other_bike": "{{who}} wuxuu ka gudbayaa haadka ka soo horjeeda."
+      },
+      "rightHand": {
+        "you": "Midigtaada waxaa jooga {{to}}.",
+        "forYou": "{{who}} midigtiisa adigaa jooga.",
+        "forYou_bike": "{{who}} midigtiisa adigaa jooga.",
+        "others": "{{who}} midigtiisa waxaa jooga {{to}}.",
+        "others_bike": "{{who}} midigtiisa waxaa jooga {{to}}."
+      }
+    },
+    "atOnce": {
+      "you": "Adiga iyo {{other}} isku mar baad wadi kartaan.",
+      "others": "{{one}} iyo {{other}} isku mar bay wadi karaan."
+    },
+    "views": {
+      "label": "Muuqaal",
+      "above": "Kor ka eeg",
+      "behind": "Gaariga gadaashiisa",
+      "seat": "Kursiga darawalka"
+    },
+    "air": {
+      "title": "Iftiinka iyo cimilada",
+      "light": "Waqtiga maalinta",
+      "weather": "Cimilada",
+      "day": "Maalin",
+      "dusk": "Fiid",
+      "night": "Habeen",
+      "dry": "Qalayl",
+      "rain": "Roob",
+      "snow": "Baraf",
+      "fog": "Ceeryaan",
+      "done": "Dhammaad"
+    }
   }
 }

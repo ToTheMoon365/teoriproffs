@@ -33,8 +33,9 @@ export interface Label {
   readonly tapped?: boolean;
 }
 
-/** The buttons that lie over the picture on its right side: from and to how far down, and how far in, in dp. */
+/** The buttons that lie over the picture: at which side, from and to how far down, and how far in, in dp. */
 export interface Bar {
+  readonly side: 'left' | 'right';
   readonly from: number;
   readonly to: number;
   readonly wide: number;
@@ -158,6 +159,8 @@ export class Labels {
 
   constructor(root: HTMLElement) {
     this.root = root;
+    // A stage before this one may have left its labels.
+    root.replaceChildren();
   }
 
   /** Whether someone is outside the picture. */
@@ -183,9 +186,12 @@ export class Labels {
       readonly bar: Bar;
       readonly actors: ReadonlyMap<string, Actor>;
       readonly words: LabelWords;
+      /** Whether the numbers are those of a right order, where they are green. */
+      readonly right: boolean;
     },
   ): void {
     const { camera, view, bar, actors, words } = where;
+    this.root.classList.toggle('solved', where.right);
     const [wide, high] = where.size;
     const count = { left: 0, right: 0 };
     this.spots.clear();
@@ -237,13 +243,15 @@ export class Labels {
       const { half } = drawn;
       if (named) {
         x = side === 'left' ? 8 : wide - 8;
-        y = bar.to - 14 + 48 * count[side];
+        // Under the buttons of the views, and under each other.
+        y = bar.to + 32 + 48 * count[side];
         count[side] += 1;
         shift = side === 'left' ? '0, -50%' : '-100%, -50%';
       } else {
-        // The buttons of the views stand at the right, so a label beside them stays clear of them.
+        // A label beside the buttons of the views stays clear of them.
         const room = y > bar.from && y < bar.to ? bar.wide : 6;
-        x = clamp(x, half + 6, wide - room - half);
+        const [left, right] = bar.side === 'left' ? [room, 6] : [6, room];
+        x = clamp(x, half + left, wide - right - half);
       }
       element.style.transform = `translate(${String(x)}px, ${String(y)}px) translate(${shift})`;
       if (id !== undefined && label.tapped === true) {
