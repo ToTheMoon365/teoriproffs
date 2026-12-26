@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.101
+version: 1.102
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -3834,6 +3834,186 @@ level: component
 status: passed
 ```
 
+### TC-APP-316 Right of way in a roundabout
+
+Give the rule engine a roundabout with somebody in it from the left of the learner, one with somebody who waits on the road towards the learner and a bus in the roundabout, and one in which the learner is in the roundabout and somebody waits on the next road. Then play every order. Expected: whoever waits yields to who is in the roundabout and whose way meets theirs, by 3 kap. 22 §, and the two that may drive at once are named. Nobody touches anybody in an order that is right, and each mistake ends just before the two would touch.
+
+```test
+id: TC-APP-316
+title: Right of way in a roundabout
+verifies: SWR-APP-405, SWR-APP-439
+level: unit
+status: approved
+```
+
+### TC-APP-317 Question in a roundabout
+
+Open the right-of-way situations of "Ett körfält" with the picture and with the list, and give a wrong and a right order. Expected: the page says by which road the learner drives out and, where it is so, that the learner is in the roundabout already. The reasons name the roundabout and 3 kap. 22 §, and the list says who waits and who is in the roundabout.
+
+```test
+id: TC-APP-317
+title: Question in a roundabout
+verifies: SWR-APP-405, SWR-APP-406
+level: component
+status: approved
+```
+
+### TC-APP-318 Drive by the book
+
+Let a driver who follows the rules take the traffic of every drive that the app can choose, to every road out, with each amount of help. Expected: every drive ends out by the road that the teacher asked for, with every remark good, and the driver never waits longer than 15 seconds for room. In a drive with a row or with much traffic the driver waits for somebody, and in the two other kinds for nobody. The time to the end is under a minute.
+
+```test
+id: TC-APP-318
+title: Drive by the book
+verifies: SWR-APP-407, SWR-APP-412, SWR-APP-415, SWR-APP-417, SYS-257, SYS-258, SYS-263
+level: unit
+status: approved
+```
+
+### TC-APP-319 Mistakes that the teacher sees
+
+Let a driver take the traffic of the drives and drive in without looking, stop in the roundabout for 9 seconds, wait at the line although there is room, stop 2 metres over the line, forget the turn signal for a lap, show it late, and drive out by another road. Expected: the teacher remarks on that mistake, with its moment and who it touched, and on no other. Whoever drives in without looking hears "Stopp!" or who had to brake, and nobody touches anybody. Over the line without hindering anybody is no remark. Whoever stands in the roundabout hears it within 3 seconds, the horn follows when somebody stands behind, and whoever forgets the signal drives another lap.
+
+```test
+id: TC-APP-319
+title: Mistakes that the teacher sees
+verifies: SWR-APP-414, SWR-APP-420, SWR-APP-423, SWR-APP-425, SWR-APP-426, SWR-APP-427, SWR-APP-430, SYS-185, SYS-266, SYS-267, SYS-268
+level: unit
+status: approved
+```
+
+### TC-APP-320 The learner's car
+
+Drive with the pedal and the arrows alone in an empty roundabout. Expected: the car pulls away while the pedal is held and brakes when it is not. Without a signal it goes round and round, and with the signal to the right it drives out by the next road. An arrow turns its signal on, and off again with a second tap. The signal to the left goes out in the roundabout, and the one to the right behind it.
+
+```test
+id: TC-APP-320
+title: The learner's car
+verifies: SWR-APP-409, SWR-APP-410, SWR-APP-411, SWR-APP-412, SYS-262
+level: unit
+status: approved
+```
+
+### TC-APP-321 Others in the roundabout
+
+Let the learner drive by the rules, stop in the roundabout for 6 and for 14 seconds, and drive in without looking, in 48 drives, and look at every vehicle in every tenth of a second. Expected: no two of them ever touch, whoever waits at a line drives on when there is room, and everyone shows to the right before the road where they drive out, and not before the road ahead of it.
+
+```test
+id: TC-APP-321
+title: Others in the roundabout
+verifies: SWR-APP-416, SWR-APP-439, SYS-185
+level: unit
+status: approved
+```
+
+### TC-APP-322 Same drive at every pace
+
+Take the same drive with 60, 24 and 7 pictures a second and with uneven ones. Expected: everyone is in the same place at the same time in all of them, and the teacher says the same.
+
+```test
+id: TC-APP-322
+title: Same drive at every pace
+verifies: SWR-APP-357, SYS-272
+level: unit
+status: approved
+```
+
+### TC-APP-323 Help that fades
+
+Give the core drives in a row: none, one without remarks, two without remarks, then one with a fault, and one with a reminder. Expected: the most help at first, then one step less, the least, one step more, and the same.
+
+```test
+id: TC-APP-323
+title: Help that fades
+verifies: SWR-APP-432, SYS-269
+level: unit
+status: approved
+```
+
+### TC-APP-324 Drive in the app
+
+Open a drive. Look at it before the start, hold and let go of the pedal, tap both arrows, and let the scene say each line of the teacher. Expected: the teacher asks for the road out with its drawing, and nothing moves until the pedal is held. The scene gets each press and each tap, and the arrow that shows has its colour. Each line stands in its colour, with a ring round the control that it is about, and names the vehicle by its colour or its kind.
+
+```test
+id: TC-APP-324
+title: Drive in the app
+verifies: SWR-APP-407, SWR-APP-408, SWR-APP-409, SWR-APP-410, SWR-APP-419, SWR-APP-421, SWR-APP-422, SWR-APP-424, SYS-273
+level: component
+status: approved
+```
+
+### TC-APP-325 Result of a drive
+
+End drives without a remark, with a reminder, with a fault, with the brake of the teacher and out by another road. Expected: each has its heading, one sentence with its provision for what was not good, the name of what was, and the wording of the provision with a tap. The drive is stored with its remarks, and only one with a fault is wrong and comes back in the round.
+
+```test
+id: TC-APP-325
+title: Result of a drive
+verifies: SWR-APP-398, SWR-APP-428, SWR-APP-429, SWR-APP-430, SYS-186
+level: component
+status: approved
+```
+
+### TC-APP-326 Moment again
+
+Tap the remark of a drive, then Se igen and Tillbaka. Expected: the scene plays the seconds round the moment from above, more slowly and with a mark on the road user of the remark, and the result comes back as it was.
+
+```test
+id: TC-APP-326
+title: Moment again
+verifies: SWR-APP-431, SYS-270
+level: component
+status: approved
+```
+
+### TC-APP-327 Sound of a drive
+
+Drive with a device that has a voice for the language and with one that has none. Turn the sound off, close the app and drive again. Expected: each new line is read aloud once, a newer one takes the place of the one that is read, and nothing is read without a voice. With the sound off the voice, the horns and the ticking are silent, also after the restart.
+
+```test
+id: TC-APP-327
+title: Sound of a drive
+verifies: SWR-APP-433, SWR-APP-434, SYS-271
+level: component
+status: approved
+```
+
+### TC-APP-328 List of a drive
+
+Open the drives of "Ett körfält" with a screen reader, with reduced motion and on a device that cannot draw the scene, and choose each row. Expected: one sentence says who comes, and three rows say what a driver could do. Each choice leads to what the teacher saw of it: the right one to no remark, and the others to the remark that belongs to them.
+
+```test
+id: TC-APP-328
+title: List of a drive
+verifies: SWR-APP-435, SWR-APP-436, SYS-182, SYS-193, SYS-194
+level: component
+status: approved
+```
+
+### TC-APP-329 New traffic for each drive
+
+Drive the same situation 13 times, in rounds and with Kör igen. Expected: no two drives in a row have the same traffic or the same houses and gardens, and the first 12 all have different traffic.
+
+```test
+id: TC-APP-329
+title: New traffic for each drive
+verifies: SWR-APP-418, SYS-259
+level: component
+status: approved
+```
+
+### TC-APP-330 Drive on a phone
+
+Take the seven drives of "Ett körfält" on the reference devices in each of the three views, by the rules and with each mistake of TC-APP-319. Expected: the blue way lies ahead of the car and bends with the signal. The view from above follows the car to the end, the view from the seat looks to the left at the line, and the vehicle that had to brake has a mark. The pedal answers at once, and the horn and the ticking are heard.
+
+```test
+id: TC-APP-330
+title: Drive on a phone
+verifies: SWR-APP-413, SWR-APP-424, SWR-APP-427, SWR-APP-434, SWR-APP-437, SWR-APP-438, SYS-236, SYS-255, SYS-262
+level: system
+status: approved
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -3940,3 +4120,4 @@ status: passed
 | 1.99 | 2026-12-26 | WP-102: TC-APP-301 is new, for a scene that the phone takes back (SWR-APP-381 to SWR-APP-383), and TC-APP-302 for the situation that comes next (SWR-APP-385). TC-APP-293 and TC-APP-294 also look at the buttons, and TC-APP-294 at a web view that never answers. TC-APP-296 leaves the app for other apps and comes back. The same was done in the emulator, by taking the graphics from the web view and by ending its process. |
 | 1.100 | 2026-12-26 | WP-102, D-216: TC-APP-303 is new, for the turn signals at the line and in the drive (SWR-APP-386), and passes. TC-APP-296 also looks at a car and a cyclist who turn (SWR-APP-387). The same was looked at in the emulator from all three views, with the ninth situation of the test package. |
 | 1.101 | 2026-12-26 | WP-127, D-218: TC-APP-305 to TC-APP-315 are new, for the simulator by place and exercise, and pass (SWR-APP-389 to SWR-APP-404). TC-APP-302 is no longer run, because SWR-APP-385 is deprecated. TC-APP-287 also has a truck that turns in front of a car, and TC-APP-298 opens the page of the simulator. D-219: TC-APP-045 also has the list of the texts that wait for their translation. TC-APP-304 is kept for the 3D world (WP-178). |
+| 1.102 | 2026-12-26 | WP-103, D-212, D-213: TC-APP-316 to TC-APP-330 are new, for the right-of-way questions in a roundabout and the drives with a teacher (SWR-APP-405 to SWR-APP-439). |
