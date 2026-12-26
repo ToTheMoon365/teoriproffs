@@ -4,7 +4,8 @@ import * as THREE from 'three';
 
 import type { Lean } from './camera';
 import type { Model, Part, VehicleMeta } from './models';
-import { Pile, casterOf, looks, manySolid, paint, solid, solidWithSeams, type Look } from './solid';
+import { busBoard } from './signs';
+import { Pile, casterOf, looks, paint, solidMesh, type Look } from './solid';
 
 /** From how far away the simpler shape is enough, in metres. */
 const far = 24;
@@ -16,7 +17,6 @@ const glass = new THREE.MeshPhysicalMaterial({
   transparent: true,
   opacity: 0.48,
   envMapIntensity: 1.25,
-  side: THREE.DoubleSide,
   depthWrite: false,
 });
 const lens = new THREE.MeshPhysicalMaterial({
@@ -28,6 +28,14 @@ const lens = new THREE.MeshPhysicalMaterial({
   depthWrite: false,
 });
 
+/** The windows of a vehicle, which are seen from behind too, or its lenses. */
+function clear(shape: THREE.BufferGeometry, material = glass): THREE.Mesh {
+  const mesh = new THREE.Mesh(shape, material);
+  mesh.receiveShadow = true;
+  mesh.renderOrder = 5;
+  return mesh;
+}
+
 /** What a vehicle is, with the driver at a place in it. */
 export interface VehicleParts {
   readonly near: Model<VehicleMeta>;
@@ -36,8 +44,6 @@ export interface VehicleParts {
   readonly seat: readonly [x: number, y: number, z: number];
   readonly colour: string;
   readonly second?: string | undefined;
-  /** The sign of a bus. */
-  readonly board?: THREE.Material | undefined;
   /** What stands on the roof: its box, and what is written on it. */
   readonly roof?: { readonly box: THREE.BufferGeometry; readonly text: THREE.Mesh } | undefined;
   /** What the mirrors on the doors show, in the car that one can sit in. */
@@ -113,16 +119,10 @@ export class Vehicle {
   }
 
   private build(parts: VehicleParts): void {
-    const { near, driver, seat, board, roof, mirrors } = parts;
-    const [body, cabin] = [new Pile(), new Pile()];
+    const { near, driver, seat, roof, mirrors } = parts;
+    const [body, cabin, panes] = [new Pile(), new Pile(), new Pile()];
     const shadow = roof ? [roof.box] : [];
     const wheels = new Map<string, { pile: Pile; axles: Axle[] }>();
-    const single = (part: Part, material: THREE.Material): THREE.Mesh => {
-      const mesh = new THREE.Mesh(part.geometry, material);
-      mesh.receiveShadow = true;
-      this.near.add(mesh);
-      return mesh;
-    };
     for (const part of near.parts) {
       const { material, geometry, wheel, deep } = part;
       if (wheel !== undefined) {
@@ -134,11 +134,9 @@ export class Vehicle {
           wheels.set(kind, { pile: new Pile(), axles });
         }
         wheels.get(kind)!.pile.add(geometry, Vehicle.lookOf(part, parts));
-      } else if (material === 'glass' || material === 'lens') {
-        const pane = single(part, material === 'glass' ? glass : lens);
-        pane.renderOrder = 5;
-        if (material === 'glass') this.outside.push(pane);
-      } else if (material === 'board' && board) single(part, board);
+      } else if (material === 'glass') panes.addThin(geometry, looks.gloss!);
+      else if (material === 'lens') this.near.add(clear(geometry, lens));
+      else if (material === 'board') this.near.add(busBoard(geometry));
       else if (material === 'mirror' && mirrors) {
         this.near.add(...[1, -1].map((way) => new THREE.Mesh(doorMirror(geometry, way), mirrors)));
       } else if (material === 'caster') shadow.push(geometry);
@@ -156,15 +154,19 @@ export class Vehicle {
       this.near.add(roof.text);
     }
     this.object.add(casterOf(shadow, Infinity, true));
-    this.near.add(body.mesh(near.name === 'car' ? solidWithSeams : solid));
+    this.near.add(body.mesh());
+    if (!panes.empty) {
+      const windows = clear(panes.shape());
+      this.outside.push(windows);
+      this.near.add(windows);
+    }
     if (!cabin.empty) {
       const seats = cabin.mesh();
       this.outside.push(seats);
       this.near.add(seats);
     }
     for (const { pile, axles } of wheels.values()) {
-      const mesh = new THREE.InstancedMesh(pile.shape(), manySolid, axles.length);
-      mesh.receiveShadow = true;
+      const mesh = solidMesh(pile.shape(), axles.length);
       this.wheels.push({ mesh, axles });
       this.axles.add(mesh);
     }
@@ -178,7 +180,7 @@ export class Vehicle {
       const { material, geometry, wheel, deep } = part;
       // The shadow is the same from near and from far.
       if (material === 'caster') continue;
-      if (material === 'glass') panes.add(geometry, looks.gloss!);
+      if (material === 'glass') panes.addThin(geometry, looks.gloss!);
       else if (wheel === undefined) body.add(geometry, Vehicle.lookOf(part, parts));
       else {
         for (const [x, y, double] of model.meta.wheels) {
@@ -193,9 +195,7 @@ export class Vehicle {
       body.add(geometry, looks[material]!, this.place);
     }
     if (roof) body.add(roof.box, white);
-    const windows = panes.mesh(glass);
-    windows.renderOrder = 5;
-    this.simple.add(body.mesh(model.name === 'car-far' ? solidWithSeams : solid), windows);
+    this.simple.add(body.mesh(), clear(panes.shape()));
   }
 
   /** Turns the wheels: how far the vehicle has come, and how much the front ones steer. */

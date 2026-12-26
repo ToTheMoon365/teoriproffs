@@ -3,9 +3,9 @@
 import { clamp, type Crossing, type Pose, type Turn, type Way } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { noiseMap } from './ground';
 import { lampsByCorner } from './lamps';
 import type { CabinMeta, Model } from './models';
+import { noise } from './noise';
 import { shared } from './shared';
 import { drawing } from './signs';
 import { Pile, looksIn, type Look } from './solid';
@@ -32,23 +32,25 @@ const cloths: Readonly<Record<string, Look>> = {
 function cabinMaterial(): THREE.Material {
   const material = new THREE.MeshStandardMaterial();
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.noiseTex = { value: noiseMap() };
-    shader.uniforms.dark_ = shared.dark;
+    Object.assign(shader.uniforms, { noiseTex: noise, dark: shared.dark });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `${looksIn.vertex}\n${lampsByCorner.common.vertex}`)
-      .replace('#include <begin_vertex>', `${looksIn.begin}\n${lampsByCorner.begin_vertex}`);
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>\n${looksIn.begin}\n${lampsByCorner.begin_vertex}`,
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `${looksIn.fragment} uniform sampler2D noiseTex; uniform float dark_; ${lampsByCorner.common.fragment}`,
+        `${looksIn.fragment} uniform sampler2D noiseTex; uniform float dark; ${lampsByCorner.common.fragment}`,
       )
       .replace(
         '#include <color_fragment>',
-        `diffuseColor.rgb = vTint.rgb; float skin = 0.0;
-if (vTint.a > 0.75) { float ry = vObj.y * 0.35, rz = vObj.z * 6.0 + vObj.x * 2.0; vec4 w1 = texture2D(noiseTex, vec2(ry, rz)), w2 = texture2D(noiseTex, vec2(ry * 3.0, rz * 4.0)); diffuseColor.rgb *= 0.72 + 0.5 * w1.r * (0.75 + 0.5 * w2.a); }
-else if (vTint.a > 0.25) { vec4 gr = texture2D(noiseTex, vObj.yx * 7.0 + vObj.z * 5.0); diffuseColor.rgb *= 0.78 + 0.44 * gr.a; }
+        `${looksIn.colour} float skin = 0.0;
+if (pattern == WOOD) { float ry = vObj.y * 0.35, rz = vObj.z * 6.0 + vObj.x * 2.0; vec4 w1 = texture2D(noiseTex, vec2(ry, rz)), w2 = texture2D(noiseTex, vec2(ry * 3.0, rz * 4.0)); diffuseColor.rgb *= 0.72 + 0.5 * w1.r * (0.75 + 0.5 * w2.a); }
+else if (pattern == GRAIN) { vec4 gr = texture2D(noiseTex, vObj.yx * 7.0 + vObj.z * 5.0); diffuseColor.rgb *= 0.78 + 0.44 * gr.a; }
 // Light goes through the skin and comes out red, which shows in the folds between the fingers.
-else if (vTint.a > 0.1) { skin = 1.0; vec4 sk = texture2D(noiseTex, vObj.yz * 6.0 + vObj.x * 4.0); diffuseColor.rgb *= mix(vec3(1.0, 0.6, 0.48), vec3(1.0), smoothstep(0.1, 0.85, vOpen)) * mix(vec3(1.0, 0.93, 0.9), vec3(1.0, 1.03, 1.04), sk.r); }`,
+else if (pattern == SKIN) { skin = 1.0; vec4 sk = texture2D(noiseTex, vObj.yz * 6.0 + vObj.x * 4.0); diffuseColor.rgb *= mix(vec3(1.0, 0.6, 0.48), vec3(1.0), smoothstep(0.1, 0.85, vOpen)) * mix(vec3(1.0, 0.93, 0.9), vec3(1.0, 1.03, 1.04), sk.r); }`,
       )
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vFeel.y;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFeel.x;')
@@ -62,9 +64,9 @@ if (skin > 0.5) reflectedLight.directSpecular = sheen;`,
       .replace(
         '#include <aomap_fragment>',
         `float od = clamp(vOpen, 0.0, 1.0), lit = smoothstep(0.55, 1.05, vObj.x + vObj.z * 0.25); od = mix(0.10, 1.0, od);
-float grey = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.59, 0.11)); reflectedLight.indirectDiffuse = mix(vec3(grey) * vec3(1.03, 1.0, 0.96), reflectedLight.indirectDiffuse, mix(0.25, 0.85 - 0.45 * dark_, skin)) * mix(vec3(1.0), vec3(1.05, 1.0, 0.97), skin * (1.0 - dark_)) * od * mix(1.25, 1.75, lit);
+float grey = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.59, 0.11)); reflectedLight.indirectDiffuse = mix(vec3(grey) * vec3(1.03, 1.0, 0.96), reflectedLight.indirectDiffuse, mix(0.25, 0.85 - 0.45 * dark, skin)) * mix(vec3(1.0), vec3(1.05, 1.0, 0.97), skin * (1.0 - dark)) * od * mix(1.25, 1.75, lit);
 reflectedLight.directDiffuse *= od * mix(0.16, 0.5, lit); reflectedLight.directSpecular *= 0.25; reflectedLight.indirectSpecular *= od * 0.55;
-if (dark_ > 0.0) { vec3 g1 = vObj - vec3(0.50, 0.36, 1.0), g2 = vObj - vec3(0.44, -0.04, 1.02); reflectedLight.directDiffuse += dark_ * material.diffuseColor * vec3(0.62, 0.80, 1.0) * (0.022 + 0.010 / (0.03 + dot(g1, g1)) + 0.012 / (0.03 + dot(g2, g2))) * 0.9; }`,
+if (dark > 0.0) { vec3 g1 = vObj - vec3(0.50, 0.36, 1.0), g2 = vObj - vec3(0.44, -0.04, 1.02); reflectedLight.directDiffuse += dark * material.diffuseColor * vec3(0.62, 0.80, 1.0) * (0.022 + 0.010 / (0.03 + dot(g1, g1)) + 0.012 / (0.03 + dot(g2, g2))) * 0.9; }`,
       );
   };
   material.customProgramCacheKey = () => 'cabin';
@@ -206,19 +208,17 @@ export class Cockpit {
       this.object.add(new THREE.Mesh(geometry, shown));
     }
     const cabin = cabinMaterial();
+    // The roof keeps the sun out, so none of it looks for shadows.
+    const made = (pile: Pile): THREE.Mesh => new THREE.Mesh(pile.shape(), cabin);
     const column = new THREE.Group();
     column.position.set(...model.meta.wheel);
     column.rotation.y = -model.meta.tilt;
-    this.wheel = wheel.mesh(cabin);
+    this.wheel = made(wheel);
     this.arms = sides.map(
-      ({ side, hand, arm }) => new Arm(hand.mesh(cabin), arm.mesh(cabin), model.meta, side),
+      ({ side, hand, arm }) => new Arm(made(hand), made(arm), model.meta, side),
     );
     column.add(this.wheel, ...this.arms.flatMap(({ hand, arm }) => [hand, arm]));
-    this.object.add(still.mesh(cabin), column);
-    // The roof keeps the sun out, so there are no shadows to look for.
-    this.object.traverse((part) => {
-      part.receiveShadow = false;
-    });
+    this.object.add(made(still), column);
   }
 
   /** Draws the map of a place, which the screen shows from then on. */

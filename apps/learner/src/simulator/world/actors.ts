@@ -17,9 +17,9 @@ import type { Lean } from './camera';
 import type { Beam } from './lamps';
 import type { Models } from './models';
 import { cyclist, type Cyclist } from './people';
-import { busBoard, drawing } from './signs';
+import { taxiSign } from './signs';
 import { Spring } from './springs';
-import { Vehicle, type VehicleParts } from './vehicles';
+import { Vehicle } from './vehicles';
 
 type Driven = Exclude<RoadUserKind, 'bike'>;
 type Spot = readonly [ahead: number, aside: number, high: number];
@@ -143,49 +143,6 @@ gl_FragColor = vec4(gl_FragColor.rgb, vLamp.y) * a * vTint.a; }`,
   }
 }
 
-/** The lit sign on the roof of a taxi: its box, and the word on both sides of it. */
-function roofSign(): NonNullable<VehicleParts['roof']> {
-  const [context, texture] = drawing(256, 80);
-  context.fillStyle = '#f7f5ec';
-  context.fillRect(0, 0, 256, 80);
-  context.fillStyle = '#16181b';
-  context.font = '700 58px Arial, sans-serif';
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.fillText('TAXI', 128, 43);
-  const lit = new THREE.MeshStandardMaterial({
-    map: texture,
-    emissive: '#ffffff',
-    emissiveMap: texture,
-    emissiveIntensity: 0.25,
-    roughness: 0.4,
-  });
-  const [x, z] = [-0.15, 1.555];
-  const sides = new THREE.BufferGeometry();
-  const corners = [1, -1].flatMap((way) =>
-    [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, 1],
-    ].map(([across, up]) => ({ way, across: across!, up: up! })),
-  );
-  const lay = (name: string, size: number, of: (corner: (typeof corners)[number]) => number[]) =>
-    sides.setAttribute(name, new THREE.Float32BufferAttribute(corners.flatMap(of), size));
-  lay('position', 3, ({ way, across, up }) => [
-    x + way * 0.0665,
-    way * across * 0.25,
-    z + up * 0.07,
-  ]);
-  lay('normal', 3, ({ way }) => [way, 0, 0]);
-  lay('uv', 2, ({ across, up }) => [(across + 1) / 2, (up + 1) / 2]);
-  sides.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
-  return {
-    box: new THREE.BoxGeometry(0.13, 0.52, 0.15).translate(x, 0, z),
-    text: new THREE.Mesh(sides, lit),
-  };
-}
-
 /** What someone looks like, which stays from one situation to the next. */
 interface Figure {
   readonly object: THREE.Group;
@@ -295,8 +252,8 @@ export class Actors {
       driver: { near: models.driver, far: models.driverFar },
       seat: seats[kind],
       colour: own ? coats.you : coats[kind],
-      ...(kind === 'bus' && { second: '#2f7f79', board: busBoard('4  Centrum') }),
-      ...(kind === 'taxi' && { roof: roofSign() }),
+      ...(kind === 'bus' && { second: '#2f7f79' }),
+      ...(kind === 'taxi' && { roof: taxiSign() }),
       ...(own && { mirrors: this.mirrors }),
     });
     return { object: vehicle.object, vehicle, cyclist: null };

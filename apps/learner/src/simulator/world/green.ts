@@ -4,45 +4,15 @@
 import { clamp, mix, type Point } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { noiseMap } from './ground';
 import { leafMaterial, tiles, type Tile } from './leaves';
 import { random } from './random';
 import { rest } from './rest';
 import { shared, throwsShadow } from './shared';
 import { drawing } from './signs';
-import { linear } from './solid';
+import { patterned, type Piece, type Surface } from './surfaces';
 
 const hsl = (hue: number, saturation: number, light: number): string =>
   `hsl(${String(hue)},${String(saturation)}%,${String(light)}%)`;
-
-/** The bark, where `own` is a place on its own tree. The white one is that of a birch. */
-function barkMaterial(): THREE.Material {
-  const material = new THREE.MeshStandardMaterial({ roughness: 0.92 });
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.noiseTex = { value: noiseMap() };
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>\nattribute vec4 tint; attribute vec3 own; varying vec4 vTint; varying vec3 vOwn;\n${linear}`,
-      )
-      .replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nvTint = vec4(linear(tint.rgb), tint.a); vOwn = own;',
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nvarying vec4 vTint; varying vec3 vOwn; uniform sampler2D noiseTex;',
-      )
-      .replace(
-        '#include <color_fragment>',
-        `float an = atan(vOwn.y, vOwn.x); diffuseColor.rgb = vTint.rgb;
-if (vTint.a > 0.5) { vec4 q = texture2D(noiseTex, vec2(an * 0.12, vOwn.z * 0.9)), w = texture2D(noiseTex, vec2(an * 0.05, vOwn.z * 0.21)); float mk = smoothstep(0.60, 0.66, q.r) * smoothstep(0.42, 0.6, w.r) + smoothstep(0.7, 0.0, vOwn.z) * smoothstep(0.35, 0.6, q.a); diffuseColor.rgb = mix(diffuseColor.rgb * (0.86 + 0.2 * w.r), vec3(0.045, 0.04, 0.036), clamp(mk, 0.0, 1.0)); }
-else { vec4 q = texture2D(noiseTex, vec2(an * 0.5, vOwn.z * 0.16)); diffuseColor.rgb *= 0.55 + 0.9 * q.a * q.r * 1.6; }`,
-      );
-  };
-  return material;
-}
 
 type Vector = THREE.Vector3;
 type Tint = readonly [red: number, green: number, blue: number];
@@ -180,14 +150,11 @@ class Cards {
   }
 }
 
-/** The trunks and the branches: round pieces of wood. */
+/** The trunk and the branches of a tree: round pieces of wood. */
 class Wood {
-  readonly places: number[] = [];
-  readonly ways: number[] = [];
-  /** Where each point is on its own tree. */
-  readonly own: number[] = [];
-  readonly tints: number[] = [];
-  readonly corners: number[] = [];
+  private readonly places: number[] = [];
+  private readonly ways: number[] = [];
+  private readonly corners: number[] = [];
 
   /** A piece of wood along points, thinner towards its end. */
   branch(line: readonly Vector[], [thick, thin]: readonly [number, number], sides: number): void {
@@ -221,40 +188,27 @@ class Wood {
     }
   }
 
-  /** Adds the wood of a tree where it stands. */
-  plant(tree: Wood, { kind, x, y, size, turn = 0 }: TreeAt): void {
-    const first = this.places.length / 3;
+  /** All of it where the tree stands, unless there is none. */
+  plant({ kind, x, y, size, turn = 0 }: TreeAt): Piece[] {
+    const { places: spots, corners } = this;
+    if (corners.length === 0) return [];
     const cos = Math.cos(turn);
     const sin = Math.sin(turn);
-    const hex = new THREE.Color(bark[kind]).getHex();
-    for (let point = 0; point < tree.places.length; point += 3) {
-      const px = tree.places[point]!;
-      const py = tree.places[point + 1]!;
-      const pz = tree.places[point + 2]!;
-      const nx = tree.ways[point]!;
-      const ny = tree.ways[point + 1]!;
-      this.places.push(
+    const places: number[] = [];
+    const ways: number[] = [];
+    for (let point = 0; point < spots.length; point += 3) {
+      const px = spots[point]!;
+      const py = spots[point + 1]!;
+      const nx = this.ways[point]!;
+      const ny = this.ways[point + 1]!;
+      places.push(
         x + (px * cos - py * sin) * size,
         y + (px * sin + py * cos) * size,
-        0.1 + pz * size,
+        0.1 + spots[point + 2]! * size,
       );
-      this.ways.push(nx * cos - ny * sin, nx * sin + ny * cos, tree.ways[point + 2]!);
-      this.own.push(px, py, pz);
-      this.tints.push(hex >> 16, (hex >> 8) & 255, hex & 255, kind === 'birch' ? 255 : 0);
+      ways.push(nx * cos - ny * sin, nx * sin + ny * cos, this.ways[point + 2]!);
     }
-    for (const corner of tree.corners) this.corners.push(first + corner);
-  }
-
-  mesh(material: THREE.Material): THREE.Mesh {
-    const shape = new THREE.BufferGeometry();
-    shape.setAttribute('position', new THREE.Float32BufferAttribute(this.places, 3));
-    shape.setAttribute('normal', new THREE.Float32BufferAttribute(this.ways, 3));
-    shape.setAttribute('own', new THREE.Float32BufferAttribute(this.own, 3));
-    shape.setAttribute('tint', new THREE.Uint8BufferAttribute(this.tints, 4, true));
-    shape.setIndex(this.corners);
-    const mesh = new THREE.Mesh(shape, material);
-    mesh.receiveShadow = true;
-    return mesh;
+    return [{ surface: bark[kind], places, ways, spots, corners }];
   }
 }
 
@@ -269,11 +223,12 @@ export interface TreeAt {
   readonly size: number;
   readonly turn?: number;
 }
-const bark: Readonly<Record<TreeKind, string>> = {
-  broad: '#5f5347',
-  birch: '#dcd8cf',
-  spruce: '#5a4436',
-  bush: '#5f5347',
+const brown: Surface = { kind: 'bark', colour: '#5f5347' };
+const bark: Readonly<Record<TreeKind, Surface>> = {
+  broad: brown,
+  birch: { kind: 'birch', colour: '#dcd8cf' },
+  spruce: { kind: 'bark', colour: '#5a4436' },
+  bush: brown,
 };
 
 /** One tree. */
@@ -473,12 +428,10 @@ function grow(kind: TreeKind, seed: number, far: boolean): Tree {
   return kind === 'spruce' ? spruce(far, between) : leafy(kind, far, between);
 }
 
-let trunks: THREE.Material | null = null;
-
 /** Trees, hedges and grass, gathered by where they stand. */
 export class Greenery {
   private readonly areas = new Map<string, Cards>();
-  private readonly wood = { near: new Wood(), far: new Wood() };
+  private readonly wood: Record<'near' | 'far', Piece[]> = { near: [], far: [] };
   private readonly grown = new Map<string, Tree>();
   /** What throws shadows stands at most so far from the middle to each side, in metres. */
   private readonly shadowsFrom: number;
@@ -507,7 +460,7 @@ export class Greenery {
     const sector = Math.floor((Math.atan2(y, x) / Math.PI) * 6);
     const area = far ? `far ${String(sector)}` : this.quarter(x, y);
     this.area(shades ? `${area} shades` : area).plant(grown.leaves, tree);
-    this.wood[far ? 'far' : 'near'].plant(grown.wood, tree);
+    this.wood[far ? 'far' : 'near'].push(...grown.wood.plant(tree));
   }
 
   /** The leaves of a clipped hedge from one point to another. */
@@ -598,17 +551,14 @@ export class Greenery {
   /** Everything that has been planted. */
   async object(): Promise<THREE.Group> {
     const all = new THREE.Group();
-    trunks ??= barkMaterial();
     for (const [name, cards] of this.areas) {
       const mesh = cards.mesh(leafMaterial);
       all.add(name.endsWith('shades') ? throwsShadow(mesh) : mesh);
       await rest();
     }
-    for (const wood of [this.wood.near, this.wood.far]) {
-      if (wood.places.length === 0) continue;
-      const mesh = wood.mesh(trunks);
-      all.add(wood === this.wood.near ? throwsShadow(mesh) : mesh);
-    }
+    const { near, far } = this.wood;
+    if (near.length > 0) all.add(throwsShadow(patterned(near)));
+    if (far.length > 0) all.add(patterned(far));
     return all;
   }
 }

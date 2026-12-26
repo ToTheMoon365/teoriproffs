@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type { BikeMeta, BodyMeta, Model } from './models';
 import { throwsShadow } from './shared';
 import { drawing } from './signs';
-import { Pile, looks, manySolid, manySolidOnBothSides, solidOnBothSides, type Look } from './solid';
+import { Pile, looks, solidMesh, type Look } from './solid';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -30,14 +30,13 @@ const own: Readonly<Record<string, Look>> = {
   alloy: { colour: '#c7ccd1', rough: 0.3, metal: 0.9, bare: true },
 };
 const lookOf = (material: string): Look => own[material] ?? looks[material]!;
-/** The shadow of what is drawn at many places at once. */
-const manyDark = new THREE.MeshDepthMaterial();
+/** The shadow of what is drawn at many places at once, for which three has a program of its own. */
+const dark = new THREE.MeshDepthMaterial();
 
-/** Something that throws a shadow and is drawn once for each place that it has. */
-function many(pile: Pile, count: number, material = manySolid): THREE.InstancedMesh {
-  const mesh = throwsShadow(new THREE.InstancedMesh(pile.shape(), material, count));
-  mesh.customDepthMaterial = manyDark;
-  mesh.receiveShadow = true;
+/** Something that throws a shadow, at each place that it has. */
+function thing(pile: Pile, places = 1): THREE.InstancedMesh {
+  const mesh = throwsShadow(solidMesh(pile.shape(), places));
+  mesh.customDepthMaterial = dark;
   // Its places change with every picture.
   mesh.frustumCulled = false;
   return mesh;
@@ -98,16 +97,15 @@ function person(model: Model<BodyMeta>): { object: THREE.Group; pose: (to: Postu
     }
     return pile;
   };
-  const make = (name: string): THREE.Mesh => throwsShadow(piled(name).mesh());
   const object = new THREE.Group();
-  const torso = make('torso');
-  const head = make('head');
+  const torso = thing(piled('torso'));
+  const head = thing(piled('head'));
   head.position.z = meta.neck;
   torso.add(head);
   object.add(torso);
   // A left limb and its right one are the same shape at two places.
   const limbs = (['thigh', 'shin', 'foot', 'upper', 'fore'] as const).map((name) => {
-    const mesh = many(piled(name), 2);
+    const mesh = thing(piled(name), 2);
     object.add(mesh);
     return { name, mesh };
   });
@@ -198,27 +196,28 @@ export function cyclist(bike: Model<BikeMeta>, rider: Model<BodyMeta>): Cyclist 
     map: spokes(),
     transparent: true,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     roughness: 0.4,
     metalness: 0.6,
     depthWrite: false,
   });
   const [frame, cranks, wheels] = [new Pile(), new Pile(), new Pile()];
-  for (const { geometry, material, wheel, crank } of bike.parts) {
+  for (const { geometry, material, wheel, crank, both } of bike.parts) {
     const pile = wheel !== undefined ? wheels : crank !== undefined ? cranks : frame;
-    pile.add(geometry, lookOf(material));
+    pile[both === undefined ? 'add' : 'addThin'](geometry, lookOf(material));
   }
-  const still = throwsShadow(frame.mesh(solidOnBothSides));
+  const still = thing(frame);
   const [crankAt, crankHigh, crankLong] = pedalling;
   const crank = cranks.mesh();
   crank.position.set(crankAt, 0, crankHigh);
-  const wheel = many(wheels, axles.length, manySolidOnBothSides);
+  const wheel = thing(wheels, axles.length);
   const disc = new THREE.InstancedMesh(
     new THREE.CircleGeometry(0.318, 40).rotateX(Math.PI / 2),
     spoked,
     axles.length,
   );
   disc.frustumCulled = false;
-  const pedal = many(new Pile().add(new THREE.BoxGeometry(0.09, 0.09, 0.02), own.grip!), 2);
+  const pedal = thing(new Pile().add(new THREE.BoxGeometry(0.09, 0.09, 0.02), own.grip!), 2);
   leans.add(still, crank, wheel, disc, pedal);
   const body = person(rider);
   leans.add(body.object);

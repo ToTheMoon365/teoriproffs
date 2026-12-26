@@ -36,6 +36,8 @@ type ModelName = keyof typeof files;
 export interface Part {
   readonly material: string;
   readonly geometry: THREE.BufferGeometry;
+  /** Whether it is thin, and is seen from behind too. */
+  readonly both?: 1;
   readonly wheel?: number;
   readonly deep?: boolean;
   readonly crank?: number;

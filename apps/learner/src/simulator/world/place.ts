@@ -6,15 +6,9 @@ import { clamp, type Crossing, type Point } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { Greenery, horizon, type TreeKind } from './green';
-import {
-  fieldMap,
-  groundMaterial,
-  kerbs,
-  paintMap,
-  stoneMaterial,
-  type GroundMaps,
-} from './ground';
+import { fieldMap, groundMaterial, kerbs, paintMap, type GroundMaps } from './ground';
 import type { Lamp } from './lamps';
+import { makeNoise } from './noise';
 import { random } from './random';
 import { rest } from './rest';
 import { throwsShadow } from './shared';
@@ -182,6 +176,7 @@ export class CrossingPlace {
     this.maps.paint.value = paint;
     this.signs.traverse((part) => {
       if (part instanceof THREE.Mesh) (part.geometry as THREE.BufferGeometry).dispose();
+      if (part instanceof THREE.InstancedMesh) part.dispose();
     });
     this.signs.clear();
     this.signs.add(posts);
@@ -194,6 +189,8 @@ export class CrossingPlace {
   }
 
   private async lay(crossing: Crossing): Promise<void> {
+    makeNoise();
+    await rest();
     this.maps.field.value = await fieldMap(crossing);
     const shape = plane();
     const road = new THREE.Mesh(shape, groundMaterial(this.maps, false));
@@ -203,9 +200,9 @@ export class CrossingPlace {
     // that no point is worked out that something else hides.
     land.renderOrder = 2;
     road.renderOrder = 3;
+    road.receiveShadow = land.receiveShadow = true;
     await rest();
-    const kerb = throwsShadow(new THREE.Mesh(kerbs(crossing), stoneMaterial()));
-    for (const mesh of [road, land, kerb]) mesh.receiveShadow = true;
+    const kerb = throwsShadow(kerbs(crossing));
     await rest();
     const forest = new Greenery(shadowsFrom);
     plantFar(crossing, forest);

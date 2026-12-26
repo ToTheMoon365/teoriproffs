@@ -3,7 +3,10 @@
 // point knows its colour and how it shines.
 import * as THREE from 'three';
 
-import { shadowLayer } from './shared';
+import { shadowLayer, shared } from './shared';
+
+/** What is drawn on something, in the order of the numbers that the shaders know it by. */
+const patterns = ['none', 'seams', 'lamp', 'flag', 'grain', 'wood', 'skin'] as const;
 
 /** What something is made of. */
 export interface Look {
@@ -17,8 +20,12 @@ export interface Look {
   readonly glow?: number;
   /** Lit as if nothing stood round it. */
   readonly bare?: boolean;
-  /** What is drawn on it: the lines between the doors of a car, or grain, wood or skin in the cabin. */
-  readonly pattern?: 'seams' | 'grain' | 'wood' | 'skin';
+  /**
+   * What is drawn on it: the lines between the doors of a car, the light of a
+   * street lamp in the dark, a flag that the wind moves, or grain, wood or skin
+   * in the cabin.
+   */
+  readonly pattern?: (typeof patterns)[number];
 }
 
 /** What the parts of the models are made of, by the names that the models use. */
@@ -67,82 +74,106 @@ export const setSeams = (texture: THREE.Texture): void => {
 export const linear =
   'vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }';
 
-/** What the shaders read of each point: its colour, how it shines, and the light that reaches it. */
+/** Names for a shader, each with its place in the list as its number. */
+export const numbered = (names: readonly string[]): string =>
+  names.map((name, number) => `#define ${name.toUpperCase()} ${String(number)}`).join('\n');
+
+/** What the shaders read of each point: its colour, its pattern, how it shines, and the light that reaches it. */
 export const looksIn = {
   vertex: `#include <common>
+${numbered(patterns)}
 attribute vec4 tint, feel; attribute float open; varying vec4 vTint, vFeel; varying float vOpen; varying vec3 vObj;
 ${linear}`,
-  begin: `#include <begin_vertex>
-vTint = vec4(linear(tint.rgb), tint.a); vFeel = feel; vOpen = open; vObj = position;`,
+  begin: 'vTint = vec4(linear(tint.rgb), tint.a); vFeel = feel; vOpen = open; vObj = position;',
   fragment: `#include <common>
+${numbered(patterns)}
 varying vec4 vTint, vFeel; varying float vOpen; varying vec3 vObj;`,
+  colour: 'diffuseColor.rgb = vTint.rgb; int pattern = int(vTint.a * 255.0 + 0.5);',
 } as const;
 
-/** The material of everything plain, with the lines of the doors on the paint of a car, and seen from both sides or one. */
-function plain(seams: boolean, side: THREE.Side = THREE.FrontSide): THREE.Material {
-  const material = new THREE.MeshPhysicalMaterial({
-    clearcoat: 1,
-    clearcoatRoughness: 0.03,
-    side,
-  });
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.seamMap = seamMap;
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `${looksIn.vertex}${seams ? ' varying vec3 vObjN;' : ''}`)
-      .replace('#include <begin_vertex>', `${looksIn.begin}${seams ? ' vObjN = normal;' : ''}`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `${looksIn.fragment}${seams ? ' varying vec3 vObjN; uniform sampler2D seamMap;' : ''}`,
-      )
-      .replace(
-        '#include <color_fragment>',
-        `diffuseColor.rgb = vTint.rgb;${
-          seams
-            ? `
-vec3 an = abs(normalize(vObjN)); vec2 uv = an.y > max(an.x, an.z) ? vec2((vObj.x + 2.4) / 4.8, vObj.z / 1.8 * 0.375) : an.z > an.x ? vec2((vObj.x + 2.4) / 4.8, 0.375 + abs(vObj.y) * 0.25) : vObj.x < 0.0 ? vec2(abs(vObj.y), 0.625 + vObj.z / 1.6 * 0.375) : vec2(0.0, 0.62);
-float sd = texture2D(seamMap, uv).r * 0.032, fw = max(length(fwidth(vObj)) * 0.6, 0.0008), gap = (1.0 - smoothstep(0.0022, 0.0022 + fw * 1.6, sd)) * clamp(0.0045 / fw, 0.0, 1.0); diffuseColor.rgb *= 1.0 - 0.86 * gap * step(0.99, vTint.a);`
-            : ''
-        }`,
-      )
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vFeel.y;')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFeel.x;')
-      .replace(
-        '#include <emissivemap_fragment>',
-        'totalEmissiveRadiance = vTint.rgb * vFeel.w * 2.0;',
-      )
-      .replace(
-        '#include <lights_physical_fragment>',
-        '#include <lights_physical_fragment>\nmaterial.clearcoat = vFeel.z;',
-      )
-      .replace(
-        '#include <aomap_fragment>',
-        `float opened = clamp(vOpen, 0.0, 1.0), shine = smoothstep(0.05, 0.75, opened); reflectedLight.indirectDiffuse *= opened; reflectedLight.directDiffuse *= mix(0.55, 1.0, smoothstep(0.0, 0.5, opened)); reflectedLight.indirectSpecular *= shine; clearcoatSpecularIndirect *= shine;`,
-      );
-  };
-  material.customProgramCacheKey = () => (seams ? 'plain with seams' : 'plain');
-  return material;
-}
-export const solid = plain(false);
-export const solidWithSeams = plain(true);
-/** For what is thin, and is seen from behind too. */
-export const solidOnBothSides = plain(false, THREE.DoubleSide);
 /**
- * The same for shapes that are drawn at many places at once. When one material
- * drew both kinds, three would look its shader up again in every picture.
+ * The material of everything plain. Each material is a program of its own that
+ * the phone has to translate before the first picture, so this one draws the
+ * doors of the cars, the lamps in the street and the flag too.
  */
-export const manySolid = plain(false);
-export const manySolidOnBothSides = plain(false, THREE.DoubleSide);
+const solid = new THREE.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: 0.03 });
+solid.onBeforeCompile = (shader) => {
+  const { clock, dark } = shared;
+  Object.assign(shader.uniforms, { seamMap, clock, dark });
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', `${looksIn.vertex}\nvarying vec3 vObjN; uniform float clock;`)
+    .replace(
+      '#include <beginnormal_vertex>',
+      `#include <beginnormal_vertex>
+vec3 moved = position;
+if (int(tint.a * 255.0 + 0.5) == FLAG) {
+  // The flag hangs on its pole at x = 0, and the wind takes it more the farther out it is.
+  float wave = position.x * 3.1 - clock * 4.6, free = smoothstep(0.0, 1.6, position.x);
+  moved.y += free * (0.14 * sin(wave) + 0.03 * sin(clock * 2.1 + position.z * 2.0));
+  moved.z -= 0.0315 * position.x * position.x;
+  objectNormal = -sign(normal.y) * normalize(vec3(-0.42 * free * cos(wave), -1.0, 0.0));
+}`,
+    )
+    .replace(
+      '#include <begin_vertex>',
+      `vec3 transformed = moved;\n${looksIn.begin} vObjN = normal;`,
+    );
+  shader.fragmentShader = shader.fragmentShader
+    .replace(
+      '#include <common>',
+      `${looksIn.fragment}\nvarying vec3 vObjN; uniform sampler2D seamMap; uniform float dark;`,
+    )
+    .replace(
+      '#include <color_fragment>',
+      `${looksIn.colour}
+// Where it is in the picture of the seams, and how large it is there, which no point may work out inside a branch.
+vec3 an = abs(normalize(vObjN)); vec2 uv = an.y > max(an.x, an.z) ? vec2((vObj.x + 2.4) / 4.8, vObj.z / 1.8 * 0.375) : an.z > an.x ? vec2((vObj.x + 2.4) / 4.8, 0.375 + abs(vObj.y) * 0.25) : vObj.x < 0.0 ? vec2(abs(vObj.y), 0.625 + vObj.z / 1.6 * 0.375) : vec2(0.0, 0.62);
+vec2 dx = dFdx(uv), dy = dFdy(uv); float fw = max(length(fwidth(vObj)) * 0.6, 0.0008);
+if (pattern == SEAMS) {
+  float sd = textureGrad(seamMap, uv, dx, dy).r * 0.032, gap = (1.0 - smoothstep(0.0022, 0.0022 + fw * 1.6, sd)) * clamp(0.0045 / fw, 0.0, 1.0);
+  diffuseColor.rgb *= 1.0 - 0.86 * gap;
+}`,
+    )
+    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vFeel.y;')
+    .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFeel.x;')
+    .replace(
+      '#include <emissivemap_fragment>',
+      'totalEmissiveRadiance = pattern == LAMP ? dark * vec3(7.0, 4.86, 2.46) : vTint.rgb * vFeel.w * 2.0;',
+    )
+    .replace(
+      '#include <lights_physical_fragment>',
+      '#include <lights_physical_fragment>\nmaterial.clearcoat = vFeel.z;',
+    )
+    .replace(
+      '#include <aomap_fragment>',
+      `float opened = clamp(vOpen, 0.0, 1.0), shine = smoothstep(0.05, 0.75, opened); reflectedLight.indirectDiffuse *= opened; reflectedLight.directDiffuse *= mix(0.55, 1.0, smoothstep(0.0, 0.5, opened)); reflectedLight.indirectSpecular *= shine; clearcoatSpecularIndirect *= shine;`,
+    );
+};
+solid.customProgramCacheKey = () => 'solid';
+
+/**
+ * A plain shape at one or more places. three has another program for what is
+ * drawn at many places at once, so everything plain is drawn that way.
+ */
+export function solidMesh(shape: THREE.BufferGeometry, places = 1): THREE.InstancedMesh {
+  const mesh = new THREE.InstancedMesh(shape, solid, places);
+  mesh.receiveShadow = true;
+  return mesh;
+}
 
 interface Piece {
   readonly shape: THREE.BufferGeometry;
   readonly look: Look;
-  readonly at: THREE.Matrix4 | undefined;
+  readonly at?: THREE.Matrix4 | undefined;
+  /** 1, or -1 for the back of a thin piece. */
+  readonly side: 1 | -1;
 }
 
 const still = new THREE.Matrix4();
-const patterns = { seams: 1, grain: 0.5, wood: 1, skin: 0.2 };
 const byte = (part: number): number => Math.round(Math.min(Math.max(part, 0), 1) * 255);
+/** Four bytes as one number, which fills a list faster. Every phone keeps the first of them lowest. */
+const four = (a: number, b: number, c: number, d: number): number =>
+  (a | (b << 8) | (c << 16) | (d << 24)) >>> 0;
 
 /** Gathers pieces of any looks into one shape, which is drawn at once. */
 export class Pile {
@@ -150,7 +181,13 @@ export class Pile {
 
   /** Adds a piece, where it is or moved by `at`, which may turn it and scale it evenly. */
   add(shape: THREE.BufferGeometry, look: Look, at?: THREE.Matrix4): this {
-    this.pieces.push({ shape, look, at: at?.clone() });
+    this.pieces.push({ shape, look, at: at?.clone(), side: 1 });
+    return this;
+  }
+
+  /** Adds a thin piece that is seen from behind too. Its back is drawn first, because one sees it through the front when it is glass. */
+  addThin(shape: THREE.BufferGeometry, look: Look): this {
+    this.pieces.push({ shape, look, side: -1 }, { shape, look, side: 1 });
     return this;
   }
 
@@ -168,29 +205,27 @@ export class Pile {
     const points = total('points');
     const place = new Float32Array(points * 3);
     const lit = new Int8Array(points * 4);
-    const tint = new Uint8Array(points * 4);
-    const feel = new Uint8Array(points * 4);
+    const tint = new Uint32Array(points);
+    const feel = new Uint32Array(points);
     const index =
       points < 65_536 ? new Uint16Array(total('corners')) : new Uint32Array(total('corners'));
     let point = 0;
     let corner = 0;
     this.pieces.forEach((piece, number) => {
-      const { shape, look } = piece;
+      const { shape, look, side } = piece;
       const { points: count, corners } = sizes[number]!;
       this.lay(piece, count, place.subarray(point * 3), lit.subarray(point * 4));
       const hex = new THREE.Color(look.colour).getHex();
-      const own = [hex >> 16, (hex >> 8) & 255, hex & 255];
-      const pattern = byte(look.pattern === undefined ? 0 : patterns[look.pattern]);
-      const { metal = 0, rough = 1, coat = false, glow = 0 } = look;
-      const shine = [metal, rough, coat ? 1 : 0, glow / 2];
-      for (let each = point; each < point + count; each += 1) {
-        tint.set(own, each * 4);
-        tint[each * 4 + 3] = pattern;
-        for (let part = 0; part < 4; part += 1) feel[each * 4 + part] = byte(shine[part]!);
-      }
+      const { metal = 0, rough = 1, coat = false, glow = 0, pattern = 'none' } = look;
+      const own = four(hex >> 16, (hex >> 8) & 255, hex & 255, patterns.indexOf(pattern));
+      tint.fill(own, point, point + count);
+      const shine = four(byte(metal), byte(rough), coat ? 255 : 0, byte(glow / 2));
+      feel.fill(shine, point, point + count);
       const from = shape.getIndex();
       for (let each = 0; each < corners; each += 1) {
-        index[corner + each] = point + (from ? from.array[each]! : each);
+        // The corners of a back go round the other way.
+        const next = side > 0 ? each : corners - 1 - each;
+        index[corner + each] = point + (from ? from.array[next]! : next);
       }
       point += count;
       corner += corners;
@@ -200,15 +235,15 @@ export class Pile {
     all.setAttribute('position', new THREE.BufferAttribute(place, 3));
     all.setAttribute('normal', new THREE.InterleavedBufferAttribute(packed, 3, 0, true));
     all.setAttribute('open', new THREE.InterleavedBufferAttribute(packed, 1, 3, true));
-    all.setAttribute('tint', new THREE.BufferAttribute(tint, 4, true));
-    all.setAttribute('feel', new THREE.BufferAttribute(feel, 4, true));
+    all.setAttribute('tint', new THREE.BufferAttribute(new Uint8Array(tint.buffer), 4, true));
+    all.setAttribute('feel', new THREE.BufferAttribute(new Uint8Array(feel.buffer), 4, true));
     all.setIndex(new THREE.BufferAttribute(index, 1));
     return all;
   }
 
   /** Where the points of a piece are, which way each one faces and how much light reaches it. */
   private lay(
-    { shape, look, at }: Piece,
+    { shape, look, at, side }: Piece,
     count: number,
     place: Float32Array,
     lit: Int8Array,
@@ -218,9 +253,16 @@ export class Pile {
     // The models have this packed already, and other shapes as three makes them.
     const packed = normal instanceof THREE.InterleavedBufferAttribute;
     const ways = packed ? normal.data.array : normal.array;
+    const bare = !packed || look.bare === true;
+    if (at === undefined && packed && side === 1) {
+      place.set(from);
+      lit.set(ways);
+      if (bare) for (let each = 3; each < count * 4; each += 4) lit[each] = 127;
+      return;
+    }
     const [size, unit] = packed ? [4, 1] : [3, 127];
     const m = (at ?? still).elements;
-    const scale = unit / Math.hypot(m[0], m[1], m[2]);
+    const scale = (side * unit) / Math.hypot(m[0], m[1], m[2]);
     for (let each = 0; each < count; each += 1) {
       const p = each * 3;
       const x = from[p]!;
@@ -237,15 +279,13 @@ export class Pile {
       lit[to] = Math.round((m[0] * a + m[4] * b + m[8] * c) * scale);
       lit[to + 1] = Math.round((m[1] * a + m[5] * b + m[9] * c) * scale);
       lit[to + 2] = Math.round((m[2] * a + m[6] * b + m[10] * c) * scale);
-      lit[to + 3] = packed && look.bare !== true ? ways[w + 3]! : 127;
+      lit[to + 3] = bare ? 127 : ways[w + 3]!;
     }
   }
 
   /** The pieces as one thing to draw. */
-  mesh(material: THREE.Material = solid): THREE.Mesh {
-    const mesh = new THREE.Mesh(this.shape(), material);
-    mesh.receiveShadow = true;
-    return mesh;
+  mesh(): THREE.InstancedMesh {
+    return solidMesh(this.shape());
   }
 }
 

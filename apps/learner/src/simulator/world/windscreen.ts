@@ -4,6 +4,7 @@ import * as THREE from 'three';
 
 import { random } from './random';
 import { shared } from './shared';
+import { Pile, solidMesh, type Look } from './solid';
 
 /** The glass leans back. Its foot and the way up along it, in metres in the car. */
 const foot = [1.003, 0, 1.021] as const;
@@ -21,6 +22,7 @@ const pace = 2.6;
 const parts = 2.4;
 const pieces = 3000;
 
+const rubber: Look = { colour: '#0c0d0f', rough: 0.6 };
 /** The way that three draws a rod along. */
 const standing = new THREE.Vector3(0, 1, 0);
 
@@ -136,16 +138,15 @@ export class Windscreen {
   private readonly arms: readonly THREE.Object3D[];
 
   constructor() {
-    const rubber = new THREE.MeshStandardMaterial({ color: '#0c0d0f', roughness: 0.6 });
-    // The blade on the glass, and the arm that presses its middle down.
     const at = (above: number, along: number): THREE.Vector3 => new THREE.Vector3(above, 0, along);
-    const rods = [
-      rod(0.0045, at(0, blade[0]), at(0, blade[1])),
-      rod(0.0075, at(0.014, 0), at(0.012, (blade[0] + blade[1]) / 2)),
-    ];
+    // The blade on the glass, and the arm that presses its middle down.
+    const wiper = new Pile()
+      .add(rod(0.0045, at(0, blade[0]), at(0, blade[1])), rubber)
+      .add(rod(0.0075, at(0.014, 0), at(0.012, (blade[0] + blade[1]) / 2)), rubber)
+      .shape();
     this.arms = pivots.map((side) => {
-      const [pivot, arm] = [new THREE.Group(), new THREE.Group()];
-      arm.add(...rods.map((rod) => new THREE.Mesh(rod, rubber)));
+      const [pivot, arm] = [new THREE.Group(), solidMesh(wiper)];
+      arm.receiveShadow = false;
       pivot.position.set(1.038, side, 0.991);
       pivot.rotation.y = -Math.atan2(-up[0], up[2]);
       pivot.add(arm);

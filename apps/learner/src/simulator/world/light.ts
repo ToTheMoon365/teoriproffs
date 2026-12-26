@@ -6,7 +6,6 @@ import * as THREE from 'three';
 import { shine, type Beam } from './lamps';
 import { shadowLayer, shared } from './shared';
 import { environment, skies, skyDome, type Sky } from './sky';
-import { lightHouses } from './town';
 import { Falling } from './weather';
 
 type SkyName = keyof typeof skies;
@@ -112,7 +111,6 @@ export class Daylight {
       .copy(sky.ground)
       .multiplyScalar(0.45)
       .lerp(litRoad, 0.3 * this.dark);
-    lightHouses(this.dark);
     // The head lamps of the scene before go out, and those of this one are lit with its first picture.
     this.shine([]);
 
