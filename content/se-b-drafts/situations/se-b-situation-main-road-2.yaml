@@ -8,7 +8,7 @@ number: 2
 knowledgePoint: main-road-signs
 task: order
 summary:
-  sv: 'Huvudled, och någon från varje håll.'
+  sv: 'Huvudled, och trafik från båda hållen.'
 place:
   signs: { south: B4, east: B2, north: B4, west: B2 }
   turned: 0

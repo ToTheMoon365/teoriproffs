@@ -3740,7 +3740,7 @@ status: passed
 
 ### TC-APP-308 Round of situations
 
-Choose rounds of the test package and of made-up places: without answers, with missed situations of different ages, with solved ones that are due, with everything solved, and round after round in one sitting. Then play a round from the page of the simulator. Expected: the round has five situations or all of the few there are. The missed ones come first, the one missed longest ago before the others, then a new one, then at most two solved ones that are due, and then new ones, one from each exercise in turn. Those met in this sitting come last, and those solved in it only when nothing else is left. The same answers always give the same round.
+Choose rounds of the test package and of made-up places: without answers, with missed situations of different ages, with solved ones that are due, with everything solved, and round after round in one sitting. Then play a round from the page of the simulator. Expected: the round has five situations or all of the few there are. The missed ones come first, the one missed longest ago before the others, then a new one, then at most two solved ones that are due, and then new ones, the first of each exercise before the second of any, also with more exercises than a round has room for. Those met in this sitting come last, and those solved in it only when nothing else is left. The same answers always give the same round.
 
 ```test
 id: TC-APP-308

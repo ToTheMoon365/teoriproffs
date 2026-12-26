@@ -129,16 +129,17 @@ describe('the page of the simulator (S34)', () => {
 
   it('TC-APP-305 begins with the situation on the card, as its picture shows it', async () => {
     // Two days later both are due, and come later in the round with others in them.
+    // The first of the third exercise comes before the second of the first one.
     answered(1, true, 48);
     answered(3, true, 48);
     await open('/simulator');
     expect(card().getByText('Nästa situation')).toBeOnTheScreen();
     expect(
-      screen.getByTestId(`next-situation-${idOf(2)}`, { includeHiddenElements: true }),
+      screen.getByTestId(`next-situation-${idOf(8)}`, { includeHiddenElements: true }),
     ).toBeTruthy();
     await press('Börja');
     await wait(600);
-    const { place: stands, roadUsers } = testRelease.situations[1] ?? {};
+    const { place: stands, roadUsers } = testRelease.situations[7] ?? {};
     expect(told().scene).toMatchObject({ place: stands, roadUsers });
   });
 

@@ -6707,7 +6707,7 @@ rationale: Five situations take a few minutes. The learner can leave the choice 
 
 ### SWR-APP-395 Choice of the situations in a round
 
-The core shall choose for a round first the missed situations, the one missed longest ago first, then at most two solved ones that are due, and then new ones, one from each exercise in turn. When too few are left, the solved ones that are due next shall fill the round, and last those that the learner solved in this sitting. The round shall give the missed ones first, then a new one, then the solved ones and then the others, but those that the learner has met in this sitting after the rest.
+The core shall choose for a round first the missed situations, the one missed longest ago first, then at most two solved ones that are due, and then new ones, the first of each exercise before the second of any. When too few are left, the solved ones that are due next shall fill the round, and last those that the learner solved in this sitting. The round shall give the missed ones first, then a new one, then the solved ones and then the others, but those that the learner has met in this sitting after the rest.
 
 ```req
 id: SWR-APP-395
@@ -6719,7 +6719,7 @@ phase: pilot
 parents: SYS-239, SYS-022
 sources: D-201, D-218
 verification: test
-rationale: A mistake comes back first, a few solved ones keep the memory fresh, and every round has something new and more than one rule (D-201). The new one comes before the solved ones, because it looks as its picture on the card does (SWR-APP-403), while a solved one comes as a variant (SWR-APP-397).
+rationale: A mistake comes back first, a few solved ones keep the memory fresh, and every round has something new and more than one rule (D-201). No exercise waits for the others, also when a round has no room for them all. The new one comes before the solved ones, because it looks as its picture on the card does (SWR-APP-403), while a solved one comes as a variant (SWR-APP-397).
 ```
 
 ### SWR-APP-396 Missed situation in the same round

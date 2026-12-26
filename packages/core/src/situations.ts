@@ -116,10 +116,11 @@ const solvedInRound = 2;
 /**
  * The situations of the learner's next round, in the order in which they come
  * (SWR-APP-395): the missed ones, with the one missed longest ago first; then
- * at most two solved ones that are due; and then the new ones, one from each
- * exercise in turn, so that the round is not about one rule. When too few are
- * left, the solved ones that are due next fill the round, and last those that
- * the learner solved in this sitting. The first new one comes before the solved
+ * at most two solved ones that are due; and then the new ones, the first of
+ * each exercise before the second of any, so that the round is not about one
+ * rule and no exercise waits for the others. When too few are left, the solved
+ * ones that are due next fill the round, and last those that the learner
+ * solved in this sitting. The first new one comes before the solved
  * ones, because a round should begin with something new, and because only a new
  * one looks like its picture (SWR-APP-397). In the round, the ones that the
  * learner met in this sitting come after the others.
@@ -151,7 +152,7 @@ export function nextSituations<Situation extends PracticeSituation>(
     .sort((a, b) => dueAt(a.record) - dueAt(b.record));
   const earlier = solved.filter(({ situation }) => !justMet.has(situation.id));
   const due = earlier.filter(({ record }) => dueAt(record) <= now);
-  const fresh = inTurn(scope.filter(({ id }) => !records.has(id)));
+  const fresh = inTurn(scope).filter(({ id }) => !records.has(id));
 
   const room = Math.max(0, situationRoundSize - missed.length);
   const dueInRound = Math.max(Math.min(solvedInRound, room), room - fresh.length);
@@ -168,7 +169,7 @@ export function nextSituations<Situation extends PracticeSituation>(
   ];
 }
 
-/** The first new situation of each exercise, then the second of each, and so on. */
+/** The first situation of each exercise, then the second of each, and so on. */
 function inTurn<Situation extends PracticeSituation>(
   situations: readonly Situation[],
 ): Situation[] {

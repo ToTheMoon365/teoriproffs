@@ -97,6 +97,16 @@ describe('TC-APP-308 the situations of a round (SWR-APP-394, SWR-APP-395)', () =
     expect(roundAfter([], 0, [])).toEqual([]);
   });
 
+  it('lets no exercise wait for the others, also when a round has no room for them all', () => {
+    const six = ['a', 'b', 'c', 'd', 'e', 'f'].flatMap((id) => exercise(id, 4));
+    const first = roundAfter([], 0, six);
+    expect(first).toEqual(['a-1', 'b-1', 'c-1', 'd-1', 'e-1']);
+    const solved = first.map((id, at) => answer(id, true, 'r1', at));
+    expect(roundAfter(solved, 2 * hourMs, six)).toEqual(['f-1', 'a-2', 'b-2', 'c-2', 'd-2']);
+    // Two days later two solved ones take their places, and the sixth exercise still comes first.
+    expect(roundAfter(solved, 2 * dayMs, six)).toEqual(['f-1', 'a-1', 'b-1', 'a-2', 'b-2']);
+  });
+
   it('gives the same round for the same answers, so that the page shows what comes', () => {
     const answers = [answer('left-1', false, 'r1'), answer('signs-1', true, 'r1', 1)];
     expect(roundAfter(answers, dayMs)).toEqual(roundAfter(answers, dayMs));
@@ -109,7 +119,7 @@ describe('TC-APP-308 the situations of a round (SWR-APP-394, SWR-APP-395)', () =
       'right-1',
       'signs-1',
       'left-1',
-      'right-2',
+      'signs-2',
     ]);
   });
 
@@ -126,19 +136,19 @@ describe('TC-APP-308 the situations of a round (SWR-APP-394, SWR-APP-395)', () =
     const four = solved(['signs-1', 'signs-2', 'left-1', 'right-1']);
     // Two days later all four are due. The round begins with a new one all the same.
     expect(roundAfter(four, 2 * dayMs)).toEqual([
-      'signs-3',
+      'left-2',
       'signs-1',
       'signs-2',
-      'left-2',
       'right-2',
+      'signs-3',
     ]);
     // Before that day none of them comes while there are enough new ones.
     expect(roundAfter(four, 2 * hourMs)).toEqual([
-      'signs-3',
       'left-2',
       'right-2',
-      'signs-4',
+      'signs-3',
       'left-3',
+      'signs-4',
     ]);
     // With one new one left, the due ones fill the round.
     const most = solved(idsOf(situations).filter((id) => id !== 'left-3'));
