@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.102
+version: 1.103
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 387 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172 and SWR-APP-195 are deprecated. Of the 382 in force, 341 are for the pilot, 37 for the launch and 4 for later.
+This file has 403 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 397 in force, 356 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -2221,7 +2221,7 @@ rationale: Learners study in the language they read best.
 
 ### SWR-APP-059 Complete interface translations
 
-The app's build shall fail when an interface text lacks a translation in Swedish, English, Arabic or Somali, including every plural form of the language.
+The app's build shall fail when an interface text lacks a translation in Swedish, English, Arabic or Somali, including every plural form of the language, unless the text stands on the list of those that wait for their translation. It shall also fail when a text on the list has all its translations.
 
 ```req
 id: SWR-APP-059
@@ -2231,9 +2231,9 @@ status: verified
 priority: must
 phase: pilot
 parents: SYS-053
-sources: D-007
+sources: D-007, D-219
 verification: test
-rationale: A missing text would show a key or another language to the learner.
+rationale: A missing text would show a key or another language to the learner. A text on the list shows in Swedish, and the list only becomes shorter: it holds the texts from the time when the PO wants new texts only in Swedish (D-219), and is empty again before the pilot (WP-180).
 ```
 
 ### SWR-APP-060 Right-to-left interface
@@ -2914,7 +2914,7 @@ rationale: Trying the app without an account lowers the threshold to start (D-01
 
 ### SWR-APP-096 Free tier contents
 
-Without a valid entitlement to a package, the app shall offer only the package's free-tier questions, its free-tier exam simulation, its free moments (SWR-APP-183), its free road signs (SWR-APP-267) and the practice of the questions of a free exam simulation that the learner has submitted, and show the rest of the package as locked.
+Without a valid entitlement to a package, the app shall offer only the package's free-tier questions, its free-tier exam simulation, its free moments (SWR-APP-183), its free road signs (SWR-APP-267), its free traffic situations (SWR-APP-401) and the practice of the questions of a free exam simulation that the learner has submitted, and show the rest of the package as locked.
 
 ```req
 id: SWR-APP-096
@@ -5783,7 +5783,7 @@ rationale: The PO asked to see a receipt without the whole way through the offer
 
 ### SWR-APP-339 Jump to a moment
 
-The settings of a tester shall put the account at the first start, the first day, two weeks in, provklar, the planned test day or the day after it, with the answers, checks and exam simulations that such a learner has.
+The settings of a tester shall put the account at the first start, the first day, two weeks in, provklar, the planned test day or the day after it, with the answers, checks, exam simulations and traffic situations that such a learner has.
 
 ```req
 id: SWR-APP-339
@@ -5974,7 +5974,7 @@ A traffic situation is one description in the content release (SWR-CMS-067). The
 
 ### SWR-APP-350 Scene from its description
 
-The app shall draw each traffic situation in 3D from its description in the content release: its place, its signs, its road users, its light and its weather.
+The app shall draw each traffic situation in 3D from its description in the content release: its place, its signs and its road users.
 
 ```req
 id: SWR-APP-350
@@ -5983,10 +5983,10 @@ type: functional
 status: implemented
 priority: must
 phase: pilot
-parents: SYS-180, SYS-244
-sources: D-209, ADR-013
+parents: SYS-180
+sources: D-209, D-218, ADR-013
 verification: test
-rationale: A new situation then needs no new code and no new drawing.
+rationale: A new situation then needs no new code and no new drawing. The light and the weather are the learner's (SWR-APP-400).
 ```
 
 ### SWR-APP-351 Scene without a connection
@@ -6427,7 +6427,7 @@ type: functional
 status: verified
 priority: should
 phase: pilot
-parents: SYS-276
+parents: SYS-244, SYS-276
 sources: D-213
 verification: test
 rationale: The same rule holds in snow and in the dark, and the learner sees how it looks.
@@ -6560,13 +6560,13 @@ The app shall open Simulator with the traffic situation after the one that the l
 id: SWR-APP-385
 title: Next situation
 type: functional
-status: verified
+status: deprecated
 priority: should
 phase: pilot
 parents: SYS-180
 sources: D-209
 verification: test
-rationale: The learner meets something new at each visit. The rounds of WP-104 choose the situations by what the learner knows, and take its place.
+rationale: The learner meets something new at each visit. Deprecated by D-218: a round chooses the situations by what the learner knows (SWR-APP-394, SWR-APP-395), and the page of the simulator shows which one comes (SWR-APP-403).
 ```
 
 ### SWR-APP-386 Turn signals
@@ -6601,6 +6601,278 @@ parents: SYS-181
 sources: D-216
 verification: test
 rationale: Who has no turn signals shows the turn with the arm (trafikförordningen 3 kap. 65 §). In the bend both hands are on the handlebars.
+```
+
+### SWR-APP-389 Places of the simulator
+
+The page of the simulator shall show each place of the package that has traffic situations, in the package's order, with a picture of the place from above, its name and how many of its situations the learner has solved.
+
+```req
+id: SWR-APP-389
+title: Places of the simulator
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-277, SYS-278
+sources: D-218
+verification: test
+rationale: The learner finds a place in the simulator as a group of road signs on the page of the road signs (SWR-APP-278). The picture is one of its situations, the first with the most road users, drawn by the simulator itself, so it shows what the learner will meet.
+```
+
+### SWR-APP-390 Places to come
+
+Below the places, the page of the simulator shall name in one line at most three places of the package that have no traffic situation yet.
+
+```req
+id: SWR-APP-390
+title: Places to come
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-277
+sources: D-218
+verification: test
+rationale: The learner sees what is on its way, and nothing looks finished that is not.
+```
+
+### SWR-APP-391 Page of a place
+
+The app shall show a place of the simulator on a page of its own: what the learner practises there, how many of its situations are in each state (SWR-APP-392), and each of its exercises with a picture from above, its name, how many of its situations the learner has solved and the symbol of its state (SWR-APP-393).
+
+```req
+id: SWR-APP-391
+title: Page of a place
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-277, SYS-278
+sources: D-218
+verification: test
+rationale: The learner sees the whole place at once and where the gaps are, as on the page of a sign category (SWR-APP-280).
+```
+
+### SWR-APP-392 State of a traffic situation
+
+The core shall count a traffic situation as new before the learner's first answer to it, as solved when the latest answer that counts was right, and otherwise as missed. Only the first answer to a situation in a round shall count.
+
+```req
+id: SWR-APP-392
+title: State of a traffic situation
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-278
+sources: D-218
+verification: test
+rationale: A right answer just after a mistake shows that the learner read the reason, and not that they will know it tomorrow. So a missed one stays missed until a later round, as a road sign does (SWR-APP-270).
+```
+
+### SWR-APP-393 State of an exercise
+
+The core shall count an exercise of the simulator as missed while one of its situations is missed, as solved when all of them are solved, as new before the first answer to one of them, and otherwise as started.
+
+```req
+id: SWR-APP-393
+title: State of an exercise
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-278
+sources: D-218
+verification: test
+rationale: The symbol of the exercise then says at once where to go on. The four states have the four symbols that the moments have.
+```
+
+### SWR-APP-394 Round of traffic situations
+
+The app shall start a round of traffic situations from the whole simulator, from a place, from an exercise or from one situation, as the learner chooses. A round shall have five situations, or every one that it may take when they are fewer.
+
+```req
+id: SWR-APP-394
+title: Round of traffic situations
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-239, SYS-277
+sources: D-209, D-218
+verification: test
+rationale: Five situations take a few minutes. The learner can leave the choice to the app, or go straight to what they want to practise.
+```
+
+### SWR-APP-395 Choice of the situations in a round
+
+The core shall choose for a round first the missed situations, the one missed longest ago first, then at most two solved ones that are due, and then new ones, one from each exercise in turn. When too few are left, the solved ones that are due next shall fill the round, and last those that the learner solved in this sitting. The round shall give the missed ones first, then a new one, then the solved ones and then the others, but those that the learner has met in this sitting after the rest.
+
+```req
+id: SWR-APP-395
+title: Choice of the situations in a round
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-239, SYS-022
+sources: D-201, D-218
+verification: test
+rationale: A mistake comes back first, a few solved ones keep the memory fresh, and every round has something new and more than one rule (D-201). The new one comes before the solved ones, because it looks as its picture on the card does (SWR-APP-403), while a solved one comes as a variant (SWR-APP-397).
+```
+
+### SWR-APP-396 Missed situation in the same round
+
+After a wrong answer in a round, the core shall give the situation again after two others, or last when fewer are left, until the learner answers it right.
+
+```req
+id: SWR-APP-396
+title: Missed situation in the same round
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-240
+sources: D-209, D-218
+verification: test
+rationale: The rule comes back while it is fresh, with something else to think of in between, as a missed road sign does (SWR-APP-275).
+```
+
+### SWR-APP-397 Variant of a traffic situation
+
+When the learner meets a traffic situation that they have already answered, the app shall show it with other vehicles that come from the same roads and go the same way, or with the houses and the gardens on other sides of the crossing.
+
+```req
+id: SWR-APP-397
+title: Variant of a traffic situation
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-187, SYS-240
+sources: D-144, D-218
+verification: test
+rationale: The rules and the right order stay the same, so the learner needs the rule and not the memory of the picture. The content build has played every variant (SWR-CMS-080).
+```
+
+### SWR-APP-398 Situation answers on the device
+
+The app shall store each answer to a traffic situation on the device before anyone drives, as an event that never changes: the situation and its version, the content release, the order that the learner gave, whether the rules allow it, the round and the time.
+
+```req
+id: SWR-APP-398
+title: Situation answers on the device
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-278
+sources: D-218
+verification: test
+rationale: What the learner has solved follows from the answers, and an answer must not be lost when the app closes. The answers stay apart from those of the questions, so that they never count in the likely score. In the pilot they stay on the phone.
+```
+
+### SWR-APP-399 End of a round of traffic situations
+
+When a round of traffic situations ends, or the learner closes one with answers, the app shall show how many of its situations the learner had right at the first try, how many the learner has solved now of all the situations, and the exercises of the round, those with a mistake first and with the way to the lesson that explains the rule when the package has that lesson.
+
+```req
+id: SWR-APP-399
+title: End of a round of traffic situations
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-239, SYS-278
+sources: D-213, D-218
+verification: test
+rationale: The learner sees what the round gave and what comes back, in the same places as at the end of a round of road signs (SWR-APP-283).
+```
+
+### SWR-APP-400 Light and weather that stay
+
+The app shall show every right-of-way situation in the light and the weather that the learner last chose, and in daylight and dry weather until the learner has chosen.
+
+```req
+id: SWR-APP-400
+title: Light and weather that stay
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-276
+sources: D-218
+verification: test
+rationale: What the learner practises does not depend on the weather, so the choice belongs to the learner and not to the situation. It stays as the view does (SWR-APP-354).
+```
+
+### SWR-APP-401 Free traffic situations
+
+Without a valid entitlement to a package, the app shall open the first traffic situation of each place of the simulator, and show the other situations as locked.
+
+```req
+id: SWR-APP-401
+title: Free traffic situations
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-203, SYS-095
+sources: D-191, D-218
+verification: test
+rationale: A learner without access tries every place, as the first sign of each road sign category is free (SWR-APP-267).
+```
+
+### SWR-APP-402 Simulator on Home
+
+Once the learner has solved or missed a traffic situation, the door of the simulator on Home shall say how many situations the learner has solved and how many the learner has to practise again.
+
+```req
+id: SWR-APP-402
+title: Simulator on Home
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-278
+sources: D-218
+verification: test
+rationale: The door says something made for the learner, as that of the road signs does (SWR-APP-284), and the situations to practise again are the reason to open it.
+```
+
+### SWR-APP-403 Next traffic situation
+
+The page of the simulator shall show on a card the situation that the next round begins with, with its picture from above, its question and its scene in one sentence. The card shall say whether the round is the learner's first, begins with a situation to practise again, goes on with the next one, or repeats because every situation is solved. When a learner without access to the package has solved the free situations, the card shall show the next one as locked.
+
+```req
+id: SWR-APP-403
+title: Next traffic situation
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-239, SYS-278
+sources: D-218
+verification: test
+rationale: The learner sees what the button starts. The card never says the rule, because the rule is the answer.
+```
+
+### SWR-APP-404 Repetition of a solved situation
+
+The core shall make a solved traffic situation due for repetition after 1 day, and make the interval longer after each right answer to one that is due: 3, 8, 20 and 50 days. A right answer to one that is not due yet shall keep the interval.
+
+```req
+id: SWR-APP-404
+title: Repetition of a solved situation
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-278, SYS-022
+sources: D-218
+verification: test
+rationale: Spaced repetition counters forgetting, with the intervals of the questions and the road signs (SWR-APP-026, SWR-APP-271).
 ```
 
 ## Change log
@@ -6710,3 +6982,4 @@ rationale: Who has no turn signals shows the turn with the arm (trafikförordnin
 | 1.100 | 2026-12-26 | WP-102: the first kind of traffic situation is built. SWR-APP-352 to SWR-APP-354, SWR-APP-357, SWR-APP-358, SWR-APP-360 to SWR-APP-363, SWR-APP-365 to SWR-APP-372 and SWR-APP-376 to SWR-APP-379 are verified, because TC-APP-286 to TC-APP-295, TC-APP-298 and TC-APP-299 pass. SWR-APP-350, SWR-APP-351, SWR-APP-355, SWR-APP-356, SWR-APP-359, SWR-APP-364, SWR-APP-374 and SWR-APP-375 are implemented and wait for TC-APP-296 and TC-APP-297 on a phone, and SWR-APP-373 is approved until its time is measured there. SWR-APP-380 is new and verified: a tester reads how the simulator runs on the phone. |
 | 1.101 | 2026-12-26 | D-215: SWR-APP-381 to SWR-APP-384 are new, after the scene was taken from the app in the emulator, as a phone does that needs its memory. The app builds it again, says when a device cannot draw it, and shows no button that would change nothing. SWR-APP-385 says with which situation Simulator opens, as the app has done from the start. TC-APP-293, TC-APP-294, TC-APP-301 and TC-APP-302 pass, so they are verified (WP-102). |
 | 1.102 | 2026-12-26 | D-216, as the PO asked in chat after testing on the phone: SWR-APP-386 and SWR-APP-387 are new. Whoever turns shows it from the question on, with the turn signals or the arm. SWR-APP-386 is verified, because TC-APP-303 passes, and SWR-APP-387 is implemented and waits for TC-APP-296 on a phone (WP-102). |
+| 1.103 | 2026-12-26 | WP-127, D-218: SWR-APP-389 to SWR-APP-404 are new, for the simulator by place and exercise: its page and the page of a place, what the learner has solved, the rounds and the choice of their situations, the variants, the answers on the device, the end of a round, the light and the weather that stay, the free version and the door on Home. SWR-APP-385 is deprecated, SWR-APP-350 no longer takes the light and the weather from the content, and SWR-APP-339 gives a tester's learner solved situations too. D-219: SWR-APP-059 has a list of the texts that wait for their translation. SWR-APP-096 names the free traffic situations. The new ones are verified, because TC-APP-305 to TC-APP-315 pass. SWR-APP-388 is kept for the 3D world (WP-178). |

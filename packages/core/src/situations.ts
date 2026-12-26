@@ -45,8 +45,8 @@ export interface SituationRecord {
  * for learning, so it stays missed until a later round (SWR-APP-392).
  *
  * A solved situation is due after 1 day, and after 3, 8, 20 and 50 days when
- * the learner has it right each time it is due. An answer before that day keeps
- * the interval.
+ * the learner has it right each time it is due (SWR-APP-404). An answer before
+ * that day keeps the interval.
  */
 export function situationRecords(
   answers: readonly SituationAnswer[],
