@@ -14,6 +14,7 @@ export {
 } from './playback.ts';
 export {
   RightOfWay,
+  everyRoadWaits,
   ordersOf,
   provisionOf,
   yieldRules,
@@ -44,4 +45,5 @@ export {
   type Weather,
 } from './scene.ts';
 export { poseOf, sizes, type Mover, type Pose, type Size } from './traffic.ts';
+export { variantsOf } from './variants.ts';
 export { Way, type Passing, type Place as PlaceOnWay } from './way.ts';

@@ -4,10 +4,12 @@ import { crossingOf, wayStart, type Crossing } from './crossing.ts';
 import {
   learner,
   quarters,
+  roads,
   turnOf,
   type PrioritySign,
   type RoadUser,
   type Scene,
+  type Signs,
   type Turn,
 } from './scene.ts';
 import { meetingOf, sizes, speedsAlong, type Mover } from './traffic.ts';
@@ -70,6 +72,17 @@ const waitingSigns: Readonly<Record<PrioritySign, YieldRule | undefined>> = {
   B2: 'stop',
   B4: undefined,
 };
+
+/**
+ * Whether the signs make every road wait, as an all-way stop does. No provision
+ * says who begins there, so there is no order to ask for.
+ */
+export function everyRoadWaits(signs: Signs): boolean {
+  return roads.every((road) => {
+    const sign = signs[road];
+    return sign !== undefined && waitingSigns[sign] !== undefined;
+  });
+}
 
 /** A situation that asks who drives first: everyone at the crossing, and what the rules say of them. */
 export class RightOfWay {
