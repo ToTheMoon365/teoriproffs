@@ -5,7 +5,7 @@ import * as THREE from 'three';
 
 import { shine, type Beam } from './lamps';
 import { shadowLayer, shared } from './shared';
-import { environment, skies, skyDome, type Sky } from './sky';
+import { SkyLight, skies, skyDome, type Sky } from './sky';
 import { Falling } from './weather';
 
 type SkyName = keyof typeof skies;
@@ -48,6 +48,7 @@ export class Daylight {
 
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene: THREE.Scene;
+  private readonly skyLight: SkyLight;
 
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, shadow: number) {
     this.renderer = renderer;
@@ -70,6 +71,8 @@ export class Daylight {
     sun.shadow.camera.layers.set(shadowLayer);
     sun.shadow.map = shadowPicture(shadow);
     scene.fog = this.fog;
+    this.skyLight = new SkyLight(renderer);
+    scene.environment = this.skyLight.prepare();
     scene.add(sun, sun.target, falling.rain, falling.snow);
   }
 
@@ -92,7 +95,7 @@ export class Daylight {
       dome.frustumCulled = false;
       this.domes.set(name, dome);
       scene.add(dome);
-      this.rooms.set(name, environment(renderer, sky));
+      this.rooms.set(name, this.skyLight.of(sky));
     }
     dome.visible = true;
     scene.environment = this.rooms.get(name)!;

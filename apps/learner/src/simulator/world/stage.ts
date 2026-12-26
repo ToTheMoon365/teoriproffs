@@ -21,7 +21,7 @@ import {
 } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import type { View } from '../view';
+import { views, type View } from '../view';
 import { Actors, blinks, type Actor } from './actors';
 import { Camera } from './camera';
 import { Cockpit } from './cockpit';
@@ -37,6 +37,7 @@ import { loadModels } from './models';
 import { drivePace, Pace, type DrivePace, type Sharpness } from './pace';
 import { CrossingPlace } from './place';
 import { rest } from './rest';
+import { samples } from './samples';
 import { shared } from './shared';
 import { setSeams } from './solid';
 import { Windscreen } from './windscreen';
@@ -140,6 +141,8 @@ interface Parts {
   readonly labels: Labels;
   readonly pace: Pace;
   readonly events: StageEvents;
+  /** Comes when the phone has translated the shaders of a picture from above. */
+  readonly translated: Promise<unknown>;
 }
 
 export class Stage {
@@ -152,6 +155,9 @@ export class Stage {
   private readonly labels: Labels;
   private readonly pace: Pace;
   private readonly events: StageEvents;
+  private readonly translated: Promise<unknown>;
+  /** Comes when every view of the scene is ready, and not only the first one. */
+  private whole: Promise<void> = Promise.resolve();
   private readonly camera = new Camera();
   private readonly melt = new Melt();
   private readonly glass = new Windscreen();
@@ -196,6 +202,7 @@ export class Stage {
     this.labels = parts.labels;
     this.pace = parts.pace;
     this.events = parts.events;
+    this.translated = parts.translated;
     this.scene.add(this.actors.object, this.marks, this.melt.object);
     this.camera.lens.layers.enable(screenLayer);
     this.listen();
@@ -208,6 +215,8 @@ export class Stage {
     kept: Sharpness | undefined,
     events: StageEvents,
   ): Promise<Stage> {
+    // The files are asked for first, because they come while everything else is made.
+    const files = Promise.all([loadModels(), loadTypeface()]);
     const renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: true,
@@ -219,13 +228,16 @@ export class Stage {
     renderer.shadowMap.enabled = true;
     // The shadows are drawn again only when someone has moved.
     renderer.shadowMap.autoUpdate = false;
+    // To look for faults the page would have to wait for the graphics chip.
+    renderer.debug.checkShaderErrors = __DEV__;
     const leaves = new LeafPainting(renderer);
-    const [{ models, seams }] = await Promise.all([loadModels(), loadTypeface()]);
+    const scene = new THREE.Scene();
+    const daylight = new Daylight(renderer, scene, 2048);
+    const translated = renderer.compileAsync(samples(), new THREE.Camera(), scene);
+    const [{ models, seams }] = await files;
     setSeams(seams);
     const cockpit = new Cockpit(models.cockpit);
     const actors = new Actors(models, cockpit.mirrors);
-    const scene = new THREE.Scene();
-    const daylight = new Daylight(renderer, scene, 2048);
     leaves.paint();
     return new Stage({
       canvas,
@@ -237,6 +249,7 @@ export class Stage {
       labels: new Labels(labels),
       pace,
       events,
+      translated,
     });
   }
 
@@ -248,11 +261,16 @@ export class Stage {
     while (this.wanted !== null) {
       const next: StageProps = this.wanted;
       this.wanted = null;
-      if (same(next.scene, this.props?.scene)) this.change(next);
-      else {
+      if (same(next.scene, this.props?.scene)) {
+        // From above everyone can drive at once. The other views may need a moment more.
+        if (next.view !== 'above') await this.whole;
+        this.change(next);
+      } else {
+        await this.whole;
         await this.open(next);
         this.start();
         this.events.ready();
+        this.whole = this.finish();
       }
     }
     this.builds = false;
@@ -335,8 +353,6 @@ export class Stage {
     if (this.place === null) {
       this.place = await CrossingPlace.build(crossing);
       this.scene.add(this.place.object);
-      this.cockpit.place(crossing);
-      await rest();
     }
     await this.place.become(crossing);
     hang(this.place.lamps);
@@ -359,8 +375,11 @@ export class Stage {
     this.resize();
     this.camera.look(props.view, true);
     this.camera.covered = props.covered / this.size[1];
-    await this.warm();
-    this.moves = true;
+    // What one does not see from above waits until the first picture is there.
+    if (props.view === 'above') await this.translated;
+    else await this.finish();
+    this.draw(0);
+    this.moves = false;
   }
 
   /** Puts the cabin and the windscreen in the learner's car. */
@@ -368,24 +387,44 @@ export class Stage {
     this.byId.get(learner)?.figure.vehicle?.body.add(this.cockpit.object, this.glass.object);
   }
 
-  /** Draws each view once before anyone sees it, so that no picture waits for the graphics chip. */
-  private async warm(): Promise<void> {
-    const { renderer, scene, camera, cockpit, glass, daylight } = this;
-    const { view } = camera;
-    const hidden = [cockpit.object, glass.object, daylight.falling.rain, daylight.falling.snow];
-    const seen = hidden.map(({ visible }) => visible);
-    for (const object of hidden) object.visible = true;
-    await renderer.compileAsync(scene, camera.lens);
-    hidden.forEach((object, index) => {
-      object.visible = seen[index]!;
-    });
-    for (const each of ['seat', 'behind', 'above'] as const) {
-      camera.look(each, true);
-      this.draw(0);
-      await rest(0);
+  /**
+   * Makes the rest of a scene in short turns: what one sees only from behind the
+   * car or from its seat. Each view is drawn once before anyone sees it, so that
+   * no picture waits for the graphics chip.
+   */
+  private async finish(): Promise<void> {
+    const { renderer, scene, camera, cockpit, place, actors } = this;
+    await rest(0);
+    cockpit.place(this.task!.crossing);
+    await rest();
+    place!.surround();
+    for (const { figure } of actors.list) {
+      await rest();
+      figure.vehicle?.finish();
     }
-    camera.look(view, true);
-    this.draw(0);
+    // One thing of each material at a time.
+    const things = new Map<unknown, THREE.Object3D>();
+    scene.traverse((thing) => {
+      if ('material' in thing) things.set(thing.material, thing);
+    });
+    const translated: Promise<unknown>[] = [];
+    for (const thing of things.values()) {
+      await rest();
+      translated.push(renderer.compileAsync(thing, camera.lens, scene));
+    }
+    await Promise.all(translated);
+    for (const view of views) {
+      await rest(0);
+      // Who drives already has all that the picture needs, and the camera must not jump.
+      if (view === camera.view || !atTheLine(this.props!)) continue;
+      const { view: now } = camera;
+      camera.look(view, true);
+      this.draw(0);
+      // Only the last picture of a turn comes on the screen.
+      camera.look(now, true);
+      this.draw(0);
+      this.moves = false;
+    }
   }
 
   private resize(): void {

@@ -158,6 +158,7 @@ export class CrossingPlace {
   private readonly gardens = new THREE.Group();
   private readonly signs = new THREE.Group();
   private readonly lights: THREE.Vector3[] = [];
+  private edge: THREE.Mesh | null = null;
 
   /** Builds what every crossing has. */
   static async build(crossing: Crossing): Promise<CrossingPlace> {
@@ -165,6 +166,13 @@ export class CrossingPlace {
     await place.lay(crossing);
     await place.plant();
     return place;
+  }
+
+  /** The edge of the forest, which one does not see from above. */
+  surround(): void {
+    if (this.edge !== null) return;
+    this.edge = horizon();
+    this.object.add(this.edge);
   }
 
   /** The paint and the signs of a crossing, with the gardens turned as it says. */
@@ -207,7 +215,7 @@ export class CrossingPlace {
     const forest = new Greenery(shadowsFrom);
     plantFar(crossing, forest);
     await rest();
-    this.object.add(road, land, kerb, await forest.object(), horizon());
+    this.object.add(road, land, kerb, await forest.object());
     this.object.add(this.gardens, this.signs);
   }
 
