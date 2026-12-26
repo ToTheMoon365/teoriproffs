@@ -14,6 +14,7 @@ import { Learner } from './learner.js';
 import { load, seams } from './load.js';
 import { Marks } from './marks.js';
 import { sideMirror, useSeams } from './materials.js';
+import { Pace } from './pace.js';
 import { Round } from './round.js';
 import { RULES, called, heads, mistake, reason, together, why } from './rules.js';
 import { SCENES, build, nearMiss, playOrder, stopping } from './scenes.js';
@@ -34,9 +35,10 @@ const film = { now: 0, due: [] },
   wait = (ms) =>
     new Promise((r) => (FILM ? film.due.push({ at: film.now + ms, r }) : setTimeout(r, ms))),
   breathe = () => new Promise((r) => setTimeout(r, FILM ? 0 : 20));
-const kept = !FILM && Number(localStorage.getItem('ratio'));
+// How sharp the picture is. The device remembers it to the next time.
+const pace = new Pace(devicePixelRatio, JSON.parse(localStorage.getItem('pace') || '{}'));
 const w = new World($('canvas'), {
-    ratio: Number(Q.get('ratio')) || Math.min(devicePixelRatio, 2, kept || 2),
+    ratio: Number(Q.get('ratio')) || (FILM ? 2 : pace.ratio),
     shadow: Number(Q.get('shadow')) || 2048,
   }),
   cam = new Camera(w),
@@ -208,7 +210,7 @@ async function open(sit) {
   if (w.here) w.clear();
   sc = build(sit.scene, { meet: sit.meet, ...given(sit) });
   cam.close = sc.close || 0;
-  w.place(sc.plan);
+  await w.place(sc.plan);
   await breathe();
   await w.village();
   w.weather(S.kind, S.light);
@@ -260,6 +262,15 @@ function stretch(at) {
     Math.max(sc.line + 20, S.mode === 'judged' ? from + S.run.need + 9 : 0),
   ];
 }
+/** Whether the camera has moved since the last picture. */
+const pose = new Float32Array(32);
+function moved() {
+  w.cam.updateMatrixWorld();
+  const now = [...w.cam.matrixWorld.elements, ...w.cam.projectionMatrix.elements],
+    far = now.some((v, i) => Math.abs(v - pose[i]) > 2e-4);
+  pose.set(now);
+  return far;
+}
 /** One picture: where everyone is, the camera, and the inside of the car when we sit in it. */
 function draw(dt) {
   let a, b, k;
@@ -285,6 +296,10 @@ function draw(dt) {
     k = q - i;
   }
   A.show(a, b, k, S.clock, w.L.night || 0);
+  const drives = live ? live.going : S.t !== S.shown;
+  S.shown = S.t;
+  // Shadows are drawn again only when somebody has moved.
+  if (drives || FILM) w.r.shadowMap.needsUpdate = true;
   if (live && S.mode === 'live') course.show(live.me, live.me.s, 13 + live.me.v * 1.3);
   else course.hide();
   cam.goes = Boolean(live && S.mode !== 'held') || S.mode === 'review';
@@ -321,8 +336,13 @@ function draw(dt) {
       next: live ? live.task : sc.next || '',
     });
     me.updateMatrixWorld(true);
-    if (FILM || (S.n = (S.n || 0) + 1) % 2 === 0) C.mirror(w.r, w.s, me);
+    // The mirror goes at half the pace of the picture, or 40 times a second.
+    if (FILM || S.clock - (S.glass || 0) > 0.024) {
+      S.glass = S.clock;
+      C.mirror(w.r, w.s, me);
+    }
   }
+  S.moving = drives || Boolean(drag) || moved();
   // In the card only the window is seen, so only that part of the picture is drawn, and some more over
   // and under it while the page moves.
   const only = cam.view === 'card' && cam.t === 1 && !S.door;
@@ -1303,7 +1323,9 @@ function weather() {
   if (S.sheet !== 'weather') {
     S.back = S.sheet;
     picks();
-    $('#weather .note').textContent = S.fps ? `${S.fps} bilder i sekunden på din telefon` : '';
+    $('#weather .note').textContent = pace.speed
+      ? `${pace.speed} bilder i sekunden på din telefon`
+      : '';
     sheet('weather');
     show('.drive', false);
     return;
@@ -1592,52 +1614,25 @@ async function frame(dt) {
     else a.finish();
   }
 }
-/** How many points the picture has for each of the page's. The device remembers it to the next time. */
-const LEAST = 0.9,
-  sharp = (ratio) => {
-    w.r.setPixelRatio(ratio);
-    w.size(...size());
-    localStorage.setItem('ratio', ratio.toFixed(2));
-  };
-/**
- * A device that draws fewer than 48 pictures in a second gets fewer points in each, after half a second.
- * When that does not help, something else holds it back, such as a phone that saves its battery, and the
- * picture is as sharp as before again.
- */
-let slower = null;
-function suit(fps) {
-  const ratio = w.r.getPixelRatio();
-  if (slower) {
-    if (slower.settled) return;
-    if (fps < slower.fps * 1.08) {
-      slower.settled = true;
-      sharp(slower.ratio);
-      return;
-    }
-    slower = null;
-  }
-  if (fps >= 48 || ratio <= LEAST) return;
-  slower = { fps, ratio };
-  sharp(Math.max(LEAST, ratio * Math.min(0.88, Math.sqrt(fps / 54))));
-}
-let last = 0,
-  count = 0,
-  since = 0;
+const sharp = (ratio) => {
+  w.r.setPixelRatio(ratio);
+  w.size(...size());
+  localStorage.setItem('pace', JSON.stringify(pace.kept));
+};
+let last = 0;
 function loop(now) {
-  const dt = Math.min(0.1, (now - last) / 1000 || 0.016);
-  last = now;
-  tick(dt);
-  count++;
-  if (S.busy || !S.away) {
-    count = 0;
-    since = now;
-  } else if (now - since > 500) {
-    S.fps = Math.round((count * 1000) / (now - since));
-    count = 0;
-    since = now;
-    if (!Q.has('ratio')) suit(S.fps);
-  }
   requestAnimationFrame(loop);
+  const gap = now - last;
+  // The card has its own pace, and a scene that is being built shows nothing yet.
+  if (S.away && !S.busy) {
+    if (pace.waits(gap, S.moving)) return;
+    if (!Q.has('ratio')) {
+      const ratio = pace.next(gap, S.moving);
+      if (ratio) sharp(ratio);
+    }
+  }
+  last = now;
+  tick(Math.min(0.1, gap / 1000 || 0.016));
 }
 try {
   LAWS = await (await fetch('provisions.json')).json();
@@ -1668,6 +1663,7 @@ try {
     S,
     w,
     cam,
+    pace,
     tick,
     frame,
     DO,
