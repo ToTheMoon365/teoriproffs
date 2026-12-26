@@ -24,7 +24,7 @@ export interface LabelWords {
 
 /** A label that belongs to someone, or to a point on the road. */
 export interface Label {
-  readonly of: string | THREE.Vector3;
+  readonly of: string | readonly [x: number, y: number];
   readonly look: 'plate' | 'number' | 'free' | 'say' | 'waits' | 'waitsBeyond';
   readonly sign?: PrioritySign | undefined;
   readonly number?: number | undefined;
@@ -214,7 +214,7 @@ export class Labels {
       }
       const { point } = this;
       if (typeof label.of === 'string') anchorOf(actor!, label.look, view, point);
-      else point.copy(label.of);
+      else point.set(...label.of, 0);
       point.applyMatrix4(camera.matrixWorldInverse);
       const ahead = point.z < 0;
       const side = point.x < 0 ? 'left' : 'right';

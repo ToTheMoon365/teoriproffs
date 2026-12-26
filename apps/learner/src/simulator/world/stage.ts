@@ -27,6 +27,7 @@ import { Labels, anchorOf, type Bar, type Label, type LabelWords } from './label
 import { loadTypeface } from './files';
 import { Daylight } from './light';
 import { marksOf } from './marks';
+import { labelsOver } from './over';
 import { loadModels } from './models';
 import { Pace, type Sharpness } from './pace';
 import { CrossingPlace } from './place';
@@ -399,7 +400,13 @@ export class Stage {
       cockpit.mirror(renderer, scene, you.figure.vehicle!);
     }
     renderer.render(scene, camera.lens);
-    this.stands ??= this.labelsOf(props, task);
+    this.stands ??= labelsOver(
+      props,
+      task,
+      props.phase === 'drive' || props.phase === 'mistake'
+        ? this.driveOf(props.order).mistake
+        : undefined,
+    );
     this.labels.show(this.stands, {
       camera: camera.lens,
       view: camera.view,
@@ -477,53 +484,6 @@ export class Stage {
       this.pose[index] = value;
     }
     return moved;
-  }
-
-  /** What stands over the scene now. */
-  private labelsOf(props: StageProps, task: RightOfWay): Label[] {
-    const { phase, order, words } = props;
-    const { signs } = task.crossing;
-    if (phase === 'mistake') {
-      const { mistake } = this.driveOf(order);
-      if (mistake === undefined) return [];
-      const signOf = (id: string) => {
-        // The signs say why only when they decide it.
-        const decides = mistake.by === 'giveWay' || mistake.by === 'stop';
-        return decides
-          ? signs[task.waiting.find((mover) => mover.id === id)!.user.from]
-          : undefined;
-      };
-      const waits = task.waiting.find(({ id }) => id === mistake.who)!;
-      const line = waits.way.at(wayStart - task.crossing.line);
-      return [
-        {
-          of: mistake.to,
-          look: 'say',
-          sign: signOf(mistake.to),
-          text: mistake.to === learner ? words.you : words.first[mistake.by],
-        },
-        {
-          of: new THREE.Vector3(line.x, line.y, 0),
-          // The label lies outside the crossing, so that it covers nothing of what happens there.
-          look: waits.user.from === 'north' ? 'waitsBeyond' : 'waits',
-          before: { east: 0.2, west: 0.8, north: 0.5, south: 0.5 }[waits.user.from],
-          sign: signOf(mistake.who),
-          text: mistake.who === learner ? words.youWait : words.waits,
-        },
-      ];
-    }
-    // While they drive only the numbers go with them, because a sign belongs to the road.
-    const drives = phase === 'drive';
-    if (drives && this.driveOf(order).mistake !== undefined) return [];
-    return task.waiting.flatMap(({ id, user }): Label[] => {
-      const place = order.indexOf(id);
-      const number = place < 0 ? undefined : place + 1;
-      const sign = drives ? undefined : signs[user.from];
-      const text = id === learner ? words.you : undefined;
-      if (sign !== undefined) return [{ of: id, look: 'plate', sign, number, text, tapped: true }];
-      if (number !== undefined) return [{ of: id, look: 'number', number, tapped: !drives }];
-      return [{ of: id, look: text === undefined ? 'free' : 'say', text, tapped: true }];
-    });
   }
 
   // ------------------------------------------------------------------ fingers
