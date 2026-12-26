@@ -48,8 +48,9 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['apps/learner/jest.config.js'],
+    files: ['apps/learner/jest.config.js', 'apps/learner/metro.config.js'],
     languageOptions: { sourceType: 'commonjs' },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {
     // The engine and the drawing of the simulator go through lists of numbers
