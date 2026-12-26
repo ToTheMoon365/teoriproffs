@@ -3,6 +3,7 @@
 export { crossingOf, wayStart, type Crossing } from './crossing.ts';
 export { edgesOf } from './edges.ts';
 export { clamp, mix, smooth, type Point, type Shape } from './geometry.ts';
+export type { Ground } from './ground.ts';
 export {
   momentsAt,
   momentsAtTheLine,
@@ -22,25 +23,33 @@ export {
   type Clues,
   type Duty,
   type Reason,
+  type RingClues,
   type YieldRule,
 } from './right-of-way.ts';
+export { roundaboutOf, type Post, type Roundabout, type Route } from './roundabout.ts';
 export {
+  colours,
+  isRoundabout,
   learner,
   lights,
   outwards,
   prioritySigns,
   roadUserKinds,
   roads,
+  traffics,
   turnOf,
   weathers,
+  type Colour,
   type Light,
   type Place,
   type PrioritySign,
   type Road,
   type RoadUser,
   type RoadUserKind,
+  type RoundaboutPlace,
   type Scene,
   type Signs,
+  type TrafficKind,
   type Turn,
   type Weather,
 } from './scene.ts';

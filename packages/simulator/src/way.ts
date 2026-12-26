@@ -1,4 +1,4 @@
-import { clamp, mix, type Point } from './geometry.ts';
+import { clamp, mix, smooth, type Point } from './geometry.ts';
 
 /** A place on a way: where it is, which way it goes there in radians, and how much it bends, in 1/m. */
 export interface Place {
@@ -156,6 +156,30 @@ export class Way {
     }
     return passing;
   }
+}
+
+/** How far to the left of a way a point is, below zero to its right, in metres. */
+export function asideOf(way: Way, x: number, y: number): number {
+  const { x: east, y: north, angle } = way.at(way.near(x, y).at);
+  return (y - north) * Math.cos(angle) - (x - east) * Math.sin(angle);
+}
+
+/**
+ * A way that lies so many metres to the left of another one up to a place on
+ * it, and then comes over to it `within` some metres. It is as a car drives that
+ * goes on along another way than before.
+ */
+export function comingOver(way: Way, aside: number, from: number, within: number): Way {
+  const count = Math.round(way.length / way.step);
+  return new Way(
+    Array.from({ length: count + 1 }, (_, index): Point => {
+      const at = index * way.step;
+      const { x, y, angle } = way.at(at);
+      const off = aside * (1 - smooth(from, from + within, at));
+      return [x - Math.sin(angle) * off, y + Math.cos(angle) * off];
+    }),
+    way.step,
+  );
 }
 
 /** The points of a soft curve from a point with its direction to another. */

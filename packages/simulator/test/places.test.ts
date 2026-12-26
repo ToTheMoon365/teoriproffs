@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { Way, crossingOf, roads, wayStart, type Point } from '../src/index.ts';
+import {
+  Way,
+  crossingOf,
+  edgesOf,
+  outwards,
+  roads,
+  roundaboutOf,
+  wayStart,
+  type Point,
+} from '../src/index.ts';
 import { bar, wedge } from '../src/geometry.ts';
 
 describe('the way of someone who drives', () => {
@@ -79,5 +88,65 @@ describe('the crossing', () => {
     const { at } = crossing.post('south');
     expect(at[0]).toBeGreaterThan(crossing.half);
     expect(at[1]).toBeLessThan(-crossing.line);
+  });
+});
+
+describe('the roundabout', () => {
+  const ring = roundaboutOf({ turned: 0 });
+
+  it('has asphalt under every way through it, also back where one came from', () => {
+    for (const from of roads) {
+      for (const to of roads) {
+        const { way, line, enters, leaves } = ring.route(from, to);
+        for (let at = 0; at < way.length; at += 1) {
+          const { x, y } = way.at(at);
+          expect(ring.road(x, y)).toBeLessThan(-1);
+          if (at > enters + 1 && at < leaves - 1) {
+            expect(Math.hypot(x, y)).toBeCloseTo(ring.driven, 1);
+          }
+        }
+        expect(line).toBeLessThan(enters);
+      }
+      expect(ring.exits(from)).toHaveLength(4);
+      expect(ring.exits(from).at(-1)).toBe(from);
+    }
+  });
+
+  it('has four corners, the ring in the middle and an island on each road in two parts', () => {
+    const lines = edgesOf(ring);
+    const closed = lines.filter((line) => String(line[0]) === String(line.at(-1)));
+    expect(lines.length - closed.length).toBe(4);
+    expect(closed).toHaveLength(1 + 4 * 2);
+    const round = closed.filter((line) => line.every(([x, y]) => Math.hypot(x, y) < ring.outer));
+    expect(round).toHaveLength(1);
+  });
+
+  it('has a pavement on its islands, and grass between the road and the pavement beside it', () => {
+    const paved = ([x, y]: Point): boolean => ring.pavement(ring.road(x, y), x, y) > 0;
+    expect(paved([ring.inner - 0.5, 0])).toBe(true);
+    expect(paved([ring.island - 1, 0])).toBe(false);
+    expect(paved([ring.outer + 3, 0])).toBe(true);
+    const beside = (far: number): Point => {
+      const [x, y] = [Math.cos(Math.PI / 4), Math.sin(Math.PI / 4)];
+      let out = ring.outer;
+      while (ring.road(x * out, y * out) < far) out += 0.05;
+      return [x * out, y * out];
+    };
+    expect([0.6, 2.5, 5].map((far) => paved(beside(far)))).toEqual([false, true, false]);
+  });
+
+  it('has its signs beside the road, and turned to who has to see them', () => {
+    expect(ring.posts).toHaveLength(4 * 4);
+    for (const { signs, at, angle } of ring.posts) {
+      expect(ring.road(...at)).toBeGreaterThan(0.4);
+      if (signs[0]?.code !== 'B1') continue;
+      // Yield stands over the sign of the roundabout, to the right of who drives in.
+      expect(signs.map(({ code }) => code)).toEqual(['B1', 'D3']);
+      const road = roads.find((name) => Math.abs(outwards[name] + Math.PI - angle) < 0.01);
+      const out = outwards[road ?? 'east'];
+      const right = at[1] * Math.cos(out) - at[0] * Math.sin(out);
+      expect(right).toBeGreaterThan(3);
+      expect(Math.hypot(...at)).toBeGreaterThan(ring.outer);
+    }
   });
 });

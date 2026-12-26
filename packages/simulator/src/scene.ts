@@ -16,18 +16,34 @@ export type PrioritySign = (typeof prioritySigns)[number];
 export const lights = ['day', 'dusk', 'night'] as const;
 export type Light = (typeof lights)[number];
 
+/** The colours of the cars that the learner meets when it drives. The texts call each one by its colour. */
+export const colours = ['red', 'white', 'silver', 'dark', 'green', 'sand', 'brown'] as const;
+export type Colour = (typeof colours)[number];
+
+/**
+ * The traffic that the learner meets when it drives:
+ * - `none`: nobody comes in the ring before the learner has driven in;
+ * - `leaving`: the first one turns out just before it reaches the learner;
+ * - `row`: many come close behind each other, and then there is room;
+ * - `busy`: a few come at a time, in all kinds of vehicles.
+ */
+export const traffics = ['none', 'leaving', 'row', 'busy'] as const;
+export type TrafficKind = (typeof traffics)[number];
+
 export const weathers = ['dry', 'rain', 'snow', 'fog'] as const;
 export type Weather = (typeof weathers)[number];
 
 /** The ID of the learner's own car in every situation. */
 export const learner = 'you';
 
-/** Someone who comes to the crossing on one road and leaves it by another. */
+/** Someone who comes to the place on one road and leaves it by another. */
 export interface RoadUser {
   readonly id: string;
   readonly kind: RoadUserKind;
   readonly from: Road;
   readonly to: Road;
+  /** Whether it drives in the ring of a roundabout already, and does not wait at its line. */
+  readonly inRing?: boolean | undefined;
 }
 
 /** The sign at the crossing on each road that has one. */
@@ -35,14 +51,26 @@ export type Signs = Readonly<Partial<Record<Road, PrioritySign>>>;
 
 /** A crossing of two roads. */
 export interface Place {
+  readonly kind?: 'crossing' | undefined;
   readonly signs: Signs;
   /** How many quarters the houses and gardens round it are turned, so that the same crossing looks like another one. */
   readonly turned: number;
 }
 
+/** A roundabout with one lane where four roads meet. */
+export interface RoundaboutPlace {
+  readonly kind: 'roundabout';
+  /** How many quarters the houses and gardens round it are turned. */
+  readonly turned: number;
+}
+
+/** Whether a place is a roundabout, and not a crossing. */
+export const isRoundabout = (place: Place | RoundaboutPlace): place is RoundaboutPlace =>
+  place.kind === 'roundabout';
+
 /** Everything that a scene is built from. */
-export interface Scene {
-  readonly place: Place;
+export interface Scene<Where = Place> {
+  readonly place: Where;
   readonly light: Light;
   readonly weather: Weather;
   readonly roadUsers: readonly RoadUser[];
