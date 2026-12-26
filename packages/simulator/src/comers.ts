@@ -29,6 +29,12 @@ export interface Comer {
   readonly early: boolean;
 }
 
+/** What someone in a drive is called by: the colour of a car, or the kind of another vehicle. */
+export type Called = Colour | Exclude<RoadUserKind, 'car'>;
+
+/** The ID of someone in a drive begins with what it is called by. */
+export const calledOf = (id: string): Called => id.slice(0, id.lastIndexOf('-')) as Called;
+
 /** How fast a car drives where nothing is in the way, in m/s: 40 km/h. */
 export const carTop = 11.1;
 const tops: Readonly<Record<RoadUserKind, number>> = {
@@ -53,7 +59,7 @@ type Way = readonly [from: Road, to: Road];
  */
 export const tried: Readonly<Record<TrafficKind, readonly number[]>> = {
   none: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-  leaving: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  leaving: [1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
   row: [1, 3, 4, 5, 6, 8, 9, 10, 11, 13, 16, 17],
   busy: [14, 19, 23, 24, 34, 36, 39, 44, 52, 54, 59, 61],
 };

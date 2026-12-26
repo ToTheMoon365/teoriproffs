@@ -1,13 +1,14 @@
 // A drive through a roundabout, from the pedal to what the teacher saw. It
 // draws nothing. The picture asks for the moments, and the app for what the
 // teacher says and what it saw (SYS-262 to SYS-273).
+import { decidesIn, type Decides } from './choices.ts';
 import { comersOf } from './comers.ts';
 import { mix } from './geometry.ts';
 import { OwnCar } from './own-car.ts';
 import type { Moment } from './playback.ts';
 import { RingTraffic, signalOf, type Other } from './ring-traffic.ts';
 import { roundaboutOf, type Roundabout } from './roundabout.ts';
-import type { Road, TrafficKind, Turn } from './scene.ts';
+import { learnersRoad as own, type Road, type TrafficKind, type Turn } from './scene.ts';
 import { StandIn, type Manner } from './stand-in.ts';
 import { Teacher, type Help, type Judged, type Line } from './teacher.ts';
 import type { Mover } from './traffic.ts';
@@ -23,8 +24,12 @@ export interface DriveTask {
 /** The steps in which a drive is worked out, in seconds. Every second one is written down. */
 const step = 1 / 60;
 const perSecond = 30;
-/** The learner comes from the south. */
-const own: Road = 'south';
+
+/** What a driver has to decide now, and the ID of the road user that it is about, if any. */
+export interface Decision {
+  readonly decides: Decides;
+  readonly who?: string;
+}
 
 /** Where everyone is at one moment, the learner first, and the way that the learner's car takes then. */
 export interface Shot {
@@ -39,6 +44,7 @@ export class Drive {
   /** The others, with their colours. */
   readonly others: readonly Other[];
   readonly to: Road;
+  private readonly decides: Decides;
   private readonly car: OwnCar;
   private readonly traffic: RingTraffic;
   private readonly teacher: Teacher;
@@ -53,6 +59,7 @@ export class Drive {
     const car = new OwnCar(ring, own);
     this.ring = ring;
     this.to = to;
+    this.decides = decidesIn({ to, traffic });
     this.car = car;
     this.traffic = new RingTraffic(ring, car.driver, comersOf(ring, { traffic, own, seed }), {
       foot: (pull) => car.foot(pull),
@@ -72,6 +79,11 @@ export class Drive {
   /** The number of the road by which the learner drove out. */
   get took(): number {
     return this.car.exits.indexOf(this.car.heads) + 1;
+  }
+
+  /** How many times the learner drove past the road out that the teacher asked for. */
+  get laps(): number {
+    return this.teacher.laps;
   }
 
   /** How long the drive has taken, in seconds. */
@@ -108,9 +120,18 @@ export class Drive {
     return this.car.toLine();
   }
 
-  /** Whether a careful driver would drive in now. */
-  get mayDriveIn(): boolean {
-    return this.traffic.inTheWay(this.car.driver) === undefined;
+  /** The ID of the road user whom a careful driver would let pass before driving in now, or undefined when there is room. */
+  get comes(): string | undefined {
+    return this.traffic.inTheWay(this.car.driver)?.id;
+  }
+
+  /** What a driver has to decide where the car is now, for the list (SYS-182), or undefined before that. */
+  get decision(): Decision | undefined {
+    const { decides, toLine, traffic } = this;
+    if (decides === 'signal') return toLine < 24 ? { decides } : undefined;
+    if (decides === 'none') return toLine < 6 ? { decides } : undefined;
+    const who = decides === 'leaving' ? traffic.leaves(own) : traffic.isNear(this.car.driver);
+    return who === undefined ? undefined : { decides, who: who.id };
   }
 
   /** The way that the learner's car takes now. */

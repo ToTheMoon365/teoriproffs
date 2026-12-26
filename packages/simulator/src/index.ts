@@ -1,11 +1,13 @@
 // The engine of the traffic simulator: the places, the right-of-way rules and
 // how everyone drives. It draws nothing (ADR-013).
-export { seedOf, tried } from './comers.ts';
+export { choicesIn, decidesIn, type Choice, type Choosable, type Decides } from './choices.ts';
+export { calledOf, seedOf, tried, type Called } from './comers.ts';
 export { crossingOf, wayStart, type Crossing } from './crossing.ts';
-export { Drive, type DriveTask, type Shot } from './drive.ts';
+export { Drive, type Decision, type DriveTask, type Shot } from './drive.ts';
 export { edgesOf } from './edges.ts';
 export { clamp, mix, smooth, type Point, type Shape } from './geometry.ts';
 export type { Ground } from './ground.ts';
+export { startOf } from './own-car.ts';
 export {
   momentsAt,
   momentsAtTheLine,
@@ -15,13 +17,13 @@ export {
   type Moment,
   type Playback,
 } from './playback.ts';
+export type { CitedProvision } from './provisions.ts';
 export {
   RightOfWay,
   everyRoadWaits,
   ordersOf,
   provisionOf,
   yieldRules,
-  type CitedProvision,
   type Clues,
   type Duty,
   type Reason,
@@ -31,8 +33,10 @@ export {
 export { roundaboutOf, type Post, type Roundabout, type Route } from './roundabout.ts';
 export {
   colours,
+  exitsFrom,
   isRoundabout,
   learner,
+  learnersRoad,
   lights,
   outwards,
   prioritySigns,
@@ -57,6 +61,8 @@ export {
 } from './scene.ts';
 export type { Manner } from './stand-in.ts';
 export {
+  asksFor,
+  provisionOfRemark,
   type Grade,
   type Help,
   type Judged,

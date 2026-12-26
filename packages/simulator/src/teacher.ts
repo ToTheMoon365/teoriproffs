@@ -3,6 +3,7 @@
 // would touch otherwise, and remembers what it saw for the end. What it says is
 // data, and the app has the words.
 import { hardBrake, softBrake, type Milestone, type OwnCar } from './own-car.ts';
+import { trafikforordningen, type CitedProvision } from './provisions.ts';
 import type { RingTraffic } from './ring-traffic.ts';
 import type { Roundabout } from './roundabout.ts';
 import { outwards, type Road } from './scene.ts';
@@ -14,6 +15,13 @@ export type Help = 0 | 1 | 2;
 
 /** What the teacher judges: to give way, the turn signals, to keep the traffic going, and the road out. */
 export type Subject = 'yielding' | 'signals' | 'flow' | 'exit';
+
+/** The provision behind the remarks on each subject. To take another road out breaks none. */
+export const provisionOfRemark: Readonly<Record<Exclude<Subject, 'exit'>, CitedProvision>> = {
+  yielding: trafikforordningen('3 kap. 22 §'),
+  signals: trafikforordningen('3 kap. 65 §'),
+  flow: trafikforordningen('3 kap. 16 §'),
+};
 
 /** What went well, what needed help or was a little late, and what was a fault. */
 export type Grade = 'good' | 'help' | 'miss';
@@ -75,6 +83,19 @@ export interface Line {
   readonly who?: string;
 }
 
+/**
+ * What the teacher asks for when a drive begins, which stands there until there
+ * is something else to say. The more the learner knows, the more the words
+ * leave to them: to count the roads, or to find the way.
+ */
+export function asksFor(to: Road, from: Road, help: Help): Line {
+  if (to === from) return { says: 'turnBack', tone: 'task' };
+  if (help > 0) return { says: 'takeExit', tone: 'task' };
+  const turn = Math.sin(outwards[to] - outwards[from] - Math.PI);
+  if (Math.abs(turn) < 0.6) return { says: 'straightOn', tone: 'task' };
+  return { says: turn > 0 ? 'turnLeft' : 'turnRight', tone: 'task' };
+}
+
 /** How hard somebody has to brake for the learner before it is a tip, and before it is a fault, in m/s². */
 const slows = 1.5;
 const brakes = 2.7;
@@ -88,11 +109,14 @@ export class Teacher {
   line: Line;
   /** How the drive ended: out of the roundabout, or by the teacher's brake. */
   ended: 'out' | 'stopped' | undefined;
+  /** How many times the learner has driven past the road out. */
+  laps = 0;
   private readonly ring: Roundabout;
   private readonly car: OwnCar;
   private readonly traffic: RingTraffic;
   private readonly to: Road;
   private readonly help: Help;
+  private readonly task: Line;
   /** The IDs of those who have used their horn since somebody last asked. */
   private horns: string[] = [];
 
@@ -129,7 +153,6 @@ export class Teacher {
     | undefined;
   private told = false;
   private missedAt: number | undefined;
-  private laps = 0;
   private took: { readonly road: Road; readonly at: number } | undefined;
   private readonly seen = new Map<Subject, Judged>();
 
@@ -151,7 +174,8 @@ export class Teacher {
     this.traffic = traffic;
     this.to = to;
     this.help = help;
-    this.line = this.task();
+    this.task = asksFor(to, car.driver.from, help);
+    this.line = this.task;
   }
 
   /** The road user to mark in the picture now: whom the teacher braked for, or who has just had to brake. */
@@ -365,17 +389,6 @@ export class Teacher {
 
   // ------------------------------------------------------------------ what it says
 
-  /** What it asks for. The more the learner knows, the more the words leave to them: to count the roads, or to find the way. */
-  private task(): Line {
-    const { car, to, help } = this;
-    const { from } = car.driver;
-    if (to === from) return { says: 'turnBack', tone: 'task' };
-    if (help > 0) return { says: 'takeExit', tone: 'task' };
-    const turn = Math.sin(outwards[to] - outwards[from] - Math.PI);
-    if (Math.abs(turn) < 0.6) return { says: 'straightOn', tone: 'task' };
-    return { says: turn > 0 ? 'turnLeft' : 'turnRight', tone: 'task' };
-  }
-
   /** What is most important to hear now. The first that has something to say is heard. */
   private wants(): Line {
     const { car, help, to, idle } = this;
@@ -415,7 +428,7 @@ export class Teacher {
     }
     const waitedWell = this.waited > 1 && !this.seen.has('yielding');
     if (waitedWell && this.since(this.joinedAt) < 1.9) return { says: 'waitedWell', tone: 'good' };
-    return this.task();
+    return this.task;
   }
 
   /** Whether it is time to say that the learner has to show to the right. */
@@ -436,7 +449,7 @@ export class Teacher {
     const wanted = this.wants();
     if (wanted.says === line.says && wanted.who === line.who) return;
     const matters = tones.indexOf(wanted.tone) > tones.indexOf(line.tone);
-    const least = line.says === this.task().says ? 0.4 : 1.5;
+    const least = line.says === this.task.says ? 0.4 : 1.5;
     if (!matters && this.since(this.spokeAt) < least) return;
     this.line = wanted;
     this.spokeAt = this.time;
@@ -453,15 +466,18 @@ export class Teacher {
         if (!seen.has(remark.subject))
           seen.set(remark.subject, { ...remark, grade: 'help', at: when });
       };
-      if (took.road !== this.to) put({ subject: 'exit', why: 'other' }, at);
+      const asked = took.road === this.to;
+      if (!asked) put({ subject: 'exit', why: 'other' }, at);
       // The arrow has to show in good time. Who shows it while waiting at the line does.
       const first = took.road === car.exits[0] && this.laps === 0;
       const late =
         shown !== undefined &&
         !shown.stood &&
         (first ? shown.metres < 4 && at - shown.at < 3 : shown.metres < 5);
-      if (this.laps > 0) put({ subject: 'signals', why: 'forgot' }, this.missedAt ?? at);
-      else if (late) put({ subject: 'signals', why: 'late' }, at);
+      // Whoever then takes another road has not driven another lap.
+      if (asked && this.laps > 0) {
+        put({ subject: 'signals', why: 'forgot' }, this.missedAt ?? at);
+      } else if (late) put({ subject: 'signals', why: 'late' }, at);
       else if (shown?.told === true && help < 2) put({ subject: 'signals', why: 'told' }, at);
     }
     const good = (remark: Remark): Judged =>

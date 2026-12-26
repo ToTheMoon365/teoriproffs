@@ -1,6 +1,7 @@
 // Who drives before whom where two roads cross or in a roundabout, worked out
 // from the signs and the ways alone, by the rules of Trafikförordningen.
 import { crossingOf, wayStart, type Crossing } from './crossing.ts';
+import { trafikforordningen, type CitedProvision } from './provisions.ts';
 import { roundaboutOf, slowlyIn, turnsOutAt, type Roundabout } from './roundabout.ts';
 import {
   isRoundabout,
@@ -21,19 +22,6 @@ import { meetingOf, sizes, speedsAlong, type Mover } from './traffic.ts';
 /** The rules by which one yields, the last one of them in a roundabout. */
 export const yieldRules = ['rightHand', 'leftTurn', 'giveWay', 'stop', 'roundabout'] as const;
 export type YieldRule = (typeof yieldRules)[number];
-
-/** A provision as the content cites it. */
-export interface CitedProvision {
-  readonly name: string;
-  readonly number: string;
-  readonly section: string;
-}
-
-const trafikforordningen = (section: string): CitedProvision => ({
-  name: 'Trafikförordningen',
-  number: '1998:1276',
-  section,
-});
 
 /** Where each rule stands. */
 export const provisionOf: Readonly<Record<YieldRule, CitedProvision>> = {

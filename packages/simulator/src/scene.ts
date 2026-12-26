@@ -33,8 +33,9 @@ export type TrafficKind = (typeof traffics)[number];
 export const weathers = ['dry', 'rain', 'snow', 'fog'] as const;
 export type Weather = (typeof weathers)[number];
 
-/** The ID of the learner's own car in every situation. */
+/** The ID of the learner's own car in every situation, and the road that it comes from. */
 export const learner = 'you';
+export const learnersRoad: Road = 'south';
 
 /** Someone who comes to the place on one road and leaves it by another. */
 export interface RoadUser {
@@ -89,6 +90,12 @@ export type Turn = 'left' | 'straight' | 'right';
 /** How many quarters against the clock it is from one road to another: 1 is to the right of who comes in on the first. */
 export function quarters(from: Road, to: Road): number {
   return (roads.indexOf(to) - roads.indexOf(from) + 4) % 4;
+}
+
+/** The roads out of a roundabout in the order in which they come for who drives in from a road, which is the last of them. */
+export function exitsFrom(from: Road): Road[] {
+  const own = roads.indexOf(from) + 1;
+  return [...roads.slice(own), ...roads.slice(0, own)];
 }
 
 /** Which way someone turns in the crossing. */

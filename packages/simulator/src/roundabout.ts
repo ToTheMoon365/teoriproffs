@@ -1,6 +1,6 @@
 import { arc, bar, clamp, mix, smooth, softly, wedge, type Point, type Shape } from './geometry.ts';
 import type { Ground } from './ground.ts';
-import { outwards, roads, type Road } from './scene.ts';
+import { exitsFrom, outwards, roads, type Road } from './scene.ts';
 import type { SlowStretch } from './traffic.ts';
 import { Way, curve } from './way.ts';
 
@@ -278,12 +278,6 @@ function onwards(from: Road, at: number, to: Road): Route {
   return { way, from, to, crossingIn: -99, line: -99, enters: 0, ...leaving(way, leaves, to) };
 }
 
-function exits(from: Road): Road[] {
-  const far = (road: Road): number =>
-    road === from ? whole : round(outwards[from], outwards[road]);
-  return [...roads].sort((one, other) => far(one) - far(other));
-}
-
 /** How far out along a road a point lies, and how far from the middle of it. */
 function beside(road: Road, x: number, y: number): readonly [out: number, off: number] {
   const [cos, sin] = [Math.cos(outwards[road]), Math.sin(outwards[road])];
@@ -305,7 +299,7 @@ export function roundaboutOf({ turned }: { readonly turned: number }): Roundabou
     route,
     onwards,
     ahead,
-    exits,
+    exits: exitsFrom,
     on,
     posts: roads.flatMap(postsOf),
     road: (x, y) => {

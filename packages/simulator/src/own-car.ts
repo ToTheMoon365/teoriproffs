@@ -2,7 +2,7 @@
 // learner decides when it drives, when it brakes and which turn signal it
 // shows, and the signal decides where it drives out (SYS-262).
 import { carTop } from './comers.ts';
-import { slowlyIn, type Roundabout } from './roundabout.ts';
+import { slowlyIn, type Roundabout, type Route } from './roundabout.ts';
 import { learner, type Road, type Turn } from './scene.ts';
 import { poseNow, sizes, speedsAlong, type Temper } from './traffic.ts';
 import { noseOf, type Driver } from './yielding.ts';
@@ -28,6 +28,12 @@ const comesOver = 8;
 /** How far behind the crossing on the way out a drive ends, in metres. */
 const endsAfter = 13;
 
+/** Where the learner's car is on its way when a drive begins, and how fast it drives there. */
+export function startOf(ring: Roundabout, from: Road): { route: Route; at: number; speed: number } {
+  const route = ring.route(from, ring.exits(from)[2]!);
+  return { route, at: route.line - startsBefore, speed: startSpeed };
+}
+
 export class OwnCar {
   readonly driver: Driver;
   /** The roads out in the order in which they come. The learner's own road is the last of them. */
@@ -48,8 +54,8 @@ export class OwnCar {
     this.ring = ring;
     this.from = from;
     this.exits = ring.exits(from);
-    this.heads = this.exits[2]!;
-    const route = ring.route(from, this.heads);
+    const { route, at, speed } = startOf(ring, from);
+    this.heads = route.to;
     this.driver = {
       id: learner,
       kind: 'car',
@@ -59,8 +65,8 @@ export class OwnCar {
       size: sizes.car,
       temper: eager,
       allowed: speedsAlong(route.way, 'car', carTop, slowlyIn(route)),
-      at: route.line - startsBefore,
-      speed: startSpeed,
+      at,
+      speed,
       pull: 0,
       gone: false,
       meets: new Map(),

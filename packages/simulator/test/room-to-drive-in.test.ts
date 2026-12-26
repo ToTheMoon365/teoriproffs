@@ -17,7 +17,7 @@ describe('TC-APP-318 room to drive in (SWR-APP-417, SYS-258)', { timeout }, () =
         take(setting, { dreams: lasts }, (drive) => {
           if (drive.seconds - looked < 0.1 || drive.seconds > lasts) return;
           looked = drive.seconds;
-          if (drive.toLine > 2.5 || drive.mayDriveIn) since = drive.seconds;
+          if (drive.toLine > 2.5 || drive.comes === undefined) since = drive.seconds;
           longest = Math.max(longest, drive.seconds - since);
         });
         expect(longest, `seed ${String(seed)}`).toBeLessThan(15);

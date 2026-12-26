@@ -4,7 +4,7 @@
 import type { Comer } from './comers.ts';
 import { mix, type Point } from './geometry.ts';
 import { slowlyIn, turnsOutAt, type Roundabout } from './roundabout.ts';
-import type { Colour, Turn } from './scene.ts';
+import type { Colour, Road, Turn } from './scene.ts';
 import {
   Traffic,
   cornersOf,
@@ -146,6 +146,32 @@ export class RingTraffic {
   /** Who is in the way of someone at its line, or undefined when there is room to drive in. */
   inTheWay(driver: Driver): Driver | undefined {
     return inTheWay(driver, (other) => other === this.you && this.behindLine());
+  }
+
+  /** Someone who has come over the line and shows that it turns out by a road. */
+  leaves(by: Road): Other | undefined {
+    return this.others.find(
+      (other) =>
+        !other.gone &&
+        other.route.to === by &&
+        noseOf(other) > other.route.line + 1 &&
+        other.at < other.route.leaves &&
+        signalOf(other) === 'right',
+    );
+  }
+
+  /**
+   * Someone who comes in the ring to a driver who stands at the line, so near that whoever drives in
+   * now stops them. A moment later they are past.
+   */
+  isNear(driver: Driver): Other | undefined {
+    if (driver.speed > 0.1 || driver.route.line - noseOf(driver) > 2.4) return undefined;
+    return this.others.find((other) => {
+      const meeting = driver.meets.get(other);
+      if (meeting === undefined || other.gone || other.speed < 3) return false;
+      const left = meeting.otherFrom - noseOf(other);
+      return left > 7.2 && left < 9.8;
+    });
   }
 
   /** The line of someone who has to wait there. */
