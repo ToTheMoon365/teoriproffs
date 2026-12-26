@@ -10,7 +10,7 @@ import { pickOne, seededRandom, seedOf, shuffled, type Random } from './random.t
 /** How many other questions come before a question comes again (SWR-APP-027, SWR-APP-028). */
 export const repeatGap = 20;
 /** A pause of this long ends a sitting. */
-export const sittingPauseMs = 60 * 60 * 1000;
+const sittingPauseMs = 60 * 60 * 1000;
 /** How many other questions come between two about the same rule, while there are others (SWR-APP-296). */
 const ruleGap = 10;
 /** Over how many of the latest questions the test areas are spread (SWR-APP-296). */

@@ -15,7 +15,7 @@ const learner = path.join(import.meta.dirname, '../../apps/learner');
 export const picturesFolder = path.join(learner, 'assets/situations');
 
 /** The file that gives the app the picture of a situation. */
-export const mapFile = path.join(learner, 'src/simulator/situationPictures.ts');
+const mapFile = path.join(learner, 'src/simulator/situationPictures.ts');
 
 /** What each picture shows: the ID of its situation with the print of the scene that it was taken of. */
 const takenFile = path.join(import.meta.dirname, 'taken.json');
