@@ -85,6 +85,10 @@ const headMost = Math.PI / 2;
 const standing = (task: RightOfWay): Moment[] =>
   task.waiting.map(({ at }) => ({ at, speed: 0, pull: 0, signal: 'straight', gone: false }));
 
+/** Whether everyone stands at the line. A still picture of the right order shows where they have come instead. */
+const atTheLine = ({ phase, still }: StageProps): boolean =>
+  phase === 'ask' || (phase === 'solved' && !still);
+
 /** The app sends its scene as text, so the same scene comes as another object each time. */
 const same = (scene: Scene, other: Scene | undefined): boolean =>
   other !== undefined && JSON.stringify(scene) === JSON.stringify(other);
@@ -236,21 +240,20 @@ export class Stage {
       // The drive is worked out while the learner looks at the last number, and not when Kör is pressed.
       if (ready) setTimeout(() => this.driveOf(props.order), 60);
     }
-    if (props.phase === before.phase && props.run === before.run) return;
+    if (props.phase !== before.phase || props.run !== before.run) this.enter(props);
+  }
+
+  /** Begins a phase: how far everyone has driven, and the ring where two almost touch. */
+  private enter(props: StageProps): void {
     this.marks.clear();
     this.ended = false;
     this.time = 0;
     this.gaps = [];
-    if (props.phase === 'drive') {
-      const { play } = this.driveOf(props.order);
-      if (props.still) this.time = play.seconds;
-    } else if (props.phase === 'mistake') {
-      const { play, mistake } = this.driveOf(props.order);
-      this.time = play.seconds;
-      if (mistake) this.mark(play, mistake);
-    } else if (props.phase === 'solved' && props.still) {
-      this.time = this.driveOf(props.order).play.seconds;
-    }
+    if (atTheLine(props)) return;
+    const { play, mistake } = this.driveOf(props.order);
+    const almost = props.phase === 'mistake';
+    if (almost || props.still) this.time = play.seconds;
+    if (almost && mistake) this.mark(play, mistake);
   }
 
   /** Draws picture after picture. */
@@ -301,15 +304,14 @@ export class Stage {
     this.drive = null;
     this.stands = null;
     this.quiet = 0;
-    this.marks.clear();
     this.daylight.set(props.light, props.weather);
     await rest();
     this.actors.cast(task.waiting);
     this.byId.clear();
     for (const actor of this.actors.list) this.byId.set(actor.mover.id, actor);
     this.now = standing(task);
-    this.time = 0;
-    this.ended = false;
+    // The app may be in the middle of an answer, when the phone had lost the scene.
+    this.enter(props);
     this.turn = 0;
     this.sitIn();
     this.resize();
@@ -427,7 +429,7 @@ export class Stage {
   /** Moves everyone on in the drive. Gives whether someone has moved since the last picture. */
   private play(props: StageProps, task: RightOfWay, seconds: number): boolean {
     const { phase } = props;
-    if (phase === 'ask' || (phase === 'solved' && !props.still)) {
+    if (atTheLine(props)) {
       const back = this.now.some(({ at }, index) => at !== task.waiting[index]!.at);
       if (back) this.now = standing(task);
       return back;

@@ -18,7 +18,7 @@ export interface WorldProps extends StageProps {
   readonly onPlayed: (pace: DrivePace | null) => Promise<void>;
   readonly onSharpness: (kept: Sharpness) => Promise<void>;
   readonly onTurned: () => Promise<void>;
-  /** The phone cannot draw the scene. */
+  /** The phone cannot draw the scene, or no longer has it. The app then takes this web view away. */
   readonly onLost: () => Promise<void>;
   readonly dom?: DOMProps;
 }
@@ -45,7 +45,9 @@ export default function World(props: WorldProps) {
     const [element, over] = [canvas.current, labels.current];
     if (element === null || over === null) return undefined;
     const lost = (): void => {
-      if (!left) void latest.current.onLost();
+      if (left) return;
+      left = true;
+      void latest.current.onLost();
     };
     element.addEventListener('webglcontextlost', lost);
     Stage.create(element, over, latest.current.sharpness, {
