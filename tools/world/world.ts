@@ -13,7 +13,7 @@ import { meterScript, type Picture } from './meter.ts';
 const file = path.join(import.meta.dirname, '../../apps/learner/src/simulator/world/World.tsx');
 
 export const views = ['above', 'behind', 'seat'] as const;
-export type View = (typeof views)[number];
+type View = (typeof views)[number];
 
 /** A situation of the test package, with an order that the rules allow and one that they do not. */
 export interface Situation {

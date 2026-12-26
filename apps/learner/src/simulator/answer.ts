@@ -2,13 +2,10 @@
 // to the right order (S36). The scene and the sheet both follow it.
 import type { RightOfWay } from '@teoriproffs/simulator';
 
-/**
- * The learner gives the order, everyone drives, and then two almost touch or
- * everyone has passed.
- */
-export type Phase = 'ask' | 'drive' | 'mistake' | 'solved';
+import type { Phase } from './world/stage';
 
 export interface Answer {
+  /** The learner gives the order, everyone drives, and then two almost touch or everyone has passed. */
   readonly phase: Phase;
   /** Those who have a number, from the first, and then the order in which everyone drives. */
   readonly order: readonly string[];

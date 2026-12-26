@@ -30,7 +30,7 @@ const files = {
   truck,
   truckFar,
 };
-export type ModelName = keyof typeof files;
+type ModelName = keyof typeof files;
 
 /** A piece of a model, of one material. What turns with a wheel, the pedals or the steering wheel says so. */
 export interface Part {

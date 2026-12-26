@@ -17,7 +17,7 @@ export interface Passing {
 }
 
 /** The least turn from one angle to another, between minus pi and pi. */
-export function turnTo(from: number, to: number): number {
+function turnTo(from: number, to: number): number {
   return Math.atan2(Math.sin(to - from), Math.cos(to - from));
 }
 
