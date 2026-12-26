@@ -112,12 +112,13 @@ export class Camera {
       for (const way of ways) way.end();
       this.inside = this.view === 'seat';
       this.cut = this.turns = this.crosses = false;
-    } else if (this.turns && seconds > 0) {
+    } else if (this.turns) {
       this.turns = false;
       const pace = mix(1, calm.pace, smooth(calm.from, calm.to, far(now, to)));
       ways.forEach((way, part) => {
-        const speed = speeds[part]! - (to[part]! - last[part]!) / seconds;
-        way.turn(now[part]! - last[part]!, speed, paces[part]! * pace);
+        // The view moves with the car, unless no time has passed.
+        const moves = seconds > 0 ? (to[part]! - last[part]!) / seconds : 0;
+        way.turn(now[part]! - last[part]!, speeds[part]! - moves, paces[part]! * pace);
       });
     }
     this.fly(seconds, to);

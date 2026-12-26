@@ -55,6 +55,15 @@ describe('the flight of the camera', () => {
     expect(camera.travels).toBe(false);
   });
 
+  test('sets off from where it stands, also when a picture without any time comes first', () => {
+    const camera = cameraIn('above');
+    const start = film(camera, 0.1);
+    camera.look('behind');
+    // The stage draws such a picture when the light changes, and melts it into the next one.
+    camera.step(0, car, 0, size);
+    expect(jolt([...start, ...film(camera, 2.6)])).toBeLessThan(6);
+  });
+
   test('keeps its speed when another view is chosen on the way', () => {
     const camera = cameraIn('above');
     camera.look('behind');
