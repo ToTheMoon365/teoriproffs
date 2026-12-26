@@ -3,6 +3,7 @@
 import {
   learner,
   poseOf,
+  smooth,
   type Moment,
   type Mover,
   type Pose,
@@ -34,6 +35,8 @@ const lamps: Readonly<Record<Driven, Readonly<Record<'front' | 'back' | 'side', 
     truck: { front: [4.32, 1.02, 0.74], back: [-4.38, 1.02, 0.62], side: [3.9, 1.32, 1] },
   };
 })();
+/** How far a cyclist has come from the line when the arm that shows the way is back, in metres. */
+const armBack = 3;
 /** Where the driver of each kind sits. */
 const seats: Readonly<Record<Driven, readonly [x: number, y: number, z: number]>> = {
   car: [-0.13, 0.36, 0.43],
@@ -55,6 +58,9 @@ const amber = tone('#ff9a1f');
 const red = tone('#ff1c12');
 const white = tone('#fff3d6');
 
+/** The least that a turn signal takes up for each metre that it is wide, as a part of the height of the picture: 15 dp on a phone for the one in front. */
+const leastSignal = 0.028;
+
 /** The lamps that shine: the turn signals, the brake lights and the head lamps of everyone, drawn at once. */
 class Glow {
   readonly points: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
@@ -73,19 +79,25 @@ class Glow {
       return attribute;
     };
     this.at = room('position', 3);
-    this.wide = room('wide', 1);
+    this.wide = room('wide', 2);
     this.tint = room('tint', 4);
     const high = { value: 1 };
     const material = new THREE.ShaderMaterial({
       uniforms: { high },
-      vertexShader: `attribute float wide; attribute vec4 tint; varying vec4 vTint; uniform float high;
-void main() { vTint = tint; vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_PointSize = wide * high * 0.5 * projectionMatrix[1][1] / max(-p.z, 0.05); }`,
-      fragmentShader: `varying vec4 vTint;
+      // A lamp is a core with a soft light round it. That of a turn signal is never
+      // smaller than `wide.y` of the picture, and it covers what is behind it, because
+      // light alone is not seen on a pale car in the sun.
+      vertexShader: `attribute vec2 wide; attribute vec4 tint; varying vec4 vTint; varying vec2 vLamp; uniform float high;
+void main() { vTint = tint; vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; float real = wide.x * high * 0.5 * projectionMatrix[1][1] / max(-p.z, 0.05), least = wide.y * high, size = max(real, least); gl_PointSize = size; vLamp = vec2(max(real * 0.22, least * 0.46) / size, least > 0.0 ? 0.92 : 0.0); }`,
+      fragmentShader: `varying vec4 vTint; varying vec2 vLamp;
 float soft(float a, float b, float x) { return clamp((x - a) / (b - a), 0.0, 1.0); }
-void main() { float d = length(gl_PointCoord - 0.5) * 2.0, a = d < 0.22 ? mix(1.0, 0.75, d / 0.22) : d < 0.5 ? mix(0.75, 0.2, soft(0.22, 0.5, d)) : mix(0.2, 0.0, soft(0.5, 1.0, d)); gl_FragColor = vec4(vTint.rgb, a * vTint.a);
+void main() { float d = length(gl_PointCoord - 0.5) * 2.0, core = vLamp.x, mid = mix(core, 1.0, 0.36), edge = vLamp.y > 0.0 ? 1.0 : 0.75, a = d < core ? mix(1.0, edge, d / core) : d < mid ? mix(edge, 0.2, soft(core, mid, d)) : mix(0.2, 0.0, soft(mid, 1.0, d)); gl_FragColor = vec4(mix(vTint.rgb, vec3(1.0, 0.72, 0.3), vLamp.y * 0.6 * soft(core, 0.0, d)), 1.0);
 #include <colorspace_fragment>
-}`,
-      blending: THREE.AdditiveBlending,
+gl_FragColor = vec4(gl_FragColor.rgb, vLamp.y) * a * vTint.a; }`,
+      // The colour is already multiplied by its strength, so that a lamp can cover or only add light.
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
       transparent: true,
       depthWrite: false,
     });
@@ -102,7 +114,7 @@ void main() { float d = length(gl_PointCoord - 0.5) * 2.0, a = d < 0.22 ? mix(1.
   put(x: number, y: number, z: number, wide: number, colour: typeof amber, strength: number): void {
     if (this.count >= this.most) return;
     this.at.setXYZ(this.count, x, y, z);
-    this.wide.setX(this.count, wide);
+    this.wide.setXY(this.count, wide, colour === amber ? wide * leastSignal : 0);
     this.tint.setXYZW(this.count, ...colour, strength);
     this.count += 1;
   }
@@ -266,7 +278,13 @@ export class Actors {
       object.rotation.set(0, 0, pose.angle);
       const { speed, pull, signal, at } = moment;
       if (figure.cyclist) {
-        figure.cyclist.ride(at, speed < 0.25 ? 1 - speed / 0.25 : 0);
+        figure.cyclist.ride({
+          metres: at,
+          stands: speed < 0.25 ? 1 - speed / 0.25 : 0,
+          signal,
+          // Both hands are back on the handlebars in the bend.
+          out: 1 - smooth(0.4, armBack, at - mover.at),
+        });
         return;
       }
       figure.vehicle?.roll(at, pose.steer);

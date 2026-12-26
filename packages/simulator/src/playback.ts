@@ -170,6 +170,20 @@ export function playMistake(task: RightOfWay, mistake: Duty): Playback | undefin
   return best?.play;
 }
 
+/**
+ * Everyone at the line before anyone has driven. Whoever turns signals already
+ * there, in good time before the turn (trafikförordningen 3 kap. 65 §).
+ */
+export function momentsAtTheLine(task: RightOfWay): Moment[] {
+  return task.waiting.map(({ at, user }) => ({
+    at,
+    speed: 0,
+    pull: 0,
+    signal: turnOf(user),
+    gone: false,
+  }));
+}
+
 /** Where everyone is so many seconds into a playback, also between two moments that are written down. */
 export function momentsAt({ frames }: Playback, seconds: number): Moment[] {
   const place = Math.min(Math.max(seconds, 0) * perSecond, frames.length - 1);

@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest';
 import {
   RightOfWay,
   momentsAt,
+  momentsAtTheLine,
   ordersOf,
   playMistake,
   playOrder,
   poseOf,
   showsWhy,
+  turnOf,
   wayStart,
   type Mover,
   type Playback,
@@ -99,6 +101,35 @@ describe('TC-APP-287 playback of an order (SWR-APP-362, SWR-APP-363, SWR-APP-366
     const { frames } = playOrder(task, task.order ?? []);
     expect(frames[0]?.map(({ signal }) => signal)).toEqual(['left', 'right']);
     expect(frames.at(-1)?.map(({ signal }) => signal)).toEqual(['straight', 'straight']);
+  });
+});
+
+describe('TC-APP-303 turn signals (SWR-APP-386)', () => {
+  const ways = { left: 'west', right: 'east', straight: 'north' } as const;
+
+  it.each(examples)('shows at the line of %s where everyone goes', (_, scene) => {
+    const task = new RightOfWay(scene);
+    const waiting = momentsAtTheLine(task);
+    expect(waiting.map(({ signal }) => signal)).toEqual(scene.roadUsers.map(turnOf));
+    // They stand where the drive begins, so nothing jumps when Kör is pressed.
+    expect(waiting).toEqual(playOrder(task, task.order ?? []).frames[0]);
+  });
+
+  it.each(['left', 'right', 'straight'] as const)('goes %s with that signal', (turn) => {
+    const task = new RightOfWay({
+      place: { signs: {}, turned: 0 },
+      roadUsers: [
+        { id: 'you', kind: 'car', from: 'south', to: ways[turn] },
+        { id: 'taxi', kind: 'taxi', from: 'north', to: 'south' },
+      ],
+    });
+    const signals = playOrder(task, task.order ?? []).frames.map(([you]) => you?.signal);
+    expect(momentsAtTheLine(task)[0]?.signal).toBe(turn);
+    expect(signals[0]).toBe(turn);
+    // It goes off once, when the turn is done.
+    expect(signals.filter((signal, index) => signal !== signals[index - 1])).toEqual(
+      turn === 'straight' ? ['straight'] : [turn, 'straight'],
+    );
   });
 });
 

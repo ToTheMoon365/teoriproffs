@@ -1,5 +1,6 @@
 // The cyclist, whose legs follow the pedals and who puts a foot down when the
-// bicycle stands.
+// bicycle stands. A bicycle has no turn signals, so an arm shows the way.
+import type { Turn } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import type { BikeMeta, BodyMeta, Model } from './models';
@@ -90,7 +91,10 @@ function person(model: Model<BodyMeta>): { object: THREE.Group; pose: (to: Postu
   const piled = (name: string): Pile => {
     const pile = new Pile();
     for (const part of model.parts) {
-      if (part.piece === name) pile.add(part.geometry, lookOf(part.material));
+      if (part.piece !== name) continue;
+      // The arm that shows the way has to be seen from far away.
+      const bright = name === 'fore' && part.material === 'jacket';
+      pile.add(part.geometry, lookOf(bright ? 'vest' : part.material));
     }
     return pile;
   };
@@ -166,10 +170,21 @@ function spokes(): THREE.Texture {
   return texture;
 }
 
+/** How a cyclist is at one moment. */
+interface Riding {
+  /** How far the bicycle has come, in metres. */
+  readonly metres: number;
+  /** How much it stands: 1 is still, with a foot on the ground. */
+  readonly stands: number;
+  /** Where an arm points, and how far out it is, from 0 to 1. */
+  readonly signal: Turn;
+  readonly out: number;
+}
+
 export interface Cyclist {
   readonly object: THREE.Group;
-  /** Sets the wheels, the pedals and the legs from how far the bicycle has come, and how much it stands: 1 is still, with a foot on the ground. */
-  readonly ride: (metres: number, stands: number) => void;
+  /** Sets the wheels, the pedals, the legs and the arms. */
+  readonly ride: (now: Riding) => void;
 }
 
 export function cyclist(bike: Model<BikeMeta>, rider: Model<BodyMeta>): Cyclist {
@@ -211,11 +226,14 @@ export function cyclist(bike: Model<BikeMeta>, rider: Model<BodyMeta>): Cyclist 
     lean: 0.36,
     feet: [V(), V()] as const,
     pitch: [0.05, 0.05] as [number, number],
-    hands: [V(0.225, 0.268, 1.082), V(0.225, -0.268, 1.082)] as const,
+    hands: [V(), V()] as const,
   };
+  /** Where a hand is on the handlebars, and where it is when that arm shows the way: first the left one. */
+  const holds = [V(0.225, 0.268, 1.082), V(0.225, -0.268, 1.082)] as const;
+  const shows = [V(-0.02, 0.86, 1.52), V(-0.02, -0.86, 1.52)] as const;
   const ground = V(-0.02, -0.3, 0.075);
   const place = new THREE.Matrix4();
-  const ride = (metres: number, stands: number): void => {
+  const ride = ({ metres, stands, signal, out }: Riding): void => {
     const spin = metres / 0.364;
     axles.forEach(([x], index) => {
       place.makeRotationY(spin).setPosition(x, 0, hubs);
@@ -237,8 +255,11 @@ export function cyclist(bike: Model<BikeMeta>, rider: Model<BodyMeta>): Cyclist 
     leans.rotation.x = stands * 0.07;
     const bob = Math.sin(angle * 2) * 0.004 * (1 - stands);
     posture.hips.set(-0.265 + stands * 0.03, 0, 1.075 + bob - stands * 0.02);
+    (['left', 'right'] as const).forEach((side, index) => {
+      posture.hands[index]!.lerpVectors(holds[index]!, shows[index]!, signal === side ? out : 0);
+    });
     body.pose(posture);
   };
-  ride(0, 1);
+  ride({ metres: 0, stands: 1, signal: 'straight', out: 0 });
   return { object, ride };
 }

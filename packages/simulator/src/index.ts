@@ -5,6 +5,7 @@ export { edgesOf } from './edges.ts';
 export { clamp, mix, smooth, type Point, type Shape } from './geometry.ts';
 export {
   momentsAt,
+  momentsAtTheLine,
   playMistake,
   playOrder,
   showsWhy,

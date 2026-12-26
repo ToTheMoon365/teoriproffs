@@ -7,6 +7,7 @@ import {
   crossingOf,
   learner,
   momentsAt,
+  momentsAtTheLine,
   playMistake,
   playOrder,
   wayStart,
@@ -81,9 +82,6 @@ export interface StageEvents {
 
 /** The most that the head turns to each side: 90 degrees (SWR-APP-355). */
 const headMost = Math.PI / 2;
-
-const standing = (task: RightOfWay): Moment[] =>
-  task.waiting.map(({ at }) => ({ at, speed: 0, pull: 0, signal: 'straight', gone: false }));
 
 /** Whether everyone stands at the line. A still picture of the right order shows where they have come instead. */
 const atTheLine = ({ phase, still }: StageProps): boolean =>
@@ -309,7 +307,7 @@ export class Stage {
     this.actors.cast(task.waiting);
     this.byId.clear();
     for (const actor of this.actors.list) this.byId.set(actor.mover.id, actor);
-    this.now = standing(task);
+    this.now = momentsAtTheLine(task);
     // The app may be in the middle of an answer, when the phone had lost the scene.
     this.enter(props);
     this.turn = 0;
@@ -431,7 +429,7 @@ export class Stage {
     const { phase } = props;
     if (atTheLine(props)) {
       const back = this.now.some(({ at }, index) => at !== task.waiting[index]!.at);
-      if (back) this.now = standing(task);
+      if (back) this.now = momentsAtTheLine(task);
       return back;
     }
     const { play } = this.driveOf(props.order);

@@ -3,7 +3,7 @@ id: UXS-001
 title: UX Specification
 type: specification
 status: draft
-version: 0.73
+version: 0.74
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -833,6 +833,7 @@ Each screen lists what it is for, what it shows, what the learner can do, its st
   - a white sheet at the bottom with the question, two short rows and the buttons. Which one of the round it is stands beside the title, "2 av 5", or "En gång till" when a missed rule has come back.
 - **Vem kör först?** The learner taps the road users in the order that they may drive.
   - A white label stands over each road user, with the official sign of the road that it comes from and the place of its number beside it. The place is an empty ring until the number comes, and "Du" for the learner. On a road without a sign the ring or "Du" stands alone (D-214). One row says what to go by, such as "Inga skyltar, och alla ska rakt fram.", and it never names the rule. Who the picture does not show has a name and the sign at its edge, on the side where they are. A tap there gives the number too, and from the seat the head turns there for a moment. From the seat, the learner's own label stands on the wheel (SYS-275).
+  - Whoever turns shows it from the question on, as on the road (D-216). The turn signals blink until the turn is done, and are large enough to see from above in the sun. A cyclist holds out the arm until the bicycle rolls.
   - A tap on a number takes it back. "Kör" is grey until everyone has one.
   - After a mistake everyone drives as the learner said, and the scene stops just before two would touch. A red ring shows where, a blue way belongs to the one who drives first with two words over them, such as "Från höger", "Mötande" or "Huvudled", and a yellow line shows where the other one waits, "Här väntar du". When the signs decide it, each one's sign stands beside its words. "Se rätt ordning" plays it right, with the numbers in green and without the signs, and then one reason for each road user stands under "Rätt ordning".
   - After a right answer the same reasons stand under "Rätt". When two may drive at the same time, a row says so.
@@ -852,7 +853,7 @@ Each screen lists what it is for, what it shows, what the learner can do, its st
 - **Actions:** the close button and the phone's Back lead to the end of the round when something is answered, and otherwise back to where the situation opened.
 - **States:** each kind before and after the answer, right and wrong; each view; the light and the weather; the lines of a place that is not built yet; the list. With a screen reader or less motion, the phone gives the list by itself: the same sheet with a row for each road user or action, and the scene as a still picture (SYS-193, SYS-194). A phone that cannot draw the scene gets the list too, over the lines of the roads, and the speaker stands alone at the top, because no other button would change anything (D-215). "Se igen" is there only when something moves. A scene that the phone takes back, as it may while the learner is in another app, is built again over the same lines, with the answer as it was.
 - **Design:** `s36-order.jpg`, `s36-drive.jpg`, `s36-stop.jpg`, `s36-round.jpg` and `s36-calm.jpg` in [mockups/13-simulator](mockups/13-simulator/README.md), which the PO approved on 2026-12-26 (D-213).
-- **Requirements:** SYS-180 to SYS-188, SYS-193 to SYS-195, SYS-236 to SYS-244, SYS-254 to SYS-259, SYS-262 to SYS-273 and SYS-275. SWR-APP-350 to SWR-APP-379 and SWR-APP-381 to SWR-APP-385 for "Vem kör först?". Those of the other kinds come with their code (WP-103, WP-104, WP-170).
+- **Requirements:** SYS-180 to SYS-188, SYS-193 to SYS-195, SYS-236 to SYS-244, SYS-254 to SYS-259, SYS-262 to SYS-273 and SYS-275. SWR-APP-350 to SWR-APP-379 and SWR-APP-381 to SWR-APP-387 for "Vem kör först?". Those of the other kinds come with their code (WP-103, WP-104, WP-170).
 
 ### S39 Teorikunskap
 
@@ -1228,3 +1229,4 @@ Practical notes:
 | 0.71 | 2026-12-26 | D-213: the PO approved the design of the situations of the simulator. Section 7 describes S36 with its three kinds, the round, the scene that explains and the list, and S44 after a round of the simulator (WP-102). |
 | 0.72 | 2026-12-26 | D-214: in "Vem kör först?" of S36 a label over each road user has the sign of its road and the place of its number (WP-102). |
 | 0.73 | 2026-12-26 | WP-102: "Vem kör först?" of S36 is in the app, and the door Simulator on Home leads to it. Section 7 says what waits for later work packages, section 10 has the components C68 to C73, and the settings of a tester say how the simulator runs on the phone. D-215: a phone that cannot draw the scene gets the list, without the buttons that would change nothing, and a scene that the phone takes back is built again. |
+| 0.74 | 2026-12-26 | D-216: in "Vem kör först?" of S36 whoever turns shows it from the question on, with the turn signals or the arm (WP-102). |

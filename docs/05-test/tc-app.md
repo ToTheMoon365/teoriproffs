@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.99
+version: 1.100
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 302 test cases: 45 unit, 140 component, 9 integration, 95 system, 6 review, 7 analysis.
+This file has 303 test cases: 46 unit, 140 component, 9 integration, 95 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -3608,12 +3608,12 @@ status: passed
 
 ### TC-APP-296 Situation on the phone
 
-Install the production build on the reference device, switch to flight mode and open the sample situation. Go through a mistake and a right order from above, from behind and from the seat, turn the head with a finger, and tap the names at the edge. In the middle of an answer, leave the app for others that need much memory, and come back. Expected: the lines of the roads come first and then the scene, with the road users, the signs, the light and the weather of the description. From the seat, everyone can get a number, the view turns to who drives first and follows the finger, and no request is made. After the other apps the scene stands there with the answer as it was, or is built again.
+Install the production build on the reference device, switch to flight mode and open the sample situation. Go through a mistake and a right order from above, from behind and from the seat, turn the head with a finger, and tap the names at the edge. Look from all three views at a situation in which a car and a cyclist turn. In the middle of an answer, leave the app for others that need much memory, and come back. Expected: the lines of the roads come first and then the scene, with the road users, the signs, the light and the weather of the description. From the seat, everyone can get a number, the view turns to who drives first and follows the finger, and no request is made. The turn signals of the car blink from the question until the turn is done, and are easy to see in each view, and the cyclist holds out the arm until the bicycle rolls. After the other apps the scene stands there with the answer as it was, or is built again.
 
 ```test
 id: TC-APP-296
 title: Situation on the phone
-verifies: SWR-APP-350, SWR-APP-351, SWR-APP-355, SWR-APP-356, SWR-APP-359, SWR-APP-364, SWR-APP-375, SWR-APP-381, SYS-180, SYS-236, SYS-243, SYS-244, SYS-254, SYS-255, SYS-256, SYS-275, SYS-276
+verifies: SWR-APP-350, SWR-APP-351, SWR-APP-355, SWR-APP-356, SWR-APP-359, SWR-APP-364, SWR-APP-375, SWR-APP-381, SWR-APP-387, SYS-180, SYS-236, SYS-243, SYS-244, SYS-254, SYS-255, SYS-256, SYS-275, SYS-276
 level: system
 status: approved
 ```
@@ -3687,6 +3687,18 @@ id: TC-APP-302
 title: Next situation
 verifies: SWR-APP-385
 level: component
+status: passed
+```
+
+### TC-APP-303 Turn signals
+
+Look at everyone at the line in each of the nine crossings. Then let a car drive to the left, to the right and straight on. Expected: whoever turns has the signal of that side at the line, and the others have none. Everyone stands where the drive begins. The signal goes off once, when the turn is done.
+
+```test
+id: TC-APP-303
+title: Turn signals
+verifies: SWR-APP-386
+level: unit
 status: passed
 ```
 
@@ -3794,3 +3806,4 @@ status: passed
 | 1.97 | 2026-12-26 | D-214: TC-APP-299 is new, for the signs of the road users, and TC-APP-293 reads them in the list (SWR-APP-379, SWR-APP-370). |
 | 1.98 | 2026-12-26 | WP-102: TC-APP-286 to TC-APP-295, TC-APP-298 and TC-APP-299 are passed, because their automated tests pass. TC-APP-296 and TC-APP-297 are approved and wait for a production build on a phone. TC-APP-293 says what a screen reader gets: the picture as one image with the situation in one sentence, and what the sheet says after the answer. TC-APP-300 is new, for the pace that a tester reads (SWR-APP-380). |
 | 1.99 | 2026-12-26 | WP-102: TC-APP-301 is new, for a scene that the phone takes back (SWR-APP-381 to SWR-APP-383), and TC-APP-302 for the situation that comes next (SWR-APP-385). TC-APP-293 and TC-APP-294 also look at the buttons, and TC-APP-294 at a web view that never answers. TC-APP-296 leaves the app for other apps and comes back. The same was done in the emulator, by taking the graphics from the web view and by ending its process. |
+| 1.100 | 2026-12-26 | WP-102, D-216: TC-APP-303 is new, for the turn signals at the line and in the drive (SWR-APP-386), and passes. TC-APP-296 also looks at a car and a cyclist who turn (SWR-APP-387). The same was looked at in the emulator from all three views, with the ninth situation of the test package. |

@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.101
+version: 1.102
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 385 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172 and SWR-APP-195 are deprecated. Of the 380 in force, 339 are for the pilot, 37 for the launch and 4 for later.
+This file has 387 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172 and SWR-APP-195 are deprecated. Of the 382 in force, 341 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -6569,6 +6569,40 @@ verification: test
 rationale: The learner meets something new at each visit. The rounds of WP-104 choose the situations by what the learner knows, and take its place.
 ```
 
+### SWR-APP-386 Turn signals
+
+While a vehicle of a right-of-way situation waits to turn or turns, the app shall show its turn signal on the side that it turns to.
+
+```req
+id: SWR-APP-386
+title: Turn signals
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-181
+sources: D-216
+verification: test
+rationale: A driver shows the signal in good time before the turn (trafikförordningen 3 kap. 65 §). Without it the learner cannot see where the others go.
+```
+
+### SWR-APP-387 Arm of a cyclist who turns
+
+While a cyclist of a right-of-way situation waits to turn, the app shall show the cyclist with an arm stretched out to the side that the cyclist turns to.
+
+```req
+id: SWR-APP-387
+title: Arm of a cyclist who turns
+type: functional
+status: implemented
+priority: must
+phase: pilot
+parents: SYS-181
+sources: D-216
+verification: test
+rationale: Who has no turn signals shows the turn with the arm (trafikförordningen 3 kap. 65 §). In the bend both hands are on the handlebars.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -6675,3 +6709,4 @@ rationale: The learner meets something new at each visit. The rounds of WP-104 c
 | 1.99 | 2026-12-26 | D-214: SWR-APP-379 shows the sign of everyone's road beside the number, and the list of SWR-APP-370 has the signs too (WP-102). |
 | 1.100 | 2026-12-26 | WP-102: the first kind of traffic situation is built. SWR-APP-352 to SWR-APP-354, SWR-APP-357, SWR-APP-358, SWR-APP-360 to SWR-APP-363, SWR-APP-365 to SWR-APP-372 and SWR-APP-376 to SWR-APP-379 are verified, because TC-APP-286 to TC-APP-295, TC-APP-298 and TC-APP-299 pass. SWR-APP-350, SWR-APP-351, SWR-APP-355, SWR-APP-356, SWR-APP-359, SWR-APP-364, SWR-APP-374 and SWR-APP-375 are implemented and wait for TC-APP-296 and TC-APP-297 on a phone, and SWR-APP-373 is approved until its time is measured there. SWR-APP-380 is new and verified: a tester reads how the simulator runs on the phone. |
 | 1.101 | 2026-12-26 | D-215: SWR-APP-381 to SWR-APP-384 are new, after the scene was taken from the app in the emulator, as a phone does that needs its memory. The app builds it again, says when a device cannot draw it, and shows no button that would change nothing. SWR-APP-385 says with which situation Simulator opens, as the app has done from the start. TC-APP-293, TC-APP-294, TC-APP-301 and TC-APP-302 pass, so they are verified (WP-102). |
+| 1.102 | 2026-12-26 | D-216, as the PO asked in chat after testing on the phone: SWR-APP-386 and SWR-APP-387 are new. Whoever turns shows it from the question on, with the turn signals or the arm. SWR-APP-386 is verified, because TC-APP-303 passes, and SWR-APP-387 is implemented and waits for TC-APP-296 on a phone (WP-102). |
