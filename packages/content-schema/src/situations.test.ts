@@ -1,9 +1,19 @@
+import * as simulator from '@teoriproffs/simulator';
 import { ordersOf, provisionOf, type YieldRule } from '@teoriproffs/simulator';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { crossings } from '../../simulator/test/crossings.ts';
 import { approvedSituation, changed, passedRecords, removed, source } from './fixtures.ts';
 import { formatProblem, validateContent } from './index.ts';
+
+// The engine plays every crossing that the schema allows without a fault, so
+// what the check does with a faulty playback is told to it here.
+vi.mock('@teoriproffs/simulator', { spy: true });
+
+afterEach(() => {
+  vi.mocked(simulator.playOrder).mockReset();
+  vi.mocked(simulator.showsWhy).mockReset();
+});
 
 /** The problems of a content file, as the content build prints them. */
 function problemsOf(input: unknown): string[] {
@@ -154,6 +164,25 @@ describe('traffic situations', () => {
       }
     },
   );
+
+  it('TC-CMS-043 rejects a situation in which two touch in an order that the rules allow', () => {
+    vi.mocked(simulator.playOrder).mockReturnValue({
+      seconds: 3,
+      movers: [],
+      touched: true,
+      frames: [],
+    });
+    expect(problemsOf(approvedSituation())).toEqual([
+      'situation-1: roadUsers: has two who touch in the order taxi, you, truck, which the rules allow (SWR-CMS-071)',
+    ]);
+  });
+
+  it('TC-CMS-043 rejects a situation with a mistake in which nobody comes near anybody', () => {
+    vi.mocked(simulator.showsWhy).mockImplementation((_, { who }) => who !== 'truck');
+    expect(problemsOf(approvedSituation())).toEqual([
+      'situation-1: roadUsers: shows nothing when truck drives before you, because they never come near each other (SWR-CMS-072)',
+    ]);
+  });
 
   it('keeps the rule about the source of the fixture in step with the rules', () => {
     expect(provisionOf.rightHand).toEqual(source);
