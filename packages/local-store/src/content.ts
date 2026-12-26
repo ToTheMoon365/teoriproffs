@@ -1,13 +1,14 @@
 import {
   parseRelease,
   type ContentPackage,
+  type DriveSituation,
   type Lesson,
   type Moment,
   type Provision,
   type Question,
   type Released,
+  type RightOfWaySituation,
   type RoadSign,
-  type Situation,
   type TheorySection,
 } from '@teoriproffs/content-schema';
 
@@ -27,8 +28,10 @@ export type StoredTheorySection = Omit<Released<TheorySection>, FlowField>;
 export type StoredMoment = Omit<Released<Moment>, FlowField>;
 /** The lesson of a moment with its check, as the app shows it. */
 export type StoredLesson = Omit<Released<Lesson>, FlowField>;
-/** A traffic situation, as the app shows it. */
-export type StoredSituation = Omit<Released<Situation>, FlowField>;
+/** A traffic situation, as the app shows it: a question of who drives first, or a drive. */
+export type StoredOrder = Omit<Released<RightOfWaySituation>, FlowField>;
+export type StoredDrive = Omit<Released<DriveSituation>, FlowField>;
+export type StoredSituation = StoredOrder | StoredDrive;
 
 /** The content release of a package that the device holds. */
 export interface InstalledRelease {

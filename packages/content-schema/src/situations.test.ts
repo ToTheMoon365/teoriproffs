@@ -1,8 +1,15 @@
 import * as simulator from '@teoriproffs/simulator';
-import { ordersOf, provisionOf, type YieldRule } from '@teoriproffs/simulator';
+import {
+  isRoundabout,
+  ordersOf,
+  provisionOf,
+  provisionOfRemark,
+  type YieldRule,
+} from '@teoriproffs/simulator';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { crossings } from '../../simulator/test/crossings.ts';
+import { roundabouts } from '../../simulator/test/roundabouts.ts';
 import { approvedSituation, changed, passedRecords, removed, source } from './fixtures.ts';
 import { formatProblem, validateContent } from './index.ts';
 
@@ -169,8 +176,8 @@ describe('traffic situations', () => {
     ]);
   });
 
-  it.each(Object.entries(crossings))(
-    'TC-CMS-043 plays and accepts a crossing: %s',
+  it.each(Object.entries({ ...crossings, ...roundabouts }))(
+    'TC-CMS-043 plays and accepts a crossing or a roundabout: %s',
     (_, example) => {
       const { place, roadUsers, duties, right } = example;
       const rules = [...new Set(duties.map(({ by }) => by))];
@@ -218,6 +225,90 @@ describe('traffic situations', () => {
     expect(problemsOf(approvedSituation())).toEqual([
       'situation-1: roadUsers: with truck and bus in it, shows nothing when bus drives before you, because they never come near each other (SWR-CMS-080)',
       'situation-1: roadUsers: with taxi and bus in it, shows nothing when bus drives before you, because they never come near each other (SWR-CMS-080)',
+    ]);
+  });
+
+  it('TC-CMS-049 tells a crossing from a roundabout, and who is in the roundabout already', () => {
+    const { content } = validateContent(approvedSituation());
+    if (content?.kind !== 'situation') throw new Error('The situation does not match the schema.');
+    expect(isRoundabout(content.place)).toBe(false);
+
+    const scene = {
+      place: { kind: 'roundabout' },
+      roadUsers: [
+        { id: 'you', kind: 'car', from: 'south', to: 'north' },
+        { id: 'taxi', kind: 'taxi', from: 'west', to: 'east', inRing: true },
+      ],
+      order: ['taxi', 'you'],
+    };
+    const ring = situationWith(scene, ['roundabout']);
+    const valid = validateContent(ring);
+    expect(valid.problems).toEqual([]);
+    expect(valid.content).toMatchObject({
+      place: { kind: 'roundabout', turned: 0 },
+      roadUsers: [{ id: 'you' }, { id: 'taxi', inRing: true }],
+    });
+    // One can turn back in a roundabout, and not in a crossing.
+    expect(problemsOf(changed(ring, ['roadUsers', 0, 'to'], 'south'))).toEqual([]);
+
+    expect(problemsOf(changed(ring, ['place', 'signs'], { south: 'B1' }))[0]).toMatch(
+      /^situation-1: place: .*signs.* \(SWR-CMS-067\)$/,
+    );
+    expect(problemsOf(changed(ring, ['place', 'kind'], 'square'))[0]).toMatch(
+      /^situation-1: place\.kind: .* \(SWR-CMS-082\)$/,
+    );
+    expect(problemsOf(changed(approvedSituation(), ['roadUsers', 1, 'inRing'], true))).toEqual([
+      'situation-1: roadUsers[1].inRing: has taxi in a roundabout, but the place is a crossing (SWR-CMS-083)',
+    ]);
+  });
+
+  it('TC-CMS-050 takes a drive with its road out, its traffic and what the teacher cites', () => {
+    const cited = Object.values(provisionOfRemark);
+    const drive = (changes: object = {}, sources = cited): object => {
+      const { order, roadUsers, ...fields } = approvedSituation() as Record<string, unknown>;
+      expect([order, roadUsers]).not.toContain(undefined);
+      return {
+        ...fields,
+        task: 'drive',
+        place: { kind: 'roundabout', turned: 1 },
+        to: 'west',
+        traffic: 'busy',
+        sources,
+        verifications: passedRecords(1, sources),
+        ...changes,
+      };
+    };
+    const { content, problems } = validateContent(drive());
+    expect(problems).toEqual([]);
+    expect(content).toMatchObject({ task: 'drive', to: 'west', traffic: 'busy' });
+
+    expect(problemsOf(removed(drive(), 'to'))).toEqual([
+      'situation-1: to: is required (SWR-CMS-084)',
+    ]);
+    expect(problemsOf(drive({ traffic: 'rush' }))[0]).toMatch(
+      /^situation-1: traffic: .* \(SWR-CMS-084\)$/,
+    );
+    expect(problemsOf(drive({ roadUsers: [] }))[0]).toMatch(/roadUsers.* \(SWR-CMS-067\)$/);
+    expect(problemsOf(drive({ place: { signs: {} } }))[0]).toMatch(
+      /^situation-1: place\.kind: .* \(SWR-CMS-082\)$/,
+    );
+    const { yielding, signals } = provisionOfRemark;
+    expect(problemsOf(drive({}, [yielding, signals]))).toEqual([
+      'situation-1: sources: lacks Trafikförordningen (1998:1276) 3 kap. 16 §, which the teacher names (SWR-CMS-086)',
+    ]);
+  });
+
+  it('TC-CMS-051 rejects two who wait to drive into a roundabout where their ways meet', () => {
+    const scene = {
+      place: { kind: 'roundabout' },
+      roadUsers: [
+        { id: 'you', kind: 'car', from: 'south', to: 'west' },
+        { id: 'taxi', kind: 'taxi', from: 'east', to: 'south' },
+      ],
+      order: ['you', 'taxi'],
+    };
+    expect(problemsOf(situationWith(scene, ['roundabout']))).toEqual([
+      'situation-1: roadUsers: has you and taxi wait to drive into the roundabout where their ways meet, and no provision says who begins then (SWR-CMS-085)',
     ]);
   });
 

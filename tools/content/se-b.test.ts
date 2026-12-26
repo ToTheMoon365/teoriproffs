@@ -220,17 +220,18 @@ describe('the traffic situations that wait for their check (WP-127, WP-106)', ()
     expect(situations.filter(({ id }) => own.has(id))).toEqual([]);
   });
 
-  it('fill each exercise of the crossings, numbered from 1 and named after it', () => {
-    const [crossings, ...others] = content?.definition.simulatorPlaces ?? [];
-    const numbers = crossings?.exercises.map(({ id }) =>
-      situations
-        .filter(({ exercise }) => exercise === id)
-        .map(({ number }) => number)
-        .sort((one, other) => one - other),
+  it('fill each exercise of the crossings and the roundabouts, numbered from 1 and named after it', () => {
+    const places = content?.definition.simulatorPlaces ?? [];
+    const numbers = places.map(({ exercises }) =>
+      exercises.map(({ id }) =>
+        situations
+          .filter(({ exercise }) => exercise === id)
+          .map(({ number }) => number)
+          .sort((one, other) => one - other),
+      ),
     );
     const oneTo = (count: number): number[] => Array.from({ length: count }, (_, i) => i + 1);
-    expect(numbers).toEqual([9, 8, 5, 6, 8, 5].map(oneTo));
-    expect(others.flatMap(({ exercises }) => exercises)).toEqual([]);
+    expect(numbers).toEqual([[9, 8, 5, 6, 8, 5].map(oneTo), [oneTo(10)], [], [], [], [], []]);
     const misnamed = situations.filter(
       ({ id, exercise, number }) => id !== `se-b-situation-${exercise}-${String(number)}`,
     );

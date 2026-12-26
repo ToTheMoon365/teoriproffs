@@ -1,0 +1,25 @@
+kind: situation
+id: se-b-situation-one-lane-7
+package: se-b
+version: 1
+state: draft
+exercise: one-lane
+number: 7
+knowledgePoint: roundabout-entry
+task: order
+summary:
+  sv: 'Du är i rondellen, och någon ska köra in.'
+place:
+  kind: roundabout
+  turned: 0
+roadUsers:
+  - { id: you, kind: car, from: south, to: west, inRing: true }
+  - { id: truck, kind: truck, from: east, to: south }
+order: [you, truck]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 22 §
+origin:
+  work: original
+  ai: true

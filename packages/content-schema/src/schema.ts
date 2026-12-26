@@ -1,4 +1,11 @@
-import { lights, prioritySigns, roadUserKinds, roads, weathers } from '@teoriproffs/simulator';
+import {
+  lights,
+  prioritySigns,
+  roadUserKinds,
+  roads,
+  traffics,
+  weathers,
+} from '@teoriproffs/simulator';
 import { z } from 'zod';
 
 import { contentLanguages, type ContentLanguage } from './languages.ts';
@@ -267,21 +274,33 @@ export const lessonSchema = z.strictObject({
 
 // Traffic situations.
 
-/** A road user of a situation, who comes to the crossing on one road and leaves it by another. */
+/** How many quarters the houses and gardens round a place are turned, so that the same one looks like another. */
+const turned = count.min(0).max(3).default(0);
+
+/** A crossing. A place whose kind is left out is one (SWR-CMS-082). */
+const crossingSchema = z.strictObject({
+  kind: z.literal('crossing').optional(),
+  /** The sign at the crossing on each road that has one, by its code. */
+  signs: z.partialRecord(z.enum(roads), z.enum(prioritySigns)).default({}),
+  turned,
+});
+
+/** A roundabout with one lane where four roads meet. All of them have the same signs. */
+const roundaboutSchema = z.strictObject({ kind: z.literal('roundabout'), turned });
+
+/** A road user of a situation, who comes to the place on one road and leaves it by another. */
 const roadUserSchema = z.strictObject({
   /** The learner's own car has the ID you. */
   id: slug,
   kind: z.enum(roadUserKinds),
   from: z.enum(roads),
   to: z.enum(roads),
+  /** Whether it is in the roundabout already, just before the road ahead of its own (SWR-CMS-083). */
+  inRing: z.boolean().optional(),
 });
 
-/**
- * A traffic situation of the simulator (SWR-CMS-067): a scene as a
- * description, which the app draws in 3D (ADR-013), and what the learner does
- * in it. The content checks play each one with the same rules as the app.
- */
-export const situationSchema = z.strictObject({
+/** What every traffic situation has, whatever the learner does in it. */
+const situationFields = {
   kind: z.literal('situation'),
   ...itemFields,
   /** The ID of the exercise of one of the package's places that the situation belongs to (SWR-CMS-077), such as a left turn. */
@@ -290,26 +309,46 @@ export const situationSchema = z.strictObject({
   number: place,
   /** The knowledge point that the situation trains. It belongs to a moment, as that of a question does. */
   knowledgePoint: slug,
-  /** What the learner does. In `order` the learner says who drives first, and who after that. */
-  task: z.literal('order'),
   /**
    * The scene in one sentence, for example Somebody comes from the right. It
    * names a cyclist, but never a taxi, a bus or a truck, because the situation
    * can come back with other vehicles in it (SWR-CMS-080).
    */
   summary: localizedTextSchema,
-  place: z.strictObject({
-    /** The sign at the crossing on each road that has one, by its code. */
-    signs: z.partialRecord(z.enum(roads), z.enum(prioritySigns)).default({}),
-    /** How many quarters the houses and gardens are turned, so that the same crossing looks like another one. */
-    turned: count.min(0).max(3).default(0),
-  }),
   light: z.enum(lights).default('day'),
   weather: z.enum(weathers).default('dry'),
+};
+
+/** The learner says who drives first, and who after that. */
+const rightOfWaySituationSchema = z.strictObject({
+  ...situationFields,
+  task: z.literal('order'),
+  place: z.discriminatedUnion('kind', [crossingSchema, roundaboutSchema]),
   roadUsers: z.array(roadUserSchema).min(2, { error: 'needs at least two road users' }),
   /** An order in which the road users may drive, by their IDs (SWR-CMS-068). */
   order: z.array(slug),
 });
+
+/** The learner drives, with a teacher in the seat beside (SWR-CMS-084). */
+const driveSituationSchema = z.strictObject({
+  ...situationFields,
+  task: z.literal('drive'),
+  place: roundaboutSchema,
+  /** The road out that the teacher asks for. The learner comes from the south, so south is to turn back. */
+  to: z.enum(roads),
+  /** The kind of traffic. Its vehicles differ from drive to drive, so they have no place here. */
+  traffic: z.enum(traffics),
+});
+
+/**
+ * A traffic situation of the simulator (SWR-CMS-067): a scene as a
+ * description, which the app draws in 3D (ADR-013), and what the learner does
+ * in it. The content checks play each question with the same rules as the app.
+ */
+export const situationSchema = z.discriminatedUnion('task', [
+  rightOfWaySituationSchema,
+  driveSituationSchema,
+]);
 
 /** A goal of a course plan with the chapter and the section that it comes from (SWR-CMS-056). */
 const coursePlanGoalSchema = z.strictObject({
@@ -524,6 +563,8 @@ export type Lesson = z.output<typeof lessonSchema>;
 export type LessonBlock = z.output<typeof lessonBlockSchema>;
 export type CheckQuestion = z.output<typeof checkQuestionSchema>;
 export type Situation = z.output<typeof situationSchema>;
+export type RightOfWaySituation = Extract<Situation, { task: 'order' }>;
+export type DriveSituation = Extract<Situation, { task: 'drive' }>;
 export type CoursePlan = z.output<typeof coursePlanSchema>;
 export type CoursePlanGoal = z.output<typeof coursePlanGoalSchema>;
 export type ExamFormat = z.output<typeof examFormatSchema>;

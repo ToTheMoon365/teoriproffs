@@ -4,7 +4,7 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { RightOfWay, type Scene } from '@teoriproffs/simulator';
+import { RightOfWay, isRoundabout, type Scene } from '@teoriproffs/simulator';
 import { loadTestPackage } from '@teoriproffs/test-package';
 
 import { Page } from './chrome.ts';
@@ -23,13 +23,15 @@ export interface Situation {
   readonly wrong: readonly string[];
 }
 
-/** The nine situations of the test package, or those with these numbers. */
+/** The nine crossings of the test package, or those with these numbers. */
 export function situations(numbers?: readonly number[]): Situation[] {
   return loadTestPackage()
-    .situations.map(({ place, light, weather, roadUsers }, index) => {
+    .situations.flatMap((situation, index): Situation[] => {
+      if (situation.task !== 'order' || isRoundabout(situation.place)) return [];
+      const { place, light, weather, roadUsers } = situation;
       const scene: Scene = { place, light, weather, roadUsers };
       const right = new RightOfWay(scene).order ?? [];
-      return { number: index + 1, scene, right, wrong: right.toReversed() };
+      return [{ number: index + 1, scene, right, wrong: right.toReversed() }];
     })
     .filter(({ number }) => numbers === undefined || numbers.includes(number));
 }

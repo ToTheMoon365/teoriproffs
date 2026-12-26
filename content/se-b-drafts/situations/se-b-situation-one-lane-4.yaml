@@ -1,0 +1,32 @@
+kind: situation
+id: se-b-situation-one-lane-4
+package: se-b
+version: 1
+state: draft
+exercise: one-lane
+number: 4
+knowledgePoint: indicating-in-roundabouts
+task: drive
+summary:
+  sv: 'Du ska vända i rondellen.'
+place:
+  kind: roundabout
+  turned: 3
+to: south
+traffic: busy
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 13 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 22 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+origin:
+  work: original
+  ai: true

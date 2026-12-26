@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import type { ContentRelease } from '@teoriproffs/content-schema';
+import { isRoundabout } from '@teoriproffs/simulator';
 
 import { readDevelopmentRelease } from '../content/development.ts';
 import { previewReleaseFile } from '../content/preview.ts';
@@ -20,19 +21,26 @@ const mapFile = path.join(learner, 'src/simulator/situationPictures.ts');
 /** What each picture shows: the ID of its situation with the print of the scene that it was taken of. */
 const takenFile = path.join(import.meta.dirname, 'taken.json');
 
-export type Pictured = Pick<ContentRelease['situations'][number], 'id' | 'place' | 'roadUsers'>;
+export type Pictured = ContentRelease['situations'][number];
 
-/** Every situation of car B, also those that still wait for their check (preview.ts). */
+/**
+ * Every situation of car B that the world can draw, also those that still wait
+ * for their check (preview.ts). The roundabouts wait for WP-183, and the app
+ * shows the lines of their place meanwhile.
+ */
 export function situationsOfCarB(): readonly Pictured[] {
-  return readDevelopmentRelease(previewReleaseFile)?.situations ?? [];
+  const all = readDevelopmentRelease(previewReleaseFile)?.situations ?? [];
+  return all.filter(({ place }) => !isRoundabout(place));
 }
 
 /** A short print of what one sees in a situation, which changes when the place or somebody in it does. */
-export function printOf({ place, roadUsers }: Pictured): string {
-  return createHash('sha256')
-    .update(JSON.stringify([place, roadUsers]))
-    .digest('hex')
-    .slice(0, 12);
+export function printOf(situation: Pictured): string {
+  const { place } = situation;
+  const shows =
+    situation.task === 'order'
+      ? [place, situation.roadUsers]
+      : [place, situation.to, situation.traffic];
+  return createHash('sha256').update(JSON.stringify(shows)).digest('hex').slice(0, 12);
 }
 
 export const fileOf = (id: string): string => path.join(picturesFolder, `${id}.webp`);

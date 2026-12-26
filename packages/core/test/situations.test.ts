@@ -9,6 +9,7 @@ import {
   situationCounts,
   situationRecords,
   situationRoundSize,
+  teacherHelp,
   type PracticeSituation,
   type SituationAnswer,
 } from '../src/index.ts';
@@ -229,5 +230,33 @@ describe('the order and the free situations of the package (SWR-CMS-077, SWR-APP
   it('opens the first situation of each place that has any', () => {
     expect(idsOf(freeSituations(places, situations))).toEqual(['signs-1', 'right-1']);
     expect(freeSituations(places, [])).toEqual([]);
+  });
+});
+
+describe('TC-APP-323 help that fades (SWR-APP-432, SYS-269)', () => {
+  const drive = (index: number, right: boolean, ...given: readonly string[]) => ({
+    right,
+    given,
+    answeredAt: start + index,
+  });
+  const drives = [
+    drive(0, true),
+    drive(1, true),
+    drive(2, false, 'yielding:braked'),
+    drive(3, true, 'signals:late'),
+  ];
+
+  it('starts with the most, and follows the last drives', () => {
+    const helps = [0, 1, 2, 3, 4].map((count) => teacherHelp(drives.slice(0, count)));
+    expect(helps).toEqual([2, 1, 0, 1, 1]);
+    // In the order in which the learner drove, and not in the order of the list.
+    expect(teacherHelp([...drives].reverse())).toBe(1);
+  });
+
+  it('never goes under the least or over the most', () => {
+    const good = [0, 1, 2, 3, 4].map((index) => drive(index, true));
+    expect(teacherHelp(good)).toBe(0);
+    expect(teacherHelp([...good, drive(5, false, 'flow:stood')])).toBe(1);
+    expect(teacherHelp([drive(0, false, 'flow:stood'), drive(1, false, 'flow:stood')])).toBe(2);
   });
 });

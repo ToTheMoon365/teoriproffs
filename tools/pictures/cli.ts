@@ -8,6 +8,8 @@ import path from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
+import { isRoundabout } from '@teoriproffs/simulator';
+
 import pictureFrame from '../../apps/learner/src/simulator/pictureFrame.json' with { type: 'json' };
 import { World, type Situation } from '../world/world.ts';
 
@@ -72,12 +74,14 @@ async function cut(world: World, screen: string): Promise<Buffer> {
 }
 
 /** The situation in daylight and dry weather, whatever the learner chooses in the app. */
-const asSituation = ({ place, roadUsers }: Pictured): Situation => ({
-  number: 0,
-  scene: { place, roadUsers, light: 'day', weather: 'dry' },
-  right: [],
-  wrong: [],
-});
+function asSituation(situation: Pictured): Situation {
+  const { place } = situation;
+  if (situation.task === 'drive' || isRoundabout(place)) {
+    throw new Error(`The world cannot draw ${situation.id} yet (WP-183).`);
+  }
+  const scene = { place, roadUsers: situation.roadUsers, light: 'day', weather: 'dry' } as const;
+  return { number: 0, scene, right: [], wrong: [] };
+}
 
 /** Takes the pictures in a world of their own, and gives the errors of its page. */
 async function take(situations: readonly Pictured[]): Promise<readonly string[]> {

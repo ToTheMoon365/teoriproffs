@@ -30,10 +30,11 @@ import { formatSourceReference } from './sources.ts';
  * of the package (WP-085), format 4 its moments (WP-124), format 5 the
  * lessons of the moments with their checks (WP-129), format 6 the signs that
  * are easily confused, and the description and the moment of each road sign
- * category (WP-154), format 7 the traffic situations (WP-102), and format 8
- * the places of the simulator with their exercises (WP-127).
+ * category (WP-154), format 7 the traffic situations (WP-102), format 8 the
+ * places of the simulator with their exercises (WP-127), and format 9 the
+ * roundabouts and the drives (WP-103).
  */
-export const releaseFormat = 8;
+export const releaseFormat = 9;
 
 /** An item version in a release, with the time from which it is published (SWR-CMS-028). */
 export type Released<Item> = Item & { publishedAt: string };
@@ -50,6 +51,12 @@ const publishedVersionSchema = z.strictObject({
 
 /** One item version that a release of the package has published. */
 export type PublishedVersion = z.output<typeof publishedVersionSchema>;
+
+const [releasedOrder, releasedDrive] = situationSchema.options;
+const releasedSituationSchema = z.discriminatedUnion('task', [
+  releasedOrder.extend(publishedAt),
+  releasedDrive.extend(publishedAt),
+]);
 
 /** A content release of one package. The app installs it, and the release archive keeps it. */
 export const releaseSchema = z.strictObject({
@@ -68,7 +75,7 @@ export const releaseSchema = z.strictObject({
   /** The lessons of the moments, each with its check (SWR-CMS-010, SWR-CMS-058). */
   lessons: z.array(lessonSchema.extend(publishedAt)),
   /** The traffic situations of the simulator (SWR-CMS-073). */
-  situations: z.array(situationSchema.extend(publishedAt)),
+  situations: z.array(releasedSituationSchema),
   /** The wording of every provision that the released items cite (SWR-CMS-004). */
   provisions: z.array(provisionSchema),
   /**

@@ -1,24 +1,19 @@
 // The traffic situations of the test package: the nine crossings of the
 // approved design (D-213), each in an exercise of a place, with the light and
 // the weather that the simulator can draw, so that `pnpm world` has all of
-// them. In the app the learner chooses both (D-218). The rules of the road
-// decide their order, so they cite Trafikförordningen with its official
-// wording, and not the fictional statute.
+// them. In the app the learner chooses both (D-218). After them come six in a
+// roundabout: two questions, and a drive for each kind of traffic. The rules of
+// the road decide what is right, so they cite Trafikförordningen with its
+// official wording, and not the fictional statute.
 import type { ContentFileInput } from '@teoriproffs/content-schema';
 
-type Situation = Extract<ContentFileInput, { kind: 'situation' }>;
-type Scene = Pick<
-  Situation,
-  | 'exercise'
-  | 'number'
-  | 'summary'
-  | 'place'
-  | 'light'
-  | 'weather'
-  | 'roadUsers'
-  | 'order'
-  | 'sources'
->;
+type Input = Extract<ContentFileInput, { kind: 'situation' }>;
+type Situation = Extract<Input, { task: 'order' }>;
+type Drive = Extract<Input, { task: 'drive' }>;
+/** The fields that content.ts gives every situation. */
+type Given =
+  'kind' | 'id' | 'package' | 'version' | 'state' | 'knowledgePoint' | 'origin' | 'verifications';
+type Scene = Omit<Situation, Given> | Omit<Drive, Given>;
 type RoadUser = Situation['roadUsers'][number];
 type Road = RoadUser['from'];
 type Sign = 'B1' | 'B2' | 'B4';
@@ -27,11 +22,18 @@ export const trafficStatute = { name: 'Trafikförordningen', number: '1998:1276'
 
 const rightHand = '3 kap. 18 §';
 const stop = '3 kap. 19 §';
+const flow = '3 kap. 16 §';
+const roundabout = '3 kap. 22 §';
+const signals = '3 kap. 65 §';
 const giveWay = '3 kap. 21 §';
 const leftTurn = '3 kap. 24 §';
 
 /** The wording of the provisions that the situations cite, by their section. */
 export const trafficWordings: ReadonlyMap<string, string> = new Map([
+  [
+    flow,
+    'En förare får inte utan giltigt skäl köra med överdrivet låg hastighet, plötsligt bromsa eller på något annat sätt hindra andra förares körning.',
+  ],
   [
     rightHand,
     'När två fordons kurser skär varandra har förare väjningsplikt mot det fordon som närmar sig från höger utom i de fall som avses i 21-23 §§.',
@@ -61,8 +63,20 @@ En förare har dessutom väjningsplikt mot fordon på en körbana när föraren 
 Väjningsplikten enligt första och andra styckena gäller inte cyklande och förare av moped klass II som ska korsa en körbana eller cykelbana på en cykelöverfart.`,
   ],
   [
+    roundabout,
+    'En förare som kör in i en cirkulationsplats har väjningsplikt mot varje fordon som befinner sig i cirkulationen.',
+  ],
+  [
     leftTurn,
     'En förare som skall svänga i en vägkorsning eller skall lämna eller korsa den körbana han eller hon färdas på skall förvissa sig om att det kan ske utan hinder för mötande trafik eller för trafikanterna på den körbana som föraren avser att köra in på.',
+  ],
+  [
+    signals,
+    `När en förare avser att starta från en vägkant eller att vända, svänga, byta körfält eller ändra fordonets placering i sidled på något annat inte oväsentligt sätt skall föraren ge tecken med körriktningsvisaren för att visa sin avsikt. Om fordonet inte har körriktningsvisare, skall föraren i stället visa sin avsikt genom att sträcka ut armen.
+
+En förare som avser att stanna eller hastigt minska farten skall ge tecken med stopplyktan för att visa sin avsikt. Om fordonet inte har någon stopplykta skall föraren i stället visa sin avsikt genom att höja armen.
+
+Tecken skall ges i god tid innan den avsedda manövern genomförs och vara väl synligt och otvetydigt. Teckengivningen skall upphöra så snart manövern är avslutad.`,
   ],
 ]);
 
@@ -74,7 +88,7 @@ const other = (kind: 'taxi' | 'bus' | 'truck' | 'bike', from: Road, to: Road): R
   to,
 });
 /** The signs of a crossing in which the road of the learner and the road across it have one each. */
-const signs = (own: Sign, across: Sign): Situation['place']['signs'] => ({
+const signs = (own: Sign, across: Sign): Record<Road, Sign> => ({
   south: own,
   east: across,
   north: own,
@@ -87,13 +101,35 @@ const cites = (...sections: string[]): Scene['sources'] =>
 export const exerciseId = (place: number, exercise: number): string =>
   `test-exercise-${String(place)}-${String(exercise)}`;
 
+/** A situation in a roundabout. Its sentence only says which one it is, because the app says the rest. */
+const inRoundabout = (number: number) => ({
+  exercise: exerciseId(3, 1),
+  number,
+  summary: {
+    sv: `Testrondell ${String(number)}.`,
+    en: `Test roundabout ${String(number)}.`,
+    ar: `دوار الاختبار ${String(number)}.`,
+    so: `Wareegga tijaabada ${String(number)}.`,
+  },
+  place: { kind: 'roundabout' as const, turned: number % 4 },
+});
+/** A drive through a roundabout, with the provisions that the teacher names. */
+const drive = (number: number, to: Road, traffic: Drive['traffic']): Omit<Drive, Given> => ({
+  task: 'drive',
+  ...inRoundabout(number),
+  to,
+  traffic,
+  sources: cites(flow, roundabout, signals),
+});
+
 /**
- * The nine scenes. Exercise 1 of place 1 has the right-hand rule, exercise 2 the
- * give-way sign, exercise 3 the stop sign and exercise 4 the main road, and
+ * The nine crossings. Exercise 1 of place 1 has the right-hand rule, exercise 2
+ * the give-way sign, exercise 3 the stop sign and exercise 4 the main road, and
  * exercise 1 of place 2 has a turn to the left.
  */
-export const trafficScenes: readonly Scene[] = [
+export const crossingScenes: readonly Scene[] = [
   {
+    task: 'order',
     exercise: exerciseId(1, 1),
     number: 1,
     summary: {
@@ -108,6 +144,7 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(rightHand),
   },
   {
+    task: 'order',
     exercise: exerciseId(1, 1),
     number: 2,
     summary: {
@@ -122,6 +159,7 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(rightHand),
   },
   {
+    task: 'order',
     exercise: exerciseId(1, 2),
     number: 1,
     summary: {
@@ -137,6 +175,7 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(giveWay),
   },
   {
+    task: 'order',
     exercise: exerciseId(2, 1),
     number: 1,
     summary: {
@@ -152,6 +191,7 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(rightHand, leftTurn),
   },
   {
+    task: 'order',
     exercise: exerciseId(1, 1),
     number: 3,
     summary: {
@@ -166,6 +206,7 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(rightHand),
   },
   {
+    task: 'order',
     exercise: exerciseId(1, 4),
     number: 1,
     summary: {
@@ -181,6 +222,7 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(stop, leftTurn),
   },
   {
+    task: 'order',
     exercise: exerciseId(1, 2),
     number: 2,
     summary: {
@@ -196,6 +238,7 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(giveWay),
   },
   {
+    task: 'order',
     exercise: exerciseId(1, 3),
     number: 1,
     summary: {
@@ -211,6 +254,7 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(stop),
   },
   {
+    task: 'order',
     exercise: exerciseId(2, 1),
     number: 2,
     summary: {
@@ -224,4 +268,26 @@ export const trafficScenes: readonly Scene[] = [
     order: ['bike', 'truck', 'you'],
     sources: cites(rightHand, leftTurn),
   },
+];
+
+/** The six scenes in a roundabout, in exercise 1 of place 3: two questions, and a drive for each kind of traffic. */
+export const roundaboutScenes: readonly Scene[] = [
+  drive(1, 'north', 'none'),
+  {
+    task: 'order',
+    ...inRoundabout(2),
+    roadUsers: [you('north'), { ...other('taxi', 'west', 'east'), inRing: true }],
+    order: ['taxi', 'you'],
+    sources: cites(roundabout),
+  },
+  {
+    task: 'order',
+    ...inRoundabout(3),
+    roadUsers: [{ ...you('west'), inRing: true }, other('truck', 'east', 'south')],
+    order: ['you', 'truck'],
+    sources: cites(roundabout),
+  },
+  drive(4, 'west', 'leaving'),
+  drive(5, 'north', 'row'),
+  drive(6, 'east', 'busy'),
 ];

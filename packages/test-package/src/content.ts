@@ -15,7 +15,13 @@ import {
 } from '@teoriproffs/content-schema';
 import { Document, isMap, isScalar, visit } from 'yaml';
 
-import { exerciseId, trafficScenes, trafficStatute, trafficWordings } from './traffic.ts';
+import {
+  exerciseId,
+  crossingScenes,
+  roundaboutScenes,
+  trafficStatute,
+  trafficWordings,
+} from './traffic.ts';
 
 type Texts = Record<ContentLanguage, string>;
 type Input<Kind extends ContentFileInput['kind']> = Extract<ContentFileInput, { kind: Kind }>;
@@ -38,8 +44,8 @@ export const shape = {
   theorySectionsPerArea: 2,
   /** Each moment teaches 5 knowledge points, so the 3 moments of a test area hold its 15. */
   momentsPerArea: 3,
-  /** The exercises of each place of the simulator, in order. The last two places are still to come. */
-  exercisesPerPlace: [4, 1, 0, 0],
+  /** The exercises of each place of the simulator, in order. The last place is still to come. */
+  exercisesPerPlace: [4, 1, 1, 0],
 } as const;
 
 /** Files in content/ that the generator does not write, because they are binary. */
@@ -128,14 +134,17 @@ function trafficProvisions(): Input<'provision'>[] {
 
 /** The traffic situations (SWR-CMS-067), each on a knowledge point of the first test area. */
 function situations(): Input<'situation'>[] {
-  return trafficScenes.map((scene, index) => ({
+  const named = [
+    ...crossingScenes.map((scene, index) => ({ name: String(index + 1), scene })),
+    ...roundaboutScenes.map((scene, index) => ({ name: `ring-${String(index + 1)}`, scene })),
+  ];
+  return named.map(({ name, scene }, index) => ({
     kind: 'situation',
-    id: `test-situation-${String(index + 1)}`,
+    id: `test-situation-${name}`,
     package: testPackageId,
     version: 1,
     state: 'approved',
     knowledgePoint: `kp-1-${pad(index + 1)}`,
-    task: 'order',
     ...scene,
     origin: { work: 'original', ai: false },
     verifications: verifications(scene.sources),
