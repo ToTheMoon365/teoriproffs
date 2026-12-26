@@ -1,16 +1,14 @@
 ---
 id: ADR-013
 title: Scene engine of the simulator
-status: proposed
+status: accepted
 date: 2026-12-26
 deciders: Claude (senior systems engineer); approved by the PO's merge (D-101)
-sources: D-039, D-042, D-113, D-144, D-147, D-209, D-210, ADR-002, ADR-005
+sources: D-039, D-042, D-113, D-144, D-147, D-209, D-210, D-213, D-215, ADR-002, ADR-005
 traces to: SYS-180, SYS-184, SYS-185, SYS-188, SYS-194, SYS-195, SYS-204
 ---
 
 # ADR-013 Scene engine of the simulator
-
-It stays proposed until section 3 of the decision has been measured on a real phone.
 
 ## Context
 
@@ -21,6 +19,8 @@ It stays proposed until section 3 of the decision has been measured on a real ph
 - **We looked for a ready engine on 2026-12-25 and found none that does all of it:** the Swedish rules, a phone, offline, a scene from a question and real roads. The parts exist, and most of them are open source.
 
 ### What we measured
+
+#### The playable page
 
 The [playable page](../../06-ux/mockups/README.md#sources) is built as this decision says. `tools/weigh.mjs` measured it on 2026-12-26 in headless Chrome on the Mac (M2), with 412 by 860 points at twice the density. The processor was slowed down to a fourth, as a phone's might be. The graphics chip of a phone is not measured. In the roundabouts the learner drives in the middle of the traffic, with about 30 road users.
 
@@ -34,27 +34,47 @@ The [playable page](../../06-ux/mockups/README.md#sources) is built as this deci
 
 The code, the models, the signs and three take 6.4 MB, or 2.3 MB packed. The real place itself takes 9 kB. OpenStreetMap already holds 185 whole roundabouts in the area of Gothenburg.
 
+**On the PO's phone**, whose screen shows 120 pictures a second, the page drew 90 to 120 pictures a second in the app's own web view. In a crossing with three road users, 95 % of them came within 8.5 ms.
+
+#### The first situation in the app
+
+"Who drives first?" is built in the app as this decision says (WP-102). `pnpm world cost` measured it on 2026-12-26 on the same Mac, in the same way, but with three points for each dp. The table has the time of the graphics chip for a picture while everyone drives: in the middle, and what 95 % of the pictures keep to. The processor takes 1.5 to 2 ms.
+
+| View | Daylight | Darkness |
+|---|---|---|
+| From above | 5.4 ms, 12.1 ms | 14.7 ms, 38.9 ms |
+| From behind the car | 6.9 ms, 15.3 ms | 35.2 ms, 41.4 ms |
+| From the driver's seat | 8.6 ms, 13.7 ms | 33.3 ms, 38.8 ms |
+
+- Rain, snow and fog cost as much as dry weather, and dusk as much as darkness.
+- The first scene stands after 2 to 4 seconds in a production export, and the next ones after 0.1 to 0.2 seconds.
+- The world adds 1.4 MB of code and 3.8 MB of models to the app, before they are packed.
+- The world of a production export opened from files alone, without a network, both as a build has the files and as they lie after an update over the air.
+
 ## Decision
 
 1. **One description for every scene.** A scene is data: the place, the light, the weather, the road users with where they come from and where they go, and the steps or the question. It comes from the content package, from a learner's question, or from a place on the learner's road. The same engine plays all three.
-2. **The engine is our own, and it draws nothing.** Places, traffic, rules and judge are TypeScript without a user interface, in `packages/core`. The content build, the API, the phone and the tests run the same code, so what was checked is what the learner meets.
-3. **three draws the scene in a web view inside the app.** It is a DOM component of Expo, with three and the models embedded in the app, so that it works offline. Titles, texts, buttons and the list for a screen reader stay native and lie around the picture. The [measurement](#before-it-is-accepted) on a phone decides between this and `expo-gl`.
-4. **The models are our own.** Our kit makes them from distance functions, so there is no bought or downloaded model, no licence to follow and no look that other apps share.
+2. **The engine is our own, and it draws nothing.** Places, traffic, rules and judge are TypeScript without a user interface, in a package of their own, `packages/simulator`. The content build, the API, the phone and the tests run the same code, so what was checked is what the learner meets.
+3. **three draws the scene in a web view inside the app.** It is a DOM component of Expo in the web view that Expo brings itself, `@expo/dom-webview`, with three and the models embedded in the app, so that it works offline. Titles, texts, buttons and the list for a screen reader stay native and lie around the picture. The app tells the world what to show through one set of properties, and the world only draws. It keeps the pace of the screen on the PO's phone, so `expo-gl` was not built.
+4. **The models are our own.** Our kit makes them from distance functions and packs each into a file of numbers, so there is no bought or downloaded model, no licence to follow and no look that other apps share.
 5. **AI writes a description and nothing else.** Claude gets the question, the form of a description and the places that the engine knows, through the gateway of ADR-005. The rule engine runs the description from start to end before anyone sees it. A scene that does not hold goes back once with its fault, and after that the learner gets the nearest checked situation. Claude never draws, and never says who drives first.
 6. **Map data becomes a place on our side, and not on the phone.** NVDB comes first, and OpenStreetMap for what NVDB lacks, with its credit line. WP-114 (#265) checks both and their licences.
-7. **A lighter picture first, and the flat view last.** A phone that draws too slowly gets fewer points, a smaller shadow and fewer trees. A phone that still cannot draw it gets the flat view from above (D-209).
+7. **A lighter picture first, and the list last.** A phone that draws fewer than 48 pictures a second gets fewer points, down to one for each dp. A phone that cannot draw the scene at all gets the list of its road users over the lines of the roads. It is the list that a screen reader reads, so everyone who does not see the scene has the same way to answer. It takes the place of the flat view of D-209, which would have been a second drawing of every scene (D-215). A phone can also take back a scene that stands there, by its graphics or by the whole process of the web view, as while the learner is in another app. The app then makes a new web view when the learner is back, and the scene begins where the answer was (SWR-APP-381).
 
-## Before it is accepted
+## What is measured next
 
-- **On the PO's phone:** the playable page in its browser, which draws as a web view does. The page shows how many pictures it draws in a second.
-- **In the app:** the same scene in a DOM component and on `expo-gl`, on the PO's phone and on a low-cost phone, against the 17 ms of SYS-195. It also measures the memory and the time until the first picture.
-- **Claude's descriptions:** about 50 questions from learners, with the share of scenes that hold at the first try. This is a paid call within the cap, and it needs the PO's approval (D-039).
+None of this decides between the web view and `expo-gl`, because both give the graphics chip the same work.
+
+- **The time of a picture in the app**, on the PO's phone and on the reference phone, a Samsung Galaxy A14, against the 17 ms of SYS-195 (TC-APP-297). A tester reads it in the app's own settings (SWR-APP-380).
+- **Darkness and the first scene.** The lamps cost the most, and WP-178 (#364) makes both faster.
+- **Claude's descriptions:** about 50 questions from learners, with the share of scenes that hold at the first try, before the code of WP-171 (#356). This is a paid call within the cap, and it needs the PO's approval (D-039).
 
 ## Consequences
 
 - **No cost to run a situation**, no licence and no new service. A new scene from a question costs about 1 öre at the prices of ADR-005 (4,000 tokens in and 800 out on Claude Haiku 5.5, with VAT), or about SEK 85 a month if 50 testers ask five times every day.
 - **The lessons get the same world.** The theory lessons with scenes (D-146) can play scenes of the same form.
-- **Two new dependencies in the app** when the code is written: three, which is plain JavaScript, and react-native-webview, which is built into Expo Go. Both are under the MIT License. They follow section 12 of the process handbook then.
+- **Two new dependencies in the app:** three, and react-native-web, which Expo needs to run a DOM component. Both are plain JavaScript under the MIT License. The web view comes with Expo and is built into Expo Go.
+- **The world is a page with files of its own** in the app's bundle. The licence check reads that bundle too. An update over the air has to keep the names of its files, which WP-179 (#365) sees to.
 - **We own the engine.** Each new kind of place, such as a motorway or a car park, is code that we write and test. A learner can ask only about places that the engine knows, and the app says so when it does not.
 - **A web view is a second engine beside the app.** It takes memory, and a phone in battery saver may slow it down, as Expo's documentation says.
 - **RISK-012 grows.** The simulator is larger than when it was planned, so the kinds of place come one at a time.
@@ -68,7 +88,7 @@ The code, the models, the signs and three take 6.4 MB, or 2.3 MB packed. The rea
 - **`expo-gl` with three.** It is built into Expo Go too. But three does not run on the thread that Expo offers for smooth drawing, so it would share the app's own thread, and every call to the graphics chip would cross from JavaScript to native code. It is the way back if the web view is too slow or too heavy.
 - **WebGPU in React Native.** It is not in Expo Go.
 - **Ready tools for streets,** such as osm2streets, OSM2World and Streets GL. osm2streets turns OpenStreetMap into lanes and junctions and has the right licence, but its interface is not stable. We read it as an example and may take it in later. 3DStreet is under the AGPL, which does not suit a closed app.
-- **The flat view alone,** as D-144 had it. It costs the least and teaches the order, but not where a driver looks, and the PO chose 3D (D-209). It stays as the way back.
+- **The flat view alone,** as D-144 had it. It costs the least and teaches the order, but not where a driver looks, and the PO chose 3D (D-209).
 
 ## Sources
 

@@ -4,8 +4,8 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.95
-date: 2026-12-25
+version: 1.99
+date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 283 test cases: 42 unit, 126 component, 9 integration, 94 system, 6 review, 6 analysis.
+This file has 302 test cases: 45 unit, 140 component, 9 integration, 95 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -3484,6 +3484,212 @@ level: component
 status: passed
 ```
 
+## 24. Simulator
+
+### TC-APP-286 Right-of-way rules
+
+Give the rule engine the nine crossings of the design: the right-hand rule, give way, stop, the main road and a left turn. Expected: it gives the order that a table of the provisions gives for each, it allows an order exactly when nobody in it drives before someone that they yield to, and it names the two that may drive at the same time.
+
+```test
+id: TC-APP-286
+title: Right-of-way rules
+verifies: SWR-APP-361, SYS-181, SYS-237
+level: unit
+status: passed
+```
+
+### TC-APP-287 Playback of an order
+
+Play every order of the road users of the nine crossings. Expected: in an order that the rules allow, everyone leaves the crossing and nobody touches anybody. In every other order, the playback stops with the two road users of the mistake between 0.5 m and 1.2 m apart.
+
+```test
+id: TC-APP-287
+title: Playback of an order
+verifies: SWR-APP-362, SWR-APP-363, SWR-APP-366, SYS-184, SYS-185
+level: unit
+status: passed
+```
+
+### TC-APP-288 Pace by the clock
+
+Play the same order with 20, 60 and 120 pictures in a second, and with a pause of half a second between two pictures. Expected: after 3 seconds every road user is at the same place, within 5 cm, each time.
+
+```test
+id: TC-APP-288
+title: Pace by the clock
+verifies: SWR-APP-357, SYS-272
+level: unit
+status: passed
+```
+
+### TC-APP-289 Order by taps
+
+Open the sample situation. Tap the three road users one after the other, tap one of them again and then once more, and tap Kör. Expected: each tap gives the next number, the second tap takes the number back and the numbers after it move up, Kör is dimmed until all three have a number, and the haptics are those of a choice (SWR-APP-261).
+
+```test
+id: TC-APP-289
+title: Order by taps
+verifies: SWR-APP-358, SWR-APP-360
+level: component
+status: passed
+```
+
+### TC-APP-290 Wrong order
+
+Give a wrong order in the sample situation and tap Kör. Tap Se rätt ordning when the reason stands. Expected: the scene gets the two road users of the mistake to play, the page says Inte riktigt with who had to wait, for whom and why, and with the provision, and the scene marks the place, the way and the line. Then the right order plays, and one reason for each road user stands under Rätt ordning.
+
+```test
+id: TC-APP-290
+title: Wrong order
+verifies: SWR-APP-362, SWR-APP-364, SWR-APP-365, SWR-APP-366, SWR-APP-367
+level: component
+status: passed
+```
+
+### TC-APP-291 Right order
+
+Give the right order in the sample situation, and in one in which two may drive at the same time, in both orders. Tap the provision, go back, and tap Se igen. Expected: the page says Rätt with one reason for each road user, the second situation says which two may drive at the same time after both orders, the provision opens its wording, and the scene plays the right order again.
+
+```test
+id: TC-APP-291
+title: Right order
+verifies: SWR-APP-361, SWR-APP-366, SWR-APP-367, SWR-APP-368, SWR-APP-369, SYS-186
+level: component
+status: passed
+```
+
+### TC-APP-292 Views of a situation
+
+Open the sample situation for the first time, choose the driver's seat, close it and open it again. Expected: it starts from above, the button of the chosen view is marked and says so to a screen reader, and the second time it starts from the seat.
+
+```test
+id: TC-APP-292
+title: Views of a situation
+verifies: SWR-APP-352, SWR-APP-353, SWR-APP-354
+level: component
+status: passed
+```
+
+### TC-APP-293 Situation in a list
+
+Open the sample situation with a screen reader on, and then with reduced motion. Give a wrong order in the list, and then the right one. Expected: the list names each road user with where it comes from, the sign of that road and where it goes, a press gives and takes its number, the picture is one image whose text is the situation in one sentence, what the sheet says after the answer is announced, and with reduced motion the scene gets still pictures only. Nothing moves, so there is no button to see it again.
+
+```test
+id: TC-APP-293
+title: Situation in a list
+verifies: SWR-APP-370, SWR-APP-371, SWR-APP-384, SYS-193, SYS-194
+level: component
+status: passed
+```
+
+### TC-APP-294 Situation without its picture
+
+Open the sample situation on a device that cannot draw it, and then on one whose web view never answers, where the learner spends a minute in another app on the way. Expected: the page shows the list at once, or after 20 seconds in the app, without an error, and the learner can answer it to the end. The buttons of the views, the light and the weather and the one to see it again are not there. The button that reads aloud is.
+
+```test
+id: TC-APP-294
+title: Situation without its picture
+verifies: SWR-APP-372, SWR-APP-382, SWR-APP-383, SWR-APP-384
+level: component
+status: passed
+```
+
+### TC-APP-295 Light, weather and sound
+
+Open the sheet Ljus och väder, choose darkness and snow, and close it. Then tap the speaker. Expected: the scene changes behind the sheet, everyone waits until it is closed, and the question is read aloud with the line on what to go by.
+
+```test
+id: TC-APP-295
+title: Light, weather and sound
+verifies: SWR-APP-376, SWR-APP-377
+level: component
+status: passed
+```
+
+### TC-APP-296 Situation on the phone
+
+Install the production build on the reference device, switch to flight mode and open the sample situation. Go through a mistake and a right order from above, from behind and from the seat, turn the head with a finger, and tap the names at the edge. In the middle of an answer, leave the app for others that need much memory, and come back. Expected: the lines of the roads come first and then the scene, with the road users, the signs, the light and the weather of the description. From the seat, everyone can get a number, the view turns to who drives first and follows the finger, and no request is made. After the other apps the scene stands there with the answer as it was, or is built again.
+
+```test
+id: TC-APP-296
+title: Situation on the phone
+verifies: SWR-APP-350, SWR-APP-351, SWR-APP-355, SWR-APP-356, SWR-APP-359, SWR-APP-364, SWR-APP-375, SWR-APP-381, SYS-180, SYS-236, SYS-243, SYS-244, SYS-254, SYS-255, SYS-256, SYS-275, SYS-276
+level: system
+status: approved
+```
+
+### TC-APP-297 Frame time of the simulator
+
+Measure the time of every picture on the reference Android device while the sample situation plays a wrong and a right order in each view, 10 times. Do the same on a low-cost phone. Expected: at least 95 % of the pictures take at most 17 ms on the reference device, and a phone that draws fewer than 48 pictures in a second gets fewer points within a second.
+
+```test
+id: TC-APP-297
+title: Frame time of the simulator
+verifies: SWR-APP-373, SWR-APP-374, SYS-195
+level: analysis
+status: approved
+```
+
+### TC-APP-298 Door of the simulator
+
+Press the door Simulator on Home with a content release that has a situation, and with one that has none. Expected: the first opens the situation, and the second the page Under utveckling.
+
+```test
+id: TC-APP-298
+title: Door of the simulator
+verifies: SWR-APP-378
+level: component
+status: passed
+```
+
+### TC-APP-299 Signs of the road users
+
+Open a situation on a crossing with signs, give two of the road users their number, and answer it to the end. Then open one on a crossing without signs. Expected: each road user has the sign of the road that it comes from, and the place of its number beside it is empty until the number comes, from every view, at the edge of the picture and in the list. While they drive, the numbers go with them without the signs, and the signs come back with the reasons. On the crossing without signs nobody has a sign, and the place of the number stands alone.
+
+```test
+id: TC-APP-299
+title: Signs of the road users
+verifies: SWR-APP-379
+level: component
+status: passed
+```
+
+### TC-APP-300 Pace of the simulator
+
+Open the facts of the build on a device that has shown no traffic situation, and then after a situation that was played to its end. Expected: the first time nothing says how the simulator runs. Then the pictures in a second with their sharpness, the time within which 95 % of them came and the time to the first scene stand among the facts, and the shared text has them too.
+
+```test
+id: TC-APP-300
+title: Pace of the simulator
+verifies: SWR-APP-380
+level: component
+status: passed
+```
+
+### TC-APP-301 Scene that the phone takes back
+
+Open a situation, give two numbers, and take the scene from the web view. Do it again after more than 30 seconds, while everyone drives, once while the learner is in another app, and then twice within 30 seconds. Expected: each time the app builds the scene again with the numbers and the drive as they were, but not before the learner is back in the app. After the second loss within 30 seconds the learner goes on in the list with the same numbers, without the buttons that change the scene, and an answer that was playing comes at once.
+
+```test
+id: TC-APP-301
+title: Scene that the phone takes back
+verifies: SWR-APP-381, SWR-APP-382, SWR-APP-383
+level: component
+status: passed
+```
+
+### TC-APP-302 Next situation
+
+Answer the eighth situation of the test package and tap Nästa. Leave Simulator without an answer to the ninth, and open it again. Expected: Nästa leads to the ninth situation without any numbers, and Simulator opens with the ninth again, because the eighth was answered last.
+
+```test
+id: TC-APP-302
+title: Next situation
+verifies: SWR-APP-385
+level: component
+status: passed
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -3584,3 +3790,7 @@ status: passed
 | 1.93 | 2026-12-25 | Change request for the settings (D-206, D-207): section 22 with TC-APP-262 to TC-APP-269 tests the settings of a learner, TC-APP-270 to TC-APP-273 the purchases and their receipts, and section 23 with TC-APP-274 to TC-APP-283 the settings of a tester (SWR-APP-316 to SWR-APP-347). |
 | 1.94 | 2026-12-25 | Change request for D-208: TC-APP-284 tests what the first row of the settings says, and TC-APP-285 the app of a tester without a connection. TC-APP-259 has the new name of the row (SWR-APP-348, SWR-APP-349). |
 | 1.95 | 2026-12-25 | TC-APP-262 to TC-APP-285 are passed: their automated tests pass, and the whole way was walked in the emulator in Swedish at 393 × 852 dp. TC-APP-264 also has a day whose goal is reached, TC-APP-274 also changes the address of the tester, TC-APP-277 names the mark of each end, and TC-APP-281 shares the facts. The tests of the test server, which 1.80 names, lie in `apps/learner/src/tester/testServer.test.ts` now. Other screens and text sizes are tested with WP-165 (WP-076 to WP-079, WP-166, WP-167). |
+| 1.96 | 2026-12-26 | WP-102: section 24 with TC-APP-286 to TC-APP-298 tests the first kind of traffic situation: the rules, the playback, the order that the learner gives, the reasons, the views, the list, the light and the weather, the scene on a phone and its frame time (SWR-APP-350 to SWR-APP-378). |
+| 1.97 | 2026-12-26 | D-214: TC-APP-299 is new, for the signs of the road users, and TC-APP-293 reads them in the list (SWR-APP-379, SWR-APP-370). |
+| 1.98 | 2026-12-26 | WP-102: TC-APP-286 to TC-APP-295, TC-APP-298 and TC-APP-299 are passed, because their automated tests pass. TC-APP-296 and TC-APP-297 are approved and wait for a production build on a phone. TC-APP-293 says what a screen reader gets: the picture as one image with the situation in one sentence, and what the sheet says after the answer. TC-APP-300 is new, for the pace that a tester reads (SWR-APP-380). |
+| 1.99 | 2026-12-26 | WP-102: TC-APP-301 is new, for a scene that the phone takes back (SWR-APP-381 to SWR-APP-383), and TC-APP-302 for the situation that comes next (SWR-APP-385). TC-APP-293 and TC-APP-294 also look at the buttons, and TC-APP-294 at a web view that never answers. TC-APP-296 leaves the app for other apps and comes back. The same was done in the emulator, by taking the graphics from the web view and by ending its process. |

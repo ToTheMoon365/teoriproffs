@@ -59,9 +59,9 @@ const spokenLines: Record<Language, (version: string, licence: string) => string
   so: (version, licence) => `nuqulka ${version}, ruqsadda ${licence}`,
 };
 
-/** The accessible name of a package's row in the interface language. */
-function rowName(name: string, language: Language = 'sv') {
-  const notice = noticeOf(name);
+/** The accessible name of the row of a package, or of one of its versions, in the interface language. */
+function rowName(of: string | (typeof allNotices)[number], language: Language = 'sv') {
+  const notice = typeof of === 'string' ? noticeOf(of) : of;
   return `${notice.name}, ${spokenLines[language](notice.version, notice.licence)}`;
 }
 
@@ -96,9 +96,22 @@ describe('open-source notices (SWR-APP-142)', () => {
     const rows = screen.getAllByRole('button', { name: /, version .+, licens / });
     expect(rows).toHaveLength(allNotices.length);
     allNotices.forEach((notice, index) => {
-      expect(rows[index]).toHaveAccessibleName(rowName(notice.name));
+      expect(rows[index]).toHaveAccessibleName(rowName(notice));
       expect(rows[index]).toBeCollapsed();
     });
+  });
+
+  it('opens one version of a package that the app contains in two', async () => {
+    await renderRouter(routes, { initialUrl: '/open-source' });
+    const versions = allNotices.filter(({ name }) => name === '@react-native/normalize-colors');
+    expect(versions).toHaveLength(2);
+    const [first, second] = versions.map((notice) =>
+      screen.getByRole('button', { name: rowName(notice) }),
+    );
+    if (first === undefined || second === undefined) throw new Error('A version has no row.');
+    await fireEvent.press(second);
+    expect(second).toBeExpanded();
+    expect(first).toBeCollapsed();
   });
 
   it("shows the licence texts of the Android build's native libraries", async () => {

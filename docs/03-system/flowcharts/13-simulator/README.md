@@ -1,6 +1,6 @@
 # Simulator
 
-The traffic simulator, the groundbreaking function of Teoriproffs (D-144). The learner meets a small, animated traffic situation and acts in it: who drives first, what the driver should do, or whether the car stops in time. The choice plays out, the app says why in one sentence from the law, and the learner sees the right order from the driver's seat. The PO approved the flow on 2026-12-25 (D-209, WP-102 #253), and the same day the two ways to ask it for a scene and to drive one's own road (D-210). On 2026-12-26 the PO approved the design of its page (D-211), asked for a teacher in the seat beside the learner who drives (D-212), and approved the design of the situations with it (D-213). None of it is built in the app yet.
+The traffic simulator, the groundbreaking function of Teoriproffs (D-144). The learner meets a small, animated traffic situation and acts in it: who drives first, what the driver should do, or whether the car stops in time. The choice plays out, the app says why in one sentence from the law, and the learner sees the right order from the driver's seat. The PO approved the flow on 2026-12-25 (D-209, WP-102 #253), and the same day the two ways to ask it for a scene and to drive one's own road (D-210). On 2026-12-26 the PO approved the design of its page (D-211), asked for a teacher in the seat beside the learner who drives (D-212), and approved the design of the situations with it (D-213). The app has the first kind, "Vem kör först?", since WP-102, and until WP-127 (#280) builds S34 the door on Home leads straight to it. The rest is not built yet.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ The traffic simulator, the groundbreaking function of Teoriproffs (D-144). The l
 | To see and feel | A playable page with S34 and four situations in 3D: a roundabout with one lane and with two, who drives first in a crossing, and whether the car stops in time at a school. A fifth takes the first lesson to a real roundabout in Gothenburg, made from map data. [How to build and open it](../../../06-ux/mockups/README.md#sources) |
 | Requirements | STK-065, STK-070, SYS-180 to SYS-195, SYS-201, SYS-203, SYS-204, SYS-236 to SYS-249, SYS-254 to SYS-275. Drafts until the design of one's own road: STK-071, SYS-250 to SYS-253. Hazard perception follows at the launch: STK-066, SYS-196, SYS-197 |
 | Rules | [The rules of the simulator](../../simulator-rules.md): which traffic rules it is for, the place that shows each one, and what the teacher watches |
-| Decisions | D-142, D-144, D-146 to D-148, D-153, D-161, D-209 to D-213, and [ADR-013](../../../decisions/adr/ADR-013-scene-engine-of-the-simulator.md) on the engine, which is proposed |
+| Decisions | D-142, D-144, D-146 to D-148, D-153, D-161, D-209 to D-215, and [ADR-013](../../../decisions/adr/ADR-013-scene-engine-of-the-simulator.md) on the engine |
 | Risks | RISK-012 and RISK-013 in the [risk register](../../../decisions/risk-register.md) |
 
 ## The learner's way
@@ -63,7 +63,7 @@ AI takes part in two places. Agents write the situations before a release, as th
 |---|---|
 | Each situation that a learner plays | 0 kr |
 | A new scene from a learner's question | About 1 öre, or about 85 kr a month if 50 testers ask five times every day, within the cap of 500 kr (SYS-038) |
-| Licences and services | None. The drawing uses three in a page inside the app, both open source under the MIT License ([ADR-013](../../../decisions/adr/ADR-013-scene-engine-of-the-simulator.md), proposed) |
+| Licences and services | None. The drawing uses three in a page inside the app, both open source under the MIT License ([ADR-013](../../../decisions/adr/ADR-013-scene-engine-of-the-simulator.md)) |
 | Writing the situations | The same way of working as for the questions, in WP-106 (#257) |
 | Building it | WP-102 to WP-107 and WP-127 on the board, and it delays the rest of the pilot (RISK-012) |
 
@@ -71,7 +71,7 @@ AI takes part in two places. Agents write the situations before a release, as th
 
 The PO approved each of these with the flow (D-209).
 
-1. **The view.** D-144 and SYS-180 say that a situation is seen from above, and D-147 keeps a 3D view as an idea for later (WP-113, #264), because it is heavy on low-cost phones and seemed to teach no more. The scene is drawn in 3D from the start: from above and behind the learner's car, and from the driver's seat when the right order plays. One scene gives both views, Germany's official test shows its animated situations from the driver's seat, and hazard perception needs that view too. The drawing is tried on a real phone before anything else is built, and the flat view from above is the way back.
+1. **The view.** D-144 and SYS-180 say that a situation is seen from above, and D-147 keeps a 3D view as an idea for later (WP-113, #264), because it is heavy on low-cost phones and seemed to teach no more. The scene is drawn in 3D from the start: from above and behind the learner's car, and from the driver's seat when the right order plays. One scene gives both views, Germany's official test shows its animated situations from the driver's seat, and hazard perception needs that view too. The drawing was tried on a real phone before anything else was built. The flat view from above was the way back, and a phone that cannot draw the scene gets the list of its road users instead (D-215).
 2. **The round.** A kind gives a round of five situations. A missed rule comes back in it as a variant, as a missed sign does in Vägmärken, so the learner has nothing to choose. After a situation that opened alone, the learner may take "En till med samma regel" (SYS-187).
 3. **The stopping distance.** The learner first answers "Hinner du stanna?" for the speed, the road, the light and the driver in the scene, so that there is a result to count (SYS-190). After that, all four can be changed and tried again (SYS-183).
 4. **Two at the same time.** When the rules let two road users drive at the same time, every order that the rules allow is right (SYS-181).

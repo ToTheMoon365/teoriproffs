@@ -1475,5 +1475,180 @@
       "withdrawal": "Du ville börja direkt och vet att ångerrätten på 14 dagar då inte gäller.",
       "guarantee": "Garantin ger {{days}} dagar gratis om du var provklar men inte klarade provet."
     }
+  },
+  "simulator": {
+    "question": "Vem kör först?",
+    "instruction": "Tryck i den ordning de får köra.",
+    "drive": "Kör",
+    "rightOrder": "Rätt ordning",
+    "seeRightOrder": "Se rätt ordning",
+    "again": "Se igen",
+    "next": "Nästa",
+    "back": "Tillbaka till situationen",
+    "lookAround": "Dra i sidled för att se dig om",
+    "close": "Stäng simulatorn",
+    "and": "och",
+    "numbered": "Nummer {{number}}",
+    "names": {
+      "you": "Du",
+      "taxi": "Taxin",
+      "bus": "Bussen",
+      "truck": "Lastbilen",
+      "bike": "Cyklisten"
+    },
+    "inside": {
+      "taxi": "taxin",
+      "bus": "bussen",
+      "truck": "lastbilen",
+      "bike": "cyklisten"
+    },
+    "signs": {
+      "B1": "Väjningsplikt",
+      "B2": "Stopplikt",
+      "B4": "Huvudled"
+    },
+    "clues": {
+      "B1": {
+        "left": "Du har väjningsplikt och ska till vänster.",
+        "straight": "Du har väjningsplikt och ska rakt fram.",
+        "right": "Du har väjningsplikt och ska till höger."
+      },
+      "B2": {
+        "left": "Du har stopplikt och ska till vänster.",
+        "straight": "Du har stopplikt och ska rakt fram.",
+        "right": "Du har stopplikt och ska till höger."
+      },
+      "B4": {
+        "left": "Du är på huvudled och ska till vänster.",
+        "straight": "Du är på huvudled och ska rakt fram.",
+        "right": "Du är på huvudled och ska till höger."
+      },
+      "none": {
+        "left": "Inga skyltar, och du ska till vänster.",
+        "straight": "Inga skyltar, och du ska rakt fram.",
+        "right": "Inga skyltar, och du ska till höger."
+      },
+      "allStraight": "Inga skyltar, och alla ska rakt fram."
+    },
+    "ways": {
+      "south": {
+        "left": "Svänger till vänster",
+        "straight": "Kör rakt fram",
+        "right": "Svänger till höger"
+      },
+      "east": {
+        "left": "Från höger, svänger till vänster",
+        "straight": "Från höger, kör rakt fram",
+        "right": "Från höger, svänger till höger"
+      },
+      "north": {
+        "left": "Emot dig, svänger till vänster",
+        "straight": "Emot dig, kör rakt fram",
+        "right": "Emot dig, svänger till höger"
+      },
+      "west": {
+        "left": "Från vänster, svänger till vänster",
+        "straight": "Från vänster, kör rakt fram",
+        "right": "Från vänster, svänger till höger"
+      }
+    },
+    "marks": {
+      "rightHand": "Från höger",
+      "leftTurn": "Mötande",
+      "mainRoad": "Huvudled",
+      "first": "Kör först",
+      "youWait": "Här väntar du",
+      "waits": "Väntar här"
+    },
+    "mistakes": {
+      "mainRoad": {
+        "you": "Du är på huvudled och kör först.",
+        "other": "{{to}} är på huvudled och kör först.",
+        "other_bike": "{{to}} är på huvudled och kör först."
+      },
+      "first": {
+        "you": "Du kör först.",
+        "other": "{{to}} kör först.",
+        "other_bike": "{{to}} kör först."
+      },
+      "leftTurn": {
+        "you": "Du svänger till vänster. Då väntar du på {{to}}, som kommer emot.",
+        "you_bike": "Du svänger till vänster. Då väntar du på {{to}}, som kommer emot.",
+        "forYou": "{{who}} svänger till vänster och väntar på dig.",
+        "forYou_bike": "{{who}} svänger till vänster och väntar på dig.",
+        "others": "{{who}} svänger till vänster och väntar på {{to}}.",
+        "others_bike": "{{who}} svänger till vänster och väntar på {{to}}."
+      },
+      "rightHand": {
+        "you": "{{to}} kommer från höger. Du väjer för den.",
+        "you_bike": "{{to}} kommer från höger. Du väjer för cyklisten.",
+        "forYou": "Du kommer från höger om {{who}}. Den väjer för dig.",
+        "forYou_bike": "Du kommer från höger om {{who}}. Cyklisten väjer för dig.",
+        "others": "{{to}} kommer från höger om {{who}} och kör först.",
+        "others_bike": "{{to}} kommer från höger om {{who}} och kör först."
+      }
+    },
+    "reasons": {
+      "mainRoad": {
+        "you": "Du är på huvudled.",
+        "other": "{{who}} är på huvudled.",
+        "other_bike": "{{who}} är på huvudled."
+      },
+      "crossesNobody": {
+        "you": "Du korsar ingens väg.",
+        "other": "{{who}} korsar ingens väg.",
+        "other_bike": "{{who}} korsar ingens väg."
+      },
+      "nobodyToTheRight": {
+        "you": "Du har ingen till höger.",
+        "other": "{{who}} har ingen till höger.",
+        "other_bike": "{{who}} har ingen till höger."
+      },
+      "giveWay": {
+        "you": "Du har väjningsplikt.",
+        "other": "{{who}} har väjningsplikt.",
+        "other_bike": "{{who}} har väjningsplikt."
+      },
+      "stop": {
+        "you": "Du har stopplikt.",
+        "other": "{{who}} har stopplikt.",
+        "other_bike": "{{who}} har stopplikt."
+      },
+      "leftTurn": {
+        "you": "Du svänger över mötande körfält.",
+        "other": "{{who}} svänger över mötande körfält.",
+        "other_bike": "{{who}} svänger över mötande körfält."
+      },
+      "rightHand": {
+        "you": "Du har {{to}} till höger.",
+        "forYou": "{{who}} har dig till höger.",
+        "forYou_bike": "{{who}} har dig till höger.",
+        "others": "{{who}} har {{to}} till höger.",
+        "others_bike": "{{who}} har {{to}} till höger."
+      }
+    },
+    "atOnce": {
+      "you": "Du och {{other}} kan köra samtidigt.",
+      "others": "{{one}} och {{other}} kan köra samtidigt."
+    },
+    "views": {
+      "label": "Vy",
+      "above": "Uppifrån",
+      "behind": "Bakom bilen",
+      "seat": "Förarplatsen"
+    },
+    "air": {
+      "title": "Ljus och väder",
+      "light": "Tid på dygnet",
+      "weather": "Väder",
+      "day": "Dag",
+      "dusk": "Skymning",
+      "night": "Natt",
+      "dry": "Torrt",
+      "rain": "Regn",
+      "snow": "Snö",
+      "fog": "Dimma",
+      "done": "Klar"
+    }
   }
 }

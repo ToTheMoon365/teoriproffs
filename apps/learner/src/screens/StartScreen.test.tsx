@@ -203,6 +203,7 @@ describe('Home as a hub (D-148, D-161, D-163)', () => {
   });
 
   it('opens S42 for a part that the app has nothing of yet, and goes back to Home', async () => {
+    jest.spyOn(releases, 'bundledReleases').mockReturnValue([{ ...testRelease, situations: [] }]);
     await openHome();
 
     await fireEvent.press(screen.getByTestId('door-sim'));

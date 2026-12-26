@@ -13,9 +13,11 @@ interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
    * The main action of a screen is filled, and other actions are outlined.
    * A white one stands in the place of the main action while the way on is
    * not the usual one, such as Hoppa över before an exam's question has an
-   * answer (S12).
+   * answer (S12). A soft one stands beside the main action over a scene of the
+   * simulator (S36), and a plain one does so on a sheet in the colour of an
+   * answer.
    */
-  variant?: 'primary' | 'secondary' | 'white';
+  variant?: 'primary' | 'secondary' | 'white' | 'soft' | 'plain';
   /** An icon before the label, such as the lock of a locked function. */
   icon?: LucideIcon;
   /**
@@ -122,6 +124,12 @@ const styles = StyleSheet.create({
     backgroundColor: colours.surface,
     borderWidth: 1.5,
     borderColor: '#b9cbe0',
+  },
+  soft: {
+    backgroundColor: '#eef2f7',
+  },
+  plain: {
+    backgroundColor: colours.surface,
   },
   disabled: {
     backgroundColor: colours.divider,

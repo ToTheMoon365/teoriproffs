@@ -1,0 +1,145 @@
+// The models of the vehicles, the cyclist and the cabin. The kit of the mockups
+// makes them (docs/06-ux/mockups/src/simulator/kit), and each file holds its
+// parts as numbers, with the light that reaches each point.
+import * as THREE from 'three';
+
+import bike from '../../../assets/simulator/bike.bin';
+import busFar from '../../../assets/simulator/bus-far.bin';
+import bus from '../../../assets/simulator/bus.bin';
+import carFar from '../../../assets/simulator/car-far.bin';
+import carSeams from '../../../assets/simulator/car-seams.bin';
+import car from '../../../assets/simulator/car.bin';
+import cockpit from '../../../assets/simulator/cockpit.bin';
+import driverFar from '../../../assets/simulator/driver-far.bin';
+import driver from '../../../assets/simulator/driver.bin';
+import rider from '../../../assets/simulator/rider.bin';
+import truckFar from '../../../assets/simulator/truck-far.bin';
+import truck from '../../../assets/simulator/truck.bin';
+import { bytesOf } from './files';
+
+const files = {
+  bike,
+  bus,
+  busFar,
+  car,
+  carFar,
+  cockpit,
+  driver,
+  driverFar,
+  rider,
+  truck,
+  truckFar,
+};
+type ModelName = keyof typeof files;
+
+/** A piece of a model, of one material. What turns with a wheel, the pedals or the steering wheel says so. */
+export interface Part {
+  readonly material: string;
+  readonly geometry: THREE.BufferGeometry;
+  readonly wheel?: number;
+  readonly deep?: boolean;
+  readonly crank?: number;
+  readonly turn?: number;
+  readonly hand?: 1 | -1;
+  readonly piece?: string;
+}
+
+/** What a vehicle tells of itself: where its wheels are, how large they are, and which are double. */
+export interface VehicleMeta {
+  readonly wheels: readonly (readonly [x: number, y: number, double?: number])[];
+  readonly radius: number;
+}
+export interface BikeMeta extends VehicleMeta {
+  readonly hubs: number;
+  readonly crank: readonly [x: number, z: number, long: number];
+}
+/** The lengths of a body, in metres. */
+export interface BodyMeta {
+  readonly thigh: number;
+  readonly shin: number;
+  readonly upper: number;
+  readonly fore: number;
+  readonly neck: number;
+  readonly shoulder: readonly [x: number, y: number, z: number];
+  readonly hip: number;
+}
+export interface CabinMeta {
+  /** Where the steering wheel is, and how much it leans. */
+  readonly wheel: readonly [x: number, y: number, z: number];
+  readonly tilt: number;
+}
+interface Metas {
+  readonly bike: BikeMeta;
+  readonly bus: VehicleMeta;
+  readonly busFar: VehicleMeta;
+  readonly car: VehicleMeta;
+  readonly carFar: VehicleMeta;
+  readonly cockpit: CabinMeta;
+  readonly driver: object;
+  readonly driverFar: object;
+  readonly rider: BodyMeta;
+  readonly truck: VehicleMeta;
+  readonly truckFar: VehicleMeta;
+}
+export interface Model<Meta = object> {
+  readonly name: string;
+  readonly meta: Meta;
+  readonly parts: readonly Part[];
+}
+export type Models = { readonly [Name in ModelName]: Model<Metas[Name]> };
+
+/** A part as the head of a file has it: how many points and corners, and where they begin. */
+interface PartHead extends Omit<Part, 'geometry'> {
+  readonly n: number;
+  readonly i: number;
+  readonly p: number;
+  readonly na: number;
+  readonly ix: number;
+  readonly wide: boolean;
+}
+
+async function modelOf(address: string): Promise<Model> {
+  const bytes = await bytesOf(address);
+  const long = new DataView(bytes).getUint32(0, true);
+  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 4, long))) as {
+    name: string;
+    meta: object;
+    parts: PartHead[];
+  };
+  const base = 4 + long;
+  const parts = head.parts.map(({ n, i, p, na, ix, wide, ...part }) => {
+    const geometry = new THREE.BufferGeometry();
+    const lit = new THREE.InterleavedBuffer(new Int8Array(bytes, base + na, n * 4), 4);
+    geometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(new Float32Array(bytes, base + p, n * 3), 3),
+    );
+    geometry.setAttribute('normal', new THREE.InterleavedBufferAttribute(lit, 3, 0, true));
+    geometry.setAttribute('open', new THREE.InterleavedBufferAttribute(lit, 1, 3, true));
+    geometry.setIndex(
+      new THREE.BufferAttribute(
+        wide ? new Uint32Array(bytes, base + ix, i) : new Uint16Array(bytes, base + ix, i),
+        1,
+      ),
+    );
+    return { ...part, geometry };
+  });
+  return { name: head.name, meta: head.meta, parts };
+}
+
+/** All the models, and the picture of the lines between the doors of a car. */
+export async function loadModels(): Promise<{ models: Models; seams: THREE.Texture }> {
+  const [bytes, ...read] = await Promise.all([
+    bytesOf(carSeams),
+    ...Object.entries(files).map(
+      async ([name, address]) => [name, await modelOf(address)] as const,
+    ),
+  ]);
+  const seams = new THREE.DataTexture(new Uint8Array(bytes), 1024, 1024, THREE.RedFormat);
+  seams.minFilter = THREE.LinearMipmapLinearFilter;
+  seams.magFilter = THREE.LinearFilter;
+  seams.generateMipmaps = true;
+  seams.anisotropy = 8;
+  seams.needsUpdate = true;
+  return { models: Object.fromEntries(read) as unknown as Models, seams };
+}

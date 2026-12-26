@@ -61,11 +61,14 @@ function SheetArt({
 export function ProvisionSheet({
   provisions,
   look,
+  back,
   onClose,
 }: {
   /** The provisions to show, or none while the sheet is closed. */
   provisions: readonly Provision[];
   look: PartColours;
+  /** What its button says, when it does not lead back to a question. */
+  back?: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -79,7 +82,12 @@ export function ProvisionSheet({
       onClose={onClose}
       title={several ? t('practice.legalBasis') : (shown[0]?.section ?? '')}
       art={<SheetArt icon={Scale} look={look} />}
-      action={{ label: t('practice.backToQuestion'), onPress: onClose, testID: 'provision-back' }}
+      action={{
+        label: back ?? t('practice.backToQuestion'),
+        onPress: onClose,
+        testID: 'provision-back',
+      }}
+      toRead
       testID="provision-sheet"
     >
       <ProvisionWording provisions={shown} look={look} />

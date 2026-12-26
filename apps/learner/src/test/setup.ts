@@ -4,6 +4,8 @@ import { jest } from '@jest/globals';
 // Gesture Handler's own mocks of its native parts (ADR-011).
 import 'react-native-gesture-handler/jestSetup';
 
+import type { WorldProps as MockWorldProps } from '../simulator/world/World';
+
 // Gesture Handler uses Reanimated and Worklets when it finds them. Under Jest
 // it finds neither, so it calls the gestures' callbacks as plain JavaScript.
 jest.mock('react-native-gesture-handler/src/handlers/gestures/reanimatedWrapper', () => ({
@@ -296,6 +298,35 @@ jest.mock('expo-speech', () => ({
   }),
   stop: jest.fn(() => Promise.resolve()),
 }));
+
+// The 3D world of the simulator draws in a web view (ADR-013), which Jest
+// lacks. The stand-in draws nothing, is ready at once with each scene and
+// keeps what the app tells it. world.ts plays the fingers and the drives.
+jest.mock('../simulator/world/World', () => {
+  const { useEffect } = jest.requireActual<typeof import('react')>('react');
+  const world: { told?: MockWorldProps; drawing: 'draws' | 'cannot' | 'silent'; made: number } = {
+    drawing: 'draws',
+    made: 0,
+  };
+  function World(props: MockWorldProps) {
+    const scene = JSON.stringify(props.scene);
+    useEffect(() => {
+      world.told = props;
+    });
+    useEffect(() => {
+      world.made += 1;
+      return () => {
+        delete world.told;
+      };
+    }, []);
+    useEffect(() => {
+      if (world.drawing === 'draws') void world.told?.onReady();
+      if (world.drawing === 'cannot') void world.told?.onLost();
+    }, [scene]);
+    return null;
+  }
+  return { __esModule: true, default: World, mockWorld: world };
+});
 
 // The phone's haptics, which the stand-in device notes by their names in the
 // order in which they come. takeHaptics() in haptics.ts reads them.

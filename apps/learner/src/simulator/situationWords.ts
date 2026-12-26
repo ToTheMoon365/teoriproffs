@@ -1,0 +1,192 @@
+// What the app says of a right-of-way situation: what the learner has to go by,
+// why an order is wrong, and why each one has its place in the right order
+// (SWR-APP-365, SWR-APP-367). The rules give the facts, and the interface texts
+// give a whole sentence for each, because the languages build theirs in
+// different ways: the learner is you, and a cyclist is a person.
+import type { SourceReference } from '@teoriproffs/content-schema';
+import {
+  learner,
+  provisionOf,
+  turnOf,
+  type Duty,
+  type RightOfWay,
+  type RoadUser,
+  type RoadUserKind,
+  type YieldRule,
+} from '@teoriproffs/simulator';
+import type { TFunction } from 'i18next';
+
+import type { LabelWords } from './world/labels';
+
+/** Everyone but the learner. The content has no other car (SWR-CMS-067). */
+type Other = Exclude<RoadUserKind, 'car'>;
+
+/** Which sentence fits: of a cyclist, whom some languages speak of in another way than of a vehicle, or of a vehicle. */
+const contextOf = (kind: RoadUserKind): 'bike' | undefined => (kind === 'bike' ? kind : undefined);
+
+export class SituationWords {
+  private readonly t: TFunction;
+  private readonly task: RightOfWay;
+
+  constructor(t: TFunction, task: RightOfWay) {
+    this.t = t;
+    this.task = task;
+  }
+
+  private user(id: string): RoadUser {
+    const user = this.task.waiting.find((mover) => mover.id === id)?.user;
+    if (user === undefined) throw new Error(`Nobody in the situation has the ID ${id}.`);
+    return user;
+  }
+
+  private kindOf(id: string): RoadUserKind {
+    return this.user(id).kind;
+  }
+
+  /** What someone is called at the start of a sentence, or alone. */
+  name(id: string): string {
+    if (id === learner) return this.t('simulator.names.you');
+    return this.t(`simulator.names.${this.kindOf(id) as Other}`);
+  }
+
+  /** What someone is called inside a sentence. */
+  private inside(id: string): string {
+    return this.t(`simulator.inside.${this.kindOf(id) as Other}`);
+  }
+
+  /** What the learner has to go by before the answer: the sign on the own road, or that there is none, and the way. */
+  clue(): string {
+    const { sign, turn, allStraight } = this.task.clues();
+    if (sign === undefined && allStraight) return this.t('simulator.clues.allStraight');
+    return this.t(`simulator.clues.${sign ?? 'none'}.${turn}`);
+  }
+
+  /** Where someone comes from and goes, for the list (SWR-APP-370). */
+  way(user: RoadUser): string {
+    return this.t(`simulator.ways.${user.from}.${turnOf(user)}`);
+  }
+
+  /** Whether someone drives on a main road, as its sign says. */
+  private onMainRoad(id: string): boolean {
+    return this.task.crossing.signs[this.user(id).from] === 'B4';
+  }
+
+  /** Why the one who drove too early had to wait: the duty, and who drives first. */
+  mistake({ who, to, by }: Duty): string {
+    const { t } = this;
+    if (by === 'giveWay' || by === 'stop') {
+      const why = this.onMainRoad(to) ? 'mainRoad' : 'first';
+      const first =
+        to === learner
+          ? t(`simulator.mistakes.${why}.you`)
+          : t(`simulator.mistakes.${why}.other`, {
+              context: contextOf(this.kindOf(to)),
+              to: this.name(to),
+            });
+      return `${this.alone(who, by)} ${first}`;
+    }
+    if (who === learner) {
+      return t(`simulator.mistakes.${by}.you`, {
+        context: contextOf(this.kindOf(to)),
+        to: by === 'rightHand' ? this.name(to) : this.inside(to),
+      });
+    }
+    const name = by === 'rightHand' ? this.inside(who) : this.name(who);
+    if (to === learner) {
+      return t(`simulator.mistakes.${by}.forYou`, {
+        context: contextOf(this.kindOf(who)),
+        who: name,
+      });
+    }
+    return t(`simulator.mistakes.${by}.others`, {
+      // The sentence is about the one who comes from the right, or about the one who turns.
+      context: contextOf(this.kindOf(by === 'rightHand' ? to : who)),
+      who: name,
+      to: by === 'rightHand' ? this.name(to) : this.inside(to),
+    });
+  }
+
+  /** A sentence about someone that names nobody else. */
+  private alone(
+    id: string,
+    kind: 'giveWay' | 'stop' | 'leftTurn' | 'mainRoad' | 'crossesNobody' | 'nobodyToTheRight',
+  ): string {
+    return id === learner
+      ? this.t(`simulator.reasons.${kind}.you`)
+      : this.t(`simulator.reasons.${kind}.other`, {
+          context: contextOf(this.kindOf(id)),
+          who: this.name(id),
+        });
+  }
+
+  /** Why someone has its place in the right order, in one short sentence. */
+  reason(id: string, order: readonly string[]): string {
+    const reason = this.task.reasonFor(id, order);
+    if (reason.kind !== 'rightHand') return this.alone(id, reason.kind);
+    const { t } = this;
+    const { to } = reason;
+    if (id === learner) return t('simulator.reasons.rightHand.you', { to: this.inside(to) });
+    const context = contextOf(this.kindOf(id));
+    return to === learner
+      ? t('simulator.reasons.rightHand.forYou', { context, who: this.name(id) })
+      : t('simulator.reasons.rightHand.others', {
+          context,
+          who: this.name(id),
+          to: this.inside(to),
+        });
+  }
+
+  /** Which two may drive at the same time, when the rules let two (SWR-APP-368). */
+  atOnce(): string | undefined {
+    const pair = this.task.atOnce();
+    if (pair === undefined) return undefined;
+    const others = pair.filter((id) => id !== learner);
+    const [one, other] = others;
+    if (one === undefined) return undefined;
+    return other === undefined
+      ? this.t('simulator.atOnce.you', { other: this.inside(one) })
+      : this.t('simulator.atOnce.others', { one: this.name(one), other: this.inside(other) });
+  }
+
+  /** The words that stand over the scene. `mistake` is the one that the order has, if any. */
+  labels(mistake: Duty | undefined): LabelWords {
+    const { t, task } = this;
+    const others = task.waiting.filter(({ id }) => id !== learner);
+    const first = t(
+      mistake !== undefined && this.onMainRoad(mistake.to)
+        ? 'simulator.marks.mainRoad'
+        : 'simulator.marks.first',
+    );
+    const words: Record<YieldRule, string> = {
+      rightHand: t('simulator.marks.rightHand'),
+      leftTurn: t('simulator.marks.leftTurn'),
+      giveWay: first,
+      stop: first,
+    };
+    return {
+      you: t('simulator.names.you'),
+      names: Object.fromEntries(others.map(({ id }) => [id, this.name(id)])),
+      first: words,
+      youWait: t('simulator.marks.youWait'),
+      waits: t('simulator.marks.waits'),
+    };
+  }
+}
+
+/** The provisions of some rules, each once and in the order of the statute. */
+export function sourcesOf(rules: readonly YieldRule[]): SourceReference[] {
+  return [...new Set(rules)]
+    .map((rule) => provisionOf[rule])
+    .sort((a, b) => a.section.localeCompare(b.section, 'sv', { numeric: true }));
+}
+
+/** Two sections as one reads them: 3 kap. 19 § och 24 §, because both stand in the same chapter. */
+export function sectionsText(sections: readonly string[], and: string): string {
+  const chapter = sections[0]?.split('. ')[0];
+  return sections
+    .map((section, index) => {
+      const [own, rest] = section.split('. ');
+      return index > 0 && own === chapter && rest !== undefined ? rest : section;
+    })
+    .join(` ${and} `);
+}
