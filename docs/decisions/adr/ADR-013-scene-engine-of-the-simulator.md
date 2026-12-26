@@ -75,6 +75,7 @@ None of this decides between the web view and `expo-gl`, because both give the g
 - **The lessons get the same world.** The theory lessons with scenes (D-146) can play scenes of the same form.
 - **Two new dependencies in the app:** three, and react-native-web, which Expo needs to run a DOM component. Both are plain JavaScript under the MIT License. The web view comes with Expo and is built into Expo Go.
 - **The world is a page with files of its own** in the app's bundle. The licence check reads that bundle too. An update over the air has to keep the names of its files, which WP-179 (#365) sees to.
+- **Expo has a patch of ours.** Its web view sends the first properties of a DOM component before the phone has made the view. Nothing is lost, but each time is an uncaught error (expo/expo#49173). The patch in `patches/` waits until the page is ready, a test in the app guards it, and it goes when a version of Expo has the fix.
 - **We own the engine.** Each new kind of place, such as a motorway or a car park, is code that we write and test. A learner can ask only about places that the engine knows, and the app says so when it does not.
 - **A web view is a second engine beside the app.** It takes memory, and a phone in battery saver may slow it down, as Expo's documentation says.
 - **RISK-012 grows.** The simulator is larger than when it was planned, so the kinds of place come one at a time.

@@ -79,3 +79,14 @@ auditConfig:
     # getFeed(); neither react-native-svg nor the app reads a feed. Remove
     # this entry when react-native-svg brings a fixed version.
     - GHSA-67qx-9g9r-35qr
+
+# A fault in a dependency that no released version has fixed is corrected here
+# with a patch in patches/. The patch goes when a version with the fix is
+# installed. pnpm fails when a patch matches no installed version, so nobody
+# can forget it.
+patchedDependencies:
+  # Expo sends the properties of a DOM component to its web view before the
+  # phone has made the view. Nothing is lost, because the page gets them when it
+  # is ready, but each time is an uncaught error (expo/expo#49173). The patch
+  # waits until the page is ready, as expo/expo#49257 proposes.
+  expo@58.1.0: patches/expo@58.1.0.patch

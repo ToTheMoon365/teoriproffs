@@ -1,0 +1,26 @@
+diff --git a/build/dom/webview-wrapper.js b/build/dom/webview-wrapper.js
+index 02f713b7592c68e3cb6db2013b2aee0600a602a8..fa8da266b8f30f8a8e3d99705c6836d9fa0c78f3 100644
+--- a/build/dom/webview-wrapper.js
++++ b/build/dom/webview-wrapper.js
+@@ -69,8 +69,13 @@ const RawWebView = /*#__PURE__*/ React.forwardRef((props, ref)=>{
+     // Keep `initialProps` stable to prevent webview reloads when
+     // `injectedJavaScriptObject` changes.
+     const initialPropsRef = React.useRef(smartActions);
++    // What is emitted before the page listens is lost, and the phone may not have made
++    // the view yet, which is an uncaught error each time (expo/expo#49173). The page
++    // gets its first props with `initialProps`, and the latest when it is ready.
++    const isDOMReadyRef = React.useRef(false);
+     // When the `marshalProps` change, emit them to the webview.
+     React.useEffect(()=>{
++        if (!isDOMReadyRef.current) return;
+         emit({
+             type: '$$props',
+             data: smartActions
+@@ -154,6 +159,7 @@ const RawWebView = /*#__PURE__*/ React.forwardRef((props, ref)=>{
+                 return;
+             }
+             if (type === DOM_READY) {
++                isDOMReadyRef.current = true;
+                 // Re-send the props the DOM side missed while the WebView was loading.
+                 emit({
+                     type: '$$props',
