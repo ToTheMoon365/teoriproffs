@@ -262,6 +262,13 @@ function stretch(at) {
     Math.max(sc.line + 20, S.mode === 'judged' ? from + S.run.need + 9 : 0),
   ];
 }
+/** Where the car is in two and a half seconds, or so far ahead that one sees the next thing on the way. */
+function ahead() {
+  const { o, u } = A.by.you,
+    { s, v } = o.userData.at,
+    { x, y } = u.way.at(s + clamp(v * 2.5, 13, 24));
+  return [x, y];
+}
 /** Whether the camera has moved since the last picture. */
 const pose = new Float32Array(32);
 function moved() {
@@ -302,7 +309,7 @@ function draw(dt) {
   if (drives || FILM) w.r.shadowMap.needsUpdate = true;
   if (live && S.mode === 'live') course.show(live.me, live.me.s, 13 + live.me.v * 1.3);
   else course.hide();
-  cam.goes = Boolean(live && S.mode !== 'held') || S.mode === 'review';
+  cam.ahead = (live && S.mode !== 'held') || S.mode === 'review' ? ahead() : null;
   cam.stretch = S.run.o && S.mode !== 'held' ? stretch(A.by.you.o.userData.at) : null;
   const you = A.by.you,
     me = you.o,
@@ -314,6 +321,7 @@ function draw(dt) {
   if (!drag && S.clock > (S.until || 0)) S.turn *= Math.exp(-dt * 3.4);
   const inside = cam.step(dt, at, { glance: clamp(facing(at) + S.turn, -1.7, 1.9) });
   if (S.door) swing();
+  w.follow(cam.view === 'above' ? cam.shift : cam.fits(at, [sc.plan.reach, sc.plan.reach]));
   C.g.visible = inside;
   G.all.visible = inside && (S.kind === 'rain' || S.kind === 'snow');
   me.userData.own.forEach((q) => (q.visible = !inside));

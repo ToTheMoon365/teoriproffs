@@ -230,7 +230,10 @@ export class Cockpit {
     p.position.copy(q(-1.9, 0, 1.32));
     p.lookAt(q(-12, 0, 1.0));
     const vis = [this.g.visible, car.visible],
-      tone = r.toneMapping;
+      tone = r.toneMapping,
+      // The shadows wait for the picture itself, because the car that throws one is not in the mirror.
+      moved = r.shadowMap.needsUpdate;
+    r.shadowMap.needsUpdate = false;
     this.g.visible = false;
     car.visible = false;
     r.toneMapping = THREE.NoToneMapping;
@@ -238,6 +241,7 @@ export class Cockpit {
     r.render(scene, p);
     r.setRenderTarget(null);
     r.toneMapping = tone;
+    r.shadowMap.needsUpdate = moved;
     [this.g.visible, car.visible] = vis;
   }
 }

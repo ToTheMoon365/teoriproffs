@@ -130,6 +130,22 @@ export class World {
     this.sun.position.copy(this.L.sun).multiplyScalar(80).add(this.sun.target.position);
     this.r.shadowMap.needsUpdate = true;
   }
+  /** Moves the square of the shadows with the view, by whole points of its picture, so that no shadow stirs. */
+  follow([dx, dy]) {
+    const [x, y, reach] = this.at,
+      { shadow, target } = this.sun,
+      { matrixWorld } = shadow.camera,
+      step = (2 * reach) / shadow.mapSize.x,
+      to = new THREE.Vector3(x, y, 0);
+    for (const i of [0, 1]) {
+      const way = new THREE.Vector3().setFromMatrixColumn(matrixWorld, i);
+      to.addScaledVector(way, Math.round((dx * way.x + dy * way.y) / step) * step);
+    }
+    if (to.distanceToSquared(target.position) < 1e-8) return;
+    target.position.copy(to);
+    this.sun.position.copy(this.L.sun).multiplyScalar(80).add(to);
+    this.r.shadowMap.needsUpdate = true;
+  }
   size(w, h) {
     this.r.setSize(w, h, false);
     this.cam.aspect = w / h;
