@@ -42,9 +42,9 @@ The code, the models, the signs and three take 6.4 MB, or 2.3 MB packed. The rea
 
 | View | Daylight | Darkness |
 |---|---|---|
-| From above | 5.0 ms, 12.1 ms | 8.3 ms, 38.9 ms |
-| From behind the car | 5.5 ms, 15.3 ms | 34.0 ms, 41.4 ms |
-| From the driver's seat | 5.0 ms, 13.7 ms | 31.8 ms, 38.8 ms |
+| From above | 5.4 ms, 12.1 ms | 14.7 ms, 38.9 ms |
+| From behind the car | 6.9 ms, 15.3 ms | 35.2 ms, 41.4 ms |
+| From the driver's seat | 8.6 ms, 13.7 ms | 33.3 ms, 38.8 ms |
 
 - Rain, snow and fog cost as much as dry weather, and dusk as much as darkness.
 - The first scene stands after 2 to 4 seconds in a production export, and the next ones after 0.1 to 0.2 seconds.
