@@ -1,22 +1,27 @@
 // What the phone remembers of the simulator between two visits: the view that
-// the learner chose (SWR-APP-354), how sharp the scene can be on this phone,
-// and whether the learner has turned the head in the car, so that the hint of
-// it shows no more. The last situation belongs to the learner. A development
-// build also keeps how the phone kept up, which a tester can read.
+// the learner chose (SWR-APP-354), the light and the weather (SWR-APP-400), how
+// sharp the scene can be on this phone, and whether the learner has turned the
+// head in the car, so that the hint of it shows no more. A development build
+// also keeps how the phone kept up, which a tester can read.
+import { lights, weathers, type Light, type Weather } from '@teoriproffs/simulator';
 import Storage from 'expo-sqlite/kv-store';
-
-import { learnerStorage } from '../store/learnerStorage';
 
 import { views, type View } from './view';
 import type { DrivePace, Sharpness } from './world/pace';
 
+/** The light and the weather of the scenes, which belong to no situation. */
+export interface Air {
+  readonly light: Light;
+  readonly weather: Weather;
+}
+
 const keys = {
   view: 'simulatorView',
+  air: 'simulatorAir',
   sharpness: 'simulatorSharpness',
   headTurned: 'simulatorHeadTurned',
   pace: 'simulatorPace',
   firstScene: 'simulatorFirstScene',
-  last: 'simulatorLast',
 } as const;
 
 /** The view that the learner last chose, or from above (SWR-APP-352). */
@@ -27,6 +32,19 @@ export function readView(): View {
 
 export function keepView(view: View): void {
   Storage.setItemSync(keys.view, view);
+}
+
+/** The light and the weather that the learner last chose, or daylight and a dry road (SWR-APP-400). */
+export function readAir(): Air {
+  const [light, weather] = (Storage.getItemSync(keys.air) ?? '').split(' ');
+  return {
+    light: lights.find((one) => one === light) ?? 'day',
+    weather: weathers.find((one) => one === weather) ?? 'dry',
+  };
+}
+
+export function keepAir({ light, weather }: Air): void {
+  Storage.setItemSync(keys.air, `${light} ${weather}`);
 }
 
 /** How sharp the scene was the last time on this phone, when it has been shown. */
@@ -71,13 +89,4 @@ export function headHasTurned(): boolean {
 
 export function keepHeadTurned(): void {
   if (!headHasTurned()) Storage.setItemSync(keys.headTurned, 'yes');
-}
-
-/** The ID of the situation that the learner answered last in a package (SWR-APP-385). */
-export function readLastSituation(packageId: string): string | undefined {
-  return learnerStorage.getItemSync(`${keys.last}/${packageId}`) ?? undefined;
-}
-
-export function keepLastSituation(packageId: string, id: string): void {
-  learnerStorage.setItemSync(`${keys.last}/${packageId}`, id);
 }

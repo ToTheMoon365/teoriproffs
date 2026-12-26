@@ -54,6 +54,7 @@ function Page({ what, target }: LockedPageProps) {
     exam: t('home.parts.exam'),
     moment: t('home.parts.book'),
     signs: t('home.parts.signs'),
+    situations: t('home.parts.sim'),
     score: t('start.progress'),
     progress: t('start.progress'),
   };

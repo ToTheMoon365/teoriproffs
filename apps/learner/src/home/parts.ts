@@ -90,8 +90,8 @@ export function coloursOf(part: Part, share = 0): PartColours {
  * and Övning to the choice of what to practise (S06), Prov to the start of an
  * exam (S11) and Vägmärken to the road signs (S18) as the app has them, until
  * S43, S33 and the designed S18 are built, and the parts whose pages the app
- * does not have yet to S42. Simulator leads to its situations (S36) when the
- * release on the device has any (SWR-APP-378).
+ * does not have yet to S42. Simulator leads to its page (S34) when the release
+ * on the device has any situation (SWR-APP-378).
  */
 export function doorTarget(part: Part, hasSituations = false): Href {
   switch (part) {

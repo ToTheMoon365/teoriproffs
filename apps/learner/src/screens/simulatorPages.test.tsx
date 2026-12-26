@@ -1,0 +1,391 @@
+// The pages of the simulator by place and exercise (S34, S53), its rounds (S36)
+// and their end (S44), through the app's real routes, layout and local store
+// (D-218). The test package has seven situations at its first place, two at its
+// second, and two places that are still to come. The 3D world is a stand-in.
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { recordSituationAnswer, situationAnswers } from '@teoriproffs/local-store';
+import { RightOfWay } from '@teoriproffs/simulator';
+import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
+import { BackHandler } from 'react-native';
+
+import * as config from '../account/config';
+import * as releases from '../content/releases';
+import { openStore } from '../store/StoreProvider';
+import { clearStoredChoices, deleteStore, lockAsTheApp, setDeviceLanguage } from '../test/device';
+import { drive, layOutSheets, press, releaseOfTestPackage, wait } from '../test/situations';
+import { endDrive, setDrawing, tapInScene, told } from '../test/world';
+
+const appDirectory = './app';
+const testRelease = releaseOfTestPackage();
+const idOf = (number: number) => `test-situation-${String(number)}`;
+
+let made = 0;
+/** Stores an answer in a situation from an earlier round, an hour ago or longer. */
+function answered(number: number, right = true, hoursAgo = 1) {
+  made += 1;
+  recordSituationAnswer(
+    openStore(),
+    {
+      package: 'test',
+      situationId: idOf(number),
+      given: ['you'],
+      right,
+      roundId: `round-${String(made)}`,
+    },
+    { now: Date.now() - hoursAgo * 60 * 60_000, random: new Uint8Array(10).fill(made) },
+  );
+}
+
+async function open(initialUrl: string) {
+  await renderRouter(appDirectory, { initialUrl });
+  await wait(600);
+}
+async function openRound(scope = '') {
+  await open(`/simulator/practice${scope}`);
+  await layOutSheets();
+}
+async function tap(testID: string) {
+  await fireEvent.press(screen.getByTestId(testID));
+}
+function title(name: string) {
+  expect(screen.getByRole('header', { name })).toBeOnTheScreen();
+}
+const place = () => screen.getByTestId('round-place');
+
+/** The number of the situation of the test package that stands in the scene, also as one of its variants. */
+function numberNow(): number {
+  const label = String(screen.getByRole('image').props.accessibilityLabel);
+  return testRelease.situations.findIndex(({ summary }) => summary.sv === label) + 1;
+}
+
+/** Answers the situation in the scene, right or wrong, and sees the right order after a mistake. */
+async function answer(right = true) {
+  const task = new RightOfWay(told().scene);
+  const order = task.order ?? [];
+  await drive(...(right ? order : [...order].reverse()));
+  if (right) return;
+  await press('Se rätt ordning');
+  await endDrive();
+}
+/** Goes on to the next situation, whose sheet comes up. */
+async function goOn() {
+  await tap('next-situation');
+  await wait(600);
+}
+
+beforeEach(() => {
+  jest.useFakeTimers({ now: new Date('2027-03-10T12:00:00Z') });
+  jest.spyOn(releases, 'bundledReleases').mockReturnValue([testRelease]);
+  clearStoredChoices();
+  deleteStore();
+  setDeviceLanguage('sv');
+  setDrawing('draws');
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+describe('the page of the simulator (S34)', () => {
+  const card = () => within(screen.getByTestId('next-situation-card'));
+
+  it('TC-APP-305 shows the next situation, the places with what is solved, and those to come', async () => {
+    await open('/simulator');
+    title('Du väljer, bilarna kör');
+    expect(card().getByText('Börja här')).toBeOnTheScreen();
+    expect(card().getByText('Vem kör först?')).toBeOnTheScreen();
+    expect(screen.getByTestId('places-solved')).toHaveTextContent('0 av 9');
+    expect(
+      screen.getByRole('button', { name: 'Testplats 1, du har klarat 0 av 7' }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Testplats 2, du har klarat 0 av 2' }),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId('places-coming')).toHaveTextContent(
+      'Snart: testplats 3 och testplats 4',
+    );
+    expect(screen.queryByTestId('simulator-unlock')).toBeNull();
+  });
+
+  it('TC-APP-305 follows what the learner has solved, with the missed one next', async () => {
+    answered(1);
+    await open('/simulator');
+    expect(card().getByText('Nästa situation')).toBeOnTheScreen();
+    expect(screen.getByTestId('places-solved')).toHaveTextContent('1 av 9');
+
+    answered(4, false);
+    await tap('place-test-place-1');
+    await wait(300);
+    await tap('back-button');
+    await wait(300);
+    expect(card().getByText('Att öva igen')).toBeOnTheScreen();
+    expect(
+      screen.getByTestId(`next-situation-${idOf(4)}`, { includeHiddenElements: true }),
+    ).toBeTruthy();
+  });
+
+  it('TC-APP-305 says when every situation is solved, and still practises', async () => {
+    for (let number = 1; number <= 9; number += 1) answered(number);
+    await open('/simulator');
+    expect(card().getByText('Du har klarat alla')).toBeOnTheScreen();
+    await press('Börja');
+    await wait(600);
+    expect(screen).toHavePathname('/simulator/practice');
+    expect(place()).toHaveTextContent('1 av 5');
+  });
+});
+
+describe('the page of a place (S53)', () => {
+  it('TC-APP-306 shows the exercises with their states, and starts a round of one or of the place', async () => {
+    answered(1);
+    answered(3, false);
+    answered(8);
+    await open('/simulator');
+    await tap('place-test-place-1');
+    await wait(300);
+    expect(screen).toHavePathname('/simulator/place');
+    title('Testplats 1');
+    expect(screen.getByText('2 av 7 situationer')).toBeOnTheScreen();
+    expect(screen.getByTestId('place-tally')).toHaveTextContent('2 klarade1 öva igen4 nya');
+    for (const name of [
+      'Testövning 1.1, på väg, du har klarat 1 av 3',
+      'Testövning 1.2, öva igen, du har klarat 0 av 2',
+      'Testövning 1.3, klarad, du har klarat 1 av 1',
+      'Testövning 1.4, ny, du har klarat 0 av 1',
+    ]) {
+      expect(screen.getByRole('button', { name })).toBeOnTheScreen();
+    }
+
+    await tap('exercise-test-exercise-1-2');
+    await wait(600);
+    await layOutSheets();
+    expect(place()).toHaveTextContent('1 av 2');
+    expect(numberNow()).toBe(3);
+    await press('Stäng simulatorn');
+    await wait(300);
+    // Nothing is answered, so the learner is back at the place.
+    title('Testplats 1');
+
+    await press('Öva testplats 1');
+    await wait(600);
+    expect(place()).toHaveTextContent('1 av 5');
+  });
+
+  it('TC-APP-306 says so when the package has no such place', async () => {
+    await open('/simulator/place?id=nowhere');
+    expect(screen.getByText('Paketet har inga situationer ännu.')).toBeOnTheScreen();
+  });
+});
+
+describe('a round of situations (S36)', () => {
+  it('TC-APP-308 takes one from each exercise in turn, and counts them', async () => {
+    await openRound();
+    const met: number[] = [];
+    for (let at = 1; at <= 5; at += 1) {
+      expect(place()).toHaveTextContent(`${String(at)} av 5`);
+      met.push(numberNow());
+      await answer();
+      if (at < 5) {
+        expect(screen.getByRole('button', { name: 'Nästa' })).toBeOnTheScreen();
+        await goOn();
+      }
+    }
+    expect(met).toEqual([1, 3, 8, 6, 4]);
+    await press('Se resultatet');
+    await wait(600);
+    title('Omgången är klar');
+  });
+
+  it('TC-APP-309 lets a missed one come back after two others, with others in it', async () => {
+    await openRound('?place=test-place-1');
+    const first = told().scene;
+    await answer(false);
+    await goOn();
+    await answer();
+    await goOn();
+    expect(place()).toHaveTextContent('3 av 5');
+    await answer();
+    await goOn();
+    expect(place()).toHaveTextContent('En gång till');
+    // TC-APP-310: it is not the same picture again.
+    expect(told().scene).not.toEqual(first);
+    await answer();
+    await goOn();
+    expect(place()).toHaveTextContent('4 av 5');
+  });
+
+  it('TC-APP-309 asks a round of one again until it is right', async () => {
+    await openRound(`?situation=${idOf(8)}`);
+    await answer(false);
+    expect(screen.getByRole('button', { name: 'Nästa' })).toBeOnTheScreen();
+    await goOn();
+    expect(place()).toHaveTextContent('En gång till');
+    await answer();
+    expect(screen.getByRole('button', { name: 'Se resultatet' })).toBeOnTheScreen();
+  });
+
+  it('TC-APP-311 keeps the first try of each one before anybody drives', async () => {
+    await openRound(`?situation=${idOf(1)}`);
+    await tapInScene('you', 'taxi', 'truck');
+    await press('Kör');
+    const [kept, ...others] = situationAnswers(openStore(), 'test');
+    expect(kept).toMatchObject({
+      situationId: idOf(1),
+      given: ['you', 'taxi', 'truck'],
+      right: false,
+    });
+    expect(others).toEqual([]);
+    await endDrive();
+    await press('Se rätt ordning');
+    await endDrive();
+    expect(situationAnswers(openStore(), 'test')).toHaveLength(1);
+  });
+
+  it('TC-APP-313 keeps the light and the weather that the learner chose', async () => {
+    await openRound('?place=test-place-2');
+    expect(told()).toMatchObject({ light: 'day', weather: 'dry' });
+    await press('Ljus och väder');
+    await fireEvent.press(screen.getByRole('radio', { name: 'Natt' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Regn' }));
+    await press('Klar');
+    await answer();
+    await goOn();
+    expect(told()).toMatchObject({ light: 'night', weather: 'rain' });
+
+    await screen.unmount();
+    await openRound('?place=test-place-1');
+    expect(told()).toMatchObject({ light: 'night', weather: 'rain' });
+  });
+});
+
+describe('the end of a round (S44)', () => {
+  it('TC-APP-312 shows the first tries, what is solved now, and what was practised', async () => {
+    answered(5);
+    await openRound('?place=test-place-2');
+    await answer(false);
+    await goOn();
+    await answer();
+    await goOn();
+    await answer();
+    await press('Se resultatet');
+    await wait(600);
+
+    title('Omgången är klar');
+    expect(screen.getByTestId('situations-end-sub')).toHaveTextContent('2 situationer på 1 minut.');
+    const card = within(screen.getByTestId('situations-end-card'));
+    expect(card.getByText('1 av 2 rätt')).toBeOnTheScreen();
+    expect(card.getByText('2 av 9')).toBeOnTheScreen();
+    expect(card.getByText('Klarade situationer, 1 fler än förut')).toBeOnTheScreen();
+    expect(screen.getByTestId('practised-test-exercise-2-1')).toBeOnTheScreen();
+    // The round had every situation of the place, so the next has the same ones.
+    expect(screen.getByTestId('situations-go-on')).toHaveTextContent('Öva igen');
+
+    await press('Klar');
+    await wait(300);
+    expect(screen).toHavePathname('/simulator');
+  });
+
+  it('TC-APP-312 says what went well, and starts the next round', async () => {
+    await openRound();
+    for (let at = 1; at <= 5; at += 1) {
+      await answer();
+      if (at < 5) await goOn();
+    }
+    await press('Se resultatet');
+    await wait(600);
+    expect(screen.getAllByLabelText(/Rätt på första försöket$/u)).toHaveLength(5);
+    await press('Öva 5 till');
+    await wait(600);
+    await layOutSheets();
+    expect(place()).toHaveTextContent('1 av 5');
+    expect([2, 5, 7, 9]).toContain(numberNow());
+  });
+
+  it('TC-APP-312 shows the end when the learner closes a round with an answer, also by the phone’s Back', async () => {
+    const listeners: Parameters<typeof BackHandler.addEventListener>[1][] = [];
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, listener) => {
+      listeners.push(listener);
+      return { remove: () => void listeners.splice(listeners.indexOf(listener), 1) };
+    });
+    await openRound();
+    await answer(false);
+    await act(() => {
+      const event = { type: 'hardwareBackPress', timeStamp: Date.now() } as const;
+      [...listeners].reverse().some((listener) => listener(event) === true);
+    });
+    await wait(600);
+    title('Omgången är klar');
+    expect(screen.getByText('0 av 1 rätt')).toBeOnTheScreen();
+    expect(screen.getByText('Klarade situationer')).toBeOnTheScreen();
+  });
+});
+
+describe('TC-APP-314 the free version of the simulator (SWR-APP-401)', () => {
+  beforeEach(() => {
+    jest.spyOn(config, 'apiUrl').mockReturnValue(undefined);
+    lockAsTheApp();
+  });
+
+  it('has the first situation of each place, with the way to the others', async () => {
+    await open('/simulator');
+    await wait(3000);
+    const unlock = screen.getByTestId('simulator-unlock');
+    expect(within(unlock).getByText('Lås upp alla 9 situationer')).toBeOnTheScreen();
+    expect(within(unlock).getByText('2 situationer är fria att prova')).toBeOnTheScreen();
+    await tap('simulator-unlock');
+    await wait(500);
+    title('Alla 9 situationer');
+    await tap('lock-not-now');
+    await wait(500);
+
+    await tap('place-test-place-1');
+    await wait(500);
+    await press('Testövning 1.3, 1 situation. Låst, ingår i Hela vägen.');
+    await wait(500);
+    title('Alla 9 situationer');
+    await tap('lock-not-now');
+    await wait(500);
+
+    // The free one plays, and alone in its round.
+    await tap('exercise-test-exercise-1-1');
+    await wait(600);
+    await layOutSheets();
+    expect(place()).toHaveTextContent('1 av 1');
+  });
+
+  it('shows a locked situation next when the free ones are solved', async () => {
+    answered(1);
+    answered(4);
+    await open('/simulator');
+    await wait(3000);
+    expect(screen.getByTestId('next-situation-lock', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByTestId('simulator-unlock')).toBeNull();
+    await press('Lås upp');
+    await wait(500);
+    title('Alla 9 situationer');
+  });
+
+  it('says so on a round that comes with Hela vägen', async () => {
+    await open('/simulator/practice?exercise=test-exercise-1-3');
+    await wait(3000);
+    expect(screen.getByTestId('locked-page')).toBeOnTheScreen();
+    title('Alla 9 situationer');
+  });
+});
+
+describe('TC-APP-315 the door of the simulator (SWR-APP-402)', () => {
+  it('says how many are solved, and how many to practise again', async () => {
+    answered(1);
+    answered(2);
+    await open('/');
+    expect(screen.getByTestId('door-sim-line')).toHaveTextContent('2 av 9 klarade');
+    answered(3, false);
+    await press('Simulator, 2 av 9 klarade');
+    await wait(500);
+    await tap('back-button');
+    await wait(500);
+    expect(screen.getByTestId('door-sim-line')).toHaveTextContent('2 av 9');
+    expect(screen.getByTestId('door-sim-flag')).toHaveTextContent('1 att öva igen');
+  });
+});

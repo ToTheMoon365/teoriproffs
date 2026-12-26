@@ -8,6 +8,7 @@ import { countParts } from '../access/countParts';
 import type { Versions } from '../access/versions';
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
+import { rowArt, StillRow } from '../design/StillRow';
 import { colours, meaningColours } from '../design/tokens';
 import { Hairline, WhiteCard } from '../design/WhiteCard';
 import { CornerMark, Marked } from '../home/Marked';
@@ -16,11 +17,10 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { coachAvatar } from '../welcome/art';
 
 import { openingSteps, settle, stepOf, type Followed } from './wayMotion';
-import { wayArt, WayRow } from './WayRow';
 import { WordCover } from './WordCover';
 
 /** The parts that access opens, in the order of Home's road. */
-const opens = ['book', 'signs', 'practice', 'exam', 'coach'] as const;
+const opens = ['book', 'signs', 'practice', 'exam', 'sim', 'coach'] as const;
 type OpenedPart = (typeof opens)[number];
 
 /** Each part and how much of it the content release holds, or undefined where it has none of it. */
@@ -46,6 +46,11 @@ function useOpened(versions: Versions): { part: OpenedPart; name: string; count:
       count: versions.exam.whole,
       name: t('home.parts.exam'),
       text: t('practice.questionCount', { count: versions.exam.whole }),
+    },
+    sim: {
+      count: versions.situations.whole,
+      name: t('home.parts.sim'),
+      text: t('simulator.count', { count: versions.situations.whole }),
     },
     coach: {
       count: versions.coach.whole,
@@ -86,7 +91,7 @@ export function OpensCard({
         return (
           <Fragment key={part}>
             {place === 0 ? null : <Hairline />}
-            <WayRow
+            <StillRow
               art={
                 <OpenedArt
                   part={part}
@@ -121,7 +126,7 @@ function OpenedArt({
   opening: Followed | undefined;
   checked: boolean;
 }) {
-  const size = wayArt * useFit();
+  const size = rowArt * useFit();
   const round = part === 'coach' ? 0.5 : undefined;
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

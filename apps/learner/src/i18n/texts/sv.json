@@ -46,6 +46,8 @@
       "examPassed": "godkänd",
       "examFailed": "underkänd",
       "sim": "Trafiksituationer att lösa",
+      "simSolved": "{{solved}} av {{total}} klarade",
+      "simKnown": "{{solved}} av {{total}}",
       "signs": "Alla skyltar och vad de betyder",
       "signsKnown": "{{known}} av {{total}}",
       "signsProgress_one": "Du kan {{known}} av {{count}} skylt",
@@ -141,6 +143,10 @@
       "title": "Alla {{number}} vägmärken",
       "text": "Du ser vad varje skylt betyder."
     },
+    "situations": {
+      "title": "Alla {{number}} situationer",
+      "text": "Du ser vad som händer och varför."
+    },
     "score": {
       "title": "Din troliga poäng",
       "text": "Den kräver fler svar än gratisfrågorna ger."
@@ -189,6 +195,8 @@
     "moments_other": "{{count}} moment i Teorikunskap",
     "signs_one": "{{count}} vägmärke",
     "signs_other": "{{count}} vägmärken",
+    "situations_one": "{{count}} trafiksituation",
+    "situations_other": "{{count}} trafiksituationer",
     "coach_one": "{{count}} fråga om dagen till AI-coachen",
     "coach_other": "{{count}} frågor om dagen till AI-coachen",
     "withAccount": "Med ett konto får du framsteg och AI-coachen.",
@@ -222,6 +230,7 @@
       "signs": "Vad varje skylt betyder",
       "practice": "Förklaring till varje svar",
       "exam": "Precis som det riktiga",
+      "sim": "Du väljer, bilarna kör",
       "coach": "Svarar när du undrar"
     },
     "ready": {
@@ -322,6 +331,7 @@
       "exam": "Fortsätt till provet",
       "book": "Fortsätt läsa",
       "signs": "Fortsätt med skyltarna",
+      "sim": "Fortsätt i simulatorn",
       "coach": "Fortsätt till coachen",
       "progress": "Fortsätt till Framsteg",
       "home": "Fortsätt"
@@ -1489,6 +1499,54 @@
     "close": "Stäng simulatorn",
     "and": "och",
     "numbered": "Nummer {{number}}",
+    "none": "Paketet har inga situationer ännu.",
+    "count_one": "{{count}} situation",
+    "count_other": "{{count}} situationer",
+    "unlockAll": "Lås upp alla {{number}} situationer",
+    "freeToTry_one": "En situation är fri att prova",
+    "freeToTry_other": "{{count}} situationer är fria att prova",
+    "page": {
+      "title": "Du väljer, bilarna kör",
+      "subtitle": "En situation tar en minut.\nSedan ser du vad som hände och varför.",
+      "next": "Nästa situation",
+      "allSolved": "Du har klarat alla",
+      "places": "Platserna",
+      "solvedSpoken": "Du har klarat {{solved}} av {{total}} situationer.",
+      "placeSpoken": "{{place}}, du har klarat {{solved}} av {{total}}",
+      "soon": "Snart: {{places}}"
+    },
+    "place": {
+      "solved": "Du har klarat",
+      "figure_one": "{{solved}} av {{count}} situation",
+      "figure_other": "{{solved}} av {{count}} situationer",
+      "start": "Öva {{place}}",
+      "exerciseSpoken": "{{exercise}}, {{state}}, du har klarat {{solved}} av {{total}}"
+    },
+    "states": {
+      "solved": "klarad",
+      "started": "på väg",
+      "missed": "öva igen",
+      "new": "ny"
+    },
+    "tally": {
+      "solved": "klarade",
+      "missed": "öva igen",
+      "new": "nya"
+    },
+    "round": {
+      "again": "En gång till"
+    },
+    "end": {
+      "subtitle": "{{situations}} på {{minutes}}.",
+      "solved": "Klarade situationer",
+      "gained": "Klarade situationer, {{number}} fler än förut",
+      "practised": "Det du övade på",
+      "firstTry": "Rätt på första försöket",
+      "bothTimes": "Rätt båda gångerna",
+      "allTimes": "Rätt alla {{word}} gångerna",
+      "lesson": "Läs lektionen, {{minutes}}",
+      "comesBack": "Kommer igen nästa gång"
+    },
     "names": {
       "you": "Du",
       "taxi": "Taxin",

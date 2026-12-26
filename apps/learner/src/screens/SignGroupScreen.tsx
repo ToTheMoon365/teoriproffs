@@ -4,13 +4,7 @@
 // (SWR-APP-280). A sign opens in its sheet (S47), and the button starts a
 // round with the signs of the group. A group that comes with Hela vägen says so
 // in the free version (SWR-APP-262).
-import { freeMoments } from '@teoriproffs/core';
-import {
-  lessonOf,
-  publishedMoments,
-  type Database,
-  type InstalledRelease,
-} from '@teoriproffs/local-store';
+import type { Database, InstalledRelease } from '@teoriproffs/local-store';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,11 +14,12 @@ import type { Access } from '../access/access';
 import { AccessGate } from '../access/AccessGate';
 import { LockedPage } from '../access/LockedPage';
 import { useExplainLock } from '../access/LockProvider';
-import { momentLock } from '../access/locks';
 import type { Offer } from '../access/offer';
 import { useAccess, useOffer } from '../access/useAccess';
-import { readingMinutes } from '../book/book';
 import { BookFooter } from '../book/BookFooter';
+import { lessonAbout } from '../book/lessonAbout';
+import { PartBar } from '../book/PartBar';
+import { spokenTally, StateBar, StateTally } from '../book/StateMarks';
 import { ContentText } from '../design/ContentText';
 import { Fit, useFit } from '../design/fit';
 import { MessageScreen } from '../design/MessageScreen';
@@ -32,17 +27,16 @@ import { colours, pageMargin, partSizes, spacing } from '../design/tokens';
 import { CardRow, WhiteCard } from '../design/WhiteCard';
 import { PartDrawing } from '../home/PartDrawing';
 import { partColours } from '../home/parts';
-import { textIn } from '../i18n/contentText';
+import { inSentence, textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { sentenceRows } from '../i18n/sentences';
 import { HeroCard } from '../practice/HeroCard';
 import { useStudyPackage } from '../practice/useStudyPackage';
-import { sentenceRows } from '../signs/sentences';
 import { canPractise, readSignFacts, type SignGroup } from '../signs/signFacts';
 import { SignTile } from '../signs/SignPicture';
 import { PosterRow, posterRows } from '../signs/SignPoster';
-import { SignsBar } from '../signs/SignsBar';
 import { SignSheet } from '../signs/SignSheet';
-import { signStateColours, signStates, SignTally, useSpokenTally } from '../signs/SignState';
+import { useSignTally } from '../signs/SignState';
 import { useStore } from '../store/StoreProvider';
 import { useSyncRevision } from '../sync/SyncProvider';
 
@@ -73,25 +67,7 @@ function readGroup(
 ) {
   const facts = readSignFacts(db, release, offer);
   const group = facts.groups.find(({ category }) => category.id === id);
-  return { facts, group, lesson: lessonAbout(db, release, access, group) };
-}
-
-/** The lesson of the moment about the group, when the release has one, and whether it is locked. */
-function lessonAbout(
-  db: Database,
-  release: InstalledRelease,
-  access: Access,
-  group: SignGroup | undefined,
-) {
-  const moment = group?.category.moment;
-  if (moment === undefined) return undefined;
-  const lesson = lessonOf(db, release.package, moment);
-  if (lesson === undefined) return undefined;
-  const free = freeMoments(publishedMoments(db, release.package)).has(moment);
-  const lock = momentLock(access, free);
-  return lock === 'hidden'
-    ? undefined
-    : { moment, minutes: readingMinutes(lesson), locked: lock === 'locked' };
+  return { facts, group, lesson: lessonAbout(db, release, access, group?.category.moment) };
 }
 
 function Group({ release, id }: { release: InstalledRelease; id: string }) {
@@ -120,12 +96,11 @@ function Group({ release, id }: { release: InstalledRelease; id: string }) {
   }
   const name = textIn(group.category.name, language);
   const about = textIn(group.category.about, language);
-  // In the middle of the button's words, the name begins with a small letter.
-  const inText = name.text.charAt(0).toLocaleLowerCase(name.language) + name.text.slice(1);
 
   return (
     <View style={[styles.screen, { direction }]} testID="sign-group">
-      <SignsBar
+      <PartBar
+        part="signs"
         scrolled={scrolled}
         onBack={() => {
           if (router.canGoBack()) router.back();
@@ -191,7 +166,7 @@ function Group({ release, id }: { release: InstalledRelease; id: string }) {
       />
       {canPractise(facts.open) ? (
         <BookFooter
-          label={t('signs.page.startGroup', { group: inText })}
+          label={t('signs.page.startGroup', { group: inSentence(name) })}
           onPress={() => {
             router.push({ pathname: '/signs/practice', params: { group: id } });
           }}
@@ -215,8 +190,7 @@ function Group({ release, id }: { release: InstalledRelease; id: string }) {
 /** How the learner stands with the signs of the group: a part of the bar for each state, and its number. */
 function GroupCard({ group }: { group: SignGroup }) {
   const { t } = useTranslation();
-  const fit = useFit();
-  const spokenTally = useSpokenTally();
+  const tally = useSignTally()(group.counts);
   const { counts, face, signs } = group;
   const figure = t('signs.group.figure', { known: counts.known, count: signs.length });
   return (
@@ -224,32 +198,11 @@ function GroupCard({ group }: { group: SignGroup }) {
       label={t('signs.group.known')}
       title={figure}
       art={<SignTile sign={face} room={[42, 42]} height={56} ground={colours.surface} />}
-      meter={
-        <View style={[styles.bar, { gap: 3 * fit }]} testID="sign-group-bar">
-          {signStates.map((state) =>
-            counts[state] === 0 ? null : (
-              <View
-                key={state}
-                style={[
-                  styles.part,
-                  {
-                    flexGrow: counts[state],
-                    height: 10 * fit,
-                    borderRadius: 5 * fit,
-                    backgroundColor:
-                      state === 'new' ? colours.surface : signStateColours[state].mark,
-                  },
-                ]}
-                testID={`sign-group-bar-${state}`}
-              />
-            ),
-          )}
-        </View>
-      }
+      meter={<StateBar counts={tally} testID="sign-group-bar" />}
       meterHeight={14}
       figure=""
-      foot={<SignTally counts={counts} states={signStates} spread over={12} testID="sign-tally" />}
-      spoken={`${t('signs.group.known')} ${figure}. ${spokenTally(counts)}`}
+      foot={<StateTally counts={tally} spread over={12} testID="sign-tally" />}
+      spoken={`${t('signs.group.known')} ${figure}. ${spokenTally(tally)}`}
       look={look}
       testID="sign-group-card"
     />
@@ -270,13 +223,5 @@ const styles = StyleSheet.create({
   },
   art: {
     overflow: 'hidden',
-  },
-  bar: {
-    flexDirection: 'row',
-  },
-  part: {
-    flexBasis: 0,
-    minWidth: 6,
-    boxShadow: 'inset 0 1px 2px rgba(30, 42, 59, 0.06)',
   },
 });

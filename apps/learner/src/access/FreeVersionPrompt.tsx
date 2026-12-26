@@ -91,6 +91,9 @@ function Prompt({
         {versions.signs.free === 0 ? null : (
           <Row part="signs" text={t('freeVersion.signs', { count: versions.signs.free })} />
         )}
+        {versions.situations.free === 0 ? null : (
+          <Row part="sim" text={t('freeVersion.situations', { count: versions.situations.free })} />
+        )}
         {account ? (
           <Row part="coach" text={t('freeVersion.coach', { count: versions.coach.free })} />
         ) : null}

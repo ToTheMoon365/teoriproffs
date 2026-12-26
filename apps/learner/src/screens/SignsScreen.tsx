@@ -19,6 +19,7 @@ import type { Offer } from '../access/offer';
 import { UnlockRow } from '../access/UnlockRow';
 import { useOffer } from '../access/useAccess';
 import { BookFooter } from '../book/BookFooter';
+import { PartBar } from '../book/PartBar';
 import { useCountWord } from '../book/stateWords';
 import { readConversations } from '../coach/conversations';
 import { AppText } from '../design/AppText';
@@ -35,7 +36,6 @@ import { CoachDrawing } from '../practice/PracticeDrawings';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { canPractise, readSignFacts, signCardOf } from '../signs/signFacts';
 import { SignGroups } from '../signs/SignGroups';
-import { SignsBar } from '../signs/SignsBar';
 import { SignsCard } from '../signs/SignsCard';
 import { useStore } from '../store/StoreProvider';
 import { useSyncRevision } from '../sync/SyncProvider';
@@ -101,7 +101,8 @@ function SignsOfPackage({ release }: { release: InstalledRelease }) {
 
   return (
     <View style={[styles.screen, { direction }]} testID="signs">
-      <SignsBar
+      <PartBar
+        part="signs"
         scrolled={scrolled}
         onBack={() => {
           if (router.canGoBack()) router.back();

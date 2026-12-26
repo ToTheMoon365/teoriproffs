@@ -54,6 +54,10 @@ interface SituationSheetProps {
   mistake: Duty | undefined;
   /** Whether the road users stand in a list and nothing moves, so there is nothing to see again (SWR-APP-370, SWR-APP-384). */
   list: boolean;
+  /** Where the situation stands in its round, such as 1 av 5, or that it comes back. */
+  place: string;
+  /** Whether the end of the round comes after it. */
+  last: boolean;
   /** The wording of the provisions in the release on the device. */
   provisions: readonly Provision[];
   onPick: (id: string) => void;
@@ -71,6 +75,8 @@ export function SituationSheet({
   words,
   mistake,
   list,
+  place,
+  last,
   provisions,
   onPick,
   onDrive,
@@ -83,7 +89,7 @@ export function SituationSheet({
   if (said === 'ask') {
     return (
       <>
-        <Head title={t('simulator.question')} />
+        <Head title={t('simulator.question')} place={place} />
         <View style={{ marginTop: 5 * fit }}>
           <AppText style={styles.text}>{words.clue()}</AppText>
           <AppText style={styles.text}>{t('simulator.instruction')}</AppText>
@@ -105,7 +111,7 @@ export function SituationSheet({
   if (said === 'mistake') {
     return (
       <>
-        <Head mark="wrong" title={t('book.notQuite')} />
+        <Head mark="wrong" title={t('book.notQuite')} place={place} />
         {mistake === undefined ? null : (
           <>
             <AppText style={[styles.text, { marginTop: 5 * fit }]} testID="why">
@@ -122,11 +128,13 @@ export function SituationSheet({
   }
   const right = answer.right === true;
   const both = words.atOnce();
+  const onward = t(last ? 'book.seeResult' : 'simulator.next');
   return (
     <>
       <Head
         {...(right ? { mark: 'right' } : {})}
         title={right ? t('book.right') : t('simulator.rightOrder')}
+        place={place}
       />
       {both === undefined ? null : (
         <AppText style={[styles.text, { marginTop: 5 * fit }]} testID="at-once">
@@ -153,7 +161,7 @@ export function SituationSheet({
       />
       {list ? (
         <Buttons>
-          <Button label={t('simulator.next')} onPress={onNext} testID="next-situation" />
+          <Button label={onward} onPress={onNext} testID="next-situation" />
         </Buttons>
       ) : (
         <Buttons row>
@@ -164,15 +172,15 @@ export function SituationSheet({
             onPress={onShow}
             testID="again"
           />
-          <Button label={t('simulator.next')} half onPress={onNext} testID="next-situation" />
+          <Button label={onward} half onPress={onNext} testID="next-situation" />
         </Buttons>
       )}
     </>
   );
 }
 
-/** The title, with the mark and the colour of an answer that was right or wrong. */
-function Head({ title, mark }: { title: string; mark?: 'right' | 'wrong' }) {
+/** The title, with the mark and the colour of an answer that was right or wrong, and the place in the round. */
+function Head({ title, mark, place }: { title: string; mark?: 'right' | 'wrong'; place: string }) {
   const fit = useFit();
   return (
     <View style={[styles.head, { gap: 10 * fit }]}>
@@ -187,6 +195,9 @@ function Head({ title, mark }: { title: string; mark?: 'right' | 'wrong' }) {
         ]}
       >
         {title}
+      </AppText>
+      <AppText style={styles.place} testID="round-place">
+        {place}
       </AppText>
     </View>
   );
@@ -272,6 +283,12 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 27,
     fontWeight: '600',
+  },
+  place: {
+    marginStart: 'auto',
+    color: colours.mutedText,
+    fontSize: 14,
+    lineHeight: 20,
   },
   text: {
     color: colours.mutedText,

@@ -2,6 +2,8 @@
 // it, and the app draws the lines of the roads with it while the world is built
 // (SWR-APP-375), so that the scene comes exactly where its lines stood.
 
+import { crossingOf, edgesOf } from '@teoriproffs/simulator';
+
 /** A place in the world in metres: to the east, to the north and up. */
 export type Place = readonly [x: number, y: number, z: number];
 
@@ -59,4 +61,30 @@ export function projectionAbove(
       high / 2 - (dot(from, up) / deep) * scale - (covered * high) / 2,
     ];
   };
+}
+
+/** A line on the screen, and how long it is. */
+export interface RoadLine {
+  readonly path: string;
+  readonly long: number;
+}
+
+/** Where the asphalt of a crossing ends, in metres. Every crossing has the same roads, and only the signs differ. */
+let edges: ReturnType<typeof edgesOf> | undefined;
+
+/** The lines of the roads of a crossing, in a picture from above of which a sheet covers a share (SWR-APP-375). */
+export function linesOfRoads(wide: number, high: number, covered: number): RoadLine[] {
+  edges ??= edgesOf(crossingOf({ signs: {}, turned: 0 }), { square: 0.8 });
+  const project = projectionAbove(wide, high, covered);
+  return edges.map((edge) => {
+    const points = edge.map(([x, y]) => project([x, y, 0.12]));
+    const long = points.reduce((sum, [x, y], index) => {
+      const from = points[index - 1];
+      return from === undefined ? sum : sum + Math.hypot(x - from[0], y - from[1]);
+    }, 0);
+    const path = points
+      .map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`)
+      .join('');
+    return { path, long };
+  });
 }

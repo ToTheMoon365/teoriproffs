@@ -13,6 +13,7 @@ import {
   textLanguages,
   type TextLanguage,
 } from './texts.ts';
+import { waitingForTranslation } from './waiting.ts';
 
 const appTexts = path.join(import.meta.dirname, '../../apps/learner/src/i18n/texts');
 
@@ -66,17 +67,44 @@ function writeFolder(texts: Partial<Texts>): string {
 }
 
 describe('interface texts (SWR-APP-059)', () => {
-  it("the app's texts are complete in all four languages", async () => {
-    expect(checkTexts(await readTexts(appTexts))).toEqual([]);
+  it("the app's texts are complete in all four languages, but for those that wait for their translation", async () => {
+    expect(checkTexts(await readTexts(appTexts), waitingForTranslation)).toEqual([]);
+  });
+
+  it('lets a new text wait for its translation, and says when it waits no more (D-219)', async () => {
+    const texts = await appTextsWithPlural();
+    group(texts, 'sv', 'start').extra = 'Bara på svenska';
+    group(texts, 'sv', 'practice').tries_one = '{{count}} försök';
+    group(texts, 'sv', 'practice').tries_other = '{{count}} försök';
+    const waiting = [...waitingForTranslation, 'start.extra', 'practice.tries'];
+    expect(checkTexts(texts, waiting)).toEqual([]);
+
+    // Only the texts on the list may wait, and the one that is not translated in every language.
+    expect(checkTexts(texts, waitingForTranslation).map(formatTextProblem)).toEqual([
+      'en: start.extra is missing',
+      'en: practice.tries is missing',
+      'ar: start.extra is missing',
+      'ar: practice.tries is missing',
+      'so: start.extra is missing',
+      'so: practice.tries is missing',
+    ]);
+    group(texts, 'en', 'start').extra = 'Only in English and Swedish';
+    expect(checkTexts(texts, waiting)).toEqual([]);
+
+    group(texts, 'ar', 'start').extra = 'نص جديد';
+    group(texts, 'so', 'start').extra = 'Qoraal cusub';
+    expect(checkTexts(texts, waiting).map(formatTextProblem)).toEqual([
+      'sv: start.extra waits for no translation, so take it off the list in tools/i18n/waiting.ts',
+    ]);
   });
 
   it('TC-APP-045 a missing Somali text and a missing Arabic plural form fail the build, which names both keys', async () => {
     const texts = await appTextsWithPlural();
-    expect(checkTexts(texts)).toEqual([]);
+    expect(checkTexts(texts, waitingForTranslation)).toEqual([]);
 
     delete group(texts, 'so', 'settings').languageHint;
     delete group(texts, 'ar', 'practice').questionsLeft_few;
-    const problems = checkTexts(texts).map(formatTextProblem);
+    const problems = checkTexts(texts, waitingForTranslation).map(formatTextProblem);
     expect(problems).toEqual([
       'ar: practice.questionsLeft lacks the plural form "few"',
       'so: settings.languageHint is missing',
@@ -106,7 +134,7 @@ describe('interface texts (SWR-APP-059)', () => {
     const withoutSomali: Partial<Texts> = { ...texts };
     delete withoutSomali.so;
 
-    expect(checkTexts(withoutSomali).map(formatTextProblem)).toEqual([
+    expect(checkTexts(withoutSomali, waitingForTranslation).map(formatTextProblem)).toEqual([
       'so: so.json is missing',
       'en: start.progress is missing',
       'en: start.extra is missing',
@@ -119,7 +147,7 @@ describe('interface texts (SWR-APP-059)', () => {
     group(texts, 'ar', 'start').old = 'نص قديم';
     group(texts, 'en', 'start').settings = 3;
 
-    expect(checkTexts(texts).map(formatTextProblem)).toEqual([
+    expect(checkTexts(texts, waitingForTranslation).map(formatTextProblem)).toEqual([
       'en: start.settings is not a text',
       'en: start.settings is missing',
       'ar: start.old is not in the Swedish texts',
@@ -131,7 +159,7 @@ describe('interface texts (SWR-APP-059)', () => {
     group(texts, 'so', 'practice').questionsLeft_few = '{{count}} su’aalood';
     group(texts, 'en', 'practice').questionsLeft_zero = 'No questions left';
 
-    expect(checkTexts(texts).map(formatTextProblem)).toEqual([
+    expect(checkTexts(texts, waitingForTranslation).map(formatTextProblem)).toEqual([
       'so: practice.questionsLeft has the plural form "few", which the language does not use',
     ]);
   });
@@ -142,7 +170,7 @@ describe('interface texts (SWR-APP-059)', () => {
     group(texts, 'so', 'practice').questionsLeft_one = 'Hal su’aal ayaa haray';
     group(texts, 'ar', 'practice').questionsLeft_few = 'أسئلة قليلة متبقية';
 
-    expect(checkTexts(texts).map(formatTextProblem)).toEqual([
+    expect(checkTexts(texts, waitingForTranslation).map(formatTextProblem)).toEqual([
       'en: practice.questionsLeft_other has the placeholders {{total}}, but the Swedish text has {{count}}',
       'ar: practice.questionsLeft_few has the placeholders none, but the Swedish text has {{count}}',
     ]);

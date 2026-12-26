@@ -3,14 +3,13 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
+import { rowArt, StillRow } from '../design/StillRow';
 import { colours } from '../design/tokens';
 import { Hairline, WhiteCard } from '../design/WhiteCard';
 import { ringGreen } from '../home/headField';
 import { Marked } from '../home/Marked';
 import { PartDrawing } from '../home/PartDrawing';
 import { ProgressDrawing } from '../home/ProgressDrawing';
-
-import { wayArt, WayRow } from './WayRow';
 
 /** The parts of the chance to pass, as on Framsteg (C58), and from how many the app says provklar: nine of ten. */
 const parts = 10;
@@ -20,12 +19,12 @@ const provklarFrom = 9;
 export function ReadyCard() {
   const { t } = useTranslation();
   const fit = useFit();
-  const size = wayArt * fit;
+  const size = rowArt * fit;
   const plan = { name: t('home.parts.plan'), line: t('purchase.ready.plan') };
   const progress = { name: t('start.progress'), line: t('purchase.ready.progress') };
   return (
     <WhiteCard title={t('purchase.ready.title')} testID="ready-card">
-      <WayRow
+      <StillRow
         art={
           <Marked size={size}>
             <PartDrawing part="plan" size={size} share={0.5} />
@@ -36,7 +35,7 @@ export function ReadyCard() {
         testID="ready-plan"
       />
       <Hairline />
-      <WayRow
+      <StillRow
         art={
           <Marked size={size}>
             <ProgressDrawing size={size} />
