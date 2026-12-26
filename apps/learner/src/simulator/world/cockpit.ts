@@ -4,6 +4,7 @@ import { clamp, type Crossing, type Pose, type Turn, type Way } from '@teoriprof
 import * as THREE from 'three';
 
 import { noiseMap } from './ground';
+import { lampsByCorner } from './lamps';
 import type { CabinMeta, Model } from './models';
 import { shared } from './shared';
 import { drawing } from './signs';
@@ -33,12 +34,12 @@ function cabinMaterial(): THREE.Material {
     shader.uniforms.noiseTex = { value: noiseMap() };
     shader.uniforms.dark_ = shared.dark;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', looksIn.vertex)
-      .replace('#include <begin_vertex>', looksIn.begin);
+      .replace('#include <common>', `${looksIn.vertex}\n${lampsByCorner.common.vertex}`)
+      .replace('#include <begin_vertex>', `${looksIn.begin}\n${lampsByCorner.begin_vertex}`);
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `${looksIn.fragment} uniform sampler2D noiseTex; uniform float dark_;`,
+        `${looksIn.fragment} uniform sampler2D noiseTex; uniform float dark_; ${lampsByCorner.common.fragment}`,
       )
       .replace(
         '#include <color_fragment>',
@@ -48,6 +49,7 @@ else if (vTint.a > 0.25) { vec4 gr = texture2D(noiseTex, vObj.yx * 7.0 + vObj.z 
       )
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vFeel.y;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFeel.x;')
+      .replace('#include <lights_fragment_end>', lampsByCorner.lights_fragment_end)
       .replace(
         '#include <aomap_fragment>',
         `float od = clamp(vOpen, 0.0, 1.0), lit = smoothstep(0.55, 1.05, vObj.x + vObj.z * 0.25); od = mix(0.10, 1.0, od);

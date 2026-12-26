@@ -1,55 +1,129 @@
 // The lamps of the night: street lamps and head lamps that light every
-// material, for one small loop in the shader. A lamp of three itself would cost
-// every point of the picture as much as the sun does.
+// material. A lamp of three itself would cost every point of the picture as
+// much as the sun does. Here a point leaves out the lamps that do not reach it
+// before it works out the light of the others.
 import * as THREE from 'three';
 
 /** The most lamps that shine at once. */
 const [most, mostBeams] = [8, 5];
-const [lampCount, beamCount] = [String(most), String(mostBeams)];
+
 const vectors = (count: number): THREE.Vector4[] =>
-  Array.from({ length: count }, () => new THREE.Vector4(0, 0, 0, 0));
-/** How strongly all of them shine, as its x. */
-const power = new THREE.Vector4();
+  Array.from({ length: count }, () => new THREE.Vector4());
 const uniforms = {
+  /** How strongly all of them shine, from 0 to 1. */
+  lampsOn: { value: 0 },
+  /** How much is left of the light of the street lamps, and of the head lamps. */
+  lampsLeft: { value: new THREE.Vector2(1, 1) },
+  /** How many street lamps there are, and where they hang. */
+  lamps: { value: 0 },
   lampAt: { value: vectors(most) },
+  /** How many head lamps there are, where, how strongly they shine, and the way that they point. */
+  beams: { value: 0 },
   beamAt: { value: vectors(mostBeams) },
   beamTo: { value: vectors(mostBeams) },
-  lampOn: { value: [power] },
 };
 
-/** A street lamp: where it hangs, and how strongly it shines. */
-export type Lamp = [x: number, y: number, z: number, power: number];
+/** Where a street lamp hangs. */
+export type Lamp = readonly [x: number, y: number, z: number];
 /** A head lamp, with the angle that it points to. */
-export type Beam = [x: number, y: number, z: number, power: number, angle: number];
+export type Beam = readonly [x: number, y: number, z: number, power: number, angle: number];
 
 Object.assign(THREE.ShaderLib.physical.uniforms, uniforms);
+Object.assign(THREE.ShaderLib.lambert.uniforms, uniforms);
 // Every material gets a copy of the uniforms of its shader. The lamps are
 // shared instead, so that they can change while the scene runs.
 const copy = THREE.UniformsUtils.clone;
 THREE.UniformsUtils.clone = (from) => {
   const to = copy(from);
-  if ('lampOn' in from) Object.assign(to, uniforms);
-  return to;
+  return 'lampAt' in from ? { ...to, ...uniforms } : to;
 };
-THREE.ShaderChunk.lights_pars_begin =
-  `uniform vec4 lampAt[${lampCount}]; uniform vec4 beamAt[${beamCount}]; uniform vec4 beamTo[${beamCount}]; uniform vec4 lampOn[1];
-vec3 lampSpot(vec3 p, vec3 n) { vec3 sum = vec3(0.0); for (int i = 0; i < ${lampCount}; i++) { if (lampAt[i].w <= 0.0) continue; vec3 v = lampAt[i].xyz - p; float d2 = dot(v, v), d = sqrt(d2); vec3 l = v / d; float down = smoothstep(0.12, 0.85, l.z); sum += vec3(1.0, 0.76, 0.47) * lampAt[i].w * max(dot(n, l) * 0.86 + 0.14, 0.0) * down * 105.0 / (11.0 + d2 * (1.0 + d2 * 0.006)); }
-for (int i = 0; i < ${beamCount}; i++) { if (beamAt[i].w <= 0.0) continue; vec3 v = p - beamAt[i].xyz; float d = length(v), a = dot(v, beamTo[i].xyz) / max(d, 0.01), side = 0.10 * smoothstep(0.62, 0.95, a) + 0.90 * smoothstep(0.885, 0.992, a), low = smoothstep(1.35 + d * 0.035, 0.55, p.z); sum += vec3(1.0, 0.95, 0.86) * beamAt[i].w * side * mix(0.12, 1.0, low) * max(dot(n, -v / max(d, 0.01)) * 0.75 + 0.42, 0.0) * 5.2 / (1.0 + d * d * 0.022) * smoothstep(0.2, 2.2, d); } return sum; }
-` + THREE.ShaderChunk.lights_pars_begin;
-THREE.ShaderChunk.lights_fragment_end += `
-if (lampOn[0].x > 0.0) { vec3 wp = cameraPosition - transpose(mat3(viewMatrix)) * vViewPosition, wn = transpose(mat3(viewMatrix)) * normal; reflectedLight.directDiffuse += lampOn[0].x * material.diffuseColor * lampSpot(wp, wn);
-vec3 ray = transpose(mat3(viewMatrix)) * reflect(-normalize(vViewPosition), normal); float shine = pow(1.0 - clamp(material.roughness, 0.0, 1.0), 2.0); if (shine > 0.03) { for (int i = 0; i < ${lampCount}; i++) { if (lampAt[i].w <= 0.0) continue; vec3 l = normalize(lampAt[i].xyz - wp); vec2 e = vec2(dot(l.xy, normalize(ray.xy + 1e-5)), l.z), r = vec2(length(ray.xy), ray.z); float side = length(l.xy - normalize(ray.xy + 1e-5) * e.x); reflectedLight.directSpecular += lampOn[0].x * vec3(1.0, 0.76, 0.47) * lampAt[i].w * shine * 1.6 * exp(-side * side * 260.0) * exp(-pow(e.y - r.y, 2.0) * 26.0) * step(0.0, e.x); } } }`;
-/** Sets which lamps and head lamps shine: the street lamps that are nearest to the middle, and `strong` from 0 to 1. */
-export function shine(strong: number, lamps: readonly Lamp[], beams: readonly Beam[]): void {
-  power.x = strong;
-  const nearest = [...lamps].sort(([x, y], [x1, y1]) => Math.hypot(x, y) - Math.hypot(x1, y1));
-  for (const [index, lamp] of uniforms.lampAt.value.entries()) {
-    lamp.set(...(nearest[index] ?? ([0, 0, 0, 0] as const)));
+
+const colour = 'vec3(1.0, 0.76, 0.47)';
+
+/** For a shader of its own: `lampLight` is the light that all the lamps give a point that faces one way. */
+export const lampLight = `
+uniform float lampsOn; uniform vec2 lampsLeft; uniform int lamps, beams;
+uniform vec4 lampAt[${String(most)}], beamAt[${String(mostBeams)}], beamTo[${String(mostBeams)}];
+vec3 lampLight(vec3 p, vec3 n) {
+  float street = 0.0;
+  for (int i = 0; i < lamps; i++) {
+    vec3 v = lampAt[i].xyz - p;
+    float d2 = dot(v, v);
+    // A lamp lights what is under it. So far to the side it gives less than one sees.
+    if (v.z * abs(v.z) < 0.04 * d2) continue;
+    vec3 l = v * inversesqrt(d2);
+    street += max(dot(n, l) * 0.86 + 0.14, 0.0) * smoothstep(0.12, 0.85, l.z) * 105.0 / (11.0 + d2 * (1.0 + d2 * 0.006));
   }
-  for (const [index, from] of uniforms.beamAt.value.entries()) {
-    const [x, y, z, strength, angle] = beams[index] ?? [0, 0, 0, 0, 0];
-    from.set(x, y, z, strength);
-    const way = uniforms.beamTo.value[index]!;
-    way.set(Math.cos(angle), Math.sin(angle), -0.045, 0).normalize();
+  vec3 sum = ${colour} * lampsLeft.x * street;
+  for (int i = 0; i < beams; i++) {
+    vec3 v = p - beamAt[i].xyz;
+    float ahead = dot(v, beamTo[i].xyz), d2 = dot(v, v);
+    // It shines the other way, or past.
+    if (ahead * abs(ahead) <= 0.3844 * d2) continue;
+    float d = max(sqrt(d2), 0.01), a = ahead / d;
+    float side = 0.10 * smoothstep(0.62, 0.95, a) + 0.90 * smoothstep(0.885, 0.992, a);
+    float low = 1.0 - smoothstep(0.55, 1.35 + d * 0.035, p.z);
+    sum += vec3(1.0, 0.95, 0.86) * lampsLeft.y * beamAt[i].w * side * mix(0.12, 1.0, low) * max(dot(n, -v / d) * 0.75 + 0.42, 0.0) * 5.2 / (1.0 + d2 * 0.022) * smoothstep(0.2, 2.2, d);
+  }
+  return lampsOn * sum;
+}
+`;
+
+/** What the lamps give a point of a material of three's own: `light`, and their gloss on what is shiny. */
+const lit = (light: string): string => `
+if (lampsOn > 0.0) {
+  mat3 toWorld = transpose(mat3(viewMatrix));
+  vec3 wp = cameraPosition - toWorld * vViewPosition;
+  reflectedLight.directDiffuse += material.diffuseColor * ${light};
+  float shine = pow(1.0 - clamp(material.roughness, 0.0, 1.0), 2.0);
+  if (shine > 0.03) {
+    vec3 ray = toWorld * reflect(-normalize(vViewPosition), normal);
+    vec2 way = normalize(ray.xy + 1e-5);
+    for (int i = 0; i < lamps; i++) {
+      vec3 v = lampAt[i].xyz - wp;
+      float ahead = dot(v.xy, way), d2 = dot(v, v), off = dot(v.xy, v.xy) - ahead * ahead;
+      if (ahead <= 0.0 || off > 0.03 * d2) continue;
+      float up = v.z / sqrt(d2) - ray.z;
+      reflectedLight.directSpecular += ${colour} * lampsOn * lampsLeft.x * shine * 1.6 * exp(-260.0 * off / d2 - 26.0 * up * up);
+    }
+  }
+}`;
+
+/**
+ * For a material that covers much of the picture with small pieces: its corners
+ * work out the light of the lamps, and its points only their gloss. Each part
+ * goes with, or in place of, the part of three's shader that it is named after.
+ */
+export const lampsByCorner = {
+  common: { vertex: `${lampLight}varying vec3 vLamps;`, fragment: 'varying vec3 vLamps;' },
+  begin_vertex:
+    'vLamps = lampsOn > 0.0 ? lampLight((modelMatrix * vec4(transformed, 1.0)).xyz, normalize(mat3(modelMatrix) * objectNormal)) : vec3(0.0);',
+  lights_fragment_end: THREE.ShaderChunk.lights_fragment_end + lit('vLamps'),
+} as const;
+
+THREE.ShaderChunk.lights_pars_begin = lampLight + THREE.ShaderChunk.lights_pars_begin;
+THREE.ShaderChunk.lights_fragment_end += lit('lampLight(wp, toWorld * normal)');
+
+/** Hangs up the street lamps of a place, of which those nearest to its middle count. */
+export function hang(all: readonly Lamp[]): void {
+  const nearest = [...all].sort(([x, y], [x1, y1]) => Math.hypot(x, y) - Math.hypot(x1, y1));
+  uniforms.lamps.value = Math.min(all.length, most);
+  for (const [index, [x, y, z]] of nearest.slice(0, most).entries()) {
+    uniforms.lampAt.value[index]!.set(x, y, z, 1);
+  }
+}
+
+/** Sets how strongly all the lamps shine, from 0 to 1, where the head lamps are, and how much is left of both lights. */
+export function shine(
+  strong: number,
+  beams: readonly Beam[],
+  left: readonly [number, number],
+): void {
+  uniforms.lampsOn.value = strong;
+  uniforms.lampsLeft.value.set(...left);
+  uniforms.beams.value = Math.min(beams.length, mostBeams);
+  for (const [index, [x, y, z, power, angle]] of beams.slice(0, mostBeams).entries()) {
+    uniforms.beamAt.value[index]!.set(x, y, z, power);
+    uniforms.beamTo.value[index]!.set(Math.cos(angle), Math.sin(angle), -0.045, 0).normalize();
   }
 }

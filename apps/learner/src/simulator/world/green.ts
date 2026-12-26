@@ -5,6 +5,7 @@ import { clamp, mix, type Point } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { noiseMap } from './ground';
+import { lampLight } from './lamps';
 import { random } from './random';
 import { rest } from './rest';
 import { shared, throwsShadow } from './shared';
@@ -235,53 +236,78 @@ function leafPicture(): THREE.Texture {
   return picture;
 }
 
-/** The leaves: they sway, the sun shines through them, and snow lies on those that face up. */
+/**
+ * The shaders of the leaves: they sway, the sun shines through them, and snow
+ * lies on those that face up. Leaves hide each other many times over, so a
+ * point of them has to cost little. A card of leaves faces one way, so its
+ * corners know all of its light except the shadow.
+ */
+const leafShaders = {
+  vertex: `#include <common>
+#include <fog_pars_vertex>
+#include <shadowmap_pars_vertex>
+${lampLight}
+attribute float open; attribute vec4 tint;
+uniform float clock, snow, wet, envMapIntensity; uniform vec3 sunWay, sunColour; uniform samplerCube envMap;
+varying vec2 vSpot; varying vec4 vTint; varying vec3 vShade, vSunned;
+void main() {
+  float sway = tint.a * 2.0, wind = position.x * 0.12 + position.y * 0.17, gust = sin(clock * 1.3 + wind + position.z * 0.5) + 0.5 * sin(clock * 3.1 + position.x * 2.0 + wind);
+  vec3 swayed = position + vec3(vec2(0.9, 0.5) * gust * 0.022 * sway, 0.012 * sway * sin(clock * 4.3 + position.x * 5.0 + position.y * 3.0));
+  vec4 worldPosition = modelMatrix * vec4(swayed, 1.0), mvPosition = viewMatrix * worldPosition;
+  gl_Position = projectionMatrix * mvPosition;
+  vec3 way = normalize(mat3(modelMatrix) * normal), transformedNormal = mat3(viewMatrix) * way;
+  #include <shadowmap_vertex>
+  #include <fog_vertex>
+  float opened = clamp(open, 0.0, 1.0), direct = mix(0.35, 1.0, opened);
+  float cover = smoothstep(0.62 - snow * 0.6, 0.95 - snow * 0.45, way.z * 0.6 + 0.5 * open) * snow * mix(0.35, 0.92, opened);
+  vSpot = uv; vTint = vec4(tint.rgb * 2.0 * mix(1.0, 0.72, wet), cover);
+  // The light of the sky and of the sun, less what the surface of a leaf throws back.
+  vec3 toEye = normalize(cameraPosition - worldPosition.xyz);
+  float away = 1.0 - max(dot(way, toEye), 0.0), through = max(dot(-toEye, sunWay), 0.0);
+  vec3 sky = textureLod(envMap, way, 99.0).rgb * envMapIntensity * (0.977 - 0.08 * away * away * away);
+  float glance = 1.0 - max(dot(toEye, normalize(sunWay + toEye)), 0.0);
+  vSunned = sunColour * ${(3.6 / Math.PI).toFixed(6)} * max(dot(way, sunWay), 0.0) * (0.96 - 0.96 * pow(glance, 5.0)) * direct;
+  vShade = sky * opened + sunColour * vec3(1.05, 1.1, 0.45) * (0.10 + 0.5 * through * through) * opened * opened;
+  if (lampsOn > 0.0) vShade += lampLight(worldPosition.xyz, way) * direct;
+}`,
+  fragment: `#include <common>
+#include <fog_pars_fragment>
+#include <shadowmap_pars_fragment>
+uniform sampler2D map; uniform float alphaTest; uniform bool receiveShadow;
+varying vec2 vSpot; varying vec4 vTint; varying vec3 vShade, vSunned;
+void main() {
+  vec4 leaf = texture2D(map, vSpot);
+  // Far away the holes between the leaves would take over.
+  vec2 dx = dFdx(vSpot) * ${String(2 * tileSize)}.0, dy = dFdy(vSpot) * ${String(2 * tileSize)}.0;
+  leaf.a *= 1.0 + 0.28 * max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
+  leaf.a = smoothstep(alphaTest, alphaTest + fwidth(leaf.a), leaf.a);
+  if (leaf.a == 0.0) discard;
+  float sunlit = 1.0;
+  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+  DirectionalLightShadow of = directionalLightShadows[0];
+  if (receiveShadow && vSunned.g > 0.0) sunlit = getShadow(directionalShadowMap[0], of.shadowMapSize, of.shadowIntensity, of.shadowBias, of.shadowRadius, vDirectionalShadowCoord[0]);
+  #endif
+  gl_FragColor = vec4(mix(leaf.rgb * vTint.rgb, vec3(0.80, 0.85, 0.92), vTint.a) * (vShade + vSunned * sunlit), leaf.a);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  #include <fog_fragment>
+}`,
+};
+
+/** The leaves. It is a material of three's own, so that three gives it the sky, the haze and the shadows. */
 function leafMaterial(): THREE.Material {
-  const material = new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshLambertMaterial({
+    name: 'leaves',
     map: leafPicture(),
     alphaTest: 0.45,
     alphaToCoverage: true,
     side: THREE.DoubleSide,
-    roughness: 0.78,
   });
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, {
-      clock: shared.clock,
-      snow: shared.snow,
-      wet: shared.wet,
-      sunDir: shared.sunWay,
-      sunCol: shared.sunColour,
-    });
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nattribute float open; attribute vec4 tint; varying float vOpen; varying vec3 vTint; varying vec3 vUp; uniform float clock;',
-      )
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-vOpen = open; vTint = tint.rgb * 2.0; vUp = normalize(normalMatrix * vec3(0.0, 0.0, 1.0));
-float sway = tint.a * 2.0, wind = position.x * 0.12 + position.y * 0.17, gust = sin(clock * 1.3 + wind + position.z * 0.5) + 0.5 * sin(clock * 3.1 + position.x * 2.0 + wind); transformed.xy += vec2(0.9, 0.5) * gust * 0.022 * sway; transformed.z += 0.012 * sway * sin(clock * 4.3 + position.x * 5.0 + position.y * 3.0);`,
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nvarying float vOpen; varying vec3 vTint; varying vec3 vUp; uniform float snow, wet; uniform vec3 sunDir, sunCol;',
-      )
-      .replace(
-        '#include <map_fragment>',
-        `#include <map_fragment>
-vec2 mu = vMapUv * 1024.0; float mip = max(0.0, 0.5 * log2(max(dot(dFdx(mu), dFdx(mu)), dot(dFdy(mu), dFdy(mu))))); diffuseColor.a *= 1.0 + mip * 0.28; diffuseColor.rgb *= vTint * mix(1.0, 0.72, wet);`,
-      )
-      .replace(
-        '#include <normal_fragment_begin>',
-        'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.0; { float up = dot(normal, normalize(vUp)); float sn = smoothstep(0.62 - snow * 0.6, 0.95 - snow * 0.45, up * 0.6 + 0.5 * vOpen) * snow; sn *= mix(0.35, 0.92, clamp(vOpen, 0.0, 1.0)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.85, 0.92), sn); }',
-      )
-      .replace(
-        '#include <aomap_fragment>',
-        `float od = clamp(vOpen, 0.0, 1.0); reflectedLight.indirectDiffuse *= od; reflectedLight.indirectSpecular *= 0.0; reflectedLight.directSpecular *= 0.0; reflectedLight.directDiffuse *= mix(0.35, 1.0, od);
-vec3 toEye = normalize(vViewPosition), sv = normalize((viewMatrix * vec4(sunDir, 0.0)).xyz); float back = pow(max(dot(-toEye, sv), 0.0), 2.0); reflectedLight.directDiffuse += diffuseColor.rgb * sunCol * vec3(1.05, 1.1, 0.45) * (0.10 + 0.5 * back) * od * od;`,
-      );
+    const { clock, snow, wet, sunWay, sunColour } = shared;
+    Object.assign(shader.uniforms, { clock, snow, wet, sunWay, sunColour });
+    shader.vertexShader = leafShaders.vertex;
+    shader.fragmentShader = leafShaders.fragment;
   };
   return material;
 }

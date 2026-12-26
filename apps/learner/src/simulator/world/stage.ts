@@ -24,6 +24,7 @@ import { Actors, blinks, type Actor } from './actors';
 import { Camera } from './camera';
 import { Cockpit, doorMirror } from './cockpit';
 import { Labels, anchorOf, type Bar, type Label, type LabelWords } from './labels';
+import { hang } from './lamps';
 import { loadTypeface } from './files';
 import { Daylight } from './light';
 import { marksOf } from './marks';
@@ -299,6 +300,7 @@ export class Stage {
       await rest();
     }
     await this.place.become(crossing);
+    hang(this.place.lamps);
     this.props = props;
     this.task = task;
     this.drive = null;
@@ -383,7 +385,7 @@ export class Stage {
     shared.clock.value = this.clock;
     const drives = this.play(props, task, seconds);
     const beams = this.actors.show(this.now, this.clock, daylight.dark);
-    if (daylight.dark > 0) daylight.shine(this.place!.lamps, beams);
+    if (daylight.dark > 0) daylight.shine(beams);
 
     const covered = props.covered / this.size[1];
     camera.covered += (covered - camera.covered) * (props.still ? 1 : 1 - Math.exp(-7 * seconds));

@@ -3,7 +3,7 @@
 import { clamp, mix, type Light, type Weather } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { shine, type Beam, type Lamp } from './lamps';
+import { shine, type Beam } from './lamps';
 import { shadowLayer, shared } from './shared';
 import { environment, skies, skyDome, type Sky } from './sky';
 import { lightHouses } from './town';
@@ -104,8 +104,8 @@ export class Daylight {
     shared.sunColour.value.copy(sky.sunColour).multiplyScalar(sky.sunPower / 3.6);
     shared.dark.value = this.dark;
     lightHouses(this.dark);
-    // The lamps of the scene before go out, and those of this one are lit with its first picture.
-    this.shine([], []);
+    // The head lamps of the scene before go out, and those of this one are lit with its first picture.
+    this.shine([]);
 
     shared.wet.value = shared.rain.value = weather === 'rain' ? 1 : 0;
     shared.snow.value = weather === 'snow' ? 1 : 0;
@@ -120,13 +120,8 @@ export class Daylight {
   }
 
   /** Lights the street lamps and the head lamps, which matter only in the dark. On snow they need less. */
-  shine(lamps: readonly Lamp[], beams: readonly Beam[]): void {
-    const white = this.weather === 'snow';
-    shine(
-      this.dark,
-      white ? lamps.map(([x, y, z, power]): Lamp => [x, y, z, power * 0.5]) : lamps,
-      white ? beams.map(([x, y, z, power, way]): Beam => [x, y, z, power * 0.55, way]) : beams,
-    );
+  shine(beams: readonly Beam[]): void {
+    shine(this.dark, beams, this.weather === 'snow' ? [0.5, 0.55] : [1, 1]);
   }
 
   /**
