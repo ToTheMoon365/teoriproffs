@@ -108,7 +108,11 @@ export function SituationSheet({
         <Head mark="wrong" title={t('book.notQuite')} />
         {mistake === undefined ? null : (
           <>
-            <AppText style={[styles.text, { marginTop: 5 * fit }]} testID="why">
+            <AppText
+              accessibilityLiveRegion="polite"
+              style={[styles.text, { marginTop: 5 * fit }]}
+              testID="why"
+            >
               {words.mistake(mistake)}
             </AppText>
             <Law sources={sourcesOf([mistake.by])} provisions={provisions} onOpen={onLaw} />

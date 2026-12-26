@@ -25,6 +25,7 @@ import { partColours } from '../home/parts';
 import { ProvisionSheet } from '../practice/AnswerSheets';
 import { provisionsOf } from '../practice/legalBasis';
 import { useReadAloud } from '../readAloud/useReadAloud';
+import { newActivityId, useStudyActivity } from '../studyTime/StudyClockProvider';
 
 import { next, noAnswer, type Answer, type Step } from './answer';
 import {
@@ -80,6 +81,9 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
   const focused = useIsFocused();
   const list = useListInstead();
 
+  const [visit] = useState(newActivityId);
+  useStudyActivity({ package: first.package, activity: 'situation', id: visit });
+
   const [situation, setSituation] = useState(first);
   const [task, setTask] = useState(() => new RightOfWay(first));
   const [answer, setAnswer] = useState<Answer>(noAnswer);
@@ -104,6 +108,15 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
   /** The sheet keeps its words while it goes down. */
   const [said, setSaid] = useState<Said>('ask');
   if (phase !== 'drive' && phase !== said) setSaid(phase);
+
+  const spoken = textsOf(said, answer, mistake, words, {
+    question: t('simulator.question'),
+    instruction: t('simulator.instruction'),
+    wrong: t('book.notQuite'),
+    right: t('book.right'),
+    order: t('simulator.rightOrder'),
+  });
+  const voice = useReadAloud(spoken, language, setNote);
 
   const withList = list || lost;
   const stepUp = phase !== 'drive' && !airOpen && !leaving;
@@ -137,6 +150,7 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
     if (then === answer) return;
     setAnswer(then);
     if (then.phase === 'drive') {
+      voice.stop();
       // Two that almost meet are seen best from above.
       setShows(task.mistakeIn(then.order) === undefined ? chosen : 'above');
       if (lost) played(then);
@@ -177,6 +191,7 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
 
   /** To the next situation: the sheet goes down, the lines of its place come, and then its scene. */
   function goOn() {
+    voice.stop();
     setLeaving(true);
     timers.current.push(
       setTimeout(() => {
@@ -193,15 +208,6 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
       }, sheetLeaving + 40),
     );
   }
-
-  const spoken = textsOf(said, answer, mistake, words, {
-    question: t('simulator.question'),
-    instruction: t('simulator.instruction'),
-    wrong: t('book.notQuite'),
-    right: t('book.right'),
-    order: t('simulator.rightOrder'),
-  });
-  const voice = useReadAloud(spoken, language, setNote);
 
   // The phone's Back closes the sheet of the light and the weather before it leaves the situation.
   useFocusEffect(

@@ -16,7 +16,7 @@ export function useReadAloud(
   texts: readonly string[],
   language: Language,
   onNotice: (notice: string | undefined) => void,
-): { speaking: boolean; toggle: () => void } {
+): { speaking: boolean; toggle: () => void; stop: () => void } {
   const { t } = useTranslation();
   const [speaking, setSpeaking] = useState(false);
 
@@ -39,14 +39,16 @@ export function useReadAloud(
     });
   }
 
-  function toggle() {
-    if (speaking) {
-      stopSpeaking();
-      setSpeaking(false);
-    } else {
-      void start();
-    }
+  /** Ends the reading, as when the page says something else than what is read. */
+  function stop() {
+    stopSpeaking();
+    setSpeaking(false);
   }
 
-  return { speaking, toggle };
+  function toggle() {
+    if (speaking) stop();
+    else void start();
+  }
+
+  return { speaking, toggle, stop };
 }
