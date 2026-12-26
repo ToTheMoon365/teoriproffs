@@ -20,6 +20,9 @@ const daylight: Readonly<Record<Weather, SkyName>> = {
 /** The shadows are drawn on a square of so many metres from the middle of the crossing. */
 const shadowReach = 28.5;
 
+/** The road before the car in the light of its head lamps. */
+const litRoad = new THREE.Color('#8f8a80');
+
 /** The picture of the shadows, which only says how far the light reached. It is half as heavy as the one that three makes. */
 function shadowPicture(size: number): THREE.WebGLRenderTarget {
   const depthTexture = new THREE.DepthTexture(size, size, THREE.UnsignedShortType);
@@ -103,6 +106,12 @@ export class Daylight {
     shared.sunWay.value.copy(sky.sun);
     shared.sunColour.value.copy(sky.sunColour).multiplyScalar(sky.sunPower / 3.6);
     shared.dark.value = this.dark;
+    // The head lamps light the road.
+    shared.above.value.copy(sky.horizon);
+    shared.below.value
+      .copy(sky.ground)
+      .multiplyScalar(0.45)
+      .lerp(litRoad, 0.3 * this.dark);
     lightHouses(this.dark);
     // The head lamps of the scene before go out, and those of this one are lit with its first picture.
     this.shine([]);

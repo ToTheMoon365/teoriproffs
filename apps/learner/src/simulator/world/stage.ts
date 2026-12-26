@@ -39,7 +39,7 @@ import { CrossingPlace } from './place';
 import { rest } from './rest';
 import { shared } from './shared';
 import { setSeams } from './solid';
-import { windscreen } from './weather';
+import { Windscreen } from './windscreen';
 
 /**
  * What the scene shows: everyone at the line while the learner gives the order,
@@ -154,7 +154,7 @@ export class Stage {
   private readonly events: StageEvents;
   private readonly camera = new Camera();
   private readonly melt = new Melt();
-  private readonly glass = windscreen();
+  private readonly glass = new Windscreen();
   private readonly marks = new THREE.Group();
   private readonly size: [number, number] = [1, 1];
   private readonly byId = new Map<string, Actor>();
@@ -365,14 +365,14 @@ export class Stage {
 
   /** Puts the cabin and the windscreen in the learner's car. */
   private sitIn(): void {
-    this.byId.get(learner)?.figure.vehicle?.body.add(this.cockpit.object, this.glass.all);
+    this.byId.get(learner)?.figure.vehicle?.body.add(this.cockpit.object, this.glass.object);
   }
 
   /** Draws each view once before anyone sees it, so that no picture waits for the graphics chip. */
   private async warm(): Promise<void> {
     const { renderer, scene, camera, cockpit, glass, daylight } = this;
     const { view } = camera;
-    const hidden = [cockpit.object, glass.all, daylight.falling.rain, daylight.falling.snow];
+    const hidden = [cockpit.object, glass.object, daylight.falling.rain, daylight.falling.snow];
     const seen = hidden.map(({ visible }) => visible);
     for (const object of hidden) object.visible = true;
     await renderer.compileAsync(scene, camera.lens);
@@ -442,8 +442,9 @@ export class Stage {
     this.marks.visible = !inside;
     this.actors.detail(camera.lens.position, inside);
     const falls = props.weather === 'rain' || props.weather === 'snow';
-    glass.all.visible = inside && falls;
-    if (inside) this.showCabin(you, falls);
+    glass.object.visible = inside && falls;
+    if (glass.object.visible) glass.move(this.clock);
+    if (inside) this.showCabin(you);
     if (drives) renderer.shadowMap.needsUpdate = true;
     this.moves = drives || this.drag !== null || this.camera.travels || this.cameraMoved();
     daylight.follow(camera.lens);
@@ -499,9 +500,8 @@ export class Stage {
     return this.time !== before || seconds === 0;
   }
 
-  /** The screens, the drops and the wipers, seen from the seat. */
-  private showCabin(you: Actor, falls: boolean): void {
-    const { glass, daylight, props } = this;
+  /** The screens and the wheel, seen from the seat. */
+  private showCabin(you: Actor): void {
     this.cockpit.show({
       pose: you.pose,
       speed: you.moment.speed * 3.6,
@@ -509,11 +509,6 @@ export class Stage {
       way: you.mover.way,
       at: you.moment.at,
     });
-    if (!falls) return;
-    glass.much.value = 1;
-    glass.snowy.value = props?.weather === 'snow' ? 1 : 0;
-    glass.glow.value = daylight.dark >= 1 ? 0.35 : 0.9;
-    glass.move(this.clock);
   }
 
   /** How far to turn the head to look at someone. To the left is above zero. */
