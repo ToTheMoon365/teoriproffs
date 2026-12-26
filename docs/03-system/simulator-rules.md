@@ -1,6 +1,6 @@
 # The rules of the simulator
 
-The goal is that a learner can practise as many of the traffic rules as possible in the simulator (D-212). This list goes through the rules of car B in Sweden, and says for each one which place shows it, what the learner does there, and what the teacher watches. WP-106 (#257) writes the situations from it, and it says which places the engine has to learn.
+The goal is that a learner can practise as many of the traffic rules as possible in the simulator (D-212). This list goes through the rules of car B in Sweden, and says for each one which place shows it, what the learner does there, and what the teacher watches. WP-106 (#257) writes the situations from it, and it says which places the engine has to learn. [The situations of the simulator](simulator-situations.md) are the same traffic by place and exercise, as the learner meets it (D-218).
 
 The rules are in trafikförordningen (1998:1276) when nothing else is said, and the package holds their wording in `content/se-b/provisions`. The list says what a situation is about. The wording decides what is right.
 
