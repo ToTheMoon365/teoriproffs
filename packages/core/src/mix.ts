@@ -40,6 +40,27 @@ export function sittingOf(
 }
 
 /**
+ * The IDs of the latest 20 signs or situations that the learner was asked about
+ * without a pause of an hour.
+ *
+ * @param asked The latest answer about each one.
+ */
+export function askedInSitting(
+  asked: readonly { id: string; answeredAt: number }[],
+  now: number,
+): Set<string> {
+  const latest = [...asked].sort((a, b) => b.answeredAt - a.answeredAt).slice(0, repeatGap);
+  const inSitting = new Set<string>();
+  let next = now;
+  for (const { id, answeredAt } of latest) {
+    if (next - answeredAt >= sittingPauseMs) break;
+    inSitting.add(id);
+    next = answeredAt;
+  }
+  return inSitting;
+}
+
+/**
  * One of the candidates, at random within the rules of the mix: not about the
  * same rule as one of the latest 10 questions, and then from a test area that
  * has had fewer of the latest 20 than its share, but not from the area of the

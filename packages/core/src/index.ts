@@ -112,6 +112,21 @@ export {
   type SignState,
 } from './signs.ts';
 export {
+  exerciseState,
+  freeSituations,
+  inPlaceOrder,
+  meetAgain,
+  nextSituations,
+  situationCounts,
+  situationRecords,
+  situationRoundSize,
+  type ExerciseState,
+  type PracticeSituation,
+  type SituationAnswer,
+  type SituationRecord,
+  type SituationState,
+} from './situations.ts';
+export {
   advanceStudyClock,
   idleLimitMs,
   minutesByPart,
