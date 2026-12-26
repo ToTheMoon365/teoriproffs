@@ -1,4 +1,3 @@
-import { crossingOf, edgesOf } from '@teoriproffs/simulator';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
@@ -15,7 +14,7 @@ import Svg, { Path } from 'react-native-svg';
 import { colours } from '../design/tokens';
 import { partColours } from '../home/parts';
 
-import { projectionAbove } from './fromAbove';
+import { linesOfRoads, type RoadLine } from './fromAbove';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -25,31 +24,6 @@ const after = 0.06;
 /** How the sheet of lines comes over a scene that the learner leaves, and goes when the next one stands there. */
 const comes = 260;
 const goes = 480;
-
-/** Where the asphalt of a crossing ends, in metres. Every crossing has the same roads, and only the signs differ. */
-let edges: ReturnType<typeof edgesOf> | undefined;
-
-/** A line on the screen, and how long it is. */
-interface Line {
-  readonly path: string;
-  readonly long: number;
-}
-
-function linesOn(wide: number, high: number, covered: number): Line[] {
-  edges ??= edgesOf(crossingOf({ signs: {}, turned: 0 }), { square: 0.8 });
-  const project = projectionAbove(wide, high, covered);
-  return edges.map((edge) => {
-    const points = edge.map(([x, y]) => project([x, y, 0.12]));
-    const long = points.reduce((sum, [x, y], index) => {
-      const from = points[index - 1];
-      return from === undefined ? sum : sum + Math.hypot(x - from[0], y - from[1]);
-    }, 0);
-    const path = points
-      .map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`)
-      .join('');
-    return { path, long };
-  });
-}
 
 /**
  * The lines of the roads on milk white, where the scene will stand, while it
@@ -80,7 +54,7 @@ export function PlaceLines({
   }, [shown, known, still, drawn]);
 
   const fading = useAnimatedStyle(() => ({ opacity: cover.get() }));
-  const lines = known ? linesOn(size.width, size.height, covered / size.height) : [];
+  const lines = known ? linesOfRoads(size.width, size.height, covered / size.height) : [];
   return (
     <Animated.View
       pointerEvents="none"
@@ -104,7 +78,7 @@ function DrawnLine({
   from,
   drawn,
 }: {
-  line: Line;
+  line: RoadLine;
   /** When it begins, as a share of the whole drawing. */
   from: number;
   drawn: SharedValue<number>;

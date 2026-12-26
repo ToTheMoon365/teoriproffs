@@ -1,4 +1,4 @@
-import { lights, weathers, type Light, type Weather } from '@teoriproffs/simulator';
+import { lights, weathers } from '@teoriproffs/simulator';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -8,13 +8,12 @@ import { useFit } from '../design/fit';
 import { Pressable } from '../design/Pressable';
 import { partColours } from '../home/parts';
 
-/** The light and the weather of a scene. */
-export interface Air {
-  readonly light: Light;
-  readonly weather: Weather;
-}
+import type { Air } from './choices';
 
-/** Ljus och väder (SWR-APP-376): the light and the weather change over the sheet while the learner chooses. */
+/**
+ * Ljus och väder (SWR-APP-376): the light and the weather change over the sheet
+ * while the learner chooses, and stay in every situation after it.
+ */
 export function LightAndWeather({
   air,
   onChange,

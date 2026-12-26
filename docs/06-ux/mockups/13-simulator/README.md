@@ -1,11 +1,12 @@
 # The simulator: the images
 
-S34 Simulator is the page of the traffic simulator, and it opens S36, a situation in which the learner acts. The PO approved the flow (D-209) and the two ways to a scene of one's own (D-210) on 2026-12-25, and the design of S34 (D-211) and of S36 with the end of a round (S44) (D-213) on 2026-12-26. WP-102 (#253) makes this design, WP-127 (#280) builds the page, WP-102 to WP-104 build the situations, and WP-171 (#356) builds the questions.
+S34 Simulator is the page of the traffic simulator. It leads to the page of a place in traffic (S53), such as Korsningar, and to a round of situations in which the learner acts (S36). The PO approved the flow (D-209) and the two ways to a scene of one's own (D-210) on 2026-12-25, and on 2026-12-26 the design of S34 (D-211), of S36 with the end of a round (S44) (D-213), and the order by place and exercise (D-218). WP-102 (#253) made the design and built "Vem kör först?", and WP-127 (#280) built the pages and the rounds. WP-103 (#254), WP-170 (#355) and WP-171 (#356) build the rest.
 
-The images are pictures of the playable page, which runs on a phone. So the world in them is drawn in 3D as the learner meets it, and nothing in them is painted. The learners and their numbers are made up.
+`s34-places.jpg` shows the app itself. The other images are pictures of the playable page, which runs on a phone. So the world in all of them is drawn in 3D as the learner meets it, and nothing in them is painted. The learners and their numbers are made up.
 
 | File | What it shows | The PO's review |
 |---|---|---|
+| `s34-places.jpg` | The app after WP-127. The top row is a new learner's way from the door on Home through S34 and Korsningar (S53) to a round of five, in which a missed rule comes back, and the end of it (S44). The bottom row has S34 and S53 after the round, S34 when every situation is solved, and the free version with the popup of its locks. The list says what is new since `s34-simulator.jpg`. | The order by place, the drawing of S34 with its places, and S53 approved on 2026-12-26 (D-218) |
 | `s34-simulator.jpg` | S34 in seven states. Noah before his first situation, Elin after the situation of the day, Elin after a mistake, whose rule comes back in snow, and Elin scrolled to the end with the three kinds, Dina scener and AI-coachen. Then the free version the first time and when its three situations are played, and Amina, who has solved them all. The list numbers the changes 1 to 6 and says what is as in the other parts. | Approved on 2026-12-26 (D-211) |
 | `s34-window.jpg` | How the card opens to its scene and closes again. The top row goes from Börja to the question in 1.2 seconds, and the bottom row from Klar through the green check to the next situation. Beside them stands what happens when the world is not built yet, with less motion, and with the phone's own way back. | Approved on 2026-12-26 (D-211) |
 | `s34-ask.jpg` | Fråga simulatorn. The top row goes from the field through the writing, the wait, the building and the scene to Dina scener. The bottom row has the honest no, the sheet without internet, when the five of the day are used, in the free version, and the page before Kör din väg is built. The list numbers the changes 7 to 9. | Approved on 2026-12-26 (D-211) |
@@ -33,6 +34,19 @@ The PO approved S34 first on 2026-12-20 (D-153), as [a drawing seen from above](
 | 8 | The flow has the wait, but not where the learner is meanwhile | The wait is in the sheet, and the scene opens only when it holds |
 | 9 | Nothing said how many questions are left | One line in the sheet says it, always in the same place |
 
+## What the places changed
+
+The PO asked on 2026-12-26, after testing on the phone, for the situations by place and by what one learns there, and for the flow of every other door (D-218). WP-127 built it. Of the nine changes above, 1, 3, 5 and 6 became these:
+
+| | In `s34-simulator.jpg` | In the app |
+|---|---|---|
+| 1 | The card is a window into the world in 3D | The card has a picture that the app's own world takes. The window comes with WP-181 (#368) |
+| 3 | The three kinds, called by their questions | "Platserna", with a bar and a figure for each place, and one line with the places to come. The question stands on the card |
+| 5 | A missed rule comes back in a new picture | The same, and a solved one comes back after 1, 3, 8, 20 and 50 days, with other vehicles and the houses on other sides |
+| 6 | One situation of each kind is free | The first situation of each place is free |
+
+The page of a place (S53) is new. It has the shape of a group of road signs (S46): how far the learner has come on a card, and a picture for each exercise with the symbol of its state on the corner. Light and weather belong to no situation: the learner chooses them in the scene, and they stay (D-218).
+
 ## What was new in S36
 
 The flow of a situation was approved on 2026-12-25 (D-209), and the teacher on 2026-12-26 (D-212). The PO approved these nine changes on 2026-12-26 (D-213), and the sheets have the same numbers:
@@ -51,4 +65,4 @@ The flow of a situation was approved on 2026-12-25 (D-209), and the teacher on 2
 
 ## How to see it move
 
-`src/simulator` is the page, and [the sources](../README.md#sources) say how to build and open it. `?me=noah`, `elin`, `free` and `amina` choose the learner, `?ways=ask` shows the page before Kör din väg is built, and `?net=off` shows it without internet. `?list` shows the situations as a list. `node tools/states.mjs <address> <folder>` in `src/simulator` takes the pictures again and lays out the eight sheets with `src/home/sheet.html`, and a name such as `order` after the folder makes only that one.
+`src/simulator` is the page, and [the sources](../README.md#sources) say how to build and open it. `?me=noah`, `elin`, `free` and `amina` choose the learner, `?ways=ask` shows the page before Kör din väg is built, and `?net=off` shows it without internet. `?list` shows the situations as a list. `node tools/states.mjs <address> <folder>` in `src/simulator` takes the pictures again and lays out the eight sheets with `src/home/sheet.html`, and a name such as `order` after the folder makes only that one. The name `places` lays out `s34-places.jpg` from pictures of the app, 393 × 852 dp and twice as sharp, which stand in the folder already.

@@ -7,6 +7,8 @@ version: 1
 state: approved
 knowledgePoint: kp-1-08
 task: order
+exercise: test-exercise-1-3
+number: 1
 summary:
   sv: En väg med en skylt som säger stopp.
   en: A road with a sign that says stop.

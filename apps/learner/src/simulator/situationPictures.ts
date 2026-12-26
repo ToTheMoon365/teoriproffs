@@ -1,0 +1,87 @@
+// Written by `pnpm world:pictures`. Change the situations instead.
+import seBSituationGiveWay1 from '../../assets/situations/se-b-situation-give-way-1.webp';
+import seBSituationGiveWay2 from '../../assets/situations/se-b-situation-give-way-2.webp';
+import seBSituationGiveWay3 from '../../assets/situations/se-b-situation-give-way-3.webp';
+import seBSituationGiveWay4 from '../../assets/situations/se-b-situation-give-way-4.webp';
+import seBSituationGiveWay5 from '../../assets/situations/se-b-situation-give-way-5.webp';
+import seBSituationGiveWay6 from '../../assets/situations/se-b-situation-give-way-6.webp';
+import seBSituationGiveWay7 from '../../assets/situations/se-b-situation-give-way-7.webp';
+import seBSituationGiveWay8 from '../../assets/situations/se-b-situation-give-way-8.webp';
+import seBSituationLeftTurn1 from '../../assets/situations/se-b-situation-left-turn-1.webp';
+import seBSituationLeftTurn2 from '../../assets/situations/se-b-situation-left-turn-2.webp';
+import seBSituationLeftTurn3 from '../../assets/situations/se-b-situation-left-turn-3.webp';
+import seBSituationLeftTurn4 from '../../assets/situations/se-b-situation-left-turn-4.webp';
+import seBSituationLeftTurn5 from '../../assets/situations/se-b-situation-left-turn-5.webp';
+import seBSituationLeftTurn6 from '../../assets/situations/se-b-situation-left-turn-6.webp';
+import seBSituationLeftTurn7 from '../../assets/situations/se-b-situation-left-turn-7.webp';
+import seBSituationLeftTurn8 from '../../assets/situations/se-b-situation-left-turn-8.webp';
+import seBSituationMainRoad1 from '../../assets/situations/se-b-situation-main-road-1.webp';
+import seBSituationMainRoad2 from '../../assets/situations/se-b-situation-main-road-2.webp';
+import seBSituationMainRoad3 from '../../assets/situations/se-b-situation-main-road-3.webp';
+import seBSituationMainRoad4 from '../../assets/situations/se-b-situation-main-road-4.webp';
+import seBSituationMainRoad5 from '../../assets/situations/se-b-situation-main-road-5.webp';
+import seBSituationMainRoad6 from '../../assets/situations/se-b-situation-main-road-6.webp';
+import seBSituationNoSigns1 from '../../assets/situations/se-b-situation-no-signs-1.webp';
+import seBSituationNoSigns2 from '../../assets/situations/se-b-situation-no-signs-2.webp';
+import seBSituationNoSigns3 from '../../assets/situations/se-b-situation-no-signs-3.webp';
+import seBSituationNoSigns4 from '../../assets/situations/se-b-situation-no-signs-4.webp';
+import seBSituationNoSigns5 from '../../assets/situations/se-b-situation-no-signs-5.webp';
+import seBSituationNoSigns6 from '../../assets/situations/se-b-situation-no-signs-6.webp';
+import seBSituationNoSigns7 from '../../assets/situations/se-b-situation-no-signs-7.webp';
+import seBSituationNoSigns8 from '../../assets/situations/se-b-situation-no-signs-8.webp';
+import seBSituationNoSigns9 from '../../assets/situations/se-b-situation-no-signs-9.webp';
+import seBSituationRightTurn1 from '../../assets/situations/se-b-situation-right-turn-1.webp';
+import seBSituationRightTurn2 from '../../assets/situations/se-b-situation-right-turn-2.webp';
+import seBSituationRightTurn3 from '../../assets/situations/se-b-situation-right-turn-3.webp';
+import seBSituationRightTurn4 from '../../assets/situations/se-b-situation-right-turn-4.webp';
+import seBSituationRightTurn5 from '../../assets/situations/se-b-situation-right-turn-5.webp';
+import seBSituationStop1 from '../../assets/situations/se-b-situation-stop-1.webp';
+import seBSituationStop2 from '../../assets/situations/se-b-situation-stop-2.webp';
+import seBSituationStop3 from '../../assets/situations/se-b-situation-stop-3.webp';
+import seBSituationStop4 from '../../assets/situations/se-b-situation-stop-4.webp';
+import seBSituationStop5 from '../../assets/situations/se-b-situation-stop-5.webp';
+
+/** The picture of each situation, by its ID (SWR-APP-389, SWR-APP-391). */
+export const situationPictures: Readonly<Partial<Record<string, number>>> = {
+  'se-b-situation-give-way-1': seBSituationGiveWay1,
+  'se-b-situation-give-way-2': seBSituationGiveWay2,
+  'se-b-situation-give-way-3': seBSituationGiveWay3,
+  'se-b-situation-give-way-4': seBSituationGiveWay4,
+  'se-b-situation-give-way-5': seBSituationGiveWay5,
+  'se-b-situation-give-way-6': seBSituationGiveWay6,
+  'se-b-situation-give-way-7': seBSituationGiveWay7,
+  'se-b-situation-give-way-8': seBSituationGiveWay8,
+  'se-b-situation-left-turn-1': seBSituationLeftTurn1,
+  'se-b-situation-left-turn-2': seBSituationLeftTurn2,
+  'se-b-situation-left-turn-3': seBSituationLeftTurn3,
+  'se-b-situation-left-turn-4': seBSituationLeftTurn4,
+  'se-b-situation-left-turn-5': seBSituationLeftTurn5,
+  'se-b-situation-left-turn-6': seBSituationLeftTurn6,
+  'se-b-situation-left-turn-7': seBSituationLeftTurn7,
+  'se-b-situation-left-turn-8': seBSituationLeftTurn8,
+  'se-b-situation-main-road-1': seBSituationMainRoad1,
+  'se-b-situation-main-road-2': seBSituationMainRoad2,
+  'se-b-situation-main-road-3': seBSituationMainRoad3,
+  'se-b-situation-main-road-4': seBSituationMainRoad4,
+  'se-b-situation-main-road-5': seBSituationMainRoad5,
+  'se-b-situation-main-road-6': seBSituationMainRoad6,
+  'se-b-situation-no-signs-1': seBSituationNoSigns1,
+  'se-b-situation-no-signs-2': seBSituationNoSigns2,
+  'se-b-situation-no-signs-3': seBSituationNoSigns3,
+  'se-b-situation-no-signs-4': seBSituationNoSigns4,
+  'se-b-situation-no-signs-5': seBSituationNoSigns5,
+  'se-b-situation-no-signs-6': seBSituationNoSigns6,
+  'se-b-situation-no-signs-7': seBSituationNoSigns7,
+  'se-b-situation-no-signs-8': seBSituationNoSigns8,
+  'se-b-situation-no-signs-9': seBSituationNoSigns9,
+  'se-b-situation-right-turn-1': seBSituationRightTurn1,
+  'se-b-situation-right-turn-2': seBSituationRightTurn2,
+  'se-b-situation-right-turn-3': seBSituationRightTurn3,
+  'se-b-situation-right-turn-4': seBSituationRightTurn4,
+  'se-b-situation-right-turn-5': seBSituationRightTurn5,
+  'se-b-situation-stop-1': seBSituationStop1,
+  'se-b-situation-stop-2': seBSituationStop2,
+  'se-b-situation-stop-3': seBSituationStop3,
+  'se-b-situation-stop-4': seBSituationStop4,
+  'se-b-situation-stop-5': seBSituationStop5,
+};

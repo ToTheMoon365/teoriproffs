@@ -30,3 +30,8 @@ export function areaNameIn(
   const area = testAreas.find((candidate) => candidate.id === id);
   return area === undefined ? { text: id, language } : textIn(area.name, language);
 }
+
+/** A name inside a sentence or a button's words, where it begins with a small letter: Öva korsningar. */
+export function inSentence({ text, language }: ShownText): string {
+  return text.charAt(0).toLocaleLowerCase(language) + text.slice(1);
+}

@@ -28,6 +28,10 @@ All lengths are in metres, all angles in radians against the clock from the east
 
 The engine gives reasons and clues as data. The app writes the sentences, in the languages that it speaks.
 
+`everyRoadWaits(signs)` says whether the signs make every road wait, as an all-way stop does. No provision says who begins there, so the content build refuses such a situation (SWR-CMS-079).
+
+`variantsOf(scene)` gives the same situation with other vehicles and with the houses and the gardens turned, for a learner who got it wrong and meets it again (SWR-APP-397). Everyone keeps its road and its way, so the rules stay the same. A cyclist stays a cyclist, and a bus only drives straight on. The content build plays every variant too (SWR-CMS-080).
+
 ## The drive
 
 `playOrder(task, order)` plays an order that the rules allow: each road user drives when those before it have left its way. `playMistake(task, duty)` lets the two of a mistake drive and ends just before they touch (SWR-APP-363). `showsWhy(task, duty)` says whether they come near each other at all, which the content build asks (SWR-CMS-072). The first two give a `Playback`, in which everyone's place is written down 30 times a second. `momentsAt(playback, seconds)` gives any moment of it, so the drive takes the same time on every phone, however many pictures it draws (SWR-APP-357). `momentsAtTheLine(task)` gives everyone where they wait before the drive, and whoever turns signals already there (SWR-APP-386).

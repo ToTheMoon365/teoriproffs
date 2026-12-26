@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { languageNames } from './languages.ts';
 import type { ContentProblem } from './problems.ts';
 import {
   lessonSchema,
@@ -29,9 +30,10 @@ import { formatSourceReference } from './sources.ts';
  * of the package (WP-085), format 4 its moments (WP-124), format 5 the
  * lessons of the moments with their checks (WP-129), format 6 the signs that
  * are easily confused, and the description and the moment of each road sign
- * category (WP-154), and format 7 the traffic situations (WP-102).
+ * category (WP-154), format 7 the traffic situations (WP-102), and format 8
+ * the places of the simulator with their exercises (WP-127).
  */
-export const releaseFormat = 7;
+export const releaseFormat = 8;
 
 /** An item version in a release, with the time from which it is published (SWR-CMS-028). */
 export type Released<Item> = Item & { publishedAt: string };
@@ -147,7 +149,9 @@ export interface ReleaseResult {
  *   (SWR-CMS-055).
  * - The knowledge point of every released question belongs to exactly one
  *   released moment (SWR-CMS-011), and so does that of every released traffic
- *   situation (SWR-CMS-074).
+ *   situation (SWR-CMS-074), which also has a number of its own in one of the
+ *   package's exercises (SWR-CMS-078). The names of those exercises and of
+ *   their places are in every content language (SWR-CMS-081).
  * - Every moment covers goals of the package's course plan, and every goal
  *   is covered by a released moment (SWR-CMS-056, SWR-CMS-057).
  *
@@ -204,6 +208,7 @@ export function buildRelease(
   problems.push(...checkCoursePlan(definition, content.coursePlan, moments));
   problems.push(...checkLessons(definition, lessons, moments));
   problems.push(...checkSituations(definition, situations, moments));
+  problems.push(...checkSimulatorPlaces(definition, situations));
   const provisions = citedProvisions(released, content.provisions, problems);
 
   const release: ContentRelease = {
@@ -305,9 +310,10 @@ function checkLessons(
 }
 
 /**
- * A traffic situation belongs to the package (SWR-CMS-067), and its knowledge
+ * A traffic situation belongs to the package (SWR-CMS-067), its knowledge
  * point to a released moment, so that it counts there and opens its lesson
- * (SWR-CMS-074).
+ * (SWR-CMS-074), and the situation to an exercise of the package, in which it
+ * has a number of its own (SWR-CMS-078).
  */
 function checkSituations(
   definition: ContentPackage,
@@ -315,18 +321,69 @@ function checkSituations(
   moments: Moment[],
 ): ContentProblem[] {
   const taught = new Set(moments.flatMap(({ knowledgePoints }) => knowledgePoints));
+  const exercises = new Set(
+    definition.simulatorPlaces.flatMap((place) => place.exercises.map(({ id }) => id)),
+  );
+  const numbered = new Map<string, string>();
   return situations.flatMap((situation) => {
-    const { id, package: owner, knowledgePoint } = situation;
+    const { id, package: owner, knowledgePoint, exercise, number } = situation;
     const problems: ContentProblem[] = [];
+    const report = (path: string, message: string, requirement: string): void => {
+      problems.push({ item: id, path, message, requirement });
+    };
     if (owner !== definition.id) {
       const message = `belongs to package ${owner}, but the folder holds package ${definition.id}`;
-      problems.push({ item: id, path: 'package', message, requirement: 'SWR-CMS-067' });
+      report('package', message, 'SWR-CMS-067');
     }
     if (!taught.has(knowledgePoint)) {
       const message = `has knowledge point ${knowledgePoint}, which belongs to no moment`;
-      problems.push({ item: id, path: 'knowledgePoint', message, requirement: 'SWR-CMS-074' });
+      report('knowledgePoint', message, 'SWR-CMS-074');
     }
+    if (!exercises.has(exercise)) {
+      const message = `names exercise ${exercise}, which the package does not have`;
+      report('exercise', message, 'SWR-CMS-078');
+    }
+    const place = `${exercise} ${String(number)}`;
+    const before = numbered.get(place);
+    if (before !== undefined) {
+      const message = `has number ${String(number)} in exercise ${exercise}, as situation ${before} has`;
+      report('number', message, 'SWR-CMS-078');
+    }
+    numbered.set(place, id);
     return problems;
+  });
+}
+
+/**
+ * What a learner reads of a place and of an exercise with released situations is
+ * in every content language of the package (SWR-CMS-081). A place that is still
+ * to come may wait for its translation.
+ */
+function checkSimulatorPlaces(
+  definition: ContentPackage,
+  situations: Situation[],
+): ContentProblem[] {
+  const used = new Set(situations.map(({ exercise }) => exercise));
+  return definition.simulatorPlaces.flatMap((place, index) => {
+    const exercises = place.exercises.filter(({ id }) => used.has(id));
+    if (exercises.length === 0) return [];
+    const texts = [
+      ['name', `the name of place ${place.id}`, place.name],
+      ['about', `the description of place ${place.id}`, place.about],
+      ...exercises.map(
+        ({ id, name }) => [`exercises.${id}.name`, `the name of exercise ${id}`, name] as const,
+      ),
+    ] as const;
+    return texts.flatMap(([path, what, text]) =>
+      definition.contentLanguages
+        .filter((language) => text?.[language] === undefined)
+        .map((language) => ({
+          item: definition.id,
+          path: `simulatorPlaces[${String(index)}].${path}.${language}`,
+          message: `${what} lacks ${languageNames[language]}`,
+          requirement: 'SWR-CMS-081',
+        })),
+    );
   });
 }
 

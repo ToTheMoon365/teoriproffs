@@ -1,0 +1,26 @@
+kind: situation
+id: se-b-situation-give-way-4
+package: se-b
+version: 1
+state: draft
+exercise: give-way
+number: 4
+knowledgePoint: showing-give-way
+task: order
+summary:
+  sv: 'Till höger, med trafik från båda hållen.'
+place:
+  signs: { south: B1, east: B4, north: B1, west: B4 }
+  turned: 3
+roadUsers:
+  - { id: you, kind: car, from: south, to: east }
+  - { id: bus, kind: bus, from: east, to: west }
+  - { id: taxi, kind: taxi, from: west, to: east }
+order: [bus, taxi, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 21 §
+origin:
+  work: original
+  ai: true

@@ -12,8 +12,8 @@ import type { Offer } from './offer';
 export type Lock = 'open' | 'locked' | 'hidden';
 
 /**
- * How the app shows Övning, Prov and Vägmärken: open, because the free
- * version has a taste of each (SWR-APP-096, SWR-APP-267). In a package
+ * How the app shows Övning, Prov, Vägmärken and Simulator: open, because the
+ * free version has a taste of each (SWR-APP-096, SWR-APP-267, SWR-APP-401). In a package
  * without a free version each is locked when the learner can sign in or get
  * access, and hidden while the app checks.
  */
@@ -58,6 +58,9 @@ const lockedPaths = [
   '/signs',
   '/signs/practice',
   '/signs/group',
+  '/simulator',
+  '/simulator/place',
+  '/simulator/practice',
   '/practice',
   '/exam',
   '/coach',
@@ -87,7 +90,7 @@ export type Locked =
   AccessLock | 'progress' | 'coach' | 'practiceUsedUp' | 'examUsedUp' | 'coachUsedUp';
 
 /** What comes with access to the package, which an account alone does not open. */
-export type AccessLock = 'practice' | 'exam' | 'moment' | 'signs' | 'score';
+export type AccessLock = 'practice' | 'exam' | 'moment' | 'signs' | 'situations' | 'score';
 
 /** Whether an account alone opens what is behind the lock, for free. */
 export function accountOpens(what: Locked): boolean {

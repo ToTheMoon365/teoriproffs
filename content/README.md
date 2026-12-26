@@ -4,7 +4,7 @@ This folder holds the study content of the packages, in the file format of [@teo
 
 | Path | Contents |
 |---|---|
-| [se-b/package.yaml](se-b/package.yaml) | The package definition: content languages, test areas, the exam format and the record of its check against Trafikverket's pages, and later the free tier |
+| [se-b/package.yaml](se-b/package.yaml) | The package definition: content languages, test areas, the groups of the road signs, the places of the simulator with their exercises, the exam format and the record of its check against Trafikverket's pages, and the free tier |
 | [se-b/provisions/](se-b/provisions/) | The official wording of every provision that an item cites, one file per section, with the source address and the date it was retrieved, and a short name, such as Unece 121, for a name longer than 24 characters (SWR-CMS-061) |
 | [se-b/questions/](se-b/questions/) | The questions, one file per question |
 | [se-b/se-b-course-plan.yaml](se-b/se-b-course-plan.yaml) | The goals of the course plan for B, Transportstyrelsen's TSFS 2011:20, each with its wording and the chapter and section it comes from |
@@ -12,6 +12,7 @@ This folder holds the study content of the packages, in the file format of [@teo
 | [se-b/lessons/](se-b/lessons/) | Teoriproffs' own lessons, one file per moment, each with its check |
 | [se-b/road-signs/](se-b/road-signs/) | The road signs, road markings and signals, one file each, named after the code |
 | [se-b/media/](se-b/media/) | The pictures that the items show, as SVG files: the road signs come from Transportstyrelsen |
+| [se-b-drafts/situations/](se-b-drafts/situations/) | The first 41 traffic situations of car B, the crossings in six exercises. AI wrote them, and nobody has checked them yet, so they are not in the package. Only the preview of the development build shows them. WP-106 checks them as D-037 says and moves them to `se-b/situations/`. |
 
 [tools/content/se-b.test.ts](../tools/content/se-b.test.ts) checks the package in every pull request. It checks that:
 
@@ -23,7 +24,8 @@ This folder holds the study content of the packages, in the file format of [@teo
 - the knowledge point of every question belongs to exactly one moment of its test area;
 - each moment has a place of its own in the plan, and in the book of its test area;
 - each lesson teaches one moment, backs every paragraph with a source, and has a check of three to five questions;
-- each road sign has a code, a picture and a meaning of its own, and the warning signs come first of the groups, because they are free.
+- each road sign has a code, a picture and a meaning of its own, and the warning signs come first of the groups, because they are free;
+- each traffic situation that waits for its check is a draft without verifications, passes the content checks, and has its place in an exercise.
 
 ## The exam format
 

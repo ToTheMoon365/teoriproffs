@@ -6,8 +6,8 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { Path } from 'react-native-svg';
 
+import { LockCorner } from '../access/LockCorner';
 import { AppText } from '../design/AppText';
 import { ContentText } from '../design/ContentText';
 import { useFit } from '../design/fit';
@@ -15,7 +15,6 @@ import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
 import { colours, fontSizes, meaningColours } from '../design/tokens';
 import { Hairline, RowGround, WhiteCard, whiteTrack } from '../design/WhiteCard';
-import { CornerMark } from '../home/Marked';
 import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -85,7 +84,7 @@ function GroupRow({ group, onPress }: { group: SignGroup; onPress: () => void })
         <>
           <RowGround pressed={pressed} lines />
           <SignTile sign={face} room={[36, 34]} height={48} width={48} radius={12}>
-            {open ? null : <LockCorner size={48 * fit} />}
+            {open ? null : <LockCorner size={48 * fit} look={look} />}
           </SignTile>
           <View style={styles.text}>
             <ContentText language={name.language} style={[styles.name, !open && styles.muted]}>
@@ -117,22 +116,6 @@ function GroupRow({ group, onPress }: { group: SignGroup; onPress: () => void })
         </>
       )}
     </Pressable>
-  );
-}
-
-/** The lock on the outer corner of the tile of a sign or a group that comes with Hela vägen. */
-export function LockCorner({ size }: { size: number }) {
-  return (
-    <CornerMark size={size} fill={look.pill} round={0.25}>
-      <Path
-        d="M8.6 11.2h6.8v5H8.6zM9.9 11.2V9.3a2.1 2.1 0 0 1 4.2 0v1.9"
-        fill="none"
-        stroke={look.ink}
-        strokeWidth={1.7}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </CornerMark>
   );
 }
 

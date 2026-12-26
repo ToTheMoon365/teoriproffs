@@ -1,14 +1,15 @@
-// A right-of-way situation from its question to its reasons (S36): the scene in
-// 3D over the whole screen, the buttons of the views over it, and a sheet that
-// asks, plays the learner's order and explains (D-213). The scene lives in a
-// web view of its own (ADR-013) and only draws. What it shows is decided here.
+// The situations of a round, each from its question to its reasons (S36): the
+// scene in 3D over the whole screen, the buttons of the views over it, and a
+// sheet that asks, plays the learner's order and explains (D-213). The scene
+// lives in a web view of its own (ADR-013) and only draws. What it shows is
+// decided here.
 import type { Provision, SourceReference } from '@teoriproffs/content-schema';
 import type { StoredSituation } from '@teoriproffs/local-store';
-import { RightOfWay } from '@teoriproffs/simulator';
-import { useIsFocused, useFocusEffect } from 'expo-router';
+import { RightOfWay, type Scene } from '@teoriproffs/simulator';
+import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import X from 'lucide-react-native/icons/x';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AccessibilityInfo,
@@ -32,21 +33,21 @@ import { ProvisionSheet } from '../practice/AnswerSheets';
 import { provisionsOf } from '../practice/legalBasis';
 import { VoiceTool } from '../readAloud/ReadAloudButton';
 import { useReadAloud } from '../readAloud/useReadAloud';
-import { newActivityId, useStudyActivity } from '../studyTime/StudyClockProvider';
 
 import { next, noAnswer, type Answer, type Step } from './answer';
 import {
   headHasTurned,
+  keepAir,
   keepFirstScene,
   keepHeadTurned,
-  keepLastSituation,
   keepPace,
   keepSharpness,
   keepView,
+  readAir,
   readSharpness,
   readView,
 } from './choices';
-import { LightAndWeather, type Air } from './LightAndWeather';
+import { LightAndWeather } from './LightAndWeather';
 import { PlaceLines } from './PlaceLines';
 import { barHeight, barWidth, SceneButtons } from './SceneButtons';
 import { SceneNote } from './SceneNote';
@@ -55,13 +56,24 @@ import { SituationSheet, textsOf, type Said } from './SituationSheet';
 import { SituationWords } from './situationWords';
 import { useListInstead } from './useListInstead';
 import { useScene } from './useScene';
+import type { SituationRound } from './useSituationRound';
 import type { View as SceneView } from './view';
 import World from './world/World';
 
 /** When the hint of the head comes, after the camera has come into the car, in milliseconds. */
 const hintAfter = 1_700;
 
-const airOf = ({ light, weather }: StoredSituation): Air => ({ light, weather });
+/**
+ * What the web view draws of a situation. The light and the weather are the
+ * learner's own (SWR-APP-400), so here they are the same in every scene, and
+ * the web view has nothing new to build when the learner changes them.
+ */
+const sceneOf = ({ place, roadUsers }: StoredSituation): Scene => ({
+  place,
+  light: 'day',
+  weather: 'dry',
+  roadUsers,
+});
 
 /** Sentences as one text, in which a screen reader pauses after each. */
 const inOne = (sentences: readonly string[]): string =>
@@ -76,15 +88,23 @@ const answers =
   };
 
 interface SituationPlayerProps {
-  /** The situations that the learner may meet, which follow each other. */
-  situations: readonly StoredSituation[];
-  /** The one that comes first. */
-  first: StoredSituation;
+  round: SituationRound;
   provisions: readonly Provision[];
+  /** Whether the end of the round comes over the scene, which stands still meanwhile. */
+  ended: boolean;
+  /** The learner leaves before any answer. */
   onClose: () => void;
+  /** The round has an end to show, and the sheet has gone down. */
+  onEnd: () => void;
 }
 
-export function SituationPlayer({ situations, first, provisions, onClose }: SituationPlayerProps) {
+export function SituationPlayer({
+  round,
+  provisions,
+  ended,
+  onClose,
+  onEnd,
+}: SituationPlayerProps) {
   const { t } = useTranslation();
   const { language, direction } = useLanguage();
   const fit = useFit();
@@ -94,19 +114,16 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
   const list = useListInstead();
 
   const [opened] = useState(() => performance.now());
-  const [visit] = useState(newActivityId);
-  useStudyActivity({ package: first.package, activity: 'situation', id: visit });
-
-  const [situation, setSituation] = useState(first);
-  const [task, setTask] = useState(() => new RightOfWay(first));
+  const { situation } = round;
+  const [task, setTask] = useState(() => new RightOfWay(situation));
   const [answer, setAnswer] = useState<Answer>(noAnswer);
-  const [air, setAir] = useState<Air>(() => airOf(first));
+  const [air, setAir] = useState(readAir);
   const [airOpen, setAirOpen] = useState(false);
   /** The view that the learner chose, and the one that the scene shows now. */
   const [chosen, setChosen] = useState<SceneView>(readView);
   const [shows, setShows] = useState<SceneView>(chosen);
-  /** Whether the learner is on the way to another situation. */
-  const [leaving, setLeaving] = useState(false);
+  /** Whether the learner is on the way to another situation, or to the end of the round. */
+  const [leaving, setLeaving] = useState<'next' | 'end'>();
   const [sharpness] = useState(readSharpness);
   const [heights, setHeights] = useState<{ step?: number; air?: number }>({});
   const [note, setNote] = useState<string>();
@@ -137,8 +154,8 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
   const voice = useReadAloud(spoken, language, setNote);
 
   const withList = list || scene.lost;
-  const stepUp = phase !== 'drive' && !airOpen && !leaving;
-  const built = scene.stands && !leaving;
+  const stepUp = phase !== 'drive' && !airOpen && leaving === undefined;
+  const built = scene.stands && leaving !== 'next';
   const panel = airOpen ? heights.air : stepUp ? heights.step : undefined;
   const covered = panel === undefined ? 0 : Math.max(0, panel - panelCorner * fit);
   const top = insets.top + 12 * fit;
@@ -170,6 +187,8 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
   function go(step: Step) {
     const then = next(task, answer, step);
     if (then === answer) return;
+    // The learner's first try is the one that counts, and it is kept before anything plays (SWR-APP-398).
+    if (step.type === 'drive') round.answer(then.order, then.right === true);
     setAnswer(then);
     if (then.phase === 'drive') {
       voice.stop();
@@ -179,16 +198,13 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
     }
   }
 
-  /** Everyone has driven, or two almost touch. The learner's first try is the one that counts. */
+  /** Everyone has driven, or two almost touch. */
   function played(from: Answer) {
     const then = next(task, from, { type: 'played' });
     if (then === from) return;
     setAnswer(then);
     setShows('above');
-    if (from.run === 1) {
-      answerHaptic(from.right === true);
-      keepLastSituation(situation.package, situation.id);
-    }
+    if (from.run === 1) answerHaptic(from.right === true);
   }
 
   function pick(id: string) {
@@ -219,39 +235,56 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
     }
   }
 
-  /** To the next situation: the sheet goes down, the lines of its place come, and then its scene. */
-  function goOn() {
+  /** Lets the sheet go down, and the lines come over the scene when another one follows, and does the rest then. */
+  function leaveScene(to: 'next' | 'end', then: () => void) {
+    if (leaving !== undefined) return;
     voice.stop();
-    setLeaving(true);
-    timers.current.push(
-      setTimeout(() => {
-        const at = situations.indexOf(situation);
-        const following = situations[(at + 1) % situations.length] ?? situation;
-        setSituation(following);
-        setTask(new RightOfWay(following));
-        setAnswer(noAnswer);
-        setAir(airOf(following));
-        setShows(chosen);
-        // A single situation begins again in the scene that stands there.
-        if (following !== situation) scene.onChange();
-        setLeaving(false);
-      }, sheetLeaving + 40),
-    );
+    setAirOpen(false);
+    setNote(undefined);
+    setLeaving(to);
+    timers.current.push(setTimeout(then, sheetLeaving + 40));
   }
 
-  // The phone's Back closes the sheet of the light and the weather before it leaves the situation.
-  useFocusEffect(
-    useCallback(() => {
-      const listening = BackHandler.addEventListener('hardwareBackPress', () => {
-        if (!airOpen) return false;
-        setAirOpen(false);
-        return true;
-      });
-      return () => {
-        listening.remove();
-      };
-    }, [airOpen]),
-  );
+  /** To the next situation, or to the end of the round when none is left. */
+  function goOn() {
+    if (round.last) {
+      leaveScene('end', onEnd);
+      return;
+    }
+    leaveScene('next', () => {
+      const following = round.next();
+      if (following === undefined) return;
+      setTask(new RightOfWay(following));
+      setAnswer(noAnswer);
+      setShows(chosen);
+      // A situation with only one look begins again in the scene that stands there.
+      const same = JSON.stringify(sceneOf(following)) === JSON.stringify(sceneOf(situation));
+      if (!same) scene.onChange();
+      setLeaving(undefined);
+    });
+  }
+
+  /** Closes the round, whose end shows once something is answered (SWR-APP-399). */
+  function close() {
+    if (round.answered > 0) leaveScene('end', onEnd);
+    else onClose();
+  }
+  const closeByBack = useEffectEvent(() => {
+    if (airOpen) setAirOpen(false);
+    else if (round.answered > 0) close();
+    else return false;
+    return true;
+  });
+
+  // The phone's Back closes the sheet of the light and the weather first, and then
+  // does what the close button does.
+  useEffect(() => {
+    if (!focused) return;
+    const listening = BackHandler.addEventListener('hardwareBackPress', () => closeByBack());
+    return () => {
+      listening.remove();
+    };
+  }, [focused]);
 
   // Behind the clock and the battery is the pale ground of the lines, snow, or the sky of a grey day.
   const pale =
@@ -276,12 +309,7 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
         {scene.world === undefined ? null : (
           <World
             key={scene.world}
-            scene={{
-              place: situation.place,
-              light: situation.light,
-              weather: situation.weather,
-              roadUsers: situation.roadUsers,
-            }}
+            scene={sceneOf(situation)}
             light={air.light}
             weather={air.weather}
             view={built ? shows : 'above'}
@@ -298,7 +326,7 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
             words={words.labels(mistake)}
             holds={airOpen}
             still={list}
-            sleeps={!focused}
+            sleeps={!focused || ended}
             sharpness={sharpness}
             onReady={answers(scene.onBuilt)}
             onPick={answers(pick)}
@@ -341,7 +369,7 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
         <RoundTool
           label={t('simulator.close')}
           overPicture
-          onPress={onClose}
+          onPress={close}
           testID="close-simulator"
         >
           <Icon icon={X} colour={colours.text} size={22} />
@@ -390,6 +418,12 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
           words={words}
           mistake={mistake}
           list={withList}
+          place={
+            round.again
+              ? t('simulator.round.again')
+              : t('practice.page.ofCount', { done: round.number, total: round.size })
+          }
+          last={round.last}
           provisions={provisions}
           onPick={pickInList}
           onDrive={() => {
@@ -411,7 +445,10 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
       >
         <LightAndWeather
           air={air}
-          onChange={setAir}
+          onChange={(chosenAir) => {
+            setAir(chosenAir);
+            keepAir(chosenAir);
+          }}
           onDone={() => {
             setAirOpen(false);
           }}

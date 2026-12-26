@@ -28,6 +28,18 @@ const definition = {
       sign: 'sign-2',
     },
   ],
+  simulatorPlaces: [
+    {
+      id: 'crossings',
+      name: inAllLanguages('Junctions'),
+      about: inAllLanguages('With signs and without'),
+      exercises: [
+        { id: 'no-signs', name: inAllLanguages('No signs') },
+        { id: 'left-turn', name: inAllLanguages('Left turn') },
+      ],
+    },
+    { id: 'roundabouts', name: inAllLanguages('Roundabouts') },
+  ],
   examFormat: {
     questions: 8,
     scored: 6,
@@ -122,6 +134,35 @@ describe('package definitions', () => {
     expect(
       withoutSigns.content?.kind === 'package' && withoutSigns.content.roadSignCategories,
     ).toEqual([]);
+  });
+
+  it('TC-CMS-045 has the places of the simulator in order, each once, with a description when it has exercises', () => {
+    const read = validateContent(definition).content;
+    const places = read?.kind === 'package' ? read.simulatorPlaces : [];
+    expect(
+      places.map(({ id, exercises }) => [id, exercises.map((exercise) => exercise.id)]),
+    ).toEqual([
+      ['crossings', ['no-signs', 'left-turn']],
+      ['roundabouts', []],
+    ]);
+    expect(problems(changed(definition, ['simulatorPlaces', 1, 'id'], 'crossings'))).toEqual([
+      'se-b: simulatorPlaces: lists crossings twice (SWR-CMS-076)',
+    ]);
+    const twice = [{ id: 'left-turn', name: inAllLanguages('Left turn') }];
+    const about = inAllLanguages('One lane and two');
+    const other = { id: 'roundabouts', name: inAllLanguages('Roundabouts'), exercises: twice };
+    expect(problems(changed(definition, ['simulatorPlaces', 1], { ...other, about }))).toEqual([
+      'se-b: simulatorPlaces: lists exercise left-turn twice (SWR-CMS-076)',
+    ]);
+    expect(problems(removed(definition, 'simulatorPlaces', 0, 'about'))).toEqual([
+      'se-b: simulatorPlaces[0].about: place crossings has exercises, but no description (SWR-CMS-076)',
+    ]);
+    expect(problems(removed(definition, 'simulatorPlaces', 0, 'exercises', 1, 'name'))).toEqual([
+      'se-b: simulatorPlaces[0].exercises[1].name: is required (SWR-CMS-076)',
+    ]);
+    expect(problems(removed(definition, 'simulatorPlaces'))).toEqual([]);
+    // The names may wait for their translation until a release holds a situation there.
+    expect(problems(removed(definition, 'simulatorPlaces', 0, 'name', 'so'))).toEqual([]);
   });
 
   it('require the exam format to name exactly the test areas of the package', () => {

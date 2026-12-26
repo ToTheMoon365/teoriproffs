@@ -1,5 +1,5 @@
 import { inAnswerOrder, nextInterval } from './answers.ts';
-import { repeatGap, sittingPauseMs } from './mix.ts';
+import { askedInSitting } from './mix.ts';
 import { shuffled, type Random } from './random.ts';
 
 const dayMs = 24 * 60 * 60 * 1000;
@@ -189,18 +189,11 @@ export function nextSigns<Sign extends { id: string }>(
 
 /** The latest 20 signs that the learner was asked about without a pause of an hour. */
 function signsJustAsked(records: ReadonlyMap<string, SignRecord>, now: number): Set<string> {
-  const latest = [...records.values()]
-    .map(({ last }) => last)
-    .sort((a, b) => b.answeredAt - a.answeredAt)
-    .slice(0, repeatGap);
-  const asked = new Set<string>();
-  let next = now;
-  for (const { signId, answeredAt } of latest) {
-    if (next - answeredAt >= sittingPauseMs) break;
-    asked.add(signId);
-    next = answeredAt;
-  }
-  return asked;
+  const asked = [...records.values()].map(({ last: { signId, answeredAt } }) => ({
+    id: signId,
+    answeredAt,
+  }));
+  return askedInSitting(asked, now);
 }
 
 /** One question of a round about a road sign. */

@@ -117,10 +117,15 @@ export function playOrder(task: RightOfWay, order: readonly string[]): Playback 
   );
 }
 
-/** How much later the one that has to wait sets off, in seconds, in the plays of a mistake: first at the same time. */
-const shifts = Array.from({ length: 31 }, (_, index) => (index - 14) / 10).sort(
+/**
+ * How much later the one that has to wait sets off, in seconds, in the plays of
+ * a mistake: first at the same time. Below zero the other one sets off later.
+ */
+const shifts = Array.from({ length: 49 }, (_, index) => (index - 24) / 10).sort(
   (a, b) => Math.abs(a) - Math.abs(b),
 );
+/** A longer shift than this looks odd, so it is only for two who do not meet otherwise, such as a slow truck and a car. */
+const usualShift = 1.6;
 
 /** The two of a mistake as they are in a drive. */
 function pairOf({ who, to }: Duty, movers: readonly Mover[]): [Mover, Mover] {
@@ -154,7 +159,8 @@ export function playMistake(task: RightOfWay, mistake: Duty): Playback | undefin
   let best: { readonly play: Playback; readonly off: number } | undefined;
   for (const later of shifts) {
     // The longer the shift, the odder it looks, so a longer one is no better.
-    if (best !== undefined && Math.abs(later) * 0.15 >= best.off) break;
+    const long = Math.abs(later);
+    if (best !== undefined && (long > usualShift || long * 0.15 >= best.off)) break;
     const play = playPair(task, mistake, later);
     if (!play.touched) continue;
     const [one, other] = pairOf(mistake, play.movers).map((mover) => poseOf(mover, mover.at)) as [
@@ -164,7 +170,7 @@ export function playMistake(task: RightOfWay, mistake: Duty): Playback | undefin
     // It shows best when the one drives into the middle of the other's side.
     const along =
       (one.x - other.x) * Math.cos(other.angle) + (one.y - other.y) * Math.sin(other.angle);
-    const off = Math.abs(along - 0.4) + Math.abs(later) * 0.15;
+    const off = Math.abs(along - 0.4) + long * 0.15;
     if (best === undefined || off < best.off) best = { play, off };
   }
   return best?.play;

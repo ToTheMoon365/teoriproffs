@@ -7,6 +7,8 @@ version: 1
 state: approved
 knowledgePoint: kp-1-01
 task: order
+exercise: test-exercise-1-1
+number: 1
 summary:
   sv: Tre möts i en korsning utan skyltar.
   en: Three meet at a junction without signs.

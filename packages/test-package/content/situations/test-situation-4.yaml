@@ -7,11 +7,13 @@ version: 1
 state: approved
 knowledgePoint: kp-1-04
 task: order
+exercise: test-exercise-2-1
+number: 1
 summary:
-  sv: En buss kommer emot dig.
-  en: A bus is coming towards you.
-  ar: حافلة تأتي نحوك.
-  so: Bas baa kaa soo horjeeda.
+  sv: En mötande, och någon från vänster.
+  en: One oncoming, and one from the left.
+  ar: مركبة من المقابل وأخرى من اليسار.
+  so: Mid kaa soo horjeeda iyo mid bidixda ka imanaya.
 place:
   signs: {}
   turned: 3

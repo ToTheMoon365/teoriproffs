@@ -1,0 +1,29 @@
+kind: situation
+id: se-b-situation-right-turn-5
+package: se-b
+version: 1
+state: draft
+exercise: right-turn
+number: 5
+knowledgePoint: turning-across-oncoming-traffic
+task: order
+summary:
+  sv: 'En cyklist, och en mötande som svänger.'
+place:
+  signs: {}
+  turned: 3
+roadUsers:
+  - { id: you, kind: car, from: south, to: east }
+  - { id: bike, kind: bike, from: west, to: east }
+  - { id: truck, kind: truck, from: north, to: east }
+order: [you, bike, truck]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 18 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 24 §
+origin:
+  work: original
+  ai: true

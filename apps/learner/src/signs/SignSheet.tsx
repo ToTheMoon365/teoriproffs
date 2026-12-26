@@ -49,7 +49,7 @@ import { ReadAloudButton } from '../readAloud/ReadAloudButton';
 import { lookAlikes, type SignFacts } from './signFacts';
 import { SignPair } from './SignPair';
 import { SignTile } from './SignPicture';
-import { signStateColours, SignStateSymbol, useSignStateWord } from './SignState';
+import { inkOfSignState, SignStateSymbol, useSignStateWord } from './SignState';
 import { swipeTo } from './swipe';
 
 const look = partColours.signs;
@@ -365,7 +365,7 @@ function SignPage({ sign, current, facts, provisions, foot, onBeside }: SignPage
           <View style={[styles.state, { gap: 7 * fit }]}>
             <SignStateSymbol state={state} size={20} />
             <AppText
-              style={[styles.chipText, { color: signStateColours[state].ink }]}
+              style={[styles.chipText, { color: inkOfSignState(state) }]}
               testID={`sign-page-${sign.id}-state`}
             >
               {stateWord(state)}

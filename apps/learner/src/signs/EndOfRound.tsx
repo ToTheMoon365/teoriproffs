@@ -14,6 +14,7 @@ import type { Offer } from '../access/offer';
 import { useOffer } from '../access/useAccess';
 import { BookBar, PartTag } from '../book/BookBar';
 import { BookFooter } from '../book/BookFooter';
+import { StateTally } from '../book/StateMarks';
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
 import { Pressable } from '../design/Pressable';
@@ -34,7 +35,7 @@ import { endStates, roundEndOf, type RoundEnd } from './roundEnd';
 import { readSignFacts } from './signFacts';
 import { SignPicture, signGround } from './SignPicture';
 import { SignSheet } from './SignSheet';
-import { SignCorner, SignTally, useSignStateWord } from './SignState';
+import { SignCorner, useSignStateWord, useSignTally } from './SignState';
 
 const look = partColours.signs;
 
@@ -84,6 +85,7 @@ export function EndOfRound({ release, roundId, more, onDone, onGoOn, onPlan }: E
   const { facts, end, minutes, session } = read;
   const planToday = usePlanToday(session);
   const line = useEndLine()(end);
+  const tally = useSignTally();
   const figure = t('practice.sessionEnd.figure', { right: end.right, total: end.signs.length });
 
   return (
@@ -121,9 +123,11 @@ export function EndOfRound({ release, roundId, more, onDone, onGoOn, onPlan }: E
         />
         <WhiteCard title={t('signs.end.signs')} padded>
           <EndSigns end={end} onOpen={setShown} />
-          <SignTally
-            counts={end.counts}
-            states={endStates.filter((state) => end.counts[state] > 0)}
+          <StateTally
+            counts={tally(
+              end.counts,
+              endStates.filter((state) => end.counts[state] > 0),
+            )}
             over={14}
             testID="round-end-tally"
           />

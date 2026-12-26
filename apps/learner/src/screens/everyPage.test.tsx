@@ -319,8 +319,19 @@ const pages: Record<string, { address?: () => string; meets: Record<Learner, Mee
       text('Bilden finns inte.');
     }),
   },
-  // The first situations are open to everyone.
+  // The first situation of each place is open to everyone (SWR-APP-401).
   '/simulator': {
+    meets: everybody(() => {
+      header('Du väljer, bilarna kör');
+    }),
+  },
+  '/simulator/place': {
+    address: () => '/simulator/place?id=test-place-1',
+    meets: everybody(() => {
+      header('Testplats 1');
+    }),
+  },
+  '/simulator/practice': {
     meets: everybody(() => {
       header('Vem kör först?');
       button('Kör');

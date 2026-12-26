@@ -1,0 +1,25 @@
+kind: situation
+id: se-b-situation-left-turn-3
+package: se-b
+version: 1
+state: draft
+exercise: left-turn
+number: 3
+knowledgePoint: right-hand-rule
+task: order
+summary:
+  sv: 'Någon kommer från vägen du ska in på.'
+place:
+  signs: {}
+  turned: 0
+roadUsers:
+  - { id: you, kind: car, from: south, to: west }
+  - { id: bus, kind: bus, from: west, to: east }
+order: [you, bus]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 18 §
+origin:
+  work: original
+  ai: true

@@ -109,6 +109,31 @@ export function writeStudy(
       ]),
     );
     insert(
+      'situation_answers',
+      [
+        'id',
+        'package',
+        'situation',
+        'situation_version',
+        'release',
+        'given',
+        'correct',
+        'round_id',
+        'answered_at',
+      ],
+      study.situations.map((one) => [
+        one.id,
+        one.package,
+        one.situationId,
+        one.situationVersion,
+        one.release,
+        JSON.stringify(one.given),
+        Number(one.right),
+        one.roundId,
+        one.answeredAt,
+      ]),
+    );
+    insert(
       'exams',
       [
         'id',

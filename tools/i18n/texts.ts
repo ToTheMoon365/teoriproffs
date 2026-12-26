@@ -7,6 +7,8 @@
 // each language needs the forms of its own plural rules: Arabic has six,
 // the other three have two. i18next also uses an optional `_zero` form in any
 // language.
+//
+// New texts may wait for their translation when waiting.ts names them (D-219).
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -103,9 +105,20 @@ function checkPlaceholders(
   }
 }
 
-/** Checks the texts of all four languages against the Swedish texts. */
-export function checkTexts(texts: Partial<Record<TextLanguage, unknown>>): TextProblem[] {
+/**
+ * Checks the texts of all four languages against the Swedish texts.
+ *
+ * @param waiting The texts, or groups of texts, that may lack a translation for now (waiting.ts).
+ */
+export function checkTexts(
+  texts: Partial<Record<TextLanguage, unknown>>,
+  waiting: readonly string[] = [],
+): TextProblem[] {
   const problems: TextProblem[] = [];
+  const entryOf = (key: string) =>
+    waiting.find((entry) => key === entry || key.startsWith(`${entry}.`));
+  /** The entries of the list that still lack a translation. */
+  const lacking = new Set<string>();
   const units = new Map<TextLanguage, Units>();
   for (const language of textLanguages) {
     if (texts[language] === undefined) {
@@ -120,6 +133,11 @@ export function checkTexts(texts: Partial<Record<TextLanguage, unknown>>): TextP
   for (const [language, own] of units) {
     for (const [key, sourceUnit] of source) {
       const unit = own.get(key);
+      const entry = entryOf(key);
+      if (unit === undefined && entry !== undefined) {
+        lacking.add(entry);
+        continue;
+      }
       if (typeof sourceUnit === 'string') {
         if (typeof unit !== 'string' || unit.trim() === '') {
           problems.push({
@@ -167,6 +185,15 @@ export function checkTexts(texts: Partial<Record<TextLanguage, unknown>>): TextP
     for (const key of own.keys()) {
       if (!source.has(key))
         problems.push({ language, key, message: 'is not in the Swedish texts' });
+    }
+  }
+  for (const key of waiting) {
+    if (!lacking.has(key)) {
+      problems.push({
+        language: sourceLanguage,
+        key,
+        message: 'waits for no translation, so take it off the list in tools/i18n/waiting.ts',
+      });
     }
   }
   return problems;

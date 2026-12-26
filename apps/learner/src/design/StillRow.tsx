@@ -1,19 +1,20 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '../design/AppText';
-import { useFit } from '../design/fit';
-import { colours, fontSizes } from '../design/tokens';
+import { AppText } from './AppText';
+import { useFit } from './fit';
+import { colours, fontSizes } from './tokens';
 
 /** The size of the drawing of a row, in dp at a fit of 1. */
-export const wayArt = 44;
+export const rowArt = 44;
 
 /**
- * A row of a white card of Hela vägen: a drawing, a name with one short line
- * under it, and at the end what there is of it, such as a number over what
- * it counts. It says, and a tap does nothing.
+ * A row of a white card that only says something, as those of Hela vägen do: a
+ * drawing, a name with one short line under it, and at the end what there is
+ * of it, such as a number over what it counts. A tap does nothing. A row that
+ * opens something is a CardRow.
  */
-export function WayRow({
+export function StillRow({
   art,
   name,
   line,
@@ -25,15 +26,15 @@ export function WayRow({
   name: string;
   line: string;
   end?: ReactNode;
-  /** What screen readers hear for the row. */
-  spoken: string;
+  /** What screen readers hear for the row, unless it is its name and its line. */
+  spoken?: string;
   testID: string;
 }) {
   const fit = useFit();
   return (
     <View
       accessible
-      accessibilityLabel={spoken}
+      accessibilityLabel={spoken ?? `${name}, ${line}`}
       style={[
         styles.row,
         {

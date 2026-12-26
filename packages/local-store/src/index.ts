@@ -73,6 +73,12 @@ export {
   type StoredSignAnswer,
 } from './signs.ts';
 export {
+  recordSituationAnswer,
+  situationAnswers,
+  type NewSituationAnswer,
+  type StoredSituationAnswer,
+} from './situations.ts';
+export {
   queueReport,
   sendWaitingReports,
   waitingReports,

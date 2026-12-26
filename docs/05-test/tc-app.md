@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.100
+version: 1.101
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 303 test cases: 46 unit, 140 component, 9 integration, 95 system, 6 review, 7 analysis.
+This file has 314 test cases: 49 unit, 147 component, 10 integration, 95 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -1104,7 +1104,7 @@ status: approved
 
 ### TC-APP-045 Missing translation fails the build
 
-Remove one Somali text and one Arabic plural form from the translation files and run the build. Expected: the build fails and names both keys.
+Remove one Somali text and one Arabic plural form from the translation files and run the build. Then put a new Swedish text on the list of those that wait for their translation, and last translate it without taking it off the list. Expected: the build fails and names both keys, it passes and names the text that waits, and it fails until the text is off the list.
 
 ```test
 id: TC-APP-045
@@ -1532,7 +1532,7 @@ status: approved
 
 ### TC-APP-073 Free tier without an account
 
-Install the app and use it without signing in. Expected: the five free practice questions, the free exam simulation of ten questions in seven minutes, the first three moments and the first group of road signs are open, and progress is stored on the device. Everything else is shown as locked, the coach and Framsteg too. A press on a locked function opens a popup that says what opens it. For the coach and Framsteg, its Logga in opens the sign-in and shows that function after the sign-in. For the rest, Se Hela vägen opens the offer, whose way to the sign-in shows that function after the sign-in to an account with access.
+Install the app and use it without signing in. Expected: the five free practice questions, the free exam simulation of ten questions in seven minutes, the first three moments, the first group of road signs and the first traffic situation of each place of the simulator are open, and progress is stored on the device. Everything else is shown as locked, the coach and Framsteg too. A press on a locked function opens a popup that says what opens it. For the coach and Framsteg, its Logga in opens the sign-in and shows that function after the sign-in. For the rest, Se Hela vägen opens the offer, whose way to the sign-in shows that function after the sign-in to an account with access.
 
 ```test
 id: TC-APP-073
@@ -3500,7 +3500,7 @@ status: passed
 
 ### TC-APP-287 Playback of an order
 
-Play every order of the road users of the nine crossings. Expected: in an order that the rules allow, everyone leaves the crossing and nobody touches anybody. In every other order, the playback stops with the two road users of the mistake between 0.5 m and 1.2 m apart.
+Play every order of the road users of the nine crossings. Expected: in an order that the rules allow, everyone leaves the crossing and nobody touches anybody. In every other order, the playback stops with the two road users of the mistake between 0.5 m and 1.2 m apart, also when a slow truck turns in front of a car on its way to the same road.
 
 ```test
 id: TC-APP-287
@@ -3632,7 +3632,7 @@ status: approved
 
 ### TC-APP-298 Door of the simulator
 
-Press the door Simulator on Home with a content release that has a situation, and with one that has none. Expected: the first opens the situation, and the second the page Under utveckling.
+Press the door Simulator on Home with a content release that has a situation, and with one that has none. Expected: the first opens the page of the simulator, and the second the page Under utveckling.
 
 ```test
 id: TC-APP-298
@@ -3680,14 +3680,14 @@ status: passed
 
 ### TC-APP-302 Next situation
 
-Answer the eighth situation of the test package and tap Nästa. Leave Simulator without an answer to the ninth, and open it again. Expected: Nästa leads to the ninth situation without any numbers, and Simulator opens with the ninth again, because the eighth was answered last.
+Not run: SWR-APP-385 is deprecated, because a round chooses its situations by what the learner knows (D-218), and TC-APP-308 tests that choice. The test case stays for traceability. Answer the eighth situation of the test package and tap Nästa. Leave Simulator without an answer to the ninth, and open it again. Expected: Nästa leads to the ninth situation without any numbers, and Simulator opens with the ninth again, because the eighth was answered last.
 
 ```test
 id: TC-APP-302
 title: Next situation
 verifies: SWR-APP-385
 level: component
-status: passed
+status: approved
 ```
 
 ### TC-APP-303 Turn signals
@@ -3699,6 +3699,138 @@ id: TC-APP-303
 title: Turn signals
 verifies: SWR-APP-386
 level: unit
+status: passed
+```
+
+### TC-APP-305 Page of the simulator
+
+Open the simulator of the test package, whose first two places have seven and two situations, before the first answer, with two situations solved and one missed, and with all nine solved. Tap Börja. Expected: the card says Börja här, then Öva igen with the missed situation, and then that every one is solved. Each place has its picture, its name and how many are solved, and one line names the two places to come. The round begins with the situation of the card, looking as its picture does. Every situation of car B has a picture that was made from the scene it has now, and no picture is left over.
+
+```test
+id: TC-APP-305
+title: Page of the simulator
+verifies: SWR-APP-389, SWR-APP-390, SWR-APP-403, SYS-277, SYS-278
+level: component
+status: passed
+```
+
+### TC-APP-306 Page of a place
+
+Open the first place with two of its seven situations solved and one missed, tap an exercise, close the round without an answer, and tap the button of the place. Then open the second place with one of its two solved, and a place that the package does not have. Expected: the page shows how many are solved, to practise again and new, in the singular for one, and its four exercises are on the way, to practise again, solved and new, each with its own count. The exercise starts a round of its two situations and the button one of five. The unknown place says that the package has no situations yet.
+
+```test
+id: TC-APP-306
+title: Page of a place
+verifies: SWR-APP-391, SWR-APP-393, SYS-277, SYS-278
+level: component
+status: passed
+```
+
+### TC-APP-307 States of situations and exercises
+
+Give the core answers in rounds: right, wrong, and right again in the same round after a mistake, then right answers on the day when the situation is due and before it. Expected: a situation is new, then solved or missed by the first answer in the latest round. It is due after 1, 3, 8, 20 and 50 days, and an early answer changes nothing. An exercise is missed with one missed situation, solved with all of them solved, new before the first answer, and otherwise started.
+
+```test
+id: TC-APP-307
+title: States of situations and exercises
+verifies: SWR-APP-392, SWR-APP-393, SWR-APP-404, SYS-278
+level: unit
+status: passed
+```
+
+### TC-APP-308 Round of situations
+
+Choose rounds of the test package and of made-up places: without answers, with missed situations of different ages, with solved ones that are due, with everything solved, and round after round in one sitting. Then play a round from the page of the simulator. Expected: the round has five situations or all of the few there are. The missed ones come first, the one missed longest ago before the others, then a new one, then at most two solved ones that are due, and then new ones, the first of each exercise before the second of any, also with more exercises than a round has room for. Those met in this sitting come last, and those solved in it only when nothing else is left. The same answers always give the same round.
+
+```test
+id: TC-APP-308
+title: Round of situations
+verifies: SWR-APP-394, SWR-APP-395, SYS-239
+level: unit
+status: passed
+```
+
+### TC-APP-309 Missed situation in the same round
+
+Answer the first situation of a round of five wrong and the next ones right. Then miss the only one in a round of one. Expected: the missed one comes back after two others with the words En gång till, and does not count as one more of the five. The round of one asks it again until it is right, and only then leads to the result.
+
+```test
+id: TC-APP-309
+title: Missed situation in the same round
+verifies: SWR-APP-396, SYS-240
+level: component
+status: passed
+```
+
+### TC-APP-310 Variants of a situation
+
+Make every variant of the nine crossings of the design, of a crossing with a cyclist and of one in which a car turns. Expected: everyone comes from the same road and goes the same way, and yields to the same roads by the same rules. Every variant has other vehicles than the situation and than each other, none twice, and the houses on other sides. A cyclist stays a cyclist, and a bus never turns. A crossing with a cyclist alone has one variant, in which only the houses differ. In a round, a missed situation comes back as another scene.
+
+```test
+id: TC-APP-310
+title: Variants of a situation
+verifies: SWR-APP-397, SYS-187
+level: unit
+status: passed
+```
+
+### TC-APP-311 Situation answers on the device
+
+Give a wrong order in a situation and tap Kör, then watch the right order. Then change and delete the stored answer in the store itself, and open a store that an earlier version of the app made. Expected: the answer is stored before anyone drives, with the order that the learner gave, whether it is right, the version of the situation, the release, the round and the time, and only the first try counts. The store refuses the change and the deletion, and the earlier store gets the new table and keeps what it has.
+
+```test
+id: TC-APP-311
+title: Situation answers on the device
+verifies: SWR-APP-398, SYS-278
+level: integration
+status: passed
+```
+
+### TC-APP-312 End of a round of situations
+
+Play a round of two with one mistake, a round of five without any, and one that the learner closes after one answer with the button and with the phone's Back. Expected: the end comes over the last scene and says how many were right at the first try, how many are solved now of all and how many more than before, and the exercises of the round, those with a mistake first. Klar leads back to where the round began. The link starts the next five when there are more, and otherwise says Öva igen.
+
+```test
+id: TC-APP-312
+title: End of a round of situations
+verifies: SWR-APP-399, SYS-278
+level: component
+status: passed
+```
+
+### TC-APP-313 Light and weather that stay
+
+Open a round, choose night and rain, answer, and go on. Close the app and start a round of another place. Expected: the first scene is in daylight and dry weather, and every scene after the choice is by night in rain, also after the restart.
+
+```test
+id: TC-APP-313
+title: Light and weather that stay
+verifies: SWR-APP-400, SYS-276
+level: component
+status: passed
+```
+
+### TC-APP-314 Free version of the simulator
+
+Open the simulator as a learner without access, tap Lås upp, an exercise that is locked and one that has a free situation. Then solve the free ones, and open a round of a locked exercise by its address. Expected: the first situation of each place is open, and the page says how many are free and how many there are in all. The locked exercise and Lås upp lead to the popup of the lock, the free one plays alone in its round, the card then shows a locked situation, and the address leads to the page of the lock.
+
+```test
+id: TC-APP-314
+title: Free version of the simulator
+verifies: SWR-APP-401, SYS-203
+level: component
+status: passed
+```
+
+### TC-APP-315 Door of the simulator with progress
+
+Look at Home with two situations solved, then with one missed besides. Expected: the door of the simulator says that two of nine are solved, and then also that one is to be practised again, without a restart of the app.
+
+```test
+id: TC-APP-315
+title: Door of the simulator with progress
+verifies: SWR-APP-402, SYS-278
+level: component
 status: passed
 ```
 
@@ -3807,3 +3939,4 @@ status: passed
 | 1.98 | 2026-12-26 | WP-102: TC-APP-286 to TC-APP-295, TC-APP-298 and TC-APP-299 are passed, because their automated tests pass. TC-APP-296 and TC-APP-297 are approved and wait for a production build on a phone. TC-APP-293 says what a screen reader gets: the picture as one image with the situation in one sentence, and what the sheet says after the answer. TC-APP-300 is new, for the pace that a tester reads (SWR-APP-380). |
 | 1.99 | 2026-12-26 | WP-102: TC-APP-301 is new, for a scene that the phone takes back (SWR-APP-381 to SWR-APP-383), and TC-APP-302 for the situation that comes next (SWR-APP-385). TC-APP-293 and TC-APP-294 also look at the buttons, and TC-APP-294 at a web view that never answers. TC-APP-296 leaves the app for other apps and comes back. The same was done in the emulator, by taking the graphics from the web view and by ending its process. |
 | 1.100 | 2026-12-26 | WP-102, D-216: TC-APP-303 is new, for the turn signals at the line and in the drive (SWR-APP-386), and passes. TC-APP-296 also looks at a car and a cyclist who turn (SWR-APP-387). The same was looked at in the emulator from all three views, with the ninth situation of the test package. |
+| 1.101 | 2026-12-26 | WP-127, D-218: TC-APP-305 to TC-APP-315 are new, for the simulator by place and exercise, and pass (SWR-APP-389 to SWR-APP-404). TC-APP-302 is no longer run, because SWR-APP-385 is deprecated. TC-APP-287 also has a truck that turns in front of a car, and TC-APP-298 opens the page of the simulator. D-219: TC-APP-045 also has the list of the texts that wait for their translation. TC-APP-304 is kept for the 3D world (WP-178). |

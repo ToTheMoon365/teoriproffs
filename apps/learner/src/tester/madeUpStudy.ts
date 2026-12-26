@@ -1,16 +1,19 @@
 // A learner who is made up for the jumps of a tester (S50, SWR-APP-339): all
 // that they have done since their first day, by a script of the 56 days until
 // the test. They read a lesson, take its check and answer its questions, mix
-// questions from everywhere, practise road signs, rest one day a week, and
-// take a whole exam now and then, first under the limit and in the end well
+// questions from everywhere, practise road signs, solve traffic situations,
+// rest one day a week, and take a whole exam now and then, first under the limit and in the end well
 // over it. The same content always gives the same learner, so that the
 // question before a jump says what the pages say after it. No release contains
 // this file.
 import {
   assembleExam,
   inMixedOrder,
+  inPlaceOrder,
   inSignOrder,
+  nextSituations,
   seededRandom,
+  situationRecords,
   type StudyActivity,
 } from '@teoriproffs/core';
 import {
@@ -18,6 +21,7 @@ import {
   publishedMoments,
   publishedQuestions,
   publishedRoadSigns,
+  publishedSituations,
   uuidV7,
   type Database,
   type InstalledRelease,
@@ -28,6 +32,8 @@ import {
   type StoredQuestion,
   type StoredRoadSign,
   type StoredSignAnswer,
+  type StoredSituation,
+  type StoredSituationAnswer,
 } from '@teoriproffs/local-store';
 
 import { dateOf, localDay } from '../dates';
@@ -48,6 +54,8 @@ export interface StudyContent {
   lessons: readonly { moment: StoredMoment; lesson: StoredLesson }[];
   /** The road signs in the order of their groups. */
   signs: readonly StoredRoadSign[];
+  /** The traffic situations in the order of their places. */
+  situations: readonly StoredSituation[];
 }
 
 /** An exam simulation that the learner has submitted, whose answers are among the others. */
@@ -66,6 +74,7 @@ export interface MadeUpStudy {
   answers: StoredAnswer[];
   checks: StoredCheckAnswer[];
   signs: StoredSignAnswer[];
+  situations: StoredSituationAnswer[];
   exams: MadeUpExam[];
   /** The study time of each activity. */
   time: {
@@ -94,6 +103,7 @@ export function studyContentOf(db: Database, release: InstalledRelease): StudyCo
       return lesson === undefined ? [] : [{ moment, lesson }];
     }),
     signs: inSignOrder(publishedRoadSigns(db, id), definition.roadSignCategories),
+    situations: inPlaceOrder(publishedSituations(db, id), definition.simulatorPlaces),
   };
 }
 
@@ -136,10 +146,21 @@ const minute = 60 * second;
  * with nothing yet today. A shorter time is the beginning of a longer one.
  */
 export function madeUpStudy(content: StudyContent, days: number, today: string): MadeUpStudy {
-  const study: MadeUpStudy = { answers: [], checks: [], signs: [], exams: [], time: [], saved: [] };
+  const study: MadeUpStudy = {
+    answers: [],
+    checks: [],
+    signs: [],
+    situations: [],
+    exams: [],
+    time: [],
+    saved: [],
+  };
   const random = seededRandom(learner);
-  const between = (least: number, most: number) => Math.round(least + (most - least) * random());
-  const bytes = () => Uint8Array.from({ length: 10 }, () => between(0, 255));
+  // The situations have a chance of their own, so that they change nothing in the rest of the study.
+  const chance = seededRandom(learner + 1);
+  const between = (least: number, most: number, by = random) =>
+    Math.round(least + (most - least) * by());
+  const bytes = (by = random) => Uint8Array.from({ length: 10 }, () => between(0, 255, by));
   /** Each question that the learner has met, with when they last did and whether they were right. */
   const met = new Map<string, { at: number; correct: boolean }>();
   /** How hard each question is for the learner, from 0 to 1, and the test area that they find hardest. */
@@ -337,10 +358,45 @@ export function madeUpStudy(content: StudyContent, days: number, today: string):
     spent('signs', roundId, from, signs.length);
   }
 
+  /** The next round of traffic situations, as the app chooses it. The learner misses one now and then. */
+  function solveSituations(round: number) {
+    const began = now;
+    const solved = situationRecords(study.situations);
+    const situations = nextSituations(content.situations, solved, began);
+    if (situations.length === 0) return;
+    const ownId = () => uuidV7(now, bytes(chance));
+    const roundId = ownId();
+    situations.forEach(({ id, version, order }, index) => {
+      now += between(45, 80, chance) * second;
+      const right = round % 2 === 0 || index !== 2;
+      study.situations.push({
+        id: ownId(),
+        package: content.package,
+        situationId: id,
+        situationVersion: version,
+        release: content.release,
+        given: right ? order : [...order].reverse(),
+        right,
+        roundId,
+        answeredAt: now,
+      });
+    });
+    // Nothing else follows on the day.
+    study.time.push({
+      activityId: roundId,
+      activity: 'situation',
+      day: dateOf(new Date(began)),
+      startedAt: began,
+      ms: now - began,
+      questions: 0,
+    });
+  }
+
   // A few moments a week, or as many as it takes to have them all before the test.
   const apart = Math.max(0.6, 15 / content.lessons.length);
   let lessonDay = 0;
   let round = 0;
+  let solved = 0;
   for (day = 0; day < days; day += 1) {
     const start = localDay(today);
     start.setDate(start.getDate() - days + day);
@@ -377,6 +433,10 @@ export function madeUpStudy(content: StudyContent, days: number, today: string):
     if (day % 3 === 1) {
       practiseSigns(round);
       round += 1;
+    }
+    if (day % 4 === 3) {
+      solveSituations(solved);
+      solved += 1;
     }
     lessonDay += 1;
   }

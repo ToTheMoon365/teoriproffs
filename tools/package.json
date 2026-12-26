@@ -2,7 +2,7 @@
   "name": "@teoriproffs/tools",
   "version": "0.0.0",
   "private": true,
-  "description": "Repository tools: traceability, git checks, dependency checks, the content build and the world of the simulator. They run with Node.js and no build step.",
+  "description": "Repository tools: traceability, git checks, dependency checks, the content build, and the world of the simulator with the pictures of its situations. They run with Node.js and no build step.",
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit"

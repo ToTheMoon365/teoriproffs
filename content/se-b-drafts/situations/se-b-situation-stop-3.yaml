@@ -1,0 +1,25 @@
+kind: situation
+id: se-b-situation-stop-3
+package: se-b
+version: 1
+state: draft
+exercise: stop
+number: 3
+knowledgePoint: stopping-at-a-stop-line
+task: order
+summary:
+  sv: 'En stoppskylt, och en cyklist kommer.'
+place:
+  signs: { south: B2, east: B4, north: B2, west: B4 }
+  turned: 0
+roadUsers:
+  - { id: you, kind: car, from: south, to: east }
+  - { id: bike, kind: bike, from: west, to: east }
+order: [bike, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 19 §
+origin:
+  work: original
+  ai: true

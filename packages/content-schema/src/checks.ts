@@ -1,10 +1,12 @@
 import {
   RightOfWay,
+  everyRoadWaits,
   learner,
   ordersOf,
   playOrder,
   provisionOf,
   showsWhy,
+  variantsOf,
   type Duty,
 } from '@teoriproffs/simulator';
 
@@ -361,9 +363,15 @@ function roadUserFaults({ roadUsers }: Situation): { path: string; message: stri
  * The rules of the simulator decide the order of a situation (SWR-CMS-069),
  * each rule that makes someone wait is cited (SWR-CMS-070), nobody touches
  * anybody in an order that is right (SWR-CMS-071), and every mistake shows
- * why it is one (SWR-CMS-072).
+ * why it is one (SWR-CMS-072). All of it holds in every variant too, in which
+ * the situation can come back (SWR-CMS-080).
  */
 function checkRightOfWay(situation: Situation, report: Report): void {
+  if (everyRoadWaits(situation.place.signs)) {
+    const message = 'has signs that make every road wait, and no provision says who begins then';
+    report('place.signs', message, 'SWR-CMS-079');
+    return;
+  }
   const task = new RightOfWay(situation);
   if (task.duties.length === 0) {
     report('roadUsers', 'has nobody who yields, so every order is right', 'SWR-CMS-075');
@@ -389,20 +397,35 @@ function checkRightOfWay(situation: Situation, report: Report): void {
     }
   }
 
+  const faults = playbackFaults(task);
+  for (const { message, requirement } of faults) report('roadUsers', message, requirement);
+  if (faults.length > 0) return;
+  for (const variant of variantsOf(situation)) {
+    const kinds = variant.roadUsers.filter(({ id }) => id !== learner).map(({ kind }) => kind);
+    for (const { message } of playbackFaults(new RightOfWay(variant))) {
+      report('roadUsers', `with ${kinds.join(' and ')} in it, ${message}`, 'SWR-CMS-080');
+    }
+  }
+}
+
+/** What goes wrong when a scene plays: two who touch in an order that is right, or a mistake that shows nothing. */
+function playbackFaults(task: RightOfWay): { message: string; requirement: string }[] {
+  const faults: { message: string; requirement: string }[] = [];
   const mistakes = new Set<Duty>();
-  for (const order of ordersOf(situation.roadUsers.map(({ id }) => id))) {
+  for (const order of ordersOf(task.waiting.map(({ id }) => id))) {
     const mistake = task.mistakeIn(order);
     if (mistake !== undefined) mistakes.add(mistake);
     else if (playOrder(task, order).touched) {
       const message = `has two who touch in the order ${order.join(', ')}, which the rules allow`;
-      report('roadUsers', message, 'SWR-CMS-071');
+      faults.push({ message, requirement: 'SWR-CMS-071' });
     }
   }
   for (const mistake of mistakes) {
     if (showsWhy(task, mistake)) continue;
     const message = `shows nothing when ${mistake.who} drives before ${mistake.to}, because they never come near each other`;
-    report('roadUsers', message, 'SWR-CMS-072');
+    faults.push({ message, requirement: 'SWR-CMS-072' });
   }
+  return faults;
 }
 
 /** The longest name of a source that a lesson writes as it is, and the longest short name (SWR-CMS-061). */
@@ -523,6 +546,18 @@ export function checkPackage(definition: ContentPackage): ContentProblem[] {
     problems.push({ item: definition.id, path, message, requirement });
   };
   const { contentLanguages: languages, testAreas, roadSignCategories, examFormat } = definition;
+  const requireLanguages = (
+    text: LocalizedText,
+    path: string,
+    what: string,
+    requirement: string,
+  ): void => {
+    for (const language of languages) {
+      if (text[language] === undefined) {
+        report(`${path}.${language}`, `${what} lacks ${languageNames[language]}`, requirement);
+      }
+    }
+  };
 
   if (!languages.includes(originalLanguage)) {
     report(
@@ -535,28 +570,30 @@ export function checkPackage(definition: ContentPackage): ContentProblem[] {
   for (const area of duplicates(testAreas.map(({ id }) => id)))
     report('testAreas', `lists ${area} twice`);
 
-  testAreas.forEach((area, index) => {
-    for (const language of languages) {
-      if (area.name[language] === undefined) {
-        const message = `the name of test area ${area.id} lacks ${languageNames[language]}`;
-        report(`testAreas[${String(index)}].name.${language}`, message);
-      }
-    }
+  testAreas.forEach(({ id, name }, index) => {
+    const what = `the name of test area ${id}`;
+    requireLanguages(name, `testAreas[${String(index)}].name`, what, 'SWR-CMS-036');
   });
   problems.push(...checkFormatAreas(definition, examFormat, 'examFormat', 'SWR-CMS-036'));
   for (const category of duplicates(roadSignCategories.map(({ id }) => id)))
     report('roadSignCategories', `lists ${category} twice`, 'SWR-CMS-050');
-  roadSignCategories.forEach((category, index) => {
+  roadSignCategories.forEach(({ id, name, about }, index) => {
     const at = `roadSignCategories[${String(index)}]`;
-    for (const language of languages) {
-      const lacks = `of road sign category ${category.id} lacks ${languageNames[language]}`;
-      if (category.name[language] === undefined) {
-        report(`${at}.name.${language}`, `the name ${lacks}`, 'SWR-CMS-050');
-      }
-      if (category.about[language] === undefined) {
-        report(`${at}.about.${language}`, `the description ${lacks}`, 'SWR-CMS-063');
-      }
-    }
+    const of = `of road sign category ${id}`;
+    requireLanguages(name, `${at}.name`, `the name ${of}`, 'SWR-CMS-050');
+    requireLanguages(about, `${at}.about`, `the description ${of}`, 'SWR-CMS-063');
+  });
+
+  const { simulatorPlaces } = definition;
+  for (const place of duplicates(simulatorPlaces.map(({ id }) => id)))
+    report('simulatorPlaces', `lists ${place} twice`, 'SWR-CMS-076');
+  const exercises = simulatorPlaces.flatMap((place) => place.exercises.map(({ id }) => id));
+  for (const exercise of duplicates(exercises))
+    report('simulatorPlaces', `lists exercise ${exercise} twice`, 'SWR-CMS-076');
+  simulatorPlaces.forEach(({ id, about, exercises: own }, index) => {
+    if (about !== undefined || own.length === 0) return;
+    const message = `place ${id} has exercises, but no description`;
+    report(`simulatorPlaces[${String(index)}].about`, message, 'SWR-CMS-076');
   });
   problems.push(...checkExamFormat(definition.id, examFormat, 'examFormat'));
   if (definition.freeTier !== undefined) {

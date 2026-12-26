@@ -10,7 +10,7 @@ import { pickOne, seededRandom, seedOf, shuffled, type Random } from './random.t
 /** How many other questions come before a question comes again (SWR-APP-027, SWR-APP-028). */
 export const repeatGap = 20;
 /** A pause of this long ends a sitting. */
-export const sittingPauseMs = 60 * 60 * 1000;
+const sittingPauseMs = 60 * 60 * 1000;
 /** How many other questions come between two about the same rule, while there are others (SWR-APP-296). */
 const ruleGap = 10;
 /** Over how many of the latest questions the test areas are spread (SWR-APP-296). */
@@ -37,6 +37,27 @@ export function sittingOf(
     from -= 1;
   }
   return inOrder.slice(from);
+}
+
+/**
+ * The IDs of the latest 20 signs or situations that the learner was asked about
+ * without a pause of an hour.
+ *
+ * @param asked The latest answer about each one.
+ */
+export function askedInSitting(
+  asked: readonly { id: string; answeredAt: number }[],
+  now: number,
+): Set<string> {
+  const latest = [...asked].sort((a, b) => b.answeredAt - a.answeredAt).slice(0, repeatGap);
+  const inSitting = new Set<string>();
+  let next = now;
+  for (const { id, answeredAt } of latest) {
+    if (next - answeredAt >= sittingPauseMs) break;
+    inSitting.add(id);
+    next = answeredAt;
+  }
+  return inSitting;
 }
 
 /**

@@ -31,6 +31,8 @@ function partOf(what: Locked, coachPart: CoachPart) {
       return 'book';
     case 'signs':
       return 'signs';
+    case 'situations':
+      return 'sim';
     case 'coach':
     case 'coachUsedUp':
       return coachPart;
