@@ -50,7 +50,7 @@ interface Told {
 /** The words over the scene, and where the app's sheet and buttons lie on a phone of 393 by 852 dp. */
 const around = {
   covered: 196,
-  bar: { side: 'right', from: 90, to: 293, wide: 66 },
+  bar: { side: 'right', from: 90, to: 319, wide: 66 },
   words: {
     you: 'Du',
     names: { taxi: 'Taxin', bus: 'Bussen', truck: 'Lastbilen', bike: 'Cyklisten' },

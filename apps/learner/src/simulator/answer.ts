@@ -25,9 +25,7 @@ export type Step =
   /** Everyone has driven, or two almost touch. */
   | { readonly type: 'played' }
   /** Se rätt ordning and Se igen (SWR-APP-366). */
-  | { readonly type: 'show' }
-  /** Another situation. */
-  | { readonly type: 'begin' };
+  | { readonly type: 'show' };
 
 /** The next moment of an answer. What does not fit the moment, such as a tap that comes late, changes nothing. */
 export function next(task: RightOfWay, answer: Answer, step: Step): Answer {
@@ -60,7 +58,5 @@ export function next(task: RightOfWay, answer: Answer, step: Step): Answer {
         : phase === 'solved'
           ? { ...answer, phase: 'drive', run: run + 1 }
           : answer;
-    case 'begin':
-      return noAnswer;
   }
 }
