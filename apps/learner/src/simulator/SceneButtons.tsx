@@ -12,8 +12,12 @@ import { partColours } from '../home/parts';
 import { SceneIcon } from './SceneIcon';
 import { views, type View as SceneView } from './view';
 
-/** The sizes of the bar in dp: its width, a button in it, the room round and between them, and the line with its room. */
-const sizes = { wide: 44, button: 36, room: 4, gap: 2, line: 5 };
+/**
+ * The sizes of the bar in dp: its width, a button in it, the room round and
+ * between them, and the line. Half the gap belongs to each button, so that a
+ * finger has 44 dp for each (SWR-APP-071).
+ */
+const sizes = { wide: 44, button: 36, room: 4, gap: 8, line: 1 };
 /** How high the bar is, in dp at a fit of 1: five buttons and a line, with the gaps between them. */
 export const barHeight = 5 * sizes.button + sizes.line + 5 * sizes.gap + 2 * sizes.room;
 export const barWidth = sizes.wide;
@@ -78,9 +82,7 @@ export function SceneButtons({
           );
         })}
       </View>
-      <View
-        style={[styles.line, { marginVertical: 2 * fit, marginHorizontal: 6 * fit, height: 1 }]}
-      />
+      <View style={[styles.line, { marginHorizontal: 6 * fit, height: sizes.line * fit }]} />
       <BarButton
         accessibilityRole="button"
         accessibilityLabel={t('simulator.air.title')}
@@ -112,9 +114,10 @@ export function SceneButtons({
 function BarButton({ chosen, ...props }: PressableProps & { chosen: boolean }) {
   const fit = useFit();
   const side = (6 + sizes.room) * fit;
+  const half = (sizes.gap / 2) * fit;
   return (
     <Pressable
-      hitSlop={{ left: side, right: side }}
+      hitSlop={{ left: side, right: side, top: half, bottom: half }}
       style={({ pressed }) => [
         styles.button,
         {
