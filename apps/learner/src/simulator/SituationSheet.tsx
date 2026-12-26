@@ -52,7 +52,7 @@ interface SituationSheetProps {
   words: SituationWords;
   /** The mistake in the learner's order, when it has one. */
   mistake: Duty | undefined;
-  /** Whether the road users stand in a list (SWR-APP-370). */
+  /** Whether the road users stand in a list and nothing moves, so there is nothing to see again (SWR-APP-370, SWR-APP-384). */
   list: boolean;
   /** The wording of the provisions in the release on the device. */
   provisions: readonly Provision[];
@@ -151,16 +151,22 @@ export function SituationSheet({
         provisions={provisions}
         onOpen={onLaw}
       />
-      <Buttons row>
-        <Button
-          label={t('simulator.again')}
-          variant={right ? 'plain' : 'soft'}
-          half
-          onPress={onShow}
-          testID="again"
-        />
-        <Button label={t('simulator.next')} half onPress={onNext} testID="next-situation" />
-      </Buttons>
+      {list ? (
+        <Buttons>
+          <Button label={t('simulator.next')} onPress={onNext} testID="next-situation" />
+        </Buttons>
+      ) : (
+        <Buttons row>
+          <Button
+            label={t('simulator.again')}
+            variant={right ? 'plain' : 'soft'}
+            half
+            onPress={onShow}
+            testID="again"
+          />
+          <Button label={t('simulator.next')} half onPress={onNext} testID="next-situation" />
+        </Buttons>
+      )}
     </>
   );
 }

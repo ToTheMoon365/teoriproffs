@@ -27,12 +27,26 @@ interface ReadAloudButtonProps {
  * and the language, so that a new question stops the reading.
  */
 export function ReadAloudButton({ texts, language, onNotice }: ReadAloudButtonProps) {
-  const { t } = useTranslation();
   const { speaking, toggle } = useReadAloud(texts, language, onNotice);
+  return <VoiceTool speaking={speaking} onPress={toggle} />;
+}
+
+/** The round tool of the voice, for a screen that starts and stops the reading itself. */
+export function VoiceTool({
+  speaking,
+  onPress,
+  overPicture,
+}: {
+  speaking: boolean;
+  onPress: () => void;
+  overPicture?: boolean;
+}) {
+  const { t } = useTranslation();
   return (
     <RoundTool
       label={speaking ? t('readAloud.stop') : t('readAloud.read')}
-      onPress={toggle}
+      {...(overPicture === undefined ? {} : { overPicture })}
+      onPress={onPress}
       testID="read-aloud"
     >
       <Icon icon={speaking ? Square : Volume2} colour={colours.text} size={20} />

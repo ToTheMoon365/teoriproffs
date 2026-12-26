@@ -12,7 +12,9 @@ The approved pictures are [s36-order.jpg and s36-calm.jpg](../../../../docs/06-u
 | The page | The files of this folder, from `SituationPlayer.tsx` | Asks, takes the learner's order, explains it, and has the sheets and the buttons. It is ordinary React Native. |
 | The world | `world/`, from `World.tsx` | Draws the scene in 3D with three, in a web view of its own inside the app (a DOM component of Expo). |
 
-The page tells the world everything through the properties `StageProps` in `world/stage.ts`: the scene, the light, the weather, the view, the numbers, and whether everyone drives. The world calls back with six things: it is ready, somebody was tapped, everyone has driven and how fast the pictures came, how sharp the picture can be, the learner turned the head, and that it cannot draw. Both work out the drive with the same engine, so the sheet never says anything else than the picture shows.
+The page tells the world everything through the properties `StageProps` in `world/stage.ts`: the scene, the light, the weather, the view, the numbers, and whether everyone drives. The world calls back with six things: it is ready, somebody was tapped, everyone has driven and how fast the pictures came, how sharp the picture can be, the learner turned the head, and that it cannot draw or has lost the scene. Both work out the drive with the same engine, so the sheet never says anything else than the picture shows.
+
+**A phone can take the scene back**, by its graphics or by the whole process of the web view, as while the learner is in another app. `useScene.ts` follows it: the page shows the lines of the place, waits until the learner is back, and makes a new web view. So the world can begin in any phase, in the middle of an answer. A phone that soon loses it again gets the list (SWR-APP-381, SWR-APP-382).
 
 **The border between the page and the world is `StageProps` and `WorldProps`.** The two sides can be worked on at the same time as long as those stay as they are.
 

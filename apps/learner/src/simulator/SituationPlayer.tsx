@@ -30,6 +30,7 @@ import { colours } from '../design/tokens';
 import { partColours } from '../home/parts';
 import { ProvisionSheet } from '../practice/AnswerSheets';
 import { provisionsOf } from '../practice/legalBasis';
+import { VoiceTool } from '../readAloud/ReadAloudButton';
 import { useReadAloud } from '../readAloud/useReadAloud';
 import { newActivityId, useStudyActivity } from '../studyTime/StudyClockProvider';
 
@@ -53,11 +54,10 @@ import { panelCorner, ScenePanel } from './ScenePanel';
 import { SituationSheet, textsOf, type Said } from './SituationSheet';
 import { SituationWords } from './situationWords';
 import { useListInstead } from './useListInstead';
+import { useScene } from './useScene';
 import type { View as SceneView } from './view';
 import World from './world/World';
 
-/** How long the app waits for a scene before it takes it that the phone cannot draw it, in milliseconds. */
-const waitForScene = 20_000;
 /** When the hint of the head comes, after the camera has come into the car, in milliseconds. */
 const hintAfter = 1_700;
 
@@ -105,10 +105,8 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
   /** The view that the learner chose, and the one that the scene shows now. */
   const [chosen, setChosen] = useState<SceneView>(readView);
   const [shows, setShows] = useState<SceneView>(chosen);
-  /** Whether the scene stands there, and whether the learner is on the way to another one. */
-  const [ready, setReady] = useState(false);
+  /** Whether the learner is on the way to another situation. */
   const [leaving, setLeaving] = useState(false);
-  const [lost, setLost] = useState(false);
   const [sharpness] = useState(readSharpness);
   const [heights, setHeights] = useState<{ step?: number; air?: number }>({});
   const [note, setNote] = useState<string>();
@@ -120,6 +118,11 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
   const words = new SituationWords(t, task);
   const mistake = task.mistakeIn(answer.order);
   const { phase } = answer;
+  const scene = useScene(() => {
+    setAirOpen(false);
+    // Without the scene nobody drives, so the answer comes at once.
+    if (phase === 'drive') played(answer);
+  });
   /** The sheet keeps its words while it goes down. */
   const [said, setSaid] = useState<Said>('ask');
   if (phase !== 'drive' && phase !== said) setSaid(phase);
@@ -133,9 +136,9 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
   });
   const voice = useReadAloud(spoken, language, setNote);
 
-  const withList = list || lost;
+  const withList = list || scene.lost;
   const stepUp = phase !== 'drive' && !airOpen && !leaving;
-  const built = ready && !leaving;
+  const built = scene.stands && !leaving;
   const panel = airOpen ? heights.air : stepUp ? heights.step : undefined;
   const covered = panel === undefined ? 0 : Math.max(0, panel - panelCorner * fit);
   const top = insets.top + 12 * fit;
@@ -148,23 +151,12 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
     [],
   );
 
-  // A web view that never answers cannot draw the scene, and the learner still gets the situation (SWR-APP-372).
-  useEffect(() => {
-    if (ready || lost) return;
-    const gaveUp = setTimeout(() => {
-      setLost(true);
-    }, waitForScene);
-    return () => {
-      clearTimeout(gaveUp);
-    };
-  }, [ready, lost, situation]);
-
   // A tester can read how long the first scene took (SWR-APP-380).
   useEffect(() => {
-    if (!__DEV__ || !ready || drawn.current) return;
+    if (!__DEV__ || !scene.stands || drawn.current) return;
     drawn.current = true;
     keepFirstScene(performance.now() - opened);
-  }, [ready, opened]);
+  }, [scene.stands, opened]);
 
   // A screen reader says what the sheet says each time it has come up again. What
   // the page opens with it reads by itself. iPhone has no live regions for this.
@@ -183,7 +175,7 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
       voice.stop();
       // Two that almost meet are seen best from above.
       setShows(task.mistakeIn(then.order) === undefined ? chosen : 'above');
-      if (lost) played(then);
+      if (scene.lost) played(then);
     }
   }
 
@@ -241,7 +233,7 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
         setAir(airOf(following));
         setShows(chosen);
         // A single situation begins again in the scene that stands there.
-        setReady(following === situation);
+        if (following !== situation) scene.onChange();
         setLeaving(false);
       }, sheetLeaving + 40),
     );
@@ -281,8 +273,9 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
         accessibilityLabel={summary}
         style={StyleSheet.absoluteFill}
       >
-        {lost ? null : (
+        {scene.world === undefined ? null : (
           <World
+            key={scene.world}
             scene={{
               place: situation.place,
               light: situation.light,
@@ -307,9 +300,7 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
             still={list}
             sleeps={!focused}
             sharpness={sharpness}
-            onReady={answers(() => {
-              setReady(true);
-            })}
+            onReady={answers(scene.onBuilt)}
             onPick={answers(pick)}
             onPlayed={answers((pace) => {
               if (__DEV__ && pace !== null) keepPace(pace);
@@ -320,15 +311,20 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
               keepHeadTurned();
               setNote(undefined);
             })}
-            onLost={answers(() => {
-              setLost(true);
-            })}
+            onLost={() => {
+              scene.onLoss();
+              // This web view goes away, so nobody is there to answer.
+              return new Promise<void>(() => undefined);
+            }}
             dom={{
               style: styles.world,
               containerStyle: styles.world,
               scrollEnabled: false,
               bounces: false,
               overScrollMode: 'never',
+              // The phone ended the web view's own process, on Android and on iPhone.
+              onRenderProcessGone: scene.onLoss,
+              onContentProcessDidTerminate: scene.onLoss,
             }}
           />
         )}
@@ -351,18 +347,24 @@ export function SituationPlayer({ situations, first, provisions, onClose }: Situ
           <Icon icon={X} colour={colours.text} size={22} />
         </RoundTool>
       </View>
-      <View style={[styles.buttons, { top: barTop, end: 16 * fit }]}>
-        <SceneButtons
-          view={shows}
-          onView={look}
-          airOpen={airOpen}
-          onAir={() => {
-            setAirOpen(!airOpen);
-          }}
-          speaking={voice.speaking}
-          onVoice={voice.toggle}
-        />
-      </View>
+      {scene.lost ? (
+        <View style={[styles.buttons, { top, end: 16 * fit }]}>
+          <VoiceTool speaking={voice.speaking} onPress={voice.toggle} overPicture />
+        </View>
+      ) : (
+        <View style={[styles.buttons, { top: barTop, end: 16 * fit }]}>
+          <SceneButtons
+            view={shows}
+            onView={look}
+            airOpen={airOpen}
+            onAir={() => {
+              setAirOpen(!airOpen);
+            }}
+            speaking={voice.speaking}
+            onVoice={voice.toggle}
+          />
+        </View>
+      )}
       {note === undefined ? null : (
         <SceneNote key={note} text={note} bottom={noteBottom} onGone={goneNote} />
       )}

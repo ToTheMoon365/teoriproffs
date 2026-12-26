@@ -7,7 +7,7 @@ import { parseRelease } from '@teoriproffs/content-schema';
 import { RightOfWay } from '@teoriproffs/simulator';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import * as Speech from 'expo-speech';
-import { AccessibilityInfo, BackHandler } from 'react-native';
+import { AccessibilityInfo, AppState, BackHandler, type AppStateStatus } from 'react-native';
 import * as Reanimated from 'react-native-reanimated';
 
 import RootLayout from '../../app/_layout';
@@ -17,7 +17,15 @@ import { openStore } from '../store/StoreProvider';
 import { clearStoredChoices, deleteStore, setDeviceLanguage } from '../test/device';
 import { takeHaptics } from '../test/haptics';
 import { expectRoundPresses } from '../test/press';
-import { endDrive, setDrawing, tapInScene, told } from '../test/world';
+import {
+  endDrive,
+  hasWorld,
+  loseScene,
+  setDrawing,
+  takeMadeWorlds,
+  tapInScene,
+  told,
+} from '../test/world';
 
 import { PartUnderDevelopmentScreen } from './PartUnderDevelopmentScreen';
 import { SimulatorScreen } from './SimulatorScreen';
@@ -100,6 +108,20 @@ function takePhonesBack() {
   };
 }
 
+/** Lets the learner go to another app and come back. */
+function takeAppState() {
+  const listeners = new Set<(state: AppStateStatus) => void>();
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+    listeners.add(listener);
+    return { remove: () => void listeners.delete(listener) };
+  });
+  return (state: AppStateStatus) =>
+    act(() => {
+      AppState.currentState = state;
+      for (const listener of listeners) listener(state);
+    });
+}
+
 /** What stands over the scene, as the world works it out from what the app has told it. */
 function overScene() {
   const props = told();
@@ -117,7 +139,10 @@ beforeEach(() => {
   clearStoredChoices();
   deleteStore();
   setDeviceLanguage('sv');
-  setDrawing(true);
+  setDrawing('draws');
+  AppState.currentState = 'active';
+  // The stand-in of React Native keeps what an earlier test gave it.
+  jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(false);
   takeHaptics();
   jest.mocked(Speech.speak).mockClear();
 });
@@ -361,9 +386,18 @@ describe('the scene (SWR-APP-352 to SWR-APP-354, SWR-APP-376, SWR-APP-377, SWR-A
   });
 });
 
-describe('without the scene (SWR-APP-370 to SWR-APP-372)', () => {
+describe('without the scene (SWR-APP-370 to SWR-APP-372, SWR-APP-381 to SWR-APP-384)', () => {
   const rows = () =>
-    screen.getAllByTestId(/^road-user-/u).map((row) => String(row.props.accessibilityLabel));
+    screen.queryAllByTestId(/^road-user-/u).map((row) => String(row.props.accessibilityLabel));
+
+  /** The buttons that change the scene, and those that do not need it. */
+  function expectButtonsOfScene(there: boolean) {
+    for (const button of ['view-above', 'view-behind', 'view-seat', 'air']) {
+      expect(screen.queryByTestId(button) !== null).toBe(there);
+    }
+    expect(screen.getByRole('button', { name: 'Läs upp' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Stäng simulatorn' })).toBeOnTheScreen();
+  }
 
   it('TC-APP-293 lists the road users for a screen reader, which reads the reason', async () => {
     jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
@@ -428,12 +462,17 @@ describe('without the scene (SWR-APP-370 to SWR-APP-372)', () => {
     await press('Kör');
     await endDrive();
     title('Rätt');
+    // The pictures are still, so there is nothing to see again, but every view shows them.
+    expect(screen.queryByRole('button', { name: 'Se igen' })).toBeNull();
+    expectButtonsOfScene(true);
   });
 
   it('TC-APP-294 asks in the list on a phone that cannot draw the scene', async () => {
-    setDrawing(false);
+    setDrawing('cannot');
     await open(1);
     expect(rows()).toHaveLength(3);
+    expect(hasWorld()).toBe(false);
+    expectButtonsOfScene(false);
     for (const id of ['you', 'taxi', 'truck']) {
       await fireEvent.press(screen.getByTestId(`road-user-${id}`));
     }
@@ -442,10 +481,94 @@ describe('without the scene (SWR-APP-370 to SWR-APP-372)', () => {
     title('Inte riktigt');
     await press('Se rätt ordning');
     title('Rätt ordning');
+    expect(screen.queryByRole('button', { name: 'Se igen' })).toBeNull();
     await press('Nästa');
     await wait(500);
     title('Vem kör först?');
     expect(rows()[1]).toBe('Cyklisten. Från höger, kör rakt fram');
+    expect(hasWorld()).toBe(false);
+  });
+
+  it('TC-APP-294 asks in the list when the scene never comes, and does not count the time in another app', async () => {
+    const turnTo = takeAppState();
+    setDrawing('silent');
+    await open(1);
+    await wait(19_000);
+    expect(rows()).toEqual([]);
+
+    await turnTo('background');
+    await wait(60_000);
+    await turnTo('active');
+    await wait(19_000);
+    expect(rows()).toEqual([]);
+    await wait(1_100);
+    expect(rows()).toHaveLength(3);
+    expect(hasWorld()).toBe(false);
+  });
+
+  it('TC-APP-301 builds a scene again that the phone has lost, with what the learner has done', async () => {
+    await open(3);
+    takeMadeWorlds();
+    await tapInScene('bus', 'truck');
+    await loseScene();
+    expect(takeMadeWorlds()).toBe(1);
+    expect(told()).toMatchObject({ phase: 'ask', order: ['bus', 'truck'], scene: sceneOf(3) });
+    expect(rows()).toEqual([]);
+
+    // The next time is later, and in the middle of the drive.
+    await wait(31_000);
+    await tapInScene('you');
+    await press('Kör');
+    await loseScene();
+    expect(takeMadeWorlds()).toBe(1);
+    expect(told()).toMatchObject({ phase: 'drive', order: ['bus', 'truck', 'you'], run: 1 });
+    await endDrive();
+    title('Rätt');
+  });
+
+  it('TC-APP-301 waits with the scene until the learner is back from another app', async () => {
+    const turnTo = takeAppState();
+    await open(3);
+    await tapInScene('bus');
+    takeMadeWorlds();
+    await turnTo('background');
+    await loseScene();
+    await wait(60_000);
+    expect(hasWorld()).toBe(false);
+    expect(takeMadeWorlds()).toBe(0);
+
+    await turnTo('active');
+    expect(takeMadeWorlds()).toBe(1);
+    expect(told()).toMatchObject({ phase: 'ask', order: ['bus'] });
+    expect(rows()).toEqual([]);
+  });
+
+  it('TC-APP-301 goes on in the list when the phone soon loses the scene again', async () => {
+    await open(3);
+    await tapInScene('bus');
+    await loseScene();
+    await press('Ljus och väder');
+    await loseScene();
+    expect(hasWorld()).toBe(false);
+    title('Vem kör först?');
+    expect(screen.queryByRole('header', { name: 'Ljus och väder' })).toBeNull();
+    expectButtonsOfScene(false);
+    expect(rows()).toEqual([
+      'Du. Kör rakt fram. Väjningsplikt',
+      'Bussen. Från höger, kör rakt fram. Huvudled. Nummer 1',
+      'Lastbilen. Från vänster, kör rakt fram. Huvudled',
+    ]);
+  });
+
+  it('TC-APP-301 answers at once when the scene is lost for good while everyone drives', async () => {
+    await open(3);
+    await loseScene();
+    await tapInScene('you', 'bus', 'truck');
+    await press('Kör');
+    takeHaptics();
+    await loseScene();
+    title('Inte riktigt');
+    expect(takeHaptics()).toEqual(['warning']);
   });
 });
 

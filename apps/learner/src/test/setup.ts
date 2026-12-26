@@ -304,14 +304,24 @@ jest.mock('expo-speech', () => ({
 // keeps what the app tells it. world.ts plays the fingers and the drives.
 jest.mock('../simulator/world/World', () => {
   const { useEffect } = jest.requireActual<typeof import('react')>('react');
-  const world: { told?: MockWorldProps; draws: boolean } = { draws: true };
+  const world: { told?: MockWorldProps; drawing: 'draws' | 'cannot' | 'silent'; made: number } = {
+    drawing: 'draws',
+    made: 0,
+  };
   function World(props: MockWorldProps) {
     const scene = JSON.stringify(props.scene);
     useEffect(() => {
       world.told = props;
     });
     useEffect(() => {
-      void (world.draws ? world.told?.onReady() : world.told?.onLost());
+      world.made += 1;
+      return () => {
+        delete world.told;
+      };
+    }, []);
+    useEffect(() => {
+      if (world.drawing === 'draws') void world.told?.onReady();
+      if (world.drawing === 'cannot') void world.told?.onLost();
     }, [scene]);
     return null;
   }
