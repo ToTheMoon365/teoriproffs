@@ -97,7 +97,7 @@ describe('the test package', () => {
     expect(lessons.every(({ check }) => check.length === 3)).toBe(true);
   });
 
-  it('TC-CMS-040 has nine crossings, in some of which two may drive at once, six roundabouts and five drives on the motorway', () => {
+  it('TC-CMS-040 has nine crossings, in some of which two may drive at once, six roundabouts, five drives on the motorway and five on a country road', () => {
     const { situations, provisions } = loadTestPackage();
     const orders = situations.flatMap((situation) => {
       if (situation.task !== 'order') return [];
@@ -110,8 +110,12 @@ describe('the test package', () => {
     expect(new Set(drives)).toEqual(new Set(traffics));
     expect(situations.filter(({ place }) => isRoundabout(place))).toHaveLength(6);
     // The teacher asks for something else in each drive on the motorway.
-    const asks = situations.flatMap((it) => (it.task === 'road' ? [asksIn(it.event)] : []));
-    expect(asks).toEqual(['on', 'off', 'pass', 'over', 'along']);
+    const asksOn = (kind: string) =>
+      situations.flatMap((it) =>
+        it.task === 'road' && it.place.kind === kind ? [asksIn(it.event)] : [],
+      );
+    expect(asksOn('motorway')).toEqual(['on', 'off', 'pass', 'over', 'along']);
+    expect(asksOn('countryRoad')).toEqual(['follow', 'overtake', 'rails', 'follow', 'village']);
     // Every light, every weather and every sign that the simulator can draw has one.
     expect(new Set(situations.map(({ light }) => light))).toEqual(new Set(lights));
     expect(new Set(situations.map(({ weather }) => weather))).toEqual(new Set(weathers));
@@ -119,10 +123,10 @@ describe('the test package', () => {
       'signs' in place ? Object.values(place.signs) : [],
     );
     expect(new Set(signs)).toEqual(new Set(prioritySigns));
-    expect(provisions.filter(({ name }) => name === 'Trafikförordningen')).toHaveLength(12);
+    expect(provisions.filter(({ name }) => name === 'Trafikförordningen')).toHaveLength(16);
   });
 
-  it('TC-CMS-045 has its situations in the exercises of four places, and one place that is still to come', () => {
+  it('TC-CMS-045 has its situations in the exercises of five places, and one place that is still to come', () => {
     const { definition, situations } = loadTestPackage();
     const places = definition.simulatorPlaces.map(({ exercises }) =>
       exercises.map(({ id }) =>
@@ -138,6 +142,7 @@ describe('the test package', () => {
       [['ring-1', 'ring-2', 'ring-3', 'ring-4', 'ring-5', 'ring-6']],
       [],
       [['road-1', 'road-2', 'road-3', 'road-4', 'road-5']],
+      [['country-1', 'country-2', 'country-3', 'country-4', 'country-5']],
     ]);
   });
 

@@ -358,7 +358,7 @@ describe('traffic situations (WP-102)', () => {
     const { release, problems } = buildRelease(testPackage(), { builtAt: firstBuild });
     expect(problems).toEqual([]);
     expect(release.format).toBe(11);
-    expect(release.situations).toHaveLength(20);
+    expect(release.situations).toHaveLength(25);
     expect(release.situations[0]).toMatchObject({
       id: 'test-situation-1',
       publishedAt: firstBuild,
@@ -366,6 +366,9 @@ describe('traffic situations (WP-102)', () => {
     });
     const cited = release.provisions.filter(({ name }) => name === 'Trafikförordningen');
     expect(cited.map(({ section }) => section)).toEqual([
+      '2 kap. 7 §',
+      '3 kap. 14 §',
+      '3 kap. 15 §',
       '3 kap. 16 §',
       '3 kap. 18 §',
       '3 kap. 19 §',
@@ -374,6 +377,7 @@ describe('traffic situations (WP-102)', () => {
       '3 kap. 22 §',
       '3 kap. 23 §',
       '3 kap. 24 §',
+      '3 kap. 36 §',
       '3 kap. 37 §',
       '3 kap. 43 §',
       '3 kap. 65 §',
@@ -443,6 +447,9 @@ describe('traffic situations (WP-102)', () => {
       'test: simulatorPlaces[4].name.en: the name of place test-place-5 lacks English (SWR-CMS-081)',
       'test: simulatorPlaces[4].name.ar: the name of place test-place-5 lacks Arabic (SWR-CMS-081)',
       'test: simulatorPlaces[4].name.so: the name of place test-place-5 lacks Somali (SWR-CMS-081)',
+      'test: simulatorPlaces[5].name.en: the name of place test-place-6 lacks English (SWR-CMS-081)',
+      'test: simulatorPlaces[5].name.ar: the name of place test-place-6 lacks Arabic (SWR-CMS-081)',
+      'test: simulatorPlaces[5].name.so: the name of place test-place-6 lacks Somali (SWR-CMS-081)',
     ]);
   });
 });
@@ -849,7 +856,7 @@ describe('the command', () => {
     const archive = temporaryFolder();
     const output = run(testPackageFolder, '--archive', archive, '--seed', '5', '--check');
     expect(output).toContain('Release 1 of package test: 90 questions, 12 road signs');
-    expect(output).toContain('Review sample with seed 5: 20 of 146 new or changed items.');
+    expect(output).toContain('Review sample with seed 5: 20 of 151 new or changed items.');
     expect(latestRelease(archive)).toBeUndefined();
 
     const folder = packageCopy();

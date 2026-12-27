@@ -1,7 +1,7 @@
 {
   "format": 11,
-  "number": 1,
-  "builtAt": "2026-12-27T12:53:48.033Z",
+  "number": 2,
+  "builtAt": "2026-12-27T16:46:09.038Z",
   "package": {
     "kind": "package",
     "id": "test",
@@ -232,6 +232,32 @@
               "en": "Test exercise 5.1",
               "ar": "تمرين الاختبار 5.1",
               "so": "Layliga tijaabada 5.1"
+            }
+          }
+        ]
+      },
+      {
+        "id": "test-place-6",
+        "name": {
+          "sv": "Testplats 6",
+          "en": "Test place 6",
+          "ar": "موقع الاختبار 6",
+          "so": "Goobta tijaabada 6"
+        },
+        "about": {
+          "sv": "Det här är testplats 6. Du visar vem som kör först.",
+          "en": "This is test place 6. You show who drives first.",
+          "ar": "هذا موقع الاختبار 6. أنت تبيّن من يسير أولًا.",
+          "so": "Tani waa goobta tijaabada 6. Adigaa tusaya cidda marka hore wadda."
+        },
+        "exercises": [
+          {
+            "id": "test-exercise-6-1",
+            "name": {
+              "sv": "Testövning 6.1",
+              "en": "Test exercise 6.1",
+              "ar": "تمرين الاختبار 6.1",
+              "so": "Layliga tijaabada 6.1"
             }
           }
         ]
@@ -23429,6 +23455,2148 @@
     },
     {
       "kind": "situation",
+      "id": "test-situation-country-1",
+      "package": "test",
+      "version": 1,
+      "state": "approved",
+      "sources": [
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 2 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 16 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 36 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 37 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 43 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 65 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 15 §"
+        }
+      ],
+      "origin": {
+        "work": "original",
+        "ai": false
+      },
+      "verifications": [
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 15 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 15 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 15 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 15 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        }
+      ],
+      "exercise": "test-exercise-6-1",
+      "number": 1,
+      "knowledgePoint": "kp-2-06",
+      "summary": {
+        "sv": "Testlandsväg 1.",
+        "en": "Test country road 1.",
+        "ar": "طريق الاختبار الريفي 1.",
+        "so": "Waddada miyiga ee tijaabada 1."
+      },
+      "light": "day",
+      "weather": "dry",
+      "task": "road",
+      "place": {
+        "kind": "countryRoad"
+      },
+      "event": "bend",
+      "publishedAt": "2026-12-27T16:46:09.038Z"
+    },
+    {
+      "kind": "situation",
+      "id": "test-situation-country-2",
+      "package": "test",
+      "version": 1,
+      "state": "approved",
+      "sources": [
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 2 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 16 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 36 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 37 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 43 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 65 §"
+        }
+      ],
+      "origin": {
+        "work": "original",
+        "ai": false
+      },
+      "verifications": [
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        }
+      ],
+      "exercise": "test-exercise-6-1",
+      "number": 2,
+      "knowledgePoint": "kp-2-07",
+      "summary": {
+        "sv": "Testlandsväg 2.",
+        "en": "Test country road 2.",
+        "ar": "طريق الاختبار الريفي 2.",
+        "so": "Waddada miyiga ee tijaabada 2."
+      },
+      "light": "day",
+      "weather": "dry",
+      "task": "road",
+      "place": {
+        "kind": "countryRoad"
+      },
+      "event": "tractor",
+      "publishedAt": "2026-12-27T16:46:09.038Z"
+    },
+    {
+      "kind": "situation",
+      "id": "test-situation-country-3",
+      "package": "test",
+      "version": 1,
+      "state": "approved",
+      "sources": [
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 2 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 16 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 36 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 37 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 43 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 65 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "2 kap. 7 §"
+        }
+      ],
+      "origin": {
+        "work": "original",
+        "ai": false
+      },
+      "verifications": [
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 2 kap. 7 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 2 kap. 7 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 2 kap. 7 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 2 kap. 7 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        }
+      ],
+      "exercise": "test-exercise-6-1",
+      "number": 3,
+      "knowledgePoint": "kp-2-08",
+      "summary": {
+        "sv": "Testlandsväg 3.",
+        "en": "Test country road 3.",
+        "ar": "طريق الاختبار الريفي 3.",
+        "so": "Waddada miyiga ee tijaabada 3."
+      },
+      "light": "day",
+      "weather": "dry",
+      "task": "road",
+      "place": {
+        "kind": "countryRoad"
+      },
+      "event": "barriers",
+      "publishedAt": "2026-12-27T16:46:09.038Z"
+    },
+    {
+      "kind": "situation",
+      "id": "test-situation-country-4",
+      "package": "test",
+      "version": 1,
+      "state": "approved",
+      "sources": [
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 2 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 16 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 36 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 37 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 43 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 65 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 14 §"
+        }
+      ],
+      "origin": {
+        "work": "original",
+        "ai": false
+      },
+      "verifications": [
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 14 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 14 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 14 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 14 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        }
+      ],
+      "exercise": "test-exercise-6-1",
+      "number": 4,
+      "knowledgePoint": "kp-2-09",
+      "summary": {
+        "sv": "Testlandsväg 4.",
+        "en": "Test country road 4.",
+        "ar": "طريق الاختبار الريفي 4.",
+        "so": "Waddada miyiga ee tijaabada 4."
+      },
+      "light": "day",
+      "weather": "dry",
+      "task": "road",
+      "place": {
+        "kind": "countryRoad"
+      },
+      "event": "deer",
+      "publishedAt": "2026-12-27T16:46:09.038Z"
+    },
+    {
+      "kind": "situation",
+      "id": "test-situation-country-5",
+      "package": "test",
+      "version": 1,
+      "state": "approved",
+      "sources": [
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 2 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 16 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 36 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 37 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 43 §"
+        },
+        {
+          "name": "Trafikförordningen",
+          "number": "1998:1276",
+          "section": "3 kap. 65 §"
+        },
+        {
+          "name": "Vägmärkesförordningen",
+          "number": "2007:90",
+          "section": "2 kap. 8 §"
+        }
+      ],
+      "origin": {
+        "work": "original",
+        "ai": false
+      },
+      "verifications": [
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "sv",
+          "against": "Vägmärkesförordningen (2007:90) 2 kap. 8 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "en",
+          "against": "Vägmärkesförordningen (2007:90) 2 kap. 8 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "ar",
+          "against": "Vägmärkesförordningen (2007:90) 2 kap. 8 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "original",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 2 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 16 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 36 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 37 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 43 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Trafikförordningen (1998:1276) 3 kap. 65 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        },
+        {
+          "version": 1,
+          "language": "so",
+          "against": "Vägmärkesförordningen (2007:90) 2 kap. 8 §",
+          "result": "passed",
+          "verifier": {
+            "kind": "agent",
+            "name": "test-verifier",
+            "model": "test-model"
+          },
+          "at": "2026-12-01T12:00:00Z"
+        }
+      ],
+      "exercise": "test-exercise-6-1",
+      "number": 5,
+      "knowledgePoint": "kp-2-10",
+      "summary": {
+        "sv": "Testlandsväg 5.",
+        "en": "Test country road 5.",
+        "ar": "طريق الاختبار الريفي 5.",
+        "so": "Waddada miyiga ee tijaabada 5."
+      },
+      "light": "day",
+      "weather": "dry",
+      "task": "road",
+      "place": {
+        "kind": "countryRoad"
+      },
+      "event": "village",
+      "publishedAt": "2026-12-27T16:46:09.038Z"
+    },
+    {
+      "kind": "situation",
       "id": "test-situation-ring-1",
       "package": "test",
       "version": 1,
@@ -27087,6 +29255,39 @@
   "provisions": [
     {
       "kind": "provision",
+      "id": "test-trafikforordningen-2-7",
+      "package": "test",
+      "name": "Trafikförordningen",
+      "number": "1998:1276",
+      "section": "2 kap. 7 §",
+      "wording": "En trafikant som har för avsikt att korsa en järnväg eller spårväg skall vara särskilt försiktig och vara uppmärksam på om något tåg eller någon spårvagn närmar sig. Förare av fordon skall anpassa hastigheten så att fordonet kan stannas före korsningen. Korsningen skall passeras utan onödigt dröjsmål.\n\nEn trafikant får inte färdas in i en korsning med järnväg eller spårväg\n\n1. om ett tåg eller en spårvagn närmar sig,\n\n2. när en ljussignal visar rött sken, en ljudsignal ljuder eller en bom fälls, är fälld eller reses, eller\n\n3. om det finns risk för att trafikanten måste stanna i korsningen.\n\nEn trafikant som inte får färdas in i en korsning med järnväg eller spårväg skall stanna på betryggande avstånd från korsningen och före signaler eller bommar.",
+      "source": "https://data.riksdagen.se/dokument/sfs-1998-1276.text",
+      "retrieved": "2026-12-10"
+    },
+    {
+      "kind": "provision",
+      "id": "test-trafikforordningen-3-14",
+      "package": "test",
+      "name": "Trafikförordningen",
+      "number": "1998:1276",
+      "section": "3 kap. 14 §",
+      "wording": "Ett fordons hastighet skall anpassas till vad trafiksäkerheten kräver. Hänsyn skall tas till väg-, terräng-, väderleks- och siktförhållandena, fordonets skick och belastning samt trafikförhållandena i övrigt. Hastigheten får aldrig vara högre än att föraren behåller kontrollen över fordonet och kan stanna det på den del av den framförvarande vägen eller terrängen som han eller hon kan överblicka och framför varje hinder som går att förutse.",
+      "source": "https://data.riksdagen.se/dokument/sfs-1998-1276.text",
+      "retrieved": "2026-12-10"
+    },
+    {
+      "kind": "provision",
+      "id": "test-trafikforordningen-3-15",
+      "package": "test",
+      "name": "Trafikförordningen",
+      "number": "1998:1276",
+      "section": "3 kap. 15 §",
+      "wording": "Utöver andra fall som anges särskilt skall förare hålla en med hänsyn till omständigheterna tillräckligt låg hastighet\n\n1. inom tättbebyggt område,\n\n2. när sikten är nedsatt på grund av ljus- eller väderleksförhållandena,\n\n3. vid övergångsställen eller andra platser där gående korsar vägen,\n\n4. där korsande fordonstrafik kan förekomma,\n\n5. i skarpa kurvor,\n\n6. vid backkrön och andra ställen där sikten är skymd,\n\n7. vid risk för bländning,\n\n8. vid möte med andra fordon på smala vägar,\n\n9. vid halt väglag,\n\n10. när fordonet närmar sig en spårvagn, en buss eller en skolskjuts som stannats för passagerarnas på- eller avstigning,\n\n11. när fordonet närmar sig barn som uppehåller sig på eller bredvid vägen,\n\n12. när fordonet närmar sig kreatur på vägen,\n\n13. där vägarbete pågår,\n\n14. förbi en olycksplats, samt\n\n15. vid smutsigt väglag där det finns risk för att någon annan trafikant utsätts för smutsstänk.",
+      "source": "https://data.riksdagen.se/dokument/sfs-1998-1276.text",
+      "retrieved": "2026-12-10"
+    },
+    {
+      "kind": "provision",
       "id": "test-trafikforordningen-3-16",
       "package": "test",
       "name": "Trafikförordningen",
@@ -27170,6 +29371,17 @@
       "number": "1998:1276",
       "section": "3 kap. 24 §",
       "wording": "En förare som skall svänga i en vägkorsning eller skall lämna eller korsa den körbana han eller hon färdas på skall förvissa sig om att det kan ske utan hinder för mötande trafik eller för trafikanterna på den körbana som föraren avser att köra in på.",
+      "source": "https://data.riksdagen.se/dokument/sfs-1998-1276.text",
+      "retrieved": "2026-12-10"
+    },
+    {
+      "kind": "provision",
+      "id": "test-trafikforordningen-3-36",
+      "package": "test",
+      "name": "Trafikförordningen",
+      "number": "1998:1276",
+      "section": "3 kap. 36 §",
+      "wording": "Omkörning får ske endast om det körfält som skall användas vid omkörningen på en tillräckligt lång sträcka är fritt från mötande trafik eller annat hinder mot omkörning.\n\nEn förare får inte köra om, om det inte finns möjlighet att efter omkörningen föra fordonet tillbaka till högra delen av körbanan utan fara för övriga trafikanter. Detta gäller dock inte när omkörningen skall ske i ett körfält där mötande trafik inte får förekomma.",
       "source": "https://data.riksdagen.se/dokument/sfs-1998-1276.text",
       "retrieved": "2026-12-10"
     },
@@ -28731,6 +30943,36 @@
       "1": {
         "at": "2026-12-27T12:53:48.033Z",
         "fingerprint": "1c54d5c35d55e5"
+      }
+    },
+    "situation/test-situation-country-1": {
+      "1": {
+        "at": "2026-12-27T16:46:09.038Z",
+        "fingerprint": "16eb6c9a83674e"
+      }
+    },
+    "situation/test-situation-country-2": {
+      "1": {
+        "at": "2026-12-27T16:46:09.038Z",
+        "fingerprint": "0932d07040bc4f"
+      }
+    },
+    "situation/test-situation-country-3": {
+      "1": {
+        "at": "2026-12-27T16:46:09.038Z",
+        "fingerprint": "1e06239f0a3037"
+      }
+    },
+    "situation/test-situation-country-4": {
+      "1": {
+        "at": "2026-12-27T16:46:09.038Z",
+        "fingerprint": "0ecbbef68bdee9"
+      }
+    },
+    "situation/test-situation-country-5": {
+      "1": {
+        "at": "2026-12-27T16:46:09.038Z",
+        "fingerprint": "01c82335864067"
       }
     }
   }

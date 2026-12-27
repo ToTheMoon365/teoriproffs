@@ -30,13 +30,17 @@ import { endDrive, setDrawing, tapInScene, told, toldCrossing } from '../test/wo
 
 const appDirectory = './app';
 const testRelease = releaseOfTestPackage();
-/** The nine crossings come first, then the six roundabouts, and last the five drives on the motorway. */
-const idOf = (number: number) =>
-  number > 15
-    ? `test-situation-road-${String(number - 15)}`
-    : number > 9
-      ? `test-situation-ring-${String(number - 9)}`
-      : `test-situation-${String(number)}`;
+/** The nine crossings come first, then the six roundabouts, the five drives on the motorway, and last the five on a country road. */
+const groups = [
+  { after: 20, name: 'country-' },
+  { after: 15, name: 'road-' },
+  { after: 9, name: 'ring-' },
+  { after: 0, name: '' },
+];
+const idOf = (number: number): string => {
+  const { after, name } = groups.find((group) => number > group.after) ?? { after: 0, name: '' };
+  return `test-situation-${name}${String(number - after)}`;
+};
 
 let made = 0;
 /** Stores an answer in a situation from an earlier round, an hour ago or longer. */
@@ -117,7 +121,8 @@ const place = () => screen.getByTestId('round-place');
 /** The number of the situation of the test package that stands in the scene, also as one of its variants. */
 function numberNow(): number {
   const label = String(screen.getByRole('image').props.accessibilityLabel);
-  return testRelease.situations.findIndex(({ summary }) => summary.sv === label) + 1;
+  const now = testRelease.situations.find(({ summary }) => summary.sv === label);
+  return testRelease.situations.findIndex((_, index) => idOf(index + 1) === now?.id) + 1;
 }
 
 /** Answers the situation in the scene, right or wrong, and sees the right order after a mistake. */
@@ -206,7 +211,7 @@ describe('the page of the simulator (S34)', () => {
   });
 
   it('TC-APP-305 says when every situation is solved, and still practises', async () => {
-    for (let number = 1; number <= 20; number += 1) answered(number);
+    for (let number = 1; number <= 25; number += 1) answered(number);
     await open('/simulator');
     expect(card().getByText('Du har klarat alla')).toBeOnTheScreen();
     await press('Börja');
@@ -473,7 +478,7 @@ describe('the end of a round (S44)', () => {
     expect(screen.getByTestId('situations-end-sub')).toHaveTextContent('2 situationer på 1 minut.');
     const card = within(screen.getByTestId('situations-end-card'));
     expect(card.getByText('1 av 2 rätt')).toBeOnTheScreen();
-    expect(card.getByText('2 av 20')).toBeOnTheScreen();
+    expect(card.getByText('2 av 25')).toBeOnTheScreen();
     expect(card.getByText('Klarade situationer, 1 fler än förut')).toBeOnTheScreen();
     expect(screen.getByTestId('practised-test-exercise-2-1')).toBeOnTheScreen();
     // The round had every situation of the place, so the next has the same ones.
@@ -532,11 +537,11 @@ describe('TC-APP-314 the free version of the simulator (SWR-APP-401)', () => {
     await open('/simulator');
     await wait(3000);
     const unlock = screen.getByTestId('simulator-unlock');
-    expect(within(unlock).getByText('Lås upp alla 20 situationer')).toBeOnTheScreen();
-    expect(within(unlock).getByText('4 situationer är fria att prova')).toBeOnTheScreen();
+    expect(within(unlock).getByText('Lås upp alla 25 situationer')).toBeOnTheScreen();
+    expect(within(unlock).getByText('5 situationer är fria att prova')).toBeOnTheScreen();
     await tap('simulator-unlock');
     await wait(500);
-    title('Alla 20 situationer');
+    title('Alla 25 situationer');
     await tap('lock-not-now');
     await wait(500);
 
@@ -544,7 +549,7 @@ describe('TC-APP-314 the free version of the simulator (SWR-APP-401)', () => {
     await wait(500);
     await press('Testövning 1.3, 1 situation. Låst, ingår i Hela vägen.');
     await wait(500);
-    title('Alla 20 situationer');
+    title('Alla 25 situationer');
     await tap('lock-not-now');
     await wait(500);
 
@@ -560,6 +565,7 @@ describe('TC-APP-314 the free version of the simulator (SWR-APP-401)', () => {
     answered(4);
     answered(10);
     answered(16);
+    answered(21);
     await open('/simulator');
     await wait(3000);
     expect(screen.getByTestId('next-situation-lock', { includeHiddenElements: true })).toBeTruthy();
@@ -570,14 +576,14 @@ describe('TC-APP-314 the free version of the simulator (SWR-APP-401)', () => {
     expect(screen.queryByTestId('simulator-unlock')).toBeNull();
     await press('Lås upp');
     await wait(500);
-    title('Alla 20 situationer');
+    title('Alla 25 situationer');
   });
 
   it('says so on a round that comes with Hela vägen', async () => {
     await open('/simulator/practice?exercise=test-exercise-1-3');
     await wait(3000);
     expect(screen.getByTestId('locked-page')).toBeOnTheScreen();
-    title('Alla 20 situationer');
+    title('Alla 25 situationer');
   });
 });
 
@@ -586,13 +592,13 @@ describe('TC-APP-315 the door of the simulator (SWR-APP-402)', () => {
     answered(1);
     answered(2);
     await open('/');
-    expect(screen.getByTestId('door-sim-line')).toHaveTextContent('2 av 20 klarade');
+    expect(screen.getByTestId('door-sim-line')).toHaveTextContent('2 av 25 klarade');
     answered(3, false);
-    await press('Simulator, 2 av 20 klarade');
+    await press('Simulator, 2 av 25 klarade');
     await wait(500);
     await tap('back-button');
     await wait(500);
-    expect(screen.getByTestId('door-sim-line')).toHaveTextContent('2 av 20');
+    expect(screen.getByTestId('door-sim-line')).toHaveTextContent('2 av 25');
     expect(screen.getByTestId('door-sim-flag')).toHaveTextContent('1 att öva igen');
   });
 });
@@ -640,7 +646,7 @@ describe('TC-APP-053 and TC-APP-055: the states of the simulator', () => {
     await checkShown();
     await tap('exercise-test-exercise-1-3');
     await wait(500);
-    title('Alla 20 situationer');
+    title('Alla 25 situationer');
     expectAccessible();
   });
 });
