@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -12,6 +12,7 @@ import Animated, {
 
 import { useFit } from '../design/fit';
 import { partColours } from '../home/parts';
+import { useLanguage } from '../i18n/LanguageProvider';
 
 import { pillHeight } from './DrivePill';
 
@@ -39,26 +40,34 @@ interface StepLineProps {
  */
 export function StepLine({ count, step, over, lasts, plays, jumps, still }: StepLineProps) {
   const { t } = useTranslation();
+  const { direction } = useLanguage();
   const fit = useFit();
+  /** How much of the step has gone, from 0 to 1, and which step it is of. */
   const part = useSharedValue(0);
+  const of = useRef('');
 
-  // Another step, or the same one from its start.
   useEffect(() => {
+    const now = `${String(step)}/${String(jumps)}`;
+    const goesOn = of.current === now;
+    of.current = now;
+    // What is set here reaches the thread that draws a moment later, so whoever
+    // asks at once still gets the value of the step before, which is full. A
+    // step that begins is therefore told to begin, and only the same one is asked.
+    const from = goesOn ? part.get() : 0;
     cancelAnimation(part);
-    part.set(0);
-  }, [step, jumps, part]);
-  useEffect(() => {
-    if (lasts === undefined || !plays) {
-      cancelAnimation(part);
-      return;
-    }
-    const left = (1 - part.get()) * lasts * 1000;
+    if (!goesOn) part.set(0);
+    if (lasts === undefined || !plays) return;
+    const left = (1 - from) * lasts * 1000;
     part.set(
       withTiming(1, { duration: left, easing: Easing.linear, reduceMotion: ReduceMotion.Never }),
     );
   }, [step, jumps, lasts, plays, part]);
 
-  const fills = useAnimatedStyle(() => ({ width: `${String(part.get() * 100)}%` }));
+  // The whole part comes in from where one begins to read, so that nothing is laid out again on the way.
+  const out = direction === 'rtl' ? 100 : -100;
+  const comes = useAnimatedStyle(() => ({
+    transform: [{ translateX: `${String((1 - part.get()) * out)}%` as const }],
+  }));
   const round = { height: sizes.high * fit, borderRadius: (sizes.high / 2) * fit };
   return (
     <View
@@ -76,7 +85,7 @@ export function StepLine({ count, step, over, lasts, plays, jumps, still }: Step
             {done ? (
               <View style={[styles.full, round]} testID={`step-${String(index)}-done`} />
             ) : index === step ? (
-              <Animated.View style={[styles.full, round, fills]} />
+              <Animated.View style={[styles.full, round, comes]} testID="step-now" />
             ) : null}
           </View>
         );

@@ -4208,7 +4208,7 @@ status: passed
 
 ### TC-APP-347 Steps of an introduction
 
-Let the introduction "Köra på" go on by itself, and open the provision of a step. Expected: its five steps come one after the other, each with its title, its sentence and its provision, in the view that is set for it, and the line of steps has one more full part each time. While the wording of the provision is open, the film stands still. After the last step the whole line is full.
+Let the introduction "Köra på" go on by itself, and open the provision of a step. Expected: its five steps come one after the other, each with its title, its sentence and its provision, in the view that is set for it, and the line of steps has one more full part each time. The part of the step that goes on fills evenly for as long as the step lasts, also when a value that the app sets comes to the screen a moment later, as on a phone. While the wording of the provision is open, the film stands still. After the last step the whole line is full.
 
 ```test
 id: TC-APP-347
