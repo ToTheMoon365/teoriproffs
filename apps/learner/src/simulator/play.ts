@@ -13,6 +13,8 @@ export interface PlayPage {
   readonly list: boolean;
   /** Whether the phone cannot draw the scene (SWR-APP-372). */
   readonly lost: boolean;
+  /** Which web view draws the scene. Another one has nothing of what went on in the one before (SWR-APP-381). */
+  readonly world: number | undefined;
   /** Whether the scene stands there, with nothing else before it. */
   readonly open: boolean;
   /** Where the situation stands in its round, such as 1 av 5, or that it comes back. */

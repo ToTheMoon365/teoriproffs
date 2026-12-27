@@ -3668,12 +3668,12 @@ status: passed
 
 ### TC-APP-301 Scene that the phone takes back
 
-Open a situation, give two numbers, and take the scene from the web view. Do it again after more than 30 seconds, while everyone drives, once while the learner is in another app, and then twice within 30 seconds. Expected: each time the app builds the scene again with the numbers and the drive as they were, but not before the learner is back in the app. After the second loss within 30 seconds the learner goes on in the list with the same numbers, without the buttons that change the scene, and an answer that was playing comes at once.
+Open a situation, give two numbers, and take the scene from the web view. Do it again after more than 30 seconds, while everyone drives, once while the learner is in another app, and then twice within 30 seconds. Expected: each time the app builds the scene again with the numbers and the drive as they were, but not before the learner is back in the app. After the second loss within 30 seconds the learner goes on in the list with the same numbers, without the buttons that change the scene, and an answer that was playing comes at once. Then take the scene in the middle of a drive with a teacher. Expected: a drive with the same task begins, with nothing of what was tapped before.
 
 ```test
 id: TC-APP-301
 title: Scene that the phone takes back
-verifies: SWR-APP-381, SWR-APP-382, SWR-APP-383
+verifies: SWR-APP-381, SWR-APP-382, SWR-APP-383, SWR-APP-440
 level: component
 status: passed
 ```
@@ -4120,4 +4120,4 @@ status: approved
 | 1.99 | 2026-12-26 | WP-102: TC-APP-301 is new, for a scene that the phone takes back (SWR-APP-381 to SWR-APP-383), and TC-APP-302 for the situation that comes next (SWR-APP-385). TC-APP-293 and TC-APP-294 also look at the buttons, and TC-APP-294 at a web view that never answers. TC-APP-296 leaves the app for other apps and comes back. The same was done in the emulator, by taking the graphics from the web view and by ending its process. |
 | 1.100 | 2026-12-26 | WP-102, D-216: TC-APP-303 is new, for the turn signals at the line and in the drive (SWR-APP-386), and passes. TC-APP-296 also looks at a car and a cyclist who turn (SWR-APP-387). The same was looked at in the emulator from all three views, with the ninth situation of the test package. |
 | 1.101 | 2026-12-26 | WP-127, D-218: TC-APP-305 to TC-APP-315 are new, for the simulator by place and exercise, and pass (SWR-APP-389 to SWR-APP-404). TC-APP-302 is no longer run, because SWR-APP-385 is deprecated. TC-APP-287 also has a truck that turns in front of a car, and TC-APP-298 opens the page of the simulator. D-219: TC-APP-045 also has the list of the texts that wait for their translation. TC-APP-304 is kept for the 3D world (WP-178). |
-| 1.102 | 2026-12-26 | WP-103, D-212, D-213: TC-APP-316 to TC-APP-330 are new, for the right-of-way questions in a roundabout and the drives with a teacher (SWR-APP-405 to SWR-APP-439). TC-APP-316 to TC-APP-329 pass, and TC-APP-330 is for a phone. |
+| 1.102 | 2026-12-26 | WP-103, D-212, D-213: TC-APP-316 to TC-APP-330 are new, for the right-of-way questions in a roundabout and the drives with a teacher (SWR-APP-405 to SWR-APP-439). TC-APP-316 to TC-APP-329 pass, and TC-APP-330 is for a phone. TC-APP-301 also takes the scene in the middle of a drive (SWR-APP-440). |

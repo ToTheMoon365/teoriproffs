@@ -136,6 +136,7 @@ export function SituationPlayer({
   const page: PlayPage = {
     list: list || scene.lost,
     lost: scene.lost,
+    world: scene.world,
     open: built && !airOpen && leaving === undefined,
     place: round.again
       ? t('simulator.round.again')

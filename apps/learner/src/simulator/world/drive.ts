@@ -79,11 +79,6 @@ export class DriveAct implements Act {
     return this.live ? underControls : 0;
   }
 
-  /** Whether this drive is the one that the app means. */
-  is(run: number | undefined): boolean {
-    return this.orders.run === run;
-  }
-
   follow(props: StageProps): void {
     this.props = props;
     if (props.drive === undefined) return;

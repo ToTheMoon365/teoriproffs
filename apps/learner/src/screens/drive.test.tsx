@@ -17,7 +17,16 @@ import { clearStoredChoices, deleteStore, setDeviceLanguage } from '../test/devi
 import { holdPedal, letGoOfPedal, sceneSays, tapArrow, toldDrive } from '../test/drives';
 import { takeHaptics } from '../test/haptics';
 import { drive, layOutSheets, press, releaseOfTestPackage, wait } from '../test/situations';
-import { endDrive, goOnDriving, hasWorld, ride, setDrawing, takeDrive, told } from '../test/world';
+import {
+  endDrive,
+  goOnDriving,
+  hasWorld,
+  loseScene,
+  ride,
+  setDrawing,
+  takeDrive,
+  told,
+} from '../test/world';
 
 const appDirectory = './app';
 const testRelease = releaseOfTestPackage();
@@ -176,6 +185,27 @@ describe('a drive with a teacher beside (SWR-APP-407 to SWR-APP-424)', () => {
     expect(screen.getByTestId('pedal')).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId('view-seat'));
     expect(told().view).toBe('seat');
+  });
+});
+
+describe('a drive whose scene the phone took back (SWR-APP-440)', () => {
+  it('TC-APP-301 begins again in the new scene, with nothing of what was tapped before', async () => {
+    await open(drives.empty);
+    await tapArrow('left');
+    await holdPedal();
+    await goOnDriving(2);
+    const { run } = toldDrive();
+    expect(ride().drive.seconds).toBeCloseTo(2, 1);
+
+    await loseScene();
+    await wait(600);
+    expect(toldDrive()).toMatchObject({ run: run + 1, taps: [], pressed: false });
+    expect(ride().drive.seconds).toBe(0);
+    expect(teacher()).toEqual({ says: 'Ta andra avfarten', tone: 'task' });
+    expect(screen.queryByTestId('on-left')).toBeNull();
+    await holdPedal();
+    await goOnDriving(1);
+    expect(ride().drive.seconds).toBeCloseTo(1, 1);
   });
 });
 

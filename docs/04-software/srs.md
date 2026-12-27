@@ -26,7 +26,7 @@ Each file holds the requirements of one subsystem and has its own change log.
 
 | File | Subsystem | IDs | Requirements |
 |---|---|---|---|
-| [swr-app.md](swr-app.md) | Learner app (APP) | SWR-APP-001 to SWR-APP-439, without SWR-APP-388 | 438 |
+| [swr-app.md](swr-app.md) | Learner app (APP) | SWR-APP-001 to SWR-APP-440, without SWR-APP-388 | 439 |
 | [swr-api.md](swr-api.md) | Backend (API) | SWR-API-001 to SWR-API-110 | 110 |
 | [swr-ai.md](swr-ai.md) | AI services (AI) | SWR-AI-001 to SWR-AI-026 | 26 |
 | [swr-cms.md](swr-cms.md) | Content system (CMS) | SWR-CMS-001 to SWR-CMS-086 | 86 |
@@ -150,7 +150,7 @@ The methods are the same as in the SyRS, section 6. Every requirement gets at le
 
 ## 7. Summary
 
-712 software requirements, of which 18 are deprecated: SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195, SWR-APP-385, SWR-WEB-003, SWR-WEB-010, SWR-API-017 to SWR-API-019, SWR-API-021, SWR-API-023, SWR-API-027 to SWR-API-029, SWR-API-050 and SWR-API-051. Of the 694 in force, 565 are for the pilot, 111 for the public launch and 18 for later. 420 are must, 264 should and 10 could. Every system requirement in force from SYS-001 to SYS-179, SYS-202 and SYS-205 to SYS-235 has at least one software requirement.
+713 software requirements, of which 18 are deprecated: SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195, SWR-APP-385, SWR-WEB-003, SWR-WEB-010, SWR-API-017 to SWR-API-019, SWR-API-021, SWR-API-023, SWR-API-027 to SWR-API-029, SWR-API-050 and SWR-API-051. Of the 694 in force, 565 are for the pilot, 111 for the public launch and 18 for later. 420 are must, 264 should and 10 could. Every system requirement in force from SYS-001 to SYS-179, SYS-202 and SYS-205 to SYS-235 has at least one software requirement.
 
 ## Change log
 
@@ -197,4 +197,4 @@ The methods are the same as in the SyRS, section 6. Every requirement gets at le
 | 1.38 | 2026-12-26 | SWR-APP-381 to SWR-APP-385 are new, for a scene that the phone takes back or cannot draw (D-215), and for the situation that comes next. The document map and the summary count them (WP-102). |
 | 1.39 | 2026-12-26 | SWR-APP-386 and SWR-APP-387 are new, for the turn signals and the arm of a cyclist (D-216). The document map and the summary count them (WP-102). |
 | 1.40 | 2026-12-26 | WP-127, D-218, D-219: SWR-APP-389 to SWR-APP-404 and SWR-CMS-076 to SWR-CMS-081 are new, for the simulator by place and exercise, and SWR-APP-385 is deprecated. Section 5 allocates SYS-187, SYS-203, SYS-239, SYS-240, SYS-277 and SYS-278, and section 1 says which system requirements of the simulator this version covers. The document map and the summary count them. SWR-APP-388 is kept for the 3D world (WP-178). |
-| 1.41 | 2026-12-26 | WP-103, D-212, D-213, D-218: SWR-APP-405 to SWR-APP-439 and SWR-CMS-082 to SWR-CMS-086 are new, for the roundabouts and the learner who drives with a teacher. Section 5 allocates SYS-182, SYS-257 to SYS-259, SYS-262, SYS-263, SYS-266 to SYS-271 and SYS-273. The document map and the summary count them. |
+| 1.41 | 2026-12-26 | WP-103, D-212, D-213, D-218: SWR-APP-405 to SWR-APP-440 and SWR-CMS-082 to SWR-CMS-086 are new, for the roundabouts and the learner who drives with a teacher. Section 5 allocates SYS-182, SYS-257 to SYS-259, SYS-262, SYS-263, SYS-266 to SYS-271 and SYS-273. The document map and the summary count them. |

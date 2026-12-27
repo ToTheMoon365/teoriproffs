@@ -7472,6 +7472,23 @@ verification: test
 rationale: Whoever waits at the line can then see who turns out before them (trafikförordningen 3 kap. 65 §).
 ```
 
+### SWR-APP-440 Drive that begins again after a lost scene
+
+When the device takes back the scene of a drive before the drive has ended, the app shall begin a new drive with the same task and the same traffic when it has built the scene again.
+
+```req
+id: SWR-APP-440
+title: Drive that begins again after a lost scene
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-180, SYS-262
+sources: D-212, D-215
+verification: test
+rationale: The drive goes on where the scene is drawn, so a new scene knows nothing of how far the learner had come.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -7580,4 +7597,4 @@ rationale: Whoever waits at the line can then see who turns out before them (tra
 | 1.101 | 2026-12-26 | D-215: SWR-APP-381 to SWR-APP-384 are new, after the scene was taken from the app in the emulator, as a phone does that needs its memory. The app builds it again, says when a device cannot draw it, and shows no button that would change nothing. SWR-APP-385 says with which situation Simulator opens, as the app has done from the start. TC-APP-293, TC-APP-294, TC-APP-301 and TC-APP-302 pass, so they are verified (WP-102). |
 | 1.102 | 2026-12-26 | D-216, as the PO asked in chat after testing on the phone: SWR-APP-386 and SWR-APP-387 are new. Whoever turns shows it from the question on, with the turn signals or the arm. SWR-APP-386 is verified, because TC-APP-303 passes, and SWR-APP-387 is implemented and waits for TC-APP-296 on a phone (WP-102). |
 | 1.103 | 2026-12-26 | WP-127, D-218: SWR-APP-389 to SWR-APP-404 are new, for the simulator by place and exercise: its page and the page of a place, what the learner has solved, the rounds and the choice of their situations, the variants, the answers on the device, the end of a round, the light and the weather that stay, the free version and the door on Home. SWR-APP-385 is deprecated, SWR-APP-350 no longer takes the light and the weather from the content, and SWR-APP-339 gives a tester's learner solved situations too. D-219: SWR-APP-059 has a list of the texts that wait for their translation. SWR-APP-096 names the free traffic situations. The new ones are verified, because TC-APP-305 to TC-APP-315 pass. SWR-APP-388 is kept for the 3D world (WP-178). |
-| 1.104 | 2026-12-26 | WP-103, D-212, D-213, D-218: SWR-APP-405 to SWR-APP-439 are new, for the roundabouts: the right-of-way questions in them, and the drives, in which the learner has a pedal and two arrows and a teacher sits beside. They have the kinds of traffic, the room to drive in, what the teacher says, sees and does, the result with the moment again, the help that fades, the sound and the list. SWR-APP-376 and SWR-APP-400 also hold for a drive, and SWR-APP-398 also stores the remarks of the teacher when a drive ends. They are built: SWR-APP-405 to SWR-APP-412, SWR-APP-414 to SWR-APP-436 and SWR-APP-439 are verified, because TC-APP-316 to TC-APP-329 pass, and SWR-APP-413, SWR-APP-437 and SWR-APP-438 are implemented and wait for TC-APP-330 on a phone. |
+| 1.104 | 2026-12-26 | WP-103, D-212, D-213, D-218: SWR-APP-405 to SWR-APP-440 are new, for the roundabouts: the right-of-way questions in them, and the drives, in which the learner has a pedal and two arrows and a teacher sits beside. They have the kinds of traffic, the room to drive in, what the teacher says, sees and does, the result with the moment again, the help that fades, the sound and the list. SWR-APP-376 and SWR-APP-400 also hold for a drive, and SWR-APP-398 also stores the remarks of the teacher when a drive ends. They are built: SWR-APP-405 to SWR-APP-412, SWR-APP-414 to SWR-APP-436, SWR-APP-439 and SWR-APP-440 are verified, because TC-APP-316 to TC-APP-329 and TC-APP-301 pass, and SWR-APP-413, SWR-APP-437 and SWR-APP-438 are implemented and wait for TC-APP-330 on a phone. |

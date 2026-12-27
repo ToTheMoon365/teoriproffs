@@ -37,6 +37,8 @@ interface OwnDrive {
   /** Goes up by one for each drive. */
   readonly run: number;
   readonly list: boolean;
+  /** Which web view it goes on in. */
+  readonly world: number | undefined;
   readonly pressed: boolean;
   readonly taps: readonly Side[];
   /** What the learner had to decide in the list, and what they chose. */
@@ -51,10 +53,15 @@ interface OwnDrive {
   readonly looks: number;
 }
 
-const begin = (situation: MetDrive | undefined, list: boolean, run: number): OwnDrive => ({
+const begin = (
+  situation: MetDrive | undefined,
+  { list, world }: Pick<PlayPage, 'list' | 'world'>,
+  run: number,
+): OwnDrive => ({
   situation,
   run,
   list,
+  world,
   pressed: false,
   taps: [],
   told: false,
@@ -87,12 +94,13 @@ const tones: Readonly<Record<ReturnType<typeof outcomeOf>, PanelTone>> = {
 export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): Play | undefined {
   const { t } = useTranslation();
   const titleOf = useOutcomeTitle();
-  const [kept, setOwn] = useState(() => begin(situation, page.list, 1));
+  const [kept, setOwn] = useState(() => begin(situation, page, 1));
   const [sounds, setSounds] = useState(readSound);
-  // Another situation begins a drive of its own, and so does the list in the middle of one.
-  const goesOn =
-    kept.situation === situation && (kept.list === page.list || kept.state?.ending !== undefined);
-  const own = goesOn ? kept : begin(situation, page.list, kept.run + 1);
+  // Another situation begins a drive of its own. In the middle of one so does the
+  // list, and a new web view after the phone took the scene back.
+  const same = kept.list === page.list && kept.world === (page.world ?? kept.world);
+  const goesOn = kept.situation === situation && (same || kept.state?.ending !== undefined);
+  const own = goesOn ? kept : begin(situation, page, kept.run + 1);
   if (own !== kept) setOwn(own);
   const { run, list, taps, chosen, decision, state, remark, looks } = own;
   const ending = state?.ending;
