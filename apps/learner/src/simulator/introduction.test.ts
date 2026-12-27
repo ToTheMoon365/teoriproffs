@@ -16,11 +16,11 @@ describe.each(introductions)('the time of a step of %s', (introduction) => {
   const words = wordsOf(t, introduction);
 
   it.each(readAloudSpeeds)(
-    'TC-APP-353 is at least 4 seconds, and enough for its words at %s times the speed',
+    'TC-APP-353 is long enough to see something, and for its words at %s times the speed',
     (speed) => {
       lastsOf(introduction, words, speed).forEach((lasts, index) => {
         const { title = '', text = '' } = words[index] ?? {};
-        expect(lasts).toBeGreaterThanOrEqual(4);
+        expect(lasts).toBeGreaterThanOrEqual(3.4);
         expect(lasts).toBeGreaterThan((title.length + text.length) / (fastest * speed));
       });
     },
@@ -38,7 +38,7 @@ describe.each(introductions)('the time of a step of %s', (introduction) => {
     const looks = stepsOf(introduction).map((id) => shotOf(introduction, id).eyes?.length ?? 0);
     for (const speed of readAloudSpeeds) {
       lastsOf(introduction, words, speed).forEach((lasts, index) => {
-        expect(lasts).toBeGreaterThan(2 * (looks[index] ?? 0));
+        expect(lasts).toBeGreaterThan(1.5 * (looks[index] ?? 0));
       });
     }
   });

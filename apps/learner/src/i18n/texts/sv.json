@@ -1896,19 +1896,15 @@
         "steps": {
           "slow": {
             "title": "Sakta in",
-            "text": "Titta åt vänster redan på vägen fram."
+            "text": "Titta åt vänster i god tid."
           },
           "wait": {
             "title": "Vänta på en lucka",
-            "text": "De som redan är i rondellen kör först."
+            "text": "De i rondellen kör först."
           },
           "enter": {
             "title": "Kör in",
-            "text": "När det är fritt kör du mjukt in i ringen."
-          },
-          "mirrors": {
-            "title": "Titta i speglarna",
-            "text": "Efter avfarten före din: backspegel, höger spegel."
+            "text": "Titta i backspegeln och höger spegel."
           },
           "out": {
             "title": "Blinka och kör ut",
@@ -1925,14 +1921,14 @@
           },
           "slow": {
             "title": "Sakta in",
-            "text": "Släpp gasen tidigt, så att du hinner stanna."
+            "text": "Släpp gasen i god tid."
           },
           "right": {
             "title": "Titta åt höger",
-            "text": "Kommer någon därifrån kör den först."
+            "text": "Den som kommer därifrån kör först."
           },
           "wait": {
-            "title": "Stanna och vänta",
+            "title": "Vänta",
             "text": "Släpp fram bilen från höger."
           },
           "drive": {
@@ -1946,23 +1942,23 @@
         "steps": {
           "sign": {
             "title": "Se skylten",
-            "text": "Väjningsplikt: de på huvudleden kör först."
+            "text": "Väjningsplikt: de andra kör först."
           },
           "slow": {
-            "title": "Sakta in i god tid",
-            "text": "Då ser de andra att du släpper fram dem."
+            "title": "Sakta in",
+            "text": "Då ser alla att du tänker vänta."
+          },
+          "wait": {
+            "title": "Vänta vid linjen",
+            "text": "Trianglarna visar var du stannar."
           },
           "look": {
             "title": "Titta åt båda hållen",
             "text": "Vänster, höger och vänster igen."
           },
-          "wait": {
-            "title": "Vänta vid linjen",
-            "text": "Trianglarna på vägen visar var du stannar."
-          },
           "drive": {
             "title": "Kör när det är fritt",
-            "text": "Ingen på huvudleden ska behöva bromsa."
+            "text": "Ingen ska behöva bromsa."
           }
         }
       },
@@ -1975,7 +1971,7 @@
           },
           "stop": {
             "title": "Stanna vid linjen",
-            "text": "Hjulen ska stå helt still, varje gång."
+            "text": "Hjulen ska stå helt still."
           },
           "look": {
             "title": "Titta åt båda hållen",
@@ -1992,36 +1988,36 @@
         "steps": {
           "sign": {
             "title": "Se skylten",
-            "text": "Huvudled: de från sidan väntar på dig."
+            "text": "Huvudled: de andra väntar."
           },
           "look": {
             "title": "Titta ändå",
-            "text": "Se att bilen från höger saktar in."
+            "text": "Saktar de in?"
           },
           "ready": {
-            "title": "Ha foten nära bromsen",
-            "text": "Om någon inte väntar hinner du stanna."
+            "title": "Foten nära bromsen",
+            "text": "Då hinner du stanna."
           },
           "drive": {
             "title": "Kör i jämn fart",
-            "text": "Bromsa inte i onödan. De andra väntar."
+            "text": "Bromsa inte i onödan."
           }
         }
       },
       "turnLeft": {
         "yourTurn": "Tryck i den ordning de får köra.",
         "steps": {
-          "look": {
-            "title": "Se vem du möter",
-            "text": "De som kommer emot dig kör först."
-          },
           "shoulder": {
             "title": "Titta först",
-            "text": "Backspegel, sidospegel och döda vinkeln."
+            "text": "Backspegel, sidospegel, döda vinkeln."
           },
           "place": {
             "title": "Blinka vänster",
-            "text": "Lägg dig nära mitten, så ser alla vart du ska."
+            "text": "Lägg dig nära mitten."
+          },
+          "look": {
+            "title": "Se vem du möter",
+            "text": "De kör före dig."
           },
           "wait": {
             "title": "Vänta på mötande",
@@ -2029,32 +2025,24 @@
           },
           "turn": {
             "title": "Sväng när det är fritt",
-            "text": "Titta efter gående på vägen du kör in på."
+            "text": "Titta efter gående också."
           }
         }
       },
       "turnRight": {
         "yourTurn": "Tryck i den ordning de får köra.",
         "steps": {
-          "look": {
-            "title": "Se cyklisten framför",
-            "text": "Cyklisten ska rakt fram, och du till höger."
-          },
           "mirrors": {
             "title": "Titta först",
-            "text": "Backspegel, höger spegel och döda vinkeln."
+            "text": "Backspegel, höger spegel, döda vinkeln."
           },
           "behind": {
             "title": "Blinka höger",
-            "text": "Håll dig bakom cyklisten, och kör inte om."
-          },
-          "shoulder": {
-            "title": "Titta en gång till",
-            "text": "En cyklist till kan ha kommit upp bredvid dig."
+            "text": "Stanna bakom cyklisten."
           },
           "turn": {
             "title": "Sväng lugnt",
-            "text": "Håll till höger, och titta efter gående."
+            "text": "Titta efter gående på vägen du kör in på."
           }
         }
       }

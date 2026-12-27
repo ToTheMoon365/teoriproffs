@@ -50,8 +50,8 @@ describe.each(inCrossings)('the film of %s', (introduction) => {
     for (const { from, to } of steps) {
       expect(from).toBe(last);
       // Long enough to see something happen, and never so long that nothing does.
-      expect(to - from).toBeGreaterThan(1.4);
-      expect(to - from).toBeLessThan(6);
+      expect(to - from).toBeGreaterThan(3);
+      expect(to - from).toBeLessThan(9.5);
       last = to;
     }
     expect(last).toBe(seconds);
@@ -82,17 +82,23 @@ describe.each(inCrossings)('the film of %s', (introduction) => {
   it('TC-APP-362 has room round everyone all the time', () => {
     const margin = 0.35;
     for (const at of times) {
-      const corners = drive.shotAt(at).moments.map((moment, index) => {
+      const corners = drive.shotAt(at).moments.flatMap((moment, index) => {
+        // Whoever has come to the end of its way is no longer there.
+        if (moment.gone) return [];
         const mover = must(drive.movers[index]);
         const { x, y, angle } = poseOf(mover, moment.at, moment);
         const { front, rear, half } = mover.size;
         const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
         return [
-          [front + margin, half + margin],
-          [front + margin, -half - margin],
-          [-rear - margin, -half - margin],
-          [-rear - margin, half + margin],
-        ].map(([on = 0, off = 0]) => [x + on * cos - off * sin, y + on * sin + off * cos] as const);
+          [
+            [front + margin, half + margin],
+            [front + margin, -half - margin],
+            [-rear - margin, -half - margin],
+            [-rear - margin, half + margin],
+          ].map(
+            ([on = 0, off = 0]) => [x + on * cos - off * sin, y + on * sin + off * cos] as const,
+          ),
+        ];
       });
       corners.forEach((one, index) => {
         for (const other of corners.slice(index + 1)) expect(overlap(one, other)).toBe(false);
@@ -127,7 +133,7 @@ describe('where the learner waits', () => {
     const { from, to } = must(film.steps.find(({ id }) => id === 'look'));
     expect(from).toBeGreaterThan(must(still[0]) - 0.3);
     expect(to).toBeLessThan(must(still.at(-1)) + each);
-    expect(drive.duties.map(({ by }) => by)).toEqual(['stop']);
+    expect(drive.duties.map(({ by }) => by)).toEqual(['stop', 'stop']);
   });
 
   it.each(['yieldToRight', 'giveWay', 'turnLeft'] as const)(

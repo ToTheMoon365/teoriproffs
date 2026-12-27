@@ -30,10 +30,14 @@ const comesOver = 8;
 /** How far behind the crossing on the way out a drive ends, in metres. */
 const endsAfter = 13;
 
-/** Where the learner's car is on its way when a drive begins, and how fast it drives there. */
-export function startOf(ring: Roundabout, from: Road): { route: Route; at: number; speed: number } {
+/** Where the learner's car is on its way when a drive begins, so far before the line, and how fast it drives there. */
+export function startOf(
+  ring: Roundabout,
+  from: Road,
+  before = startsBefore,
+): { route: Route; at: number; speed: number } {
   const route = ring.route(from, ring.exits(from)[2]!);
-  return { route, at: route.line - startsBefore, speed: startSpeed };
+  return { route, at: route.line - before, speed: startSpeed };
 }
 
 export class OwnCar {
@@ -55,11 +59,11 @@ export class OwnCar {
   /** The road out that comes next. */
   private nears: Road | undefined;
 
-  constructor(ring: Roundabout, from: Road) {
+  constructor(ring: Roundabout, from: Road, before?: number) {
     this.ring = ring;
     this.from = from;
     this.exits = ring.exits(from);
-    const { route, at, speed } = startOf(ring, from);
+    const { route, at, speed } = startOf(ring, from, before);
     this.heads = route.to;
     this.driver = {
       id: learner,
