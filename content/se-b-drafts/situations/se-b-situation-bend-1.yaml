@@ -1,0 +1,39 @@
+kind: situation
+id: se-b-situation-bend-1
+package: se-b
+version: 1
+state: draft
+exercise: bend
+number: 1
+knowledgePoint: forces-in-bends
+task: road
+summary:
+  sv: 'Vägmärken varnar för en skarp kurva.'
+place:
+  kind: countryRoad
+event: bend
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 2 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 36 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 37 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 43 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 15 §
+origin:
+  work: original
+  ai: true

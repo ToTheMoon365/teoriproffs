@@ -232,9 +232,9 @@ origin: { work: original, ai: true }
 
 - `exercise` is the ID of one of the exercises of the package's places, and `number` the place of the situation in it, from 1, which starts with the easiest (SWR-CMS-077). No other situation of the exercise has the same number (SWR-CMS-078).
 - `knowledgePoint` belongs to a moment of the package, so that the result counts there (SWR-CMS-074).
-- `task` is `order`, `drive` or `road`. In `order` the learner says who drives first, and who after that. In `drive` the learner drives through a roundabout, and in `road` along a motorway, with a teacher in the seat beside (D-212, D-220).
+- `task` is `order`, `drive` or `road`. In `order` the learner says who drives first, and who after that. In `drive` the learner drives through a roundabout, and in `road` along a motorway or a country road, with a teacher in the seat beside (D-212, D-220).
 - `summary` is the scene in one sentence. It names a cyclist, but never a taxi, a bus or a truck, because a situation can come back with other vehicles in it. The truck that the learner catches up with on a motorway is there every time, and has its name. It needs every content language from the state `verified` on (SWR-CMS-013). The app writes the question and the reasons itself, from the rules.
-- `place` is a crossing of two roads, a roundabout when its `kind` is `roundabout`, or a motorway when it is `motorway` (SWR-CMS-082). The learner comes from the south, which is lowest in the picture. `signs` gives the sign of each road that has one, by its code: B1 gives way, B2 stops and B4 is the main road. `turned` turns the houses and gardens by quarters, so that the same place looks like another one. A roundabout has only `turned`, because all its roads have the same signs.
+- `place` is a crossing of two roads, a roundabout when its `kind` is `roundabout`, a motorway when it is `motorway`, or a country road when it is `countryRoad` (SWR-CMS-082). The learner comes from the south, which is lowest in the picture. `signs` gives the sign of each road that has one, by its code: B1 gives way, B2 stops and B4 is the main road. `turned` turns the houses and gardens by quarters, so that the same place looks like another one. A roundabout has only `turned`, because all its roads have the same signs.
 - `light` is `day`, `dusk` or `night`, and `weather` is `dry`, `rain`, `snow` or `fog`. Without them it is a dry day. In the app the learner chooses both, so a situation has them only for the pictures and the measurements of `pnpm world` (D-218).
 - `roadUsers` lists the learner's own car, `you`, and one to three others: a `taxi`, a `bus`, a `truck` or a `bike`. Each comes on a road of its own. In a roundabout, `inRing: true` says that one is in the ring already, just before the road ahead of its own, and the others wait at their lines (SWR-CMS-083).
 - `order` is an order in which they may drive (SWR-CMS-068). [The simulator](../simulator/) works the order out from the signs too, and the check fails when the two disagree (SWR-CMS-069). It fails also when a provision that decides the order is not cited (SWR-CMS-070), when two touch in an order that is right (SWR-CMS-071), when a mistake shows nothing (SWR-CMS-072), when nobody yields at all (SWR-CMS-075), when the signs make every road wait (SWR-CMS-079), when two wait to drive into a roundabout where their ways meet (SWR-CMS-085), and when a variant with other vehicles does not play as it should (SWR-CMS-080).
@@ -255,7 +255,7 @@ traffic: row
 - `traffic` is the kind of traffic: with `none` nobody is in the roundabout before the learner has driven in, with `leaving` the first one turns out before it reaches the learner, with `row` many come close behind each other, and with `busy` a few come at a time, in all kinds of vehicles.
 - `sources` cites every provision that a remark of the teacher names: 3 kap. 16, 22 and 65 § of Trafikförordningen (SWR-CMS-086).
 
-A drive on a motorway has only one field in their place (SWR-CMS-087):
+A drive on a motorway or a country road has only one field in their place (SWR-CMS-087):
 
 ```yaml
 task: road
@@ -266,7 +266,7 @@ place:
 event: onInRow
 ```
 
-- `event` is what happens there. It says where on the motorway the drive goes, what the teacher asks for and who comes:
+- `event` is what happens there. It says where on the road the drive goes, what the teacher asks for and who comes. Each event belongs to one road (SWR-CMS-088). These happen on a motorway:
 
 | `event` | What happens |
 |---|---|
@@ -277,6 +277,22 @@ event: onInRow
 | `letIn`, `letInFull` | Somebody comes from a slip road beside the learner, with a free left lane or a full one. |
 
 - `sources` cites 3 kap. 2, 16, 23, 37, 43 and 65 § and 9 kap. 1 § of Trafikförordningen, and 2 kap. 8 § of Vägmärkesförordningen (SWR-CMS-086).
+
+And these happen on a country road:
+
+| `event` | What happens | `sources` cites also |
+|---|---|---|
+| `ahead` | The one ahead slows down and turns off to a side road. | |
+| `closeBehind` | The one ahead slows down while somebody drives close behind the learner. | |
+| `bend` | The road bends sharply, with a sign before the bend. | 3 kap. 15 § |
+| `tractor`, `cyclist` | Somebody slow is ahead, while others come towards the learner. | |
+| `village` | A village begins, with its lower speed. | 2 kap. 8 § of Vägmärkesförordningen |
+| `barriers` | The lights at a railway turn red, and the barriers fall. | 2 kap. 7 § |
+| `queueAtRails` | A queue stands just behind the rails. | 2 kap. 7 § |
+| `openRails` | A railway has no lights and no barriers. | 2 kap. 7 § |
+| `deer` | A deer runs over the road, and there may be more of them. | 3 kap. 14 § |
+
+- `sources` cites 3 kap. 2, 16, 36, 37, 43 and 65 § of Trafikförordningen for each of them, and what the table says.
 
 The course plan holds the goals of the authority's course plan for the package's licence (SWR-CMS-056). A package folder has at most one:
 
@@ -376,7 +392,7 @@ A release holds the package definition, the released items with their `published
 
 `parseRelease(data)` reads a release that comes from outside the code, such as a file in the archive or in the app. It refuses a release in another format before it checks the shape, so an app that is older than the content build says what is wrong. The release command and the app's [local store](../local-store/) read releases only through it.
 
-`releaseFormat` grows with each change of the shape of a release. Format 2 added the category and meaning of each road sign and the road sign categories of the package, format 3 the free tier of the package, format 4 the moments, format 5 the lessons with their checks, format 6 the signs that are easily confused, and the description, the moment and the typical sign of each road sign category, format 7 the traffic situations, format 8 the places of the simulator with their exercises, and format 9 the roundabouts and the drives. The local store replaces a release that it holds in another format, also with a lower number. The development releases in the app start the new format at number 1.
+`releaseFormat` grows with each change of the shape of a release. Format 2 added the category and meaning of each road sign and the road sign categories of the package, format 3 the free tier of the package, format 4 the moments, format 5 the lessons with their checks, format 6 the signs that are easily confused, and the description, the moment and the typical sign of each road sign category, format 7 the traffic situations, format 8 the places of the simulator with their exercises, format 9 the roundabouts and the drives, format 10 the drives on a motorway, and format 11 the drives on a country road. The local store replaces a release that it holds in another format, also with a lower number. The development releases in the app start the new format at number 1.
 
 The command `pnpm content:release` runs the content checks on a package folder and builds its next release on top of the newest release in an archive folder:
 

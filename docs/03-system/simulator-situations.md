@@ -2,12 +2,12 @@
 
 The simulator is organised by place, and inside a place by exercise (D-218). A place is a kind of place in traffic, such as crossings. An exercise is one thing to practise there, such as a left turn. A situation is one scene of an exercise. The PO asked on 2026-12-26 for every kind of crossing and roundabout, with as many situations as possible, seen with the eyes of a senior traffic teacher.
 
-This list has 18 exercises for crossings, 17 for roundabouts and 11 for the motorway, with 209 situations. The first 64 are written as content in `content/se-b-drafts`, with the same numbers as here: the 41 orders in the crossings of step 1, the 10 situations of the roundabouts with one lane, and 13 drives on the motorway. The [rules of the simulator](simulator-rules.md) are the same traffic seen by rule. The lists of the other places, driving in town, country roads, overtaking, and to park and turn round, wait in WP-173 (#358) until their turn.
+This list has 18 exercises for crossings, 17 for roundabouts, 11 for the motorway and 14 for the country road, with 246 situations. The first 74 are written as content in `content/se-b-drafts`, with the same numbers as here: the 41 orders in the crossings of step 1, the 10 situations of the roundabouts with one lane, 13 drives on the motorway and 10 on the country road. The [rules of the simulator](simulator-rules.md) are the same traffic seen by rule. The lists of the other places, driving in town, overtaking, and to park and turn round, wait in WP-173 (#358) until their turn.
 
 ## How it works
 
 - **The exercises come in the order in which one learns them.** The app shows them in the order of this list.
-- **Before the first situation the learner sees how one does it** (D-222): an introduction of three to five steps in the same scene. Every exercise of the motorway has one (WP-191, #380, and WP-192, #381), and so have the drives in a roundabout. The crossings get theirs in the same form.
+- **Before the first situation the learner sees how one does it** (D-222): an introduction of three to five steps in the same scene. Every exercise of the motorway has one (WP-191, #380, and WP-192, #381), and so have the drives in a roundabout. The crossings and the country road get theirs in the same form.
 - **A real place comes last**, because everything before it meets there.
 - **No exercise is about the light or the weather.** The learner chooses them, and the choice stays until the learner changes it. The same crossing in snow is the same situation. Only "Hinner du stanna?" has them as facts, because the way to a stop depends on them.
 - **Each situation has something to learn.** The engine can put together more than 1,200 scenes of an ordinary crossing where the learner meets somebody. This list takes those that a teacher would choose, and the others give a missed situation new clothes when it comes back (SYS-187).
@@ -35,7 +35,7 @@ The text of a rule follows the brochures of Transportstyrelsen, which the PO lik
 | 7 | Trams, emergency vehicles and officers | WP-173 (#358) |
 | 8 | More real places | WP-173 (#358) |
 
-The PO asked on 2026-12-27 for the fast roads too, before the steps 4 to 8: the motorway, which the app has (WP-189, #377), and then the country road (WP-190, #378).
+The PO asked on 2026-12-27 for the fast roads too, before the steps 4 to 8: the motorway (WP-189, #377) and the country road (WP-190, #378). The app has both.
 
 A drive of an exercise comes with step 3 or later, also when its orders come in step 1.
 
@@ -547,6 +547,135 @@ The learner drives everything here, with a pedal for the gas and one for the bra
 | # | Situation | What is right | Question |
 |---|---|---|---|
 | 1 | A junction in Sweden as it is | You take the way that the teacher asks for | Drive |
+
+## Country road: "Landsväg"
+
+The learner drives everything that the app has here, with the same two pedals as on the motorway (D-220, D-226). It is one long road with a sharp bend, a farm, two railways, a forest and a village, and each situation has its own stretch of it. In the content a situation has one word for what happens there, such as `openRails` (SWR-CMS-087).
+
+| Exercise | In the app | Situations | Rules | What the engine and the world have to learn | When |
+|---|---|---|---|---|---|
+| Distance | Avstånd | 3 | 3 kap. 2 § and 16 § | Nothing for 1 and 2, which the app has. The stopping distance for 3 (WP-170) | Now |
+| Bend and crest | Kurva | 3 | 3 kap. 14 § and 15 § | Nothing for 1, which the app has. The stopping distance for 2 and 3 (WP-170), with a crest and loose gravel | Now |
+| Into a village | In i samhälle | 2 | 3 kap. 17 §, and VMF 2 kap. 8 § | Nothing for 1, which the app has. The way out of the village for 2 | Now |
+| Railway crossing | Järnvägskorsning | 5 | 2 kap. 7 § | Nothing for 1 to 3, which the app has. A drive for 4 and 5, where the lights blink already when the learner comes | Now |
+| Animals on the road | Djur på vägen | 4 | 2 kap. 1 §, and 3 kap. 14 § and 15 § | Nothing for 1, which the app has. A moose and the stopping distance for 2 (WP-170), a rider for 3, and cattle for 4 | Now |
+| Slow vehicles | Traktorer | 2 | 3 kap. 2 § and 36 to 38 §§ | Nothing for 1, which the app has. A slow car for the learner in 2 | Now |
+| Those who cycle and walk | Cyklister | 2 | 3 kap. 15 §, 33 § and 36 § | Nothing for 1, which the app has. Somebody who walks along the road for 2 | Now |
+| Out on a larger road | Ut på större väg | 3 | 3 kap. 5 § and 21 § | A drive that begins on a side road | Launch |
+| Left turn from a country road | Vänstersväng på landsväg | 2 | 3 kap. 24 § and 26 § | A turn off the road, and those behind who drive past on the right | Launch |
+| Meeting on a narrow road | Möte på smal väg | 2 | 3 kap. 15 § and 30 § | A narrow road with places to meet | Launch |
+| High and low beam | Hel- och halvljus | 3 | 3 kap. 69 § and 70 § | A country road in darkness, whatever light the learner has chosen | Launch |
+| Breakdown and accident | Haveri och olycka | 3 | 2 kap. 8 §, and 3 kap. 51 § and 57 § | Steps that the learner takes outside the car | Later |
+| Road with 2+1 lanes | 2+1-väg | 2 | 3 kap. 7 § and 44 § | A road with a rail in the middle and lanes that end | Later |
+| A real country road | En riktig landsväg | 1 | All of the above | A road from the open road data, which the PO chooses | Later |
+| All | | 37 | | | |
+
+### Distance: "Avstånd"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | You drive behind a car in 80 km/h, and it slows down to turn off | You keep a distance of three seconds, and ease off as soon as it slows down | Drive |
+| 2 | One drives close behind you | You keep a longer distance to the car in front, so that you can brake softly | Drive |
+| 3 | The car in front of you brakes hard | You see whether the car stops in time | Stop |
+
+### Bend and crest: "Kurva"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | Signs warn of a sharp bend | You slow down before the bend, and not in it | Drive |
+| 2 | A car stands still behind the crest | You see whether the car stops in time | Stop |
+| 3 | The gravel is loose in the bend | You see how much longer the way is | Stop |
+
+### Into a village: "In i samhälle"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | The sign of the village and its speed come | You have the new speed at the sign, and not after it | Drive |
+| 2 | You drive out from the village | You wait for the sign before you drive faster | Drive |
+
+### Railway crossing: "Järnvägskorsning"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | The red lights blink, and the barriers go down | You stop at the line, and wait until the lights are out | Drive |
+| 2 | There are neither lights nor barriers | You slow down so that you can stop, and look both ways | Drive |
+| 3 | The queue stands still behind the rails | You wait before the rails until there is room | Drive |
+| 4 | A red light blinks, and no train is seen | You stop | Drive |
+| 5 | The barriers are on their way up when you come | You wait until they stand still and the lights are out | Drive |
+
+### Animals on the road: "Djur på vägen"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | A deer runs over the road | You brake, and wait, because more may follow | Drive |
+| 2 | A moose stands at the edge of the road | You see whether the car stops in time | Stop |
+| 3 | Somebody rides along the road | You pass slowly, with a wide distance | Drive |
+| 4 | Cattle walk on the road | You drive slowly, and stop when it is needed | Drive |
+
+### Slow vehicles: "Traktorer"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | A tractor is in front of you, and cars come towards you | You keep your distance, and drive past when it is free for long enough, or stay behind it until it turns off | Drive |
+| 2 | You are the slow one, and a queue grows behind you | You make it easy to pass, and drive aside when you can | Drive |
+
+### Those who cycle and walk: "Cyklister"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | Somebody cycles in front of you, and one comes towards you | You wait behind the bicycle, and pass it when it is free | Drive |
+| 2 | Somebody walks along the road | You slow down and give them room | Drive |
+
+### Out on a larger road: "Ut på större väg"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | You turn right, and one comes from the left in 80 km/h | You judge the gap by the speed | Drive |
+| 2 | You turn left | You need a gap in both directions at the same time | Drive |
+| 3 | A bend hides the road | You drive out only when you see far enough | Drive |
+
+### Left turn from a country road: "Vänstersväng på landsväg"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | One comes towards you, and cars come from behind | You show it early, look behind, and wait near the middle | Drive |
+| 2 | Many cars come fast from behind | You drive to the side on the right, and turn when both directions are free | Drive |
+
+### Meeting on a narrow road: "Möte på smal väg"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | The road has no room for two | You wait at the place to meet that is nearest to you | Drive |
+| 2 | A wide lorry comes towards you | You slow down and keep to the right | Drive |
+
+### High and low beam: "Hel- och halvljus"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | One comes towards you | You change to low beam in time, and back again after it | Drive |
+| 2 | You catch up with a car | You change to low beam | Drive |
+| 3 | Somebody walks without a reflector | You see whether the car stops in time | Stop |
+
+### Breakdown and accident: "Haveri och olycka"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | A car stands still behind a warning triangle | You slow down and pass it with room | Drive |
+| 2 | Your own car stops | You make it safe, warn and get help, in the right order | Drive |
+| 3 | You are the first to come to an accident | You stop, warn, raise the alarm and help, in the right order | Drive |
+
+### Road with 2+1 lanes: "2+1-väg"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | Two lanes become one | You take turns with those beside you | Drive |
+| 2 | You want to pass before the lane ends | You pass only when there is time for it | Drive |
+
+### A real country road: "En riktig landsväg"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | A country road in Sweden as it is | You drive it from one end to the other | Drive |
 
 ## What the law does not decide
 

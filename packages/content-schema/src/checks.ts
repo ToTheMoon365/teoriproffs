@@ -3,11 +3,13 @@ import {
   everyRoadWaits,
   isRoundabout,
   learner,
+  longRoadOf,
   ordersOf,
   playOrder,
   provisionOf,
   provisionOfRemark,
   provisionsOnRoad,
+  roadAt,
   showsWhy,
   variantsOf,
   type CitedProvision,
@@ -316,10 +318,16 @@ function checkLesson(lesson: Lesson, report: Report): void {
  * the state verified on, and what its own kind needs.
  */
 function checkSituation(situation: Situation, report: Report): void {
+  if (situation.task === 'road' && longRoadOf(situation.event) !== roadAt(situation.place)) {
+    report('event', 'happens on another road than its place', 'SWR-CMS-088');
+  }
   if (situation.task === 'order') checkOrder(situation, report);
   else {
     // The learner opens the wording of a provision from the teacher's remark.
-    const named = situation.task === 'drive' ? Object.values(provisionOfRemark) : provisionsOnRoad;
+    const named =
+      situation.task === 'drive'
+        ? Object.values(provisionOfRemark)
+        : provisionsOnRoad(situation.event);
     requireSources(situation, named, (provision) => {
       report('sources', `lacks ${provision}, which the teacher names`, 'SWR-CMS-086');
     });

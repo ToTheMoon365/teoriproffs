@@ -1,8 +1,7 @@
-// The list in place of the pedals on a motorway (SYS-182, SYS-193). The drive
-// stops where a driver has to decide something, and each choice is a way to
-// drive on from there. The same traffic and the same teacher then say how it
-// went.
-import type { MotorwayEvent } from './events.ts';
+// The list in place of the pedals on a road (SYS-182, SYS-193). The drive stops
+// where a driver has to decide something, and each choice is a way to drive on
+// from there. The same traffic and the same teacher then say how it went.
+import type { RoadEvent } from './events.ts';
 import type { RoadManner } from './stand-in.ts';
 
 /** What one can do there, by the names that the texts know it by. */
@@ -36,7 +35,35 @@ export type RoadChoice =
   /** Make room for who comes, hold the speed, or brake hard. */
   | 'makeRoom'
   | 'holdSpeed'
-  | 'brakeHard';
+  | 'brakeHard'
+  /** For somebody ahead who slows down: ease off at once, or up closer to them. */
+  | 'easeOffNow'
+  | 'longerGap'
+  | 'closeUp'
+  /** For a bend or a sign: slow down before it, or when one is there. */
+  | 'slowBeforeBend'
+  | 'brakeInBend'
+  | 'slowBeforeSign'
+  | 'slowAfterSign'
+  | 'brakeAtSign'
+  /** Past somebody slow: when nobody comes towards, at once, or close up behind them first. */
+  | 'passWhenFree'
+  | 'passNow'
+  | 'closeUpFirst'
+  /** Over a railway: stop at the line, hurry over, or go while the barriers rise. */
+  | 'stopAtLine'
+  | 'hurryOver'
+  | 'goWhileRising'
+  /** With a queue behind the rails: wait before them, follow over, or go when the queue moves. */
+  | 'waitBeforeRails'
+  | 'followOver'
+  | 'goWhenItMoves'
+  /** Without lights: slow down and look, or slow down late. */
+  | 'slowAndLook'
+  | 'slowLate'
+  /** For a deer: brake and wait for more of them, or brake and drive on at once. */
+  | 'brakeAndWait'
+  | 'brakeAndGo';
 
 /** How somebody drives who does it. */
 export interface RoadChoosable {
@@ -58,7 +85,13 @@ const makeRoom: readonly RoadChoosable[] = [
   { choice: 'brakeHard', manner: { brakesHard: true } },
 ];
 
-const choices: Readonly<Record<MotorwayEvent, readonly RoadChoosable[]>> = {
+const holdSpeed: RoadChoosable = { choice: 'holdSpeed', manner: { holds: true } };
+const brakeHard: RoadChoosable = { choice: 'brakeHard', manner: { brakesHard: true } };
+const passWhenFree: RoadChoosable = { choice: 'passWhenFree', manner: right };
+const passNow: RoadChoosable = { choice: 'passNow', manner: { blind: true } };
+const closeUpFirst: RoadChoosable = { choice: 'closeUpFirst', manner: { closeFirst: true } };
+
+const choices: Readonly<Record<RoadEvent, readonly RoadChoosable[]>> = {
   on: [slowly, withSpeed, toTheEnd],
   onInRow: [atOnce, toTheEnd, fitsIn],
   onByLorry: [fitsIn, slowly, { choice: 'stayBeside', manner: { most: 85, keepsLane: true } }],
@@ -100,7 +133,45 @@ const choices: Readonly<Record<MotorwayEvent, readonly RoadChoosable[]>> = {
   ],
   letIn: makeRoom,
   letInFull: makeRoom,
+  ahead: [holdSpeed, { choice: 'easeOffNow', manner: right }, brakeHard],
+  closeBehind: [
+    { choice: 'closeUp', manner: { closeFirst: true } },
+    brakeHard,
+    { choice: 'longerGap', manner: right },
+  ],
+  bend: [
+    { choice: 'slowBeforeBend', manner: right },
+    { choice: 'brakeInBend', manner: { slowsThere: true } },
+    holdSpeed,
+  ],
+  village: [
+    { choice: 'slowAfterSign', manner: { slowsThere: true } },
+    { choice: 'slowBeforeSign', manner: right },
+    { choice: 'brakeAtSign', manner: { brakesHard: true } },
+  ],
+  tractor: [passNow, closeUpFirst, passWhenFree],
+  cyclist: [closeUpFirst, passWhenFree, passNow],
+  barriers: [
+    { choice: 'hurryOver', manner: { holds: true } },
+    { choice: 'stopAtLine', manner: right },
+    { choice: 'goWhileRising', manner: { goesEarly: true } },
+  ],
+  queueAtRails: [
+    { choice: 'followOver', manner: { noRoom: true } },
+    { choice: 'goWhenItMoves', manner: { goesEarly: true } },
+    { choice: 'waitBeforeRails', manner: right },
+  ],
+  openRails: [
+    { choice: 'slowAndLook', manner: right },
+    holdSpeed,
+    { choice: 'slowLate', manner: { slowsThere: true } },
+  ],
+  deer: [
+    { choice: 'brakeAndGo', manner: { goesEarly: true } },
+    holdSpeed,
+    { choice: 'brakeAndWait', manner: right },
+  ],
 };
 
 /** Three things that a driver could do where the drive stops. The one without a mistake is not always in the same place. */
-export const roadChoicesIn = (event: MotorwayEvent): readonly RoadChoosable[] => choices[event];
+export const roadChoicesIn = (event: RoadEvent): readonly RoadChoosable[] => choices[event];

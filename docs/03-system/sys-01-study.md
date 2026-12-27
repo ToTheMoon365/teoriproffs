@@ -4,7 +4,7 @@ title: System Requirements - Study and Practice
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.20
+version: 1.21
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -2141,6 +2141,23 @@ verification: test
 rationale: After a try that went wrong, the learner knows better what to look at in the introduction than the first time.
 ```
 
+### SYS-290 What comes ahead
+
+When the learner drives along a country road, the system shall show the learner in time who and what the learner has to slow down or wait for ahead.
+
+```req
+id: SYS-290
+title: What comes ahead
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065
+sources: D-226
+verification: test
+rationale: At 80 km/h a car goes 22 metres in a second. From a car one sees far ahead who comes towards it, a train or a deer, and has to be able to stop for them (trafikförordningen 3 kap. 14 § and 36 §). A phone shows only what is near.
+```
+
 ## 9. Moments, checks and the plan
 
 The theory of a package is divided into moments. Each moment has a lesson in the book (SYS-043) and a check, and the plan leads the learner through the moments to provklar (D-151, D-152, D-154, D-155). The plan follower tells the learner every day whether the plan holds (D-165).
@@ -2544,3 +2561,4 @@ rationale: Din plan said "Provklar runt 20 januari", and the learner booked the 
 | 1.18 | 2026-12-26 | Change request for D-218, which the PO decided in chat: SYS-277 and SYS-278 are new, for the situations by place and exercise and for what the learner has solved there. A round has at most five situations of what the learner chose (SYS-239). The light and the weather are the learner's own choice, which stays (SYS-244, SYS-276), so a variant has other road users or surroundings and no other light (SYS-187). The PO's merge baselines them (WP-127). |
 | 1.19 | 2026-12-27 | Change request for D-220: SYS-279 to SYS-281 are new, for the learner who drives along a motorway or a country road: what the teacher asks for there, the speed beside the highest that is allowed, and who comes from behind. The PO's merge baselines them (WP-189). |
 | 1.20 | 2026-12-27 | Change request for D-222: SYS-282 to SYS-284 are new, for the introduction that shows how one does it before the first try: when it comes, the way past it and the way back to it (WP-191). |
+| 1.21 | 2026-12-27 | Change request for D-226: SYS-290 is new, for what the learner has to see in time on a country road. SYS-285 to SYS-289 are kept for the introductions. The PO's merge baselines it (WP-190). |

@@ -1,20 +1,28 @@
-// A drive on a motorway, from the pedals to what the teacher saw. It draws
-// nothing. The picture asks for the moments, and the app for what the teacher
-// says and what it saw.
+// A drive on a road, from the pedals to what the teacher saw. It draws nothing.
+// The picture asks for the moments, and the app for what the teacher says and
+// what it saw.
+import { mix } from '../geometry.ts';
 import { between, type Moment } from '../playback.ts';
 import type { Turn } from '../scene.ts';
 import type { Help } from '../teacher.ts';
 import type { Place, Track } from '../way.ts';
 
 import { RoadCar, type Side } from './car.ts';
-import { castOf, type Cast } from './cast.ts';
-import { asideAhead, gapTo, momentOf, type RoadDriver } from './driver.ts';
-import { asksIn, startIn, type MotorwayEvent } from './events.ts';
-import { exit, motorway } from './motorway.ts';
+import { castOf } from './cast.ts';
+import { decidesIn } from './decides.ts';
+import { Deer, type AnimalNow, type Comes } from './deer.ts';
+import { asideAhead, momentOf, noseOf, type RoadDriver } from './driver.ts';
+import { startIn, type RoadEvent } from './events.ts';
+import { LevelCrossing, looksAt, train, type RailsNow } from './level-crossing.ts';
+import { noseOfTowards } from './passing.ts';
+import type { RoadJudged } from './remarks.ts';
 import type { Road } from './road.ts';
-import { RoadStandIn, type RoadManner } from './stand-in.ts';
-import { RoadTeacher, type RoadJudged, type RoadLine } from './teacher.ts';
-import { RoadTraffic } from './traffic.ts';
+import { longRoadOf } from './roads.ts';
+import type { RoadLine } from './sayings.ts';
+import type { RoadManner, RoadStandIn } from './stand-in.ts';
+import { standInFor, teacherFor } from './teacher-for.ts';
+import type { Around, RoadTeacher } from './teacher.ts';
+import { RoadTraffic, type Stops } from './traffic.ts';
 
 /** The steps in which a drive is worked out, in seconds. Every second one is written down. */
 const step = 1 / 60;
@@ -24,16 +32,19 @@ const perSecond = 30;
 export interface RoadShot {
   readonly moments: readonly Moment[];
   readonly most: number;
+  /** The railway that the learner drives over, and the deer, in the drives that have them. */
+  readonly rails?: RailsNow;
+  readonly animals?: readonly AnimalNow[];
 }
 
 export class RoadDrive {
   readonly road: Road;
-  readonly event: MotorwayEvent;
+  readonly event: RoadEvent;
   /** Everyone in the drive, the learner first, in the order of the moments. */
   readonly movers: readonly RoadDriver[];
   readonly others: readonly RoadDriver[];
   private readonly car: RoadCar;
-  private readonly cast: Cast;
+  private readonly around: Around;
   private readonly traffic: RoadTraffic;
   private readonly teacher: RoadTeacher;
   private standIn: RoadStandIn | undefined;
@@ -48,7 +59,7 @@ export class RoadDrive {
    * @param looksFor For how long the learner looks round between their tap and the arrow, in seconds (D-225).
    */
   constructor(
-    event: MotorwayEvent,
+    event: RoadEvent,
     {
       seed,
       help,
@@ -56,20 +67,24 @@ export class RoadDrive {
       looksFor,
     }: { seed: number; help: Help; comesFrom?: number; looksFor?: number },
   ) {
-    const road = motorway();
+    const road = longRoadOf(event);
     const { lane, s, kmh } = startIn(event);
     const car = new RoadCar(road, { lane, s, speed: kmh / 3.6, comesFrom, looksFor });
-    const cast = castOf(road, event, seed);
-    const { others, about, shadow } = cast;
-    const traffic = new RoadTraffic(road, car, others, shadow);
+    const { others, about, shadow, rails, deer: herd } = castOf(road, event, seed);
+    const crossing = rails && new LevelCrossing(rails.railway, rails.train);
+    const deer = herd && new Deer(herd);
+    const traffic = new RoadTraffic(road, car, others, {
+      shadow,
+      stops: (ahead) => stopsFor(crossing, deer, crossing?.hasRoomFor(car.driver, ahead) !== false),
+    });
     this.road = road;
     this.event = event;
     this.car = car;
-    this.cast = cast;
     this.others = others;
     this.movers = [car.driver, ...others];
     this.traffic = traffic;
-    this.teacher = new RoadTeacher({ road, car, traffic, event, about, help });
+    this.around = { road, car, traffic, about, crossing, deer };
+    this.teacher = teacherFor(this.around, event, help);
     this.last = this.movers.map(momentOf);
     this.write();
   }
@@ -81,7 +96,7 @@ export class RoadDrive {
 
   /** Those whom the drive is about: the lorry to drive past, or who comes on the slip road. */
   get about(): readonly RoadDriver[] {
-    return this.cast.about;
+    return this.around.about;
   }
 
   /** What the teacher says now. */
@@ -124,23 +139,7 @@ export class RoadDrive {
 
   /** Whether the drive has come to where a driver has to decide something, for the list (SYS-182). */
   get decides(): boolean {
-    const { car, event, cast } = this;
-    const { driver } = car;
-    const [first] = cast.about;
-    switch (asksIn(event)) {
-      case 'on':
-        return driver.s > startIn(event).s + 36;
-      case 'off':
-        return driver.s > exit.opens - (event === 'offByLorry' ? 270 : 170);
-      case 'pass':
-        // Beside two there is something to decide when the first of them is behind.
-        if (event === 'passTwo') return first !== undefined && first.s < driver.s - 4;
-        return first !== undefined && gapTo(driver, first) < 97;
-      case 'over':
-        return this.seconds > 1.6;
-      case 'along':
-        return driver.s > startIn(event).s + 92;
-    }
+    return decidesIn(this.event, this.around, this.seconds);
   }
 
   /** The way that the learner's car takes from here when it goes on as now, for the line in front of it. */
@@ -172,8 +171,7 @@ export class RoadDrive {
 
   /** Somebody drives in the learner's place from now on. */
   letDrive(manner: RoadManner): void {
-    const { road, car, traffic, event, cast } = this;
-    this.standIn = new RoadStandIn({ road, car, traffic, event, about: cast.about }, manner);
+    this.standIn = standInFor(this.around, this.event, manner);
   }
 
   /** Lets time pass, in seconds. */
@@ -187,9 +185,18 @@ export class RoadDrive {
   }
 
   private once(): void {
-    const { traffic, teacher } = this;
+    const { traffic, teacher, around, car } = this;
     const side = this.standIn?.act();
     if (side !== undefined) this.tap(side);
+    around.crossing?.step(step, noseOf(car.driver));
+    const { deer } = around;
+    if (deer !== undefined) {
+      deer.step(
+        step,
+        comesTo(deer, car.driver),
+        this.others.map((one) => comesTo(deer, one)),
+      );
+    }
     teacher.watch(step, traffic.step(step));
     this.steps += 1;
     if (this.steps % 2 === 0 || this.ended !== undefined) this.write();
@@ -216,7 +223,17 @@ export class RoadDrive {
    */
   now(): RoadShot {
     const part = Math.min(this.owed / step, 1);
+    // Trains and deer go evenly, so where they were follows from where they are.
+    const on = (part - 1) * step;
+    const { rails, animals } = this.beside();
     return {
+      ...(rails !== undefined && {
+        rails:
+          rails.train === undefined ? rails : { ...rails, train: rails.train + train.speed * on },
+      }),
+      ...(animals !== undefined && {
+        animals: animals.map((one) => ({ ...one, d: one.d + one.looks * one.speed * on })),
+      }),
       moments: this.movers.map((mover, who) => between(this.last[who]!, momentOf(mover), part)),
       most: this.speed.most,
     };
@@ -231,12 +248,67 @@ export class RoadDrive {
     const to = frames[index + 1] ?? from;
     const part = place - index;
     return {
+      ...(from.rails !== undefined && { rails: railsBetween(from.rails, to.rails, part) }),
+      ...(from.animals !== undefined && {
+        animals: from.animals.map((animal, which) => {
+          const next = to.animals?.[which] ?? animal;
+          return { ...animal, d: mix(animal.d, next.d, part), speed: next.speed };
+        }),
+      }),
       moments: from.moments.map((moment, who) => between(moment, to.moments[who]!, part)),
       most: from.most,
     };
   }
 
-  private write(): void {
-    this.frames.push({ moments: this.movers.map(momentOf), most: this.speed.most });
+  /** What there is beside the traffic now. */
+  private beside(): Pick<RoadShot, 'rails' | 'animals'> {
+    const { crossing, deer } = this.around;
+    return {
+      ...(crossing !== undefined && { rails: crossing.now }),
+      ...(deer !== undefined && { animals: deer.now }),
+    };
   }
+
+  private write(): void {
+    const moments = this.movers.map(momentOf);
+    this.frames.push({ ...this.beside(), moments, most: this.speed.most });
+  }
+}
+
+/** A railway between two moments that follow each other. */
+const railsBetween = (from: RailsNow, to: RailsNow | undefined, part: number): RailsNow => ({
+  ...from,
+  down: mix(from.down, to?.down ?? from.down, part),
+  train:
+    from.train === undefined || to?.train === undefined
+      ? from.train
+      : mix(from.train, to.train, part),
+});
+
+/** How far it is for somebody to where the deer come over the road. */
+const comesTo = ({ at }: Deer, who: RoadDriver): Comes => ({
+  room: who.lane.towards === true ? noseOfTowards(who) - at : at - noseOf(who),
+  speed: who.speed,
+});
+
+/** Where those have to stop who drive on the road: at a railway that is closed, and for a deer. */
+function stopsFor(
+  crossing: LevelCrossing | undefined,
+  deer: Deer | undefined,
+  hasRoom: boolean,
+): Stops {
+  const known = (is: boolean, place: number | undefined): number[] =>
+    is && place !== undefined ? [place] : [];
+  const isClosed = crossing?.isClosed === true;
+  const along = [...known(isClosed, crossing?.line), ...known(true, deer?.stops)];
+  // The learner stops when there is no room behind the rails too, and slows down to look for a train.
+  const mustLook = crossing?.railway.barriers === false;
+  return {
+    along,
+    towards: [...known(isClosed, crossing?.lineTowards), ...known(true, deer?.stopsTowards)],
+    learner: [
+      ...[...along, ...known(!hasRoom, crossing?.line)].map((at) => ({ at, speed: 0 })),
+      ...known(mustLook, crossing?.looksFrom).map((at) => ({ at, speed: looksAt.kmh / 3.6 })),
+    ],
+  };
 }

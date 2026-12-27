@@ -16,20 +16,27 @@ import {
   type Change,
   type RoadDriver,
 } from './driver.ts';
-import { laneAt, type Lane, type LaneId, type Road } from './road.ts';
+import { laneAt, wholeAt, type Lane, type LaneId, type Road } from './road.ts';
 
 export type Side = Exclude<Turn, 'straight'>;
 
 /** For how long the arrow shows before the car begins to come over, in seconds. */
-const showsFor = 1.2;
+export const showsFor = 1.2;
 /** So far over the car can still turn back. */
 const turnsBack = 0.35;
-/** An arrow with no lane on its side so far ahead, in metres, goes off by itself after so many seconds. */
+/** An arrow with no lane on its side so far ahead, in metres, or with a whole line for so far, goes off by itself after so many seconds. */
 const looksAhead = 700;
+const staysWhole = 60;
 const goesOff = 4;
 
 /** The brake that the teacher has, in m/s². */
 const teachersBrake = 7;
+/**
+ * A pedal on a phone is held or not, so where the car knows what lies ahead it
+ * presses the brake as a foot would: so softly while there is time, in m/s²,
+ * and as hard as it takes when there is not.
+ */
+const softly = 3.2;
 /** How fast a foot moves that presses just as much as it takes: on to the brake, and in every other way, in m/s³. */
 const foot = { brakes: 14, moves: 5 };
 
@@ -42,6 +49,8 @@ export type Outcome =
 export interface Round {
   readonly isClose: (lane: Lane) => RoadDriver | undefined;
   readonly endangers: (lane: Lane) => RoadDriver | undefined;
+  /** Who comes towards the car in a lane, and whether it is enough to let them drive by first. */
+  readonly meets: (lane: Lane) => { readonly who: RoadDriver; readonly waits: boolean } | undefined;
 }
 
 export class RoadCar {
@@ -59,6 +68,10 @@ export class RoadCar {
   braked = false;
   /** The hardest that the learner's brake takes now, in m/s², so that nobody close behind runs into the car. */
   mostBrake = Infinity;
+  /** How hard one has to brake for what lies ahead, in m/s², when the car knows it. */
+  needsBrake: number | undefined;
+  /** Whether somebody stands on the brake although there is time. A thumb cannot do that, but the driver in the list can. */
+  slams = false;
   /** Where the car was when the learner tapped the arrow that shows now, or that showed last. */
   tappedAt: number | undefined;
   /** Where the learner wants to go while they look round before the arrow comes on, and for how long yet, in seconds (D-225). */
@@ -133,7 +146,16 @@ export class RoadCar {
     if (signal === 'straight' || change !== undefined || s < this.comesFrom) return undefined;
     const passage = lane.beside[signal];
     if (passage === undefined || s < passage.from || s > passage.until) return undefined;
+    if (wholeAt(passage, s) !== undefined) return undefined;
     return laneAt(this.road, passage.to, s);
+  }
+
+  /** The teacher turns the wheel: back to the lane to the right, or out of the way of somebody. */
+  steersTo(lane: Lane): void {
+    const { driver } = this;
+    if (driver.lane === lane) return;
+    comeOver(driver, lane);
+    driver.signal = 'right';
   }
 
   /** Who is beside the car in another lane, so that there is no room to come over. */
@@ -160,12 +182,19 @@ export class RoadCar {
       this.presses += clamp(by, -foot.brakes * seconds, foot.moves * seconds);
       return this.presses;
     }
-    // The longer the brake is held, the harder it takes.
-    if (this.brake) return -Math.min(clamp(2 + 4.5 * this.pressed, 2, 7.2), this.mostBrake);
+    if (this.brake) return -this.takes();
     if (!this.gas) return rolls(speed);
     // At the limit the learner holds the speed.
     const room = this.limit - speed;
     return room < -0.3 ? rolls(speed) : most * clamp(room / 1.2, 0, 1);
+  }
+
+  /** How hard the learner's brake takes now, in m/s². The longer it is held, the harder it does, up to what is enough. */
+  private takes(): number {
+    const { needsBrake, slams, mostBrake, pressed } = this;
+    const enough =
+      needsBrake === undefined || slams ? Infinity : Math.max(softly, needsBrake * 1.15);
+    return Math.min(clamp(2 + 4.5 * pressed, 2, 7.2), enough, mostBrake);
   }
 
   /** Lets time pass, in seconds, and comes over to where the arrow points when there is a lane and nobody is beside. */
@@ -201,16 +230,20 @@ export class RoadCar {
   private goOver(
     lane: Lane,
     others: readonly RoadDriver[],
-    { isClose, endangers }: Round,
+    { isClose, endangers, meets }: Round,
   ): Outcome | undefined {
     const { driver } = this;
+    const met = meets(lane);
     // Whoever has waited for somebody beside waits until they have some distance too.
-    this.waitsFor = this.beside(lane, others) ?? (this.waited ? isClose(lane) : undefined);
+    this.waitsFor =
+      this.beside(lane, others) ??
+      (this.waited ? isClose(lane) : undefined) ??
+      (met?.waits === true ? met.who : undefined);
     if (this.waitsFor !== undefined) {
       this.waited = true;
       return undefined;
     }
-    const who = endangers(lane);
+    const who = endangers(lane) ?? met?.who;
     if (who !== undefined) {
       driver.signal = 'straight';
       return { kind: 'held', who };
@@ -223,6 +256,8 @@ export class RoadCar {
   private comes(side: Side): boolean {
     const { lane, s } = this.driver;
     const passage = lane.beside[side];
-    return passage !== undefined && s <= passage.until && passage.from - s < looksAhead;
+    if (passage === undefined || s > passage.until || passage.from - s >= looksAhead) return false;
+    const whole = wholeAt(passage, s);
+    return whole === undefined || whole[1] - s < staysWhole;
   }
 }

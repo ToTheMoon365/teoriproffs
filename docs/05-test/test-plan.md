@@ -3,7 +3,7 @@ id: TP-001
 title: Test Plan
 type: plan
 status: approved
-version: 1.51
+version: 1.52
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -22,14 +22,14 @@ Each file holds the test cases of one subsystem and has its own change log.
 
 | File | Subsystem | Test cases |
 |---|---|---|
-| [tc-app.md](tc-app.md) | Learner app | 355 |
+| [tc-app.md](tc-app.md) | Learner app | 373 |
 | [tc-api.md](tc-api.md) | Backend | 65 |
 | [tc-ai.md](tc-ai.md) | AI services | 17 |
-| [tc-cms.md](tc-cms.md) | Content system | 52 |
+| [tc-cms.md](tc-cms.md) | Content system | 53 |
 | [tc-adm.md](tc-adm.md) | Admin | 8 |
 | [tc-web.md](tc-web.md) | Web pages | 9 |
 
-The 511 test cases verify all 732 software requirements in force and 246 of the 268 system requirements in force. The others are about the simulator and the lessons with scenes: SYS-183, SYS-189 to SYS-192, SYS-196 to SYS-201, SYS-204, SYS-238, SYS-245 to SYS-249, SYS-260, SYS-261, SYS-264 and SYS-274, which get their test cases with the work packages that build them (D-144 to D-146, D-209 to D-222). TC-APP-104, TC-APP-115, TC-APP-135, TC-APP-147, TC-APP-154, TC-APP-302, TC-API-014, TC-API-016, TC-API-018, TC-API-019 and TC-API-030 verify only deprecated requirements and are not run. A test case lists in `verifies` every software requirement that it tests. It also lists a system requirement when passing the test case shows that the system requirement is met. For a system requirement that several subsystems share, that is usually a system test.
+The 525 test cases verify all 748 software requirements in force and 247 of the 269 system requirements in force. The others are about the simulator and the lessons with scenes: SYS-183, SYS-189 to SYS-192, SYS-196 to SYS-201, SYS-204, SYS-238, SYS-245 to SYS-249, SYS-260, SYS-261, SYS-264 and SYS-274, which get their test cases with the work packages that build them (D-144 to D-146, D-209 to D-226). TC-APP-104, TC-APP-115, TC-APP-135, TC-APP-147, TC-APP-154, TC-APP-302, TC-API-014, TC-API-016, TC-API-018, TC-API-019 and TC-API-030 verify only deprecated requirements and are not run. A test case lists in `verifies` every software requirement that it tests. It also lists a system requirement when passing the test case shows that the system requirement is met. For a system requirement that several subsystems share, that is usually a system test.
 
 A test case may verify requirements of other subsystems, for example an app test that also checks the API's part. It is kept in the file of the subsystem whose behaviour it drives.
 
@@ -61,7 +61,7 @@ The verification method of a requirement decides the level of its test cases. `t
 
 | Data | Description |
 |---|---|
-| Test package | A synthetic package written only for testing and never shipped. It has 3 test areas with 30 questions and 15 knowledge points each, 12 road signs in 3 road sign categories of 6, 4 and 2 signs, 2 theory sections per area, the wording of the 70 provisions that the items cite, all four content languages, Somali audio files and one question with a video. Its test format has 12 questions, 4 per area, of which 10 are scored, a pass mark of 8, a time limit of 10 minutes and extended limits of 15 and 18 minutes. Its free tier has 5 practice questions and a free exam of 10 other questions with the numbers of the car B free exam: a pass mark of 8, 7 minutes, and extended limits of 11 and 13 minutes. It has 9 moments, 3 in each test area with 5 of its knowledge points each, and a course plan of 10 goals that the moments cover. It has 20 traffic situations too: the 9 crossings of the approved design (D-213), 6 in a roundabout, of which 4 are drives with a teacher, and 5 drives on a motorway. They cite the 13 real provisions that decide them, and are in the 7 exercises of 4 test places of the simulator. One more place has none. It is in [packages/test-package](../../packages/test-package/). The development build of the learner app installs a release built from it, and `pnpm check:licences` fails when test content reaches a production bundle. |
+| Test package | A synthetic package written only for testing and never shipped. It has 3 test areas with 30 questions and 15 knowledge points each, 12 road signs in 3 road sign categories of 6, 4 and 2 signs, 2 theory sections per area, the wording of the 74 provisions that the items cite, all four content languages, Somali audio files and one question with a video. Its test format has 12 questions, 4 per area, of which 10 are scored, a pass mark of 8, a time limit of 10 minutes and extended limits of 15 and 18 minutes. Its free tier has 5 practice questions and a free exam of 10 other questions with the numbers of the car B free exam: a pass mark of 8, 7 minutes, and extended limits of 11 and 13 minutes. It has 9 moments, 3 in each test area with 5 of its knowledge points each, and a course plan of 10 goals that the moments cover. It has 25 traffic situations too: the 9 crossings of the approved design (D-213), 6 in a roundabout, of which 4 are drives with a teacher, 5 drives on a motorway and 5 on a country road. They cite the 17 real provisions that decide them, and are in the 8 exercises of 5 test places of the simulator. One more place has none. It is in [packages/test-package](../../packages/test-package/). The development build of the learner app installs a release built from it, and `pnpm check:licences` fails when test content reaches a production bundle. |
 | Content preview | A preview of the car B items in `content/se-b/` that are not withdrawn, drafts included, and of the traffic situations in `content/se-b-drafts/`, which wait for their check, as the package `se-b-preview` (WP-045, WP-127). The development build of the learner app installs it besides the release of the test package and practises it, so that the PO can try the app with the real questions while they are written. No test case uses it, because its content changes. `pnpm check:licences` fails when it reaches a production bundle. |
 | Test learners | Generated by a fixture tool with known answer histories, for example 20,000 answer events for the restore tests. |
 | Test email | A local test mail server catches sign-in codes, invitations and receipts. |
@@ -164,3 +164,4 @@ An error in the content that a learner reports follows the error report flow of 
 | 1.49 | 2026-12-27 | 507 test cases with TC-APP-357 for the camera in the films of the introductions (D-223). |
 | 1.50 | 2026-12-27 | 508 test cases with TC-APP-358 for the introductions to the other exercises of the motorway and to the roundabout (WP-192). |
 | 1.51 | 2026-12-27 | 511 test cases with TC-APP-359 to TC-APP-361 for the road on the page of the simulator (WP-193). |
+| 1.52 | 2026-12-27 | 525 test cases with TC-APP-370 to TC-APP-382 for the drives on a country road and TC-CMS-053 for their content (WP-190, D-226). The test package has 25 traffic situations, 5 of them on a country road. |

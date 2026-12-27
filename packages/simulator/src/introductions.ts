@@ -4,7 +4,7 @@
 // where each place has its engine (road/film.ts, ring-film.ts and
 // crossing-film.ts), and the app has the words.
 import { trafikforordningen, vagmarkesforordningen, type CitedProvision } from './provisions.ts';
-import { asksIn, type Asks, type MotorwayEvent } from './road/events.ts';
+import { asksIn, type Asks, type RoadEvent } from './road/events.ts';
 
 const by = (...sections: readonly string[]): readonly CitedProvision[] =>
   sections.map(trafikforordningen);
@@ -150,12 +150,13 @@ export const provisionsOfStep = <Shown extends Introduction>(
   return all[step] ?? [];
 };
 
-const onRoad: Readonly<Record<Asks, RoadIntroduction>> = {
+const onRoad: Readonly<Partial<Record<Asks, RoadIntroduction>>> = {
   on: 'joinMotorway',
   off: 'leaveMotorway',
   pass: 'passSlower',
   over: 'changeLanes',
   along: 'letIn',
 };
-/** The introduction to what happens in a drive on a motorway. */
-export const introductionTo = (event: MotorwayEvent): RoadIntroduction => onRoad[asksIn(event)];
+/** The introduction to what happens in a drive on a long road, when there is one. */
+export const introductionTo = (event: RoadEvent): RoadIntroduction | undefined =>
+  onRoad[asksIn(event)];

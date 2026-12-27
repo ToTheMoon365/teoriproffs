@@ -31,7 +31,7 @@ export type StoredMoment = Omit<Released<Moment>, FlowField>;
 export type StoredLesson = Omit<Released<Lesson>, FlowField>;
 /** A traffic situation, as the app shows it: a question of who drives first, or a drive. */
 export type StoredOrder = Omit<Released<RightOfWaySituation>, FlowField>;
-/** A drive through a roundabout, and one along a motorway. */
+/** A drive through a roundabout, and one along a motorway or a country road. */
 export type StoredDrive = Omit<Released<DriveSituation>, FlowField>;
 export type StoredRoadDrive = Omit<Released<RoadSituation>, FlowField>;
 export type StoredSituation = StoredOrder | StoredDrive | StoredRoadDrive;

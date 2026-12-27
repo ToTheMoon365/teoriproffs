@@ -1,6 +1,8 @@
 // The others on a road while the learner drives: each keeps a distance to those
 // ahead, makes room for whoever shows that they want into the lane (3 kap.
-// 43 §), and comes over from a slip road when there is room.
+// 43 §), and comes over from a slip road when there is room. On a country road
+// they also come towards the learner, slow down for a bend and a village, stop
+// where one has to, and turn off to the side roads.
 import { clamp } from '../geometry.ts';
 
 import type { Outcome, RoadCar } from './car.ts';
@@ -10,12 +12,17 @@ import {
   freely,
   gapTo,
   goOn,
+  hasLeft,
   isInWay,
   needToBrake,
   noseOf,
+  signalToTurnOff,
   tailOf,
+  tailSpeedOf,
+  toTurnOff,
   type RoadDriver,
 } from './driver.ts';
+import { hasPassed, meets, noseOfTowards, takesToPass, type Meets } from './passing.ts';
 import { laneAt, type Lane, type Road } from './road.ts';
 
 /** How much somebody eases off for one who wants into the lane before them, in m/s². */
@@ -35,6 +42,30 @@ const leaves = { learner: 1.2, others: 0.95 };
 const sight = { behind: 170, ahead: 620 };
 /** So far before the end of their lane those on a slip road want to have stopped, in metres. */
 const beforeTheEnd = 14;
+/** Nobody stops at a line who would have to brake harder than so for it, in m/s². They are over it before it matters. */
+const stopsFor = 3.6;
+/** Whoever turns left waits when somebody comes towards them who is there within so many seconds. */
+const turnsBefore = 5.2;
+/** How hard the learner's car can brake when it has to, in m/s², how much room there is then between it and who comes towards, in metres, and from how many seconds before they meet that one looks after it. */
+const headOn = { pull: 6.5, room: 7, sees: 5 };
+/** Less than so many seconds are too few between the learner who drives past somebody and who comes towards, and one whom the learner meets as soon as this is only waited for. */
+const spares = { least: 1, soon: 2.6 };
+/** Whom one drives past is so much slower than one may drive, in m/s, and so near, in metres. */
+const slow = { by: 2, near: 90 };
+
+/** So far ahead one looks for a stretch where one has to be slower, and so far it is between two places where one looks, in metres. */
+const looksFor = { ahead: 180, each: 4 };
+
+/** Where those who drive have to stop now, in metres along the road, by which way they come: at a railway that is closed, or for an animal. */
+export interface Stops {
+  readonly along: readonly number[];
+  readonly towards: readonly number[];
+  /** Where the learner has to be slower, or to stop, and how slow, in m/s. */
+  readonly learner: readonly { readonly at: number; readonly speed: number }[];
+}
+/** Where that is now, with who is ahead of the learner. */
+export type StopsNow = (ahead: RoadDriver | undefined) => Stops;
+const nowhere: Stops = { along: [], towards: [], learner: [] };
 
 export class RoadTraffic {
   readonly others: readonly RoadDriver[];
@@ -44,16 +75,29 @@ export class RoadTraffic {
   private readonly car: RoadCar;
   /** Those who drive the learner's way, and the learner. */
   private readonly along: readonly RoadDriver[];
+  /** Those who come towards the learner on the same road, from the nearest. Nothing is between them and the learner. */
+  private readonly towards: readonly RoadDriver[];
   /** Who stays beside the learner, how far behind, in metres, and until when, in seconds. */
   private readonly shadow: Shadow | undefined;
+  private readonly stops: StopsNow;
   private time = 0;
 
-  constructor(road: Road, car: RoadCar, others: readonly RoadDriver[], shadow?: Shadow) {
+  constructor(
+    road: Road,
+    car: RoadCar,
+    others: readonly RoadDriver[],
+    { shadow, stops = () => nowhere }: { shadow?: Shadow | undefined; stops?: StopsNow } = {},
+  ) {
     this.road = road;
     this.car = car;
     this.others = others;
     this.along = [car.driver, ...others.filter(({ lane }) => lane.towards !== true)];
+    this.towards =
+      road.kind === 'countryRoad'
+        ? others.filter(({ lane }) => lane.towards === true).sort((one, other) => one.s - other.s)
+        : [];
     this.shadow = shadow;
+    this.stops = stops;
   }
 
   /** The nearest one ahead of somebody who keeps to a lane, or the nearest behind. */
@@ -75,31 +119,39 @@ export class RoadTraffic {
     const { others, car } = this;
     this.time += seconds;
     this.brakesForYou.clear();
-    const pulls = others.map((other) => (other.lane.towards === true ? 0 : this.pullOf(other)));
+    const { driver } = car;
+    const stops = this.stops(this.nearest(driver.lane, driver, 'ahead'));
+    const pulls = others.map((other) =>
+      other.lane.towards === true ? this.pullTowards(other, stops) : this.pullOf(other, stops),
+    );
     car.mostBrake = this.mostBrake();
+    car.needsBrake = car.brake ? this.needsBrake(stops.learner) : undefined;
     const outcome = car.step(seconds, others, {
       isClose: (lane) => this.isClose(lane)?.who,
       endangers: (lane) => this.endangers(lane),
+      meets: (lane) => this.meetsThere(lane),
     });
     others.forEach((other, index) => {
       goOn(other, pulls[index]!, seconds);
       if (other.lane.id === 'on') this.joins(other);
-      else if (other.change === undefined) other.signal = 'straight';
+      else if (other.change === undefined) other.signal = signalToTurnOff(other);
       other.gone = this.isOutOfSight(other);
     });
     return outcome;
   }
 
   /** Whether nobody sees somebody any more, or not yet. The road has two ends, and there everybody is out of it. */
-  private isOutOfSight({ s }: RoadDriver): boolean {
+  private isOutOfSight({ s, way }: RoadDriver): boolean {
     const far = s - this.car.driver.s;
-    return far < -sight.behind || far > sight.ahead || s < 3 || s > this.road.line.length - 3;
+    return far < -sight.behind || far > sight.ahead || s < 3 || s > way.length - 3;
   }
 
-  private pullOf(other: RoadDriver): number {
+  private pullOf(other: RoadDriver, stops: Stops): number {
     const { habit, speed, lane, change } = other;
     const { driver } = this.car;
-    let pull = this.staysBeside(other) ?? freely(habit, speed, other.wants);
+    const wants = Math.min(other.wants, this.road.pace?.along(other.s) ?? Infinity);
+    let pull = this.staysBeside(other) ?? freely(habit, speed, wants);
+    if (hasLeft(other)) return toTurnOff(other);
     for (const each of change === undefined ? [lane] : [lane, change.from]) {
       const ahead = this.nearest(each, other, 'ahead');
       if (ahead === undefined) continue;
@@ -114,7 +166,88 @@ export class RoadTraffic {
       const needs = speed ** 2 / (2 * Math.max(lane.to - beforeTheEnd - noseOf(other), 0.4));
       if (needs > 1.6) pull = Math.min(pull, -1.15 * needs);
     }
-    return Math.min(pull, this.letsIn(other));
+    for (const stop of [...stops.along, ...this.waitsToTurn(other)]) {
+      pull = Math.min(pull, stopsAt(other, stop - noseOf(other)));
+    }
+    return Math.min(pull, this.letsIn(other), toTurnOff(other));
+  }
+
+  /** Where somebody stops who turns left while others come towards them (3 kap. 26 §). */
+  private waitsToTurn({ turnsOff, s, size }: RoadDriver): readonly number[] {
+    if (turnsOff?.side !== 'left' || s > turnsOff.from + 0.5) return [];
+    const { from } = turnsOff;
+    const comes = this.towards.some((one) => {
+      const left = noseOfTowards(one) - from;
+      return left > -6 && left < one.speed * turnsBefore + 8;
+    });
+    return comes ? [from + size.front] : [];
+  }
+
+  /**
+   * The pull of somebody who comes towards the learner. On a motorway there is
+   * a rail between them. On a country road they brake for a car that is in
+   * their lane, so that nobody is hit (SYS-185).
+   */
+  private pullTowards(other: RoadDriver, stops: Stops): number {
+    const { road, towards } = this;
+    if (road.pace === undefined || other.gone) return 0;
+    const { habit, speed, s } = other;
+    const nose = noseOfTowards(other);
+    let pull = freely(habit, speed, Math.min(other.wants, road.pace.towards(s)));
+    const next = towards.filter((one) => one !== other && one.s < s).at(-1);
+    if (next !== undefined) {
+      const gap = nose - next.s - next.size.rear;
+      pull = Math.min(pull, behind(habit, other, gap, next.speed, next.pull));
+    }
+    for (const stop of stops.towards) pull = Math.min(pull, stopsAt(other, nose - stop));
+    const { driver } = this.car;
+    const gap = nose - noseOf(driver);
+    if (gap < -driver.size.front || !this.isInTheirWay()) return pull;
+    if (gap > (speed + driver.speed) * headOn.sees) return pull;
+    // Both can stop before they meet.
+    const theirs = driver.speed ** 2 / (2 * headOn.pull);
+    const needs = speed ** 2 / (2 * Math.max(gap - theirs - headOn.room, 0.5));
+    this.brakesForYou.set(other, needs);
+    return Math.min(pull, needs > 1.8 ? -needs * 1.2 : -0.9);
+  }
+
+  /** Whether the learner's car is where those drive who come towards it. */
+  isInTheirWay(): boolean {
+    const { driver } = this.car;
+    const left = this.road.kind === 'countryRoad' ? laneAt(this.road, 'left', driver.s) : undefined;
+    return left !== undefined && isInWay(driver, left);
+  }
+
+  /** The next one who comes towards the learner. */
+  nextTowards(): RoadDriver | undefined {
+    const { driver } = this.car;
+    return this.towards.find((one) => !hasPassed(one, driver));
+  }
+
+  /** Whom the learner drives past when it comes over to the left: the next one ahead, when that one is slow. */
+  toPass(): RoadDriver | undefined {
+    const { driver, limit } = this.car;
+    const own = laneAt(this.road, 'right', driver.s);
+    const ahead = own === undefined ? undefined : this.nearest(own, driver, 'ahead');
+    if (ahead === undefined || hasLeft(ahead) || gapTo(driver, ahead) > slow.near) return undefined;
+    return ahead.speed < limit - slow.by ? ahead : undefined;
+  }
+
+  /** How it goes to drive past now, with the next one who comes towards. It is undefined when nobody comes. */
+  meetsNow(): Meets | undefined {
+    const { driver, limit } = this.car;
+    const next = this.nextTowards();
+    return next === undefined
+      ? undefined
+      : meets(driver, next, takesToPass(driver, this.toPass(), limit));
+  }
+
+  /** Who comes towards when the learner is about to come over to their lane, and whether it is enough to let them drive by first. */
+  private meetsThere(lane: Lane): { who: RoadDriver; waits: boolean } | undefined {
+    if (lane.id !== 'left' || this.towards.length === 0) return undefined;
+    const met = this.meetsNow();
+    if (met === undefined || met.spare >= spares.least) return undefined;
+    return { who: met.who, waits: met.beside < spares.soon };
   }
 
   /** The pull of somebody who stays beside the learner for a while, or undefined for everyone else. */
@@ -230,6 +363,33 @@ export class RoadTraffic {
     return most;
   }
 
+  /**
+   * How hard the learner has to brake on a country road for what lies ahead, in
+   * m/s²: for somebody, for a railway or a deer, and for a stretch where one has
+   * to be slower.
+   */
+  private needsBrake(places: Stops['learner']): number | undefined {
+    const { road, car } = this;
+    const { pace } = road;
+    if (pace === undefined) return undefined;
+    const { driver } = car;
+    const { speed, lane, s } = driver;
+    const ahead = this.nearest(lane, driver, 'ahead');
+    let needs =
+      ahead === undefined
+        ? 0
+        : needToBrake(speed, gapTo(driver, ahead), tailSpeedOf(ahead), ahead.pull);
+    for (const { at, speed: there } of places) {
+      const room = Math.max(at - 0.6 - noseOf(driver), 0.4);
+      needs = Math.max(needs, (speed ** 2 - there ** 2) / (2 * room));
+    }
+    for (let far = looksFor.each; far < looksFor.ahead; far += looksFor.each) {
+      const there = pace.there(s + far);
+      needs = Math.max(needs, (speed ** 2 - there ** 2) / (2 * far));
+    }
+    return needs;
+  }
+
   /** Who could not brake in time if the learner came over to a lane now, or for whom the learner could not. */
   private endangers(lane: Lane): RoadDriver | undefined {
     const { driver } = this.car;
@@ -243,6 +403,13 @@ export class RoadTraffic {
     const gap = tailOf(before) - noseOf(driver);
     return needToBrake(driver.speed, gap, before.speed) > danger ? before : undefined;
   }
+}
+
+/** The pull of somebody who stops before a place so many metres ahead of their nose. Whoever is too near, or over it, drives on. */
+function stopsAt(who: RoadDriver, metres: number): number {
+  if (metres < -0.6) return Infinity;
+  if (needToBrake(who.speed, metres + 2, 0) > stopsFor && who.speed > 1.5) return Infinity;
+  return behind(who.habit, who, metres + 1.2, 0);
 }
 
 /** Somebody who stays beside the learner for a while, where the mirrors do not show them. */

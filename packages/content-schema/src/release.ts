@@ -32,10 +32,10 @@ import { formatSourceReference } from './sources.ts';
  * are easily confused, and the description and the moment of each road sign
  * category (WP-154), format 7 the traffic situations (WP-102), format 8 the
  * places of the simulator with their exercises (WP-127), format 9 the
- * roundabouts and the drives (WP-103), and format 10 the drives on a motorway
- * (WP-189).
+ * roundabouts and the drives (WP-103), format 10 the drives on a motorway
+ * (WP-189), and format 11 the drives on a country road (WP-190).
  */
-export const releaseFormat = 10;
+export const releaseFormat = 11;
 
 /** An item version in a release, with the time from which it is published (SWR-CMS-028). */
 export type Released<Item> = Item & { publishedAt: string };

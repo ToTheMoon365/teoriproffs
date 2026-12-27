@@ -34,7 +34,7 @@ const lookOf = (material: string): Look => own[material] ?? looks[material]!;
 const dark = new THREE.MeshDepthMaterial();
 
 /** Something that throws a shadow, at each place that it has. */
-function thing(pile: Pile, places = 1): THREE.InstancedMesh {
+export function thing(pile: Pile, places = 1): THREE.InstancedMesh {
   const mesh = throwsShadow(solidMesh(pile.shape(), places));
   mesh.customDepthMaterial = dark;
   // Its places change with every picture.

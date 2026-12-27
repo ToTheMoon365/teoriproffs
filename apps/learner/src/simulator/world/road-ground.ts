@@ -58,7 +58,9 @@ vec4 gmap(vec2 p) { float d = -min(vSpot.z, vSpot.w); vec4 w = vec4(worn(vLanes.
 float inside(float off, float half_, float point) { return clamp((min(off + 0.5 * point, half_) - max(off - 0.5 * point, -half_)) / point, 0.0, 1.0); }
 float upTo(float s, vec2 piece) { return floor(s / piece.y) * piece.x + min(mod(s, piece.y), piece.x); }
 vec2 pieceOf(float kind) { return kind < 0.5 ? vec2(1.0) : kind < 1.5 ? vec2(3.0, 12.0) : kind < 2.5 ? vec2(9.0, 12.0) : vec2(1.0, 3.0); }
-float line(vec2 its, vec2 point) { float kind = floor(its.y); vec2 piece = pieceOf(kind); float along = (upTo(vSpot.x + 0.5 * point.x, piece) - upTo(vSpot.x - 0.5 * point.x, piece)) / point.x; return inside(vSpot.y - its.x, its.y - kind, point.y) * along; }
+// A line across a lane is there from edge to edge of that lane: 4 is the lane of the learner, and 5 that of the others.
+float across(vec2 its, float kind, vec2 point) { return inside(vSpot.x - its.x, its.y - kind, point.x) * inside(vSpot.y - (kind < 4.5 ? -0.1 : 3.75), 1.725, point.y); }
+float line(vec2 its, vec2 point) { float kind = floor(its.y); if (kind > 3.5) return across(its, kind, point); vec2 piece = pieceOf(kind); float along = (upTo(vSpot.x + 0.5 * point.x, piece) - upTo(vSpot.x - 0.5 * point.x, piece)) / point.x; return inside(vSpot.y - its.x, its.y - kind, point.y) * along; }
 float painted(vec2 p) { vec2 point = max(fwidth(vSpot.xy), vec2(0.001));
 float sum = line(vLineA.xy, point) + line(vLineA.zw, point) + line(vLineB.xy, point) + line(vLineB.zw, point) + line(vLineC.xy, point) + line(vLineC.zw, point);
 float in_ = min(vSpot.y - vChevron.x, vChevron.y - vSpot.y); if (vChevron.z != 0.0 && in_ > 0.0) { float s = vSpot.x - vChevron.z * in_, wide = 0.566, off = mod(s - vChevron.w + 1.2, 2.4) - 1.2; sum += inside(off, 0.5 * wide, max(fwidth(s), 0.001)) * smoothstep(0.0, 0.04, in_); }
@@ -84,7 +86,7 @@ float ploughed() { return 0.0; }`,
 };
 
 /** A part of a mesh, whose places are counted from `from`. */
-class Part {
+export class Part {
   readonly from: readonly [x: number, y: number];
   readonly places: number[] = [];
   readonly corners: number[] = [];
@@ -94,10 +96,20 @@ class Part {
     this.from = from;
   }
 
+  /** The part of a road that has a place so far along it. Every part begins where the noise of the ground does. */
+  static along({ line }: LongRoad, s: number): Part {
+    const { x, y } = line.at((Math.floor(s / pieceLong) + 0.5) * pieceLong);
+    return new Part([Math.round(x / fits) * fits, Math.round(y / fits) * fits]);
+  }
+
+  get empty(): boolean {
+    return this.places.length === 0;
+  }
+
   /** Adds four points: right and left at the start, and right and left at the end. */
-  quad(points: readonly (readonly [x: number, y: number])[]): void {
+  quad(points: readonly (readonly [x: number, y: number, z?: number])[]): void {
     const first = this.places.length / 3;
-    for (const [x, y] of points) this.places.push(x - this.from[0], y - this.from[1], 0);
+    for (const [x, y, z = 0] of points) this.places.push(x - this.from[0], y - this.from[1], z);
     this.corners.push(first, first + 3, first + 1, first, first + 2, first + 3);
   }
 
@@ -131,14 +143,26 @@ class Part {
 interface Painted {
   readonly from: number;
   readonly to: number;
+  /** How far to the left it is, or how far along the road when it goes across it. */
   readonly middle: Along;
   readonly code: number;
+  readonly across?: true;
 }
 
-/** The lines that go along the road, as functions of how far along it one is. */
+/** The numbers that the shader knows a line across a lane by: the one of the learner, and the other one. */
+const across = { own: 4, other: 5 };
+/** How far to each side of such a line there are points of the mesh, in metres. */
+const aroundLine = 0.5;
+
+/** The lines that go along the road, as functions of how far along it one is, and those where one stops. */
 function linesOf(stripes: readonly Stripe[]): Painted[] {
-  return stripes.flatMap(({ points, wide, pieces }) => {
-    const [[from], [to]] = [points[0]!, points.at(-1)!];
+  return stripes.flatMap(({ points, wide, pieces }): Painted[] => {
+    const [[from, right], [to]] = [points[0]!, points.at(-1)!];
+    if (points.length === 2 && to === from) {
+      const kind = right < 0 ? across.own : across.other;
+      const reach = { from: from - aroundLine, to: from + aroundLine, across: true } as const;
+      return [{ ...reach, middle: () => from, code: kind + wide / 2 }];
+    }
     if (points.length < 2 || to <= from) return [];
     const step = (to - from) / (points.length - 1);
     const middle: Along = (s) => {
@@ -187,7 +211,9 @@ function layStrip(
   const middle = (from + to) / 2;
   const isOn = (along: Along): boolean =>
     along(middle) > strip.right(middle) - 0.3 && along(middle) < strip.left(middle) + 0.3;
-  const own = lines.filter((one) => has(one, middle) && isOn(one.middle)).slice(0, mostStripes);
+  const own = lines
+    .filter((one) => has(one, middle) && (one.across === true || isOn(one.middle)))
+    .slice(0, mostStripes);
   const driven = lanes.filter((one) => has(one, middle) && isOn(one.middle)).slice(0, mostLanes);
   const striped = chevrons.find((one) => has(one, middle) && isOn(one.right));
   const rows = [from, to].map((s) => {
@@ -289,8 +315,13 @@ function layLand(
 }
 
 /** Where the rows of points are: every few metres, and wherever something on the road begins or ends. */
-function rowsOf({ road, lines, lanes, chevrons }: Plan, stretches: readonly (readonly Strip[])[]) {
+function rowsOf(
+  { road, lines, lanes, chevrons }: Plan,
+  stretches: readonly (readonly Strip[])[],
+  own: readonly number[] = [],
+): number[] {
   const all = [
+    ...own,
     ...Array.from({ length: Math.floor(road.line.length / between) + 1 }, (_, i) => i * between),
     ...stretches.flatMap(([strip]) => [strip!.from, strip!.to]),
     ...[...lines, ...lanes, ...chevrons].flatMap(({ from, to }) => [from, to]),
@@ -334,8 +365,29 @@ function chevronsOf({ stripes }: LongRoad): Chevrons[] {
   });
 }
 
+/** Land that has more on it than grass and a forest: how its points know what they are, and how it is laid between two rows. */
+export interface OwnLand {
+  readonly reads: GroundReads;
+  readonly lay: (
+    part: Part,
+    strips: readonly Strip[],
+    rows: readonly [from: number, to: number],
+  ) => void;
+  /** Where it needs rows of points of its own, in metres along the road. */
+  readonly rows: readonly number[];
+}
+
+/** The asphalt of a road, whose points know where they are on it. */
+export const asphaltOfRoad = (): THREE.Material => groundOf(reads, false);
+/** What each point of the asphalt of a side road knows, where nothing is painted. */
+export const unpainted = {
+  line: [nowhere, 0, nowhere, 0],
+  chevron: [0, 0, 0, 0],
+  noLane: nowhere,
+} as const;
+
 /** Lays the ground of a road, piece after piece: the asphalt, and the land beside it. */
-export async function layRoad(road: LongRoad): Promise<THREE.Mesh[][]> {
+export async function layRoad(road: LongRoad, own?: OwnLand): Promise<THREE.Mesh[][]> {
   const plan: Plan = {
     road,
     lines: linesOf(road.stripes),
@@ -343,21 +395,22 @@ export async function layRoad(road: LongRoad): Promise<THREE.Mesh[][]> {
     chevrons: chevronsOf(road),
   };
   const stretches = stretchesOf(road);
-  const rows = rowsOf(plan, stretches);
+  const rows = rowsOf(plan, stretches, own?.rows);
   const pieces: { asphalt: Part; land: Part }[] = [];
   for (const [index, to] of rows.slice(1).entries()) {
     const from = rows[index]!;
     const middle = (from + to) / 2;
     const strips = stretches.find(([strip]) => has(strip!, middle))!;
-    const number = Math.floor(middle / pieceLong);
-    const { x, y } = road.line.at((number + 0.5) * pieceLong);
-    const origin = [x, y].map((at) => Math.round(at / fits) * fits) as [number, number];
-    const piece = (pieces[number] ??= { asphalt: new Part(origin), land: new Part(origin) });
+    const piece = (pieces[Math.floor(middle / pieceLong)] ??= {
+      asphalt: Part.along(road, middle),
+      land: Part.along(road, middle),
+    });
     for (const strip of strips) layStrip(piece.asphalt, plan, strip, [from, to]);
-    layLand(piece.land, plan, strips, [from, to]);
+    if (own === undefined) layLand(piece.land, plan, strips, [from, to]);
+    else own.lay(piece.land, strips, [from, to]);
     await rest();
   }
-  const [asphalt, land] = [groundOf(reads, false), groundOf(landReads, true)];
+  const [asphalt, land] = [asphaltOfRoad(), groundOf(own?.reads ?? landReads, true)];
   return pieces.map((piece) => [
     piece.asphalt.mesh(asphalt, 0, 3),
     piece.land.mesh(land, -0.01, 2),

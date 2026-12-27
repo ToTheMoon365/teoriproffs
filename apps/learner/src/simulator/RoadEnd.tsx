@@ -15,7 +15,7 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import type { SituationFacts } from './situationFacts';
 
 /** The most places to come that the page names. */
-const mostToCome = 3;
+const mostToCome = 2;
 
 /** The clouds from the back to the front: how wide each is, how far down and to the right of the middle it begins, in dp, and how much it moves. */
 const clouds = [

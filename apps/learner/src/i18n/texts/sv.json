@@ -1556,13 +1556,15 @@
       "taxi": "Taxin",
       "bus": "Bussen",
       "truck": "Lastbilen",
-      "bike": "Cyklisten"
+      "bike": "Cyklisten",
+      "tractor": "Traktorn"
     },
     "inside": {
       "taxi": "taxin",
       "bus": "bussen",
       "truck": "lastbilen",
-      "bike": "cyklisten"
+      "bike": "cyklisten",
+      "tractor": "traktorn"
     },
     "signs": {
       "B1": "Väjningsplikt",
@@ -2140,7 +2142,10 @@
         "exit": "Avfart",
         "speed": "Fart",
         "lane": "Körfält",
-        "distance": "Avstånd"
+        "distance": "Avstånd",
+        "passing": "Omkörning",
+        "rails": "Järnväg",
+        "animal": "Djur"
       },
       "saw": {
         "yielding": {
@@ -2179,6 +2184,11 @@
           "passLorries": "Kör om båda lastbilarna",
           "changeLeft": "Byt till vänster körfält",
           "stayInLane": "Fortsätt i höger körfält",
+          "followRoad": "Följ vägen",
+          "intoVillage": "Kör in i samhället",
+          "overRails": "Kör över järnvägen",
+          "passTractor": "Kör om traktorn när det är fritt",
+          "passCyclist": "Kör om cyklisten när det är fritt",
           "gas": "Gasa upp i motorvägens fart",
           "pickGap": "Välj en lucka och anpassa farten",
           "signalLeft": "Blinka vänster",
@@ -2193,15 +2203,47 @@
           "makeRoom": "Släpp gasen och ge plats för {{who}}",
           "laneEnds": "Fältet tar snart slut",
           "missedMotorwayExit": "Du missade avfarten, kör till nästa",
+          "slowForBend": "Skarp kurva, bromsa före den",
+          "slowForVillage": "Från skylten gäller {{limit}}, sakta in",
+          "longerGap": "Någon ligger nära bakom, håll längre avstånd framåt",
+          "waitForMeeting": "Vänta, {{who}} kommer emot",
+          "freeToPass": "Nu är det fritt, blinka vänster",
+          "wholeLine": "Heldragen linje, här kör man inte om",
+          "stopForLights": "Rött ljus, stanna vid linjen",
+          "lookForTrain": "Sakta in och titta efter tåg",
+          "stopForTrain": "Ett tåg kommer, stanna vid linjen",
+          "rollToLine": "Rulla fram till linjen",
+          "waitForLights": "Vänta tills det röda ljuset slocknar",
+          "waitForTrain": "Vänta tills tåget har kört förbi",
+          "waitForRoom": "Vänta här tills det finns plats efter spåret",
+          "freeToGo": "Nu är det fritt, kör",
+          "brakeForDeer": "Ett rådjur, bromsa",
+          "moreDeer": "Vänta, det kommer ofta fler",
           "goodGap": "Bra, där hade du plats",
           "goodBack": "Bra, tillbaka till höger",
           "goodRoom": "Bra, du gav plats",
+          "goodDistance": "Bra, du höll avstånd",
+          "goodBend": "Bra, rätt fart genom kurvan",
+          "goodSign": "Bra, rätt fart vid skylten",
+          "goodStop": "Bra, du stannade i tid",
+          "goodLook": "Bra, nu hinner du se åt båda hållen",
+          "goodBrake": "Bra, du var beredd på fler",
           "passOn": "Kör förbi, ligg inte kvar bredvid",
           "tooSlow": "För långsamt, gasa på",
           "tooClose": "Håll avstånd till {{who}}",
           "cutInClose": "För nära framför {{who}}",
           "noReason": "Kör vidare, bromsa inte här",
-          "heldBack": "Jag höll emot, {{who}} är för nära"
+          "heldBack": "Jag höll emot, {{who}} är för nära",
+          "heldForMeeting": "Jag höll emot, du möter {{who}}",
+          "tightMeeting": "För nära, {{who}} fick bromsa",
+          "tookYouBack": "Jag styrde tillbaka, {{who}} kom emot",
+          "brakesHard": "Bromsa mjukare, tänk på dem bakom",
+          "brakesInBend": "Bromsa före kurvan, inte i den",
+          "tooFastInBend": "För fort i kurvan",
+          "tooFastToStop": "För fort, du hinner inte stanna",
+          "tooFastForDeer": "För fort, det kan komma fler",
+          "stillRed": "Vänta, det är fortfarande rött",
+          "noRoomThere": "Vänta, det finns ingen plats efter spåret"
         },
         "decides": {
           "on": "Du är på påfarten, och det är fritt bredvid dig.",
@@ -2216,7 +2258,17 @@
           "fastBehind": "En bil kommer fort bakifrån i vänster körfält.",
           "blindSpot": "En bil ligger snett bakom dig i vänster körfält.",
           "letIn": "Någon kommer på påfarten bredvid dig.",
-          "letInFull": "Någon kommer på påfarten, och vänster körfält är fullt."
+          "letInFull": "Någon kommer på påfarten, och vänster körfält är fullt.",
+          "ahead": "Bilen före dig blinkar höger och saktar in.",
+          "closeBehind": "En bil ligger nära bakom dig, och en annan kör före dig.",
+          "bend": "Snart kommer en skarp kurva.",
+          "tractor": "En långsam traktor kör före dig, och bilar kommer emot.",
+          "cyclist": "En cyklist kör före dig, och bilar kommer emot.",
+          "village": "Snart börjar ett samhälle, och där gäller {{limit}}.",
+          "barriers": "Det börjar blinka rött vid järnvägen.",
+          "queueAtRails": "Det är kö precis efter spåret.",
+          "openRails": "Snart korsar du en järnväg utan bommar.",
+          "deer": "Ett rådjur springer över vägen."
         },
         "choices": {
           "withSpeed": "Du gasar upp i motorvägens fart",
@@ -2240,7 +2292,28 @@
           "brakeForThem": "Du bromsar hårt så att bilen kommer förbi",
           "makeRoom": "Du släpper gasen och ger plats",
           "holdSpeed": "Du håller farten",
-          "brakeHard": "Du bromsar hårt"
+          "brakeHard": "Du bromsar hårt",
+          "easeOffNow": "Du släpper gasen direkt",
+          "longerGap": "Du håller längre avstånd framåt",
+          "closeUp": "Du kör upp nära bilen före dig",
+          "slowBeforeBend": "Du saktar in före kurvan",
+          "brakeInBend": "Du bromsar i kurvan",
+          "slowBeforeSign": "Du saktar in före skylten",
+          "slowAfterSign": "Du saktar in efter skylten",
+          "brakeAtSign": "Du bromsar hårt vid skylten",
+          "passWhenFree": "Du väntar tills det är fritt och kör om",
+          "passNow": "Du kör om direkt",
+          "closeUpFirst": "Du kör upp nära innan du kör om",
+          "stopAtLine": "Du stannar vid linjen",
+          "hurryOver": "Du skyndar dig över",
+          "goWhileRising": "Du kör när bommarna börjar gå upp",
+          "waitBeforeRails": "Du väntar före spåret",
+          "followOver": "Du kör efter kön över spåret",
+          "goWhenItMoves": "Du kör så fort kön rör sig",
+          "slowAndLook": "Du saktar in och tittar åt båda hållen",
+          "slowLate": "Du bromsar när du är nära spåret",
+          "brakeAndWait": "Du bromsar och är beredd på fler",
+          "brakeAndGo": "Du bromsar och kör vidare direkt"
         },
         "saw": {
           "speed": {
@@ -2248,7 +2321,12 @@
             "slow": "Du körde ut för långsamt. Gasa upp farten först.",
             "inExit": "Du bromsade först i avfarten.",
             "early": "Du bromsade på motorvägen. Vänta till avfarten.",
-            "sign": "Du körde fortare än skylten visar i avfarten."
+            "sign": "Du körde fortare än skylten visar i avfarten.",
+            "beforeBend": "Du saktade in före kurvan.",
+            "bend": "Du körde för fort i kurvan. Sakta in före den.",
+            "inBend": "Du bromsade i kurvan. Bromsa klart före den.",
+            "atSign": "Du hade rätt fart redan vid skylten.",
+            "pastSign": "Du körde för fort förbi skylten. Farten gäller från den."
           },
           "lane": {
             "room": "Du bytte körfält där det fanns plats.",
@@ -2263,7 +2341,8 @@
           "distance": {
             "kept": "Du höll avstånd till de andra.",
             "close": "Du kom för nära {{inside}}.",
-            "braked": "Du kom för nära {{inside}}, så jag bromsade."
+            "braked": "Du kom för nära {{inside}}, så jag bromsade.",
+            "longer": "Du höll längre avstånd framåt när någon låg nära bakom."
           },
           "signals": {
             "inTime": "Du blinkade i god tid.",
@@ -2276,13 +2355,39 @@
             "noRoom": "{{who}} fick ingen plats. Släpp gasen lite.",
             "slowed": "Du saktade in utan anledning.",
             "lingered": "Du körde om långsamt. Gasa på förbi.",
-            "stood": "Du stod still på motorvägen."
+            "stood": "Du stod still på motorvägen.",
+            "stoodFree": "Du stod still fast det var fritt.",
+            "soft": "Du bromsade mjukt och i god tid.",
+            "hard": "Du bromsade hårt. Börja tidigare och bromsa mjukt."
           },
           "exit": {
             "asked": "Du tog rätt avfart.",
             "late": "Du bytte till avfarten sent. Byt där den börjar.",
             "missed": "Du missade avfarten. Då kör man till nästa.",
             "other": "Du körde av motorvägen. Det är fel väg, men inget trafikfel."
+          },
+          "passing": {
+            "free": "Du körde om när det var fritt.",
+            "waited": "Du väntade bakom i stället för att chansa.",
+            "tight": "{{who}} kom emot och fick bromsa för dig.",
+            "held": "{{who}} kom emot, så jag höll emot.",
+            "saved": "{{who}} kom emot, så jag tog över.",
+            "stayed": "Det var fritt länge. Då kan du köra om."
+          },
+          "rails": {
+            "waited": "Du stannade och väntade tills det var fritt.",
+            "slowed": "Du saktade in så att du hann se åt båda hållen.",
+            "room": "Du väntade tills det fanns plats efter spåret.",
+            "fast": "Du körde för fort för att hinna stanna för ett tåg.",
+            "braked": "Du bromsade inte före spåret, så jag bromsade.",
+            "early": "Du körde innan det var fritt över spåret.",
+            "noRoom": "Du ville köra över fast det inte fanns plats efter spåret."
+          },
+          "animal": {
+            "waited": "Du bromsade och var beredd på fler.",
+            "fast": "Du höll farten fast det kunde komma fler.",
+            "early": "Du gasade för tidigt. Det kommer ofta fler.",
+            "braked": "Du bromsade inte för rådjuret, så jag bromsade."
           }
         }
       },

@@ -5,16 +5,18 @@
 import type { Point } from '../geometry.ts';
 
 import type { Line } from './line.ts';
+import { offSideRoad } from './side-road.ts';
 
 /** Something that changes along the road, such as how far to the left an edge is. */
 export type Along = (s: number) => number;
 
 /**
  * The lanes that a road can have: those that the learner drives in, the slip
- * roads on to a motorway and off it with the lanes beside it, and those of the
- * others who come towards the learner.
+ * roads on to a motorway and off it with the lanes beside it, the edge of a
+ * country road where slow ones keep, and the lanes of the others who come
+ * towards the learner. On a country road the left one is also theirs.
  */
-export type LaneId = 'right' | 'left' | 'on' | 'off' | 'towards' | 'towardsLeft';
+export type LaneId = 'right' | 'left' | 'on' | 'off' | 'edge' | 'towards' | 'towardsLeft';
 
 export interface Lane {
   readonly id: LaneId;
@@ -29,12 +31,21 @@ export interface Lane {
   readonly beside: Readonly<Partial<Record<'left' | 'right', Passage>>>;
 }
 
+/** From where to where along the road something is. */
+export type Stretch = readonly [from: number, to: number];
+
 /** Where one can come from one lane to another. */
-interface Passage {
+export interface Passage {
   readonly to: LaneId;
   readonly from: number;
   readonly until: number;
+  /** The stretches between them in which the line is whole, so that nobody may drive over it. */
+  readonly whole?: readonly Stretch[];
 }
+
+/** The stretch with a whole line that a place lies in, if any. */
+export const wholeAt = ({ whole = [] }: Passage, s: number): Stretch | undefined =>
+  whole.find(([from, to]) => s >= from && s <= to);
 
 /** A stretch of asphalt between two edges. */
 export interface Asphalt {
@@ -71,6 +82,29 @@ export interface Rail {
   readonly middle: Along;
 }
 
+/** Where a railway crosses the road, by the middle of its rails, whether it has lights and barriers, and from which side of the road its train comes. */
+export interface Railway {
+  readonly at: number;
+  readonly barriers: boolean;
+  readonly train: 'left' | 'right';
+}
+
+/** What a driver has read and still has to think of, from one place along the road to another: the signs of one post, by their codes and the numbers on them. */
+export interface Notice {
+  readonly from: number;
+  readonly to: number;
+  readonly signs: readonly Pick<RoadPost, 'code' | 'says'>[];
+}
+
+/** A road that comes to this one from a side, and ends there. It begins at the edge of the asphalt, with round corners (side-road.ts). */
+export interface SideRoad {
+  readonly at: number;
+  readonly side: 'left' | 'right';
+  /** Half its width, and how far out from the road it goes, in metres. */
+  readonly half: number;
+  readonly long: number;
+}
+
 export interface Road {
   readonly kind: 'motorway' | 'countryRoad';
   readonly line: Line;
@@ -81,7 +115,25 @@ export interface Road {
   readonly posts: readonly RoadPost[];
   /** The highest speed that is allowed in a lane at a place, in km/h. */
   readonly limit: (lane: LaneId, s: number) => number;
+  /** The speed that others have at a place where a limit or a bend slows them down, in m/s, by which way they drive. */
+  readonly pace?: {
+    readonly along: Along;
+    readonly towards: Along;
+    /** What the limits and the bends allow right there, however fast one comes. */
+    readonly there: Along;
+  };
+  readonly railways?: readonly Railway[];
+  readonly sideRoads?: readonly SideRoad[];
+  /** What its signs warn of, in the order of the road. */
+  readonly notices?: readonly Notice[];
 }
+
+/** What a driver has to think of at a place. A sign takes the place of the one before it. */
+export const noticeAt = ({ notices = [] }: Pick<Road, 'notices'>, s: number): Notice | undefined =>
+  notices.reduce<Notice | undefined>(
+    (last, notice) => (s >= notice.from && s <= notice.to ? notice : last),
+    undefined,
+  );
 
 /** How wide a lane is, in metres. */
 export const laneWide = 3.65;
@@ -93,11 +145,19 @@ export function laneAt(road: Road, id: LaneId, s: number): Lane | undefined {
 }
 
 /** How far a place is from the edge of the asphalt, in metres and below zero on it. */
-export function offRoad({ asphalt }: Pick<Road, 'asphalt'>, s: number, d: number): number {
+export function offRoad(
+  { asphalt, sideRoads = [] }: Pick<Road, 'asphalt' | 'sideRoads'>,
+  s: number,
+  d: number,
+): number {
   let least = Infinity;
   for (const { from, to, right, left } of asphalt) {
     if (s < from || s > to) continue;
     least = Math.min(least, Math.max(right(s) - d, d - left(s)));
+    for (const one of sideRoads) {
+      const out = one.side === 'right' ? right(s) - d : d - left(s);
+      if (out > 0) least = Math.min(least, offSideRoad(one, s - one.at, out));
+    }
   }
   return least;
 }

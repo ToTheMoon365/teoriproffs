@@ -1,6 +1,6 @@
 # @teoriproffs/simulator
 
-The engine of the traffic simulator (ADR-013). It works out a scene from its description: the crossing, the roundabout or the motorway, the ways through it, who drives first, and how everyone drives. In a roundabout and on the motorway the learner can drive too, with a teacher beside. The engine draws nothing, so the content build and the tests run the same code as the phone.
+The engine of the traffic simulator (ADR-013). It works out a scene from its description: the crossing, the roundabout, the motorway or the country road, the ways through it, who drives first, and how everyone drives. In a roundabout and on the two roads the learner can drive too, with a teacher beside. The engine draws nothing, so the content build and the tests run the same code as the phone.
 
 The code runs on Hermes, in the web view that draws the scene and on Node.js, so it uses only the built-ins of ES2022 and no Node.js or browser APIs. Its `tsconfig.json` enforces this.
 
@@ -89,14 +89,32 @@ Everyone on a long road has a place `s` metres along its line and `d` metres to 
 |---|---|
 | `line.ts`, `road.ts` | The line that a road follows, and what a road is made of: lanes, asphalt, paint, rails and signs |
 | `motorway.ts` | The motorway, 3200 metres long. Each event has its own stretch of it, so the picture of it is built once. |
-| `events.ts`, `cast.ts` | What happens, where the drive begins, and who else is there |
+| `events.ts`, `casting.ts`, `motorway/cast.ts` | What happens, where the drive begins, and who else is there |
 | `driver.ts`, `traffic.ts` | How anybody keeps a distance and changes lanes, and how the others mind the learner |
 | `car.ts` | The learner's car: the pedals and the arrows |
-| `teacher.ts` | What the teacher sees and says, and what it remarks on afterwards |
-| `stand-in.ts`, `choices.ts` | Who drives in the learner's place, and the choices of the list |
+| `teacher.ts`, `motorway/teacher.ts` | What the teacher sees and says on every road, and on a motorway, and what it remarks on afterwards |
+| `stand-in.ts`, `motorway/stand-in.ts`, `choices.ts` | Who drives in the learner's place, and the choices of the list |
 | `film.ts` | The drive of an introduction, from its first step to its last |
 
 Nobody is ever hit, whatever the learner does (SWR-APP-445). The teacher keeps the car in its lane when somebody could not brake in time, and brakes when the learner comes too near somebody or the end of a lane.
+
+## The learner drives on a country road
+
+`RoadDrive` takes the events of the country road too, and `longRoadOf(event)` says which road an event is on. `ahead` and `closeBehind` are about the distance, `bend` and `village` about the speed, `tractor` and `cyclist` about the way past somebody, `barriers`, `queueAtRails` and `openRails` about a railway, and `deer` about animals.
+
+One drives past somebody in the lane of those who come towards the car. They have a lane of their own there, `towards`, and count their `s` from the other end of the road. `shotAt(seconds)` also has `rails`, with the lights, the barriers and the train, and `animals`, with where each deer is. `notices` of the road are the signs that warn, with from where to where each of them holds.
+
+| File in `road/` | Has |
+|---|---|
+| `country-road.ts`, `side-road.ts` | The country road, 3300 metres long, with its bends, its railways and its village, and the round corners of its side roads |
+| `country/cast.ts`, `turning-off.ts` | Who comes in each event, and the way of whoever turns off |
+| `passing.ts` | For how long one is in the lane of the others to get past somebody, and who comes by then |
+| `level-crossing.ts`, `deer.ts` | A railway with its lights, its barriers and its train, and the deer that run over the road |
+| `country/teacher.ts` | What the teacher looks for on every stretch of the road: the lane of the others, and a brake that is harder than it has to be |
+| `country/following.ts`, `slowing.ts`, `overtaking.ts`, `rails.ts`, `animals.ts` | A teacher for each kind of place there, which knows what one has to do |
+| `country/stand-in.ts` | Who drives in the learner's place there |
+
+No animal runs before a car that could not stop for it, and the teacher brakes when the learner does not. It stops the car before a railway that is closed, or that has no room behind it, and takes the car back before it meets somebody in their lane (SWR-APP-492 to SWR-APP-494).
 
 ## How one does it
 
@@ -115,6 +133,6 @@ A test sees to it that the teacher has no remark on it (SWR-APP-468).
 
 `crossingOf(place)` gives the crossing, and `roundaboutOf(place)` the roundabout: how far a point is from the edge of the asphalt, the paint, the wear of the wheels, the pavement, the ways through it and where the signs stand. The picture and the rules use the same numbers, so what the learner sees is what the rules look at. `edgesOf(place)` gives the lines where the asphalt ends, for the kerbs and for the drawing that shows while the scene is built. In a roundabout they have the land on their left too, so the lines round the islands close.
 
-`motorway()` gives the motorway in the same way: its lanes, its asphalt and its paint by `s` and `d`, and where its rails and its signs stand.
+`motorway()` and `countryRoad()` give the two roads in the same way: the lanes, the asphalt and the paint by `s` and `d`, and where the rails and the signs stand.
 
 To draw a crossing or a roundabout, take it as a `Ground`: `road`, `paint`, `worn` and `pavement`, which needs the point too, because a roundabout has islands. Then `posts` has the signs of a roundabout, and `island`, `inner`, `outer` and `crossing` say where its rings and its crossings are.

@@ -140,6 +140,8 @@ export interface GroundReads {
   readonly fragment: string;
   /** What the points of its mesh say of themselves: declared, and handed on. */
   readonly vertex?: { readonly declares: string; readonly hands: string };
+  /** How its two colours of grass are declared, when they are not the same everywhere. */
+  readonly grass?: string;
 }
 /** The ground of a place in a town, which reads its maps. */
 const fromMaps = ({ field, paint }: GroundMaps): GroundReads => ({
@@ -182,7 +184,7 @@ export function groundOf(reads: GroundReads, land: boolean): THREE.Material {
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\n${COMMON}\n${reads.fragment}\nuniform vec3 grassA, grassB; float gRough; vec3 gNorm; float gMetal;`,
+        `#include <common>\n${COMMON}\n${reads.fragment}\n${reads.grass ?? 'uniform vec3 grassA, grassB;'} float gRough; vec3 gNorm; float gMetal;`,
       )
       .replace(
         '#include <color_fragment>',

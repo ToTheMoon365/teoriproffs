@@ -1,25 +1,40 @@
 // Which second of a drive its picture shows. In a roundabout it is the learner
-// at the line. A motorway is the same road each time, so its picture has to
-// show what happens there: the learner between two lanes, beside a lorry, or
-// with somebody who comes from behind.
+// at the line. A motorway or a country road is the same one each time, so its
+// picture has to show what happens there: the learner between two lanes, beside
+// a lorry, before a railway, or with somebody who comes from behind.
 import {
   Drive,
   exit,
   RoadDrive,
+  sharpBend,
+  village,
+  type AnimalNow,
   type LaneId,
-  type MotorwayEvent,
   type RoadDriver,
+  type RoadEvent,
 } from '@teoriproffs/simulator';
 
 import type { Situation } from '../world/world.ts';
 
 interface Happens {
   /** Whether it is what the picture shows. `you` is the learner, and `who` are those whom it is about. */
-  readonly now: (you: RoadDriver, who: readonly RoadDriver[]) => boolean;
+  readonly now: (
+    you: RoadDriver,
+    who: readonly RoadDriver[],
+    animals: readonly AnimalNow[],
+  ) => boolean;
   /** How far ahead of the learner the picture has its middle, in metres, or below zero when somebody behind belongs to it. */
   readonly ahead?: number;
   /** The lane that the learner goes over to there, or follows away from the motorway. */
   readonly to?: LaneId;
+  /** How far ahead of the learner the first animal, or the first of `who`, is in the picture, in metres. In the drive they are farther away than a picture is wide. */
+  readonly nearer?: number;
+}
+
+/** What a picture shows, and when in the drive it is. */
+interface Shows extends Omit<Happens, 'now' | 'nearer'> {
+  readonly at: number;
+  readonly nearer?: { readonly metres: number; readonly who?: string | undefined };
 }
 
 /** Whether somebody has just come over the line between two lanes. */
@@ -28,10 +43,12 @@ const isOver = ({ change, lane, s, d }: RoadDriver): boolean =>
 /** How far ahead of the learner somebody is, in metres. */
 const ahead = (you: RoadDriver, who: RoadDriver | undefined): number =>
   who === undefined ? Infinity : who.s - you.s;
+/** Whether the learner has stopped. */
+const stands = ({ speed }: RoadDriver): boolean => speed < 0.2;
 /** Whether the lane of a slip road runs beside the motorway where somebody is. */
 const isAlong = ({ lane, d }: RoadDriver): boolean => lane.id === 'on' && d > -4.4;
 
-const happens: Readonly<Record<MotorwayEvent, Happens>> = {
+const happens: Readonly<Record<RoadEvent, Happens>> = {
   on: { now: isOver, to: 'right' },
   onInRow: { now: isAlong, ahead: -3, to: 'right' },
   onByLorry: { now: isAlong, to: 'right' },
@@ -46,12 +63,22 @@ const happens: Readonly<Record<MotorwayEvent, Happens>> = {
   blindSpot: { now: (_, [who]) => who !== undefined, to: 'left' },
   letIn: { now: (_, [who]) => who !== undefined && isAlong(who), ahead: 8 },
   letInFull: { now: (_, [who]) => who?.signal === 'left', ahead: 5 },
+  // The turn signal of the one ahead is on.
+  ahead: { now: (you, [turns]) => ahead(you, turns) < 40, ahead: 7, nearer: 14 },
+  closeBehind: { now: (you, [behind]) => ahead(you, behind) > -14, ahead: -5 },
+  bend: { now: ({ s }) => s > sharpBend.from + 36, ahead: 5 },
+  tractor: { now: (you, [slow]) => ahead(you, slow) < 10, ahead: 5 },
+  cyclist: { now: (you, [slow]) => ahead(you, slow) < 9, ahead: 4 },
+  village: { now: ({ s }) => s > village.from - 9, ahead: 5 },
+  barriers: { now: stands, ahead: 5 },
+  queueAtRails: { now: stands, ahead: 5 },
+  openRails: { now: ({ speed }) => speed < 4, ahead: 6 },
+  // One of them is on the road, and another one still waits beside it.
+  deer: { now: (_you, _who, animals) => animals.some(({ d }) => d < 0), ahead: 8, nearer: 14 },
 };
 
 /** The second of a drive by the rules that its picture shows, and what it shows of a road. */
-export function pictured({ task, seed }: NonNullable<Situation['drive']>): {
-  readonly at: number;
-} & Omit<Happens, 'now'> {
+export function pictured({ task, seed }: NonNullable<Situation['drive']>): Shows {
   if (!('event' in task)) {
     const drive = new Drive(task, { seed, help: 2 });
     drive.letDrive({});
@@ -59,12 +86,17 @@ export function pictured({ task, seed }: NonNullable<Situation['drive']>): {
     return { at: drive.seconds };
   }
   const drive = new RoadDrive(task.event, { seed, help: 2 });
-  const { now, ...shows } = happens[task.event];
+  const { now, nearer, ...shows } = happens[task.event];
   const { about } = drive;
   const [you] = drive.movers;
   if (you === undefined) throw new Error('Nobody drives here.');
   drive.letDrive({});
-  while (drive.ended === undefined && !(drive.decides && now(you, about))) drive.step(1 / 60);
+  const comes = (): boolean => drive.decides && now(you, about, drive.now().animals ?? []);
+  while (drive.ended === undefined && !comes()) drive.step(1 / 60);
   if (drive.ended !== undefined) throw new Error(`The picture of ${task.event} never comes.`);
-  return { at: drive.seconds, ...shows };
+  return {
+    at: drive.seconds,
+    ...shows,
+    ...(nearer !== undefined && { nearer: { metres: nearer, who: about[0]?.id } }),
+  };
 }

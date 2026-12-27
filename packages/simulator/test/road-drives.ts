@@ -1,16 +1,20 @@
-// Drives on the motorway for the tests, by the stand-in or by a learner's hands.
+// Drives on the long roads for the tests, by the stand-in or by a learner's hands.
 import {
   poseOf,
+  railways,
   RoadDrive,
   roadChoicesIn,
+  train,
+  type AnimalNow,
   type Help,
-  type MotorwayEvent,
   type RoadChoice,
   type RoadDriver,
+  type RoadEvent,
   type RoadJudged,
   type RoadLine,
   type RoadManner,
 } from '../src/index.ts';
+import { random } from '../src/random.ts';
 import { must } from './must.ts';
 
 /** What the learner does with the pedals and the arrows. */
@@ -50,7 +54,7 @@ export function finish(
 
 /** Somebody drives by the rules, or from where one has to decide something in another manner. */
 export function takeRoad(
-  event: MotorwayEvent,
+  event: RoadEvent,
   { seed, help = 1, manner = {} }: { seed: number; help?: Help; manner?: RoadManner },
   look?: (drive: RoadDrive) => void,
 ): OnRoad {
@@ -67,7 +71,7 @@ export function takeRoad(
 
 /** The learner drives with their own hands. */
 export function handle(
-  event: MotorwayEvent,
+  event: RoadEvent,
   { seed, help = 1, acts }: { seed: number; help?: Help; acts: Acts },
   look?: (drive: RoadDrive) => void,
 ): OnRoad {
@@ -93,7 +97,7 @@ export function does(drive: RoadDrive, act: Act): void {
 }
 
 /** The manner behind a choice from the list. */
-export const mannerOf = (event: MotorwayEvent, choice: RoadChoice): RoadManner =>
+export const mannerOf = (event: RoadEvent, choice: RoadChoice): RoadManner =>
   must(roadChoicesIn(event).find((one) => one.choice === choice)).manner;
 
 /** What the teacher remarks on, as texts: the subject, why and how bad it is. */
@@ -134,15 +138,70 @@ function isApart(one: readonly Corner[], other: readonly Corner[]): boolean {
   });
 }
 
+const touch = (one: readonly Corner[], other: readonly Corner[]): boolean =>
+  !isApart(one, other) && !isApart(other, one);
+
 /** Two who touch in a drive now, or undefined when nobody does. */
 export function whoTouch({ movers }: RoadDrive): string | undefined {
-  const along = movers.filter(({ lane }) => lane.towards !== true);
-  for (const [index, one] of along.entries()) {
-    for (const other of along.slice(index + 1)) {
-      if (Math.abs(one.s - other.s) > 14) continue;
-      const [corners, others] = [cornersOf(one), cornersOf(other)];
-      if (!isApart(corners, others) && !isApart(others, corners)) return `${one.id}, ${other.id}`;
+  // Round a corner one drives farther than one comes away from the road.
+  const near = 24;
+  // Nobody sees who is gone.
+  const there = movers.filter(({ gone }) => !gone);
+  for (const [index, one] of there.entries()) {
+    for (const other of there.slice(index + 1)) {
+      if (Math.abs(one.s - other.s) > near) continue;
+      if (touch(cornersOf(one), cornersOf(other))) return `${one.id}, ${other.id}`;
     }
   }
   return undefined;
+}
+
+/** How much of a road an animal takes up that runs over it, in metres. */
+const beast = { long: 0.9, half: 0.3 };
+
+function cornersOfAnimal({ road }: RoadDrive, { s, d }: AnimalNow): Corner[] {
+  const { line } = road;
+  const [to, beside] = [beast.long, beast.half];
+  return [
+    [beside, to],
+    [beside, -to],
+    [-beside, -to],
+    [-beside, to],
+  ].map(([along = 0, aside = 0]): Corner => {
+    const { x, y } = line.at(s + along, d + aside);
+    return [x, y];
+  });
+}
+
+/** Whoever a train or an animal hits in a drive now, or undefined when nobody is hit. */
+export function whoIsHit(drive: RoadDrive): string | undefined {
+  const { rails, animals = [] } = drive.shotAt(drive.seconds);
+  const { barriers, open } = railways;
+  const { at } = drive.event === 'openRails' ? open : barriers;
+  const { train: nose } = rails ?? {};
+  const isThere = nose !== undefined && nose > -6 && nose - train.long < 8;
+  for (const one of drive.movers) {
+    const { id, s, size, lane, gone } = one;
+    if (gone) continue;
+    const [ahead, back] = lane.towards === true ? [size.rear, size.front] : [size.front, size.rear];
+    if (isThere && s + ahead > at - 1.7 && s - back < at + 1.7) return `${id} by the train`;
+    const near = animals.filter((animal) => Math.abs(animal.s - s) < 14);
+    if (near.some((animal) => touch(cornersOfAnimal(drive, animal), cornersOf(one)))) {
+      return `${id} by a deer`;
+    }
+  }
+  return undefined;
+}
+
+/** What a learner does who presses and taps without a thought: something new every now and then. */
+export function wild(seed: number): Acts {
+  const chance = random(seed * 31 + 7);
+  const brakes = seed % 2 === 0 ? 0.3 : 0.15;
+  const acts: (readonly [number, Act])[] = [];
+  for (let at = 0; at < 90; at += 0.2 + chance() * 3.5) {
+    const what = chance();
+    acts.push([at, what < 0.6 ? 'gas' : what < 1 - brakes ? 'roll' : 'brake']);
+    if (chance() < 0.45) acts.push([at, chance() < 0.55 ? 'left' : 'right']);
+  }
+  return acts;
 }

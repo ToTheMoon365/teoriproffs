@@ -16,8 +16,9 @@ import {
 import { Document, isMap, isScalar, visit } from 'yaml';
 
 import {
-  exerciseId,
+  countryScenes,
   crossingScenes,
+  exerciseId,
   motorwayScenes,
   roundaboutScenes,
   speedSign,
@@ -47,7 +48,7 @@ export const shape = {
   /** Each moment teaches 5 knowledge points, so the 3 moments of a test area hold its 15. */
   momentsPerArea: 3,
   /** The exercises of each place of the simulator, in order. The fourth place is still to come. */
-  exercisesPerPlace: [4, 1, 1, 0, 1],
+  exercisesPerPlace: [4, 1, 1, 0, 1, 1],
 } as const;
 
 /** Files in content/ that the generator does not write, because they are binary. */
@@ -149,6 +150,7 @@ function situations(): Input<'situation'>[] {
     ...crossingScenes.map((scene, index) => ({ name: String(index + 1), scene })),
     ...roundaboutScenes.map((scene, index) => ({ name: `ring-${String(index + 1)}`, scene })),
     ...motorwayScenes.map((scene, index) => ({ name: `road-${String(index + 1)}`, scene })),
+    ...countryScenes.map((scene, index) => ({ name: `country-${String(index + 1)}`, scene })),
   ];
   return named.map(({ name, scene }, index) => ({
     kind: 'situation',

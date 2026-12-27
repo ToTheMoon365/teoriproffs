@@ -1,6 +1,6 @@
 // Someone who drives on a road, and how anybody keeps a distance and comes from
 // one lane to another. It draws nothing.
-import { clamp, gliding, mix } from '../geometry.ts';
+import { clamp, gliding, mix, smooth } from '../geometry.ts';
 import type { Moment } from '../playback.ts';
 import type { Colour, RoadUserKind, Turn } from '../scene.ts';
 import { sizes, type Figure, type Size } from '../traffic.ts';
@@ -8,6 +8,7 @@ import type { Track } from '../way.ts';
 
 import type { Line } from './line.ts';
 import type { Lane } from './road.ts';
+import { corner, type TurnsOff } from './turning-off.ts';
 
 /** How fast one gets away and how hard one likes to brake, in m/s², and how far behind others one stays, in seconds. */
 export interface Habit {
@@ -24,6 +25,12 @@ const habits: Readonly<Record<RoadUserKind, Habit>> = {
   bike: { pull: 0.5, brake: 1.5, behind: 1 },
 };
 
+/** What somebody is who has the habits of its kind, but looks like something of its own: a tractor is a heavy one. */
+export type Form = 'tractor';
+const forms: Readonly<Record<Form, Size>> = {
+  tractor: { front: 2, rear: 1.95, half: 1.2, axles: [1.35, -1.1] },
+};
+
 /** On the way from one lane to another. */
 export interface Change {
   readonly from: Lane;
@@ -37,7 +44,10 @@ export interface Change {
 export interface RoadDriver extends Figure {
   readonly size: Size;
   readonly colour: Colour | undefined;
+  readonly form: Form | undefined;
   readonly habit: Habit;
+  /** The side road by which it leaves this one, when it does. */
+  readonly turnsOff: TurnsOff | undefined;
   /** The lane that it drives in, or that it is on its way to. */
   lane: Lane;
   change: Change | undefined;
@@ -66,13 +76,19 @@ export interface Begins {
   readonly wants?: number | undefined;
   /** How far behind others it stays, in seconds, when that is not what most do. */
   readonly keeps?: number | undefined;
+  readonly form?: Form | undefined;
+  readonly turnsOff?: TurnsOff | undefined;
 }
+
+/** How much somebody takes up. */
+export const sizeOf = (kind: RoadUserKind, form?: Form): Size =>
+  form === undefined ? sizes[kind] : forms[form];
 
 /** Someone in the middle of a lane. */
 export function driverIn(
   { line, back }: { line: Line; back: Track },
   lane: Lane,
-  { id, kind, colour, s, speed, wants = speed, keeps }: Begins,
+  { id, kind, colour, s, speed, wants = speed, keeps, form, turnsOff }: Begins,
 ): RoadDriver {
   const towards = lane.towards === true;
   const habit = habits[kind];
@@ -80,9 +96,11 @@ export function driverIn(
     id,
     kind,
     colour,
-    size: sizes[kind],
+    form,
+    size: sizeOf(kind, form),
     habit: keeps === undefined ? habit : { ...habit, behind: keeps },
-    way: towards ? back : line,
+    turnsOff,
+    way: turnsOff?.way ?? (towards ? back : line),
     lane,
     change: undefined,
     s,
@@ -109,14 +127,31 @@ export function momentOf({ at, d, slant, speed, pull, signal, gone, lane }: Road
 
 /** Where the front and the back of somebody who drives the learner's way are, in metres along the line. */
 export const noseOf = ({ s, size }: RoadDriver): number => s + size.front;
-export const tailOf = ({ s, size }: RoadDriver): number => s - size.rear;
+export const tailOf = ({ s, size, turnsOff }: RoadDriver): number =>
+  turnsOff === undefined || s <= turnsOff.from ? s - size.rear : turnsOff.tail(s);
+
+/** How fast the tail of somebody goes along the road, in m/s. Round a corner it is slower than they are. */
+export const tailSpeedOf = ({ s, speed, turnsOff }: RoadDriver): number =>
+  turnsOff === undefined || s <= turnsOff.from
+    ? speed
+    : speed * (turnsOff.tail(s + 0.5) - turnsOff.tail(s - 0.5));
 
 /** How far it is from the nose of one to the tail of another ahead of it, in metres. */
 export const gapTo = (one: RoadDriver, ahead: RoadDriver): number => tailOf(ahead) - noseOf(one);
 
+/** Whether somebody has turned off to a side road, so that nobody has it ahead any more. */
+export const hasLeft = ({ turnsOff, s }: RoadDriver): boolean =>
+  turnsOff !== undefined && s > turnsOff.out;
+
+/** Whether two lanes are the same one, for those who drive in the middle of it and at its edge. */
+export const isSameLane = (one: Lane, other: Lane): boolean =>
+  one === other || (isRight(one) && isRight(other) && one.id !== other.id);
+const isRight = ({ id }: Lane): boolean => id === 'edge' || id === 'right';
+
 /** Whether somebody is where one drives who keeps to the middle of a lane, or is coming there. */
 export function isInWay(driver: RoadDriver, lane: Lane, half = sizes.car.half): boolean {
-  if (driver.lane === lane) return true;
+  if (hasLeft(driver)) return false;
+  if (isSameLane(driver.lane, lane)) return true;
   const { size, d, s, slant } = driver;
   // Whoever drives aslant takes up more of the road.
   const wide = size.half + Math.abs(slant) * size.front;
@@ -163,6 +198,25 @@ export function behind(
   return Math.max(model, -(needs * 1.25 + (gap < 5 ? 2 : 0.9)));
 }
 
+/** So far before it turns off somebody shows it, and is in the middle of its way there, in metres. */
+const turns = { shows: 105, middle: 25 };
+
+/** The pull of somebody who is about to turn off, or does it: slow enough for the corner, and no harder than it takes. */
+export function toTurnOff({ turnsOff, s, speed }: RoadDriver): number {
+  if (turnsOff === undefined) return Infinity;
+  const left = turnsOff.from - s;
+  if (left <= 0) return (corner.speed - speed) * 1.2;
+  const needs = (speed ** 2 - corner.speed ** 2) / (2 * Math.max(left, 0.4));
+  // It begins to slow down when that takes as much as one likes to brake.
+  return needs > 1.7 ? -needs * 1.05 : Infinity;
+}
+
+/** The turn signal of somebody who turns off. */
+export const signalToTurnOff = ({ turnsOff, s }: RoadDriver): Turn =>
+  turnsOff !== undefined && s > turnsOff.from - turns.shows && s < turnsOff.out + 6
+    ? turnsOff.side
+    : 'straight';
+
 /** Lets time pass for someone who pulls so much, in seconds. */
 export function goOn(driver: RoadDriver, pull: number, seconds: number): void {
   const before = driver.speed;
@@ -175,20 +229,23 @@ export function goOn(driver: RoadDriver, pull: number, seconds: number): void {
 }
 
 /** How long it takes to come over to the lane beside, in seconds. Whoever drives slowly needs the same metres. */
-const takes = (speed: number): number => Math.max(3.6, 28 / Math.max(speed, 0.2));
+export const takesToComeOver = (speed: number): number => Math.max(3.6, 28 / Math.max(speed, 0.2));
 
 /** Moves someone aside who is on the way to another lane, and keeps everyone else in the middle of theirs. */
 function aside(driver: RoadDriver, seconds: number): void {
-  const { change, lane, s, speed } = driver;
+  const { change, lane, s, speed, turnsOff } = driver;
   if (change === undefined) {
     driver.d = lane.middle(s);
     driver.slant = slopeOf(lane, s);
+    if (turnsOff === undefined) return;
+    // Whoever turns off comes to the middle of its way first, and stays there.
+    driver.d *= 1 - smooth(turnsOff.from - turns.middle, turnsOff.from, s);
     return;
   }
-  change.part = Math.min(1, change.part + seconds / takes(speed));
+  change.part = Math.min(1, change.part + seconds / takesToComeOver(speed));
   driver.d = placeIn(change, s, change.part);
   // So much of the way over goes by for each metre along the line.
-  const each = 1 / (takes(speed) * Math.max(speed, 0.5));
+  const each = 1 / (takesToComeOver(speed) * Math.max(speed, 0.5));
   driver.slant =
     placeIn(change, s + 0.5, change.part + each / 2) -
     placeIn(change, s - 0.5, change.part - each / 2);
@@ -210,6 +267,6 @@ export function comeOver(driver: RoadDriver, to: Lane): void {
 export function asideAhead({ change, lane, s, speed }: RoadDriver, metres: number): number {
   const there = s + metres;
   if (change === undefined) return lane.middle(there);
-  const each = 1 / (takes(speed) * Math.max(speed, 0.5));
+  const each = 1 / (takesToComeOver(speed) * Math.max(speed, 0.5));
   return placeIn(change, there, Math.min(1, change.part + metres * each));
 }

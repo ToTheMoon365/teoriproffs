@@ -1,6 +1,6 @@
 // The forest along a road. Its trees are a few that stand at many places, and
 // behind them is the edge of a deeper forest as a picture.
-import { offRoad, type LongRoad, type Strip } from '@teoriproffs/simulator';
+import { offRoad, type LongRoad, type Point, type Strip } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { Greenery, horizon, type TreeKind } from './green';
@@ -49,9 +49,9 @@ async function shapeOf(kind: TreeKind, seed: number): Promise<TreeShape> {
 }
 
 /** The leaves of a tree as one sees them from far away: some of its cards, and larger ones. */
-function simplified(
+export function simplified(
   shape: THREE.BufferGeometry,
-  { keeps, grows }: (typeof simple)[keyof typeof simple],
+  { keeps, grows }: { readonly keeps: number; readonly grows: number },
 ): THREE.BufferGeometry {
   const kept: number[] = [];
   for (let card = 0; card < shape.getAttribute('position').count / 4; card += 1) {
@@ -112,8 +112,30 @@ function fieldsOf(strips: readonly Strip[], s: number): (readonly [from: number,
   ];
 }
 
+/** A tree at a place: its kind, how far along the road it stands and how far to the left of its line, and how large it is. */
+interface Tree {
+  readonly kind: TreeKind;
+  readonly s: number;
+  readonly d: number;
+  readonly size: number;
+}
+
+/** Where the forest of a road grows, when it does not stand beside all of it. */
+export interface Woods {
+  /** Whether one of the trees along the road stands there. `lot` is a number of its own from 0 to 1. */
+  readonly grows: (s: number, d: number, lot: number) => boolean;
+  /** The trees that stand elsewhere. */
+  readonly trees: readonly Tree[];
+  /** The edges of the deeper forest, each as points along the road and to the left of its line. */
+  readonly edges: readonly (readonly Point[])[];
+}
+
 /** Where a road has its trees, for each piece of it: the number of the tree, and how it stands there. */
-function plantAlong(road: LongRoad, stretches: readonly (readonly Strip[])[]): THREE.Matrix4[][][] {
+function plantAlong(
+  road: LongRoad,
+  stretches: readonly (readonly Strip[])[],
+  woods?: Woods,
+): THREE.Matrix4[][][] {
   const chance = random(17);
   const count = Math.ceil(road.line.length / pieceLong);
   const turned = new THREE.Quaternion();
@@ -121,6 +143,16 @@ function plantAlong(road: LongRoad, stretches: readonly (readonly Strip[])[]): T
   return Array.from({ length: count }, (_, piece) => {
     const all: THREE.Matrix4[][] = trees.map(() => []);
     const taken: (readonly [x: number, y: number])[] = [];
+    const plant = (kind: number, [x, y]: Point, size: number): void => {
+      turned.setFromAxisAngle(up, chance() * 6.283);
+      all[kind]!.push(
+        new THREE.Matrix4().compose(
+          new THREE.Vector3(x, y, -0.1),
+          turned,
+          new THREE.Vector3(size, size, size),
+        ),
+      );
+    };
     for (let index = 0; index < tries; index += 1) {
       const s = (piece + chance()) * pieceLong;
       const strips = stretches.find(([strip]) => s >= strip!.from && s <= strip!.to);
@@ -131,6 +163,7 @@ function plantAlong(road: LongRoad, stretches: readonly (readonly Strip[])[]): T
       const off = offRoad(road, s, d);
       // The edge of the forest is thick, and one sees fewer of the trees behind it.
       if (off < nearest || off > deepest || (off > 19 && chance() < 0.45)) continue;
+      if (woods?.grows(s, d, chance()) === false) continue;
       const { x, y } = road.line.at(s, d);
       if (taken.some(([x1, y1]) => Math.hypot(x - x1, y - y1) < apart)) continue;
       taken.push([x, y]);
@@ -139,18 +172,61 @@ function plantAlong(road: LongRoad, stretches: readonly (readonly Strip[])[]): T
         0,
         trees.findIndex(([, , each]) => (share -= each) < 0),
       );
-      const size = 0.82 + chance() * 0.42;
-      turned.setFromAxisAngle(up, chance() * 6.283);
-      all[kind]!.push(
-        new THREE.Matrix4().compose(
-          new THREE.Vector3(x, y, -0.1),
-          turned,
-          new THREE.Vector3(size, size, size),
-        ),
-      );
+      plant(kind, [x, y], 0.82 + chance() * 0.42);
+    }
+    for (const { kind, s, d, size } of woods?.trees ?? []) {
+      if (Math.floor(s / pieceLong) !== piece) continue;
+      const { x, y } = road.line.at(s, d);
+      const alike = trees.flatMap(([each], index) => (each === kind ? [index] : []));
+      plant(alike[Math.floor(chance() * alike.length)]!, [x, y], size);
     }
     return all;
   });
+}
+
+/** The edges of the deeper forest where a road says itself where they are, piece after piece. */
+function ownWalls(
+  { line }: LongRoad,
+  edges: readonly (readonly Point[])[],
+  material: THREE.Material,
+): THREE.Mesh[] {
+  const { high, round } = wall;
+  type Lists = readonly [places: number[], spots: number[], corners: number[]];
+  const all = Array.from({ length: Math.ceil(line.length / pieceLong) }, (): Lists => [[], [], []]);
+  for (const edge of edges) {
+    let along = 0;
+    edge.slice(1).forEach(([s1, d1], index) => {
+      const [s0, d0] = edge[index]!;
+      const [from, to] = [line.at(s0, d0), line.at(s1, d1)];
+      const [places, spots, corners] = all[Math.floor((s0 + s1) / 2 / pieceLong)] ?? all.at(-1)!;
+      const first = places.length / 3;
+      const next = along + Math.hypot(to.x - from.x, to.y - from.y);
+      for (const [{ x, y }, part] of [
+        [from, along / round],
+        [to, next / round],
+      ] as const) {
+        places.push(x, y, -0.4, x, y, high - 0.4);
+        spots.push(part, 0, part, 1);
+      }
+      corners.push(first, first + 2, first + 1, first + 1, first + 2, first + 3);
+      along = next;
+    });
+  }
+  return all.map((lists) => wallOf(lists, material));
+}
+
+/** A wall of the picture of the forest, from its points, where they are in the picture, and its corners. */
+function wallOf(
+  [places, spots, corners]: readonly [places: number[], spots: number[], corners: number[]],
+  material: THREE.Material,
+): THREE.Mesh {
+  const shape = new THREE.BufferGeometry();
+  shape.setAttribute('position', new THREE.Float32BufferAttribute(places, 3));
+  const up = Array.from({ length: places.length / 3 }, () => [0, 0, 1]).flat();
+  shape.setAttribute('normal', new THREE.Float32BufferAttribute(up, 3));
+  shape.setAttribute('uv', new THREE.Float32BufferAttribute(spots, 2));
+  shape.setIndex(corners);
+  return new THREE.Mesh(shape, material);
 }
 
 /** The edge of the deeper forest along one side of the road, piece after piece. */
@@ -192,13 +268,7 @@ function walls(
       const at = 2 * (index - piece * step);
       if (index < last) corners.push(at, at + 2, at + 1, at + 1, at + 2, at + 3);
     }
-    const shape = new THREE.BufferGeometry();
-    shape.setAttribute('position', new THREE.Float32BufferAttribute(places, 3));
-    const up = Array.from({ length: places.length / 3 }, () => [0, 0, 1]).flat();
-    shape.setAttribute('normal', new THREE.Float32BufferAttribute(up, 3));
-    shape.setAttribute('uv', new THREE.Float32BufferAttribute(spots, 2));
-    shape.setIndex(corners);
-    return new THREE.Mesh(shape, material);
+    return wallOf([places, spots, corners], material);
   });
 }
 
@@ -212,10 +282,11 @@ function many({ geometry, material }: THREE.Mesh, places: readonly THREE.Matrix4
   return all;
 }
 
-/** The forest on both sides of a road, piece after piece. */
+/** The forest on both sides of a road, piece after piece, or where its woods say. */
 export async function forestAlong(
   road: LongRoad,
   stretches: readonly (readonly Strip[])[],
+  woods?: Woods,
 ): Promise<Omit<Piece, 'at'>[]> {
   const shapes: (TreeShape & { readonly simple: THREE.Mesh })[] = [];
   for (const [kind, seed] of trees) {
@@ -227,20 +298,23 @@ export async function forestAlong(
   }
   const material = horizon().material as THREE.Material;
   material.side = THREE.DoubleSide;
-  const [left, right] = (['left', 'right'] as const).map((side) =>
-    walls(road, stretches, side, material),
-  );
+  const [deeper, own] =
+    woods === undefined
+      ? [(['left', 'right'] as const).map((side) => walls(road, stretches, side, material)), []]
+      : [[], ownWalls(road, woods.edges, material)];
   const pieces: Omit<Piece, 'at'>[] = [];
-  for (const [index, planted] of plantAlong(road, stretches).entries()) {
+  for (const [index, planted] of plantAlong(road, stretches, woods).entries()) {
     const of = (part: (shape: (typeof shapes)[number]) => THREE.Mesh | undefined): THREE.Mesh[] =>
       planted.flatMap((places, kind) => {
         const mesh = part(shapes[kind]!);
         return mesh === undefined || places.length === 0 ? [] : [many(mesh, places)];
       });
     pieces.push({
-      all: [left![index]!, right![index]!, ...of(({ wood }) => wood)],
+      all: [...deeper.map((one) => one[index]!), ...of(({ wood }) => wood)],
       near: of(({ leaves }) => leaves),
       far: of(({ simple: leaves }) => leaves),
+      // From above one would see that a picture is flat, and such a road has trees behind it.
+      low: own.slice(index, index + 1),
     });
     await rest();
   }

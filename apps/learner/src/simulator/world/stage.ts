@@ -8,7 +8,7 @@ import {
   isRoundabout,
   learner,
   mix,
-  motorway,
+  roadAt,
   roundaboutOf,
   type AnyPlace,
   type Light,
@@ -33,7 +33,8 @@ import { Labels, anchorOf, type Bar, type LabelWords } from './labels';
 import type { Lamp } from './lamps';
 import { LeafPainting } from './leaves';
 import { Daylight } from './light';
-import { LongRoadPlace } from './long-road';
+import { countrySurroundings } from './country/surroundings';
+import { LongRoadPlace, type Beside } from './long-road';
 import { LowerEdge } from './lower-edge';
 import { Melt, screenLayer } from './melt';
 import { loadModels } from './models';
@@ -50,6 +51,7 @@ import { shared } from './shared';
 import { setSeams } from './solid';
 import { Sound } from './sound';
 import { pictures } from './surfaces';
+import { UpperEdge } from './upper-edge';
 import { Windscreen } from './windscreen';
 
 /**
@@ -128,6 +130,8 @@ interface Built {
   readonly look?: (eye: THREE.Vector3, haze: number) => void;
   /** Gives the graphics chip all of it, also what is out of sight, some of it for each time that `draw` is called. */
   readonly upload?: (draw: () => void) => Promise<void>;
+  /** Shows what moves beside a road at a time, and gives whether its shadows are others than before. */
+  readonly show?: (beside: Beside, clock: number) => boolean;
 }
 
 /** A finger on the scene: where it began, how far the head was turned then, and how fast it turns it now, in a second. */
@@ -150,6 +154,7 @@ interface Parts {
   readonly cockpit: Cockpit;
   readonly labels: Labels;
   readonly lowerEdge: LowerEdge;
+  readonly upperEdge: UpperEdge;
   readonly pace: Pace;
   readonly events: StageEvents;
   /** Comes when the phone has translated the shaders of a picture from above. */
@@ -165,6 +170,7 @@ export class Stage {
   private readonly cockpit: Cockpit;
   private readonly labels: Labels;
   private readonly lowerEdge: LowerEdge;
+  private readonly upperEdge: UpperEdge;
   private readonly pace: Pace;
   private readonly events: StageEvents;
   private readonly translated: Promise<unknown>;
@@ -187,6 +193,7 @@ export class Stage {
     crossing?: CrossingPlace;
     roundabout?: RingPlace;
     motorway?: LongRoadPlace;
+    countryRoad?: LongRoadPlace;
   } = {};
   /** What happens in the place. */
   private act: Act | null = null;
@@ -223,6 +230,7 @@ export class Stage {
     this.cockpit.object.add(this.rearMirror.object);
     this.labels = parts.labels;
     this.lowerEdge = parts.lowerEdge;
+    this.upperEdge = parts.upperEdge;
     this.pace = parts.pace;
     this.events = parts.events;
     this.translated = parts.translated;
@@ -270,6 +278,7 @@ export class Stage {
       cockpit,
       labels: new Labels(labels),
       lowerEdge: new LowerEdge(labels),
+      upperEdge: new UpperEdge(labels),
       pace,
       events,
       translated,
@@ -424,7 +433,11 @@ export class Stage {
     const { places, scene, daylight } = this;
     daylight.sees(isLongRoad(place) ? 'road' : 'place');
     if (isLongRoad(place)) {
-      const built = (places.motorway ??= await LongRoadPlace.build(motorway()));
+      const road = roadAt(place);
+      const built =
+        place.kind === 'motorway'
+          ? (places.motorway ??= await LongRoadPlace.build(road))
+          : (places.countryRoad ??= await LongRoadPlace.build(road, countrySurroundings));
       scene.add(built.object);
       return built;
     }
@@ -461,7 +474,7 @@ export class Stage {
     const { renderer, scene, camera, cockpit, actors } = this;
     const { place } = this.props!.scene;
     await rest(0);
-    if (isLongRoad(place)) cockpit.drivesAlong(motorway());
+    if (isLongRoad(place)) cockpit.drivesAlong(roadAt(place));
     else if (isRoundabout(place)) cockpit.place('roundabout', roundaboutOf(place));
     else cockpit.place('crossing', crossingOf(place));
     await rest();
@@ -563,7 +576,8 @@ export class Stage {
     glass.object.visible = inside && falls;
     if (glass.object.visible) glass.move(this.clock);
     if (inside) this.showCabin(you);
-    if (drives) renderer.shadowMap.needsUpdate = true;
+    const passes = this.place!.show?.(act.beside ?? {}, this.clock) === true;
+    if (drives || passes) renderer.shadowMap.needsUpdate = true;
     this.moves = drives || this.drag !== null || this.camera.travels || this.cameraMoved();
     daylight.follow(camera.lens, camera.middle);
     this.place!.look?.(camera.lens.position, daylight.haze);
@@ -591,11 +605,9 @@ export class Stage {
       right: act.right,
     });
     this.floor += (props.floor - this.floor) * softly;
-    this.lowerEdge.show(act.speed, act.comes ?? [], {
-      camera: camera.lens,
-      size: this.size,
-      up: this.floor,
-    });
+    const place = { camera: camera.lens, size: this.size, up: this.floor };
+    this.lowerEdge.show(act.speed, act.comes ?? [], place);
+    this.upperEdge.show(act.farAhead ?? [], { ...place, bar: props.bar });
   }
 
   /** The screens and the wheel, seen from the seat. */

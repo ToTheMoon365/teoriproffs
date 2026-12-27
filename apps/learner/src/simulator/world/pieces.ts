@@ -8,6 +8,8 @@ export const pieceLong = 100;
 const beside = 90;
 /** From how far away the trees of a piece are simple, in metres. */
 const simple = 150;
+/** Whoever is higher up than this sees the road from above, in metres. */
+const above = 14;
 
 /** What a road has in one of its pieces. */
 export interface Piece {
@@ -17,17 +19,32 @@ export interface Piece {
   readonly all: readonly THREE.Object3D[];
   readonly near: readonly THREE.Object3D[];
   readonly far: readonly THREE.Object3D[];
+  /** What is only drawn from the road, and what only from above it. */
+  readonly low?: readonly THREE.Object3D[];
+  readonly high?: readonly THREE.Object3D[];
 }
+
+/** Everything that a piece has. */
+export const partsOf = ({ all, near, far, low = [], high = [] }: Piece): THREE.Object3D[] => [
+  ...all,
+  ...near,
+  ...far,
+  ...low,
+  ...high,
+];
 
 /** Lets a picture have what one sees from a place, when the haze hides everything that is so far away. */
 export function showFrom(pieces: readonly Piece[], eye: THREE.Vector3, haze: number): void {
   const reach = Math.hypot(pieceLong / 2, beside);
-  for (const { at, all, near, far } of pieces) {
+  const isAbove = eye.z > above;
+  for (const { at, all, near, far, low = [], high = [] } of pieces) {
     const away = at.distanceTo(eye);
     const seen = away - reach < haze;
     const isNear = away < simple;
     for (const part of all) part.visible = seen;
     for (const part of near) part.visible = seen && isNear;
     for (const part of far) part.visible = seen && !isNear;
+    for (const part of low) part.visible = seen && !isAbove;
+    for (const part of high) part.visible = seen && isAbove;
   }
 }

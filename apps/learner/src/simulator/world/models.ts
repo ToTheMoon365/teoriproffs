@@ -13,6 +13,8 @@ import cockpit from '../../../assets/simulator/cockpit.bin';
 import driverFar from '../../../assets/simulator/driver-far.bin';
 import driver from '../../../assets/simulator/driver.bin';
 import rider from '../../../assets/simulator/rider.bin';
+import tractorFar from '../../../assets/simulator/tractor-far.bin';
+import tractor from '../../../assets/simulator/tractor.bin';
 import truckFar from '../../../assets/simulator/truck-far.bin';
 import truck from '../../../assets/simulator/truck.bin';
 import { bytesOf } from './files';
@@ -27,6 +29,8 @@ const files = {
   driver,
   driverFar,
   rider,
+  tractor,
+  tractorFar,
   truck,
   truckFar,
 };
@@ -48,10 +52,12 @@ export interface Part {
   readonly piece?: string;
 }
 
-/** What a vehicle tells of itself: where its wheels are, how large they are, and which are double. */
+/** What a vehicle tells of itself: where its wheels are, which of them are of the other kind, such as the double ones of a bus, and how large they are. */
 export interface VehicleMeta {
   readonly wheels: readonly (readonly [x: number, y: number, double?: number])[];
   readonly radius: number;
+  /** How large those of the other kind are, when they are larger. */
+  readonly large?: number;
 }
 export interface BikeMeta extends VehicleMeta {
   readonly hubs: number;
@@ -85,6 +91,8 @@ interface Metas {
   readonly driver: object;
   readonly driverFar: object;
   readonly rider: BodyMeta;
+  readonly tractor: VehicleMeta;
+  readonly tractorFar: VehicleMeta;
   readonly truck: VehicleMeta;
   readonly truckFar: VehicleMeta;
 }
@@ -105,7 +113,8 @@ interface PartHead extends Omit<Part, 'geometry'> {
   readonly wide: boolean;
 }
 
-async function modelOf(address: string): Promise<Model> {
+/** Reads one model from its file. */
+export async function modelOf(address: string): Promise<Model> {
   const bytes = await bytesOf(address);
   const long = new DataView(bytes).getUint32(0, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 4, long))) as {

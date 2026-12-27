@@ -1,0 +1,225 @@
+// Somebody who drives in the learner's place on a country road.
+import { rolls } from '../../rolling.ts';
+
+import { showsFor, type Side } from '../car.ts';
+import { sharpBend, village } from '../country-road.ts';
+import type { Deer } from '../deer.ts';
+import {
+  gapTo,
+  hasLeft,
+  needToBrake,
+  noseOf,
+  tailOf,
+  takesToComeOver,
+  type RoadDriver,
+} from '../driver.ts';
+import type { CountryEvent } from '../events.ts';
+import type { LevelCrossing } from '../level-crossing.ts';
+import { RoadStandIn, type RoadManner } from '../stand-in.ts';
+import type { Around } from '../teacher.ts';
+
+/** The foot presses just as far as it takes, so that the car glides for whoever watches. */
+const byTheRules: RoadManner = { glides: true };
+/** The speed in the sharp bend, at the sign of the village, over rails without lights, and where there are deer, in m/s. */
+const calm = { bend: 13.6, village: 13.3, rails: 10.8, deer: 5.6 };
+/** One stops so far before the line at a railway, in metres. */
+const beforeTheLine = 1;
+/** So much time has to be left before somebody who comes towards, in seconds, and who is that near drives by first. */
+const freeWith = 4;
+const tooNear = 4;
+
+export class CountryStandIn extends RoadStandIn {
+  private readonly event: CountryEvent;
+  private readonly crossing: LevelCrossing | undefined;
+  private readonly deer: Deer | undefined;
+  /** Whether the teacher had to brake or to hold it, or it has made its mistake. From then on it drives by the rules. */
+  private taught = false;
+
+  constructor(around: Around, event: CountryEvent, manner: RoadManner) {
+    super(around, { ...manner, ...byTheRules });
+    this.event = event;
+    this.crossing = around.crossing;
+    this.deer = around.deer;
+  }
+
+  override act(): Side | undefined {
+    if (this.car.braked) this.taught = true;
+    return super.act();
+  }
+
+  protected override get does(): RoadManner {
+    return this.taught ? byTheRules : super.does;
+  }
+
+  // --------------------------------------------------------------------- the foot
+
+  /** With somebody close behind one needs a longer distance ahead. */
+  protected get follows(): number {
+    return this.event === 'closeBehind' ? 3.9 : 2.9;
+  }
+
+  /** Somebody slow ahead is there soon: one lifts the foot in time, and is as slow as they are when one is near enough. */
+  protected override after(ahead: RoadDriver): number {
+    const { driver } = this.car;
+    const { speed } = driver;
+    const gap = gapTo(driver, ahead);
+    const seconds = this.does.closeFirst === true ? 0.75 : this.follows;
+    const left = gap - 3 - Math.min(speed, ahead.speed + 3) * seconds;
+    const comes =
+      left > 0
+        ? Math.max(Math.sqrt(ahead.speed ** 2 + 4 * left), ahead.speed + Math.min(2.5, left * 0.45))
+        : ahead.speed - Math.min(1.6, left * -0.12);
+    const needs = needToBrake(speed, gap, ahead.speed);
+    if (needs > 2) return -needs * 1.25;
+    // It is enough to lift the foot while there is time.
+    return Math.max(this.towards(comes), needs > 0.5 || left < 8 ? -3 : rolls(speed));
+  }
+
+  /** Whoever is on the way past somebody does not stay behind them any more. */
+  protected minds(ahead: RoadDriver): boolean {
+    if (this.does.holds === true) return false;
+    return !this.passes || ahead !== this.about[0] || !this.isOnItsWay;
+  }
+
+  private get passes(): boolean {
+    return this.event === 'tractor' || this.event === 'cyclist';
+  }
+
+  /** Whether the car is about to come over to the left, or has. */
+  private get isOnItsWay(): boolean {
+    const { lane } = this.car.driver;
+    return lane.id === 'left' || this.goesLeft;
+  }
+
+  /** On its way out it drives only so fast that it is out before it comes up to who is ahead. */
+  private toGetPast(): number {
+    const { driver, limit } = this.car;
+    const [slow] = this.about;
+    const gap = slow === undefined ? 0 : gapTo(driver, slow);
+    if (slow === undefined || !this.isOnItsWay || gap < -1) return limit;
+    const { change, lane } = driver;
+    const comes = takesToComeOver(driver.speed);
+    const out =
+      lane.id === 'right' ? showsFor + 0.6 * comes : Math.max(0, 0.6 - (change?.part ?? 1)) * comes;
+    return out === 0 ? limit : Math.min(limit, slow.speed + Math.max(0, gap - 3) / out);
+  }
+
+  /** The speed that one can have now to have another one at a place, with a soft brake, in m/s. */
+  private softly(speed: number, at: number, pull = 1.5): number {
+    return Math.sqrt(speed ** 2 + 2 * pull * Math.max(0, at - this.car.driver.s));
+  }
+
+  protected wants(): number {
+    const { event, does, car } = this;
+    const { limit, driver } = car;
+    const { s } = driver;
+    if (does.holds === true) return limit;
+    switch (event) {
+      case 'bend':
+        if (s > sharpBend.to - 25) return limit;
+        if (does.slowsThere === true) {
+          return s < sharpBend.from + 8 ? this.softly(16.6, sharpBend.from, 1.2) : 12;
+        }
+        return this.softly(calm.bend, sharpBend.from + 4);
+      case 'village':
+        if (does.slowsThere === true || does.brakesHard === true) return limit;
+        return this.softly(calm.village, village.from - 6, 1.6);
+      case 'openRails':
+        return this.overOpenRails();
+      case 'deer':
+        return this.whereDeerAre();
+      case 'tractor':
+      case 'cyclist':
+        return this.toGetPast();
+      default:
+        return limit;
+    }
+  }
+
+  /** So slowly that one can stop, until one sees that no train comes. */
+  private overOpenRails(): number {
+    const { car, does } = this;
+    const { line } = this.crossing!;
+    const { size } = car.driver;
+    if (noseOf(car.driver) > line - 2) return car.limit;
+    return does.slowsThere === true
+      ? this.softly(6.7, line - 4 - size.front, 2.6)
+      : this.softly(calm.rails, line - 27 - size.front);
+  }
+
+  private whereDeerAre(): number {
+    const { car, does } = this;
+    const { began, followed, stops, at } = this.deer!;
+    if (began === undefined || noseOf(car.driver) > at) return car.limit;
+    if (stops !== undefined) return calm.deer;
+    return followed !== undefined || does.goesEarly === true ? car.limit : calm.deer;
+  }
+
+  /** What one stops for at a railway, or brakes for when a deer runs. */
+  protected needs(): number {
+    const { deer, crossing, car } = this;
+    const { speed } = car.driver;
+    if (deer?.began !== undefined && this.wants() < speed - 1.5) return -4;
+    if (crossing === undefined || !this.hasToStop(crossing)) return Infinity;
+    const room = crossing.line - beforeTheLine - noseOf(car.driver);
+    // Whoever is over the line already drives on, unless the teacher holds the car.
+    if (room < -beforeTheLine - 2) return Infinity;
+    const needs = speed ** 2 / (2 * Math.max(room, 0.3));
+    if (room < 2.5 || speed < 1) return -Math.max(needs * 1.1, 1);
+    return needs > 2.1 || (speed < 9 && needs > 1) ? -needs * 1.08 : Infinity;
+  }
+
+  private hasToStop(crossing: LevelCrossing): boolean {
+    const { does, car, traffic, about } = this;
+    const { driver } = car;
+    if (crossing.isClosed) {
+      const rises = crossing.comesIn === undefined && crossing.now.down < 0.97;
+      if (does.holds === true || does.slowsThere === true) return false;
+      return !(does.goesEarly === true && rises);
+    }
+    if (crossing.hasRoomFor(driver, traffic.nearest(driver.lane, driver, 'ahead'))) return false;
+    const moves = does.goesEarly === true && about.some(({ speed }) => speed > 0.5);
+    return does.noRoom !== true && !moves;
+  }
+
+  /** Whoever brakes hard does it once. */
+  protected brakesNow(): boolean {
+    const { car, event, about } = this;
+    const { speed, s } = car.driver;
+    if (event === 'village') {
+      const needs = (speed ** 2 - calm.village ** 2) / (2 * Math.max(village.from - s, 0.5));
+      return needs > 5 && speed > calm.village + 0.4;
+    }
+    const turns = about.find(({ turnsOff }) => turnsOff !== undefined);
+    if (turns === undefined || turns.pull > -1.2) return false;
+    if (speed < 8) this.taught = true;
+    return true;
+  }
+
+  // --------------------------------------------------------------------- the hand
+
+  protected arrow(): Side | undefined {
+    const { car, does, traffic } = this;
+    const { driver } = car;
+    const [slow] = this.about;
+    if (!this.passes || slow === undefined) return undefined;
+    const past = tailOf(driver) - noseOf(slow);
+    if (driver.lane.id === 'left') {
+      return past > Math.max(7, slow.speed * 1.05) && this.fits('right') ? 'right' : undefined;
+    }
+    if (hasLeft(slow) || past > 0) return undefined;
+    const gap = gapTo(driver, slow);
+    const met = traffic.meetsNow();
+    if (does.blind === true) {
+      // Who is that near drives by first, and then comes the next one.
+      if (gap > 60 || (met !== undefined && met.beside < tooNear)) return undefined;
+      this.taught = true;
+      return 'left';
+    }
+    const close = does.closeFirst === true;
+    // Whoever comes nearer fast has to have time to come over first.
+    const least = (close ? 2 : 4) + Math.max(0, driver.speed - slow.speed) * 2.6;
+    if (gap > (close ? slow.speed + 3 : driver.speed * 3.4 + 4) || gap < least) return undefined;
+    return met === undefined || met.spare > freeWith ? 'left' : undefined;
+  }
+}

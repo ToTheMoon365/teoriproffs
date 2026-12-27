@@ -3,8 +3,9 @@
 // the weather that the simulator can draw, so that `pnpm world` has all of
 // them. In the app the learner chooses both (D-218). After them come six in a
 // roundabout: two questions, and a drive for each kind of traffic. Then come
-// five on the motorway, one for each thing that the teacher asks for there. The
-// rules of the road decide what is right, so they cite Trafikförordningen and
+// five on the motorway, one for each thing that the teacher asks for there, and
+// five on a country road, one for each kind of place along it. The rules of the
+// road decide what is right, so they cite Trafikförordningen and
 // Vägmärkesförordningen with their official wording, and not the fictional
 // statute.
 import type { ContentFileInput } from '@teoriproffs/content-schema';
@@ -36,6 +37,10 @@ const onAndOff = '3 kap. 23 §';
 const backRight = '3 kap. 37 §';
 const changeLanes = '3 kap. 43 §';
 const motorway = '9 kap. 1 §';
+const rails = '2 kap. 7 §';
+const farEnough = '3 kap. 14 §';
+const slowEnough = '3 kap. 15 §';
+const free = '3 kap. 36 §';
 
 /** The wording of the provisions of Trafikförordningen that the situations cite, by their section. */
 export const trafficWordings: ReadonlyMap<string, string> = new Map([
@@ -128,6 +133,64 @@ En förare som uppmärksammar att någon annan förare avser att köra in i det 
 Transportstyrelsen får meddela föreskrifter om att fordon eller fordonståg även i andra fall än som anges i första stycket 1 får föras på motorväg. Föreskrifterna ska vara förenade med sådana villkor att trafiksäkerheten inte äventyras.
 
 Trafikverket får meddela föreskrifter om att den högsta tillåtna hastigheten på en motorväg ska vara 120 kilometer i timmen.`,
+  ],
+  [
+    rails,
+    `En trafikant som har för avsikt att korsa en järnväg eller spårväg skall vara särskilt försiktig och vara uppmärksam på om något tåg eller någon spårvagn närmar sig. Förare av fordon skall anpassa hastigheten så att fordonet kan stannas före korsningen. Korsningen skall passeras utan onödigt dröjsmål.
+
+En trafikant får inte färdas in i en korsning med järnväg eller spårväg
+
+1. om ett tåg eller en spårvagn närmar sig,
+
+2. när en ljussignal visar rött sken, en ljudsignal ljuder eller en bom fälls, är fälld eller reses, eller
+
+3. om det finns risk för att trafikanten måste stanna i korsningen.
+
+En trafikant som inte får färdas in i en korsning med järnväg eller spårväg skall stanna på betryggande avstånd från korsningen och före signaler eller bommar.`,
+  ],
+  [
+    farEnough,
+    'Ett fordons hastighet skall anpassas till vad trafiksäkerheten kräver. Hänsyn skall tas till väg-, terräng-, väderleks- och siktförhållandena, fordonets skick och belastning samt trafikförhållandena i övrigt. Hastigheten får aldrig vara högre än att föraren behåller kontrollen över fordonet och kan stanna det på den del av den framförvarande vägen eller terrängen som han eller hon kan överblicka och framför varje hinder som går att förutse.',
+  ],
+  [
+    slowEnough,
+    `Utöver andra fall som anges särskilt skall förare hålla en med hänsyn till omständigheterna tillräckligt låg hastighet
+
+1. inom tättbebyggt område,
+
+2. när sikten är nedsatt på grund av ljus- eller väderleksförhållandena,
+
+3. vid övergångsställen eller andra platser där gående korsar vägen,
+
+4. där korsande fordonstrafik kan förekomma,
+
+5. i skarpa kurvor,
+
+6. vid backkrön och andra ställen där sikten är skymd,
+
+7. vid risk för bländning,
+
+8. vid möte med andra fordon på smala vägar,
+
+9. vid halt väglag,
+
+10. när fordonet närmar sig en spårvagn, en buss eller en skolskjuts som stannats för passagerarnas på- eller avstigning,
+
+11. när fordonet närmar sig barn som uppehåller sig på eller bredvid vägen,
+
+12. när fordonet närmar sig kreatur på vägen,
+
+13. där vägarbete pågår,
+
+14. förbi en olycksplats, samt
+
+15. vid smutsigt väglag där det finns risk för att någon annan trafikant utsätts för smutsstänk.`,
+  ],
+  [
+    free,
+    `Omkörning får ske endast om det körfält som skall användas vid omkörningen på en tillräckligt lång sträcka är fritt från mötande trafik eller annat hinder mot omkörning.
+
+En förare får inte köra om, om det inte finns möjlighet att efter omkörningen föra fordonet tillbaka till högra delen av körbanan utan fara för övriga trafikanter. Detta gäller dock inte när omkörningen skall ske i ett körfält där mötande trafik inte får förekomma.`,
   ],
 ]);
 
@@ -355,27 +418,72 @@ export const roundaboutScenes: readonly Scene[] = [
   drive(6, 'east', 'busy'),
 ];
 
+/** A drive along a road, in exercise 1 of a place. Its sentence only says which one it is. */
+const along = (
+  place: number,
+  { kind, names }: { kind: RoadDrive['place']['kind']; names: Record<Language, string> },
+  events: readonly RoadDrive['event'][],
+  sourcesOf: (event: RoadDrive['event']) => Scene['sources'],
+): readonly Scene[] =>
+  events.map((event, index) => {
+    const number = String(index + 1);
+    const says = (language: Language): string => `${names[language]} ${number}.`;
+    return {
+      task: 'road',
+      exercise: exerciseId(place, 1),
+      number: index + 1,
+      summary: { sv: says('sv'), en: says('en'), ar: says('ar'), so: says('so') },
+      place: { kind },
+      event,
+      sources: sourcesOf(event),
+    };
+  });
+type Language = 'sv' | 'en' | 'ar' | 'so';
+const speeds: Scene['sources'][number] = {
+  name: speedSign.name,
+  number: speedSign.number,
+  section: speedSign.section,
+};
+
 /** The five drives on the motorway, in exercise 1 of place 5: one for each thing that the teacher asks for. */
-export const motorwayScenes: readonly Scene[] = (
-  ['on', 'off', 'pass', 'fastBehind', 'letIn'] as const
-).map((event, index) => {
-  const number = String(index + 1);
-  const { name, number: of, section } = speedSign;
-  return {
-    task: 'road',
-    exercise: exerciseId(5, 1),
-    number: index + 1,
-    summary: {
-      sv: `Testmotorväg ${number}.`,
-      en: `Test motorway ${number}.`,
-      ar: `طريق الاختبار السريع ${number}.`,
-      so: `Waddada weyn ee tijaabada ${number}.`,
+export const motorwayScenes = along(
+  5,
+  {
+    kind: 'motorway',
+    names: {
+      sv: 'Testmotorväg',
+      en: 'Test motorway',
+      ar: 'طريق الاختبار السريع',
+      so: 'Waddada weyn ee tijaabada',
     },
-    place: { kind: 'motorway' },
-    event,
-    sources: [
-      ...cites(distance, flow, onAndOff, backRight, changeLanes, signals, motorway),
-      { name, number: of, section },
-    ],
-  };
-});
+  },
+  ['on', 'off', 'pass', 'fastBehind', 'letIn'],
+  () => [...cites(distance, flow, onAndOff, backRight, changeLanes, signals, motorway), speeds],
+);
+
+/** What the drives on a country road have to do with besides the rest, each in its own place along it. */
+const places: Partial<Record<RoadDrive['event'], Scene['sources']>> = {
+  bend: cites(slowEnough),
+  barriers: cites(rails),
+  deer: cites(farEnough),
+  village: [speeds],
+};
+
+/** The five drives on a country road, in exercise 1 of place 6, in the order in which their places come along it. */
+export const countryScenes = along(
+  6,
+  {
+    kind: 'countryRoad',
+    names: {
+      sv: 'Testlandsväg',
+      en: 'Test country road',
+      ar: 'طريق الاختبار الريفي',
+      so: 'Waddada miyiga ee tijaabada',
+    },
+  },
+  ['bend', 'tractor', 'barriers', 'deer', 'village'],
+  (event) => [
+    ...cites(distance, flow, free, backRight, changeLanes, signals),
+    ...(places[event] ?? []),
+  ],
+);

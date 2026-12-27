@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.110
+version: 1.111
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -8101,6 +8101,261 @@ verification: test
 rationale: The learner sees where the app can show how one does it, and comes back to it without a drive first (SWR-APP-464).
 ```
 
+### SWR-APP-490 What the teacher asks for on a country road
+
+When a drive on a country road opens, the app shall ask the learner in words and with a drawing for what its situation trains: to follow the road, to drive into a village, to drive over a railway, or to drive past somebody slow when it is free.
+
+```req
+id: SWR-APP-490
+title: What the teacher asks for on a country road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-279
+sources: D-212, D-226
+verification: test
+rationale: The words say the task and not the answer. That a bend, a deer or a queue comes, the learner reads from the signs and the road, as in traffic.
+```
+
+### SWR-APP-491 Word in time on a country road
+
+In a drive on a country road, the app shall tell the learner what is left to do before it has to be done: to keep a longer distance, to slow down for somebody, a bend, a village, a railway or an animal, to wait for who comes towards the car, for a train or for room behind the rails, or to drive on when it is free.
+
+```req
+id: SWR-APP-491
+title: Word in time on a country road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-268
+sources: D-212, D-226
+verification: test
+rationale: A teacher in the seat beside says it before the mistake. How early it is said follows the help that the learner needs (SWR-APP-432).
+```
+
+### SWR-APP-492 Lane of those who come towards
+
+In a drive on a country road, the app shall keep the learner's car in its lane while it could not be back there before it meets who comes towards it. Before the car meets anybody in their lane, the app shall take it back.
+
+```req
+id: SWR-APP-492
+title: Lane of those who come towards
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-185, SYS-265
+sources: D-212, D-226
+verification: test
+rationale: Nobody may drive past somebody when that is a danger to who comes towards them (trafikförordningen 3 kap. 36 §), and no drive shows a collision. When the way is free 4 seconds after they have gone by, the car waits with its arrow on. Else the learner hears that the teacher held it, and for whom.
+```
+
+### SWR-APP-493 Stop before a railway
+
+When the learner's car is about to drive over the stop line of a railway while the red lights blink, a train is near or there is no room for the car behind the rails, the app shall stop the car at the line and not let it drive on until the way is free.
+
+```req
+id: SWR-APP-493
+title: Stop before a railway
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-185
+sources: D-212, D-226
+verification: test
+rationale: A driving instructor has a brake, and nobody may drive on to the rails then (trafikförordningen 2 kap. 7 §).
+```
+
+### SWR-APP-494 Animals that run over the road
+
+In a drive with animals, one of them shall run over the road ahead of the learner and another one follow it, each only while everyone who drives there can still stop. The app shall brake the learner's car for them when the learner does not.
+
+```req
+id: SWR-APP-494
+title: Animals that run over the road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-185
+sources: D-212, D-226
+verification: test
+rationale: Roe deer are seldom alone, so whoever drives on after the first one meets the next. No drive shows an animal that is hit.
+```
+
+### SWR-APP-495 List of a drive on a country road
+
+In the list of a drive on a country road, the app shall have three things to choose from, of which one leads to a drive without a remark and each of the two others to a remark on what was wrong with it.
+
+```req
+id: SWR-APP-495
+title: List of a drive on a country road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-182, SYS-193
+sources: D-213, D-226
+verification: test
+rationale: Whoever does not see the scene practises the same rules (D-213). The same traffic and the same teacher work out what the choice leads to.
+```
+
+### SWR-APP-496 What the teacher saw on a country road
+
+After a drive on a country road, the app shall show one sentence with its provision for each of the overtaking, the railway, the animals, the speed, the lane, the distance, the turn signals and the flow that needed help or was a fault, and name those that went well.
+
+```req
+id: SWR-APP-496
+title: What the teacher saw on a country road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-186
+sources: D-212, D-226
+verification: test
+rationale: What the situation is about comes first. What was not so good says why, and what went well needs no more than its name.
+```
+
+### SWR-APP-497 Country road as it is on the road
+
+The country road of the simulator shall have one lane in each direction and the road markings and signs that TSFS 2010:171 and vägmärkesförordningen give for 80 km/h, a sharp bend, animals, a railway with barriers, one without lights, and a village with 50 km/h.
+
+```req
+id: SWR-APP-497
+title: Country road as it is on the road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-279
+sources: D-218, D-226
+verification: test
+rationale: What the learner sees in the scene has to be what they meet on the road: 3 metres of line and 9 between them, 9 and 3 before a whole line, a whole line where nobody sees far enough, and the signs long before what they warn of.
+```
+
+### SWR-APP-498 How others drive on a country road
+
+On the country road, everyone else shall drive as fast as the signs, the bends and who is ahead allow, stop at a railway when it is closed, and show it in time when they turn off.
+
+```req
+id: SWR-APP-498
+title: How others drive on a country road
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-279, SYS-187
+sources: D-212, D-226
+verification: test
+rationale: The learner judges the distance and the gap from how others drive, so they drive as people do who know the road. A tractor and somebody who cycles keep as near the right edge as they can (trafikförordningen 3 kap. 7 §).
+```
+
+### SWR-APP-499 Look both ways before a railway
+
+When the learner comes to a railway without lights slower than 50 km/h, the app shall turn the view from the driver's seat to the left and then to the right, before the car is at the line.
+
+```req
+id: SWR-APP-499
+title: Look both ways before a railway
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-255
+sources: D-212, D-226
+verification: test
+rationale: There one has to see for oneself that no train comes (trafikförordningen 2 kap. 7 §). Whoever comes faster has no time to look, and that is what the learner hears.
+```
+
+### SWR-APP-500 Who is ahead outside the picture
+
+In a drive on a country road, the view from above shall have a label at the edge of the picture for the nearest vehicle ahead in each lane that is outside it, for an animal that runs and for a train, with how far away it is.
+
+```req
+id: SWR-APP-500
+title: Who is ahead outside the picture
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-290
+sources: D-212, D-226
+verification: test
+rationale: Two cars that meet in 80 km/h come 44 metres nearer each second, so whoever wants to drive past somebody has to know who comes several hundred metres ahead. The label stands where they will come into the picture. From behind the car one sees along the road, and only the train has its label there.
+```
+
+### SWR-APP-501 Brake that takes as much as it needs
+
+While the learner holds Broms in a drive on a country road, the car shall brake softly as long as that is enough for what lies ahead, and harder when it is not.
+
+```req
+id: SWR-APP-501
+title: Brake that takes as much as it needs
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-262
+sources: D-212, D-226
+verification: test
+rationale: A thumb on a phone holds the pedal or lets it go, and cannot press it a little as a foot does. Whoever brakes in time would else brake too hard and hear it from the teacher.
+```
+
+### SWR-APP-502 Signs that warn, beside the speed
+
+In a drive on a country road, the app shall show the signs that warn of what is ahead beside the speed, from where a driver can read them until what they warn of is past, and the red lights of a railway while they blink.
+
+```req
+id: SWR-APP-502
+title: Signs that warn, beside the speed
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-280, SYS-290
+sources: D-212, D-226
+verification: test
+rationale: On a phone a sign beside the road is small, and gone in a second. Beside the speed the learner sees what it means for the speed.
+```
+
+### SWR-APP-503 View that leans forward
+
+In a drive on a country road, the view from above shall lean forward so that 100 metres of road ahead of the car are in the picture at 45 km/h and faster, and while the learner waits for somebody or something that far away.
+
+```req
+id: SWR-APP-503
+title: View that leans forward
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-236, SYS-290
+sources: D-210, D-226
+verification: test
+rationale: From 80 km/h a car needs about 60 metres to stop on a dry road, so the learner has to see farther than that. The car stays in its place in the picture, and when it is slow the camera looks down as elsewhere, so that one sees well what is near.
+```
+
+### SWR-APP-504 Animal far away in the picture
+
+In the view from above, an animal that runs over the road more than 38 metres ahead shall have the label of SWR-APP-500 at its place in the picture.
+
+```req
+id: SWR-APP-504
+title: Animal far away in the picture
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-290
+sources: D-212, D-226
+verification: test
+rationale: A roe deer is a metre long, and that far away nobody sees on a phone what it is.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -8216,3 +8471,4 @@ rationale: The learner sees where the app can show how one does it, and comes ba
 | 1.108 | 2026-12-27 | D-223: SWR-APP-471 is new, because the films of the introductions must not have sharp movements of the camera. It is verified, because TC-APP-357 passes. |
 | 1.109 | 2026-12-27 | WP-192, D-222: SWR-APP-472 and SWR-APP-473 are new, for the introductions to the other exercises of the motorway and to the roundabout, and for the names of what they are about. They are verified, because TC-APP-352 and TC-APP-358 pass. |
 | 1.110 | 2026-12-27 | WP-193, D-224: SWR-APP-474 to SWR-APP-476 are new, for the road on the page of the simulator: its exercises with their states, the learner's car, and the introduction from there. SWR-APP-389 no longer has a picture of a place, SWR-APP-403 also says how far the learner has come in the exercise, and SWR-APP-391 has a picture of one of its situations. They are verified, because TC-APP-305, TC-APP-306 and TC-APP-359 to TC-APP-361 pass. The figures at the top of the file count every requirement again. |
+| 1.111 | 2026-12-27 | WP-190, D-226: SWR-APP-490 to SWR-APP-504 are new, for the drives on a country road. They are verified, because TC-APP-370 to TC-APP-381 pass. SWR-APP-477 to SWR-APP-489 are kept for the introductions. |

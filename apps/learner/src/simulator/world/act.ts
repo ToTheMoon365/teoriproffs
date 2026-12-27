@@ -2,19 +2,23 @@
 // and the camera, and asks here who takes part, where everyone is and what
 // stands over them: the order that the learner gives (order.ts), or a drive
 // with a teacher beside (drive.ts and road-drive.ts).
-import type { Colour, Figure, Moment, Size, Track } from '@teoriproffs/simulator';
+import type { Colour, Figure, Form, Moment, Size, Track } from '@teoriproffs/simulator';
 import type * as THREE from 'three';
 
 import type { Part } from '../fromAbove';
 
 import type { Label } from './labels';
+import type { Beside } from './long-road';
 import type { Comes, Speed } from './lower-edge';
 import type { StageProps } from './stage';
+import type { Ahead } from './upper-edge';
 
 /** Someone who takes part: what follows a way or the line of a road, and the colour of a car. */
 export interface Cast extends Figure {
   readonly size: Size;
   readonly colour?: Colour | undefined;
+  /** What it looks like, when that is not what others of its kind look like. */
+  readonly form?: Form | undefined;
 }
 
 export interface Act {
@@ -57,6 +61,10 @@ export interface Act {
   /** The speed of the learner's car, when it stands over the scene, and those who come from behind outside the picture. */
   readonly speed?: Speed | undefined;
   readonly comes?: readonly Comes[];
+  /** Those who are ahead outside the picture, on a country road, the nearest first. */
+  readonly farAhead?: readonly Ahead[];
+  /** What moves beside the road where they drive: a train with its barriers, or deer. */
+  readonly beside?: Beside;
   /** What stands over the scene. */
   labels: () => readonly Label[];
   /** Whether someone flashes its head lamps. */

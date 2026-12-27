@@ -22,11 +22,21 @@ const assets = path.join(root, 'apps/learner/assets/simulator');
 
 /** What makes the models, in two rounds: the second makes the simpler ones out of the first. */
 const rounds: readonly (readonly (readonly [script: string, ...of: string[]])[])[] = [
-  [['car'], ['people'], ['heavy', 'bus'], ['heavy', 'truck'], ['cockpit'], ['driver']],
+  [
+    ['car'],
+    ['people'],
+    ['heavy', 'bus'],
+    ['heavy', 'truck'],
+    ['tractor'],
+    ['deer'],
+    ['cockpit'],
+    ['driver'],
+  ],
   [
     ['far', 'car'],
     ['far', 'bus'],
     ['far', 'truck'],
+    ['far', 'tractor'],
     ['far', 'driver'],
   ],
 ];
@@ -60,7 +70,9 @@ export async function makeModels(say: (line: string) => void): Promise<string[]>
     };
     await Promise.all(Array.from({ length: together }, work));
   }
-  const changed = readdirSync(assets).filter((asset) => {
+  // The pictures among them, such as the round car, have tools of their own.
+  const models = readdirSync(assets).filter((asset) => asset.endsWith('.bin'));
+  const changed = models.filter((asset) => {
     const made = path.join(out, 'models', sourceOf(asset));
     const here = path.join(assets, asset);
     if (!existsSync(made)) throw new Error(`The kit makes no ${sourceOf(asset)}`);
