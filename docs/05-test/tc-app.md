@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.106
+version: 1.107
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 345 test cases: 67 unit, 158 component, 10 integration, 97 system, 6 review, 7 analysis.
+This file has 346 test cases: 68 unit, 158 component, 10 integration, 97 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -4196,7 +4196,7 @@ status: passed
 
 ### TC-APP-346 When an introduction comes
 
-Open a drive on to the motorway for the first time, leave it in the middle of its introduction, and open it again. Go past the introduction, open the drive once more, and press "Visa hur man gör" before the drive and after it. Open a drive off the motorway and a right-of-way situation too. Expected: the introduction comes both of the first times, before the pedals, and no more by itself after the learner has gone past it. The button opens it again, and the drive after it begins from its start. The two other situations have neither an introduction nor the button.
+Open a drive on to the motorway for the first time, leave it in the middle of its introduction, and open it again. Go past the introduction, open the drive once more, and press "Visa hur man gör" before the drive and after it. Do the same with a drive off the motorway, and open a right-of-way situation too. Expected: the introduction comes both of the first times, before the pedals, and no more by itself after the learner has gone past it. The button opens it again, and the drive after it begins from its start. The drive off the motorway has its own introduction, which comes once. The right-of-way situation has neither an introduction nor the button.
 
 ```test
 id: TC-APP-346
@@ -4268,12 +4268,12 @@ status: passed
 
 ### TC-APP-352 Introduction driven by the rules
 
-Take the whole film of an introduction without a picture. Expected: the car comes out on the motorway, the teacher has no remark and nobody uses the horn. The steps follow each other without a gap, and each rests on a provision that every release with such a drive has. The gap is free before the car and behind it all the way. The car speeds up before the arrow, the arrow shows for more than 5 seconds before the car comes over, and it comes over only in the last step, at the speed of the others.
+Take the whole film of each introduction without a picture. Expected: the drive comes to its end, the teacher has no remark and nobody uses the horn. The steps follow each other without a gap, and each rests on a provision that every release with such a drive has. In the film of the way on to a motorway the gap is free before the car and behind it all the way. The car speeds up before the arrow, the arrow shows for more than 5 seconds before the car comes over, and it comes over only in the last step, at the speed of the others.
 
 ```test
 id: TC-APP-352
 title: Introduction driven by the rules
-verifies: SWR-APP-458, SWR-APP-468
+verifies: SWR-APP-458, SWR-APP-468, SWR-APP-472
 level: unit
 status: passed
 ```
@@ -4334,6 +4334,24 @@ Let the whole film of each introduction go in the views of its steps, with 60 pi
 id: TC-APP-357
 title: One soft take
 verifies: SWR-APP-471
+level: unit
+status: passed
+```
+
+### TC-APP-358 What each introduction shows
+
+Look up the introduction to each kind of drive on a motorway and in a roundabout, and take their films without a picture. Expected: every kind of drive has one, with three to five steps that each have a title and a short sentence. The film begins where the app draws the lines of the place, and names what each step is about. A marked gap has nobody in it but who comes into it.
+
+- The way off: the car keeps its speed on the motorway, turns the head to the right, and brakes in the lane of the exit.
+- Past a slow lorry: the car comes back to the right only when all of the lorry is behind it.
+- A change of lanes: the fast car from behind goes by first.
+- Letting someone in: the car slows down, the other one comes over, and the distance grows again.
+- The roundabout: the car waits for those in the ring, and shows to the right after the exit before its own.
+
+```test
+id: TC-APP-358
+title: What each introduction shows
+verifies: SWR-APP-472, SWR-APP-473
 level: unit
 status: passed
 ```
@@ -4449,3 +4467,4 @@ status: passed
 | 1.104 | 2026-12-27 | D-221: TC-APP-344 and TC-APP-345 are new and pass, for the pace of an order (SWR-APP-455, SWR-APP-456) and for the lines before a scene (SWR-APP-375). TC-APP-316 no longer waits until the road is empty. The introduction counts the test cases again. |
 | 1.105 | 2026-12-27 | WP-191, D-222: TC-APP-346 to TC-APP-356 are new, for the introduction before the first try of an exercise (SWR-APP-457 to SWR-APP-470) and for the lines between two scenes in the same place (SWR-APP-375). TC-APP-346 to TC-APP-355 pass, and TC-APP-356 is for a phone. |
 | 1.106 | 2026-12-27 | D-223: TC-APP-357 is new and passes, for the camera in the films of the introductions (SWR-APP-471). |
+| 1.107 | 2026-12-27 | WP-192, D-222: TC-APP-358 is new and passes, for what the introductions to the other exercises of the motorway and to the roundabout show (SWR-APP-472, SWR-APP-473). TC-APP-352 to TC-APP-354 and TC-APP-357 take the film of each introduction. TC-APP-346 has a drive off the motorway with an introduction of its own. |

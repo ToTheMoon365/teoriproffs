@@ -1,20 +1,34 @@
 // The film of an introduction in the scene: its clock, which goes as slowly as
 // one reads and jumps to a step, what the picture shows in each step, and the
 // camera, for which the whole film is one soft take (SWR-APP-462, SWR-APP-465,
-// SWR-APP-469, SWR-APP-471).
+// SWR-APP-469, SWR-APP-471, SWR-APP-472).
 import { describe, expect, it, jest } from '@jest/globals';
-import { motorway, stepsOf, type IntroductionStep } from '@teoriproffs/simulator';
+import {
+  introductions,
+  motorway,
+  motorwayEvents,
+  introductionTo,
+  poseOf,
+  stepsOf,
+  type Introduction,
+  type IntroductionStep,
+} from '@teoriproffs/simulator';
 import { Quaternion } from 'three';
 
-import { shotsOf } from '../introduction';
+import { createI18n } from '../../i18n/i18n';
+import { partInFilm } from '../fromAbove';
+import { lastsOf, shotOf, wordsOf } from '../introduction';
 import type { RideOrders, RideState } from '../ride';
 
+import type { Act } from './act';
 import { Camera } from './camera';
 import type { DriveParts } from './drive';
 import { Film, type FilmOrders } from './film';
+import { RingFilmAct } from './ring-film';
 import { RoadFilmAct } from './road-film';
 import type { DriveOrders, StageProps } from './stage';
 
+const { t } = createI18n('sv');
 const steps = stepsOf('joinMotorway');
 const place = { kind: 'motorway' } as const;
 /** For how long the app lets each step last, in seconds. */
@@ -36,7 +50,7 @@ const shows: FilmOrders = {
   jumps: 0,
   step: 0,
   plays: true,
-  marks: { gap: 'Luckan', mirror: 'Backspegeln', side: 'Sidospegeln', blind: 'Döda vinkeln' },
+  marks: t('simulator.introduction.marks', { returnObjects: true }),
 };
 const orders = {
   run: -1,
@@ -143,11 +157,29 @@ describe('the clock of a film', () => {
   });
 });
 
+/** What the learner is about to drive, when the scene shows an introduction first. */
+function taskOf(introduction: Introduction): RideOrders['task'] {
+  const event = motorwayEvents.find((one) => introductionTo(one) === introduction);
+  return introduction === 'driveInRing' || event === undefined
+    ? { place: { kind: 'roundabout', turned: 0 }, to: 'north', traffic: 'busy' }
+    : { place, event };
+}
+
 /** The film in the scene. */
-function scene() {
-  let told: DriveOrders = { ...orders, sounds: false };
+function scene(introduction: Introduction = 'joinMotorway') {
+  const about =
+    introduction === 'joinMotorway'
+      ? shows
+      : {
+          ...shows,
+          shows: introduction,
+          lasts: lastsOf(introduction, wordsOf(t, introduction), 1),
+        };
+  const all: readonly IntroductionStep[] = stepsOf(introduction);
+  const task = taskOf(introduction);
+  let told: DriveOrders = { ...orders, task, film: about, sounds: false };
   let props: StageProps = {
-    scene: { place, light: 'day', weather: 'dry', roadUsers: [] },
+    scene: { place: task.place, light: 'day', weather: 'dry', roadUsers: [] },
     light: 'day',
     weather: 'dry',
     view: 'above',
@@ -164,13 +196,19 @@ function scene() {
     drive: told,
   };
   const parts = { sound: { horn: jest.fn(), tick: jest.fn() }, tell: jest.fn(), onEnd: jest.fn() };
-  const act = new RoadFilmAct(props, told, parts as unknown as DriveParts);
+  const act = new (introduction === 'driveInRing' ? RingFilmAct : RoadFilmAct)(
+    props,
+    told,
+    parts as unknown as DriveParts,
+  );
   let jumps = 0;
   return {
     act,
+    task,
+    lasts: about.lasts,
     to: (step: IntroductionStep, more: Partial<StageProps> = {}) => {
       jumps += 1;
-      told = { ...told, film: { ...shows, jumps, step: steps.indexOf(step) } };
+      told = { ...told, film: { ...about, jumps, step: all.indexOf(step) } };
       props = { ...props, ...more, drive: told };
       act.follow(props);
     },
@@ -218,6 +256,7 @@ describe('what the film shows', () => {
 
   it('TC-APP-354 names the gap in the first step, and tells of nobody who comes from behind', () => {
     const { act, to, goOn } = scene();
+    if (!(act instanceof RoadFilmAct)) throw new Error('This film is on a long road.');
     goOn(1);
     expect(act.labels()).toMatchObject([{ look: 'say', text: 'Luckan' }]);
     expect(act.comes).toEqual([]);
@@ -248,8 +287,12 @@ describe('what the film shows', () => {
 });
 
 /** The most that the picture turns in a second in a whole film, in degrees, and the most that this changes in a second. */
-function turnsOfFilm(): { readonly speed: number; readonly change: number } {
-  const { act } = scene();
+function turnsOfFilm(introduction: Introduction): {
+  readonly speed: number;
+  readonly change: number;
+} {
+  const { act, lasts } = scene(introduction);
+  const all = stepsOf(introduction);
   const camera = new Camera();
   camera.calm = true;
   const last = new Quaternion();
@@ -261,14 +304,19 @@ function turnsOfFilm(): { readonly speed: number; readonly change: number } {
     const now = lasts.findIndex(
       (_, index) => time < lasts.slice(0, index + 1).reduce((sum, one) => sum + one, 0) - picture,
     );
-    const id = steps[now] ?? 'gap';
-    if (now !== step) camera.look(shotsOf.joinMotorway[id].view, step < 0);
-    step = now;
+    if (now !== step && now >= 0) {
+      const id = all[now];
+      if (id !== undefined) camera.look(shotOf(introduction, id).view, step < 0);
+      step = now;
+    }
     camera.shows = act.part;
     camera.swing = act.swing;
-    const { at, aside = 0 } = act.now[0] ?? { at: 0 };
+    const [you, moment] = [act.cast[0], act.now[0]];
+    if (you === undefined || moment === undefined) throw new Error('Nobody drives in the film.');
+    const { way = you.way }: Act = act;
+    const car = poseOf({ ...you, way }, moment.at, moment);
     const melts = camera.crosses;
-    camera.step(picture, { ...motorway().line.at(at, aside), steer: 0 }, act.glance(), [393, 852]);
+    camera.step(picture, car, act.glance(), [393, 852]);
     const speed = (last.angleTo(camera.lens.quaternion) * 180) / Math.PI / picture;
     last.copy(camera.lens.quaternion);
     // A speed needs two pictures of the same side of the body of the car, and how it changes needs three.
@@ -281,11 +329,52 @@ function turnsOfFilm(): { readonly speed: number; readonly change: number } {
 }
 
 describe('the camera of a film', () => {
-  it('TC-APP-357 turns the picture softly from the first step to the last', () => {
-    const { speed, change } = turnsOfFilm();
+  it.each(introductions)('TC-APP-357 turns the picture of %s softly to its end', (introduction) => {
+    const { speed, change } = turnsOfFilm(introduction);
     // It does turn, and nobody gets dizzy.
     expect(speed).toBeGreaterThan(20);
     expect(speed).toBeLessThan(60);
     expect(change).toBeLessThan(120);
+  });
+});
+
+describe('the other films in the scene', () => {
+  /** What stands over the scene in the middle of a step, seen as the step is. */
+  function namesIn(introduction: Introduction, step: IntroductionStep) {
+    const { act, to, goOn } = scene(introduction);
+    to(step, { view: shotOf(introduction, step).view });
+    goOn(3.6);
+    return act.labels().map(({ text }) => text);
+  }
+
+  it('TC-APP-358 names what each film is about', () => {
+    expect(namesIn('leaveMotorway', 'signal')).toEqual(['Avfarten']);
+    expect(namesIn('passSlower', 'look')).toEqual(['Kör långsamt']);
+    expect(namesIn('passSlower', 'mirror')).toEqual(['Backspegeln']);
+    expect(namesIn('changeLanes', 'look')).toEqual(['Kommer fort']);
+    expect(namesIn('letIn', 'look')).toEqual(['Vill ut på vägen']);
+    expect(namesIn('letIn', 'distance')).toEqual(['Avståndet']);
+    expect(namesIn('driveInRing', 'wait')).toEqual([]);
+  });
+
+  it('TC-APP-358 turns the head to the right before the exit, and to the left before the roundabout', () => {
+    const turnsIn = (introduction: Introduction, step: IntroductionStep, seconds: number) => {
+      const { act, to, goOn } = scene(introduction);
+      to(step, { view: 'seat' });
+      goOn(seconds);
+      return act.glance();
+    };
+    expect(turnsIn('leaveMotorway', 'shoulder', 7)).toBeLessThan(-1);
+    expect(turnsIn('passSlower', 'shoulder', 9)).toBeGreaterThan(1);
+    expect(turnsIn('driveInRing', 'wait', 3)).toBeGreaterThan(0.5);
+  });
+
+  it.each(introductions)('TC-APP-358 begins %s where the lines of the place stand', (one) => {
+    const { act, task } = scene(one);
+    const [drawn, shown] = [partInFilm(task), act.part];
+    expect(
+      Math.hypot(...drawn.middle.map((at, axis) => at - (shown.middle[axis] ?? 0))),
+    ).toBeLessThan(1);
+    expect(drawn.reach).toBeCloseTo(shown.reach, 3);
   });
 });

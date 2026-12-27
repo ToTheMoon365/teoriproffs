@@ -3,7 +3,7 @@
 // The film goes on in the scene, where the engine runs, and tells which step it
 // has come to. Here are its words, its line of steps, and the way from step to
 // step.
-import { provisionsOfStep, type Introduction } from '@teoriproffs/simulator';
+import type { Introduction } from '@teoriproffs/simulator';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -11,7 +11,7 @@ import { stopSpeaking } from '../readAloud/speech';
 import { readSpeed } from '../readAloud/speed';
 
 import { FilmCover } from './FilmCover';
-import { lastsOf, shotsOf, wordsOf } from './introduction';
+import { lastsOf, shotOf, wordsOf } from './introduction';
 import { IntroductionSheet } from './IntroductionSheet';
 import { answers, noOrder, type Play, type PlayPage } from './play';
 import type { RideOrders, RideState } from './ride';
@@ -99,12 +99,7 @@ export function useIntroductionPlay(
     jumps,
     step: over ? words.length : step,
     plays: page.open && !paused,
-    marks: {
-      gap: t('simulator.introduction.marks.gap'),
-      mirror: t('simulator.introduction.marks.mirror'),
-      side: t('simulator.introduction.marks.side'),
-      blind: t('simulator.introduction.marks.blind'),
-    },
+    marks: t('simulator.introduction.marks', { returnObjects: true }),
   };
   const orders: RideOrders = {
     run,
@@ -158,7 +153,7 @@ export function useIntroductionPlay(
     up: true,
     tone: 'plain',
     spoken: over ? [end.title, end.text] : [now.title, now.text],
-    view: shotsOf[introduction][now.id].view,
+    view: shotOf(introduction, now.id).view,
     top: (
       <StepLine
         count={words.length}
@@ -185,10 +180,7 @@ export function useIntroductionPlay(
     sheet: (
       <IntroductionSheet
         key={run}
-        steps={words.map((each) => ({
-          ...each,
-          sources: provisionsOfStep(introduction, each.id),
-        }))}
+        steps={words}
         end={end}
         at={over ? words.length : step}
         again={again}

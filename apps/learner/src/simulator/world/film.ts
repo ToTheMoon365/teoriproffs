@@ -3,8 +3,16 @@
 // says how long each step has to last so that one can read it or hear it, and
 // the film goes so slowly there. From one step to the next its pace changes
 // softly, so that nothing jerks.
-import { clamp, RoadFilm, type Introduction, type RoadDrive } from '@teoriproffs/simulator';
+import {
+  clamp,
+  RingFilm,
+  RoadFilm,
+  type Drive,
+  type Introduction,
+  type RoadDrive,
+} from '@teoriproffs/simulator';
 
+import type { EyesOn, Named } from '../introduction';
 import type { Goes, RideOrders, RideState } from '../ride';
 
 /** All that the app says of a film. */
@@ -17,8 +25,8 @@ export interface FilmOrders {
   readonly step: number;
   /** Whether time goes on. */
   readonly plays: boolean;
-  /** What stands over the gap that the car comes into, and beside what the eyes go to. */
-  readonly marks: Readonly<Record<'gap' | 'mirror' | 'side' | 'blind', string>>;
+  /** The names of what the scene shows, and of what the eyes go to. */
+  readonly marks: Readonly<Record<Named | Exclude<EyesOn, 'ring'>, string>>;
 }
 
 /** Where a film is. */
@@ -53,11 +61,14 @@ function curve(
   );
 }
 
+const filmOf = (shows: Introduction): RoadFilm | RingFilm =>
+  shows === 'driveInRing' ? new RingFilm() : new RoadFilm(shows);
+
 export class Film implements Goes {
   readonly live = true;
   readonly works = false;
   readonly marked = undefined;
-  readonly film: RoadFilm;
+  readonly film: RoadFilm | RingFilm;
   readonly shows: Introduction;
   /** For how long each step lasts, and when each one begins, in seconds of the film. */
   readonly lasts: readonly number[];
@@ -74,7 +85,7 @@ export class Film implements Goes {
     orders: RideOrders & { readonly film: FilmOrders },
     tell: (state: RideState) => void,
   ) {
-    const film = new RoadFilm(orders.film.shows);
+    const film = filmOf(orders.film.shows);
     this.film = film;
     this.shows = orders.film.shows;
     this.tell = tell;
@@ -94,7 +105,7 @@ export class Film implements Goes {
     this.follow(orders);
   }
 
-  get drive(): RoadDrive {
+  get drive(): Drive | RoadDrive {
     return this.film.drive;
   }
 

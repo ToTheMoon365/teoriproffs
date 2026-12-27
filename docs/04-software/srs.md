@@ -3,7 +3,7 @@ id: SRS-001
 title: Software Requirements Specification
 type: specification
 status: approved
-version: 1.45
+version: 1.46
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -26,7 +26,7 @@ Each file holds the requirements of one subsystem and has its own change log.
 
 | File | Subsystem | IDs | Requirements |
 |---|---|---|---|
-| [swr-app.md](swr-app.md) | Learner app (APP) | SWR-APP-001 to SWR-APP-471, without SWR-APP-388 | 470 |
+| [swr-app.md](swr-app.md) | Learner app (APP) | SWR-APP-001 to SWR-APP-473, without SWR-APP-388 | 472 |
 | [swr-api.md](swr-api.md) | Backend (API) | SWR-API-001 to SWR-API-110 | 110 |
 | [swr-ai.md](swr-ai.md) | AI services (AI) | SWR-AI-001 to SWR-AI-026 | 26 |
 | [swr-cms.md](swr-cms.md) | Content system (CMS) | SWR-CMS-001 to SWR-CMS-087 | 87 |
@@ -203,3 +203,4 @@ The methods are the same as in the SyRS, section 6. Every requirement gets at le
 | 1.43 | 2026-12-27 | D-221: SWR-APP-455 and SWR-APP-456 are new, for the pace at which an order plays. The document map and the summary count them. |
 | 1.44 | 2026-12-27 | WP-191, D-222: SWR-APP-457 to SWR-APP-470 are new, for the introduction before the first try of an exercise. Section 5 allocates SYS-241, SYS-242 and SYS-282 to SYS-284. The document map and the summary count them. |
 | 1.45 | 2026-12-27 | D-223: SWR-APP-471 is new, for the films of the introductions as one soft take. The document map and the summary count it. |
+| 1.46 | 2026-12-27 | WP-192, D-222: SWR-APP-472 and SWR-APP-473 are new, for the introductions to the other exercises of the motorway and to the roundabout. The document map and the summary count them. |

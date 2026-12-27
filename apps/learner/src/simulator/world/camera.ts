@@ -42,6 +42,8 @@ const calm = { from: 8, to: 34, pace: 0.76 };
 const eyes = { ahead: -0.12, left: 0.36, high: 1.2 };
 /** So near the seat the camera is in the car, and from so far away it sees the car from outside, in metres. */
 const [seated, clear] = [0.45, 3.1];
+/** So far over the eyes of the driver the camera comes to the roof of the car, in metres. */
+const roof = 0.06;
 /** The most that the camera behind the car comes after it, in metres, however fast that goes. */
 const elastic = 2.4;
 /** Where the camera behind the car stands and looks: so far behind it, so high, and so far ahead of it, or nearer when it has gone round to its side by so much. */
@@ -188,11 +190,15 @@ export class Camera {
     });
   }
 
-  /** Whether the camera has come so near the body of the car that the next picture is on its other side. */
+  /**
+   * Whether the camera has come so near the body of the car that the next picture
+   * is on its other side. In a film it goes out as soon as it leaves the seat, and
+   * nobody sees it speed up in the car.
+   */
   private shallCross(): boolean {
     const away = far(this.now, this.places.seat);
     return this.inside
-      ? this.view !== 'seat' && away > seated
+      ? this.view !== 'seat' && (this.calm || away > seated)
       : this.view === 'seat' && away < clear;
   }
 
@@ -315,8 +321,8 @@ export class Camera {
     const { lens, now } = this;
     const [x, y, z, atX, atY, atZ, field, east, north] = now;
     // The camera stays under the roof of the car, and over the ground when it turns back in the middle of a dive.
-    const roof = this.places.seat[2] + 0.06;
-    lens.position.set(x, y, this.inside ? Math.min(z, roof) : Math.max(z, 0.9));
+    const most = this.places.seat[2] + roof;
+    lens.position.set(x, y, this.inside ? Math.min(z, most) : Math.max(z, 0.9));
     lens.up.set(east, north, 1);
     lens.near = this.inside ? 0.05 : 0.4;
     const zoom = zoomFor(this.covered);

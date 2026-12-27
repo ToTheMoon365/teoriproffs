@@ -3,7 +3,7 @@
 // world is a stand-in, in which the app's own engine drives.
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { situationAnswers } from '@teoriproffs/local-store';
-import type { RoadLine } from '@teoriproffs/simulator';
+import { introductions, type RoadLine } from '@teoriproffs/simulator';
 import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import * as Speech from 'expo-speech';
 import { AccessibilityInfo } from 'react-native';
@@ -72,8 +72,8 @@ beforeEach(() => {
   jest.useFakeTimers({ now: new Date('2027-03-10T12:00:00Z') });
   jest.spyOn(releases, 'bundledReleases').mockReturnValue([testRelease]);
   clearStoredChoices();
-  // introduction.test.tsx has what comes before the first drive.
-  keepSeen('joinMotorway');
+  // introduction.test.tsx has what comes before the first drive of each exercise.
+  for (const introduction of introductions) keepSeen(introduction);
   deleteStore();
   setDeviceLanguage('sv');
   setDrawing('draws');

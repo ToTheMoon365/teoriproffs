@@ -8,11 +8,13 @@ export { edgesOf } from './edges.ts';
 export { clamp, mix, smooth, type Point, type Shape } from './geometry.ts';
 export type { Ground } from './ground.ts';
 export {
+  introductions,
   introductionTo,
   provisionsOfStep,
   stepsOf,
   type Introduction,
   type IntroductionStep,
+  type RoadIntroduction,
 } from './introductions.ts';
 export { startOf } from './own-car.ts';
 export {
@@ -38,12 +40,13 @@ export {
   type Waiting,
   type YieldRule,
 } from './right-of-way.ts';
+export { RingFilm } from './ring-film.ts';
 export { seedOnRoad, triedOnRoad } from './road/cast.ts';
 export { roadChoicesIn, type RoadChoice, type RoadChoosable } from './road/choices.ts';
 export type { RoadDriver } from './road/driver.ts';
 export { RoadDrive, type RoadShot } from './road/drive.ts';
 export { asksIn, motorwayEvents, startIn, type Asks, type MotorwayEvent } from './road/events.ts';
-export { RoadFilm, type FilmStep } from './road/film.ts';
+export { beginsAt, RoadFilm, type FilmRoom, type FilmStep } from './road/film.ts';
 export { exit, exitLimit, median, motorway, motorwayLimit } from './road/motorway.ts';
 export {
   laneAt,

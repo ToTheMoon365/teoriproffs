@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.108
+version: 1.109
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 455 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 449 in force, 408 are for the pilot, 37 for the launch and 4 for later.
+This file has 457 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 451 in force, 410 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -8016,6 +8016,40 @@ verification: test
 rationale: The PO said on 2026-12-27 that the films must not be stiff or have sharp movements of the camera, and that it must not hurt to look at them. Before that the picture turned by up to 182 degrees a second. Where the camera goes through the body of the car, one picture melts into the next.
 ```
 
+### SWR-APP-472 Exercises with an introduction
+
+The app shall have an introduction to each exercise on a motorway and to the drives in a roundabout.
+
+```req
+id: SWR-APP-472
+title: Exercises with an introduction
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-282
+sources: D-222
+verification: test
+rationale: The PO named the way off a motorway and into a roundabout when they ordered the introductions, and liked the first one. What the teacher asks for in a drive decides which one belongs to it, so a new situation of the same kind has it too. The crossings get theirs with the rest of WP-192.
+```
+
+### SWR-APP-473 Names in an introduction
+
+While a step of an introduction is about a gap, an exit or another road user, the scene shall mark it and show its name beside it.
+
+```req
+id: SWR-APP-473
+title: Names in an introduction
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-241
+sources: D-222, D-223
+verification: test
+rationale: The learner understands with the eyes, without searching for what the sentence is about. A gap and an exit have a green ground, also in the mirrors, and a road user has only the name.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -8129,3 +8163,4 @@ rationale: The PO said on 2026-12-27 that the films must not be stiff or have sh
 | 1.106 | 2026-12-27 | D-221, after the PO's test of the simulator on a phone: SWR-APP-455 and SWR-APP-456 are new, for the pace at which an order plays. They are verified, because TC-APP-344 passes. SWR-APP-375 is verified by TC-APP-345: the lines of the roads now have the size of the scene and go out of the picture as the roads do. |
 | 1.107 | 2026-12-27 | WP-191, D-222: SWR-APP-457 to SWR-APP-470 are new, for the introduction that shows how one does it before the first try: when it comes and how one goes past it and back to it, its steps with their line, their view and their time, the looks before a change of lanes, the voice, the list, and that it is driven by the rules. They are verified, because TC-APP-346 to TC-APP-354 pass. SWR-APP-375 is also verified by TC-APP-355: between two scenes in the same place the lines stay until the next one stands there. |
 | 1.108 | 2026-12-27 | D-223: SWR-APP-471 is new, because the films of the introductions must not have sharp movements of the camera. It is verified, because TC-APP-357 passes. |
+| 1.109 | 2026-12-27 | WP-192, D-222: SWR-APP-472 and SWR-APP-473 are new, for the introductions to the other exercises of the motorway and to the roundabout, and for the names of what they are about. They are verified, because TC-APP-352 and TC-APP-358 pass. |

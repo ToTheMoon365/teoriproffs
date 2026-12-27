@@ -43,6 +43,7 @@ import { RearMirror } from './rear-mirror';
 import { rest } from './rest';
 import { RingPlace } from './ring';
 import { RoadAct } from './road-drive';
+import { RingFilmAct } from './ring-film';
 import { RoadFilmAct } from './road-film';
 import { samples } from './samples';
 import { shared } from './shared';
@@ -362,7 +363,7 @@ export class Stage {
         ? new OrderAct(props, onEnd)
         : isLongRoad(place)
           ? new (props.drive.film === undefined ? RoadAct : RoadFilmAct)(props, props.drive, parts)
-          : new RingAct(props, props.drive, parts);
+          : new (props.drive.film === undefined ? RingAct : RingFilmAct)(props, props.drive, parts);
     this.act = act;
     this.camera.calm = props.drive?.film !== undefined;
     this.gaps = [];

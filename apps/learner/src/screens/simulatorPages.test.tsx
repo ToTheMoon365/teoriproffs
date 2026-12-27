@@ -11,6 +11,7 @@ import { BackHandler } from 'react-native';
 
 import * as config from '../account/config';
 import * as releases from '../content/releases';
+import { keepSeen } from '../simulator/choices';
 import { openStore } from '../store/StoreProvider';
 import { expectAccessible } from '../test/accessibility';
 import { clearStoredChoices, deleteStore, lockAsTheApp, setDeviceLanguage } from '../test/device';
@@ -331,6 +332,8 @@ describe('the end of a round (S44)', () => {
   });
 
   it('TC-APP-312 says what went well, and starts the next round', async () => {
+    // introduction.test.tsx has what comes before the first drive.
+    keepSeen('driveInRing');
     await openRound();
     for (let at = 1; at <= 5; at += 1) {
       await answer();

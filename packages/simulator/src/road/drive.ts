@@ -178,6 +178,16 @@ export class RoadDrive {
     if (this.steps % 2 === 0 || this.ended !== undefined) this.write();
   }
 
+  /** Drives on after the end, for a film that shows what comes then. The teacher has seen what it asked for. */
+  goOn(seconds: number): void {
+    for (let left = Math.round(seconds / step); left > 0; left -= 1) {
+      this.standIn?.act();
+      this.traffic.step(step);
+      this.steps += 1;
+      if (this.steps % 2 === 0) this.write();
+    }
+  }
+
   /** What the teacher saw, one for each subject. */
   judge(): RoadJudged[] {
     return this.teacher.judge();
