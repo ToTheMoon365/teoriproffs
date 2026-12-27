@@ -28,6 +28,16 @@ export interface Moment extends Aside {
   readonly gone: boolean;
 }
 
+/** Where somebody is between two moments, one after the other, by how much of the time between them has passed. */
+export const between = (from: Moment, to: Moment, part: number): Moment => ({
+  ...(part < 1 ? from : to),
+  at: mix(from.at, to.at, part),
+  aside: mix(from.aside ?? 0, to.aside ?? 0, part),
+  slant: mix(from.slant ?? 0, to.slant ?? 0, part),
+  speed: mix(from.speed, to.speed, part),
+  pull: mix(from.pull, to.pull, part),
+});
+
 /** A drive that is written down. */
 export interface Playback {
   /** How long it is, in seconds. */

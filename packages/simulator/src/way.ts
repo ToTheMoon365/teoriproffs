@@ -203,7 +203,13 @@ export function goingOver(
     const place = other.at(at);
     return [place.x - Math.sin(place.angle) * off, place.y + Math.cos(place.angle) * off];
   });
-  return { way: new Way(points, other.step, 0), joins };
+  // In a bend its points lie a little closer than the metres of the old way say, and nobody should make a leap there.
+  const come = [...points.filter((_, index) => index * other.step < joins), [x, y] as const];
+  const metres = come.slice(1).reduce((sum, [toX, toY], index) => {
+    const [fromX, fromY] = come[index]!;
+    return sum + Math.hypot(toX - fromX, toY - fromY);
+  }, 0);
+  return { way: new Way(points, other.step, 0), joins: come.length > 1 ? metres : joins };
 }
 
 /** The points of a soft curve from a point with its direction to another. */

@@ -12,7 +12,6 @@ import {
   roundaboutOf,
   type AnyPlace,
   type Light,
-  type Moment,
   type Scene,
   type Weather,
 } from '@teoriproffs/simulator';
@@ -29,6 +28,7 @@ import { CrossingFilmAct } from './crossing-film';
 import { RingAct } from './drive';
 import { loadTypeface } from './files';
 import { horizon } from './green';
+import { haveJumped } from './jumps';
 import { Labels, anchorOf, type Bar, type LabelWords } from './labels';
 import type { Lamp } from './lamps';
 import { LeafPainting } from './leaves';
@@ -112,30 +112,10 @@ const headMost = Math.PI / 2;
 
 /** How long the last picture takes to melt away, in seconds: at the car, there in a film, where everyone jumps to another place, and with another light. */
 const melts = { car: 0.32, film: 0.8, jump: 0.5, light: 0.9 };
-/** Nobody drives farther in a second than this, in metres. */
-const fastest = 45;
 
 /** The app sends its scene as text, so the same scene comes as another object each time. */
 const same = (scene: StageProps['scene'], other: StageProps['scene'] | undefined): boolean =>
   other !== undefined && JSON.stringify(scene) === JSON.stringify(other);
-
-/**
- * Whether somebody has not driven to where they are now: everyone is back at the
- * line, or a film goes on from another step. The learner is `first`. The others
- * count while one sees them.
- */
-function haveJumped(
-  now: readonly Moment[],
-  before: readonly Moment[],
-  first: number,
-  seconds: number,
-): boolean {
-  return now.some(({ at, gone }, index) => {
-    const last = before[index]!;
-    if (index !== first && (gone || last.gone)) return false;
-    return at < last.at - 0.05 || at > last.at + fastest * seconds + 0.5;
-  });
-}
 
 /** A place with all that stands still in it. */
 interface Built {
@@ -532,10 +512,10 @@ export class Stage {
 
   /** Lets time pass for everyone. Gives whether someone has moved since the last picture. */
   private play(act: Act, seconds: number): boolean {
-    const { now } = act;
+    const { now, way } = act;
     const drives = act.play(seconds);
     const first = act.cast.findIndex(({ id }) => id === learner);
-    if (haveJumped(act.now, now, first, seconds)) {
+    if (haveJumped(act, { now, way }, first, seconds)) {
       // The scene still stands as it was, so that picture melts into the next one.
       if (seconds > 0) {
         this.renderer.render(this.scene, this.camera.lens);

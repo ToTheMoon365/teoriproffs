@@ -154,7 +154,7 @@ describe('TC-APP-322 same drive at every pace (SWR-APP-357, SYS-272)', () => {
     expect(most.turns).toBeLessThan(0.012);
   });
 
-  it('shows everyone a little further on between two steps', () => {
+  it('shows everyone between the last two steps, also at the end', () => {
     const now = at([60]);
     const going = new Drive(
       { place: { turned: 0 }, to: 'west', traffic: 'busy' },
@@ -164,9 +164,20 @@ describe('TC-APP-322 same drive at every pace (SWR-APP-357, SYS-272)', () => {
     going.step(1 / 60);
     const before = must(going.now().moments[0]).at;
     going.step(0.4 / 60);
-    const after = must(going.now().moments[0]);
-    expect(after.at - before).toBeCloseTo((after.speed * 0.4) / 60, 6);
-    // When the drive is over, everyone stands where they were.
-    expect(now.now().moments).toEqual(now.shotAt(now.seconds).moments);
+    const between = must(going.now().moments[0]).at;
+    going.step(0.6 / 60);
+    const after = must(going.now().moments[0]).at;
+    expect(between - before).toBeCloseTo((after - before) * 0.4, 9);
+    // When the drive is over, the picture stands where it was, which is hardly a step from the end.
+    const ends = now.shotAt(now.seconds).moments;
+    now.now().moments.forEach(({ at: place, speed }, who) => {
+      const end = must(ends[who]);
+      expect(place).toBeLessThanOrEqual(end.at);
+      expect(end.at - place).toBeLessThan(Math.max(speed, end.speed) / 60 + 1e-6);
+    });
+    const stands = now.now();
+    now.step(1);
+    expect(now.now().moments.map((one) => one.at - 0)).toEqual(ends.map(({ at: place }) => place));
+    expect(stands.moments).toHaveLength(ends.length);
   });
 });

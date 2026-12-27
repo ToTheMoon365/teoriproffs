@@ -5,7 +5,9 @@ import { partOnRoad, type Part } from '../fromAbove';
 
 import { paintOf } from './actors';
 import { DriveAct, type Seen, type Shown } from './drive';
+import { haveJumped } from './jumps';
 import type { Comes, Speed } from './lower-edge';
+import { Spring } from './springs';
 
 /** How much of its way the learner sees before the car: three seconds of it, which is also the distance to keep. */
 const seen = { from: 0.6, least: 14, seconds: 2.7 };
@@ -13,8 +15,8 @@ const seen = { from: 0.6, least: 14, seconds: 2.7 };
 const farthest = 420;
 /** From how far behind somebody is told of who is outside the picture, in metres. */
 const behind = 120;
-/** How long it is between the axles of the learner's car, in metres, and how much more the wheel turns than on a real road, where one hardly sees it. */
-const steers = { axles: 2.7, more: 4 };
+/** How long it is between the axles of the learner's car, in metres, and how much more the wheel turns than on a real road, where one hardly sees it. A car on its way to the other lane bends by `most` at most. */
+const steers = { axles: 2.7, more: 4, most: 0.01 };
 /** How far the head turns over the shoulder on the side of the arrow, in radians, and for how long at most, in seconds (SWR-APP-452). */
 const shoulder = { turns: 0.62, longest: 3 };
 
@@ -22,8 +24,8 @@ export class RoadAct extends DriveAct<RoadDrive> {
   readonly looksBack = true;
   /** The highest speed that is allowed where the learner is, in km/h. */
   most = 0;
-  /** How far to the left the car went for each metre in the picture before, where that was, and how much that way bent. */
-  private last = { at: 0, slant: 0, bend: 0 };
+  /** How far to the left the car goes for each metre, which the wheel follows softly, however unevenly the pictures come. */
+  private readonly aside = new Spring(7);
   /** The arrow for which the head turned last, and until when it looks there. */
   private looked: { readonly signal: Turn; until: number } = { signal: 'straight', until: 0 };
 
@@ -72,16 +74,20 @@ export class RoadAct extends DriveAct<RoadDrive> {
     return signal === 'left' ? shoulder.turns : -shoulder.turns;
   }
 
-  steer(): number {
+  override play(seconds: number): boolean {
+    const { now } = this;
+    const moved = super.play(seconds);
     const { at, slant = 0 } = this.now[0]!;
-    const { last } = this;
-    const metres = at - last.at;
-    if (metres > 0.05) {
-      const bend = clamp((slant - last.slant) / metres, -0.01, 0.01);
-      this.last = { at, slant, bend: last.bend + (bend - last.bend) * 0.2 };
-    }
+    if (haveJumped(this, { now }, 0, seconds)) this.aside.rest(slant);
+    else if (at !== now[0]!.at) this.aside.follow(seconds, slant);
+    return moved;
+  }
+
+  steer(): number {
+    const { at, speed } = this.now[0]!;
     const { bend } = this.drive.road.line.at(at);
-    return steers.axles * (bend + this.last.bend) * steers.more;
+    const over = clamp(this.aside.speed / Math.max(speed, 5), -steers.most, steers.most);
+    return steers.axles * (bend + over) * steers.more;
   }
 
   /** The speed over the scene. From the driver's seat one reads it on the screen behind the wheel, and there are the mirrors. */
