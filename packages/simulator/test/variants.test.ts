@@ -12,6 +12,7 @@ import {
   type Road,
 } from '../src/index.ts';
 import { crossings } from './crossings.ts';
+import { roundabouts } from './roundabouts.ts';
 
 const examples = Object.entries(crossings);
 
@@ -82,6 +83,32 @@ describe('TC-APP-310 variants of a situation (SWR-APP-397, SYS-187)', () => {
     expect(others.map(({ roadUsers }) => kindsOf(roadUsers))).toEqual([
       'car bike taxi',
       'car bike truck',
+    ]);
+  });
+
+  it.each(Object.entries(roundabouts))('keep who is in the roundabout: %s', (_, scene) => {
+    for (const variant of variantsOf(scene)) {
+      expect(variant.place).toMatchObject({ kind: 'roundabout' });
+      expect(variant.place.turned).not.toBe(scene.place.turned);
+      const inRing = (users: readonly RoadUser[]) => users.map((user) => user.inRing === true);
+      expect(inRing(variant.roadUsers)).toEqual(inRing(scene.roadUsers));
+      expect(new RightOfWay(variant).duties).toHaveLength(scene.duties.length);
+    }
+  });
+
+  it('let a bus turn in a roundabout, but not out by the first road', () => {
+    const buses = (to: Road): boolean => {
+      const taxi = { ...comes('taxi', 'west', to), inRing: true };
+      const roadUsers = [comes('car', 'south', 'north'), taxi];
+      return variantsOf({ place: { kind: 'roundabout', turned: 0 }, roadUsers }).some((variant) =>
+        variant.roadUsers.some(({ kind }) => kind === 'bus'),
+      );
+    };
+    expect([buses('south'), buses('east'), buses('north'), buses('west')]).toEqual([
+      false,
+      true,
+      true,
+      true,
     ]);
   });
 

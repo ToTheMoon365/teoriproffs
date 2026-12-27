@@ -1,5 +1,5 @@
 // The drawings on the buttons over a scene (S36): the three views, the light
-// and the weather, and the voice. They are the app's own, because the views
+// and the weather, and the voice, on or off. They are the app's own, because the views
 // have no icon that says what they are.
 import Svg, { Circle, Path } from 'react-native-svg';
 
@@ -7,7 +7,7 @@ import { useFit } from '../design/fit';
 
 import type { View } from './view';
 
-export function SceneIcon({ of, colour }: { of: View | 'air' | 'voice'; colour: string }) {
+export function SceneIcon({ of, colour }: { of: View | 'air' | 'voice' | 'mute'; colour: string }) {
   const fit = useFit();
   return (
     <Svg
@@ -44,6 +44,9 @@ export function SceneIcon({ of, colour }: { of: View | 'air' | 'voice'; colour: 
       ) : null}
       {of === 'voice' ? (
         <Path d="M4.2 9.6v4.8h3.2l4.4 3.7V5.9L7.4 9.6zM15.2 9.3a3.9 3.9 0 0 1 0 5.4M17.7 6.9a7.3 7.3 0 0 1 0 10.2" />
+      ) : null}
+      {of === 'mute' ? (
+        <Path d="M4.2 9.6v4.8h3.2l4.4 3.7V5.9L7.4 9.6zM15.6 9.7l4.6 4.6M20.2 9.7l-4.6 4.6" />
       ) : null}
     </Svg>
   );

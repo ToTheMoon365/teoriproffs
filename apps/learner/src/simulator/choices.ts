@@ -1,7 +1,8 @@
 // What the phone remembers of the simulator between two visits: the view that
-// the learner chose (SWR-APP-354), the light and the weather (SWR-APP-400), how
-// sharp the scene can be on this phone, and whether the learner has turned the
-// head in the car, so that the hint of it shows no more. A development build
+// the learner chose (SWR-APP-354), the light and the weather (SWR-APP-400),
+// whether a drive has sound (SWR-APP-434), how sharp the scene can be on this
+// phone, and whether the learner has turned the head in the car, so that the
+// hint of it shows no more. A development build
 // also keeps how the phone kept up, which a tester can read.
 import { lights, weathers, type Light, type Weather } from '@teoriproffs/simulator';
 import Storage from 'expo-sqlite/kv-store';
@@ -18,6 +19,7 @@ export interface Air {
 const keys = {
   view: 'simulatorView',
   air: 'simulatorAir',
+  sound: 'simulatorSound',
   sharpness: 'simulatorSharpness',
   headTurned: 'simulatorHeadTurned',
   pace: 'simulatorPace',
@@ -45,6 +47,15 @@ export function readAir(): Air {
 
 export function keepAir({ light, weather }: Air): void {
   Storage.setItemSync(keys.air, `${light} ${weather}`);
+}
+
+/** Whether the teacher speaks, and the horns and the turn signal sound: yes, until the learner turns it off (SWR-APP-434). */
+export function readSound(): boolean {
+  return Storage.getItemSync(keys.sound) !== 'off';
+}
+
+export function keepSound(on: boolean): void {
+  Storage.setItemSync(keys.sound, on ? 'on' : 'off');
 }
 
 /** How sharp the scene was the last time on this phone, when it has been shown. */

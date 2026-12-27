@@ -3,7 +3,15 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { formatProblem, validateContent } from '@teoriproffs/content-schema';
-import { RightOfWay, lights, ordersOf, prioritySigns, weathers } from '@teoriproffs/simulator';
+import {
+  RightOfWay,
+  isRoundabout,
+  lights,
+  ordersOf,
+  prioritySigns,
+  traffics,
+  weathers,
+} from '@teoriproffs/simulator';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
@@ -88,33 +96,44 @@ describe('the test package', () => {
     expect(lessons.every(({ check }) => check.length === 3)).toBe(true);
   });
 
-  it('TC-CMS-040 has nine traffic situations, and in some of them two may drive at once', () => {
+  it('TC-CMS-040 has nine crossings, in some of which two may drive at once, and six roundabouts', () => {
     const { situations, provisions } = loadTestPackage();
-    const orders = situations.map((situation) => {
+    const orders = situations.flatMap((situation) => {
+      if (situation.task !== 'order') return [];
       const task = new RightOfWay(situation);
       const ids = situation.roadUsers.map(({ id }) => id);
       return ordersOf(ids).filter((order) => task.mistakeIn(order) === undefined).length;
     });
-    expect(orders).toEqual([1, 1, 2, 1, 1, 1, 2, 2, 1]);
+    expect(orders).toEqual([1, 1, 2, 1, 1, 1, 2, 2, 1, 1, 1]);
+    const drives = situations.flatMap((it) => (it.task === 'drive' ? [it.traffic] : []));
+    expect(new Set(drives)).toEqual(new Set(traffics));
+    expect(situations.filter(({ place }) => isRoundabout(place))).toHaveLength(6);
     // Every light, every weather and every sign that the simulator can draw has one.
     expect(new Set(situations.map(({ light }) => light))).toEqual(new Set(lights));
     expect(new Set(situations.map(({ weather }) => weather))).toEqual(new Set(weathers));
-    const signs = situations.flatMap(({ place }) => Object.values(place.signs));
+    const signs = situations.flatMap(({ place }) =>
+      isRoundabout(place) ? [] : Object.values(place.signs),
+    );
     expect(new Set(signs)).toEqual(new Set(prioritySigns));
-    expect(provisions.filter(({ name }) => name === 'Trafikförordningen')).toHaveLength(4);
+    expect(provisions.filter(({ name }) => name === 'Trafikförordningen')).toHaveLength(7);
   });
 
-  it('TC-CMS-045 has its situations in the exercises of two places, and two places that are still to come', () => {
+  it('TC-CMS-045 has its situations in the exercises of three places, and one place that is still to come', () => {
     const { definition, situations } = loadTestPackage();
     const places = definition.simulatorPlaces.map(({ exercises }) =>
       exercises.map(({ id }) =>
         situations
           .filter(({ exercise }) => exercise === id)
           .sort((one, other) => one.number - other.number)
-          .map((situation) => Number(situation.id.split('-').at(-1))),
+          .map(({ id }) => id.replace('test-situation-', '')),
       ),
     );
-    expect(places).toEqual([[[1, 2, 5], [3, 7], [8], [6]], [[4, 9]], [], []]);
+    expect(places).toEqual([
+      [['1', '2', '5'], ['3', '7'], ['8'], ['6']],
+      [['4', '9']],
+      [['ring-1', 'ring-2', 'ring-3', 'ring-4', 'ring-5', 'ring-6']],
+      [],
+    ]);
   });
 
   it('has a free tier of 5 practice questions and an exam of 10 others, with both road sign questions', () => {

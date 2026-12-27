@@ -1,9 +1,8 @@
 // A drive written down from its start to its end, so that the picture can
 // show any moment of it, however many pictures the phone draws.
-import { wayStart } from './crossing.ts';
 import { mix } from './geometry.ts';
-import type { Duty, RightOfWay } from './right-of-way.ts';
-import { turnOf, type Turn } from './scene.ts';
+import type { Duty, RightOfWay, Waiting } from './right-of-way.ts';
+import type { Turn } from './scene.ts';
 import { Traffic, meetingOf, poseOf, touch, type Mover, type Pose } from './traffic.ts';
 
 /** Where someone is at one moment. */
@@ -48,25 +47,27 @@ interface End {
   readonly touches: (movers: readonly Mover[]) => boolean;
 }
 
+/** The turn signal of someone who has come `at` metres. */
+const signalAt = ({ shows, size }: Waiting, at: number): Turn =>
+  at + size.front > shows.from && at < shows.to ? shows.turn : 'straight';
+
 /** Runs the traffic to its end, and writes down where everyone is. */
 function record(
   task: RightOfWay,
   waits: (mover: Mover, traffic: Traffic) => boolean,
   end: End,
 ): Playback {
-  const traffic = new Traffic(
+  const traffic = new Traffic<Mover>(
     task.waiting.map((mover) => ({ ...mover })),
-    waits,
+    { waits },
   );
-  const signals = task.waiting.map(({ user }) => turnOf(user));
-  const signalUntil = wayStart + task.crossing.line;
   const now = (): Moment[] =>
     traffic.movers.map(({ at, speed, pull, gone }, index) => ({
       at,
       speed,
       pull,
       gone,
-      signal: at < signalUntil ? signals[index]! : 'straight',
+      signal: signalAt(task.waiting[index]!, at),
     }));
   const frames = [now()];
   let touched = false;
@@ -89,7 +90,8 @@ function anyTouch(movers: readonly Mover[]): boolean {
 export function playOrder(task: RightOfWay, order: readonly string[]): Playback {
   const before = new Map(
     task.waiting.map((mover) => {
-      const earlier = order.slice(0, order.indexOf(mover.id));
+      // Who is in a ring drives on, and only those at their lines wait for others.
+      const earlier = mover.speed > 0 ? [] : order.slice(0, order.indexOf(mover.id));
       const meetings = task.waiting
         .filter(({ id }) => earlier.includes(id))
         .flatMap((other) => {
@@ -99,19 +101,22 @@ export function playOrder(task: RightOfWay, order: readonly string[]): Playback 
       return [mover.id, meetings];
     }),
   );
-  const passed = task.crossing.line + wayStart + 16;
+  const through = new Map(task.waiting.map((mover) => [mover.id, mover.through]));
+  // The first ones get away one after the other, as people do. Who is in a ring already drives on at once.
+  const starts = new Map(
+    task.waiting.map(({ id, speed }) => [id, 0.4 + (speed > 0 ? 0 : order.indexOf(id) * 0.55)]),
+  );
   return record(
     task,
     ({ id }, { movers, time }) => {
-      // The first ones get away one after the other, as people do.
-      if (time < 0.4 + order.indexOf(id) * 0.55) return true;
+      if (time < starts.get(id)!) return true;
       return (before.get(id) ?? []).some(({ id: other, clear }) =>
         movers.some((mover) => mover.id === other && mover.at - mover.size.rear < clear),
       );
     },
     {
       most: 16,
-      done: (movers) => movers.every(({ gone, at }) => gone || at > passed),
+      done: (movers) => movers.every(({ id, gone, at }) => gone || at > through.get(id)!),
       touches: anyTouch,
     },
   );
@@ -176,16 +181,13 @@ export function playMistake(task: RightOfWay, mistake: Duty): Playback | undefin
   return best?.play;
 }
 
-/**
- * Everyone at the line before anyone has driven. Whoever turns signals already
- * there, in good time before the turn (trafikförordningen 3 kap. 65 §).
- */
+/** Everyone at the line, or in the ring, before anyone has driven. */
 export function momentsAtTheLine(task: RightOfWay): Moment[] {
-  return task.waiting.map(({ at, user }) => ({
-    at,
+  return task.waiting.map((mover) => ({
+    at: mover.at,
     speed: 0,
     pull: 0,
-    signal: turnOf(user),
+    signal: signalAt(mover, mover.at),
     gone: false,
   }));
 }

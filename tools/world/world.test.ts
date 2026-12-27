@@ -1,5 +1,6 @@
 // The parts of the world's tools that need no browser.
 import { RightOfWay } from '@teoriproffs/simulator';
+import { loadTestPackage } from '@teoriproffs/test-package';
 import { describe, expect, test } from 'vitest';
 
 import { costOf, partOf, type Picture } from './meter.ts';
@@ -35,11 +36,19 @@ describe('what a picture costs', () => {
 });
 
 describe('the situations to look at', () => {
-  test('all nine of the test package, each with a right order and a wrong one', () => {
+  test('all of the test package, each with a right order and a wrong one, or with a road to take', () => {
     const all = situations();
-    expect(all.map(({ number }) => number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    for (const { scene, right, wrong } of all) {
-      expect(right).toHaveLength(3);
+    expect(all.map(({ number }) => number)).toEqual(
+      loadTestPackage().situations.map((_, index) => index + 1),
+    );
+    for (const { scene, right, wrong, drive } of all) {
+      const everyone = scene.roadUsers.map(({ id }) => id).sort();
+      expect([...right].sort()).toEqual(everyone);
+      if (drive !== undefined) {
+        expect(scene.place.kind).toBe('roundabout');
+        expect(everyone).toEqual([]);
+        continue;
+      }
       expect(new RightOfWay(scene).mistakeIn(right)).toBeUndefined();
       expect(new RightOfWay(scene).mistakeIn(wrong)).toBeDefined();
     }

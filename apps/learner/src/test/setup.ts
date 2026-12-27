@@ -4,6 +4,7 @@ import { jest } from '@jest/globals';
 // Gesture Handler's own mocks of its native parts (ADR-011).
 import 'react-native-gesture-handler/jestSetup';
 
+import type { Ride as MockRide } from '../simulator/ride';
 import type { WorldProps as MockWorldProps } from '../simulator/world/World';
 
 // Gesture Handler uses Reanimated and Worklets when it finds them. Under Jest
@@ -301,10 +302,17 @@ jest.mock('expo-speech', () => ({
 
 // The 3D world of the simulator draws in a web view (ADR-013), which Jest
 // lacks. The stand-in draws nothing, is ready at once with each scene and
-// keeps what the app tells it. world.ts plays the fingers and the drives.
+// keeps what the app tells it. A drive goes on in it with the app's own engine,
+// as in the web view. world.ts plays the fingers and lets the time pass.
 jest.mock('../simulator/world/World', () => {
   const { useEffect } = jest.requireActual<typeof import('react')>('react');
-  const world: { told?: MockWorldProps; drawing: 'draws' | 'cannot' | 'silent'; made: number } = {
+  const { Ride } = jest.requireActual<{ Ride: typeof MockRide }>('../simulator/ride');
+  const world: {
+    told?: MockWorldProps;
+    drawing: 'draws' | 'cannot' | 'silent';
+    made: number;
+    drive?: { readonly run: number; readonly ride: MockRide };
+  } = {
     drawing: 'draws',
     made: 0,
   };
@@ -312,11 +320,27 @@ jest.mock('../simulator/world/World', () => {
     const scene = JSON.stringify(props.scene);
     useEffect(() => {
       world.told = props;
+      const { drive } = props;
+      if (drive === undefined || world.drawing !== 'draws') {
+        delete world.drive;
+        return;
+      }
+      if (world.drive?.run === drive.run) world.drive.ride.follow(drive);
+      else {
+        const { turned } = props.scene.place;
+        const ride = new Ride({ kind: 'roundabout', turned }, drive, (state) => {
+          void world.told?.onDrive(state);
+        });
+        world.drive = { run: drive.run, ride };
+      }
+      const { ride } = world.drive;
+      while (ride.works) ride.advance(0);
     });
     useEffect(() => {
       world.made += 1;
       return () => {
         delete world.told;
+        delete world.drive;
       };
     }, []);
     useEffect(() => {

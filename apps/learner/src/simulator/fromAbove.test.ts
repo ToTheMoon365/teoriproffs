@@ -1,9 +1,17 @@
 // The lines of the roads stand where the scene comes (SWR-APP-375): the app
 // works out the view from above in the same way as the camera of the world.
 import { describe, expect, it } from '@jest/globals';
+import { learnersRoad, roundaboutOf, roads } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { projectionAbove, type Place } from './fromAbove';
+import {
+  partAtStart,
+  partOfDrive,
+  projectionAbove,
+  underControls,
+  wholeOf,
+  type Place,
+} from './fromAbove';
 import { Camera } from './world/camera';
 
 const car = { x: 0, y: -14, angle: Math.PI / 2, steer: 0 };
@@ -26,12 +34,47 @@ describe('the view from above', () => {
     camera.covered = covered;
     camera.look('above', true);
     camera.step(0, car, 0, [wide, high]);
-    const project = projectionAbove(wide, high, covered);
+    const project = projectionAbove(wide, high, covered, wholeOf({ signs: {}, turned: 0 }));
     for (const place of places) {
       const point = new THREE.Vector3(...place).project(camera.lens);
       const [x, y] = project(place);
       expect(x).toBeCloseTo(((point.x + 1) / 2) * wide, 2);
       expect(y).toBeCloseTo(((1 - point.y) / 2) * high, 2);
     }
+  });
+});
+
+describe('the view from above in a drive (SWR-APP-437)', () => {
+  const ring = roundaboutOf({ turned: 0 });
+
+  it.each(roads)(
+    'has the car and the road ahead of it in the picture to the end by the %s',
+    (to) => {
+      const { way, line } = ring.route(learnersRoad, to);
+      for (const [wide, high] of [
+        [393, 852],
+        [360, 640],
+        [820, 1180],
+      ] as const) {
+        for (let at = line - 24; at < way.length - 26; at += 1) {
+          const speed = 8;
+          const project = projectionAbove(wide, high, underControls, partOfDrive(way, at, speed));
+          for (const ahead of [0, 6, 13]) {
+            const { x, y } = way.at(at + ahead);
+            const [left, down] = project([x, y, 0]);
+            expect(left).toBeGreaterThan(0);
+            expect(left).toBeLessThan(wide);
+            expect(down).toBeGreaterThan(0);
+            expect(down).toBeLessThan(high * (1 - underControls));
+          }
+        }
+      }
+    },
+  );
+
+  it('begins with the car below and the roundabout above it', () => {
+    const { middle, reach } = partAtStart();
+    expect(middle[1]).toBeLessThan(0);
+    expect(reach).toBe(wholeOf({ kind: 'roundabout', turned: 0 }).reach);
   });
 });

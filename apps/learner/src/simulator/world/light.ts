@@ -17,7 +17,7 @@ const daylight: Readonly<Record<Weather, SkyName>> = {
   snow: 'white',
   fog: 'white',
 };
-/** The shadows are drawn on a square of so many metres from the middle of the crossing. */
+/** The shadows are drawn on a square of so many metres from the middle of what one sees. */
 const shadowReach = 28.5;
 
 /** The picture of the shadows, which only says how far the light reached. It is half as heavy as the one that three makes. */
@@ -43,6 +43,12 @@ export class Daylight {
   private weather: Weather = 'dry';
   /** From where to where the haze takes over, on the ground. */
   private air: readonly [number, number] = [55, 330];
+  /** The middle of what one sees on the ground, and the two sides of the picture of the shadows. */
+  private middle: readonly [x: number, y: number] = [0, 0];
+  private readonly sides: readonly [THREE.Vector3, THREE.Vector3] = [
+    new THREE.Vector3(),
+    new THREE.Vector3(),
+  ];
 
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene: THREE.Scene;
@@ -98,8 +104,10 @@ export class Daylight {
 
     sun.color.copy(sky.sunColour);
     sun.intensity = sky.sunPower;
-    sun.position.copy(sky.sun).multiplyScalar(80);
-    renderer.shadowMap.needsUpdate = true;
+    // The sides of its picture lie as the sun's own camera has them.
+    const looks = new THREE.Matrix4().lookAt(sky.sun, new THREE.Vector3(), sun.shadow.camera.up);
+    looks.extractBasis(...this.sides, new THREE.Vector3());
+    this.place();
     shared.sunWay.value.copy(sky.sun);
     shared.sunColour.value.copy(sky.sunColour).multiplyScalar(sky.sunPower / 3.6);
     shared.dark.value = this.dark;
@@ -119,6 +127,23 @@ export class Daylight {
     this.fog.color.copy(sky.haze);
   }
 
+  /**
+   * Puts the square of the shadows round the middle of what one sees. It moves
+   * by whole points of its picture, so that no shadow stirs on the way.
+   */
+  private place(): void {
+    const { sun, sides, middle } = this;
+    const step = (2 * shadowReach) / sun.shadow.mapSize.x;
+    const to = new THREE.Vector3();
+    for (const side of sides) {
+      const far = middle[0] * side.x + middle[1] * side.y;
+      to.addScaledVector(side, Math.round(far / step) * step);
+    }
+    sun.target.position.copy(to);
+    sun.position.copy(this.sky.sun).multiplyScalar(80).add(to);
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+
   /** Lights the street lamps and the head lamps, which matter only in the dark. On snow they need less. */
   shine(lamps: readonly Lamp[], beams: readonly Beam[]): void {
     const white = this.weather === 'snow';
@@ -126,22 +151,28 @@ export class Daylight {
       this.dark,
       white ? lamps.map(([x, y, z, power]): Lamp => [x, y, z, power * 0.5]) : lamps,
       white ? beams.map(([x, y, z, power, way]): Beam => [x, y, z, power * 0.55, way]) : beams,
+      this.middle,
     );
   }
 
   /**
-   * Follows the camera with the sky and what falls from it. From above one
-   * looks down through a thin layer of fog, rain or snow, and the eye gets used
-   * to the dark: the higher the camera is, the clearer everyone is seen.
+   * Follows the camera with the sky and what falls from it, and the middle of
+   * what it sees with the shadows. From above one looks down through a thin
+   * layer of fog, rain or snow, and the eye gets used to the dark: the higher
+   * the camera is, the clearer everyone is seen.
    */
-  follow({ position }: THREE.Camera): void {
+  follow({ position }: THREE.Camera, [east, north]: readonly [x: number, y: number]): void {
+    if (east !== this.middle[0] || north !== this.middle[1]) {
+      this.middle = [east, north];
+      this.place();
+    }
     for (const dome of this.domes.values()) dome.position.copy(position);
     this.falling.eye.value.copy(position);
     this.falling.high.value = this.renderer.domElement.height;
     const up = clamp((position.z - 4) / 22, 0, 1);
     this.renderer.toneMappingExposure = this.sky.exposure * (1 + (this.sky.above ?? 0) * up);
     const [near, far] = this.air;
-    const away = position.length();
+    const away = Math.hypot(position.x - east, position.y - north, position.z);
     const fog = this.weather === 'fog';
     this.fog.near = mix(near, Math.max(near, away * (fog ? 0.6 : 0.72)), up);
     this.fog.far = mix(far, Math.max(far, away * (fog ? 1.95 : 5)), up);

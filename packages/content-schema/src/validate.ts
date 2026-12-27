@@ -81,11 +81,18 @@ function requirementFor(path: readonly PropertyKey[], kind: string | undefined):
   if (kind === 'moment') return field === 'goals' ? 'SWR-CMS-056' : 'SWR-CMS-055';
   if (kind === 'lesson') return field === 'check' ? 'SWR-CMS-058' : 'SWR-CMS-010';
   if (kind === 'situation') {
-    if (field === 'exercise' || field === 'number') return 'SWR-CMS-077';
-    return field === 'order' ? 'SWR-CMS-068' : 'SWR-CMS-067';
+    return situationRequirement(path);
   }
   if (kind === 'question') return path.includes('alt') ? 'SWR-CMS-015' : 'SWR-CMS-023';
   return 'SWR-CMS-024';
+}
+
+function situationRequirement([field, child, part]: readonly PropertyKey[]): string {
+  if (field === 'exercise' || field === 'number') return 'SWR-CMS-077';
+  if (field === 'order') return 'SWR-CMS-068';
+  if (field === 'to' || field === 'traffic') return 'SWR-CMS-084';
+  if (field === 'roadUsers' && part === 'inRing') return 'SWR-CMS-083';
+  return field === 'place' && child === 'kind' ? 'SWR-CMS-082' : 'SWR-CMS-067';
 }
 
 function packageRequirement(path: readonly PropertyKey[]): string {

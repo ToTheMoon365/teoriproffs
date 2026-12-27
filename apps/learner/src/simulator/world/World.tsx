@@ -6,6 +6,8 @@
 import type { DOMProps } from 'expo/dom';
 import { useEffect, useRef } from 'react';
 
+import type { RideState } from '../ride';
+
 import { labelStyle } from './labels';
 import type { DrivePace, Sharpness } from './pace';
 import { Stage, type StageProps } from './stage';
@@ -16,6 +18,8 @@ export interface WorldProps extends StageProps {
   readonly onReady: () => Promise<void>;
   readonly onPick: (id: string) => Promise<void>;
   readonly onPlayed: (pace: DrivePace | null) => Promise<void>;
+  /** The learner's drive has come to something new. */
+  readonly onDrive: (state: RideState) => Promise<void>;
   readonly onSharpness: (kept: Sharpness) => Promise<void>;
   readonly onTurned: () => Promise<void>;
   /** The phone cannot draw the scene, or no longer has it. The app then takes this web view away. */
@@ -54,6 +58,7 @@ export default function World(props: WorldProps) {
       ready: () => void latest.current.onReady(),
       pick: (id) => void latest.current.onPick(id),
       played: (pace) => void latest.current.onPlayed(pace),
+      drive: (state) => void latest.current.onDrive(state),
       sharpness: (kept) => void latest.current.onSharpness(kept),
       turned: () => void latest.current.onTurned(),
     })

@@ -1,0 +1,47 @@
+// What happens in the place of a scene. The stage draws the place, the light
+// and the camera, and asks here who takes part, where everyone is and what
+// stands over them: the order that the learner gives (order.ts), or a drive
+// with a teacher beside (drive.ts).
+import type { Colour, Moment, Mover, Way } from '@teoriproffs/simulator';
+import type * as THREE from 'three';
+
+import type { Part } from '../fromAbove';
+
+import type { Label } from './labels';
+import type { StageProps } from './stage';
+
+/** Someone who takes part, and the colour of a car. */
+export type Cast = Mover & { readonly colour?: Colour | undefined };
+
+export interface Act {
+  /** Everyone who takes part. */
+  readonly cast: readonly Cast[];
+  /** Where everyone is, in the same order. */
+  readonly now: readonly Moment[];
+  /** The way that the learner's car takes, when it can change on the way. */
+  readonly way?: Way | undefined;
+  /** What lies on the road. From the driver's seat it is hidden when it stands `aside` from the car's own way. */
+  readonly marks: THREE.Object3D;
+  /** What the view from above shows. */
+  readonly part: Part;
+  /** How much of the picture the app's controls cover from below, from 0 to 1, when no sheet does. */
+  readonly under: number;
+  /** Whether everyone drives, so that the pictures come at the pace of the phone. */
+  readonly drives: boolean;
+  /** Whether the numbers over the scene are those of a right order. */
+  readonly right: boolean;
+  /** Takes in what the app says now, about the same people in the same place. */
+  follow: (props: StageProps) => void;
+  /** Whether it has more to work out before its next still picture, and does a part of it. */
+  works: () => boolean;
+  /** Lets time pass, in seconds. Gives whether someone has moved since the last picture. */
+  play: (seconds: number) => boolean;
+  /** Whom the learner's head turns to by itself, if anybody. */
+  facing: () => string | undefined;
+  /** What stands over the scene. */
+  labels: () => readonly Label[];
+  /** Whether someone flashes its head lamps. */
+  flashes?: (id: string) => boolean;
+  /** Whether the learner's turn signal is lit, when it does not blink with those of the others. */
+  lit?: () => boolean;
+}

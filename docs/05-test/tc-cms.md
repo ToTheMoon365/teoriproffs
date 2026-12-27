@@ -4,7 +4,7 @@ title: Test Cases - Content System (CMS)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.17
+version: 1.18
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -322,6 +322,42 @@ level: integration
 status: passed
 ```
 
+### TC-CMS-049 Situation in a roundabout
+
+Validate a crossing without the kind of its place, a roundabout with a road user in it, a roundabout with signs, and a crossing with a road user in a roundabout. Expected: the first two are valid, the place of the first is a crossing, and the last two are rejected.
+
+```test
+id: TC-CMS-049
+title: Situation in a roundabout
+verifies: SWR-CMS-082, SWR-CMS-083
+level: unit
+status: passed
+```
+
+### TC-CMS-050 Drive
+
+Validate a drive that is complete, one without its road out, one with a kind of traffic that does not exist, one with road users of its own, and one without 3 kap. 16 § among its sources. Expected: the first is valid, the others are rejected, and the message of the last names the provision.
+
+```test
+id: TC-CMS-050
+title: Drive
+verifies: SWR-CMS-084, SWR-CMS-086
+level: unit
+status: passed
+```
+
+### TC-CMS-051 Somebody who comes first
+
+Validate a roundabout where the learner and a taxi on the next road to the right both wait to drive in. Expected: it is rejected with the message that no provision says who begins.
+
+```test
+id: TC-CMS-051
+title: Somebody who comes first
+verifies: SWR-CMS-085, SYS-188
+level: unit
+status: passed
+```
+
 ## 4. Languages and translations
 
 ### TC-CMS-008 All content languages
@@ -630,3 +666,4 @@ status: approved
 | 1.15 | 2026-12-26 | WP-102: TC-CMS-040 to TC-CMS-044 check a traffic situation, its order by the rules, its provisions, its playback and its place in a release. |
 | 1.16 | 2026-12-26 | WP-102: TC-CMS-040 to TC-CMS-044 pass in the Vitest tests of packages/content-schema, packages/test-package and tools/content. TC-CMS-043 also has a playback in which two touch, and a mistake that shows nothing. |
 | 1.17 | 2026-12-26 | WP-127, D-218: TC-CMS-045 to TC-CMS-048 check the places of the simulator with their exercises, an all-way stop, the variants of a situation and the languages of the places. TC-CMS-040 also leaves out the exercise and the number of a situation. They pass in the Vitest tests of packages/content-schema, packages/test-package and tools/content. |
+| 1.18 | 2026-12-26 | WP-103, D-212: TC-CMS-049 to TC-CMS-051 are new, for the place of a situation, the road users in a roundabout and the drives (SWR-CMS-082 to SWR-CMS-086). They pass. |

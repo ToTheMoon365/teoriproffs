@@ -7,11 +7,11 @@ import { parseArgs } from 'node:util';
 import { compare } from './compare.ts';
 import { costOf } from './meter.ts';
 import { makeModels } from './models.ts';
-import { situations, views, World } from './world.ts';
+import { situations, views, World, type Situation } from './world.ts';
 
 const help = `pnpm world <command>, while the app's development server runs (pnpm demo)
 
-  look <folder> [1,3,8]              Saves pictures of the test situations, the same each time.
+  look <folder> [1,3,10]             Saves pictures of the test situations, the same each time.
   compare <before> <after> [folder]  Says how much two such folders differ, and draws where.
   cost [1,3,8]                       Measures what a picture costs in each view.
   models                             Makes the models again from the kit, without the server.
@@ -49,6 +49,36 @@ async function finish(world: World | undefined): Promise<void> {
   process.exitCode = 1;
 }
 
+type Save = (name: string) => Promise<void>;
+
+/** An order that is wrong and one that is right, with the ring where two meet. */
+async function lookAtOrder(world: World, { right, wrong }: Situation, save: Save): Promise<void> {
+  await world.drive(wrong);
+  await world.tell({ phase: 'mistake' });
+  await save('seat-mistake');
+  await world.tell({ view: 'above' });
+  await save('above-mistake');
+  await world.tell({ phase: 'solved', order: right });
+  await save('above-solved');
+}
+
+/** A drive at the line, in the ring and on the way out, so many seconds after its start. */
+async function lookAtDrive(world: World, save: Save): Promise<void> {
+  await world.toTheLine();
+  for (const view of views) {
+    await world.tell({ view });
+    await save(`${view}-line`);
+  }
+  await world.drivesRight();
+  for (const [run, at] of [9, 11, 13, 15].entries()) {
+    await world.say({ again: { run, at } });
+    for (const view of ['above', 'seat'] as const) {
+      await world.tell({ view });
+      await save(`${view}-${String(at)}s`);
+    }
+  }
+}
+
 async function look(folder: string, list?: string): Promise<void> {
   mkdirSync(folder, { recursive: true });
   let world: World | undefined;
@@ -57,24 +87,19 @@ async function look(folder: string, list?: string): Promise<void> {
       const scale = Number(values.scale ?? 2);
       world = await World.open(situation, { port, scale, slow: 1, still: true });
     } else await world.become(situation);
-    const { number, right, wrong } = situation;
+    const number = String(situation.number);
     const save = async (name: string): Promise<void> => {
       // The world draws a still picture twice, at the pace of the screen.
       await pause(400);
-      await world?.picture(path.join(folder, `${String(number)}-${name}.png`));
+      await world?.picture(path.join(folder, `${number}-${name}.png`));
     };
     for (const view of views) {
       await world.tell({ view });
       await save(`${view}-ask`);
     }
-    await world.drive(wrong);
-    await world.tell({ phase: 'mistake' });
-    await save('seat-mistake');
-    await world.tell({ view: 'above' });
-    await save('above-mistake');
-    await world.tell({ phase: 'solved', order: right });
-    await save('above-solved');
-    say(`Situation ${String(number)}`);
+    if (situation.drive === undefined) await lookAtOrder(world, situation, save);
+    else await lookAtDrive(world, save);
+    say(`Situation ${number}`);
   }
   await finish(world);
 }
@@ -95,11 +120,13 @@ async function cost(list?: string): Promise<void> {
       `\nSituation ${String(situation.number)}, ${light}, ${weather}: ready after ${(took / 1000).toFixed(1)} s`,
     );
     for (const view of views) {
+      if (situation.drive !== undefined) await world.become(situation);
       await world.tell({ view, phase: 'ask', order: [] });
       // The camera is on its way for a while.
       await pause(1700);
       const rests = await world.measure(() => pause(700));
-      await world.drive(situation.right);
+      if (situation.drive === undefined) await world.drive(situation.right);
+      else await world.say({ pressed: true });
       await pause(300);
       const drives = await world.measure(() => pause(3000));
       say(`${view.padEnd(7)} rests   ${costOf(rests)}`);

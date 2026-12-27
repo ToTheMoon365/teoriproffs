@@ -207,6 +207,12 @@ simulatorPlaces:
   - id: roundabouts
     name:
       sv: Rondeller
+    about:
+      sv: Du kör själv, med en lärare bredvid.
+    exercises:
+      - id: one-lane
+        name:
+          sv: Ett körfält
   - id: town
     name:
       sv: Stadskörning

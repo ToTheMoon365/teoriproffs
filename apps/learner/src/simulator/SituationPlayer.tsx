@@ -1,11 +1,11 @@
 // The situations of a round, each from its question to its reasons (S36): the
 // scene in 3D over the whole screen, the buttons of the views over it, and a
-// sheet that asks, plays the learner's order and explains (D-213). The scene
+// sheet (D-213). What the learner does in it is the order in a crossing
+// (useOrderPlay), or a drive with a teacher beside (useDrivePlay). The scene
 // lives in a web view of its own (ADR-013) and only draws. What it shows is
-// decided here.
+// decided here and there.
 import type { Provision, SourceReference } from '@teoriproffs/content-schema';
-import type { StoredSituation } from '@teoriproffs/local-store';
-import { RightOfWay, type Scene } from '@teoriproffs/simulator';
+import type { Place, RoundaboutPlace, Scene } from '@teoriproffs/simulator';
 import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import X from 'lucide-react-native/icons/x';
@@ -23,7 +23,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useFit } from '../design/fit';
-import { answerHaptic, choiceHaptic } from '../design/haptics';
 import { Icon } from '../design/Icon';
 import { RoundTool } from '../design/RoundTool';
 import { sheetLeaving } from '../design/Sheet';
@@ -34,58 +33,58 @@ import { provisionsOf } from '../practice/legalBasis';
 import { VoiceTool } from '../readAloud/ReadAloudButton';
 import { useReadAloud } from '../readAloud/useReadAloud';
 
-import { next, noAnswer, type Answer, type Step } from './answer';
 import {
   headHasTurned,
   keepAir,
   keepFirstScene,
   keepHeadTurned,
-  keepPace,
   keepSharpness,
   keepView,
   readAir,
   readSharpness,
   readView,
 } from './choices';
+import { controlsHeight } from './DriveControls';
+import { pillHeight } from './DrivePill';
+import { partAtStart, underControls } from './fromAbove';
 import { LightAndWeather } from './LightAndWeather';
 import { PlaceLines } from './PlaceLines';
+import { answers, type PlayPage } from './play';
 import { barHeight, barWidth, SceneButtons } from './SceneButtons';
 import { SceneNote } from './SceneNote';
 import { panelCorner, ScenePanel } from './ScenePanel';
-import { SituationSheet, textsOf, type Said } from './SituationSheet';
-import { SituationWords } from './situationWords';
+import { useDrivePlay } from './useDrivePlay';
 import { useListInstead } from './useListInstead';
+import { useOrderPlay } from './useOrderPlay';
 import { useScene } from './useScene';
-import type { SituationRound } from './useSituationRound';
+import type { MetSituation, SituationRound } from './useSituationRound';
 import type { View as SceneView } from './view';
 import World from './world/World';
 
+/** How far the controls of a drive stand from the bottom, in dp. */
+const footGap = 16;
 /** When the hint of the head comes, after the camera has come into the car, in milliseconds. */
 const hintAfter = 1_700;
+
+/** The size of the close button, and how far from the sides it stands and the bubble of the teacher from it, in dp. */
+const close = { size: 40, side: 16, gap: 12 };
 
 /**
  * What the web view draws of a situation. The light and the weather are the
  * learner's own (SWR-APP-400), so here they are the same in every scene, and
- * the web view has nothing new to build when the learner changes them.
+ * the web view has nothing new to build when the learner changes them. Those
+ * whom the learner meets in a drive come from its traffic, and not from here.
  */
-const sceneOf = ({ place, roadUsers }: StoredSituation): Scene => ({
-  place,
+const sceneOf = (situation: MetSituation): Scene<Place | RoundaboutPlace> => ({
+  place: situation.place,
   light: 'day',
   weather: 'dry',
-  roadUsers,
+  roadUsers: situation.task === 'order' ? situation.roadUsers : [],
 });
 
 /** Sentences as one text, in which a screen reader pauses after each. */
 const inOne = (sentences: readonly string[]): string =>
-  sentences.map((text) => (/[.?؟]$/u.test(text) ? text : `${text}.`)).join(' ');
-
-/** What the web view calls in the app has to give a promise, which it waits for. */
-const answers =
-  <Said extends unknown[]>(act: (...said: Said) => void) =>
-  (...said: Said): Promise<void> => {
-    act(...said);
-    return Promise.resolve();
-  };
+  sentences.map((text) => (/[.?!؟]$/u.test(text) ? text : `${text}.`)).join(' ');
 
 interface SituationPlayerProps {
   round: SituationRound;
@@ -115,8 +114,6 @@ export function SituationPlayer({
 
   const [opened] = useState(() => performance.now());
   const { situation } = round;
-  const [task, setTask] = useState(() => new RightOfWay(situation));
-  const [answer, setAnswer] = useState<Answer>(noAnswer);
   const [air, setAir] = useState(readAir);
   const [airOpen, setAirOpen] = useState(false);
   /** The view that the learner chose, and the one that the scene shows now. */
@@ -132,30 +129,37 @@ export function SituationPlayer({
   const drawn = useRef(false);
   const read = useRef(false);
 
-  const words = new SituationWords(t, task);
-  const mistake = task.mistakeIn(answer.order);
-  const { phase } = answer;
   const scene = useScene(() => {
     setAirOpen(false);
-    // Without the scene nobody drives, so the answer comes at once.
-    if (phase === 'drive') played(answer);
   });
-  /** The sheet keeps its words while it goes down. */
-  const [said, setSaid] = useState<Said>('ask');
-  if (phase !== 'drive' && phase !== said) setSaid(phase);
-
-  const spoken = textsOf(said, answer, mistake, words, {
-    question: t('simulator.question'),
-    instruction: t('simulator.instruction'),
-    wrong: t('book.notQuite'),
-    right: t('book.right'),
-    order: t('simulator.rightOrder'),
-  });
-  const voice = useReadAloud(spoken, language, setNote);
-
-  const withList = list || scene.lost;
-  const stepUp = phase !== 'drive' && !airOpen && leaving === undefined;
   const built = scene.stands && leaving !== 'next';
+  const page: PlayPage = {
+    list: list || scene.lost,
+    lost: scene.lost,
+    world: scene.world,
+    open: built && !airOpen && leaving === undefined,
+    place: round.again
+      ? t('simulator.round.again')
+      : t('practice.page.ofCount', { done: round.number, total: round.size }),
+    last: round.last,
+    provisions,
+    onAnswer: round.answer,
+    onView: (view) => {
+      setShows(view === 'chosen' ? chosen : view);
+    },
+    onLaw: setLaw,
+    onNext: goOn,
+    onRepeat: () => {
+      comeWith(round.repeat);
+    },
+  };
+  const order = useOrderPlay(situation.task === 'order' ? situation : undefined, page);
+  const drive = useDrivePlay(situation.task === 'drive' ? situation : undefined, page);
+  const play = order ?? drive;
+  if (play === undefined) throw new Error('A situation asks for an order or for a drive.');
+  const voice = useReadAloud(play.spoken, language, setNote);
+
+  const stepUp = play.up && !airOpen && leaving === undefined;
   const panel = airOpen ? heights.air : stepUp ? heights.step : undefined;
   const covered = panel === undefined ? 0 : Math.max(0, panel - panelCorner * fit);
   const top = insets.top + 12 * fit;
@@ -177,49 +181,18 @@ export function SituationPlayer({
 
   // A screen reader says what the sheet says each time it has come up again. What
   // the page opens with it reads by itself. iPhone has no live regions for this.
-  const says = stepUp ? inOne(spoken) : undefined;
+  const says = stepUp ? inOne(play.spoken) : undefined;
   useEffect(() => {
     if (read.current && says !== undefined) AccessibilityInfo.announceForAccessibility(says);
     read.current = true;
   }, [says]);
 
-  /** The next moment of the answer, and what goes with it. */
-  function go(step: Step) {
-    const then = next(task, answer, step);
-    if (then === answer) return;
-    // The learner's first try is the one that counts, and it is kept before anything plays (SWR-APP-398).
-    if (step.type === 'drive') round.answer(then.order, then.right === true);
-    setAnswer(then);
-    if (then.phase === 'drive') {
-      voice.stop();
-      // Two that almost meet are seen best from above.
-      setShows(task.mistakeIn(then.order) === undefined ? chosen : 'above');
-      if (scene.lost) played(then);
-    }
-  }
-
-  /** Everyone has driven, or two almost touch. */
-  function played(from: Answer) {
-    const then = next(task, from, { type: 'played' });
-    if (then === from) return;
-    setAnswer(then);
-    setShows('above');
-    if (from.run === 1) answerHaptic(from.right === true);
-  }
-
-  function pick(id: string) {
-    if (phase !== 'ask' || airOpen) return;
-    choiceHaptic();
-    go({ type: 'pick', id });
-  }
-
-  /** A press in the list, which says the number that it gave, because a screen reader has already read the row. */
-  function pickInList(id: string) {
-    const step = { type: 'pick', id } as const;
-    const number = next(task, answer, step).order.indexOf(id) + 1;
-    go(step);
-    if (number > 0) AccessibilityInfo.announceForAccessibility(t('simulator.numbered', { number }));
-  }
+  // The voice stops when the sheet that it reads goes down.
+  const { up } = play;
+  const quiet = useEffectEvent(voice.stop);
+  useEffect(() => {
+    if (!up) quiet();
+  }, [up]);
 
   function look(view: SceneView) {
     setChosen(view);
@@ -245,17 +218,11 @@ export function SituationPlayer({
     timers.current.push(setTimeout(then, sheetLeaving + 40));
   }
 
-  /** To the next situation, or to the end of the round when none is left. */
-  function goOn() {
-    if (round.last) {
-      leaveScene('end', onEnd);
-      return;
-    }
+  /** Lets the situation that `comes` gives take the place of the one on the page. */
+  function comeWith(comes: () => MetSituation | undefined) {
     leaveScene('next', () => {
-      const following = round.next();
+      const following = comes();
       if (following === undefined) return;
-      setTask(new RightOfWay(following));
-      setAnswer(noAnswer);
       setShows(chosen);
       // A situation with only one look begins again in the scene that stands there.
       const same = JSON.stringify(sceneOf(following)) === JSON.stringify(sceneOf(situation));
@@ -264,14 +231,20 @@ export function SituationPlayer({
     });
   }
 
+  /** To the next situation, or to the end of the round when none is left. */
+  function goOn() {
+    if (round.last) leaveScene('end', onEnd);
+    else comeWith(round.next);
+  }
+
   /** Closes the round, whose end shows once something is answered (SWR-APP-399). */
-  function close() {
+  function leave() {
     if (round.answered > 0) leaveScene('end', onEnd);
     else onClose();
   }
   const closeByBack = useEffectEvent(() => {
     if (airOpen) setAirOpen(false);
-    else if (round.answered > 0) close();
+    else if (round.answered > 0) leave();
     else return false;
     return true;
   });
@@ -292,7 +265,9 @@ export function SituationPlayer({
     (air.light !== 'night' && (shows === 'above' ? air.weather === 'snow' : air.weather !== 'dry'));
   const atTheEnd = direction === 'rtl' ? 'left' : 'right';
   const summary = textIn(situation.summary, language).text;
-  const noteBottom = covered + (40 + 12) * fit;
+  // The note stands over the sheet, and over the controls of a drive, which has none.
+  const overControls = play.foot == null ? 0 : insets.bottom + (footGap + controlsHeight) * fit;
+  const noteBottom = Math.max(covered + 40 * fit, overControls) + 12 * fit;
   const goneNote = useCallback(() => {
     setNote(undefined);
   }, []);
@@ -313,9 +288,7 @@ export function SituationPlayer({
             light={air.light}
             weather={air.weather}
             view={built ? shows : 'above'}
-            phase={phase}
-            order={answer.order}
-            run={answer.run}
+            {...play.world}
             covered={covered}
             bar={{
               side: atTheEnd,
@@ -323,17 +296,11 @@ export function SituationPlayer({
               to: barTop + barHeight * fit,
               wide: (barWidth + 16 + 8) * fit,
             }}
-            words={words.labels(mistake)}
             holds={airOpen}
             still={list}
             sleeps={!focused || ended}
             sharpness={sharpness}
             onReady={answers(scene.onBuilt)}
-            onPick={answers(pick)}
-            onPlayed={answers((pace) => {
-              if (__DEV__ && pace !== null) keepPace(pace);
-              played(answer);
-            })}
             onSharpness={answers(keepSharpness)}
             onTurned={answers(() => {
               keepHeadTurned();
@@ -350,6 +317,8 @@ export function SituationPlayer({
               scrollEnabled: false,
               bounces: false,
               overScrollMode: 'never',
+              // The horn and the turn signal of a drive sound without a touch in the web view itself.
+              mediaPlaybackRequiresUserAction: false,
               // The phone ended the web view's own process, on Android and on iPhone.
               onRenderProcessGone: scene.onLoss,
               onContentProcessDidTerminate: scene.onLoss,
@@ -359,28 +328,62 @@ export function SituationPlayer({
       </View>
       <PlaceLines
         shown={!built}
+        place={situation.place}
+        part={drive === undefined ? undefined : partAtStart()}
         size={{ width, height }}
         covered={
-          heights.step === undefined ? undefined : Math.max(0, heights.step - panelCorner * fit)
+          drive !== undefined
+            ? underControls * height
+            : heights.step === undefined
+              ? undefined
+              : Math.max(0, heights.step - panelCorner * fit)
         }
       />
 
-      <View style={[styles.close, { top, start: 16 * fit }]}>
+      <View style={[styles.over, { top, start: close.side * fit }]}>
         <RoundTool
           label={t('simulator.close')}
           overPicture
-          onPress={close}
+          onPress={leave}
           testID="close-simulator"
         >
           <Icon icon={X} colour={colours.text} size={22} />
         </RoundTool>
       </View>
+      {play.top == null ? null : (
+        <View
+          style={[
+            styles.over,
+            {
+              top: top - ((pillHeight - close.size) / 2) * fit,
+              start: (close.side + close.size + close.gap) * fit,
+              end: close.side * fit,
+            },
+          ]}
+          testID="teacher"
+        >
+          {play.top}
+        </View>
+      )}
+      <View
+        style={[
+          styles.over,
+          {
+            bottom: insets.bottom + footGap * fit,
+            start: close.side * fit,
+            end: close.side * fit,
+          },
+        ]}
+        pointerEvents="box-none"
+      >
+        {play.foot}
+      </View>
       {scene.lost ? (
-        <View style={[styles.buttons, { top, end: 16 * fit }]}>
+        <View style={[styles.over, { top, end: close.side * fit }]}>
           <VoiceTool speaking={voice.speaking} onPress={voice.toggle} overPicture />
         </View>
       ) : (
-        <View style={[styles.buttons, { top: barTop, end: 16 * fit }]}>
+        <View style={[styles.over, { top: barTop, end: close.side * fit }]}>
           <SceneButtons
             view={shows}
             onView={look}
@@ -390,6 +393,7 @@ export function SituationPlayer({
             }}
             speaking={voice.speaking}
             onVoice={voice.toggle}
+            sound={play.sound}
           />
         </View>
       )}
@@ -399,42 +403,13 @@ export function SituationPlayer({
 
       <ScenePanel
         shown={stepUp}
-        tone={
-          said === 'mistake'
-            ? 'wrong'
-            : said === 'solved' && answer.right === true
-              ? 'right'
-              : 'plain'
-        }
+        tone={play.tone}
         onHeight={(step) => {
           setHeights((known) => ({ ...known, step }));
         }}
         testID="situation-sheet"
       >
-        <SituationSheet
-          said={said}
-          answer={answer}
-          task={task}
-          words={words}
-          mistake={mistake}
-          list={withList}
-          place={
-            round.again
-              ? t('simulator.round.again')
-              : t('practice.page.ofCount', { done: round.number, total: round.size })
-          }
-          last={round.last}
-          provisions={provisions}
-          onPick={pickInList}
-          onDrive={() => {
-            go({ type: 'drive' });
-          }}
-          onShow={() => {
-            go({ type: 'show' });
-          }}
-          onNext={goOn}
-          onLaw={setLaw}
-        />
+        {play.sheet}
       </ScenePanel>
       <ScenePanel
         shown={airOpen}
@@ -476,10 +451,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colours.background,
   },
-  close: {
-    position: 'absolute',
-  },
-  buttons: {
+  over: {
     position: 'absolute',
   },
 });

@@ -124,6 +124,18 @@ simulatorPlaces:
       en: Test place 3
       ar: موقع الاختبار 3
       so: Goobta tijaabada 3
+    about:
+      sv: Det här är testplats 3. Du visar vem som kör först.
+      en: This is test place 3. You show who drives first.
+      ar: هذا موقع الاختبار 3. أنت تبيّن من يسير أولًا.
+      so: Tani waa goobta tijaabada 3. Adigaa tusaya cidda marka hore wadda.
+    exercises:
+      - id: test-exercise-3-1
+        name:
+          sv: Testövning 3.1
+          en: Test exercise 3.1
+          ar: تمرين الاختبار 3.1
+          so: Layliga tijaabada 3.1
   - id: test-place-4
     name:
       sv: Testplats 4

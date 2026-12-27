@@ -12,16 +12,17 @@ import { situationPictures } from './situationPictures';
 
 /**
  * What a picture shows: this part of the scene from above, over the whole
- * width of a phone with a sheet under it, in dp. Everyone at the line is to be
- * seen there. `pnpm world:pictures` takes the pictures with it.
+ * width of a phone with a sheet under it, in dp. It begins farther down in a
+ * roundabout, which is larger, because everyone at the line is to be seen
+ * there. `pnpm world:pictures` takes the pictures with it.
  */
 const { screen, top, height } = pictureFrame;
 
 /** The shape of a picture: its width by its height. */
 export const pictureShape = screen.width / height;
 
-/** The lines of the roads where the picture has them, once something needs them. */
-let lines: string | undefined;
+/** The lines of the roads where the picture has them, of a crossing and of a roundabout, once something needs them. */
+const lines: Record<string, string> = {};
 
 /**
  * The picture of a situation, which fills its place. The app has none of a
@@ -33,7 +34,7 @@ export function SituationPicture({
   style,
   testID,
 }: {
-  situation: Pick<StoredSituation, 'id'>;
+  situation: Pick<StoredSituation, 'id' | 'place'>;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
@@ -46,7 +47,7 @@ export function SituationPicture({
       testID={testID}
     >
       {picture === undefined ? (
-        <Roads />
+        <Roads place={situation.place} />
       ) : (
         <Image
           source={picture}
@@ -61,19 +62,25 @@ export function SituationPicture({
   );
 }
 
-function Roads() {
-  lines ??= linesOfRoads(screen.width, screen.height, screen.covered / screen.height)
-    .map(({ path }) => path)
-    .join('');
+function Roads({ place }: Pick<StoredSituation, 'place'>) {
+  const { kind = 'crossing' } = place;
+  const path = (lines[kind] ??= linesOfRoads(
+    screen.width,
+    screen.height,
+    screen.covered / screen.height,
+    place,
+  )
+    .map((line) => line.path)
+    .join(''));
   return (
     <Svg
       width="100%"
       height="100%"
-      viewBox={`0 ${String(top)} ${String(screen.width)} ${String(height)}`}
+      viewBox={`0 ${String(top[kind])} ${String(screen.width)} ${String(height)}`}
       preserveAspectRatio="xMidYMid slice"
     >
       <Path
-        d={lines}
+        d={path}
         fill="none"
         stroke={partColours.sim.line}
         strokeWidth={5}

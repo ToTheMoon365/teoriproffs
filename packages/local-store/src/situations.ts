@@ -17,7 +17,11 @@ export interface StoredSituationAnswer extends SituationAnswer {
   situationVersion: number;
   /** The number of the content release that held that version. */
   release: number;
-  /** The road users in the order in which the learner let them drive. */
+  /**
+   * What the learner did: the road users in the order in which the learner let
+   * them drive, or after a drive what the teacher remarked on, such as
+   * `signals:late`, and nothing when all went well.
+   */
   given: readonly string[];
 }
 
@@ -25,9 +29,9 @@ export interface StoredSituationAnswer extends SituationAnswer {
 export interface NewSituationAnswer {
   package: string;
   situationId: string;
-  /** The road users in the order in which the learner lets them drive. */
+  /** The order that the learner gives, or the remarks of the teacher after a drive. */
   given: readonly string[];
-  /** Whether the rules allow that order. */
+  /** Whether the rules allow that order, or whether the drive had no fault. */
   right: boolean;
   /** The round of practice, the same for each answer of one round. */
   roundId: string;
@@ -49,8 +53,8 @@ interface SituationAnswerRow {
 
 /**
  * Stores the learner's answer in a traffic situation as an event and returns it
- * (SWR-APP-398). The app plays what happens after that, so the answer is stored
- * before the learner sees whether it is right.
+ * (SWR-APP-398). The app plays an order after that, so it is stored before the
+ * learner sees whether it is right. A drive is stored when it ends.
  */
 export function recordSituationAnswer(
   db: Database,

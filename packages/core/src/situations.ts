@@ -13,7 +13,7 @@ export interface PracticeSituation {
 /** One try of the learner in a traffic situation, as the app stores it (SWR-APP-398). */
 export interface SituationAnswer {
   situationId: string;
-  /** Whether the rules allow the order that the learner gave. */
+  /** Whether the rules allow the order that the learner gave, or whether the drive had no fault (SWR-APP-430). */
   right: boolean;
   /** The round of practice in which the learner answered. */
   roundId: string;
@@ -192,6 +192,33 @@ const situationsBeforeReturn = 2;
  */
 export function meetAgain<Item>(left: readonly Item[], missed: Item): Item[] {
   return [...left.slice(0, situationsBeforeReturn), missed, ...left.slice(situationsBeforeReturn)];
+}
+
+/**
+ * How much the teacher in the seat beside says in a drive (SYS-269): 0 almost
+ * nothing, 1 what the learner forgets, and 2 everything before it comes.
+ */
+export type TeacherHelp = 0 | 1 | 2;
+
+/**
+ * The help in the learner's next drive (SWR-APP-432). The first one has the
+ * most. A drive without remarks takes one step off, and one with a fault puts
+ * one back. A drive that only needed a reminder leaves the help as it was.
+ */
+export function teacherHelp(
+  drives: readonly {
+    readonly right: boolean;
+    /** What the teacher remarked on. */
+    readonly given: readonly string[];
+    readonly answeredAt: number;
+  }[],
+): TeacherHelp {
+  let help = 2;
+  for (const { right, given } of inAnswerOrder(drives)) {
+    if (!right) help = Math.min(2, help + 1);
+    else if (given.length === 0) help = Math.max(0, help - 1);
+  }
+  return help as TeacherHelp;
 }
 
 /**

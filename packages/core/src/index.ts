@@ -120,11 +120,13 @@ export {
   situationCounts,
   situationRecords,
   situationRoundSize,
+  teacherHelp,
   type ExerciseState,
   type PracticeSituation,
   type SituationAnswer,
   type SituationRecord,
   type SituationState,
+  type TeacherHelp,
 } from './situations.ts';
 export {
   advanceStudyClock,

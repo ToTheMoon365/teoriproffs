@@ -6,7 +6,7 @@ The rules are in trafikförordningen (1998:1276) when nothing else is said, and 
 
 | When | Means |
 |---|---|
-| Now | It can be played in the [playable page](../06-ux/mockups/README.md#sources) |
+| Now | The app has it, or it can be played in the [playable page](../06-ux/mockups/README.md#sources) |
 | Pilot | It is for the pilot, which has 14 situations with an order, 10 where the learner drives and 10 with a stopping distance |
 | Launch | It is planned for the launch, because it needs a place or a road user that the engine does not have |
 | Later | It is an idea, and nobody works on it |
@@ -105,7 +105,7 @@ The engine has the places of 1 to 5 and most of the street for 8 and 10. In the 
 
 ## The values of the stopping distance
 
-A scene counts the metres as our own questions do: the way during the reaction, and then the way while the brakes work, which is the speed squared over twice the retardation. WP-103 (#254) checks each value before the code.
+A scene counts the metres as our own questions do: the way during the reaction, and then the way while the brakes work, which is the speed squared over twice the retardation. WP-170 (#355) checks each value before the code.
 
 | Value | In the scenes | Source |
 |---|---|---|

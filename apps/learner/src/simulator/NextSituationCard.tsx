@@ -41,7 +41,8 @@ export function NextSituationCard({
     locked: t('simulator.page.next'),
   };
   const locked = kind === 'locked';
-  const question = t('simulator.question');
+  const question =
+    situation.task === 'drive' ? t('simulator.driving.question') : t('simulator.question');
   const summary = textIn(situation.summary, language);
   const spoken = `${labels[kind]}: ${question} ${summary.text}`;
   return (

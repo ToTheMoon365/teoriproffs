@@ -1,8 +1,10 @@
 // The 3D world of the simulator in the tests (setup.ts): what the app last
 // told it, and what a finger or a drive in it makes it say.
 import { jest } from '@jest/globals';
+import { isRoundabout, type Manner, type Scene } from '@teoriproffs/simulator';
 import { act } from '@testing-library/react-native';
 
+import type { Ride } from '../simulator/ride';
 import type { DrivePace } from '../simulator/world/pace';
 import type { WorldProps } from '../simulator/world/World';
 
@@ -10,13 +12,47 @@ import type { WorldProps } from '../simulator/world/World';
 type Drawing = 'draws' | 'cannot' | 'silent';
 
 const { mockWorld: world } = jest.requireMock<{
-  mockWorld: { told?: WorldProps; drawing: Drawing; made: number };
+  mockWorld: {
+    told?: WorldProps;
+    drawing: Drawing;
+    made: number;
+    drive?: { readonly run: number; readonly ride: Ride };
+  };
 }>('../simulator/world/World');
 
 /** What the app last told the world that is on the page. */
 export function told(): WorldProps {
   if (world.told === undefined) throw new Error('No scene is on the page.');
   return world.told;
+}
+
+/** The scene that the world last got, which is a crossing. */
+export function toldCrossing(): Scene {
+  const { scene } = told();
+  const { place } = scene;
+  if (isRoundabout(place)) throw new Error('The scene on the page is a roundabout.');
+  return { ...scene, place };
+}
+
+/** The drive that goes on in the world. */
+export function ride(): Ride {
+  if (world.drive === undefined) throw new Error('Nobody drives on the page.');
+  return world.drive.ride;
+}
+
+/** Lets the drive go on for some seconds, in pictures as on a phone. */
+export async function goOnDriving(seconds: number) {
+  const now = ride();
+  await act(async () => {
+    for (let left = seconds; left > 0 && now.moves; left -= 1 / 30) now.advance(1 / 30);
+    await Promise.resolve();
+  });
+}
+
+/** Lets somebody take the drive to its end in the learner's place: by the rules, or with a mistake. */
+export async function takeDrive(manner: Manner = {}) {
+  ride().drive.letDrive(manner);
+  await goOnDriving(90);
 }
 
 /** Whether a web view with a scene is on the page, and how many the page has had since the last count. */

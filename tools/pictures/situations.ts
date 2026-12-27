@@ -20,7 +20,7 @@ const mapFile = path.join(learner, 'src/simulator/situationPictures.ts');
 /** What each picture shows: the ID of its situation with the print of the scene that it was taken of. */
 const takenFile = path.join(import.meta.dirname, 'taken.json');
 
-export type Pictured = Pick<ContentRelease['situations'][number], 'id' | 'place' | 'roadUsers'>;
+export type Pictured = ContentRelease['situations'][number];
 
 /** Every situation of car B, also those that still wait for their check (preview.ts). */
 export function situationsOfCarB(): readonly Pictured[] {
@@ -28,11 +28,13 @@ export function situationsOfCarB(): readonly Pictured[] {
 }
 
 /** A short print of what one sees in a situation, which changes when the place or somebody in it does. */
-export function printOf({ place, roadUsers }: Pictured): string {
-  return createHash('sha256')
-    .update(JSON.stringify([place, roadUsers]))
-    .digest('hex')
-    .slice(0, 12);
+export function printOf(situation: Pictured): string {
+  const { place } = situation;
+  const shows =
+    situation.task === 'order'
+      ? [place, situation.roadUsers]
+      : [place, situation.to, situation.traffic];
+  return createHash('sha256').update(JSON.stringify(shows)).digest('hex').slice(0, 12);
 }
 
 export const fileOf = (id: string): string => path.join(picturesFolder, `${id}.webp`);

@@ -3,7 +3,7 @@
 import { clamp, mix, type Pose } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { eyeAbove, fieldAbove, zoomFor } from '../fromAbove';
+import { eyeAbove, fieldAbove, zoomFor, type Part } from '../fromAbove';
 import type { View } from '../view';
 
 /** Where a camera stands, what it looks at, and how wide it sees, in degrees. */
@@ -27,6 +27,11 @@ export class Camera {
   view: View = 'above';
   /** How much of the screen the sheet covers from below, from 0 to 1. The picture has its middle over it. */
   covered = 0;
+  /** What the view from above shows. In a drive that is another part of the place in each picture. */
+  shows: Part = { middle: [0, 0], reach: 17 };
+  /** The middle of the view from above, which follows softly, and how fast it moves, in m/s. */
+  readonly middle: [x: number, y: number] = [0, 0];
+  private readonly drift: [x: number, y: number] = [0, 0];
   private part = 1;
   private readonly now = shot();
   private readonly from = { ...shot(), zoom: 1, up: 0 };
@@ -78,6 +83,7 @@ export class Camera {
       this.turning += ((glance - this.head) * 42 - this.turning * 11.5) * time;
       this.head += this.turning * time;
     }
+    this.follow(seconds);
     this.aim(car, wide / high);
     this.part = Math.min(1, this.part + seconds / travel);
     this.zoom = zoomFor(this.covered);
@@ -116,6 +122,24 @@ export class Camera {
     );
   }
 
+  /** Moves the middle of the view from above to where it should be, as a spring that never swings. */
+  private follow(seconds: number): void {
+    const { middle, drift } = this;
+    const { middle: to } = this.shows;
+    if (this.cut || this.travels || seconds === 0) {
+      [middle[0], middle[1]] = to;
+      drift.fill(0);
+      return;
+    }
+    for (let left = Math.min(seconds, 0.1); left > 0; left -= 1 / 120) {
+      const time = Math.min(left, 1 / 120);
+      for (const axis of [0, 1] as const) {
+        drift[axis] += ((to[axis] - middle[axis]) * 6.8 - drift[axis] * 5.2) * time;
+        middle[axis] += drift[axis] * time;
+      }
+    }
+  }
+
   /** Works out where the camera should stand in its view. */
   private aim(car: Pose, aspect: number): void {
     const { eye, at } = this.to;
@@ -123,8 +147,10 @@ export class Camera {
     const place = (point: THREE.Vector3, ahead: number, left: number, high: number) =>
       point.set(car.x + ahead * cos - left * sin, car.y + ahead * sin + left * cos, high);
     if (this.view === 'above') {
-      eye.set(...eyeAbove(aspect, this.covered));
-      at.set(0, 0, 0);
+      const [x, y] = this.middle;
+      const [east, north, up] = eyeAbove(aspect, this.covered, this.shows.reach);
+      eye.set(x + east, y + north, up);
+      at.set(x, y, 0);
       this.to.fov = fieldAbove;
     } else if (this.view === 'behind') {
       const turn = clamp(car.steer * 1.2, -0.5, 0.5);

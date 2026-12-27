@@ -4,7 +4,7 @@ title: Software Requirements - Content System (CMS)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.20
+version: 1.21
 date: 2026-12-26
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -733,6 +733,91 @@ verification: test
 rationale: The learner reads them in the language of the content. The preview of the drafts in a development build does without, because new texts are only in Swedish for now (D-219).
 ```
 
+### SWR-CMS-082 Place of a situation
+
+The content schema shall store with each traffic situation whether its place is a crossing, with the signs of its roads, or a roundabout.
+
+```req
+id: SWR-CMS-082
+title: Place of a situation
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-180, SYS-277
+sources: D-218
+verification: test
+rationale: Another place has other rules and is drawn in another way.
+```
+
+### SWR-CMS-083 Road user in a roundabout
+
+The content schema shall store with each road user of a right-of-way situation in a roundabout whether it is in the roundabout already or waits to drive into it.
+
+```req
+id: SWR-CMS-083
+title: Road user in a roundabout
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-181
+sources: D-218
+verification: test
+rationale: Who is in the roundabout has the right of way (trafikförordningen 3 kap. 22 §), so the order follows from it.
+```
+
+### SWR-CMS-084 Drive
+
+The content schema shall store with each drive the road out that the teacher asks for and the kind of traffic that the learner meets.
+
+```req
+id: SWR-CMS-084
+title: Drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-257, SYS-263
+sources: D-212, D-218
+verification: test
+rationale: A teacher can read and write both. The road users themselves differ from drive to drive (SWR-APP-418), so the content does not name them.
+```
+
+### SWR-CMS-085 Somebody who comes first
+
+The content checks shall reject a right-of-way situation in which two road users wait to drive into a roundabout where their ways meet.
+
+```req
+id: SWR-CMS-085
+title: Somebody who comes first
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-188
+sources: D-218
+verification: test
+rationale: Whoever comes into the roundabout first has the right of way, and no provision says who that is, so the app must not say that one order is right.
+```
+
+### SWR-CMS-086 Provisions of a drive
+
+The content build shall reject a drive that does not cite each provision that a remark of the teacher names.
+
+```req
+id: SWR-CMS-086
+title: Provisions of a drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-186
+sources: D-212
+verification: test
+rationale: The learner opens the wording from the remark, so the release has to carry it (SWR-CMS-004).
+```
+
 ## 4. Languages and translations
 
 ### SWR-CMS-013 All content languages
@@ -1425,3 +1510,4 @@ rationale: A compromised content tool could publish wrong rules to every learner
 | 1.18 | 2026-12-26 | WP-102, D-209, D-213: SWR-CMS-067 to SWR-CMS-075 store a traffic situation as one description, and check its order, its provisions and its playback before a release. |
 | 1.19 | 2026-12-26 | WP-102: SWR-CMS-067 to SWR-CMS-075 are verified, because TC-CMS-040 to TC-CMS-044 pass. |
 | 1.20 | 2026-12-26 | WP-127, D-218: SWR-CMS-076 to SWR-CMS-081 store the places of the simulator with their exercises and the exercise of each situation, and check them, an all-way stop, the variants and the languages before a release. SWR-CMS-067 no longer has the light and the weather, which the learner chooses. They are verified, because TC-CMS-040 and TC-CMS-045 to TC-CMS-048 pass. Releases move to format 8. |
+| 1.21 | 2026-12-26 | WP-103, D-212, D-218: SWR-CMS-082 to SWR-CMS-086 store and check the place of a situation, a road user who is in a roundabout, a drive with its road out and its traffic, that somebody comes first in every question, and the provisions of a drive. A release with them has the format 9. They are verified, because TC-CMS-049 to TC-CMS-051 pass. |

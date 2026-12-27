@@ -19,6 +19,8 @@ export const panelCorner = 2 * radius;
 /** The most of the screen that a sheet takes under a scene. A larger text scrolls in it. */
 const most = 0.66;
 
+export type PanelTone = 'plain' | 'right' | 'help' | 'wrong';
+
 /** How far below the screen a sheet waits, so that no edge of it shows when its text has changed. */
 const below = 60;
 
@@ -35,8 +37,8 @@ export function ScenePanel({
   testID,
 }: {
   shown: boolean;
-  /** The ground, which has the colour of an answer that was right or wrong. */
-  tone?: 'plain' | 'right' | 'wrong';
+  /** The ground, which has the colour of an answer that was right or wrong, or that needed some help. */
+  tone?: PanelTone;
   /** Tells the scene how much of it the sheet covers. */
   onHeight: (height: number) => void;
   children: ReactNode;
@@ -112,6 +114,9 @@ const styles = StyleSheet.create({
   },
   right: {
     backgroundColor: colours.correctBackground,
+  },
+  help: {
+    backgroundColor: '#fdf3df',
   },
   wrong: {
     backgroundColor: colours.incorrectBackground,
