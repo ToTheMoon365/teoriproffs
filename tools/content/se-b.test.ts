@@ -2,6 +2,7 @@
 import path from 'node:path';
 
 import { formatProblem, formatSourceReference } from '@teoriproffs/content-schema';
+import { ordersOf, playOrder, RightOfWay } from '@teoriproffs/simulator';
 import { describe, expect, it } from 'vitest';
 
 import { readContentFiles, readPackageFolder } from './folder.ts';
@@ -252,5 +253,17 @@ describe('the traffic situations that wait for their check (WP-127, WP-106)', ()
         (task === 'road' ? /taxi|buss/i : /taxi|buss|lastbil/i).test(summary.sv),
     );
     expect(faults.map(({ id }) => id)).toEqual([]);
+  });
+
+  it('TC-APP-344 play a right order in at most 9 seconds', () => {
+    const long = situations.flatMap((situation) => {
+      if (situation.task !== 'order') return [];
+      const task = new RightOfWay(situation);
+      return ordersOf(task.waiting.map(({ id }) => id))
+        .filter((order) => task.mistakeIn(order) === undefined)
+        .map((order) => ({ id: situation.id, through: playOrder(task, order).through }))
+        .filter(({ through }) => through > 9);
+    });
+    expect(long).toEqual([]);
   });
 });

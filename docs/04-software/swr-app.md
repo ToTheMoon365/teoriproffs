@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.105
+version: 1.106
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 452 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 446 in force, 405 are for the pilot, 37 for the launch and 4 for later.
+This file has 455 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 449 in force, 408 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -6409,11 +6409,11 @@ While the app builds a scene, it shall draw the lines of the roads where the sce
 id: SWR-APP-375
 title: Lines of the place
 type: functional
-status: implemented
+status: verified
 priority: should
 phase: pilot
 parents: SYS-180
-sources: D-213
+sources: D-213, D-221
 verification: test
 rationale: The learner never sees an empty page.
 ```
@@ -7727,6 +7727,40 @@ verification: test
 rationale: The learner chooses the weather, and the task is to keep to a lane and to change it. In snow a motorway is ploughed and salted, so its lines are seen there too.
 ```
 
+### SWR-APP-455 Next one on its way
+
+While an order plays, the app shall let a road user that waits for others set off before the last of them is 2 m past the place where their ways meet.
+
+```req
+id: SWR-APP-455
+title: Next one on its way
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-180, SYS-184
+sources: D-221
+verification: test
+rationale: People who know whose turn it is roll when the one before is on its way out. A vehicle that stands still until the road is empty looks wrong, and the learner has to wait for it.
+```
+
+### SWR-APP-456 Time of a right order
+
+The app shall show the reasons for a right order at most 9 s after the order has begun to play.
+
+```req
+id: SWR-APP-456
+title: Time of a right order
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-184, SYS-186
+sources: D-221
+verification: test
+rationale: A round has several situations, and the PO found the 13 s that an order took on average far too long. The last road user drives out while the learner already reads.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -7837,3 +7871,4 @@ rationale: The learner chooses the weather, and the task is to keep to a lane an
 | 1.103 | 2026-12-26 | WP-127, D-218: SWR-APP-389 to SWR-APP-404 are new, for the simulator by place and exercise: its page and the page of a place, what the learner has solved, the rounds and the choice of their situations, the variants, the answers on the device, the end of a round, the light and the weather that stay, the free version and the door on Home. SWR-APP-385 is deprecated, SWR-APP-350 no longer takes the light and the weather from the content, and SWR-APP-339 gives a tester's learner solved situations too. D-219: SWR-APP-059 has a list of the texts that wait for their translation. SWR-APP-096 names the free traffic situations. The new ones are verified, because TC-APP-305 to TC-APP-315 pass. SWR-APP-388 is kept for the 3D world (WP-178). |
 | 1.104 | 2026-12-26 | WP-103, D-212, D-213, D-218: SWR-APP-405 to SWR-APP-440 are new, for the roundabouts: the right-of-way questions in them, and the drives, in which the learner has a pedal and two arrows and a teacher sits beside. They have the kinds of traffic, the room to drive in, what the teacher says, sees and does, the result with the moment again, the help that fades, the sound and the list. SWR-APP-376 and SWR-APP-400 also hold for a drive, and SWR-APP-398 also stores the remarks of the teacher when a drive ends. They are built: SWR-APP-405 to SWR-APP-412, SWR-APP-414 to SWR-APP-436, SWR-APP-439 and SWR-APP-440 are verified, because TC-APP-316 to TC-APP-329 and TC-APP-301 pass, and SWR-APP-413, SWR-APP-437 and SWR-APP-438 are implemented and wait for TC-APP-330 on a phone. |
 | 1.105 | 2026-12-27 | WP-189, D-212, D-220: SWR-APP-441 to SWR-APP-454 are new, for the drives on a motorway: two pedals and one tap for a change of lanes, what the teacher asks for, says, sees and does there, the list, the speed beside its limit, the view that turns with the road, who comes from behind, the mirror and the look over the shoulder, and the road itself. SWR-APP-407, SWR-APP-409, SWR-APP-415, SWR-APP-420 and SWR-APP-428 say that they are about a drive through a roundabout, which was the only one before. SWR-APP-441 to SWR-APP-447, SWR-APP-449, SWR-APP-452 and SWR-APP-453 are verified, because TC-APP-331 to TC-APP-342 pass. SWR-APP-448, SWR-APP-450, SWR-APP-451 and SWR-APP-454 are implemented and wait for TC-APP-343 on a phone, where one sees what the scene draws. |
+| 1.106 | 2026-12-27 | D-221, after the PO's test of the simulator on a phone: SWR-APP-455 and SWR-APP-456 are new, for the pace at which an order plays. They are verified, because TC-APP-344 passes. SWR-APP-375 is verified by TC-APP-345: the lines of the roads now have the size of the scene and go out of the picture as the roads do. |

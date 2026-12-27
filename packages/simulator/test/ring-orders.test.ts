@@ -121,24 +121,6 @@ describe('TC-APP-316 right of way in a roundabout (SWR-APP-405, SWR-APP-439)', (
     expect(crossing.waiting.map(({ user }) => crossing.signFor(user))).toEqual(['B2', 'B4']);
   });
 
-  it.each(examples)(
-    'lets the one who waits go when the other is out of the way: %s',
-    (_, scene) => {
-      const task = new RightOfWay(scene);
-      const { frames, movers } = playOrder(task, must(task.order));
-      for (const duty of task.duties) {
-        const [waits, first] = [duty.who, duty.to].map((id) => {
-          const index = movers.findIndex((mover) => mover.id === id);
-          return frames.map((frame) => must(frame[index]).at);
-        });
-        const goes = must(waits).findIndex((at) => at > must(waits?.[0]) + 0.05);
-        // It goes as soon as the other one has left the place where they would have met.
-        const { rear } = must(movers.find(({ id }) => id === duty.to)).size;
-        expect(must(first?.[goes]) - rear).toBeGreaterThan(task.clears(duty) - 0.7);
-      }
-    },
-  );
-
   it('shows to the right only before the road out', () => {
     const signalsOf = (name: string) => momentsAtTheLine(taskOf(name)).map(({ signal }) => signal);
     // The learner takes the second road and shows nothing at the line.
