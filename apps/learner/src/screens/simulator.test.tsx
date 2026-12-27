@@ -11,6 +11,7 @@ import * as Reanimated from 'react-native-reanimated';
 
 import RootLayout from '../../app/_layout';
 import * as releases from '../content/releases';
+import { linesOfRoads } from '../simulator/fromAbove';
 import { labelsOver } from '../simulator/world/over';
 import { openStore } from '../store/StoreProvider';
 import { clearStoredChoices, deleteStore, setDeviceLanguage } from '../test/device';
@@ -260,6 +261,26 @@ describe('the scene (SWR-APP-352 to SWR-APP-354, SWR-APP-376, SWR-APP-377, SWR-A
     expect(told().view).toBe('above');
     await press('Se rätt ordning');
     expect(told().view).toBe('seat');
+  });
+
+  it('TC-APP-345 draws the lines of the roads in the size that the scene has', async () => {
+    await open(1);
+    const pathsOf = () =>
+      screen
+        .getByTestId('place-lines', { includeHiddenElements: true })
+        .queryAll(({ type }) => type === 'RNSVGPath')
+        .map(({ props }) => String(props.d));
+    // The window that the phone tells of is lower on Android than the screen that the scene fills.
+    expect(pathsOf()).toEqual([]);
+    const [width, height] = [448, 998];
+    await fireEvent(screen.getByTestId('situation'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width, height } },
+    });
+    const { scene, covered } = told();
+    expect(covered).toBeGreaterThan(0);
+    expect(pathsOf()).toEqual(
+      linesOfRoads(width, height, covered / height, scene.place).map(({ path }) => path),
+    );
   });
 
   it('TC-APP-295 lets the learner change the light and the weather while everyone waits', async () => {

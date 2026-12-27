@@ -225,6 +225,24 @@ simulatorPlaces:
   - id: motorway
     name:
       sv: Motorväg
+    about:
+      sv: Du kör på, byter körfält och kör av, med en lärare bredvid.
+    exercises:
+      - id: joining
+        name:
+          sv: Köra på
+      - id: leaving
+        name:
+          sv: Köra av
+      - id: keeping-right
+        name:
+          sv: Håll till höger
+      - id: changing-lanes
+        name:
+          sv: Byta körfält
+      - id: letting-in
+        name:
+          sv: Släpp in
   - id: parking
     name:
       sv: Parkera och vända

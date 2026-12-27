@@ -9,6 +9,7 @@ import { useEffect, useRef } from 'react';
 import type { RideState } from '../ride';
 
 import { labelStyle } from './labels';
+import { lowerEdgeStyle } from './lower-edge';
 import type { DrivePace, Sharpness } from './pace';
 import { Stage, type StageProps } from './stage';
 
@@ -81,7 +82,7 @@ export default function World(props: WorldProps) {
 
   return (
     <div aria-hidden>
-      <style>{page + labelStyle}</style>
+      <style>{page + labelStyle + lowerEdgeStyle}</style>
       <canvas ref={canvas} />
       <div ref={labels} className="labels" />
     </div>

@@ -17,8 +17,17 @@ const daylight: Readonly<Record<Weather, SkyName>> = {
   snow: 'white',
   fog: 'white',
 };
-/** The shadows are drawn on a square of so many metres from the middle of what one sees. */
-const shadowReach = 28.5;
+/**
+ * How far one sees: the shadows are drawn on a square of so many metres from
+ * the middle of it, the haze takes over so much farther away, and it has so
+ * much of its light. In fog it takes over from so near to so far. On a long
+ * road one sees far and drives fast, and the forest at its end melts into the
+ * sky, which has so much of the haze at the horizon.
+ */
+const sights = {
+  place: { shadows: 28.5, far: 1, haze: 1, fog: [4, 62], melts: 0 },
+  road: { shadows: 50, far: 1.8, haze: 0.83, fog: [10, 150], melts: 0.8 },
+} as const;
 
 /** The picture of the shadows, which only says how far the light reached. It is half as heavy as the one that three makes. */
 function shadowPicture(size: number): THREE.WebGLRenderTarget {
@@ -37,10 +46,11 @@ export class Daylight {
   /** How dark it is, from 0 to 1. */
   dark = 0;
   private readonly fog = new THREE.Fog('#ffffff', 55, 330);
-  private readonly domes = new Map<SkyName, THREE.Mesh>();
+  private readonly domes = new Map<SkyName, ReturnType<typeof skyDome>>();
   private readonly rooms = new Map<SkyName, THREE.Texture>();
   private sky: Sky = skies.day;
   private weather: Weather = 'dry';
+  private sight: (typeof sights)[keyof typeof sights] = sights.place;
   /** From where to where the haze takes over, on the ground. */
   private air: readonly [number, number] = [55, 330];
   /** The middle of what one sees on the ground, and the two sides of the picture of the shadows. */
@@ -62,19 +72,26 @@ export class Daylight {
     sun.shadow.bias = -0.00035;
     sun.shadow.normalBias = 0.03;
     sun.shadow.radius = 2.2;
-    Object.assign(sun.shadow.camera, {
-      left: -shadowReach,
-      right: shadowReach,
-      top: shadowReach,
-      bottom: -shadowReach,
-      near: 1,
-      far: 160,
-    });
-    sun.shadow.camera.updateProjectionMatrix();
+    this.sees('place');
     sun.shadow.camera.layers.set(shadowLayer);
     sun.shadow.map = shadowPicture(shadow);
     scene.fog = this.fog;
     scene.add(sun, sun.target, falling.rain, falling.snow);
+  }
+
+  /** From how far away the haze hides everything, in metres. */
+  get haze(): number {
+    return this.fog.far;
+  }
+
+  /** Says whether the scene is a place, which one sees across, or a long road. The next light is made for it. */
+  sees(kind: keyof typeof sights): void {
+    this.sight = sights[kind];
+    const { shadows } = this.sight;
+    const { camera } = this.sun.shadow;
+    const sides = { left: -shadows, right: shadows, top: shadows, bottom: -shadows };
+    Object.assign(camera, { ...sides, near: 1, far: 160 });
+    camera.updateProjectionMatrix();
   }
 
   /** Sets the time of day and the weather. */
@@ -94,6 +111,7 @@ export class Daylight {
       // After the ground, which hides most of it.
       dome.renderOrder = 4;
       dome.frustumCulled = false;
+      this.hazes(dome);
       this.domes.set(name, dome);
       scene.add(dome);
       this.rooms.set(name, environment(renderer, sky));
@@ -122,9 +140,27 @@ export class Daylight {
     this.falling.tint.value.set(light === 'night' ? '#5f6c80' : '#d6dee7');
 
     const [near, far] = sky.fog ?? [55, 330];
-    this.air =
-      weather === 'fog' ? [4, 62] : [near, weather !== 'dry' && light !== 'day' ? far * 0.7 : far];
-    this.fog.color.copy(sky.haze);
+    const thick = weather !== 'dry' && light !== 'day' ? 0.7 : 1;
+    const { far: farther, haze, fog, melts } = this.sight;
+    const foggy = weather === 'fog';
+    this.air = foggy ? fog : [near, far * thick * farther];
+    this.fog.color.copy(sky.haze).multiplyScalar(foggy ? 0.9 : haze);
+    // Fog hides the sky as it hides what stands far away, or a tree in it would be lighter than the sky behind it.
+    (dome.material.uniforms.melts!.value as THREE.Vector2).set(melts, foggy ? 1 : 0);
+  }
+
+  /** Gives a sky the haze as three.js lays it over all else: over the finished colours on the screen, and over the light itself in the mirror. */
+  private hazes(dome: ReturnType<typeof skyDome>): void {
+    const { fog } = this;
+    const haze = dome.material.uniforms.haze!.value as THREE.Color;
+    dome.onBeforeRender = (renderer) => {
+      const screen = renderer.getRenderTarget() === null;
+      fog.color.getRGB(
+        haze,
+        screen ? renderer.outputColorSpace : THREE.ColorManagement.workingColorSpace,
+      );
+      dome.material.uniformsNeedUpdate = true;
+    };
   }
 
   /**
@@ -133,7 +169,7 @@ export class Daylight {
    */
   private place(): void {
     const { sun, sides, middle } = this;
-    const step = (2 * shadowReach) / sun.shadow.mapSize.x;
+    const step = (2 * this.sight.shadows) / sun.shadow.mapSize.x;
     const to = new THREE.Vector3();
     for (const side of sides) {
       const far = middle[0] * side.x + middle[1] * side.y;

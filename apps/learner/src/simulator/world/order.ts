@@ -2,6 +2,7 @@
 // the order, the drive in that order, and what a mistake leads to.
 import {
   RightOfWay,
+  isLongRoad,
   learner,
   momentsAt,
   momentsAtTheLine,
@@ -21,10 +22,6 @@ import type { Label } from './labels';
 import { marksOf } from './marks';
 import { labelsOver } from './over';
 import type { StageProps } from './stage';
-
-/** Whether everyone stands at the line. A still picture of the right order shows where they have come instead. */
-const atTheLine = ({ phase, still }: StageProps): boolean =>
-  phase === 'ask' || (phase === 'solved' && !still);
 
 /** A drive in the order that the learner gave: to the end when the rules allow it, and otherwise until two almost touch. */
 interface Drive {
@@ -50,15 +47,17 @@ export class OrderAct implements Act {
   private time = 0;
   private ended = false;
 
-  /** `onEnd` is called when everyone has driven, or two almost touch. */
+  /** `onEnd` is called when the last one is well on its way, or two almost touch. */
   constructor(props: StageProps, onEnd: () => void) {
-    const task = new RightOfWay(props.scene);
+    const { place } = props.scene;
+    if (isLongRoad(place)) throw new Error('Nobody waits for others at a line on a long road.');
+    const task = new RightOfWay({ ...props.scene, place });
     this.task = task;
     this.cast = task.waiting;
     this.waitedFor = new Map(
       task.duties.filter(({ who }) => who === learner).map((duty) => [duty.to, task.clears(duty)]),
     );
-    this.part = wholeOf(props.scene.place);
+    this.part = wholeOf(place);
     this.now = momentsAtTheLine(task);
     this.onEnd = onEnd;
     this.props = props;
@@ -67,7 +66,20 @@ export class OrderAct implements Act {
   }
 
   get drives(): boolean {
-    return this.props.phase === 'drive' && !this.props.holds;
+    return (this.props.phase === 'drive' || this.leaves) && !this.props.holds;
+  }
+
+  /** Whether the last ones still drive away while the app already says that the order was right. */
+  private get leaves(): boolean {
+    const { props, drive, time } = this;
+    if (props.phase !== 'solved' || props.still || drive === null) return false;
+    return time > 0 && time < drive.play.seconds;
+  }
+
+  /** Whether everyone stands at the line. A still picture of the right order shows where they have come instead. */
+  private get waits(): boolean {
+    const { phase, still } = this.props;
+    return phase === 'ask' || (phase === 'solved' && !still && !this.leaves);
   }
 
   get right(): boolean {
@@ -96,8 +108,9 @@ export class OrderAct implements Act {
     const { props, marks } = this;
     marks.clear();
     this.ended = false;
+    if (this.leaves) return;
     this.time = 0;
-    if (atTheLine(props)) return;
+    if (this.waits) return;
     const { play, mistake } = this.driven();
     const almost = props.phase === 'mistake';
     if (almost || props.still) this.time = play.seconds;
@@ -127,7 +140,7 @@ export class OrderAct implements Act {
 
   play(seconds: number): boolean {
     const { props, task } = this;
-    if (atTheLine(props)) {
+    if (this.waits) {
       const back = this.now.some(({ at }, index) => at !== this.cast[index]!.at);
       if (back) this.now = momentsAtTheLine(task);
       return back;
@@ -136,9 +149,14 @@ export class OrderAct implements Act {
     const before = this.time;
     if (this.drives) this.time = Math.min(play.seconds, before + seconds);
     this.now = momentsAt(play, this.time);
-    if (props.phase === 'drive' && this.time >= play.seconds && !this.ended) {
+    if (props.phase === 'drive' && this.time >= play.through && !this.ended) {
       this.ended = true;
       this.onEnd();
+    }
+    if (props.phase === 'solved' && !props.still && this.time >= play.seconds) {
+      // The last one has left. Everyone stands at the line again, with the signs and the numbers.
+      this.stands = null;
+      this.now = momentsAtTheLine(task);
     }
     return this.time !== before || seconds === 0;
   }
@@ -158,7 +176,9 @@ export class OrderAct implements Act {
 
   labels(): readonly Label[] {
     const { props, task } = this;
-    const drives = props.phase === 'drive' || props.phase === 'mistake';
-    return (this.stands ??= labelsOver(props, task, drives ? this.driven().mistake : undefined));
+    const phase = this.leaves ? 'drive' : props.phase;
+    const drives = phase === 'drive' || phase === 'mistake';
+    const mistake = drives ? this.driven().mistake : undefined;
+    return (this.stands ??= labelsOver({ ...props, phase }, task, mistake));
   }
 }

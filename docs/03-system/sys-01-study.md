@@ -4,8 +4,8 @@ title: System Requirements - Study and Practice
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.18
-date: 2026-12-26
+version: 1.19
+date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -2039,6 +2039,57 @@ verification: test
 rationale: The PO asked where the learner sees which exercises they have solved (2026-12-26). It is the same as in the other parts of the app, so the learner knows it already (D-218).
 ```
 
+### SYS-279 What a road asks for
+
+When the learner drives along a motorway or a country road, the system shall ask the learner to do one thing that the road trains, such as to drive on to it, to drive past somebody or to drive off it.
+
+```req
+id: SYS-279
+title: What a road asks for
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065
+sources: D-218, D-220
+verification: test
+rationale: A long road has no exits to count, as a roundabout has. What one practises there is the speed, the gaps and the lanes (trafikförordningen 3 kap. 23 §, 37 § and 43 §).
+```
+
+### SYS-280 Speed and its limit
+
+When the learner drives along a motorway or a country road, the system shall show the speed of the learner's car and the highest speed that is allowed there.
+
+```req
+id: SYS-280
+title: Speed and its limit
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065
+sources: D-220
+verification: test
+rationale: The speed decides when there is room to come over and how long the way to a stop is, and a driver has an instrument for it. In a scene without houses close by, nobody can judge 110 km/h by eye.
+```
+
+### SYS-281 Who comes from behind
+
+When the learner drives along a road with two lanes in the same direction, the system shall show the learner in every view who comes from behind.
+
+```req
+id: SYS-281
+title: Who comes from behind
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065
+sources: D-220
+verification: test
+rationale: Before a change of lanes one has to see that nobody is in the way (trafikförordningen 3 kap. 43 §). A driver has mirrors, and a phone is too narrow to have both the road and the mirrors in its picture.
+```
+
 ## 9. Moments, checks and the plan
 
 The theory of a package is divided into moments. Each moment has a lesson in the book (SYS-043) and a check, and the plan leads the learner through the moments to provklar (D-151, D-152, D-154, D-155). The plan follower tells the learner every day whether the plan holds (D-165).
@@ -2440,3 +2491,4 @@ rationale: Din plan said "Provklar runt 20 januari", and the learner booked the 
 | 1.16 | 2026-12-26 | SYS-276 is new: the learner's own light and weather, which the approved design of S36 has (D-213) and no requirement had (WP-102). |
 | 1.17 | 2026-12-26 | D-215: the rationale of SYS-236 names the list of the road users in place of the flat view, for a phone that cannot draw the scene. No requirement changes (WP-102). |
 | 1.18 | 2026-12-26 | Change request for D-218, which the PO decided in chat: SYS-277 and SYS-278 are new, for the situations by place and exercise and for what the learner has solved there. A round has at most five situations of what the learner chose (SYS-239). The light and the weather are the learner's own choice, which stays (SYS-244, SYS-276), so a variant has other road users or surroundings and no other light (SYS-187). The PO's merge baselines them (WP-127). |
+| 1.19 | 2026-12-27 | Change request for D-220: SYS-279 to SYS-281 are new, for the learner who drives along a motorway or a country road: what the teacher asks for there, the speed beside the highest that is allowed, and who comes from behind. The PO's merge baselines them (WP-189). |

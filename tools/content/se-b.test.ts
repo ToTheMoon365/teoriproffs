@@ -2,6 +2,7 @@
 import path from 'node:path';
 
 import { formatProblem, formatSourceReference } from '@teoriproffs/content-schema';
+import { ordersOf, playOrder, RightOfWay } from '@teoriproffs/simulator';
 import { describe, expect, it } from 'vitest';
 
 import { readContentFiles, readPackageFolder } from './folder.ts';
@@ -220,7 +221,7 @@ describe('the traffic situations that wait for their check (WP-127, WP-106)', ()
     expect(situations.filter(({ id }) => own.has(id))).toEqual([]);
   });
 
-  it('fill each exercise of the crossings and the roundabouts, numbered from 1 and named after it', () => {
+  it('fill each exercise of the crossings, the roundabouts and the motorway, numbered from 1 and named after it', () => {
     const places = content?.definition.simulatorPlaces ?? [];
     const numbers = places.map(({ exercises }) =>
       exercises.map(({ id }) =>
@@ -231,25 +232,38 @@ describe('the traffic situations that wait for their check (WP-127, WP-106)', ()
       ),
     );
     const oneTo = (count: number): number[] => Array.from({ length: count }, (_, i) => i + 1);
-    expect(numbers).toEqual([[9, 8, 5, 6, 8, 5].map(oneTo), [oneTo(10)], [], [], [], [], []]);
+    const motorway = [4, 3, 2, 2, 2].map(oneTo);
+    expect(numbers).toEqual([[9, 8, 5, 6, 8, 5].map(oneTo), [oneTo(10)], [], [], [], motorway, []]);
     const misnamed = situations.filter(
       ({ id, exercise, number }) => id !== `se-b-situation-${exercise}-${String(number)}`,
     );
     expect(misnamed.map(({ id }) => id)).toEqual([]);
   });
 
-  it('belong to a moment, cite a wording of the package, and say the scene in a line that names no vehicle', () => {
+  it('belong to a moment, cite a wording of the package, and say the scene in a line that names no vehicle that can be another one', () => {
     const points = new Set(
       content?.items.flatMap((item) => (item.kind === 'moment' ? item.knowledgePoints : [])),
     );
     const provisions = new Set(content?.provisions.map(formatSourceReference));
     const faults = situations.filter(
-      ({ knowledgePoint, sources, summary }) =>
+      ({ knowledgePoint, sources, summary, task }) =>
         !points.has(knowledgePoint) ||
         !sources.every((source) => provisions.has(formatSourceReference(source))) ||
         summary.sv.length > 42 ||
-        /taxi|buss|lastbil/i.test(summary.sv),
+        (task === 'road' ? /taxi|buss/i : /taxi|buss|lastbil/i).test(summary.sv),
     );
     expect(faults.map(({ id }) => id)).toEqual([]);
+  });
+
+  it('TC-APP-344 play a right order in at most 9 seconds', () => {
+    const long = situations.flatMap((situation) => {
+      if (situation.task !== 'order') return [];
+      const task = new RightOfWay(situation);
+      return ordersOf(task.waiting.map(({ id }) => id))
+        .filter((order) => task.mistakeIn(order) === undefined)
+        .map((order) => ({ id: situation.id, through: playOrder(task, order).through }))
+        .filter(({ through }) => through > 9);
+    });
+    expect(long).toEqual([]);
   });
 });

@@ -143,8 +143,14 @@ const minute = 60 * second;
 
 /** What the learner did in a situation: the order that it gave, or what the teacher remarked on in a drive. */
 function givenIn(situation: StoredSituation, right: boolean): readonly string[] {
-  if (situation.task === 'drive') return right ? [] : ['yielding:braked'];
-  return right ? situation.order : [...situation.order].reverse();
+  switch (situation.task) {
+    case 'drive':
+      return right ? [] : ['yielding:braked'];
+    case 'road':
+      return right ? [] : ['lane:cutIn'];
+    case 'order':
+      return right ? situation.order : [...situation.order].reverse();
+  }
 }
 
 /**

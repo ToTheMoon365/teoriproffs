@@ -1,5 +1,6 @@
 import {
   lights,
+  motorwayEvents,
   prioritySigns,
   roadUserKinds,
   roads,
@@ -312,7 +313,8 @@ const situationFields = {
   /**
    * The scene in one sentence, for example Somebody comes from the right. It
    * names a cyclist, but never a taxi, a bus or a truck, because the situation
-   * can come back with other vehicles in it (SWR-CMS-080).
+   * can come back with other vehicles in it (SWR-CMS-080). A truck that the
+   * learner catches up with on a motorway is there every time, and has its name.
    */
   summary: localizedTextSchema,
   light: z.enum(lights).default('day'),
@@ -340,6 +342,18 @@ const driveSituationSchema = z.strictObject({
   traffic: z.enum(traffics),
 });
 
+/** The learner drives along a motorway, with a teacher in the seat beside (SWR-CMS-087). */
+const roadSituationSchema = z.strictObject({
+  ...situationFields,
+  task: z.literal('road'),
+  place: z.strictObject({ kind: z.literal('motorway') }),
+  /**
+   * What happens there, which says where on the motorway it is and what the
+   * teacher asks for. Who comes differs from drive to drive.
+   */
+  event: z.enum(motorwayEvents),
+});
+
 /**
  * A traffic situation of the simulator (SWR-CMS-067): a scene as a
  * description, which the app draws in 3D (ADR-013), and what the learner does
@@ -348,6 +362,7 @@ const driveSituationSchema = z.strictObject({
 export const situationSchema = z.discriminatedUnion('task', [
   rightOfWaySituationSchema,
   driveSituationSchema,
+  roadSituationSchema,
 ]);
 
 /** A goal of a course plan with the chapter and the section that it comes from (SWR-CMS-056). */
@@ -565,6 +580,7 @@ export type CheckQuestion = z.output<typeof checkQuestionSchema>;
 export type Situation = z.output<typeof situationSchema>;
 export type RightOfWaySituation = Extract<Situation, { task: 'order' }>;
 export type DriveSituation = Extract<Situation, { task: 'drive' }>;
+export type RoadSituation = Extract<Situation, { task: 'road' }>;
 export type CoursePlan = z.output<typeof coursePlanSchema>;
 export type CoursePlanGoal = z.output<typeof coursePlanGoalSchema>;
 export type ExamFormat = z.output<typeof examFormatSchema>;

@@ -1,7 +1,7 @@
 // A band of light along a way: strong where it begins, and then it fades. It
 // shows who drives first after a mistake, and where the learner's car goes in
 // a drive.
-import type { Way } from '@teoriproffs/simulator';
+import type { Track } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 const parts = 48;
@@ -53,7 +53,7 @@ export class Band {
   }
 
   /** Lays it along a way, from `from` and for so many metres. */
-  lay(way: Way, from: number, metres: number): this {
+  lay(way: Track, from: number, metres: number): this {
     for (let part = 0; part <= parts; part += 1) {
       const { x, y, angle } = way.at(from + (metres * part) / parts);
       const [aside, on] = [-Math.sin(angle) * half, Math.cos(angle) * half];

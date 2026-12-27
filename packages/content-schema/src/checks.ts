@@ -7,6 +7,7 @@ import {
   playOrder,
   provisionOf,
   provisionOfRemark,
+  provisionsOnRoad,
   showsWhy,
   variantsOf,
   type CitedProvision,
@@ -316,9 +317,10 @@ function checkLesson(lesson: Lesson, report: Report): void {
  */
 function checkSituation(situation: Situation, report: Report): void {
   if (situation.task === 'order') checkOrder(situation, report);
-  // The learner opens the wording of a provision from the teacher's remark.
   else {
-    requireSources(situation, Object.values(provisionOfRemark), (provision) => {
+    // The learner opens the wording of a provision from the teacher's remark.
+    const named = situation.task === 'drive' ? Object.values(provisionOfRemark) : provisionsOnRoad;
+    requireSources(situation, named, (provision) => {
       report('sources', `lacks ${provision}, which the teacher names`, 'SWR-CMS-086');
     });
   }

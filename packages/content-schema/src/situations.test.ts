@@ -4,6 +4,7 @@ import {
   ordersOf,
   provisionOf,
   provisionOfRemark,
+  provisionsOnRoad,
   type YieldRule,
 } from '@teoriproffs/simulator';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { crossings } from '../../simulator/test/crossings.ts';
 import { roundabouts } from '../../simulator/test/roundabouts.ts';
 import { approvedSituation, changed, passedRecords, removed, source } from './fixtures.ts';
-import { formatProblem, validateContent } from './index.ts';
+import { formatProblem, formatSourceReference, validateContent } from './index.ts';
 
 // The engine plays every crossing that the schema allows without a fault, so
 // what the check does with a faulty playback is told to it here.
@@ -25,6 +26,13 @@ afterEach(() => {
 /** The problems of a content file, as the content build prints them. */
 function problemsOf(input: unknown): string[] {
   return validateContent(input).problems.map(formatProblem);
+}
+
+/** A situation in the state approved in which the learner drives, which cites those provisions. */
+function drivenSituation(scene: object, sources: (typeof source)[]): object {
+  const { order, roadUsers, ...fields } = approvedSituation() as Record<string, unknown>;
+  expect([order, roadUsers]).not.toContain(undefined);
+  return { ...fields, sources, verifications: passedRecords(1, sources), ...scene };
 }
 
 /** A situation in the state approved with another scene, which cites the provisions of some rules. */
@@ -190,6 +198,7 @@ describe('traffic situations', () => {
   it('TC-CMS-043 rejects a situation in which two touch in an order that the rules allow', () => {
     vi.mocked(simulator.playOrder).mockReturnValue({
       seconds: 3,
+      through: 3,
       movers: [],
       touched: true,
       frames: [],
@@ -212,6 +221,7 @@ describe('traffic situations', () => {
     // The situation itself has a taxi and a truck. In two of its variants a bus comes in place of the taxi.
     vi.mocked(simulator.playOrder).mockImplementation((task, order) => ({
       seconds: 3,
+      through: 3,
       movers: [],
       touched: hasBus(task) && order[0] === 'bus',
       frames: [],
@@ -264,20 +274,17 @@ describe('traffic situations', () => {
 
   it('TC-CMS-050 takes a drive with its road out, its traffic and what the teacher cites', () => {
     const cited = Object.values(provisionOfRemark);
-    const drive = (changes: object = {}, sources = cited): object => {
-      const { order, roadUsers, ...fields } = approvedSituation() as Record<string, unknown>;
-      expect([order, roadUsers]).not.toContain(undefined);
-      return {
-        ...fields,
-        task: 'drive',
-        place: { kind: 'roundabout', turned: 1 },
-        to: 'west',
-        traffic: 'busy',
+    const drive = (changes: object = {}, sources = cited): object =>
+      drivenSituation(
+        {
+          task: 'drive',
+          place: { kind: 'roundabout', turned: 1 },
+          to: 'west',
+          traffic: 'busy',
+          ...changes,
+        },
         sources,
-        verifications: passedRecords(1, sources),
-        ...changes,
-      };
-    };
+      );
     const { content, problems } = validateContent(drive());
     expect(problems).toEqual([]);
     expect(content).toMatchObject({ task: 'drive', to: 'west', traffic: 'busy' });
@@ -310,6 +317,36 @@ describe('traffic situations', () => {
     expect(problemsOf(situationWith(scene, ['roundabout']))).toEqual([
       'situation-1: roadUsers: has you and taxi wait to drive into the roundabout where their ways meet, and no provision says who begins then (SWR-CMS-085)',
     ]);
+  });
+
+  it('TC-CMS-052 takes a drive on a motorway with what happens there and what the teacher cites', () => {
+    const drive = (changes: object = {}, sources = [...provisionsOnRoad]): object =>
+      drivenSituation(
+        { task: 'road', place: { kind: 'motorway' }, event: 'onInRow', ...changes },
+        sources,
+      );
+    const { content, problems } = validateContent(drive());
+    expect(problems).toEqual([]);
+    expect(content).toMatchObject({ task: 'road', event: 'onInRow' });
+
+    expect(problemsOf(removed(drive(), 'event'))).toEqual([
+      'situation-1: event: is required (SWR-CMS-087)',
+    ]);
+    expect(problemsOf(drive({ event: 'uTurn' }))[0]).toMatch(
+      /^situation-1: event: .* \(SWR-CMS-087\)$/,
+    );
+    // Who comes and where it begins follow from what happens there.
+    expect(problemsOf(drive({ roadUsers: [] }))[0]).toMatch(/roadUsers.* \(SWR-CMS-067\)$/);
+    expect(problemsOf(drive({ to: 'north' }))[0]).toMatch(/to.* \(SWR-CMS-067\)$/);
+    expect(problemsOf(drive({ place: { kind: 'roundabout', turned: 0 } }))[0]).toMatch(
+      /^situation-1: place\.kind: .* \(SWR-CMS-082\)$/,
+    );
+    provisionsOnRoad.forEach((provision) => {
+      const others = provisionsOnRoad.filter((other) => other !== provision);
+      expect(problemsOf(drive({}, others))).toEqual([
+        `situation-1: sources: lacks ${formatSourceReference(provision)}, which the teacher names (SWR-CMS-086)`,
+      ]);
+    });
   });
 
   it('keeps the rule about the source of the fixture in step with the rules', () => {

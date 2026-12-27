@@ -2,7 +2,7 @@
 
 The simulator is organised by place, and inside a place by exercise (D-218). A place is a kind of place in traffic, such as crossings. An exercise is one thing to practise there, such as a left turn. A situation is one scene of an exercise. The PO asked on 2026-12-26 for every kind of crossing and roundabout, with as many situations as possible, seen with the eyes of a senior traffic teacher.
 
-This list has 18 exercises for crossings and 17 for roundabouts, with 186 situations. The first 51 are written as content in `content/se-b-drafts`, with the same numbers as here: the 41 orders in the crossings of step 1, and the 10 situations of the roundabouts with one lane. The [rules of the simulator](simulator-rules.md) are the same traffic seen by rule. The lists of the other places, driving in town, country roads, overtaking, motorways, and to park and turn round, wait in WP-173 (#358) until their turn.
+This list has 18 exercises for crossings, 17 for roundabouts and 11 for the motorway, with 209 situations. The first 64 are written as content in `content/se-b-drafts`, with the same numbers as here: the 41 orders in the crossings of step 1, the 10 situations of the roundabouts with one lane, and 13 drives on the motorway. The [rules of the simulator](simulator-rules.md) are the same traffic seen by rule. The lists of the other places, driving in town, country roads, overtaking, and to park and turn round, wait in WP-173 (#358) until their turn.
 
 ## How it works
 
@@ -19,6 +19,7 @@ The text of a rule follows the brochures of Transportstyrelsen, which the PO lik
 |---|---|
 | Order | "Vem kör först?" The learner gives the order in which everyone may drive |
 | Drive | "Vad gör du?" The learner drives, with a teacher in the seat beside |
+| Stop | "Hinner du stanna?" The learner says whether the car stops in time (WP-170, #355) |
 
 ## The steps
 
@@ -32,6 +33,8 @@ The text of a rule follows the brochures of Transportstyrelsen, which the PO lik
 | 6 | Several lanes, a queue, an all-way stop and the other shapes of crossings and roundabouts | WP-173 (#358) |
 | 7 | Trams, emergency vehicles and officers | WP-173 (#358) |
 | 8 | More real places | WP-173 (#358) |
+
+The PO asked on 2026-12-27 for the fast roads too, before the steps 4 to 8: the motorway, which the app has (WP-189, #377), and then the country road (WP-190, #378).
 
 A drive of an exercise comes with step 3 or later, also when its orders come in step 1.
 
@@ -446,6 +449,103 @@ A place is a roundabout only when it has the sign. Everyone drives round it agai
 |---|---|---|---|
 | 1 | Danska vägen in Gothenburg | You take the exit that the teacher asks for | Drive |
 | 2 | More real ones, such as one with signals and one with a tram | The PO chooses them | Drive |
+
+## Motorway: "Motorväg"
+
+The learner drives everything here, with a pedal for the gas and one for the brake (D-220). It is one long road with a slip road on to it, an exit and a second slip road with a short lane, and each situation has its own stretch of it. In the content a situation has one word for what happens there, such as `onInRow` (SWR-CMS-087).
+
+| Exercise | In the app | Situations | Rules | What the engine and the world have to learn | When |
+|---|---|---|---|---|---|
+| On to the motorway | Köra på | 4 | 3 kap. 23 § and 43 § | Nothing. The app has them | Now |
+| Off the motorway | Köra av | 4 | 3 kap. 23 § and 2 § | Nothing for 1 to 3, which the app has. A second exit for 4 | Now |
+| Keep to the right | Håll till höger | 2 | 3 kap. 7 §, 16 § and 37 § | Nothing. The app has them | Now |
+| Change of lanes | Byta körfält | 3 | 3 kap. 43 § and 65 § | Nothing for 1 and 2, which the app has. A motorway with three lanes for 3 | Now |
+| Let others in | Släpp in | 2 | 3 kap. 43 § | Nothing. The app has them | Now |
+| On and off in one lane | Växlingssträcka | 1 | 3 kap. 23 § and 43 § | A lane that is both a way on and a way off | Later |
+| Motorway junction | Trafikplats | 1 | 3 kap. 7 § and 9 § | Signs over the road and lanes that part | Later |
+| Queue on the motorway | Kö på motorväg | 2 | 3 kap. 2 § and 14 §, and 2 kap. 5 § | The stopping distance for 1 (WP-170), and an ambulance for 2 | Later |
+| Signals over the lanes | Körfältssignaler | 2 | VMF 3 kap. 15 § | Signals over each lane | Later |
+| Breakdown | Haveri | 1 | 3 kap. 57 § and 9 kap. 1 § | Steps that the learner takes outside the car | Later |
+| A real junction | En riktig trafikplats | 1 | All of the above | A junction from the open road data, which the PO chooses | Later |
+| All | | 23 | | | |
+
+### On to the motorway: "Köra på"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | The lane beside you is free | You have their speed before you move over | Drive |
+| 2 | Cars come in a row with gaps | You choose a gap early, and fit your speed to it | Drive |
+| 3 | A lorry is beside you | You decide early whether to go in front of it or behind it | Drive |
+| 4 | The lane beside the motorway is short | You drive faster at once | Drive |
+
+### Off the motorway: "Köra av"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | Your exit comes | You are in the right lane in time, and brake first in the lane of the exit | Drive |
+| 2 | A queue stands in the exit | You ease off early, and keep your distance | Drive |
+| 3 | A slow lorry drives in front of you towards the exit | You stay behind it, because there is no time to pass it | Drive |
+| 4 | You have passed your exit | You drive on to the next one | Drive |
+
+### Keep to the right: "Håll till höger"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | You have passed a lorry, and the right lane is free | You go back to the right | Drive |
+| 2 | Two lorries drive after each other | You pass both before you go back, and do not stay beside them | Drive |
+
+### Change of lanes: "Byta körfält"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | One comes fast in the left lane | You wait until it has passed | Drive |
+| 2 | One is where the mirror does not show it | You look over your shoulder, and wait | Drive |
+| 3 | Two want the middle lane from each side | You see the other one, and wait | Drive |
+
+### Let others in: "Släpp in"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | One comes on the slip road beside you | You ease off, or move to the left lane when it is free | Drive |
+| 2 | The same, and the left lane is full | You ease off, so that it fits in | Drive |
+
+### On and off in one lane: "Växlingssträcka"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | You drive on, and one drives off in the same lane | You see each other, and one goes in front of the other | Drive |
+
+### Motorway junction: "Trafikplats"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | The signs show where each lane goes | You are in your lane in time | Drive |
+
+### Queue on the motorway: "Kö på motorväg"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | You see brake lights far ahead | You see whether the car stops in time | Stop |
+| 2 | A siren comes from behind in the queue | You move aside with the others, so that there is a way | Drive |
+
+### Signals over the lanes: "Körfältssignaler"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | A red cross shines over your lane | You leave the lane before the cross | Drive |
+| 2 | A yellow arrow shines over your lane | You move over to where it points | Drive |
+
+### Breakdown: "Haveri"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | Your car stops | You stand as far to the right as you can, get out on the safe side, warn and get help | Drive |
+
+### A real junction: "En riktig trafikplats"
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | A junction in Sweden as it is | You take the way that the teacher asks for | Drive |
 
 ## What the law does not decide
 

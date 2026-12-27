@@ -18,7 +18,9 @@ import { Document, isMap, isScalar, visit } from 'yaml';
 import {
   exerciseId,
   crossingScenes,
+  motorwayScenes,
   roundaboutScenes,
+  speedSign,
   trafficStatute,
   trafficWordings,
 } from './traffic.ts';
@@ -44,8 +46,8 @@ export const shape = {
   theorySectionsPerArea: 2,
   /** Each moment teaches 5 knowledge points, so the 3 moments of a test area hold its 15. */
   momentsPerArea: 3,
-  /** The exercises of each place of the simulator, in order. The last place is still to come. */
-  exercisesPerPlace: [4, 1, 1, 0],
+  /** The exercises of each place of the simulator, in order. The fourth place is still to come. */
+  exercisesPerPlace: [4, 1, 1, 0, 1],
 } as const;
 
 /** Files in content/ that the generator does not write, because they are binary. */
@@ -114,9 +116,17 @@ function provision(chapter: number, section: number): Input<'provision'> {
   };
 }
 
-/** The provisions that decide the order of the traffic situations. */
+/** The provisions that the traffic situations cite. */
 function trafficProvisions(): Input<'provision'>[] {
-  return [...trafficWordings].map(([section, wording]) => ({
+  const signs: Input<'provision'> = {
+    kind: 'provision',
+    id: 'test-vagmarkesforordningen-2-8',
+    package: testPackageId,
+    ...speedSign,
+    source: 'https://data.riksdagen.se/dokument/sfs-2007-90.text',
+    retrieved: '2026-12-23',
+  };
+  const traffic = [...trafficWordings].map(([section, wording]): Input<'provision'> => ({
     kind: 'provision',
     id: `test-trafikforordningen-${section
       .replaceAll(/[^0-9 ]/g, '')
@@ -130,13 +140,15 @@ function trafficProvisions(): Input<'provision'>[] {
     source: 'https://data.riksdagen.se/dokument/sfs-1998-1276.text',
     retrieved: '2026-12-10',
   }));
+  return [...traffic, signs];
 }
 
-/** The traffic situations (SWR-CMS-067), each on a knowledge point of the first test area. */
+/** The traffic situations (SWR-CMS-067), each on a knowledge point of its own: those of the first test area, and then of the second. */
 function situations(): Input<'situation'>[] {
   const named = [
     ...crossingScenes.map((scene, index) => ({ name: String(index + 1), scene })),
     ...roundaboutScenes.map((scene, index) => ({ name: `ring-${String(index + 1)}`, scene })),
+    ...motorwayScenes.map((scene, index) => ({ name: `road-${String(index + 1)}`, scene })),
   ];
   return named.map(({ name, scene }, index) => ({
     kind: 'situation',
@@ -144,7 +156,9 @@ function situations(): Input<'situation'>[] {
     package: testPackageId,
     version: 1,
     state: 'approved',
-    knowledgePoint: `kp-1-${pad(index + 1)}`,
+    knowledgePoint: `kp-${String(1 + Math.floor(index / shape.knowledgePointsPerArea))}-${pad(
+      1 + (index % shape.knowledgePointsPerArea),
+    )}`,
     ...scene,
     origin: { work: 'original', ai: false },
     verifications: verifications(scene.sources),

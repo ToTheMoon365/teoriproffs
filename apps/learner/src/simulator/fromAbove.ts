@@ -5,14 +5,23 @@ import {
   clamp,
   crossingOf,
   edgesOf,
+  isLongRoad,
   isRoundabout,
+  laneAt,
   learnersRoad,
+  mix,
+  motorway,
   roundaboutOf,
+  startIn,
   startOf,
-  type Place as Crossing,
-  type RoundaboutPlace,
-  type Way,
+  stretchesOf,
+  type AnyPlace,
+  type LongRoad,
+  type Point,
+  type Track,
 } from '@teoriproffs/simulator';
+
+import { isOnRoad, type RideTask } from './ride';
 
 /** A place in the world in metres: to the east, to the north and up. */
 export type Place = readonly [x: number, y: number, z: number];
@@ -21,13 +30,22 @@ export type Place = readonly [x: number, y: number, z: number];
 export interface Part {
   readonly middle: readonly [x: number, y: number];
   readonly reach: number;
+  /**
+   * On a long road: how far along it the middle is, in metres, and which way goes
+   * up in the picture, in radians from the north and against the clock
+   * (SWR-APP-449). In every other place it is the north.
+   */
+  readonly road?: { readonly s: number; readonly turn: number };
 }
 
-/** How far the view reaches from the middle of a crossing, and of a roundabout, in metres. */
-const reaches = { crossing: 17, roundabout: 20.5 };
+/** How far the view reaches from the middle of a crossing, of a roundabout, and of what it shows of a long road, in metres. */
+const reaches = { crossing: 17, roundabout: 20.5, road: 20 };
 
-/** How steeply the camera looks down, in radians. */
-const tilt = 0.88;
+/**
+ * How steeply the camera looks down, in radians, and how far to the left it
+ * stands for each metre. Along a road one sees farther ahead, and straight on.
+ */
+const looks = { place: { tilt: 0.88, aside: 0.17 }, road: { tilt: 0.78, aside: 0 } };
 /** How wide the camera sees, in degrees from the top to the bottom. */
 export const fieldAbove = 44;
 
@@ -37,11 +55,11 @@ const least = 0.3;
 /** How much wider the camera sees when a sheet covers a share of the picture from below. */
 export const zoomFor = (covered: number): number => 1 / Math.max(1 - covered, least);
 
-/** The whole of a place. */
-export const wholeOf = (place: Crossing | RoundaboutPlace): Part => ({
-  middle: [0, 0],
-  reach: isRoundabout(place) ? reaches.roundabout : reaches.crossing,
-});
+/** The whole of a place, or a stretch of a long road like any other. */
+export const wholeOf = (place: AnyPlace): Part =>
+  isLongRoad(place)
+    ? partOnRoad(motorway(), 1000, 0)
+    : { middle: [0, 0], reach: isRoundabout(place) ? reaches.roundabout : reaches.crossing };
 
 /** How much of the picture the pedal and the arrows cover from below, while the learner drives. */
 export const underControls = 0.13;
@@ -52,7 +70,7 @@ const room = [0.55, 0.8] as const;
  * What the view from above shows in a drive (SWR-APP-437): the car and where it
  * is in two and a half seconds, and as much of the roundabout as there is room for.
  */
-export function partOfDrive(way: Way, at: number, speed: number): Part {
+export function partOfDrive(way: Track, at: number, speed: number): Part {
   const reach = reaches.roundabout;
   const car = way.at(at);
   const next = way.at(at + clamp(speed * 2.5, 13, 24));
@@ -66,23 +84,55 @@ export function partOfDrive(way: Way, at: number, speed: number): Part {
   };
 }
 
-/** What it shows when the drive begins. */
-let start: Part | undefined;
-export function partAtStart(): Part {
-  if (start === undefined) {
-    const { route, at, speed } = startOf(roundaboutOf({ turned: 0 }), learnersRoad);
-    start = partOfDrive(route.way, at, speed);
+/** How far ahead of the car the middle of the picture is on a long road, and how far to the left of the right lane, in metres. */
+const onRoad = { ahead: 13, left: 2.2 };
+
+/**
+ * What it shows in a drive along a road (SWR-APP-449): the road goes up in the
+ * picture, with the car low in it, so that one sees far ahead and also who is
+ * just behind. The picture follows the road and not the car, so that one sees
+ * the car itself go from one lane to the other.
+ *
+ * @param s Where the car is along the line of the road, in metres.
+ * @param d How far to the left of it the car is. On a slip road the picture is there, and comes softly to the motorway.
+ */
+export function partOnRoad({ line }: Pick<LongRoad, 'line'>, s: number, d: number): Part {
+  const out = Math.min(0, d + onRoad.ahead * 0.02 + 3.65);
+  const middle = s + onRoad.ahead;
+  const { x, y, angle } = line.at(middle, onRoad.left + out);
+  return {
+    middle: [x, y],
+    reach: reaches.road,
+    road: { s: middle, turn: angle - Math.PI / 2 },
+  };
+}
+
+/** What it shows when a drive begins there. */
+export function partAtStart(where: RideTask): Part {
+  if (isOnRoad(where)) {
+    const road = motorway();
+    const { lane, s } = startIn(where.event);
+    return partOnRoad(road, s, laneAt(road, lane, s)?.middle(s) ?? 0);
   }
-  return start;
+  const { route, at, speed } = startOf(roundaboutOf({ turned: 0 }), learnersRoad);
+  return partOfDrive(route.way, at, speed);
 }
 
 /** Where the camera stands from the middle of what it shows, for a picture of a shape (its width by its height) of which a sheet covers a share. */
-export function eyeAbove(shape: number, covered: number, reach = reaches.crossing): Place {
+export function eyeAbove(
+  shape: number,
+  covered: number,
+  { reach, road }: Pick<Part, 'reach' | 'road'>,
+): Place {
   const half = Math.atan(
     Math.tan((fieldAbove * Math.PI) / 360) * Math.min(1, shape / (1 - covered)),
   );
   const far = (reach / Math.tan(half)) * 0.93;
-  return [-0.17 * far * Math.cos(tilt), -far * Math.cos(tilt), far * Math.sin(tilt)];
+  const { tilt, aside } = road === undefined ? looks.place : looks.road;
+  const [x, y] = [-aside * far * Math.cos(tilt), -far * Math.cos(tilt)];
+  const turn = road?.turn ?? 0;
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  return [x * cos - y * sin, x * sin + y * cos, far * Math.sin(tilt)];
 }
 
 const minus = (a: Place, b: Place): Place => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -97,32 +147,42 @@ const unit = (a: Place): Place => {
   return [a[0] / long, a[1] / long, a[2] / long];
 };
 
-/** Gives where a place stands in a picture from above, in dp from its top left corner. */
-export function projectionAbove(
-  wide: number,
-  high: number,
-  covered: number,
-  { middle, reach }: Part,
-): (place: Place) => [x: number, y: number] {
-  const from = eyeAbove(wide / high, covered, reach);
+/** What a picture from above makes of a place: how far it is from the camera into the picture, in metres, and where it stands in it. */
+interface Projection {
+  readonly deep: (place: Place) => number;
+  readonly project: (place: Place) => [x: number, y: number];
+}
+
+function cameraAbove(wide: number, high: number, covered: number, part: Part): Projection {
+  const { middle } = part;
+  const from = eyeAbove(wide / high, covered, part);
   const eye: Place = [middle[0] + from[0], middle[1] + from[1], from[2]];
   const ahead = unit([-from[0], -from[1], -from[2]]);
   const right = unit(cross(ahead, [0, 0, 1]));
   const up = cross(right, ahead);
   const scale = high / 2 / (Math.tan((fieldAbove * Math.PI) / 360) * zoomFor(covered));
-  return (place) => {
-    const away = minus(place, eye);
-    const deep = dot(away, ahead);
-    return [
-      wide / 2 + (dot(away, right) / deep) * scale,
-      // The middle of the scene stands in the middle of what the sheet leaves.
-      high / 2 - (dot(away, up) / deep) * scale - (covered * high) / 2,
-    ];
+  const deep = (place: Place): number => dot(minus(place, eye), ahead);
+  return {
+    deep,
+    project: (place) => {
+      const away = minus(place, eye);
+      const far = deep(place);
+      return [
+        wide / 2 + (dot(away, right) / far) * scale,
+        // The middle of the scene stands in the middle of what the sheet leaves.
+        high / 2 - (dot(away, up) / far) * scale - (covered * high) / 2,
+      ];
+    },
   };
 }
 
+/** Gives where a place stands in a picture from above, in dp from its top left corner. */
+export const projectionAbove = (
+  ...picture: Parameters<typeof cameraAbove>
+): Projection['project'] => cameraAbove(...picture).project;
+
 /** A line on the screen, and how long it is. */
-export interface RoadLine {
+export interface DrawnRoad {
   readonly path: string;
   readonly long: number;
 }
@@ -130,29 +190,121 @@ export interface RoadLine {
 /** Where the asphalt ends, in metres. Every crossing has the same roads, and only the signs differ, and so has every roundabout. */
 const edges: Partial<Record<'crossing' | 'roundabout', ReturnType<typeof edgesOf>>> = {};
 
-/** The lines of the roads of a place, in a picture from above of which a sheet covers a share (SWR-APP-375). */
+/** How the edges of a crossing and of a roundabout are looked for, and how far they go on straight out from there, in metres. */
+const looked = { square: 0.8, beyond: 55 };
+/** How much of a long road is drawn, from behind what the picture shows to ahead of it, and how far it is between two points, in metres. */
+const drawn = { behind: 62, ahead: 150, step: 5 };
+/** What is nearer to the camera than this, or behind it, is not in the picture, in metres. */
+const nearest = 6;
+/** How far outside the picture its lines end, in dp, so that they come in from its edge and nobody sees where they begin. */
+const outside = 8;
+/** How high over the land the edge of the asphalt lies, in metres. */
+const kerb = 0.12;
+
+/** The edges of the asphalt of a long road, round a place along it. */
+function edgesAlong(road: LongRoad, middle: number): Point[][] {
+  const { line } = road;
+  const [from, to] = [middle - drawn.behind, middle + drawn.ahead];
+  return stretchesOf(road).flatMap((strips) =>
+    strips.flatMap((strip) => {
+      const [start, end] = [Math.max(strip.from, from), Math.min(strip.to, to)];
+      if (end - start < 1) return [];
+      const count = Math.ceil((end - start) / drawn.step);
+      return [strip.right, strip.left].map((edge) =>
+        Array.from({ length: count + 1 }, (_, index): Point => {
+          const s = start + ((end - start) * index) / count;
+          const at = line.at(s, edge(s));
+          return [at.x, at.y];
+        }),
+      );
+    }),
+  );
+}
+
+/** Where the roads end in what a picture shows of a place. */
+function edgesIn(place: AnyPlace, { road }: Part): readonly (readonly Point[])[] {
+  if (isLongRoad(place)) return edgesAlong(motorway(), road?.s ?? 0);
+  if (isRoundabout(place)) {
+    return (edges.roundabout ??= edgesOf(roundaboutOf({ turned: 0 }), looked));
+  }
+  return (edges.crossing ??= edgesOf(crossingOf({ signs: {}, turned: 0 }), looked));
+}
+
+/**
+ * The pieces of a line where all of some measures are above zero. A measure
+ * goes evenly from one point of the line to the next. A line that comes back to
+ * its start has no end there.
+ */
+function piecesWithin<Where extends readonly number[]>(
+  line: readonly Where[],
+  measures: readonly ((point: Where) => number)[],
+): Where[][] {
+  const pieces: Where[][] = [];
+  let piece: Where[] = [];
+  line.forEach((to, index) => {
+    const from = line[index - 1];
+    if (from === undefined) return;
+    let [enters, leaves] = [0, 1];
+    for (const measure of measures) {
+      const [before, after] = [measure(from), measure(to)];
+      if (before < 0 && after < 0) leaves = -1;
+      else if (before < 0) enters = Math.max(enters, before / (before - after));
+      else if (after < 0) leaves = Math.min(leaves, before / (before - after));
+    }
+    const at = (part: number): Where =>
+      from.map((value, axis) => mix(value, to[axis] ?? value, part)) as readonly number[] as Where;
+    if (enters > 0 || leaves < 0) piece = [];
+    if (enters >= leaves) return;
+    if (piece.length === 0) {
+      piece.push(enters > 0 ? at(enters) : from);
+      pieces.push(piece);
+    }
+    piece.push(leaves < 1 ? at(leaves) : to);
+    if (leaves < 1) piece = [];
+  });
+  const [start, end] = [line[0], line.at(-1)];
+  const closed = start?.every((value, axis) => value === end?.[axis]) === true;
+  const [first = [], last = []] = [pieces[0], pieces.at(-1)];
+  if (!closed || first === last || first[0] !== start || last.at(-1) !== end) return pieces;
+  return [[...last, ...first.slice(1)], ...pieces.slice(1, -1)];
+}
+
+/**
+ * The lines of the roads of a place, in a picture from above of which a sheet
+ * covers a share (SWR-APP-375), the longest first. They come in from the edges
+ * of the picture and go out of it, as the roads do.
+ */
 export function linesOfRoads(
   wide: number,
   high: number,
   covered: number,
-  place: Crossing | RoundaboutPlace,
+  place: AnyPlace,
   part = wholeOf(place),
-): RoadLine[] {
-  const kind = isRoundabout(place) ? 'roundabout' : 'crossing';
-  const ground = isRoundabout(place)
-    ? roundaboutOf({ turned: 0 })
-    : crossingOf({ signs: {}, turned: 0 });
-  const lines = (edges[kind] ??= edgesOf(ground, { square: 0.8 }));
-  const project = projectionAbove(wide, high, covered, part);
-  return lines.map((line) => {
-    const points = line.map(([x, y]) => project([x, y, 0.12]));
-    const long = points.reduce((sum, [x, y], index) => {
-      const from = points[index - 1];
-      return from === undefined ? sum : sum + Math.hypot(x - from[0], y - from[1]);
-    }, 0);
-    const path = points
-      .map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`)
-      .join('');
-    return { path, long };
-  });
+): DrawnRoad[] {
+  const { deep, project } = cameraAbove(wide, high, covered, part);
+  const inPicture = [
+    ([x]: readonly [number, number]) => x + outside,
+    ([x]: readonly [number, number]) => wide + outside - x,
+    ([, y]: readonly [number, number]) => y + outside,
+    ([, y]: readonly [number, number]) => high + outside - y,
+  ];
+  return edgesIn(place, part)
+    .flatMap((line) =>
+      piecesWithin(
+        line.map(([x, y]): Place => [x, y, kerb]),
+        [(point) => deep(point) - nearest],
+      ),
+    )
+    .flatMap((line) => piecesWithin(line.map(project), inPicture))
+    .map((points) => {
+      const long = points.reduce((sum, [x, y], index) => {
+        const from = points[index - 1];
+        return from === undefined ? sum : sum + Math.hypot(x - from[0], y - from[1]);
+      }, 0);
+      const path = points
+        .map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`)
+        .join('');
+      return { path, long };
+    })
+    .sort((one, other) => other.long - one.long);
 }

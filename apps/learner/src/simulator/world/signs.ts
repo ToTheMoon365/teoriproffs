@@ -2,7 +2,7 @@
 import type { Post } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { signPictures, type SceneSign } from '../signPictures';
+import { signPictures } from '../signPictures';
 import { throwsShadow } from './shared';
 import { Pile, type Look } from './solid';
 
@@ -22,9 +22,10 @@ export function drawing(
 
 const pole: Look = { colour: '#8d9398', metal: 0.65, rough: 0.42, bare: true };
 /** The arrow of its picture points to the left, and everyone drives to the right of an island. */
-const mirrored: ReadonlySet<SceneSign> = new Set(['X1']);
-/** How far it is between two signs on a pole, in metres. */
+const mirrored: ReadonlySet<string> = new Set(['X1']);
+/** How far it is between two signs on a pole, and how wide a board is that stands on two, in metres. */
 const between = 0.05;
+const boards = 2;
 
 /** Where a sign is in the picture of them all, as parts of it, and how wide it is for its height. */
 interface Tile {
@@ -35,19 +36,18 @@ interface Tile {
   readonly wide: number;
 }
 interface Plates {
-  readonly tiles: Readonly<Record<SceneSign, Tile>>;
+  readonly tiles: ReadonlyMap<string, Tile>;
   readonly front: THREE.Material;
   readonly back: THREE.Material;
 }
 
-/** Draws the official picture of a sign, at most `size` points wide and high. Gives how large it became. */
+/** Draws the picture of a sign, at most `size` points wide and high. Gives how large it became. */
 async function drawSign(
   context: CanvasRenderingContext2D,
-  sign: SceneSign,
+  text: string,
   x: number,
   size: number,
 ): Promise<readonly [width: number, height: number]> {
-  const text = signPictures[sign];
   const [, , width, height] = /viewBox="([^"]+)"/.exec(text)![1]!.split(' ').map(Number) as [
     number,
     number,
@@ -64,15 +64,18 @@ async function drawSign(
   return [image.width, image.height];
 }
 
+/** The pictures of the signs of a place, by the names that its posts know them by. */
+type Pictures = Readonly<Record<string, string>>;
+
 /** All the signs in one picture, so that the signs of a place are drawn at once. */
-async function platesOf(): Promise<Plates> {
+async function platesOf(pictures: Pictures): Promise<Plates> {
   const [size, room] = [512, 576];
-  const signs = Object.keys(signPictures) as SceneSign[];
+  const signs = Object.entries(pictures);
   const [context, texture] = drawing(room * signs.length, room);
   const entries = await Promise.all(
-    signs.map(async (sign, index) => {
+    signs.map(async ([sign, picture], index) => {
       const x = index * room;
-      const [width, height] = await drawSign(context, sign, x, size);
+      const [width, height] = await drawSign(context, picture, x, size);
       const all = room * signs.length;
       const [from, to] = [x / all, (x + width) / all];
       const tile: Tile = {
@@ -108,16 +111,20 @@ async function platesOf(): Promise<Plates> {
       'diffuseColor.a = texture2D(map, vMapUv).a;',
     );
   };
-  return { tiles: Object.fromEntries(entries) as Plates['tiles'], front, back };
+  return { tiles: new Map(entries), front, back };
 }
-let plates: Promise<Plates> | null = null;
+const plates = new Map<Pictures, Promise<Plates>>();
 
-/** The signs of a place on their poles, each towards who comes. */
-export async function signPosts(posts: readonly Post<SceneSign>[]): Promise<THREE.Group> {
+/** The signs of a place on their poles, each towards who comes. A place in a town has the pictures of the town. */
+export async function signPosts(
+  posts: readonly Post<string>[],
+  pictures: Pictures = signPictures,
+): Promise<THREE.Group> {
   const all = new THREE.Group();
   if (posts.length === 0) return all;
-  plates ??= platesOf();
-  const { tiles, front, back } = await plates;
+  const drawn = plates.get(pictures) ?? platesOf(pictures);
+  plates.set(pictures, drawn);
+  const { tiles, front, back } = await drawn;
   const sticks = new Pile();
   const faces = { front: new Quads(), back: new Quads() };
   const place = new THREE.Matrix4();
@@ -125,16 +132,22 @@ export async function signPosts(posts: readonly Post<SceneSign>[]): Promise<THRE
     place.makeRotationZ(angle).setPosition(...at, 0.1);
     let top = low - between;
     for (const { code, wide } of [...signs].reverse()) {
-      const tile = tiles[code];
+      const tile = tiles.get(code)!;
       const from = top + between;
       top = from + wide / tile.wide;
       faces.front.add(place, -0.051, [wide / 2, -wide / 2], [from, top], tile);
       faces.back.add(place, -0.039, [wide / 2, -wide / 2], [from, top], tile);
     }
-    const stick = new THREE.CylinderGeometry(0.03, 0.03, top + 0.03, 10)
-      .rotateX(Math.PI / 2)
-      .translate(0, 0, (top + 0.03) / 2);
-    sticks.add(stick, pole, place);
+    // A board needs two poles, which it hides the ends of.
+    const widest = Math.max(...signs.map(({ wide }) => wide));
+    const [feet, thick, up] =
+      widest > boards ? [[-0.3, 0.3], 0.055, top - 0.1] : [[0], 0.03, top + 0.03];
+    for (const foot of feet) {
+      const stick = new THREE.CylinderGeometry(thick, thick, up, 10)
+        .rotateX(Math.PI / 2)
+        .translate(thick - 0.03, foot * widest, up / 2);
+      sticks.add(stick, pole, place);
+    }
   }
   return all.add(
     throwsShadow(sticks.mesh()),

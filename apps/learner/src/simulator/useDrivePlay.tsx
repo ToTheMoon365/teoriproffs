@@ -2,14 +2,7 @@
 // scene, where the engine runs, tells what the drive has come to, and here
 // the teacher gets its words, the learner the pedal and the arrows, and the
 // sheet what the teacher saw.
-import {
-  asksFor,
-  choicesIn,
-  learnersRoad,
-  type Choice,
-  type Decision,
-  type Judged,
-} from '@teoriproffs/simulator';
+import { choicesIn, roadChoicesIn } from '@teoriproffs/simulator';
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -20,12 +13,27 @@ import { stopSpeaking } from '../readAloud/speech';
 import { keepPace, keepSound, readSound } from './choices';
 import { DriveControls, type Side } from './DriveControls';
 import { DrivePill } from './DrivePill';
-import { DriveList, DriveMoment, DriveResult, sentencesOf, useOutcomeTitle } from './DriveSheet';
-import { DriveWords, outcomeOf } from './driveWords';
+import {
+  DriveList,
+  DriveMoment,
+  DriveResult,
+  sentencesOf,
+  useOutcomeTitle,
+  whoIn,
+} from './DriveSheet';
+import { DriveWords, outcomeOf, type TeachersWords } from './driveWords';
 import { answers, type Play, type PlayPage } from './play';
 import type { PanelTone } from './ScenePanel';
-import type { RideOrders, RideState } from './ride';
-import type { MetDrive } from './useSituationRound';
+import {
+  isOnRoad,
+  type Decided,
+  type ListChoice,
+  type RideOrders,
+  type RideState,
+  type Seen,
+} from './ride';
+import { RoadWords } from './roadWords';
+import { taskOf, type MetDrive } from './useSituationRound';
 import { useRideHere } from './useRideHere';
 import { useTeacherVoice } from './useTeacherVoice';
 
@@ -39,17 +47,19 @@ interface OwnDrive {
   readonly list: boolean;
   /** Which web view it goes on in. */
   readonly world: number | undefined;
+  /** Whether the learner holds the pedal, and the brake of a road. */
   readonly pressed: boolean;
+  readonly brakes: boolean;
   readonly taps: readonly Side[];
   /** What the learner had to decide in the list, and what they chose. */
-  readonly decision?: Decision | undefined;
-  readonly chosen?: Choice;
+  readonly decision?: Decided | undefined;
+  readonly chosen?: ListChoice;
   /** What the drive has come to, once the scene has said it. */
   readonly state?: RideState;
   /** Whether what the teacher saw has come up. */
   readonly told: boolean;
   /** The remark whose moment shows again, and how many times a moment has. */
-  readonly remark?: Judged | undefined;
+  readonly remark?: Seen | undefined;
   readonly looks: number;
 }
 
@@ -63,6 +73,7 @@ const begin = (
   list,
   world,
   pressed: false,
+  brakes: false,
   taps: [],
   told: false,
   looks: 0,
@@ -107,15 +118,15 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
   const drives = situation !== undefined && !list && ending === undefined;
   const controls = drives && page.open;
   // The foot is off the pedal when the pedal is not there.
-  if (own.pressed && !controls) setOwn({ ...own, pressed: false });
+  if ((own.pressed || own.brakes) && !controls) setOwn({ ...own, pressed: false, brakes: false });
 
   const orders: RideOrders | undefined = situation && {
     run,
-    to: situation.to,
-    traffic: situation.traffic,
+    task: taskOf(situation),
     seed: situation.seed,
     help: situation.help,
     pressed: own.pressed,
+    brakes: own.brakes,
     taps,
     list,
     chosen,
@@ -146,7 +157,7 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
     page.onView('above');
   }
   // Without the scene the drive goes on in the app itself.
-  useRideHere(page.lost ? situation?.place : undefined, orders, follow);
+  useRideHere(page.lost ? orders : undefined, follow);
 
   // The teacher has the last word before the sheet comes.
   const tell = useEffectEvent(() => {
@@ -161,18 +172,22 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
     };
   }, [endsBy, run]);
 
-  const words = situation && new DriveWords(t, situation.to);
-  const asks = situation && asksFor(situation.to, learnersRoad, situation.help);
-  const line = state?.line ?? asks;
+  const task = orders?.task;
+  const words: TeachersWords | undefined =
+    task &&
+    (isOnRoad(task)
+      ? new RoadWords(t, task.event)
+      : new DriveWords(t, { to: task.to, help: orders.help }));
+  const line = state?.line ?? words?.asks;
   const text = words !== undefined && line !== undefined ? words.line(line) : undefined;
   useTeacherVoice(
     situation !== undefined && !list && sounds && !own.told ? text : undefined,
     run,
-    line?.says === asks?.says,
+    line?.says === words?.asks.says,
   );
 
   if (
-    situation === undefined ||
+    task === undefined ||
     orders === undefined ||
     words === undefined ||
     line === undefined ||
@@ -182,7 +197,7 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
   }
 
   /** Plays the seconds round a remark. */
-  function see(which: Judged) {
+  function see(which: Seen) {
     page.onView('above');
     setOwn({ ...own, remark: which, looks: looks + 1 });
   }
@@ -197,6 +212,7 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
       <DriveMoment
         remark={remark}
         text={said}
+        source={words.source(remark)}
         provisions={page.provisions}
         list={page.list}
         onLaw={page.onLaw}
@@ -224,11 +240,13 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
       />
     );
   } else if (decision !== undefined) {
-    const choices = choicesIn(situation).map(({ choice }) => choice);
+    const choices = (isOnRoad(task) ? roadChoicesIn(task.event) : choicesIn(task)).map(
+      ({ choice }) => choice,
+    );
     spoken = [
       t('simulator.driving.question'),
       words.decides(decision),
-      ...choices.map((choice) => words.choice(choice, decision.who)),
+      ...choices.map((choice) => words.choice(choice, whoIn(decision))),
     ];
     sheet = (
       <DriveList
@@ -257,15 +275,19 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
     tone,
     sheet,
     spoken,
-    top: list || own.told ? null : <DrivePill text={text} tone={line.tone} to={situation.to} />,
+    top: list || own.told ? null : <DrivePill text={text} tone={line.tone} task={task} />,
     foot: controls ? (
       <Animated.View entering={FadeIn.duration(300)} exiting={FadeOut.duration(160)}>
         <DriveControls
           pressed={own.pressed}
+          braking={isOnRoad(task) ? own.brakes : undefined}
           signal={state?.signal ?? 'straight'}
           line={line}
           onPedal={(pressed) => {
             setOwn((now) => ({ ...now, pressed }));
+          }}
+          onBrake={(brakes) => {
+            setOwn((now) => ({ ...now, brakes }));
           }}
           onArrow={(side) => {
             setOwn((now) => ({ ...now, taps: [...now.taps, side] }));

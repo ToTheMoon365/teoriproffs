@@ -2,7 +2,6 @@
 // (SWR-APP-435), what the teacher saw (SWR-APP-428), and one of its remarks
 // while the scene shows the moment again (SWR-APP-431).
 import type { Provision, SourceReference } from '@teoriproffs/content-schema';
-import type { Choice, Decision, Judged } from '@teoriproffs/simulator';
 import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -17,9 +16,13 @@ import { PressGround } from '../design/PressGround';
 import { colours } from '../design/tokens';
 import { partColours } from '../home/parts';
 
-import { outcomeOf, remarksOf, sourceOf, type DriveWords, type Outcome } from './driveWords';
-import type { Ending } from './ride';
+import { outcomeOf, remarksOf, type Outcome, type TeachersWords } from './driveWords';
+import type { Decided, Ending, ListChoice, Seen } from './ride';
 import { Buttons, Head, Law } from './sheetParts';
+
+/** The ID of who comes where the drive has stopped. */
+export const whoIn = (decision: Decided): string | undefined =>
+  'who' in decision ? decision.who : undefined;
 
 /** The three things to choose from where the drive has stopped, and who comes there. */
 export function DriveList({
@@ -29,11 +32,11 @@ export function DriveList({
   place,
   onChoose,
 }: {
-  decision: Decision;
-  choices: readonly Choice[];
-  words: DriveWords;
+  decision: Decided;
+  choices: readonly ListChoice[];
+  words: TeachersWords;
   place: string;
-  onChoose: (choice: Choice) => void;
+  onChoose: (choice: ListChoice) => void;
 }) {
   const { t } = useTranslation();
   const fit = useFit();
@@ -64,7 +67,7 @@ export function DriveList({
             ]}
             testID={`choice-${choice}`}
           >
-            <AppText style={styles.choiceText}>{words.choice(choice, decision.who)}</AppText>
+            <AppText style={styles.choiceText}>{words.choice(choice, whoIn(decision))}</AppText>
           </Pressable>
         ))}
       </View>
@@ -87,10 +90,10 @@ export function useOutcomeTitle(): (outcome: Outcome) => string {
 }
 
 /** What the teacher saw, one text for each sentence, for the voice and a screen reader. */
-export function sentencesOf(ending: Ending, words: DriveWords): string[] {
+export function sentencesOf(ending: Ending, words: TeachersWords): string[] {
   const { rest, well } = remarksOf(ending);
-  // Without a remark two sentences say what the learner did: how it was to drive in, and the signals.
-  const told = rest.length > 0 ? rest : well.filter(({ subject }) => subject !== 'flow');
+  // Without a remark two sentences say what the learner did, of what mattered most there.
+  const told = rest.length > 0 ? rest : well.slice(0, 2);
   return told.map((remark) => words.saw(remark, ending));
 }
 
@@ -105,11 +108,11 @@ export function DriveResult({
   onNext,
 }: {
   ending: Ending;
-  words: DriveWords;
+  words: TeachersWords;
   place: string;
   /** Whether the end of the round comes after it. */
   last: boolean;
-  onSee: (remark: Judged) => void;
+  onSee: (remark: Seen) => void;
   onAgain: () => void;
   onNext: () => void;
 }) {
@@ -138,6 +141,7 @@ export function DriveResult({
               <RemarkRow
                 remark={remark}
                 text={words.saw(remark, ending)}
+                source={words.source(remark)}
                 marked={rest.length > 1}
                 onPress={() => {
                   onSee(remark);
@@ -176,18 +180,19 @@ export function DriveResult({
 function RemarkRow({
   remark,
   text,
+  source,
   marked,
   onPress,
 }: {
-  remark: Judged;
+  remark: Seen;
   text: string;
+  source: SourceReference | undefined;
   /** Whether it has a mark of its own, because the one of the title stands for more than one. */
   marked: boolean;
   onPress: () => void;
 }) {
   const { t } = useTranslation();
   const fit = useFit();
-  const source = sourceOf(remark);
   const Mark = remark.grade === 'miss' ? WrongMark : HelpMark;
   return (
     <Pressable
@@ -261,14 +266,16 @@ const Between = (): ReactNode => <View style={styles.between} />;
 export function DriveMoment({
   remark,
   text,
+  source,
   provisions,
   list,
   onLaw,
   onSeeAgain,
   onBack,
 }: {
-  remark: Judged;
+  remark: Seen;
   text: string;
+  source: SourceReference | undefined;
   /** The wording of the provisions in the release on the device. */
   provisions: readonly Provision[];
   /** Whether nothing moves, so there is nothing to see again. */
@@ -279,7 +286,6 @@ export function DriveMoment({
 }) {
   const { t } = useTranslation();
   const fit = useFit();
-  const source = sourceOf(remark);
   const back = (
     <Button
       label={t('simulator.driving.back')}

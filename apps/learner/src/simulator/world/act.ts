@@ -1,17 +1,21 @@
 // What happens in the place of a scene. The stage draws the place, the light
 // and the camera, and asks here who takes part, where everyone is and what
 // stands over them: the order that the learner gives (order.ts), or a drive
-// with a teacher beside (drive.ts).
-import type { Colour, Moment, Mover, Way } from '@teoriproffs/simulator';
+// with a teacher beside (drive.ts and road-drive.ts).
+import type { Colour, Figure, Moment, Size, Track } from '@teoriproffs/simulator';
 import type * as THREE from 'three';
 
 import type { Part } from '../fromAbove';
 
 import type { Label } from './labels';
+import type { Comes, Speed } from './lower-edge';
 import type { StageProps } from './stage';
 
-/** Someone who takes part, and the colour of a car. */
-export type Cast = Mover & { readonly colour?: Colour | undefined };
+/** Someone who takes part: what follows a way or the line of a road, and the colour of a car. */
+export interface Cast extends Figure {
+  readonly size: Size;
+  readonly colour?: Colour | undefined;
+}
 
 export interface Act {
   /** Everyone who takes part. */
@@ -19,7 +23,9 @@ export interface Act {
   /** Where everyone is, in the same order. */
   readonly now: readonly Moment[];
   /** The way that the learner's car takes, when it can change on the way. */
-  readonly way?: Way | undefined;
+  readonly way?: Track | undefined;
+  /** The way before the learner's car for the map in it, when it is not the one that the car follows. */
+  readonly course?: Track | undefined;
   /** What lies on the road. From the driver's seat it is hidden when it stands `aside` from the car's own way. */
   readonly marks: THREE.Object3D;
   /** What the view from above shows. */
@@ -38,6 +44,17 @@ export interface Act {
   play: (seconds: number) => boolean;
   /** Whom the learner's head turns to by itself, if anybody. */
   facing: () => string | undefined;
+  /** How far the head turns by itself when it looks at nobody in particular, in radians and to the left. */
+  glance?: () => number;
+  /** How much the front wheels of the learner's car turn, when its way does not say it. */
+  steer?: () => number;
+  /** The highest speed that is allowed where the learner is, in km/h, when it is not that of the streets. */
+  readonly most?: number;
+  /** Whether the learner needs to know who is behind, so that the mirror hangs over the road from the seat. */
+  readonly looksBack?: boolean;
+  /** The speed of the learner's car, when it stands over the scene, and those who come from behind outside the picture. */
+  readonly speed?: Speed | undefined;
+  readonly comes?: readonly Comes[];
   /** What stands over the scene. */
   labels: () => readonly Label[];
   /** Whether someone flashes its head lamps. */

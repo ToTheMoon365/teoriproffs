@@ -20,6 +20,12 @@ import { openStore, StoreProvider, useStore } from './StoreProvider';
 /** The global that Metro sets to false in a production build. */
 const build = globalThis as unknown as { __DEV__: boolean };
 
+/** The number of a release that the build carries, which grows with its content. */
+const numberOf = (id: string) =>
+  (bundledReleases() as { number: number; package: { id: string } }[]).find(
+    (release) => release.package.id === id,
+  )?.number;
+
 beforeEach(() => {
   deleteStore();
 });
@@ -34,7 +40,7 @@ describe('the local store', () => {
   it('holds the release of the test package after the first start of the development build', () => {
     const db = openStore();
 
-    expect(installedRelease(db, 'test')).toMatchObject({ number: 1 });
+    expect(installedRelease(db, 'test')).toMatchObject({ number: numberOf('test') });
     expect(publishedQuestions(db, 'test')).toHaveLength(90);
     expect(publishedRoadSigns(db, 'test')).toHaveLength(12);
     expect(publishedTheorySections(db, 'test')).toHaveLength(6);
@@ -59,7 +65,9 @@ describe('the local store', () => {
   it('holds the preview of the car B drafts after the first start of the development build, as the first package (WP-045)', () => {
     const db = openStore();
 
-    expect(installedRelease(db, 'se-b-preview')).toMatchObject({ number: expect.any(Number) });
+    expect(installedRelease(db, 'se-b-preview')).toMatchObject({
+      number: numberOf('se-b-preview'),
+    });
     expect(publishedQuestions(db, 'se-b-preview').length).toBeGreaterThan(0);
     // The app practises the first package, so the development build shows the drafts.
     expect(installedPackages(db)).toEqual(['se-b-preview', 'test']);

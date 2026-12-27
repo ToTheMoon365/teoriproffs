@@ -8,6 +8,7 @@ import {
   type Question,
   type Released,
   type RightOfWaySituation,
+  type RoadSituation,
   type RoadSign,
   type TheorySection,
 } from '@teoriproffs/content-schema';
@@ -30,8 +31,10 @@ export type StoredMoment = Omit<Released<Moment>, FlowField>;
 export type StoredLesson = Omit<Released<Lesson>, FlowField>;
 /** A traffic situation, as the app shows it: a question of who drives first, or a drive. */
 export type StoredOrder = Omit<Released<RightOfWaySituation>, FlowField>;
+/** A drive through a roundabout, and one along a motorway. */
 export type StoredDrive = Omit<Released<DriveSituation>, FlowField>;
-export type StoredSituation = StoredOrder | StoredDrive;
+export type StoredRoadDrive = Omit<Released<RoadSituation>, FlowField>;
+export type StoredSituation = StoredOrder | StoredDrive | StoredRoadDrive;
 
 /** The content release of a package that the device holds. */
 export interface InstalledRelease {

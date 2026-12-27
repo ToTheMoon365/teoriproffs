@@ -73,7 +73,8 @@
 // for one or more phones at a time; and ?view=simulator, S34 the simulator (WP-102), with ?view=simulatorwindow and
 // ?view=simulatorask, and S36 its situations, with ?view=simulatororder, simulatordrive, simulatorstop, simulatorround
 // and simulatorcalm, from the pictures that ../simulator/tools/states.mjs takes, in the folder of &from=; and
-// ?view=simulatorplaces, S34 and S53 by place as the app has them (WP-127), from pictures of the app in &from=.
+// ?view=simulatorplaces, S34 and S53 by place as the app has them (WP-127), and ?view=simulatormotorway, a drive
+// on the motorway (WP-189), both from pictures of the app in &from=.
 const VIEW = new URLSearchParams(location.search).get('view') || 'learners';
 const M = 56, GAP = 96, TOP = 300;
 const q = text => `“${text}”`;
@@ -1868,6 +1869,50 @@ if (VIEW === 'book' || VIEW === 'lesson') {
     <div class="gap"></div>
     <h2>The pictures of the situations</h2>
     <p>The app's own 3D world takes them, in daylight and dry weather: <b>pnpm world:pictures</b>. So a picture shows the place as the learner will meet it.</p>`));
+} else if (VIEW === 'simulatormotorway') {
+  const ROW2 = TOP + PH + 250, SIDE = X(6), SIDE_W = 440;
+  SHEET_W = SIDE + SIDE_W + M; SHEET_H = ROW2 + PH + 150;
+  title = 'Vad gör du? on the motorway, as the app has it';
+  sub = `S53 and S36 for WP-189 (#377), in the same track as Rondeller. The pictures are of the app itself. The top row is one drive on to the motorway, from the page of the place to what the teacher saw, and the result of a drive with a mistake. The bottom row has the three views, the look over the shoulder, the weather, and the list.`;
+  picturesOf([
+    [
+      ['place', 'S53 Motorväg', '', `Five exercises, from the way on to the motorway to the one who wants to come on. Each picture shows the second that its drive is about.`],
+      ['start', 'S36 The start', 'on the slip road', `The teacher says what to do. There are two pedals, and with neither of them the car rolls. The speed stands beside its limit.`],
+      ['signal', 'S36 One tap', 'on the left arrow', `The indicator blinks before the car moves over. The blue way shows where it is about to go.`],
+      ['over', 'S36 Between the lanes', '', `The car moves over by itself when there is room, and the arrow goes out.`],
+      ['good', 'S36 By the book', '', `What the teacher saw: the speed, the lane, the distance and the signals.`],
+      ['bad', 'S36 With a mistake', 'from Byta körfält', `Each remark has one sentence and its provision, and the button plays the moment again. What was missed comes back in the round.`],
+    ],
+    [
+      ['close', 'From above', 'a word at once', `The arrows at the lower edge say who comes from behind and how far away they are. The teacher names whom it was.`],
+      ['exit', 'From behind', 'Köra av', `The signs are the official ones. The teacher asks for the brake in the lane of the exit, and not before it.`],
+      ['seat', 'From the seat', 'Köra på', `The mirror over the road shows who comes from behind, as in a car.`],
+      ['glance', 'Over the shoulder', '', `After the tap on the arrow the head looks over the shoulder, and turns back when the car begins to move over.`],
+      ['snow', 'In snow', 'at dusk', `The lanes are ploughed, so the lines can be seen. The light and the weather are the learner's own choice.`],
+      ['list', 'The list', 'without a scene that moves', `For who uses a screen reader or has asked for less motion: three choices, and the same remarks.`],
+    ],
+  ], ROW2);
+  html.push(arrowsOf(4, TOP + 430, ['Köra på', 'Vänster pil', '', '']));
+  html.push(side(SIDE, SIDE_W, `
+    <h2>New on a road with a high speed (D-220)</h2>
+    <ol>
+      <li><b>Two pedals.</b> Gas and Broms, because one must also learn to let go. A roundabout keeps its one pedal.</li>
+      <li><b>One tap changes lanes.</b> The arrow signals first and the car moves over after it, when nobody is in the way.</li>
+      <li><b>The teacher holds the car in its lane.</b> Nobody is ever hit. The teacher brakes first, and says why.</li>
+      <li><b>The speed stands beside its limit,</b> and turns red above it.</li>
+      <li><b>Who comes from behind</b> stands at the lower edge, with the distance. From the seat the mirror shows it.</li>
+      <li><b>The view from above turns with the road,</b> so that the way ahead is always up.</li>
+      <li><b>One long road.</b> Each situation has a stretch of its own, and the world is built once.</li>
+      <li><b>Ploughed lanes in snow</b> and water in the ruts in rain, so that the lines can always be read.</li>
+      <li><b>The lines and the signs</b> have the measures of the regulations.</li>
+    </ol>
+    <div class="gap"></div>
+    <h2>As in a roundabout</h2>
+    <ul>
+      <li>The places of the words, the pedals, the arrows and the buttons for the view, the light and the reading.</li>
+      <li>The teacher speaks in time, and is not strict about a second here or there.</li>
+      <li>The result has the same shape, and Nästa stands where it always stands.</li>
+    </ul>`));
 } else if (VIEW === 'colours') {
   SHEET_W = M + BOOK_COLOURS.length * 393 + M; SHEET_H = TOP + 540;
   title = 'Boken: the six colours that the PO compared';

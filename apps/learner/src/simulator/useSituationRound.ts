@@ -8,16 +8,18 @@ import {
   uuidV7,
   type StoredDrive,
   type StoredOrder,
+  type StoredRoadDrive,
   type StoredSituation,
   type StoredSituationAnswer,
 } from '@teoriproffs/local-store';
-import { seedOf, variantsOf } from '@teoriproffs/simulator';
+import { seedOf, seedOnRoad, variantsOf } from '@teoriproffs/simulator';
 import { getRandomBytes } from 'expo-crypto';
 import { useState } from 'react';
 
 import { useWithoutAccount } from '../access/useAccess';
 import { useStore } from '../store/StoreProvider';
 
+import type { RideTask } from './ride';
 import type { SituationFacts } from './situationFacts';
 
 /** The random bytes that a UUID version 7 needs. */
@@ -25,12 +27,19 @@ const idBytes = 10;
 /** So many seeds lie between those of two situations beside each other, so that they begin with other traffic. */
 const seedsApart = 3;
 
-/** A drive, with the traffic of this time and the help that the learner needs now. */
-export interface MetDrive extends StoredDrive {
+interface MetNow {
   /** What gives the traffic. The same seed gives the same vehicles at the same time. */
   readonly seed: number;
   readonly help: TeacherHelp;
 }
+/** A drive, with the traffic of this time and the help that the learner needs now. */
+export type MetDrive = (StoredDrive & MetNow) | (StoredRoadDrive & MetNow);
+
+/** Where the learner drives, and what the teacher asks for there. */
+export const taskOf = (situation: MetDrive): RideTask =>
+  situation.task === 'road'
+    ? { place: situation.place, event: situation.event }
+    : { place: situation.place, to: situation.to, traffic: situation.traffic };
 
 /** A situation as the learner meets it now, with others in it than the last time. */
 export type MetSituation = StoredOrder | MetDrive;
@@ -74,6 +83,10 @@ function metAs(situation: StoredSituation, times: number, help: TeacherHelp): Me
       help,
     };
   }
+  if (situation.task === 'road') {
+    const { event, number } = situation;
+    return { ...situation, seed: seedOnRoad(event, number * seedsApart + times), help };
+  }
   const looks = [situation, ...variantsOf(situation)];
   return looks[times % looks.length] ?? situation;
 }
@@ -104,7 +117,7 @@ export function useSituationRound(
   );
   /** What the learner has driven, before this round and in it. */
   const [drives, setDrives] = useState<readonly StoredSituationAnswer[]>(() => {
-    const own = new Set(all.flatMap(({ id, task }) => (task === 'drive' ? [id] : [])));
+    const own = new Set(all.flatMap(({ id, task }) => (task === 'order' ? [] : [id])));
     return answers.filter(({ situationId }) => own.has(situationId));
   });
   /** The situations that are left, with the one on the screen first. */
@@ -138,7 +151,7 @@ export function useSituationRound(
     setEvent(stored);
     setTimes(new Map([...times, [situationId, (times.get(situationId) ?? 0) + 1]]));
     setAsked(new Set([...asked, situationId]));
-    if (task === 'drive') setDrives([...drives, stored]);
+    if (task !== 'order') setDrives([...drives, stored]);
   }
 
   function repeat(): MetSituation | undefined {

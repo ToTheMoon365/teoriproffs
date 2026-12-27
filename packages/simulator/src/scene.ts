@@ -65,9 +65,19 @@ export interface RoundaboutPlace {
   readonly turned: number;
 }
 
-/** Whether a place is a roundabout, and not a crossing. */
-export const isRoundabout = (place: Place | RoundaboutPlace): place is RoundaboutPlace =>
+/** A long road with lanes, on which the learner drives: the motorway. Every situation has its own stretch of it. */
+export interface RoadPlace {
+  readonly kind: 'motorway';
+}
+
+/** Where a situation can be. */
+export type AnyPlace = Place | RoundaboutPlace | RoadPlace;
+
+/** Whether a place is a roundabout. */
+export const isRoundabout = (place: AnyPlace): place is RoundaboutPlace =>
   place.kind === 'roundabout';
+/** Whether a place is a long road. */
+export const isLongRoad = (place: AnyPlace): place is RoadPlace => place.kind === 'motorway';
 
 /** Everything that a scene is built from. */
 export interface Scene<Where = Place> {

@@ -35,12 +35,12 @@ The PO approved the pilot's rules and its ten drives with the design of S36 on 2
 | Rule | Place | What the learner does | What the teacher watches | When |
 |---|---|---|---|---|
 | The lane before a crossing, 3 kap. 25 § | A roundabout with two lanes, and a crossing with two lanes | Is in the lane whose arrow shows the way | The lane fits the way, and the change comes in time | Now in the roundabout |
-| A change of lanes, 3 kap. 43 § and 65 § | A road with two lanes in the same direction | Shows the turn signal, looks, and moves over | Nobody is beside or close behind, and nobody has to brake | Now in the roundabout |
+| A change of lanes, 3 kap. 43 § and 65 § | A road with two lanes in the same direction | Shows the turn signal, looks, and moves over | Nobody is beside or close behind, and nobody has to brake | Now on a motorway, and in the roundabout |
 | Turn signals, 3 kap. 65 § and 66 § | Every place where the learner turns | Shows the turn signal before the turn, and turns it off after it | The signal comes in time, and the learner looks although it is on | Now |
 | Two lanes become one, 3 kap. 44 § | A street where a lane ends | Takes turns with the others | Neither forces the way in nor stops when there is room | Launch |
-| On to a motorway, 3 kap. 23 § | A ramp with an acceleration lane | Reaches the speed of the others and moves over | The speed on the ramp, and nobody has to brake | Pilot |
-| Off a motorway, 3 kap. 23 § | An exit with a deceleration lane | Moves over in time, and brakes in that lane | Does not brake on the motorway | Launch |
-| Keep to the right, 3 kap. 7 § | A motorway, and a street with 70 km/h or less | Goes back to the right after passing | The left lane is empty again when it is not needed | Launch |
+| On to a motorway, 3 kap. 23 § | A ramp with an acceleration lane | Reaches the speed of the others and moves over | The speed on the ramp, and nobody has to brake | Now |
+| Off a motorway, 3 kap. 23 § | An exit with a deceleration lane | Moves over in time, and brakes in that lane | Does not brake on the motorway | Now |
+| Keep to the right, 3 kap. 7 § | A motorway, and a street with 70 km/h or less | Goes back to the right after passing | The left lane is empty again when it is not needed | Now on a motorway, launch in a street |
 | Solid lines and closed areas, 3 kap. 9 § and 11 § | A road with a solid line | Stays on the right side of it | No wheel on the line or in the area | Launch |
 | A lane for buses, 3 kap. 10 § and 8 kap. 2 § | A street with a bus lane | Crosses it, and does not drive in it | How long the car is in the lane | Launch |
 | An obstacle on one side, 3 kap. 30 § | A narrow street with parked cars | Stops when the obstacle is on the learner's own side | The one with the obstacle waits | Pilot as an order, launch as a drive |
@@ -50,7 +50,8 @@ The PO approved the pilot's rules and its ten drives with the design of S36 on 2
 | Rule | Place | What the learner does | What the teacher watches | When |
 |---|---|---|---|---|
 | When one may overtake, 3 kap. 32 §, 36 § and 39 § | A country road with a slow vehicle, a curve, a crest and a crossing | Chooses when to pass, or stays behind | The road is free far enough, nobody behind has begun, and there is a gap to go back to | Launch |
-| How one overtakes, 3 kap. 31 §, 33 § and 37 § | The same road | Passes on the left, and goes back in time | The distance beside, and nobody has to brake | Launch |
+| How one overtakes, 3 kap. 31 §, 33 § and 37 § | The same road, and a motorway | Passes on the left, and goes back in time | The distance beside, and nobody has to brake | Now on a motorway, launch on a country road |
+| Make room for who drives on, 3 kap. 43 § | A motorway with a slip road | Eases off, or moves to the left lane | Who comes on the slip road gets in without a brake | Now |
 | Not before a pedestrian crossing, 3 kap. 40 § | A street with two lanes and a car that has stopped before the crossing | Stops beside it | The learner never drives past the car that stands there | Launch |
 
 ## Those who walk and cycle
@@ -71,9 +72,9 @@ The PO approved the pilot's rules and its ten drives with the design of S36 on 2
 |---|---|---|---|---|
 | To be able to stop, 3 kap. 14 § | Every street in every light and weather | Says whether the car stops in time, and changes the speed, the road, the light and the driver | The distance to a stop against the distance to see | Now |
 | Not to drive too tired, 3 kap. 1 §, and the phone, 4 kap. 10 e § | The same streets | Sees what a tired driver, and one who looks down, does to the distance | The time before the foot brakes | Now as a stopping distance |
-| The speed that is allowed, 3 kap. 17 § and 9 kap. 1 § | The way into a village, and a motorway | Sets the speed when the sign changes it | The speed at the sign and not after it | Launch |
+| The speed that is allowed, 3 kap. 17 § and 9 kap. 1 § | The way into a village, and a motorway | Sets the speed when the sign changes it | The speed at the sign and not after it | Now in the exit of a motorway, launch on the way into a village |
 | A lower speed than allowed, 3 kap. 15 § | A curve, a crest, a road work, ice and animals on the road | Slows down before the place | The speed when the place begins | Launch |
-| The distance to the car in front, 3 kap. 2 § | A country road, and a queue | Keeps the distance, and stops when the car in front does | The seconds to the car in front | Launch |
+| The distance to the car in front, 3 kap. 2 § | A country road, and a queue | Keeps the distance, and stops when the car in front does | The seconds to the car in front | Now on a motorway, launch on a country road |
 | High beam and low beam, 3 kap. 69 § and 70 § | A country road in darkness | Changes to low beam for those who come towards the car | Nobody is dazzled, and the high beam comes back | Launch |
 | Fog, 3 kap. 72 § | A road in fog | Chooses the lamps and the speed | The rear fog lamp is on only while it is needed | Later |
 
@@ -81,7 +82,7 @@ The PO approved the pilot's rules and its ten drives with the design of S36 on 2
 
 | Rule | Place | What the learner does | What the teacher watches | When |
 |---|---|---|---|---|
-| Do not hinder others, 3 kap. 16 § | A roundabout, and everywhere else | Drives when there is room | Who stops without a reason hears that the car stops the traffic, and those behind stop too | Now |
+| Do not hinder others, 3 kap. 16 § | A roundabout, and everywhere else | Drives when there is room | Who stops without a reason hears that the car stops the traffic, and those behind stop too. On a motorway also who drives slowly beside a lorry | Now |
 | Where one may stop and park, 3 kap. 53 § and 55 § | A street with a crossing, a pavement, a curve and an entrance | Stops at the first place where it is allowed | Ten metres before a crossing, and ten metres from a road that crosses | Pilot |
 | Turning and reversing, 3 kap. 46 § | A street with an entrance | Turns back | Nobody has to brake | Launch |
 | An accident, 2 kap. 8 § | A road with a car that stands still | Stops, warns and helps, step by step | The order of what the learner does | Later |
@@ -98,10 +99,10 @@ The learner drives in the kind "Vad gör du?". These ten cover the most common p
 6. A right turn with people who walk and people who cycle.
 7. Out from a car park, over a pavement.
 8. A bus that leaves its stop.
-9. On to a motorway.
+9. On to a motorway. The app has it, with four more exercises there (WP-189, #377).
 10. The first place where one may stop.
 
-The engine has the places of 1 to 5 and most of the street for 8 and 10. In the crossings of 3 to 5 it still has to learn a teacher who asks for a way. It has to learn an exit over a pavement and a ramp.
+The engine has the places of 1 to 5 and most of the street for 8 and 10. In the crossings of 3 to 5 it still has to learn a teacher who asks for a way. It has to learn an exit over a pavement.
 
 ## The values of the stopping distance
 
@@ -115,6 +116,16 @@ A scene counts the metres as our own questions do: the way during the reaction, 
 | Grip on a dry road | 0.6 | It gives 6 metres of braking at 30 km/h, as in the question `se-b-q-0101`. [Trafikverket](https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/stoppstracka/) has about 17 metres to a stop at 30 km/h and 35 at 50 km/h, which is this grip and a reaction of about 1.3 seconds |
 | Grip on a wet road and on snow | 0.4 and 0.2 | A source is still to be found |
 | How far one sees a person without a reflector in low beam | 25 metres | [Trafikverket](https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/sakerhet-for-gaende/): 20 to 30 metres, and about 125 with a reflector |
+
+## The measures of the motorway
+
+| What | In the scenes | Source |
+|---|---|---|
+| The line between the lanes | 3 metres of line and 9 between them, 15 centimetres wide | [TSFS 2010:171](https://transportstyrelsen.se/TSFS/TSFS%202010_171.pdf), 2 kap. 3 § |
+| The line beside a lane on to the motorway or off it | The same pieces, twice as wide | The same, 2 kap. 4 § |
+| The line at the edges, and the striped ground before a slip road | 30 and 40 centimetres wide | The same, 2 kap. 20 § and 22 § |
+| The speed | 110 km/h on the motorway, and 60 in its exit from the sign on | The signs, vägmärkesförordningen 2 kap. 8 § |
+| The signs | The motorway sign (E1), the speed (C31) and the sign that shows the exit (F7) | The pictures of Transportstyrelsen |
 
 ## What the simulator leaves to the lessons and the questions
 

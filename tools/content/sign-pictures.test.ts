@@ -17,6 +17,9 @@ describe('TC-APP-299 the signs of the simulator', () => {
     ['B3', 'b3-1'],
     ['D3', 'd3-1'],
     ['X1', 'x1'],
+    ['E1', 'e1-1'],
+    ['C31', 'c31-3'],
+    ['F7', 'f7-1'],
   ])('%s is the picture of the content', (sign, file) => {
     const picture = read(`content/se-b/media/sign-${file}.svg`).trim();
     // `toContain` would print both files.

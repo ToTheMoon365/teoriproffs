@@ -1,4 +1,6 @@
 // Written by `pnpm world:pictures`. Change the situations instead.
+import seBSituationChangingLanes1 from '../../assets/situations/se-b-situation-changing-lanes-1.webp';
+import seBSituationChangingLanes2 from '../../assets/situations/se-b-situation-changing-lanes-2.webp';
 import seBSituationGiveWay1 from '../../assets/situations/se-b-situation-give-way-1.webp';
 import seBSituationGiveWay2 from '../../assets/situations/se-b-situation-give-way-2.webp';
 import seBSituationGiveWay3 from '../../assets/situations/se-b-situation-give-way-3.webp';
@@ -7,6 +9,15 @@ import seBSituationGiveWay5 from '../../assets/situations/se-b-situation-give-wa
 import seBSituationGiveWay6 from '../../assets/situations/se-b-situation-give-way-6.webp';
 import seBSituationGiveWay7 from '../../assets/situations/se-b-situation-give-way-7.webp';
 import seBSituationGiveWay8 from '../../assets/situations/se-b-situation-give-way-8.webp';
+import seBSituationJoining1 from '../../assets/situations/se-b-situation-joining-1.webp';
+import seBSituationJoining2 from '../../assets/situations/se-b-situation-joining-2.webp';
+import seBSituationJoining3 from '../../assets/situations/se-b-situation-joining-3.webp';
+import seBSituationJoining4 from '../../assets/situations/se-b-situation-joining-4.webp';
+import seBSituationKeepingRight1 from '../../assets/situations/se-b-situation-keeping-right-1.webp';
+import seBSituationKeepingRight2 from '../../assets/situations/se-b-situation-keeping-right-2.webp';
+import seBSituationLeaving1 from '../../assets/situations/se-b-situation-leaving-1.webp';
+import seBSituationLeaving2 from '../../assets/situations/se-b-situation-leaving-2.webp';
+import seBSituationLeaving3 from '../../assets/situations/se-b-situation-leaving-3.webp';
 import seBSituationLeftTurn1 from '../../assets/situations/se-b-situation-left-turn-1.webp';
 import seBSituationLeftTurn2 from '../../assets/situations/se-b-situation-left-turn-2.webp';
 import seBSituationLeftTurn3 from '../../assets/situations/se-b-situation-left-turn-3.webp';
@@ -15,6 +26,8 @@ import seBSituationLeftTurn5 from '../../assets/situations/se-b-situation-left-t
 import seBSituationLeftTurn6 from '../../assets/situations/se-b-situation-left-turn-6.webp';
 import seBSituationLeftTurn7 from '../../assets/situations/se-b-situation-left-turn-7.webp';
 import seBSituationLeftTurn8 from '../../assets/situations/se-b-situation-left-turn-8.webp';
+import seBSituationLettingIn1 from '../../assets/situations/se-b-situation-letting-in-1.webp';
+import seBSituationLettingIn2 from '../../assets/situations/se-b-situation-letting-in-2.webp';
 import seBSituationMainRoad1 from '../../assets/situations/se-b-situation-main-road-1.webp';
 import seBSituationMainRoad2 from '../../assets/situations/se-b-situation-main-road-2.webp';
 import seBSituationMainRoad3 from '../../assets/situations/se-b-situation-main-road-3.webp';
@@ -53,6 +66,8 @@ import seBSituationStop5 from '../../assets/situations/se-b-situation-stop-5.web
 
 /** The picture of each situation, by its ID (SWR-APP-389, SWR-APP-391). */
 export const situationPictures: Readonly<Partial<Record<string, number>>> = {
+  'se-b-situation-changing-lanes-1': seBSituationChangingLanes1,
+  'se-b-situation-changing-lanes-2': seBSituationChangingLanes2,
   'se-b-situation-give-way-1': seBSituationGiveWay1,
   'se-b-situation-give-way-2': seBSituationGiveWay2,
   'se-b-situation-give-way-3': seBSituationGiveWay3,
@@ -61,6 +76,15 @@ export const situationPictures: Readonly<Partial<Record<string, number>>> = {
   'se-b-situation-give-way-6': seBSituationGiveWay6,
   'se-b-situation-give-way-7': seBSituationGiveWay7,
   'se-b-situation-give-way-8': seBSituationGiveWay8,
+  'se-b-situation-joining-1': seBSituationJoining1,
+  'se-b-situation-joining-2': seBSituationJoining2,
+  'se-b-situation-joining-3': seBSituationJoining3,
+  'se-b-situation-joining-4': seBSituationJoining4,
+  'se-b-situation-keeping-right-1': seBSituationKeepingRight1,
+  'se-b-situation-keeping-right-2': seBSituationKeepingRight2,
+  'se-b-situation-leaving-1': seBSituationLeaving1,
+  'se-b-situation-leaving-2': seBSituationLeaving2,
+  'se-b-situation-leaving-3': seBSituationLeaving3,
   'se-b-situation-left-turn-1': seBSituationLeftTurn1,
   'se-b-situation-left-turn-2': seBSituationLeftTurn2,
   'se-b-situation-left-turn-3': seBSituationLeftTurn3,
@@ -69,6 +93,8 @@ export const situationPictures: Readonly<Partial<Record<string, number>>> = {
   'se-b-situation-left-turn-6': seBSituationLeftTurn6,
   'se-b-situation-left-turn-7': seBSituationLeftTurn7,
   'se-b-situation-left-turn-8': seBSituationLeftTurn8,
+  'se-b-situation-letting-in-1': seBSituationLettingIn1,
+  'se-b-situation-letting-in-2': seBSituationLettingIn2,
   'se-b-situation-main-road-1': seBSituationMainRoad1,
   'se-b-situation-main-road-2': seBSituationMainRoad2,
   'se-b-situation-main-road-3': seBSituationMainRoad3,

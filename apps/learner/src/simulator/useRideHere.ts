@@ -1,4 +1,3 @@
-import type { RoundaboutPlace } from '@teoriproffs/simulator';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { Ride, type RideOrders, type RideState } from './ride';
@@ -8,10 +7,9 @@ import { Ride, type RideOrders, type RideState } from './ride';
  * (SWR-APP-372). The learner then chooses from the list, and the drive is
  * worked out in short whiles, between which the page answers.
  *
- * @param place Where the drive is, or undefined while the scene has it.
+ * @param orders What the app says of it, or undefined while the scene has it.
  */
 export function useRideHere(
-  place: RoundaboutPlace | undefined,
   orders: RideOrders | undefined,
   onState: (state: RideState) => void,
 ): void {
@@ -19,7 +17,7 @@ export function useRideHere(
   const tell = useEffectEvent(onState);
   // What the page says changes with every rendering, as it does for the web view.
   useEffect(() => {
-    if (place === undefined || orders === undefined) {
+    if (orders === undefined) {
       last.current = undefined;
       return;
     }
@@ -28,7 +26,7 @@ export function useRideHere(
     else {
       last.current = {
         run,
-        ride: new Ride(place, orders, (state) => {
+        ride: new Ride(orders, (state) => {
           tell(state);
         }),
       };

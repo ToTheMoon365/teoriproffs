@@ -2,7 +2,7 @@
 // the tests can run it.
 import { clamp, type Point } from './geometry.ts';
 import type { RoadUser, RoadUserKind } from './scene.ts';
-import type { Passing, Way } from './way.ts';
+import type { Passing, Place, Track, Way } from './way.ts';
 
 /** What a road user takes up on the ground, in metres from its middle, and where its axles are. */
 export interface Size {
@@ -58,6 +58,14 @@ export interface Mover extends Pick<RoadUser, 'id' | 'kind'> {
   gone: boolean;
 }
 
+/** Someone as the drawing needs them: what they are, and what they follow. */
+export interface Figure extends Pick<RoadUser, 'id' | 'kind'> {
+  readonly way: Track;
+  readonly size: Size;
+  /** How far along the way its middle is from the start, in metres. */
+  readonly at: number;
+}
+
 /** Where a road user stands: its middle, the angle of its body and that of its front wheels, in radians. */
 export interface Pose {
   readonly x: number;
@@ -66,11 +74,28 @@ export interface Pose {
   readonly steer: number;
 }
 
-/** Where someone stands who has come `at` metres on its way, with both axles on the line. */
-export function poseOf({ way, size }: Pick<Mover, 'way' | 'size'>, at: number): Pose {
+/** How far to the left of its way someone is, in metres, and how much it goes to the left for each metre. */
+export interface Aside {
+  readonly aside?: number;
+  readonly slant?: number;
+}
+
+/** Where someone stands who has come `at` metres on its way, with both axles on the line or beside it. */
+export function poseOf(
+  { way, size }: Pick<Figure, 'way' | 'size'>,
+  at: number,
+  { aside = 0, slant = 0 }: Aside = {},
+): Pose {
   const [front, rear] = size.axles;
-  const first = way.at(at + front);
-  const last = way.at(at + rear);
+  const axle = (ahead: number): Place => {
+    const place = way.at(at + ahead);
+    const off = aside + slant * ahead;
+    if (off === 0) return place;
+    const { x, y, angle } = place;
+    return { ...place, x: x - Math.sin(angle) * off, y: y + Math.cos(angle) * off };
+  };
+  const first = axle(front);
+  const last = axle(rear);
   const angle = Math.atan2(first.y - last.y, first.x - last.x);
   const part = -rear / (front - rear);
   return {

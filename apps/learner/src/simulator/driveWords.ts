@@ -2,8 +2,10 @@
 // do in the list (SWR-APP-435), and what the teacher saw (SWR-APP-428). The
 // engine says what it is, and the interface texts have the words. A car is
 // called by its colour, because the learner sees many at a time (SWR-APP-424).
+// A motorway has words of its own (roadWords.ts).
 import type { SourceReference } from '@teoriproffs/content-schema';
 import {
+  asksFor,
   calledOf,
   colours,
   exitsFrom,
@@ -13,51 +15,69 @@ import {
   type Choice,
   type Colour,
   type Decision,
+  type Help,
   type Judged,
   type Line,
   type Road,
 } from '@teoriproffs/simulator';
 import type { TFunction } from 'i18next';
 
-import type { Ending } from './ride';
+import type { Decided, Ending, ListChoice, SaidLine, Seen } from './ride';
 import { exitName } from './situationWords';
 
 const exits = exitsFrom(learnersRoad);
 /** The learner's own road is the last one out, and has no number: one turns back there. */
 const isOwn = (exit: number): boolean => exit === exits.length;
 
-export class DriveWords {
+/** What someone in a drive is called at the start of a sentence, or inside one. */
+export function nameOf(t: TFunction, who: string, form: 'names' | 'inside' = 'names'): string {
+  const called = calledOf(who);
+  const colour = colours.find((one) => one === called);
+  return colour === undefined
+    ? t(`simulator.${form}.${called as Exclude<Called, Colour>}`)
+    : t(`simulator.driving.cars.${form}.${colour}`);
+}
+
+/** All that the app says in a drive. A drive in a roundabout and one on a road have words for what can happen in them. */
+export interface TeachersWords {
+  /** What the teacher asks for when the drive begins. */
+  readonly asks: SaidLine;
+  /** What the teacher says now. */
+  line(line: SaidLine): string;
+  /** Who comes where the learner has to decide, or what happens there. */
+  decides(decided: Decided): string;
+  /** What one can do there. */
+  choice(choice: ListChoice, who?: string): string;
+  /** What the teacher saw, in one sentence. */
+  saw(seen: Seen, ending: Ending): string;
+  /** The provision behind it. To take another way than the one that was asked for breaks none. */
+  source(seen: Seen): SourceReference | undefined;
+}
+
+export class DriveWords implements TeachersWords {
+  readonly asks: Line;
   private readonly t: TFunction;
   /** The number of the road that the teacher asks for. */
   private readonly exit: number;
 
   /** @param to The road that the teacher asks for. */
-  constructor(t: TFunction, to: Road) {
+  constructor(t: TFunction, { to, help }: { readonly to: Road; readonly help: Help }) {
     this.t = t;
     this.exit = exits.indexOf(to) + 1;
+    this.asks = asksFor(to, learnersRoad, help);
   }
 
-  /** What someone is called at the start of a sentence, or inside one. */
-  private name(who: string, form: 'names' | 'inside' = 'names'): string {
-    const called = calledOf(who);
-    const colour = colours.find((one) => one === called);
-    return colour === undefined
-      ? this.t(`simulator.${form}.${called as Exclude<Called, Colour>}`)
-      : this.t(`simulator.driving.cars.${form}.${colour}`);
-  }
-
-  /** What the teacher says now. */
   line({ says, who }: Line): string {
     const { t } = this;
     if (says === 'takeExit')
       return t('simulator.driving.says.takeExit', { exit: exitName(t, this.exit) });
     if (who === undefined) return t(`simulator.driving.says.${says}`);
     return t(`simulator.driving.says.${says}`, {
-      who: this.name(who, says === 'giveWay' ? 'inside' : 'names'),
+      who: nameOf(t, who, says === 'giveWay' ? 'inside' : 'names'),
     });
   }
 
-  /** Who comes where the learner has to decide, or which way it is when that is what there is to decide. */
+  /** Who comes there, or which way it is when that is what there is to decide. */
   decides({ decides, who }: Decision): string {
     const { t, exit } = this;
     if (decides === 'signal') {
@@ -67,12 +87,11 @@ export class DriveWords {
     }
     return t(
       `simulator.driving.decides.${decides}`,
-      who === undefined ? {} : { who: this.name(who) },
+      who === undefined ? {} : { who: nameOf(t, who) },
     );
   }
 
-  /** What one can do there. */
-  choice(choice: Choice, who: string | undefined): string {
+  choice(choice: Choice, who?: string): string {
     const { t, exit } = this;
     if (choice === 'signalAfter') {
       return t('simulator.driving.choices.signalAfter', {
@@ -83,16 +102,16 @@ export class DriveWords {
     return t(`simulator.driving.choices.${choice}`, bike ? { context: 'bike' } : {});
   }
 
-  /** What the teacher saw, in one sentence. */
-  saw({ subject, why, who }: Judged, { took, laps, stoodFor }: Ending): string {
+  saw({ subject, why, who }: Judged, { ring }: Ending): string {
     const { t } = this;
+    const { took, laps, stoodFor } = ring ?? { took: 0, laps: 0, stoodFor: 0 };
     if (subject === 'exit') {
       if (why !== 'other') return t(`simulator.driving.saw.exit.${why}`);
       return isOwn(took)
         ? t('simulator.driving.saw.exit.back')
         : t('simulator.driving.saw.exit.other', { exit: exitName(t, took) });
     }
-    const named = who === undefined ? {} : { who: this.name(who) };
+    const named = who === undefined ? {} : { who: nameOf(t, who) };
     switch (subject) {
       case 'yielding':
         return t(`simulator.driving.saw.yielding.${why}`, named);
@@ -106,11 +125,11 @@ export class DriveWords {
           : t(`simulator.driving.saw.flow.${why}`, named);
     }
   }
-}
 
-/** The provision behind a remark. To take another road out than the one that was asked for breaks none. */
-export const sourceOf = ({ subject }: Judged): SourceReference | undefined =>
-  subject === 'exit' ? undefined : provisionOfRemark[subject];
+  source({ subject }: Judged): SourceReference | undefined {
+    return subject === 'exit' ? undefined : provisionOfRemark[subject];
+  }
+}
 
 /** How a drive went, as its heading says it (SWR-APP-429). */
 export type Outcome = 'good' | 'help' | 'miss' | 'braked';
@@ -127,7 +146,7 @@ export function outcomeOf({ by, judged }: Ending): Outcome {
  * the drive never came to the rest. That the learner drove out where the
  * teacher asked is seen, so it is not named (D-213).
  */
-export function remarksOf({ by, judged }: Ending): { rest: Judged[]; well: Judged[] } {
+export function remarksOf({ by, judged }: Ending): { rest: Seen[]; well: Seen[] } {
   const miss = judged.filter(({ grade }) => grade === 'miss');
   if (by === 'stopped') return { rest: miss, well: [] };
   return {

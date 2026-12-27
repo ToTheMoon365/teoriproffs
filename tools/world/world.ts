@@ -5,18 +5,19 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import {
-  Drive,
   RightOfWay,
   choicesIn,
-  isRoundabout,
+  roadChoicesIn,
   seedOf,
+  seedOnRoad,
+  type AnyPlace,
   type Choice,
+  type DriveTask,
   type Help,
-  type Place,
-  type Road,
-  type RoundaboutPlace,
+  type MotorwayEvent,
+  type RoadChoice,
+  type RoadPlace,
   type Scene,
-  type TrafficKind,
 } from '@teoriproffs/simulator';
 import { loadTestPackage } from '@teoriproffs/test-package';
 
@@ -28,50 +29,69 @@ const file = path.join(import.meta.dirname, '../../apps/learner/src/simulator/wo
 export const views = ['above', 'behind', 'seat'] as const;
 type View = (typeof views)[number];
 
+/** What happens on a motorway while the learner drives there. */
+interface RoadTask {
+  readonly place: RoadPlace;
+  readonly event: MotorwayEvent;
+}
+
 /** What the app says of a drive of the learner (RideOrders in ride.ts). */
-interface Driven {
+export interface Driven {
   readonly run: number;
-  readonly to: Road;
-  readonly traffic: TrafficKind;
+  /** A drive through a roundabout, or one along a motorway. */
+  readonly task: DriveTask | RoadTask;
   readonly seed: number;
   readonly help: Help;
   readonly pressed: boolean;
+  readonly brakes: boolean;
   readonly taps: readonly ('left' | 'right')[];
   readonly list: boolean;
-  readonly chosen?: Choice | undefined;
+  readonly chosen?: Choice | RoadChoice | undefined;
   readonly again?: { readonly run: number; readonly at: number };
   readonly sounds: boolean;
 }
 
 /**
  * A situation of the test package: with an order that the rules allow and one
- * that they do not, or with the road that the learner is asked to take.
+ * that they do not, or with what the learner drives through.
  */
 export interface Situation {
   readonly number: number;
-  readonly scene: Scene<Place | RoundaboutPlace>;
+  readonly scene: Scene<AnyPlace>;
   readonly right: readonly string[];
   readonly wrong: readonly string[];
-  readonly drive?: Pick<Driven, 'to' | 'traffic' | 'seed'>;
+  readonly drive?: Pick<Driven, 'task' | 'seed'>;
 }
 
-/** The situations of the test package, nine crossings and then six roundabouts, or those with these numbers. */
+/** The situations of the test package, nine crossings, six roundabouts and five drives on a motorway, or those with these numbers. */
 export function situations(numbers?: readonly number[]): Situation[] {
   return loadTestPackage()
     .situations.map((situation, index): Situation => {
-      const { place, light, weather } = situation;
+      const { light, weather } = situation;
       const number = index + 1;
-      if (situation.task === 'drive') {
-        const { to, traffic } = situation;
-        const scene = { place, light, weather, roadUsers: [] };
-        const drive = { to, traffic, seed: seedOf(traffic, 0) };
-        return { number, scene, right: [], wrong: [], drive };
+      if (situation.task !== 'order') {
+        const scene = { place: situation.place, light, weather, roadUsers: [] };
+        return { number, scene, right: [], wrong: [], drive: driveIn(situation, 0) };
       }
-      const scene = { place, light, weather, roadUsers: situation.roadUsers };
+      const { place, roadUsers } = situation;
+      const scene = { place, light, weather, roadUsers };
       const right = new RightOfWay(scene).order ?? [];
       return { number, scene, right, wrong: right.toReversed() };
     })
     .filter(({ number }) => numbers === undefined || numbers.includes(number));
+}
+
+/** What the learner drives through in a situation, with traffic of its own by its number. */
+export function driveIn(
+  situation: ({ readonly task: 'drive' } & DriveTask) | ({ readonly task: 'road' } & RoadTask),
+  number: number,
+): Pick<Driven, 'task' | 'seed'> {
+  if (situation.task === 'road') {
+    const { place, event } = situation;
+    return { task: { place, event }, seed: seedOnRoad(event, number) };
+  }
+  const { place, to, traffic } = situation;
+  return { task: { place, to, traffic }, seed: seedOf(traffic, number) };
 }
 
 /** What the app tells the world (StageProps in stage.ts). */
@@ -102,6 +122,7 @@ function begins({ scene, drive }: Situation, run: number): Omit<Told, 'run' | 's
       run,
       help: 2,
       pressed: false,
+      brakes: false,
       taps: [],
       list: false,
       sounds: false,
@@ -112,6 +133,7 @@ function begins({ scene, drive }: Situation, run: number): Omit<Told, 'run' | 's
 /** The words over the scene, and where the app's sheet and buttons lie on a phone of 393 by 852 dp. */
 const around = {
   covered: 196,
+  floor: 220,
   bar: { side: 'right', from: 90, to: 319, wide: 66 },
   words: {
     you: 'Du',
@@ -230,21 +252,18 @@ export class World {
 
   /** The drive that is right by the rules, worked out to its end. */
   async drivesRight(): Promise<void> {
-    const right = choicesIn(this.driven).find(({ manner }) => Object.keys(manner).length === 0);
+    const { task } = this.driven;
+    const choices: readonly { choice: Choice | RoadChoice; manner: object }[] =
+      'event' in task ? roadChoicesIn(task.event) : choicesIn(task);
+    const right = choices.find(({ manner }) => Object.keys(manner).length === 0);
     await this.say({ chosen: right?.choice });
   }
 
-  /** Shows the learner's car as it has come to the line, among those who drive there then. */
-  async atTheLine(): Promise<void> {
+  /** Shows so many seconds into the drive that is right by the rules. */
+  async drivesTo(at: number): Promise<void> {
     await this.toTheLine();
     await this.drivesRight();
-    const { to, traffic, seed, help } = this.driven;
-    const { place } = this.told.scene;
-    if (!isRoundabout(place)) throw new Error('The learner drives only in a roundabout.');
-    const drive = new Drive({ place, to, traffic }, { seed, help });
-    drive.letDrive({});
-    while (drive.toLine > 1 && drive.ended === undefined) drive.step(1 / 60);
-    await this.say({ again: { run: 1, at: drive.seconds } });
+    await this.say({ again: { run: 1, at } });
   }
 
   private async times(name: Name): Promise<number> {

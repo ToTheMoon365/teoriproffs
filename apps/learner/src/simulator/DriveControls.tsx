@@ -1,8 +1,9 @@
-// The controls of a drive (S36): the turn signals under the left thumb and the
-// pedal under the right one, as the stalk and the foot in a car (SWR-APP-409,
-// SWR-APP-410). They answer at the touch, and both at once: one can show the
-// way without letting go of the pedal.
-import type { Line, Turn } from '@teoriproffs/simulator';
+// The controls of a drive (S36, C75): the turn signals under the left thumb and
+// the pedal under the right one, as the stalk and the foot in a car
+// (SWR-APP-409, SWR-APP-410). They answer at the touch, and both at once: one
+// can show the way without letting go of the pedal. In a roundabout one pedal
+// is enough. On a motorway there are two, the gas and the brake (SWR-APP-441).
+import type { Turn } from '@teoriproffs/simulator';
 import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
@@ -25,6 +26,8 @@ import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
 import { choiceHaptic, pressHaptic } from '../design/haptics';
 import { colours } from '../design/tokens';
+
+import type { SaidLine } from './ride';
 
 export type Side = Exclude<Turn, 'straight'>;
 
@@ -52,33 +55,28 @@ function useHold(testID: string, onDown: () => void, onUp?: () => void) {
 
 export function DriveControls({
   pressed,
+  braking,
   signal,
   line,
   onPedal,
+  onBrake,
   onArrow,
 }: {
   /** Whether the pedal is held. */
   pressed: boolean;
+  /** Whether the brake is held, or undefined when letting go of the pedal brakes the car. */
+  braking?: boolean | undefined;
   signal: Turn;
   /** What the teacher says now, which may be about a control (SWR-APP-422). */
-  line: Line;
+  line: SaidLine;
   onPedal: (down: boolean) => void;
+  onBrake?: (down: boolean) => void;
   onArrow: (side: Side) => void;
 }) {
   const { t } = useTranslation();
   const fit = useFit();
-  const pedal = useHold(
-    'pedal-gesture',
-    () => {
-      pressHaptic();
-      onPedal(true);
-    },
-    () => {
-      onPedal(false);
-    },
-  );
-  // The arrow that is on already needs no ring, but when it has to go off again.
-  const aboutArrow = line.about === 'signal' && (signal !== 'right' || line.says === 'notThisExit');
+  const about = arrowOf(line, signal);
+  const two = braking !== undefined;
   return (
     <GestureHandlerRootView
       style={[styles.controls, { height: controlsHeight * fit, gap: 12 * fit }]}
@@ -87,6 +85,7 @@ export function DriveControls({
         <Arrow
           side="left"
           on={signal === 'left'}
+          about={about === 'left'}
           onTap={onArrow}
           label={t('simulator.driving.signalLeft')}
         />
@@ -94,43 +93,112 @@ export function DriveControls({
         <Arrow
           side="right"
           on={signal === 'right'}
-          about={aboutArrow}
+          about={about === 'right'}
           onTap={onArrow}
           label={t('simulator.driving.signalRight')}
         />
       </View>
-      <GestureDetector gesture={pedal}>
-        <Animated.View
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel={t('simulator.driving.pedal')}
-          accessibilityHint={t('simulator.driving.release')}
-          accessibilityState={{ selected: pressed }}
-          accessibilityActions={[{ name: 'activate' }]}
-          onAccessibilityAction={() => {
-            onPedal(!pressed);
+      {two ? (
+        <Pedal
+          name="brake"
+          title={t('simulator.driving.brake')}
+          below={t('simulator.driving.hold')}
+          down={braking}
+          about={line.about === 'brake'}
+          onHold={(down) => {
+            onBrake?.(down);
           }}
-          style={[
-            styles.pedal,
-            { minHeight: controlsHeight * fit, borderRadius: corner * fit },
-            pressed && styles.down,
-            {
-              transitionProperty: ['transform', 'backgroundColor'],
-              transitionDuration: 120,
-            },
-          ]}
-          testID="pedal"
-        >
-          <AppText numberOfLines={1} adjustsFontSizeToFit style={styles.hold}>
-            {t('simulator.driving.pedal')}
-          </AppText>
-          <AppText numberOfLines={1} style={[styles.release, { marginTop: 2 * fit }]}>
-            {t('simulator.driving.release')}
-          </AppText>
-          {line.about === 'pedal' ? <Ring testID="ring-pedal" /> : null}
-        </Animated.View>
-      </GestureDetector>
+        />
+      ) : null}
+      <Pedal
+        name="pedal"
+        title={t(two ? 'simulator.driving.gas' : 'simulator.driving.pedal')}
+        below={t(two ? 'simulator.driving.hold' : 'simulator.driving.release')}
+        down={pressed}
+        about={line.about === 'pedal'}
+        onHold={onPedal}
+      />
     </GestureHandlerRootView>
+  );
+}
+
+/**
+ * The arrow that the teacher speaks of. One that is on already needs no ring,
+ * but when it has to go off again.
+ */
+function arrowOf({ about, says }: SaidLine, signal: Turn): Side | undefined {
+  if (about !== 'signal') return undefined;
+  if (says === 'notThisExit') return 'right';
+  // On a motorway the car waits with its signal on, or the teacher has turned it off.
+  if (says === 'waitBeside' || says === 'heldBack') return undefined;
+  const left = says === 'signalLeft' || says === 'freeLeft' || says === 'laneEnds';
+  const side: Side = left ? 'left' : 'right';
+  return signal === side ? undefined : side;
+}
+
+/** A pedal, which holds as long as a finger is on it. */
+function Pedal({
+  name,
+  title,
+  below,
+  down,
+  about,
+  onHold,
+}: {
+  name: 'pedal' | 'brake';
+  title: string;
+  below: string;
+  down: boolean;
+  /** Whether the teacher speaks of it. */
+  about: boolean;
+  onHold: (down: boolean) => void;
+}) {
+  const fit = useFit();
+  const brake = name === 'brake';
+  const hold = useHold(
+    `${name}-gesture`,
+    () => {
+      pressHaptic();
+      onHold(true);
+    },
+    () => {
+      onHold(false);
+    },
+  );
+  const ink = brake && !down ? styles.brakeInk : styles.pedalInk;
+  return (
+    <GestureDetector gesture={hold}>
+      <Animated.View
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        accessibilityHint={below}
+        accessibilityState={{ selected: down }}
+        accessibilityActions={[{ name: 'activate' }]}
+        onAccessibilityAction={() => {
+          onHold(!down);
+        }}
+        style={[
+          styles.pedal,
+          { minHeight: controlsHeight * fit, borderRadius: corner * fit },
+          brake ? [styles.brake, { width: 88 * fit }] : styles.wide,
+          down && (brake ? styles.brakeDown : styles.down),
+          {
+            transitionProperty: ['transform', 'backgroundColor'],
+            transitionDuration: 120,
+          },
+        ]}
+        testID={name}
+      >
+        <AppText numberOfLines={1} adjustsFontSizeToFit style={[styles.hold, ink]}>
+          {title}
+        </AppText>
+        <AppText numberOfLines={1} style={[styles.release, ink, { marginTop: 2 * fit }]}>
+          {below}
+        </AppText>
+        {about ? <Ring testID={`ring-${name}`} /> : null}
+      </Animated.View>
+    </GestureDetector>
   );
 }
 
@@ -282,8 +350,10 @@ const styles = StyleSheet.create({
   lit: {
     backgroundColor: amber,
   },
-  pedal: {
+  wide: {
     flex: 1,
+  },
+  pedal: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 12,
@@ -294,14 +364,27 @@ const styles = StyleSheet.create({
     backgroundColor: '#1f7a4d',
     transform: [{ scale: 0.965 }],
   },
-  hold: {
+  brake: {
+    paddingHorizontal: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.97)',
+    boxShadow: '0 8px 24px rgba(16, 22, 32, 0.3)',
+  },
+  brakeDown: {
+    backgroundColor: colours.incorrect,
+    transform: [{ scale: 0.965 }],
+  },
+  pedalInk: {
     color: colours.onAccent,
+  },
+  brakeInk: {
+    color: '#9f2a1d',
+  },
+  hold: {
     fontSize: 17.5,
     lineHeight: 22,
     fontWeight: '600',
   },
   release: {
-    color: colours.onAccent,
     fontSize: 13,
     lineHeight: 17,
     opacity: 0.9,
