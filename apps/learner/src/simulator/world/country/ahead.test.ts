@@ -158,6 +158,12 @@ describe('what the scene shows of a drive on the country road', () => {
     // Only the nearest one of those who come towards is told of, where they come into the picture.
     expect(other).toMatchObject({ lane: 'towards', isIn: false, metres: Math.hypot(3, 150) });
     expect(other?.at[1]).toBeCloseTo(frame.top, -1);
+    // A car that is as high in the picture as the pills has its own until one sees it under them.
+    const [behindIt] = toldIn([one(car, 'towards', -3, 96), all[3]!], project, frame);
+    expect(behindIt).toMatchObject({ isIn: false, metres: Math.hypot(3, 96) });
+    expect(behindIt?.at).toEqual(project({ x: -3, y: 96 }));
+    const [behindNobody] = toldIn([one(car, 'towards', -3, 90), all[3]!], project, frame);
+    expect(behindNobody).toMatchObject({ isIn: false, metres: Math.hypot(3, 200) });
     // Close to the car one sees the animal itself.
     expect(toldIn([one('animal', 'animal', 2, 30)], project, frame)).toEqual([]);
     expect(toldIn([one('train', 'train', -90, 30)], project, frame)[0]?.at[0]).toBe(frame.left);
