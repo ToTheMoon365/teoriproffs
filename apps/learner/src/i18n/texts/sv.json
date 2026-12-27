@@ -1507,10 +1507,11 @@
     "freeToTry_other": "{{count}} situationer är fria att prova",
     "page": {
       "title": "Du väljer, bilarna kör",
-      "subtitle": "En situation tar en minut.\nSedan ser du vad som hände och varför.",
+      "subtitle": "Följ vägen från värld till värld.\nEn situation tar en minut.",
+      "film": "Se hur man gör",
+      "filmSpoken": "Se hur man gör: {{exercise}}",
       "next": "Nästa situation",
       "allSolved": "Du har klarat alla",
-      "places": "Platserna",
       "solvedSpoken": "Du har klarat {{solved}} av {{total}} situationer.",
       "placeSpoken": "{{place}}, du har klarat {{solved}} av {{total}}",
       "soon": "Snart: {{places}}"

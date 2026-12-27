@@ -24,6 +24,8 @@ import {
 
 import type { Offer } from '../access/offer';
 
+import { introductionOf } from './introduction';
+
 /** A place of the simulator, such as crossings, as the package names it (SWR-CMS-076). */
 type Place = InstalledRelease['definition']['simulatorPlaces'][number];
 
@@ -36,6 +38,8 @@ export interface ExerciseGroup {
   face: StoredSituation;
   /** Whether the learner may play one of them (SWR-APP-401). */
   open: boolean;
+  /** Whether the app can show how one does it (SWR-APP-476). */
+  film: boolean;
   /** How many of them are in each state (SWR-APP-392). */
   counts: Readonly<Record<SituationState, number>>;
   /** Where the learner is with the exercise (SWR-APP-393). */
@@ -75,6 +79,10 @@ function faceOf(situations: readonly StoredSituation[]): StoredSituation | undef
   return situations.find((situation) => meets(situation) === most);
 }
 
+/** The first situation that has an introduction, which shows how one does it (SWR-APP-457). */
+export const withFilm = (situations: readonly StoredSituation[]): StoredSituation | undefined =>
+  situations.find((situation) => introductionOf(situation) !== undefined);
+
 /** Reads the situations of the package on the device, and what the learner has solved. */
 export function readSituationFacts(
   db: Database,
@@ -97,12 +105,14 @@ export function readSituationFacts(
       const situations = all.filter((situation) => situation.exercise === exercise.id);
       const face = faceOf(situations);
       if (face === undefined) return [];
+      const free = situations.filter((situation) => open.includes(situation));
       return [
         {
           exercise,
           situations,
           face,
-          open: situations.some((situation) => open.includes(situation)),
+          open: free.length > 0,
+          film: withFilm(free) !== undefined,
           counts: situationCounts(situations, records),
           state: exerciseState(situations, records),
         },

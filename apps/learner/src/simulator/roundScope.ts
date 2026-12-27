@@ -35,6 +35,16 @@ export function roundParams(scope: RoundScope): Record<string, string> {
   }
 }
 
+/** The address of a round of an exercise that begins with how one does it, also when the learner has seen that. */
+export const filmParams = (exercise: string): Record<string, string> => ({
+  ...roundParams({ kind: 'exercise', exercise }),
+  film: 'yes',
+});
+
+/** Whether the round in this address begins with how one does it. */
+export const beginsWithFilm = (params: Readonly<Record<string, unknown>>): boolean =>
+  params.film === 'yes';
+
 /** The situations that the scope names, or every one when it names nothing in the package. */
 function named(
   scope: RoundScope,

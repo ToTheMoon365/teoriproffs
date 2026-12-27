@@ -16,8 +16,14 @@ import { Fit } from '../design/fit';
 import { MessageScreen } from '../design/MessageScreen';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { EndOfRound, endComes } from '../simulator/EndOfRound';
-import { roundParams, roundScopeOf, situationsOf, type RoundScope } from '../simulator/roundScope';
-import { readSituationFacts, type SituationFacts } from '../simulator/situationFacts';
+import {
+  beginsWithFilm,
+  roundParams,
+  roundScopeOf,
+  situationsOf,
+  type RoundScope,
+} from '../simulator/roundScope';
+import { readSituationFacts, withFilm, type SituationFacts } from '../simulator/situationFacts';
 import { SituationPlayer } from '../simulator/SituationPlayer';
 import { useSituationRound } from '../simulator/useSituationRound';
 import { useStore } from '../store/StoreProvider';
@@ -26,7 +32,8 @@ import { useStudyActivity } from '../studyTime/StudyClockProvider';
 export function SituationRoundScreen() {
   const { t } = useTranslation();
   const release = useStudyPackage();
-  const scope = roundScopeOf(useLocalSearchParams());
+  const params = useLocalSearchParams();
+  const scope = roundScopeOf(params);
   if (release === undefined) return <MessageScreen message={t('start.noContent')} />;
   return (
     <AccessGate
@@ -35,13 +42,20 @@ export function SituationRoundScreen() {
       target={{ pathname: '/simulator/practice', params: roundParams(scope) }}
     >
       <Fit>
-        <RoundOfPackage release={release} scope={scope} />
+        <RoundOfPackage release={release} scope={scope} film={beginsWithFilm(params)} />
       </Fit>
     </AccessGate>
   );
 }
 
-function RoundOfPackage({ release, scope }: { release: InstalledRelease; scope: RoundScope }) {
+interface RoundOfPackageProps {
+  release: InstalledRelease;
+  scope: RoundScope;
+  /** Whether the learner asked to see how one does the first situation (SWR-APP-476). */
+  film: boolean;
+}
+
+function RoundOfPackage({ release, scope, film }: RoundOfPackageProps) {
   const { t } = useTranslation();
   const db = useStore();
   const offer = useOffer();
@@ -57,21 +71,14 @@ function RoundOfPackage({ release, scope }: { release: InstalledRelease; scope: 
     );
   }
   if (situations.length === 0) return <MessageScreen message={t('simulator.none')} />;
-  return <Round release={release} scope={scope} facts={facts} />;
+  return <Round release={release} scope={scope} film={film} facts={facts} />;
 }
 
-function Round({
-  release,
-  scope,
-  facts,
-}: {
-  release: InstalledRelease;
-  scope: RoundScope;
-  facts: SituationFacts;
-}) {
+function Round({ release, scope, film, facts }: RoundOfPackageProps & { facts: SituationFacts }) {
   const router = useRouter();
   const { situations } = situationsOf(scope, facts);
-  const round = useSituationRound(release.package, facts, situations);
+  const begins = film ? withFilm(situations) : undefined;
+  const round = useSituationRound(release.package, facts, situations, begins);
   const [ended, setEnded] = useState(false);
   /** The end comes over the scene, so the screen is never empty, and then the scene goes. */
   const [covered, setCovered] = useState(false);
@@ -100,6 +107,7 @@ function Round({
         <SituationPlayer
           round={round}
           provisions={release.provisions}
+          introduces={film}
           ended={ended}
           onClose={leave}
           onEnd={() => {
