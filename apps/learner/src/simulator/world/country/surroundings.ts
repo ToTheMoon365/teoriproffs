@@ -7,6 +7,7 @@ import {
   railsPlaces,
   railways,
   village,
+  wild,
   type LongRoad,
   type Post,
 } from '@teoriproffs/simulator';
@@ -21,6 +22,7 @@ import { asphaltOfRoad, Part } from '../road-ground';
 import { throwsShadow } from '../shared';
 import { Pile } from '../solid';
 
+import { Herd } from './deer';
 import { bales, layFields, pieceAt } from './fields';
 import { countryLand, laySideRoad, patchMaterial } from './ground';
 import { buildPlaces, plantedTrees } from './places';
@@ -129,6 +131,9 @@ export async function countrySurroundings(road: LongRoad): Promise<Surroundings>
   put(piles.flatMap((pile, index) => [[index, throwsShadow(pile.mesh())] as const]));
   await rest();
 
+  const herd = await Herd.build(road);
+  put([[pieceAt(wild.at), herd.object]]);
+
   const isByRails = (s: number): boolean =>
     Object.values(railways).some(({ at }) => Math.abs(s - at) < free.rails);
   return {
@@ -139,9 +144,11 @@ export async function countrySurroundings(road: LongRoad): Promise<Surroundings>
     posts: otherPosts(road),
     things,
     lamps: places.lamps,
-    show: ({ rails }, clock) =>
-      crossings
-        .map(({ at, crossing }) => crossing.show(rails?.at === at ? rails : undefined, clock))
-        .some(Boolean),
+    show: ({ rails, animals }, clock) => {
+      const moves = crossings.map(({ at, crossing }) =>
+        crossing.show(rails?.at === at ? rails : undefined, clock),
+      );
+      return [herd.show(animals), ...moves].some(Boolean);
+    },
   };
 }

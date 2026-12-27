@@ -53,6 +53,10 @@ export const looks: Readonly<Record<string, Look>> = {
   skin: { colour: '#d9a382', rough: 0.6 },
   hair: { colour: '#3a2a1e', rough: 0.8 },
   coat: { colour: '#46607a', rough: 0.9 },
+  // The triangle of a slow vehicle, and the lamp on the roof of a tractor.
+  slow: { colour: '#ff5a24', rough: 0.55, glow: 0.3, bare: true },
+  slowrim: { colour: '#b8141a', rough: 0.35, glow: 0.1, bare: true },
+  beacon: { colour: '#e8861a', rough: 0.2, coat: true, bare: true },
 };
 
 /** The paint of a vehicle. */

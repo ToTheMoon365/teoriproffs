@@ -56,6 +56,9 @@ const white: Look = { colour: '#f0eee4', rough: 0.4, bare: true };
 
 /** Where a wheel is, and on which side: those to the right are turned round. */
 type Axle = VehicleMeta['wheels'][number];
+/** How large a wheel is. */
+const radiusOf = ({ radius, large = radius }: VehicleMeta, [, , double]: Axle): number =>
+  double === undefined ? radius : large;
 const turned = (y: number): number => (y < 0 ? Math.PI : 0);
 
 /**
@@ -96,7 +99,6 @@ export class Vehicle {
   /** What is hidden from the driver's seat. */
   private readonly outside: THREE.Object3D[] = [];
   private readonly wheels: Wheels[] = [];
-  private readonly radius: number;
   private readonly parts: VehicleParts;
   /** How far it has come, and how much its front wheels steer. */
   private readonly rolled: [metres: number, steer: number] = [0, 0];
@@ -105,7 +107,6 @@ export class Vehicle {
 
   constructor(parts: VehicleParts) {
     this.parts = parts;
-    this.radius = parts.near.meta.radius;
     this.object.add(this.body, this.axles, this.shadow());
     this.body.add(this.near, this.simple);
     this.simplify(parts);
@@ -196,9 +197,10 @@ export class Vehicle {
       if (material === 'glass') panes.addThin(geometry, looks.gloss!);
       else if (wheel === undefined) body.add(geometry, Vehicle.lookOf(part, parts));
       else {
-        for (const [x, y, double] of model.meta.wheels) {
+        for (const axle of model.meta.wheels) {
+          const [x, y, double] = axle;
           if (deep !== undefined && deep !== (double !== undefined)) continue;
-          this.place.makeRotationZ(turned(y)).setPosition(x, y, this.radius);
+          this.place.makeRotationZ(turned(y)).setPosition(x, y, radiusOf(model.meta, axle));
           body.add(geometry, Vehicle.lookOf(part, parts), this.place);
         }
       }
@@ -214,14 +216,14 @@ export class Vehicle {
   /** Turns the wheels: how far the vehicle has come, and how much the front ones steer. */
   roll(metres: number, steer: number): void {
     this.rolled.splice(0, 2, metres, steer);
-    const angle = metres / this.radius;
     for (const { mesh, axles } of this.wheels) {
-      axles.forEach(([x, y], index) => {
-        const side = y < 0 ? -1 : 1;
+      axles.forEach((axle, index) => {
+        const [x, y] = axle;
+        const [side, radius] = [y < 0 ? -1 : 1, radiusOf(this.parts.near.meta, axle)];
         this.place
           .makeRotationZ(turned(y) + (x > 0 ? steer : 0))
-          .setPosition(x, y, this.radius)
-          .multiply(this.spin.makeRotationY(angle * side));
+          .setPosition(x, y, radius)
+          .multiply(this.spin.makeRotationY((metres / radius) * side));
         mesh.setMatrixAt(index, this.place);
       });
       mesh.instanceMatrix.needsUpdate = true;
