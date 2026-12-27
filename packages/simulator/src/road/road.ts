@@ -30,7 +30,7 @@ export interface Lane {
 }
 
 /** Where one can come from one lane to another. */
-export interface Passage {
+interface Passage {
   readonly to: LaneId;
   readonly from: number;
   readonly until: number;

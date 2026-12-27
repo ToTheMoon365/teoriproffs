@@ -40,8 +40,8 @@ interface SlipOn {
   readonly to: number;
   readonly ends: number;
 }
-export const slipOn: SlipOn = { from: 200, nose: 520, to: 820, ends: 890 };
-export const shortSlipOn: SlipOn = { from: 2100, nose: 2350, to: 2490, ends: 2550 };
+const slipOn: SlipOn = { from: 200, nose: 520, to: 820, ends: 890 };
+const shortSlipOn: SlipOn = { from: 2100, nose: 2350, to: 2490, ends: 2550 };
 /** The exit: where its lane begins to open and is open, where it leaves the motorway, and how far one can drive on it. */
 export const exit = { opens: 1700, from: 1760, leaves: 1900, to: 2062 } as const;
 /**

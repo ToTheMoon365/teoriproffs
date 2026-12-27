@@ -20,7 +20,7 @@ import { laneAt, type Lane, type LaneId, type Road } from './road.ts';
 export type Side = Exclude<Turn, 'straight'>;
 
 /** For how long the arrow shows before the car begins to come over, in seconds. */
-export const showsFor = 1.2;
+const showsFor = 1.2;
 /** So far over the car can still turn back. */
 const turnsBack = 0.35;
 /** An arrow with no lane on its side so far ahead, in metres, goes off by itself after so many seconds. */
