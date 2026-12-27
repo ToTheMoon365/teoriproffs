@@ -95,8 +95,11 @@ const white = tone('#fff3d6');
 /** The least that a turn signal takes up for each metre that it is wide, as a part of the height of the picture: 15 dp on a phone for the one in front. */
 const leastSignal = 0.028;
 
+/** The colours of the lamps that shine. */
+export const tones = { amber, red, white } as const;
+
 /** The lamps that shine: the turn signals, the brake lights and the head lamps of everyone, drawn at once. */
-class Glow {
+export class Glow {
   readonly points: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private readonly at: THREE.BufferAttribute;
   private readonly wide: THREE.BufferAttribute;

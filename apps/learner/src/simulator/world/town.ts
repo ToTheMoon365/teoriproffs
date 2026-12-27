@@ -68,12 +68,13 @@ function rooms(): THREE.Texture {
   }
   return texture;
 }
-const white: Look = { colour: '#eceae4', rough: 0.62, bare: true };
-const metal: Look = { colour: '#5c6166', rough: 0.45, metal: 0.7, bare: true };
+/** What more than one kind of building is made of. */
+export const white: Look = { colour: '#eceae4', rough: 0.62, bare: true };
+export const metal: Look = { colour: '#5c6166', rough: 0.45, metal: 0.7, bare: true };
 const lampMetal: Look = { colour: '#3d4247', rough: 0.5, metal: 0.55, bare: true };
 const hedge: Look = { colour: '#1d2a12', rough: 1, bare: true };
 const lampHead: Look = { colour: '#f3f4f2', rough: 0.4, bare: true, pattern: 'lamp' };
-const stone: Surface = { kind: 'plaster', colour: '#9a9890' };
+export const stone: Surface = { kind: 'plaster', colour: '#9a9890' };
 const chimney: Surface = { kind: 'bricks', colour: '#8b5a46' };
 const panes: Surface = { kind: 'pane', colour: '#59616a' };
 /** What each house has in its own colour. */
@@ -81,7 +82,7 @@ const wall: Surface = { kind: 'boards', colour: '#ffffff' };
 const cover: Surface = { kind: 'tiles', colour: '#ffffff' };
 const leaf: Look = { colour: '#ffffff', rough: 0.5, bare: true };
 
-type Corner = readonly [x: number, y: number, z: number];
+export type Corner = readonly [x: number, y: number, z: number];
 /** Where a piece is on its pattern: its left, lower, right and upper edge, in metres. */
 type OnPattern = readonly [left: number, low: number, right: number, high: number];
 /** The points of all pieces of one stuff, the way that each one faces and where it is on the pattern. */
@@ -135,13 +136,13 @@ export class Town {
   }
 
   /** Begins something new at a place on the ground, turned by an angle. */
-  private stand(x: number, y: number, z: number, turn: number): void {
+  protected stand(x: number, y: number, z: number, turn: number): void {
     this.ground.makeRotationZ(turn).setPosition(x, y, z);
     this.here.copy(this.ground);
   }
 
   /** Goes to a place in what is being built, turned by an angle. */
-  private to(x: number, y: number, z: number, turn: number): void {
+  protected to(x: number, y: number, z: number, turn: number): void {
     this.here.makeRotationZ(turn).setPosition(x, y, z).premultiply(this.ground);
   }
 
@@ -155,7 +156,7 @@ export class Town {
   }
 
   /** A flat piece with its corners against the clock, seen from the side that it faces. */
-  private flat(stuff: Stuff, corners: readonly Corner[], spots: readonly Point[]): void {
+  protected flat(stuff: Stuff, corners: readonly Corner[], spots: readonly Point[]): void {
     const { places, ways, spots: on, corners: index } = this.piecesOf(stuff);
     const first = places.length / 3;
     const [a, b, c] = corners as readonly [Corner, Corner, Corner];
@@ -171,7 +172,7 @@ export class Town {
     });
   }
 
-  private quad(
+  protected quad(
     stuff: Stuff,
     a: Corner,
     b: Corner,
@@ -197,7 +198,7 @@ export class Town {
   }
 
   /** A box between two corners, without the sides that `without` names: up, down, south, north, east and west. */
-  private box(stuff: Stuff, low: Corner, high: Corner, without = ''): void {
+  protected box(stuff: Stuff, low: Corner, high: Corner, without = ''): void {
     const corner = (bits: number): Corner => [
       ((bits & 1) === 0 ? low : high)[0],
       ((bits & 2) === 0 ? low : high)[1],
@@ -237,7 +238,7 @@ export class Town {
   }
 
   /** Any shape, at the place where we are now. */
-  private shape(stuff: Stuff, geometry: THREE.BufferGeometry): void {
+  protected shape(stuff: Stuff, geometry: THREE.BufferGeometry): void {
     const points = geometry.getAttribute('position').count;
     this.put(stuff, {
       places: Array.from(geometry.getAttribute('position').array),
@@ -248,7 +249,7 @@ export class Town {
   }
 
   /** A round pipe through points. */
-  private pipe(stuff: Stuff, through: readonly Corner[], radius: number, sides = 8): void {
+  protected pipe(stuff: Stuff, through: readonly Corner[], radius: number, sides = 8): void {
     const line = new THREE.CatmullRomCurve3(
       through.map((point) => new THREE.Vector3(...point)),
       false,
@@ -260,7 +261,7 @@ export class Town {
   }
 
   /** A window on a wall that faces -y: its middle at x and z, on the plane y, with one of the two rooms behind it. */
-  private window(
+  protected window(
     [x, y, z]: Corner,
     [wide, high]: readonly [wide: number, high: number],
     room: 0 | 1,

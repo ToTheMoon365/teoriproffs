@@ -22,8 +22,8 @@ interface CropLook {
 /** The fields in early summer: the rape is in bloom, and the wheat is still green. */
 const crops: Readonly<Record<Crop, CropLook>> = {
   rape: { kind: 'crop', high: 0.95, top: ['#e8d21c', '#d2be1a'], foot: ['#41571f', '#384c1c'] },
-  wheat: { kind: 'crop', high: 0.6, top: ['#6f9150', '#86a05a'], foot: ['#3d5a26', '#34501f'] },
-  meadow: { kind: 'cut', high: 0.05, top: ['#7f9d3f', '#96aa50'], foot: ['#5f8a35', '#6f8f3c'] },
+  wheat: { kind: 'crop', high: 0.6, top: ['#4f8f34', '#79a644'], foot: ['#33561c', '#2c4a18'] },
+  meadow: { kind: 'cut', high: 0.05, top: ['#8fae3c', '#a9b84e'], foot: ['#5f8a35', '#6f8f3c'] },
 };
 
 /** How far it is between two rows of points of a field, in metres. */

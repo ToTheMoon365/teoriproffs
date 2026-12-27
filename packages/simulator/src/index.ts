@@ -87,6 +87,7 @@ export {
   type Lane,
   type LaneId,
   type Rail,
+  type Railway,
   type Road as LongRoad,
   type RoadPost,
   type SideRoad,

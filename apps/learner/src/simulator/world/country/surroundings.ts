@@ -23,6 +23,8 @@ import { Pile } from '../solid';
 
 import { bales, layFields, pieceAt } from './fields';
 import { countryLand, laySideRoad, patchMaterial } from './ground';
+import { buildPlaces, plantedTrees } from './places';
+import { RailwayCrossing, layBallast } from './railway';
 import { forestLine, leftOf, loneTrees, mayGrow, sides, type Side } from './landscape';
 
 /** The white posts along the edges stand so far from the side roads and the rails, in metres, and not in the village. */
@@ -56,7 +58,7 @@ function woodsAlong(road: LongRoad): Woods {
       const out = side === 'left' ? d - strip.left(s) : strip.right(s) - d;
       return lot < forestAt(s) && mayGrow(side, s, out);
     },
-    trees: loneTrees(),
+    trees: [...loneTrees(), ...plantedTrees()],
     edges: sides.map((side) => forestLine(side).map(([s, out]) => [s, leftOf(side, s, out)])),
   };
 }
@@ -106,6 +108,15 @@ export async function countrySurroundings(road: LongRoad): Promise<Surroundings>
   const [patches, roads] = [new Pieces(road), new Pieces(road)];
   layFields(road, patches.at);
   await rest();
+  const crossings = Object.values(railways).map((railway) => {
+    layBallast(patches.at(railway.at), road, railway);
+    const crossing = new RailwayCrossing(road, railway);
+    put(crossing.objects.map((object) => [pieceAt(railway.at), object] as const));
+    return { at: railway.at, crossing };
+  });
+  await rest();
+  const places = await buildPlaces(road, patches.at);
+  put(places.things);
   for (const one of road.sideRoads ?? []) laySideRoad(roads.at(one.at), road, one);
   put(patches.meshes(patchMaterial(), 0, 2));
   put(roads.meshes(asphaltOfRoad(), 0, 3));
@@ -127,7 +138,10 @@ export async function countrySurroundings(road: LongRoad): Promise<Surroundings>
     pictures: countryPictures,
     posts: otherPosts(road),
     things,
-    lamps: [],
-    show: () => false,
+    lamps: places.lamps,
+    show: ({ rails }, clock) =>
+      crossings
+        .map(({ at, crossing }) => crossing.show(rails?.at === at ? rails : undefined, clock))
+        .some(Boolean),
   };
 }

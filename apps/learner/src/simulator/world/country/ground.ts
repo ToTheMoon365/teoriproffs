@@ -156,10 +156,10 @@ export function laySideRoad(part: Part, { line }: LongRoad, one: SideRoad): void
 
 /** How high over the land a yard lies, so that one sees all of it. */
 const yardHigh = 0.02;
-const gravel: Colours = ['#8a8578', '#7a766c'];
+const gravel: Colours = ['#b3aa98', '#9c9382'];
 
-/** What a patch of ground is: a crop with the tracks of the tractor in it, gravel, or grass that is cut in stripes. */
-const patchKinds = { crop: 0, gravel: 1, cut: 2 } as const;
+/** What a patch of ground is: a crop with the tracks of the tractor in it, grass that is cut in stripes, or the stones of a yard or a railway. */
+const patchKinds = { crop: 0, cut: 1, stones: 2 } as const;
 export type PatchKind = keyof typeof patchKinds;
 /** The two colours that a patch has in turns. */
 export type Colours = readonly [string, string];
@@ -178,9 +178,11 @@ varying vec4 vRim; varying float vKind; varying vec3 grassA, grassB;`,
   grass: 'varying vec3 grassA, grassB;',
   fragment: `varying vec4 vRim; varying float vKind;
 vec4 gmap(vec2 p) { float n = texture2D(noiseTex, p * 0.13).r; vec2 q = vRim.zw - abs(vRim.xy);
-if (vKind > 0.5 && vKind < 1.5) { float r = 2.5, in_ = r - length(max(r - q, 0.0)); return vec4(in_ + 1.5 * (n - 0.75), 0.0, 1.0, 0.0); }
+if (vKind > 1.5) { float r = 2.5, in_ = r - length(max(r - q, 0.0)); return vec4(in_ + 1.5 * (n - 0.75), 0.0, 0.0, 0.0); }
 float across = vRim.y + vRim.w, tram = abs(abs(mod(across + 9.0, 24.0) - 12.0) - 0.95);
-float dark = vKind < 0.5 ? 0.8 * smoothstep(0.42, 0.24, tram) : 0.16 * step(0.5, fract(across / 7.0));
+// The rows that the crop was sown in, where one is near enough to see them.
+float sown = 0.5 + 0.5 * sin(across * 25.0), near = clamp(1.6 - fwidth(across) * 9.0, 0.0, 1.0);
+float dark = vKind < 0.5 ? max(0.8 * smoothstep(0.42, 0.24, tram), 0.3 * mix(0.5, sown, near)) : 0.16 * step(0.5, fract(across / 7.0));
 return vec4(1.0, 0.0, 0.0, dark); }
 float painted(vec2 p) { return 0.0; }
 float pooled(float soft, float worn) { return 0.0; }
@@ -237,15 +239,29 @@ export function layYard(
   [long, wide]: readonly [long: number, wide: number],
   angle: number,
 ): void {
-  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  const [cos, sin] = [Math.cos(angle) * long, Math.sin(angle) * long];
+  layPath(part, [x - cos / 2, y - sin / 2], [x + cos / 2, y + sin / 2], wide, false);
+}
+
+/** A path of gravel from one place to another. Where it begins at a road it is cut off, and its other end is round. */
+export function layPath(
+  part: Part,
+  [x0, y0]: Point,
+  [x1, y1]: Point,
+  wide: number,
+  isAtRoad = true,
+): void {
+  const drawn = Math.hypot(x1 - x0, y1 - y0);
+  const long = drawn + (isAtRoad ? 6 : 0);
+  const [cos, sin] = [(x1 - x0) / drawn, (y1 - y0) / drawn];
   const corner = (along: number, across: number): PatchPoint => ({
     at: [
-      x + (cos * along * long - sin * across * wide) / 2,
-      y + (sin * along * long + cos * across * wide) / 2,
+      x0 + cos * along - (sin * across * wide) / 2,
+      y0 + sin * along + (cos * across * wide) / 2,
       yardHigh,
     ],
-    rim: [(along * long) / 2, (across * wide) / 2, long / 2, wide / 2],
+    rim: [along - drawn + long / 2, (across * wide) / 2, long / 2, wide / 2],
     colours: gravel,
   });
-  layPatch(part, 'gravel', [corner(-1, -1), corner(-1, 1), corner(1, -1), corner(1, 1)]);
+  layPatch(part, 'stones', [corner(0, -1), corner(0, 1), corner(drawn, -1), corner(drawn, 1)]);
 }

@@ -32,18 +32,22 @@ export function leftOf(side: Side, s: number, out: number): number {
 
 /** How far out the deeper forest stands: where it is close to the road, behind the fields, round the railway without lights and behind the village, in metres. */
 const forest = { close: 34, fields: 100, open: 285, village: 112 } as const;
-/** Behind the station there is more room. */
-const station = { from: 1790, to: 1965, more: 34 } as const;
+/** Behind the station and round the farm there is more room, from where to where along the road, in metres. */
+const rooms = {
+  left: { from: 1790, to: 1965, soft: 60, more: 34 },
+  right: { from: 1325, to: 1480, soft: 40, more: 66 },
+} as const;
 
 /** How far out the edge of the deeper forest is at a place, in metres. */
 export function forestEdge(side: Side, s: number): number {
-  const { railway } = { railway: railways.open.at };
+  const railway = railways.open.at;
   const isOpen = smooth(wild.to, railway - 160, s) * (1 - smooth(railway + 190, village.from, s));
   const behind = s > railway ? forest.village : forest.fields;
+  const room = rooms[side];
   const more =
-    side === 'left'
-      ? station.more * smooth(station.from, 1850, s) * (1 - smooth(1940, station.to, s))
-      : 0;
+    room.more *
+    smooth(room.from, room.from + room.soft, s) *
+    (1 - smooth(room.to - 25, room.to, s));
   // A field is never as straight as a ruler.
   const sways = 9 * Math.sin(s / 83 + (side === 'left' ? 0 : 2)) + 5 * Math.sin(s / 31 + 1);
   return mix(forest.close, mix(behind + sways + more, forest.open, isOpen), 1 - forestAt(s));
