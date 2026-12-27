@@ -62,11 +62,11 @@ export class RoadAct extends DriveAct<RoadDrive> {
   }
 
   glance(): number {
-    const { signal, slant = 0 } = this.now[0]!;
-    const { seconds } = this.drive;
+    const { signal } = this.now[0]!;
+    const { seconds, movers } = this.drive;
     if (signal !== this.looked.signal) this.looked = { signal, until: seconds + shoulder.longest };
     // The car comes over now, and the eyes go back to the road.
-    if (Math.abs(slant) > 0.01) this.looked.until = 0;
+    if (movers[0]!.change !== undefined) this.looked.until = 0;
     if (!this.live || signal === 'straight' || seconds > this.looked.until) return 0;
     return signal === 'left' ? shoulder.turns : -shoulder.turns;
   }
