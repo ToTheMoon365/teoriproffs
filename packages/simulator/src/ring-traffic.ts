@@ -53,7 +53,7 @@ function driverOf(ring: Roundabout, { id, kind, colour, from, to, top }: Comer):
 }
 
 /** How much of a road a vehicle needs before the next one, with its own length. */
-const lengths = { car: 4, taxi: 4, bike: 4, truck: 7, bus: 9 } as const;
+const lengths = { car: 4, taxi: 4, bike: 4, walker: 4, truck: 7, bus: 9 } as const;
 
 /**
  * Puts everyone as far back on its way as it takes to come to the learner's
@@ -88,7 +88,7 @@ function castOf(ring: Roundabout, you: Driver, comers: readonly Comer[]): Other[
     }
     last.set(other.from, other);
   }
-  const long = { bus: 24, truck: 24, car: 6, taxi: 6, bike: 6 } as const;
+  const long = { bus: 24, truck: 24, car: 6, taxi: 6, bike: 6, walker: 6 } as const;
   return cast
     .filter(({ comer, other }) => comer.early || other.at < other.route.line - long[other.kind])
     .map(({ other }) => other);

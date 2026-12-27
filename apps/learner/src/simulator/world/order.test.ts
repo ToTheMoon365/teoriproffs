@@ -13,7 +13,15 @@ const roadUsers: readonly RoadUser[] = [
 const words = {
   you: 'Du',
   names: { truck: 'Lastbilen' },
-  first: { rightHand: '', leftTurn: '', giveWay: '', stop: '', roundabout: '' },
+  first: {
+    rightHand: '',
+    leftTurn: '',
+    giveWay: '',
+    stop: '',
+    roundabout: '',
+    walker: '',
+    cyclist: '',
+  },
   youWait: '',
   waits: '',
 };

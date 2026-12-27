@@ -88,17 +88,37 @@ interface Legs {
   readonly shoulder: number;
 }
 
-interface Figure {
-  readonly who: Person;
-  readonly legs: Legs;
+/** Somebody who walks, as the scene shows them. */
+export class OnFoot {
+  private readonly who: Person;
+  private readonly legs: Legs;
+
+  constructor(models: Models, looks: WalkerLooks) {
+    const model = models[looks];
+    const { k, thigh, shin, hip, shoulder } = model.meta;
+    this.who = person(model, clothes[looks]);
+    this.legs = { k, long: thigh + shin + 0.052 * k, hip, shoulder: shoulder[2] };
+  }
+
+  get object(): THREE.Group {
+    return this.who.object;
+  }
+
+  /** Sets them where they are, in the middle of a step. */
+  show(now: WalkerNow): void {
+    const { object } = this;
+    object.position.set(now.x, now.y, 0);
+    object.quaternion.setFromAxisAngle(up, now.angle);
+    walk(this.who, this.legs, now);
+  }
 }
 
-/** Everyone who walks in the scene. */
+/** Everyone who walks in the scene of a film or of a drive. */
 export class Walkers {
   readonly object = new THREE.Group();
   private readonly models: Models;
-  private readonly figures = new Map<string, Figure>();
-  private list: readonly Figure[] = [];
+  private readonly figures = new Map<string, OnFoot>();
+  private list: readonly OnFoot[] = [];
 
   constructor(models: Models) {
     this.models = models;
@@ -112,31 +132,19 @@ export class Walkers {
       const count = (met.get(looks) ?? 0) + 1;
       met.set(looks, count);
       const key = `${looks} ${String(count)}`;
-      const figure = this.figures.get(key) ?? this.make(looks);
+      const figure = this.figures.get(key) ?? new OnFoot(this.models, looks);
       this.figures.set(key, figure);
-      this.object.add(figure.who.object);
+      this.object.add(figure.object);
       return figure;
     });
   }
 
-  private make(looks: WalkerLooks): Figure {
-    const model = this.models[looks];
-    const { k, thigh, shin, hip, shoulder } = model.meta;
-    return {
-      who: person(model, clothes[looks]),
-      legs: { k, long: thigh + shin + 0.052 * k, hip, shoulder: shoulder[2] },
-    };
-  }
-
   /** Sets everyone where they are now. */
   show(now: readonly WalkerNow[]): void {
-    this.list.forEach(({ who, legs }, index) => {
+    this.list.forEach((figure, index) => {
       const walker = now[index];
-      who.object.visible = walker !== undefined;
-      if (walker === undefined) return;
-      who.object.position.set(walker.x, walker.y, 0);
-      who.object.quaternion.setFromAxisAngle(up, walker.angle);
-      walk(who, legs, walker);
+      figure.object.visible = walker !== undefined;
+      if (walker !== undefined) figure.show(walker);
     });
   }
 }

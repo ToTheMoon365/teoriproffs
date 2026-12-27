@@ -58,7 +58,7 @@ import {
 } from './choices';
 import { controlsHeight } from './DriveControls';
 import { pillHeight } from './DrivePill';
-import { partAtStart, partInFilm, underControls } from './fromAbove';
+import { partAtStart, partInFilm, partOfOrder, underControls } from './fromAbove';
 import { introductionOf } from './introduction';
 import { LightAndWeather } from './LightAndWeather';
 import { PlaceLines } from './PlaceLines';
@@ -423,7 +423,9 @@ export function SituationPlayer({
         place={situation.place}
         part={
           introduction === undefined
-            ? toDrive && partAtStart(taskOf(toDrive))
+            ? toDrive === undefined
+              ? partOfOrder(situation)
+              : partAtStart(taskOf(toDrive))
             : partInFilm(introduction, toDrive && taskOf(toDrive))
         }
         size={filled}

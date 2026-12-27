@@ -31,6 +31,7 @@ import { HeroGround, heroShape } from '../practice/HeroCard';
 import { FilmTool } from './FilmTool';
 import { SituationDots } from './SituationDots';
 import type { ExerciseGroup, NextSituation } from './situationFacts';
+import { asks } from './situationWords';
 import { pictureShape, SituationPicture, worldIn } from './SituationPicture';
 
 const look = partColours.sim;
@@ -65,7 +66,7 @@ export function NextSituationCard({
   };
   const locked = kind === 'locked';
   const question =
-    situation.task === 'order' ? t('simulator.question') : t('simulator.driving.question');
+    situation.task === 'order' ? asks(t, situation).question : t('simulator.driving.question');
   const summary = textIn(situation.summary, language);
   const name = textIn(exercise.name, language);
   const spoken = `${labels[kind]}: ${question} ${summary.text}`;

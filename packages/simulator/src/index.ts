@@ -125,12 +125,14 @@ export {
   roadUserKinds,
   roads,
   traffics,
+  quarters,
   turnOf,
   weathers,
   type AnyPlace,
   type Colour,
   type Light,
   type Place,
+  type OwnSign,
   type PrioritySign,
   type Road,
   type RoadPlace,
@@ -165,6 +167,6 @@ export {
   type Pose,
   type Size,
 } from './traffic.ts';
-export { variantsOf } from './variants.ts';
+export { standsWhereOneWalks, variantsOf } from './variants.ts';
 export { walkerLooks, type Walker, type WalkerLooks, type WalkerNow } from './walkers.ts';
 export { Way, type Passing, type Place as PlaceOnWay, type Track } from './way.ts';

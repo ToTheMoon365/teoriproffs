@@ -2,7 +2,16 @@
 // and the camera, and asks here who takes part, where everyone is and what
 // stands over them: the order that the learner gives (order.ts), or a drive
 // with a teacher beside (drive.ts and road-drive.ts).
-import type { Colour, Figure, Form, Moment, Size, Track, WalkerNow } from '@teoriproffs/simulator';
+import type {
+  Colour,
+  Figure,
+  Form,
+  Moment,
+  Size,
+  Track,
+  WalkerLooks,
+  WalkerNow,
+} from '@teoriproffs/simulator';
 import type * as THREE from 'three';
 
 import type { Part } from '../fromAbove';
@@ -20,6 +29,8 @@ export interface Cast extends Figure {
   readonly colour?: Colour | undefined;
   /** What it looks like, when that is not what others of its kind look like. */
   readonly form?: Form | undefined;
+  /** What somebody who walks looks like. */
+  readonly looks?: WalkerLooks | undefined;
 }
 
 export interface Act {

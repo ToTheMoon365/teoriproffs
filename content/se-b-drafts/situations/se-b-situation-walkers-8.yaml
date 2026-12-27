@@ -1,0 +1,28 @@
+kind: situation
+id: se-b-situation-walkers-8
+package: se-b
+version: 1
+state: draft
+exercise: walkers
+number: 8
+knowledgePoint: cycle-crossings
+task: order
+summary:
+  sv: 'En cyklist och en gående ska över när du svänger höger.'
+place:
+  signs: {}
+  turned: 3
+  walks: [east]
+  cycles: [east]
+roadUsers:
+  - { id: you, kind: car, from: south, to: east }
+  - { id: bike, kind: bike, from: north, to: south, over: east }
+  - { id: walker, kind: walker, from: south, to: north, over: east }
+order: [bike, walker, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 61 §
+origin:
+  work: original
+  ai: true

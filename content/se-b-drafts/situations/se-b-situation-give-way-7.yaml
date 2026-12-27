@@ -12,6 +12,7 @@ summary:
 place:
   signs: { south: B1, east: B4, north: B1, west: B4 }
   turned: 0
+  walks: [south, east]
 roadUsers:
   - { id: you, kind: car, from: south, to: north }
   - { id: taxi, kind: taxi, from: north, to: east }

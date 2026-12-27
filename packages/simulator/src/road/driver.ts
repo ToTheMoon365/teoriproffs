@@ -23,6 +23,7 @@ const habits: Readonly<Record<RoadUserKind, Habit>> = {
   bus: { pull: 0.7, brake: 1.6, behind: 1.6 },
   truck: { pull: 0.5, brake: 1.6, behind: 1.6 },
   bike: { pull: 0.5, brake: 1.5, behind: 1 },
+  walker: { pull: 1.6, brake: 2, behind: 1 },
 };
 
 /** What somebody is who has the habits of its kind, but looks like something of its own: a tractor is a heavy one. */

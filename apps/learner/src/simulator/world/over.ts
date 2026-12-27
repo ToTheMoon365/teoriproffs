@@ -17,14 +17,14 @@ export function labelsOver(
     const first = task.waiting.find(({ id }) => id === mistake?.to);
     if (mistake === undefined || waits === undefined || first === undefined) return [];
     // The signs say why only when they decide it.
-    const decides = mistake.by !== 'rightHand' && mistake.by !== 'leftTurn';
+    const decides = ['giveWay', 'stop', 'roundabout'].includes(mistake.by);
     const { from } = waits.user;
     const { x, y } = waits.way.at(waits.line);
     return [
       {
         of: first.id,
         look: 'say',
-        sign: decides ? task.signFor(first.user) : undefined,
+        sign: decides || mistake.by === 'walker' ? task.signFor(first.user) : undefined,
         text: first.id === learner ? words.you : words.first[mistake.by],
       },
       {

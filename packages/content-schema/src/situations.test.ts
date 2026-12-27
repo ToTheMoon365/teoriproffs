@@ -276,6 +276,60 @@ describe('traffic situations', () => {
     ]);
   });
 
+  it('TC-CMS-055 lets somebody walk or cycle over a road only where the place has a crossing for it', () => {
+    const you = { id: 'you', kind: 'car', from: 'south', to: 'east' };
+    const walker = { id: 'walker', kind: 'walker', from: 'south', to: 'north', over: 'east' };
+    const bike = { id: 'bike', kind: 'bike', from: 'south', to: 'north', over: 'east' };
+    const place = { signs: {}, turned: 0, walks: ['east'], cycles: ['east'] };
+    const meets = (
+      other: object,
+      changes: object = {},
+      own: object = you,
+      order = [(other as { id: string }).id, 'you'],
+    ): object =>
+      situationWith({ place: { ...place, ...changes }, roadUsers: [own, other], order }, [
+        'walker',
+      ]);
+    expect(problemsOf(meets(walker))).toEqual([]);
+    expect(problemsOf(meets(bike))).toEqual([]);
+
+    const says = (input: object): string[] =>
+      problemsOf(input).filter((problem) => problem.includes('SWR-CMS-090'));
+    expect(says(meets(walker, { walks: [] }))).toEqual([
+      'situation-1: roadUsers: has walker go over the east road, which has no crossing for that (SWR-CMS-090)',
+    ]);
+    expect(says(meets(removed(walker, 'over') as object))).toEqual([
+      'situation-1: roadUsers: has walker walk over no road (SWR-CMS-090)',
+    ]);
+    expect(says(meets({ ...walker, to: 'east' }))).toEqual([
+      'situation-1: roadUsers: has walker go over the east road from the south to the east (SWR-CMS-090)',
+    ]);
+    expect(says(meets({ ...walker, id: 'taxi', kind: 'taxi' }))).toEqual([
+      'situation-1: roadUsers: has taxi of the kind taxi go over the east road, where one walks or cycles (SWR-CMS-090)',
+    ]);
+    // A truck would wait on the stripes.
+    const truck = { id: 'truck', kind: 'truck', from: 'north', to: 'south' };
+    expect(says(meets(truck, { walks: ['north'] }))).toEqual([
+      'situation-1: roadUsers: has truck wait where one goes over the north road (SWR-CMS-090)',
+    ]);
+    // Who drives straight on has not turned, so the paragraph on a cycle passage says something else.
+    const ahead = { id: 'bike', kind: 'bike', from: 'east', to: 'west', over: 'north' };
+    expect(says(meets(ahead, { cycles: ['north'] }, { ...you, to: 'north' }))).toEqual([
+      'situation-1: roadUsers: has you meet bike without a turn, and no provision says who is first (SWR-CMS-090)',
+    ]);
+    const ring = situationWith(
+      {
+        place: { kind: 'roundabout', turned: 0 },
+        roadUsers: [you, walker],
+        order: ['walker', 'you'],
+      },
+      ['walker'],
+    );
+    expect(says(ring)).toEqual([
+      'situation-1: roadUsers: has walker go over a road, but the place is a roundabout (SWR-CMS-090)',
+    ]);
+  });
+
   it('TC-CMS-050 takes a drive with its road out, its traffic and what the teacher cites', () => {
     const cited = Object.values(provisionOfRemark);
     const drive = (changes: object = {}, sources = cited): object =>

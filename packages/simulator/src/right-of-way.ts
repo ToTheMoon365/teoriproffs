@@ -9,6 +9,7 @@ import {
   quarters,
   roads,
   turnOf,
+  type OwnSign,
   type Place,
   type PrioritySign,
   type Road,
@@ -17,10 +18,19 @@ import {
   type Signs,
   type Turn,
 } from './scene.ts';
-import { meetingOf, sizes, speedsAlong, type Mover } from './traffic.ts';
+import { meetingOf, sizes, speedsAlong, type Meeting, type Mover } from './traffic.ts';
+import { walkerLooks, type WalkerLooks } from './walkers.ts';
 
-/** The rules by which one yields, the last one of them in a roundabout. */
-export const yieldRules = ['rightHand', 'leftTurn', 'giveWay', 'stop', 'roundabout'] as const;
+/** The rules by which one yields: in a crossing, in a roundabout, and to those who walk or cycle over a road. */
+export const yieldRules = [
+  'rightHand',
+  'leftTurn',
+  'giveWay',
+  'stop',
+  'roundabout',
+  'walker',
+  'cyclist',
+] as const;
 export type YieldRule = (typeof yieldRules)[number];
 
 /** Where each rule stands. */
@@ -30,6 +40,8 @@ export const provisionOf: Readonly<Record<YieldRule, CitedProvision>> = {
   giveWay: trafikforordningen('3 kap. 21 §'),
   stop: trafikforordningen('3 kap. 19 §'),
   roundabout: trafikforordningen('3 kap. 22 §'),
+  walker: trafikforordningen('3 kap. 61 §'),
+  cyclist: trafikforordningen('3 kap. 61 §'),
 };
 
 /** One road user has to let another one drive first. */
@@ -44,7 +56,15 @@ export interface Duty {
 /** Why someone has its place in the order: whom it yields to, or why it yields to nobody. */
 export type Reason =
   | { readonly kind: YieldRule; readonly to: string }
-  | { readonly kind: 'mainRoad' | 'inTheRing' | 'crossesNobody' | 'nobodyToTheRight' };
+  | {
+      readonly kind:
+        | 'mainRoad'
+        | 'inTheRing'
+        | 'crossesNobody'
+        | 'nobodyToTheRight'
+        | 'walksOver'
+        | 'cyclesOver';
+    };
 
 /** What the learner has to go by before the answer in a crossing. */
 export interface Clues {
@@ -52,6 +72,8 @@ export interface Clues {
   readonly turn: Turn;
   /** True when everyone drives straight on. */
   readonly allStraight: boolean;
+  /** True when somebody walks or cycles over a road. */
+  readonly over: boolean;
 }
 
 /** What the learner has to go by in a roundabout: the number of the road out, and whether they are in the ring. */
@@ -69,6 +91,8 @@ export interface Waiting extends Mover {
   readonly shows: { readonly turn: Turn; readonly from: number; readonly to: number };
   /** Where it has come through the place, in metres along its way. */
   readonly through: number;
+  /** What somebody who walks looks like. */
+  readonly looks?: WalkerLooks;
 }
 
 /** What a situation that asks who drives first is made of. */
@@ -95,6 +119,13 @@ export function everyRoadWaits(signs: Signs): boolean {
   });
 }
 
+/** How far ahead who drives meets somebody who goes over the road on which they leave the crossing, in metres. */
+const farther = 27;
+
+/** The stretch of somebody's way where they meet another one, both from where they wait. */
+export const meetingAt = (one: Waiting, other: Waiting): Meeting | undefined =>
+  other.user.over === undefined ? meetingOf(one, other) : meetingOf(one, other, one.at, farther);
+
 /** A situation that asks who drives first: everyone at the place, and what the rules say of them. */
 export class RightOfWay {
   /** The roundabout where they meet, or undefined in a crossing. */
@@ -113,13 +144,17 @@ export class RightOfWay {
     } else {
       const crossing = crossingOf(place);
       this.cross = crossing;
-      this.waiting = roadUsers.map((user) => atTheLine(crossing, user));
+      this.waiting = roadUsers.map((user, index) =>
+        user.over === undefined
+          ? atTheLine(crossing, user)
+          : atTheKerb(crossing, user, user.over, index),
+      );
     }
     this.duties = this.waiting.flatMap((one) =>
       this.waiting.flatMap((other): Duty[] => {
         const by = one === other ? undefined : this.ruleFor(one.user, other.user);
         // Nobody yields to someone whose way is another one than theirs.
-        return by === undefined || meetingOf(one, other) === undefined
+        return by === undefined || meetingAt(one, other) === undefined
           ? []
           : [{ who: one.id, to: other.id, by }];
       }),
@@ -135,19 +170,23 @@ export class RightOfWay {
 
   /**
    * The sign that someone has before it where it drives in, and that decides
-   * who drives first. Who is in the ring of a roundabout has left it behind.
+   * who drives first. Who is in the ring of a roundabout has left it behind,
+   * and who walks over a road has that of the crossing there.
    */
-  signFor({ from, inRing }: RoadUser): PrioritySign | undefined {
+  signFor({ from, inRing, over, kind }: RoadUser): OwnSign | undefined {
+    if (over !== undefined) return kind === 'walker' ? 'B3' : undefined;
     if (this.ring === undefined) return this.signOn(from);
     return inRing === true ? undefined : 'B1';
   }
 
   /** How far someone has come on its way when it is out of the way of whoever waits for it, in metres. */
   clears({ who, to }: Duty): number {
-    if (this.cross !== undefined) return wayStart + this.cross.line;
     const [one, other] = [who, to].map((id) => this.waiting.find((mover) => mover.id === id));
     if (one === undefined || other === undefined) return 0;
-    return meetingOf(one, other)?.otherTo ?? 0;
+    if (this.cross !== undefined && other.user.over === undefined) {
+      return wayStart + this.cross.line;
+    }
+    return meetingAt(one, other)?.otherTo ?? 0;
   }
 
   /**
@@ -198,10 +237,13 @@ export class RightOfWay {
       .filter(({ who }) => who === id)
       .sort((a, b) => order.indexOf(b.to) - order.indexOf(a.to));
     if (last !== undefined) return { kind: last.by, to: last.to };
-    const { from, inRing } = this.userOf(id);
+    const { from, inRing, over, kind } = this.userOf(id);
+    if (over !== undefined) return { kind: kind === 'walker' ? 'walksOver' : 'cyclesOver' };
     if (this.ring !== undefined) return { kind: inRing === true ? 'inTheRing' : 'crossesNobody' };
     if (this.signOn(from) === 'B4') return { kind: 'mainRoad' };
-    const beside = this.waiting.some(({ user }) => quarters(from, user.from) === 1);
+    const beside = this.waiting.some(
+      ({ user }) => user.over === undefined && quarters(from, user.from) === 1,
+    );
     return { kind: beside ? 'crossesNobody' : 'nobodyToTheRight' };
   }
 
@@ -212,6 +254,7 @@ export class RightOfWay {
       sign: this.signOn(you.from),
       turn: turnOf(you),
       allStraight: this.waiting.every(({ user }) => turnOf(user) === 'straight'),
+      over: this.waiting.some(({ user }) => user.over !== undefined),
     };
   }
 
@@ -235,6 +278,9 @@ export class RightOfWay {
 
   /** The rule by which one yields to the other where their ways cross, or undefined when one drives first. */
   private ruleFor(one: RoadUser, other: RoadUser): YieldRule | undefined {
+    // Whoever drives lets those pass who go over a road where one walks or cycles over it.
+    if (one.over !== undefined) return undefined;
+    if (other.over !== undefined) return other.kind === 'walker' ? 'walker' : 'cyclist';
     // Whoever drives into a roundabout yields to everyone who is in it.
     if (this.ring !== undefined) {
       return one.inRing !== true && other.inRing === true ? 'roundabout' : undefined;
@@ -269,6 +315,8 @@ export class RightOfWay {
 
 /** How fast one drives on from a line, in m/s: 18 km/h for a cyclist, and 31 for the others. */
 const topOf = ({ kind }: RoadUser): number => (kind === 'bike' ? 5 : 8.5);
+/** How fast one goes over a road, in m/s: on foot, and on a bicycle. */
+const topsOver = { walker: 1.45, bike: 3.4 };
 /** How far behind a crossing, or on in a ring, everyone has come when a drive that is played ends, in metres. */
 const goesOn = 16;
 const goesRound = 14;
@@ -294,6 +342,30 @@ function atTheLine(crossing: Crossing, user: RoadUser): Waiting {
     // Whoever turns shows it already at the line, in good time (trafikförordningen 3 kap. 65 §).
     shows: { turn: turnOf(user), from: 0, to: through },
     through: through + goesOn,
+  };
+}
+
+/** Someone at the kerb, ready to walk or to cycle over a road. The looks of those who walk change with the place. */
+function atTheKerb(crossing: Crossing, user: RoadUser, over: Road, index: number): Waiting {
+  const { id, kind, from, to } = user;
+  const size = sizes[kind];
+  const cycles = kind !== 'walker';
+  const { way, line, through } = crossing.wayOver({ from, to, over, cycles });
+  return {
+    id,
+    kind,
+    user,
+    size,
+    way,
+    allowed: speedsAlong(way, kind, cycles ? topsOver.bike : topsOver.walker),
+    line,
+    at: line - size.front,
+    speed: 0,
+    pull: 0,
+    gone: false,
+    shows: { turn: 'straight', from: 0, to: 0 },
+    through: through + size.rear,
+    ...(!cycles && { looks: walkerLooks[(crossing.turned + index) % walkerLooks.length]! }),
   };
 }
 

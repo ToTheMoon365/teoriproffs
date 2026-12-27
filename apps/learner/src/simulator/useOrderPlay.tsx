@@ -113,8 +113,7 @@ export function useOrderPlay(situation: StoredOrder | undefined, page: PlayPage)
     tone:
       said === 'mistake' ? 'wrong' : said === 'solved' && answer.right === true ? 'right' : 'plain',
     spoken: textsOf(said, answer, mistake, words, {
-      question: t('simulator.question'),
-      instruction: t('simulator.instruction'),
+      ...words.asks(),
       wrong: t('book.notQuite'),
       right: t('book.right'),
       order: t('simulator.rightOrder'),

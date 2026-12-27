@@ -30,6 +30,7 @@ import {
   type Point,
   type RoadIntroduction,
   type SideRoad,
+  type RoadUser,
   type Track,
 } from '@teoriproffs/simulator';
 
@@ -73,6 +74,34 @@ export const wholeOf = (place: AnyPlace): Part =>
   isLongRoad(place)
     ? partOnRoad(roadAt(place), 1000, 0)
     : { middle: [0, 0], reach: isRoundabout(place) ? reaches.roundabout : reaches.crossing };
+
+/**
+ * How far its middle goes towards a road that somebody walks or cycles over, in metres. To the right of it
+ * are the buttons. When nobody but the learner drives, it shows less, and one sees them better.
+ */
+const towards = { east: 7.5, west: 5, closer: 14.2 };
+
+/**
+ * What it shows while the learner says who is first: the whole of the place, so that those who go over
+ * a road at the side of it stand in the picture on a phone too (SWR-APP-485).
+ */
+export function partOfOrder({
+  place,
+  roadUsers = [],
+}: {
+  readonly place: AnyPlace;
+  readonly roadUsers?: readonly Pick<RoadUser, 'over' | 'from'>[];
+}): Part {
+  const [east, west] = (['east', 'west'] as const).map((road) =>
+    roadUsers.some(({ over }) => over === road) ? towards[road] : 0,
+  ) as [number, number];
+  const { reach } = wholeOf(place);
+  const alone = roadUsers.every(({ from, over }) => over !== undefined || from === learnersRoad);
+  return {
+    middle: [east - west, 0],
+    reach: alone && east + west > 0 ? towards.closer : reach,
+  };
+}
 
 /** How much of the picture the pedal and the arrows cover from below, while the learner drives. */
 export const underControls = 0.13;

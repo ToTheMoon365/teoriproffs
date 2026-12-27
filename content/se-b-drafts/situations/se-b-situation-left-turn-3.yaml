@@ -12,6 +12,7 @@ summary:
 place:
   signs: {}
   turned: 0
+  walks: [south, east, north]
 roadUsers:
   - { id: you, kind: car, from: south, to: west }
   - { id: bus, kind: bus, from: west, to: east }

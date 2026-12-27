@@ -89,11 +89,13 @@ describe('TC-APP-286 right-of-way rules (SWR-APP-361, SYS-181, SYS-237)', () => 
       sign: undefined,
       turn: 'straight',
       allStraight: true,
+      over: false,
     });
     expect(clues('a left turn, and a bus comes towards you')).toEqual({
       sign: undefined,
       turn: 'left',
       allStraight: false,
+      over: false,
     });
     expect(clues('give way, to the left into the main road').sign).toBe('B1');
     expect(clues('a stop sign, straight over the main road').sign).toBe('B2');
@@ -121,6 +123,8 @@ describe('TC-APP-286 right-of-way rules (SWR-APP-361, SYS-181, SYS-237)', () => 
       '3 kap. 21 §',
       '3 kap. 19 §',
       '3 kap. 22 §',
+      '3 kap. 61 §',
+      '3 kap. 61 §',
     ]);
   });
 });
