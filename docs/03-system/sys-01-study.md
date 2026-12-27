@@ -4,7 +4,7 @@ title: System Requirements - Study and Practice
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.21
+version: 1.22
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner

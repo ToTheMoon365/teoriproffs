@@ -3,7 +3,7 @@ id: DEC-LOG
 title: Decision Log
 type: register
 status: living document
-version: 0.76
+version: 0.77
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner

@@ -55,19 +55,21 @@ The page tells the world everything through the properties `StageProps` in `worl
 
 | Files | What they draw |
 |---|---|
-| `stage.ts`, `camera.ts`, `pace.ts` | The loop, the three views and the soft moves between them, and how sharp the picture is |
+| `stage.ts`, `camera.ts`, `pace.ts` | The loop, the three views and the flight between them, and how sharp the picture is |
+| `springs.ts`, `melt.ts` | How things move that have weight: the camera, the head and the body of a car on its springs. Where the scene jumps, one picture melts into the next |
 | `act.ts`, `order.ts`, `drive.ts`, `road-drive.ts`, `film.ts`, `road-film.ts` | What happens in a place, as the stage sees it: the order that the learner gives, the drive of the learner with its blue way, its marks and its sound, through a roundabout or along a road, or the film of an introduction with its clock |
 | `place.ts`, `ring.ts` | A crossing and a roundabout, each with its houses, its lamps and its green |
 | `long-road.ts`, `road-ground.ts`, `forest.ts`, `pieces.ts` | A long road: its signs, rails and posts, its asphalt with the paint, the forest beside it, and the pieces of 100 metres of which only those in the picture are drawn |
-| `land.ts`, `ground.ts`, `gardens.ts`, `town.ts`, `green.ts`, `signs.ts` | What they are made of: the asphalt with its paint, the kerbs and the land round it, the houses and lamps, the trees and hedges, the signs |
-| `vehicles.ts`, `people.ts`, `actors.ts`, `cockpit.ts` | The vehicles, the bodies of the people and the cyclist, who stands where, and the inside of the learner's car |
+| `land.ts`, `ground.ts`, `gardens.ts`, `town.ts`, `green.ts`, `leaves.ts`, `signs.ts` | What they are made of: the asphalt with its paint, the kerbs and the land round it, the houses and lamps, the trees and hedges with the picture of their leaves, the signs |
+| `vehicles.ts`, `people.ts`, `actors.ts`, `cockpit.ts`, `windscreen.ts` | The vehicles, the bodies of the people and the cyclist, who stands where, the inside of the learner's car with the hands on the wheel, and the drops and flakes on its windscreen |
 | `bones.ts`, `gait.ts`, `walkers.ts` | The bones that bend a body, how somebody walks, and those who walk in the scene |
 | `sky.ts`, `light.ts`, `lamps.ts`, `weather.ts` | The sky, the sun with its shadow, the lamps of the night, the rain, the snow and the fog |
 | `country/` | What only the country road has: its land with the fields, the forest and the side roads, the farm, the station and the village, the railways with their barriers and the train, the deer, and who is ahead outside the picture |
 | `lower-edge.ts`, `upper-edge.ts`, `rear-mirror.ts` | On a road: the speed beside its limit with the signs that warn, and who comes from behind outside the picture; who and what comes ahead, on the country road; and the mirror over the road from the seat |
 | `labels.ts`, `over.ts`, `marks.ts`, `band.ts` | The signs, numbers and names over the scene, and what lies on the road: the marks of a mistake and the way of the learner's car |
 | `sound.ts` | The horn and the relay of the turn signal, which are made and not recorded |
-| `solid.ts`, `models.ts`, `shared.ts` | The material that nearly everything shares, the models, and what every material reads |
+| `solid.ts`, `surfaces.ts` | The two materials that nearly everything is made of: what has a colour of its own, and what has a pattern or shows a picture |
+| `noise.ts`, `samples.ts`, `models.ts`, `shared.ts` | The noise that makes nothing quite even, one of everything so that its shaders are ready in time, the models, and what every material reads |
 
 The models are our own. The kit in `docs/06-ux/mockups/src/simulator/kit` describes each shape with distance functions and writes the files in `apps/learner/assets/simulator`.
 
@@ -106,7 +108,9 @@ A picture has to take at most 17 ms on the phone (SYS-195). This is what we have
 - **The shadow is drawn only when someone has moved**, and the mirror at half the pace.
 - **Each kind of place is built once.** From one situation to the next only the paint and the signs change, and the gardens turn. A new drive in the same place changes nothing but those who drive. A motorway and a country road are each one long road with a stretch for each situation, so nothing at all is built between two of them.
 - **Never one material for a `Mesh` and an `InstancedMesh`.** three then looks up its program in every picture. The same goes for the material of the shadow: use `customDepthMaterial`.
-- **Every view is drawn once before the scene shows** (`warm` in `stage.ts`), so that no picture waits for the graphics chip in the middle of a drive.
+- **The first picture comes first.** The scene shows as soon as the view that the learner sees is drawn. What one sees only from the two others is made in short turns after that, and each view is drawn once unseen, so that no picture waits for the graphics chip in the middle of a drive.
+- **Few materials.** Each one is a program that the phone has to translate before the first picture, and that takes most of the time until the scene stands there. The scene needs 22, and 14 of them for its first picture. Before you make a new material, see if `solid.ts` or `surfaces.ts` can draw it. The phone translates them while the place is built (`samples.ts`).
+- **A point asks only the lamps that reach it** (`lamps.ts`), and what stands behind something else is not lit at all. So the night costs little more than the day.
 - **The picture gets fewer points before it gets slow** (`pace.ts`). It is the last way out, because the PO wants sharp pictures.
 - **Texts are HTML over the picture**, so they are always sharp.
 
@@ -114,6 +118,7 @@ A picture has to take at most 17 ms on the phone (SYS-195). This is what we have
 
 - **It works without a network.** In a release the page is served from `file://`, so files are read as `world/files.ts` does it, and nothing comes from the internet.
 - **The engine decides.** The world never works out who drives first, where somebody is, or what the teacher says.
+- **Everything moves as smoothly as in a game**, as the PO wants it. The camera sets off gently, lands gently and keeps its speed when the learner chooses another view on the way. Every movement goes by the clock and is worked out exactly (`springs.ts`), so it is the same however unevenly the pictures come. Where the scene has to jump, the pictures melt into each other. A wrong order slows down before two almost touch, and never stops dead (SWR-APP-482).
 - **The approved look is the least.** A change that one can see is shown to the PO as pictures before and after, and the PO says yes before it is merged. The PO wants sharp pictures, a smooth flow and no lag, round and lifelike vehicles, people and trees, and clear signs for everyone.
 - **Models and textures are our own.** A downloaded or bought one needs the PO's yes and a licence in the [tools landscape](../../../../docs/decisions/tools-landscape.md). There are no real brands and no real people.
 - **Reduced motion gives still pictures** (`still`), and the labels never cover each other or the buttons (`bar`).

@@ -4,7 +4,7 @@ title: Software Requirements - Content System (CMS)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.23
+version: 1.24
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner

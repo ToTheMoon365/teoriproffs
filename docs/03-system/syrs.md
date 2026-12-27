@@ -3,7 +3,7 @@ id: SYRS-001
 title: System Requirements Specification
 type: specification
 status: approved
-version: 1.30
+version: 1.31
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner

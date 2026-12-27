@@ -4,7 +4,7 @@ title: Test Cases - Content System (CMS)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.20
+version: 1.21
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
