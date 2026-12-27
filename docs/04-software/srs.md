@@ -3,7 +3,7 @@ id: SRS-001
 title: Software Requirements Specification
 type: specification
 status: approved
-version: 1.46
+version: 1.47
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -26,7 +26,7 @@ Each file holds the requirements of one subsystem and has its own change log.
 
 | File | Subsystem | IDs | Requirements |
 |---|---|---|---|
-| [swr-app.md](swr-app.md) | Learner app (APP) | SWR-APP-001 to SWR-APP-473, without SWR-APP-388 | 472 |
+| [swr-app.md](swr-app.md) | Learner app (APP) | SWR-APP-001 to SWR-APP-476, without SWR-APP-388 | 475 |
 | [swr-api.md](swr-api.md) | Backend (API) | SWR-API-001 to SWR-API-110 | 110 |
 | [swr-ai.md](swr-ai.md) | AI services (AI) | SWR-AI-001 to SWR-AI-026 | 26 |
 | [swr-cms.md](swr-cms.md) | Content system (CMS) | SWR-CMS-001 to SWR-CMS-087 | 87 |
@@ -151,7 +151,7 @@ The methods are the same as in the SyRS, section 6. Every requirement gets at le
 
 ## 7. Summary
 
-744 software requirements, of which 18 are deprecated: SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195, SWR-APP-385, SWR-WEB-003, SWR-WEB-010, SWR-API-017 to SWR-API-019, SWR-API-021, SWR-API-023, SWR-API-027 to SWR-API-029, SWR-API-050 and SWR-API-051. Of the 726 in force, 597 are for the pilot, 111 for the public launch and 18 for later. 441 are must, 275 should and 10 could. Every system requirement in force from SYS-001 to SYS-179, SYS-202 and SYS-205 to SYS-235 has at least one software requirement.
+750 software requirements, of which 18 are deprecated: SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195, SWR-APP-385, SWR-WEB-003, SWR-WEB-010, SWR-API-017 to SWR-API-019, SWR-API-021, SWR-API-023, SWR-API-027 to SWR-API-029, SWR-API-050 and SWR-API-051. Of the 732 in force, 603 are for the pilot, 111 for the public launch and 18 for later. 443 are must, 279 should and 10 could. Every system requirement in force from SYS-001 to SYS-179, SYS-202 and SYS-205 to SYS-235 has at least one software requirement.
 
 ## Change log
 
@@ -204,3 +204,4 @@ The methods are the same as in the SyRS, section 6. Every requirement gets at le
 | 1.44 | 2026-12-27 | WP-191, D-222: SWR-APP-457 to SWR-APP-470 are new, for the introduction before the first try of an exercise. Section 5 allocates SYS-241, SYS-242 and SYS-282 to SYS-284. The document map and the summary count them. |
 | 1.45 | 2026-12-27 | D-223: SWR-APP-471 is new, for the films of the introductions as one soft take. The document map and the summary count it. |
 | 1.46 | 2026-12-27 | WP-192, D-222: SWR-APP-472 and SWR-APP-473 are new, for the introductions to the other exercises of the motorway and to the roundabout. The document map and the summary count them. |
+| 1.47 | 2026-12-27 | WP-193, D-224: SWR-APP-474 to SWR-APP-476 are new, for the road on the page of the simulator. The document map and the summary count them, and those of WP-192 too. |

@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.107
+version: 1.108
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -3704,7 +3704,7 @@ status: passed
 
 ### TC-APP-305 Page of the simulator
 
-Open the simulator of the test package before the first answer, with two situations solved and one missed, and with all of them solved. Tap Börja. Expected: the card says Börja här, then Öva igen with the missed situation, and then that every one is solved. Each place has its picture, its name and how many are solved, and one line names the two places to come. The round begins with the situation of the card, looking as its picture does. Every situation of car B has a picture that was made from the scene it has now, and no picture is left over.
+Open the simulator of the test package before the first answer, with two situations solved and one missed, and with all of them solved. Tap Börja. Expected: the card says Börja här, then Öva igen with the missed situation, and then that every one is solved. The card also names its exercise. Each place has its name and how many are solved, and one line names the two places to come. The round begins with the situation of the card, looking as its picture does. Every situation of car B has a picture that was made from the scene it has now, and no picture is left over.
 
 ```test
 id: TC-APP-305
@@ -4356,6 +4356,42 @@ level: unit
 status: passed
 ```
 
+### TC-APP-359 Exercises on the page of the simulator
+
+Open the page of the simulator with one of three situations solved in the first exercise, one of two missed in the second, and the only one solved in the third. Tap the first exercise. Expected: the places and their exercises stand in the package's order, and the exercise of the missed situation has the card. Each of the others has its name, its state, how many are solved and a dot for each of its situations: one for a solved one, one for a missed one and a ring for a new one. A round of the three situations of the first exercise begins.
+
+```test
+id: TC-APP-359
+title: Exercises on the page of the simulator
+verifies: SWR-APP-474
+level: component
+status: passed
+```
+
+### TC-APP-360 The learner's car on its road
+
+Lay a road through worlds to the left and to the right, and drive along it. Open the page of the simulator before the first answer, solve two situations, and come back to it. Open it again with reduced motion. Expected: the road only goes down, comes to each row and leaves it straight, and the car follows it without a jump, seen from the side that goes the way of the road. The car stands before the exercise of the next situation, first and after the answers, and a screen reader does not meet it. With reduced motion the page opens where the car is, and nothing moves.
+
+```test
+id: TC-APP-360
+title: The learner's car on its road
+verifies: SWR-APP-475
+level: component
+status: passed
+```
+
+### TC-APP-361 Introduction from the page of the simulator
+
+Open the page of the simulator when the learner has seen the introduction to a drive in a roundabout. Tap its button at that exercise, and go past the introduction. Expected: an exercise without an introduction has no button. The introduction plays from its first step, and then the first drive of the exercise begins.
+
+```test
+id: TC-APP-361
+title: Introduction from the page of the simulator
+verifies: SWR-APP-476
+level: component
+status: passed
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -4468,3 +4504,4 @@ status: passed
 | 1.105 | 2026-12-27 | WP-191, D-222: TC-APP-346 to TC-APP-356 are new, for the introduction before the first try of an exercise (SWR-APP-457 to SWR-APP-470) and for the lines between two scenes in the same place (SWR-APP-375). TC-APP-346 to TC-APP-355 pass, and TC-APP-356 is for a phone. |
 | 1.106 | 2026-12-27 | D-223: TC-APP-357 is new and passes, for the camera in the films of the introductions (SWR-APP-471). |
 | 1.107 | 2026-12-27 | WP-192, D-222: TC-APP-358 is new and passes, for what the introductions to the other exercises of the motorway and to the roundabout show (SWR-APP-472, SWR-APP-473). TC-APP-352 to TC-APP-354 and TC-APP-357 take the film of each introduction. TC-APP-346 has a drive off the motorway with an introduction of its own. |
+| 1.108 | 2026-12-27 | WP-193, D-224: TC-APP-359 to TC-APP-361 are new and pass, for the road on the page of the simulator (SWR-APP-474 to SWR-APP-476). In TC-APP-305 the card names its exercise, and a place has no picture of its own. |
