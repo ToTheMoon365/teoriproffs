@@ -2,7 +2,8 @@
 // and S44, D-218): each place from above with everyone at the line, in
 // daylight and dry weather, taken in the app's own 3D world. In a drive the
 // learner has come to the line of a roundabout or to where something happens on
-// a road, and the others drive. See apps/learner/src/simulator/README.md.
+// a road (moments.ts), and the others drive. See
+// apps/learner/src/simulator/README.md.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -12,6 +13,7 @@ import { parseArgs } from 'node:util';
 import pictureFrame from '../../apps/learner/src/simulator/pictureFrame.json' with { type: 'json' };
 import { driveIn, World, type Situation } from '../world/world.ts';
 
+import { pictured } from './moments.ts';
 import {
   fileOf,
   lists,
@@ -51,9 +53,14 @@ function run(world: World, expression: string): Promise<unknown> {
 }
 
 /** Cuts the part that the app shows out of a picture of the whole screen, and gives it as WebP. */
-async function cut(world: World, screen: string, { place }: Pictured): Promise<Buffer> {
+async function cut(
+  world: World,
+  screen: string,
+  { place }: Pictured,
+  back: number,
+): Promise<Buffer> {
   const { screen: phone, height } = pictureFrame;
-  const top = pictureFrame.top[place.kind ?? 'crossing'];
+  const top = pictureFrame.top[place.kind ?? 'crossing'] + back;
   const address = `data:image/png;base64,${readFileSync(screen).toString('base64')}`;
   const picture = await run(
     world,
@@ -93,11 +100,13 @@ async function take(situations: readonly Pictured[]): Promise<readonly string[]>
   const screen = path.join(folder, 'screen.png');
   let world: World | undefined;
   for (const situation of situations) {
+    const scene = asSituation(situation);
     if (world === undefined) {
       const port = Number(values.port);
-      world = await World.open(asSituation(situation), { port, scale, slow: 1, still: true });
-    } else await world.become(asSituation(situation));
-    if (situation.task !== 'order') await world.whereItHappens();
+      world = await World.open(scene, { port, scale, slow: 1, still: true });
+    } else await world.become(scene);
+    const { at, back } = scene.drive === undefined ? { back: 0 } : pictured(scene.drive);
+    if (at !== undefined) await world.drivesTo(at);
     // The names over the scene belong to the question, and a picture asks nothing.
     await run(
       world,
@@ -106,7 +115,7 @@ async function take(situations: readonly Pictured[]): Promise<readonly string[]>
     // The world draws a still picture twice, at the pace of the screen.
     await pause(400);
     await world.picture(screen);
-    writeFileSync(fileOf(situation.id), await cut(world, screen, situation));
+    writeFileSync(fileOf(situation.id), await cut(world, screen, situation, back));
     console.log(situation.id);
   }
   await world?.close();

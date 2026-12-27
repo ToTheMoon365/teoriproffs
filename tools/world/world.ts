@@ -5,9 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import {
-  Drive,
   RightOfWay,
-  RoadDrive,
   choicesIn,
   roadChoicesIn,
   seedOf,
@@ -154,22 +152,6 @@ const around = {
   sleeps: false,
 };
 
-/** When a drive by the rules has come to the line of its roundabout, in seconds. */
-function atTheLine(task: DriveTask, options: Pick<Driven, 'seed' | 'help'>): number {
-  const drive = new Drive(task, options);
-  drive.letDrive({});
-  while (drive.toLine > 1 && drive.ended === undefined) drive.step(1 / 60);
-  return drive.seconds;
-}
-
-/** When a drive by the rules has come to where the learner has to decide on a road, in seconds. */
-function happensOn(event: MotorwayEvent, options: Pick<Driven, 'seed' | 'help'>): number {
-  const drive = new RoadDrive(event, options);
-  drive.letDrive({});
-  while (!drive.decides && drive.ended === undefined) drive.step(1 / 60);
-  return drive.seconds;
-}
-
 /** What the world calls in the app. */
 const names = [
   'onReady',
@@ -277,13 +259,10 @@ export class World {
     await this.say({ chosen: right?.choice });
   }
 
-  /** Shows the learner's car where the situation begins: at the line of a roundabout, or where it happens on a road. */
-  async whereItHappens(): Promise<void> {
+  /** Shows so many seconds into the drive that is right by the rules. */
+  async drivesTo(at: number): Promise<void> {
     await this.toTheLine();
     await this.drivesRight();
-    const { task, seed, help } = this.driven;
-    const at =
-      'event' in task ? happensOn(task.event, { seed, help }) : atTheLine(task, { seed, help });
     await this.say({ again: { run: 1, at } });
   }
 

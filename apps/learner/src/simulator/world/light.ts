@@ -146,7 +146,7 @@ export class Daylight {
     this.air = foggy ? fog : [near, far * thick * farther];
     this.fog.color.copy(sky.haze).multiplyScalar(foggy ? 0.9 : haze);
     // Fog hides the sky as it hides what stands far away, or a tree in it would be lighter than the sky behind it.
-    dome.material.uniforms.melts!.value.set(melts, foggy ? 1 : 0);
+    (dome.material.uniforms.melts!.value as THREE.Vector2).set(melts, foggy ? 1 : 0);
   }
 
   /** Gives a sky the haze as three.js lays it over all else: over the finished colours on the screen, and over the light itself in the mirror. */

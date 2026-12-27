@@ -142,7 +142,8 @@ const events: Readonly<
   },
   onByLorry: (casting) => {
     const kmh = casting.between(lorry);
-    const ahead = casting.between([-6, 52]);
+    // It is beside the learner where the lane of the slip road begins.
+    const ahead = casting.between([-14, 2]);
     const about = casting.add({ lane: 'right', ahead, kmh, kind: 'truck' });
     casting.add({ lane: 'left', ahead: ahead - casting.between([60, 80]), kmh: 108 });
     casting.add({ lane: 'right', ahead: ahead - casting.between([150, 175]), kmh, wants: 98 });

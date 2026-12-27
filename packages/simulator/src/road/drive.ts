@@ -66,6 +66,11 @@ export class RoadDrive {
     return this.steps * step;
   }
 
+  /** Those whom the drive is about: the lorry to drive past, or who comes on the slip road. */
+  get about(): readonly RoadDriver[] {
+    return this.cast.about;
+  }
+
   /** What the teacher says now. */
   get line(): RoadLine {
     return this.teacher.line;

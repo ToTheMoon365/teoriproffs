@@ -1,9 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import { asksIn, motorwayEvents, offRoad, seedOnRoad, triedOnRoad } from '../src/index.ts';
+import {
+  asksIn,
+  motorwayEvents,
+  offRoad,
+  seedOnRoad,
+  triedOnRoad,
+  type MotorwayEvent,
+  type RoadDriver,
+} from '../src/index.ts';
 import { helpOf, timeout } from './drives.ts';
 import { must } from './must.ts';
 import { mine, remarksOnRoad, takeRoad, whoTouch } from './road-drives.ts';
+
+/** Whether somebody comes from behind in the left lane. */
+const isBehind = (you: RoadDriver, one: RoadDriver | undefined): boolean =>
+  must(one).lane.id === 'left' && must(one).s < you.s;
 
 describe('TC-APP-331 by the rules on the motorway (SWR-APP-444, SWR-APP-446)', { timeout }, () => {
   it.each(motorwayEvents)('gets no remark in any traffic: %s', (event) => {
@@ -34,6 +46,50 @@ describe('TC-APP-331 by the rules on the motorway (SWR-APP-444, SWR-APP-446)', {
       });
     }
     expect(nearest).toBeLessThan(0);
+  });
+
+  it.each<[MotorwayEvent, (you: RoadDriver, about: readonly RoadDriver[]) => boolean]>([
+    ['offByLorry', (you, [lorry]) => must(lorry).s > you.s && must(lorry).speed < 24.2],
+    ['offQueue', (_, queue) => queue.length > 1 && queue.every(({ speed }) => speed === 0)],
+    ['pass', (you, [lorry]) => must(lorry).s > you.s && must(lorry).speed < 24.2],
+    ['passTwo', (you, [one, two]) => must(one).s < you.s && must(two).s > you.s],
+    ['fastBehind', (you, [one]) => isBehind(you, one) && must(one).speed > you.speed + 5],
+    ['blindSpot', (you, [one]) => isBehind(you, one) && you.s - must(one).s < 8],
+    ['letIn', (you, [one]) => must(one).lane.id === 'on' && Math.abs(must(one).s - you.s) < 40],
+    ['letInFull', (you, [one]) => must(one).lane.id === 'on' && Math.abs(must(one).s - you.s) < 40],
+  ])('is as the list says where the learner has to decide: %s', (event, isTrue) => {
+    for (const seed of triedOnRoad(event)) {
+      let decided = false;
+      takeRoad(event, { seed }, (drive) => {
+        if (decided || !drive.decides) return;
+        decided = true;
+        expect([seed, isTrue(mine(drive), drive.about)]).toEqual([seed, true]);
+      });
+      expect(decided).toBe(true);
+    }
+  });
+
+  it('has a row of cars beside the learner on the way to the motorway', () => {
+    for (const seed of triedOnRoad('onInRow')) {
+      let near: number | undefined;
+      takeRoad('onInRow', { seed }, (drive) => {
+        if (!drive.decides) return;
+        const row = drive.others.filter(({ lane }) => lane.id === 'right');
+        near ??= row.filter(({ s }) => Math.abs(s - mine(drive).s) < 62).length;
+      });
+      expect(must(near)).toBeGreaterThan(1);
+    }
+  });
+
+  it('has the lorry beside the learner where the lane of the slip road begins', () => {
+    for (const seed of triedOnRoad('onByLorry')) {
+      let away: number | undefined;
+      takeRoad('onByLorry', { seed }, (drive) => {
+        const [you, lorry] = [mine(drive), must(drive.about[0])];
+        if (you.lane.id === 'on' && you.d > -4.4) away ??= lorry.s - you.s;
+      });
+      expect(Math.abs(must(away))).toBeLessThan(17);
+    }
   });
 
   it('ends where the teacher asked for', () => {
