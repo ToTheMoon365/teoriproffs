@@ -6,14 +6,19 @@ import { sizeOf, type RoadDriver } from '../driver.ts';
 import type { CountryEvent } from '../events.ts';
 import type { Road } from '../road.ts';
 
-/** What those drive who keep to the limit of the road, in km/h, and how far apart those are who come towards, in metres. */
+/**
+ * What those drive who keep to the limit of the road, in km/h, and how far
+ * apart those are who come towards, in metres. Between two who come seldom
+ * there is time to look round, to drive past somebody slow, and to go back.
+ */
 const steady: Between = [75, 79];
 const often: Between = [110, 230];
-const seldom: Between = [430, 640];
+const seldom: Between = [1040, 1180];
 /** Who follows somebody closely would drive faster if they could, so the distance does not grow. */
 const close = { wants: 110, keeps: 0.5 } as const;
 /** So far ahead there is always somebody who comes towards, in metres. */
 const farthest = 1350;
+const farthestSeldom = 2300;
 
 /** Who comes in each event, by those whom it is about, from where on others come towards, and what else comes. */
 interface Comes extends Partial<Omit<Cast, 'others'>> {
@@ -76,7 +81,7 @@ const events: Readonly<Record<CountryEvent, (casting: Casting) => Comes>> = {
       casting.add({ lane: 'towards', ahead, kmh: casting.between(steady) });
     }
     casting.add({ lane: 'towards', ahead: last, kmh: 77 });
-    return { about: [about], towards: last + casting.between([690, 900]), apart: seldom };
+    return { about: [about], towards: last + casting.between(seldom), apart: seldom };
   },
   cyclist: (casting) => {
     const about = casting.add({
@@ -93,7 +98,7 @@ const events: Readonly<Record<CountryEvent, (casting: Casting) => Comes>> = {
       last += casting.between([44, 60]);
       casting.add({ lane: 'towards', ahead: last, kmh: 77 });
     }
-    return { about: [about], towards: last + casting.between([520, 680]), apart: seldom };
+    return { about: [about], towards: last + casting.between(seldom), apart: seldom };
   },
   barriers: (casting) => {
     follows(casting, [-82, -66]);
@@ -150,7 +155,8 @@ function follows(casting: Casting, ahead: Between): RoadDriver {
 export function castOnCountryRoad(casting: Casting, road: Road, event: CountryEvent): Cast {
   const comes = events[event](casting);
   const { about = [], towards = casting.between([60, 160]), apart = often, ...more } = comes;
-  const end = Math.min(farthest, road.line.length - casting.start.s - 20);
+  const far = apart === seldom ? farthestSeldom : farthest;
+  const end = Math.min(far, road.line.length - casting.start.s - 20);
   for (let ahead = towards; ahead < end; ahead += casting.between(apart)) {
     const kind = casting.between([0, 1]) < 0.18 ? 'truck' : 'car';
     casting.add({ lane: 'towards', ahead, kmh: casting.between(steady), kind });

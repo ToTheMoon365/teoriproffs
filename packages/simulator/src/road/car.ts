@@ -16,12 +16,13 @@ import {
   type Change,
   type RoadDriver,
 } from './driver.ts';
+import type { Before } from './passing.ts';
 import { laneAt, wholeAt, type Lane, type LaneId, type Road } from './road.ts';
 
 export type Side = Exclude<Turn, 'straight'>;
 
 /** For how long the arrow shows before the car begins to come over, in seconds. */
-export const showsFor = 1.2;
+const showsFor = 1.2;
 /** So far over the car can still turn back. */
 const turnsBack = 0.35;
 /** An arrow with no lane on its side so far ahead, in metres, or with a whole line for so far, goes off by itself after so many seconds. */
@@ -34,7 +35,8 @@ const teachersBrake = 7;
 /**
  * A pedal on a phone is held or not, so where the car knows what lies ahead it
  * presses the brake as a foot would: so softly while there is time, in m/s²,
- * and as hard as it takes when there is not.
+ * and as hard as it takes when there is not. In the same way it gives only as
+ * much gas as fits on its way out past somebody.
  */
 const softly = 3.2;
 /** How fast a foot moves that presses just as much as it takes: on to the brake, and in every other way, in m/s³. */
@@ -70,6 +72,8 @@ export class RoadCar {
   mostBrake = Infinity;
   /** How hard one has to brake for what lies ahead, in m/s², when the car knows it. */
   needsBrake: number | undefined;
+  /** How fast the car can go on its way out past somebody and still be out before it comes up to them, in m/s. */
+  fastestOut = Infinity;
   /** Whether somebody stands on the brake although there is time. A thumb cannot do that, but the driver in the list can. */
   slams = false;
   /** Where the car was when the learner tapped the arrow that shows now, or that showed last. */
@@ -120,6 +124,14 @@ export class RoadCar {
     return this.looks?.side ?? this.driver.signal;
   }
 
+  /** What is left before the car can come over, and what it takes before it can go back. */
+  get before(): Before {
+    const { looks, looksFor, driver, shown } = this;
+    const isOn = driver.signal !== 'straight';
+    const out = isOn ? Math.max(0, showsFor - shown) : (looks?.left ?? looksFor) + showsFor;
+    return { out, back: looksFor + showsFor };
+  }
+
   /**
    * The learner taps an arrow. They look round first, and then it comes on. The
    * same arrow once more turns it off. A car that has only just begun to come
@@ -154,6 +166,7 @@ export class RoadCar {
   steersTo(lane: Lane): void {
     const { driver } = this;
     if (driver.lane === lane) return;
+    this.looks = undefined;
     comeOver(driver, lane);
     driver.signal = 'right';
   }
@@ -185,7 +198,7 @@ export class RoadCar {
     if (this.brake) return -this.takes();
     if (!this.gas) return rolls(speed);
     // At the limit the learner holds the speed.
-    const room = this.limit - speed;
+    const room = Math.min(this.limit, this.fastestOut) - speed;
     return room < -0.3 ? rolls(speed) : most * clamp(room / 1.2, 0, 1);
   }
 

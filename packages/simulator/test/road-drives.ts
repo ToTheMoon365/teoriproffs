@@ -31,6 +31,8 @@ export interface OnRoad {
 
 /** Nobody drives longer than so, in seconds. */
 const longest = 120;
+/** For how long the learner looks round before each arrow in their own drives in the app, in seconds (D-225). */
+export const looksRound = 2.6;
 
 /** Takes a drive to its end. `each` is called before every step, 60 times a second. */
 export function finish(
@@ -55,10 +57,15 @@ export function finish(
 /** Somebody drives by the rules, or from where one has to decide something in another manner. */
 export function takeRoad(
   event: RoadEvent,
-  { seed, help = 1, manner = {} }: { seed: number; help?: Help; manner?: RoadManner },
+  {
+    seed,
+    help = 1,
+    manner = {},
+    looksFor = 0,
+  }: { seed: number; help?: Help; manner?: RoadManner; looksFor?: number },
   look?: (drive: RoadDrive) => void,
 ): OnRoad {
-  const drive = new RoadDrive(event, { seed, help });
+  const drive = new RoadDrive(event, { seed, help, looksFor });
   drive.letDrive({});
   let decided = false;
   const decide = (): void => {

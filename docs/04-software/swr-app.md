@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.113
+version: 1.114
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 500 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 494 in force, 453 are for the pilot, 37 for the launch and 4 for later.
+This file has 502 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 496 in force, 455 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -8290,7 +8290,7 @@ rationale: The words say the task and not the answer. That a bend, a deer or a q
 
 ### SWR-APP-491 Word in time on a country road
 
-In a drive on a country road, the app shall tell the learner what is left to do before it has to be done: to keep a longer distance, to slow down for somebody, a bend, a village, a railway or an animal, to wait for who comes towards the car, for a train or for room behind the rails, or to drive on when it is free.
+In a drive on a country road, the app shall tell the learner what is left to do before it has to be done: to keep a longer distance, to slow down for somebody, a bend, a village, a railway or an animal, to wait for who comes towards the car, for a train or for room behind the rails, to go back to the right lane, or to drive on when it is free.
 
 ```req
 id: SWR-APP-491
@@ -8526,6 +8526,40 @@ verification: test
 rationale: A roe deer is a metre long, and that far away nobody sees on a phone what it is.
 ```
 
+### SWR-APP-505 Time to drive past somebody
+
+In a drive on a country road, the app shall say that the lane of those who come towards the car is free only while at least 5.5 seconds would be left between the learner's car and the next one who comes, after the look round before each arrow, the arrows, the way past and the way back to the right lane.
+
+```req
+id: SWR-APP-505
+title: Time to drive past somebody
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-185, SYS-265, SYS-268
+sources: D-212, D-226
+verification: test
+rationale: Whoever does what the teacher says must have time for it. It takes a learner up to 2.5 seconds to find the arrow and the gas, and whoever comes towards the car begins to brake when about 4 seconds are left. The learner looks round for 2.6 seconds before each arrow, which is long in the lane of the others.
+```
+
+### SWR-APP-506 Gas on the way out past somebody
+
+While the learner holds the gas and is on the way out past somebody slow on a country road, the app shall give the car only as much gas as lets it leave their lane 9 metres behind them.
+
+```req
+id: SWR-APP-506
+title: Gas on the way out past somebody
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-185, SYS-265
+sources: D-212, D-226
+verification: test
+rationale: A pedal on a phone is held or not, and most learners press it when they tap the arrow. While they look round and the arrow shows, the car would come so near that the teacher has to brake, although the learner does as the teacher says.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -8644,3 +8678,4 @@ rationale: A roe deer is a metre long, and that far away nobody sees on a phone 
 | 1.111 | 2026-12-27 | WP-193, D-224: SWR-APP-474 to SWR-APP-476 are new, for the road on the page of the simulator: its exercises with their states, the learner's car, and the introduction from there. SWR-APP-389 no longer has a picture of a place, SWR-APP-403 also says how far the learner has come in the exercise, and SWR-APP-391 has a picture of one of its situations. They are verified, because TC-APP-305, TC-APP-306 and TC-APP-359 to TC-APP-361 pass. The figures at the top of the file count every requirement again. |
 | 1.112 | 2026-12-27 | WP-190, D-226: SWR-APP-490 to SWR-APP-504 are new, for the drives on a country road. They are verified, because TC-APP-370 to TC-APP-381 pass. SWR-APP-477 to SWR-APP-489 are kept for the introductions. |
 | 1.113 | 2026-12-27 | WP-192, D-225: SWR-APP-477 to SWR-APP-481 are new, for the introductions to the crossings, the even picture of a drive, and the look before every turn signal. SWR-APP-452, SWR-APP-465, SWR-APP-469 and SWR-APP-472 change for that. WP-185, D-227: SWR-APP-483 to SWR-APP-486 are new, for the pedestrian crossings, for those who walk and cycle over a road, and for people who move as people do. They are verified, because TC-APP-342, TC-APP-352 to TC-APP-354, TC-APP-358, TC-APP-362 to TC-APP-368 and TC-APP-383 to TC-APP-388 pass. SWR-APP-487 to SWR-APP-489 are kept for the introductions. |
+| 1.114 | 2026-12-27 | WP-190: SWR-APP-505 and SWR-APP-506 are new, because the teacher said that the lane was free without the time for the look round, the arrows and the way back. SWR-APP-491 also has the word to go back. They are verified, because TC-APP-370 and TC-APP-377 pass. |

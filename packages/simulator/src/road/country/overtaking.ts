@@ -10,8 +10,13 @@ import type { RoadJudged } from '../remarks.ts';
 import type { RoadLine } from '../sayings.ts';
 import type { Around, Came } from '../teacher.ts';
 
-/** How much time has to be left before somebody who comes towards for the teacher to say that it is free, in seconds. */
-const freeWith = 4;
+/**
+ * How much time has to be left before somebody who comes towards for the
+ * teacher to say that it is free, in seconds. The learner needs some of it to
+ * hear it, to find the arrow and to press the gas, so what the teacher has said
+ * stays true for a while.
+ */
+const freeWith = { says: 7, stays: 5.5 };
 /** For so long one may stay behind somebody slow although it is free, in seconds, and so long a drive takes at most. */
 const stays = { long: 14, most: 50 };
 
@@ -35,7 +40,9 @@ export class OvertakingTeacher extends CountryTeacher {
   private get isBehind(): boolean {
     const { car, slow } = this;
     const { driver } = car;
-    if (this.isPast || hasLeft(slow) || driver.lane.id !== 'right') return false;
+    if (this.isPast || driver.lane.id !== 'right') return false;
+    // Nobody drives past somebody who is about to turn off.
+    if (hasLeft(slow) || slow.signal !== 'straight') return false;
     return gapTo(driver, slow) < driver.speed * 3.6 + 12;
   }
 
@@ -47,7 +54,8 @@ export class OvertakingTeacher extends CountryTeacher {
     const waits = isBeside && !car.gas && driver.speed < car.limit * 0.9;
     lasting.noGas = waits ? lasting.noGas + seconds : 0;
     const met = this.isBehind ? traffic.meetsNow() : undefined;
-    const isFree = this.isBehind && (met === undefined || met.spare > freeWith);
+    const least = freeWith[this.line.says === 'freeToPass' ? 'stays' : 'says'];
+    const isFree = this.isBehind && (met === undefined || met.spare > least);
     lasting.free = isFree ? lasting.free + seconds : 0;
     // Whoever is behind a tractor can wait until it turns off. A cyclist goes on.
     if (this.event === 'cyclist' && lasting.free > stays.long) {
@@ -62,9 +70,9 @@ export class OvertakingTeacher extends CountryTeacher {
   }
 
   protected isDone(): boolean {
-    const { car, slow, time } = this;
+    const { backAt, car, slow, time } = this;
     const { driver } = car;
-    if (this.isLongAgo(this.backAt, 2.2)) return true;
+    if (backAt !== undefined) return this.isLongAgo(backAt, 2.2);
     if (driver.lane.id !== 'right' || this.changes) return time > 75;
     const waited = hasLeft(slow) && driver.s > sideRoads.farm.at + 14;
     return waited || time > stays.most || driver.s > 1545;
@@ -84,7 +92,7 @@ export class OvertakingTeacher extends CountryTeacher {
       return { says: 'waitForMeeting', tone: 'tip', about: 'signal', who: car.waitsFor.id };
     }
     if (lasting.free > 0) {
-      return car.heads === 'straight' && lasting.free > ([5, 2.2, 0.6] as const)[help]
+      return car.heads === 'straight' && lasting.free > ([3.5, 2, 0.6] as const)[help]
         ? { says: 'freeToPass', tone: 'tip', about: 'signal' }
         : undefined;
     }
@@ -95,10 +103,9 @@ export class OvertakingTeacher extends CountryTeacher {
   }
 
   protected saw(): RoadJudged[] {
-    const { came } = this;
-    const waited = !this.isPast || hasLeft(this.slow);
+    const { backAt, came } = this;
     return [
-      this.good({ subject: 'passing', why: waited ? 'waited' : 'free' }),
+      this.good({ subject: 'passing', why: backAt === undefined ? 'waited' : 'free' }),
       this.good({ subject: 'distance', why: 'kept' }),
       ...(came === undefined
         ? []

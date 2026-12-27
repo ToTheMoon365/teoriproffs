@@ -17,7 +17,7 @@ import {
 } from '../src/index.ts';
 import { helpOf, timeout } from './drives.ts';
 import { must } from './must.ts';
-import { mine, remarksOnRoad, takeRoad, whoIsHit, whoTouch } from './road-drives.ts';
+import { looksRound, mine, remarksOnRoad, takeRoad, whoIsHit, whoTouch } from './road-drives.ts';
 
 const by = (drive: RoadDrive): RoadDriver => must(drive.about[0]);
 /** How many seconds behind who is ahead the learner drives. */
@@ -41,6 +41,25 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
       // Nobody has to sit through a long drive, although one waits for a train.
       expect(taken.drive.seconds).toBeGreaterThan(12);
       expect(taken.drive.seconds).toBeLessThan(40);
+    }
+  });
+
+  // The teacher is silent, as in a film, so nobody is told when it is free.
+  it.each([
+    ['the learner', { looksFor: looksRound }],
+    ['somebody in a film', { manner: { looks: 3 } }],
+  ])('drives past somebody when %s looks round before each arrow (D-225)', (_, looks) => {
+    for (const event of ['tractor', 'cyclist'] as const) {
+      for (const seed of triedOnRoad(event)) {
+        let hit: string | undefined;
+        const taken = takeRoad(event, { seed, help: 0, ...looks }, (drive) => {
+          hit ??= whoTouch(drive);
+        });
+        const [passing] = taken.remarks;
+        expect([event, seed, hit, remarksOnRoad(taken)]).toEqual([event, seed, undefined, []]);
+        expect([event, seed, passing?.why]).toEqual([event, seed, 'free']);
+        expect(taken.drive.seconds).toBeLessThan(45);
+      }
     }
   });
 

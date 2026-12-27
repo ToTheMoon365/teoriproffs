@@ -9,11 +9,12 @@ import {
   isInWay,
   needToBrake,
   noseOf,
+  tailOf,
   takesToComeOver,
   type RoadDriver,
 } from '../driver.ts';
 import type { CountryEvent } from '../events.ts';
-import { noseOfTowards } from '../passing.ts';
+import { leavesAt, noseOfTowards, takesToGoBack } from '../passing.ts';
 import type { RoadJudged, RoadRemark, RoadSubject } from '../remarks.ts';
 import { laneAt, wholeAt } from '../road.ts';
 import type { RoadLine } from '../sayings.ts';
@@ -21,8 +22,12 @@ import { RoadTeacher, type Around, type Braking, type Near } from '../teacher.ts
 
 /** How long one may stay in the left lane when the right one is free, before it is a tip and before it is a fault, in seconds. */
 const stays = { long: 4, tooLong: 8 };
-/** The teacher takes the car back to the right so many seconds, and metres, before it meets somebody there. */
-const back = { seconds: 2.6, metres: 10, brakes: 6 };
+/**
+ * The teacher takes the car back to the right so many seconds, and metres,
+ * before it meets somebody there, and tells the learner to go back when so many
+ * seconds are left after that.
+ */
+const back = { seconds: 2.6, metres: 10, brakes: 6, says: 6 };
 /** How hard one brakes before it is hard, in m/s², for how long, in seconds, and from which speed on, in m/s. */
 const hard = { pull: 4.2, long: 0.4, from: 4 };
 /** Everything that can be seen on a country road, in the order of the list at the end. */
@@ -146,18 +151,28 @@ export abstract class CountryTeacher extends RoadTeacher {
     this.says({ says: 'heldForMeeting', tone: 'stop', about: 'signal' }, who);
   }
 
-  /** How long the learner has been in the left lane with room in the right one (3 kap. 37 §). */
+  /** For how long it has been time to go back from the left lane to the right one (3 kap. 37 §). */
   protected get leftFor(): number {
     return this.long.left;
+  }
+
+  /** Whether the right lane is free when the learner has looked round, also while the car drives past somebody there. */
+  private isSoonFreeRight(): boolean {
+    const { car, traffic, road } = this;
+    const { driver, looksFor } = car;
+    const who = car.beside(laneAt(road, 'right', driver.s)!, traffic.others);
+    if (who === undefined) return this.isFreeRight();
+    return tailOf(driver) + (driver.speed - who.speed) * looksFor > noseOf(who) + 1.5;
   }
 
   private staysLeft(seconds: number): void {
     const { car, long } = this;
     const { lane } = car.driver;
     if (lane.id !== 'left' || this.changes) long.left = 0;
-    else if (this.isFreeRight() && car.heads !== 'right') long.left += seconds;
-    if (long.left > stays.long) this.note({ subject: 'lane', why: 'stayed' }, 'help');
-    if (long.left > stays.tooLong) this.note({ subject: 'lane', why: 'stayed' }, 'miss');
+    else if (this.isSoonFreeRight() && car.heads !== 'right') long.left += seconds;
+    const since = long.left - car.looksFor;
+    if (since > stays.long) this.note({ subject: 'lane', why: 'stayed' }, 'help');
+    if (since > stays.tooLong) this.note({ subject: 'lane', why: 'stayed' }, 'miss');
   }
 
   // -------------------------------------------------------------- how it keeps safe
@@ -197,7 +212,7 @@ export abstract class CountryTeacher extends RoadTeacher {
     const { change, speed } = driver;
     if (change?.to.id === 'right') {
       // It is on its way out of theirs.
-      const out = Math.max(0, 0.62 - change.part) * takesToComeOver(speed);
+      const out = Math.max(0, leavesAt - change.part) * takesToComeOver(speed);
       if (gap - (speed + who.speed) * out > 6) return undefined;
     }
     const both = speed ** 2 / 14 + speed * 0.1 + who.speed ** 2 / 11 + 8;
@@ -221,9 +236,20 @@ export abstract class CountryTeacher extends RoadTeacher {
   }
 
   protected override urges(): RoadLine | undefined {
-    return this.leftFor > ([3, 1.5, 0.3] as const)[this.help]
-      ? { says: 'backRight', tone: 'tip', about: 'signal' }
+    const isTime = this.isTimeToGoBack();
+    return this.leftFor > (isTime ? 0 : ([3, 1.5, 0.3] as const)[this.help])
+      ? { says: 'backRight', tone: isTime ? 'warn' : 'tip', about: 'signal' }
       : undefined;
+  }
+
+  /** Whether who comes towards is so near that the learner has to go back now, however little help they get. */
+  private isTimeToGoBack(): boolean {
+    const { car, traffic } = this;
+    const { driver } = car;
+    const who = traffic.nextTowards();
+    if (who === undefined) return false;
+    const meet = (noseOfTowards(who) - noseOf(driver)) / Math.max(driver.speed + who.speed, 1);
+    return meet < takesToGoBack(driver.speed, car.before) + back.says;
   }
 
   // ------------------------------------------------------------------ the end

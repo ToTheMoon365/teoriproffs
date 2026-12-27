@@ -19,10 +19,18 @@ import {
   signalToTurnOff,
   tailOf,
   tailSpeedOf,
+  takesToComeOver,
   toTurnOff,
   type RoadDriver,
 } from './driver.ts';
-import { hasPassed, meets, noseOfTowards, takesToPass, type Meets } from './passing.ts';
+import {
+  hasPassed,
+  meets,
+  noseOfTowards,
+  takesToPass,
+  type Before,
+  type Meets,
+} from './passing.ts';
 import { laneAt, type Lane, type Road } from './road.ts';
 
 /** How much somebody eases off for one who wants into the lane before them, in m/s². */
@@ -52,6 +60,8 @@ const headOn = { pull: 6.5, room: 7, sees: 5 };
 const spares = { least: 1, soon: 2.6 };
 /** Whom one drives past is so much slower than one may drive, in m/s, and so near, in metres. */
 const slow = { by: 2, near: 90 };
+/** So much of the way over it takes until the car is beside whom it drives past, and so much room a learner leaves before them until then, in metres. */
+const beside = { part: 0.6, room: 9 };
 
 /** So far ahead one looks for a stretch where one has to be slower, and so far it is between two places where one looks, in metres. */
 const looksFor = { ahead: 180, each: 4 };
@@ -126,6 +136,8 @@ export class RoadTraffic {
     );
     car.mostBrake = this.mostBrake();
     car.needsBrake = car.brake ? this.needsBrake(stops.learner) : undefined;
+    const goesOut = car.heads === 'left' || driver.lane.id === 'left';
+    car.fastestOut = car.gas && goesOut ? this.fastestOut() : Infinity;
     const outcome = car.step(seconds, others, {
       isClose: (lane) => this.isClose(lane)?.who,
       endangers: (lane) => this.endangers(lane),
@@ -233,13 +245,33 @@ export class RoadTraffic {
     return ahead.speed < limit - slow.by ? ahead : undefined;
   }
 
+  /**
+   * How fast the learner's car can go on its way out past somebody slow and
+   * still be out before it comes up to them, in m/s. A pedal on a phone is held
+   * or not, and whoever shows the arrow holds the gas too.
+   */
+  fastestOut({ out } = this.car.before, room = beside.room): number {
+    const { driver, limit } = this.car;
+    const { change, lane, speed } = driver;
+    const ahead = this.road.kind === 'countryRoad' ? this.toPass() : undefined;
+    if (ahead === undefined) return limit;
+    const comes = takesToComeOver(speed);
+    const left =
+      lane.id === 'right'
+        ? out + beside.part * comes
+        : Math.max(0, beside.part - (change?.part ?? 1)) * comes;
+    const gap = gapTo(driver, ahead);
+    if (left === 0 || gap < -1) return limit;
+    return Math.min(limit, ahead.speed + Math.max(0, gap - room) / left);
+  }
+
   /** How it goes to drive past now, with the next one who comes towards. It is undefined when nobody comes. */
-  meetsNow(): Meets | undefined {
+  meetsNow(before: Before = this.car.before): Meets | undefined {
     const { driver, limit } = this.car;
     const next = this.nextTowards();
     return next === undefined
       ? undefined
-      : meets(driver, next, takesToPass(driver, this.toPass(), limit));
+      : meets(driver, next, takesToPass(driver, this.toPass(), limit, before));
   }
 
   /** Who comes towards when the learner is about to come over to their lane, and whether it is enough to let them drive by first. */

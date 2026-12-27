@@ -3,7 +3,7 @@ id: SRS-001
 title: Software Requirements Specification
 type: specification
 status: approved
-version: 1.50
+version: 1.51
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -26,7 +26,7 @@ Each file holds the requirements of one subsystem and has its own change log.
 
 | File | Subsystem | IDs | Requirements |
 |---|---|---|---|
-| [swr-app.md](swr-app.md) | Learner app (APP) | SWR-APP-001 to SWR-APP-504, without SWR-APP-388 and SWR-APP-487 to SWR-APP-489 | 500 |
+| [swr-app.md](swr-app.md) | Learner app (APP) | SWR-APP-001 to SWR-APP-506, without SWR-APP-388 and SWR-APP-487 to SWR-APP-489 | 502 |
 | [swr-api.md](swr-api.md) | Backend (API) | SWR-API-001 to SWR-API-110 | 110 |
 | [swr-ai.md](swr-ai.md) | AI services (AI) | SWR-AI-001 to SWR-AI-026 | 26 |
 | [swr-cms.md](swr-cms.md) | Content system (CMS) | SWR-CMS-001 to SWR-CMS-090, without SWR-CMS-089 | 89 |
@@ -152,7 +152,7 @@ The methods are the same as in the SyRS, section 6. Every requirement gets at le
 
 ## 7. Summary
 
-777 software requirements, of which 18 are deprecated: SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195, SWR-APP-385, SWR-WEB-003, SWR-WEB-010, SWR-API-017 to SWR-API-019, SWR-API-021, SWR-API-023, SWR-API-027 to SWR-API-029, SWR-API-050 and SWR-API-051. Of the 759 in force, 630 are for the pilot, 111 for the public launch and 18 for later. 463 are must, 286 should and 10 could. Every system requirement in force from SYS-001 to SYS-179, SYS-202 and SYS-205 to SYS-235 has at least one software requirement.
+779 software requirements, of which 18 are deprecated: SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195, SWR-APP-385, SWR-WEB-003, SWR-WEB-010, SWR-API-017 to SWR-API-019, SWR-API-021, SWR-API-023, SWR-API-027 to SWR-API-029, SWR-API-050 and SWR-API-051. Of the 761 in force, 632 are for the pilot, 111 for the public launch and 18 for later. 464 are must, 287 should and 10 could. Every system requirement in force from SYS-001 to SYS-179, SYS-202 and SYS-205 to SYS-235 has at least one software requirement.
 
 ## Change log
 
@@ -209,3 +209,4 @@ The methods are the same as in the SyRS, section 6. Every requirement gets at le
 | 1.48 | 2026-12-27 | WP-193, D-224: SWR-APP-474 to SWR-APP-476 are new, for the road on the page of the simulator. The document map and the summary count them, and those of WP-192 too. |
 | 1.49 | 2026-12-27 | WP-190, D-226: SWR-APP-490 to SWR-APP-504 and SWR-CMS-088 are new, for the drives on a country road, and SWR-CMS-082 and SWR-CMS-087 name its situations. Section 5 allocates the new SYS-290. The document map and the summary count them. |
 | 1.50 | 2026-12-27 | WP-192, D-225: SWR-APP-477 to SWR-APP-481 are new, for the introductions to the crossings and the look before every turn signal. WP-185, D-227: SWR-APP-483 to SWR-APP-486 and SWR-CMS-090 are new, for those who walk and cycle over the road. Section 5 allocates the new SYS-285 and SYS-286. The document map and the summary count them. |
+| 1.51 | 2026-12-27 | WP-190: SWR-APP-505 and SWR-APP-506 are new, for the time and the gas that it takes to drive past somebody on a country road. The document map and the summary count them. |

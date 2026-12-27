@@ -1,18 +1,10 @@
 // Somebody who drives in the learner's place on a country road.
 import { rolls } from '../../rolling.ts';
 
-import { showsFor, type Side } from '../car.ts';
+import type { Side } from '../car.ts';
 import { sharpBend, village } from '../country-road.ts';
 import type { Deer } from '../deer.ts';
-import {
-  gapTo,
-  hasLeft,
-  needToBrake,
-  noseOf,
-  tailOf,
-  takesToComeOver,
-  type RoadDriver,
-} from '../driver.ts';
+import { gapTo, hasLeft, needToBrake, noseOf, tailOf, type RoadDriver } from '../driver.ts';
 import type { CountryEvent } from '../events.ts';
 import type { LevelCrossing } from '../level-crossing.ts';
 import { RoadStandIn, type RoadManner } from '../stand-in.ts';
@@ -93,15 +85,8 @@ export class CountryStandIn extends RoadStandIn {
 
   /** On its way out it drives only so fast that it is out before it comes up to who is ahead. */
   private toGetPast(): number {
-    const { driver, limit } = this.car;
-    const [slow] = this.about;
-    const gap = slow === undefined ? 0 : gapTo(driver, slow);
-    if (slow === undefined || !this.isOnItsWay || gap < -1) return limit;
-    const { change, lane } = driver;
-    const comes = takesToComeOver(driver.speed);
-    const out =
-      lane.id === 'right' ? showsFor + 0.6 * comes : Math.max(0, 0.6 - (change?.part ?? 1)) * comes;
-    return out === 0 ? limit : Math.min(limit, slow.speed + Math.max(0, gap - 3) / out);
+    const { traffic, car } = this;
+    return this.isOnItsWay ? traffic.fastestOut(this.before, 3) : car.limit;
   }
 
   /** The speed that one can have now to have another one at a place, with a soft brake, in m/s. */
@@ -205,11 +190,13 @@ export class CountryStandIn extends RoadStandIn {
     if (!this.passes || slow === undefined) return undefined;
     const past = tailOf(driver) - noseOf(slow);
     if (driver.lane.id === 'left') {
-      return past > Math.max(7, slow.speed * 1.05) && this.fits('right') ? 'right' : undefined;
+      // Whoever looks round first does it while the car drives past.
+      const then = past + Math.max(0, driver.speed - slow.speed) * this.looksFor;
+      return then > Math.max(7, slow.speed * 1.05) && this.fits('right') ? 'right' : undefined;
     }
     if (hasLeft(slow) || past > 0) return undefined;
     const gap = gapTo(driver, slow);
-    const met = traffic.meetsNow();
+    const met = traffic.meetsNow(this.before);
     if (does.blind === true) {
       // Who is that near drives by first, and then comes the next one.
       if (gap > 60 || (met !== undefined && met.beside < tooNear)) return undefined;
