@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.113
+version: 1.114
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 387 test cases: 93 unit, 172 component, 10 integration, 99 system, 6 review, 7 analysis.
+This file has 388 test cases: 93 unit, 173 component, 10 integration, 99 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -4718,6 +4718,18 @@ level: unit
 status: passed
 ```
 
+### TC-APP-420 In reality
+
+Open the page of a place with accident statistics, press the row "I verkligheten", close its sheet, open it again and press its button. Then open a place whose statistics have a source of their own and no kinds of accidents, and a place without statistics. Expected: the row and the title of the sheet say how many died, where and in which year. The sheet says each kind with how many of all who died it is about and what one practises against it, and nothing to practise where there is nothing. It names every source. Closed, the page of the place stands there again, and the button starts a round of the place. A place without statistics has no row.
+
+```test
+id: TC-APP-420
+title: In reality
+verifies: SWR-APP-530, SYS-291
+level: component
+status: passed
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -4836,3 +4848,4 @@ status: passed
 | 1.111 | 2026-12-27 | WP-192, D-225: TC-APP-362 to TC-APP-368 are new and pass, for the introductions to the crossings, the look before every turn signal and the even picture of a drive (SWR-APP-477 to SWR-APP-481). TC-APP-342, TC-APP-353, TC-APP-354 and TC-APP-358 change with their requirements. WP-185, D-227: TC-APP-383 to TC-APP-388 are new and pass, for the pedestrian crossings and those who walk and cycle (SWR-APP-483 to SWR-APP-486). |
 | 1.112 | 2026-12-27 | WP-190: TC-APP-370 and TC-APP-377 also take the look round before each arrow, and TC-APP-377 has learners who do only what the teacher says (SWR-APP-505, SWR-APP-506). |
 | 1.113 | 2026-12-27 | WP-190: TC-APP-305 also sees that every picture is a round world (D-224), because a merge had brought back the older ones that fill their frame. |
+| 1.114 | 2026-12-27 | WP-196, D-231: TC-APP-420 is new and passes, for the accident statistics on the page of a place (SWR-APP-530). TC-APP-389 to TC-APP-419 are kept for the introductions. |

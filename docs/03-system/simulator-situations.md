@@ -693,6 +693,56 @@ The learner drives everything that the app has here, with the same two pedals as
 |---|---|---|---|
 | 1 | A country road in Sweden as it is | You drive it from one end to the other | Drive |
 
+## What the accidents say
+
+The PO asked on 2026-12-27 to have these numbers here and in the app (D-231). They say which exercises matter most. The app shows them on the page of each place, from `content/se-b/package.yaml` (SWR-CMS-089). They are those of Trafikanalys, [Vägtrafikskador 2025](https://www.trafa.se/globalassets/statistik/vagtrafik/vagtrafikskador/2025/vagtrafikskador-2025.xlsx), table 2.3, and of the same table for the years before.
+
+People who died in road traffic in 2025, by place and by kind of accident:
+
+| Kind of accident | Crossings | Roundabouts | Roads with 80 km/h | Motorways |
+|---|---|---|---|---|
+| All | 32 | 1 | 44 | 9 |
+| Head-on, "möte" | 0 | 0 | 20 | 0 |
+| Single, "singel" | 2 | 1 | 13 | 2 |
+| Crossing, "korsväg" | 9 | 0 | 4 | 0 |
+| Turning, "avsväng" | 7 | 0 | 2 | 0 |
+| Rear-end, "upphinnande" | 0 | 0 | 1 | 3 |
+| Overtaking or change of lanes, "omkörning" | 0 | 0 | 0 | 0 |
+| With somebody who walks | 6 | 0 | 1 | 3 |
+| With somebody who cycles | 6 | 0 | 1 | 0 |
+| With a moped | 1 | 0 | 0 | 0 |
+| With an animal | 0 | 0 | 1 | 0 |
+| Between motor vehicles in another way | 0 | 0 | 1 | 0 |
+| Another kind | 1 | 0 | 0 | 1 |
+
+People who died on roads with 80 km/h, year by year:
+
+| Kind of accident | 2021 | 2022 | 2023 | 2024 | 2025 |
+|---|---|---|---|---|---|
+| All | 42 | 40 | 45 | 47 | 44 |
+| Head-on | 23 | 20 | 21 | 20 | 20 |
+| Single | 6 | 6 | 17 | 9 | 13 |
+| Crossing | 2 | 1 | 0 | 3 | 4 |
+| Turning | 3 | 2 | 1 | 2 | 2 |
+| Rear-end | 1 | 1 | 0 | 2 | 1 |
+| Overtaking or change of lanes | 2 | 1 | 0 | 0 | 0 |
+| With somebody who walks | 3 | 2 | 1 | 2 | 1 |
+| With somebody who cycles | 0 | 1 | 0 | 2 | 1 |
+| With a moped | 0 | 0 | 0 | 1 | 0 |
+| With an animal | 2 | 1 | 3 | 1 | 1 |
+| Between motor vehicles in another way | 0 | 0 | 2 | 1 | 1 |
+| Another kind | 0 | 5 | 0 | 4 | 0 |
+
+**The numbers do not say how a crash began.** Since 2003 the hardest crash decides the kind. Somebody who overtakes and meets another car dies in a head-on collision, not in one of overtaking. So the low numbers for overtaking do not mean that it is safe.
+
+Trafikverket says more in [Normalvärden och förbättringsåtgärder trafiksäkerhet](https://bransch.trafikverket.se/contentassets/6172806b6959485d895374173243047f/2026/normalvarden-och-forbattringsatgarder-trafiksakerhet.pdf) (2026):
+
+- A head-on collision while somebody overtakes or meets others is by far the most severe kind of accident (page 85).
+- In the country, the left turn off the larger road is the most dangerous one in a crossing (page 70). About four of five of its accidents are with somebody behind, and those with somebody who comes the other way are about twice as severe (page 73).
+- A roundabout is safer than an ordinary crossing (pages 74 to 76).
+
+What it means for the exercises of the country road: the learner takes distance, bends and the way through a village first, and overtaking, the left turn and the animals last (D-230).
+
 ## What the law does not decide
 
 Three things in this list have no rule that says who begins, so the app never says that one of them is right by the law:

@@ -223,6 +223,7 @@ function definition(): Input<'package'> {
     simulatorPlaces: shape.exercisesPerPlace.map((count, index) =>
       simulatorPlace(index + 1, count),
     ),
+    accidents,
     examFormat: {
       questions: 12,
       scored: 10,
@@ -617,6 +618,64 @@ function categoryAbout(category: number): Texts {
     so: `Calaamadaha tijaabada ee kooxda tijaabada ${c} waxay leeyihiin saddex-xagal jaale ah oo gees cas leh.`,
   };
 }
+
+/** Made-up statistics for two places: the first with its kinds of accidents, and the second with a source of its own (SWR-CMS-089). */
+const accidents = {
+  year: 2020,
+  source: {
+    name: 'Testmyndigheten',
+    work: 'Testskador 2020',
+    part: 'tabell 1',
+    address: 'https://example.org/test-accidents',
+    checkedOn: '2026-11-30',
+  },
+  places: [
+    {
+      place: 'test-place-1',
+      where: {
+        sv: 'på testplats 1',
+        en: 'at test place 1',
+        ar: 'في موقع الاختبار 1',
+        so: 'goobta tijaabada 1',
+      },
+      says: {
+        sv: 'Flest dog i en mötesolycka.',
+        en: 'Most died in a head-on collision.',
+        ar: 'مات معظمهم في تصادم وجهًا لوجه.',
+        so: 'Inta badan waxay ku dhinteen shil iska horimaad ah.',
+      },
+      killed: 20,
+      kinds: [
+        { kind: 'head-on', killed: 10, practise: [exerciseId(1, 1), exerciseId(1, 3)] },
+        { kind: 'single', killed: 5, practise: ['test-place-2'] },
+        { kind: 'wildlife', killed: 1 },
+      ],
+    },
+    {
+      place: 'test-place-2',
+      where: {
+        sv: 'på testplats 2',
+        en: 'at test place 2',
+        ar: 'في موقع الاختبار 2',
+        so: 'goobta tijaabada 2',
+      },
+      says: {
+        sv: 'Testplats 2 är säkrare än testplats 1.',
+        en: 'Test place 2 is safer than test place 1.',
+        ar: 'موقع الاختبار 2 أكثر أمانًا من موقع الاختبار 1.',
+        so: 'Goobta tijaabada 2 way ka ammaan badan tahay goobta tijaabada 1.',
+      },
+      source: {
+        name: 'Testverket',
+        work: 'Säkra testplatser',
+        part: 'sidan 7',
+        address: 'https://example.org/test-places',
+        checkedOn: '2026-11-30',
+      },
+      killed: 1,
+    },
+  ],
+} satisfies NonNullable<Input<'package'>['accidents']>;
 
 /** A place of the simulator with its exercises, or one that is still to come (SWR-CMS-076). */
 function simulatorPlace(

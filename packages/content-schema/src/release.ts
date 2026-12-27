@@ -33,9 +33,10 @@ import { formatSourceReference } from './sources.ts';
  * category (WP-154), format 7 the traffic situations (WP-102), format 8 the
  * places of the simulator with their exercises (WP-127), format 9 the
  * roundabouts and the drives (WP-103), format 10 the drives on a motorway
- * (WP-189), and format 11 the drives on a country road (WP-190).
+ * (WP-189), format 11 the drives on a country road (WP-190), and format 12
+ * the accident statistics (WP-196).
  */
-export const releaseFormat = 11;
+export const releaseFormat = 12;
 
 /** An item version in a release, with the time from which it is published (SWR-CMS-028). */
 export type Released<Item> = Item & { publishedAt: string };
@@ -376,11 +377,19 @@ function checkSimulatorPlaces(
   return definition.simulatorPlaces.flatMap((place, index) => {
     const exercises = place.exercises.filter(({ id }) => used.has(id));
     if (exercises.length === 0) return [];
+    const accidents = definition.accidents?.places.filter((one) => one.place === place.id) ?? [];
     const texts = [
       ['name', `the name of place ${place.id}`, place.name],
       ['about', `the description of place ${place.id}`, place.about],
       ...exercises.map(
         ({ id, name }) => [`exercises.${id}.name`, `the name of exercise ${id}`, name] as const,
+      ),
+      ...accidents.flatMap(
+        ({ where, says }) =>
+          [
+            ['accidents.where', `where somebody died at place ${place.id}`, where],
+            ['accidents.says', `what the statistics say of place ${place.id}`, says],
+          ] as const,
       ),
     ] as const;
     return texts.flatMap(([path, what, text]) =>

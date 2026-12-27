@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.114
+version: 1.115
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -8560,6 +8560,23 @@ verification: test
 rationale: A pedal on a phone is held or not, and most learners press it when they tap the arrow. While they look round and the arrow shows, the car would come so near that the teacher has to brake, although the learner does as the teacher says.
 ```
 
+### SWR-APP-530 In reality
+
+On the page of a place for which the package has accident statistics (SWR-CMS-089), the app shall show how many people died at such places in the year of the statistics. A press on it shall open a sheet with what the teacher says of them, each kind of accident with how many died in it and the names of the exercises and places in which one practises against it, the sources, and a button that starts a round of the place.
+
+```req
+id: SWR-APP-530
+title: In reality
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-291
+sources: D-231
+verification: test
+rationale: The number stands beside the exercises that are about it, and the button leads from the number to the practice. The bars show how one kind of accident compares with all who died, and the app has no pictures of accidents.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -8679,3 +8696,4 @@ rationale: A pedal on a phone is held or not, and most learners press it when th
 | 1.112 | 2026-12-27 | WP-190, D-226: SWR-APP-490 to SWR-APP-504 are new, for the drives on a country road. They are verified, because TC-APP-370 to TC-APP-381 pass. SWR-APP-477 to SWR-APP-489 are kept for the introductions. |
 | 1.113 | 2026-12-27 | WP-192, D-225: SWR-APP-477 to SWR-APP-481 are new, for the introductions to the crossings, the even picture of a drive, and the look before every turn signal. SWR-APP-452, SWR-APP-465, SWR-APP-469 and SWR-APP-472 change for that. WP-185, D-227: SWR-APP-483 to SWR-APP-486 are new, for the pedestrian crossings, for those who walk and cycle over a road, and for people who move as people do. They are verified, because TC-APP-342, TC-APP-352 to TC-APP-354, TC-APP-358, TC-APP-362 to TC-APP-368 and TC-APP-383 to TC-APP-388 pass. SWR-APP-487 to SWR-APP-489 are kept for the introductions. |
 | 1.114 | 2026-12-27 | WP-190: SWR-APP-505 and SWR-APP-506 are new, because the teacher said that the lane was free without the time for the look round, the arrows and the way back. SWR-APP-491 also has the word to go back. They are verified, because TC-APP-370 and TC-APP-377 pass. |
+| 1.115 | 2026-12-27 | WP-196, D-231: SWR-APP-530 is new, for what the accident statistics say on the page of a place. It is verified, because TC-APP-420 passes. SWR-APP-507 to SWR-APP-529 are kept for the introductions. |

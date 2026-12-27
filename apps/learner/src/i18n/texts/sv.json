@@ -1525,6 +1525,28 @@
       "start": "Öva {{place}}",
       "exerciseSpoken": "{{exercise}}, {{state}}, du har klarat {{solved}} av {{total}}"
     },
+    "inReality": {
+      "title": "I verkligheten",
+      "died": "{{killed}} dog {{where}} {{year}}",
+      "kindsTitle": "Vanligaste olyckorna",
+      "kindSpoken": "{{kind}}, {{killed}} av {{of}}",
+      "practiseSpoken": "Öva {{names}}",
+      "practise": "Öva",
+      "source": "Källa: {{name}}, {{work}}, {{part}}.",
+      "close": "Stäng",
+      "kinds": {
+        "single": "Singelolycka",
+        "overtaking": "Omkörning eller filbyte",
+        "rear-end": "Påkörning bakifrån",
+        "head-on": "Mötesolycka",
+        "turning": "Någon svängde",
+        "crossing": "Korsande trafik",
+        "moped": "Krock med moped",
+        "cyclist": "Krock med cykel",
+        "walker": "Krock med gående",
+        "wildlife": "Viltolycka"
+      }
+    },
     "states": {
       "solved": "klarad",
       "started": "på väg",

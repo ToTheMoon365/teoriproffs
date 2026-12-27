@@ -273,6 +273,63 @@ simulatorPlaces:
   - id: parking
     name:
       sv: Parkera och vända
+# How many died on the roads in one year, for the places of the simulator
+# (SWR-CMS-089, D-231). Every number stands in the table: whoever works the
+# statistics up may not name Trafikanalys as the source, so nothing here is a sum
+# or a share of ours. The new year comes in April. Compare each number again then.
+accidents:
+  year: 2025
+  source:
+    name: Trafikanalys
+    work: Vägtrafikskador 2025
+    part: tabell 2.3
+    address: https://www.trafa.se/globalassets/statistik/vagtrafik/vagtrafikskador/2025/vagtrafikskador-2025.xlsx
+    checkedOn: 2026-12-27
+  places:
+    - place: crossings
+      where:
+        sv: i korsningar
+      says:
+        sv: Flest dog när två fordons vägar korsades.
+      killed: 32
+      kinds:
+        - { kind: crossing, killed: 9, practise: [give-way, stop] }
+        - { kind: turning, killed: 7, practise: [left-turn, right-turn] }
+        - { kind: cyclist, killed: 6, practise: [walkers] }
+        - { kind: walker, killed: 6, practise: [walkers] }
+    - place: roundabouts
+      where:
+        sv: i en rondell
+      says:
+        sv: En rondell är säkrare än en vanlig korsning.
+      source:
+        name: Trafikverket
+        work: Normalvärden och förbättringsåtgärder trafiksäkerhet
+        part: sidorna 74–76
+        address: https://bransch.trafikverket.se/contentassets/6172806b6959485d895374173243047f/2026/normalvarden-och-forbattringsatgarder-trafiksakerhet.pdf
+        checkedOn: 2026-12-27
+      killed: 1
+    - place: country-road
+      where:
+        sv: på 80-vägar
+      says:
+        sv: Nästan hälften dog i en mötesolycka.
+      killed: 44
+      kinds:
+        - { kind: head-on, killed: 20, practise: [bend] }
+        - { kind: single, killed: 13, practise: [bend] }
+        - { kind: crossing, killed: 4, practise: [crossings] }
+        - { kind: turning, killed: 2 }
+    - place: motorway
+      where:
+        sv: på motorvägar
+      says:
+        sv: Flest dog till fots eller i påkörning bakifrån.
+      killed: 9
+      kinds:
+        - { kind: rear-end, killed: 3, practise: [joining, changing-lanes] }
+        - { kind: walker, killed: 3 }
+        - { kind: single, killed: 2 }
 examFormat:
   questions: 70
   scored: 65

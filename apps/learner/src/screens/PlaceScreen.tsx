@@ -1,9 +1,10 @@
 // S53 A place of the simulator, such as crossings (D-218, SWR-APP-391): what
-// one meets there, how many of its situations the learner has solved, and its
-// exercises as pictures, each with where the learner is with it. A picture
-// starts a round of its exercise, and the button one of the whole place, as in
-// a group of Vägmärken (S46). An exercise that comes with Hela vägen says so in
-// the free version (SWR-APP-262, SWR-APP-401).
+// one meets there, how many of its situations the learner has solved, how many
+// died at such places in one year (SWR-APP-530), and its exercises as pictures,
+// each with where the learner is with it. A picture starts a round of its
+// exercise, and the button one of the whole place, as in a group of Vägmärken
+// (S46). An exercise that comes with Hela vägen says so in the free version
+// (SWR-APP-262, SWR-APP-401).
 import type { Database, InstalledRelease } from '@teoriproffs/local-store';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -28,6 +29,7 @@ import { sentenceRows } from '../i18n/sentences';
 import { HeroCard } from '../practice/HeroCard';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { ExerciseTiles } from '../simulator/ExerciseTiles';
+import { InReality } from '../simulator/InReality';
 import { roundParams, type RoundScope } from '../simulator/roundScope';
 import { readSituationFacts, type PlaceGroup } from '../simulator/situationFacts';
 import { SituationPicture } from '../simulator/SituationPicture';
@@ -56,7 +58,8 @@ export function PlaceScreen() {
 
 /** What S53 reads from the device, again each time it comes into view. */
 function readPlace(db: Database, release: InstalledRelease, offer: Offer, id: string) {
-  return readSituationFacts(db, release, offer).places.find(({ place }) => place.id === id);
+  const { places } = readSituationFacts(db, release, offer);
+  return { places, group: places.find(({ place }) => place.id === id) };
 }
 
 function Place({ release, id }: { release: InstalledRelease; id: string }) {
@@ -67,10 +70,10 @@ function Place({ release, id }: { release: InstalledRelease; id: string }) {
   const offer = useOffer();
   const explainLock = useExplainLock();
   const fit = useFit();
-  const [group, setGroup] = useState(() => readPlace(db, release, offer, id));
+  const [{ places, group }, setFacts] = useState(() => readPlace(db, release, offer, id));
   useFocusEffect(
     useCallback(() => {
-      setGroup(readPlace(db, release, offer, id));
+      setFacts(readPlace(db, release, offer, id));
     }, [db, release, offer, id]),
   );
   const [scrolled, setScrolled] = useState(false);
@@ -81,6 +84,9 @@ function Place({ release, id }: { release: InstalledRelease; id: string }) {
 
   function practise(scope: RoundScope) {
     router.push({ pathname: '/simulator/practice', params: roundParams(scope) });
+  }
+  function practisePlace() {
+    practise({ kind: 'place', place: id });
   }
 
   return (
@@ -116,6 +122,12 @@ function Place({ release, id }: { release: InstalledRelease; id: string }) {
           </ContentText>
         )}
         <PlaceCard group={group} />
+        <InReality
+          statistics={release.definition.accidents}
+          place={place}
+          places={places}
+          onPractise={practisePlace}
+        />
         <ExerciseTiles
           exercises={exercises}
           onOpen={({ exercise }) => {
@@ -131,9 +143,7 @@ function Place({ release, id }: { release: InstalledRelease; id: string }) {
       </ScrollView>
       <BookFooter
         label={t('simulator.place.start', { place: inSentence(name) })}
-        onPress={() => {
-          practise({ kind: 'place', place: id });
-        }}
+        onPress={practisePlace}
         testID="place-start"
       />
     </View>
