@@ -1,8 +1,8 @@
 # The simulator in the app
 
-This folder holds the simulator: its page by place in traffic (S34), a place with its exercises (S53), a round of situations in which the learner says who drives first and then sees it happen (S36), and the end of the round (S44). This page says how it is put together, how to look at its 3D world on a computer, how to measure it, how to take the pictures of the situations, and what may not change without a word from the PO.
+This folder holds the simulator: its page by place in traffic (S34), a place with its exercises (S53), a round of situations (S36), and the end of the round (S44). In a situation the learner says who drives first and then sees it happen, or drives with a teacher beside. This page says how it is put together, how to look at its 3D world on a computer, how to measure it, how to take the pictures of the situations, and what may not change without a word from the PO.
 
-The approved pictures are [s34-places.jpg, s36-order.jpg and s36-calm.jpg](../../../../docs/06-ux/mockups/13-simulator/README.md), and [ADR-013](../../../../docs/decisions/adr/ADR-013-scene-engine-of-the-simulator.md) says why it is built this way.
+The approved pictures are [s34-places.jpg, s36-order.jpg, s36-drive.jpg and s36-calm.jpg](../../../../docs/06-ux/mockups/13-simulator/README.md), and [ADR-013](../../../../docs/decisions/adr/ADR-013-scene-engine-of-the-simulator.md) says why it is built this way.
 
 ## The pages and a round
 
@@ -25,11 +25,20 @@ The light and the weather belong to the learner and not to the situation (D-218)
 
 | Part | Where | What it does |
 |---|---|---|
-| The engine | [packages/simulator](../../../../packages/simulator/README.md) | Works out the crossing, who drives first by the rules, and how everyone drives. It draws nothing. |
-| The page | The files of this folder, from `SituationPlayer.tsx` | Asks, takes the learner's order, explains it, and has the sheets and the buttons. It is ordinary React Native. |
+| The engine | [packages/simulator](../../../../packages/simulator/README.md) | Works out the crossing or the roundabout, who drives first by the rules, how everyone drives, and what the teacher sees. It draws nothing. |
+| The page | The files of this folder, from `SituationPlayer.tsx` | Asks, takes what the learner does, explains it, and has the sheets and the buttons. It is ordinary React Native. |
 | The world | `world/`, from `World.tsx` | Draws the scene in 3D with three, in a web view of its own inside the app (a DOM component of Expo). |
 
-The page tells the world everything through the properties `StageProps` in `world/stage.ts`: the scene, the light, the weather, the view, the numbers, and whether everyone drives. The world calls back with six things: it is ready, somebody was tapped, everyone has driven and how fast the pictures came, how sharp the picture can be, the learner turned the head, and that it cannot draw or has lost the scene. Both work out the drive with the same engine, so the sheet never says anything else than the picture shows.
+A situation is of one of two kinds, and each has a hook that gives the page what it shows and the world what it draws (`Play` in `play.ts`):
+
+| Kind | Hook | The rest of it |
+|---|---|---|
+| "Vem kör först?" | `useOrderPlay.tsx` | `SituationSheet.tsx`, `RoadUserList.tsx`, `situationWords.ts` |
+| "Vad gör du?", the learner drives | `useDrivePlay.tsx` | `DriveControls.tsx` with the pedal and the arrows, `DrivePill.tsx` with the words of the teacher, `DriveSheet.tsx` with the result, `driveWords.ts`, and `ride.ts` |
+
+The page tells the world everything through the properties `StageProps` in `world/stage.ts`: the scene, the light, the weather, the view, the numbers, whether everyone drives, and in a drive what the learner does. The world calls back with seven things: it is ready, somebody was tapped, everyone has driven and how fast the pictures came, a drive has come to something new, how sharp the picture can be, the learner turned the head, and that it cannot draw or has lost the scene. Both work out what happens with the same engine, so the sheet never says anything else than the picture shows.
+
+**The drive of the learner goes on in the world**, because the engine is ten times as fast in the web view as on the page. `Ride` in `ride.ts` holds it: the page sends the pedal and the taps on the arrows, and gets back what the teacher says and how it ended. The list drives with the same `Ride`, with somebody in the learner's place (SWR-APP-436). When the scene is lost, `useRideHere.ts` lets it go on in the page, a few milliseconds at a time.
 
 **A phone can take the scene back**, by its graphics or by the whole process of the web view, as while the learner is in another app. `useScene.ts` follows it: the page shows the lines of the place, waits until the learner is back, and makes a new web view. So the world can begin in any phase, in the middle of an answer. A phone that soon loses it again gets the list (SWR-APP-381, SWR-APP-382).
 
@@ -40,22 +49,25 @@ The page tells the world everything through the properties `StageProps` in `worl
 | Files | What they draw |
 |---|---|
 | `stage.ts`, `camera.ts`, `pace.ts` | The loop, the three views and the soft moves between them, and how sharp the picture is |
-| `place.ts`, `ground.ts`, `town.ts`, `green.ts`, `signs.ts` | The crossing: the asphalt with its paint, the houses and lamps, the trees and hedges, the signs |
+| `act.ts`, `order.ts`, `drive.ts` | What happens in a place, as the stage sees it: the order that the learner gives, or the drive of the learner with its blue way, its marks and its sound |
+| `place.ts`, `ring.ts` | The two places, a crossing and a roundabout, each with its houses, its lamps and its green |
+| `land.ts`, `ground.ts`, `gardens.ts`, `town.ts`, `green.ts`, `signs.ts` | What they are made of: the asphalt with its paint, the kerbs and the land round it, the houses and lamps, the trees and hedges, the signs |
 | `vehicles.ts`, `people.ts`, `actors.ts`, `cockpit.ts` | The vehicles, the cyclist, who stands where, and the inside of the learner's car |
 | `sky.ts`, `light.ts`, `lamps.ts`, `weather.ts` | The sky, the sun with its shadow, the lamps of the night, the rain, the snow and the fog |
-| `labels.ts`, `marks.ts` | The signs, numbers and names over the scene, and the marks of a mistake |
+| `labels.ts`, `over.ts`, `marks.ts`, `band.ts` | The signs, numbers and names over the scene, and what lies on the road: the marks of a mistake and the way of the learner's car |
+| `sound.ts` | The horn and the relay of the turn signal, which are made and not recorded |
 | `solid.ts`, `models.ts`, `shared.ts` | The material that nearly everything shares, the models, and what every material reads |
 
 The models are our own. The kit in `docs/06-ux/mockups/src/simulator/kit` describes each shape with distance functions and writes the files in `apps/learner/assets/simulator`.
 
 ## Look at it and measure it
 
-Start the app's development server with `pnpm demo`. Then `pnpm world` opens the real `World.tsx` in a headless Chrome, with the nine situations of the test package. It runs on macOS, Windows and Linux. `CHROME=<path>` names another Chrome or Edge, and `--port` another port than 8081. Keep the pictures outside the repository.
+Start the app's development server with `pnpm demo`. Then `pnpm world` opens the real `World.tsx` in a headless Chrome, with the fifteen situations of the test package. It runs on macOS, Windows and Linux. `CHROME=<path>` names another Chrome or Edge, and `--port` another port than 8081. Keep the pictures outside the repository.
 
 | Command | Does |
 |---|---|
-| `pnpm world look ../before` | Saves six pictures of each situation in the folder `../before`: the three views, the mistake from above and from the seat, and the right order. They are the same each time, point by point. |
-| `pnpm world look ../before 3,8` | Only situations 3 and 8. |
+| `pnpm world look ../before` | Saves pictures of each situation in the folder `../before`. An order has six: the three views, the mistake from above and from the seat, and the right order. A drive has fourteen: the three views at its start and at the line, and four moments on its way. They are the same each time, point by point. |
+| `pnpm world look ../before 3,13` | Only situations 3 and 13. |
 | `pnpm world compare ../before ../after ../diff` | Says how many points differ between two such folders, and draws where. |
 | `pnpm world cost 1,8` | Measures each view, at rest and while everyone drives: pictures a second, the time of the processor and of the graphics chip, drawings and triangles. |
 | `pnpm world models` | Makes the models again from the kit. It needs no server. |
@@ -64,11 +76,11 @@ Start the app's development server with `pnpm demo`. Then `pnpm world` opens the
 
 **On a phone** a development build measures itself. Play a situation to its end, and then open Test och utveckling in the settings, signed in as the tester. Om bygget has the pictures in a second and their sharpness in the last drive, the time within which 95 % of them came, and how long the first scene took. Dela sends it as text (SWR-APP-380).
 
-The nine situations of the test package, which `pnpm world` draws: 1 day, 2 a cyclist, 3 rain with give-way signs, 4 dusk with a left turn, 5 a cyclist from the other side, 6 snow with a stop sign, 7 fog, 8 night with a stop sign, 9 a left turn.
+The situations of the test package, which `pnpm world` draws: 1 day, 2 a cyclist, 3 rain with give-way signs, 4 dusk with a left turn, 5 a cyclist from the other side, 6 snow with a stop sign, 7 fog, 8 night with a stop sign, 9 a left turn, and in a roundabout 10 a drive with nobody near, 11 a taxi from the left, 12 a truck that waits, 13 a drive with one who turns out, 14 a drive with a row of cars, 15 a drive in much traffic.
 
 ## The pictures of the situations
 
-S34, S53 and S44 show a place as a picture from above. The app has one for each situation of car B, in `apps/learner/assets/situations`, taken in the real `World.tsx` in daylight and dry weather with everyone at the line. `situationPictures.ts` lists them, and `pictureFrame.json` says which part of the screen a picture shows. A situation without a picture, as those of the test package, shows the lines of its roads, as they are drawn before a scene.
+S34, S53 and S44 show a place as a picture from above. The app has one for each situation of car B, in `apps/learner/assets/situations`, taken in the real `World.tsx` in daylight and dry weather with everyone at the line. In a drive the learner's car has come to the line, and the others drive. `situationPictures.ts` lists them, and `pictureFrame.json` says which part of the screen a picture shows. A situation without a picture, as those of the test package, shows the lines of its roads, as they are drawn before a scene.
 
 After a situation has changed or come, run `node tools/content/dev-release.ts` and then `pnpm world:pictures`, while the app's development server runs. It takes only the pictures that are missing or that show an older scene, and a test fails until it has. **After a change of the 3D world, run `pnpm world:pictures --all`**, because no test can see that a tree looks different. Look at the pictures before you commit them.
 
@@ -79,7 +91,7 @@ A picture has to take at most 17 ms on the phone (SYS-195). This is what we have
 - **Few drawings.** Everything of one material is one drawing. Each point knows its colour, how it shines and how much light reaches it, so a whole vehicle is one drawing and all fences are one. A scene takes about 40 drawings from above and 70 from the seat.
 - **Shapes of their own for the shadow and for far away.** What throws a shadow lies in a layer of its own (`shadowLayer`) and is simple. A vehicle some way off has a simpler model.
 - **The shadow is drawn only when someone has moved**, and the mirror at half the pace.
-- **The place is built once.** From one situation to the next only the paint and the signs change, and the gardens turn.
+- **Each kind of place is built once.** From one situation to the next only the paint and the signs change, and the gardens turn. A new drive in the same place changes nothing but those who drive.
 - **Never one material for a `Mesh` and an `InstancedMesh`.** three then looks up its program in every picture. The same goes for the material of the shadow: use `customDepthMaterial`.
 - **Every view is drawn once before the scene shows** (`warm` in `stage.ts`), so that no picture waits for the graphics chip in the middle of a drive.
 - **The picture gets fewer points before it gets slow** (`pace.ts`). It is the last way out, because the PO wants sharp pictures.
@@ -88,7 +100,7 @@ A picture has to take at most 17 ms on the phone (SYS-195). This is what we have
 ## What has to hold
 
 - **It works without a network.** In a release the page is served from `file://`, so files are read as `world/files.ts` does it, and nothing comes from the internet.
-- **The engine decides.** The world never works out who drives first or where somebody is.
+- **The engine decides.** The world never works out who drives first, where somebody is, or what the teacher says.
 - **The approved look is the least.** A change that one can see is shown to the PO as pictures before and after, and the PO says yes before it is merged. The PO wants sharp pictures, a smooth flow and no lag, round and lifelike vehicles, people and trees, and clear signs for everyone.
 - **Models and textures are our own.** A downloaded or bought one needs the PO's yes and a licence in the [tools landscape](../../../../docs/decisions/tools-landscape.md). There are no real brands and no real people.
 - **Reduced motion gives still pictures** (`still`), and the labels never cover each other or the buttons (`bar`).

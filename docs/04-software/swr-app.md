@@ -6885,7 +6885,7 @@ In a right-of-way situation in a roundabout, the app shall let a road user who i
 id: SWR-APP-405
 title: Right of way in a roundabout
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-181
@@ -6902,7 +6902,7 @@ Before the answer to a right-of-way situation in a roundabout, the app shall say
 id: SWR-APP-406
 title: Clue in a roundabout
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-181, SYS-193
@@ -6919,7 +6919,7 @@ When a drive opens, the app shall ask the learner to take the road out of its si
 id: SWR-APP-407
 title: Exit that the teacher asks for
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-263
@@ -6936,7 +6936,7 @@ Beside the words of the teacher, the app shall draw the roundabout with the way 
 id: SWR-APP-408
 title: Drawing of the way
 type: functional
-status: approved
+status: verified
 priority: should
 phase: pilot
 parents: SYS-263
@@ -6953,7 +6953,7 @@ In a drive, the app shall let the car pull away while the learner holds the butt
 id: SWR-APP-409
 title: Pedal of the car
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-262
@@ -6970,7 +6970,7 @@ When the learner taps an arrow in a drive, the app shall turn that turn signal o
 id: SWR-APP-410
 title: Turn signals by the learner
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-262
@@ -6987,7 +6987,7 @@ The app shall turn off the signal to the left when the car of a drive has come i
 id: SWR-APP-411
 title: Turn signals that go out
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-262
@@ -7004,7 +7004,7 @@ In a drive, the app shall lead the car out of the roundabout by the next road wh
 id: SWR-APP-412
 title: Way of the car
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-262
@@ -7021,7 +7021,7 @@ In a drive, the app shall show on the road the way that the car takes next.
 id: SWR-APP-413
 title: Way on the road
 type: functional
-status: approved
+status: implemented
 priority: should
 phase: pilot
 parents: SYS-262
@@ -7038,7 +7038,7 @@ When the car of a drive passes the road out that the teacher asked for, the app 
 id: SWR-APP-414
 title: Another lap
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-263
@@ -7055,7 +7055,7 @@ The app shall give a drive the kind of traffic of its situation: nobody whom the
 id: SWR-APP-415
 title: Kinds of traffic
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-257
@@ -7072,7 +7072,7 @@ In a drive, the app shall let every other driver yield to those who are in the r
 id: SWR-APP-416
 title: Others who yield
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-257
@@ -7089,7 +7089,7 @@ When the learner waits at the line of a roundabout, the app shall give room to d
 id: SWR-APP-417
 title: Room to drive in
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-258
@@ -7106,7 +7106,7 @@ When the learner drives a situation again, the app shall give it other traffic, 
 id: SWR-APP-418
 title: New traffic for each drive
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-259, SYS-187
@@ -7123,7 +7123,7 @@ The app shall let the time of a drive begin when the learner first holds the ped
 id: SWR-APP-419
 title: Start of a drive
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-273
@@ -7140,7 +7140,7 @@ In a drive, the app shall tell the learner what is left to do before the car com
 id: SWR-APP-420
 title: Word in time
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-268
@@ -7157,7 +7157,7 @@ In a drive, the app shall show the teacher's latest words at the top of the scen
 id: SWR-APP-421
 title: Words of the teacher
 type: functional
-status: approved
+status: verified
 priority: should
 phase: pilot
 parents: SYS-268, SYS-271
@@ -7174,7 +7174,7 @@ While the teacher speaks of the pedal or of an arrow, the app shall show a ring 
 id: SWR-APP-422
 title: Ring round a control
 type: functional
-status: approved
+status: verified
 priority: should
 phase: pilot
 parents: SYS-268
@@ -7191,7 +7191,7 @@ In a drive, the app shall note a breach of the duty to give way only when somebo
 id: SWR-APP-423
 title: Fault against the duty to give way
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-266
@@ -7208,7 +7208,7 @@ When another driver has to brake for the learner's car, the app shall say at onc
 id: SWR-APP-424
 title: Who had to brake
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-266, SYS-268
@@ -7225,7 +7225,7 @@ When the learner's car is about to touch somebody who cannot stop softly in time
 id: SWR-APP-425
 title: Brake of the teacher
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-185
@@ -7242,7 +7242,7 @@ When the learner's car stands still in a roundabout without a reason, the app sh
 id: SWR-APP-426
 title: Standing in the roundabout
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-267
@@ -7259,7 +7259,7 @@ When the learner's car stands still without a reason and somebody has to stand b
 id: SWR-APP-427
 title: Horn from behind
 type: functional
-status: approved
+status: verified
 priority: should
 phase: pilot
 parents: SYS-267
@@ -7276,7 +7276,7 @@ After a drive, the app shall show one sentence with its provision for each of th
 id: SWR-APP-428
 title: What the teacher saw
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-186
@@ -7293,7 +7293,7 @@ After a drive, the app shall say that it went well when the teacher had no remar
 id: SWR-APP-429
 title: Heading of a drive
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-184, SYS-186
@@ -7310,7 +7310,7 @@ The app shall take a drive without a fault as solved right.
 id: SWR-APP-430
 title: Right drive
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-278
@@ -7327,7 +7327,7 @@ When the learner taps a remark after a drive, the app shall play the seconds rou
 id: SWR-APP-431
 title: Moment again
 type: functional
-status: approved
+status: verified
 priority: should
 phase: pilot
 parents: SYS-270
@@ -7344,7 +7344,7 @@ The core shall give the first drive of a learner the most help of three steps, o
 id: SWR-APP-432
 title: Help by the last drives
 type: functional
-status: approved
+status: verified
 priority: should
 phase: pilot
 parents: SYS-269
@@ -7361,7 +7361,7 @@ In a drive, the app shall read each new line of the teacher aloud when the devic
 id: SWR-APP-433
 title: Voice of the teacher
 type: functional
-status: approved
+status: verified
 priority: should
 phase: pilot
 parents: SYS-271
@@ -7378,7 +7378,7 @@ A drive shall have a button that turns the voice of the teacher, the horns and t
 id: SWR-APP-434
 title: Sound of a drive off
 type: functional
-status: approved
+status: verified
 priority: should
 phase: pilot
 parents: SYS-271
@@ -7395,7 +7395,7 @@ When a screen reader is on, or when the device asks for reduced motion or cannot
 id: SWR-APP-435
 title: List of a drive
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-182, SYS-193, SYS-194
@@ -7412,7 +7412,7 @@ When the learner chooses from the list of a drive, the app shall let a driver wh
 id: SWR-APP-436
 title: Choice from the list of a drive
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-182, SYS-184
@@ -7429,7 +7429,7 @@ In a drive, the view from above shall go with the learner's car and keep the roa
 id: SWR-APP-437
 title: View that goes with the car
 type: functional
-status: approved
+status: implemented
 priority: must
 phase: pilot
 parents: SYS-236
@@ -7446,7 +7446,7 @@ On the way into a roundabout, the app shall turn the view from the driver's seat
 id: SWR-APP-438
 title: Look to the left at a roundabout
 type: functional
-status: approved
+status: implemented
 priority: should
 phase: pilot
 parents: SYS-255
@@ -7463,7 +7463,7 @@ In a roundabout, the app shall show the turn signal to the right of every vehicl
 id: SWR-APP-439
 title: Turn signals in a roundabout
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-181, SYS-257
@@ -7580,4 +7580,4 @@ rationale: Whoever waits at the line can then see who turns out before them (tra
 | 1.101 | 2026-12-26 | D-215: SWR-APP-381 to SWR-APP-384 are new, after the scene was taken from the app in the emulator, as a phone does that needs its memory. The app builds it again, says when a device cannot draw it, and shows no button that would change nothing. SWR-APP-385 says with which situation Simulator opens, as the app has done from the start. TC-APP-293, TC-APP-294, TC-APP-301 and TC-APP-302 pass, so they are verified (WP-102). |
 | 1.102 | 2026-12-26 | D-216, as the PO asked in chat after testing on the phone: SWR-APP-386 and SWR-APP-387 are new. Whoever turns shows it from the question on, with the turn signals or the arm. SWR-APP-386 is verified, because TC-APP-303 passes, and SWR-APP-387 is implemented and waits for TC-APP-296 on a phone (WP-102). |
 | 1.103 | 2026-12-26 | WP-127, D-218: SWR-APP-389 to SWR-APP-404 are new, for the simulator by place and exercise: its page and the page of a place, what the learner has solved, the rounds and the choice of their situations, the variants, the answers on the device, the end of a round, the light and the weather that stay, the free version and the door on Home. SWR-APP-385 is deprecated, SWR-APP-350 no longer takes the light and the weather from the content, and SWR-APP-339 gives a tester's learner solved situations too. D-219: SWR-APP-059 has a list of the texts that wait for their translation. SWR-APP-096 names the free traffic situations. The new ones are verified, because TC-APP-305 to TC-APP-315 pass. SWR-APP-388 is kept for the 3D world (WP-178). |
-| 1.104 | 2026-12-26 | WP-103, D-212, D-213, D-218: SWR-APP-405 to SWR-APP-439 are new, for the roundabouts: the right-of-way questions in them, and the drives, in which the learner has a pedal and two arrows and a teacher sits beside. They have the kinds of traffic, the room to drive in, what the teacher says, sees and does, the result with the moment again, the help that fades, the sound and the list. SWR-APP-376 and SWR-APP-400 also hold for a drive, and SWR-APP-398 also stores the remarks of the teacher when a drive ends. |
+| 1.104 | 2026-12-26 | WP-103, D-212, D-213, D-218: SWR-APP-405 to SWR-APP-439 are new, for the roundabouts: the right-of-way questions in them, and the drives, in which the learner has a pedal and two arrows and a teacher sits beside. They have the kinds of traffic, the room to drive in, what the teacher says, sees and does, the result with the moment again, the help that fades, the sound and the list. SWR-APP-376 and SWR-APP-400 also hold for a drive, and SWR-APP-398 also stores the remarks of the teacher when a drive ends. They are built: SWR-APP-405 to SWR-APP-412, SWR-APP-414 to SWR-APP-436 and SWR-APP-439 are verified, because TC-APP-316 to TC-APP-329 pass, and SWR-APP-413, SWR-APP-437 and SWR-APP-438 are implemented and wait for TC-APP-330 on a phone. |

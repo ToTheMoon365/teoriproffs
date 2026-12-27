@@ -19,7 +19,7 @@ The traffic simulator, the groundbreaking function of Teoriproffs (D-144). The l
 
 ## The learner drives with a teacher
 
-The PO tried the playable page on 2026-12-26 and wanted the app to be a teacher in the seat beside (D-212). It asks the learner to take any exit, and sees the lane, the change of lanes, the turn signals, the gaps and who has to brake. It says something in time, and says less as it goes well. The chart shows a roundabout, and every other place in [the rules of the simulator](../../simulator-rules.md) works the same way. It can be tried in [the playable page](../../../06-ux/mockups/README.md#sources).
+The PO tried the playable page on 2026-12-26 and wanted the app to be a teacher in the seat beside (D-212). It asks the learner to take any exit, and sees the lane, the change of lanes, the turn signals, the gaps and who has to brake. It says something in time, and says less as it goes well. The app has it in the roundabouts with one lane (WP-103), and the chart says what is not built yet. Every other place in [the rules of the simulator](../../simulator-rules.md) works the same way. It can be tried in [the playable page](../../../06-ux/mockups/README.md#sources).
 
 [![How the learner drives with a teacher](teacher.drawio.svg)](teacher.drawio.svg)
 

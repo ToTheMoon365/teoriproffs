@@ -331,7 +331,7 @@ id: TC-CMS-049
 title: Situation in a roundabout
 verifies: SWR-CMS-082, SWR-CMS-083
 level: unit
-status: approved
+status: passed
 ```
 
 ### TC-CMS-050 Drive
@@ -343,7 +343,7 @@ id: TC-CMS-050
 title: Drive
 verifies: SWR-CMS-084, SWR-CMS-086
 level: unit
-status: approved
+status: passed
 ```
 
 ### TC-CMS-051 Somebody who comes first
@@ -355,7 +355,7 @@ id: TC-CMS-051
 title: Somebody who comes first
 verifies: SWR-CMS-085, SYS-188
 level: unit
-status: approved
+status: passed
 ```
 
 ## 4. Languages and translations
@@ -666,4 +666,4 @@ status: approved
 | 1.15 | 2026-12-26 | WP-102: TC-CMS-040 to TC-CMS-044 check a traffic situation, its order by the rules, its provisions, its playback and its place in a release. |
 | 1.16 | 2026-12-26 | WP-102: TC-CMS-040 to TC-CMS-044 pass in the Vitest tests of packages/content-schema, packages/test-package and tools/content. TC-CMS-043 also has a playback in which two touch, and a mistake that shows nothing. |
 | 1.17 | 2026-12-26 | WP-127, D-218: TC-CMS-045 to TC-CMS-048 check the places of the simulator with their exercises, an all-way stop, the variants of a situation and the languages of the places. TC-CMS-040 also leaves out the exercise and the number of a situation. They pass in the Vitest tests of packages/content-schema, packages/test-package and tools/content. |
-| 1.18 | 2026-12-26 | WP-103, D-212: TC-CMS-049 to TC-CMS-051 are new, for the place of a situation, the road users in a roundabout and the drives (SWR-CMS-082 to SWR-CMS-086). |
+| 1.18 | 2026-12-26 | WP-103, D-212: TC-CMS-049 to TC-CMS-051 are new, for the place of a situation, the road users in a roundabout and the drives (SWR-CMS-082 to SWR-CMS-086). They pass. |

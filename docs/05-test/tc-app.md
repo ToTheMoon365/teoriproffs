@@ -3843,7 +3843,7 @@ id: TC-APP-316
 title: Right of way in a roundabout
 verifies: SWR-APP-405, SWR-APP-439
 level: unit
-status: approved
+status: passed
 ```
 
 ### TC-APP-317 Question in a roundabout
@@ -3855,7 +3855,7 @@ id: TC-APP-317
 title: Question in a roundabout
 verifies: SWR-APP-405, SWR-APP-406
 level: component
-status: approved
+status: passed
 ```
 
 ### TC-APP-318 Drive by the book
@@ -3867,7 +3867,7 @@ id: TC-APP-318
 title: Drive by the book
 verifies: SWR-APP-407, SWR-APP-412, SWR-APP-415, SWR-APP-417, SYS-257, SYS-258, SYS-263
 level: unit
-status: approved
+status: passed
 ```
 
 ### TC-APP-319 Mistakes that the teacher sees
@@ -3879,7 +3879,7 @@ id: TC-APP-319
 title: Mistakes that the teacher sees
 verifies: SWR-APP-414, SWR-APP-420, SWR-APP-423, SWR-APP-425, SWR-APP-426, SWR-APP-427, SWR-APP-430, SYS-185, SYS-266, SYS-267, SYS-268
 level: unit
-status: approved
+status: passed
 ```
 
 ### TC-APP-320 The learner's car
@@ -3891,7 +3891,7 @@ id: TC-APP-320
 title: The learner's car
 verifies: SWR-APP-409, SWR-APP-410, SWR-APP-411, SWR-APP-412, SYS-262
 level: unit
-status: approved
+status: passed
 ```
 
 ### TC-APP-321 Others in the roundabout
@@ -3903,7 +3903,7 @@ id: TC-APP-321
 title: Others in the roundabout
 verifies: SWR-APP-416, SWR-APP-439, SYS-185
 level: unit
-status: approved
+status: passed
 ```
 
 ### TC-APP-322 Same drive at every pace
@@ -3915,7 +3915,7 @@ id: TC-APP-322
 title: Same drive at every pace
 verifies: SWR-APP-357, SYS-272
 level: unit
-status: approved
+status: passed
 ```
 
 ### TC-APP-323 Help that fades
@@ -3927,7 +3927,7 @@ id: TC-APP-323
 title: Help that fades
 verifies: SWR-APP-432, SYS-269
 level: unit
-status: approved
+status: passed
 ```
 
 ### TC-APP-324 Drive in the app
@@ -3939,7 +3939,7 @@ id: TC-APP-324
 title: Drive in the app
 verifies: SWR-APP-407, SWR-APP-408, SWR-APP-409, SWR-APP-410, SWR-APP-419, SWR-APP-421, SWR-APP-422, SWR-APP-424, SYS-273
 level: component
-status: approved
+status: passed
 ```
 
 ### TC-APP-325 Result of a drive
@@ -3951,7 +3951,7 @@ id: TC-APP-325
 title: Result of a drive
 verifies: SWR-APP-398, SWR-APP-428, SWR-APP-429, SWR-APP-430, SYS-186
 level: component
-status: approved
+status: passed
 ```
 
 ### TC-APP-326 Moment again
@@ -3963,7 +3963,7 @@ id: TC-APP-326
 title: Moment again
 verifies: SWR-APP-431, SYS-270
 level: component
-status: approved
+status: passed
 ```
 
 ### TC-APP-327 Sound of a drive
@@ -3975,7 +3975,7 @@ id: TC-APP-327
 title: Sound of a drive
 verifies: SWR-APP-433, SWR-APP-434, SYS-271
 level: component
-status: approved
+status: passed
 ```
 
 ### TC-APP-328 List of a drive
@@ -3987,7 +3987,7 @@ id: TC-APP-328
 title: List of a drive
 verifies: SWR-APP-435, SWR-APP-436, SYS-182, SYS-193, SYS-194
 level: component
-status: approved
+status: passed
 ```
 
 ### TC-APP-329 New traffic for each drive
@@ -3999,7 +3999,7 @@ id: TC-APP-329
 title: New traffic for each drive
 verifies: SWR-APP-418, SYS-259
 level: component
-status: approved
+status: passed
 ```
 
 ### TC-APP-330 Drive on a phone
@@ -4120,4 +4120,4 @@ status: approved
 | 1.99 | 2026-12-26 | WP-102: TC-APP-301 is new, for a scene that the phone takes back (SWR-APP-381 to SWR-APP-383), and TC-APP-302 for the situation that comes next (SWR-APP-385). TC-APP-293 and TC-APP-294 also look at the buttons, and TC-APP-294 at a web view that never answers. TC-APP-296 leaves the app for other apps and comes back. The same was done in the emulator, by taking the graphics from the web view and by ending its process. |
 | 1.100 | 2026-12-26 | WP-102, D-216: TC-APP-303 is new, for the turn signals at the line and in the drive (SWR-APP-386), and passes. TC-APP-296 also looks at a car and a cyclist who turn (SWR-APP-387). The same was looked at in the emulator from all three views, with the ninth situation of the test package. |
 | 1.101 | 2026-12-26 | WP-127, D-218: TC-APP-305 to TC-APP-315 are new, for the simulator by place and exercise, and pass (SWR-APP-389 to SWR-APP-404). TC-APP-302 is no longer run, because SWR-APP-385 is deprecated. TC-APP-287 also has a truck that turns in front of a car, and TC-APP-298 opens the page of the simulator. D-219: TC-APP-045 also has the list of the texts that wait for their translation. TC-APP-304 is kept for the 3D world (WP-178). |
-| 1.102 | 2026-12-26 | WP-103, D-212, D-213: TC-APP-316 to TC-APP-330 are new, for the right-of-way questions in a roundabout and the drives with a teacher (SWR-APP-405 to SWR-APP-439). |
+| 1.102 | 2026-12-26 | WP-103, D-212, D-213: TC-APP-316 to TC-APP-330 are new, for the right-of-way questions in a roundabout and the drives with a teacher (SWR-APP-405 to SWR-APP-439). TC-APP-316 to TC-APP-329 pass, and TC-APP-330 is for a phone. |

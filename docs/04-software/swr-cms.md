@@ -741,7 +741,7 @@ The content schema shall store with each traffic situation whether its place is 
 id: SWR-CMS-082
 title: Place of a situation
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-180, SYS-277
@@ -758,7 +758,7 @@ The content schema shall store with each road user of a right-of-way situation i
 id: SWR-CMS-083
 title: Road user in a roundabout
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-181
@@ -775,7 +775,7 @@ The content schema shall store with each drive the road out that the teacher ask
 id: SWR-CMS-084
 title: Drive
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-257, SYS-263
@@ -792,7 +792,7 @@ The content checks shall reject a right-of-way situation in which two road users
 id: SWR-CMS-085
 title: Somebody who comes first
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-188
@@ -809,7 +809,7 @@ The content build shall reject a drive that does not cite each provision that a 
 id: SWR-CMS-086
 title: Provisions of a drive
 type: functional
-status: approved
+status: verified
 priority: must
 phase: pilot
 parents: SYS-186
@@ -1510,4 +1510,4 @@ rationale: A compromised content tool could publish wrong rules to every learner
 | 1.18 | 2026-12-26 | WP-102, D-209, D-213: SWR-CMS-067 to SWR-CMS-075 store a traffic situation as one description, and check its order, its provisions and its playback before a release. |
 | 1.19 | 2026-12-26 | WP-102: SWR-CMS-067 to SWR-CMS-075 are verified, because TC-CMS-040 to TC-CMS-044 pass. |
 | 1.20 | 2026-12-26 | WP-127, D-218: SWR-CMS-076 to SWR-CMS-081 store the places of the simulator with their exercises and the exercise of each situation, and check them, an all-way stop, the variants and the languages before a release. SWR-CMS-067 no longer has the light and the weather, which the learner chooses. They are verified, because TC-CMS-040 and TC-CMS-045 to TC-CMS-048 pass. Releases move to format 8. |
-| 1.21 | 2026-12-26 | WP-103, D-212, D-218: SWR-CMS-082 to SWR-CMS-086 store and check the place of a situation, a road user who is in a roundabout, a drive with its road out and its traffic, that somebody comes first in every question, and the provisions of a drive. |
+| 1.21 | 2026-12-26 | WP-103, D-212, D-218: SWR-CMS-082 to SWR-CMS-086 store and check the place of a situation, a road user who is in a roundabout, a drive with its road out and its traffic, that somebody comes first in every question, and the provisions of a drive. A release with them has the format 9. They are verified, because TC-CMS-049 to TC-CMS-051 pass. |

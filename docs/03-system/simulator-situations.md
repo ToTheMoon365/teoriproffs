@@ -2,7 +2,7 @@
 
 The simulator is organised by place, and inside a place by exercise (D-218). A place is a kind of place in traffic, such as crossings. An exercise is one thing to practise there, such as a left turn. A situation is one scene of an exercise. The PO asked on 2026-12-26 for every kind of crossing and roundabout, with as many situations as possible, seen with the eyes of a senior traffic teacher.
 
-This list has 18 exercises for crossings and 17 for roundabouts, with 186 situations. The first 41, the orders of step 1, are written as content in `content/se-b-drafts`, with the same numbers as here. The [rules of the simulator](simulator-rules.md) are the same traffic seen by rule. The lists of the other places, driving in town, country roads, overtaking, motorways, and to park and turn round, wait in WP-173 (#358) until their turn.
+This list has 18 exercises for crossings and 17 for roundabouts, with 186 situations. The first 51 are written as content in `content/se-b-drafts`, with the same numbers as here: the 41 orders in the crossings of step 1, and the 10 situations of the roundabouts with one lane. The [rules of the simulator](simulator-rules.md) are the same traffic seen by rule. The lists of the other places, driving in town, country roads, overtaking, motorways, and to park and turn round, wait in WP-173 (#358) until their turn.
 
 ## How it works
 
@@ -26,7 +26,7 @@ The text of a rule follows the brochures of Transportstyrelsen, which the PO lik
 |---|---|---|
 | 1 | The page by place and exercise, and the crossings that the engine can already decide | WP-127 (#280) |
 | 2 | A crossing with three roads, and a main road that turns or ends | WP-173 (#358) |
-| 3 | The learner drives, first in roundabouts and then in the crossings of step 1 | WP-103 (#254) |
+| 3 | The learner drives: in roundabouts with one lane, which the app has (WP-103), then with two lanes (WP-184), with those who walk and cycle and in a real one (WP-185), and then in the crossings of step 1 (WP-186) | WP-103 (#254), WP-184 (#371), WP-185 (#372), WP-186 (#373) |
 | 4 | Traffic signals, in crossings and in roundabouts | WP-173 (#358) |
 | 5 | Exits, and those who walk and cycle in the turns | WP-173 (#358) |
 | 6 | Several lanes, a queue, an all-way stop and the other shapes of crossings and roundabouts | WP-173 (#358) |
@@ -283,8 +283,8 @@ A place is a roundabout only when it has the sign. Everyone drives round it agai
 
 | Exercise | In the app | Situations | Rules | What the engine and the world have to learn | Step |
 |---|---|---|---|---|---|
-| One lane | Ett körfält | 10 | 3 kap. 13 §, 22 § and 65 § | A ring with its signs | 3 |
-| Two lanes | Två körfält | 6 | 3 kap. 22 §, 25 § and 43 § | A ring with its signs | 3 |
+| One lane | Ett körfält | 10 | 3 kap. 13 §, 22 § and 65 § | Nothing. The app has them | 3 |
+| Two lanes | Två körfält | 6 | 3 kap. 22 §, 25 § and 43 § | A ring with two lanes, and a teacher who watches them | 3 |
 | Change of lanes | Byt körfält | 4 | 3 kap. 43 § and 65 § | Exits with two lanes for 3 | 3 |
 | Arrows on the road | Pilar i vägen | 3 | 3 kap. 9 § and 25 § | Arrows on the road and the sign that shows the lanes | 6 |
 | Those who walk and cycle | Gående och cyklister | 6 | 3 kap. 61 §, 61 a § and 62 § | Cycle tracks | 3 |
