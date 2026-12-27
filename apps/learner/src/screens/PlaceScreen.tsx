@@ -30,7 +30,7 @@ import { HeroCard } from '../practice/HeroCard';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { ExerciseTiles } from '../simulator/ExerciseTiles';
 import { InReality } from '../simulator/InReality';
-import { roundParams, type RoundScope } from '../simulator/roundScope';
+import { filmParams, roundParams } from '../simulator/roundScope';
 import { readSituationFacts, type PlaceGroup } from '../simulator/situationFacts';
 import { SituationPicture } from '../simulator/SituationPicture';
 import { useSituationTally } from '../simulator/situationTally';
@@ -82,11 +82,9 @@ function Place({ release, id }: { release: InstalledRelease; id: string }) {
   const name = textIn(place.name, language);
   const about = place.about === undefined ? undefined : textIn(place.about, language);
 
-  function practise(scope: RoundScope) {
-    router.push({ pathname: '/simulator/practice', params: roundParams(scope) });
-  }
   function practisePlace() {
-    practise({ kind: 'place', place: id });
+    const params = roundParams({ kind: 'place', place: id });
+    router.push({ pathname: '/simulator/practice', params });
   }
 
   return (
@@ -130,8 +128,11 @@ function Place({ release, id }: { release: InstalledRelease; id: string }) {
         />
         <ExerciseTiles
           exercises={exercises}
-          onOpen={({ exercise }) => {
-            practise({ kind: 'exercise', exercise: exercise.id });
+          onOpen={({ exercise, film }) => {
+            // An exercise begins with its film when it has one (SWR-APP-536).
+            const scope = { kind: 'exercise', exercise: exercise.id } as const;
+            const params = film ? filmParams(scope) : roundParams(scope);
+            router.push({ pathname: '/simulator/practice', params });
           }}
           onLocked={({ exercise }) => {
             explainLock({
