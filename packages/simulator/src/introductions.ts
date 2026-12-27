@@ -59,8 +59,7 @@ const steps = {
   driveInRing: {
     slow: by('3 kap. 22 §'),
     wait: by('3 kap. 22 §'),
-    enter: by('3 kap. 16 §', '3 kap. 22 §'),
-    mirrors: by('3 kap. 43 §'),
+    enter: by('3 kap. 22 §', '3 kap. 43 §'),
     out: by('3 kap. 65 §'),
   },
   /** Over a crossing without signs, where one comes from the right and one from the left. */
@@ -75,8 +74,8 @@ const steps = {
   giveWay: {
     sign: by('3 kap. 21 §'),
     slow: by('3 kap. 5 §'),
-    look: by('3 kap. 21 §'),
     wait: by('3 kap. 5 §', '3 kap. 21 §'),
+    look: by('3 kap. 21 §'),
     drive: by('3 kap. 5 §'),
   },
   /** Over a main road from a stop sign. */
@@ -95,18 +94,16 @@ const steps = {
   },
   /** To the left, where others come towards the learner. */
   turnLeft: {
-    look: by('3 kap. 24 §'),
     shoulder: by('3 kap. 43 §'),
     place: by('3 kap. 26 §', '3 kap. 65 §'),
+    look: by('3 kap. 24 §'),
     wait: by('3 kap. 24 §'),
     turn: by('3 kap. 24 §', '3 kap. 26 §'),
   },
   /** To the right, where somebody cycles straight on. */
   turnRight: {
-    look: by('3 kap. 26 §'),
     mirrors: by('3 kap. 43 §'),
     behind: by('3 kap. 26 §', '3 kap. 65 §'),
-    shoulder: by('3 kap. 26 §'),
     turn: by('3 kap. 24 §', '3 kap. 26 §'),
   },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, readonly CitedProvision[]>>>>;

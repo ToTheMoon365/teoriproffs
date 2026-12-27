@@ -54,9 +54,13 @@ export class Drive {
   private owed = 0;
   private last: Shot;
 
-  constructor({ place, to, traffic }: DriveTask, { seed, help }: { seed: number; help: Help }) {
+  /** @param before In a film: how far before the line it begins, in metres, when that is farther than a drive of the learner does. */
+  constructor(
+    { place, to, traffic }: DriveTask,
+    { seed, help, before }: { seed: number; help: Help; before?: number },
+  ) {
     const ring = roundaboutOf(place);
-    const car = new OwnCar(ring, own);
+    const car = new OwnCar(ring, own, before);
     this.ring = ring;
     this.to = to;
     this.decides = decidesIn({ to, traffic });

@@ -27,7 +27,9 @@ const steers = { axles: 2.7, more: 4, most: 0.01 };
 const looksAt = { side: 0.1, blind: 0.34 };
 
 export class RoadAct extends DriveAct<RoadDrive> {
-  readonly looksBack = true;
+  override get looksBack(): boolean {
+    return true;
+  }
   /** The highest speed that is allowed where the learner is, in km/h. */
   most = 0;
   /** How far to the left the car goes for each metre, which the wheel follows softly, however unevenly the pictures come. */

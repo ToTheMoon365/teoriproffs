@@ -46,6 +46,8 @@ interface Own {
   readonly keeps?: number;
   /** How far before the line it shows where it turns. */
   readonly shows?: number;
+  /** For how long it stands at its line at least, to look both ways, in seconds. */
+  readonly stays?: number;
 }
 
 interface Script {
@@ -73,51 +75,66 @@ const mainRoad = {
   stop: { south: 'B2', north: 'B2', east: 'B4', west: 'B4' },
 } as const satisfies Record<string, Signs>;
 
+/**
+ * Everyone drives as fast as one does in a street, and the film shows it at that
+ * pace (SWR-APP-469). So each step has as much to drive as it takes to hear
+ * its words: a way to the crossing that is long enough, and traffic for as long
+ * as the learner's car stands there.
+ */
 const scripts: Readonly<Record<CrossingIntroduction, Script>> = {
   // One comes from the right and drives first. The one from the left has the learner to its right, and waits.
   yieldToRight: {
     signs: {},
-    own: { to: 'north', before: 40, speed: 9, slow: { from: 13, speed: 5 } },
+    own: { to: 'north', before: 60, speed: 8.6, slow: { from: 17, speed: 4.6 }, stays: 3 },
     others: [
-      { id: 'taxi', kind: 'taxi', from: 'east', to: 'west', before: 64, speed: 7.5 },
-      { id: 'red', kind: 'car', colour: 'red', from: 'west', to: 'east', before: 62, speed: 7.5 },
+      { id: 'taxi', kind: 'taxi', from: 'east', to: 'west', before: 128, speed: 8.2 },
+      { id: 'red', kind: 'car', colour: 'red', from: 'west', to: 'east', before: 130, speed: 8 },
     ],
     times: ({ before, past, stands, goes }) => [
-      before(25),
-      before(10),
-      stands,
+      before(31),
+      before(8),
+      stands + 2.2,
       goes - 0.3,
-      past(17),
+      past(20),
     ],
   },
-  // Two on the main road drive first, one from each side.
+  // Three on the main road drive first, from both sides.
   giveWay: {
     signs: mainRoad.cross,
-    own: { to: 'north', before: 44, speed: 10, slow: { from: 14, speed: 5 } },
+    own: { to: 'north', before: 62, speed: 9, slow: { from: 15, speed: 4.6 }, stays: 11.1 },
     others: [
-      { id: 'truck', kind: 'truck', from: 'west', to: 'east', before: 58, speed: 8.5 },
+      { id: 'truck', kind: 'truck', from: 'west', to: 'east', before: 106, speed: 10.5 },
+      {
+        id: 'white',
+        kind: 'car',
+        colour: 'white',
+        from: 'west',
+        to: 'east',
+        before: 172,
+        speed: 11.5,
+      },
       {
         id: 'silver',
         kind: 'car',
         colour: 'silver',
         from: 'east',
         to: 'west',
-        before: 90,
-        speed: 9.5,
+        before: 200,
+        speed: 11.5,
       },
     ],
     times: ({ before, past, stands, goes }) => [
-      before(26),
-      before(11),
-      stands,
+      before(27.5),
+      before(4),
+      stands + 3,
       goes - 0.3,
-      past(17),
+      past(20),
     ],
   },
-  // It stands still, also when only one comes, and drives on when both sides are free.
+  // It stands still at the line, also before anybody comes, and drives on when both sides are free.
   stopAtLine: {
     signs: mainRoad.stop,
-    own: { to: 'north', before: 42, speed: 10, slow: { from: 12, speed: 5 } },
+    own: { to: 'north', before: 62, speed: 9, slow: { from: 15, speed: 4.6 }, stays: 7.6 },
     others: [
       {
         id: 'white',
@@ -125,43 +142,53 @@ const scripts: Readonly<Record<CrossingIntroduction, Script>> = {
         colour: 'white',
         from: 'west',
         to: 'east',
-        before: 86,
-        speed: 9.5,
+        before: 133,
+        speed: 11.5,
       },
+      { id: 'taxi', kind: 'taxi', from: 'east', to: 'west', before: 163, speed: 11.5 },
     ],
-    times: ({ before, past, stands, goes }) => [before(24), stands + 0.3, goes - 0.3, past(17)],
+    times: ({ before, past, stands, goes }) => [before(27.5), stands + 0.4, goes - 0.3, past(20)],
   },
   // The learner drives first, and sees that the others slow down and wait.
   onMainRoad: {
     signs: mainRoad.along,
-    own: { to: 'north', before: 52, speed: 10.5, slow: { from: 20, speed: 8.5 } },
+    own: { to: 'north', before: 96, speed: 10.5, slow: { from: 30, speed: 9 } },
     others: [
-      { id: 'taxi', kind: 'taxi', from: 'east', to: 'west', before: 27, speed: 7.5 },
-      { id: 'green', kind: 'car', colour: 'green', from: 'west', to: 'east', before: 39, speed: 8 },
+      { id: 'taxi', kind: 'taxi', from: 'east', to: 'west', before: 62, speed: 8 },
+      { id: 'green', kind: 'car', colour: 'green', from: 'west', to: 'east', before: 74, speed: 8 },
     ],
-    times: ({ before, past }) => [before(36), before(18), before(3), past(20)],
+    times: ({ before, past }) => [before(59), before(20), past(16), past(54)],
   },
   // Two come towards the learner, and there is no room between them.
   turnLeft: {
     signs: {},
     own: {
       to: 'west',
-      before: 52,
-      speed: 7.8,
-      slow: { from: 15, speed: 5 },
+      before: 96,
+      speed: 7.6,
+      slow: { from: 17, speed: 4.6 },
       keeps: 0.34,
-      shows: 25,
+      shows: 30,
     },
     others: [
-      { id: 'truck', kind: 'truck', from: 'north', to: 'south', before: 62, speed: 7.6 },
-      { id: 'red', kind: 'car', colour: 'red', from: 'north', to: 'south', before: 84, speed: 7.6 },
+      { id: 'truck', kind: 'truck', from: 'north', to: 'south', before: 122, speed: 8.4 },
+      {
+        id: 'red',
+        kind: 'car',
+        colour: 'red',
+        from: 'north',
+        to: 'south',
+        before: 148,
+        speed: 8.4,
+      },
+      { id: 'taxi', kind: 'taxi', from: 'north', to: 'south', before: 176, speed: 8.4 },
     ],
     times: ({ before, past, stands, goes }) => [
-      before(41),
-      before(25),
-      stands,
+      before(30),
+      before(7),
+      stands + 2.4,
       goes - 0.3,
-      past(19),
+      past(20),
     ],
   },
   // Somebody cycles ahead, straight on. The learner stays behind, and turns when the bike has gone by.
@@ -169,14 +196,14 @@ const scripts: Readonly<Record<CrossingIntroduction, Script>> = {
     signs: {},
     own: {
       to: 'east',
-      before: 52,
-      speed: 8,
-      slow: { from: 15, speed: 3.6 },
+      before: 96,
+      speed: 7.6,
+      slow: { from: 18, speed: 3.6 },
       keeps: -0.35,
-      shows: 26,
+      shows: 30,
     },
-    others: [{ id: 'bike', kind: 'bike', from: 'south', to: 'north', before: 28, speed: 4.6 }],
-    times: ({ before, past }) => [before(40.5), before(26), before(15), before(4.6), past(18)],
+    others: [{ id: 'bike', kind: 'bike', from: 'south', to: 'north', before: 56, speed: 4.6 }],
+    times: ({ before, past }) => [before(30), before(6), past(24)],
   },
 };
 
@@ -184,7 +211,7 @@ const scripts: Readonly<Record<CrossingIntroduction, Script>> = {
 const step = 1 / 60;
 /** No film is longer than this, in seconds, and it ends so many metres after the line. */
 const longest = 40;
-const goesOn = 26;
+const goesOn = 56;
 /** Who drives no faster than this stands, and slower than that nobody sees them drive, in m/s. */
 const standing = 0.05;
 const almost = 0.25;
@@ -194,8 +221,6 @@ const calm: Temper = { pull: 1.7, brake: 2, bend: 2.4 };
 const foot = { brakes: 10, moves: 4 };
 /** How fast one gets away, for whoever works out whether there is time, in m/s². */
 const getsAway = 1.4;
-/** For how long it stands at a stop sign at least, in seconds. */
-const standsFor = 3.2;
 /** One begins to mind one's line so far before it, in metres. */
 const minds = 34;
 /**
@@ -235,8 +260,7 @@ export class CrossingDrive {
   readonly frames: Moment[][] = [];
   private readonly own: Own;
   private readonly firsts: ReadonlyMap<Driver, readonly First[]>;
-  /** Whether the learner's car has a stop sign, and for how long it has stood there, in seconds. */
-  private readonly stops: boolean;
+  /** For how long the learner's car has stood, in seconds. */
   private stood = 0;
 
   constructor({ signs, own, others }: Omit<Script, 'times'>) {
@@ -246,7 +270,6 @@ export class CrossingDrive {
     this.signs = signs;
     this.duties = duties;
     this.own = own;
-    this.stops = signs[learnersRoad] === 'B2';
     this.movers = waiting.map(({ id, kind, user, way, size, line }, index): Driver => {
       const comer = others[index - 1];
       const { before, speed } = comer ?? own;
@@ -373,8 +396,8 @@ export class CrossingDrive {
     const { at, size, line, id } = driver;
     const gap = line - at - size.front;
     if (gap < -0.3 || gap > minds) return [];
-    const stops = this.stops && id === learner && this.stood < standsFor;
-    if (!stops && this.firsts.get(driver)!.every((first) => isFree(driver, first))) return [];
+    const stays = id === learner && this.stood < (this.own.stays ?? 0);
+    if (!stays && this.firsts.get(driver)!.every((first) => isFree(driver, first))) return [];
     return [{ gap: Math.max(gap, 0.02), speed: 0 }];
   }
 }

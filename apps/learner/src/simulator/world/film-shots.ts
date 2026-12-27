@@ -5,13 +5,13 @@
 import { learner, mix, smooth } from '@teoriproffs/simulator';
 
 import {
-  backFrom,
   isInCar,
-  longerIn,
-  restsAt,
+  looksFor,
+  looksIn,
   shotOf,
   type EyesOn,
   type InCar,
+  type Look,
   type Shot,
 } from '../introduction';
 
@@ -58,19 +58,16 @@ export function nameOf(
   return { of: learner, look: 'say', text, strength, beside: place };
 }
 
-/** How long after the eyes have set off the name of what they go to comes, and how long it takes to come and to go, in seconds. In the mirror one is only when the camera is in the car. */
-const named = { after: 0.9, inMirror: 1.8, fades: 0.35 };
+/**
+ * How long after the eyes have set off the name of what they go to comes, and
+ * how long it takes to come and to go, in seconds. That of the mirror comes
+ * so long before they leave it, when the camera is in the car.
+ */
+const named = { after: 0.6, inMirror: 0.8, fades: 0.25 };
 
 /** How much one sees of something between two times, when it comes and goes softly. */
 const seenFrom = (from: number, until: number, now: number): number =>
   smooth(from, from + named.fades, now) * (1 - smooth(until - named.fades, until, now));
-
-/** What the eyes go to, and from when until when, in seconds of the step. */
-interface Look {
-  readonly at: EyesOn;
-  readonly from: number;
-  readonly until: number;
-}
 
 export class FilmShots {
   readonly film: Film;
@@ -106,19 +103,15 @@ export class FilmShots {
 
   /** What the eyes go to now, or undefined when they are on the road. The last of it they leave in time to be back there. */
   private get look(): Look | undefined {
-    const { step, into, lasts } = this.film;
-    const { eyes = [] } = this.now;
-    const last = eyes.at(-1);
-    if (last === undefined) return undefined;
-    const ends = lasts[step]! - backFrom[last];
-    let from = longerIn(this.shots[step - 1]);
-    if (into < from) return undefined;
-    for (const [index, at] of eyes.entries()) {
-      const until = index === eyes.length - 1 ? ends : from + restsAt[at];
-      if (into < until) return { at, from, until };
-      from = until;
-    }
-    return undefined;
+    const { film, now, shots } = this;
+    const { step, into, lasts } = film;
+    const before = shots[step - 1];
+    // The time that is left they rest on the last of it.
+    const more = Math.max(0, lasts[step]! - looksFor(now, before));
+    const looks = looksIn(now, before);
+    return looks
+      .map((look) => (look === looks.at(-1) ? { ...look, until: look.until + more } : look))
+      .find(({ from, until }) => into >= from && into < until);
   }
 
   /** What the eyes go to now, if they are not on the road. */
@@ -143,7 +136,7 @@ export class FilmShots {
     const { film, look, now } = this;
     if (look === undefined || !isInCar(look.at)) return [];
     const { at, from, until } = look;
-    const comes = from + (at === 'mirror' ? named.inMirror : named.after);
+    const comes = at === 'mirror' ? until - named.inMirror : from + named.after;
     const strength = still ? 1 : seenFrom(comes, until + named.fades / 2, film.into);
     return [nameOf(at, now.side ?? 'left', { text: film.marks[at], strength })];
   }
