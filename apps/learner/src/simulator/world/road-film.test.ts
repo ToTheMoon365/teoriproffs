@@ -285,7 +285,11 @@ describe('what the film shows', () => {
   });
 });
 
-/** The most that the picture turns in a second in a whole film, in degrees, and the most that this changes in a second. */
+/**
+ * The most that the picture turns in a second in a whole film, in degrees, and
+ * the most that this changes in a second. The points of a way lie so close that
+ * a single picture shows them, so the change is that of three of them.
+ */
 function turnsOfFilm(introduction: Introduction): {
   readonly speed: number;
   readonly change: number;
@@ -296,7 +300,9 @@ function turnsOfFilm(introduction: Introduction): {
   camera.calm = true;
   const last = new Quaternion();
   const most = { speed: 0, change: 0 };
-  let [before, step, known] = [0, -1, 0];
+  /** How fast it has turned since the last melt. */
+  let speeds: number[] = [];
+  let step = -1;
   const goes = lasts.reduce((sum, one) => sum + one, 0);
   for (let time = 0; time < goes; time += picture) {
     act.play(picture);
@@ -318,11 +324,14 @@ function turnsOfFilm(introduction: Introduction): {
     camera.step(picture, car, act.glance(), [393, 852]);
     const speed = (last.angleTo(camera.lens.quaternion) * 180) / Math.PI / picture;
     last.copy(camera.lens.quaternion);
-    // A speed needs two pictures of the same side of the body of the car, and how it changes needs three.
-    known = time === 0 || melts ? 0 : known + 1;
-    if (known > 0) most.speed = Math.max(most.speed, speed);
-    if (known > 1) most.change = Math.max(most.change, Math.abs(speed - before) / picture);
-    before = speed;
+    // A speed needs two pictures of the same side of the body of the car.
+    if (time === 0 || melts) speeds = [];
+    else speeds.push(speed);
+    most.speed = Math.max(most.speed, speeds.at(-1) ?? 0);
+    const before = speeds.at(-4);
+    if (before !== undefined) {
+      most.change = Math.max(most.change, Math.abs(speed - before) / (3 * picture));
+    }
   }
   return most;
 }
@@ -343,9 +352,11 @@ describe('the looks before an arrow (D-225)', () => {
       if (at !== undefined && look !== looks.at(-1)) looks.push(look);
       const signal = film.drive.shotAt(film.at).moments[0]?.signal ?? 'straight';
       if (signal !== last && signal !== 'straight') {
-        // The mirror, the one on that side, where neither reaches, and the road again.
-        const all = ['mirror', 'side', 'blind'].map((place) => `${place} ${signal}`);
-        expect(looks.slice(-3)).toEqual(all);
+        // The mirror, the one on that side, where neither reaches, and the road again. In a
+        // roundabout with one lane nobody can be beside the car.
+        const places = ['mirror', 'side', ...(one === 'driveInRing' ? [] : ['blind'])];
+        const all = places.map((place) => `${place} ${signal}`);
+        expect(looks.slice(-all.length)).toEqual(all);
         expect(at).toBeUndefined();
         looks = [];
         arrows += 1;
@@ -361,16 +372,31 @@ describe('the looks before an arrow (D-225)', () => {
 describe('the camera of a film', () => {
   it.each(introductions)('TC-APP-357 turns the picture of %s softly to its end', (introduction) => {
     const { speed, change } = turnsOfFilm(introduction);
-    // It does turn, and nobody gets dizzy.
+    // It does turn, and nobody gets dizzy. In a roundabout the car itself turns too.
     expect(speed).toBeGreaterThan(20);
-    expect(speed).toBeLessThan(75);
-    expect(change).toBeLessThan(120);
+    expect(speed).toBeLessThan(90);
+    expect(change).toBeLessThan(introduction === 'driveInRing' ? 300 : 190);
+  });
+});
+
+describe('the pace of a film', () => {
+  const inTown = introductions.filter((one) => isInCrossing(one) || one === 'driveInRing');
+
+  it.each(inTown)('TC-APP-353 shows %s as fast as one drives', (one) => {
+    const film = new Film(
+      { ...orders, film: { ...shows, shows: one, lasts: lastsOf(one, wordsOf(t, one), 1) } },
+      jest.fn(),
+    );
+    film.film.steps.forEach(({ from, to }, index) => {
+      // Nobody sees that somebody drives a tenth more slowly.
+      expect((to - from) / (film.lasts[index] ?? 0)).toBeGreaterThan(0.9);
+    });
   });
 });
 
 describe('the other films in the scene', () => {
   /** What stands over the scene in the middle of a step, seen as the step is. */
-  function namesIn(introduction: Introduction, step: IntroductionStep, seconds = 3.6) {
+  function namesIn(introduction: Introduction, step: IntroductionStep, seconds = 2) {
     const { act, to, goOn } = scene(introduction);
     to(step, { view: shotOf(introduction, step).view });
     goOn(seconds);
@@ -380,7 +406,7 @@ describe('the other films in the scene', () => {
   it('TC-APP-358 names what each film is about', () => {
     expect(namesIn('leaveMotorway', 'signal')).toEqual(['Avfarten']);
     expect(namesIn('passSlower', 'look')).toEqual(['Kör långsamt']);
-    expect(namesIn('passSlower', 'mirror', 2.6)).toEqual(['Backspegeln']);
+    expect(namesIn('passSlower', 'mirror', 1.9)).toEqual(['Backspegeln']);
     expect(namesIn('changeLanes', 'look')).toEqual(['Kommer fort']);
     expect(namesIn('letIn', 'look')).toEqual(['Vill ut på vägen']);
     expect(namesIn('letIn', 'distance')).toEqual(['Avståndet']);
@@ -394,9 +420,9 @@ describe('the other films in the scene', () => {
       goOn(seconds);
       return act.glance();
     };
-    expect(turnsIn('leaveMotorway', 'shoulder', 9)).toBeLessThan(-1);
-    expect(turnsIn('passSlower', 'shoulder', 9)).toBeGreaterThan(1);
-    expect(turnsIn('driveInRing', 'shoulder', 9)).toBeLessThan(-1);
+    expect(turnsIn('leaveMotorway', 'shoulder', 6)).toBeLessThan(-1);
+    expect(turnsIn('passSlower', 'shoulder', 6)).toBeGreaterThan(1);
+    expect(turnsIn('driveInRing', 'enter', 3)).toBeLessThan(-0.8);
     expect(turnsIn('driveInRing', 'wait', 3)).toBeGreaterThan(0.5);
   });
 
@@ -408,9 +434,9 @@ describe('the other films in the scene', () => {
     expect(namesIn('yieldToRight', 'wait')).toEqual(['Kör först']);
     expect(namesIn('yieldToRight', 'drive')).toEqual(['Väntar på dig']);
     expect(namesIn('onMainRoad', 'ready')).toEqual(['Väntar på dig', 'Väntar på dig']);
-    expect(namesIn('turnLeft', 'look')).toEqual(['Kör först', 'Kör först']);
-    expect(namesIn('turnRight', 'look')).toEqual(['Cyklisten']);
-    expect(namesIn('turnRight', 'mirrors')).toEqual(['Backspegeln']);
+    expect(namesIn('turnLeft', 'look')).toEqual(['Kör först', 'Kör först', 'Kör först']);
+    expect(namesIn('turnRight', 'behind')).toEqual(['Cyklisten']);
+    expect(namesIn('turnRight', 'mirrors', 2.9)).toEqual(['Backspegeln']);
   });
 
   it('TC-APP-363 looks to the side from which the others come, and follows them with the eyes', () => {

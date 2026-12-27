@@ -112,6 +112,11 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive | CrossingDrive>
     return this.shots?.swing ?? 0;
   }
 
+  /** The mirror hangs over the road in the steps of a film in which the eyes go to it. */
+  get looksBack(): boolean {
+    return this.shots?.now.eyes?.includes('mirror') === true;
+  }
+
   follow(props: StageProps): void {
     this.props = props;
     if (props.drive === undefined) return;

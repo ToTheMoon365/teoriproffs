@@ -47,7 +47,9 @@ function waitedFor({ rails, animals = [] }: Beside): number {
 }
 
 export class RoadAct extends DriveAct<RoadDrive> {
-  readonly looksBack = true;
+  override get looksBack(): boolean {
+    return true;
+  }
   /** The highest speed that is allowed where the learner is, in km/h. */
   most = 0;
   /** How far to the left the car goes for each metre, which the wheel follows softly, however unevenly the pictures come. */

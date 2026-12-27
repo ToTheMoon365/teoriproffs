@@ -66,11 +66,6 @@ export class CrossingFilmAct extends DriveAct<CrossingDrive> {
     return partOfCrossingFilm(this.made.introduction, this.shots!.wide);
   }
 
-  /** The mirror hangs over the road in the steps in which the eyes go to it. */
-  get looksBack(): boolean {
-    return this.shots!.now.eyes?.includes('mirror') === true;
-  }
-
   /** The way before the car ends at its line until it is free, and then it comes on from there. */
   protected ahead(nose: number, speed: number): Shown {
     const from = nose + seen.from;

@@ -69,12 +69,16 @@ export interface Shot {
   /** From the seat: what the eyes go to, one after the other, and on which side of the car that is. */
   readonly eyes?: readonly EyesOn[];
   readonly side?: 'left' | 'right';
+  /** For how long they are on the road first, in seconds, when the camera is in the car already. */
+  readonly after?: number;
   /** What has its name in the scene. */
   readonly names?: Named;
 }
 
 /** Before the arrow comes on, the eyes go to three places, and in this order (SWR-APP-465, D-225). */
 const around = inCar;
+/** Where nobody can be beside the car, they go to the two mirrors. */
+const mirrors = ['mirror', 'side'] as const;
 /** Where others come from both sides, the eyes go to the left once more at last, from where the first of them would come. */
 const bothWays = ['toLeft', 'toRight', 'toLeft'] as const;
 
@@ -116,8 +120,8 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
     driveInRing: {
       slow: { view: 'above', wide: 0.4 },
       wait: { view: 'seat', wide: 0, eyes: ['ring'], side: 'left' },
-      enter: { view: 'above', swing: -0.2 },
-      shoulder: { view: 'seat', eyes: around, side: 'right' },
+      // The camera stays in the car, and looks in the mirrors once it is in the ring.
+      enter: { view: 'seat', eyes: mirrors, side: 'right', after: 1.1 },
       out: { view: 'behind', swing: 0.1 },
     },
     yieldToRight: {
@@ -130,8 +134,8 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
     giveWay: {
       sign: { view: 'above', wide: 0.5, names: 'sign' },
       slow: { view: 'behind', wide: 0, swing: 0.28 },
-      look: { view: 'seat', eyes: bothWays },
       wait: { view: 'above', swing: 0, names: 'first' },
+      look: { view: 'seat', eyes: bothWays },
       drive: { view: 'behind', swing: 0.2 },
     },
     stopAtLine: {
@@ -148,17 +152,15 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
       drive: { view: 'behind', swing: 0 },
     },
     turnLeft: {
-      look: { view: 'above', wide: 0.6, names: 'first' },
       shoulder: { view: 'seat', wide: 0, eyes: around, side: 'left' },
       place: { view: 'behind', swing: 0.18 },
+      look: { view: 'above', names: 'first' },
       wait: { view: 'above', names: 'first' },
       turn: { view: 'behind', swing: 0 },
     },
     turnRight: {
-      look: { view: 'above', wide: 0.5, names: 'cyclist' },
       mirrors: { view: 'seat', wide: 0, eyes: around, side: 'right' },
-      behind: { view: 'behind', swing: -0.3 },
-      shoulder: { view: 'seat', eyes: ['side', 'blind'], side: 'right' },
+      behind: { view: 'behind', swing: -0.3, names: 'cyclist' },
       turn: { view: 'behind', swing: 0 },
     },
   };
@@ -205,33 +207,56 @@ export const marksOf = (t: TFunction): Readonly<Record<Marked, string>> => ({
 });
 
 /** How many letters the voice says in a second at its usual speed, which is slower than one reads, and what a step needs besides, in seconds. */
-const voice = { letters: 14.5, rest: 1 };
+const voice = { letters: 14.5, rest: 0.9 };
 /** Nobody has time to look at a shorter step than this, and the picture needs some time to come to another view, in seconds. */
-const shortest = 4;
-const comesThere = 2;
+const shortest = 3.4;
+const comesThere = 0.6;
 /** For how long the eyes go to something and rest there, and how long they need to come back to the road from it, in seconds. */
-export const restsAt: Readonly<Record<EyesOn, number>> = {
-  mirror: 3.2,
-  side: 2.4,
-  blind: 3.6,
-  ring: 3.2,
-  toLeft: 2.6,
-  toRight: 2.6,
+const restsAt: Readonly<Record<EyesOn, number>> = {
+  mirror: 1.1,
+  side: 1.5,
+  blind: 2.3,
+  ring: 2.4,
+  toLeft: 1.8,
+  toRight: 2.1,
 };
-export const backFrom: Readonly<Record<EyesOn, number>> = {
+const backFrom: Readonly<Record<EyesOn, number>> = {
   mirror: 0,
-  side: 1.9,
-  blind: 3.4,
-  ring: 1.9,
-  toLeft: 1.9,
-  toRight: 1.9,
+  side: 1.1,
+  blind: 2,
+  ring: 1.5,
+  toLeft: 1.4,
+  toRight: 1.4,
 };
-/** How much longer the camera is on its way into the car from above than from behind it, in seconds. */
-export const longerIn = (before: Shot | undefined): number => (before?.view === 'above' ? 1.5 : 0);
+/** How long the camera needs until one sees the mirror, on its way into the car, and how much longer that is from above than from behind it, in seconds. */
+const comesIn = { car: 1.1, fromAbove: 1 };
+
+/** What the eyes go to, and from when until when, in seconds of a step. */
+export interface Look {
+  readonly at: EyesOn;
+  readonly from: number;
+  readonly until: number;
+}
+
+/**
+ * What the eyes go to in a step, one after the other, and when they have to
+ * leave the last of it to be back on the road. `before` is how the scene shows
+ * the step before.
+ */
+export function looksIn({ eyes = [], after = 0 }: Shot, before: Shot | undefined): readonly Look[] {
+  // Every film begins from above.
+  const { view } = before ?? { view: 'above' };
+  let until = after + (view === 'above' ? comesIn.fromAbove : 0);
+  return eyes.map((at) => {
+    const from = until;
+    until += restsAt[at] + (at === 'mirror' && view !== 'seat' ? comesIn.car : 0);
+    return { at, from, until };
+  });
+}
 /** For how long the eyes are away from the road, which can take longer than the words do, in seconds. */
-function looksFor(eyes: readonly EyesOn[]): number {
-  const last = eyes.at(-1);
-  return eyes.reduce((sum, one) => sum + restsAt[one], last === undefined ? 0 : backFrom[last]);
+export function looksFor(shot: Shot, before: Shot | undefined): number {
+  const last = looksIn(shot, before).at(-1);
+  return last === undefined ? 0 : last.until + backFrom[last.at];
 }
 
 /** For how long each step has to last, in seconds, when the voice speaks so fast (SWR-APP-469). */
@@ -243,10 +268,9 @@ export function lastsOf(
   return words.map(({ id, title, text }, index) => {
     const last = words[index - 1];
     const before = last && shotOf(introduction, last.id);
-    const { view, eyes = [] } = shotOf(introduction, id);
-    const flies = before !== undefined && before.view !== view;
+    const shot = shotOf(introduction, id);
+    const flies = before !== undefined && before.view !== shot.view;
     const said = (title.length + text.length) / (voice.letters * speed) + voice.rest;
-    const looks = eyes.length === 0 ? 0 : looksFor(eyes) + longerIn(before);
-    return Math.max(Math.max(shortest, said) + (flies ? comesThere : 0), looks);
+    return Math.max(Math.max(shortest, said) + (flies ? comesThere : 0), looksFor(shot, before));
   });
 }

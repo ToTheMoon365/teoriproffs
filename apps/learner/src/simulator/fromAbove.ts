@@ -171,13 +171,13 @@ const wideRing = { reach: 1.4, near: 10 };
 const wideCrossing: Readonly<
   Record<CrossingIntroduction, { readonly reach: number; readonly near: number }>
 > = {
-  yieldToRight: { reach: 1.5, near: 16 },
-  giveWay: { reach: 1.5, near: 16 },
-  stopAtLine: { reach: 1.5, near: 16 },
-  onMainRoad: { reach: 1.5, near: 18 },
-  // Those who come towards the learner are in the picture from the start.
-  turnLeft: { reach: 2.2, near: 2 },
-  turnRight: { reach: 1.5, near: 21 },
+  yieldToRight: { reach: 1.65, near: 26 },
+  giveWay: { reach: 1.65, near: 26 },
+  stopAtLine: { reach: 1.65, near: 26 },
+  // The learner's car comes from farther away, so that there is time to look round before the crossing.
+  onMainRoad: { reach: 2.3, near: 50 },
+  turnLeft: { reach: 2.3, near: 50 },
+  turnRight: { reach: 2.3, near: 50 },
 };
 
 /**
