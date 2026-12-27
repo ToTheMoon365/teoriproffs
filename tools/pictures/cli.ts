@@ -1,18 +1,16 @@
 // The pictures of the traffic situations on the pages of Simulator (S34, S53
 // and S44, D-218): each place from above with everyone at the line, in
 // daylight and dry weather, taken in the app's own 3D world. In a drive the
-// learner has come to the line, and the others drive. See
-// apps/learner/src/simulator/README.md.
+// learner has come to the line of a roundabout or to where something happens on
+// a road, and the others drive. See apps/learner/src/simulator/README.md.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
-import { seedOf } from '@teoriproffs/simulator';
-
 import pictureFrame from '../../apps/learner/src/simulator/pictureFrame.json' with { type: 'json' };
-import { World, type Situation } from '../world/world.ts';
+import { driveIn, World, type Situation } from '../world/world.ts';
 
 import {
   fileOf,
@@ -83,11 +81,10 @@ function asSituation(situation: Pictured): Situation {
     const scene = { place, roadUsers: situation.roadUsers, ...air };
     return { number: 0, scene, right: [], wrong: [] };
   }
-  const { id, to, traffic } = situation;
   const scene = { place, roadUsers: [], ...air };
   // Each drive has traffic of its own, so that no two pictures of a place are the same.
-  const seed = seedOf(traffic, Number(/\d+$/u.exec(id)?.[0] ?? 0));
-  return { number: 0, scene, right: [], wrong: [], drive: { to, traffic, seed } };
+  const number = Number(/\d+$/u.exec(situation.id)?.[0] ?? 0);
+  return { number: 0, scene, right: [], wrong: [], drive: driveIn(situation, number) };
 }
 
 /** Takes the pictures in a world of their own, and gives the errors of its page. */
@@ -100,7 +97,7 @@ async function take(situations: readonly Pictured[]): Promise<readonly string[]>
       const port = Number(values.port);
       world = await World.open(asSituation(situation), { port, scale, slow: 1, still: true });
     } else await world.become(asSituation(situation));
-    if (situation.task === 'drive') await world.atTheLine();
+    if (situation.task !== 'order') await world.whereItHappens();
     // The names over the scene belong to the question, and a picture asks nothing.
     await run(
       world,

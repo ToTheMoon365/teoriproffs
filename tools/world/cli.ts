@@ -7,7 +7,7 @@ import { parseArgs } from 'node:util';
 import { compare } from './compare.ts';
 import { costOf } from './meter.ts';
 import { makeModels } from './models.ts';
-import { situations, views, World, type Situation } from './world.ts';
+import { situations, views, World, type Driven, type Situation } from './world.ts';
 
 const help = `pnpm world <command>, while the app's development server runs (pnpm demo)
 
@@ -62,15 +62,16 @@ async function lookAtOrder(world: World, { right, wrong }: Situation, save: Save
   await save('above-solved');
 }
 
-/** A drive at the line, in the ring and on the way out, so many seconds after its start. */
-async function lookAtDrive(world: World, save: Save): Promise<void> {
+/** A drive where the learner has to decide, and then so many seconds after its start. */
+async function lookAtDrive(world: World, task: Driven['task'], save: Save): Promise<void> {
   await world.toTheLine();
   for (const view of views) {
     await world.tell({ view });
     await save(`${view}-line`);
   }
   await world.drivesRight();
-  for (const [run, at] of [9, 11, 13, 15].entries()) {
+  const times = 'event' in task ? [2, 5, 8, 12, 16] : [9, 11, 13, 15];
+  for (const [run, at] of times.entries()) {
     await world.say({ again: { run, at } });
     for (const view of ['above', 'seat'] as const) {
       await world.tell({ view });
@@ -98,7 +99,7 @@ async function look(folder: string, list?: string): Promise<void> {
       await save(`${view}-ask`);
     }
     if (situation.drive === undefined) await lookAtOrder(world, situation, save);
-    else await lookAtDrive(world, save);
+    else await lookAtDrive(world, situation.drive.task, save);
     say(`Situation ${number}`);
   }
   await finish(world);

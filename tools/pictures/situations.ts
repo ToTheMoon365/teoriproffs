@@ -27,14 +27,24 @@ export function situationsOfCarB(): readonly Pictured[] {
   return readDevelopmentRelease(previewReleaseFile)?.situations ?? [];
 }
 
+/** What makes the picture of a situation what it is. */
+function shownIn(situation: Pictured): readonly unknown[] {
+  switch (situation.task) {
+    case 'order':
+      return [situation.place, situation.roadUsers];
+    case 'drive':
+      return [situation.place, situation.to, situation.traffic];
+    case 'road':
+      return [situation.place, situation.event];
+  }
+}
+
 /** A short print of what one sees in a situation, which changes when the place or somebody in it does. */
 export function printOf(situation: Pictured): string {
-  const { place } = situation;
-  const shows =
-    situation.task === 'order'
-      ? [place, situation.roadUsers]
-      : [place, situation.to, situation.traffic];
-  return createHash('sha256').update(JSON.stringify(shows)).digest('hex').slice(0, 12);
+  return createHash('sha256')
+    .update(JSON.stringify(shownIn(situation)))
+    .digest('hex')
+    .slice(0, 12);
 }
 
 export const fileOf = (id: string): string => path.join(picturesFolder, `${id}.webp`);

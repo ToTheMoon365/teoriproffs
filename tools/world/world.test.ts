@@ -1,5 +1,5 @@
 // The parts of the world's tools that need no browser.
-import { RightOfWay } from '@teoriproffs/simulator';
+import { isLongRoad, RightOfWay } from '@teoriproffs/simulator';
 import { loadTestPackage } from '@teoriproffs/test-package';
 import { describe, expect, test } from 'vitest';
 
@@ -36,7 +36,7 @@ describe('what a picture costs', () => {
 });
 
 describe('the situations to look at', () => {
-  test('all of the test package, each with a right order and a wrong one, or with a road to take', () => {
+  test('all of the test package, each with a right order and a wrong one, or with a drive', () => {
     const all = situations();
     expect(all.map(({ number }) => number)).toEqual(
       loadTestPackage().situations.map((_, index) => index + 1),
@@ -44,13 +44,15 @@ describe('the situations to look at', () => {
     for (const { scene, right, wrong, drive } of all) {
       const everyone = scene.roadUsers.map(({ id }) => id).sort();
       expect([...right].sort()).toEqual(everyone);
-      if (drive !== undefined) {
-        expect(scene.place.kind).toBe('roundabout');
+      const { place } = scene;
+      if (drive !== undefined || isLongRoad(place)) {
+        expect(drive?.task.place).toEqual(place);
         expect(everyone).toEqual([]);
         continue;
       }
-      expect(new RightOfWay(scene).mistakeIn(right)).toBeUndefined();
-      expect(new RightOfWay(scene).mistakeIn(wrong)).toBeDefined();
+      const crossing = new RightOfWay({ ...scene, place });
+      expect(crossing.mistakeIn(right)).toBeUndefined();
+      expect(crossing.mistakeIn(wrong)).toBeDefined();
     }
   });
 
