@@ -4,8 +4,8 @@ title: Software Requirements - Content System (CMS)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.21
-date: 2026-12-26
+version: 1.22
+date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -16,7 +16,7 @@ The content system holds the content schema, the content pipeline with its check
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 81 software requirements: 68 for the pilot, 11 for the launch and 2 for later.
+This file has 82 software requirements: 69 for the pilot, 11 for the launch and 2 for later.
 
 ## 1. Questions, explanations and sources
 
@@ -735,7 +735,7 @@ rationale: The learner reads them in the language of the content. The preview of
 
 ### SWR-CMS-082 Place of a situation
 
-The content schema shall store with each traffic situation whether its place is a crossing, with the signs of its roads, or a roundabout.
+The content schema shall store with each traffic situation whether its place is a crossing, with the signs of its roads, a roundabout or a motorway.
 
 ```req
 id: SWR-CMS-082
@@ -816,6 +816,23 @@ parents: SYS-186
 sources: D-212
 verification: test
 rationale: The learner opens the wording from the remark, so the release has to carry it (SWR-CMS-004).
+```
+
+### SWR-CMS-087 Drive on a motorway
+
+The content schema shall store with each drive on a motorway what happens there, which says where on the motorway it goes, what the teacher asks for and who comes.
+
+```req
+id: SWR-CMS-087
+title: Drive on a motorway
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-279
+sources: D-212, D-220
+verification: test
+rationale: A teacher can read and write it in one word. The road users themselves differ from drive to drive (SWR-APP-418), so the content does not name them.
 ```
 
 ## 4. Languages and translations
@@ -1511,3 +1528,4 @@ rationale: A compromised content tool could publish wrong rules to every learner
 | 1.19 | 2026-12-26 | WP-102: SWR-CMS-067 to SWR-CMS-075 are verified, because TC-CMS-040 to TC-CMS-044 pass. |
 | 1.20 | 2026-12-26 | WP-127, D-218: SWR-CMS-076 to SWR-CMS-081 store the places of the simulator with their exercises and the exercise of each situation, and check them, an all-way stop, the variants and the languages before a release. SWR-CMS-067 no longer has the light and the weather, which the learner chooses. They are verified, because TC-CMS-040 and TC-CMS-045 to TC-CMS-048 pass. Releases move to format 8. |
 | 1.21 | 2026-12-26 | WP-103, D-212, D-218: SWR-CMS-082 to SWR-CMS-086 store and check the place of a situation, a road user who is in a roundabout, a drive with its road out and its traffic, that somebody comes first in every question, and the provisions of a drive. A release with them has the format 9. They are verified, because TC-CMS-049 to TC-CMS-051 pass. |
+| 1.22 | 2026-12-27 | WP-189, D-220: SWR-CMS-087 is new and stores what happens in a drive on a motorway, and SWR-CMS-082 has the motorway among the places. SWR-CMS-086 holds for these drives too. A release with them has the format 10. They are verified, because TC-CMS-049, TC-CMS-050 and TC-CMS-052 pass. |

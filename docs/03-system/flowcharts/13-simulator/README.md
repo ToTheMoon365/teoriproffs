@@ -1,16 +1,16 @@
 # Simulator
 
-The traffic simulator, the groundbreaking function of Teoriproffs (D-144). The learner meets a small, animated traffic situation and acts in it: who drives first, what the driver should do, or whether the car stops in time. The choice plays out, the app says why in one sentence from the law, and the learner sees the right order from the driver's seat. The PO approved the flow on 2026-12-25 (D-209, WP-102 #253), and the same day the two ways to ask it for a scene and to drive one's own road (D-210). On 2026-12-26 the PO approved the design of its page (D-211), asked for a teacher in the seat beside the learner who drives (D-212), and approved the design of the situations with it (D-213). The same day the PO asked for a page by place and exercise, with the way of every other door (D-218). The app has the page, the places and the first kind, "Vem kör först?", in crossings (WP-102, WP-127). The rest is not built yet.
+The traffic simulator, the groundbreaking function of Teoriproffs (D-144). The learner meets a small, animated traffic situation and acts in it: who drives first, what the driver should do, or whether the car stops in time. The choice plays out, the app says why in one sentence from the law, and the learner sees the right order from the driver's seat. The PO approved the flow on 2026-12-25 (D-209, WP-102 #253), and the same day the two ways to ask it for a scene and to drive one's own road (D-210). On 2026-12-26 the PO approved the design of its page (D-211), asked for a teacher in the seat beside the learner who drives (D-212), and approved the design of the situations with it (D-213). The same day the PO asked for a page by place and exercise, with the way of every other door (D-218). The app has the page and the places, the first kind, "Vem kör först?", in crossings and in roundabouts with one lane (WP-102, WP-103, WP-127), and the second, "Vad gör du?", in those roundabouts and on a motorway (WP-103, WP-189). The rest is not built yet.
 
 | | |
 |---|---|
 | Screens | S34 Simulator, S53 A place, S36 A situation, S44 The end of a round |
 | Design | [The design of S34, S53, S36 and S44](../../../06-ux/mockups/13-simulator/README.md) was approved on 2026-12-26 (D-211, D-213, D-218) |
 | To see and feel | A playable page with S34 and four situations in 3D: a roundabout with one lane and with two, who drives first in a crossing, and whether the car stops in time at a school. A fifth takes the first lesson to a real roundabout in Gothenburg, made from map data. [How to build and open it](../../../06-ux/mockups/README.md#sources) |
-| Requirements | STK-065, STK-070, SYS-180 to SYS-195, SYS-201, SYS-203, SYS-204, SYS-236 to SYS-249, SYS-254 to SYS-278. Drafts until the design of one's own road: STK-071, SYS-250 to SYS-253. Hazard perception follows at the launch: STK-066, SYS-196, SYS-197 |
+| Requirements | STK-065, STK-070, SYS-180 to SYS-195, SYS-201, SYS-203, SYS-204, SYS-236 to SYS-249, SYS-254 to SYS-281. Drafts until the design of one's own road: STK-071, SYS-250 to SYS-253. Hazard perception follows at the launch: STK-066, SYS-196, SYS-197 |
 | Situations | [The situations of the simulator](../../simulator-situations.md): every place with its exercises and its situations, and the steps in which they are built |
 | Rules | [The rules of the simulator](../../simulator-rules.md): which traffic rules it is for, the place that shows each one, and what the teacher watches |
-| Decisions | D-142, D-144, D-146 to D-148, D-153, D-161, D-209 to D-216, D-218, and [ADR-013](../../../decisions/adr/ADR-013-scene-engine-of-the-simulator.md) on the engine |
+| Decisions | D-142, D-144, D-146 to D-148, D-153, D-161, D-209 to D-216, D-218, D-220, and [ADR-013](../../../decisions/adr/ADR-013-scene-engine-of-the-simulator.md) on the engine |
 | Risks | RISK-012 and RISK-013 in the [risk register](../../../decisions/risk-register.md) |
 
 ## The learner's way
@@ -22,6 +22,12 @@ The traffic simulator, the groundbreaking function of Teoriproffs (D-144). The l
 The PO tried the playable page on 2026-12-26 and wanted the app to be a teacher in the seat beside (D-212). It asks the learner to take any exit, and sees the lane, the change of lanes, the turn signals, the gaps and who has to brake. It says something in time, and says less as it goes well. The app has it in the roundabouts with one lane (WP-103), and the chart says what is not built yet. Every other place in [the rules of the simulator](../../simulator-rules.md) works the same way. It can be tried in [the playable page](../../../06-ux/mockups/README.md#sources).
 
 [![How the learner drives with a teacher](teacher.drawio.svg)](teacher.drawio.svg)
+
+### On a fast road
+
+A motorway has lanes and speed where a roundabout has exits, so the learner has a second pedal, taps an arrow to change lanes, and sees the speed, its limit and who comes from behind (D-220, WP-189). The country road follows it (WP-190).
+
+[![How the learner drives on a motorway](fast-road.drawio.svg)](fast-road.drawio.svg)
 
 ## The engine
 

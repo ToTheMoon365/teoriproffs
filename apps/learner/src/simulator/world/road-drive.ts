@@ -1,4 +1,4 @@
-// The learner drives on a long road in the scene (SWR-APP-441 to SWR-APP-450).
+// The learner drives on a long road in the scene (SWR-APP-441 to SWR-APP-454).
 import { clamp, learner, type RoadDrive, type Turn } from '@teoriproffs/simulator';
 
 import { partOnRoad, type Part } from '../fromAbove';
@@ -15,7 +15,7 @@ const farthest = 420;
 const behind = 120;
 /** How long it is between the axles of the learner's car, in metres, and how much more the wheel turns than on a real road, where one hardly sees it. */
 const steers = { axles: 2.7, more: 4 };
-/** How far the head turns over the shoulder on the side of the arrow, in radians, and for how long at most, in seconds. */
+/** How far the head turns over the shoulder on the side of the arrow, in radians, and for how long at most, in seconds (SWR-APP-452). */
 const shoulder = { turns: 0.62, longest: 3 };
 
 export class RoadAct extends DriveAct<RoadDrive> {

@@ -4,8 +4,8 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.102
-date: 2026-12-26
+version: 1.103
+date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 314 test cases: 49 unit, 147 component, 10 integration, 95 system, 6 review, 7 analysis.
+This file has 327 test cases: 58 unit, 150 component, 10 integration, 96 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -3704,7 +3704,7 @@ status: passed
 
 ### TC-APP-305 Page of the simulator
 
-Open the simulator of the test package, whose first two places have seven and two situations, before the first answer, with two situations solved and one missed, and with all nine solved. Tap Börja. Expected: the card says Börja här, then Öva igen with the missed situation, and then that every one is solved. Each place has its picture, its name and how many are solved, and one line names the two places to come. The round begins with the situation of the card, looking as its picture does. Every situation of car B has a picture that was made from the scene it has now, and no picture is left over.
+Open the simulator of the test package before the first answer, with two situations solved and one missed, and with all of them solved. Tap Börja. Expected: the card says Börja här, then Öva igen with the missed situation, and then that every one is solved. Each place has its picture, its name and how many are solved, and one line names the two places to come. The round begins with the situation of the card, looking as its picture does. Every situation of car B has a picture that was made from the scene it has now, and no picture is left over.
 
 ```test
 id: TC-APP-305
@@ -3824,7 +3824,7 @@ status: passed
 
 ### TC-APP-315 Door of the simulator with progress
 
-Look at Home with two situations solved, then with one missed besides. Expected: the door of the simulator says that two of nine are solved, and then also that one is to be practised again, without a restart of the app.
+Look at Home with two situations solved, then with one missed besides. Expected: the door of the simulator says that two of all situations are solved, and then also that one is to be practised again, without a restart of the app.
 
 ```test
 id: TC-APP-315
@@ -4014,6 +4014,162 @@ level: system
 status: approved
 ```
 
+### TC-APP-331 Motorway by the book
+
+Let a driver who follows the rules take the traffic of every drive on the motorway that the app can choose, with each amount of help. Expected: the teacher has no remark and holds nobody, everyone has asphalt under them all the way, and the drive ends where the teacher asked for in under a minute and a half. Where the learner has to decide, everything that the list says is true: the row of cars, the truck or the queue is there, and whoever comes from behind does.
+
+```test
+id: TC-APP-331
+title: Motorway by the book
+verifies: SWR-APP-444, SWR-APP-446, SYS-279
+level: unit
+status: passed
+```
+
+### TC-APP-332 Mistakes on the motorway
+
+Let a driver take the same traffic with each of the choices of the list. Expected: exactly one of the three leads to no remark, and each other one to a remark on what was wrong with it, with its moment and who it is about. Nobody touches anybody. Every remark that breaks a rule has its provision.
+
+```test
+id: TC-APP-332
+title: Mistakes on the motorway
+verifies: SWR-APP-444, SWR-APP-446, SWR-APP-447, SYS-268
+level: unit
+status: passed
+```
+
+### TC-APP-333 Nobody is hit on the motorway
+
+Let a learner who presses and taps without a thought drive every situation of the motorway 25 times, with other traffic each time. Expected: no two vehicles ever touch, and every drive ends.
+
+```test
+id: TC-APP-333
+title: Nobody is hit on the motorway
+verifies: SWR-APP-445, SYS-185
+level: unit
+status: passed
+```
+
+### TC-APP-334 Pedals and arrows on a road
+
+Drive with the gas, the brake and the arrows alone, with nobody else on the road and with somebody beside the car. Expected: the car speeds up with the gas and holds the limit, rolls on softly without a pedal, and brakes harder the longer the brake is held. An arrow shows for 1.2 seconds, the car comes over in about three and the arrow goes out. The same arrow once more keeps the car in its lane, or takes it back when it has only just begun. While somebody is beside the car it waits with its arrow on.
+
+```test
+id: TC-APP-334
+title: Pedals and arrows on a road
+verifies: SWR-APP-441, SWR-APP-442, SYS-262, SYS-265
+level: unit
+status: passed
+```
+
+### TC-APP-335 Motorway
+
+Take the measures of the motorway from the engine and of the strips that the app draws of it. Expected: its lanes, the lane of its slip roads and of its exit, its lines and its signs are as TSFS 2010:171 and vägmärkesförordningen say, with 110 km/h on it and 60 in the exit. One can change lanes only where both lanes are. The strips cover the asphalt and nothing else, without a gap and without two over each other.
+
+```test
+id: TC-APP-335
+title: Motorway
+verifies: SWR-APP-453
+level: unit
+status: passed
+```
+
+### TC-APP-336 What the teacher says on the motorway
+
+Drive each situation of the motorway by the rules and with mistakes, with each amount of help, and listen. Expected: the teacher asks for one thing first, says each word earlier the more help the learner needs, praises a good gap, the way back to the right and room for others, and says at once who had to brake. Beside a truck it asks for more gas, and not for the way back. It keeps the car in its lane when somebody could not brake in time, and stops it where the lane ends.
+
+```test
+id: TC-APP-336
+title: What the teacher says on the motorway
+verifies: SWR-APP-443, SWR-APP-444, SWR-APP-445, SYS-268, SYS-269
+level: unit
+status: passed
+```
+
+### TC-APP-337 Drive on a motorway in the app
+
+Open each drive on the motorway of the test package. Look at it before the start, hold and let go of both pedals, tap an arrow and tap it again, and let the scene say each line of the teacher. Expected: the teacher asks for one thing with its drawing and reads it aloud, and nothing moves until the gas is held. Without a pedal the car rolls on, and with the brake it slows down. One tap takes the car over to the motorway, and a second tap keeps it where it is. Each line stands in its colour, with a ring round the gas, the brake or the arrow that it is about.
+
+```test
+id: TC-APP-337
+title: Drive on a motorway in the app
+verifies: SWR-APP-441, SWR-APP-442, SWR-APP-443, SYS-279
+level: component
+status: passed
+```
+
+### TC-APP-338 Result of a drive on a motorway
+
+End each drive on the motorway by the rules, and one with a mistake. Tap its remark and then its provision. Expected: a drive by the rules has the heading Bra kört and says what went well. The other has one sentence with its provision, plays the moment again from above, opens the wording, and is stored with its remark.
+
+```test
+id: TC-APP-338
+title: Result of a drive on a motorway
+verifies: SWR-APP-447, SYS-186, SYS-270
+level: component
+status: passed
+```
+
+### TC-APP-339 List of a drive on a motorway
+
+Open each drive on the motorway with reduced motion, and one on a device that cannot draw the scene, and choose each row. Expected: one sentence says what is there, and three rows what a driver could do. One of them leads to Bra kört, and the two others to a remark with its provision.
+
+```test
+id: TC-APP-339
+title: List of a drive on a motorway
+verifies: SWR-APP-446, SYS-182, SYS-193
+level: component
+status: passed
+```
+
+### TC-APP-340 View from above along a road
+
+Work out the view from above in the app and in the world for places along the whole motorway, on two phones and on a tablet. Expected: the two agree, the road goes up in the picture wherever it leads, and the car, both lanes and 45 metres ahead are in it, over the controls. On a slip road the car is as far into the picture as on the motorway.
+
+```test
+id: TC-APP-340
+title: View from above along a road
+verifies: SWR-APP-449
+level: unit
+status: passed
+```
+
+### TC-APP-341 Speed and its limit in the scene
+
+Drive on the motorway with the gas and with the brake in each view, and take the exit. Expected: the speed is that of the car, and the limit is 110 and in the exit 60. From the driver's seat neither stands over the scene, because the instrument of the car shows them.
+
+```test
+id: TC-APP-341
+title: Speed and its limit in the scene
+verifies: SWR-APP-448, SYS-280
+level: unit
+status: passed
+```
+
+### TC-APP-342 Those behind, and a look over the shoulder
+
+Drive with traffic from behind in both lanes, and tap an arrow from the driver's seat. Expected: the nearest one in each lane within 120 metres is told of, with how far away it is, and nobody else. From the seat nobody is, because the mirrors show them. The head turns to the side of the arrow for at most 3 seconds, and looks at the road again when the car comes over, also on a slip road.
+
+```test
+id: TC-APP-342
+title: Those behind, and a look over the shoulder
+verifies: SWR-APP-450, SWR-APP-451, SWR-APP-452, SYS-281
+level: unit
+status: passed
+```
+
+### TC-APP-343 Motorway on a phone
+
+On the reference devices, drive on to the motorway, past a truck and off it from each view, by day and by night, in rain, in snow and in fog. Expected: the lines between the lanes are seen in every weather. The speed stands beside its sign and turns red over the limit, and whoever comes from behind has a label with its colour and its distance that goes away as the vehicle comes into the picture. From the seat the mirror hangs over the road and goes away as the head turns. The pictures come evenly, and the voice, the horn and the ticking are heard.
+
+```test
+id: TC-APP-343
+title: Motorway on a phone
+verifies: SWR-APP-448, SWR-APP-450, SWR-APP-451, SWR-APP-454, SYS-195, SYS-281
+level: system
+status: approved
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -4121,3 +4277,4 @@ status: approved
 | 1.100 | 2026-12-26 | WP-102, D-216: TC-APP-303 is new, for the turn signals at the line and in the drive (SWR-APP-386), and passes. TC-APP-296 also looks at a car and a cyclist who turn (SWR-APP-387). The same was looked at in the emulator from all three views, with the ninth situation of the test package. |
 | 1.101 | 2026-12-26 | WP-127, D-218: TC-APP-305 to TC-APP-315 are new, for the simulator by place and exercise, and pass (SWR-APP-389 to SWR-APP-404). TC-APP-302 is no longer run, because SWR-APP-385 is deprecated. TC-APP-287 also has a truck that turns in front of a car, and TC-APP-298 opens the page of the simulator. D-219: TC-APP-045 also has the list of the texts that wait for their translation. TC-APP-304 is kept for the 3D world (WP-178). |
 | 1.102 | 2026-12-26 | WP-103, D-212, D-213: TC-APP-316 to TC-APP-330 are new, for the right-of-way questions in a roundabout and the drives with a teacher (SWR-APP-405 to SWR-APP-439). TC-APP-316 to TC-APP-329 pass, and TC-APP-330 is for a phone. TC-APP-301 also takes the scene in the middle of a drive (SWR-APP-440). |
+| 1.103 | 2026-12-27 | WP-189, D-220: TC-APP-331 to TC-APP-343 are new, for the drives on a motorway (SWR-APP-441 to SWR-APP-454). TC-APP-331 to TC-APP-342 pass, and TC-APP-343 is for a phone. TC-APP-305 and TC-APP-315 no longer say how many situations the test package has. The test of the signs of the simulator, TC-APP-299, also has the sign of a motorway, that of 60 km/h and the one that shows the exit. |

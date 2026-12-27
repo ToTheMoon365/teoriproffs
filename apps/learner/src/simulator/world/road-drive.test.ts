@@ -1,6 +1,6 @@
 // What the scene shows of a drive on a motorway besides the cars: the speed and
 // its limit, who comes from behind outside the picture, and where the learner
-// looks from the driver's seat (SWR-APP-448, SWR-APP-450, SWR-APP-451).
+// looks from the driver's seat (SWR-APP-448, SWR-APP-450 to SWR-APP-452).
 import { describe, expect, it, jest } from '@jest/globals';
 import { triedOnRoad, type MotorwayEvent } from '@teoriproffs/simulator';
 

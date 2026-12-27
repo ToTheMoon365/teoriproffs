@@ -6,7 +6,7 @@ import { must } from './must.ts';
 const road = motorway();
 const stretches = stretchesOf(road);
 
-describe('TC-APP-335 the ground of the motorway in strips (SWR-APP-441)', () => {
+describe('TC-APP-335 the ground of the motorway in strips (SWR-APP-453)', () => {
   it('covers the whole road, one stretch after the other', () => {
     let from = 0;
     for (const strips of stretches) {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { between, Line } from '../src/road/line.ts';
 
-describe('TC-APP-335 the line of a road (SWR-APP-441)', () => {
+describe('TC-APP-335 the line of a road (SWR-APP-453)', () => {
   const line = new Line(600, [
     [0, 0],
     [200, 0],

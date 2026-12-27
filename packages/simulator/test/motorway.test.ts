@@ -17,7 +17,7 @@ const lanes: readonly Lane[] = Object.values(road.lanes).flat();
 const along = (from: number, to: number, step = 5): number[] =>
   Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, index) => from + index * step);
 
-describe('TC-APP-335 the motorway (SWR-APP-441)', () => {
+describe('TC-APP-335 the motorway (SWR-APP-453)', () => {
   it('has asphalt under every lane for a lorry, but where a lane beside it opens or ends', () => {
     for (const { id, from, to, middle } of lanes) {
       const [opens, ends] = [id === 'off' ? 60 : 1, id === 'on' ? 70 : 1];
