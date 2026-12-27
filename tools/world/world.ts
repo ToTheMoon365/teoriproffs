@@ -4,7 +4,17 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { RightOfWay, isRoundabout, type Scene } from '@teoriproffs/simulator';
+import {
+  RightOfWay,
+  choicesIn,
+  type Choice,
+  type Help,
+  type Place,
+  type Road,
+  type RoundaboutPlace,
+  type Scene,
+  type TrafficKind,
+} from '@teoriproffs/simulator';
 import { loadTestPackage } from '@teoriproffs/test-package';
 
 import { Page } from './chrome.ts';
@@ -15,38 +25,85 @@ const file = path.join(import.meta.dirname, '../../apps/learner/src/simulator/wo
 export const views = ['above', 'behind', 'seat'] as const;
 type View = (typeof views)[number];
 
-/** A situation of the test package, with an order that the rules allow and one that they do not. */
-export interface Situation {
-  readonly number: number;
-  readonly scene: Scene;
-  readonly right: readonly string[];
-  readonly wrong: readonly string[];
+/** What the app says of a drive of the learner (RideOrders in ride.ts). */
+interface Driven {
+  readonly run: number;
+  readonly to: Road;
+  readonly traffic: TrafficKind;
+  readonly seed: number;
+  readonly help: Help;
+  readonly pressed: boolean;
+  readonly taps: readonly ('left' | 'right')[];
+  readonly list: boolean;
+  readonly chosen?: Choice | undefined;
+  readonly again?: { readonly run: number; readonly at: number };
+  readonly sounds: boolean;
 }
 
-/** The nine crossings of the test package, or those with these numbers. */
+/**
+ * A situation of the test package: with an order that the rules allow and one
+ * that they do not, or with the road that the learner is asked to take.
+ */
+export interface Situation {
+  readonly number: number;
+  readonly scene: Scene<Place | RoundaboutPlace>;
+  readonly right: readonly string[];
+  readonly wrong: readonly string[];
+  readonly drive?: Pick<Driven, 'to' | 'traffic'>;
+}
+
+/** The situations of the test package, nine crossings and then six roundabouts, or those with these numbers. */
 export function situations(numbers?: readonly number[]): Situation[] {
   return loadTestPackage()
-    .situations.flatMap((situation, index): Situation[] => {
-      if (situation.task !== 'order' || isRoundabout(situation.place)) return [];
-      const { place, light, weather, roadUsers } = situation;
-      const scene: Scene = { place, light, weather, roadUsers };
+    .situations.map((situation, index): Situation => {
+      const { place, light, weather } = situation;
+      const number = index + 1;
+      if (situation.task === 'drive') {
+        const { to, traffic } = situation;
+        const scene = { place, light, weather, roadUsers: [] };
+        return { number, scene, right: [], wrong: [], drive: { to, traffic } };
+      }
+      const scene = { place, light, weather, roadUsers: situation.roadUsers };
       const right = new RightOfWay(scene).order ?? [];
-      return [{ number: index + 1, scene, right, wrong: right.toReversed() }];
+      return { number, scene, right, wrong: right.toReversed() };
     })
     .filter(({ number }) => numbers === undefined || numbers.includes(number));
 }
 
 /** What the app tells the world (StageProps in stage.ts). */
 interface Told {
-  readonly scene: Scene;
+  readonly scene: Situation['scene'];
   readonly light: Scene['light'];
   readonly weather: Scene['weather'];
   readonly view: View;
   readonly phase: 'ask' | 'drive' | 'mistake' | 'solved';
   readonly order: readonly string[];
   readonly run: number;
+  readonly drive: Driven | undefined;
   /** True for pictures that are the same each time: nothing moves in them. */
   readonly still: boolean;
+}
+
+/** What the app says when a situation begins. In a drive the learner stands at its start. */
+function begins({ scene, drive }: Situation, run: number): Omit<Told, 'run' | 'still'> {
+  return {
+    scene,
+    light: scene.light,
+    weather: scene.weather,
+    view: 'above',
+    phase: 'ask',
+    order: [],
+    drive: drive && {
+      ...drive,
+      run,
+      seed: 1,
+      help: 2,
+      pressed: false,
+      taps: [],
+      list: false,
+      sounds: false,
+    },
+  };
 }
 
 /** The words over the scene, and where the app's sheet and buttons lie on a phone of 393 by 852 dp. */
@@ -61,6 +118,7 @@ const around = {
       leftTurn: 'Mötande',
       giveWay: 'Huvudled',
       stop: 'Huvudled',
+      roundabout: 'I rondellen',
     },
     youWait: 'Här väntar du',
     waits: 'Väntar här',
@@ -70,11 +128,22 @@ const around = {
 };
 
 /** What the world calls in the app. */
-const names = ['onReady', 'onPick', 'onPlayed', 'onSharpness', 'onTurned', 'onLost'];
+const names = [
+  'onReady',
+  'onPick',
+  'onPlayed',
+  'onDrive',
+  'onSharpness',
+  'onTurned',
+  'onLost',
+] as const;
+type Name = (typeof names)[number];
 
 export class World {
   private readonly page: Page;
   private told: Told;
+  /** How many drives of the learner have begun. */
+  private drives = 1;
 
   private constructor(page: Page, told: Told) {
     this.page = page;
@@ -87,19 +156,10 @@ export class World {
 
   /** Opens the world with a situation, and waits until it stands there. */
   static async open(
-    { scene }: Situation,
+    situation: Situation,
     { port, scale, slow, still }: { port: number; scale: number; slow: number; still: boolean },
   ): Promise<World> {
-    const told: Told = {
-      scene,
-      light: scene.light,
-      weather: scene.weather,
-      view: 'above',
-      phase: 'ask',
-      order: [],
-      run: 0,
-      still,
-    };
+    const told: Told = { ...begins(situation, 1), run: 0, still };
     // This is how a DOM component of Expo SDK 58 gets its first properties, and how it calls the app.
     const initial = {
       EXPO_DOM_HOST_OS: 'android',
@@ -131,18 +191,14 @@ export class World {
   }
 
   /** Puts another situation in the world, and waits until it stands there. Gives how long it took, in milliseconds. */
-  async become({ scene }: Situation): Promise<number> {
+  async become(situation: Situation): Promise<number> {
     const times = await this.times('onReady');
+    // Two drives in the same place have the same scene, and the world stays as it is.
+    const stays = JSON.stringify(situation.scene) === JSON.stringify(this.told.scene);
     const from = performance.now();
-    await this.tell({
-      scene,
-      light: scene.light,
-      weather: scene.weather,
-      view: 'above',
-      phase: 'ask',
-      order: [],
-    });
-    await this.heard('onReady', times + 1);
+    this.drives += 1;
+    await this.tell(begins(situation, this.drives));
+    if (!stays) await this.heard('onReady', times + 1);
     return performance.now() - from;
   }
 
@@ -152,12 +208,35 @@ export class World {
     await this.tell({ phase: 'drive', run: this.told.run + 1 });
   }
 
-  private async times(name: string): Promise<number> {
+  /** What the world has been told of the learner's drive. */
+  private get driven(): Driven {
+    if (this.told.drive === undefined) throw new Error('The learner does not drive here.');
+    return this.told.drive;
+  }
+
+  /** Says something new about the drive of the learner. */
+  async say(change: Partial<Driven>): Promise<void> {
+    await this.tell({ drive: { ...this.driven, ...change } });
+  }
+
+  /** A drive after the list, which stops where the learner has to decide. */
+  async toTheLine(): Promise<void> {
+    this.drives += 1;
+    await this.say({ run: this.drives, list: true });
+  }
+
+  /** The drive that is right by the rules, worked out to its end. */
+  async drivesRight(): Promise<void> {
+    const right = choicesIn(this.driven).find(({ manner }) => Object.keys(manner).length === 0);
+    await this.say({ chosen: right?.choice });
+  }
+
+  private async times(name: Name): Promise<number> {
     return Number(await this.page.run(`window.heard.filter((said) => said === '${name}').length`));
   }
 
   /** Waits until the world has called something in the app so many times. */
-  async heard(name: string, times: number): Promise<void> {
+  async heard(name: Name, times: number): Promise<void> {
     await this.page.until(
       `window.heard?.filter((said) => said === '${name}').length >= ${String(times)}`,
     );
