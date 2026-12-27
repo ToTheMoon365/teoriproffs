@@ -38,7 +38,7 @@ export class CrossingFilmAct extends DriveAct<CrossingDrive> {
   constructor(props: StageProps, orders: DriveOrders, parts: DriveParts) {
     super(props, orders, parts);
     this.bands = this.drive.first.map(() => new Band(...firstLook));
-    this.line = waitingLine(this.drive.movers[0]!);
+    this.line = waitingLine({ way: this.drive.movers[0]!.way, line: this.drive.waitsAt });
     this.marks.add(this.line.object, ...this.bands.map(({ object }) => object));
     this.light();
   }
@@ -72,7 +72,7 @@ export class CrossingFilmAct extends DriveAct<CrossingDrive> {
     const metres = seen.least + speed * seen.more;
     const { goes } = this.made;
     if (!this.waits) return { from, metres };
-    const toLine = clamp(this.drive.movers[0]!.line - from, 0.01, metres);
+    const toLine = clamp(this.drive.waitsAt - from, 0.01, metres);
     return { from, metres: mix(toLine, metres, smooth(goes - comes / 2, goes + comes, this.at)) };
   }
 
@@ -102,11 +102,16 @@ export class CrossingFilmAct extends DriveAct<CrossingDrive> {
     });
   }
 
-  /** Where somebody comes from the side, the eyes follow the nearest one there. */
+  /** Where somebody comes from the side, the eyes follow the nearest one there, and so they do those who walk over the road. */
   override glance(): number {
     const turns = super.glance();
-    const { shots, drive, now } = this;
+    const { shots, drive, now, walksOver } = this;
     const eyes = shots!.eyes;
+    if (eyes === 'walks' && walksOver !== undefined) {
+      const { x, y, angle } = poseOf(drive.movers[0]!, now[0]!.at, now[0]);
+      const to = Math.atan2(walksOver.y - y, walksOver.x - x) - angle;
+      return clamp(Math.atan2(Math.sin(to), Math.cos(to)), -follows.most, follows.most);
+    }
     if (eyes !== 'toLeft' && eyes !== 'toRight') return turns;
     const [you, ...others] = drive.movers.map((mover, index) =>
       poseOf(mover, now[index]!.at, now[index]),
@@ -154,6 +159,8 @@ export class CrossingFilmAct extends DriveAct<CrossingDrive> {
         return drive.duties
           .filter(({ to }) => to === learner)
           .map(({ who }) => say(who, marks.waits));
+      case 'walks':
+        return this.whoWalks();
       default:
         return [];
     }

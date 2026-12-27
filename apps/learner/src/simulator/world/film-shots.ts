@@ -40,6 +40,8 @@ const turns: Readonly<
   // To one of the sides, whichever side of the car the step is about.
   toLeft: { left: 0.82, right: -0.82 },
   toRight: { left: -0.82, right: 0.82 },
+  // The film knows where they are, and the eyes follow them there.
+  walks: { left: 0, right: 0 },
 };
 /** The turn of the head to something, to the left above zero. */
 export const turnTo = (at: EyesOn, side: 'left' | 'right'): number =>

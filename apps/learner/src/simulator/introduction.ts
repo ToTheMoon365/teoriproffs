@@ -35,8 +35,8 @@ export function introductionOf(situation: StoredSituation): Introduction | undef
 const inCar = ['mirror', 'side', 'blind'] as const;
 /** The mirror, the mirror on the side, and where no mirror reaches. */
 export type InCar = (typeof inCar)[number];
-/** What the eyes go to from the driver's seat: something in the car or beside it, those in a roundabout, or who comes from a side. */
-export type EyesOn = InCar | 'ring' | 'toLeft' | 'toRight';
+/** What the eyes go to from the driver's seat: something in the car or beside it, those in a roundabout, who comes from a side, or those who walk over the road. */
+export type EyesOn = InCar | 'ring' | 'toLeft' | 'toRight' | 'walks';
 /** Whether it is a part of the car, which then has its name there. */
 export const isInCar = (eyes: EyesOn): eyes is InCar => inCar.some((one) => one === eyes);
 /**
@@ -54,7 +54,8 @@ type Named =
   | 'sign'
   | 'first'
   | 'waits'
-  | 'cyclist';
+  | 'cyclist'
+  | 'walks';
 /** All that has a name in a film. Each sign has its own. */
 export type Marked = Exclude<Named, 'sign'> | PrioritySign | InCar;
 
@@ -122,7 +123,8 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
       wait: { view: 'seat', wide: 0, eyes: ['ring'], side: 'left' },
       // The camera stays in the car, and looks in the mirrors once it is in the ring.
       enter: { view: 'seat', eyes: mirrors, side: 'right', after: 1.1 },
-      out: { view: 'behind', swing: 0.1 },
+      out: { view: 'behind', swing: 0.24 },
+      walks: { view: 'behind', swing: -0.3, names: 'walks' },
     },
     yieldToRight: {
       look: { view: 'above', wide: 0.5 },
@@ -155,12 +157,14 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
       shoulder: { view: 'seat', wide: 0, eyes: around, side: 'left' },
       place: { view: 'behind', swing: 0.18 },
       look: { view: 'above', names: 'first' },
-      wait: { view: 'above', names: 'first' },
+      wait: { view: 'above', names: 'walks' },
       turn: { view: 'behind', swing: 0 },
     },
     turnRight: {
       mirrors: { view: 'seat', wide: 0, eyes: around, side: 'right' },
-      behind: { view: 'behind', swing: -0.3, names: 'cyclist' },
+      behind: { view: 'behind', swing: -0.16, names: 'cyclist' },
+      // The head turns to those who walk when the camera is in the car.
+      walks: { view: 'seat', eyes: ['walks'], after: 1.1 },
       turn: { view: 'behind', swing: 0 },
     },
   };
@@ -219,6 +223,7 @@ const restsAt: Readonly<Record<EyesOn, number>> = {
   ring: 2.4,
   toLeft: 1.8,
   toRight: 2.1,
+  walks: 3,
 };
 const backFrom: Readonly<Record<EyesOn, number>> = {
   mirror: 0,
@@ -227,6 +232,7 @@ const backFrom: Readonly<Record<EyesOn, number>> = {
   ring: 1.5,
   toLeft: 1.4,
   toRight: 1.4,
+  walks: 0.4,
 };
 /** How long the camera needs until one sees the mirror, on its way into the car, and how much longer that is from above than from behind it, in seconds. */
 const comesIn = { car: 1.1, fromAbove: 1 };

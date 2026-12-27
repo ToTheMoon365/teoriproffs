@@ -480,20 +480,20 @@ describe('the other films in the scene', () => {
           const now = act.now[0];
           if (own === undefined || now === undefined) throw new Error('The way is not there.');
           const [, from, metres] = own;
-          // At the line itself nothing is left of it.
-          const past = metres < 0.02 ? 0 : from + metres - you.line;
+          // At the line itself nothing is left of it. Who lets others walk over the road stands farther on.
+          const past = metres < 0.02 ? 0 : from + metres - drive.waitsAt;
           seen.push({ at: now.at + you.size.front, past, speed: now.speed });
           lay.mockClear();
         },
       );
       lay.mockRestore();
-      const before = seen.filter(({ at }) => at < you.line);
+      const before = seen.filter(({ at }) => at < drive.waitsAt);
       const stands = before.findIndex(({ speed }) => speed < 0.05);
       // Whoever waits has a way to the line, and whoever does not has one through the crossing.
       expect(stands > 0).toBe(goes > 0);
       const comes = goes > 0 ? before.slice(0, stands) : before;
       expect(comes.some(({ past }) => past > 0.02)).toBe(goes === 0);
-      expect(seen.at(-1)?.at).toBeGreaterThan(you.line);
+      expect(seen.at(-1)?.at).toBeGreaterThan(drive.waitsAt);
       expect(seen.at(-1)?.past).toBeGreaterThan(10);
     },
   );

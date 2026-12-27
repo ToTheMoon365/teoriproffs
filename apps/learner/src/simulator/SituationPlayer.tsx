@@ -8,7 +8,7 @@
 import type { Provision, SourceReference } from '@teoriproffs/content-schema';
 import {
   isInCrossing,
-  signsInFilm,
+  placeInFilm,
   type AnyPlace,
   type Introduction,
   type Scene,
@@ -96,7 +96,7 @@ function sceneOf(situation: MetSituation, introduction: Introduction | undefined
   return {
     place:
       introduction !== undefined && isInCrossing(introduction)
-        ? { signs: signsInFilm(introduction), turned: 'turned' in place ? place.turned : 0 }
+        ? { ...placeInFilm(introduction), turned: 'turned' in place ? place.turned : 0 }
         : place,
     light: 'day',
     weather: 'dry',

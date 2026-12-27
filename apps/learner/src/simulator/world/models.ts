@@ -1,17 +1,20 @@
-// The models of the vehicles, the cyclist and the cabin. The kit of the mockups
+// The models of the vehicles, the people and the cabin. The kit of the mockups
 // makes them (docs/06-ux/mockups/src/simulator/kit), and each file holds its
 // parts as numbers, with the light that reaches each point.
 import * as THREE from 'three';
 
+import woman from '../../../assets/simulator/adult.bin';
 import bike from '../../../assets/simulator/bike.bin';
 import busFar from '../../../assets/simulator/bus-far.bin';
 import bus from '../../../assets/simulator/bus.bin';
 import carFar from '../../../assets/simulator/car-far.bin';
 import carSeams from '../../../assets/simulator/car-seams.bin';
 import car from '../../../assets/simulator/car.bin';
+import child from '../../../assets/simulator/child.bin';
 import cockpit from '../../../assets/simulator/cockpit.bin';
 import driverFar from '../../../assets/simulator/driver-far.bin';
 import driver from '../../../assets/simulator/driver.bin';
+import man from '../../../assets/simulator/man.bin';
 import rider from '../../../assets/simulator/rider.bin';
 import tractorFar from '../../../assets/simulator/tractor-far.bin';
 import tractor from '../../../assets/simulator/tractor.bin';
@@ -25,14 +28,17 @@ const files = {
   busFar,
   car,
   carFar,
+  child,
   cockpit,
   driver,
   driverFar,
+  man,
   rider,
   tractor,
   tractorFar,
   truck,
   truckFar,
+  woman,
 };
 type ModelName = keyof typeof files;
 
@@ -63,8 +69,9 @@ export interface BikeMeta extends VehicleMeta {
   readonly hubs: number;
   readonly crank: readonly [x: number, z: number, long: number];
 }
-/** The lengths of a body, in metres. */
+/** How large a body is, where 1 is a grown-up, and its lengths, in metres. */
 export interface BodyMeta {
+  readonly k: number;
   readonly thigh: number;
   readonly shin: number;
   readonly upper: number;
@@ -87,14 +94,17 @@ interface Metas {
   readonly busFar: VehicleMeta;
   readonly car: VehicleMeta;
   readonly carFar: VehicleMeta;
+  readonly child: BodyMeta;
   readonly cockpit: CabinMeta;
   readonly driver: object;
   readonly driverFar: object;
+  readonly man: BodyMeta;
   readonly rider: BodyMeta;
   readonly tractor: VehicleMeta;
   readonly tractorFar: VehicleMeta;
   readonly truck: VehicleMeta;
   readonly truckFar: VehicleMeta;
+  readonly woman: BodyMeta;
 }
 export interface Model<Meta = object> {
   readonly name: string;

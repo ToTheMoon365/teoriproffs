@@ -1,5 +1,6 @@
-// The cyclist, whose legs follow the pedals and who puts a foot down when the
-// bicycle stands. A bicycle has no turn signals, so an arm shows the way.
+// The people. The legs of the cyclist follow the pedals, and a foot comes down
+// when the bicycle stands. A bicycle has no turn signals, so an arm shows the
+// way. Those who walk set their feet where they have come.
 import type { Turn } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
@@ -17,6 +18,8 @@ const own: Readonly<Record<string, Look>> = {
   skin: { colour: '#e0ac8a', rough: 0.55 },
   hair: { colour: '#4a3223', rough: 0.7 },
   eye: { colour: '#17120f', rough: 0.2 },
+  hat: { colour: '#c23b3b', rough: 0.95 },
+  pack: { colour: '#2f8f83', rough: 0.7 },
   shoe: { colour: '#e9e6df', rough: 0.6 },
   sole: { colour: '#3a3a3a', rough: 0.9 },
   helmet: { colour: '#e9eef2', rough: 0.3 },
@@ -29,7 +32,13 @@ const own: Readonly<Record<string, Look>> = {
   tyre: { colour: '#1a1a1b', rough: 0.9, bare: true },
   alloy: { colour: '#c7ccd1', rough: 0.3, metal: 0.9, bare: true },
 };
-const lookOf = (material: string): Look => own[material] ?? looks[material]!;
+/** The clothes of somebody, when they are not those of the cyclist. */
+export type Clothes = Readonly<Record<string, string>>;
+const lookOf = (material: string, clothes: Clothes = {}): Look => {
+  const look = own[material] ?? looks[material]!;
+  const colour = clothes[material];
+  return colour === undefined ? look : { ...look, colour };
+};
 /** The shadow of what is drawn at many places at once, for which three has a program of its own. */
 const dark = new THREE.MeshDepthMaterial();
 
@@ -82,18 +91,31 @@ interface Posture {
   readonly feet: readonly [THREE.Vector3, THREE.Vector3];
   readonly pitch: readonly [number, number];
   readonly hands: readonly [THREE.Vector3, THREE.Vector3];
+  /** How far the head is turned to the left, and the shoulders, in radians. */
+  readonly head?: number;
+  readonly turn?: number;
+  /** Which way the elbows point: back, to the side and up. On the handlebars that is down and out. */
+  readonly elbows?: readonly [back: number, out: number, up: number];
 }
 
-/** The body of the cyclist, and what sets it. */
-function person(model: Model<BodyMeta>): { object: THREE.Group; pose: (to: Posture) => void } {
+/** A body, and what sets it. */
+export interface Person {
+  readonly object: THREE.Group;
+  readonly pose: (to: Posture) => void;
+}
+/** Where the elbows of somebody point who holds the handlebars. */
+const onTheBars = [-0.3, 0.75, -1] as const;
+
+/** The body of somebody, in some clothes. */
+export function person(model: Model<BodyMeta>, clothes?: Clothes): Person {
   const { meta } = model;
   const piled = (name: string): Pile => {
     const pile = new Pile();
     for (const part of model.parts) {
       if (part.piece !== name) continue;
-      // The arm that shows the way has to be seen from far away.
-      const bright = name === 'fore' && part.material === 'jacket';
-      pile.add(part.geometry, lookOf(bright ? 'vest' : part.material));
+      // The arm of the cyclist that shows the way has to be seen from far away.
+      const bright = clothes === undefined && name === 'fore' && part.material === 'jacket';
+      pile.add(part.geometry, lookOf(bright ? 'vest' : part.material, clothes));
     }
     return pile;
   };
@@ -121,10 +143,10 @@ function person(model: Model<BodyMeta>): { object: THREE.Group; pose: (to: Postu
   const ahead = { leg: V(1, 0, 0.001), upper: V(1, 0, 0.2), fore: V(1, 0, 0.4) };
   return {
     object,
-    pose({ hips, lean, feet, pitch, hands }) {
+    pose({ hips, lean, feet, pitch, hands, head: looks = 0, turn = 0, elbows = onTheBars }) {
       torso.position.copy(hips);
-      torso.rotation.set(0, lean, 0, 'ZYX');
-      head.rotation.set(0, 0.05 - lean * 0.75, 0, 'ZYX');
+      torso.rotation.set(0, lean, turn, 'ZYX');
+      head.rotation.set(0, 0.05 - lean * 0.75, looks - turn, 'ZYX');
       torso.updateMatrix();
       sides.forEach((limb, index) => {
         const { side } = limb;
@@ -137,7 +159,8 @@ function person(model: Model<BodyMeta>): { object: THREE.Group; pose: (to: Postu
         limb.foot.rotation.set(0, pitch[index]!, 0);
         const [x, y, z] = meta.shoulder;
         shoulder.set(x, side * y, z).applyMatrix4(torso.matrix);
-        bend(shoulder, hand, meta.upper, meta.fore, V(-0.3, side * 0.75, -1), elbow);
+        const [back, out, up] = elbows;
+        bend(shoulder, hand, meta.upper, meta.fore, V(back, side * out, up), elbow);
         aim(limb.upper, shoulder, elbow, ahead.upper);
         aim(limb.fore, elbow, hand, ahead.fore);
         for (const { name, mesh } of limbs) {

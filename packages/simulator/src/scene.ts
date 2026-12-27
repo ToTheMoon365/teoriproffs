@@ -56,6 +56,8 @@ export interface Place {
   readonly signs: Signs;
   /** How many quarters the houses and gardens round it are turned, so that the same crossing looks like another one. */
   readonly turned: number;
+  /** The roads that have a crossing for those who walk. */
+  readonly walks?: readonly Road[] | undefined;
 }
 
 /** A roundabout with one lane where four roads meet. */

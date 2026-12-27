@@ -166,17 +166,24 @@ const wide: Readonly<Record<RoadIntroduction, { readonly reach: number; readonly
     changeLanes: { reach: 1.75, back: 46 },
     letIn: { reach: 1.6, back: 4 },
   };
-/** In a roundabout and in a crossing it reaches so much farther, and has its middle so far towards the learner's road, in metres. */
+/**
+ * In a roundabout and in a crossing it reaches so much farther, and has its middle so far towards the
+ * learner's road, in metres. All through a film it can be so far towards the road to the left.
+ */
 const wideRing = { reach: 1.4, near: 10 };
 const wideCrossing: Readonly<
-  Record<CrossingIntroduction, { readonly reach: number; readonly near: number }>
+  Record<
+    CrossingIntroduction,
+    { readonly reach: number; readonly near: number; readonly left?: number }
+  >
 > = {
   yieldToRight: { reach: 1.65, near: 26 },
   giveWay: { reach: 1.65, near: 26 },
   stopAtLine: { reach: 1.65, near: 26 },
   // The learner's car comes from farther away, so that there is time to look round before the crossing.
   onMainRoad: { reach: 2.3, near: 50 },
-  turnLeft: { reach: 2.3, near: 50 },
+  // One sees who walks over the road into which the car turns.
+  turnLeft: { reach: 2.3, near: 50, left: 4.5 },
   turnRight: { reach: 2.3, near: 50 },
 };
 
@@ -206,8 +213,8 @@ export function partOfRingFilm(way: Track, at: number, speed: number, share: num
 
 /** The same in a crossing, which one sees the whole of then. */
 export function partOfCrossingFilm(shows: CrossingIntroduction, share: number): Part {
-  const { reach, near } = wideCrossing[shows];
-  return { middle: [0, -near * share], reach: reaches.crossing * mix(1, reach, share) };
+  const { reach, near, left = 0 } = wideCrossing[shows];
+  return { middle: [-left, -near * share], reach: reaches.crossing * mix(1, reach, share) };
 }
 
 /**

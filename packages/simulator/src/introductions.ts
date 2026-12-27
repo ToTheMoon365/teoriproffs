@@ -61,6 +61,7 @@ const steps = {
     wait: by('3 kap. 22 §'),
     enter: by('3 kap. 22 §', '3 kap. 43 §'),
     out: by('3 kap. 65 §'),
+    walks: by('3 kap. 61 §'),
   },
   /** Over a crossing without signs, where one comes from the right and one from the left. */
   yieldToRight: {
@@ -97,14 +98,15 @@ const steps = {
     shoulder: by('3 kap. 43 §'),
     place: by('3 kap. 26 §', '3 kap. 65 §'),
     look: by('3 kap. 24 §'),
-    wait: by('3 kap. 24 §'),
+    wait: by('3 kap. 24 §', '3 kap. 61 §'),
     turn: by('3 kap. 24 §', '3 kap. 26 §'),
   },
-  /** To the right, where somebody cycles straight on. */
+  /** To the right, where somebody cycles straight on and others walk over the road into which one turns. */
   turnRight: {
     mirrors: by('3 kap. 43 §'),
     behind: by('3 kap. 26 §', '3 kap. 65 §'),
-    turn: by('3 kap. 24 §', '3 kap. 26 §'),
+    walks: by('3 kap. 24 §', '3 kap. 61 §'),
+    turn: by('3 kap. 26 §', '3 kap. 61 §'),
   },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, readonly CitedProvision[]>>>>;
 

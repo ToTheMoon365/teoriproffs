@@ -1,5 +1,7 @@
 import { bar, smooth, wedge, type Point, type Shape } from './geometry.ts';
+import type { Post } from './roundabout.ts';
 import { outwards, roads, turnOf, type Place, type Road, type Signs } from './scene.ts';
+import type { WalkedRoad } from './walkers.ts';
 import { Way, curve } from './way.ts';
 
 /** Half the width of a road, how round the corners of the crossing are, and the middle of a lane, in metres. */
@@ -8,6 +10,10 @@ const corner = 6.5;
 const lane = 1.65;
 /** How far from the middle one stops at the crossing. */
 const line = half + 1.9;
+/** The crossing for those who walk over a road: where it begins and ends, from the middle. A car has room between it and the line. */
+const zebra = { from: half + corner + 0.7, to: half + corner + 3.7 } as const;
+/** How far before it one stops for them: on the way in, where one has more room, and on the way out. */
+const stopsAt = { in: zebra.to + 0.9, out: zebra.from - 0.6 } as const;
 /** How far out each way starts and ends. */
 export const wayStart = 70;
 
@@ -21,6 +27,10 @@ export interface Crossing {
   readonly lane: number;
   /** How far from the middle of the crossing one stops. */
   readonly line: number;
+  /** The roads that have a crossing for those who walk, and where it begins and ends on them, from the middle. */
+  readonly walks: readonly Road[];
+  readonly zebra: { readonly from: number; readonly to: number };
+  readonly walked: WalkedRoad;
   /** How far a point is from the edge of the asphalt, below zero on it. */
   readonly road: (x: number, y: number) => number;
   /** The lines on the asphalt. */
@@ -33,6 +43,12 @@ export interface Crossing {
   readonly way: (from: Road, to: Road) => Way;
   /** Where the sign of a road stands, and the angle that it faces. */
   readonly post: (road: Road) => { readonly at: Point; readonly angle: number };
+  /** The signs at the crossings for those who walk: one for who comes in, and one for who drives out. */
+  readonly walkPosts: readonly Post<'B3'>[];
+  /** How far from the middle one stops for those who walk over a road, on the way in and on the way out. */
+  readonly stopsAt: { readonly in: number; readonly out: number };
+  /** A point on a road: `out` metres from the middle, and `aside` metres to the right of who drives in. */
+  readonly on: (road: Road, out: number, aside: number) => Point;
 }
 
 /** A point on a road: `out` metres from the middle, and `aside` metres to the right of who drives in. */
@@ -41,11 +57,23 @@ function on(road: Road, out: number, aside: number): Point {
   return [cos * out - sin * aside, sin * out + cos * aside];
 }
 
-/** The paint of a crossing: the dashes in the middle of the roads, and the line of each road that waits. */
-function paintOf(signs: Signs): Shape[] {
-  const paint: Shape[] = [];
+/** The stripes on which one walks over a road. */
+function stripes(road: Road): Shape[] {
+  const count = 6;
+  return Array.from({ length: count }, (_, index) => {
+    const aside = ((2 * index + 1) / count - 1) * half;
+    return bar(on(road, zebra.from, aside), on(road, zebra.to, aside), 0.5);
+  });
+}
+
+/** The paint of a crossing: the dashes in the middle of the roads, the line of each road that waits, and where one walks over them. */
+function paintOf(signs: Signs, walks: readonly Road[]): Shape[] {
+  const paint: Shape[] = walks.flatMap(stripes);
   for (let out = half + corner + 0.6; out < 58; out += 4) {
-    for (const road of roads) paint.push(bar(on(road, out, 0), on(road, out + 1, 0), 0.12));
+    for (const road of roads) {
+      if (out < zebra.to && walks.includes(road)) continue;
+      paint.push(bar(on(road, out, 0), on(road, out + 1, 0), 0.12));
+    }
   }
   for (const road of roads) {
     if (signs[road] === 'B2') {
@@ -69,6 +97,16 @@ function paintOf(signs: Signs): Shape[] {
   return paint;
 }
 
+/** The signs at the crossing for those who walk over a road, each to the right of who comes there. */
+function walkPostsOf(road: Road): Post<'B3'>[] {
+  const sign = { signs: [{ code: 'B3', wide: 0.6 }], low: 2.1 } as const;
+  const aside = half + 0.75;
+  return [
+    { ...sign, at: on(road, zebra.to + 0.35, aside), angle: outwards[road] + Math.PI },
+    { ...sign, at: on(road, zebra.from - 0.35, -aside), angle: outwards[road] },
+  ];
+}
+
 /** The way through the crossing: straight on, or in a soft bend from one lane to the other. */
 function wayThrough(from: Road, to: Road): Way {
   const start = (out: number): Point => on(from, out, lane);
@@ -82,7 +120,7 @@ function wayThrough(from: Road, to: Road): Way {
 }
 
 /** Works out a crossing from its description. */
-export function crossingOf({ signs, turned }: Place): Crossing {
+export function crossingOf({ signs, turned, walks = [] }: Place): Crossing {
   /** The two tracks of wheels in each of the two lanes. */
   const tracks = [-lane, lane].flatMap((middle) => [middle - 0.78, middle + 0.78]);
   /** How worn a road is so far to the side of its middle. The ground asks this of every point of it. */
@@ -99,16 +137,22 @@ export function crossingOf({ signs, turned }: Place): Crossing {
     half,
     lane,
     line,
+    walks,
+    zebra,
+    walked: { out: (zebra.from + zebra.to) / 2, half, island: 0 },
+    stopsAt,
+    on,
     road: (x, y) => {
       const [east, north] = [Math.abs(x) - half, Math.abs(y) - half];
       return east < corner && north < corner
         ? corner - Math.hypot(east - corner, north - corner)
         : Math.min(east, north);
     },
-    paint: paintOf(signs),
+    paint: paintOf(signs, walks),
     worn: (x, y) => Math.max(rut(x), rut(y)),
     pavement: (distance) => 2.55 - distance,
     way: wayThrough,
     post: (road) => ({ at: on(road, half + 4.9, half + 1.25), angle: outwards[road] + Math.PI }),
+    walkPosts: walks.flatMap(walkPostsOf),
   };
 }

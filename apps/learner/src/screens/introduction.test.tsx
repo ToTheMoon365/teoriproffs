@@ -172,7 +172,7 @@ describe('in a crossing (SWR-APP-477, SWR-APP-478)', () => {
     jest.spyOn(releases, 'bundledReleases').mockReturnValue([preview]);
     await open('situation=se-b-situation-give-way-1');
     expect(title()).toBe('Se skylten');
-    says('Väjningsplikt: de på huvudleden kör först.');
+    says('Väjningsplikt: de andra kör först.');
     expect(told().drive?.film).toMatchObject({ shows: 'giveWay', step: 0, plays: true });
     // The film has a place and road users of its own, and nobody gives an order in it.
     expect(told().scene.roadUsers).toEqual([]);

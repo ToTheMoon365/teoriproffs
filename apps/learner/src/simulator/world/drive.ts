@@ -5,7 +5,15 @@
 // Here is what every drive has, and what a drive in a roundabout has besides. A
 // drive on a long road has its own (road-drive.ts), and so have the films that
 // lay something on the road (road-film.ts and crossing-film.ts).
-import type { CrossingDrive, Drive, Moment, RoadDrive, Track, Turn } from '@teoriproffs/simulator';
+import type {
+  CrossingDrive,
+  Drive,
+  Moment,
+  RoadDrive,
+  Track,
+  Turn,
+  WalkerNow,
+} from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { partOfDrive, partOfRingFilm, underControls, type Part } from '../fromAbove';
@@ -19,7 +27,10 @@ import { FilmShots } from './film-shots';
 import type { Label } from './labels';
 import type { DriveOrders, StageProps } from './stage';
 import type { Sound } from './sound';
+import type { Walks } from './walkers';
 
+/** How high over the ground the name of somebody who walks is, in metres. */
+const overHead = 2;
 /** Who uses the horn flashes its lights for so long, in seconds. */
 const flash = 0.55;
 
@@ -32,10 +43,11 @@ export interface DriveParts {
   readonly onEnd: () => void;
 }
 
-/** What the picture shows of a drive at a moment: where everyone is, the learner first, and the way that the learner's car takes from there. */
+/** What the picture shows of a drive at a moment: where everyone is, the learner first, the way that the learner's car takes from there, and those who walk. */
 export interface Seen {
   readonly moments: readonly Moment[];
   readonly course: Track;
+  readonly walkers?: readonly WalkerNow[];
 }
 /** How much of the way before the car is drawn on the road, from how far along it and for how many metres. */
 export interface Shown {
@@ -48,6 +60,7 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive | CrossingDrive>
   readonly marks = new THREE.Group();
   readonly right = false;
   now: readonly Moment[];
+  walked: readonly WalkerNow[];
   course: Track;
   part: Part;
   protected readonly drive: Engine;
@@ -77,8 +90,9 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive | CrossingDrive>
     // The place of the orders gives the engine, and the stage chose this act by it.
     this.drive = ride.drive as Engine;
     this.cast = this.drive.movers;
-    const { moments, course } = this.shot(ride.at);
+    const { moments, course, walkers = [] } = this.shot(ride.at);
     this.now = moments;
+    this.walked = walkers;
     this.course = course;
     this.part = this.around();
     this.marks.add(this.band.object);
@@ -93,6 +107,11 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive | CrossingDrive>
   protected abstract ahead(nose: number, speed: number): Shown;
   /** Whom the learner's head turns to by itself while it drives, if anybody. */
   protected abstract looksAt(): string | undefined;
+
+  /** Those who walk there. On a long road nobody does. */
+  get walkers(): readonly Walks[] {
+    return 'walkers' in this.drive ? this.drive.walkers : [];
+  }
 
   /** Whether the learner still drives, and does not look at a moment of the drive again. */
   protected get live(): boolean {
@@ -137,8 +156,9 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive | CrossingDrive>
     if (goes || this.shots === undefined) this.clock += seconds;
     if (goes) ride.advance(seconds);
     const before = this.now;
-    const { moments, course } = this.shot(ride.at);
+    const { moments, course, walkers = [] } = this.shot(ride.at);
     this.now = moments;
+    this.walked = walkers;
     this.course = course;
     this.part = this.around();
     this.lay();
@@ -208,7 +228,21 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive | CrossingDrive>
 
   /** What has its name in the scene in this step of a film. */
   protected names(): readonly Label[] {
-    return [];
+    return this.shots?.now.names === 'walks' ? this.whoWalks() : [];
+  }
+
+  /** The first of those who walk over a road. */
+  protected get walksOver(): WalkerNow | undefined {
+    return this.walked[this.walkers.findIndex(({ over }) => over !== undefined)];
+  }
+
+  /** The name of those who walk over the road, over the first of them. */
+  protected whoWalks(): readonly Label[] {
+    const { shots, walksOver, props } = this;
+    if (shots === undefined || walksOver === undefined) return [];
+    const { x, y } = walksOver;
+    const text = shots.film.marks.walks;
+    return [{ of: [x, y, overHead], look: 'say', text, strength: shots.strength(props.still) }];
   }
 }
 
@@ -225,8 +259,8 @@ export class RingAct extends DriveAct<Drive> {
   }
 
   protected shot(at: number | undefined): Seen {
-    const { moments, way } = at === undefined ? this.drive.now() : this.drive.shotAt(at);
-    return { moments, course: way };
+    const { moments, way, walkers } = at === undefined ? this.drive.now() : this.drive.shotAt(at);
+    return { moments, course: way, walkers };
   }
 
   protected around(): Part {

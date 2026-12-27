@@ -1772,7 +1772,8 @@
         "mirror": "Backspegeln",
         "side": "Sidospegeln",
         "blind": "Döda vinkeln",
-        "waits": "Väntar på dig"
+        "waits": "Väntar på dig",
+        "walks": "Går över"
       },
       "joinMotorway": {
         "yourTurn": "Håll in Gas. Titta först, och blinka sedan.",
@@ -1907,8 +1908,12 @@
             "text": "Titta i backspegeln och höger spegel."
           },
           "out": {
-            "title": "Blinka och kör ut",
-            "text": "Titta efter gående på övergångsstället."
+            "title": "Blinka höger",
+            "text": "Direkt efter avfarten före din."
+          },
+          "walks": {
+            "title": "Släpp fram gående",
+            "text": "Du har väjningsplikt vid övergångsstället."
           }
         }
       },
@@ -2020,12 +2025,12 @@
             "text": "De kör före dig."
           },
           "wait": {
-            "title": "Vänta på mötande",
-            "text": "Stå kvar tills alla har kört förbi."
+            "title": "Vänta på alla",
+            "text": "Mötande bilar och den som går över."
           },
           "turn": {
             "title": "Sväng när det är fritt",
-            "text": "Titta efter gående också."
+            "text": "Kör till höger om vägens mitt."
           }
         }
       },
@@ -2038,11 +2043,15 @@
           },
           "behind": {
             "title": "Blinka höger",
-            "text": "Stanna bakom cyklisten."
+            "text": "Håll dig bakom cyklisten."
+          },
+          "walks": {
+            "title": "Släpp fram gående",
+            "text": "Du har väjningsplikt vid övergångsstället."
           },
           "turn": {
-            "title": "Sväng lugnt",
-            "text": "Titta efter gående på vägen du kör in på."
+            "title": "Kör när de är över",
+            "text": "Håll till höger på vägen du kör in på."
           }
         }
       }

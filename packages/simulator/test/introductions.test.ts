@@ -106,10 +106,12 @@ describe.each(driven)('the film of %s', (introduction) => {
   });
 
   it('TC-APP-352 rests each step on a provision that a release with the drives has', () => {
-    // The content check asks for each of them (checks.ts in the content schema).
+    // The content check asks for each of them (checks.ts in the content schema). The one of those who
+    // walk over a road belongs to the moment about them, which every release of the book has.
     const inRelease = [
       ...Object.values(provisionOfRemark),
       ...motorwayEvents.flatMap(provisionsOnRoad),
+      ...provisionsOfStep('driveInRing', 'walks'),
     ].map(({ name, section }) => `${name} ${section}`);
     for (const step of stepsOf(introduction)) {
       const provisions = provisionsOfStep(introduction, step);

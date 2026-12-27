@@ -26,9 +26,9 @@ export interface LabelWords {
   readonly blind?: string;
 }
 
-/** A label that belongs to someone, or to a point on the road. */
+/** A label that belongs to someone, or to a point on the road or over it. */
 export interface Label {
-  readonly of: string | readonly [x: number, y: number];
+  readonly of: string | readonly [x: number, y: number, high?: number];
   readonly look: 'plate' | 'number' | 'free' | 'mark' | 'say' | 'mirror' | 'waits' | 'waitsBeyond';
   readonly sign?: PrioritySign | undefined;
   readonly number?: number | undefined;
@@ -227,7 +227,10 @@ export class Labels {
       }
       const { point } = this;
       if (typeof label.of === 'string') anchorOf(actor!, label, view, point);
-      else point.set(...label.of, 0);
+      else {
+        const [x, y, high = 0] = label.of;
+        point.set(x, y, high);
+      }
       point.applyMatrix4(camera.matrixWorldInverse);
       const hangs = label.look === 'mirror';
       const ahead = point.z < 0 || hangs;
