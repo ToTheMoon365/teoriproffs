@@ -73,6 +73,14 @@ import seBSituationStop3 from '../../assets/situations/se-b-situation-stop-3.web
 import seBSituationStop4 from '../../assets/situations/se-b-situation-stop-4.webp';
 import seBSituationStop5 from '../../assets/situations/se-b-situation-stop-5.webp';
 import seBSituationVillage1 from '../../assets/situations/se-b-situation-village-1.webp';
+import seBSituationWalkers1 from '../../assets/situations/se-b-situation-walkers-1.webp';
+import seBSituationWalkers2 from '../../assets/situations/se-b-situation-walkers-2.webp';
+import seBSituationWalkers3 from '../../assets/situations/se-b-situation-walkers-3.webp';
+import seBSituationWalkers4 from '../../assets/situations/se-b-situation-walkers-4.webp';
+import seBSituationWalkers5 from '../../assets/situations/se-b-situation-walkers-5.webp';
+import seBSituationWalkers6 from '../../assets/situations/se-b-situation-walkers-6.webp';
+import seBSituationWalkers7 from '../../assets/situations/se-b-situation-walkers-7.webp';
+import seBSituationWalkers8 from '../../assets/situations/se-b-situation-walkers-8.webp';
 
 /** The picture of each situation, by its ID (SWR-APP-389, SWR-APP-391). */
 export const situationPictures: Readonly<Partial<Record<string, number>>> = {
@@ -150,4 +158,12 @@ export const situationPictures: Readonly<Partial<Record<string, number>>> = {
   'se-b-situation-stop-4': seBSituationStop4,
   'se-b-situation-stop-5': seBSituationStop5,
   'se-b-situation-village-1': seBSituationVillage1,
+  'se-b-situation-walkers-1': seBSituationWalkers1,
+  'se-b-situation-walkers-2': seBSituationWalkers2,
+  'se-b-situation-walkers-3': seBSituationWalkers3,
+  'se-b-situation-walkers-4': seBSituationWalkers4,
+  'se-b-situation-walkers-5': seBSituationWalkers5,
+  'se-b-situation-walkers-6': seBSituationWalkers6,
+  'se-b-situation-walkers-7': seBSituationWalkers7,
+  'se-b-situation-walkers-8': seBSituationWalkers8,
 };
