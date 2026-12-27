@@ -1,0 +1,36 @@
+kind: situation
+id: se-b-situation-ring-walkers-3
+package: se-b
+version: 1
+state: draft
+exercise: ring-walkers
+number: 3
+knowledgePoint: unguarded-pedestrian-crossings
+task: drive
+summary:
+  sv: 'Någon går över där du ska köra ut.'
+place:
+  kind: roundabout
+  turned: 2
+to: north
+traffic: none
+walks: out
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 13 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 22 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 61 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+origin:
+  work: original
+  ai: true

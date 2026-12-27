@@ -44,6 +44,7 @@ export {
   type YieldRule,
 } from './right-of-way.ts';
 export { RingFilm } from './ring-film.ts';
+export { walkedWays, type WalkedWay } from './ring-walkers.ts';
 export { seedOnRoad, triedOnRoad } from './road/cast.ts';
 export { roadChoicesIn, type RoadChoice, type RoadChoosable } from './road/choices.ts';
 export {

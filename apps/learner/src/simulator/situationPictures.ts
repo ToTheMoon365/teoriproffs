@@ -72,6 +72,11 @@ import seBSituationRightTurn2 from '../../assets/situations/se-b-situation-right
 import seBSituationRightTurn3 from '../../assets/situations/se-b-situation-right-turn-3.webp';
 import seBSituationRightTurn4 from '../../assets/situations/se-b-situation-right-turn-4.webp';
 import seBSituationRightTurn5 from '../../assets/situations/se-b-situation-right-turn-5.webp';
+import seBSituationRingWalkers1 from '../../assets/situations/se-b-situation-ring-walkers-1.webp';
+import seBSituationRingWalkers2 from '../../assets/situations/se-b-situation-ring-walkers-2.webp';
+import seBSituationRingWalkers3 from '../../assets/situations/se-b-situation-ring-walkers-3.webp';
+import seBSituationRingWalkers4 from '../../assets/situations/se-b-situation-ring-walkers-4.webp';
+import seBSituationRingWalkers5 from '../../assets/situations/se-b-situation-ring-walkers-5.webp';
 import seBSituationSlowVehicles1 from '../../assets/situations/se-b-situation-slow-vehicles-1.webp';
 import seBSituationStop1 from '../../assets/situations/se-b-situation-stop-1.webp';
 import seBSituationStop2 from '../../assets/situations/se-b-situation-stop-2.webp';
@@ -163,6 +168,11 @@ export const situationPictures: Readonly<Partial<Record<string, number>>> = {
   'se-b-situation-right-turn-3': seBSituationRightTurn3,
   'se-b-situation-right-turn-4': seBSituationRightTurn4,
   'se-b-situation-right-turn-5': seBSituationRightTurn5,
+  'se-b-situation-ring-walkers-1': seBSituationRingWalkers1,
+  'se-b-situation-ring-walkers-2': seBSituationRingWalkers2,
+  'se-b-situation-ring-walkers-3': seBSituationRingWalkers3,
+  'se-b-situation-ring-walkers-4': seBSituationRingWalkers4,
+  'se-b-situation-ring-walkers-5': seBSituationRingWalkers5,
   'se-b-situation-slow-vehicles-1': seBSituationSlowVehicles1,
   'se-b-situation-stop-1': seBSituationStop1,
   'se-b-situation-stop-2': seBSituationStop2,

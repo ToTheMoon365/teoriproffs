@@ -1,5 +1,12 @@
 // Drives for the tests, in which somebody takes the learner's place.
-import { Drive, roads, type Line, type Road, type TrafficKind } from '../src/index.ts';
+import {
+  Drive,
+  roads,
+  type Line,
+  type Road,
+  type TrafficKind,
+  type WalkedWay,
+} from '../src/index.ts';
 import type { Manner } from '../src/stand-in.ts';
 import type { Help, Judged } from '../src/teacher.ts';
 import { must } from './must.ts';
@@ -29,15 +36,16 @@ export interface Setting {
   readonly to: Road;
   readonly seed: number;
   readonly help?: Help;
+  readonly walks?: WalkedWay;
 }
 
 /** Lets somebody take a drive to its end. `look` sees it 60 times a second. */
 export function take(
-  { traffic, to, seed, help = 1 }: Setting,
+  { traffic, to, seed, help = 1, walks }: Setting,
   manner: Manner = {},
   look?: (drive: Drive) => void,
 ): Taken {
-  const drive = new Drive({ place: { turned: 0 }, to, traffic }, { seed, help });
+  const drive = new Drive({ place: { turned: 0 }, to, traffic, walks }, { seed, help });
   drive.letDrive(manner);
   const said: (Line & { at: number })[] = [{ ...drive.line, at: 0 }];
   const horns: number[] = [];

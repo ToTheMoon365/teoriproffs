@@ -39,7 +39,12 @@ export type MetDrive = (StoredDrive & MetNow) | (StoredRoadDrive & MetNow);
 export const taskOf = (situation: MetDrive): RideTask =>
   situation.task === 'road'
     ? { place: situation.place, event: situation.event }
-    : { place: situation.place, to: situation.to, traffic: situation.traffic };
+    : {
+        place: situation.place,
+        to: situation.to,
+        traffic: situation.traffic,
+        walks: situation.walks,
+      };
 
 /** A situation as the learner meets it now, with others in it than the last time. */
 export type MetSituation = StoredOrder | MetDrive;

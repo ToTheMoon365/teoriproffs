@@ -2,7 +2,13 @@
 // head turns softly, nothing shakes when the pictures come as unevenly as they
 // do on a phone, and the picture goes on without a break (SWR-APP-479).
 import { describe, expect, it, jest } from '@jest/globals';
-import { poseOf, type Drive, type Road, type RoadDrive } from '@teoriproffs/simulator';
+import {
+  poseOf,
+  type Drive,
+  type Road,
+  type RoadDrive,
+  type WalkedWay,
+} from '@teoriproffs/simulator';
 import { Quaternion } from 'three';
 
 import type { RideTask } from '../ride';
@@ -18,10 +24,11 @@ import type { DriveOrders, StageProps } from './stage';
 const evenly = [1 / 60];
 const unevenly = [1 / 60, 1 / 120, 1 / 40, 1 / 60, 1 / 30, 1 / 60, 1 / 60, 1 / 40, 1 / 120, 1 / 30];
 
-const inRing = (to: Road): RideTask => ({
+const inRing = (to: Road, walks?: WalkedWay): RideTask => ({
   place: { kind: 'roundabout', turned: 0 },
   to,
   traffic: 'busy',
+  walks,
 });
 const past: RideTask = { place: { kind: 'motorway' }, event: 'pass' };
 
@@ -120,12 +127,46 @@ function changesIn(task: RideTask, gaps: readonly number[]): number {
 describe('the picture from the seat', () => {
   it.each([
     ['in a roundabout', inRing('north')],
+    ['where somebody walks over the road', inRing('north', 'both')],
     ['past a lorry on a motorway', past],
   ] as const)('TC-APP-366 turns softly %s, however unevenly the pictures come', (_, task) => {
     // The head sets off softly: at once it changed by more than 1,200.
     expect(changesIn(task, evenly)).toBeLessThan(300);
     // What is worked out from two pictures shook here by more than 4,000.
     expect(changesIn(task, unevenly)).toBeLessThan(500);
+  });
+});
+
+describe('those who walk over the road ahead', () => {
+  it('TC-APP-394 have the eyes of the learner until they have gone past the car', () => {
+    const act = drives(inRing('north', 'both')) as RingAct;
+    const drive = driveOf(act) as Drive;
+    const sides: number[] = [];
+    let after: number | undefined;
+    toTheEnd(act, evenly, () => {
+      const [eyes, last] = [act.glance(), sides.at(-1)];
+      if (drive.walksOver === undefined) expect(eyes).toBe(0);
+      // Nothing else turns the head then.
+      else expect(act.facing()).toBeUndefined();
+      if ((act.now[0]?.speed ?? 0) > 0.05 || drive.walksOver === undefined) return;
+      // While the car stands they walk from one side to the other, and then the eyes are on the road.
+      if (eyes === 0) after ??= sides.length;
+      else if (last !== undefined) expect(Math.abs(eyes - last)).toBeLessThan(0.2);
+      sides.push(eyes);
+    });
+    expect(Math.max(...sides) - Math.min(...sides)).toBeGreaterThan(0.2);
+    expect(after).toBeGreaterThan(0);
+  });
+
+  it('TC-APP-394 have the mark of the teacher over the one that it braked for', () => {
+    const act = drives(inRing('east', 'out')) as RingAct;
+    const drive = driveOf(act) as Drive;
+    drive.letDrive({ hurries: true });
+    toTheEnd(act, evenly, () => undefined);
+    expect(drive.ended).toBe('stopped');
+    act.play(1 / 60);
+    const walks = act.walked[act.walkers.findIndex(({ id }) => id === drive.marks)];
+    expect(act.labels()).toEqual([{ of: [walks?.x, walks?.y, expect.any(Number)], look: 'mark' }]);
   });
 });
 

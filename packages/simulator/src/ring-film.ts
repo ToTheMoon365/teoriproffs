@@ -4,8 +4,9 @@
 // (road/film.ts, SWR-APP-468).
 import { Drive } from './drive.ts';
 import { stepsOf } from './introductions.ts';
+import { overTheRoad } from './ring-walkers.ts';
 import { stepsAt, type FilmStep } from './road/film.ts';
-import type { Spot, WalkerPlan } from './walkers.ts';
+import type { WalkerPlan } from './walkers.ts';
 
 /** Some come before there is room, so that one sees the car wait and does not have to wait long with it. */
 const task = { place: { turned: 0 }, to: 'north', traffic: 'busy' } as const;
@@ -20,18 +21,8 @@ const nears = 2.8;
 /** The step in which it drives in begins so long before it does, in seconds. */
 const sees = 0.9;
 
-/** On the pavement of the road out, over the road and back on its other side. */
-const over: readonly Spot[] = [
-  ['north', 62, -6.5],
-  ['north', 44, -6.5],
-  ['north', 29, -7.7],
-  ['north', 20.4, -7.7],
-  ['north', 20.4, 7.7],
-  ['north', 29, 7.7],
-  ['north', 44, 6.5],
-  ['north', 62, 6.5],
-];
 /** Somebody walks over the road out, from the right, just as the learner's car comes out of the ring. */
+const over = overTheRoad('north', -1);
 const walkers: readonly WalkerPlan[] = [
   { id: 'woman', looks: 'woman', goes: over, over: { road: 'north', from: -1 }, steps: 16 },
   {

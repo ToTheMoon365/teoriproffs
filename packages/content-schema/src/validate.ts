@@ -91,6 +91,7 @@ function situationRequirement([field, child, part]: readonly PropertyKey[]): str
   if (field === 'exercise' || field === 'number') return 'SWR-CMS-077';
   if (field === 'order') return 'SWR-CMS-068';
   if (field === 'to' || field === 'traffic') return 'SWR-CMS-084';
+  if (field === 'walks') return 'SWR-CMS-091';
   if (field === 'event') return 'SWR-CMS-087';
   if (field === 'roadUsers' && part === 'inRing') return 'SWR-CMS-083';
   return field === 'place' && child === 'kind' ? 'SWR-CMS-082' : 'SWR-CMS-067';

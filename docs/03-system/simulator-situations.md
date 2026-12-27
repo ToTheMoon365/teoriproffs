@@ -2,7 +2,7 @@
 
 The simulator is organised by place, and inside a place by exercise (D-218). A place is a kind of place in traffic, such as crossings. An exercise is one thing to practise there, such as a left turn. A situation is one scene of an exercise. The PO asked on 2026-12-26 for every kind of crossing and roundabout, with as many situations as possible, seen with the eyes of a senior traffic teacher.
 
-This list has 19 exercises for crossings, 17 for roundabouts, 11 for the motorway and 14 for the country road, with 254 situations. The first 82 are written as content in `content/se-b-drafts`, with the same numbers as here: the 49 orders in the crossings of step 1, the 10 situations of the roundabouts with one lane, 13 drives on the motorway and 10 on the country road. The [rules of the simulator](simulator-rules.md) are the same traffic seen by rule. The lists of the other places, driving in town, overtaking, and to park and turn round, wait in WP-173 (#358) until their turn.
+This list has 19 exercises for crossings, 17 for roundabouts, 11 for the motorway and 14 for the country road, with 257 situations. The first 87 are written as content in `content/se-b-drafts`, with the same numbers as here: the 49 orders in the crossings of step 1, the 10 situations of the roundabouts with one lane and 5 drives with those who walk there, 13 drives on the motorway and 10 on the country road. The [rules of the simulator](simulator-rules.md) are the same traffic seen by rule. The lists of the other places, driving in town, overtaking, and to park and turn round, wait in WP-173 (#358) until their turn.
 
 ## How it works
 
@@ -307,7 +307,7 @@ A place is a roundabout only when it has the sign. Everyone drives round it agai
 | Two lanes | Två körfält | 6 | 3 kap. 22 §, 25 § and 43 § | A ring with two lanes, and a teacher who watches them | 3 |
 | Change of lanes | Byt körfält | 4 | 3 kap. 43 § and 65 § | Exits with two lanes for 3 | 3 |
 | Arrows on the road | Pilar i vägen | 3 | 3 kap. 9 § and 25 § | Arrows on the road and the sign that shows the lanes | 6 |
-| Those who walk and cycle | Gående och cyklister | 6 | 3 kap. 61 §, 61 a § and 62 § | Cycle tracks | 3 |
+| Those who walk and cycle | Gående och cyklister | 9 | 3 kap. 61 §, 61 a § and 62 § | Nothing for 1 to 5, which the app has. Cycle tracks for 6 to 8, and a queue for 9 | 3 |
 | Traffic signals | Trafiksignaler | 5 | 2 kap. 2 §, 3 kap. 19 § and 20 §, and VMF 3 kap. 6 § | Signals with their phases, on the roads in and in the ring | 4 |
 | A tram through the ring | Spårvagn genom rondellen | 3 | 2 kap. 5 § and 7 § | Rails, a tram and signals | 7 |
 | Mini roundabout | Minirondell | 3 | 3 kap. 13 § and 22 § | A small ring with a low middle | 6 |
@@ -320,7 +320,7 @@ A place is a roundabout only when it has the sign. Everyone drives round it agai
 | Emergency vehicle | Utryckning | 2 | 2 kap. 5 § | An ambulance with its lights and its sound | 7 |
 | A round place without the sign | Rund plats utan skylt | 1 | 3 kap. 18 §, and förordning (2001:651) | A ring without its sign | 6 |
 | A real roundabout | En riktig rondell | 2 | All of the above | Danska vägen in Gothenburg is in the playable page | 3 |
-| All | | 60 | | | |
+| All | | 63 | | | |
 
 ### One lane: "Ett körfält"
 
@@ -369,12 +369,15 @@ A place is a roundabout only when it has the sign. Everyone drives round it agai
 
 | # | Situation | What is right | Question |
 |---|---|---|---|
-| 1 | Somebody is about to walk out on your way in | You yield, and then you yield to the ring | Drive |
-| 2 | Somebody walks over on your way out | You yield. You see it before you leave the ring | Drive |
-| 3 | Somebody cycles over a cycle passage on your way out | You drive slowly and let them pass | Drive |
-| 4 | Somebody cycles over a cycle passage on your way in | You slow down so that nobody is in danger | Drive |
-| 5 | The passage has the sign of a cycle crossing | You yield to who cycles | Drive |
-| 6 | A queue ends on the pedestrian crossing at your exit | You stop before it, and not on it | Drive |
+| 1 | Somebody walks over on your way in | You yield, and then you yield to the ring | Drive |
+| 2 | Somebody walks over at the first exit | You show right already on the way in, and stop before the crossing at your exit | Drive |
+| 3 | Somebody walks over on your way out, straight on | You yield. You see it before you leave the ring | Drive |
+| 4 | Somebody walks over on your way out to the left, with much traffic | You wait for room, drive round, and yield before you are out | Drive |
+| 5 | Somebody walks over both on your way in and on your way out | You yield twice, and to the ring between them | Drive |
+| 6 | Somebody cycles over a cycle passage on your way out | You drive slowly and let them pass | Drive |
+| 7 | Somebody cycles over a cycle passage on your way in | You slow down so that nobody is in danger | Drive |
+| 8 | The passage has the sign of a cycle crossing | You yield to who cycles | Drive |
+| 9 | A queue ends on the pedestrian crossing at your exit | You stop before it, and not on it | Drive |
 
 ### Traffic signals: "Trafiksignaler"
 

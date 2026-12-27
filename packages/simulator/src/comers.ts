@@ -97,11 +97,18 @@ const room = [5.4, 7.6] as const;
 /**
  * Everyone whom the learner meets who drives in from the road `own`. They come
  * close to each other first, too close to drive in between them, and then by
- * turns there is room and a few more come.
+ * turns there is room and a few more come. Where somebody walks over the road
+ * by which the learner drives out, `walked`, the others take other roads out,
+ * so that no car ahead stops there first and leaves the learner nothing to do.
  */
 export function comersOf(
   ring: Roundabout,
-  { traffic, own, seed }: { traffic: TrafficKind; own: Road; seed: number },
+  {
+    traffic,
+    own,
+    seed,
+    walked,
+  }: { traffic: TrafficKind; own: Road; seed: number; walked?: Road | undefined },
 ): Comer[] {
   const chance = random(seed * 7919);
   const between = ([least, most]: readonly [number, number]): number =>
@@ -134,6 +141,10 @@ export function comersOf(
   /** How many roads someone passes before the road of the learner. */
   const roadsTo = ([from]: Way): number => ring.exits(from).indexOf(own);
   const { past, before, beside } = waysOf(ring, own);
+  const free = (ways: readonly Way[]): readonly Way[] => {
+    const others = ways.filter(([, to]) => to !== walked);
+    return others.length > 0 ? others : ways;
+  };
   if (traffic !== 'none') {
     const { first, then, close } = groups[traffic];
     const nearest = ring.exits(own).at(-2)!;
@@ -159,7 +170,7 @@ export function comersOf(
             : group === 0 && traffic === 'row'
               ? near
               : past;
-        return { kind, way: oneOf(ways) };
+        return { kind, way: oneOf(free(ways)) };
       });
       // Those from the roads far away come first, so that nobody in a group has to wait for another.
       members.sort((one, other) => roadsTo(other.way) - roadsTo(one.way));
@@ -172,7 +183,7 @@ export function comersOf(
     }
   }
   // The others drive where they do not meet the learner on the way in.
-  const elsewhere = beside.filter(([, to]) => to !== own || traffic === 'busy');
+  const elsewhere = free(beside.filter(([, to]) => to !== own || traffic === 'busy'));
   for (let time = 1 + between([0, 3]); time < lasts; time += between([4.5, 8])) {
     add(oneOf(elsewhere), { passes: time });
   }

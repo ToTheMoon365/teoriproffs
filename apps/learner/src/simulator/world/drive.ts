@@ -5,14 +5,17 @@
 // Here is what every drive has, and what a drive in a roundabout has besides. A
 // drive on a long road has its own (road-drive.ts), and so have the films that
 // lay something on the road (road-film.ts and crossing-film.ts).
-import type {
-  CrossingDrive,
-  Drive,
-  Moment,
-  RoadDrive,
-  Track,
-  Turn,
-  WalkerNow,
+import {
+  clamp,
+  poseOf,
+  type CrossingDrive,
+  type Drive,
+  type Moment,
+  type Road,
+  type RoadDrive,
+  type Track,
+  type Turn,
+  type WalkerNow,
 } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
@@ -31,6 +34,8 @@ import type { Walks } from './walkers';
 
 /** How high over the ground the name of somebody who walks is, in metres. */
 const overHead = 2;
+/** Whoever walks over the road has gone past the learner's car when they are so far beside its way, in metres. */
+const gonePast = 1.9;
 /** Who uses the horn flashes its lights for so long, in seconds. */
 const flash = 0.55;
 
@@ -53,6 +58,12 @@ export interface Seen {
 export interface Shown {
   readonly from: number;
   readonly metres: number;
+}
+
+/** Somebody who walks over the road, for who sits in the learner's car: how far the head turns to them, in radians, and whether they have gone past the car. */
+interface FromSeat {
+  readonly to: number;
+  readonly past: boolean;
 }
 
 export abstract class DriveAct<Engine extends Drive | RoadDrive | CrossingDrive> implements Act {
@@ -223,7 +234,31 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive | CrossingDrive>
     if (shots !== undefined) {
       return props.view === 'seat' ? shots.nameOfLook(props.still) : this.names();
     }
-    return ride.marked === undefined ? [] : [{ of: ride.marked, look: 'mark' }];
+    return ride.marked === undefined ? [] : [{ of: this.placeOf(ride.marked), look: 'mark' }];
+  }
+
+  /** Whom a mark stands over. Somebody who walks is no road user of the scene, so theirs stands over a place. */
+  private placeOf(id: string): Label['of'] {
+    const walks = this.walked[this.walkers.findIndex((walker) => walker.id === id)];
+    return walks === undefined ? id : [walks.x, walks.y, overHead];
+  }
+
+  /** Where those are who walk over a road, or over that road, for who sits in the learner's car. */
+  protected fromSeat(over?: Road): readonly FromSeat[] {
+    const { cast, course, now, walked, walkers } = this;
+    const { x, y, angle } = poseOf({ ...cast[0]!, way: course }, now[0]!.at, now[0]);
+    return walked.flatMap((one, index): FromSeat[] => {
+      const road = walkers[index]!.over?.road;
+      if (road === undefined || (over !== undefined && over !== road)) return [];
+      const to = Math.atan2(one.y - y, one.x - x) - angle;
+      const aside = Math.hypot(one.x - x, one.y - y) * Math.sin(to);
+      return [
+        {
+          to: Math.atan2(Math.sin(to), Math.cos(to)),
+          past: aside * Math.sign(Math.sin(one.angle - angle)) > gonePast,
+        },
+      ];
+    });
   }
 
   /** What has its name in the scene in this step of a film. */
@@ -246,6 +281,8 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive | CrossingDrive>
 const seen = { least: 13, more: 1.3, from: 0.35 };
 /** From where to where the learner's head turns to those who come, in metres to the line (SWR-APP-438). */
 const looks = { from: 18, to: -2.4 };
+/** How far the head turns at most after somebody who walks over the road ahead, in radians. */
+const follows = 0.9;
 
 /** The learner drives through a roundabout. */
 export class RingAct extends DriveAct<Drive> {
@@ -272,7 +309,19 @@ export class RingAct extends DriveAct<Drive> {
   }
 
   protected looksAt(): string | undefined {
-    const { toLine, comes } = this.drive;
+    const { toLine, comes, walksOver } = this.drive;
+    // Whoever walks over the road before the line comes first.
+    if (walksOver !== undefined) return undefined;
     return toLine > looks.from || toLine < looks.to ? undefined : comes;
+  }
+
+  /** The head follows who walks over the road ahead until they have gone past the car, and then the eyes are on the road again. */
+  override glance(): number {
+    const { drive, live, shots } = this;
+    const who = live && shots === undefined ? drive.walksOver : undefined;
+    if (who === undefined) return super.glance();
+    const road = drive.walkers.find(({ id }) => id === who)?.over?.road;
+    const first = this.fromSeat(road).find(({ past }) => !past);
+    return clamp(first?.to ?? 0, -follows, follows);
   }
 }

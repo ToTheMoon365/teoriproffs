@@ -39,7 +39,12 @@ function shownIn(situation: Pictured): readonly unknown[] {
     case 'order':
       return [situation.place, situation.roadUsers];
     case 'drive':
-      return [situation.place, situation.to, situation.traffic];
+      return [
+        situation.place,
+        situation.to,
+        situation.traffic,
+        ...(situation.walks === undefined ? [] : [situation.walks]),
+      ];
     case 'road':
       return [situation.place, situation.event];
   }

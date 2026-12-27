@@ -111,6 +111,20 @@ export class OwnCar {
     return nearest!;
   }
 
+  /**
+   * How far it is to where the car stops for those who walk over a road, in metres: over its own road on
+   * the way in, or over another one on the way out, by the way that the car would take there.
+   */
+  toWalked(road: Road, way: 'in' | 'out'): number {
+    const { driver, where, ring, from } = this;
+    const nose = noseOf(driver);
+    if (way === 'in') return where === 'in' ? driver.route.crossingIn - nose : Infinity;
+    if (where === 'out') return road === this.heads ? driver.route.crossingOut - nose : Infinity;
+    const asked = ring.route(from, road);
+    if (where === 'in') return this.toLine() + asked.crossingOut - asked.line;
+    return ring.ahead(this.angle(), road) * ring.driven + asked.crossingOut - asked.leaves;
+  }
+
   /** The learner taps an arrow. The same arrow once more turns the signal off. */
   show(turn: Exclude<Turn, 'straight'>): void {
     if (this.where === 'out') return;

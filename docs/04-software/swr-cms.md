@@ -4,7 +4,7 @@ title: Software Requirements - Content System (CMS)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.25
+version: 1.26
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The content system holds the content schema, the content pipeline with its check
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 82 software requirements: 69 for the pilot, 11 for the launch and 2 for later.
+This file has 90 software requirements: 77 for the pilot, 11 for the launch and 2 for later.
 
 ## 1. Questions, explanations and sources
 
@@ -886,6 +886,23 @@ verification: test
 rationale: A mistake in a file would show somebody who walks where nobody can, or ask for an order that the law does not give. Whoever drives straight on yields to who walks, but only adapts the speed to who cycles on a cycle passage (trafikförordningen 3 kap. 61 §).
 ```
 
+### SWR-CMS-091 Drive with those who walk
+
+The content schema shall store with a drive through a roundabout where somebody walks over the learner's road: on the way in, on the way out, or both. The content build shall require trafikförordningen 3 kap. 61 § among the sources of such a drive.
+
+```req
+id: SWR-CMS-091
+title: Drive with those who walk
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-286, SYS-263
+sources: D-227
+verification: test
+rationale: Who walks there differs from drive to drive, as the other traffic does (SWR-CMS-084), so the content does not name them. The learner opens the wording of the provision from the remark (SWR-CMS-086).
+```
+
 ## 4. Languages and translations
 
 ### SWR-CMS-013 All content languages
@@ -1582,4 +1599,5 @@ rationale: A compromised content tool could publish wrong rules to every learner
 | 1.22 | 2026-12-27 | WP-189, D-220: SWR-CMS-087 is new and stores what happens in a drive on a motorway, and SWR-CMS-082 has the motorway among the places. SWR-CMS-086 holds for these drives too. A release with them has the format 10. They are verified, because TC-CMS-049, TC-CMS-050 and TC-CMS-052 pass. |
 | 1.23 | 2026-12-27 | WP-190, D-226: SWR-CMS-082 and SWR-CMS-087 also hold for a country road, and SWR-CMS-088 is new and rejects a drive that does not happen on the road of its place. A release with a country road has the format 11. They are verified, because TC-CMS-050, TC-CMS-052 and TC-CMS-053 pass. |
 | 1.24 | 2026-12-27 | WP-185, D-227: SWR-CMS-090 is new and rejects a situation in which somebody goes over a road where they cannot. A crossing says which of its roads one can walk and cycle over, and a road user says over which road they go. It is verified, because TC-CMS-055 passes. SWR-CMS-089 is kept for the country road. |
-| 1.25 | 2026-12-27 | WP-196, D-231: SWR-CMS-089 is new, for the accident statistics of the places, and SWR-CMS-081 also asks for the languages of what they say. TC-CMS-054 verifies the first. |
+| 1.25 | 2026-12-27 | WP-185, D-227: SWR-CMS-091 is new and stores where somebody walks over the road in a drive through a roundabout. It is verified, because TC-CMS-056 passes. |
+| 1.26 | 2026-12-27 | WP-196, D-231: SWR-CMS-089 is new, for the accident statistics of the places, and SWR-CMS-081 also asks for the languages of what they say. TC-CMS-054 verifies the first. |

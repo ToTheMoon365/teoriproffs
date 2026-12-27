@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.115
+version: 1.116
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 502 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 496 in force, 455 are for the pilot, 37 for the launch and 4 for later.
+This file has 507 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 501 in force, 460 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -7134,7 +7134,7 @@ rationale: The learner has heard what the teacher asks for, and has looked at th
 
 ### SWR-APP-420 Word in time
 
-In a drive through a roundabout, the app shall tell the learner what is left to do before the car comes to where it has to be done: to show to the right before the road out, to give way at the line, to drive on when there is room, or not to turn out by a road that the teacher did not ask for.
+In a drive through a roundabout, the app shall tell the learner what is left to do before the car comes to where it has to be done: to show to the right before the road out, to give way at the line, to let somebody who walks over the road pass, to drive on when there is room, or not to turn out by a road that the teacher did not ask for.
 
 ```req
 id: SWR-APP-420
@@ -7219,7 +7219,7 @@ rationale: The learner connects what they did with who it touched.
 
 ### SWR-APP-425 Brake of the teacher
 
-When the learner's car is about to touch somebody who cannot stop softly in time, the app shall brake the car and end the drive before the two touch.
+When the learner's car is about to touch somebody who cannot stop softly in time, or somebody who walks over the road, the app shall brake the car and end the drive before the two touch.
 
 ```req
 id: SWR-APP-425
@@ -7270,7 +7270,7 @@ rationale: The learner hears who waits, as on the road. It takes 3 seconds in th
 
 ### SWR-APP-428 What the teacher saw
 
-After a drive through a roundabout, the app shall show one sentence with its provision for each of the duty to give way, the turn signals, the flow and the road out that needed help or was a fault, and name those that went well.
+After a drive through a roundabout, the app shall show one sentence with its provision for each of the duty to give way, those who walk over the road, the turn signals, the flow and the road out that needed help or was a fault, and name those that went well.
 
 ```req
 id: SWR-APP-428
@@ -7389,7 +7389,7 @@ rationale: Many learners practise where others hear them.
 
 ### SWR-APP-435 List of a drive
 
-When a screen reader is on, or when the device asks for reduced motion or cannot draw the scene, the app shall stop a drive where the learner has to decide, say in one sentence who comes and list three things that a driver could do there.
+When a screen reader is on, or when the device asks for reduced motion or cannot draw the scene, the app shall stop a drive where the learner has to decide, say in one sentence who comes or walks over the road, and list three things that a driver could do there.
 
 ```req
 id: SWR-APP-435
@@ -8271,6 +8271,57 @@ verification: test
 rationale: The PO found on 2026-12-27 that those who walked looked square and did not feel like people. The bodies are our own, from the kit of the mockups.
 ```
 
+### SWR-APP-487 Somebody walks over the road in a drive
+
+In a drive through a roundabout that is about those who walk, one or two people shall walk over the road where the learner drives in, where the learner drives out, or both, just as the learner's car comes. They shall come so early that the learner can stop softly also when it takes a second to see them, and no other car shall drive out there before the learner.
+
+```req
+id: SWR-APP-487
+title: Somebody walks over the road in a drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-286, SYS-257
+sources: D-227
+verification: test
+rationale: The PO asked for it on 2026-12-27: people whom the learner lets pass in the roundabouts. Whoever drives has to yield to those who have walked out on a crossing without signals, or are just about to (trafikförordningen 3 kap. 61 §). When a car ahead stops for them first, the learner has nothing to do.
+```
+
+### SWR-APP-488 Word about those who walk
+
+When somebody walks over the road ahead or is just about to, the teacher shall say so: at once to a learner who needs most help, and to the others only while they still hold the pedal and there is just time enough to hear it and stop. When the learner has let them pass, the teacher shall say that it was right.
+
+```req
+id: SWR-APP-488
+title: Word about those who walk
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-268, SYS-286
+sources: D-227
+verification: test
+rationale: A word that comes when it is too late to brake helps nobody. A learner who has let go of the pedal has seen them, and needs no word (SWR-APP-432).
+```
+
+### SWR-APP-489 Remark on those who walk
+
+When the learner drives on before somebody who walks over the road or is just about to, although there was time to stop, the app shall remark on it as a fault, with trafikförordningen 3 kap. 61 §. When the learner stopped after the word of the teacher, the app shall say so as a help and not as a fault.
+
+```req
+id: SWR-APP-489
+title: Remark on those who walk
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-186, SYS-286
+sources: D-227
+verification: test
+rationale: Those who walk are the ones who get hurt. They wait themselves for a car that can no longer stop, and that is no fault of the learner.
+```
+
 ### SWR-APP-490 What the teacher asks for on a country road
 
 When a drive on a country road opens, the app shall ask the learner in words and with a drawing for what its situation trains: to follow the road, to drive into a village, to drive over a railway, or to drive past somebody slow when it is free.
@@ -8560,6 +8611,40 @@ verification: test
 rationale: A pedal on a phone is held or not, and most learners press it when they tap the arrow. While they look round and the arrow shows, the car would come so near that the teacher has to brake, although the learner does as the teacher says.
 ```
 
+### SWR-APP-507 People on the pavements
+
+In every drive of the learner through a roundabout, people shall walk along the pavements whom no driver has to let pass.
+
+```req
+id: SWR-APP-507
+title: People on the pavements
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-286, SYS-236
+sources: D-227
+verification: test
+rationale: A town has people in it. The learner has to see who is about to walk out, and who only walks by.
+```
+
+### SWR-APP-508 Eyes on those who walk
+
+From the driver's seat, the view shall follow somebody who walks over the road ahead until they have gone past the car, and then turn back to the road.
+
+```req
+id: SWR-APP-508
+title: Eyes on those who walk
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-255, SYS-286
+sources: D-227
+verification: test
+rationale: So does whoever drives. The view turns softly, as in the introductions (SWR-APP-479).
+```
+
 ### SWR-APP-530 In reality
 
 On the page of a place for which the package has accident statistics (SWR-CMS-089), the app shall show how many people died at such places in the year of the statistics. A press on it shall open a sheet with what the teacher says of them, each kind of accident with how many died in it and the names of the exercises and places in which one practises against it, the sources, and a button that starts a round of the place.
@@ -8696,4 +8781,5 @@ rationale: The number stands beside the exercises that are about it, and the but
 | 1.112 | 2026-12-27 | WP-190, D-226: SWR-APP-490 to SWR-APP-504 are new, for the drives on a country road. They are verified, because TC-APP-370 to TC-APP-381 pass. SWR-APP-477 to SWR-APP-489 are kept for the introductions. |
 | 1.113 | 2026-12-27 | WP-192, D-225: SWR-APP-477 to SWR-APP-481 are new, for the introductions to the crossings, the even picture of a drive, and the look before every turn signal. SWR-APP-452, SWR-APP-465, SWR-APP-469 and SWR-APP-472 change for that. WP-185, D-227: SWR-APP-483 to SWR-APP-486 are new, for the pedestrian crossings, for those who walk and cycle over a road, and for people who move as people do. They are verified, because TC-APP-342, TC-APP-352 to TC-APP-354, TC-APP-358, TC-APP-362 to TC-APP-368 and TC-APP-383 to TC-APP-388 pass. SWR-APP-487 to SWR-APP-489 are kept for the introductions. |
 | 1.114 | 2026-12-27 | WP-190: SWR-APP-505 and SWR-APP-506 are new, because the teacher said that the lane was free without the time for the look round, the arrows and the way back. SWR-APP-491 also has the word to go back. They are verified, because TC-APP-370 and TC-APP-377 pass. |
-| 1.115 | 2026-12-27 | WP-196, D-231: SWR-APP-530 is new, for what the accident statistics say on the page of a place. It is verified, because TC-APP-420 passes. SWR-APP-507 to SWR-APP-529 are kept for the introductions. |
+| 1.115 | 2026-12-27 | WP-185, D-227: SWR-APP-487 to SWR-APP-489, SWR-APP-507 and SWR-APP-508 are new. The learner lets people pass in the drives through a roundabout, the teacher says it in time and remarks on it, people walk along the pavements, and the eyes follow who walks over the road. SWR-APP-420, SWR-APP-425, SWR-APP-428 and SWR-APP-435 name those who walk. They are verified, because TC-APP-366 and TC-APP-389 to TC-APP-394 pass. |
+| 1.116 | 2026-12-27 | WP-196, D-231: SWR-APP-530 is new, for what the accident statistics say on the page of a place. It is verified, because TC-APP-420 passes. SWR-APP-509 to SWR-APP-529 are kept for the introductions. |

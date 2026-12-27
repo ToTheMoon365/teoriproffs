@@ -33,6 +33,7 @@ import {
   type ContentPackage,
   type ContentState,
   type CoursePlan,
+  type DriveSituation,
   type ExamFormat,
   type FreeTier,
   type Lesson,
@@ -329,9 +330,7 @@ function checkSituation(situation: Situation, report: Report): void {
   else {
     // The learner opens the wording of a provision from the teacher's remark.
     const named =
-      situation.task === 'drive'
-        ? Object.values(provisionOfRemark)
-        : provisionsOnRoad(situation.event);
+      situation.task === 'drive' ? provisionsInRing(situation) : provisionsOnRoad(situation.event);
     requireSources(situation, named, (provision) => {
       report('sources', `lacks ${provision}, which the teacher names`, 'SWR-CMS-086');
     });
@@ -344,6 +343,12 @@ function checkSituation(situation: Situation, report: Report): void {
     'SWR-CMS-013',
     report,
   );
+}
+
+/** The provisions that the teacher can name in a drive through a roundabout. That on those who walk belongs to a drive in which somebody does. */
+function provisionsInRing({ walks }: DriveSituation): CitedProvision[] {
+  const { walkers, ...always } = provisionOfRemark;
+  return [...Object.values(always), ...(walks === undefined ? [] : [walkers])];
 }
 
 /** Calls back with each provision that the item does not cite. */

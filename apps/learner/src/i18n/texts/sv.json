@@ -2191,7 +2191,9 @@
         "upToTheLine": "Kör fram till linjen",
         "driveIn": "Nu är det fritt, kör in",
         "missedExit": "Du missade avfarten, ta ett varv till",
+        "letWalk": "Släpp fram gående",
         "waitedWell": "Bra, du väntade på en lucka",
+        "letWell": "Bra, du släppte fram gående",
         "driveOn": "Kör vidare",
         "stopsTraffic": "Kör vidare, du stoppar trafiken",
         "hadToSlow": "{{who}} fick sakta in",
@@ -2202,6 +2204,7 @@
         "row": "{{who}} är redan i rondellen.",
         "leaving": "{{who}} blinkar höger och ska ut före dig.",
         "none": "Ingen kommer från vänster i rondellen.",
+        "walks": "Någon ska gå över vägen framför dig.",
         "exit": "Du ska ta {{exit}} avfarten.",
         "back": "Du ska vända i rondellen."
       },
@@ -2214,7 +2217,10 @@
         "stop": "Du kör in och stannar i ringen",
         "signalBefore": "Du blinkar höger före rondellen",
         "signalAfter": "Du blinkar höger efter {{exit}} avfarten",
-        "noSignal": "Du blinkar inte"
+        "noSignal": "Du blinkar inte",
+        "letWalk": "Du saktar in och släpper fram den som går",
+        "walkFirst": "Du kör före den som går",
+        "horn": "Du tutar så att den som går väntar"
       },
       "titles": {
         "good": "Bra kört",
@@ -2223,6 +2229,7 @@
       },
       "subjects": {
         "yielding": "Väjning",
+        "walkers": "Gående",
         "signals": "Blinkers",
         "flow": "Flyt",
         "exit": "Avfart",
@@ -2240,6 +2247,12 @@
           "braked": "{{who}} fick bromsa för att du körde in.",
           "stopped": "{{who}} var redan i rondellen. Den som kör in väjer.",
           "touched": "{{who}} var redan där. Den som kör in väjer."
+        },
+        "walkers": {
+          "let": "Du släppte fram den som gick över.",
+          "told": "Jag påminde dig om att släppa fram den som gick.",
+          "first": "Någon skulle just gå över. Vid övergångsstället väjer du.",
+          "stopped": "Någon gick över vägen, så jag bromsade. Vid övergångsstället väjer du."
         },
         "signals": {
           "inTime": "Du blinkade höger i god tid.",
