@@ -6,10 +6,19 @@ import * as THREE from 'three';
 /** The layer of what lies on the screen itself, which the mirror does not show. */
 export const screenLayer = 2;
 
+/** A picture of the screen, which has no alpha channel (stage.ts). A copy with one would stay black. */
+function screenPicture(wide: number, high: number): THREE.FramebufferTexture {
+  const picture = new THREE.FramebufferTexture(wide, high);
+  picture.format = THREE.RGBFormat;
+  picture.internalFormat = 'RGB8';
+  picture.minFilter = picture.magFilter = THREE.LinearFilter;
+  return picture;
+}
+
 export class Melt {
   /** The last picture over the whole screen. */
   readonly object: THREE.Mesh;
-  private readonly picture = { value: new THREE.FramebufferTexture(1, 1) };
+  private readonly picture = { value: screenPicture(1, 1) };
   /** How much is left of it, from 1 to 0, and how much it has grown when nothing is. */
   private readonly left = { value: 0 };
   private readonly grows = { value: 0 };
@@ -54,8 +63,7 @@ void main() { gl_FragColor = vec4(texture2D(picture, (spot - 0.5) * (1.0 - grows
     const { width, height } = picture.value.image;
     if (width !== size.x || height !== size.y) {
       picture.value.dispose();
-      picture.value = new THREE.FramebufferTexture(size.x, size.y);
-      picture.value.minFilter = picture.value.magFilter = THREE.LinearFilter;
+      picture.value = screenPicture(size.x, size.y);
     }
     renderer.copyFramebufferToTexture(picture.value);
     this.grows.value = grows;

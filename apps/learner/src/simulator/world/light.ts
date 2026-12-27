@@ -168,10 +168,10 @@ export class Daylight {
   private place(): void {
     const { sun, sides, middle } = this;
     const step = (2 * this.sight.shadows) / sun.shadow.mapSize.x;
-    const to = new THREE.Vector3();
+    const to = new THREE.Vector3(...middle, 0);
     for (const side of sides) {
-      const far = middle[0] * side.x + middle[1] * side.y;
-      to.addScaledVector(side, Math.round(far / step) * step);
+      const far = to.dot(side);
+      to.addScaledVector(side, Math.round(far / step) * step - far);
     }
     sun.target.position.copy(to);
     sun.position.copy(this.sky.sun).multiplyScalar(80).add(to);
