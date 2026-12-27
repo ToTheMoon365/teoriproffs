@@ -4,7 +4,7 @@ title: Software Requirements - Content System (CMS)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.22
+version: 1.23
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -735,7 +735,7 @@ rationale: The learner reads them in the language of the content. The preview of
 
 ### SWR-CMS-082 Place of a situation
 
-The content schema shall store with each traffic situation whether its place is a crossing, with the signs of its roads, a roundabout or a motorway.
+The content schema shall store with each traffic situation whether its place is a crossing, with the signs of its roads, a roundabout, a motorway or a country road.
 
 ```req
 id: SWR-CMS-082
@@ -745,7 +745,7 @@ status: verified
 priority: must
 phase: pilot
 parents: SYS-180, SYS-277
-sources: D-218
+sources: D-218, D-220, D-226
 verification: test
 rationale: Another place has other rules and is drawn in another way.
 ```
@@ -818,21 +818,38 @@ verification: test
 rationale: The learner opens the wording from the remark, so the release has to carry it (SWR-CMS-004).
 ```
 
-### SWR-CMS-087 Drive on a motorway
+### SWR-CMS-087 Drive on a road
 
-The content schema shall store with each drive on a motorway what happens there, which says where on the motorway it goes, what the teacher asks for and who comes.
+The content schema shall store with each drive on a motorway or a country road what happens there, which says where on the road it goes, what the teacher asks for and who comes.
 
 ```req
 id: SWR-CMS-087
-title: Drive on a motorway
+title: Drive on a road
 type: functional
 status: verified
 priority: must
 phase: pilot
 parents: SYS-279
-sources: D-212, D-220
+sources: D-212, D-220, D-226
 verification: test
 rationale: A teacher can read and write it in one word. The road users themselves differ from drive to drive (SWR-APP-418), so the content does not name them.
+```
+
+### SWR-CMS-088 Drive on the road of its place
+
+The content build shall reject a drive whose event does not happen on the road of its place.
+
+```req
+id: SWR-CMS-088
+title: Drive on the road of its place
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-279
+sources: D-220, D-226
+verification: test
+rationale: A railway on a motorway, or a slip road on a country road, has no place in the scene, and the learner would drive where nothing is.
 ```
 
 ## 4. Languages and translations
@@ -1529,3 +1546,4 @@ rationale: A compromised content tool could publish wrong rules to every learner
 | 1.20 | 2026-12-26 | WP-127, D-218: SWR-CMS-076 to SWR-CMS-081 store the places of the simulator with their exercises and the exercise of each situation, and check them, an all-way stop, the variants and the languages before a release. SWR-CMS-067 no longer has the light and the weather, which the learner chooses. They are verified, because TC-CMS-040 and TC-CMS-045 to TC-CMS-048 pass. Releases move to format 8. |
 | 1.21 | 2026-12-26 | WP-103, D-212, D-218: SWR-CMS-082 to SWR-CMS-086 store and check the place of a situation, a road user who is in a roundabout, a drive with its road out and its traffic, that somebody comes first in every question, and the provisions of a drive. A release with them has the format 9. They are verified, because TC-CMS-049 to TC-CMS-051 pass. |
 | 1.22 | 2026-12-27 | WP-189, D-220: SWR-CMS-087 is new and stores what happens in a drive on a motorway, and SWR-CMS-082 has the motorway among the places. SWR-CMS-086 holds for these drives too. A release with them has the format 10. They are verified, because TC-CMS-049, TC-CMS-050 and TC-CMS-052 pass. |
+| 1.23 | 2026-12-27 | WP-190, D-226: SWR-CMS-082 and SWR-CMS-087 also hold for a country road, and SWR-CMS-088 is new and rejects a drive that does not happen on the road of its place. A release with a country road has the format 11. They are verified, because TC-CMS-050, TC-CMS-052 and TC-CMS-053 pass. |

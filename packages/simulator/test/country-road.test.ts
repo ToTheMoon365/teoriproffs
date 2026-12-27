@@ -48,7 +48,7 @@ describe('TC-APP-373 the country road', () => {
     expect(must(laneAt(road, 'towards', 1200)).towards).toBe(true);
   });
 
-  it('has a whole line where one does not see far enough, and a line that warns of it before that (TSFS 2010:171, 2 kap. 3 to 5 §§)', () => {
+  it('has a whole line where nobody may overtake, and a line that warns of it before that (TSFS 2010:171, 2 kap. 3, 8 and 14 §§)', () => {
     const { whole = [] } = must(must(laneAt(road, 'right', 1200)).beside.left);
     const isWhole = (s: number): boolean => whole.some(([from, to]) => s >= from && s <= to);
     const places = [sharpBend.from, sharpBend.to, railways.barriers.at, railways.open.at];

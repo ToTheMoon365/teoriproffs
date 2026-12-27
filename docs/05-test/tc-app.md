@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.108
+version: 1.109
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 346 test cases: 68 unit, 158 component, 10 integration, 97 system, 6 review, 7 analysis.
+This file has 373 test cases: 80 unit, 171 component, 10 integration, 99 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -4392,6 +4392,162 @@ level: component
 status: passed
 ```
 
+### TC-APP-370 Country road by the book
+
+Let a driver who follows the rules take the traffic of every drive on the country road that the app can choose, with each amount of help. Expected: the teacher has no remark and holds nobody, nobody touches anybody, everyone has asphalt under them all the way, and the drive ends past what it was about, in the right lane, in under 40 seconds. Where the learner has to decide, everything that the list says is true: the car ahead shows that it turns off, somebody is close behind, the tractor or the cyclist is there and somebody comes towards the car, the lights blink, the queue stands behind the rails, or a deer runs.
+
+```test
+id: TC-APP-370
+title: Country road by the book
+verifies: SWR-APP-491, SWR-APP-495, SWR-APP-498, SYS-279
+level: unit
+status: passed
+```
+
+### TC-APP-371 Mistakes on the country road
+
+Let a driver take the same traffic with each of the choices of the list. Expected: exactly one of the three leads to no remark, and each other one to a remark on what was wrong with it, with its moment and who it is about: too near, a hard brake for what one saw in time, too fast into the bend or past the sign of the village, out in front of who comes towards the car, over the railway while the lights blink, before a train or without room, and on before the next deer. Nobody touches anybody. Every remark that breaks a rule has its provision.
+
+```test
+id: TC-APP-371
+title: Mistakes on the country road
+verifies: SWR-APP-495, SWR-APP-496, SYS-268
+level: unit
+status: passed
+```
+
+### TC-APP-372 Nobody is hit on the country road
+
+Let a learner who presses and taps without a thought drive every situation of the country road 25 times, with other traffic each time. Expected: no two vehicles ever touch, no animal and no train is ever hit, and every drive ends.
+
+```test
+id: TC-APP-372
+title: Nobody is hit on the country road
+verifies: SWR-APP-492, SWR-APP-493, SWR-APP-494, SYS-185
+level: unit
+status: passed
+```
+
+### TC-APP-373 Country road
+
+Take the measures of the country road from the engine and of the strips that the app draws of it. Expected: one lane in each direction, with asphalt under everyone also at the edge and in the corners of the side roads. The line in the middle is broken as TSFS 2010:171 says, has longer pieces before it is whole, and is whole by the sharp bend, at the railways and in the village. The road has 80 km/h, and the village 50 from its sign on. The signs that warn of the bend, the railways and the animals stand at least 150 metres before them, with three boards that count down to each railway, and the bend is as round as the speed that its sign advises.
+
+```test
+id: TC-APP-373
+title: Country road
+verifies: SWR-APP-497
+level: unit
+status: passed
+```
+
+### TC-APP-374 What the teacher says on the country road
+
+Drive each situation with the gas held, with each amount of help, and by the rules. Then stand before the red lights, stop long before the line, stand where the way is free, and brake for the sign of the village in time and too late. Expected: the teacher first asks for one thing, and says what is left to do earlier the more help it gives. It brakes before the bend, at the red lights and for a deer when the learner does not, and lets the car drive on when the way is free. Whoever stands far from the line is asked to roll on to it, and whoever waits hears when it is free. A thumb that holds the brake in time brakes softly and has no remark, and one that comes late has one. Nobody hears a remark on what the teacher's own brake did.
+
+```test
+id: TC-APP-374
+title: What the teacher says on the country road
+verifies: SWR-APP-490, SWR-APP-491, SWR-APP-493, SWR-APP-494, SWR-APP-501, SYS-267, SYS-268, SYS-269
+level: unit
+status: passed
+```
+
+### TC-APP-375 Railway on the country road
+
+Let the learner's car come to the railway with barriers and to the one without lights, with a train and without. Expected: nothing happens until the car is near. The lights blink before the barriers fall and until they are up again, and the train drives by while they are down. Without lights the way is closed from when the train is near until it has gone. A railway without a train in the drive never closes, and its line comes before its signal.
+
+```test
+id: TC-APP-375
+title: Railway on the country road
+verifies: SWR-APP-493, SWR-APP-497
+level: unit
+status: passed
+```
+
+### TC-APP-376 Deer by the road
+
+Let the learner's car come to two deer at several speeds, with and without a brake. Expected: they stand by the road until the car is near. Then one runs, and the other one after it. None runs before a car that is too fast or too near to stop, and the road is free again when both are over.
+
+```test
+id: TC-APP-376
+title: Deer by the road
+verifies: SWR-APP-494
+level: unit
+status: passed
+```
+
+### TC-APP-377 Past somebody in the lane of the others
+
+Drive up behind the tractor and behind the cyclist, and tap the left arrow while somebody comes towards the car, just before the last of them has gone by, and when it is free. Then stay out there, and stay behind. Tap it by the sharp bend too. Expected: the teacher holds the car in its lane and says who comes. An arrow that shows just before the last one has gone by stays on, and the car comes out after them. By the bend the teacher says that the line is whole. Whoever forgets to go back is taken back before the car meets anybody, and whoever stays behind hears when it is free. To stay behind until the tractor turns off is right too.
+
+```test
+id: TC-APP-377
+title: Past somebody in the lane of the others
+verifies: SWR-APP-491, SWR-APP-492, SYS-265
+level: unit
+status: passed
+```
+
+### TC-APP-378 Drive on a country road in the app
+
+Open each drive on the country road of the test package, and let the scene say lines of the teacher. Expected: the teacher asks for one thing with its drawing and reads it aloud, over the pedals Gas and Broms. Each line stands in its colour, with a ring round the gas, the brake or the arrow that it asks for, and with none when there is nothing to press.
+
+```test
+id: TC-APP-378
+title: Drive on a country road in the app
+verifies: SWR-APP-490, SWR-APP-491, SYS-279
+level: component
+status: passed
+```
+
+### TC-APP-379 Result of a drive on a country road
+
+End each drive on the country road by the rules, and one in which the learner does not stop before the railway. Tap its remark and then its provision. Expected: a drive by the rules has the heading Bra kört and says what went well. The other has the heading Inte riktigt and one sentence with its provision, plays the moment again, opens the wording, and is stored with its remark.
+
+```test
+id: TC-APP-379
+title: Result of a drive on a country road
+verifies: SWR-APP-496, SYS-186, SYS-270
+level: component
+status: passed
+```
+
+### TC-APP-380 List of a drive on a country road
+
+Open each drive on the country road with reduced motion, and choose each row. Expected: one sentence says what is there, and three rows what a driver could do. One of them leads to Bra kört, and the two others to a remark with its provision.
+
+```test
+id: TC-APP-380
+title: List of a drive on a country road
+verifies: SWR-APP-495, SYS-182, SYS-193
+level: component
+status: passed
+```
+
+### TC-APP-381 What the scene shows of what comes ahead
+
+Drive the bend, the tractor, the deer, both railways and the village in the scene, in each view, and work out the view from above at several speeds on two phones and on a tablet. Expected: the signs that warn stand beside the speed until what they warn of is past, and the red lights while they blink. From above, the nearest one ahead in each lane has a label with its distance while it is outside the picture, and so have a deer that runs, also in the picture when it is far away, and a train. From behind the car only the train has one, and from the seat nobody. From the seat the head turns to the left and then to the right before the rails without lights when the car is slow enough, and not when it is too fast. At 80 km/h the camera leans forward and 100 metres of road ahead are in the picture, with the car in the same place, and the forest goes on beside all of it without a gap.
+
+```test
+id: TC-APP-381
+title: What the scene shows of what comes ahead
+verifies: SWR-APP-497, SWR-APP-499, SWR-APP-500, SWR-APP-502, SWR-APP-503, SWR-APP-504, SYS-290
+level: unit
+status: passed
+```
+
+### TC-APP-382 Country road on a phone
+
+On the reference devices, drive through the sharp bend, past the tractor, over both railways, through the forest with the deer and into the village from each view, by day and by night, in rain, in snow and in fog. Expected: one sees in time who comes towards the car, the deer and the train, and the signs beside the speed can be read. The lines and the edges of the road are seen in every weather. The pictures come evenly, also in the forest and in the village, and the voice, the horn and the ticking are heard.
+
+```test
+id: TC-APP-382
+title: Country road on a phone
+verifies: SWR-APP-497, SWR-APP-500, SWR-APP-502, SWR-APP-503, SYS-195, SYS-290
+level: system
+status: approved
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -4505,3 +4661,4 @@ status: passed
 | 1.106 | 2026-12-27 | D-223: TC-APP-357 is new and passes, for the camera in the films of the introductions (SWR-APP-471). |
 | 1.107 | 2026-12-27 | WP-192, D-222: TC-APP-358 is new and passes, for what the introductions to the other exercises of the motorway and to the roundabout show (SWR-APP-472, SWR-APP-473). TC-APP-352 to TC-APP-354 and TC-APP-357 take the film of each introduction. TC-APP-346 has a drive off the motorway with an introduction of its own. |
 | 1.108 | 2026-12-27 | WP-193, D-224: TC-APP-359 to TC-APP-361 are new and pass, for the road on the page of the simulator (SWR-APP-474 to SWR-APP-476). In TC-APP-305 the card names its exercise, and a place has no picture of its own. |
+| 1.109 | 2026-12-27 | WP-190, D-226: TC-APP-370 to TC-APP-382 are new, for the drives on a country road (SWR-APP-490 to SWR-APP-504). TC-APP-370 to TC-APP-381 pass, and TC-APP-382 is for a phone. The introduction counts the test cases again. TC-APP-362 to TC-APP-369 are kept for the introductions. |

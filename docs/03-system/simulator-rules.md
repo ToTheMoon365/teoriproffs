@@ -27,7 +27,7 @@ The PO approved the pilot's rules and its ten drives with the design of S36 on 2
 | Do not block a crossing, 3 kap. 20 § | A crossing with a queue behind it | Waits before the crossing until there is room after it | The car never stands in the crossing | Launch |
 | An emergency vehicle, 2 kap. 5 § | A street and a crossing, with a siren behind the learner | Gives way, and stops when it is needed | Moves aside in time, and does not brake in the middle of a crossing | Launch |
 | A tram, 2 kap. 5 § | A street with rails | Lets the tram drive first | Yields also when the learner comes from the right, if no sign says something else | Launch |
-| A railway crossing, 2 kap. 7 § | A country road over a railway, with lights and barriers and without | Stops, or crosses without a halt | Can stop before it, and never drives in when there is no room behind it | Launch |
+| A railway crossing, 2 kap. 7 § | A country road over a railway, with lights and barriers and without | Stops, or crosses without a halt | Can stop before it, and never drives in when there is no room behind it | Now |
 | A police officer, 2 kap. 3 § | A crossing with an officer | Follows the signs of the officer | The officer goes before the signals and the signs | Later |
 
 ## The lane and the place on the road
@@ -41,7 +41,7 @@ The PO approved the pilot's rules and its ten drives with the design of S36 on 2
 | On to a motorway, 3 kap. 23 § | A ramp with an acceleration lane | Reaches the speed of the others and moves over | The speed on the ramp, and nobody has to brake | Now |
 | Off a motorway, 3 kap. 23 § | An exit with a deceleration lane | Moves over in time, and brakes in that lane | Does not brake on the motorway | Now |
 | Keep to the right, 3 kap. 7 § | A motorway, and a street with 70 km/h or less | Goes back to the right after passing | The left lane is empty again when it is not needed | Now on a motorway, launch in a street |
-| Solid lines and closed areas, 3 kap. 9 § and 11 § | A road with a solid line | Stays on the right side of it | No wheel on the line or in the area | Launch |
+| Solid lines and closed areas, 3 kap. 9 § and 11 § | A road with a solid line | Stays on the right side of it | No wheel on the line or in the area | Now with the line of a country road, launch with an area |
 | A lane for buses, 3 kap. 10 § and 8 kap. 2 § | A street with a bus lane | Crosses it, and does not drive in it | How long the car is in the lane | Launch |
 | An obstacle on one side, 3 kap. 30 § | A narrow street with parked cars | Stops when the obstacle is on the learner's own side | The one with the obstacle waits | Pilot as an order, launch as a drive |
 
@@ -49,8 +49,8 @@ The PO approved the pilot's rules and its ten drives with the design of S36 on 2
 
 | Rule | Place | What the learner does | What the teacher watches | When |
 |---|---|---|---|---|
-| When one may overtake, 3 kap. 32 §, 36 § and 39 § | A country road with a slow vehicle, a curve, a crest and a crossing | Chooses when to pass, or stays behind | The road is free far enough, nobody behind has begun, and there is a gap to go back to | Launch |
-| How one overtakes, 3 kap. 31 §, 33 § and 37 § | The same road, and a motorway | Passes on the left, and goes back in time | The distance beside, and nobody has to brake | Now on a motorway, launch on a country road |
+| When one may overtake, 3 kap. 32 §, 36 § and 39 § | A country road with a slow vehicle, a curve, a crest and a crossing | Chooses when to pass, or stays behind | The road is free far enough, nobody behind has begun, and there is a gap to go back to | Now with a tractor and somebody who cycles, launch by a crest and a crossing |
+| How one overtakes, 3 kap. 31 §, 33 § and 37 § | The same road, and a motorway | Passes on the left, and goes back in time | The distance beside, and nobody has to brake | Now |
 | Make room for who drives on, 3 kap. 43 § | A motorway with a slip road | Eases off, or moves to the left lane | Who comes on the slip road gets in without a brake | Now |
 | Not before a pedestrian crossing, 3 kap. 40 § | A street with two lanes and a car that has stopped before the crossing | Stops beside it | The learner never drives past the car that stands there | Launch |
 
@@ -72,9 +72,9 @@ The PO approved the pilot's rules and its ten drives with the design of S36 on 2
 |---|---|---|---|---|
 | To be able to stop, 3 kap. 14 § | Every street in every light and weather | Says whether the car stops in time, and changes the speed, the road, the light and the driver | The distance to a stop against the distance to see | Now |
 | Not to drive too tired, 3 kap. 1 §, and the phone, 4 kap. 10 e § | The same streets | Sees what a tired driver, and one who looks down, does to the distance | The time before the foot brakes | Now as a stopping distance |
-| The speed that is allowed, 3 kap. 17 § and 9 kap. 1 § | The way into a village, and a motorway | Sets the speed when the sign changes it | The speed at the sign and not after it | Now in the exit of a motorway, launch on the way into a village |
-| A lower speed than allowed, 3 kap. 15 § | A curve, a crest, a road work, ice and animals on the road | Slows down before the place | The speed when the place begins | Launch |
-| The distance to the car in front, 3 kap. 2 § | A country road, and a queue | Keeps the distance, and stops when the car in front does | The seconds to the car in front | Now on a motorway, launch on a country road |
+| The speed that is allowed, 3 kap. 17 § and 9 kap. 1 § | The way into a village, and a motorway | Sets the speed when the sign changes it | The speed at the sign and not after it | Now |
+| A lower speed than allowed, 3 kap. 15 § | A curve, a crest, a road work, ice and animals on the road | Slows down before the place | The speed when the place begins | Now by a sharp bend and with animals, launch in the others |
+| The distance to the car in front, 3 kap. 2 § | A country road, and a queue | Keeps the distance, and stops when the car in front does | The seconds to the car in front | Now |
 | High beam and low beam, 3 kap. 69 § and 70 § | A country road in darkness | Changes to low beam for those who come towards the car | Nobody is dazzled, and the high beam comes back | Launch |
 | Fog, 3 kap. 72 § | A road in fog | Chooses the lamps and the speed | The rear fog lamp is on only while it is needed | Later |
 
@@ -126,6 +126,21 @@ A scene counts the metres as our own questions do: the way during the reaction, 
 | The line at the edges, and the striped ground before a slip road | 30 and 40 centimetres wide | The same, 2 kap. 20 § and 22 § |
 | The speed | 110 km/h on the motorway, and 60 in its exit from the sign on | The signs, vägmärkesförordningen 2 kap. 8 § |
 | The signs | The motorway sign (E1), the speed (C31) and the sign that shows the exit (F7) | The pictures of Transportstyrelsen |
+
+## The measures of the country road
+
+| What | In the scenes | Source |
+|---|---|---|
+| The line in the middle | 3 metres of line and 9 between them, 15 centimetres wide | [TSFS 2010:171](https://transportstyrelsen.se/TSFS/TSFS%202010_171.pdf), 2 kap. 3 § and 4 § |
+| The line that warns of a whole one | 9 metres of line and 3 between them | The same, 2 kap. 8 §, and vägmärkesförordningen 4 kap. 4 § |
+| The whole line | Two lines, 15 centimetres wide and as far from each other, by the sharp bend, at both railways and in the village | The same, 2 kap. 14 §, 16 § and 18 §, and 3 kap. 39 § of trafikförordningen |
+| The line at the edges | 1 metre of line and 2 between them | The same, 2 kap. 6 §, and vägmärkesförordningen 4 kap. 4 § |
+| The line where one stops at a railway | 40 centimetres wide, more than 4 metres from the nearest rail | The same, 3 kap. 2 § and 4 § |
+| The speed | 80 km/h, and 50 in the village from its sign on | The signs, vägmärkesförordningen 2 kap. 8 § |
+| The sharp bend | A radius of 95 metres, with the sign A1, 50 km/h on the sign that advises a speed (E11), and arrows (X1). At 50 km/h it presses the car outwards with 2 m/s² | The signs are those of Transportstyrelsen. The radius is our own |
+| The railways | The sign that warns (A35 or A36), three boards that count down (A38) and the cross (A39), and at the first one red lights and barriers | Vägmärkesförordningen 2 kap. 5 § and 6 kap. |
+| The time at the barriers | The lights blink for 2.5 seconds before the barriers fall, and the train comes 11 to 14 seconds after the first blink | Our own, so that nobody waits long in a scene. A source for the real times is still to be found |
+| How the others drive | 75 to 79 km/h, a tractor 30 and somebody who cycles 20 | Our own |
 
 ## What the simulator leaves to the lessons and the questions
 

@@ -321,7 +321,7 @@ describe('TC-APP-377 past somebody in the lane of the others (3 kap. 36 §)', { 
     expect(out).toBeGreaterThan(0);
   });
 
-  it('says that the line is whole when somebody wants over it (TSFS 2010:171, 2 kap. 5 §)', () => {
+  it('says that the line is whole when somebody wants over it (3 kap. 11 §)', () => {
     const taken = by('bend', 1, [
       [0.5, 'gas'],
       [5.4, 'left'],

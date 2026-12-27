@@ -63,7 +63,7 @@ export interface Situation {
   readonly drive?: Pick<Driven, 'task' | 'seed'>;
 }
 
-/** The situations of the test package, nine crossings, six roundabouts and five drives on a motorway, or those with these numbers. */
+/** The situations of the test package, nine crossings, six roundabouts, five drives on a motorway and five on a country road, or those with these numbers. */
 export function situations(numbers?: readonly number[]): Situation[] {
   return loadTestPackage()
     .situations.map((situation, index): Situation => {

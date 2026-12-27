@@ -82,7 +82,7 @@ const bends: Bends = [
 /**
  * Where the line in the middle is whole for those who drive the learner's way,
  * so that nobody drives past somebody there: by the sharp bend, by the railways
- * and in the village.
+ * and in the village (3 kap. 39 § TF, and TSFS 2010:171, 2 kap. 14 §).
  */
 const whole: readonly Stretch[] = [
   [650, 905],
@@ -90,7 +90,7 @@ const whole: readonly Stretch[] = [
   [2390, 2600],
   [2840, long],
 ];
-/** So far before a whole line the broken one has longer pieces, to warn of it (TSFS 2010:171, 2 kap. 5 §), in metres. */
+/** So far before a whole line the broken one has longer pieces, to warn of it (4 kap. 4 § VMF, and TSFS 2010:171, 2 kap. 8 §), in metres. */
 const warns = 156;
 
 /** How far to the right of the middle of the lane one keeps who drives slowly: as near the edge as it can (3 kap. 7 §). */
@@ -131,7 +131,7 @@ const lanes = {
 
 /** How wide the lines are: in the middle, at the edges and where one stops, in metres. */
 const wide = { middle: 0.15, edge: 0.15, stop: 0.4 };
-/** The pieces of the broken lines: in the middle, before a whole line, and at the edges (TSFS 2010:171, 2 kap. 3 to 5 §§). */
+/** The pieces of the broken lines: in the middle, before a whole line, and at the edges (4 kap. 4 § VMF, and TSFS 2010:171, 2 kap. 3, 6 and 8 §§). */
 const pieces = { middle: [3, 12], warns: [9, 12], edge: [1, 3] } as const;
 
 /** Where a line lies for those who wait at a railway, in metres from the middle of its rails: before the signal, which stands before the barrier. */

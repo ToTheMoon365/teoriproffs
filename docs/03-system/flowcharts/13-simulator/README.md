@@ -25,7 +25,7 @@ The PO tried the playable page on 2026-12-26 and wanted the app to be a teacher 
 
 ### On a fast road
 
-A motorway has lanes and speed where a roundabout has exits, so the learner has a second pedal, taps an arrow to change lanes, and sees the speed, its limit and who comes from behind (D-220, WP-189). The country road follows it (WP-190).
+A motorway has lanes and speed where a roundabout has exits, so the learner has a second pedal, taps an arrow to change lanes, and sees the speed, its limit and who comes from behind (D-220, WP-189). A country road has one lane in each direction, and railways, animals and bends. There the learner also sees who and what comes ahead (D-226, WP-190).
 
 [![How the learner drives on a motorway](fast-road.drawio.svg)](fast-road.drawio.svg)
 

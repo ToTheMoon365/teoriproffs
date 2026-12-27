@@ -209,7 +209,7 @@ export abstract class CountryTeacher extends RoadTeacher {
 
   // ------------------------------------------------------------------ what it says
 
-  /** Nobody drives over a whole line (2 kap. 5 § of TSFS 2010:171), and the teacher says why the car stays. */
+  /** Nobody drives over a whole line (3 kap. 11 §), and the teacher says why the car stays. */
   override signalled(): void {
     super.signalled();
     const { signal, lane, s, change } = this.car.driver;
