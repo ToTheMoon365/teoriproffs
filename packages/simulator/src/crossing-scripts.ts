@@ -6,7 +6,7 @@ import { quarters, type Colour, type Road, type RoadUser, type Signs } from './s
 import type { Spot, WalkerPlan } from './walkers.ts';
 
 /** Somebody who comes to the crossing. */
-export interface Comer extends RoadUser {
+interface Comer extends RoadUser {
   readonly colour?: Colour;
   /** How far its nose is from its line when the film begins, in metres, and how fast it drives, in m/s. */
   readonly before: number;
