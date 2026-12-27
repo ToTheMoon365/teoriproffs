@@ -349,7 +349,7 @@ export function SituationPlayer({
   const atTheEnd = direction === 'rtl' ? 'left' : 'right';
   const summary = textIn(situation.summary, language).text;
   // The note stands over the sheet, and over the controls of a drive, which has none.
-  const overControls = play.foot == null ? 0 : insets.bottom + (footGap + controlsHeight) * fit;
+  const overControls = play.footed === true ? insets.bottom + (footGap + controlsHeight) * fit : 0;
   const noteBottom = Math.max(covered + 40 * fit, overControls) + 12 * fit;
   const goneNote = useCallback(() => {
     setNote(undefined);

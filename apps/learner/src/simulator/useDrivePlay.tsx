@@ -281,6 +281,7 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
         />
       </Animated.View>
     ) : null,
+    footed: situation !== undefined && !list && !own.told,
     sound: drives ? page.sound : undefined,
   };
 }

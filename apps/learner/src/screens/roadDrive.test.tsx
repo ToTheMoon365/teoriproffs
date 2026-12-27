@@ -23,6 +23,7 @@ import {
   hasWorld,
   moments,
   ride,
+  sceneStands,
   setDrawing,
   takeRoadDrive,
   told,
@@ -347,6 +348,24 @@ describe('a drive on a country road (SWR-APP-490, SWR-APP-491)', () => {
       expectAccessible();
     },
   );
+
+  it('TC-APP-378 tells the scene how high the controls reach, from before it is there until the sheet comes', async () => {
+    setDrawing('silent');
+    await open(drives.deer);
+    expect(screen.queryByTestId('pedal')).toBeNull();
+    const { floor } = told();
+    expect(floor).toBeGreaterThan(72);
+
+    await sceneStands();
+    expect(screen.getByTestId('pedal')).toBeOnTheScreen();
+    expect(told().floor).toBe(floor);
+    await holdPedal();
+    await takeRoadDrive();
+    expect(screen.queryByTestId('pedal')).toBeNull();
+    expect(told().floor).toBe(floor);
+    await result();
+    expect(told().floor).toBe(210);
+  });
 
   it('TC-APP-378 says each line in its colour, with a ring round the control that it is about', async () => {
     await open(drives.barriers);

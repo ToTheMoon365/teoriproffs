@@ -4574,7 +4574,7 @@ status: passed
 
 ### TC-APP-378 Drive on a country road in the app
 
-Open each drive on the country road of the test package, and let the scene say lines of the teacher. Expected: the teacher asks for one thing with its drawing and reads it aloud, over the pedals Gas and Broms. Each line stands in its colour, with a ring round the gas, the brake or the arrow that it asks for, and with none when there is nothing to press.
+Open each drive on the country road of the test package, and let the scene say lines of the teacher. Expected: the teacher asks for one thing with its drawing and reads it aloud, over the pedals Gas and Broms. Each line stands in its colour, with a ring round the gas, the brake or the arrow that it asks for, and with none when there is nothing to press. The scene hears how high the controls reach before it is there, so that the speed never lies under them, and the speed stays in its place until the sheet with the result comes.
 
 ```test
 id: TC-APP-378
