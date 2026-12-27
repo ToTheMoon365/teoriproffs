@@ -1,8 +1,8 @@
 // The signs on their poles, and the sign of a bus in lamps.
-import { type Crossing, type PrioritySign, roads } from '@teoriproffs/simulator';
+import type { Post } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { signPictures } from '../signPictures';
+import { signPictures, type SceneSign } from '../signPictures';
 import { throwsShadow } from './shared';
 import { Pile, type Look } from './solid';
 
@@ -21,10 +21,10 @@ export function drawing(
 }
 
 const pole: Look = { colour: '#8d9398', metal: 0.65, rough: 0.42, bare: true };
-/** How wide each sign is, in metres. */
-const widths: Readonly<Record<PrioritySign, number>> = { B1: 0.9, B2: 0.9, B4: 0.75 };
-/** How high the lower edge of a sign is, in metres. */
-const low = 2.1;
+/** The arrow of its picture points to the left, and everyone drives to the right of an island. */
+const mirrored: ReadonlySet<SceneSign> = new Set(['X1']);
+/** How far it is between two signs on a pole, in metres. */
+const between = 0.05;
 
 /** Where a sign is in the picture of them all, as parts of it, and how wide it is for its height. */
 interface Tile {
@@ -35,7 +35,7 @@ interface Tile {
   readonly wide: number;
 }
 interface Plates {
-  readonly tiles: Readonly<Record<PrioritySign, Tile>>;
+  readonly tiles: Readonly<Record<SceneSign, Tile>>;
   readonly front: THREE.Material;
   readonly back: THREE.Material;
 }
@@ -43,7 +43,7 @@ interface Plates {
 /** Draws the official picture of a sign, at most `size` points wide and high. Gives how large it became. */
 async function drawSign(
   context: CanvasRenderingContext2D,
-  sign: PrioritySign,
+  sign: SceneSign,
   x: number,
   size: number,
 ): Promise<readonly [width: number, height: number]> {
@@ -64,19 +64,20 @@ async function drawSign(
   return [image.width, image.height];
 }
 
-/** All the signs in one picture, so that the signs of a crossing are drawn at once. */
+/** All the signs in one picture, so that the signs of a place are drawn at once. */
 async function platesOf(): Promise<Plates> {
   const [size, room] = [512, 576];
-  const signs = Object.keys(widths) as PrioritySign[];
+  const signs = Object.keys(signPictures) as SceneSign[];
   const [context, texture] = drawing(room * signs.length, room);
   const entries = await Promise.all(
     signs.map(async (sign, index) => {
       const x = index * room;
       const [width, height] = await drawSign(context, sign, x, size);
       const all = room * signs.length;
+      const [from, to] = [x / all, (x + width) / all];
       const tile: Tile = {
-        left: x / all,
-        right: (x + width) / all,
+        left: mirrored.has(sign) ? to : from,
+        right: mirrored.has(sign) ? from : to,
         high: height / room,
         wide: width / height,
       };
@@ -111,36 +112,35 @@ async function platesOf(): Promise<Plates> {
 }
 let plates: Promise<Plates> | null = null;
 
-/** The signs of a crossing on their poles, each towards who comes on its road. */
-export async function signPosts({ signs, post }: Crossing): Promise<THREE.Group> {
+/** The signs of a place on their poles, each towards who comes. */
+export async function signPosts(posts: readonly Post<SceneSign>[]): Promise<THREE.Group> {
+  const all = new THREE.Group();
+  if (posts.length === 0) return all;
   plates ??= platesOf();
   const { tiles, front, back } = await plates;
-  const all = new THREE.Group();
   const sticks = new Pile();
   const faces = { front: new Quads(), back: new Quads() };
   const place = new THREE.Matrix4();
-  for (const road of roads) {
-    const sign = signs[road];
-    if (sign === undefined) continue;
-    const { at, angle } = post(road);
+  for (const { signs, low, at, angle } of posts) {
     place.makeRotationZ(angle).setPosition(...at, 0.1);
-    const tile = tiles[sign];
-    const wide = widths[sign];
-    const top = low + wide / tile.wide;
-    faces.front.add(place, -0.051, [wide / 2, -wide / 2], [low, top], tile);
-    faces.back.add(place, -0.039, [wide / 2, -wide / 2], [low, top], tile);
+    let top = low - between;
+    for (const { code, wide } of [...signs].reverse()) {
+      const tile = tiles[code];
+      const from = top + between;
+      top = from + wide / tile.wide;
+      faces.front.add(place, -0.051, [wide / 2, -wide / 2], [from, top], tile);
+      faces.back.add(place, -0.039, [wide / 2, -wide / 2], [from, top], tile);
+    }
     const stick = new THREE.CylinderGeometry(0.03, 0.03, top + 0.03, 10)
       .rotateX(Math.PI / 2)
       .translate(0, 0, (top + 0.03) / 2);
     sticks.add(stick, pole, place);
   }
-  if (sticks.empty) return all;
-  all.add(
+  return all.add(
     throwsShadow(sticks.mesh()),
     faces.front.mesh(front, -1),
     throwsShadow(faces.back.mesh(back, 1)),
   );
-  return all;
 }
 
 /** Flat plates that stand, all drawn at once. */

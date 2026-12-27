@@ -1,7 +1,7 @@
-// The ground of a crossing: the asphalt with its paint, the pavements, the
-// grass and the kerbs. It is one drawing, in which every point knows from a
-// map what it is.
-import { clamp, edgesOf, mix, type Crossing } from '@teoriproffs/simulator';
+// The ground of a place: the asphalt with its paint, the pavements, the grass
+// and the kerbs. It is one drawing, in which every point knows from a map what
+// it is.
+import { clamp, edgesOf, mix, type Ground } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { random } from './random';
@@ -65,7 +65,7 @@ export function noiseMap(): THREE.DataTexture {
  * points: how far it is from the edge of the road in metres, below zero on it,
  * how worn the asphalt is, and how much of a pavement it is.
  */
-export async function fieldMap(crossing: Crossing): Promise<THREE.DataTexture> {
+export async function fieldMap(ground: Ground): Promise<THREE.DataTexture> {
   const points = 512;
   const step = SPAN / points;
   const half = (value: number): number => THREE.DataUtils.toHalfFloat(value);
@@ -75,10 +75,10 @@ export async function fieldMap(crossing: Crossing): Promise<THREE.DataTexture> {
       const x = (column + 0.5) * step - SPAN / 2;
       const y = (row + 0.5) * step - SPAN / 2;
       const at = 4 * (row * points + column);
-      const off = crossing.road(x, y);
+      const off = ground.road(x, y);
       field[at] = half(off);
-      if (off < 1) field[at + 1] = half(crossing.worn(x, y));
-      if (off > -1) field[at + 2] = half(clamp(crossing.pavement(off), 0, 1));
+      if (off < 1) field[at + 1] = half(ground.worn(x, y));
+      if (off > -1) field[at + 2] = half(clamp(ground.pavement(off, x, y), 0, 1));
     }
     if (row % 4 === 3) await rest();
   }
@@ -89,7 +89,7 @@ export async function fieldMap(crossing: Crossing): Promise<THREE.DataTexture> {
 }
 
 /** How far each point is from the edge of the paint, below zero on it. Only what is near paint is worked out. */
-export async function paintMap({ paint }: Crossing): Promise<THREE.DataTexture> {
+export async function paintMap({ paint }: Pick<Ground, 'paint'>): Promise<THREE.DataTexture> {
   const points = 2048;
   const step = SPAN / points;
   const margin = 0.3;
@@ -128,13 +128,13 @@ const section = [
 ] as const;
 
 /** The kerbs: a stone edge with a round corner, along the lines where the road ends. */
-export function kerbs(crossing: Crossing): THREE.BufferGeometry {
+export function kerbs(ground: Ground): THREE.BufferGeometry {
   const places: number[] = [];
   const ways: number[] = [];
   const spots: number[] = [];
   const corners: number[] = [];
   const across = section.length;
-  for (const line of edgesOf(crossing)) {
+  for (const line of edgesOf(ground)) {
     const first = places.length / 3;
     let long = 0;
     for (const [index, [x, y]] of line.entries()) {
@@ -142,8 +142,8 @@ export function kerbs(crossing: Crossing): THREE.BufferGeometry {
       long += Math.hypot(x - x0, y - y0);
       // Away from the road is the way that one gets farther from it.
       const e = 0.05;
-      const east = crossing.road(x + e, y) - crossing.road(x - e, y);
-      const north = crossing.road(x, y + e) - crossing.road(x, y - e);
+      const east = ground.road(x + e, y) - ground.road(x - e, y);
+      const north = ground.road(x, y + e) - ground.road(x, y - e);
       const steep = Math.max(Math.hypot(east, north), 1e-6);
       const [cos, sin] = [east / steep, north / steep];
       for (const { out, high, aside, up } of section) {

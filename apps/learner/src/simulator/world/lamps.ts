@@ -39,12 +39,28 @@ for (int i = 0; i < ${beamCount}; i++) { if (beamAt[i].w <= 0.0) continue; vec3 
 THREE.ShaderChunk.lights_fragment_end += `
 if (lampOn[0].x > 0.0) { vec3 wp = cameraPosition - transpose(mat3(viewMatrix)) * vViewPosition, wn = transpose(mat3(viewMatrix)) * normal; reflectedLight.directDiffuse += lampOn[0].x * material.diffuseColor * lampSpot(wp, wn);
 vec3 ray = transpose(mat3(viewMatrix)) * reflect(-normalize(vViewPosition), normal); float shine = pow(1.0 - clamp(material.roughness, 0.0, 1.0), 2.0); if (shine > 0.03) { for (int i = 0; i < ${lampCount}; i++) { if (lampAt[i].w <= 0.0) continue; vec3 l = normalize(lampAt[i].xyz - wp); vec2 e = vec2(dot(l.xy, normalize(ray.xy + 1e-5)), l.z), r = vec2(length(ray.xy), ray.z); float side = length(l.xy - normalize(ray.xy + 1e-5) * e.x); reflectedLight.directSpecular += lampOn[0].x * vec3(1.0, 0.76, 0.47) * lampAt[i].w * shine * 1.6 * exp(-side * side * 260.0) * exp(-pow(e.y - r.y, 2.0) * 26.0) * step(0.0, e.x); } } }`;
-/** Sets which lamps and head lamps shine: the street lamps that are nearest to the middle, and `strong` from 0 to 1. */
-export function shine(strong: number, lamps: readonly Lamp[], beams: readonly Beam[]): void {
+/** Over so many metres a street lamp gets its light, when it comes to be one of the nearest. */
+const comesOn = 7;
+/**
+ * Sets which lamps and head lamps shine: the street lamps that are nearest to
+ * the middle of what one sees, and `strong` from 0 to 1.
+ */
+export function shine(
+  strong: number,
+  lamps: readonly Lamp[],
+  beams: readonly Beam[],
+  [east, north]: readonly [x: number, y: number],
+): void {
   power.x = strong;
-  const nearest = [...lamps].sort(([x, y], [x1, y1]) => Math.hypot(x, y) - Math.hypot(x1, y1));
-  for (const [index, lamp] of uniforms.lampAt.value.entries()) {
-    lamp.set(...(nearest[index] ?? ([0, 0, 0, 0] as const)));
+  const nearest = lamps
+    .map((lamp) => ({ lamp, far: Math.hypot(lamp[0] - east, lamp[1] - north) }))
+    .sort((one, other) => one.far - other.far);
+  // The first one that is left out says how much the others may shine, so that none comes on at once.
+  const out = nearest[most]?.far ?? Infinity;
+  for (const [index, uniform] of uniforms.lampAt.value.entries()) {
+    const { lamp, far } = nearest[index] ?? { lamp: [0, 0, 0, 0] as const, far: 0 };
+    const [x, y, z, bright] = lamp;
+    uniform.set(x, y, z, bright * Math.min(1, (out - far) / comesOn));
   }
   for (const [index, from] of uniforms.beamAt.value.entries()) {
     const [x, y, z, strength, angle] = beams[index] ?? [0, 0, 0, 0, 0];

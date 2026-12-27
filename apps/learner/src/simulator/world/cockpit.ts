@@ -1,6 +1,6 @@
 // The inside of the learner's car, seen from the driver's seat: the wheel with
 // the hands, the screens and the mirror.
-import { clamp, type Crossing, type Pose, type Turn, type Way } from '@teoriproffs/simulator';
+import { clamp, type Ground, type Pose, type Turn, type Way } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { noiseMap } from './ground';
@@ -85,7 +85,7 @@ float out_ = abs(position.y), side_ = sign(position.y); vMapUv = vec2(0.5 + side
   return glass;
 }
 
-/** The speed limit in the streets of the crossings, as the car reads it from the signs, in km/h. */
+/** The speed limit in the streets of the places, as the car reads it from the signs, in km/h. */
 const limit = 40;
 
 const gaugeSize = [672, 202] as const;
@@ -107,7 +107,9 @@ export class Cockpit {
   private readonly hands: readonly THREE.Object3D[];
   private readonly eye = new THREE.PerspectiveCamera(17, 512 / 124, 0.3, 1500);
   private readonly behind = new THREE.Vector3();
+  /** The roads that the map shows, and those that were drawn before, by the kinds of their places. */
   private roads: HTMLCanvasElement | null = null;
+  private readonly maps = new Map<string, HTMLCanvasElement>();
   /** What the gauge shows, and where the car is on the map, so that they are drawn only when they change. */
   private shown = '';
   private here = '';
@@ -150,8 +152,11 @@ export class Cockpit {
     });
   }
 
-  /** Draws the map of a place, which the screen shows from then on. */
-  place(crossing: Crossing): void {
+  /** Draws the map of a place, which the screen shows from then on. Every place of a kind has the same roads. */
+  place(kind: string, { road: from }: Pick<Ground, 'road'>): void {
+    this.here = '';
+    this.roads = this.maps.get(kind) ?? null;
+    if (this.roads !== null) return;
     const [context] = drawing(mapPoints, mapPoints);
     const picture = context.createImageData(mapPoints, mapPoints);
     const land = [38, 46, 54];
@@ -159,7 +164,7 @@ export class Cockpit {
     const edge = [126, 134, 146];
     for (let row = 0; row < mapPoints; row += 1) {
       for (let column = 0; column < mapPoints; column += 1) {
-        const off = crossing.road(
+        const off = from(
           ((column + 0.5) / mapPoints - 0.5) * mapSpan,
           (0.5 - (row + 0.5) / mapPoints) * mapSpan,
         );
@@ -175,7 +180,7 @@ export class Cockpit {
     }
     context.putImageData(picture, 0, 0);
     this.roads = context.canvas;
-    this.here = '';
+    this.maps.set(kind, context.canvas);
   }
 
   /** Draws what the screens show, and turns the wheel with the hands on it. */

@@ -552,7 +552,7 @@ describe('who drives first in a roundabout (SWR-APP-405, SWR-APP-406)', () => {
     const rows = () =>
       screen.getAllByTestId(/^road-user-/u).map((row) => String(row.props.accessibilityLabel));
     expect(rows()).toEqual([
-      'Du. Vid linjen, ska köra in',
+      'Du. Vid linjen, ska köra in. Väjningsplikt',
       'Taxin. I rondellen till vänster, kör förbi dig',
     ]);
     for (const id of ['taxi', 'you']) await fireEvent.press(screen.getByTestId(`road-user-${id}`));

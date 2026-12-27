@@ -63,6 +63,8 @@ export interface RingClues {
 /** Someone at the start of a situation: at its line, or in the ring of a roundabout already. */
 export interface Waiting extends Mover {
   readonly user: RoadUser;
+  /** Where it waits for others, in metres along its way. For who is in a ring already, that lies behind. */
+  readonly line: number;
   /** The turn signal that it shows, and from where to where on its way, in metres. */
   readonly shows: { readonly turn: Turn; readonly from: number; readonly to: number };
   /** Where it has come through the place, in metres along its way. */
@@ -131,9 +133,21 @@ export class RightOfWay {
     return this.cross;
   }
 
-  /** The sign on a road that decides who drives first in a crossing. */
-  signOn(road: Road): PrioritySign | undefined {
-    return this.cross?.signs[road];
+  /**
+   * The sign that someone has before it where it drives in, and that decides
+   * who drives first. Who is in the ring of a roundabout has left it behind.
+   */
+  signFor({ from, inRing }: RoadUser): PrioritySign | undefined {
+    if (this.ring === undefined) return this.signOn(from);
+    return inRing === true ? undefined : 'B1';
+  }
+
+  /** How far someone has come on its way when it is out of the way of whoever waits for it, in metres. */
+  clears({ who, to }: Duty): number {
+    if (this.cross !== undefined) return wayStart + this.cross.line;
+    const [one, other] = [who, to].map((id) => this.waiting.find((mover) => mover.id === id));
+    if (one === undefined || other === undefined) return 0;
+    return meetingOf(one, other)?.otherTo ?? 0;
   }
 
   /**
@@ -214,6 +228,11 @@ export class RightOfWay {
     return user;
   }
 
+  /** The sign on a road of a crossing. */
+  private signOn(road: Road): PrioritySign | undefined {
+    return this.cross?.signs[road];
+  }
+
   /** The rule by which one yields to the other where their ways cross, or undefined when one drives first. */
   private ruleFor(one: RoadUser, other: RoadUser): YieldRule | undefined {
     // Whoever drives into a roundabout yields to everyone who is in it.
@@ -259,6 +278,7 @@ function atTheLine(crossing: Crossing, user: RoadUser): Waiting {
   const size = sizes[user.kind];
   const way = crossing.way(user.from, user.to);
   const through = wayStart + crossing.line;
+  const line = wayStart - crossing.line;
   return {
     id: user.id,
     kind: user.kind,
@@ -266,7 +286,8 @@ function atTheLine(crossing: Crossing, user: RoadUser): Waiting {
     size,
     way,
     allowed: speedsAlong(way, user.kind, topOf(user)),
-    at: wayStart - crossing.line - size.front,
+    line,
+    at: line - size.front,
     speed: 0,
     pull: 0,
     gone: false,
@@ -289,6 +310,7 @@ function atTheRing(ring: Roundabout, user: RoadUser): Waiting {
     size,
     way: route.way,
     allowed,
+    line: route.line,
     at,
     // Who is in the ring already drives on as it did.
     speed: user.inRing === true ? allowed[Math.round(at / route.way.step)]! : 0,

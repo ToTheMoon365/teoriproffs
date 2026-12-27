@@ -17,7 +17,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { answerHaptic } from '../design/haptics';
 import { stopSpeaking } from '../readAloud/speech';
 
-import { keepSound, readSound } from './choices';
+import { keepPace, keepSound, readSound } from './choices';
 import { DriveControls, type Side } from './DriveControls';
 import { DrivePill } from './DrivePill';
 import { DriveList, DriveMoment, DriveResult, sentencesOf, useOutcomeTitle } from './DriveSheet';
@@ -240,7 +240,9 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
       ...noOrder,
       drive: { ...orders, sounds },
       onPick: nothing,
-      onPlayed: nothing,
+      onPlayed: answers((pace) => {
+        if (__DEV__ && pace !== null) keepPace(pace);
+      }),
       onDrive: answers(follow),
     },
     up: own.told || (list && decision !== undefined && chosen === undefined),

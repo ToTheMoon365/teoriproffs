@@ -67,10 +67,13 @@ export function turnsOutAt(
   return { from: first ? line - 26 : Math.max(leaves - 10.5, enters), to: crossingOut + 1 };
 }
 
+/** The signs that stand at a roundabout, by their codes in Vägmärkesförordningen. */
+export type RingSign = 'B1' | 'B3' | 'D3' | 'X1';
+
 /** A post with its signs. */
-export interface Post {
-  /** From the top: their codes in Vägmärkesförordningen, and how wide they are in metres. */
-  readonly signs: readonly { readonly code: 'B1' | 'B3' | 'D3' | 'X1'; readonly wide: number }[];
+export interface Post<Sign extends string = RingSign> {
+  /** From the top: their codes, and how wide they are in metres. */
+  readonly signs: readonly { readonly code: Sign; readonly wide: number }[];
   /** How high the lowest sign hangs, in metres. */
   readonly low: number;
   readonly at: Point;

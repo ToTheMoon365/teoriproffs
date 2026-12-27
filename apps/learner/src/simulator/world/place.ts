@@ -2,22 +2,21 @@
 // are the same in every crossing, so they are built once: from one situation to
 // the next only the paint and the signs change, and the gardens turn a quarter
 // or more.
-import { clamp, type Crossing, type Point } from '@teoriproffs/simulator';
+import {
+  roads,
+  type Crossing,
+  type Point,
+  type Post,
+  type PrioritySign,
+} from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { Greenery, horizon, type TreeKind } from './green';
-import {
-  fieldMap,
-  groundMaterial,
-  kerbs,
-  paintMap,
-  stoneMaterial,
-  type GroundMaps,
-} from './ground';
+import { Gardens } from './gardens';
+import { Greenery, type TreeKind } from './green';
+import { paintMap, type GroundMaps } from './ground';
 import type { Lamp } from './lamps';
-import { random } from './random';
+import { layLand } from './land';
 import { rest } from './rest';
-import { throwsShadow } from './shared';
 import { signPosts } from './signs';
 import { Town, flag, type HouseLook } from './town';
 
@@ -88,55 +87,6 @@ const lampPosts = [
   [-42, 6, -quarter],
 ] as const;
 
-/** The ground, whose squares are small near the crossing and large far away. */
-function plane(): THREE.BufferGeometry {
-  const near = Array.from({ length: 37 }, (_, index) => -63 + index * 3.5);
-  const lines = [-450, -260, -150, -95, ...near, 95, 150, 260, 450];
-  const count = lines.length;
-  const points = lines.flatMap((y) => lines.flatMap((x) => [x, y, 0]));
-  const index: number[] = [];
-  for (let row = 0; row < count - 1; row += 1) {
-    for (let column = 0; column < count - 1; column += 1) {
-      const at = row * count + column;
-      index.push(at, at + 1, at + count, at + 1, at + count + 1, at + count);
-    }
-  }
-  const shape = new THREE.BufferGeometry();
-  shape.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-  shape.setAttribute(
-    'normal',
-    new THREE.Float32BufferAttribute(
-      points.map((_, at) => (at % 3 === 2 ? 1 : 0)),
-      3,
-    ),
-  );
-  shape.setIndex(index);
-  return shape;
-}
-
-/** Plants the trees far away, wherever there is no road. */
-function plantFar({ road }: Crossing, green: Greenery): void {
-  const chance = random(21);
-  for (let index = 0; index < 130; index += 1) {
-    const angle = chance() * 6.283;
-    const far = 60 + chance() * 80;
-    const [x, y] = [Math.cos(angle) * far, Math.sin(angle) * far];
-    if (road(clamp(x, -59, 59), clamp(y, -59, 59)) < 7) continue;
-    const kind = chance();
-    green.tree(
-      {
-        kind: kind < 0.5 ? 'spruce' : kind < 0.78 ? 'birch' : 'broad',
-        seed: 1 + (index % 2),
-        x,
-        y,
-        size: 0.85 + chance() * 0.5,
-        turn: chance() * 6,
-      },
-      true,
-    );
-  }
-}
-
 /** A spot for a tuft of grass, along one of the fences and hedges. */
 function besideGarden(chance: () => number): Point {
   const sides = [
@@ -155,28 +105,40 @@ function besideGarden(chance: () => number): Point {
 
 /** The shadows reach so far from the middle, with those of what stands a little outside. */
 const shadowsFrom = 34;
+/** How wide each sign is, in metres. */
+const widths: Readonly<Record<PrioritySign, number>> = { B1: 0.9, B2: 0.9, B4: 0.75 };
+
+/** The sign of each road that has one, on its pole towards who comes. */
+const postsOf = ({ signs, post }: Crossing): Post<PrioritySign>[] =>
+  roads.flatMap((road) => {
+    const code = signs[road];
+    return code === undefined
+      ? []
+      : [{ signs: [{ code, wide: widths[code] }], low: 2.1, ...post(road) }];
+  });
 
 export class CrossingPlace {
   readonly object = new THREE.Group();
-  /** Where the lights of the street lamps hang, for the gardens as they are turned now. */
-  lamps: readonly Lamp[] = [];
   private readonly maps: GroundMaps = { field: { value: null }, paint: { value: null } };
-  private readonly gardens = new THREE.Group();
+  private readonly gardens = new Gardens();
   private readonly signs = new THREE.Group();
-  private readonly lights: THREE.Vector3[] = [];
 
   /** Builds what every crossing has. */
   static async build(crossing: Crossing): Promise<CrossingPlace> {
     const place = new CrossingPlace();
-    await place.lay(crossing);
+    place.object.add(...(await layLand(crossing, place.maps)), place.gardens.object, place.signs);
     await place.plant();
     return place;
+  }
+
+  get lamps(): readonly Lamp[] {
+    return this.gardens.lamps;
   }
 
   /** The paint and the signs of a crossing, with the gardens turned as it says. */
   async become(crossing: Crossing): Promise<void> {
     const paint = await paintMap(crossing);
-    const posts = await signPosts(crossing);
+    const posts = await signPosts(postsOf(crossing));
     // Everything changes in the same picture.
     this.maps.paint.value?.dispose();
     this.maps.paint.value = paint;
@@ -185,33 +147,7 @@ export class CrossingPlace {
     });
     this.signs.clear();
     this.signs.add(posts);
-    this.gardens.rotation.z = crossing.turned * quarter;
-    this.gardens.updateMatrixWorld();
-    this.lamps = this.lights.map((light): Lamp => {
-      const { x, y, z } = light.clone().applyMatrix4(this.gardens.matrixWorld);
-      return [x, y, z, 1];
-    });
-  }
-
-  private async lay(crossing: Crossing): Promise<void> {
-    this.maps.field.value = await fieldMap(crossing);
-    const shape = plane();
-    const road = new THREE.Mesh(shape, groundMaterial(this.maps, false));
-    const land = new THREE.Mesh(shape, groundMaterial(this.maps, true));
-    land.position.z = 0.12;
-    // What stands on the ground is drawn first and the ground under it last, so
-    // that no point is worked out that something else hides.
-    land.renderOrder = 2;
-    road.renderOrder = 3;
-    await rest();
-    const kerb = throwsShadow(new THREE.Mesh(kerbs(crossing), stoneMaterial()));
-    for (const mesh of [road, land, kerb]) mesh.receiveShadow = true;
-    await rest();
-    const forest = new Greenery(shadowsFrom);
-    plantFar(crossing, forest);
-    await rest();
-    this.object.add(road, land, kerb, await forest.object(), horizon());
-    this.object.add(this.gardens, this.signs);
+    this.gardens.turn(crossing.turned);
   }
 
   /** The houses with their gardens, the street lamps and the flag. */
@@ -225,9 +161,9 @@ export class CrossingPlace {
     town.fence(picket);
     const [x, y, high] = [9.6, 11.2, 8.6];
     town.pole(x, y, high);
-    this.gardens.add(flag(x, y, high));
+    this.gardens.object.add(flag(x, y, high));
     for (const [east, north, turn] of lampPosts) {
-      this.lights.push(new THREE.Vector3(...town.lamp(east, north, turn)));
+      this.gardens.hang(...town.lamp(east, north, turn));
     }
     for (const [index, { from, to, high: tall = 1.15 }] of hedges.entries()) {
       await rest();
@@ -241,8 +177,8 @@ export class CrossingPlace {
     await rest();
     green.grass(2600, besideGarden);
     await rest();
-    this.gardens.add(town.object());
+    this.gardens.object.add(town.object());
     await rest();
-    this.gardens.add(await green.object());
+    this.gardens.object.add(await green.object());
   }
 }

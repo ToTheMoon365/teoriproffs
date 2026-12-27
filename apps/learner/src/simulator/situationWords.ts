@@ -101,7 +101,7 @@ export class SituationWords {
 
   /** Whether someone drives on a main road, as its sign says. */
   private onMainRoad(id: string): boolean {
-    return this.task.signOn(this.user(id).from) === 'B4';
+    return this.task.signFor(this.user(id)) === 'B4';
   }
 
   /** Why the one who drove too early had to wait: the duty, and who drives first. */

@@ -28,9 +28,16 @@ export {
   type Duty,
   type Reason,
   type RingClues,
+  type Waiting,
   type YieldRule,
 } from './right-of-way.ts';
-export { roundaboutOf, type Post, type Roundabout, type Route } from './roundabout.ts';
+export {
+  roundaboutOf,
+  type Post,
+  type RingSign,
+  type Roundabout,
+  type Route,
+} from './roundabout.ts';
 export {
   colours,
   exitsFrom,

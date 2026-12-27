@@ -311,6 +311,8 @@ export function SituationPlayer({
               scrollEnabled: false,
               bounces: false,
               overScrollMode: 'never',
+              // The horn and the turn signal of a drive sound without a touch in the web view itself.
+              mediaPlaybackRequiresUserAction: false,
               // The phone ended the web view's own process, on Android and on iPhone.
               onRenderProcessGone: scene.onLoss,
               onContentProcessDidTerminate: scene.onLoss,

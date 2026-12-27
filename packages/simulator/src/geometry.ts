@@ -49,13 +49,23 @@ export function bar([x0, y0]: Point, [x1, y1]: Point, width: number): Shape {
   };
 }
 
-/** A line of paint that follows a circle round the middle of a place, between two angles. */
+/** A line of paint that follows a circle round the middle of a place, from one angle to a larger one. */
 export function arc(radius: number, width: number, from: number, to: number): Shape {
   const middle = (from + to) / 2;
-  const half = Math.abs(to - from) / 2;
-  const reach = radius + width;
+  const half = (to - from) / 2;
+  // It reaches farthest at one of its ends, or where it passes a quarter of the circle.
+  const quarter = Math.PI / 2;
+  const angles = [from, to];
+  for (let at = Math.ceil(from / quarter) * quarter; at < to; at += quarter) angles.push(at);
+  const xs = angles.map((angle) => Math.cos(angle) * radius);
+  const ys = angles.map((angle) => Math.sin(angle) * radius);
   return {
-    box: [-reach, -reach, reach, reach],
+    box: [
+      Math.min(...xs) - width,
+      Math.min(...ys) - width,
+      Math.max(...xs) + width,
+      Math.max(...ys) + width,
+    ],
     distance: (x, y) => {
       const out = Math.hypot(x, y);
       const angle = Math.atan2(y, x) - middle;

@@ -10,7 +10,7 @@ import {
   wayStart,
   type Point,
 } from '../src/index.ts';
-import { bar, wedge } from '../src/geometry.ts';
+import { arc, bar, wedge } from '../src/geometry.ts';
 
 describe('the way of someone who drives', () => {
   const corner = new Way([
@@ -53,6 +53,34 @@ describe('the shapes of the paint', () => {
     for (const shape of [wedge(corners), wedge([...corners].reverse())]) {
       expect(shape.distance(1, 0.5)).toBeLessThan(0);
       expect(shape.distance(1, -1)).toBeCloseTo(1);
+    }
+  });
+});
+
+describe('the paint that follows a ring', () => {
+  it.each([
+    [0.2, 0.5],
+    [1.3, 1.9],
+    [-0.4, 3.3],
+    [2.9, 3.4],
+  ])('lies in a box that is no larger than it needs, from %f to %f', (from, to) => {
+    const line = arc(13, 0.2, from, to);
+    expect(line.distance(Math.cos(from) * 13, Math.sin(from) * 13)).toBeCloseTo(0);
+    expect(line.distance(Math.cos(to + 0.1) * 13, Math.sin(to + 0.1) * 13)).toBeGreaterThan(1);
+    const [left, low, right, high] = line.box;
+    const inside: Point[] = [];
+    for (let x = -14; x <= 14; x += 0.05) {
+      for (let y = -14; y <= 14; y += 0.05) if (line.distance(x, y) < 0) inside.push([x, y]);
+    }
+    const [xs, ys] = [inside.map(([x]) => x), inside.map(([, y]) => y)];
+    for (const [edge, reached] of [
+      [left, Math.min(...xs)],
+      [low, Math.min(...ys)],
+      [-right, -Math.max(...xs)],
+      [-high, -Math.max(...ys)],
+    ] as const) {
+      expect(reached - edge).toBeGreaterThan(-1e-6);
+      expect(reached - edge).toBeLessThan(0.4);
     }
   });
 });
