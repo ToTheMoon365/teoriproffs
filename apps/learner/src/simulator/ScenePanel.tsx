@@ -1,5 +1,13 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+} from 'react';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,
@@ -21,7 +29,7 @@ const most = 0.66;
 
 export type PanelTone = 'plain' | 'right' | 'help' | 'wrong';
 
-/** How far below the screen a sheet waits, so that no edge of it shows when its text has changed. */
+/** How far below its own height a sheet sets off, so that its shadow is not there before it. */
 const below = 60;
 
 /**
@@ -48,10 +56,25 @@ export function ScenePanel({
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const still = useReducedMotion();
+  const panel = useRef<ComponentRef<typeof View>>(null);
   const [measured, setMeasured] = useState(false);
   const on = useSharedValue(0);
   const high = useSharedValue(window.height);
   const up = shown && measured;
+
+  // A sheet often gets its text in the moment in which it rises. The phone tells its new height a little later,
+  // and until then the sheet would stand too high, and the scene would not know how much of it goes away.
+  const known = useEffectEvent((height: number) => {
+    if (height <= 0) return;
+    high.set(height);
+    onHeight(height);
+  });
+  useLayoutEffect(() => {
+    if (!up) return;
+    panel.current?.measure((_x, _y, _wide, height) => {
+      known(height);
+    });
+  }, [up]);
 
   useEffect(() => {
     on.set(
@@ -62,13 +85,16 @@ export function ScenePanel({
     );
   }, [up, on]);
 
-  const moving = useAnimatedStyle(() => ({
-    opacity: still ? on.get() : 1,
-    transform: [{ translateY: still ? 0 : (1 - on.get()) * (high.get() + below) }],
-  }));
+  const moving = useAnimatedStyle(() => {
+    const part = on.get();
+    // While it waits it is far below, whatever its text does.
+    const down = part === 0 ? window.height : (1 - part) * (high.get() + below);
+    return { opacity: still ? part : 1, transform: [{ translateY: still ? 0 : down }] };
+  });
 
   return (
     <Animated.View
+      ref={panel}
       onLayout={({ nativeEvent }) => {
         high.set(nativeEvent.layout.height);
         setMeasured(true);

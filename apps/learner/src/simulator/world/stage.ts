@@ -624,7 +624,9 @@ export class Stage {
       words: props.words,
       right: act.right,
     });
-    this.floor += (props.floor - this.floor) * softly;
+    // A sheet that rises never catches up with what stands over it.
+    const lift = props.floor > this.floor && !props.still ? 1 - Math.exp(-13 * seconds) : softly;
+    this.floor += (props.floor - this.floor) * lift;
     const place = { camera: camera.lens, size: this.size, up: this.floor };
     this.lowerEdge.show(act.speed, act.comes ?? [], place);
     this.upperEdge.show(act.farAhead ?? [], { ...place, bar: props.bar });
