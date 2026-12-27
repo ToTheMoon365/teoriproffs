@@ -118,7 +118,7 @@ function bend(
 /** Two of the same, first the left one. */
 export type Pair<What> = [What, What];
 /** How something is turned, in radians: to the left, ahead, and down on the right side. */
-export type Turned = [left: number, ahead: number, down: number];
+type Turned = [left: number, ahead: number, down: number];
 /** An arm that hangs from its shoulder: how far ahead it swings, how much its elbow is bent, and how far it is out from the body. */
 interface Hanging {
   readonly swing: number;

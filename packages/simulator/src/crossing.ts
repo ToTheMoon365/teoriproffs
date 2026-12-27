@@ -20,7 +20,7 @@ const lane = 1.65;
 /** How far from the middle one stops at the crossing. */
 const line = half + 1.9;
 /** Where something begins and ends on a road, in metres from the middle of the crossing. */
-export interface Across {
+interface Across {
   readonly from: number;
   readonly to: number;
 }
