@@ -277,8 +277,12 @@ export class RoadTraffic {
     if (this.hasRoom(other, to, 0)) comeOver(other, to);
   }
 
-  /** Whether somebody can come over to a lane so many seconds from now and hinder nobody there. */
-  hasRoom(driver: RoadDriver, lane: Lane, later = 1.3): boolean {
+  /** Whether somebody can come over to a lane so many seconds from now and hinder nobody there. The learner looks round first. */
+  hasRoom(
+    driver: RoadDriver,
+    lane: Lane,
+    later = driver === this.car.driver ? 1.3 + this.car.looksFor : 1.3,
+  ): boolean {
     const after = this.nearest(lane, driver, 'behind');
     if (after !== undefined) {
       const gap = gapTo(after, driver) + (driver.speed - after.speed) * later;

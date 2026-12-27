@@ -5,8 +5,10 @@ import { describe, expect, it } from 'vitest';
 import {
   asksIn,
   beginsAt,
+  CrossingFilm,
   introductions,
   introductionTo,
+  isInCrossing,
   motorwayEvents,
   provisionOfRemark,
   provisionsOfStep,
@@ -14,15 +16,17 @@ import {
   RingFilm,
   RoadFilm,
   stepsOf,
-  type RoadIntroduction,
+  type Introduction,
 } from '../src/index.ts';
 import { must } from './must.ts';
 
-const onRoad = introductions.filter((one): one is RoadIntroduction => one !== 'driveInRing');
+/** Those in crossings have tests of their own (crossing-films.test.ts). */
+const driven = introductions.filter((one) => !isInCrossing(one));
+const onRoad = driven.filter((one) => one !== 'driveInRing');
 /** So far apart are the places in a film that a test looks at, in seconds. */
 const each = 1 / 30;
 
-const filmOf = (introduction: (typeof introductions)[number]): RoadFilm | RingFilm =>
+const filmOf = (introduction: (typeof driven)[number]): RoadFilm | RingFilm =>
   introduction === 'driveInRing' ? new RingFilm() : new RoadFilm(introduction);
 
 /** The places in a film, from its start to its end. */
@@ -68,7 +72,7 @@ describe('which situations have one', () => {
   });
 });
 
-describe.each(introductions)('the film of %s', (introduction) => {
+describe.each(driven)('the film of %s', (introduction) => {
   const film = filmOf(introduction);
 
   it('TC-APP-352 is driven by the rules, so the teacher has nothing to say of it', () => {
@@ -84,9 +88,9 @@ describe.each(introductions)('the film of %s', (introduction) => {
     let last = must(steps[0]).from;
     for (const { from, to } of steps) {
       expect(from).toBe(last);
-      // Long enough to see something happen, and never so long that nothing does.
+      // Long enough to see something happen, and none longer than it takes to drive past a lorry.
       expect(to - from).toBeGreaterThan(1.5);
-      expect(to - from).toBeLessThan(10.5);
+      expect(to - from).toBeLessThan(13.5);
       last = to;
     }
     expect(last).toBe(seconds);
@@ -101,12 +105,12 @@ describe.each(introductions)('the film of %s', (introduction) => {
     });
   });
 
-  it('TC-APP-352 rests each step on a provision that every release with such a drive has', () => {
+  it('TC-APP-352 rests each step on a provision that a release with the drives has', () => {
     // The content check asks for each of them (checks.ts in the content schema).
-    const event = motorwayEvents.find((one) => introductionTo(one) === introduction);
-    const named =
-      film instanceof RingFilm ? Object.values(provisionOfRemark) : provisionsOnRoad(must(event));
-    const inRelease = named.map(({ name, section }) => `${name} ${section}`);
+    const inRelease = [
+      ...Object.values(provisionOfRemark),
+      ...motorwayEvents.flatMap(provisionsOnRoad),
+    ].map(({ name, section }) => `${name} ${section}`);
     for (const step of stepsOf(introduction)) {
       const provisions = provisionsOfStep(introduction, step);
       expect(provisions.length).toBeGreaterThan(0);
@@ -185,8 +189,8 @@ describe('the film of the slip road', () => {
       }
       if (seconds < step('gap').from) expect(asideAt(seconds)).toBeLessThan(-3);
     }
-    // So early that there is time to look in the mirrors and over the shoulder.
-    expect(step('gap').from - step('signal').from).toBeGreaterThan(5);
+    // In good time for the others.
+    expect(step('gap').from - step('signal').from).toBeGreaterThan(3);
   });
 });
 
@@ -246,10 +250,48 @@ describe('what the other films show', () => {
     expect(stands).toBeLessThan(step('wait').to);
     for (const seconds of timesOf(film)) {
       const { signal } = youAt(film, seconds);
-      if (seconds < step('signal').from - each) expect(signal).toBe('straight');
-      if (seconds > step('signal').from + each && seconds < step('out').from) {
+      if (seconds < step('out').from - each) expect(signal).toBe('straight');
+      if (seconds > step('out').from + each && seconds < step('out').from + 2) {
         expect(signal).toBe('right');
       }
     }
+  });
+});
+
+describe('the looks before an arrow (D-225)', () => {
+  /** The steps in which one looks round, each with the one in which the arrow comes on. */
+  const looks: Readonly<Partial<Record<Introduction, readonly (readonly [string, string])[]>>> = {
+    joinMotorway: [['shoulder', 'signal']],
+    leaveMotorway: [['shoulder', 'signal']],
+    passSlower: [
+      ['shoulder', 'pass'],
+      ['mirror', 'back'],
+    ],
+    changeLanes: [['shoulder', 'over']],
+    driveInRing: [['shoulder', 'out']],
+    turnLeft: [['shoulder', 'place']],
+    turnRight: [['mirrors', 'behind']],
+  };
+
+  it.each(introductions)('TC-APP-365 shows each arrow in %s when the looks are over', (one) => {
+    const film = isInCrossing(one) ? new CrossingFilm(one) : filmOf(one);
+    const arrows: number[] = [];
+    let last = 'straight';
+    for (let seconds = must(film.steps[0]).from; seconds < film.seconds; seconds += each) {
+      const { signal } = must(film.drive.shotAt(seconds).moments[0]);
+      if (signal !== last && signal !== 'straight') arrows.push(seconds);
+      last = signal;
+    }
+    const steps = looks[one] ?? [];
+    expect(arrows).toHaveLength(steps.length);
+    steps.forEach(([before, after], index) => {
+      const [looked, shows] = [before, after].map((id) =>
+        must(film.steps.find((step) => step.id === id)),
+      );
+      expect(must(looked).to).toBe(must(shows).from);
+      // Never before, and so soon after that the words and the lamps come together.
+      expect(must(arrows[index])).toBeGreaterThan(must(shows).from - each);
+      expect(must(arrows[index])).toBeLessThan(must(shows).from + 0.2);
+    });
   });
 });

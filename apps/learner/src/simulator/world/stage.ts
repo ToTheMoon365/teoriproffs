@@ -12,22 +12,23 @@ import {
   roundaboutOf,
   type AnyPlace,
   type Light,
-  type Moment,
   type Scene,
   type Weather,
 } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import type { RideOrders, RideState } from '../ride';
+import type { FilmRun, RideOrders, RideState } from '../ride';
 import { views, type View } from '../view';
 
 import type { Act } from './act';
 import { Actors, blinks, type Actor } from './actors';
 import { Camera } from './camera';
 import { Cockpit } from './cockpit';
+import { CrossingFilmAct } from './crossing-film';
 import { RingAct } from './drive';
 import { loadTypeface } from './files';
 import { horizon } from './green';
+import { haveJumped } from './jumps';
 import { Labels, anchorOf, type Bar, type LabelWords } from './labels';
 import type { Lamp } from './lamps';
 import { LeafPainting } from './leaves';
@@ -44,7 +45,6 @@ import { RearMirror } from './rear-mirror';
 import { rest } from './rest';
 import { RingPlace } from './ring';
 import { RoadAct } from './road-drive';
-import { RingFilmAct } from './ring-film';
 import { RoadFilmAct } from './road-film';
 import { samples } from './samples';
 import { shared } from './shared';
@@ -62,7 +62,7 @@ import { Windscreen } from './windscreen';
 export type Phase = 'ask' | 'drive' | 'mistake' | 'solved';
 
 /** What the learner does in a drive, and whether it has sound (SWR-APP-434). */
-export type DriveOrders = RideOrders & { readonly sounds: boolean };
+export type DriveOrders = (RideOrders | FilmRun) & { readonly sounds: boolean };
 
 /** All that the app tells the scene. */
 export interface StageProps {
@@ -109,35 +109,15 @@ export interface StageEvents {
   readonly turned: () => void;
 }
 
-/** The most that the head turns to each side: 90 degrees (SWR-APP-355). */
+/** The most that a finger turns the head to each side: 90 degrees (SWR-APP-355). Where no mirror reaches one looks farther back. */
 const headMost = Math.PI / 2;
 
 /** How long the last picture takes to melt away, in seconds: at the car, there in a film, where everyone jumps to another place, and with another light. */
 const melts = { car: 0.32, film: 0.8, jump: 0.5, light: 0.9 };
-/** Nobody drives farther in a second than this, in metres. */
-const fastest = 45;
 
 /** The app sends its scene as text, so the same scene comes as another object each time. */
 const same = (scene: StageProps['scene'], other: StageProps['scene'] | undefined): boolean =>
   other !== undefined && JSON.stringify(scene) === JSON.stringify(other);
-
-/**
- * Whether somebody has not driven to where they are now: everyone is back at the
- * line, or a film goes on from another step. The learner is `first`. The others
- * count while one sees them.
- */
-function haveJumped(
-  now: readonly Moment[],
-  before: readonly Moment[],
-  first: number,
-  seconds: number,
-): boolean {
-  return now.some(({ at, gone }, index) => {
-    const last = before[index]!;
-    if (index !== first && (gone || last.gone)) return false;
-    return at < last.at - 0.05 || at > last.at + fastest * seconds + 0.5;
-  });
-}
 
 /** A place with all that stands still in it. */
 interface Built {
@@ -372,7 +352,7 @@ export class Stage {
         ? new OrderAct(props, onEnd)
         : isLongRoad(place)
           ? new (props.drive.film === undefined ? RoadAct : RoadFilmAct)(props, props.drive, parts)
-          : new (props.drive.film === undefined ? RingAct : RingFilmAct)(props, props.drive, parts);
+          : new (isRoundabout(place) ? RingAct : CrossingFilmAct)(props, props.drive, parts);
     this.act = act;
     this.camera.calm = props.drive?.film !== undefined;
     this.gaps = [];
@@ -545,10 +525,10 @@ export class Stage {
 
   /** Lets time pass for everyone. Gives whether someone has moved since the last picture. */
   private play(act: Act, seconds: number): boolean {
-    const { now } = act;
+    const { now, way } = act;
     const drives = act.play(seconds);
     const first = act.cast.findIndex(({ id }) => id === learner);
-    if (haveJumped(act.now, now, first, seconds)) {
+    if (haveJumped(act, { now, way }, first, seconds)) {
       // The scene still stands as it was, so that picture melts into the next one.
       if (seconds > 0) {
         this.renderer.render(this.scene, this.camera.lens);
@@ -585,7 +565,7 @@ export class Stage {
     const inside = camera.step(
       seconds,
       you.pose,
-      clamp(looks + this.turn, -headMost, headMost),
+      clamp(looks + this.turn, Math.min(looks, -headMost), Math.max(looks, headMost)),
       this.size,
     );
     cockpit.object.visible = inside;

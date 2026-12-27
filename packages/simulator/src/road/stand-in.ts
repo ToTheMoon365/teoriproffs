@@ -14,6 +14,8 @@ import type { RoadTraffic } from './traffic.ts';
 export interface RoadManner {
   /** Presses the pedals just as far as it takes, so that the car glides, as in a film. */
   readonly glides?: boolean;
+  /** Looks round for so long before it shows an arrow, in seconds: in both mirrors and where they do not reach, as in a film. */
+  readonly looks?: number;
   /** Comes over as soon as there is a lane, without a look at who comes. */
   readonly blind?: boolean;
   /** Never drives faster than so many km/h. */
@@ -46,8 +48,9 @@ export interface RoadManner {
   readonly noRoom?: boolean;
 }
 
-/** One looks round and moves the foot at every third step, which is as often as anybody can. */
+/** One looks round and moves the foot at every third step, of which there are 60 in a second. That is as often as anybody can. */
 const everySteps = 3;
+const perSecond = 60;
 
 export abstract class RoadStandIn {
   protected readonly road: Road;
@@ -56,6 +59,8 @@ export abstract class RoadStandIn {
   protected readonly about: readonly RoadDriver[];
   private readonly manner: RoadManner;
   private count = 0;
+  /** The side to which it is about to come over, and at which step it began to look round for that. */
+  private turnsTo: { readonly side: Side; readonly from: number } | undefined;
 
   constructor({ road, car, traffic, about }: Around, manner: RoadManner) {
     this.road = road;
@@ -89,8 +94,30 @@ export abstract class RoadStandIn {
     if (this.count % everySteps !== 1) return undefined;
     this.pedals();
     const { driver } = this.car;
-    if (driver.signal !== 'straight' || driver.change !== undefined) return undefined;
-    return this.does.keepsLane === true ? undefined : this.arrow();
+    if (this.car.heads !== 'straight' || driver.change !== undefined) return undefined;
+    return this.hasLooked(this.does.keepsLane === true ? undefined : this.arrow());
+  }
+
+  /** The arrow that it wants to show, once it has looked round. */
+  private hasLooked(side: Side | undefined): Side | undefined {
+    const { looks = 0 } = this.manner;
+    if (side !== this.turnsTo?.side) {
+      this.turnsTo = side === undefined ? undefined : { side, from: this.count };
+    }
+    const { turnsTo } = this;
+    if (turnsTo === undefined || this.count - turnsTo.from < looks * perSecond) return undefined;
+    this.turnsTo = undefined;
+    return side;
+  }
+
+  /** Whether it goes to the left lane next: it looks round for that, or shows it. */
+  protected get goesLeft(): boolean {
+    return this.car.heads === 'left' || this.turnsTo?.side === 'left';
+  }
+
+  /** How long it looks round before an arrow comes on, in seconds. */
+  protected get looksFor(): number {
+    return this.manner.looks ?? this.car.looksFor;
   }
 
   private pedals(): void {

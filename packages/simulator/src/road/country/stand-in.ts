@@ -87,8 +87,8 @@ export class CountryStandIn extends RoadStandIn {
 
   /** Whether the car is about to come over to the left, or has. */
   private get isOnItsWay(): boolean {
-    const { lane, signal } = this.car.driver;
-    return lane.id === 'left' || signal === 'left';
+    const { lane } = this.car.driver;
+    return lane.id === 'left' || this.goesLeft;
   }
 
   /** On its way out it drives only so fast that it is out before it comes up to who is ahead. */

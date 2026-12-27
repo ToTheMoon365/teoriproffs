@@ -4,9 +4,18 @@
 // from its beginning to its end (SWR-APP-471).
 import { learner, mix, smooth } from '@teoriproffs/simulator';
 
-import { backAgain, longerIn, restsAt, shotOf, type EyesOn, type Shot } from '../introduction';
+import {
+  backFrom,
+  isInCar,
+  longerIn,
+  restsAt,
+  shotOf,
+  type EyesOn,
+  type InCar,
+  type Shot,
+} from '../introduction';
 
-import type { Film, FilmOrders } from './film';
+import type { Film } from './film';
 import type { Label } from './labels';
 
 /**
@@ -26,9 +35,29 @@ const turns: Readonly<
 > = {
   mirror: { left: 0, right: 0 },
   side: { left: 0.72, right: 0.98, beside: [0.86, 1.02, 1.2] },
-  blind: { left: 1.22, right: 1.42, beside: [1.9, 5.6, 1.5] },
+  blind: { left: 2.3, right: 2.25, beside: [-3.4, 3.8, 1.1] },
   ring: { left: 0.62, right: 0.62 },
+  // To one of the sides, whichever side of the car the step is about.
+  toLeft: { left: 0.82, right: -0.82 },
+  toRight: { left: -0.82, right: 0.82 },
 };
+/** The turn of the head to something, to the left above zero. */
+export const turnTo = (at: EyesOn, side: 'left' | 'right'): number =>
+  side === 'right' ? -turns[at].right : turns[at].left;
+
+/** The name of a part of the car that the eyes go to, where it is. The mirror hangs over the road. */
+export function nameOf(
+  at: InCar,
+  side: 'left' | 'right',
+  { text, strength }: Pick<Label, 'text' | 'strength'>,
+): Label {
+  const { beside } = turns[at];
+  if (beside === undefined) return { of: learner, look: 'mirror', text, strength };
+  const [ahead, left, high] = beside;
+  const place = [ahead, side === 'right' ? -left : left, high] as const;
+  return { of: learner, look: 'say', text, strength, beside: place };
+}
+
 /** How long after the eyes have set off the name of what they go to comes, and how long it takes to come and to go, in seconds. In the mirror one is only when the camera is in the car. */
 const named = { after: 0.9, inMirror: 1.8, fades: 0.35 };
 
@@ -44,7 +73,7 @@ interface Look {
 }
 
 export class FilmShots {
-  private readonly film: Film;
+  readonly film: Film;
   private readonly shots: readonly Shot[];
 
   constructor(film: Film) {
@@ -81,24 +110,26 @@ export class FilmShots {
     const { eyes = [] } = this.now;
     const last = eyes.at(-1);
     if (last === undefined) return undefined;
-    const back = turns[last].left === 0 ? 0 : backAgain;
-    const ends = lasts[step]! - back;
+    const ends = lasts[step]! - backFrom[last];
     let from = longerIn(this.shots[step - 1]);
     if (into < from) return undefined;
-    for (const at of eyes) {
-      const until = at === last ? ends : from + restsAt[at];
+    for (const [index, at] of eyes.entries()) {
+      const until = index === eyes.length - 1 ? ends : from + restsAt[at];
       if (into < until) return { at, from, until };
       from = until;
     }
     return undefined;
   }
 
+  /** What the eyes go to now, if they are not on the road. */
+  get eyes(): EyesOn | undefined {
+    return this.look?.at;
+  }
+
   /** How far the head is turned to the left, in radians. */
   glance(): number {
     const { look, now } = this;
-    if (look === undefined) return 0;
-    const { left, right } = turns[look.at];
-    return now.side === 'right' ? -right : left;
+    return look === undefined ? 0 : turnTo(look.at, now.side ?? 'left');
   }
 
   /** How much one sees of a name that belongs to the whole step. */
@@ -108,17 +139,12 @@ export class FilmShots {
   }
 
   /** The name of what the eyes go to, beside it. */
-  nameOfLook(marks: FilmOrders['marks'], still: boolean): readonly Label[] {
+  nameOfLook(still: boolean): readonly Label[] {
     const { film, look, now } = this;
-    if (look === undefined || look.at === 'ring') return [];
+    if (look === undefined || !isInCar(look.at)) return [];
     const { at, from, until } = look;
-    const { beside } = turns[at];
-    const comes = from + (beside === undefined ? named.inMirror : named.after);
+    const comes = from + (at === 'mirror' ? named.inMirror : named.after);
     const strength = still ? 1 : seenFrom(comes, until + named.fades / 2, film.into);
-    const text = marks[at];
-    if (beside === undefined) return [{ of: learner, look: 'mirror', text, strength }];
-    const [ahead, left, high] = beside;
-    const place = [ahead, now.side === 'right' ? -left : left, high] as const;
-    return [{ of: learner, look: 'say', text, strength, beside: place }];
+    return [nameOf(at, now.side ?? 'left', { text: film.marks[at], strength })];
   }
 }

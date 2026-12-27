@@ -124,7 +124,7 @@ export abstract class RoadTeacher {
 
   /** The learner has tapped an arrow. */
   signalled(): void {
-    if (this.car.driver.signal === 'straight') return;
+    if (this.car.heads === 'straight') return;
     const { told, time } = this;
     // Whoever does it at the same moment as the teacher says it did not need to hear it.
     const heard = told !== undefined && time - told.until < 4 && told.until - told.from > 0.9;
@@ -459,6 +459,11 @@ export abstract class RoadTeacher {
       else this.told = { from: time, until: time };
     }
     return tip;
+  }
+
+  /** How far the car comes while the learner looks round before an arrow, in metres. The teacher says it so much earlier. */
+  protected get looksOn(): number {
+    return this.car.looksFor * this.car.driver.speed;
   }
 
   /** Says what it wants to. What it says stays long enough to be read, unless something matters more. */

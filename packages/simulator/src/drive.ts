@@ -3,9 +3,8 @@
 // teacher says and what it saw (SYS-262 to SYS-273).
 import { decidesIn, type Decides } from './choices.ts';
 import { comersOf } from './comers.ts';
-import { mix } from './geometry.ts';
 import { OwnCar } from './own-car.ts';
-import type { Moment } from './playback.ts';
+import { between, type Moment } from './playback.ts';
 import { RingTraffic, signalOf, type Other } from './ring-traffic.ts';
 import { roundaboutOf, type Roundabout } from './roundabout.ts';
 import { learnersRoad as own, type Road, type TrafficKind, type Turn } from './scene.ts';
@@ -51,8 +50,9 @@ export class Drive {
   private standIn: StandIn | undefined;
   private readonly frames: Shot[] = [];
   private steps = 0;
-  /** The time that has passed and is not worked out yet, in seconds. */
+  /** The time that has passed and is not worked out yet, in seconds, and how everything was before the last step. */
   private owed = 0;
+  private last: Shot;
 
   constructor({ place, to, traffic }: DriveTask, { seed, help }: { seed: number; help: Help }) {
     const ring = roundaboutOf(place);
@@ -69,6 +69,7 @@ export class Drive {
     this.others = this.traffic.others;
     this.movers = [car.driver, ...this.others];
     this.teacher = new Teacher({ ring, car, traffic: this.traffic, to, help });
+    this.last = { moments: this.moments(), way: this.way };
     this.write();
   }
 
@@ -163,6 +164,7 @@ export class Drive {
     this.owed += seconds;
     while (this.owed >= step && this.ended === undefined) {
       this.owed -= step;
+      this.last = { moments: this.moments(), way: this.way };
       this.once();
     }
   }
@@ -190,14 +192,22 @@ export class Drive {
     return this.teacher.stoodFor;
   }
 
-  /** Where everyone is now. Between two steps they go on as fast as before. */
+  /**
+   * Where everyone is now. The picture lies between the last two steps, so that
+   * everything in it moves evenly however unevenly the pictures come (SWR-APP-479).
+   */
   now(): Shot {
-    const on = this.ended === undefined ? this.owed : 0;
-    const moments = this.moments().map((moment) => ({
-      ...moment,
-      at: moment.at + moment.speed * on,
-    }));
-    return { moments, way: this.way };
+    const { last, way } = this;
+    const part = Math.min(this.owed / step, 1);
+    return {
+      way,
+      moments: this.moments().map((moment, who) =>
+        // The learner's car may have taken another way, with other metres.
+        who === 0 && last.way !== way
+          ? { ...moment, at: moment.at - moment.speed * step * (1 - part) }
+          : between(last.moments[who]!, moment, part),
+      ),
+    };
   }
 
   /** Where everyone was so many seconds into the drive. */
@@ -212,20 +222,12 @@ export class Drive {
     const part = place - index;
     return {
       way: from.way,
-      moments: from.moments.map((moment, who) => {
-        const next = to.moments[who]!;
+      moments: from.moments.map((moment, who) =>
         // The learner's car may be on another way in the next one, with other metres.
-        const at =
-          who === 0 && from.way !== to.way
-            ? moment.at + (moment.speed * part) / perSecond
-            : mix(moment.at, next.at, part);
-        return {
-          ...moment,
-          at,
-          speed: mix(moment.speed, next.speed, part),
-          pull: mix(moment.pull, next.pull, part),
-        };
-      }),
+        who === 0 && from.way !== to.way
+          ? { ...moment, at: moment.at + (moment.speed * part) / perSecond }
+          : between(moment, to.moments[who]!, part),
+      ),
     };
   }
 

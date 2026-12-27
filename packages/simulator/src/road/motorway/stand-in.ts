@@ -39,7 +39,7 @@ export class MotorwayStandIn extends RoadStandIn {
     const { driver } = car;
     if (does.fastOut === true && driver.lane.id === 'off') return false;
     if (asks !== 'pass' || driver.lane.id !== 'right') return true;
-    if (driver.signal === 'left') return false;
+    if (this.goesLeft) return false;
     const from = does.closeFirst === true ? 1.5 : 2.9;
     return gapTo(driver, ahead) < driver.speed * from || !this.fits('left');
   }
@@ -142,14 +142,14 @@ export class MotorwayStandIn extends RoadStandIn {
     const { car, does } = this;
     const { s, speed, lane } = car.driver;
     const passage = lane.beside.left!;
-    if (s + speed * 1.1 < passage.from) return undefined;
+    if (s + speed * (1.1 + car.looksFor) < passage.from) return undefined;
     if (does.blind === true || (does.most !== undefined && s > passage.from)) return 'left';
     return this.fits('right') ? 'left' : undefined;
   }
 
   private arrowOff(): Side | undefined {
     const { car, does, about } = this;
-    const { s, lane } = car.driver;
+    const { s, speed, lane } = car.driver;
     const [lorry] = about;
     if (does.passesFirst === true && lorry !== undefined && lane.id !== 'off') {
       if (lane.id === 'right' && lorry.s > s)
@@ -157,9 +157,9 @@ export class MotorwayStandIn extends RoadStandIn {
       if (lane.id === 'left') return this.fits('right') ? 'right' : undefined;
     }
     if (lane.id !== 'right') return undefined;
-    return s > (does.late === undefined ? exit.opens - 130 : exit.opens + does.late)
-      ? 'right'
-      : undefined;
+    // Who looks round first begins so much earlier.
+    const from = does.late === undefined ? exit.opens - 130 : exit.opens + does.late;
+    return s + speed * this.looksFor > from ? 'right' : undefined;
   }
 
   private arrowPass(): Side | undefined {

@@ -2,7 +2,7 @@
 // The picture asks for the moments, and the app for what the teacher says and
 // what it saw.
 import { mix } from '../geometry.ts';
-import type { Moment } from '../playback.ts';
+import { between, type Moment } from '../playback.ts';
 import type { Turn } from '../scene.ts';
 import type { Help } from '../teacher.ts';
 import type { Place, Track } from '../way.ts';
@@ -50,17 +50,26 @@ export class RoadDrive {
   private standIn: RoadStandIn | undefined;
   private readonly frames: RoadShot[] = [];
   private steps = 0;
-  /** The time that has passed and is not worked out yet, in seconds. */
+  /** The time that has passed and is not worked out yet, in seconds, and where everyone was before the last step. */
   private owed = 0;
+  private last: readonly Moment[];
 
-  /** @param comesFrom In a film the car comes over to another lane from this place on, and not before, in metres along the road. */
+  /**
+   * @param comesFrom In a film the car comes over to another lane from this place on, and not before, in metres along the road.
+   * @param looksFor For how long the learner looks round between their tap and the arrow, in seconds (D-225).
+   */
   constructor(
     event: RoadEvent,
-    { seed, help, comesFrom }: { seed: number; help: Help; comesFrom?: number },
+    {
+      seed,
+      help,
+      comesFrom,
+      looksFor,
+    }: { seed: number; help: Help; comesFrom?: number; looksFor?: number },
   ) {
     const road = longRoadOf(event);
     const { lane, s, kmh } = startIn(event);
-    const car = new RoadCar(road, { lane, s, speed: kmh / 3.6, comesFrom });
+    const car = new RoadCar(road, { lane, s, speed: kmh / 3.6, comesFrom, looksFor });
     const { others, about, shadow, rails, deer: herd } = castOf(road, event, seed);
     const crossing = rails && new LevelCrossing(rails.railway, rails.train);
     const deer = herd && new Deer(herd);
@@ -76,6 +85,7 @@ export class RoadDrive {
     this.traffic = traffic;
     this.around = { road, car, traffic, about, crossing, deer };
     this.teacher = teacherFor(this.around, event, help);
+    this.last = this.movers.map(momentOf);
     this.write();
   }
 
@@ -109,8 +119,15 @@ export class RoadDrive {
     return this.teacher.ended;
   }
 
+  /** The arrow that the learner has tapped, which shows as soon as they have looked round. */
   get signal(): Turn {
-    return this.car.driver.signal;
+    return this.car.heads;
+  }
+
+  /** To which side the learner looks round before the arrow comes on, and for how much of that time they have, from 0 to 1. */
+  get looks(): { readonly side: Side; readonly part: number } | undefined {
+    const { looks, looksFor } = this.car;
+    return looks && { side: looks.side, part: 1 - looks.left / looksFor };
   }
 
   /** The speed of the learner's car, and the highest that is allowed where it is, in km/h. */
@@ -162,6 +179,7 @@ export class RoadDrive {
     this.owed += seconds;
     while (this.owed >= step && this.ended === undefined) {
       this.owed -= step;
+      this.last = this.movers.map(momentOf);
       this.once();
     }
   }
@@ -199,9 +217,14 @@ export class RoadDrive {
     return this.teacher.judge();
   }
 
-  /** Where everyone is now. Between two steps they go on as fast as before. */
+  /**
+   * Where everyone is now. The picture lies between the last two steps, so that
+   * everything in it moves evenly however unevenly the pictures come (SWR-APP-479).
+   */
   now(): RoadShot {
-    const on = this.ended === undefined ? this.owed : 0;
+    const part = Math.min(this.owed / step, 1);
+    // Trains and deer go evenly, so where they were follows from where they are.
+    const on = (part - 1) * step;
     const { rails, animals } = this.beside();
     return {
       ...(rails !== undefined && {
@@ -211,11 +234,7 @@ export class RoadDrive {
       ...(animals !== undefined && {
         animals: animals.map((one) => ({ ...one, d: one.d + one.looks * one.speed * on })),
       }),
-      moments: this.movers.map((mover) => {
-        const moment = momentOf(mover);
-        const { at, aside = 0, slant = 0, speed } = moment;
-        return { ...moment, at: at + speed * on, aside: aside + slant * speed * on };
-      }),
+      moments: this.movers.map((mover, who) => between(this.last[who]!, momentOf(mover), part)),
       most: this.speed.most,
     };
   }
@@ -236,17 +255,7 @@ export class RoadDrive {
           return { ...animal, d: mix(animal.d, next.d, part), speed: next.speed };
         }),
       }),
-      moments: from.moments.map((moment, who) => {
-        const next = to.moments[who]!;
-        return {
-          ...moment,
-          at: mix(moment.at, next.at, part),
-          aside: mix(moment.aside ?? 0, next.aside ?? 0, part),
-          slant: mix(moment.slant ?? 0, next.slant ?? 0, part),
-          speed: mix(moment.speed, next.speed, part),
-          pull: mix(moment.pull, next.pull, part),
-        };
-      }),
+      moments: from.moments.map((moment, who) => between(moment, to.moments[who]!, part)),
       most: from.most,
     };
   }

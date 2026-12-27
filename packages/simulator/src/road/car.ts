@@ -74,6 +74,10 @@ export class RoadCar {
   slams = false;
   /** Where the car was when the learner tapped the arrow that shows now, or that showed last. */
   tappedAt: number | undefined;
+  /** Where the learner wants to go while they look round before the arrow comes on, and for how long yet, in seconds (D-225). */
+  looks: { readonly side: Side; readonly left: number } | undefined;
+  /** For how long they look round before each arrow, in seconds. */
+  readonly looksFor: number;
   /** Who is beside the car where the arrow points, so that it cannot come over yet. */
   waitsFor: RoadDriver | undefined;
   private readonly road: Road;
@@ -89,10 +93,13 @@ export class RoadCar {
 
   constructor(
     road: Road,
-    start: { lane: LaneId; s: number; speed: number; comesFrom?: number | undefined },
+    start: { lane: LaneId; s: number; speed: number } & Partial<
+      Record<'comesFrom' | 'looksFor', number | undefined>
+    >,
   ) {
-    const { lane, s, speed, comesFrom = 0 } = start;
+    const { lane, s, speed, comesFrom = 0, looksFor = 0 } = start;
     this.road = road;
+    this.looksFor = looksFor;
     this.comesFrom = comesFrom;
     this.driver = driverIn({ line: road.line, back: road.line }, laneAt(road, lane, s)!, {
       id: learner,
@@ -108,14 +115,26 @@ export class RoadCar {
     return this.road.limit(lane.id, s) / 3.6;
   }
 
-  /** The learner taps an arrow. The same arrow once more turns it off. A car that has only just begun to come over goes back. */
+  /** Where the arrow shows that the car goes, or will show it when the learner has looked round. */
+  get heads(): Turn {
+    return this.looks?.side ?? this.driver.signal;
+  }
+
+  /**
+   * The learner taps an arrow. They look round first, and then it comes on. The
+   * same arrow once more turns it off. A car that has only just begun to come
+   * over goes back.
+   */
   tap(side: Side, others: readonly RoadDriver[]): void {
     const { driver } = this;
-    const { change, signal } = driver;
+    const { change } = driver;
     const back = change !== undefined && change.part < turnsBack ? change.from : undefined;
     const goesBack = back !== undefined && this.beside(back, others) === undefined;
     if (goesBack) comeOver(driver, back);
-    driver.signal = signal === side || goesBack ? 'straight' : side;
+    const off = this.heads === side || goesBack;
+    const looks = !off && change === undefined && this.looksFor > 0;
+    this.looks = looks ? { side, left: this.looksFor } : undefined;
+    driver.signal = off || looks ? 'straight' : side;
     this.shown = 0;
     this.waited = false;
     this.tappedAt = driver.s;
@@ -183,6 +202,7 @@ export class RoadCar {
     const { driver } = this;
     const came = driver.change;
     this.waitsFor = undefined;
+    this.lookOn(seconds);
     let outcome: Outcome | undefined;
     // Nobody comes over while the teacher brakes.
     if (came === undefined && driver.signal !== 'straight' && !this.braked) {
@@ -196,6 +216,15 @@ export class RoadCar {
     // The arrow goes off when the car has come over, as when one turns the wheel back.
     if (came !== undefined && driver.change === undefined) driver.signal = 'straight';
     return outcome;
+  }
+
+  /** Looks round, and shows the arrow when that is done. */
+  private lookOn(seconds: number): void {
+    if (this.looks === undefined) return;
+    const { side, left } = this.looks;
+    const goesOn = left - seconds > 1e-9;
+    this.looks = goesOn ? { side, left: left - seconds } : undefined;
+    if (!goesOn) this.driver.signal = side;
   }
 
   private goOver(

@@ -28,6 +28,16 @@ export interface Moment extends Aside {
   readonly gone: boolean;
 }
 
+/** Where somebody is between two moments, one after the other, by how much of the time between them has passed. */
+export const between = (from: Moment, to: Moment, part: number): Moment => ({
+  ...(part < 1 ? from : to),
+  at: mix(from.at, to.at, part),
+  aside: mix(from.aside ?? 0, to.aside ?? 0, part),
+  slant: mix(from.slant ?? 0, to.slant ?? 0, part),
+  speed: mix(from.speed, to.speed, part),
+  pull: mix(from.pull, to.pull, part),
+});
+
 /** A drive that is written down. */
 export interface Playback {
   /** How long it is, in seconds. */
@@ -44,7 +54,7 @@ export interface Playback {
 
 /** The steps in which the traffic is worked out, in seconds. Every second step is written down. */
 const step = 1 / 60;
-const perSecond = 30;
+export const perSecond = 30;
 
 /** How near two come to each other in the playback of a mistake, as a margin round each of them, in metres. */
 const nearMargin = 0.42;
@@ -292,7 +302,7 @@ export function momentsAtTheLine(task: RightOfWay): Moment[] {
 }
 
 /** Where everyone is so many seconds into a playback, also between two moments that are written down. */
-export function momentsAt({ frames }: Playback, seconds: number): Moment[] {
+export function momentsAt({ frames }: Pick<Playback, 'frames'>, seconds: number): Moment[] {
   const place = Math.min(Math.max(seconds, 0) * perSecond, frames.length - 1);
   const index = Math.min(Math.floor(place), Math.max(frames.length - 2, 0));
   const from = frames[index]!;

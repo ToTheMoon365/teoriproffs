@@ -79,18 +79,17 @@ export class OvertakingTeacher extends CountryTeacher {
 
   protected hint(): RoadLine | undefined {
     const { car, help, lasting, traffic } = this;
-    const { driver } = car;
     if (this.changes || !this.isBehind) return undefined;
     if (car.waitsFor !== undefined) {
       return { says: 'waitForMeeting', tone: 'tip', about: 'signal', who: car.waitsFor.id };
     }
     if (lasting.free > 0) {
-      return driver.signal === 'straight' && lasting.free > ([5, 2.2, 0.6] as const)[help]
+      return car.heads === 'straight' && lasting.free > ([5, 2.2, 0.6] as const)[help]
         ? { says: 'freeToPass', tone: 'tip', about: 'signal' }
         : undefined;
     }
     const met = traffic.meetsNow();
-    return met !== undefined && help > 0 && (help === 2 || driver.signal === 'left')
+    return met !== undefined && help > 0 && (help === 2 || car.heads === 'left')
       ? { says: 'waitForMeeting', tone: 'tip', about: 'signal', who: met.who.id }
       : undefined;
   }

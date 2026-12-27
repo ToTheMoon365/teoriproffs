@@ -4,6 +4,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { countryRoad, triedOnRoad, type CountryEvent } from '@teoriproffs/simulator';
 
+import type { RideOrders } from '../../ride';
 import type { DriveParts } from '../drive';
 import { RoadAct } from '../road-drive';
 import type { DriveOrders, StageProps } from '../stage';
@@ -49,7 +50,7 @@ function drive(event: CountryEvent, seed: number) {
   const act = new RoadAct(props, orders, parts as unknown as DriveParts);
   return {
     act,
-    says: (more: Partial<Pick<DriveOrders, 'pressed' | 'brakes'>>, view = props.view): void => {
+    says: (more: Partial<Pick<RideOrders, 'pressed' | 'brakes'>>, view = props.view): void => {
       orders = { ...orders, ...more };
       props = { ...props, view, drive: orders };
       act.follow(props);

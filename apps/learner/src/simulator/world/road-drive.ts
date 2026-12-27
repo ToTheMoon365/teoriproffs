@@ -1,5 +1,5 @@
 // The learner drives on a long road in the scene (SWR-APP-441 to SWR-APP-454).
-import { clamp, learner, noticeAt, type RoadDrive, type Turn } from '@teoriproffs/simulator';
+import { clamp, learner, noticeAt, smooth, type RoadDrive } from '@teoriproffs/simulator';
 
 import { nameOfSign } from '../countrySigns';
 import { leanFor, partOnRoad, type Part } from '../fromAbove';
@@ -7,6 +7,9 @@ import { leanFor, partOnRoad, type Part } from '../fromAbove';
 import { paintOf } from './actors';
 import { LookForTrain, whoIsAhead } from './country/ahead';
 import { DriveAct, type Seen, type Shown } from './drive';
+import { nameOf, turnTo } from './film-shots';
+import { haveJumped } from './jumps';
+import type { Label } from './labels';
 import type { Beside } from './long-road';
 import type { Comes, Speed } from './lower-edge';
 import { Spring } from './springs';
@@ -22,10 +25,14 @@ const seen = { from: 0.6, least: 14, seconds: 2.7 };
 const farthest = { motorway: 420, countryRoad: 640 };
 /** From how far behind somebody is told of who is outside the picture, in metres. */
 const behind = 120;
-/** How long it is between the axles of the learner's car, in metres, and how much more the wheel turns than on a real road, where one hardly sees it. */
-const steers = { axles: 2.7, more: 4 };
-/** How far the head turns over the shoulder on the side of the arrow, in radians, and for how long at most, in seconds (SWR-APP-452). */
-const shoulder = { turns: 0.62, longest: 3 };
+/** How long it is between the axles of the learner's car, in metres, and how much more the wheel turns than on a real road, where one hardly sees it. A car on its way to the other lane bends by `most` at most. */
+const steers = { axles: 2.7, more: 4, most: 0.01 };
+/**
+ * What the learner looks at between the tap and the arrow, and from which part
+ * of that time on: the mirror over the road, the one on that side, and where
+ * neither reaches (SWR-APP-452, D-225).
+ */
+const looksAt = { side: 0.1, blind: 0.34 };
 
 /** How fast the view from above leans forward, and after how long it does so at once, in seconds, as when one looks at another moment. */
 const leaning = { beat: 1.9, jumps: 0.4 };
@@ -43,12 +50,10 @@ export class RoadAct extends DriveAct<RoadDrive> {
   readonly looksBack = true;
   /** The highest speed that is allowed where the learner is, in km/h. */
   most = 0;
+  /** How far to the left the car goes for each metre, which the wheel follows softly, however unevenly the pictures come. */
+  private readonly aside = new Spring(7);
   /** The railway that the learner drives over, and the deer, in the drives that have them. */
   beside: Beside = {};
-  /** How far to the left the car went for each metre in the picture before, where that was, and how much that way bent. */
-  private last = { at: 0, slant: 0, bend: 0 };
-  /** The arrow for which the head turned last, and until when it looks there. */
-  private looked: { readonly signal: Turn; until: number } = { signal: 'straight', until: 0 };
   private readonly tracks = new LookForTrain();
   /** When the picture is, in seconds into the drive, and how far the view from above leans forward there. The first picture asks for them before this class has any. */
   private time?: number;
@@ -105,33 +110,47 @@ export class RoadAct extends DriveAct<RoadDrive> {
     return { from: nose + seen.from, metres: seen.least + speed * seen.seconds };
   }
 
-  /** The learner looks at the road, over the shoulder before the car comes over, and to both sides before the rails (glance). */
+  /** The learner looks at the road, round before an arrow comes on, and to both sides before the rails (glance). */
   protected looksAt(): undefined {
     return undefined;
   }
 
-  glance(): number {
-    const { signal, speed } = this.now[0]!;
-    const { seconds, movers, road } = this.drive;
+  override glance(): number {
+    if (this.shots !== undefined) return super.glance();
+    const { looks, road, seconds } = this.drive;
+    const { speed } = this.now[0]!;
     const train = this.live ? this.tracks.glance(road, { nose: this.nose, speed, seconds }) : 0;
     if (train !== 0) return train;
-    if (signal !== this.looked.signal) this.looked = { signal, until: seconds + shoulder.longest };
-    // The car comes over now, and the eyes go back to the road.
-    if (movers[0]!.change !== undefined) this.looked.until = 0;
-    if (!this.live || signal === 'straight' || seconds > this.looked.until) return 0;
-    return signal === 'left' ? shoulder.turns : -shoulder.turns;
+    if (!this.live || looks === undefined || looks.part < looksAt.side) return 0;
+    return turnTo(looks.part < looksAt.blind ? 'side' : 'blind', looks.side);
+  }
+
+  /** Where no mirror reaches has its name while the learner looks there, from every view. */
+  override labels(): readonly Label[] {
+    const { looks } = this.drive;
+    const { blind } = this.props.words;
+    if (!this.live || looks === undefined || blind === undefined) return super.labels();
+    const { side, part } = looks;
+    if (part < looksAt.blind) return super.labels();
+    const strength =
+      smooth(looksAt.blind, looksAt.blind + 0.15, part) * (1 - smooth(0.88, 1, part));
+    return [...super.labels(), nameOf('blind', side, { text: blind, strength })];
+  }
+
+  override play(seconds: number): boolean {
+    const { now } = this;
+    const moved = super.play(seconds);
+    const { at, slant = 0 } = this.now[0]!;
+    if (haveJumped(this, { now }, 0, seconds)) this.aside.rest(slant);
+    else if (at !== now[0]!.at) this.aside.follow(seconds, slant);
+    return moved;
   }
 
   steer(): number {
-    const { at, slant = 0 } = this.now[0]!;
-    const { last } = this;
-    const metres = at - last.at;
-    if (metres > 0.05) {
-      const bend = clamp((slant - last.slant) / metres, -0.01, 0.01);
-      this.last = { at, slant, bend: last.bend + (bend - last.bend) * 0.2 };
-    }
+    const { at, speed } = this.now[0]!;
     const { bend } = this.drive.road.line.at(at);
-    return steers.axles * (bend + this.last.bend) * steers.more;
+    const over = clamp(this.aside.speed / Math.max(speed, 5), -steers.most, steers.most);
+    return steers.axles * (bend + over) * steers.more;
   }
 
   /** The speed over the scene. From the driver's seat one reads it on the screen behind the wheel, and there are the mirrors. */

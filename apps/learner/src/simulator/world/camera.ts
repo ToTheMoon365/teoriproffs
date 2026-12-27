@@ -48,8 +48,12 @@ const roof = 0.06;
 const elastic = 2.4;
 /** Where the camera behind the car stands and looks: so far behind it, so high, and so far ahead of it, or nearer when it has gone round to its side by so much. */
 const trails = { behind: 8.4, high: 3.7, ahead: 7.5, near: 3.6, side: 0.36 };
-/** How calm a film is, where the learner only looks on: how much of its pace a flight keeps, and at what pace the head turns by one radian. A longer turn is calmer. */
-const film = { pace: 0.62, turns: 3.5 };
+/** How calm a film is, where the learner only looks on: how much of its pace a flight keeps. */
+const film = { pace: 0.56 };
+/** At what pace the head turns by one radian, in a film and in the learner's own drive. A longer turn is calmer. */
+const turns = { film: 3.5, drive: 5.2 };
+/** How fast the eyes go into a bend with the wheel. */
+const intoBend = 9;
 /** On its way up in a film it goes back first, so that the car stays in the picture. */
 const rises: Shot = [8.5, 8.5, 6.4, 7, 7, 7, 7, 7, 7];
 
@@ -84,10 +88,12 @@ export class Camera {
   private readonly before = shots();
   /** What is left of the flight to the view. */
   private readonly ways = paces.map(() => new Glide());
-  private readonly neck = new Spring(6.5, 0.89);
-  /** What is left of a turn of the head in a film, which also sets off softly, and where it turns to. */
+  private readonly neck = new Spring(20, 0.89);
+  /** What is left of a turn of the head, which sets off softly too, and where it turns to. */
   private readonly turning = new Glide();
   private faces = 0;
+  /** How far the driver looks into a bend, in radians. */
+  private readonly bend = new Spring(intoBend);
   /** What the camera behind the car follows: the place of the car, and its way with some delay. */
   private readonly follows = { x: new Spring(12), y: new Spring(12), angle: new Spring(5.5) };
   /** The middle of the view from above, which follows softly. */
@@ -135,6 +141,9 @@ export class Camera {
   ): boolean {
     const { now, ways, speeds } = this;
     this.turnHead(seconds, glance);
+    const bend = clamp(car.steer * 0.9, -0.42, 0.42);
+    if (this.cut) this.bend.rest(bend);
+    else this.bend.follow(seconds, bend);
     this.follow(seconds, car);
     this.aim(car, wide / high);
     const [to, last] = [this.places[this.view], this.before[this.view]];
@@ -162,19 +171,20 @@ export class Camera {
     return this.inside;
   }
 
-  /** Turns the head: as a driver does, or in a film as calmly as somebody who shows it. */
+  /** Turns the head softly, in a film as calmly as somebody who shows it. Under a finger it goes with that. */
   private turnHead(seconds: number, glance: number): void {
     const { neck, turning, faces } = this;
     this.faces = glance;
-    if (this.cut || !this.calm || this.held) {
+    if (this.cut || this.held) {
       turning.end();
       if (this.cut) neck.rest(glance);
-      else neck.step(seconds, glance, this.held ? 20 : undefined);
+      else neck.step(seconds, glance);
       return;
     }
     if (glance !== faces) {
       const left = neck.at - glance;
-      turning.turn(left, neck.speed, film.turns / Math.sqrt(Math.max(Math.abs(left), 0.4)));
+      const pace = this.calm ? turns.film : turns.drive;
+      turning.turn(left, neck.speed, pace / Math.sqrt(Math.max(Math.abs(left), 0.4)));
     }
     neck.at = glance + turning.step(seconds);
     neck.speed = turning.speed;
@@ -302,15 +312,17 @@ export class Camera {
       ];
     };
     const { head } = this;
-    const turned = Math.min(1, Math.abs(head) / 0.75);
-    const way = head + clamp(car.steer * 0.9, -0.42, 0.42) * (1 - turned);
+    const turned = smooth(0, 0.8, Math.abs(head));
+    // Over the shoulder one leans forwards, so that the pillar of the door is less in the way.
+    const back = smooth(1.1, 1.9, Math.abs(head));
+    const way = head + this.bend.at * (1 - turned);
     const down = 6 * mix(0.135, 0.085, turned);
     places.seat.splice(
       0,
       9,
-      ...place(eyes.ahead + 0.05 * turned, eyes.left + 0.05 * head, eyes.high),
+      ...place(eyes.ahead + 0.05 * turned + 0.14 * back, eyes.left + 0.05 * head, eyes.high),
       ...place(eyes.ahead + 6 * Math.cos(way), eyes.left + 6 * Math.sin(way), eyes.high - down),
-      mix(67, 78, turned),
+      mix(67, 78, turned) + 10 * back,
       roll * sin,
       -roll * cos,
     );

@@ -153,9 +153,9 @@ export abstract class CountryTeacher extends RoadTeacher {
 
   private staysLeft(seconds: number): void {
     const { car, long } = this;
-    const { lane, signal } = car.driver;
+    const { lane } = car.driver;
     if (lane.id !== 'left' || this.changes) long.left = 0;
-    else if (this.isFreeRight() && signal !== 'right') long.left += seconds;
+    else if (this.isFreeRight() && car.heads !== 'right') long.left += seconds;
     if (long.left > stays.long) this.note({ subject: 'lane', why: 'stayed' }, 'help');
     if (long.left > stays.tooLong) this.note({ subject: 'lane', why: 'stayed' }, 'miss');
   }
@@ -212,9 +212,10 @@ export abstract class CountryTeacher extends RoadTeacher {
   /** Nobody drives over a whole line (3 kap. 11 §), and the teacher says why the car stays. */
   override signalled(): void {
     super.signalled();
-    const { signal, lane, s, change } = this.car.driver;
-    if (signal === 'straight' || change !== undefined) return;
-    const passage = lane.beside[signal];
+    const { heads, driver } = this.car;
+    const { lane, s, change } = driver;
+    if (heads === 'straight' || change !== undefined) return;
+    const passage = lane.beside[heads];
     if (passage === undefined || wholeAt(passage, s) === undefined) return;
     this.says({ says: 'wholeLine', tone: 'tip', about: 'signal' });
   }

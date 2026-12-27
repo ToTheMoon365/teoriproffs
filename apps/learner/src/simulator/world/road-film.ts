@@ -7,8 +7,6 @@ import { partOfFilm, type Part } from '../fromAbove';
 
 import { Band } from './band';
 import type { DriveParts, Seen } from './drive';
-import { Film } from './film';
-import { FilmShots } from './film-shots';
 import type { Label } from './labels';
 import { RoadAct } from './road-drive';
 import type { DriveOrders, StageProps } from './stage';
@@ -27,13 +25,9 @@ interface Light {
 
 export class RoadFilmAct extends RoadAct {
   private readonly lights: readonly Light[];
-  private readonly shots: FilmShots;
-  private lastAt = -1;
 
   constructor(props: StageProps, orders: DriveOrders, parts: DriveParts) {
-    if (orders.film === undefined) throw new Error('A film has orders of its own.');
-    super(props, orders, parts, new Film({ ...orders, film: orders.film }, parts.tell));
-    this.shots = new FilmShots(this.film);
+    super(props, orders, parts);
     this.lights = this.made.rooms.map((room) => ({
       room,
       band: new Band('#9af2b6', 0.55, {
@@ -44,56 +38,33 @@ export class RoadFilmAct extends RoadAct {
     }));
     for (const { band } of this.lights) this.marks.add(band.object);
     this.light(0);
-    this.part = this.around();
   }
 
-  private get film(): Film {
-    if (!(this.ride instanceof Film)) throw new Error('A film goes on here, and no drive.');
-    return this.ride;
-  }
   /** The film as it is made, with its whole drive. */
   private get made(): RoadFilm {
-    const { film } = this.film;
-    if (!(film instanceof RoadFilm)) throw new Error('This film is not about a long road.');
-    return film;
-  }
-
-  /** The app has no controls over the scene, only its sheet. */
-  override get under(): number {
-    return 0;
+    const made = this.shots?.film.film;
+    if (!(made instanceof RoadFilm)) throw new Error('This film is not about a long road.');
+    return made;
   }
 
   protected override shot(at: number | undefined): Seen {
     return { ...super.shot(at), course: this.made.course };
   }
 
-  /** The drive asks for it before the shots are there, and the film sets it once more then. */
   protected override around(): Part {
     const { at, aside = 0 } = this.now[0]!;
-    const shots = this.shots as FilmShots | undefined;
-    const { shows } = this.film;
-    if (shows === 'driveInRing') throw new Error('This film is not about a long road.');
-    return partOfFilm(shows, [at, aside], shots?.wide ?? 1);
-  }
-
-  get swing(): number {
-    return this.shots.swing;
+    return partOfFilm(this.made.introduction, [at, aside], this.shots!.wide);
   }
 
   override play(seconds: number): boolean {
-    const { film, props } = this;
-    const goes = film.moves && !props.holds && !props.still;
-    // While the film stands still, so do the lamps and the relay.
-    super.play(goes ? seconds : 0);
+    const moved = super.play(seconds);
     this.light(seconds);
-    const moved = goes || film.at !== this.lastAt;
-    this.lastAt = film.at;
     return moved;
   }
 
   /** Lays the light on the road, where the film has something to show there. */
   private light(seconds: number): void {
-    const { at } = this.film;
+    const { at } = this.shots!.film;
     const { line } = this.drive.road;
     for (const light of this.lights) {
       const { room, band, shown } = light;
@@ -109,24 +80,18 @@ export class RoadFilmAct extends RoadAct {
     }
   }
 
-  override glance(): number {
-    return this.shots.glance();
-  }
-
   /** Who comes from behind is not what the film is about. */
   override get comes(): readonly never[] {
     return [];
   }
 
-  override labels(): readonly Label[] {
-    const { film, props, shots } = this;
-    const marks = props.drive?.film?.marks;
-    if (marks === undefined) return [];
-    if (props.view === 'seat') return shots.nameOfLook(marks, props.still);
-    const { names } = shots.now;
-    if (names === undefined) return [];
-    const strength = shots.strength(props.still);
-    const label = { look: 'say', text: marks[names], strength } as const;
+  protected override names(): readonly Label[] {
+    const shots = this.shots!;
+    const { film, now } = shots;
+    const { names } = now;
+    if (names === undefined || names === 'sign') return [];
+    const strength = shots.strength(this.props.still);
+    const label = { look: 'say', text: film.marks[names], strength } as const;
     if (names === 'slower' || names === 'faster' || names === 'joins') {
       const [who] = this.drive.about;
       return who === undefined ? [] : [{ of: who.id, ...label }];
