@@ -2069,6 +2069,7 @@
           "stopForLights": "Rött ljus, stanna vid linjen",
           "lookForTrain": "Sakta in och titta efter tåg",
           "stopForTrain": "Ett tåg kommer, stanna vid linjen",
+          "rollToLine": "Rulla fram till linjen",
           "waitForLights": "Vänta tills det röda ljuset slocknar",
           "waitForTrain": "Vänta tills tåget har kört förbi",
           "waitForRoom": "Vänta här tills det finns plats efter spåret",

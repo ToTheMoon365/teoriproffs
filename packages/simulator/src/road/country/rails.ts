@@ -14,6 +14,10 @@ import type { Around, Braking } from '../teacher.ts';
 
 /** So far over the line, in metres, one has driven on, and so far over it the car is on its way over the rails. */
 const beyond = { line: 0.5, on: 3 };
+/** Whoever stands so near the line, in metres, has stopped at it. Farther away one rolls on to it. */
+const atLine = 14;
+/** The teacher says that one has to stop when it takes such a brake, in m/s². */
+const soon = 0.8;
 /** So fast it is a fault not to have slowed down where there are no lights, in km/h, and nobody has to be slower than so to look for a train, in m/s. */
 const tooFast = 60;
 const slowest = 4;
@@ -54,13 +58,15 @@ export class RailsTeacher extends CountryTeacher {
     const nose = noseOf(driver);
     const { line, railway, isClosed } = crossing;
     const mayGo = this.mayGo;
-    const stands = speed < 0.3 && nose > line - 14 && nose < line + 1;
+    const stands = speed < 0.3 && nose > line - atLine && nose < line + 1;
     if (stands && !mayGo && this.waited === undefined) {
       this.waited = isClosed ? 'train' : 'room';
       if (!seen.has('rails') && !seen.has('flow')) this.praises('goodStop');
     }
     lasting.free = mayGo && stands ? lasting.free + seconds : 0;
-    lasting.goes = !mayGo && !this.slowsDown && speed > 2 ? lasting.goes + seconds : 0;
+    const needs = speed ** 2 / (2 * Math.max(line - nose, 1));
+    const goes = !mayGo && !this.slowsDown && speed > 2 && needs > soon;
+    lasting.goes = goes ? lasting.goes + seconds : 0;
     if (!railway.barriers && !isClosed) this.looksForTrain(nose);
     this.wasAt = nose;
     if (this.overAt === undefined && tailOf(driver) > this.safe) this.overAt = this.time;
@@ -136,16 +142,19 @@ export class RailsTeacher extends CountryTeacher {
     if (lasting.free > ([2.4, 1.2, 0.3] as const)[help]) {
       return { says: 'freeToGo', tone: 'tip', about: 'pedal' };
     }
+    const stands = driver.speed < 0.3;
+    if (stands && !this.mayGo && nose < line - atLine) {
+      return { says: 'rollToLine', tone: 'tip', about: 'pedal' };
+    }
     if (isClosed) {
-      if (driver.speed < 0.3)
-        return { says: barriers ? 'waitForLights' : 'waitForTrain', tone: 'tip' };
+      if (stands) return { says: barriers ? 'waitForLights' : 'waitForTrain', tone: 'tip' };
       return lasting.goes > ([1.8, 0.9, 0.15] as const)[help]
         ? { says: barriers ? 'stopForLights' : 'stopForTrain', tone: 'warn', about: 'brake' }
         : undefined;
     }
     if (!this.hasRoom) {
       const near = nose > line - ([45, 80, 120] as const)[help];
-      return near && (driver.speed < 0.3 || !this.slowsDown)
+      return near && (stands || !this.slowsDown)
         ? { says: 'waitForRoom', tone: 'tip', about: 'brake' }
         : undefined;
     }

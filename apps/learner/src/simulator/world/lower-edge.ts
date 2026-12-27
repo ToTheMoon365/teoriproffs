@@ -46,7 +46,7 @@ export const lowerEdgeStyle = `
 .speed i u::before { left: 4px; }
 .speed i u::after { right: 4px; animation-delay: -.333s; }
 @keyframes rails { 0% { opacity: 1; } 50% { opacity: .16; } }
-.speed.new i { animation: read .32s cubic-bezier(.2, .9, .3, 1.25); }
+.speed i .new { animation: read .32s cubic-bezier(.2, .9, .3, 1.25); }
 @keyframes read { from { transform: scale(.6); opacity: 0; } }
 .comes { gap: 7px; height: 34px; padding: 0 12px 1px 9px; border-radius: 17px; font-size: 15px; }
 .comes u { width: 13px; height: 13px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(16, 22, 32, .3); }
@@ -74,6 +74,26 @@ function sizeOf(picture: string): readonly [wide: number, high: number] {
 }
 
 const addressOf = (picture: string): string => `data:image/svg+xml,${encodeURIComponent(picture)}`;
+
+/** The two red lights of a railway, among the names of the signs, and where an element keeps its name. */
+const lights = 'red';
+const named = 'data-sign';
+
+/** A sign beside the speed, or the red lights. */
+function signOf(name: string): HTMLElement {
+  const picture = countryPictures[name] ?? '';
+  const element = document.createElement(name === lights ? 'u' : 'img');
+  element.setAttribute(named, name);
+  element.className = 'new';
+  if (element instanceof HTMLImageElement) {
+    const [wide, high] = sizeOf(picture);
+    element.alt = '';
+    element.style.width = `${wide.toFixed(1)}px`;
+    element.style.height = `${high.toFixed(1)}px`;
+    element.src = addressOf(picture);
+  }
+  return element;
+}
 
 const make = (kind: string, inside: string): HTMLElement => {
   const element = document.createElement('div');
@@ -133,7 +153,7 @@ export class LowerEdge {
 
   private showSpeed(speed: Speed | undefined, lift: string): void {
     const now = Math.round(speed?.now ?? 0);
-    const warns = [...(speed?.signs ?? []), ...(speed?.red === true ? ['red'] : [])].join();
+    const warns = [...(speed?.signs ?? []), ...(speed?.red === true ? [lights] : [])].join();
     const says = speed === undefined ? '' : `${String(now)} ${String(speed.most)} ${warns} ${lift}`;
     if (says === this.said) return;
     this.said = says;
@@ -157,25 +177,10 @@ export class LowerEdge {
 
   /** The signs of a post, side by side. The red lights take the place of the board under them. */
   private showSigns(place: Element, { signs = [], red = false }: Speed): void {
-    const [first, ...rest] = signs;
-    const shown = red && first !== undefined ? [first] : [first, ...rest];
-    place.replaceChildren(
-      ...shown.flatMap((name) => {
-        const picture = name === undefined ? undefined : countryPictures[name];
-        if (picture === undefined) return [];
-        const image = document.createElement('img');
-        const [wide, high] = sizeOf(picture);
-        image.alt = '';
-        image.style.width = `${wide.toFixed(1)}px`;
-        image.style.height = `${high.toFixed(1)}px`;
-        image.src = addressOf(picture);
-        return [image];
-      }),
-      ...(red ? [document.createElement('u')] : []),
-    );
-    // New signs come in softly.
-    this.speed.classList.remove('new');
-    this.speed.getBoundingClientRect();
-    this.speed.classList.add('new');
+    const shown = red ? [...signs.slice(0, 1), lights] : signs;
+    const there = new Map([...place.children].map((one) => [one.getAttribute(named), one]));
+    // A new one comes in softly, and one that stays does not move.
+    for (const one of there.values()) one.classList.remove('new');
+    place.replaceChildren(...shown.map((name) => there.get(name) ?? signOf(name)));
   }
 }

@@ -42,6 +42,7 @@ export type RoadSaying =
   | 'stopForLights'
   | 'lookForTrain'
   | 'stopForTrain'
+  | 'rollToLine'
   | 'waitForLights'
   | 'waitForTrain'
   | 'waitForRoom'

@@ -184,6 +184,26 @@ describe(
       expect(taken.drive.ended).toBe('out');
     });
 
+    it('asks whoever stops long before the line to roll on to it', () => {
+      const line = railways.barriers.at - railsPlaces.line - 1;
+      const [far, near] = [line - 40, line - 0.5];
+      let [hasStood, isFree, asked] = [false, false, 0];
+      const taken = watching('barriers', (you, { line: { says } }) => {
+        hasStood ||= you.speed < 0.1;
+        isFree ||= says === 'freeToGo';
+        if (hasStood && says === 'stopForLights') asked = Math.max(asked, line - you.s);
+        if (isFree) return 'gas';
+        const fast = hasStood ? 25 : 80;
+        return keeps(you, Math.min(fast, stops(you, hasStood ? near : far)));
+      });
+      expect(saysOnRoad(taken, 'rollToLine')).toBe(true);
+      // Slowly on to the line is right, so nobody says that one has to stop before it is near.
+      expect(asked).toBeLessThan(35);
+      expect(when(taken, 'waitForLights')).toBeGreaterThan(when(taken, 'rollToLine'));
+      expect(remarksOnRoad(taken)).toEqual([]);
+      expect(taken.drive.ended).toBe('out');
+    });
+
     it('brakes for a deer when the learner does not, and nobody is hit (3 kap. 14 §)', () => {
       // Slowly enough for the other one to run, and then with the gas on.
       let hit: string | undefined;
