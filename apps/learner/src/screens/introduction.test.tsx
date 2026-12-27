@@ -12,6 +12,7 @@ import { createGestureController } from 'react-native-gesture-handler/jest-utils
 import * as Reanimated from 'react-native-reanimated';
 
 import * as releases from '../content/releases';
+import { introductionOf } from '../simulator/introduction';
 import { expectAccessible } from '../test/accessibility';
 import { clearStoredChoices, deleteStore, setDeviceLanguage } from '../test/device';
 import { holdPedal, toldDrive } from '../test/drives';
@@ -155,6 +156,16 @@ describe('in a crossing (SWR-APP-477, SWR-APP-478)', () => {
     .map(parseRelease)
     .find((one) => one.package.id === 'se-b-preview');
   if (preview === undefined) throw new Error('The development build has no preview.');
+
+  it('TC-APP-395 has one to every exercise, before its first situation', () => {
+    const exercises = [...new Set(preview.situations.map(({ exercise }) => exercise))];
+    expect(exercises.length).toBeGreaterThan(20);
+    const without = exercises.filter((exercise) => {
+      const first = preview.situations.find((one) => one.exercise === exercise);
+      return first === undefined || introductionOf(first) === undefined;
+    });
+    expect(without).toEqual([]);
+  });
 
   it('TC-APP-364 has the wording of every provision that an introduction names', () => {
     const citation = ({ number, section }: { number: string; section: string }) =>

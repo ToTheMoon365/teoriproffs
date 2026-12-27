@@ -4,10 +4,18 @@
 // where each place has its engine (road/film.ts, ring-film.ts and
 // crossing-film.ts), and the app has the words.
 import { trafikforordningen, vagmarkesforordningen, type CitedProvision } from './provisions.ts';
-import { asksIn, type Asks, type RoadEvent } from './road/events.ts';
+import {
+  asksIn,
+  isOnCountryRoad,
+  type Asks,
+  type CountryEvent,
+  type RoadEvent,
+} from './road/events.ts';
 
 const by = (...sections: readonly string[]): readonly CitedProvision[] =>
   sections.map(trafikforordningen);
+const bySigns = (...sections: readonly string[]): readonly CitedProvision[] =>
+  sections.map(vagmarkesforordningen);
 
 /**
  * The steps of each introduction, in the order in which one does them, with the
@@ -54,6 +62,82 @@ const steps = {
     room: by('3 kap. 43 §'),
     comes: by('3 kap. 16 §', '3 kap. 43 §'),
     distance: by('3 kap. 2 §'),
+  },
+  /** Behind somebody who slows down and leaves the country road. */
+  keepDistance: {
+    gap: by('3 kap. 2 §'),
+    far: by('3 kap. 14 §'),
+    mirror: by('3 kap. 43 §'),
+    slow: by('3 kap. 16 §'),
+    drive: by('3 kap. 16 §'),
+  },
+  /** Through a sharp bend. */
+  slowForBend: {
+    sign: bySigns('2 kap. 5 §', '2 kap. 12 §'),
+    slow: by('3 kap. 15 §'),
+    look: by('3 kap. 14 §'),
+    through: by('3 kap. 14 §'),
+    out: by('3 kap. 14 §'),
+  },
+  /** Into a village, where the speed is lower from its sign on. */
+  intoVillage: {
+    sign: bySigns('2 kap. 12 §', '2 kap. 8 §'),
+    slow: [...bySigns('2 kap. 8 §'), ...by('3 kap. 17 §')],
+    watch: by('3 kap. 15 §'),
+    hold: by('3 kap. 17 §'),
+  },
+  /** Up to a railway with barriers when a train comes, and over it afterwards. */
+  stopForTrain: {
+    sign: bySigns('2 kap. 5 §'),
+    lights: by('2 kap. 7 §'),
+    train: by('2 kap. 7 §'),
+    clear: by('2 kap. 7 §'),
+    over: by('2 kap. 7 §'),
+  },
+  /** Over a railway that has no lights and no barriers. */
+  lookForTrain: {
+    sign: bySigns('2 kap. 5 §'),
+    slow: by('2 kap. 7 §'),
+    look: by('2 kap. 7 §'),
+    over: by('2 kap. 7 §'),
+  },
+  /** Where one deer runs over the road, and another one after it. */
+  brakeForDeer: {
+    sign: bySigns('2 kap. 5 §'),
+    brake: by('3 kap. 14 §'),
+    more: by('3 kap. 14 §'),
+    drive: by('3 kap. 14 §'),
+  },
+  /** Past a tractor, in the lane of those who come towards the learner. */
+  passTractor: {
+    behind: by('3 kap. 2 §', '3 kap. 36 §'),
+    shoulder: by('3 kap. 32 §', '3 kap. 43 §'),
+    pass: by('3 kap. 36 §', '3 kap. 65 §'),
+    mirror: by('3 kap. 37 §', '3 kap. 43 §'),
+    back: by('3 kap. 37 §', '3 kap. 65 §'),
+  },
+  /** Past somebody who cycles, with more room beside them. */
+  passCyclist: {
+    behind: by('3 kap. 2 §', '3 kap. 36 §'),
+    shoulder: by('3 kap. 32 §', '3 kap. 43 §'),
+    pass: by('3 kap. 33 §', '3 kap. 65 §'),
+    mirror: by('3 kap. 37 §', '3 kap. 43 §'),
+    back: by('3 kap. 37 §', '3 kap. 65 §'),
+  },
+  /** Past a slow car on a road where others come towards. */
+  passCar: {
+    behind: by('3 kap. 11 §', '3 kap. 36 §'),
+    shoulder: by('3 kap. 32 §', '3 kap. 43 §'),
+    pass: [trafikforordningen('3 kap. 65 §'), vagmarkesforordningen('2 kap. 8 §')],
+    mirror: by('3 kap. 37 §', '3 kap. 43 §'),
+    back: by('3 kap. 37 §', '3 kap. 65 §'),
+  },
+  /** Somebody behind drives past the learner. */
+  letPast: {
+    mirror: by('3 kap. 38 §'),
+    keep: by('3 kap. 38 §'),
+    comes: by('3 kap. 43 §'),
+    gap: by('3 kap. 2 §'),
   },
   /** Through a roundabout, straight on. */
   driveInRing: {
@@ -121,8 +205,10 @@ const steps = {
 export type Introduction = keyof typeof steps;
 /** Those in which one comes to a crossing. */
 export type CrossingIntroduction = (typeof inCrossings)[number];
-/** Those in which one drives on a long road. */
+/** Those in which one drives on a long road: on the country road, or on the motorway. */
+export type CountryIntroduction = (typeof onCountryRoad)[number];
 export type RoadIntroduction = Exclude<Introduction, 'driveInRing' | CrossingIntroduction>;
+export type MotorwayIntroduction = Exclude<RoadIntroduction, CountryIntroduction>;
 /** The steps of an introduction, or of any of them. */
 export type IntroductionStep<Shown extends Introduction = Introduction> = Shown extends Introduction
   ? keyof (typeof steps)[Shown]
@@ -143,6 +229,23 @@ const inCrossings = [
 export const isInCrossing = (introduction: Introduction): introduction is CrossingIntroduction =>
   inCrossings.some((one) => one === introduction);
 
+const onCountryRoad = [
+  'keepDistance',
+  'slowForBend',
+  'intoVillage',
+  'stopForTrain',
+  'lookForTrain',
+  'brakeForDeer',
+  'passTractor',
+  'passCyclist',
+  'passCar',
+  'letPast',
+] as const;
+/** Whether an introduction shows how one drives on the country road. */
+export const isAboutCountryRoad = (
+  introduction: Introduction,
+): introduction is CountryIntroduction => onCountryRoad.some((one) => one === introduction);
+
 /** The steps of an introduction, in their order. */
 export const stepsOf = <Shown extends Introduction>(
   introduction: Shown,
@@ -159,13 +262,31 @@ export const provisionsOfStep = <Shown extends Introduction>(
   return all[step] ?? [];
 };
 
-const onRoad: Readonly<Partial<Record<Asks, RoadIntroduction>>> = {
+const byAsks: Readonly<Partial<Record<Asks, MotorwayIntroduction>>> = {
   on: 'joinMotorway',
   off: 'leaveMotorway',
   pass: 'passSlower',
   over: 'changeLanes',
   along: 'letIn',
 };
+const byEvent: Readonly<Partial<Record<CountryEvent, CountryIntroduction>>> = {
+  ahead: 'keepDistance',
+  closeBehind: 'keepDistance',
+  bend: 'slowForBend',
+  village: 'intoVillage',
+  barriers: 'stopForTrain',
+  queueAtRails: 'stopForTrain',
+  openRails: 'lookForTrain',
+  deer: 'brakeForDeer',
+  tractor: 'passTractor',
+  cyclist: 'passCyclist',
+  slowCar: 'passCar',
+  wholeLine: 'passCar',
+  shortGap: 'passCar',
+  passedFirst: 'passCar',
+  turnsLeft: 'passCar',
+  overtaken: 'letPast',
+};
 /** The introduction to what happens in a drive on a long road, when there is one. */
 export const introductionTo = (event: RoadEvent): RoadIntroduction | undefined =>
-  onRoad[asksIn(event)];
+  isOnCountryRoad(event) ? byEvent[event] : byAsks[asksIn(event)];

@@ -12,13 +12,21 @@ import type { Around } from '../teacher.ts';
 
 /** The foot presses just as far as it takes, so that the car glides for whoever watches. */
 const byTheRules: RoadManner = { glides: true };
-/** The speed in the sharp bend, at the sign of the village, over rails without lights, and where there are deer, in m/s. */
-const calm = { bend: 13.6, village: 13.3, rails: 10.8, deer: 5.6 };
+/** The speed in the sharp bend, at the sign of the village, over rails without lights, where there are deer, and after them, in m/s. */
+const calm = { bend: 13.6, village: 13.3, rails: 10.8, deer: 5.6, afterDeer: 13.6 };
 /** One stops so far before the line at a railway, in metres. */
 const beforeTheLine = 1;
+/** Whoever brakes softly, as in a film, has the speed of a bend and of a village so many metres before it. */
+const inGoodTime = 20;
 /** So much time has to be left before somebody who comes towards, in seconds, and who is that near drives by first. */
 const freeWith = 4;
 const tooNear = 4;
+/** And they have driven by for so long when the arrow comes on, in seconds. */
+const hasGoneBy = 0.6;
+/** So long it takes from the arrow until the car comes over, in seconds. */
+const comesOver = 1.3;
+/** The look in the mirror takes a while, so it can begin when somebody is still so far beside the car, in metres. */
+const seesAll = -1.5;
 /** Whoever stays in the other lane does it for so many seconds more than it takes, until the teacher has said it. */
 const staysOut = 8.8;
 /** The drives in which one comes past somebody slow. */
@@ -62,7 +70,7 @@ export class CountryStandIn extends RoadStandIn {
 
   /** With somebody close behind one needs a longer distance ahead. */
   protected get follows(): number {
-    return this.event === 'closeBehind' ? 3.9 : 2.9;
+    return Math.max(this.event === 'closeBehind' ? 3.9 : 2.9, this.does.follows ?? 0);
   }
 
   /** Somebody slow ahead is there soon: one lifts the foot in time, and is as slow as they are when one is near enough. */
@@ -118,6 +126,8 @@ export class CountryStandIn extends RoadStandIn {
     const { event, does, car } = this;
     const { limit, driver } = car;
     const { s } = driver;
+    const { eases } = does;
+    const before = eases === undefined ? 0 : inGoodTime;
     if (does.holds === true) return limit;
     switch (event) {
       case 'bend':
@@ -125,10 +135,10 @@ export class CountryStandIn extends RoadStandIn {
         if (does.slowsThere === true) {
           return s < sharpBend.from + 8 ? this.softly(16.6, sharpBend.from, 1.2) : 12;
         }
-        return this.softly(calm.bend, sharpBend.from + 4);
+        return this.softly(calm.bend, sharpBend.from + 4 - before, eases);
       case 'village':
         if (does.slowsThere === true || does.brakesHard === true) return limit;
-        return this.softly(calm.village, village.from - 6, 1.6);
+        return this.softly(calm.village, village.from - 6 - before, eases ?? 1.6);
       case 'openRails':
         return this.overOpenRails();
       case 'deer':
@@ -155,7 +165,7 @@ export class CountryStandIn extends RoadStandIn {
     if (noseOf(car.driver) > line - 2) return car.limit;
     return does.slowsThere === true
       ? this.softly(6.7, line - 4 - size.front, 2.6)
-      : this.softly(calm.rails, line - 27 - size.front);
+      : this.softly(calm.rails, line - 27 - size.front, does.eases);
   }
 
   /** Whoever is driven past does not speed up until they are past (3 kap. 38 §). */
@@ -163,8 +173,12 @@ export class CountryStandIn extends RoadStandIn {
     const { car, does, traffic } = this;
     const { driver, limit } = car;
     const { passer } = traffic;
-    if (passer === undefined || tailOf(passer.who) > noseOf(driver) + 3) return limit;
-    if (!passer.hasBegun) return limit;
+    // Nobody speeds up before the bend is over.
+    if (driver.s < sharpBend.to - 25) return calm.bend;
+    if (passer === undefined) return limit;
+    const ahead = tailOf(passer.who) - noseOf(driver);
+    if (ahead > Math.max(3, driver.speed * (does.follows ?? 0))) return limit;
+    if (!passer.hasBegun && ahead < 3) return limit;
     this.held = Math.min(this.held, driver.speed);
     return does.goesEarly === true ? limit : this.held;
   }
@@ -172,9 +186,12 @@ export class CountryStandIn extends RoadStandIn {
   private whereDeerAre(): number {
     const { car, does } = this;
     const { began, followed, stops, at } = this.deer!;
-    if (began === undefined || noseOf(car.driver) > at) return car.limit;
+    if (began === undefined) return car.limit;
+    // There can be more of them farther on, so a film goes on slowly.
+    const goesOn = does.eases === undefined ? car.limit : calm.afterDeer;
+    if (noseOf(car.driver) > at) return goesOn;
     if (stops !== undefined) return calm.deer;
-    return followed !== undefined || does.goesEarly === true ? car.limit : calm.deer;
+    return followed !== undefined || does.goesEarly === true ? goesOn : calm.deer;
   }
 
   /** What one stops for at a railway, or brakes for when a deer runs. */
@@ -234,7 +251,10 @@ export class CountryStandIn extends RoadStandIn {
     if (driver.lane.id === 'left') {
       // Whoever looks round first does it while the car drives past.
       const then = past + Math.max(0, driver.speed - slow.speed) * this.looksFor;
-      if (then <= Math.max(7, slow.speed * 1.05) || !this.fits('right')) return undefined;
+      if (then <= Math.max(7, slow.speed * 1.05)) return undefined;
+      // Whoever takes the time to look sees all of them in the mirror.
+      if (does.looksBack !== undefined && past < seesAll) return undefined;
+      if (!this.fits('right', comesOver + this.looksFor)) return undefined;
       this.couldGoBack ??= driver.s;
       const stays =
         does.staysLeft === true &&
@@ -243,7 +263,8 @@ export class CountryStandIn extends RoadStandIn {
     }
     if (hasLeft(slow) || past > 0) return undefined;
     const gap = gapTo(driver, slow);
-    const met = traffic.meetsNow(this.before);
+    // Whoever has driven by before it has looked round is in nobody's way.
+    const met = traffic.meetsNow(this.before, this.leftToLook - hasGoneBy);
     if (does.blind === true) {
       // Who is that near drives by first, and then comes the next one.
       if (gap > 60 || (met !== undefined && met.beside < tooNear)) return undefined;

@@ -8,6 +8,7 @@ import {
   CrossingFilm,
   introductions,
   introductionTo,
+  isAboutCountryRoad,
   isInCrossing,
   motorwayEvents,
   provisionOfRemark,
@@ -20,9 +21,10 @@ import {
 } from '../src/index.ts';
 import { must } from './must.ts';
 
-/** Those in crossings have tests of their own (crossing-films.test.ts). */
+/** Those in crossings have tests of their own (crossing-films.test.ts), and so has what those on the country road show (country-films.test.ts). */
 const driven = introductions.filter((one) => !isInCrossing(one));
 const onRoad = driven.filter((one) => one !== 'driveInRing');
+const onMotorway = onRoad.filter((one) => !isAboutCountryRoad(one));
 /** So far apart are the places in a film that a test looks at, in seconds. */
 const each = 1 / 30;
 
@@ -39,7 +41,7 @@ const timesOf = ({ steps, seconds }: RoadFilm | RingFilm): readonly number[] => 
 };
 /** Where the learner's car is in it. */
 const youAt = (film: RoadFilm | RingFilm, seconds: number) =>
-  must(film.drive.shotAt(seconds).moments[0]);
+  film instanceof RoadFilm ? film.youAt(seconds) : must(film.drive.shotAt(seconds).moments[0]);
 /** What it is about: a step of it, and how far the car is to the left of the right lane, and how fast it goes, in km/h. */
 function lookInto(film: RoadFilm | RingFilm) {
   return {
@@ -68,7 +70,7 @@ describe('which situations have one', () => {
       over: 'changeLanes',
       along: 'letIn',
     });
-    expect(new Set(shows.values())).toEqual(new Set(onRoad));
+    expect(new Set(shows.values())).toEqual(new Set(onMotorway));
   });
 });
 
@@ -100,8 +102,10 @@ describe.each(driven)('the film of %s', (introduction) => {
   it('TC-APP-358 glides: the foot moves softly, so that nothing in the picture shakes', () => {
     const pulls = timesOf(film).map((seconds) => youAt(film, seconds).pull);
     const tenth = Math.round(0.1 / each);
+    // For red lights the foot is a little quicker, and for a deer it has to be.
+    const most = introduction === 'brakeForDeer' ? 1.4 : isAboutCountryRoad(introduction) ? 1 : 0.8;
     pulls.slice(tenth).forEach((pull, index) => {
-      expect(Math.abs(pull - must(pulls[index]))).toBeLessThan(0.8);
+      expect(Math.abs(pull - must(pulls[index]))).toBeLessThan(most);
     });
   });
 
@@ -116,12 +120,17 @@ describe.each(driven)('the film of %s', (introduction) => {
     for (const step of stepsOf(introduction)) {
       const provisions = provisionsOfStep(introduction, step);
       expect(provisions.length).toBeGreaterThan(0);
+      // Those of the country road are also about its signs, and the preview has all of them (TC-APP-364).
+      if (isAboutCountryRoad(introduction)) continue;
       for (const { name, section } of provisions) {
         expect(inRelease).toContain(`${name} ${section}`);
       }
     }
   });
 });
+
+/** In these two there is nothing to light up on the road: the lights and the train, and the deer, say it. */
+const without: readonly Introduction[] = ['stopForTrain', 'brakeForDeer'];
 
 describe.each(onRoad)('the road in the film of %s', (introduction) => {
   const film = new RoadFilm(introduction);
@@ -141,9 +150,11 @@ describe.each(onRoad)('the road in the film of %s', (introduction) => {
   });
 
   it('TC-APP-358 shows something on the road, and leaves nobody in it but who comes in', () => {
-    expect(film.rooms.length).toBeGreaterThan(0);
+    expect(film.rooms.length > 0).toBe(!without.includes(introduction));
     const { movers, about } = film.drive;
     for (const room of film.rooms) {
+      // Where one brakes the light lies still, and whoever follows drives over it too.
+      if (room.at(room.from + 1).from === room.at(room.from).from) continue;
       for (const seconds of timesOf(film)) {
         if (seconds < room.from || seconds > room.until) continue;
         const { from, to } = room.at(seconds);
@@ -270,6 +281,18 @@ describe('the looks before an arrow (D-225)', () => {
       ['mirror', 'back'],
     ],
     changeLanes: [['shoulder', 'over']],
+    passTractor: [
+      ['shoulder', 'pass'],
+      ['mirror', 'back'],
+    ],
+    passCyclist: [
+      ['shoulder', 'pass'],
+      ['mirror', 'back'],
+    ],
+    passCar: [
+      ['shoulder', 'pass'],
+      ['mirror', 'back'],
+    ],
     driveInRing: [['enter', 'out']],
     turnLeft: [['shoulder', 'place']],
     turnRight: [['mirrors', 'behind']],

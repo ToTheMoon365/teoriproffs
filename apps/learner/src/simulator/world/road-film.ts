@@ -1,9 +1,17 @@
 // The film of an introduction on a long road in the scene: the learner's car is
 // driven by the rules, and what each step is about lies on the road as a band
 // of light, such as the gap that the car comes into, or has its name over it.
-import { clamp, mix, RoadFilm, type FilmRoom } from '@teoriproffs/simulator';
+import {
+  clamp,
+  mix,
+  RoadFilm,
+  smooth,
+  type FilmRoom,
+  type RoadIntroduction,
+} from '@teoriproffs/simulator';
 
 import { partOfFilm, type Part } from '../fromAbove';
+import type { NamedSign } from '../introduction';
 
 import { Band } from './band';
 import type { DriveParts, Seen } from './drive';
@@ -13,8 +21,23 @@ import type { DriveOrders, StageProps } from './stage';
 
 /** How far from the cars before it and behind it the band of a gap ends, in metres, and how fast it comes and goes. */
 const gap = { room: 7, comes: 2.4 };
-/** The words over the road stand so far ahead of the learner's car, in metres. */
+/** The words over the road stand so far ahead of the learner's car, in metres. They fade away when the car comes this near. */
 const wordsAhead = 21;
+const fades = { from: 13, gone: 6 };
+/** The sign that a film begins with. Its name stands so high over the ground, over all of the sign, in metres. */
+const signs: Readonly<Partial<Record<RoadIntroduction, NamedSign>>> = {
+  slowForBend: 'A1',
+  intoVillage: 'E5',
+  stopForTrain: 'A35',
+  lookForTrain: 'A36',
+  brakeForDeer: 'A19',
+};
+const overSign = 3.1;
+/** That of a deer stands so high over it, as long as it is so near the middle of the road or on its way there, in metres. */
+const overDeer = 1.9;
+const isNearRoad = 13;
+/** Names that stand over whom the drive is about. */
+const ofThem: readonly unknown[] = ['slower', 'faster', 'passes', 'joins', 'turns'];
 
 /** A piece of the road that the film shows, and how much one sees of it. */
 interface Light {
@@ -48,12 +71,19 @@ export class RoadFilmAct extends RoadAct {
   }
 
   protected override shot(at: number | undefined): Seen {
-    return { ...super.shot(at), course: this.made.course };
+    const { made } = this;
+    const seen = super.shot(at);
+    const [, ...others] = seen.moments;
+    return {
+      ...seen,
+      moments: [made.youAt(at ?? made.drive.seconds), ...others],
+      course: made.course,
+    };
   }
 
   protected override around(): Part {
     const { at, aside = 0 } = this.now[0]!;
-    return partOfFilm(this.made.introduction, [at, aside], this.shots!.wide);
+    return partOfFilm(this.made.introduction, [at, aside], this.shots!.wide, this.lean());
   }
 
   override play(seconds: number): boolean {
@@ -89,21 +119,43 @@ export class RoadFilmAct extends RoadAct {
     const shots = this.shots!;
     const { film, now } = shots;
     const { names } = now;
-    if (names === undefined || names === 'sign') return [];
+    if (names === undefined) return [];
     const strength = shots.strength(this.props.still);
+    if (names === 'sign') return this.nameOfSign(strength);
     const label = { look: 'say', text: film.marks[names], strength } as const;
-    if (names === 'slower' || names === 'faster' || names === 'joins') {
+    if (names === 'deer') {
+      const { animals = [] } = this.beside;
+      const runs = animals.filter(({ speed, d }) => speed > 0 && Math.abs(d) < isNearRoad);
+      return runs.map(({ s, d }) => {
+        const { x, y } = this.drive.road.line.at(s, d);
+        return { of: [x, y, overDeer], ...label };
+      });
+    }
+    if (ofThem.includes(names)) {
       const [who] = this.drive.about;
       return who === undefined ? [] : [{ of: who.id, ...label }];
     }
     const room = this.made.rooms.find(({ from, until }) => film.at >= from && film.at < until);
     if (room === undefined) return [];
     const { from, to } = room.at(film.at);
-    const s =
-      names === 'distance'
-        ? (from + to) / 2
-        : clamp(this.now[0]!.at + wordsAhead, from + gap.room, to - gap.room);
+    const { at } = this.now[0]!;
+    const isBetween = names === 'distance';
+    const s = isBetween ? (from + to) / 2 : clamp(at + wordsAhead, from + gap.room, to - gap.room);
+    const seen = isBetween ? 1 : smooth(fades.gone, fades.from, s - at);
+    if (seen === 0) return [];
     const { x, y } = this.drive.road.line.at(s, room.aside(s));
-    return [{ of: [x, y], ...label }];
+    return [{ of: [x, y], ...label, strength: strength * seen }];
+  }
+
+  /** The name of the sign ahead, until the car is past it. */
+  private nameOfSign(strength: number): readonly Label[] {
+    const { road } = this.drive;
+    const { at } = this.now[0]!;
+    const sign = signs[this.made.introduction];
+    const post = road.posts.find(({ code, s }) => code === sign && s > at);
+    if (sign === undefined || post === undefined) return [];
+    const { x, y } = road.line.at(post.s, post.d);
+    const text = this.shots!.film.marks[sign];
+    return [{ of: [x, y, overSign], look: 'say', text, strength }];
   }
 }

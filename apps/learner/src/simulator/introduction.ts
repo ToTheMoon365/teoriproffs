@@ -34,23 +34,33 @@ export function introductionOf(situation: StoredSituation): Introduction | undef
 }
 
 const inCar = ['mirror', 'side', 'blind'] as const;
+/** The signs that a film on the country road names, by their codes in Vägmärkesförordningen. */
+export type NamedSign = 'A1' | 'A19' | 'A35' | 'A36' | 'E5';
 /** The mirror, the mirror on the side, and where no mirror reaches. */
 export type InCar = (typeof inCar)[number];
-/** What the eyes go to from the driver's seat: something in the car or beside it, those in a roundabout, who comes from a side, or those who walk over the road. */
-export type EyesOn = InCar | 'ring' | 'toLeft' | 'toRight' | 'walks';
+/**
+ * What the eyes go to from the driver's seat: something in the car or beside it, those in a roundabout,
+ * who comes from a side, those who walk over the road, the road on through a bend, or its two edges.
+ */
+export type EyesOn =
+  InCar | 'ring' | 'toLeft' | 'toRight' | 'walks' | 'bend' | 'leftEdge' | 'rightEdge';
 /** Whether it is a part of the car, which then has its name there. */
 export const isInCar = (eyes: EyesOn): eyes is InCar => inCar.some((one) => one === eyes);
 /**
- * What has its name in the scene: a gap, an exit or a distance on the road, the
- * learner's sign at a crossing, or that of the crossing for those who walk, those who drive first there or wait for the
- * learner, or whoever else the step is about.
+ * What has its name in the scene: a gap, an exit, a distance or the place to brake on the road, the
+ * learner's sign, or that of the crossing for those who walk, those who drive first at a crossing or wait
+ * for the learner, or whoever else the step is about.
  */
 type Named =
   | 'gap'
   | 'exit'
   | 'distance'
+  | 'brakes'
+  | 'turns'
   | 'slower'
   | 'faster'
+  | 'passes'
+  | 'deer'
   | 'joins'
   | 'sign'
   | 'first'
@@ -58,7 +68,7 @@ type Named =
   | 'cyclist'
   | 'walks';
 /** All that has a name in a film. Each sign has its own. */
-export type Marked = Exclude<Named, 'sign'> | OwnSign | InCar;
+export type Marked = Exclude<Named, 'sign'> | OwnSign | NamedSign | InCar;
 
 /** How the scene shows a step (SWR-APP-462). The camera never stands still, so that the whole film is one soft take (SWR-APP-471). */
 export interface Shot {
@@ -118,6 +128,74 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
       room: { view: 'behind', wide: 0, swing: -0.3 },
       comes: { view: 'behind', swing: 0.2 },
       distance: { view: 'above', names: 'distance' },
+    },
+    keepDistance: {
+      gap: { view: 'above', wide: 0.3, names: 'distance' },
+      far: { view: 'behind', wide: 0, swing: 0.24, names: 'turns' },
+      mirror: { view: 'seat', eyes: ['mirror'] },
+      slow: { view: 'behind', swing: -0.2 },
+      drive: { view: 'above', swing: 0 },
+    },
+    slowForBend: {
+      sign: { view: 'above', wide: 0.5, names: 'sign' },
+      slow: { view: 'behind', wide: 0, swing: 0.28, names: 'brakes' },
+      look: { view: 'seat', eyes: ['bend'] },
+      through: { view: 'behind', swing: -0.24 },
+      out: { view: 'above', swing: 0 },
+    },
+    intoVillage: {
+      sign: { view: 'above', wide: 0.5, names: 'sign' },
+      slow: { view: 'behind', wide: 0, swing: 0.28, names: 'brakes' },
+      watch: { view: 'seat', eyes: ['leftEdge', 'rightEdge'], after: 0.9 },
+      hold: { view: 'behind', swing: 0 },
+    },
+    stopForTrain: {
+      sign: { view: 'above', wide: 0.5, names: 'sign' },
+      lights: { view: 'behind', wide: 0, swing: 0.3 },
+      train: { view: 'seat' },
+      // The camera stays in the car, and one looks for another train.
+      clear: { view: 'seat', eyes: ['toLeft', 'toRight'], after: 0.9 },
+      over: { view: 'behind', swing: 0.1 },
+    },
+    lookForTrain: {
+      sign: { view: 'above', wide: 0.5, names: 'sign' },
+      slow: { view: 'behind', wide: 0, swing: 0.28, names: 'brakes' },
+      look: { view: 'seat', eyes: bothWays },
+      over: { view: 'behind', swing: 0 },
+    },
+    brakeForDeer: {
+      sign: { view: 'above', wide: 0.5, names: 'sign' },
+      brake: { view: 'behind', wide: 0, swing: 0.16, names: 'deer' },
+      more: { view: 'behind', swing: -0.12, names: 'deer' },
+      drive: { view: 'behind', swing: 0 },
+    },
+    passTractor: {
+      behind: { view: 'above', wide: 0.6, names: 'slower' },
+      shoulder: { view: 'seat', wide: 0, eyes: around, side: 'left' },
+      pass: { view: 'behind', swing: 0.3 },
+      // Whoever is beside the car now is the one that it has just driven past, and the mirrors show them.
+      mirror: { view: 'seat', eyes: mirrors, side: 'right' },
+      back: { view: 'above', swing: 0 },
+    },
+    passCyclist: {
+      behind: { view: 'above', wide: 0.6, names: 'slower' },
+      shoulder: { view: 'seat', wide: 0, eyes: around, side: 'left' },
+      pass: { view: 'behind', swing: 0.3 },
+      mirror: { view: 'seat', eyes: mirrors, side: 'right' },
+      back: { view: 'above', swing: 0 },
+    },
+    passCar: {
+      behind: { view: 'above', wide: 0.6, names: 'slower' },
+      shoulder: { view: 'seat', wide: 0, eyes: around, side: 'left' },
+      pass: { view: 'behind', swing: 0.3 },
+      mirror: { view: 'seat', eyes: mirrors, side: 'right' },
+      back: { view: 'above', swing: 0 },
+    },
+    letPast: {
+      mirror: { view: 'seat', eyes: ['mirror'] },
+      keep: { view: 'above', wide: 0.8, names: 'passes' },
+      comes: { view: 'behind', wide: 0, swing: -0.28 },
+      gap: { view: 'above', swing: 0, names: 'distance' },
     },
     driveInRing: {
       slow: { view: 'above', wide: 0.4 },
@@ -231,6 +309,9 @@ const restsAt: Readonly<Record<EyesOn, number>> = {
   toLeft: 1.8,
   toRight: 2.1,
   walks: 3,
+  bend: 2.6,
+  leftEdge: 1.7,
+  rightEdge: 1.9,
 };
 const backFrom: Readonly<Record<EyesOn, number>> = {
   mirror: 0,
@@ -240,6 +321,9 @@ const backFrom: Readonly<Record<EyesOn, number>> = {
   toLeft: 1.4,
   toRight: 1.4,
   walks: 0.4,
+  bend: 0.7,
+  leftEdge: 0.9,
+  rightEdge: 0.9,
 };
 /** How long the camera needs until one sees the mirror, on its way into the car, and how much longer that is from above than from behind it, in seconds. */
 const comesIn = { car: 1.1, fromAbove: 1 };

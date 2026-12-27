@@ -90,13 +90,17 @@ export interface Meets {
   readonly spare: number;
 }
 
+/** How long it is until the car and somebody who comes towards are beside each other when nobody changes the speed, in seconds. */
+export const besideIn = (car: RoadDriver, who: RoadDriver): number =>
+  (noseOfTowards(who) - noseOf(car)) / Math.max(car.speed + who.speed, 1);
+
 /** What is left before somebody who comes towards, when the car drives past now. */
 export function meets(car: RoadDriver, who: RoadDriver, takes: Takes): Meets {
   const gap = noseOfTowards(who) - noseOf(car);
   const left = gap - takes.metres - who.speed * takes.seconds;
   return {
     who,
-    beside: gap / Math.max(car.speed + who.speed, 1),
+    beside: besideIn(car, who),
     spare: left / Math.max(takes.speed + who.speed, 1),
   };
 }

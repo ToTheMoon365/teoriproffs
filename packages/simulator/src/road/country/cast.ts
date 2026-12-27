@@ -248,7 +248,9 @@ export function castOnCountryRoad(casting: Casting, road: Road, event: CountryEv
   const comes = events[event](casting);
   const { about = [], towards = casting.between([60, 160]), apart = often, ...more } = comes;
   const far = apart === seldom ? farthestSeldom : farthest;
-  const end = Math.min(far, road.line.length - casting.start.s - 20);
+  // Whoever has driven already where the drive begins has come from farther away.
+  const drove = casting.before * (steady[1] / 3.6);
+  const end = Math.min(far, road.line.length - casting.start.s - 20 - drove);
   for (let ahead = towards; ahead < end; ahead += casting.between(apart)) {
     const kind = casting.between([0, 1]) < 0.18 ? 'truck' : 'car';
     casting.add({ lane: 'towards', ahead, kmh: casting.between(steady), kind });
