@@ -42,7 +42,9 @@ export async function tapArrow(side: 'left' | 'right') {
 /** What the app last told the world of the drive on the page. */
 export function toldDrive() {
   const { drive } = told();
-  if (drive === undefined) throw new Error('Nobody drives on the page.');
+  if (drive?.film !== undefined || drive === undefined) {
+    throw new Error('Nobody drives on the page.');
+  }
   return drive;
 }
 

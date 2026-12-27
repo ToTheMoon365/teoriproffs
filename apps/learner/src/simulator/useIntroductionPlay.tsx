@@ -11,12 +11,11 @@ import { stopSpeaking } from '../readAloud/speech';
 import { readSpeed } from '../readAloud/speed';
 
 import { FilmCover } from './FilmCover';
-import { lastsOf, shotOf, wordsOf } from './introduction';
+import { lastsOf, marksOf, shotOf, wordsOf } from './introduction';
 import { IntroductionSheet } from './IntroductionSheet';
 import { answers, noOrder, type Play, type PlayPage } from './play';
-import type { RideOrders, RideState } from './ride';
+import type { FilmRun, RideState } from './ride';
 import { StepLine } from './StepLine';
-import { taskOf, type MetDrive } from './useSituationRound';
 import { useTeacherVoice } from './useTeacherVoice';
 import type { FilmOrders } from './world/film';
 
@@ -57,7 +56,6 @@ const nothing = answers(() => undefined);
  */
 export function useIntroductionPlay(
   introduction: Introduction | undefined,
-  situation: MetDrive | undefined,
   page: PlayPage,
   onTry: () => void,
 ): Play | undefined {
@@ -84,14 +82,7 @@ export function useIntroductionPlay(
     run,
     false,
   );
-  if (
-    introduction === undefined ||
-    situation === undefined ||
-    now === undefined ||
-    end === undefined
-  ) {
-    return undefined;
-  }
+  if (introduction === undefined || now === undefined || end === undefined) return undefined;
 
   const film: FilmOrders = {
     shows: introduction,
@@ -99,19 +90,9 @@ export function useIntroductionPlay(
     jumps,
     step: over ? words.length : step,
     plays: page.open && !paused,
-    marks: t('simulator.introduction.marks', { returnObjects: true }),
+    marks: marksOf(t),
   };
-  const orders: RideOrders = {
-    run,
-    task: taskOf(situation),
-    seed: situation.seed,
-    help: situation.help,
-    pressed: false,
-    brakes: false,
-    taps: [],
-    list,
-    film,
-  };
+  const orders: FilmRun = { run, list, film };
 
   /** The scene says which step the film has come to. */
   function follow({ run: told, film: state }: RideState) {

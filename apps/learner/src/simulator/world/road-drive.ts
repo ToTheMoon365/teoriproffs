@@ -61,7 +61,8 @@ export class RoadAct extends DriveAct<RoadDrive> {
     return undefined;
   }
 
-  glance(): number {
+  override glance(): number {
+    if (this.shots !== undefined) return super.glance();
     const { signal } = this.now[0]!;
     const { seconds, movers } = this.drive;
     if (signal !== this.looked.signal) this.looked = { signal, until: seconds + shoulder.longest };

@@ -9,22 +9,54 @@ import {
   type Introduction,
   type CitedProvision,
   type IntroductionStep,
+  type PrioritySign,
 } from '@teoriproffs/simulator';
 import type { StoredSituation } from '@teoriproffs/local-store';
 import type { TFunction } from 'i18next';
 
 import type { View } from './view';
 
+/** The introductions of the exercises in which the learner gives the order in a crossing. */
+const inCrossings: ReadonlyMap<string, Introduction> = new Map([
+  ['no-signs', 'yieldToRight'],
+  ['give-way', 'giveWay'],
+  ['stop', 'stopAtLine'],
+  ['main-road', 'onMainRoad'],
+  ['left-turn', 'turnLeft'],
+  ['right-turn', 'turnRight'],
+]);
+
 /** The introduction to a situation, when what happens in it has one. */
 export function introductionOf(situation: StoredSituation): Introduction | undefined {
   if (situation.task === 'road') return introductionTo(situation.event);
-  return situation.task === 'drive' ? 'driveInRing' : undefined;
+  return situation.task === 'drive' ? 'driveInRing' : inCrossings.get(situation.exercise);
 }
 
-/** What the eyes go to from the driver's seat: the mirror, the mirror on the side, where no mirror reaches, and those in a roundabout. */
-export type EyesOn = 'mirror' | 'side' | 'blind' | 'ring';
-/** What has its name in the scene: a gap, an exit or a distance on the road, or whoever the step is about. */
-export type Named = 'gap' | 'exit' | 'distance' | 'slower' | 'faster' | 'joins';
+const inCar = ['mirror', 'side', 'blind'] as const;
+/** The mirror, the mirror on the side, and where no mirror reaches. */
+type InCar = (typeof inCar)[number];
+/** What the eyes go to from the driver's seat: something in the car or beside it, those in a roundabout, or who comes from a side. */
+export type EyesOn = InCar | 'ring' | 'toLeft' | 'toRight';
+/** Whether it is a part of the car, which then has its name there. */
+export const isInCar = (eyes: EyesOn): eyes is InCar => inCar.some((one) => one === eyes);
+/**
+ * What has its name in the scene: a gap, an exit or a distance on the road, the
+ * learner's sign at a crossing, those who drive first there or wait for the
+ * learner, or whoever else the step is about.
+ */
+export type Named =
+  | 'gap'
+  | 'exit'
+  | 'distance'
+  | 'slower'
+  | 'faster'
+  | 'joins'
+  | 'sign'
+  | 'first'
+  | 'waits'
+  | 'cyclist';
+/** All that has a name in a film. Each sign has its own. */
+export type Marked = Exclude<Named, 'sign'> | PrioritySign | InCar;
 
 /** How the scene shows a step (SWR-APP-462). The camera never stands still, so that the whole film is one soft take (SWR-APP-471). */
 export interface Shot {
@@ -42,7 +74,9 @@ export interface Shot {
 }
 
 /** Before the car comes over, the eyes go to three places (SWR-APP-465). */
-const around = ['mirror', 'side', 'blind'] as const;
+const around = inCar;
+/** Where others come from both sides, the eyes go to the left once more at last, from where the first of them would come. */
+const bothWays = ['toLeft', 'toRight', 'toLeft'] as const;
 
 const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionStep<Shown>, Shot>> } =
   {
@@ -86,6 +120,47 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
       signal: { view: 'behind', swing: -0.3 },
       out: { view: 'behind', swing: 0 },
     },
+    yieldToRight: {
+      look: { view: 'above', wide: 0.5 },
+      slow: { view: 'behind', wide: 0, swing: 0.24 },
+      right: { view: 'seat', eyes: ['toRight'] },
+      wait: { view: 'above', names: 'first' },
+      drive: { view: 'above', wide: 0.16, names: 'waits' },
+    },
+    giveWay: {
+      sign: { view: 'above', wide: 0.5, names: 'sign' },
+      slow: { view: 'behind', wide: 0, swing: 0.28 },
+      look: { view: 'seat', eyes: bothWays },
+      wait: { view: 'above', swing: 0, names: 'first' },
+      drive: { view: 'behind', swing: 0.2 },
+    },
+    stopAtLine: {
+      sign: { view: 'above', wide: 0.5, names: 'sign' },
+      stop: { view: 'behind', wide: 0, swing: 0.34 },
+      look: { view: 'seat', eyes: bothWays },
+      drive: { view: 'behind', swing: 0 },
+    },
+    onMainRoad: {
+      sign: { view: 'above', wide: 0.5, names: 'sign' },
+      // From the seat a hedge hides those who come from the sides.
+      look: { view: 'behind', wide: 0, swing: 0.34 },
+      ready: { view: 'above', names: 'waits' },
+      drive: { view: 'behind', swing: 0 },
+    },
+    turnLeft: {
+      look: { view: 'above', wide: 0.6, names: 'first' },
+      signal: { view: 'seat', wide: 0, eyes: ['mirror'] },
+      place: { view: 'behind', swing: 0.18 },
+      wait: { view: 'above', names: 'first' },
+      turn: { view: 'behind', swing: 0 },
+    },
+    turnRight: {
+      look: { view: 'above', wide: 0.5, names: 'cyclist' },
+      signal: { view: 'seat', wide: 0, eyes: ['mirror'] },
+      behind: { view: 'behind', swing: -0.3 },
+      shoulder: { view: 'seat', eyes: ['side', 'blind'], side: 'right' },
+      turn: { view: 'behind', swing: 0 },
+    },
   };
 
 /** How the scene shows a step. */
@@ -121,6 +196,14 @@ export const wordsOf = (t: TFunction, introduction: Introduction): readonly Step
     };
   });
 
+/** The names of all that has one in a film. Those that the learner meets in a question too have the same name there. */
+export const marksOf = (t: TFunction): Readonly<Record<Marked, string>> => ({
+  ...t('simulator.introduction.marks', { returnObjects: true }),
+  ...t('simulator.signs', { returnObjects: true }),
+  first: t('simulator.marks.first'),
+  cyclist: t('simulator.names.bike'),
+});
+
 /** How many letters the voice says in a second at its usual speed, which is slower than one reads, and what a step needs besides, in seconds. */
 const voice = { letters: 14.5, rest: 1 };
 /** Nobody has time to look at a shorter step than this, and the picture needs some time to come to another view, in seconds. */
@@ -132,6 +215,8 @@ export const restsAt: Readonly<Record<EyesOn, number>> = {
   side: 2.7,
   blind: 2.2,
   ring: 3.2,
+  toLeft: 2.6,
+  toRight: 2.6,
 };
 export const backAgain = 1.9;
 /** How much longer the camera is on its way into the car from above than from behind it, in seconds. */

@@ -18,13 +18,14 @@ import {
 } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import type { RideOrders, RideState } from '../ride';
+import type { FilmRun, RideOrders, RideState } from '../ride';
 import { views, type View } from '../view';
 
 import type { Act } from './act';
 import { Actors, blinks, type Actor } from './actors';
 import { Camera } from './camera';
 import { Cockpit } from './cockpit';
+import { CrossingFilmAct } from './crossing-film';
 import { RingAct } from './drive';
 import { loadTypeface } from './files';
 import { horizon } from './green';
@@ -43,7 +44,6 @@ import { RearMirror } from './rear-mirror';
 import { rest } from './rest';
 import { RingPlace } from './ring';
 import { RoadAct } from './road-drive';
-import { RingFilmAct } from './ring-film';
 import { RoadFilmAct } from './road-film';
 import { samples } from './samples';
 import { shared } from './shared';
@@ -60,7 +60,7 @@ import { Windscreen } from './windscreen';
 export type Phase = 'ask' | 'drive' | 'mistake' | 'solved';
 
 /** What the learner does in a drive, and whether it has sound (SWR-APP-434). */
-export type DriveOrders = RideOrders & { readonly sounds: boolean };
+export type DriveOrders = (RideOrders | FilmRun) & { readonly sounds: boolean };
 
 /** All that the app tells the scene. */
 export interface StageProps {
@@ -363,7 +363,7 @@ export class Stage {
         ? new OrderAct(props, onEnd)
         : isLongRoad(place)
           ? new (props.drive.film === undefined ? RoadAct : RoadFilmAct)(props, props.drive, parts)
-          : new (props.drive.film === undefined ? RingAct : RingFilmAct)(props, props.drive, parts);
+          : new (isRoundabout(place) ? RingAct : CrossingFilmAct)(props, props.drive, parts);
     this.act = act;
     this.camera.calm = props.drive?.film !== undefined;
     this.gaps = [];

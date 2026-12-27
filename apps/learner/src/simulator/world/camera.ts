@@ -49,7 +49,7 @@ const elastic = 2.4;
 /** Where the camera behind the car stands and looks: so far behind it, so high, and so far ahead of it, or nearer when it has gone round to its side by so much. */
 const trails = { behind: 8.4, high: 3.7, ahead: 7.5, near: 3.6, side: 0.36 };
 /** How calm a film is, where the learner only looks on: how much of its pace a flight keeps, and at what pace the head turns by one radian. A longer turn is calmer. */
-const film = { pace: 0.62, turns: 3.5 };
+const film = { pace: 0.56, turns: 3.2 };
 /** On its way up in a film it goes back first, so that the car stays in the picture. */
 const rises: Shot = [8.5, 8.5, 6.4, 7, 7, 7, 7, 7, 7];
 
@@ -302,7 +302,7 @@ export class Camera {
       ];
     };
     const { head } = this;
-    const turned = Math.min(1, Math.abs(head) / 0.75);
+    const turned = smooth(0, 0.8, Math.abs(head));
     const way = head + clamp(car.steer * 0.9, -0.42, 0.42) * (1 - turned);
     const down = 6 * mix(0.135, 0.085, turned);
     places.seat.splice(

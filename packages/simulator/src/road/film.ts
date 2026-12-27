@@ -171,8 +171,10 @@ export class RoadFilm {
   readonly rooms: readonly FilmRoom[];
   /** The way that the car takes, by the metres along the road. */
   readonly course: Track;
+  readonly introduction: RoadIntroduction;
 
   constructor(introduction: RoadIntroduction) {
+    this.introduction = introduction;
     const { event, seed, comesFrom, goesOn = 0, times, rooms } = scripts[introduction];
     const drive = new RoadDrive(event, {
       seed,

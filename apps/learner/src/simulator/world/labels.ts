@@ -3,7 +3,7 @@
 // rule after a mistake (SWR-APP-364), and in a drive the mark of whom the
 // teacher speaks of. They are plain elements that are moved in every picture,
 // so that they follow the cars without a delay.
-import { clamp, learner, type PrioritySign, type YieldRule } from '@teoriproffs/simulator';
+import { clamp, learner, smooth, type PrioritySign, type YieldRule } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { signPictures } from '../signPictures';
@@ -132,6 +132,8 @@ function edgeOf(side: 'left' | 'right', { sign, number }: Label, name: string): 
   return (side === 'left' ? parts : parts.reverse()).join('');
 }
 
+/** How far under the upper edge of the buttons a name has to point so that it stands clear of the line of steps over them, in dp. */
+const clear = [20, 44] as const;
 /** How high over the ground the label of a tall one is, in metres. */
 const tops: Readonly<Record<string, number>> = { truck: 3.4, bus: 3.3 };
 /** Where the hub of the steering wheel is in the learner's car: ahead, to the left, and up. */
@@ -243,7 +245,6 @@ export class Labels {
         return;
       }
       element.style.display = '';
-      element.style.opacity = String(label.strength ?? 1);
       const looks = named
         ? `label edge ${side}${label.sign === undefined ? '' : ' high'}`
         : `label ${label.look}${
@@ -259,6 +260,8 @@ export class Labels {
         drawn.half = element.offsetWidth / 2;
       }
       let [x, y] = [((point.x + 1) / 2) * wide, ((1 - point.y) / 2) * high];
+      const seen = label.look === 'say' ? smooth(bar.from + clear[0], bar.from + clear[1], y) : 1;
+      element.style.opacity = String((label.strength ?? 1) * seen);
       const { half } = drawn;
       const before = label.before ?? 0.5;
       const under = hangs || label.look === 'waits';

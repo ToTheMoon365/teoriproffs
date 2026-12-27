@@ -12,7 +12,6 @@ import {
   poseOf,
   provisionsOfStep,
   signsInFilm,
-  startInFilm,
   stepsOf,
   turnOf,
   type CrossingIntroduction,
@@ -44,13 +43,15 @@ describe.each(inCrossings)('the film of %s', (introduction) => {
   it('TC-APP-362 goes from step to step without a gap, and rests each on a provision', () => {
     const { steps } = film;
     expect(steps.map(({ id }) => id)).toEqual(stepsOf(introduction));
+    for (const id of stepsOf(introduction)) {
+      expect(provisionsOfStep(introduction, id).length).toBeGreaterThan(0);
+    }
     let last = 0;
-    for (const { id, from, to } of steps) {
+    for (const { from, to } of steps) {
       expect(from).toBe(last);
       // Long enough to see something happen, and never so long that nothing does.
       expect(to - from).toBeGreaterThan(1.4);
       expect(to - from).toBeLessThan(6);
-      expect(provisionsOfStep(introduction, id).length).toBeGreaterThan(0);
       last = to;
     }
     expect(last).toBe(seconds);
@@ -110,14 +111,6 @@ describe.each(inCrossings)('the film of %s', (introduction) => {
       if (turn === 'straight') expect(signal).toBe('straight');
       else if (past(learner, at) > -30 && past(learner, at) < 0) expect(signal).toBe(turn);
     }
-  });
-
-  it('TC-APP-362 begins where the app draws the lines of the roads', () => {
-    const { way, at, speed } = startInFilm(introduction);
-    const start = momentOf(learner, 0);
-    expect(start.at).toBeCloseTo(at, 6);
-    expect(start.speed).toBeCloseTo(speed, 6);
-    expect(way.length).toBeCloseTo(must(drive.movers[0]).way.length, 6);
   });
 });
 

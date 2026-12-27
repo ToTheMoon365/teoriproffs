@@ -127,7 +127,7 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
         : before,
     );
     // The teacher brakes.
-    if (now.line.says === 'stop' && state?.line.says !== 'stop' && !list) answerHaptic(false);
+    if (now.line?.says === 'stop' && state?.line?.says !== 'stop' && !list) answerHaptic(false);
     const { ending: how } = now;
     if (how === undefined || ending !== undefined) return;
     const right = how.judged.every(({ grade }) => grade !== 'miss');

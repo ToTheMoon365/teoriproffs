@@ -9,6 +9,7 @@ import {
   RoadDrive,
   roadChoicesIn,
   type Choice,
+  type CrossingDrive,
   type Decision,
   type Help,
   type Judged,
@@ -56,10 +57,20 @@ export interface Again {
   readonly who?: string | undefined;
 }
 
-/** All that the app says of a drive. */
-export interface RideOrders {
-  /** Goes up by one for each drive. */
+/** What the app says of all that goes on in the scene. */
+interface Orders {
+  /** Another one for each drive and each film. */
   readonly run: number;
+  /** The drive stops where the learner has to decide, and goes on as they choose, and nothing moves (SWR-APP-435). */
+  readonly list: boolean;
+}
+/** All that the app says of the film of an introduction: nobody drives yet, and the scene shows how one does it (film.ts). */
+export interface FilmRun extends Orders {
+  readonly film: FilmOrders;
+}
+/** All that the app says of a drive. */
+export interface RideOrders extends Orders {
+  readonly film?: undefined;
   readonly task: RideTask;
   readonly seed: number;
   readonly help: Help;
@@ -69,12 +80,8 @@ export interface RideOrders {
   readonly brakes: boolean;
   /** Every tap on an arrow in this drive, from the first. */
   readonly taps: readonly Exclude<Turn, 'straight'>[];
-  /** The drive stops where the learner has to decide, and goes on as they choose, and nothing moves (SWR-APP-435). */
-  readonly list: boolean;
   readonly chosen?: ListChoice | undefined;
   readonly again?: Again | undefined;
-  /** Nobody drives yet, and the scene shows how one does it (film.ts). */
-  readonly film?: FilmOrders | undefined;
 }
 
 /** How a drive ended, and what the teacher saw. */
@@ -96,7 +103,8 @@ export interface Ending {
 export interface RideState {
   /** Which drive it is, by its run. */
   readonly run: number;
-  readonly line: SaidLine;
+  /** What the teacher says, who says nothing in a film. */
+  readonly line?: SaidLine;
   readonly signal: Turn;
   /** What the learner has to decide, while the drive waits for a choice from the list. */
   readonly decision?: Decided;
@@ -106,7 +114,7 @@ export interface RideState {
 
 /** What goes on in the scene: the learner's drive (Ride), or the film of an introduction (film.ts). */
 export interface Goes {
-  readonly drive: Drive | RoadDrive;
+  readonly drive: Drive | RoadDrive | CrossingDrive;
   /** Whether it is driven now, and is no moment that shows again. */
   readonly live: boolean;
   /** Whether it has come to its end. */
@@ -120,7 +128,7 @@ export interface Goes {
   /** The ID of the road user with a mark over it. */
   readonly marked: string | undefined;
   /** Takes in what the app says now. */
-  follow: (orders: RideOrders) => void;
+  follow: (orders: RideOrders | FilmRun) => void;
   /** Lets time pass, in seconds. */
   advance: (seconds: number) => void;
 }
@@ -231,7 +239,8 @@ export class Ride implements Goes {
     return this.drive.ended !== undefined;
   }
 
-  follow(orders: RideOrders): void {
+  follow(orders: RideOrders | FilmRun): void {
+    if (orders.film !== undefined) return;
     this.orders = orders;
     const { drive, on } = this;
     for (const turn of orders.taps.slice(this.tapped)) drive.tap(turn);

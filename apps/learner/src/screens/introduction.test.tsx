@@ -3,7 +3,8 @@
 // by step, and then it is the learner's turn. As in roadDrive.test.tsx the 3D
 // world is a stand-in, in which the film goes on by the app's own clock.
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { stepsOf } from '@teoriproffs/simulator';
+import { parseRelease } from '@teoriproffs/content-schema';
+import { introductions, provisionsOfStep, stepsOf } from '@teoriproffs/simulator';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import * as Speech from 'expo-speech';
 import { AccessibilityInfo } from 'react-native';
@@ -126,7 +127,7 @@ describe('when it comes (SWR-APP-457, SWR-APP-464)', () => {
     await press('Visa hur man gör');
     await nextScene();
     expect(title()).toBe('Titta tidigt');
-    expect(toldDrive().run).toBeLessThan(0);
+    expect(told().drive?.run).toBeLessThan(0);
     await press('Hoppa över');
     await nextScene();
     // Nothing is answered, so the same drive begins from its start.
@@ -144,6 +145,55 @@ describe('when it comes (SWR-APP-457, SWR-APP-464)', () => {
     // The learner has seen how this one goes, so there are others in it.
     expect(toldDrive().seed).not.toBe(seed);
     expect(ride().drive.seconds).toBe(0);
+  });
+});
+
+describe('in a crossing (SWR-APP-477, SWR-APP-478)', () => {
+  /** The release of the preview, whose exercises are those of car B. */
+  const preview = releases
+    .bundledReleases()
+    .map(parseRelease)
+    .find((one) => one.package.id === 'se-b-preview');
+  if (preview === undefined) throw new Error('The development build has no preview.');
+
+  it('TC-APP-364 has the wording of every provision that an introduction names', () => {
+    const citation = ({ number, section }: { number: string; section: string }) =>
+      `${number} ${section}`;
+    const worded = new Set(preview.provisions.map(citation));
+    for (const introduction of introductions) {
+      for (const step of stepsOf(introduction)) {
+        const named = provisionsOfStep(introduction, step).map(citation);
+        expect(named.filter((one) => !worded.has(one))).toEqual([]);
+      }
+    }
+  });
+
+  it('TC-APP-364 shows how one does it before the first order, and then asks for the order', async () => {
+    jest.spyOn(releases, 'bundledReleases').mockReturnValue([preview]);
+    await open('situation=se-b-situation-give-way-1');
+    expect(title()).toBe('Se skylten');
+    says('Väjningsplikt: de på huvudleden kör först.');
+    expect(told().drive?.film).toMatchObject({ shows: 'giveWay', step: 0, plays: true });
+    // The film has a place and road users of its own, and nobody gives an order in it.
+    expect(told().scene.roadUsers).toEqual([]);
+    expect(screen.queryByRole('button', { name: 'Kör' })).toBeNull();
+    expectAccessible();
+
+    await goOnInFilm(60);
+    expect(title()).toBe(yourTurn);
+    says('Tryck i den ordning de får köra.');
+    await press('Prova själv');
+    await nextScene();
+    expect(told().drive).toBeUndefined();
+    expect(told().scene.roadUsers.length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Kör' })).toBeOnTheScreen();
+
+    // The next one of the same exercise does not begin with it, but has its button.
+    await open('situation=se-b-situation-give-way-2');
+    expect(told().drive).toBeUndefined();
+    await press('Visa hur man gör');
+    await nextScene();
+    expect(title()).toBe('Se skylten');
   });
 });
 
@@ -300,7 +350,7 @@ describe('its steps (SWR-APP-458 to SWR-APP-463, SWR-APP-466, SWR-APP-470)', () 
     await press('Nästa steg');
     await wait(100);
     expect(speak).not.toHaveBeenCalled();
-    expect(toldDrive().sounds).toBe(false);
+    expect(told().drive?.sounds).toBe(false);
   });
 });
 
@@ -312,7 +362,7 @@ describe('the lines between two scenes (SWR-APP-375)', () => {
     // The sheet has gone down, the web view has drawn the drive, and the lines are still on their way.
     await wait(700);
     expect(told().asked).toBe(asked + 1);
-    expect(toldDrive().film).toBeUndefined();
+    expect(told().drive?.film).toBeUndefined();
     expect(screen.queryByTestId('pedal')).toBeNull();
     // What the web view says late of the scene before is not about this one.
     await act(() => onReady(asked));

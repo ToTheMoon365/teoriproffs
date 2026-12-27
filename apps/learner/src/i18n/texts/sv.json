@@ -1769,7 +1769,8 @@
         "joins": "Vill ut på vägen",
         "mirror": "Backspegeln",
         "side": "Sidospegeln",
-        "blind": "Döda vinkeln"
+        "blind": "Döda vinkeln",
+        "waits": "Väntar på dig"
       },
       "joinMotorway": {
         "yourTurn": "Håll in Gas och blinka när du vill ut.",
@@ -1910,6 +1911,148 @@
           "out": {
             "title": "Kör ut",
             "text": "Håll till höger och öka farten mjukt."
+          }
+        }
+      },
+      "yieldToRight": {
+        "yourTurn": "Tryck i den ordning de får köra.",
+        "steps": {
+          "look": {
+            "title": "Inga skyltar?",
+            "text": "Då gäller högerregeln."
+          },
+          "slow": {
+            "title": "Sakta in",
+            "text": "Släpp gasen tidigt, så att du hinner stanna."
+          },
+          "right": {
+            "title": "Titta åt höger",
+            "text": "Kommer någon därifrån kör den först."
+          },
+          "wait": {
+            "title": "Stanna och vänta",
+            "text": "Släpp fram bilen från höger."
+          },
+          "drive": {
+            "title": "Kör när det är fritt",
+            "text": "Den från vänster väntar på dig."
+          }
+        }
+      },
+      "giveWay": {
+        "yourTurn": "Tryck i den ordning de får köra.",
+        "steps": {
+          "sign": {
+            "title": "Se skylten",
+            "text": "Väjningsplikt: de på huvudleden kör först."
+          },
+          "slow": {
+            "title": "Sakta in i god tid",
+            "text": "Då ser de andra att du släpper fram dem."
+          },
+          "look": {
+            "title": "Titta åt båda hållen",
+            "text": "Vänster, höger och vänster igen."
+          },
+          "wait": {
+            "title": "Vänta vid linjen",
+            "text": "Trianglarna på vägen visar var du stannar."
+          },
+          "drive": {
+            "title": "Kör när det är fritt",
+            "text": "Ingen på huvudleden ska behöva bromsa."
+          }
+        }
+      },
+      "stopAtLine": {
+        "yourTurn": "Tryck i den ordning de får köra.",
+        "steps": {
+          "sign": {
+            "title": "Se skylten",
+            "text": "Stopplikt: här stannar du alltid."
+          },
+          "stop": {
+            "title": "Stanna vid linjen",
+            "text": "Hjulen ska stå helt still, varje gång."
+          },
+          "look": {
+            "title": "Titta åt båda hållen",
+            "text": "Vänster, höger och vänster igen."
+          },
+          "drive": {
+            "title": "Kör när det är fritt",
+            "text": "Kör lugnt över huvudleden."
+          }
+        }
+      },
+      "onMainRoad": {
+        "yourTurn": "Tryck i den ordning de får köra.",
+        "steps": {
+          "sign": {
+            "title": "Se skylten",
+            "text": "Huvudled: de från sidan väntar på dig."
+          },
+          "look": {
+            "title": "Titta ändå",
+            "text": "Se att bilen från höger saktar in."
+          },
+          "ready": {
+            "title": "Ha foten nära bromsen",
+            "text": "Om någon inte väntar hinner du stanna."
+          },
+          "drive": {
+            "title": "Kör i jämn fart",
+            "text": "Bromsa inte i onödan. De andra väntar."
+          }
+        }
+      },
+      "turnLeft": {
+        "yourTurn": "Tryck i den ordning de får köra.",
+        "steps": {
+          "look": {
+            "title": "Se vem du möter",
+            "text": "De som kommer emot dig kör först."
+          },
+          "signal": {
+            "title": "Spegel och blinkers",
+            "text": "Titta bakåt, och visa att du ska till vänster."
+          },
+          "place": {
+            "title": "Lägg dig nära mitten",
+            "text": "Då ser de andra vart du ska."
+          },
+          "wait": {
+            "title": "Vänta på mötande",
+            "text": "Stå kvar tills alla har kört förbi."
+          },
+          "turn": {
+            "title": "Sväng när det är fritt",
+            "text": "Titta efter gående på vägen du kör in på."
+          }
+        }
+      },
+      "turnRight": {
+        "yourTurn": "Tryck i den ordning de får köra.",
+        "steps": {
+          "look": {
+            "title": "Se cyklisten framför",
+            "text": "Cyklisten ska rakt fram, och du till höger."
+          },
+          "signal": {
+            "title": "Spegel och blinkers",
+            "text": "Titta bakåt, och visa att du ska till höger."
+          },
+          "behind": {
+            "title": "Håll dig bakom cyklisten",
+            "text": "Kör inte om strax före svängen."
+          },
+          "shoulder": {
+            "title": "Titta över höger axel",
+            "text": "Där kan en till cyklist komma."
+          },
+          "turn": {
+            "title": "Sväng lugnt",
+            "text": "Håll till höger, och titta efter gående."
           }
         }
       }

@@ -7,6 +7,7 @@ import {
   crossingOf,
   edgesOf,
   introductionTo,
+  isInCrossing,
   isLongRoad,
   isRoundabout,
   laneAt,
@@ -18,6 +19,8 @@ import {
   startOf,
   stretchesOf,
   type AnyPlace,
+  type CrossingIntroduction,
+  type Introduction,
   type LongRoad,
   type Point,
   type RoadIntroduction,
@@ -135,8 +138,19 @@ const wide: Readonly<Record<RoadIntroduction, { readonly reach: number; readonly
     changeLanes: { reach: 1.75, back: 46 },
     letIn: { reach: 1.6, back: 4 },
   };
-/** In a roundabout it reaches so much farther, and has its middle so far towards the learner's road, in metres. */
+/** In a roundabout and in a crossing it reaches so much farther, and has its middle so far towards the learner's road, in metres. */
 const wideRing = { reach: 1.4, near: 10 };
+const wideCrossing: Readonly<
+  Record<CrossingIntroduction, { readonly reach: number; readonly near: number }>
+> = {
+  yieldToRight: { reach: 1.5, near: 16 },
+  giveWay: { reach: 1.5, near: 16 },
+  stopAtLine: { reach: 1.5, near: 16 },
+  onMainRoad: { reach: 1.5, near: 18 },
+  // Those who come towards the learner are in the picture from the start.
+  turnLeft: { reach: 1.95, near: 3 },
+  turnRight: { reach: 1.5, near: 21 },
+};
 
 /**
  * What it shows in the film of an introduction on a road (SWR-APP-462).
@@ -162,9 +176,20 @@ export function partOfRingFilm(way: Track, at: number, speed: number, share: num
   };
 }
 
-/** What it shows when the film of an introduction to a drive begins. */
-export function partInFilm(where: RideTask): Part {
-  if (!isOnRoad(where)) {
+/** The same in a crossing, which one sees the whole of then. */
+export function partOfCrossingFilm(shows: CrossingIntroduction, share: number): Part {
+  const { reach, near } = wideCrossing[shows];
+  return { middle: [0, -near * share], reach: reaches.crossing * mix(1, reach, share) };
+}
+
+/**
+ * What it shows when the film of an introduction begins.
+ *
+ * @param where What the learner is about to drive, or undefined when they give an order in a crossing.
+ */
+export function partInFilm(introduction: Introduction, where: RideTask | undefined): Part {
+  if (isInCrossing(introduction)) return partOfCrossingFilm(introduction, 1);
+  if (where === undefined || !isOnRoad(where)) {
     const { route, at, speed } = startOf(roundaboutOf({ turned: 0 }), learnersRoad);
     return partOfRingFilm(route.way, at, speed, 1);
   }

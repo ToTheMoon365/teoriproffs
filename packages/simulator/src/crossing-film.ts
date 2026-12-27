@@ -2,10 +2,9 @@
 // crossing by the rules, the learner's car too, so that one sees how one gets
 // there: slow in time, look, wait and drive (SWR-APP-477). When the learner
 // gives an order everyone stands at the line already (playback.ts).
-import { crossingOf, wayStart } from './crossing.ts';
 import { clamp, gliding } from './geometry.ts';
 import { stepsOf, type CrossingIntroduction } from './introductions.ts';
-import { momentsAt, type Moment } from './playback.ts';
+import { momentsAt, perSecond, type Moment } from './playback.ts';
 import { RightOfWay, type Duty } from './right-of-way.ts';
 import { stepsAt, type FilmStep } from './road/film.ts';
 import {
@@ -19,7 +18,6 @@ import {
 } from './scene.ts';
 import {
   meetingOf,
-  sizes,
   speedsAlong,
   Traffic,
   type Ahead,
@@ -27,7 +25,7 @@ import {
   type Mover,
   type Temper,
 } from './traffic.ts';
-import type { Track, Way } from './way.ts';
+import type { Track } from './way.ts';
 
 /** Somebody who comes to the crossing. */
 interface Comer extends RoadUser {
@@ -136,12 +134,12 @@ const scripts: Readonly<Record<CrossingIntroduction, Script>> = {
   // The learner drives first, and sees that the others slow down and wait.
   onMainRoad: {
     signs: mainRoad.along,
-    own: { to: 'north', before: 60, speed: 11, slow: { from: 22, speed: 9 } },
+    own: { to: 'north', before: 52, speed: 10.5, slow: { from: 20, speed: 8.5 } },
     others: [
-      { id: 'taxi', kind: 'taxi', from: 'east', to: 'west', before: 29, speed: 7.5 },
-      { id: 'green', kind: 'car', colour: 'green', from: 'west', to: 'east', before: 42, speed: 8 },
+      { id: 'taxi', kind: 'taxi', from: 'east', to: 'west', before: 27, speed: 7.5 },
+      { id: 'green', kind: 'car', colour: 'green', from: 'west', to: 'east', before: 39, speed: 8 },
     ],
-    times: ({ before, past }) => [before(41), before(21), before(4), past(20)],
+    times: ({ before, past }) => [before(36), before(18), before(3), past(20)],
   },
   // Two come towards the learner, and there is no room between them.
   turnLeft: {
@@ -155,8 +153,8 @@ const scripts: Readonly<Record<CrossingIntroduction, Script>> = {
       shows: 32,
     },
     others: [
-      { id: 'truck', kind: 'truck', from: 'north', to: 'south', before: 60, speed: 8 },
-      { id: 'red', kind: 'car', colour: 'red', from: 'north', to: 'south', before: 82, speed: 8 },
+      { id: 'truck', kind: 'truck', from: 'north', to: 'south', before: 54, speed: 7.6 },
+      { id: 'red', kind: 'car', colour: 'red', from: 'north', to: 'south', before: 76, speed: 7.6 },
     ],
     times: ({ before, past, stands, goes }) => [
       before(28),
@@ -171,20 +169,19 @@ const scripts: Readonly<Record<CrossingIntroduction, Script>> = {
     signs: {},
     own: {
       to: 'east',
-      before: 50,
-      speed: 8.5,
-      slow: { from: 12, speed: 3.6 },
+      before: 52,
+      speed: 8,
+      slow: { from: 15, speed: 3.6 },
       keeps: -0.35,
       shows: 34,
     },
     others: [{ id: 'bike', kind: 'bike', from: 'south', to: 'north', before: 28, speed: 4.6 }],
-    times: ({ before, past }) => [before(34), before(23), before(11), before(1), past(18)],
+    times: ({ before, past }) => [before(38), before(27), before(15), before(4.6), past(18)],
   },
 };
 
-/** The steps in which it is worked out, in seconds. Every second one is written down. */
+/** The steps in which it is worked out, in seconds. Every second one is written down, as many as in a playback. */
 const step = 1 / 60;
-const perSecond = 30;
 /** No film is longer than this, in seconds, and it ends so many metres after the line. */
 const longest = 40;
 const goesOn = 26;
@@ -222,7 +219,7 @@ interface Driver extends Mover {
   readonly line: number;
 }
 /** Somebody whom one lets drive first, and where their ways meet. */
-interface First {
+export interface First {
   readonly other: Driver;
   readonly meets: Meeting;
 }
@@ -230,6 +227,7 @@ interface First {
 /** Everyone who comes to a crossing in a film, from the start to the end. The learner is the first of them. */
 export class CrossingDrive {
   readonly movers: readonly Driver[];
+  readonly signs: Signs;
   /** Who lets whom drive first, by the signs and the rules. */
   readonly duties: readonly Duty[];
   readonly ended = 'out';
@@ -245,6 +243,7 @@ export class CrossingDrive {
     const you: RoadUser = { id: learner, kind: 'car', from: learnersRoad, to: own.to };
     const place = { signs, turned: 0 };
     const { duties, waiting } = new RightOfWay({ place, roadUsers: [you, ...others] });
+    this.signs = signs;
     this.duties = duties;
     this.own = own;
     this.stops = signs[learnersRoad] === 'B2';
@@ -286,6 +285,11 @@ export class CrossingDrive {
   /** How long it is, in seconds. */
   get seconds(): number {
     return (this.frames.length - 1) / perSecond;
+  }
+
+  /** Whom the learner lets drive first. */
+  get first(): readonly First[] {
+    return this.firsts.get(this.movers[0]!)!;
   }
 
   /** The way of the learner's car, with where it keeps in its lane. */
@@ -410,6 +414,7 @@ function happensIn({ movers, frames }: CrossingDrive): Happens {
 }
 
 export class CrossingFilm {
+  readonly introduction: CrossingIntroduction;
   /** The whole drive, from its start to its end. */
   readonly drive: CrossingDrive;
   readonly steps: readonly FilmStep[];
@@ -420,6 +425,7 @@ export class CrossingFilm {
     const { times, ...script } = scripts[introduction];
     const drive = new CrossingDrive(script);
     const when = happensIn(drive);
+    this.introduction = introduction;
     this.drive = drive;
     this.goes = when.goes > when.stands ? when.goes : 0;
     this.steps = stepsAt(stepsOf(introduction), [0, ...times(when)]);
@@ -434,15 +440,3 @@ export class CrossingFilm {
 /** The signs of the crossing in which a film is. */
 export const signsInFilm = (introduction: CrossingIntroduction): Signs =>
   scripts[introduction].signs;
-
-/** Where the learner's car is when a film begins, so that the app can draw the lines of the roads there first. */
-export function startInFilm(introduction: CrossingIntroduction): {
-  readonly way: Way;
-  readonly at: number;
-  readonly speed: number;
-} {
-  const { signs, own } = scripts[introduction];
-  const crossing = crossingOf({ signs, turned: 0 });
-  const at = wayStart - crossing.line - own.before - sizes.car.front;
-  return { way: crossing.way(learnersRoad, own.to), at, speed: own.speed };
-}
