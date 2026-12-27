@@ -80,11 +80,13 @@ export interface StageProps {
   readonly still: boolean;
   /** True while something else covers the scene, which is then not drawn. */
   readonly sleeps: boolean;
+  /** Goes up by one each time that the app waits for another situation, and is said back when it stands there. */
+  readonly asked?: number | undefined;
 }
 
 export interface StageEvents {
-  /** The scene is built, and its first picture is drawn. */
-  readonly ready: () => void;
+  /** The scene is built, and its first picture is drawn. `asked` is what the app said last when it asked for it. */
+  readonly ready: (asked: number | undefined) => void;
   /** The learner tapped a road user. */
   readonly pick: (id: string) => void;
   /** Everyone has driven, or two almost touch, and this is how the phone kept up. */
@@ -243,12 +245,18 @@ export class Stage {
     while (this.wanted !== null) {
       const next: StageProps = this.wanted;
       this.wanted = null;
-      if (same(next.scene, this.props?.scene)) this.change(next);
-      else {
+      const before = this.props;
+      if (same(next.scene, before?.scene)) {
+        this.change(next);
+        if (next.asked === before?.asked) continue;
+        // Another situation begins in the place that stands there.
+        while (this.act?.works() === true) await rest(0);
+        this.draw(0);
+      } else {
         await this.open(next);
         this.start();
-        this.events.ready();
       }
+      this.events.ready(next.asked);
     }
     this.builds = false;
   }
@@ -445,7 +453,10 @@ export class Stage {
     camera.shows = act.part;
     if (this.drag === null && this.clock > this.turnUntil) this.turn *= Math.exp(-3.4 * seconds);
     const facing = this.byId.get(act.facing() ?? '');
-    const glance = facing === undefined ? (act.glance?.() ?? 0) : this.towards(facing, you);
+    const looks = act.glance?.() ?? 0;
+    const glance = facing === undefined ? looks : this.towards(facing, you);
+    // A still picture has no time in which the head could turn.
+    if (props.still) camera.head = looks;
     const inside = camera.step(
       seconds,
       you.pose,

@@ -348,9 +348,9 @@ jest.mock('../simulator/world/World', () => {
       };
     }, []);
     useEffect(() => {
-      if (world.drawing === 'draws') void world.told?.onReady();
+      if (world.drawing === 'draws') void world.told?.onReady(world.told.asked);
       if (world.drawing === 'cannot') void world.told?.onLost();
-    }, [scene]);
+    }, [scene, props.asked]);
     return null;
   }
   return { __esModule: true, default: World, mockWorld: world };

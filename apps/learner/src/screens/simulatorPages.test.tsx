@@ -18,6 +18,7 @@ import { expectRoundPresses } from '../test/press';
 import {
   drive,
   layOutSheets,
+  nextScene,
   press,
   releaseOfTestPackage,
   sceneOfCrossing,
@@ -86,7 +87,7 @@ async function answer(right = true) {
 /** Goes on to the next situation, whose sheet comes up. */
 async function goOn() {
   await tap('next-situation');
-  await wait(600);
+  await nextScene();
 }
 
 beforeEach(() => {

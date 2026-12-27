@@ -274,9 +274,7 @@ export function SituationPlayer({
       setIntroduction(introduces(following));
       setShows(chosen);
       setLooked(false);
-      // A situation with only one look begins again in the scene that stands there.
-      const same = JSON.stringify(sceneOf(following)) === JSON.stringify(sceneOf(situation));
-      if (!same) scene.onChange();
+      scene.onChange();
       setLeaving(undefined);
     });
   }
@@ -371,6 +369,7 @@ export function SituationPlayer({
             holds={airOpen}
             still={list}
             sleeps={!focused || ended}
+            asked={scene.asked}
             sharpness={sharpness}
             onReady={answers(scene.onBuilt)}
             onSharpness={answers(keepSharpness)}
@@ -400,6 +399,7 @@ export function SituationPlayer({
       </View>
       <PlaceLines
         shown={!built}
+        draws={leaving !== 'next'}
         place={situation.place}
         part={
           toDrive === undefined

@@ -15,7 +15,7 @@ import { expectAccessible } from '../test/accessibility';
 import { clearStoredChoices, deleteStore, setDeviceLanguage } from '../test/device';
 import { holdPedal, toldDrive } from '../test/drives';
 import { takeHaptics } from '../test/haptics';
-import { layOutSheets, press, releaseOfTestPackage, wait } from '../test/situations';
+import { layOutSheets, nextScene, press, releaseOfTestPackage, wait } from '../test/situations';
 import { film, goOnInFilm, hasWorld, ride, setDrawing, takeRoadDrive, told } from '../test/world';
 
 const appDirectory = './app';
@@ -47,8 +47,6 @@ function says(text: string) {
   expect(screen.getByText(text)).toBeOnTheScreen();
 }
 const button = (testID: string) => fireEvent.press(screen.getByTestId(testID));
-/** Lets the sheet go down, and the next one come up. */
-const nextScene = () => wait(1_000);
 /** Which parts of the line of steps are full. */
 const done = () =>
   screen.queryAllByTestId(/^step-\d-done$/u).map(({ props }) => String(props.testID));
@@ -293,6 +291,24 @@ describe('its steps (SWR-APP-458 to SWR-APP-463, SWR-APP-465)', () => {
     await wait(100);
     expect(speak).not.toHaveBeenCalled();
     expect(toldDrive().sounds).toBe(false);
+  });
+});
+
+describe('the lines between two scenes (SWR-APP-375)', () => {
+  it('TC-APP-355 are there until the next one stands in the place that is the same', async () => {
+    await openDrive(drives.on);
+    const { asked = 0, onReady } = told();
+    await press('Hoppa över');
+    // The sheet has gone down, the web view has drawn the drive, and the lines are still on their way.
+    await wait(700);
+    expect(told().asked).toBe(asked + 1);
+    expect(toldDrive().film).toBeUndefined();
+    expect(screen.queryByTestId('pedal')).toBeNull();
+    // What the web view says late of the scene before is not about this one.
+    await act(() => onReady(asked));
+    expect(screen.queryByTestId('pedal')).toBeNull();
+    await wait(600);
+    expect(screen.getByTestId('pedal')).toBeOnTheScreen();
   });
 });
 

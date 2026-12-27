@@ -17,7 +17,14 @@ import { expectAccessible } from '../test/accessibility';
 import { clearStoredChoices, deleteStore, setDeviceLanguage } from '../test/device';
 import { holdPedal, letGoOfPedal, sceneSays, tapArrow, toldDrive } from '../test/drives';
 import { takeHaptics } from '../test/haptics';
-import { drive, layOutSheets, press, releaseOfTestPackage, wait } from '../test/situations';
+import {
+  drive,
+  layOutSheets,
+  nextScene,
+  press,
+  releaseOfTestPackage,
+  wait,
+} from '../test/situations';
 import {
   endDrive,
   goOnDriving,
@@ -265,7 +272,7 @@ describe('what the teacher saw (SWR-APP-428 to SWR-APP-431)', () => {
     expect(screen.getByRole('button', { name: 'Försök igen' })).toBeOnTheScreen();
 
     await press('Nästa');
-    await wait(600);
+    await nextScene();
     expect(teacher().says).toBe('Ta andra avfarten');
     expect(ride().moves).toBe(false);
     await holdPedal();
