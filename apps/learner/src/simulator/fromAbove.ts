@@ -21,7 +21,7 @@ import {
   type Track,
 } from '@teoriproffs/simulator';
 
-import { isOnRoad, type RideTask } from './ride';
+import { isOnRoad, type RideTask, type RoadTask } from './ride';
 
 /** A place in the world in metres: to the east, to the north and up. */
 export type Place = readonly [x: number, y: number, z: number];
@@ -107,16 +107,39 @@ export function partOnRoad({ line }: Pick<LongRoad, 'line'>, s: number, d: numbe
   };
 }
 
+/** Where the car stands when a drive on a road begins: along its line and to the left of it, in metres. */
+function startOnRoad({ event }: RoadTask): readonly [s: number, d: number] {
+  const { lane, s } = startIn(event);
+  return [s, laneAt(motorway(), lane, s)?.middle(s) ?? 0];
+}
+
 /** What it shows when a drive begins there. */
 export function partAtStart(where: RideTask): Part {
-  if (isOnRoad(where)) {
-    const road = motorway();
-    const { lane, s } = startIn(where.event);
-    return partOnRoad(road, s, laneAt(road, lane, s)?.middle(s) ?? 0);
-  }
+  if (isOnRoad(where)) return partOnRoad(motorway(), ...startOnRoad(where));
   const { route, at, speed } = startOf(roundaboutOf({ turned: 0 }), learnersRoad);
   return partOfDrive(route.way, at, speed);
 }
+
+/** The film of an introduction begins with more of the road, also behind the car: how much farther it reaches, and how far back its middle is, in metres. */
+const wide = { reach: 1.45, back: 16 };
+
+/**
+ * What it shows in the film of an introduction on a road (SWR-APP-462).
+ *
+ * @param share How much of the wide picture is left, from 1 when it begins to 0 when it shows what a drive does.
+ */
+export function partOfFilm(
+  road: Pick<LongRoad, 'line'>,
+  [s, d]: readonly [s: number, d: number],
+  share: number,
+): Part {
+  const part = partOnRoad(road, s - wide.back * share, d);
+  return { ...part, reach: part.reach * mix(1, wide.reach, share) };
+}
+
+/** What it shows when the film of an introduction to a drive begins. */
+export const partInFilm = (where: RideTask): Part =>
+  isOnRoad(where) ? partOfFilm(motorway(), startOnRoad(where), 1) : partAtStart(where);
 
 /** Where the camera stands from the middle of what it shows, for a picture of a shape (its width by its height) of which a sheet covers a share. */
 export function eyeAbove(

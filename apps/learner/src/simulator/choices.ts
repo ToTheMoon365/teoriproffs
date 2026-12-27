@@ -1,10 +1,16 @@
 // What the phone remembers of the simulator between two visits: the view that
 // the learner chose (SWR-APP-354), the light and the weather (SWR-APP-400),
 // whether a drive has sound (SWR-APP-434), how sharp the scene can be on this
-// phone, and whether the learner has turned the head in the car, so that the
-// hint of it shows no more. A development build
-// also keeps how the phone kept up, which a tester can read.
-import { lights, weathers, type Light, type Weather } from '@teoriproffs/simulator';
+// phone, whether the learner has turned the head in the car, so that the hint
+// of it shows no more, and which introductions they have seen (SWR-APP-457). A
+// development build also keeps how the phone kept up, which a tester can read.
+import {
+  lights,
+  weathers,
+  type Introduction,
+  type Light,
+  type Weather,
+} from '@teoriproffs/simulator';
 import Storage from 'expo-sqlite/kv-store';
 
 import { views, type View } from './view';
@@ -22,6 +28,7 @@ const keys = {
   sound: 'simulatorSound',
   sharpness: 'simulatorSharpness',
   headTurned: 'simulatorHeadTurned',
+  introduced: 'simulatorIntroduced',
   pace: 'simulatorPace',
   firstScene: 'simulatorFirstScene',
 } as const;
@@ -100,4 +107,14 @@ export function headHasTurned(): boolean {
 
 export function keepHeadTurned(): void {
   if (!headHasTurned()) Storage.setItemSync(keys.headTurned, 'yes');
+}
+
+const seen = (): readonly string[] => (Storage.getItemSync(keys.introduced) ?? '').split(' ');
+
+/** Whether the learner has seen an introduction, or gone past it. Then it comes no more by itself. */
+export const hasSeen = (introduction: Introduction): boolean => seen().includes(introduction);
+
+export function keepSeen(introduction: Introduction): void {
+  if (hasSeen(introduction)) return;
+  Storage.setItemSync(keys.introduced, [...seen(), introduction].join(' ').trim());
 }

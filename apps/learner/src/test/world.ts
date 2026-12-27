@@ -13,7 +13,8 @@ import {
 } from '@teoriproffs/simulator';
 import { act } from '@testing-library/react-native';
 
-import type { Ride } from '../simulator/ride';
+import { Ride } from '../simulator/ride';
+import { Film } from '../simulator/world/film';
 import type { DrivePace } from '../simulator/world/pace';
 import type { WorldProps } from '../simulator/world/World';
 
@@ -25,7 +26,7 @@ const { mockWorld: world } = jest.requireMock<{
     told?: WorldProps;
     drawing: Drawing;
     made: number;
-    drive?: { readonly run: number; readonly ride: Ride };
+    drive?: { readonly run: number; readonly ride: Ride | Film };
   };
 }>('../simulator/world/World');
 
@@ -47,8 +48,16 @@ export function toldCrossing(): Scene {
 
 /** The drive that goes on in the world. */
 export function ride(): Ride {
-  if (world.drive === undefined) throw new Error('Nobody drives on the page.');
-  return world.drive.ride;
+  const goes = world.drive?.ride;
+  if (!(goes instanceof Ride)) throw new Error('The learner does not drive on the page.');
+  return goes;
+}
+
+/** The film of an introduction that goes on in the world. */
+export function film(): Film {
+  const goes = world.drive?.ride;
+  if (!(goes instanceof Film)) throw new Error('No film goes on on the page.');
+  return goes;
 }
 
 /** Where everyone is in the drive on the page, the learner first: now, or in the seconds that play again. */
@@ -58,8 +67,10 @@ export function moments(): readonly Moment[] {
 }
 
 /** Lets the drive go on for some seconds, in pictures as on a phone. */
-export async function goOnDriving(seconds: number) {
-  const now = ride();
+export const goOnDriving = (seconds: number) => goOnIn(ride(), seconds);
+/** Lets the film go on for some seconds. */
+export const goOnInFilm = (seconds: number) => goOnIn(film(), seconds);
+async function goOnIn(now: Ride | Film, seconds: number) {
   await act(async () => {
     for (let left = seconds; left > 0 && now.moves; left -= 1 / 30) now.advance(1 / 30);
     await Promise.resolve();

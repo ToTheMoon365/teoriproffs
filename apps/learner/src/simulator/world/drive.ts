@@ -7,7 +7,7 @@ import type { Drive, Moment, RoadDrive, Track, Turn } from '@teoriproffs/simulat
 import * as THREE from 'three';
 
 import { partOfDrive, underControls, type Part } from '../fromAbove';
-import { Ride, type RideState } from '../ride';
+import { Ride, type Goes, type RideState } from '../ride';
 
 import type { Act, Cast } from './act';
 import { blinks } from './actors';
@@ -47,7 +47,7 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive> implements Act 
   course: Track;
   part: Part;
   protected readonly drive: Engine;
-  private readonly ride: Ride;
+  protected readonly ride: Goes;
   /** The way before the car, on the road as on the map of a car. */
   private readonly band = new Band('#7fd0ff', 0.78);
   private readonly parts: DriveParts;
@@ -60,15 +60,21 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive> implements Act 
   /** The learner's turn signal: which one it is, since when, and whether its lamps are lit now. */
   private readonly blinker = { signal: 'straight' as Turn, since: 0, lit: false };
 
-  constructor(props: StageProps, orders: DriveOrders, parts: DriveParts) {
+  /** @param ride What goes on: the learner's own drive, when it is nothing else. */
+  constructor(
+    props: StageProps,
+    orders: DriveOrders,
+    parts: DriveParts,
+    ride: Goes = new Ride(orders, parts.tell),
+  ) {
     this.props = props;
     this.orders = orders;
     this.parts = parts;
-    this.ride = new Ride(orders, parts.tell);
+    this.ride = ride;
     // The place of the orders gives the engine, and the stage chose this act by it.
-    this.drive = this.ride.drive as Engine;
+    this.drive = ride.drive as Engine;
     this.cast = this.drive.movers;
-    const { moments, course } = this.shot(this.ride.at);
+    const { moments, course } = this.shot(ride.at);
     this.now = moments;
     this.course = course;
     this.part = this.around();
@@ -87,7 +93,7 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive> implements Act 
 
   /** Whether the learner still drives, and does not look at a moment of the drive again. */
   protected get live(): boolean {
-    return !this.orders.list && this.drive.ended === undefined;
+    return this.ride.live;
   }
 
   get drives(): boolean {
@@ -123,7 +129,7 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive> implements Act 
     this.part = this.around();
     this.lay();
     this.hear();
-    if (this.drive.ended !== undefined && !this.ended) {
+    if (ride.over && !this.ended) {
       this.ended = true;
       this.parts.onEnd();
     }

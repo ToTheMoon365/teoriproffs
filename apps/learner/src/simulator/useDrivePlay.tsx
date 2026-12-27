@@ -8,9 +8,8 @@ import { useTranslation } from 'react-i18next';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { answerHaptic } from '../design/haptics';
-import { stopSpeaking } from '../readAloud/speech';
 
-import { keepPace, keepSound, readSound } from './choices';
+import { keepPace } from './choices';
 import { DriveControls, type Side } from './DriveControls';
 import { DrivePill } from './DrivePill';
 import {
@@ -22,7 +21,7 @@ import {
   whoIn,
 } from './DriveSheet';
 import { DriveWords, outcomeOf, type TeachersWords } from './driveWords';
-import { answers, type Play, type PlayPage } from './play';
+import { answers, noOrder, type Play, type PlayPage } from './play';
 import type { PanelTone } from './ScenePanel';
 import {
   isOnRoad,
@@ -79,19 +78,6 @@ const begin = (
   looks: 0,
 });
 
-/** What the scene is told of an order, when the learner drives. */
-const noOrder = {
-  phase: 'ask',
-  order: [],
-  run: 0,
-  words: {
-    you: '',
-    names: {},
-    first: { rightHand: '', leftTurn: '', giveWay: '', stop: '', roundabout: '' },
-    youWait: '',
-    waits: '',
-  },
-} as const;
 const nothing = answers(() => undefined);
 
 const tones: Readonly<Record<ReturnType<typeof outcomeOf>, PanelTone>> = {
@@ -106,7 +92,6 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
   const { t } = useTranslation();
   const titleOf = useOutcomeTitle();
   const [kept, setOwn] = useState(() => begin(situation, page, 1));
-  const [sounds, setSounds] = useState(readSound);
   // Another situation begins a drive of its own. In the middle of one so does the
   // list, and a new web view after the phone took the scene back.
   const same = kept.list === page.list && kept.world === (page.world ?? kept.world);
@@ -181,7 +166,7 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
   const line = state?.line ?? words?.asks;
   const text = words !== undefined && line !== undefined ? words.line(line) : undefined;
   useTeacherVoice(
-    situation !== undefined && !list && sounds && !own.told ? text : undefined,
+    situation !== undefined && !list && page.sound.on && !own.told ? text : undefined,
     run,
     line?.says === words?.asks.says,
   );
@@ -264,7 +249,7 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
   return {
     world: {
       ...noOrder,
-      drive: { ...orders, sounds },
+      drive: { ...orders, sounds: page.sound.on },
       onPick: nothing,
       onPlayed: answers((pace) => {
         if (__DEV__ && pace !== null) keepPace(pace);
@@ -295,15 +280,6 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
         />
       </Animated.View>
     ) : null,
-    sound: drives
-      ? {
-          on: sounds,
-          toggle: () => {
-            if (sounds) stopSpeaking();
-            keepSound(!sounds);
-            setSounds(!sounds);
-          },
-        }
-      : undefined,
+    sound: drives ? page.sound : undefined,
   };
 }

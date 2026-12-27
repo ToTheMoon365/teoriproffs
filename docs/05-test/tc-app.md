@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.104
+version: 1.105
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -4194,6 +4194,138 @@ level: component
 status: passed
 ```
 
+### TC-APP-346 When an introduction comes
+
+Open a drive on to the motorway for the first time, leave it in the middle of its introduction, and open it again. Go past the introduction, open the drive once more, and press "Visa hur man gör" before the drive and after it. Open a drive off the motorway and a right-of-way situation too. Expected: the introduction comes both of the first times, before the pedals, and no more by itself after the learner has gone past it. The button opens it again, and the drive after it begins from its start. The two other situations have neither an introduction nor the button.
+
+```test
+id: TC-APP-346
+title: When an introduction comes
+verifies: SWR-APP-457, SWR-APP-460, SWR-APP-464, SYS-282, SYS-283, SYS-284
+level: component
+status: passed
+```
+
+### TC-APP-347 Steps of an introduction
+
+Let the introduction "Köra på" go on by itself, and open the provision of a step. Expected: its five steps come one after the other, each with its title, its sentence and its provision, in the view that is set for it, and the line of steps has one more full part each time. The part of the step that goes on fills evenly for as long as the step lasts, also when a value that the app sets comes to the screen a moment later, as on a phone. While the wording of the provision is open, the film stands still. After the last step the whole line is full.
+
+```test
+id: TC-APP-347
+title: Steps of an introduction
+verifies: SWR-APP-458, SWR-APP-459, SWR-APP-462, SYS-241
+level: component
+status: passed
+```
+
+### TC-APP-348 From step to step, and the end
+
+Go through the steps with the arrows and with a finger, also before the first one. Then let the film come to its end, press "Se igen", and at the next end "Prova själv". Expected: the arrows and a swipe go one step back or on, and a short swipe goes nowhere. "Se igen" begins with the first step. After "Prova själv" the learner has the pedals, at the start of the drive.
+
+```test
+id: TC-APP-348
+title: From step to step, and the end
+verifies: SWR-APP-463, SWR-APP-470, SYS-242
+level: component
+status: passed
+```
+
+### TC-APP-349 Time and view in the hands of the learner
+
+Tap the scene of an introduction twice, stop it and go to another step, open the light and the weather, and choose a view. Expected: the film stops at the first tap and goes on from there at the second. It goes on when the learner goes to another step, and stands still behind the sheet. The chosen view stays in the steps after it and in the drive. When the learner has chosen none, the drive has the view that it had before.
+
+```test
+id: TC-APP-349
+title: Time and view in the hands of the learner
+verifies: SWR-APP-461, SWR-APP-462
+level: component
+status: passed
+```
+
+### TC-APP-350 Introduction read aloud
+
+Let an introduction begin with the sound on, go to the next step, stop the time, turn the sound off and go on. Expected: the title and the sentence of each step are said once. The voice stops when the time does, and says nothing with the sound off.
+
+```test
+id: TC-APP-350
+title: Introduction read aloud
+verifies: SWR-APP-466
+level: component
+status: passed
+```
+
+### TC-APP-351 Introduction without motion
+
+Open an introduction with reduced motion, and on a phone that cannot draw the scene. Expected: each step stands until the learner goes on, as a still picture in its view with its words, or with the words alone on the phone without a scene. Nothing goes on by itself, and nothing is said. After "Prova själv" the learner has the list of the drive.
+
+```test
+id: TC-APP-351
+title: Introduction without motion
+verifies: SWR-APP-467, SYS-194
+level: component
+status: passed
+```
+
+### TC-APP-352 Introduction driven by the rules
+
+Take the whole film of an introduction without a picture. Expected: the car comes out on the motorway, the teacher has no remark and nobody uses the horn. The steps follow each other without a gap, and each rests on a provision that every release with such a drive has. The gap is free before the car and behind it all the way. The car speeds up before the arrow, the arrow shows for more than 5 seconds before the car comes over, and it comes over only in the last step, at the speed of the others.
+
+```test
+id: TC-APP-352
+title: Introduction driven by the rules
+verifies: SWR-APP-458, SWR-APP-468
+level: unit
+status: passed
+```
+
+### TC-APP-353 Time of a step
+
+Work out how long each step of an introduction lasts at every speed of the voice. Then let the film go with such times, and with none. Expected: each step lasts at least 4 seconds and as long as its words take to say, and longer when the voice speaks more slowly. No step goes faster than somebody drives it, the drive never goes back, and its pace never jumps. While the time is stopped it stands still.
+
+```test
+id: TC-APP-353
+title: Time of a step
+verifies: SWR-APP-469
+level: unit
+status: passed
+```
+
+### TC-APP-354 Three looks before the change of lanes
+
+Let the film come to the step "Titta över axeln", and follow where the head turns in it and in the other steps. Expected: the eyes are on the mirror, then on the side mirror, then further back over the shoulder, each for more than 1.4 seconds, and on the road again before the car comes over. The head turns in no other step. The first step names the gap and shows more of the road than the others do.
+
+```test
+id: TC-APP-354
+title: Three looks before the change of lanes
+verifies: SWR-APP-465
+level: unit
+status: passed
+```
+
+### TC-APP-355 Lines between two scenes
+
+Go from an introduction to the drive in the same place. Let the web view answer before the lines are drawn, and once more for the scene that was there before. Expected: the drive and its pedals come when the lines have been drawn and the web view has said that the drive stands there, and not before.
+
+```test
+id: TC-APP-355
+title: Lines between two scenes
+verifies: SWR-APP-375
+level: component
+status: passed
+```
+
+### TC-APP-356 Introduction on a phone
+
+On the reference devices, see the introduction "Köra på" to its end, by day and by night in snow. Expected: the pictures come evenly, also when the view changes between two steps. The green ground of the gap is seen in every view and in the mirrors. The mirror, the side mirror and the blind spot come one after the other, and the voice says each step to its end.
+
+```test
+id: TC-APP-356
+title: Introduction on a phone
+verifies: SWR-APP-462, SWR-APP-465, SWR-APP-466, SWR-APP-469, SYS-195, SYS-241
+level: system
+status: approved
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -4303,3 +4435,4 @@ status: passed
 | 1.102 | 2026-12-26 | WP-103, D-212, D-213: TC-APP-316 to TC-APP-330 are new, for the right-of-way questions in a roundabout and the drives with a teacher (SWR-APP-405 to SWR-APP-439). TC-APP-316 to TC-APP-329 pass, and TC-APP-330 is for a phone. TC-APP-301 also takes the scene in the middle of a drive (SWR-APP-440). |
 | 1.103 | 2026-12-27 | WP-189, D-220: TC-APP-331 to TC-APP-343 are new, for the drives on a motorway (SWR-APP-441 to SWR-APP-454). TC-APP-331 to TC-APP-342 pass, and TC-APP-343 is for a phone. TC-APP-305 and TC-APP-315 no longer say how many situations the test package has. The test of the signs of the simulator, TC-APP-299, also has the sign of a motorway, that of 60 km/h and the one that shows the exit. |
 | 1.104 | 2026-12-27 | D-221: TC-APP-344 and TC-APP-345 are new and pass, for the pace of an order (SWR-APP-455, SWR-APP-456) and for the lines before a scene (SWR-APP-375). TC-APP-316 no longer waits until the road is empty. The introduction counts the test cases again. |
+| 1.105 | 2026-12-27 | WP-191, D-222: TC-APP-346 to TC-APP-356 are new, for the introduction before the first try of an exercise (SWR-APP-457 to SWR-APP-470) and for the lines between two scenes in the same place (SWR-APP-375). TC-APP-346 to TC-APP-355 pass, and TC-APP-356 is for a phone. |

@@ -36,6 +36,9 @@ export async function wait(milliseconds: number) {
   }
 }
 
+/** Lets the sheet go down, the lines of the next situation be drawn, and its scene come. */
+export const nextScene = () => wait(1_300);
+
 /** Gives the sheets the heights that the phone would, without which they do not come up. */
 export async function layOutSheets() {
   for (const sheet of ['situation-sheet', 'air-sheet']) {

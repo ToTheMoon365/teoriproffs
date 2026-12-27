@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.106
+version: 1.107
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -7761,6 +7761,244 @@ verification: test
 rationale: A round has several situations, and the PO found the 13 s that an order took on average far too long. The last road user drives out while the learner already reads.
 ```
 
+### SWR-APP-457 When an introduction comes
+
+When a situation opens whose kind has an introduction, the app shall show the introduction first, until the learner has gone past it or tried what it shows.
+
+```req
+id: SWR-APP-457
+title: When an introduction comes
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-282
+sources: D-222
+verification: test
+rationale: The learner sees how one does it before the first try. Whoever leaves in the middle of it has not seen it, so it comes again the next time.
+```
+
+### SWR-APP-458 Step of an introduction
+
+The app shall show each step of an introduction with its title, one sentence and the provision that it rests on.
+
+```req
+id: SWR-APP-458
+title: Step of an introduction
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-241
+sources: D-213, D-222
+verification: test
+rationale: One thing at a time and in few words, as the PO wants the texts of the simulator, with the law behind it, whose wording opens with a tap.
+```
+
+### SWR-APP-459 Line of the steps
+
+While an introduction is on the screen, the app shall show a line with one part for each of its steps, which fills as the steps go on.
+
+```req
+id: SWR-APP-459
+title: Line of the steps
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-241
+sources: D-213, D-222
+verification: test
+rationale: The learner sees how much there is and how far it has come. The PO asked for it on 2026-12-27.
+```
+
+### SWR-APP-460 Way past an introduction
+
+In every step of an introduction, the app shall have a button that takes the learner to the situation.
+
+```req
+id: SWR-APP-460
+title: Way past an introduction
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-283
+sources: D-222
+verification: test
+rationale: The PO wants the learner to be able to skip it.
+```
+
+### SWR-APP-461 Time of an introduction stopped
+
+When the learner taps the scene of an introduction, the app shall stop the time in it until the next tap.
+
+```req
+id: SWR-APP-461
+title: Time of an introduction stopped
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-241
+sources: D-213, D-222
+verification: test
+rationale: The learner can look round for as long as they want. The time also stands still while the wording of a provision or the light and the weather are open.
+```
+
+### SWR-APP-462 View of a step
+
+The app shall show each step of an introduction in the view that is set for the step, until the learner chooses a view.
+
+```req
+id: SWR-APP-462
+title: View of a step
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-241, SYS-254
+sources: D-210, D-222
+verification: test
+rationale: A gap in the traffic shows best from above, the speed and the turn signal from behind, and the mirrors only from the seat. A view that the learner chooses stays, and one that came with a step does not change the view of the drives.
+```
+
+### SWR-APP-463 End of an introduction
+
+After the last step of an introduction, the app shall let the learner choose between seeing it again and driving.
+
+```req
+id: SWR-APP-463
+title: End of an introduction
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-242, SYS-284
+sources: D-213, D-222
+verification: test
+rationale: What one has just seen, one should try at once.
+```
+
+### SWR-APP-464 Button of an introduction
+
+The app shall open the introduction from a button over the scene of each situation that it introduces, before the learner drives and after it.
+
+```req
+id: SWR-APP-464
+title: Button of an introduction
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-284
+sources: D-222
+verification: test
+rationale: The PO wants the learner to be able to go back to it.
+```
+
+### SWR-APP-465 Eyes before a change of lanes
+
+Before the car changes lanes in an introduction, the scene shall show from the driver's seat first the mirror, then the side mirror of the lane that the car goes to, and then the blind spot.
+
+```req
+id: SWR-APP-465
+title: Eyes before a change of lanes
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-241
+sources: D-222
+verification: test
+rationale: The PO asked for it on 2026-12-27. Who changes lanes has to do it without danger and without being in the way of others (trafikförordningen 3 kap. 43 §), and no mirror shows the blind spot.
+```
+
+### SWR-APP-466 Introduction read aloud
+
+While the sound of the drives is on, the app shall read the title and the sentence of each step of an introduction aloud.
+
+```req
+id: SWR-APP-466
+title: Introduction read aloud
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-271
+sources: D-222
+verification: test
+rationale: The eyes are on the scene, as when somebody sits beside and tells.
+```
+
+### SWR-APP-467 Introduction without motion
+
+When the device reads the screen aloud, asks for reduced motion or cannot draw the scene, the app shall show each step of an introduction until the learner goes to the next one.
+
+```req
+id: SWR-APP-467
+title: Introduction without motion
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-193, SYS-194
+sources: D-024, D-222
+verification: test
+rationale: Each learner takes the time that they need. Where the device can draw the scene, a still picture shows each step in its view, and otherwise the words stand over the lines of the road.
+```
+
+### SWR-APP-468 Introduction by the rules
+
+The car in an introduction shall drive so that the teacher of the drives has no remark on it.
+
+```req
+id: SWR-APP-468
+title: Introduction by the rules
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-241
+sources: D-222
+verification: test
+rationale: The learner does as it does. The engine drives it and judges it as it does the learner's own drive, so a test finds a change of the rules or of the road that breaks it.
+```
+
+### SWR-APP-469 Time of a step
+
+Each step of an introduction shall last at least 4 s, and at least as long as the voice needs for its words at the speed that the learner has chosen.
+
+```req
+id: SWR-APP-469
+title: Time of a step
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-241
+sources: D-222
+verification: test
+rationale: Two seconds of a real drive are too short to read a sentence and to see what it is about. The step over the shoulder has three places to look at and lasts longer.
+```
+
+### SWR-APP-470 From step to step
+
+The app shall let the learner go to the step before and to the step after, with a button and with a swipe over the words.
+
+```req
+id: SWR-APP-470
+title: From step to step
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-241
+sources: D-213, D-222
+verification: test
+rationale: One can see a step once more without the whole introduction. The steps turn as the signs of a group do (SWR-APP-281).
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -7872,3 +8110,4 @@ rationale: A round has several situations, and the PO found the 13 s that an ord
 | 1.104 | 2026-12-26 | WP-103, D-212, D-213, D-218: SWR-APP-405 to SWR-APP-440 are new, for the roundabouts: the right-of-way questions in them, and the drives, in which the learner has a pedal and two arrows and a teacher sits beside. They have the kinds of traffic, the room to drive in, what the teacher says, sees and does, the result with the moment again, the help that fades, the sound and the list. SWR-APP-376 and SWR-APP-400 also hold for a drive, and SWR-APP-398 also stores the remarks of the teacher when a drive ends. They are built: SWR-APP-405 to SWR-APP-412, SWR-APP-414 to SWR-APP-436, SWR-APP-439 and SWR-APP-440 are verified, because TC-APP-316 to TC-APP-329 and TC-APP-301 pass, and SWR-APP-413, SWR-APP-437 and SWR-APP-438 are implemented and wait for TC-APP-330 on a phone. |
 | 1.105 | 2026-12-27 | WP-189, D-212, D-220: SWR-APP-441 to SWR-APP-454 are new, for the drives on a motorway: two pedals and one tap for a change of lanes, what the teacher asks for, says, sees and does there, the list, the speed beside its limit, the view that turns with the road, who comes from behind, the mirror and the look over the shoulder, and the road itself. SWR-APP-407, SWR-APP-409, SWR-APP-415, SWR-APP-420 and SWR-APP-428 say that they are about a drive through a roundabout, which was the only one before. SWR-APP-441 to SWR-APP-447, SWR-APP-449, SWR-APP-452 and SWR-APP-453 are verified, because TC-APP-331 to TC-APP-342 pass. SWR-APP-448, SWR-APP-450, SWR-APP-451 and SWR-APP-454 are implemented and wait for TC-APP-343 on a phone, where one sees what the scene draws. |
 | 1.106 | 2026-12-27 | D-221, after the PO's test of the simulator on a phone: SWR-APP-455 and SWR-APP-456 are new, for the pace at which an order plays. They are verified, because TC-APP-344 passes. SWR-APP-375 is verified by TC-APP-345: the lines of the roads now have the size of the scene and go out of the picture as the roads do. |
+| 1.107 | 2026-12-27 | WP-191, D-222: SWR-APP-457 to SWR-APP-470 are new, for the introduction that shows how one does it before the first try: when it comes and how one goes past it and back to it, its steps with their line, their view and their time, the looks before a change of lanes, the voice, the list, and that it is driven by the rules. They are verified, because TC-APP-346 to TC-APP-354 pass. SWR-APP-375 is also verified by TC-APP-355: between two scenes in the same place the lines stay until the next one stands there. |

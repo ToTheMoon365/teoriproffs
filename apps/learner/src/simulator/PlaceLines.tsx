@@ -35,12 +35,15 @@ const goes = 480;
  */
 export function PlaceLines({
   shown,
+  draws,
   place,
   part,
   size,
   covered,
 }: {
   shown: boolean;
+  /** Whether the lines are those of the place that comes. Until it is known, the page is only white. */
+  draws: boolean;
   place: AnyPlace;
   /** What the scene shows of the place at first, or undefined when it is the whole. */
   part?: Part | undefined;
@@ -62,10 +65,11 @@ export function PlaceLines({
     cover.set(withTiming(shown ? 1 : 0, { duration: shown ? comes : goes }));
   }, [shown, cover]);
   useEffect(() => {
-    if (!shown || !known) return;
+    if (!shown) return;
     drawn.set(0);
+    if (!known || !draws) return;
     drawn.set(still ? 1 : withTiming(1, { duration: drawing, easing: Easing.linear }));
-  }, [shown, known, still, drawn]);
+  }, [shown, known, draws, still, drawn]);
 
   const fading = useAnimatedStyle(() => ({ opacity: cover.get() }));
   const each = Math.min(after.each, after.last / Math.max((lines?.length ?? 0) - 1, 1));

@@ -24,6 +24,8 @@ import {
   type Turn,
 } from '@teoriproffs/simulator';
 
+import type { FilmOrders, FilmState } from './world/film';
+
 /** A drive through a roundabout: the road that the teacher asks for, and who comes. */
 export interface RingTask {
   readonly place: RoundaboutPlace;
@@ -71,6 +73,8 @@ export interface RideOrders {
   readonly list: boolean;
   readonly chosen?: ListChoice | undefined;
   readonly again?: Again | undefined;
+  /** Nobody drives yet, and the scene shows how one does it (film.ts). */
+  readonly film?: FilmOrders | undefined;
 }
 
 /** How a drive ended, and what the teacher saw. */
@@ -97,6 +101,28 @@ export interface RideState {
   /** What the learner has to decide, while the drive waits for a choice from the list. */
   readonly decision?: Decided;
   readonly ending?: Ending;
+  readonly film?: FilmState;
+}
+
+/** What goes on in the scene: the learner's drive (Ride), or the film of an introduction (film.ts). */
+export interface Goes {
+  readonly drive: Drive | RoadDrive;
+  /** Whether it is driven now, and is no moment that shows again. */
+  readonly live: boolean;
+  /** Whether it has come to its end. */
+  readonly over: boolean;
+  /** Whether it has more to work out before there is something new to see. */
+  readonly works: boolean;
+  /** Whether the next picture is another one than this. */
+  readonly moves: boolean;
+  /** Which time of the drive the picture shows, in seconds, or undefined while it is as it is now. */
+  readonly at: number | undefined;
+  /** The ID of the road user with a mark over it. */
+  readonly marked: string | undefined;
+  /** Takes in what the app says now. */
+  follow: (orders: RideOrders) => void;
+  /** Lets time pass, in seconds. */
+  advance: (seconds: number) => void;
 }
 
 /** How long before a remark and after it the drive plays again, in seconds. */
@@ -171,7 +197,7 @@ class OnRoad extends Driving<RoadDrive> {
   }
 }
 
-export class Ride {
+export class Ride implements Goes {
   /** The drive, by the kind of its place. */
   readonly on: InRing | OnRoad;
   private readonly tell: (state: RideState) => void;
@@ -197,7 +223,14 @@ export class Ride {
     return this.on.drive;
   }
 
-  /** Takes in what the app says now. */
+  get live(): boolean {
+    return !this.orders.list && this.drive.ended === undefined;
+  }
+
+  get over(): boolean {
+    return this.drive.ended !== undefined;
+  }
+
   follow(orders: RideOrders): void {
     this.orders = orders;
     const { drive, on } = this;
@@ -217,7 +250,6 @@ export class Ride {
     this.say();
   }
 
-  /** Whether the list has more to work out before there is something new to see. */
   get works(): boolean {
     const { drive, on } = this;
     return (
@@ -225,14 +257,12 @@ export class Ride {
     );
   }
 
-  /** Whether the next picture is another one than this. */
   get moves(): boolean {
     const { shows, drive, orders } = this;
     if (shows !== undefined) return shows.at < this.until(shows.again);
     return !orders.list && this.goes && drive.ended === undefined;
   }
 
-  /** Lets time pass, in seconds. */
   advance(seconds: number): void {
     const { drive, shows } = this;
     if (this.works) this.workOut();

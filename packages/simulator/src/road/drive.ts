@@ -43,10 +43,14 @@ export class RoadDrive {
   /** The time that has passed and is not worked out yet, in seconds. */
   private owed = 0;
 
-  constructor(event: MotorwayEvent, { seed, help }: { seed: number; help: Help }) {
+  /** @param comesFrom In a film the car comes over to another lane from this place on, and not before, in metres along the road. */
+  constructor(
+    event: MotorwayEvent,
+    { seed, help, comesFrom }: { seed: number; help: Help; comesFrom?: number },
+  ) {
     const road = motorway();
     const { lane, s, kmh } = startIn(event);
-    const car = new RoadCar(road, { lane, s, speed: kmh / 3.6 });
+    const car = new RoadCar(road, { lane, s, speed: kmh / 3.6, comesFrom });
     const cast = castOf(road, event, seed);
     const { others, about, shadow } = cast;
     const traffic = new RoadTraffic(road, car, others, shadow);
