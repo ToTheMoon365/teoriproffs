@@ -9,9 +9,9 @@ import {
   introductions,
   isInCrossing,
   learner,
+  placeInFilm,
   poseOf,
   provisionsOfStep,
-  signsInFilm,
   stepsOf,
   turnOf,
   type CrossingIntroduction,
@@ -123,7 +123,7 @@ describe.each(inCrossings)('the film of %s', (introduction) => {
 describe('where the learner waits', () => {
   it('TC-APP-362 stands still at the stop sign, with the nose at its line, before it drives on', () => {
     const { film, drive, times, momentOf, past } = lookInto('stopAtLine');
-    expect(signsInFilm('stopAtLine')).toMatchObject({ south: 'B2', west: 'B4' });
+    expect(placeInFilm('stopAtLine').signs).toMatchObject({ south: 'B2', west: 'B4' });
     const still = times.filter((at) => momentOf(learner, at).speed < 0.05);
     expect(still.length * each).toBeGreaterThan(3);
     for (const at of still) {

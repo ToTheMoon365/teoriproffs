@@ -77,7 +77,15 @@ export const noOrder = {
   words: {
     you: '',
     names: {},
-    first: { rightHand: '', leftTurn: '', giveWay: '', stop: '', roundabout: '' },
+    first: {
+      rightHand: '',
+      leftTurn: '',
+      giveWay: '',
+      stop: '',
+      roundabout: '',
+      walker: '',
+      cyclist: '',
+    },
     youWait: '',
     waits: '',
   },

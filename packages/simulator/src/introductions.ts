@@ -61,6 +61,7 @@ const steps = {
     wait: by('3 kap. 22 §'),
     enter: by('3 kap. 22 §', '3 kap. 43 §'),
     out: by('3 kap. 65 §'),
+    walks: by('3 kap. 61 §'),
   },
   /** Over a crossing without signs, where one comes from the right and one from the left. */
   yieldToRight: {
@@ -97,14 +98,22 @@ const steps = {
     shoulder: by('3 kap. 43 §'),
     place: by('3 kap. 26 §', '3 kap. 65 §'),
     look: by('3 kap. 24 §'),
-    wait: by('3 kap. 24 §'),
+    wait: by('3 kap. 24 §', '3 kap. 61 §'),
     turn: by('3 kap. 24 §', '3 kap. 26 §'),
   },
-  /** To the right, where somebody cycles straight on. */
+  /** To the right, where somebody cycles straight on and others walk over the road into which one turns. */
   turnRight: {
     mirrors: by('3 kap. 43 §'),
     behind: by('3 kap. 26 §', '3 kap. 65 §'),
-    turn: by('3 kap. 24 §', '3 kap. 26 §'),
+    walks: by('3 kap. 24 §', '3 kap. 61 §'),
+    turn: by('3 kap. 26 §', '3 kap. 61 §'),
+  },
+  /** Straight on over a crossing for those who walk, where some come from both sides. */
+  letWalk: {
+    sign: [vagmarkesforordningen('2 kap. 6 §')],
+    slow: by('3 kap. 15 §', '3 kap. 61 §'),
+    walks: by('3 kap. 61 §'),
+    drive: by('2 kap. 1 §', '3 kap. 61 §'),
   },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, readonly CitedProvision[]>>>>;
 
@@ -128,6 +137,7 @@ const inCrossings = [
   'onMainRoad',
   'turnLeft',
   'turnRight',
+  'letWalk',
 ] as const;
 /** Whether an introduction shows how one comes to a crossing. */
 export const isInCrossing = (introduction: Introduction): introduction is CrossingIntroduction =>

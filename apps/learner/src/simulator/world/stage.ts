@@ -52,6 +52,7 @@ import { setSeams } from './solid';
 import { Sound } from './sound';
 import { pictures } from './surfaces';
 import { UpperEdge } from './upper-edge';
+import { Walkers } from './walkers';
 import { Windscreen } from './windscreen';
 
 /**
@@ -151,6 +152,7 @@ interface Parts {
   readonly scene: THREE.Scene;
   readonly daylight: Daylight;
   readonly actors: Actors;
+  readonly walkers: Walkers;
   readonly cockpit: Cockpit;
   readonly labels: Labels;
   readonly lowerEdge: LowerEdge;
@@ -167,6 +169,7 @@ export class Stage {
   private readonly scene: THREE.Scene;
   private readonly daylight: Daylight;
   private readonly actors: Actors;
+  private readonly walkers: Walkers;
   private readonly cockpit: Cockpit;
   private readonly labels: Labels;
   private readonly lowerEdge: LowerEdge;
@@ -225,6 +228,7 @@ export class Stage {
     this.scene = parts.scene;
     this.daylight = parts.daylight;
     this.actors = parts.actors;
+    this.walkers = parts.walkers;
     this.cockpit = parts.cockpit;
     this.rearMirror = new RearMirror(parts.cockpit);
     this.cockpit.object.add(this.rearMirror.object);
@@ -234,7 +238,7 @@ export class Stage {
     this.pace = parts.pace;
     this.events = parts.events;
     this.translated = parts.translated;
-    this.scene.add(this.actors.object, this.marks, this.melt.object);
+    this.scene.add(this.actors.object, this.walkers.object, this.marks, this.melt.object);
     this.camera.lens.layers.enable(screenLayer);
     this.listen();
   }
@@ -275,6 +279,7 @@ export class Stage {
       scene,
       daylight,
       actors,
+      walkers: new Walkers(models),
       cockpit,
       labels: new Labels(labels),
       lowerEdge: new LowerEdge(labels),
@@ -347,7 +352,7 @@ export class Stage {
       this.events.played(drivePace(this.gaps, this.pace.ratio));
     };
     const parts = { sound: this.sound, tell: this.events.drive, onEnd };
-    const act =
+    const act: Act =
       props.drive === undefined
         ? new OrderAct(props, onEnd)
         : isLongRoad(place)
@@ -359,6 +364,7 @@ export class Stage {
     this.marks.clear();
     this.marks.add(act.marks);
     this.actors.cast(act.cast);
+    this.walkers.cast(act.walkers ?? []);
     this.byId.clear();
     for (const actor of this.actors.list) this.byId.set(actor.mover.id, actor);
     this.turn = 0;
@@ -550,6 +556,7 @@ export class Stage {
     const drives = this.play(act, seconds);
     const { clock } = this;
     const beams = this.actors.show(act, { seconds, clock, dark: daylight.dark });
+    this.walkers.show(act.walked ?? []);
 
     const softly = props.still ? 1 : 1 - Math.exp(-7 * seconds);
     camera.covered += (this.coveredIn(props) - camera.covered) * softly;

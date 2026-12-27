@@ -32,6 +32,14 @@ interface Situation {
 const busFits = (place: Situation['place'], user: RoadUser): boolean =>
   isRoundabout(place) ? turnOf(user) !== 'right' : turnOf(user) === 'straight';
 
+/** Whether a long vehicle that waits at its line would stand where one walks or cycles over the road. */
+export const standsWhereOneWalks = (place: Situation['place'], { from }: RoadUser): boolean =>
+  !isRoundabout(place) && [...(place.walks ?? []), ...(place.cycles ?? [])].includes(from);
+
+const fits = (kind: Vehicle, place: Situation['place'], user: RoadUser): boolean =>
+  kind === 'taxi' ||
+  (!standsWhereOneWalks(place, user) && (kind === 'truck' || busFits(place, user)));
+
 /** Every way to give some road users a vehicle each, all of them different. */
 function castings(
   place: Situation['place'],
@@ -41,7 +49,7 @@ function castings(
   const [user, ...others] = users;
   if (user === undefined) return [[]];
   return left
-    .filter((kind) => kind !== 'bus' || busFits(place, user))
+    .filter((kind) => fits(kind, place, user))
     .flatMap((kind) =>
       castings(
         place,

@@ -5,13 +5,15 @@
 export const roads = ['south', 'east', 'north', 'west'] as const;
 export type Road = (typeof roads)[number];
 
-/** Who can meet in a crossing. */
-export const roadUserKinds = ['car', 'taxi', 'bus', 'truck', 'bike'] as const;
+/** Who can meet in a crossing. A walker only goes over a road, where one walks over it. */
+export const roadUserKinds = ['car', 'taxi', 'bus', 'truck', 'bike', 'walker'] as const;
 export type RoadUserKind = (typeof roadUserKinds)[number];
 
 /** The signs that decide who drives first, by their codes in Vägmärkesförordningen. */
 export const prioritySigns = ['B1', 'B2', 'B4'] as const;
 export type PrioritySign = (typeof prioritySigns)[number];
+/** The sign that somebody has who takes part in a situation: the one before a driver, or that of the crossing over which one walks. */
+export type OwnSign = PrioritySign | 'B3';
 
 export const lights = ['day', 'dusk', 'night'] as const;
 export type Light = (typeof lights)[number];
@@ -37,7 +39,10 @@ export type Weather = (typeof weathers)[number];
 export const learner = 'you';
 export const learnersRoad: Road = 'south';
 
-/** Someone who comes to the place on one road and leaves it by another. */
+/**
+ * Someone who comes to the place on one road and leaves it by another. Who goes `over` a road walks or
+ * cycles from its side at the one to its side at the other, where the place has a crossing for that.
+ */
 export interface RoadUser {
   readonly id: string;
   readonly kind: RoadUserKind;
@@ -45,6 +50,7 @@ export interface RoadUser {
   readonly to: Road;
   /** Whether it drives in the ring of a roundabout already, and does not wait at its line. */
   readonly inRing?: boolean | undefined;
+  readonly over?: Road | undefined;
 }
 
 /** The sign at the crossing on each road that has one. */
@@ -56,6 +62,9 @@ export interface Place {
   readonly signs: Signs;
   /** How many quarters the houses and gardens round it are turned, so that the same crossing looks like another one. */
   readonly turned: number;
+  /** The roads that have a crossing for those who walk, and those that have one for those who cycle beside it. */
+  readonly walks?: readonly Road[] | undefined;
+  readonly cycles?: readonly Road[] | undefined;
 }
 
 /** A roundabout with one lane where four roads meet. */

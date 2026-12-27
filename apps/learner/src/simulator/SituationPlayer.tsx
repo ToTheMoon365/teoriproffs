@@ -8,7 +8,7 @@
 import type { Provision, SourceReference } from '@teoriproffs/content-schema';
 import {
   isInCrossing,
-  signsInFilm,
+  placeInFilm,
   type AnyPlace,
   type Introduction,
   type Scene,
@@ -58,7 +58,7 @@ import {
 } from './choices';
 import { controlsHeight } from './DriveControls';
 import { pillHeight } from './DrivePill';
-import { partAtStart, partInFilm, underControls } from './fromAbove';
+import { partAtStart, partInFilm, partOfOrder, underControls } from './fromAbove';
 import { introductionOf } from './introduction';
 import { LightAndWeather } from './LightAndWeather';
 import { PlaceLines } from './PlaceLines';
@@ -96,7 +96,7 @@ function sceneOf(situation: MetSituation, introduction: Introduction | undefined
   return {
     place:
       introduction !== undefined && isInCrossing(introduction)
-        ? { signs: signsInFilm(introduction), turned: 'turned' in place ? place.turned : 0 }
+        ? { ...placeInFilm(introduction), turned: 'turned' in place ? place.turned : 0 }
         : place,
     light: 'day',
     weather: 'dry',
@@ -423,7 +423,9 @@ export function SituationPlayer({
         place={situation.place}
         part={
           introduction === undefined
-            ? toDrive && partAtStart(taskOf(toDrive))
+            ? toDrive === undefined
+              ? partOfOrder(situation)
+              : partAtStart(taskOf(toDrive))
             : partInFilm(introduction, toDrive && taskOf(toDrive))
         }
         size={filled}

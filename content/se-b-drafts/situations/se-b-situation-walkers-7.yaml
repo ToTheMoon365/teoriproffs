@@ -1,0 +1,30 @@
+kind: situation
+id: se-b-situation-walkers-7
+package: se-b
+version: 1
+state: draft
+exercise: walkers
+number: 7
+knowledgePoint: unguarded-pedestrian-crossings
+task: order
+summary:
+  sv: 'Väjningsplikt, och en gående ska över.'
+place:
+  signs: { south: B1, east: B4, north: B1, west: B4 }
+  turned: 0
+  walks: [north, south]
+roadUsers:
+  - { id: you, kind: car, from: south, to: north }
+  - { id: taxi, kind: taxi, from: west, to: north }
+  - { id: walker, kind: walker, from: west, to: east, over: north }
+order: [walker, taxi, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 21 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 61 §
+origin:
+  work: original
+  ai: true

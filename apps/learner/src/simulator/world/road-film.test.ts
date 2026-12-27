@@ -42,7 +42,15 @@ const picture = 1 / 60;
 const words = {
   you: '',
   names: {},
-  first: { rightHand: '', leftTurn: '', giveWay: '', stop: '', roundabout: '' },
+  first: {
+    rightHand: '',
+    leftTurn: '',
+    giveWay: '',
+    stop: '',
+    roundabout: '',
+    walker: '',
+    cyclist: '',
+  },
   youWait: '',
   waits: '',
 };
@@ -363,7 +371,13 @@ describe('the looks before an arrow (D-225)', () => {
       }
       last = signal;
     }
-    const without: readonly Introduction[] = ['letIn', 'yieldToRight', 'giveWay', 'stopAtLine'];
+    const without: readonly Introduction[] = [
+      'letIn',
+      'yieldToRight',
+      'giveWay',
+      'stopAtLine',
+      'letWalk',
+    ];
     if (one === 'onMainRoad' || without.includes(one)) expect(arrows).toBe(0);
     else expect(arrows).toBe(one === 'passSlower' ? 2 : 1);
   });
@@ -436,6 +450,7 @@ describe('the other films in the scene', () => {
     expect(namesIn('onMainRoad', 'ready')).toEqual(['Väntar på dig', 'Väntar på dig']);
     expect(namesIn('turnLeft', 'look')).toEqual(['Kör först', 'Kör först', 'Kör först']);
     expect(namesIn('turnRight', 'behind')).toEqual(['Cyklisten']);
+    expect(namesIn('letWalk', 'sign')).toEqual(['Övergångsställe']);
     expect(namesIn('turnRight', 'mirrors', 2.9)).toEqual(['Backspegeln']);
   });
 
@@ -462,6 +477,10 @@ describe('the other films in the scene', () => {
       expect(ways.at(-1)).toBe(0);
       expect(most).toBeLessThan(1);
     }
+    // After those who come from the right until they have gone past, and then after who comes from the left.
+    const { ways, most } = looksIn('letWalk', 'walks');
+    expect(ways.filter((way) => way !== 0)).toEqual([-1, 1, -1]);
+    expect(most).toBeLessThan(1);
   });
 
   it.each(introductions.filter(isInCrossing))(
@@ -480,20 +499,20 @@ describe('the other films in the scene', () => {
           const now = act.now[0];
           if (own === undefined || now === undefined) throw new Error('The way is not there.');
           const [, from, metres] = own;
-          // At the line itself nothing is left of it.
-          const past = metres < 0.02 ? 0 : from + metres - you.line;
+          // At the line itself nothing is left of it. Who lets others walk over the road stands farther on.
+          const past = metres < 0.02 ? 0 : from + metres - drive.waitsAt;
           seen.push({ at: now.at + you.size.front, past, speed: now.speed });
           lay.mockClear();
         },
       );
       lay.mockRestore();
-      const before = seen.filter(({ at }) => at < you.line);
+      const before = seen.filter(({ at }) => at < drive.waitsAt);
       const stands = before.findIndex(({ speed }) => speed < 0.05);
       // Whoever waits has a way to the line, and whoever does not has one through the crossing.
       expect(stands > 0).toBe(goes > 0);
       const comes = goes > 0 ? before.slice(0, stands) : before;
       expect(comes.some(({ past }) => past > 0.02)).toBe(goes === 0);
-      expect(seen.at(-1)?.at).toBeGreaterThan(you.line);
+      expect(seen.at(-1)?.at).toBeGreaterThan(drive.waitsAt);
       expect(seen.at(-1)?.past).toBeGreaterThan(10);
     },
   );

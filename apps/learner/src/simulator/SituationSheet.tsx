@@ -82,10 +82,10 @@ export function SituationSheet({
   if (said === 'ask') {
     return (
       <>
-        <Head title={t('simulator.question')} place={place} />
+        <Head title={words.asks().question} place={place} />
         <View style={{ marginTop: 5 * fit }}>
           <AppText style={styles.text}>{words.clue()}</AppText>
-          <AppText style={styles.text}>{t('simulator.instruction')}</AppText>
+          <AppText style={styles.text}>{words.asks().instruction}</AppText>
         </View>
         {list ? (
           <RoadUserList task={task} words={words} order={answer.order} onPick={onPick} />

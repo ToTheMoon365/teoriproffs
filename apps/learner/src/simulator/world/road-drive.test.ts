@@ -13,7 +13,15 @@ import type { DriveOrders, StageProps } from './stage';
 const words = {
   you: '',
   names: {},
-  first: { rightHand: '', leftTurn: '', giveWay: '', stop: '', roundabout: '' },
+  first: {
+    rightHand: '',
+    leftTurn: '',
+    giveWay: '',
+    stop: '',
+    roundabout: '',
+    walker: '',
+    cyclist: '',
+  },
   youWait: '',
   waits: '',
   blind: 'Döda vinkeln',

@@ -2,12 +2,12 @@
 
 The simulator is organised by place, and inside a place by exercise (D-218). A place is a kind of place in traffic, such as crossings. An exercise is one thing to practise there, such as a left turn. A situation is one scene of an exercise. The PO asked on 2026-12-26 for every kind of crossing and roundabout, with as many situations as possible, seen with the eyes of a senior traffic teacher.
 
-This list has 18 exercises for crossings, 17 for roundabouts, 11 for the motorway and 14 for the country road, with 246 situations. The first 74 are written as content in `content/se-b-drafts`, with the same numbers as here: the 41 orders in the crossings of step 1, the 10 situations of the roundabouts with one lane, 13 drives on the motorway and 10 on the country road. The [rules of the simulator](simulator-rules.md) are the same traffic seen by rule. The lists of the other places, driving in town, overtaking, and to park and turn round, wait in WP-173 (#358) until their turn.
+This list has 19 exercises for crossings, 17 for roundabouts, 11 for the motorway and 14 for the country road, with 254 situations. The first 82 are written as content in `content/se-b-drafts`, with the same numbers as here: the 49 orders in the crossings of step 1, the 10 situations of the roundabouts with one lane, 13 drives on the motorway and 10 on the country road. The [rules of the simulator](simulator-rules.md) are the same traffic seen by rule. The lists of the other places, driving in town, overtaking, and to park and turn round, wait in WP-173 (#358) until their turn.
 
 ## How it works
 
 - **The exercises come in the order in which one learns them.** The app shows them in the order of this list.
-- **Before the first situation the learner sees how one does it** (D-222): an introduction of three to five steps in the same scene. Every exercise of the motorway has one (WP-191, #380, and WP-192, #381), and so have the drives in a roundabout. The crossings and the country road get theirs in the same form.
+- **Before the first situation the learner sees how one does it** (D-222): an introduction of three to five steps in the same scene. Every exercise of the motorway and of the crossings has one (WP-191, #380, and WP-192, #381), and so have the drives in a roundabout. The country road gets its own in the same form.
 - **A real place comes last**, because everything before it meets there.
 - **No exercise is about the light or the weather.** The learner chooses them, and the choice stays until the learner changes it. The same crossing in snow is the same situation. Only "Hinner du stanna?" has them as facts, because the way to a stop depends on them.
 - **Each situation has something to learn.** The engine can put together more than 1,200 scenes of an ordinary crossing where the learner meets somebody. This list takes those that a teacher would choose, and the others give a missed situation new clothes when it comes back (SYS-187).
@@ -51,6 +51,7 @@ Every crossing asks the same things: what kind it is, where one is going, who dr
 | Main road | Huvudled | 11 | 3 kap. 21 § and 18 § | Nothing for 1 to 6. The plate that shows how the main road turns (T15) for 7 to 9, and the sign that ends it (B5) for 10 | 1 |
 | Left turn | Vänstersväng | 14 | 3 kap. 18 §, 24 §, 25 § and 26 § | Nothing for 1 to 8. A one-way street for 12 | 1 |
 | Right turn | Högersväng | 10 | 3 kap. 18 §, 24 §, 26 § and 61 § | Nothing for 1 to 5. Cycle tracks for 7 and 8 | 1 |
+| Those who walk and cycle | Gående och cyklister | 8 | 3 kap. 61 §, 24 § and 26 § | Nothing: the engine has people who walk, the stripes and the cycle passage | 1 |
 | T-crossing | T-korsning | 8 | 3 kap. 18 § and 21 § | A crossing with three roads, and an exit for 8 | 2 |
 | Skewed crossing | Sned korsning | 3 | 3 kap. 18 § | Roads that meet at any angle, and five of them | 6 |
 | Traffic signals | Trafiksignaler | 12 | 2 kap. 2 §, 3 kap. 19 § and 60 §, and VMF 3 kap. 5 § and 6 § | Signals with their phases, and people on foot | 4 |
@@ -63,7 +64,7 @@ Every crossing asks the same things: what kind it is, where one is going, who dr
 | Emergency vehicle | Utryckning | 4 | 2 kap. 5 § | An ambulance with its lights and its sound | 7 |
 | Officer and guard | Polis och vakt | 3 | 2 kap. 2 § and 3 § | An officer who gives signs | 7 |
 | A real crossing | En riktig korsning | 1 | All of the above | A crossing from the open road data, which the PO chooses | 8 |
-| All | | 126 | | | |
+| All | | 134 | | | |
 
 ### No signs: "Utan skyltar"
 
@@ -163,6 +164,21 @@ Every crossing asks the same things: what kind it is, where one is going, who dr
 | 8 | The same place has the sign of a cycle crossing | You yield to the cyclist (3 kap. 61 a §) | Drive |
 | 9 | A lorry in front of you swings out to the left before it turns right | You stay behind it, and not on its right side | Drive |
 | 10 | The corner is tight | You turn slowly and close to the right, and do not come over on the wrong side | Drive |
+
+### Those who walk and cycle: "Gående och cyklister"
+
+Whoever drives over a pedestrian crossing without signals yields to who is on it or about to walk out. Whoever has turned lets those who cycle on a cycle passage pass (3 kap. 61 §).
+
+| # | Situation | What is right | Question |
+|---|---|---|---|
+| 1 | You turn right, and somebody walks over that road | They walk first, and you wait after the turn | Order |
+| 2 | You drive straight on, and somebody walks over on the other side of the crossing | They walk first. You do not drive into the crossing before there is room behind it (3 kap. 62 §) | Order |
+| 3 | You turn right, and somebody cycles over that road on a cycle passage | They cycle first, because you turn | Order |
+| 4 | You turn left. A lorry comes towards you, and somebody walks over that road | The lorry and the one who walks are not in the way of each other, and you come last | Order |
+| 5 | You turn right. A cyclist from the left takes the same road, and somebody walks over it | They walk first, then you, and then the cyclist | Order |
+| 6 | You drive straight on. A taxi from the right turns into the road behind you, where somebody walks over | They walk first, then the taxi, and then you | Order |
+| 7 | You have the give-way sign. A taxi on the main road turns into the road ahead of you, where somebody walks over | They walk first, then the taxi, and then you | Order |
+| 8 | You turn right. Somebody cycles over that road from the other side, and somebody walks over it from yours | Both go before you | Order |
 
 ### T-crossing: "T-korsning"
 

@@ -123,6 +123,78 @@ describe('TC-APP-291 what the page says of a right order', () => {
   });
 });
 
+describe('TC-APP-386 what it says of those who walk and cycle over a road', () => {
+  const { t } = createI18n('sv');
+  const goes = (kind: 'walker' | 'bike', over: Road, from: Road, to: Road): RoadUser => ({
+    id: kind,
+    kind,
+    over,
+    from,
+    to,
+  });
+  const inTown = (roadUsers: readonly RoadUser[]): RightOfWay =>
+    new RightOfWay({ place: { signs: {}, turned: 0, walks: roads, cycles: roads }, roadUsers });
+  const walks = inTown([comes('car', 'south', 'east'), goes('walker', 'east', 'south', 'north')]);
+  const cycles = inTown([comes('car', 'south', 'east'), goes('bike', 'east', 'south', 'north')]);
+
+  it('asks who is first where somebody walks, and who drives first otherwise', () => {
+    const [on, off] = [walks, cycles].map((task) => new SituationWords(t, task).asks());
+    expect(on).toEqual({
+      question: 'Vem är först?',
+      instruction: 'Tryck i den ordning de får gå och köra.',
+    });
+    expect(off?.question).toBe('Vem kör först?');
+    expect(new SituationWords(t, walks).clue()).toBe(
+      'Du ska till höger, och någon ska över vägen.',
+    );
+  });
+
+  it('says what the learner has to do for them, and why they are first', () => {
+    expect(mistake(walks)).toBe('Fotgängaren ska över. Du har väjningsplikt.');
+    expect(mistake(cycles)).toBe('Cyklisten ska över cykelpassagen. Du svänger och väntar.');
+    const said = (task: RightOfWay): string[] =>
+      (task.order ?? []).map((id) => new SituationWords(t, task).reason(id, task.order ?? []));
+    expect(said(walks)).toEqual([
+      'Fotgängaren är på övergångsstället.',
+      'Du väjer för fotgängaren på övergångsstället.',
+    ]);
+    expect(said(cycles)).toEqual([
+      'Cyklisten är på cykelpassagen.',
+      'Du släpper fram cyklisten på cykelpassagen.',
+    ]);
+    expect(sourcesOf(walks.duties.map(({ by }) => by)).map(({ section }) => section)).toEqual([
+      '3 kap. 61 §',
+    ]);
+  });
+
+  it('says so of another driver too, and that two are not in the way of each other', () => {
+    const taxi = inTown([
+      comes('car', 'south', 'west'),
+      comes('taxi', 'north', 'south'),
+      goes('walker', 'west', 'south', 'north'),
+    ]);
+    expect(new SituationWords(t, taxi).atOnce()).toBe(
+      'Taxin och fotgängaren hindrar inte varandra.',
+    );
+    const waits = inTown([
+      comes('car', 'south', 'north'),
+      comes('taxi', 'east', 'south'),
+      goes('walker', 'south', 'west', 'east'),
+    ]);
+    const words = new SituationWords(t, waits);
+    const duty = waits.duties.find(({ by }) => by === 'walker');
+    expect(duty && words.mistake(duty)).toBe('Fotgängaren ska över. Taxin har väjningsplikt.');
+    expect(words.reason('taxi', waits.order ?? [])).toBe(
+      'Taxin väjer för fotgängaren på övergångsstället.',
+    );
+    expect(waits.waiting.map(({ user }) => words.way(user))).toEqual([
+      'Kör rakt fram',
+      'Från höger, svänger till vänster',
+      'Går över vägen bakom dig',
+    ]);
+  });
+});
+
 describe('SWR-APP-059 every sentence of the situations in every language', () => {
   const patterns: readonly Signs[] = [
     {},

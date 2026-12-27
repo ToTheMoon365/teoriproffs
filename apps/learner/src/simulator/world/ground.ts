@@ -143,13 +143,19 @@ export interface GroundReads {
   /** How its two colours of grass are declared, when they are not the same everywhere. */
   readonly grass?: string;
 }
+/**
+ * From here on the dashes in the middle of a road go on as the last of them does, in metres from the middle
+ * of the place: one every four metres. The map of the paint does not reach that far.
+ */
+const dashes = { from: 48, each: 4 };
 /** The ground of a place in a town, which reads its maps. */
 const fromMaps = ({ field, paint }: GroundMaps): GroundReads => ({
   name: '',
   uniforms: { groundTex: field, paintTex: paint },
   fragment: `uniform sampler2D groundTex, paintTex;
 vec4 gmap(vec2 p) { return vec4(texture2D(groundTex, p / ${SPAN.toFixed(1)} + 0.5).rgb, 0.0); }
-float painted(vec2 p) { float pd = (texture2D(paintTex, p / ${SPAN.toFixed(1)} + 0.5).r * 255.0 - 128.0) / 127.0 * 0.25, aa = max(fwidth(pd), 0.002); return 1.0 - smoothstep(-aa, aa, pd); }
+vec2 near(vec2 p) { vec2 a = abs(p); return sign(p) * mix(a, ${dashes.from.toFixed(1)} + mod(a - ${dashes.from.toFixed(1)}, ${dashes.each.toFixed(1)}), step(${(dashes.from + dashes.each).toFixed(1)}, a)); }
+float painted(vec2 p) { float pd = (texture2D(paintTex, near(p) / ${SPAN.toFixed(1)} + 0.5).r * 255.0 - 128.0) / 127.0 * 0.25, aa = max(fwidth(pd), 0.002); return 1.0 - smoothstep(-aa, aa, pd); }
 float pooled(float soft, float worn) { return soft + 0.05 * worn; }
 float ploughed() { return 0.0; }`,
 });

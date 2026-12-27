@@ -20,6 +20,7 @@ export const sizes: Readonly<Record<RoadUserKind, Size>> = {
   bus: { front: 5.95, rear: 5.95, half: 1.3, axles: [3.15, -2.75] },
   truck: { front: 4.32, rear: 4.32, half: 1.3, axles: [2.95, -2.35] },
   bike: { front: 0.95, rear: 0.95, half: 0.36, axles: [0.54, -0.54] },
+  walker: { front: 0.25, rear: 0.25, half: 0.28, axles: [0.1, -0.1] },
 };
 
 /** How fast one gets away, how hard it brakes and what it takes in a bend, all in m/s². */
@@ -36,6 +37,7 @@ const tempers: Readonly<Record<RoadUserKind, Temper>> = {
   bus: { pull: 1, brake: 1.7, bend: 1.7 },
   truck: { pull: 0.9, brake: 1.7, bend: 1.7 },
   bike: { pull: 0.9, brake: 1.8, bend: 2.2 },
+  walker: { pull: 1.6, brake: 2, bend: 2 },
 };
 export const temperOf = ({ kind, temper }: Pick<Mover, 'kind' | 'temper'>): Temper =>
   temper ?? tempers[kind];
@@ -181,13 +183,18 @@ export interface Meeting {
 
 /**
  * The first stretch of someone's way that the way of another crosses or joins,
- * in the 18 metres ahead of where it is, or of a line on its way.
+ * in so many metres `ahead` of where it is, or of a line on its way.
  */
-export function meetingOf(one: Mover, other: Mover, line = one.at): Meeting | undefined {
+export function meetingOf(
+  one: Mover,
+  other: Mover,
+  line = one.at,
+  ahead = 18,
+): Meeting | undefined {
   const room = one.size.half + other.size.half + 0.25;
   let from: number | undefined;
   let [to, otherFrom, otherTo] = [0, Infinity, -Infinity];
-  for (let at = line; at < one.way.length && (from !== undefined || at < line + 18); at += 0.5) {
+  for (let at = line; at < one.way.length && (from !== undefined || at < line + ahead); at += 0.5) {
     const { x, y } = one.way.at(at);
     const { at: there, off } = other.way.near(x, y);
     if (off < room && there > 0.3 && there < other.way.length - 0.3) {

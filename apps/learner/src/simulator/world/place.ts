@@ -108,14 +108,16 @@ const shadowsFrom = 34;
 /** How wide each sign is, in metres. */
 const widths: Readonly<Record<PrioritySign, number>> = { B1: 0.9, B2: 0.9, B4: 0.75 };
 
-/** The sign of each road that has one, on its pole towards who comes. */
-const postsOf = ({ signs, post }: Crossing): Post<PrioritySign>[] =>
-  roads.flatMap((road) => {
+/** The sign of each road that has one, on its pole towards who comes, and those where one walks over the roads. */
+const postsOf = ({ signs, post, walkPosts }: Crossing): Post<PrioritySign | 'B3'>[] => [
+  ...roads.flatMap((road) => {
     const code = signs[road];
     return code === undefined
       ? []
       : [{ signs: [{ code, wide: widths[code] }], low: 2.1, ...post(road) }];
-  });
+  }),
+  ...walkPosts,
+];
 
 export class CrossingPlace {
   readonly object = new THREE.Group();

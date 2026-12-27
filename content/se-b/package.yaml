@@ -204,6 +204,9 @@ simulatorPlaces:
       - id: right-turn
         name:
           sv: Högersväng
+      - id: walkers
+        name:
+          sv: Gående och cyklister
   - id: roundabouts
     name:
       sv: Rondeller

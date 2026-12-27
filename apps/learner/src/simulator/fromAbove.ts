@@ -30,6 +30,7 @@ import {
   type Point,
   type RoadIntroduction,
   type SideRoad,
+  type RoadUser,
   type Track,
 } from '@teoriproffs/simulator';
 
@@ -73,6 +74,34 @@ export const wholeOf = (place: AnyPlace): Part =>
   isLongRoad(place)
     ? partOnRoad(roadAt(place), 1000, 0)
     : { middle: [0, 0], reach: isRoundabout(place) ? reaches.roundabout : reaches.crossing };
+
+/**
+ * How far its middle goes towards a road that somebody walks or cycles over, in metres. To the right of it
+ * are the buttons. When nobody but the learner drives, it shows less, and one sees them better.
+ */
+const towards = { east: 7.5, west: 5, closer: 14.2 };
+
+/**
+ * What it shows while the learner says who is first: the whole of the place, so that those who go over
+ * a road at the side of it stand in the picture on a phone too (SWR-APP-485).
+ */
+export function partOfOrder({
+  place,
+  roadUsers = [],
+}: {
+  readonly place: AnyPlace;
+  readonly roadUsers?: readonly Pick<RoadUser, 'over' | 'from'>[];
+}): Part {
+  const [east, west] = (['east', 'west'] as const).map((road) =>
+    roadUsers.some(({ over }) => over === road) ? towards[road] : 0,
+  ) as [number, number];
+  const { reach } = wholeOf(place);
+  const alone = roadUsers.every(({ from, over }) => over !== undefined || from === learnersRoad);
+  return {
+    middle: [east - west, 0],
+    reach: alone && east + west > 0 ? towards.closer : reach,
+  };
+}
 
 /** How much of the picture the pedal and the arrows cover from below, while the learner drives. */
 export const underControls = 0.13;
@@ -166,18 +195,26 @@ const wide: Readonly<Record<RoadIntroduction, { readonly reach: number; readonly
     changeLanes: { reach: 1.75, back: 46 },
     letIn: { reach: 1.6, back: 4 },
   };
-/** In a roundabout and in a crossing it reaches so much farther, and has its middle so far towards the learner's road, in metres. */
+/**
+ * In a roundabout and in a crossing it reaches so much farther, and has its middle so far towards the
+ * learner's road, in metres. All through a film it can be so far towards the road to the left.
+ */
 const wideRing = { reach: 1.4, near: 10 };
 const wideCrossing: Readonly<
-  Record<CrossingIntroduction, { readonly reach: number; readonly near: number }>
+  Record<
+    CrossingIntroduction,
+    { readonly reach: number; readonly near: number; readonly left?: number }
+  >
 > = {
   yieldToRight: { reach: 1.65, near: 26 },
   giveWay: { reach: 1.65, near: 26 },
   stopAtLine: { reach: 1.65, near: 26 },
   // The learner's car comes from farther away, so that there is time to look round before the crossing.
   onMainRoad: { reach: 2.3, near: 50 },
-  turnLeft: { reach: 2.3, near: 50 },
+  // One sees who walks over the road into which the car turns.
+  turnLeft: { reach: 2.3, near: 50, left: 4.5 },
   turnRight: { reach: 2.3, near: 50 },
+  letWalk: { reach: 2.3, near: 50 },
 };
 
 /**
@@ -206,8 +243,8 @@ export function partOfRingFilm(way: Track, at: number, speed: number, share: num
 
 /** The same in a crossing, which one sees the whole of then. */
 export function partOfCrossingFilm(shows: CrossingIntroduction, share: number): Part {
-  const { reach, near } = wideCrossing[shows];
-  return { middle: [0, -near * share], reach: reaches.crossing * mix(1, reach, share) };
+  const { reach, near, left = 0 } = wideCrossing[shows];
+  return { middle: [-left, -near * share], reach: reaches.crossing * mix(1, reach, share) };
 }
 
 /**

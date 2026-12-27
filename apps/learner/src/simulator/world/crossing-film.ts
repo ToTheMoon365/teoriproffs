@@ -30,6 +30,8 @@ const first = { most: 30, past: 7 };
 const comes = 0.8;
 /** From how far to a side the eyes follow somebody, and how far the head turns after them at most, in radians. */
 const follows = { from: 0.2, until: 1.3, most: 0.86 };
+/** How far to the side of the middle of the car somebody who walks has gone past it, in metres. */
+const gonePast = 1.9;
 
 export class CrossingFilmAct extends DriveAct<CrossingDrive> {
   private readonly bands: readonly Band[];
@@ -38,7 +40,7 @@ export class CrossingFilmAct extends DriveAct<CrossingDrive> {
   constructor(props: StageProps, orders: DriveOrders, parts: DriveParts) {
     super(props, orders, parts);
     this.bands = this.drive.first.map(() => new Band(...firstLook));
-    this.line = waitingLine(this.drive.movers[0]!);
+    this.line = waitingLine({ way: this.drive.movers[0]!.way, line: this.drive.waitsAt });
     this.marks.add(this.line.object, ...this.bands.map(({ object }) => object));
     this.light();
   }
@@ -72,7 +74,7 @@ export class CrossingFilmAct extends DriveAct<CrossingDrive> {
     const metres = seen.least + speed * seen.more;
     const { goes } = this.made;
     if (!this.waits) return { from, metres };
-    const toLine = clamp(this.drive.movers[0]!.line - from, 0.01, metres);
+    const toLine = clamp(this.drive.waitsAt - from, 0.01, metres);
     return { from, metres: mix(toLine, metres, smooth(goes - comes / 2, goes + comes, this.at)) };
   }
 
@@ -102,11 +104,12 @@ export class CrossingFilmAct extends DriveAct<CrossingDrive> {
     });
   }
 
-  /** Where somebody comes from the side, the eyes follow the nearest one there. */
+  /** Where somebody comes from the side, the eyes follow the nearest one there, and so they do those who walk over the road. */
   override glance(): number {
     const turns = super.glance();
     const { shots, drive, now } = this;
     const eyes = shots!.eyes;
+    if (eyes === 'walks') return this.afterWalkers();
     if (eyes !== 'toLeft' && eyes !== 'toRight') return turns;
     const [you, ...others] = drive.movers.map((mover, index) =>
       poseOf(mover, now[index]!.at, now[index]),
@@ -124,6 +127,21 @@ export class CrossingFilmAct extends DriveAct<CrossingDrive> {
     return clamp(seenThere[0]?.turns ?? turns, -follows.most, follows.most);
   }
 
+  /** How far the head turns after the first of those who walk over the road and have not gone past the car yet, in radians. */
+  private afterWalkers(): number {
+    const { drive, now, walkers, walked } = this;
+    const { x, y, angle } = poseOf(drive.movers[0]!, now[0]!.at, now[0]);
+    const all = walked
+      .filter((_, index) => walkers[index]!.over !== undefined)
+      .map((one) => {
+        const to = Math.atan2(one.y - y, one.x - x) - angle;
+        const aside = Math.hypot(one.x - x, one.y - y) * Math.sin(to);
+        return { to, past: aside * Math.sign(Math.sin(one.angle - angle)) > gonePast };
+      });
+    const to = (all.find(({ past }) => !past) ?? all.at(-1))?.to ?? 0;
+    return clamp(Math.atan2(Math.sin(to), Math.cos(to)), -follows.most, follows.most);
+  }
+
   protected override names(): readonly Label[] {
     const { drive, now } = this;
     const shots = this.shots!;
@@ -131,13 +149,14 @@ export class CrossingFilmAct extends DriveAct<CrossingDrive> {
     const { marks } = shots.film;
     const strength = shots.strength(this.props.still);
     const say = (of: Label['of'], text: string): Label => ({ of, look: 'say', text, strength });
-    const { signs } = drive;
-    const sign = signs[learnersRoad];
     switch (names) {
-      case 'sign':
-        return sign === undefined
-          ? []
-          : [{ ...say(crossingOf({ signs, turned: 0 }).post(learnersRoad).at, marks[sign]), sign }];
+      case 'sign': {
+        // Where nothing says who drives first it is the sign of the crossing for those who walk.
+        const { signs, post, walkPosts } = crossingOf(drive.place);
+        const sign = signs[learnersRoad] ?? 'B3';
+        const at = sign === 'B3' ? walkPosts[0]!.at : post(learnersRoad).at;
+        return [{ ...say(at, marks[sign]), sign }];
+      }
       case 'cyclist':
         return drive.movers
           .filter(({ kind }) => kind === 'bike')
@@ -154,6 +173,8 @@ export class CrossingFilmAct extends DriveAct<CrossingDrive> {
         return drive.duties
           .filter(({ to }) => to === learner)
           .map(({ who }) => say(who, marks.waits));
+      case 'walks':
+        return this.whoWalks();
       default:
         return [];
     }

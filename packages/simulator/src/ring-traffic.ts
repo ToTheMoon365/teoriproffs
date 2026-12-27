@@ -3,7 +3,7 @@
 // car wherever it stands.
 import type { Comer } from './comers.ts';
 import { mix, type Point } from './geometry.ts';
-import { slowlyIn, turnsOutAt, type Roundabout } from './roundabout.ts';
+import { crossesOn, slowlyIn, turnsOutAt, type Roundabout } from './roundabout.ts';
 import type { Colour, Road, Turn } from './scene.ts';
 import {
   Traffic,
@@ -15,6 +15,7 @@ import {
   temperOf,
   type Ahead,
 } from './traffic.ts';
+import { stopsForWalkers, type Walker } from './walkers.ts';
 import { inTheWay, meetingsOf, noseOf, tailOf, type Driver } from './yielding.ts';
 
 /** Someone whom the learner meets. */
@@ -52,7 +53,7 @@ function driverOf(ring: Roundabout, { id, kind, colour, from, to, top }: Comer):
 }
 
 /** How much of a road a vehicle needs before the next one, with its own length. */
-const lengths = { car: 4, taxi: 4, bike: 4, truck: 7, bus: 9 } as const;
+const lengths = { car: 4, taxi: 4, bike: 4, walker: 4, truck: 7, bus: 9 } as const;
 
 /**
  * Puts everyone as far back on its way as it takes to come to the learner's
@@ -87,7 +88,7 @@ function castOf(ring: Roundabout, you: Driver, comers: readonly Comer[]): Other[
     }
     last.set(other.from, other);
   }
-  const long = { bus: 24, truck: 24, car: 6, taxi: 6, bike: 6 } as const;
+  const long = { bus: 24, truck: 24, car: 6, taxi: 6, bike: 6, walker: 6 } as const;
   return cast
     .filter(({ comer, other }) => comer.early || other.at < other.route.line - long[other.kind])
     .map(({ other }) => other);
@@ -96,6 +97,8 @@ function castOf(ring: Roundabout, you: Driver, comers: readonly Comer[]): Other[
 export class RingTraffic {
   readonly you: Driver;
   readonly others: readonly Other[];
+  /** Those who walk there. */
+  readonly walkers: readonly Walker[];
   /** How hard each one has to brake now to keep clear of the learner, in m/s². */
   readonly brakesForYou = new Map<Driver, number>();
   private readonly traffic: Traffic<Driver>;
@@ -118,23 +121,44 @@ export class RingTraffic {
       foot,
       behindLine,
       glides,
-    }: { foot: (pull: number) => number; behindLine: () => boolean; glides: () => boolean },
+      walkers = [],
+    }: {
+      foot: (pull: number) => number;
+      behindLine: () => boolean;
+      glides: () => boolean;
+      walkers?: readonly Walker[];
+    },
   ) {
     this.you = you;
+    this.walkers = walkers;
     this.behindLine = behindLine;
     this.others = castOf(ring, you, comers);
     const everyone = [you, ...this.others];
     for (const driver of everyone) driver.meets = meetingsOf(driver, everyone);
     this.traffic = new Traffic<Driver>(everyone, {
       heeds: (driver) => {
-        if (driver === you) return glides() ? this.ownLine() : [];
-        return [...this.lineOf(driver), ...this.learnerOf(driver), ...this.slowOf(driver)];
+        const stops = (): readonly Ahead[] =>
+          stopsForWalkers({ mover: driver, crosses: crossesOn(driver.route) }, walkers);
+        if (driver === you) return glides() ? [...this.ownLine(), ...stops()] : [];
+        return [
+          ...this.lineOf(driver),
+          ...this.learnerOf(driver),
+          ...this.slowOf(driver),
+          ...stops(),
+        ];
       },
       foot: (driver, pull) => (driver === you ? foot(pull) : pull),
     });
   }
 
   step(seconds: number): void {
+    if (this.walkers.length > 0) {
+      const everyone = [this.you, ...this.others].map((mover) => ({
+        mover,
+        crosses: crossesOn(mover.route),
+      }));
+      for (const walker of this.walkers) walker.step(seconds, everyone);
+    }
     this.slow = this.others.filter(comesSlowly);
     this.traffic.step(seconds);
   }

@@ -1488,7 +1488,9 @@
   },
   "simulator": {
     "question": "Vem kör först?",
+    "question_walker": "Vem är först?",
     "instruction": "Tryck i den ordning de får köra.",
+    "instruction_walker": "Tryck i den ordning de får gå och köra.",
     "drive": "Kör",
     "rightOrder": "Rätt ordning",
     "seeRightOrder": "Se rätt ordning",
@@ -1557,6 +1559,7 @@
       "bus": "Bussen",
       "truck": "Lastbilen",
       "bike": "Cyklisten",
+      "walker": "Fotgängaren",
       "tractor": "Traktorn"
     },
     "inside": {
@@ -1564,12 +1567,14 @@
       "bus": "bussen",
       "truck": "lastbilen",
       "bike": "cyklisten",
+      "walker": "fotgängaren",
       "tractor": "traktorn"
     },
     "signs": {
       "B1": "Väjningsplikt",
       "B2": "Stopplikt",
-      "B4": "Huvudled"
+      "B4": "Huvudled",
+      "B3": "Övergångsställe"
     },
     "clues": {
       "B1": {
@@ -1592,7 +1597,12 @@
         "straight": "Inga skyltar, och du ska rakt fram.",
         "right": "Inga skyltar, och du ska till höger."
       },
-      "allStraight": "Inga skyltar, och alla ska rakt fram."
+      "allStraight": "Inga skyltar, och alla ska rakt fram.",
+      "over": {
+        "left": "Du ska till vänster, och någon ska över vägen.",
+        "straight": "Du ska rakt fram, och någon ska över vägen.",
+        "right": "Du ska till höger, och någon ska över vägen."
+      }
     },
     "exits": {
       "first": "första",
@@ -1631,6 +1641,20 @@
         "right": "Från vänster, svänger till höger"
       }
     },
+    "waysOver": {
+      "walker": {
+        "south": "Går över vägen bakom dig",
+        "east": "Går över vägen till höger",
+        "north": "Går över vägen rakt fram",
+        "west": "Går över vägen till vänster"
+      },
+      "bike": {
+        "south": "Cyklar över vägen bakom dig",
+        "east": "Cyklar över vägen till höger",
+        "north": "Cyklar över vägen rakt fram",
+        "west": "Cyklar över vägen till vänster"
+      }
+    },
     "ringWays": {
       "you": {
         "waits": "Vid linjen, ska köra in",
@@ -1659,7 +1683,9 @@
       "mainRoad": "Huvudled",
       "first": "Kör först",
       "youWait": "Här väntar du",
-      "waits": "Väntar här"
+      "waits": "Väntar här",
+      "walker": "Går först",
+      "cyclist": "Cyklar först"
     },
     "mistakes": {
       "mainRoad": {
@@ -1695,6 +1721,14 @@
         "forYou_bike": "Du är i rondellen och kör före {{who}}.",
         "others": "{{to}} är i rondellen och kör före {{who}}.",
         "others_bike": "{{to}} är i rondellen och kör före {{who}}."
+      },
+      "walker": {
+        "you": "Fotgängaren ska över. Du har väjningsplikt.",
+        "other": "Fotgängaren ska över. {{who}} har väjningsplikt."
+      },
+      "cyclist": {
+        "you": "Cyklisten ska över cykelpassagen. Du svänger och väntar.",
+        "other": "Cyklisten ska över cykelpassagen. {{who}} svänger och väntar."
       }
     },
     "reasons": {
@@ -1746,11 +1780,23 @@
         "forYou_bike": "{{who}} väjer för dig i rondellen.",
         "others": "{{who}} väjer för {{to}} i rondellen.",
         "others_bike": "{{who}} väjer för {{to}} i rondellen."
+      },
+      "walksOver": "{{who}} är på övergångsstället.",
+      "cyclesOver": "{{who}} är på cykelpassagen.",
+      "walker": {
+        "you": "Du väjer för {{to}} på övergångsstället.",
+        "others": "{{who}} väjer för {{to}} på övergångsstället."
+      },
+      "cyclist": {
+        "you": "Du släpper fram {{to}} på cykelpassagen.",
+        "others": "{{who}} släpper fram {{to}} på cykelpassagen."
       }
     },
     "atOnce": {
       "you": "Du och {{other}} kan köra samtidigt.",
-      "others": "{{one}} och {{other}} kan köra samtidigt."
+      "you_walker": "Du och {{other}} hindrar inte varandra.",
+      "others": "{{one}} och {{other}} kan köra samtidigt.",
+      "others_walker": "{{one}} och {{other}} hindrar inte varandra."
     },
     "introduction": {
       "open": "Visa hur man gör",
@@ -1772,7 +1818,8 @@
         "mirror": "Backspegeln",
         "side": "Sidospegeln",
         "blind": "Döda vinkeln",
-        "waits": "Väntar på dig"
+        "waits": "Väntar på dig",
+        "walks": "Går över"
       },
       "joinMotorway": {
         "yourTurn": "Håll in Gas. Titta först, och blinka sedan.",
@@ -1907,8 +1954,12 @@
             "text": "Titta i backspegeln och höger spegel."
           },
           "out": {
-            "title": "Blinka och kör ut",
-            "text": "Titta efter gående på övergångsstället."
+            "title": "Blinka höger",
+            "text": "Direkt efter avfarten före din."
+          },
+          "walks": {
+            "title": "Släpp fram gående",
+            "text": "Du har väjningsplikt vid övergångsstället."
           }
         }
       },
@@ -2020,12 +2071,12 @@
             "text": "De kör före dig."
           },
           "wait": {
-            "title": "Vänta på mötande",
-            "text": "Stå kvar tills alla har kört förbi."
+            "title": "Vänta på alla",
+            "text": "Mötande bilar och den som går över."
           },
           "turn": {
             "title": "Sväng när det är fritt",
-            "text": "Titta efter gående också."
+            "text": "Kör till höger om vägens mitt."
           }
         }
       },
@@ -2038,11 +2089,36 @@
           },
           "behind": {
             "title": "Blinka höger",
-            "text": "Stanna bakom cyklisten."
+            "text": "Håll dig bakom cyklisten."
+          },
+          "walks": {
+            "title": "Släpp fram gående",
+            "text": "Du har väjningsplikt vid övergångsstället."
           },
           "turn": {
-            "title": "Sväng lugnt",
-            "text": "Titta efter gående på vägen du kör in på."
+            "title": "Kör när de är över",
+            "text": "Håll till höger på vägen du kör in på."
+          }
+        }
+      },
+      "letWalk": {
+        "yourTurn": "Tryck i den ordning de får gå och köra.",
+        "steps": {
+          "sign": {
+            "title": "Övergångsställe",
+            "text": "Skylten och de vita strecken syns på långt håll."
+          },
+          "slow": {
+            "title": "Sakta in",
+            "text": "Titta åt båda håll. Var beredd att stanna."
+          },
+          "walks": {
+            "title": "Släpp fram gående",
+            "text": "Stanna också för den som just ska gå ut."
+          },
+          "drive": {
+            "title": "Kör när de är över",
+            "text": "Titta åt båda håll en gång till."
           }
         }
       }

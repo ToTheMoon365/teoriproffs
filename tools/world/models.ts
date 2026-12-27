@@ -25,6 +25,7 @@ const rounds: readonly (readonly (readonly [script: string, ...of: string[]])[])
   [
     ['car'],
     ['people'],
+    ['bodies'],
     ['heavy', 'bus'],
     ['heavy', 'truck'],
     ['tractor'],

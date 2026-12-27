@@ -44,6 +44,7 @@ const tops: Readonly<Record<RoadUserKind, number>> = {
   bus: 9,
   truck: 9,
   bike: 5.4,
+  walker: 1.45,
 };
 const isLong = (kind: RoadUserKind): boolean => kind === 'bus' || kind === 'truck';
 /** So long traffic comes, in seconds. No drive takes that long. */

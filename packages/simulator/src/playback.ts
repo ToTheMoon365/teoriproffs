@@ -1,11 +1,10 @@
 // A drive written down from its start to its end, so that the picture can
 // show any moment of it, however many pictures the phone draws.
 import { mix } from './geometry.ts';
-import type { Duty, RightOfWay, Waiting } from './right-of-way.ts';
+import { meetingAt, type Duty, type RightOfWay, type Waiting } from './right-of-way.ts';
 import type { RoadUserKind, Turn } from './scene.ts';
 import {
   Traffic,
-  meetingOf,
   poseOf,
   temperOf,
   touch,
@@ -69,6 +68,7 @@ const pulls: Readonly<Record<RoadUserKind, number>> = {
   bus: 1.9,
   truck: 1.9,
   bike: 1.4,
+  walker: 1.6,
 };
 
 /** When the first one sets off, and how long after it the next one does at least, in seconds, so that one sees who was first. */
@@ -198,7 +198,7 @@ function startsOf({ waiting }: RightOfWay, order: readonly string[]): Starts {
     let at = last === undefined ? setsOff.first : last + setsOff.next;
     const met: string[] = [];
     for (const other of waiting.filter((one) => starts.has(one.id))) {
-      const meeting = meetingOf(mover, other);
+      const meeting = meetingAt(mover, other);
       if (meeting === undefined) continue;
       met.push(other.id);
       const left = whenAt(waiting, starts, other.id, leavesAt(mover, other, meeting));

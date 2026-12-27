@@ -1,0 +1,26 @@
+kind: situation
+id: se-b-situation-walkers-1
+package: se-b
+version: 1
+state: draft
+exercise: walkers
+number: 1
+knowledgePoint: pedestrians-after-turning
+task: order
+summary:
+  sv: 'En gående ska över när du svänger höger.'
+place:
+  signs: {}
+  turned: 0
+  walks: [east]
+roadUsers:
+  - { id: you, kind: car, from: south, to: east }
+  - { id: walker, kind: walker, from: south, to: north, over: east }
+order: [walker, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 61 §
+origin:
+  work: original
+  ai: true

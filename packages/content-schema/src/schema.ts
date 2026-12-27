@@ -286,6 +286,9 @@ const crossingSchema = z.strictObject({
   /** The sign at the crossing on each road that has one, by its code. */
   signs: z.partialRecord(z.enum(roads), z.enum(prioritySigns)).default({}),
   turned,
+  /** The roads that one can walk over at a crossing with stripes, and those that one can cycle over beside it (SWR-CMS-090). */
+  walks: z.array(z.enum(roads)).optional(),
+  cycles: z.array(z.enum(roads)).optional(),
 });
 
 /** A roundabout with one lane where four roads meet. All of them have the same signs. */
@@ -300,6 +303,8 @@ const roadUserSchema = z.strictObject({
   to: z.enum(roads),
   /** Whether it is in the roundabout already, just before the road ahead of its own (SWR-CMS-083). */
   inRing: z.boolean().optional(),
+  /** The road that somebody walks or cycles over, from its side at the one road to its side at the other (SWR-CMS-090). */
+  over: z.enum(roads).optional(),
 });
 
 /** What every traffic situation has, whatever the learner does in it. */

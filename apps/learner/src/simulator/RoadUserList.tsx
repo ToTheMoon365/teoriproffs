@@ -1,4 +1,4 @@
-import type { PrioritySign, RightOfWay } from '@teoriproffs/simulator';
+import type { OwnSign, RightOfWay } from '@teoriproffs/simulator';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
@@ -104,7 +104,7 @@ export function NumberMark({
 }
 
 /** The official sign of a road, as it stands at the crossing. Its name comes from the text around it. */
-function SignPicture({ sign, size }: { sign: PrioritySign; size: number }) {
+function SignPicture({ sign, size }: { sign: OwnSign; size: number }) {
   const fit = useFit();
   return (
     <View

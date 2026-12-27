@@ -3,7 +3,7 @@
 // rule after a mistake (SWR-APP-364), and in a drive the mark of whom the
 // teacher speaks of. They are plain elements that are moved in every picture,
 // so that they follow the cars without a delay.
-import { clamp, learner, smooth, type PrioritySign, type YieldRule } from '@teoriproffs/simulator';
+import { clamp, learner, smooth, type OwnSign, type YieldRule } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { signPictures } from '../signPictures';
@@ -26,11 +26,11 @@ export interface LabelWords {
   readonly blind?: string;
 }
 
-/** A label that belongs to someone, or to a point on the road. */
+/** A label that belongs to someone, or to a point on the road or over it. */
 export interface Label {
-  readonly of: string | readonly [x: number, y: number];
+  readonly of: string | readonly [x: number, y: number, high?: number];
   readonly look: 'plate' | 'number' | 'free' | 'mark' | 'say' | 'mirror' | 'waits' | 'waitsBeyond';
-  readonly sign?: PrioritySign | undefined;
+  readonly sign?: OwnSign | undefined;
   readonly number?: number | undefined;
   readonly text?: string | undefined;
   /** How much of its width lies to the left of its point, which is half of it otherwise. */
@@ -91,7 +91,7 @@ export const labelStyle = `
 .edge img { width: 31px; height: 31px; }
 `;
 
-const signImage = (sign: PrioritySign): string =>
+const signImage = (sign: OwnSign): string =>
   `<img alt="" src="data:image/svg+xml,${encodeURIComponent(signPictures[sign])}">`;
 /** Whether a label over someone looks as before, without making its inside again in every picture. */
 const keyOf = (looks: string, { sign, number, text, before }: Label, name: string): string =>
@@ -137,7 +137,7 @@ function edgeOf(side: 'left' | 'right', { sign, number }: Label, name: string): 
 /** How far under the upper edge of the buttons a name has to point so that it stands clear of the line of steps over them, in dp. */
 const clear = [20, 44] as const;
 /** How high over the ground the label of a tall one is, in metres. */
-const tops: Readonly<Record<string, number>> = { truck: 3.4, bus: 3.3 };
+const tops: Readonly<Record<string, number>> = { truck: 3.4, bus: 3.3, walker: 2.05 };
 /** Where the hub of the steering wheel is in the learner's car: ahead, to the left, and up. */
 const hub = [0.5, 0.36, 0.82] as const;
 
@@ -227,7 +227,10 @@ export class Labels {
       }
       const { point } = this;
       if (typeof label.of === 'string') anchorOf(actor!, label, view, point);
-      else point.set(...label.of, 0);
+      else {
+        const [x, y, high = 0] = label.of;
+        point.set(x, y, high);
+      }
       point.applyMatrix4(camera.matrixWorldInverse);
       const hangs = label.look === 'mirror';
       const ahead = point.z < 0 || hangs;

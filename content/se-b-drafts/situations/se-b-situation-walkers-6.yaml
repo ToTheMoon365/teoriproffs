@@ -1,0 +1,30 @@
+kind: situation
+id: se-b-situation-walkers-6
+package: se-b
+version: 1
+state: draft
+exercise: walkers
+number: 6
+knowledgePoint: unguarded-pedestrian-crossings
+task: order
+summary:
+  sv: 'Någon svänger in där en gående ska över.'
+place:
+  signs: {}
+  turned: 1
+  walks: [south, north]
+roadUsers:
+  - { id: you, kind: car, from: south, to: north }
+  - { id: taxi, kind: taxi, from: east, to: south }
+  - { id: walker, kind: walker, from: west, to: east, over: south }
+order: [walker, taxi, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 18 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 61 §
+origin:
+  work: original
+  ai: true
