@@ -22,8 +22,6 @@ export default defineConfig(
     'docs/06-ux/mockups/',
     // The scripts that draw the flowcharts (D-142), which are not code of the product.
     'docs/03-system/flowcharts/src/',
-    // The studio of the promo film, which is not code of the product either.
-    'reklam/',
   ]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
