@@ -6,6 +6,7 @@ import { rolls } from '../rolling.ts';
 
 import type { RoadCar, Side } from './car.ts';
 import { gapTo, needToBrake, type RoadDriver } from './driver.ts';
+import type { Before } from './passing.ts';
 import { laneAt, type Road } from './road.ts';
 import type { Around } from './teacher.ts';
 import type { RoadTraffic } from './traffic.ts';
@@ -118,6 +119,16 @@ export abstract class RoadStandIn {
   /** How long it looks round before an arrow comes on, in seconds. */
   protected get looksFor(): number {
     return this.manner.looks ?? this.car.looksFor;
+  }
+
+  /** What is left before the car can come over, and what it takes before it can go back, with its own look round. */
+  protected get before(): Before {
+    const { car, count, manner, turnsTo } = this;
+    const { looks = 0 } = manner;
+    const { out, back } = car.before;
+    const looked = turnsTo === undefined ? 0 : (count - turnsTo.from) / perSecond;
+    const left = car.heads === 'straight' ? Math.max(0, looks - looked) : 0;
+    return { out: out + left, back: back + looks };
   }
 
   private pedals(): void {

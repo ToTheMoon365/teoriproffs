@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.110
+version: 1.111
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -4406,12 +4406,12 @@ status: passed
 
 ### TC-APP-370 Country road by the book
 
-Let a driver who follows the rules take the traffic of every drive on the country road that the app can choose, with each amount of help. Expected: the teacher has no remark and holds nobody, nobody touches anybody, everyone has asphalt under them all the way, and the drive ends past what it was about, in the right lane, in under 40 seconds. Where the learner has to decide, everything that the list says is true: the car ahead shows that it turns off, somebody is close behind, the tractor or the cyclist is there and somebody comes towards the car, the lights blink, the queue stands behind the rails, or a deer runs.
+Let a driver who follows the rules take the traffic of every drive on the country road that the app can choose, with each amount of help. Expected: the teacher has no remark and holds nobody, nobody touches anybody, everyone has asphalt under them all the way, and the drive ends past what it was about, in the right lane, in under 40 seconds. A driver who looks round before each arrow, as the learner does and as a film shows it, drives past the tractor and the cyclist in all of that traffic too. Where the learner has to decide, everything that the list says is true: the car ahead shows that it turns off, somebody is close behind, the tractor or the cyclist is there and somebody comes towards the car, the lights blink, the queue stands behind the rails, or a deer runs.
 
 ```test
 id: TC-APP-370
 title: Country road by the book
-verifies: SWR-APP-491, SWR-APP-495, SWR-APP-498, SYS-279
+verifies: SWR-APP-491, SWR-APP-495, SWR-APP-498, SWR-APP-505, SYS-279
 level: unit
 status: passed
 ```
@@ -4492,10 +4492,12 @@ status: passed
 
 Drive up behind the tractor and behind the cyclist, and tap the left arrow while somebody comes towards the car, just before the last of them has gone by, and when it is free. Then stay out there, and stay behind. Tap it by the sharp bend too. Expected: the teacher holds the car in its lane and says who comes. An arrow that shows just before the last one has gone by stays on, and the car comes out after them. By the bend the teacher says that the line is whole. Whoever forgets to go back is taken back before the car meets anybody, and whoever stays behind hears when it is free. To stay behind until the tractor turns off is right too.
 
+Then let learners do only what the teacher says, in all the traffic and with each amount of help: one who taps the arrow at once, an ordinary one, one who needs 1.6 seconds for it and another 0.9 for the gas, and one who holds the gas from the tap on. Expected: every one of them drives past and is back in time, without a remark on it, a brake or a touch, and nobody has to wait behind for more than 6 seconds until the teacher says that it is free.
+
 ```test
 id: TC-APP-377
 title: Past somebody in the lane of the others
-verifies: SWR-APP-491, SWR-APP-492, SYS-265
+verifies: SWR-APP-491, SWR-APP-492, SWR-APP-505, SWR-APP-506, SYS-265
 level: unit
 status: passed
 ```
@@ -4675,3 +4677,4 @@ status: approved
 | 1.108 | 2026-12-27 | WP-192, D-222: TC-APP-358 is new and passes, for what the introductions to the other exercises of the motorway and to the roundabout show (SWR-APP-472, SWR-APP-473). TC-APP-352 to TC-APP-354 and TC-APP-357 take the film of each introduction. TC-APP-346 has a drive off the motorway with an introduction of its own. |
 | 1.109 | 2026-12-27 | WP-193, D-224: TC-APP-359 to TC-APP-361 are new and pass, for the road on the page of the simulator (SWR-APP-474 to SWR-APP-476). In TC-APP-305 the card names its exercise, and a place has no picture of its own. |
 | 1.110 | 2026-12-27 | WP-190, D-226: TC-APP-370 to TC-APP-382 are new, for the drives on a country road (SWR-APP-490 to SWR-APP-504). TC-APP-370 to TC-APP-381 pass, and TC-APP-382 is for a phone. The introduction counts the test cases again. TC-APP-362 to TC-APP-368 are kept for the introductions. |
+| 1.111 | 2026-12-27 | WP-190: TC-APP-370 and TC-APP-377 also take the look round before each arrow, and TC-APP-377 has learners who do only what the teacher says (SWR-APP-505, SWR-APP-506). |

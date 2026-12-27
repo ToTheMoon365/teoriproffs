@@ -19,6 +19,7 @@ import {
   does,
   finish,
   handle,
+  looksRound,
   mine,
   remarksOnRoad,
   saysOnRoad,
@@ -304,12 +305,12 @@ describe('TC-APP-377 past somebody in the lane of the others (3 kap. 36 §)', { 
           if (you.lane.id === 'left')
             return gap < -18 && you.signal === 'straight' ? 'right' : 'gas';
           if (gap < -4) return 'gas';
-          // The arrow is on just before the last of them drives by.
+          // The arrow is on just before the last of a few drives by. The next one is far away.
           const come = others.filter(({ lane, s }) => lane.towards === true && s > you.s);
-          const [last, ...more] = come;
+          const [last, next] = come.sort((one, other) => one.s - other.s);
           const isNext =
             last !== undefined &&
-            more.length === 0 &&
+            (next === undefined || next.s - last.s > 900) &&
             last.s - you.s < (last.speed + you.speed) * 3.2;
           if (isNext && you.signal === 'straight' && gap < 60) return 'left';
           return keeps(you, Math.min(80, stays(you, slow, 2.2)));
@@ -320,6 +321,65 @@ describe('TC-APP-377 past somebody in the lane of the others (3 kap. 36 §)', { 
     }
     expect(out).toBeGreaterThan(0);
   });
+
+  /**
+   * Learners who do what the teacher says. `reacts` is how long it takes them
+   * to find the arrow, and `gas` when they press the gas, in seconds after the
+   * car has begun to go out. The eager one holds it from the tap on.
+   */
+  const learners = [
+    ['quick', { reacts: 0.4, gas: 0 }],
+    ['ordinary', { reacts: 0.9, gas: 0.3 }],
+    ['slow', { reacts: 1.6, gas: 0.9 }],
+    ['eager', { reacts: 0.9, gas: undefined }],
+  ] as const;
+
+  it.each(learners)(
+    'has time for the look, the arrows and the way back, for a learner who is %s (D-225)',
+    (_, { reacts, gas }) => {
+      for (const event of ['tractor', 'cyclist'] as const) {
+        for (const help of [0, 1, 2] as const) {
+          for (const seed of triedOnRoad(event)) {
+            const drive = new RoadDrive(event, { seed, help, looksFor: looksRound });
+            let hit: string | undefined;
+            let [saidFor, says] = [0, ''];
+            let [behind, isFree, out] = [Infinity, Infinity, Infinity];
+            const taken = finish(
+              drive,
+              () => {
+                const you = mine(drive);
+                const slow = must(drive.about[0]);
+                const gap = gapTo(you, slow);
+                saidFor = drive.line.says === says ? saidFor + 1 / 60 : 0;
+                ({ says } = drive.line);
+                if (gap < you.speed * 3) behind = Math.min(behind, drive.seconds);
+                if (says === 'freeToPass') isFree = Math.min(isFree, drive.seconds);
+                if (you.lane.id === 'left') out = Math.min(out, drive.seconds);
+                const hears = saidFor > reacts && drive.signal === 'straight';
+                if (hears && says === 'freeToPass') does(drive, 'left');
+                if (hears && says === 'backRight') does(drive, 'right');
+                const goes =
+                  gas === undefined ? drive.signal === 'left' : drive.seconds > out + gas;
+                const isPast = goes || gap < 0 || drive.seconds > out + (gas ?? 0);
+                does(drive, isPast ? 'gas' : keeps(you, Math.min(80, stays(you, slow, 2.3))));
+              },
+              (now) => {
+                hit ??= whoTouch(now);
+              },
+            );
+            const drives = [event, help, seed];
+            // Whoever needed the teacher to see that it is free hears that, and nothing else.
+            const heard = remarksOnRoad(taken).filter((one) => one !== 'signals: told, help');
+            expect([...drives, hit, heard]).toEqual([...drives, undefined, []]);
+            expect([...drives, taken.remarks[0]?.why]).toEqual([...drives, 'free']);
+            // Nobody has to wait for long behind somebody slow.
+            expect(isFree - behind).toBeLessThan(6);
+            expect(drive.seconds).toBeLessThan(48);
+          }
+        }
+      }
+    },
+  );
 
   it('says that the line is whole when somebody wants over it (3 kap. 11 §)', () => {
     const taken = by('bend', 1, [

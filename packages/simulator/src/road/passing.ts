@@ -3,18 +3,35 @@
 // and how far away the next one who comes is by then.
 import { clamp } from '../geometry.ts';
 
-import { noseOf, tailOf, type RoadDriver } from './driver.ts';
+import { noseOf, tailOf, takesToComeOver, type RoadDriver } from './driver.ts';
 
 /** The most that the learner's car pulls away at a speed, in m/s². */
 const mostPull = (speed: number): number => Math.min(2.4, 46 / Math.max(speed, 1));
 
-/** How far ahead of somebody the car is before it goes back to the right, in seconds and at least in metres, and how long it then takes until it has left the other lane. */
-const back = { seconds: 0.95, least: 7, takes: 2.3 };
+/** How far ahead of somebody the car is before one wants back to the right, in seconds and at least in metres. */
+const back = { seconds: 0.95, least: 7 };
+/** So much of the way over it takes until the car has left the lane that it comes from. */
+export const leavesAt = 0.62;
 /** One who drives past nobody is in the other lane for so long at least, in seconds. */
 const least = 5;
 /** Nobody works out a longer time than this, in seconds. */
 const longest = 40;
 const step = 0.1;
+
+/**
+ * How long it is before the car begins to come over, in seconds: somebody looks
+ * round first (D-225), and then the arrow shows for a while. `out` is what is
+ * left of it before the car goes out, and `back` what it takes before it goes
+ * back to the right.
+ */
+export interface Before {
+  readonly out: number;
+  readonly back: number;
+}
+
+/** How long it takes until the car has left the lane of those who come towards, from when the learner wants back to the right, in seconds. */
+export const takesToGoBack = (speed: number, before: Before): number =>
+  before.back + leavesAt * takesToComeOver(speed);
 
 /** What it takes until the car has left the lane of those who come towards. */
 export interface Takes {
@@ -28,31 +45,31 @@ export interface Takes {
 /**
  * How long the car is in the other lane when it drives past somebody with the
  * gas held, from now. `limit` is the highest speed that is allowed, in m/s.
+ * Until the car goes out it follows whoever is ahead, and the others come
+ * nearer.
  */
 export function takesToPass(
   car: Pick<RoadDriver, 's' | 'speed' | 'size'>,
   who: RoadDriver | undefined,
   limit: number,
+  before: Before,
 ): Takes {
   let { s, speed } = car;
   const { size } = car;
   let seconds = 0;
   const isPast = (): boolean => {
-    if (who === undefined) return seconds >= least;
+    if (who === undefined) return seconds >= before.out + least;
     const nose = noseOf(who) + who.speed * seconds;
     return s - size.rear > nose + Math.max(back.least, who.speed * back.seconds);
   };
   while (!isPast() && seconds < longest) {
-    const pull = mostPull(speed) * clamp((limit - speed) / 1.2, 0, 1);
+    const pull = seconds < before.out ? 0 : mostPull(speed) * clamp((limit - speed) / 1.2, 0, 1);
     speed += pull * step;
     s += speed * step;
     seconds += step;
   }
-  return {
-    seconds: seconds + back.takes,
-    metres: s + speed * back.takes - car.s,
-    speed,
-  };
+  const goesBack = takesToGoBack(speed, before);
+  return { seconds: seconds + goesBack, metres: s + speed * goesBack - car.s, speed };
 }
 
 /** How it goes to drive past now, with somebody who comes towards. */
