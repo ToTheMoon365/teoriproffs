@@ -107,7 +107,7 @@ export interface StageEvents {
   readonly turned: () => void;
 }
 
-/** The most that the head turns to each side: 90 degrees (SWR-APP-355). */
+/** The most that a finger turns the head to each side: 90 degrees (SWR-APP-355). Where no mirror reaches one looks farther back. */
 const headMost = Math.PI / 2;
 
 /** How long the last picture takes to melt away, in seconds: at the car, there in a film, where everyone jumps to another place, and with another light. */
@@ -552,7 +552,7 @@ export class Stage {
     const inside = camera.step(
       seconds,
       you.pose,
-      clamp(looks + this.turn, -headMost, headMost),
+      clamp(looks + this.turn, Math.min(looks, -headMost), Math.max(looks, headMost)),
       this.size,
     );
     cockpit.object.visible = inside;

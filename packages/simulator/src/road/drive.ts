@@ -43,14 +43,22 @@ export class RoadDrive {
   private owed = 0;
   private last: readonly Moment[];
 
-  /** @param comesFrom In a film the car comes over to another lane from this place on, and not before, in metres along the road. */
+  /**
+   * @param comesFrom In a film the car comes over to another lane from this place on, and not before, in metres along the road.
+   * @param looksFor For how long the learner looks round between their tap and the arrow, in seconds (D-225).
+   */
   constructor(
     event: MotorwayEvent,
-    { seed, help, comesFrom }: { seed: number; help: Help; comesFrom?: number },
+    {
+      seed,
+      help,
+      comesFrom,
+      looksFor,
+    }: { seed: number; help: Help; comesFrom?: number; looksFor?: number },
   ) {
     const road = motorway();
     const { lane, s, kmh } = startIn(event);
-    const car = new RoadCar(road, { lane, s, speed: kmh / 3.6, comesFrom });
+    const car = new RoadCar(road, { lane, s, speed: kmh / 3.6, comesFrom, looksFor });
     const cast = castOf(road, event, seed);
     const { others, about, shadow } = cast;
     const traffic = new RoadTraffic(road, car, others, shadow);
@@ -96,8 +104,15 @@ export class RoadDrive {
     return this.teacher.ended;
   }
 
+  /** The arrow that the learner has tapped, which shows as soon as they have looked round. */
   get signal(): Turn {
-    return this.car.driver.signal;
+    return this.car.heads;
+  }
+
+  /** To which side the learner looks round before the arrow comes on, and for how much of that time they have, from 0 to 1. */
+  get looks(): { readonly side: Side; readonly part: number } | undefined {
+    const { looks, looksFor } = this.car;
+    return looks && { side: looks.side, part: 1 - looks.left / looksFor };
   }
 
   /** The speed of the learner's car, and the highest that is allowed where it is, in km/h. */

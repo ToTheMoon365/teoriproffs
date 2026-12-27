@@ -51,7 +51,7 @@ const trails = { behind: 8.4, high: 3.7, ahead: 7.5, near: 3.6, side: 0.36 };
 /** How calm a film is, where the learner only looks on: how much of its pace a flight keeps. */
 const film = { pace: 0.56 };
 /** At what pace the head turns by one radian, in a film and in the learner's own drive. A longer turn is calmer. */
-const turns = { film: 3.2, drive: 4 };
+const turns = { film: 3.5, drive: 5.2 };
 /** How fast the eyes go into a bend with the wheel. */
 const intoBend = 9;
 /** On its way up in a film it goes back first, so that the car stays in the picture. */
@@ -313,14 +313,16 @@ export class Camera {
     };
     const { head } = this;
     const turned = smooth(0, 0.8, Math.abs(head));
+    // Over the shoulder one leans forwards, so that the pillar of the door is less in the way.
+    const back = smooth(1.1, 1.9, Math.abs(head));
     const way = head + this.bend.at * (1 - turned);
     const down = 6 * mix(0.135, 0.085, turned);
     places.seat.splice(
       0,
       9,
-      ...place(eyes.ahead + 0.05 * turned, eyes.left + 0.05 * head, eyes.high),
+      ...place(eyes.ahead + 0.05 * turned + 0.14 * back, eyes.left + 0.05 * head, eyes.high),
       ...place(eyes.ahead + 6 * Math.cos(way), eyes.left + 6 * Math.sin(way), eyes.high - down),
-      mix(67, 78, turned),
+      mix(67, 78, turned) + 10 * back,
       roll * sin,
       -roll * cos,
     );

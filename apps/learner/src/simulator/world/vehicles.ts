@@ -235,7 +235,9 @@ export class Vehicle {
 
   /** Shows as much as one sees from so many metres away, or from the driver's seat. */
   detail(away: number, inside: boolean): void {
-    this.near.visible = this.axles.visible = inside || away < far;
+    this.near.visible = inside || away < far;
+    // From the seat one would see the wheels through the wall that the cabin leaves out there.
+    this.axles.visible = !inside && this.near.visible;
     if (this.near.visible) this.finish();
     this.simple.visible = !this.near.visible;
     for (const part of this.outside) part.visible = !inside;

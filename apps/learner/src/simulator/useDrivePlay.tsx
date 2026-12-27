@@ -249,6 +249,7 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
   return {
     world: {
       ...noOrder,
+      words: { ...noOrder.words, blind: t('simulator.introduction.marks.blind') },
       drive: { ...orders, sounds: page.sound.on },
       onPick: nothing,
       onPlayed: answers((pace) => {

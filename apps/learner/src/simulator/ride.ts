@@ -185,9 +185,12 @@ class InRing extends Driving<Drive> {
   }
 }
 
+/** For how long the learner looks round between their tap and the arrow, in seconds (D-225). Nobody waits for that in the list. */
+const looksRound = 2.6;
+
 class OnRoad extends Driving<RoadDrive> {
-  constructor({ event }: RoadTask, { seed, help }: RideOrders) {
-    super(new RoadDrive(event, { seed, help }));
+  constructor({ event }: RoadTask, { seed, help, list }: RideOrders) {
+    super(new RoadDrive(event, { seed, help, looksFor: list ? 0 : looksRound }));
   }
   get decides(): Decided | undefined {
     const { decides, event } = this.drive;

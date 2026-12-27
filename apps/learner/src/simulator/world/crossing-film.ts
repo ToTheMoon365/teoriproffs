@@ -29,7 +29,7 @@ const first = { most: 30, past: 7 };
 /** How long what lies on the road takes to come and to go, in seconds of the drive. */
 const comes = 0.8;
 /** From how far to a side the eyes follow somebody, and how far the head turns after them at most, in radians. */
-const follows = { from: 0.2, until: 1.3, most: 0.9 };
+const follows = { from: 0.2, until: 1.3, most: 0.86 };
 
 export class CrossingFilmAct extends DriveAct<CrossingDrive> {
   private readonly bands: readonly Band[];

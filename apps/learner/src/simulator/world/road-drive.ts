@@ -1,11 +1,13 @@
 // The learner drives on a long road in the scene (SWR-APP-441 to SWR-APP-454).
-import { clamp, learner, type RoadDrive, type Turn } from '@teoriproffs/simulator';
+import { clamp, learner, smooth, type RoadDrive } from '@teoriproffs/simulator';
 
 import { partOnRoad, type Part } from '../fromAbove';
 
 import { paintOf } from './actors';
 import { DriveAct, type Seen, type Shown } from './drive';
+import { nameOf, turnTo } from './film-shots';
 import { haveJumped } from './jumps';
+import type { Label } from './labels';
 import type { Comes, Speed } from './lower-edge';
 import { Spring } from './springs';
 
@@ -17,8 +19,12 @@ const farthest = 420;
 const behind = 120;
 /** How long it is between the axles of the learner's car, in metres, and how much more the wheel turns than on a real road, where one hardly sees it. A car on its way to the other lane bends by `most` at most. */
 const steers = { axles: 2.7, more: 4, most: 0.01 };
-/** How far the head turns over the shoulder on the side of the arrow, in radians, and for how long at most, in seconds (SWR-APP-452). */
-const shoulder = { turns: 0.62, longest: 3 };
+/**
+ * What the learner looks at between the tap and the arrow, and from which part
+ * of that time on: the mirror over the road, the one on that side, and where
+ * neither reaches (SWR-APP-452, D-225).
+ */
+const looksAt = { side: 0.1, blind: 0.34 };
 
 export class RoadAct extends DriveAct<RoadDrive> {
   readonly looksBack = true;
@@ -26,8 +32,6 @@ export class RoadAct extends DriveAct<RoadDrive> {
   most = 0;
   /** How far to the left the car goes for each metre, which the wheel follows softly, however unevenly the pictures come. */
   private readonly aside = new Spring(7);
-  /** The arrow for which the head turned last, and until when it looks there. */
-  private looked: { readonly signal: Turn; until: number } = { signal: 'straight', until: 0 };
 
   protected shot(at: number | undefined): Seen {
     const { drive } = this;
@@ -58,20 +62,28 @@ export class RoadAct extends DriveAct<RoadDrive> {
     return { from: nose + seen.from, metres: seen.least + speed * seen.seconds };
   }
 
-  /** The learner looks at the road, and over the shoulder before the car comes over (glance). */
+  /** The learner looks at the road, and round before an arrow comes on (glance). */
   protected looksAt(): undefined {
     return undefined;
   }
 
   override glance(): number {
     if (this.shots !== undefined) return super.glance();
-    const { signal } = this.now[0]!;
-    const { seconds, movers } = this.drive;
-    if (signal !== this.looked.signal) this.looked = { signal, until: seconds + shoulder.longest };
-    // The car comes over now, and the eyes go back to the road.
-    if (movers[0]!.change !== undefined) this.looked.until = 0;
-    if (!this.live || signal === 'straight' || seconds > this.looked.until) return 0;
-    return signal === 'left' ? shoulder.turns : -shoulder.turns;
+    const { looks } = this.drive;
+    if (!this.live || looks === undefined || looks.part < looksAt.side) return 0;
+    return turnTo(looks.part < looksAt.blind ? 'side' : 'blind', looks.side);
+  }
+
+  /** Where no mirror reaches has its name while the learner looks there, from every view. */
+  override labels(): readonly Label[] {
+    const { looks } = this.drive;
+    const { blind } = this.props.words;
+    if (!this.live || looks === undefined || blind === undefined) return super.labels();
+    const { side, part } = looks;
+    if (part < looksAt.blind) return super.labels();
+    const strength =
+      smooth(looksAt.blind, looksAt.blind + 0.15, part) * (1 - smooth(0.88, 1, part));
+    return [...super.labels(), nameOf('blind', side, { text: blind, strength })];
   }
 
   override play(seconds: number): boolean {

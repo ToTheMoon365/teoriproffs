@@ -97,7 +97,7 @@ export class RoadStandIn {
     if (this.count % everySteps !== 1) return undefined;
     this.pedals();
     const { driver } = this.car;
-    if (driver.signal !== 'straight' || driver.change !== undefined) return undefined;
+    if (this.car.heads !== 'straight' || driver.change !== undefined) return undefined;
     return this.hasLooked(this.arrow());
   }
 
@@ -141,7 +141,7 @@ export class RoadStandIn {
     const { driver } = car;
     if (manner.fastOut === true && driver.lane.id === 'off') return false;
     if (asks !== 'pass' || driver.lane.id !== 'right') return true;
-    if (driver.signal === 'left' || this.turnsTo?.side === 'left') return false;
+    if (car.heads === 'left' || this.turnsTo?.side === 'left') return false;
     const from = manner.closeFirst === true ? 1.5 : 2.9;
     return gapTo(driver, ahead) < driver.speed * from || !this.fits('left');
   }
@@ -272,7 +272,7 @@ export class RoadStandIn {
     const { car, manner } = this;
     const { s, speed, lane } = car.driver;
     const passage = lane.beside.left!;
-    if (s + speed * 1.1 < passage.from) return undefined;
+    if (s + speed * (1.1 + car.looksFor) < passage.from) return undefined;
     if (manner.blind === true || (manner.most !== undefined && s > passage.from)) return 'left';
     return this.fits('right') ? 'left' : undefined;
   }
@@ -289,7 +289,7 @@ export class RoadStandIn {
     if (lane.id !== 'right') return undefined;
     // Who looks round first begins so much earlier.
     const from = manner.late === undefined ? exit.opens - 130 : exit.opens + manner.late;
-    return s + speed * (manner.looks ?? 0) > from ? 'right' : undefined;
+    return s + speed * (manner.looks ?? car.looksFor) > from ? 'right' : undefined;
   }
 
   private arrowPass(): Side | undefined {

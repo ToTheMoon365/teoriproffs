@@ -22,6 +22,8 @@ export interface LabelWords {
   /** Where the learner or another one should have waited. */
   readonly youWait: string;
   readonly waits: string;
+  /** Where no mirror reaches, which the learner looks at before their arrow comes on. */
+  readonly blind?: string;
 }
 
 /** A label that belongs to someone, or to a point on the road. */

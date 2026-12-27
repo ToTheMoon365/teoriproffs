@@ -34,7 +34,7 @@ export function introductionOf(situation: StoredSituation): Introduction | undef
 
 const inCar = ['mirror', 'side', 'blind'] as const;
 /** The mirror, the mirror on the side, and where no mirror reaches. */
-type InCar = (typeof inCar)[number];
+export type InCar = (typeof inCar)[number];
 /** What the eyes go to from the driver's seat: something in the car or beside it, those in a roundabout, or who comes from a side. */
 export type EyesOn = InCar | 'ring' | 'toLeft' | 'toRight';
 /** Whether it is a part of the car, which then has its name there. */
@@ -209,21 +209,30 @@ const voice = { letters: 14.5, rest: 1 };
 /** Nobody has time to look at a shorter step than this, and the picture needs some time to come to another view, in seconds. */
 const shortest = 4;
 const comesThere = 2;
-/** For how long the eyes rest at what they go to, and how long they need to come back to the road when the head was turned, in seconds. */
+/** For how long the eyes go to something and rest there, and how long they need to come back to the road from it, in seconds. */
 export const restsAt: Readonly<Record<EyesOn, number>> = {
-  mirror: 3.4,
-  side: 2.7,
-  blind: 2.2,
+  mirror: 3.2,
+  side: 2.4,
+  blind: 3.6,
   ring: 3.2,
   toLeft: 2.6,
   toRight: 2.6,
 };
-export const backAgain = 2.4;
+export const backFrom: Readonly<Record<EyesOn, number>> = {
+  mirror: 0,
+  side: 1.9,
+  blind: 3.4,
+  ring: 1.9,
+  toLeft: 1.9,
+  toRight: 1.9,
+};
 /** How much longer the camera is on its way into the car from above than from behind it, in seconds. */
 export const longerIn = (before: Shot | undefined): number => (before?.view === 'above' ? 1.5 : 0);
 /** For how long the eyes are away from the road, which can take longer than the words do, in seconds. */
-const looksFor = (eyes: readonly EyesOn[]): number =>
-  eyes.reduce((sum, one) => sum + restsAt[one], eyes.length > 0 ? backAgain : 0);
+function looksFor(eyes: readonly EyesOn[]): number {
+  const last = eyes.at(-1);
+  return eyes.reduce((sum, one) => sum + restsAt[one], last === undefined ? 0 : backFrom[last]);
+}
 
 /** For how long each step has to last, in seconds, when the voice speaks so fast (SWR-APP-469). */
 export function lastsOf(

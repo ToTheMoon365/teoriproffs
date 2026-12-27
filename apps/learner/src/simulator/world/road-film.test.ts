@@ -35,7 +35,7 @@ import type { DriveOrders, StageProps } from './stage';
 const { t } = createI18n('sv');
 const steps = stepsOf('joinMotorway');
 /** For how long the app lets each step last, in seconds. */
-const lasts = [4, 6, 10.2, 6, 7.5];
+const lasts = [4, 6, 12.6, 6, 7.5];
 /** A picture on a phone, in seconds. */
 const picture = 1 / 60;
 
@@ -235,7 +235,8 @@ describe('what the film shows', () => {
     // Straight ahead the mirror hangs over the road. The one on the side is to the left, and the blind spot is beyond it.
     expect([mirror?.turns, road?.turns]).toEqual([0, 0]);
     expect(side?.turns).toBeGreaterThan(0.6);
-    expect(shoulder?.turns).toBeGreaterThan((side?.turns ?? 0) + 0.3);
+    // Far enough back to see through the window behind the pillar of the door.
+    expect(shoulder?.turns).toBeGreaterThan(Math.PI / 2 + 0.6);
     // Each look is long enough to see something.
     for (const look of [mirror, side, shoulder]) expect(look?.seconds).toBeGreaterThan(1.4);
     // The arrow comes on when the eyes are on the road again.
@@ -362,7 +363,7 @@ describe('the camera of a film', () => {
     const { speed, change } = turnsOfFilm(introduction);
     // It does turn, and nobody gets dizzy.
     expect(speed).toBeGreaterThan(20);
-    expect(speed).toBeLessThan(60);
+    expect(speed).toBeLessThan(75);
     expect(change).toBeLessThan(120);
   });
 });

@@ -16,6 +16,7 @@ const words = {
   first: { rightHand: '', leftTurn: '', giveWay: '', stop: '', roundabout: '' },
   youWait: '',
   waits: '',
+  blind: 'Döda vinkeln',
 };
 
 /** A drive in the scene, and what the test does with it. */
@@ -135,21 +136,46 @@ describe('what the scene shows of a drive on a motorway', () => {
     expect(act.looksBack).toBe(true);
   });
 
-  it('TC-APP-342 looks over the shoulder before the car comes over, and then at the road', () => {
+  it('TC-APP-342 looks back over the shoulder before the arrow comes on, and then at the road', () => {
     const { act, says, goOn } = drive('on', triedOnRoad('on')[0] ?? 0);
     expect(act.glance()).toBe(0);
     says({ taps: ['left'] }, 'seat');
-    let looked = 0;
+    const turns: number[] = [];
+    let [arrow, over] = [0, 0];
+    let time = 0;
     goOn(22, () => {
+      time += 1 / 60;
+      const [own] = act.now;
       const glance = act.glance();
-      if (glance === 0) return;
-      looked += 1 / 60;
-      expect(glance).toBeGreaterThan(0);
-      // The eyes are on the road again as soon as the car comes over to the motorway.
-      expect(act.now[0]?.aside ?? 0).toBeLessThan(-3.5);
+      if (glance !== turns.at(-1)) turns.push(glance);
+      // Where neither mirror reaches has its name while the learner looks there.
+      const named = act.labels().flatMap(({ text }) => text ?? []);
+      expect(named).toEqual(glance > 2 ? ['Döda vinkeln'] : []);
+      if (own?.signal === 'left' && arrow === 0) arrow = time;
+      if (arrow === 0) return;
+      // The eyes are on the road again from then on.
+      expect(glance).toBe(0);
+      if ((own?.aside ?? 0) > -3.5 && over === 0) over = time;
     });
-    expect(looked).toBeGreaterThan(1);
-    expect(looked).toBeLessThan(3.1);
+    // The mirror over the road, the one on that side, over the shoulder, and the road.
+    const [mirror, side, blind, road, ...more] = turns;
+    expect([mirror, road, ...more]).toEqual([0, 0]);
+    expect(side).toBeGreaterThan(0.6);
+    expect(blind).toBeGreaterThan(Math.PI / 2 + 0.6);
+    expect(arrow).toBeGreaterThan(2);
+    expect(arrow).toBeLessThan(3);
+    // The arrow shows for a while before the car comes over.
+    expect(over - arrow).toBeGreaterThan(1.1);
     expect(act.now[0]?.signal).toBe('straight');
+  });
+
+  it('TC-APP-342 has the arrow in the list at once, where nobody waits for a look', () => {
+    const { act, says } = drive('on', triedOnRoad('on')[0] ?? 0, { list: true });
+    while (act.works()) act.play(0);
+    says({ chosen: 'withSpeed' });
+    while (act.works()) {
+      act.play(0);
+      expect(act.glance()).toBe(0);
+    }
   });
 });

@@ -262,7 +262,7 @@ export class RoadTeacher {
 
   /** The learner has tapped an arrow. */
   signalled(): void {
-    if (this.car.driver.signal === 'straight') return;
+    if (this.car.heads === 'straight') return;
     const { told, time } = this;
     // Whoever does it at the same moment as the teacher says it did not need to hear it.
     const heard = told !== undefined && time - told.until < 4 && told.until - told.from > 0.9;
@@ -693,6 +693,11 @@ export class RoadTeacher {
     return tip;
   }
 
+  /** How far the car comes while the learner looks round before an arrow, in metres. The teacher says it so much earlier. */
+  private get looksOn(): number {
+    return this.car.looksFor * this.car.driver.speed;
+  }
+
   /** The word in time that belongs to what the teacher asks for. */
   private hint(seconds: number): RoadLine | undefined {
     const { car, asks } = this;
@@ -717,7 +722,7 @@ export class RoadTeacher {
   private hintOn(seconds: number): RoadLine | undefined {
     const { car, help, long, traffic, road } = this;
     const { driver } = car;
-    const { lane, s, signal } = driver;
+    const { lane, s } = driver;
     if (lane.id !== 'on') return undefined;
     const passage = lane.beside.left!;
     const slow = driver.speed < car.limit * 0.85 && !car.gas;
@@ -725,10 +730,10 @@ export class RoadTeacher {
     if (long.noGas > ([2.6, 1.3, 0.3] as const)[help]) {
       return { says: 'gas', tone: 'tip', about: 'pedal' };
     }
-    if (signal === 'left') return undefined;
+    if (car.heads === 'left') return undefined;
     const halfway = passage.from + (passage.until - passage.from) * 0.5;
     const when = ([halfway, passage.from + 60, passage.from - 30] as const)[help];
-    if (s < when) return undefined;
+    if (s + this.looksOn < when) return undefined;
     const right = laneAt(road, 'right', s)!;
     if (s > halfway + 40) return { says: 'laneEnds', tone: 'warn', about: 'signal' };
     if (traffic.hasRoom(driver, right)) return { says: 'signalLeft', tone: 'tip', about: 'signal' };
@@ -737,7 +742,7 @@ export class RoadTeacher {
 
   private hintOff(): RoadLine | undefined {
     const { car, help } = this;
-    const { lane, s, signal, speed } = car.driver;
+    const { lane, s, speed } = car.driver;
     if (lane.id === 'off') {
       const from = exitLimit.from - ([72, 122, 177] as const)[help];
       const needs = speed * 3.6 > exitLimit.most + 6 && s < exitLimit.from + 40;
@@ -749,7 +754,7 @@ export class RoadTeacher {
     const slows = car.brake && speed < this.allowed() * 0.95 && s > exit.opens - 260;
     if (slows && help > 0) return { says: 'notYet', tone: 'warn', about: 'brake' };
     const from = exit.opens - ([10, 100, 240] as const)[help];
-    return signal !== 'right' && s > from
+    return car.heads !== 'right' && s + this.looksOn > from
       ? { says: 'signalRight', tone: 'tip', about: 'signal' }
       : undefined;
   }
@@ -757,7 +762,7 @@ export class RoadTeacher {
   private hintPass(seconds: number): RoadLine | undefined {
     const { car, help, about, long, traffic } = this;
     const { driver } = car;
-    if (driver.signal !== 'straight') return undefined;
+    if (car.heads !== 'straight') return undefined;
     if (driver.lane.id === 'left') {
       // Whoever does not come nearer to the lorry has nothing to do in the left lane yet but drive past it.
       const slow = this.toPass() !== undefined && !car.gas && driver.speed < car.limit * 0.92;
@@ -765,7 +770,7 @@ export class RoadTeacher {
       if (long.noGas > ([2.6, 1.3, 0.5] as const)[help]) {
         return { says: 'tooSlow', tone: 'tip', about: 'pedal' };
       }
-      const from = ([stays.long - 1, 3, 0.4] as const)[help];
+      const from = Math.max(([stays.long - 1, 3, 0.4] as const)[help] - car.looksFor, 0.2);
       return long.left > from ? { says: 'backRight', tone: 'tip', about: 'signal' } : undefined;
     }
     const next = about.find((one) => one.s > driver.s);
@@ -778,7 +783,7 @@ export class RoadTeacher {
   private hintOver(seconds: number): RoadLine | undefined {
     const { car, help, long, traffic, road } = this;
     const { driver } = car;
-    if (driver.lane.id !== 'right' || driver.signal !== 'straight') return undefined;
+    if (driver.lane.id !== 'right' || car.heads !== 'straight') return undefined;
     const free = traffic.hasRoom(driver, laneAt(road, 'left', driver.s)!);
     long.free = free ? long.free + seconds : 0;
     if (long.free > ([6, 2.5, 0.8] as const)[help]) {
