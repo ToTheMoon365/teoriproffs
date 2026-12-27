@@ -3,6 +3,7 @@
 import {
   learner,
   poseOf,
+  showsBrakes,
   smooth,
   type Colour,
   type Moment,
@@ -300,7 +301,7 @@ export class Actors {
       const pose = (actor.pose = steer === undefined ? stands : { ...stands, steer });
       object.position.set(pose.x, pose.y, 0);
       object.rotation.set(0, 0, pose.angle);
-      const { speed, pull, signal, at } = moment;
+      const { speed, signal, at } = moment;
       if (figure.cyclist) {
         figure.cyclist.ride({
           metres: at,
@@ -314,7 +315,7 @@ export class Actors {
       figure.vehicle?.roll(at, pose.steer);
       this.light(mover.kind as Driven, pose, {
         signal: (own ? (act.lit?.() ?? lit) : lit) ? signal : 'straight',
-        brakes: pull < -0.55 || speed < 0.06,
+        brakes: showsBrakes(moment),
         dark,
         flashes: act.flashes?.(mover.id) === true,
       });

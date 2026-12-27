@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RoadDrive, type Help, type MotorwayEvent } from '../src/index.ts';
+import { RoadDrive, triedOnRoad, type Help, type MotorwayEvent } from '../src/index.ts';
 import { must } from './must.ts';
 import {
   does,
@@ -74,6 +74,20 @@ describe('TC-APP-336 what the teacher says on the motorway (SWR-APP-444, SYS-267
       4,
     );
     expect(remarksOnRoad(slip).filter((remark) => remark.startsWith('lane: beside'))).toEqual([]);
+  });
+
+  it('remarks on whoever comes over close before a faster one, even with the gas held', () => {
+    // The learner speeds up from the start, so nobody has to brake hard. The one behind still has no distance left.
+    for (const seed of triedOnRoad('fastBehind')) {
+      const acts: Acts = [
+        [0.1, 'gas'],
+        [0.6, 'left'],
+      ];
+      const taken = by('fastBehind', 1, acts, seed);
+      expect([seed, ...remarksOnRoad(taken)]).toEqual([seed, 'lane: cutIn, help']);
+      const told = must(taken.said.find(({ says }) => says === 'cutInClose'));
+      expect(must(taken.drive.about[0]).id).toBe(told.who);
+    }
   });
 
   it('says who had to brake, marks them, and lets one hear the horn', () => {

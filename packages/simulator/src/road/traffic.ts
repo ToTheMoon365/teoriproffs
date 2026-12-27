@@ -24,8 +24,13 @@ const makesRoom = 1;
 const danger = 4.4;
 /** How hard the others can brake for the learner's car without an accident, in m/s². */
 const hardest = 6;
-/** Less than so many seconds to somebody in the lane that one comes into is too close. */
-const tooClose = 0.5;
+/**
+ * Less than so many seconds to somebody in the lane that one comes into is too
+ * close. Whoever is behind has not chosen it, so they need more.
+ */
+const tooClose = { ahead: 0.5, behind: 0.9 };
+/** So many seconds before somebody the learner should come over at least, and the others do. */
+const leaves = { learner: 1.2, others: 0.95 };
 /** Whoever is so far behind the learner or ahead is out of sight, in metres. */
 const sight = { behind: 170, ahead: 620 };
 /** So far before the end of their lane those on a slip road want to have stopped, in metres. */
@@ -144,7 +149,8 @@ export class RoadTraffic {
     const after = this.nearest(lane, driver, 'behind');
     if (after !== undefined) {
       const gap = gapTo(after, driver) + (driver.speed - after.speed) * later;
-      if (gap < Math.max(4, after.speed * 0.95)) return false;
+      const least = driver === this.car.driver ? leaves.learner : leaves.others;
+      if (gap < Math.max(4, after.speed * least)) return false;
       if (needToBrake(after.speed, gap, driver.speed) > 0.6) return false;
     }
     const before = this.nearest(lane, driver, 'ahead');
@@ -190,7 +196,7 @@ export class RoadTraffic {
           ]),
     ];
     return all
-      .filter(({ seconds }) => seconds < tooClose)
+      .filter(({ seconds, behind }) => seconds < tooClose[behind ? 'behind' : 'ahead'])
       .sort((one, other) => one.seconds - other.seconds)[0];
   }
 

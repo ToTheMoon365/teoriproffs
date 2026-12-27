@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { motorway, type RoadDriver } from '../src/index.ts';
+import { motorway, showsBrakes, type RoadDriver } from '../src/index.ts';
 import { RoadCar } from '../src/road/car.ts';
 import { driverIn } from '../src/road/driver.ts';
 import { must } from './must.ts';
@@ -53,6 +53,20 @@ describe('TC-APP-334 the pedals and the arrows (SWR-APP-441, SWR-APP-442)', () =
     drive(car, 4);
     expect(kmhOf(car)).toBeGreaterThan(90);
     expect(kmhOf(car)).toBeLessThan(100);
+  });
+
+  it('shows its brake lights when the brake is held, and not when it rolls', () => {
+    for (const kmh of [30, 50, 80, 110]) {
+      const car = carAt(kmh);
+      drive(car, 1);
+      expect([kmh, showsBrakes(car.driver)]).toEqual([kmh, false]);
+      car.brake = true;
+      drive(car, 0.3);
+      expect([kmh, showsBrakes(car.driver)]).toEqual([kmh, true]);
+      drive(car, 12);
+      // It stands, with the foot on the brake.
+      expect([kmh, showsBrakes(car.driver)]).toEqual([kmh, true]);
+    }
   });
 
   it('brakes harder the longer the brake is held, and stands still', () => {

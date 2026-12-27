@@ -1,8 +1,9 @@
 // Somebody who drives in the learner's place on a motorway: by the rules, or
 // with a mistake. The app plays what the learner chose from the list with it
 // (SYS-182), and the tests drive every situation with it.
+import { rolls } from '../rolling.ts';
+
 import type { RoadCar, Side } from './car.ts';
-import { rolls } from './car.ts';
 import { gapTo, needToBrake, noseOf, tailOf, type RoadDriver } from './driver.ts';
 import { asksIn, type Asks, type MotorwayEvent } from './events.ts';
 import { exit, exitLimit } from './motorway.ts';
@@ -194,7 +195,7 @@ export class RoadStandIn {
     return [undefined, ...others].flatMap((after, index) => {
       const before = others[index];
       const speed = Math.min(limit, before?.speed ?? limit);
-      const from = after === undefined ? -Infinity : noseOf(after) + after.speed * 1.05 + rear;
+      const from = after === undefined ? -Infinity : noseOf(after) + after.speed * 1.3 + rear;
       const to = before === undefined ? Infinity : tailOf(before) - speed * 0.85 - front;
       return to > from ? [{ after, from, to, speed }] : [];
     });

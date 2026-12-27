@@ -62,6 +62,7 @@ export {
   type RoadSaying,
   type RoadSubject,
 } from './road/teacher.ts';
+export { showsBrakes } from './rolling.ts';
 export {
   roundaboutOf,
   type Post,

@@ -3,6 +3,7 @@
 // held. An arrow shows where the car is going, and then it comes over to the
 // lane there, unless somebody is beside it.
 import { clamp } from '../geometry.ts';
+import { rolls } from '../rolling.ts';
 import { learner, type Turn } from '../scene.ts';
 
 import {
@@ -29,9 +30,6 @@ const goesOff = 4;
 
 /** The brake that the teacher has, in m/s². */
 const teachersBrake = 7;
-
-/** The pull of the car when it rolls: the air and the engine hold it back, and more so the faster it goes. */
-export const rolls = (speed: number): number => (speed < 0.05 ? 0 : -(0.45 + 0.0009 * speed ** 2));
 
 /** What came of it when the car was about to come over: it began to, or the teacher held it because of someone. */
 export type Outcome =

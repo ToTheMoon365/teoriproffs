@@ -17,7 +17,7 @@ import type { Shadow } from './traffic.ts';
  * somebody whom one hinders by coming over without a look.
  */
 const tried: Readonly<Partial<Record<MotorwayEvent, readonly number[]>>> = {
-  onInRow: [4, 14, 20, 35, 56, 57, 61, 83, 86, 93, 98, 101],
+  onInRow: [4, 6, 14, 18, 19, 24, 40, 44, 48, 49, 55, 56],
 };
 const twelve: readonly number[] = Array.from({ length: 12 }, (_, index) => index + 1);
 export const triedOnRoad = (event: MotorwayEvent): readonly number[] => tried[event] ?? twelve;

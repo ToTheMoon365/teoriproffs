@@ -4028,7 +4028,7 @@ status: passed
 
 ### TC-APP-332 Mistakes on the motorway
 
-Let a driver take the same traffic with each of the choices of the list. Expected: exactly one of the three leads to no remark, and each other one to a remark on what was wrong with it, with its moment and who it is about. Nobody touches anybody. Every remark that breaks a rule has its provision.
+Let a driver take the same traffic with each of the choices of the list. Then come over close before a faster one with the gas held. Expected: exactly one of the three leads to no remark, and each other one to a remark on what was wrong with it, with its moment and who it is about. Whoever comes over less than a second before a faster one hears about it, also when nobody had to brake hard. Nobody touches anybody. Every remark that breaks a rule has its provision.
 
 ```test
 id: TC-APP-332
