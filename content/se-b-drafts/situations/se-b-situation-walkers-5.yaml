@@ -8,7 +8,7 @@ number: 5
 knowledgePoint: pedestrians-after-turning
 task: order
 summary:
-  sv: 'En cyklist från vänster ska samma väg som du, och en gående ska över.'
+  sv: 'En cyklist från vänster, och en gående.'
 place:
   signs: {}
   turned: 2

@@ -8,7 +8,7 @@ number: 2
 knowledgePoint: unguarded-pedestrian-crossings
 task: order
 summary:
-  sv: 'En gående ska över på andra sidan korsningen.'
+  sv: 'En gående ska över på andra sidan.'
 place:
   signs: {}
   turned: 2

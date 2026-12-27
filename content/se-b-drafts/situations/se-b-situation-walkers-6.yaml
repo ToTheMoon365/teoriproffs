@@ -8,7 +8,7 @@ number: 6
 knowledgePoint: unguarded-pedestrian-crossings
 task: order
 summary:
-  sv: 'Någon från höger svänger in på din väg, där en gående ska över.'
+  sv: 'Någon svänger in där en gående ska över.'
 place:
   signs: {}
   turned: 1

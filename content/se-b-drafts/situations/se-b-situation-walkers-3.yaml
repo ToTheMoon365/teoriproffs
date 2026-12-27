@@ -8,7 +8,7 @@ number: 3
 knowledgePoint: cycle-crossings
 task: order
 summary:
-  sv: 'En cyklist ska rakt fram när du svänger höger.'
+  sv: 'En cyklist ska rakt fram när du svänger.'
 place:
   signs: {}
   turned: 1

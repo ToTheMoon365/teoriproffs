@@ -8,7 +8,7 @@ number: 7
 knowledgePoint: unguarded-pedestrian-crossings
 task: order
 summary:
-  sv: 'Någon på huvudleden svänger in på vägen framför dig, där en gående ska över.'
+  sv: 'Väjningsplikt, och en gående ska över.'
 place:
   signs: { south: B1, east: B4, north: B1, west: B4 }
   turned: 0

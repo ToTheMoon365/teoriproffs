@@ -8,7 +8,7 @@ number: 4
 knowledgePoint: pedestrians-after-turning
 task: order
 summary:
-  sv: 'Du svänger vänster. Någon möter dig, och en gående ska över.'
+  sv: 'En mötande, och en gående ska över.'
 place:
   signs: {}
   turned: 3

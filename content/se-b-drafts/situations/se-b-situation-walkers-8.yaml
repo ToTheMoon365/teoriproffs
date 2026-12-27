@@ -8,7 +8,7 @@ number: 8
 knowledgePoint: cycle-crossings
 task: order
 summary:
-  sv: 'En cyklist och en gående ska över när du svänger höger.'
+  sv: 'En cyklist och en gående när du svänger.'
 place:
   signs: {}
   turned: 3

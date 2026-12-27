@@ -8,7 +8,7 @@ number: 1
 knowledgePoint: pedestrians-after-turning
 task: order
 summary:
-  sv: 'En gående ska över vägen som du svänger in på.'
+  sv: 'En gående ska över när du svänger höger.'
 place:
   signs: {}
   turned: 0
