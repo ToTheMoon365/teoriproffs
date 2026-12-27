@@ -45,6 +45,12 @@ export interface IslandLook {
   readonly ahead?: number | undefined;
   /** Who is on the piece although they are farther away in the drive. */
   readonly nearer?: Nearer | undefined;
+  /** Where in a roundabout the piece has its middle, and how large it is, when it is about a crossing for those who walk there. */
+  readonly round?: Round | undefined;
+}
+interface Round {
+  readonly middle: readonly [number, number];
+  readonly radius: number;
 }
 
 /** From where one looks at a small world: a little from the side, and rather low, in radians. */
@@ -132,7 +138,7 @@ function freeOf(place: AnyPlace, [x0, y0]: readonly [number, number], at: number
   if (!isLongRoad(place)) {
     const { road } = isRoundabout(place) ? roundaboutOf(place) : crossingOf(place);
     // The pavement belongs to it.
-    return (x: number, y: number): number => road(x, y) - 3.4;
+    return (x: number, y: number): number => road(x + x0, y + y0) - 3.4;
   }
   const long = roadAt(place);
   return (x: number, y: number): number => {
@@ -160,7 +166,7 @@ export class Islands {
   }
 
   /** The situation that the stage shows, as a small world. Gives a picture as WebP, in the text of its address. */
-  async island({ look, to, ahead = 0, nearer }: IslandLook): Promise<string> {
+  async island({ look, to, ahead = 0, nearer, round }: IslandLook): Promise<string> {
     const { stage } = this;
     // A drive works out what it shows, and then the scene has to be drawn once.
     while (stage['act']?.works() === true) await rest(0);
@@ -169,13 +175,14 @@ export class Islands {
     if (nearer !== undefined) bring(stage, nearer, you.moment.at);
     const { place } = stage['props']!.scene;
     const long = isLongRoad(place);
-    const { radius, cars } = pieces[place.kind ?? 'crossing'];
+    const { cars, ...piece } = pieces[place.kind ?? 'crossing'];
+    const { radius } = round ?? piece;
     const { x, y, angle } = you.pose;
     // A crossing lies round its middle, and a road round the learner's car.
     const facing = long ? angle : Math.PI / 2;
-    const middle: [number, number] = long
+    const middle: readonly [number, number] = long
       ? [x + ahead * Math.cos(angle), y + ahead * Math.sin(angle)]
-      : [0, 0];
+      : (round?.middle ?? [0, 0]);
     const turn = aside + facing - Math.PI / 2;
 
     const all = new THREE.Group();
@@ -186,6 +193,7 @@ export class Islands {
       free: freeOf(place, middle, you.moment.at),
       // What stands before the road, as one looks at it, is low.
       before: (east, north) => north * Math.cos(turn) - east * Math.sin(turn) < -radius * 0.12,
+      ring: [-middle[0], -middle[1]],
     });
     const earth = bowl(radius * 0.998, radius * 0.55);
     for (const part of [garden, earth]) part.position.set(...middle, part === earth ? 0.02 : 0);
@@ -348,6 +356,10 @@ export class Islands {
       figure.object.scale.setScalar(size);
       const out = Math.hypot(pose.x - x, pose.y - y) + (mover.size.front * size) / 2;
       figure.object.visible &&= out < radius + 1;
+    }
+    for (const one of stage['walkers'].object.children) {
+      one.scale.setScalar(cars);
+      one.visible &&= Math.hypot(one.position.x - x, one.position.y - y) < radius - 0.6;
     }
   }
 

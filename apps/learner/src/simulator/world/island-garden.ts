@@ -34,6 +34,8 @@ interface Garden {
   readonly free: (x: number, y: number) => number;
   /** Whether something at a point would stand before the road. */
   readonly before: (x: number, y: number) => boolean;
+  /** Where the middle of a roundabout is, seen from the middle of the small world. */
+  readonly ring: readonly [number, number];
 }
 
 /** Everything is built as large as it is, and stands there smaller. */
@@ -112,8 +114,17 @@ async function atCrossing({ radius, look }: Garden): Promise<THREE.Group> {
   return all;
 }
 
+/** What grows on the island of a roundabout: its size, and where it stands from the middle. */
+const onRing = [
+  ['birch', 1, -1.6, 1.8, 0.85],
+  ['birch', 2, 2.2, 0.6, 0.75],
+  ['bush', 1, 0.4, -2.6, 0.9],
+  ['bush', 2, -3.2, -1, 0.8],
+  ['bush', 3, 3.4, -2, 0.7],
+] as const;
+
 /** Trees and bushes where no road is, and birches on the island of a roundabout. */
-function besideRoad({ kind, radius, look, free, before }: Garden): Promise<THREE.Group> {
+function besideRoad({ kind, radius, look, free, before, ring }: Garden): Promise<THREE.Group> {
   const chance = random(look + 11);
   const anywhere = (some: () => number, within: number): [number, number] => {
     const [angle, far] = [some() * 2 * Math.PI, Math.sqrt(some()) * within];
@@ -121,15 +132,19 @@ function besideRoad({ kind, radius, look, free, before }: Garden): Promise<THREE
   };
   return smaller(plants, (_, green) => {
     if (kind === 'roundabout') {
-      plant(green, 'birch', 1, [-1.6, 1.8], 0.85);
-      plant(green, 'birch', 2, [2.2, 0.6], 0.75);
-      plant(green, 'bush', 1, [0.4, -2.6], 0.9);
-      plant(green, 'bush', 2, [-3.2, -1], 0.8);
-      plant(green, 'bush', 3, [3.4, -2], 0.7);
-      green.grass(500, (some) => {
-        const [x, y] = anywhere(some, 6.6);
-        return [x / plants, y / plants];
-      });
+      const [x0, y0] = ring;
+      for (const [tree, seed, x, y, size] of onRing) {
+        // Nothing stands half outside the small world.
+        if (Math.hypot(x + x0, y + y0) > radius - 1.6) continue;
+        plant(green, tree, seed, [x + x0, y + y0], size);
+      }
+      // The grass of an island that is only a part of the piece would hang in the air beside it.
+      if (x0 === 0 && y0 === 0) {
+        green.grass(500, (some) => {
+          const [x, y] = anywhere(some, 6.6);
+          return [x / plants, y / plants];
+        });
+      }
     }
     const stand: [x: number, y: number, room: number][] = [];
     for (let tries = 0; tries < 4000 && stand.length < 70; tries += 1) {

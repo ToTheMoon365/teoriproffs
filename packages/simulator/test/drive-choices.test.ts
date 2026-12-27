@@ -10,6 +10,7 @@ import {
   exitsFrom,
   traffics,
   tried,
+  walkedWays,
   type Choice,
   type Choosable,
   type TrafficKind,
@@ -18,10 +19,10 @@ import { exits, remarksOf, timeout, type Setting } from './drives.ts';
 import { must } from './must.ts';
 
 /** Lets somebody drive up to where the learner has to decide. */
-function upToTheDecision({ traffic, to, seed, help = 2 }: Setting): Drive {
-  const drive = new Drive({ place: { turned: 0 }, to, traffic }, { seed, help });
-  drive.letDrive({ dreams: Infinity });
-  while (drive.decision === undefined && drive.seconds < 20) drive.step(1 / 60);
+function upToTheDecision({ traffic, to, seed, help = 2, walks }: Setting): Drive {
+  const drive = new Drive({ place: { turned: 0 }, to, traffic, walks }, { seed, help });
+  drive.letDrive(walks === undefined ? { dreams: Infinity } : {});
+  while (drive.decision === undefined && drive.seconds < 30) drive.step(1 / 60);
   return drive;
 }
 
@@ -43,6 +44,9 @@ const belongs: Readonly<Record<Choice, RegExp>> = {
   signalBefore: /^(exit: other, help)?$/u,
   signalAfter: /^(exit: other, help)?$/u,
   noSignal: /^signals: forgot, help$/u,
+  letWalk: /^$/u,
+  walkFirst: /^walkers: (first|stopped), miss$/u,
+  horn: /^walkers: (first|stopped), miss$/u,
 };
 
 describe('the list of a drive', () => {
@@ -81,10 +85,39 @@ describe('the list of a drive', () => {
     timeout,
   );
 
+  it.each(walkedWays)(
+    'TC-APP-393 stops before those who walk, and leads each choice to its own remark: %s',
+    (walks) => {
+      const wrong: string[] = [];
+      for (const traffic of ['none', 'busy'] as const) {
+        for (const [index, seed] of tried[traffic].slice(0, 6).entries()) {
+          const setting = { traffic, to: must(exits[index % exits.length]), seed, walks };
+          const which = `${traffic} ${setting.to} ${String(seed)}`;
+          const drive = upToTheDecision(setting);
+          const { decides, who } = must(drive.decision);
+          expect(decides, which).toBe('walks');
+          const walker = must(drive.walkers.find(({ id }) => id === who));
+          expect(must(walker.over).road, which).toBe(walks === 'out' ? setting.to : 'south');
+          for (const choosable of choicesIn(setting)) {
+            const said = remarksAfter(setting, choosable).join(' and ');
+            if (!belongs[choosable.choice].test(said)) {
+              wrong.push(`${which} ${choosable.choice}: ${said}`);
+            }
+          }
+        }
+      }
+      expect(wrong).toEqual([]);
+    },
+    timeout,
+  );
+
   it('TC-APP-328 has three choices, one of them right, and not always in the same place', () => {
-    const places = traffics.flatMap((traffic) =>
+    const asked = [undefined, ...walkedWays].flatMap((walks) =>
+      traffics.map((traffic) => ({ walks, traffic })),
+    );
+    const places = asked.flatMap(({ walks, traffic }) =>
       exits.map((to) => {
-        const choices = choicesIn({ to, traffic });
+        const choices = choicesIn({ to, traffic, walks });
         expect(choices).toHaveLength(3);
         const right = choices.filter(({ manner }) => Object.keys(manner).length === 0);
         expect(right).toHaveLength(1);

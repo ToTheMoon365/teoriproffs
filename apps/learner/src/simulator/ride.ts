@@ -5,6 +5,7 @@
 // through a roundabout, or along a motorway or a country road.
 import {
   choicesIn,
+  decidesIn,
   Drive,
   RoadDrive,
   roadChoicesIn,
@@ -23,15 +24,17 @@ import {
   type RoundaboutPlace,
   type TrafficKind,
   type Turn,
+  type WalkedWay,
 } from '@teoriproffs/simulator';
 
 import type { FilmOrders, FilmState } from './world/film';
 
-/** A drive through a roundabout: the road that the teacher asks for, and who comes. */
+/** A drive through a roundabout: the road that the teacher asks for, who comes, and where somebody walks over the road. */
 export interface RingTask {
   readonly place: RoundaboutPlace;
   readonly to: Road;
   readonly traffic: TrafficKind;
+  readonly walks?: WalkedWay | undefined;
 }
 /** A drive along a motorway or a country road: what happens there. */
 export interface RoadTask {
@@ -174,9 +177,11 @@ class InRing extends Driving<Drive> {
     return;
   }
   letDrive(choice?: ListChoice): void {
-    // Up to where the learner decides, somebody drives who waits at the line.
-    const chosen = choicesIn(this.task).find((one) => one.choice === choice);
-    this.drive.letDrive(chosen?.manner ?? { dreams: Infinity });
+    const { task } = this;
+    const chosen = choicesIn(task).find((one) => one.choice === choice);
+    // Up to where the learner decides, somebody drives who waits at the line, or by the rules when it is about those who walk.
+    const before = decidesIn(task) === 'walks' ? {} : { dreams: Infinity };
+    this.drive.letDrive(chosen?.manner ?? before);
   }
   ending(by: Ending['by']): Ending {
     const { drive } = this;

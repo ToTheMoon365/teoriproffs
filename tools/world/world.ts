@@ -90,8 +90,8 @@ export function driveIn(
     const { place, event } = situation;
     return { task: { place, event }, seed: seedOnRoad(event, number) };
   }
-  const { place, to, traffic } = situation;
-  return { task: { place, to, traffic }, seed: seedOf(traffic, number) };
+  const { place, to, traffic, walks } = situation;
+  return { task: { place, to, traffic, walks }, seed: seedOf(traffic, number) };
 }
 
 /** What the app tells the world (StageProps in stage.ts). */

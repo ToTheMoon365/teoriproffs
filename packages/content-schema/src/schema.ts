@@ -7,6 +7,7 @@ import {
   roadUserKinds,
   roads,
   traffics,
+  walkedWays,
   weathers,
 } from '@teoriproffs/simulator';
 import { z } from 'zod';
@@ -347,6 +348,11 @@ const driveSituationSchema = z.strictObject({
   to: z.enum(roads),
   /** The kind of traffic. Its vehicles differ from drive to drive, so they have no place here. */
   traffic: z.enum(traffics),
+  /**
+   * Where somebody walks over the learner's road as the car comes: on the way in, on the way out, or both
+   * (SWR-CMS-091). Who it is differs from drive to drive.
+   */
+  walks: z.enum(walkedWays).optional(),
 });
 
 /** The learner drives along a motorway or a country road, with a teacher in the seat beside (SWR-CMS-087). */

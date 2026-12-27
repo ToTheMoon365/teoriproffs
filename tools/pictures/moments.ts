@@ -10,6 +10,7 @@ import {
   village,
   type AnimalNow,
   type LaneId,
+  type Point,
   type RoadDriver,
   type RoadEvent,
 } from '@teoriproffs/simulator';
@@ -35,7 +36,15 @@ interface Happens {
 interface Shows extends Omit<Happens, 'now' | 'nearer'> {
   readonly at: number;
   readonly nearer?: { readonly metres: number; readonly who?: string | undefined };
+  /** Where in a roundabout the picture has its middle, and how large its piece is, in metres. */
+  readonly round?: { readonly middle: Point; readonly radius: number };
 }
+
+/**
+ * The piece of a roundabout in which somebody walks over a road: so far out along that road it has its
+ * middle, and so large it is, in metres. It is as it was a moment after the car stopped, in seconds.
+ */
+const atWalkers = { out: 20, radius: 15.5, later: 0.8 };
 
 /** Whether somebody has just come over the line between two lanes. */
 const isOver = ({ change, lane, s, d }: RoadDriver): boolean =>
@@ -77,9 +86,30 @@ const happens: Readonly<Record<RoadEvent, Happens>> = {
   deer: { now: (_you, _who, animals) => animals.some(({ d }) => d < 0), ahead: 8, nearer: 14 },
 };
 
+type InRing = ConstructorParameters<typeof Drive>[0];
+
+/** The learner before the first of those who walk over the road, where the car is slowest. */
+function letsPass(task: InRing, seed: number): Shows {
+  const drive = new Drive(task, { seed, help: 2 });
+  drive.letDrive({});
+  let slowest = { speed: Infinity, at: 0, road: drive.to };
+  while (drive.ended === undefined) {
+    const { over } = drive.walkers.find(({ id }) => id === drive.walksOver) ?? {};
+    const speed = drive.movers[0]?.speed ?? 0;
+    if (over !== undefined && speed < slowest.speed - 0.02) {
+      slowest = { speed, at: drive.seconds, road: over.road };
+    }
+    drive.step(1 / 60);
+  }
+  const { out, radius, later } = atWalkers;
+  const round = { middle: drive.ring.on(slowest.road, out, 0), radius };
+  return { at: slowest.at + later, round };
+}
+
 /** The second of a drive by the rules that its picture shows, and what it shows of a road. */
 export function pictured({ task, seed }: NonNullable<Situation['drive']>): Shows {
   if (!('event' in task)) {
+    if (task.walks !== undefined) return letsPass(task, seed);
     const drive = new Drive(task, { seed, help: 2 });
     drive.letDrive({});
     while (drive.toLine > 1 && drive.ended === undefined) drive.step(1 / 60);

@@ -216,6 +216,9 @@ simulatorPlaces:
       - id: one-lane
         name:
           sv: Ett körfält
+      - id: ring-walkers
+        name:
+          sv: Gående och cyklister
   - id: town
     name:
       sv: Stadskörning

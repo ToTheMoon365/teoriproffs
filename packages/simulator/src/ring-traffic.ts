@@ -152,12 +152,14 @@ export class RingTraffic {
   }
 
   step(seconds: number): void {
-    if (this.walkers.length > 0) {
+    if (this.walkers.some(({ over }) => over !== undefined)) {
       const everyone = [this.you, ...this.others].map((mover) => ({
         mover,
         crosses: crossesOn(mover.route),
       }));
       for (const walker of this.walkers) walker.step(seconds, everyone);
+    } else {
+      for (const walker of this.walkers) walker.step(seconds, []);
     }
     this.slow = this.others.filter(comesSlowly);
     this.traffic.step(seconds);

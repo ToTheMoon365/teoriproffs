@@ -1,6 +1,6 @@
 // Those who walk. The engine says where they are and how far they have come,
 // and that says where their feet are.
-import type { WalkerLooks, WalkerNow } from '@teoriproffs/simulator';
+import type { Road, WalkerLooks, WalkerNow } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { Gait, type Manner } from './gait';
@@ -13,7 +13,7 @@ export interface Walks {
   readonly id: string;
   readonly looks: WalkerLooks;
   /** The road that they walk over, if they do. */
-  readonly over?: object | undefined;
+  readonly over?: { readonly road: Road } | undefined;
 }
 
 /** What they wear, and what is their own in how they walk. Nobody has the orange jacket of the cyclist. */
