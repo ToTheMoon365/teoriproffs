@@ -102,14 +102,14 @@ export class Herd {
   private readonly step = new THREE.Matrix4();
   private readonly foot = new THREE.Vector3();
 
-  /** Sets everyone where the drive has them, and says whether anyone moves. */
-  show(animals: readonly AnimalNow[] | undefined): boolean {
+  /** Sets everyone where the drive has them, and says whether anyone moves. In a picture of the situation they are larger than they really are. */
+  show(animals: readonly (AnimalNow & { readonly large?: number })[] | undefined): boolean {
     this.all.visible = animals !== undefined && animals.length > 0;
     if (!animals || animals.length === 0) return false;
     // The first one of the drive is the mother. Those that have gone take no place.
     sizes.forEach((size, index) => {
       const animal = animals[index];
-      if (animal) this.pose(animal, size, index);
+      if (animal) this.pose(animal, size * (animal.large ?? 1), index);
       else this.hide(index);
     });
     for (const mesh of [this.body, ...Object.values(this.upper), ...Object.values(this.lower)]) {

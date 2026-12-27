@@ -219,6 +219,30 @@ simulatorPlaces:
   - id: country-road
     name:
       sv: Landsväg
+    about:
+      sv: Du möter kurvor, tåg, djur och traktorer, med en lärare bredvid.
+    exercises:
+      - id: distance
+        name:
+          sv: Avstånd
+      - id: bend
+        name:
+          sv: Kurva
+      - id: village
+        name:
+          sv: In i samhälle
+      - id: railway
+        name:
+          sv: Järnvägskorsning
+      - id: animals
+        name:
+          sv: Djur på vägen
+      - id: slow-vehicles
+        name:
+          sv: Traktorer
+      - id: cyclists
+        name:
+          sv: Cyklister
   - id: overtaking
     name:
       sv: Omkörning

@@ -1,0 +1,36 @@
+kind: situation
+id: se-b-situation-cyclists-1
+package: se-b
+version: 1
+state: draft
+exercise: cyclists
+number: 1
+knowledgePoint: lateral-distance-when-overtaking
+task: road
+summary:
+  sv: 'Du kommer ifatt en cyklist och får möte.'
+place:
+  kind: countryRoad
+event: cyclist
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 2 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 36 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 37 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 43 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+origin:
+  work: original
+  ai: true

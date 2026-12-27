@@ -1,0 +1,39 @@
+kind: situation
+id: se-b-situation-railway-2
+package: se-b
+version: 1
+state: draft
+exercise: railway
+number: 2
+knowledgePoint: railway-crossings
+task: road
+summary:
+  sv: 'Järnvägen har varken ljus eller bommar.'
+place:
+  kind: countryRoad
+event: openRails
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 2 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 36 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 37 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 43 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 2 kap. 7 §
+origin:
+  work: original
+  ai: true

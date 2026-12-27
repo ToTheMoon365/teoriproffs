@@ -28,6 +28,7 @@ import carSheet from '../carSheet.json';
 
 import type { Actor } from './actors';
 import { Band } from './band';
+import { asideOf, bring, signsNear, type Nearer } from './island-country';
 import { gardenOf } from './island-garden';
 import { random } from './random';
 import { rest } from './rest';
@@ -40,8 +41,10 @@ export interface IslandLook {
   readonly look: number;
   /** The lane of a motorway that the learner goes over to, when it is not the same. */
   readonly to?: LaneId | undefined;
-  /** How far ahead of the learner's car a piece of a motorway has its middle, in metres. */
+  /** How far ahead of the learner's car a piece of a road has its middle, in metres. */
   readonly ahead?: number | undefined;
+  /** Who is on the piece although they are farther away in the drive. */
+  readonly nearer?: Nearer | undefined;
 }
 
 /** From where one looks at a small world: a little from the side, and rather low, in radians. */
@@ -157,12 +160,13 @@ export class Islands {
   }
 
   /** The situation that the stage shows, as a small world. Gives a picture as WebP, in the text of its address. */
-  async island({ look, to, ahead = 0 }: IslandLook): Promise<string> {
+  async island({ look, to, ahead = 0, nearer }: IslandLook): Promise<string> {
     const { stage } = this;
     // A drive works out what it shows, and then the scene has to be drawn once.
     while (stage['act']?.works() === true) await rest(0);
     stage['draw'](0);
     const { you } = this;
+    if (nearer !== undefined) bring(stage, nearer, you.moment.at);
     const { place } = stage['props']!.scene;
     const long = isLongRoad(place);
     const { radius, cars } = pieces[place.kind ?? 'crossing'];
@@ -201,7 +205,7 @@ export class Islands {
             ];
       });
       all.add((await signPosts(posts)).object);
-    }
+    } else if (place.kind === 'countryRoad') all.add(await signsNear(middle, radius));
 
     return this.alone(all, () => {
       this.leaveOut(middle, radius, cars);
@@ -300,9 +304,7 @@ export class Islands {
       return band.lay(course, nose, Math.min(metres, course.length - nose)).object;
     }
     const road = roadAt(place);
-    // How far to the left of the line of the road the car is.
-    const here = road.line.at(moment.at, 0);
-    const own = (pose.y - here.y) * Math.cos(here.angle) - (pose.x - here.x) * Math.sin(here.angle);
+    const own = asideOf(road.line, moment.at, pose);
     const lane = to === undefined ? undefined : laneAt(road, to, nose);
     const beside = lane === undefined ? 0 : own - lane.middle(nose);
     const at = (s: number): Pose => {
@@ -323,9 +325,10 @@ export class Islands {
   private leaveOut([x, y]: readonly [number, number], radius: number, cars: number): void {
     const { stage } = this;
     const place = stage['place']!.object;
+    const { kind = 'crossing' } = stage['props']!.scene.place;
     const leaves = (part: THREE.Object3D): boolean => {
-      // The trunks of a forest.
-      let some = part instanceof THREE.InstancedMesh;
+      // The trunks of a forest. What stands beside a country road belongs to it, and has one place.
+      let some = part instanceof THREE.InstancedMesh && (kind !== 'countryRoad' || part.count > 1);
       part.traverse((each) => {
         const { material, geometry } = each as Partial<THREE.Mesh>;
         some ||= material instanceof THREE.MeshLambertMaterial;
@@ -333,9 +336,11 @@ export class Islands {
       });
       return some;
     };
-    const { kind = 'crossing' } = stage['props']!.scene.place;
-    // Last in a crossing are its gardens and its signs, which the piece has of its own.
-    const own = kind === 'crossing' ? place.children.slice(-2) : [];
+    // Last in a crossing are its gardens and its signs, and first on a country road its signs, which the piece has of its own.
+    const own =
+      kind === 'crossing'
+        ? place.children.slice(-2)
+        : place.children.slice(0, kind === 'countryRoad' ? 1 : 0);
     for (const part of place.children) part.visible = !own.includes(part) && !leaves(part);
     stage['actors']['glow'].points.visible = false;
     for (const { figure, mover, pose } of stage['byId'].values()) {

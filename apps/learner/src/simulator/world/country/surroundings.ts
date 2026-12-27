@@ -66,7 +66,7 @@ function woodsAlong(road: LongRoad): Woods {
 }
 
 /** The signs for those who come the other way, and for those who come out of a side road. */
-function otherPosts({ line, sideRoads = [] }: LongRoad): Post<string>[] {
+export function otherPosts({ line, sideRoads = [] }: LongRoad): Post<string>[] {
   const triangle = { wide: 1.1, low: 1.6 };
   /** A sign on the right of those who come towards the learner. */
   const towards = (s: number, code: string, wide: number, low: number, out = 1.5): Post<string> => {
