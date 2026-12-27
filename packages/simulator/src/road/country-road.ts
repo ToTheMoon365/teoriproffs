@@ -12,6 +12,7 @@ import {
   type Along,
   type Asphalt,
   type Lane,
+  type Notice,
   type Railway,
   type Road,
   type RoadPost,
@@ -33,9 +34,11 @@ export const countryLimits = { road: 80, village: 50 } as const;
 export const sharpBend = { from: 760, to: 890, radius: 95, sign: 610, advises: 50 } as const;
 /** The two railways, by the middle of their rails. */
 export const railways = {
-  barriers: { at: 1880, barriers: true },
-  open: { at: 2560, barriers: false },
+  barriers: { at: 1880, barriers: true, train: 'left' },
+  open: { at: 2560, barriers: false, train: 'right' },
 } as const satisfies Readonly<Record<string, Railway>>;
+/** Where their warning signs stand. */
+const warnedOf = { barriers: 1640, open: 2320 };
 /** Where the forest with the animals begins and ends, and where they come over the road. */
 export const wild = { from: 1980, sign: 1996, at: 2170, to: 2290 } as const;
 /** Where the village begins with its signs, and how far one drives in it. */
@@ -203,11 +206,39 @@ function posts(): RoadPost[] {
     { ...triangle, s: sharpBend.sign, code: 'A1' },
     { s: sharpBend.sign + 0.1, d, code: 'E11', says: sharpBend.advises, wide: 0.7, low: 0.8 },
     ...arrows,
-    ...railway(barriers, 1640, 'A35'),
+    ...railway(barriers, warnedOf.barriers, 'A35'),
     { ...triangle, s: wild.sign, code: 'A19' },
-    ...railway(open, 2320, 'A36'),
+    ...railway(open, warnedOf.open, 'A36'),
     { s: village.from, d: d - 0.6, code: 'E5', wide: 2, low: 1.6 },
     { ...limit, s: village.from + 0.1, d: d + 0.9, says: countryLimits.village },
+  ];
+}
+
+/** From so far away a driver reads a sign, the signs of a village, and the next board that counts down, in metres. */
+const reads = { sign: 90, village: 150, board: 25 };
+
+/** What the signs of the learner's way warn of, until it is past. */
+function notices(): Notice[] {
+  const rails = ({ at }: Railway, sign: number, code: string): Notice[] =>
+    [3, 2, 1].map((left) => ({
+      from: left === 3 ? sign - reads.sign : at - ((at - sign) * left) / 3 - reads.board,
+      to: at + railsPlaces.safe,
+      signs: [{ code }, { code: `A38-${String(left)}` }],
+    }));
+  return [
+    {
+      from: sharpBend.sign - reads.sign,
+      to: sharpBend.to,
+      signs: [{ code: 'A1' }, { code: 'E11', says: sharpBend.advises }],
+    },
+    ...rails(railways.barriers, warnedOf.barriers, 'A35'),
+    { from: wild.sign - reads.sign, to: wild.to, signs: [{ code: 'A19' }] },
+    ...rails(railways.open, warnedOf.open, 'A36'),
+    {
+      from: village.from - reads.village,
+      to: village.from,
+      signs: [{ code: 'E5' }, { code: 'C31', says: countryLimits.village }],
+    },
   ];
 }
 
@@ -257,6 +288,7 @@ export function countryRoad(): Road {
     pace: { along: paceOf(1), towards: paceOf(-1), there: speedAt },
     railways: Object.values(railways),
     sideRoads: Object.values(sideRoads),
+    notices: notices(),
   };
   return built;
 }

@@ -13,6 +13,8 @@ import type { Road } from './road.ts';
  */
 const tried: Readonly<Partial<Record<RoadEvent, readonly number[]>>> = {
   onInRow: [4, 6, 14, 18, 19, 24, 40, 44, 48, 49, 55, 56],
+  // Every other time a train comes, and the first time it does.
+  openRails: [5, 1, 7, 2, 8, 3, 9, 4, 11, 6, 12, 10],
 };
 const twelve: readonly number[] = Array.from({ length: 12 }, (_, index) => index + 1);
 export const triedOnRoad = (event: RoadEvent): readonly number[] => tried[event] ?? twelve;

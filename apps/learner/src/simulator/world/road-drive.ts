@@ -1,17 +1,24 @@
 // The learner drives on a long road in the scene (SWR-APP-441 to SWR-APP-454).
-import { clamp, learner, type RoadDrive, type Turn } from '@teoriproffs/simulator';
+import { clamp, learner, noticeAt, type RoadDrive, type Turn } from '@teoriproffs/simulator';
 
+import { nameOfSign } from '../countrySigns';
 import { partOnRoad, type Part } from '../fromAbove';
 
 import { paintOf } from './actors';
+import { LookForTrain, whoIsAhead } from './country/ahead';
 import { DriveAct, type Seen, type Shown } from './drive';
 import type { Beside } from './long-road';
 import type { Comes, Speed } from './lower-edge';
+import type { Ahead } from './upper-edge';
 
 /** How much of its way the learner sees before the car: three seconds of it, which is also the distance to keep. */
 const seen = { from: 0.6, least: 14, seconds: 2.7 };
-/** Nobody is drawn who is farther away along the road than this, where they are a dot in the haze, in metres. */
-const farthest = 420;
+/**
+ * Nobody is drawn who is farther away along the road than this, where they are
+ * a dot in the haze, in metres. On a country road one drives past somebody in
+ * the lane of those who come towards, and has to see them in time.
+ */
+const farthest = { motorway: 420, countryRoad: 640 };
 /** From how far behind somebody is told of who is outside the picture, in metres. */
 const behind = 120;
 /** How long it is between the axles of the learner's car, in metres, and how much more the wheel turns than on a real road, where one hardly sees it. */
@@ -29,6 +36,7 @@ export class RoadAct extends DriveAct<RoadDrive> {
   private last = { at: 0, slant: 0, bend: 0 };
   /** The arrow for which the head turned last, and until when it looks there. */
   private looked: { readonly signal: Turn; until: number } = { signal: 'straight', until: 0 };
+  private readonly tracks = new LookForTrain();
 
   protected shot(at: number | undefined): Seen {
     const { drive } = this;
@@ -39,7 +47,8 @@ export class RoadAct extends DriveAct<RoadDrive> {
     return {
       moments: moments.map((moment, index) => {
         const away = this.along(index, moment.at) - own;
-        return Math.abs(away) < farthest ? moment : { ...moment, gone: true };
+        const most = farthest[drive.road.kind];
+        return Math.abs(away) < most ? moment : { ...moment, gone: true };
       }),
       course: drive.path,
     };
@@ -51,6 +60,11 @@ export class RoadAct extends DriveAct<RoadDrive> {
     return movers[index]!.lane.towards === true ? road.line.length - at : at;
   }
 
+  /** Where the front of the learner's car is, in metres along the road. */
+  private get nose(): number {
+    return this.now[0]!.at + this.drive.movers[0]!.size.front;
+  }
+
   protected around(): Part {
     const { at, aside = 0 } = this.now[0]!;
     return partOnRoad(this.drive.road, at, aside);
@@ -60,14 +74,16 @@ export class RoadAct extends DriveAct<RoadDrive> {
     return { from: nose + seen.from, metres: seen.least + speed * seen.seconds };
   }
 
-  /** The learner looks at the road, and over the shoulder before the car comes over (glance). */
+  /** The learner looks at the road, over the shoulder before the car comes over, and to both sides before the rails (glance). */
   protected looksAt(): undefined {
     return undefined;
   }
 
   glance(): number {
-    const { signal } = this.now[0]!;
-    const { seconds, movers } = this.drive;
+    const { signal, speed } = this.now[0]!;
+    const { seconds, movers, road } = this.drive;
+    const train = this.live ? this.tracks.glance(road, { nose: this.nose, speed, seconds }) : 0;
+    if (train !== 0) return train;
     if (signal !== this.looked.signal) this.looked = { signal, until: seconds + shoulder.longest };
     // The car comes over now, and the eyes go back to the road.
     if (movers[0]!.change !== undefined) this.looked.until = 0;
@@ -89,8 +105,25 @@ export class RoadAct extends DriveAct<RoadDrive> {
 
   /** The speed over the scene. From the driver's seat one reads it on the screen behind the wheel, and there are the mirrors. */
   get speed(): Speed | undefined {
-    const { now, most, props } = this;
-    return props.view === 'seat' ? undefined : { now: now[0]!.speed * 3.6, most };
+    const { now, most, props, drive, beside } = this;
+    if (props.view === 'seat') return undefined;
+    const { at, speed } = now[0]!;
+    const notice = noticeAt(drive.road, at);
+    return {
+      now: speed * 3.6,
+      most,
+      ...(notice !== undefined && {
+        signs: notice.signs.map(nameOfSign),
+        red: beside.rails?.red === true,
+      }),
+    };
+  }
+
+  /** Who is ahead outside the picture on a country road. From the driver's seat one sees them. */
+  get farAhead(): readonly Ahead[] {
+    const { drive, props, now, beside, nose } = this;
+    if (drive.road.kind !== 'countryRoad' || props.view === 'seat') return [];
+    return whoIsAhead({ drive, now, beside, nose }, props.view);
   }
 
   /** The nearest one in each lane who comes from behind outside the picture, from the left. */

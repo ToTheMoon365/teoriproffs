@@ -1,6 +1,8 @@
 // The official pictures of the signs beside the country road, as text, for the
 // 3D picture. They are files of content/se-b/media, such as sign-a1-1, and a
 // test holds them equal (signPictures.ts has those of the other places).
+import type { RoadPost } from '@teoriproffs/simulator';
+
 import { limitPicture, signPictures } from './signPictures';
 
 /** The signs that no other place has, by their codes in Vägmärkesförordningen. */
@@ -50,6 +52,10 @@ function advicePicture(speed: number): string {
   const number = `<text ${attributes.join(' ')}>${String(speed)}</text>`;
   return withPaths(picture, [...pathsOf(picture).slice(0, figures), number]);
 }
+
+/** The name that a sign has among the pictures: its code, with the number that stands on it when it has one. */
+export const nameOfSign = ({ code, says }: Pick<RoadPost, 'code' | 'says'>): string =>
+  says === undefined ? code : `${code} ${String(says)}`;
 
 /** The pictures of every sign beside the country road, by the names that its posts know them by. */
 export const countryPictures: Readonly<Record<string, string>> = {

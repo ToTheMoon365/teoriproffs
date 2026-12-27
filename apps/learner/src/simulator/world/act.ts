@@ -11,6 +11,7 @@ import type { Label } from './labels';
 import type { Beside } from './long-road';
 import type { Comes, Speed } from './lower-edge';
 import type { StageProps } from './stage';
+import type { Ahead } from './upper-edge';
 
 /** Someone who takes part: what follows a way or the line of a road, and the colour of a car. */
 export interface Cast extends Figure {
@@ -60,6 +61,8 @@ export interface Act {
   /** The speed of the learner's car, when it stands over the scene, and those who come from behind outside the picture. */
   readonly speed?: Speed | undefined;
   readonly comes?: readonly Comes[];
+  /** Those who are ahead outside the picture, on a country road, the nearest first. */
+  readonly farAhead?: readonly Ahead[];
   /** What moves beside the road where they drive: a train with its barriers, or deer. */
   readonly beside?: Beside;
   /** What stands over the scene. */

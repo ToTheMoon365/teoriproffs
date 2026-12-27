@@ -51,6 +51,7 @@ import { shared } from './shared';
 import { setSeams } from './solid';
 import { Sound } from './sound';
 import { pictures } from './surfaces';
+import { UpperEdge } from './upper-edge';
 import { Windscreen } from './windscreen';
 
 /**
@@ -173,6 +174,7 @@ interface Parts {
   readonly cockpit: Cockpit;
   readonly labels: Labels;
   readonly lowerEdge: LowerEdge;
+  readonly upperEdge: UpperEdge;
   readonly pace: Pace;
   readonly events: StageEvents;
   /** Comes when the phone has translated the shaders of a picture from above. */
@@ -188,6 +190,7 @@ export class Stage {
   private readonly cockpit: Cockpit;
   private readonly labels: Labels;
   private readonly lowerEdge: LowerEdge;
+  private readonly upperEdge: UpperEdge;
   private readonly pace: Pace;
   private readonly events: StageEvents;
   private readonly translated: Promise<unknown>;
@@ -247,6 +250,7 @@ export class Stage {
     this.cockpit.object.add(this.rearMirror.object);
     this.labels = parts.labels;
     this.lowerEdge = parts.lowerEdge;
+    this.upperEdge = parts.upperEdge;
     this.pace = parts.pace;
     this.events = parts.events;
     this.translated = parts.translated;
@@ -294,6 +298,7 @@ export class Stage {
       cockpit,
       labels: new Labels(labels),
       lowerEdge: new LowerEdge(labels),
+      upperEdge: new UpperEdge(labels),
       pace,
       events,
       translated,
@@ -620,11 +625,9 @@ export class Stage {
       right: act.right,
     });
     this.floor += (props.floor - this.floor) * softly;
-    this.lowerEdge.show(act.speed, act.comes ?? [], {
-      camera: camera.lens,
-      size: this.size,
-      up: this.floor,
-    });
+    const place = { camera: camera.lens, size: this.size, up: this.floor };
+    this.lowerEdge.show(act.speed, act.comes ?? [], place);
+    this.upperEdge.show(act.farAhead ?? [], { ...place, bar: props.bar });
   }
 
   /** The screens and the wheel, seen from the seat. */

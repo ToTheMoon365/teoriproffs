@@ -81,6 +81,7 @@ export {
 export {
   laneAt,
   laneWide,
+  noticeAt,
   offRoad,
   type Along,
   type Asphalt,

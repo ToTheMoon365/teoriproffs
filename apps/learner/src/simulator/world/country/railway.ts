@@ -408,8 +408,7 @@ export class RailwayCrossing {
     body.visible = at !== undefined;
     lit.visible = at !== undefined && shared.dark.value > 0.35;
     if (at === undefined) return;
-    // It comes from the left over the crossing with the lights, and from the right over the open one.
-    const way = this.railway.barriers ? -1 : 1;
+    const way = this.railway.train === 'left' ? -1 : 1;
     for (const part of [body, lit]) {
       part.position.set(0, way * at, 0);
       part.rotation.set(0, 0, (way * Math.PI) / 2);

@@ -1,16 +1,22 @@
 // What stands at the lower edge of the picture while one drives on a long road:
 // the speed beside the sign with the highest speed that is allowed (C78,
-// SWR-APP-448), and those who come from behind outside the picture
-// (SWR-APP-450). They are plain elements as the labels are (labels.ts), so that
-// they follow the drive without a message to the app.
+// SWR-APP-448), with the signs that warn of what comes on a country road, and
+// those who come from behind outside the picture (SWR-APP-450). They are plain
+// elements as the labels are (labels.ts), so that they follow the drive without
+// a message to the app.
 import * as THREE from 'three';
 
+import { countryPictures } from '../countrySigns';
 import { limitPicture } from '../signPictures';
 
 /** The speed of the learner's car, and the highest that is allowed where it is, in km/h. */
 export interface Speed {
   readonly now: number;
   readonly most: number;
+  /** The signs that the learner has read and still has to think of, by the names of their pictures. */
+  readonly signs?: readonly string[];
+  /** Whether the red lights blink at the railway ahead. They stand in the place of the last sign then. */
+  readonly red?: boolean;
 }
 
 interface Point {
@@ -33,6 +39,15 @@ export const lowerEdgeStyle = `
 .speed b { font-weight: 600; }
 .speed small { font-size: 13px; color: #4a5568; margin-left: -2px; }
 .speed.over b { color: #b42318; }
+.speed i { display: flex; align-items: center; gap: 5px; height: 36px; margin-left: 3px; }
+.speed i:empty { display: none; }
+.speed i u { position: relative; width: 38px; height: 34px; border-radius: 9px 9px 14px 14px; background: #14161a; }
+.speed i u::before, .speed i u::after { content: ''; position: absolute; top: 9px; width: 13px; height: 13px; border-radius: 7px; background: #ff2d20; box-shadow: 0 0 7px 1px rgba(255, 60, 40, .75); animation: rails .667s steps(1) infinite; }
+.speed i u::before { left: 4px; }
+.speed i u::after { right: 4px; animation-delay: -.333s; }
+@keyframes rails { 0% { opacity: 1; } 50% { opacity: .16; } }
+.speed.new i { animation: read .32s cubic-bezier(.2, .9, .3, 1.25); }
+@keyframes read { from { transform: scale(.6); opacity: 0; } }
 .comes { gap: 7px; height: 34px; padding: 0 12px 1px 9px; border-radius: 17px; font-size: 15px; }
 .comes u { width: 13px; height: 13px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(16, 22, 32, .3); }
 .comes svg { color: #4a5568; }
@@ -47,6 +62,19 @@ const middleUp = 24;
 const down =
   '<svg viewBox="0 0 14 8" width="12" height="7"><path d="M1 1l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+/** The most that a sign beside the speed takes, in dp. */
+const signs = { wide: 52, high: 36 };
+/** How large a picture is there: as its own form says, so that the pill has its width before the picture is read. */
+function sizeOf(picture: string): readonly [wide: number, high: number] {
+  const [wide = 1, high = 1] = (/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(picture) ?? [])
+    .slice(1)
+    .map(Number);
+  const scale = Math.min(signs.wide / wide, signs.high / high);
+  return [wide * scale, high * scale];
+}
+
+const addressOf = (picture: string): string => `data:image/svg+xml,${encodeURIComponent(picture)}`;
+
 const make = (kind: string, inside: string): HTMLElement => {
   const element = document.createElement('div');
   element.className = kind;
@@ -56,11 +84,13 @@ const make = (kind: string, inside: string): HTMLElement => {
 };
 
 export class LowerEdge {
-  private readonly speed = make('speed', '<img alt=""><b></b><small>km/h</small>');
+  private readonly speed = make('speed', '<img alt=""><b></b><small>km/h</small><i></i>');
   private readonly comes = [0, 1].map(() => make('comes', `${down}<u></u><span></span>`));
   private readonly point = new THREE.Vector3();
   private said = '';
   private limit = 0;
+  /** The signs that warn now, by their names. */
+  private warns = '';
   /** How wide the speed is, in dp. */
   private wide = 0;
 
@@ -103,7 +133,8 @@ export class LowerEdge {
 
   private showSpeed(speed: Speed | undefined, lift: string): void {
     const now = Math.round(speed?.now ?? 0);
-    const says = speed === undefined ? '' : `${String(now)} ${String(speed.most)} ${lift}`;
+    const warns = [...(speed?.signs ?? []), ...(speed?.red === true ? ['red'] : [])].join();
+    const says = speed === undefined ? '' : `${String(now)} ${String(speed.most)} ${warns} ${lift}`;
     if (says === this.said) return;
     this.said = says;
     const element = this.speed;
@@ -112,11 +143,39 @@ export class LowerEdge {
     const [sign, number] = element.children as unknown as [HTMLImageElement, HTMLElement];
     if (speed.most !== this.limit) {
       this.limit = speed.most;
-      sign.src = `data:image/svg+xml,${encodeURIComponent(limitPicture(speed.most))}`;
+      sign.src = addressOf(limitPicture(speed.most));
+    }
+    if (warns !== this.warns) {
+      this.warns = warns;
+      this.showSigns(element.lastElementChild!, speed);
     }
     number.textContent = String(now);
     element.classList.toggle('over', now > speed.most);
     element.style.transform = `translate(${String(side)}px, ${lift})`;
     this.wide = element.offsetWidth;
+  }
+
+  /** The signs of a post, side by side. The red lights take the place of the board under them. */
+  private showSigns(place: Element, { signs = [], red = false }: Speed): void {
+    const [first, ...rest] = signs;
+    const shown = red && first !== undefined ? [first] : [first, ...rest];
+    place.replaceChildren(
+      ...shown.flatMap((name) => {
+        const picture = name === undefined ? undefined : countryPictures[name];
+        if (picture === undefined) return [];
+        const image = document.createElement('img');
+        const [wide, high] = sizeOf(picture);
+        image.alt = '';
+        image.style.width = `${wide.toFixed(1)}px`;
+        image.style.height = `${high.toFixed(1)}px`;
+        image.src = addressOf(picture);
+        return [image];
+      }),
+      ...(red ? [document.createElement('u')] : []),
+    );
+    // New signs come in softly.
+    this.speed.classList.remove('new');
+    this.speed.getBoundingClientRect();
+    this.speed.classList.add('new');
   }
 }

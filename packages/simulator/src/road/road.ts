@@ -82,10 +82,18 @@ export interface Rail {
   readonly middle: Along;
 }
 
-/** Where a railway crosses the road, by the middle of its rails, and whether it has lights and barriers. */
+/** Where a railway crosses the road, by the middle of its rails, whether it has lights and barriers, and from which side of the road its train comes. */
 export interface Railway {
   readonly at: number;
   readonly barriers: boolean;
+  readonly train: 'left' | 'right';
+}
+
+/** What a driver has read and still has to think of, from one place along the road to another: the signs of one post, by their codes and the numbers on them. */
+export interface Notice {
+  readonly from: number;
+  readonly to: number;
+  readonly signs: readonly Pick<RoadPost, 'code' | 'says'>[];
 }
 
 /** A road that comes to this one from a side, and ends there. It begins at the edge of the asphalt, with round corners (side-road.ts). */
@@ -116,7 +124,16 @@ export interface Road {
   };
   readonly railways?: readonly Railway[];
   readonly sideRoads?: readonly SideRoad[];
+  /** What its signs warn of, in the order of the road. */
+  readonly notices?: readonly Notice[];
 }
+
+/** What a driver has to think of at a place. A sign takes the place of the one before it. */
+export const noticeAt = ({ notices = [] }: Pick<Road, 'notices'>, s: number): Notice | undefined =>
+  notices.reduce<Notice | undefined>(
+    (last, notice) => (s >= notice.from && s <= notice.to ? notice : last),
+    undefined,
+  );
 
 /** How wide a lane is, in metres. */
 export const laneWide = 3.65;
