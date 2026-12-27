@@ -232,9 +232,9 @@ origin: { work: original, ai: true }
 
 - `exercise` is the ID of one of the exercises of the package's places, and `number` the place of the situation in it, from 1, which starts with the easiest (SWR-CMS-077). No other situation of the exercise has the same number (SWR-CMS-078).
 - `knowledgePoint` belongs to a moment of the package, so that the result counts there (SWR-CMS-074).
-- `task` is `order` or `drive`. In `order` the learner says who drives first, and who after that. In `drive` the learner drives, with a teacher in the seat beside (D-212).
-- `summary` is the scene in one sentence. It names a cyclist, but never a taxi, a bus or a truck, because a situation can come back with other vehicles in it. It needs every content language from the state `verified` on (SWR-CMS-013). The app writes the question and the reasons itself, from the rules.
-- `place` is a crossing of two roads, or a roundabout when its `kind` is `roundabout` (SWR-CMS-082). The learner comes from the south, which is lowest in the picture. `signs` gives the sign of each road that has one, by its code: B1 gives way, B2 stops and B4 is the main road. `turned` turns the houses and gardens by quarters, so that the same place looks like another one. A roundabout has only `turned`, because all its roads have the same signs.
+- `task` is `order`, `drive` or `road`. In `order` the learner says who drives first, and who after that. In `drive` the learner drives through a roundabout, and in `road` along a motorway, with a teacher in the seat beside (D-212, D-220).
+- `summary` is the scene in one sentence. It names a cyclist, but never a taxi, a bus or a truck, because a situation can come back with other vehicles in it. The truck that the learner catches up with on a motorway is there every time, and has its name. It needs every content language from the state `verified` on (SWR-CMS-013). The app writes the question and the reasons itself, from the rules.
+- `place` is a crossing of two roads, a roundabout when its `kind` is `roundabout`, or a motorway when it is `motorway` (SWR-CMS-082). The learner comes from the south, which is lowest in the picture. `signs` gives the sign of each road that has one, by its code: B1 gives way, B2 stops and B4 is the main road. `turned` turns the houses and gardens by quarters, so that the same place looks like another one. A roundabout has only `turned`, because all its roads have the same signs.
 - `light` is `day`, `dusk` or `night`, and `weather` is `dry`, `rain`, `snow` or `fog`. Without them it is a dry day. In the app the learner chooses both, so a situation has them only for the pictures and the measurements of `pnpm world` (D-218).
 - `roadUsers` lists the learner's own car, `you`, and one to three others: a `taxi`, a `bus`, a `truck` or a `bike`. Each comes on a road of its own. In a roundabout, `inRing: true` says that one is in the ring already, just before the road ahead of its own, and the others wait at their lines (SWR-CMS-083).
 - `order` is an order in which they may drive (SWR-CMS-068). [The simulator](../simulator/) works the order out from the signs too, and the check fails when the two disagree (SWR-CMS-069). It fails also when a provision that decides the order is not cited (SWR-CMS-070), when two touch in an order that is right (SWR-CMS-071), when a mistake shows nothing (SWR-CMS-072), when nobody yields at all (SWR-CMS-075), when the signs make every road wait (SWR-CMS-079), when two wait to drive into a roundabout where their ways meet (SWR-CMS-085), and when a variant with other vehicles does not play as it should (SWR-CMS-080).
@@ -254,6 +254,29 @@ traffic: row
 - `to` is the road out that the teacher asks for. The learner comes from the south, so `east` is the first road out, `north` the second, `west` the third, and `south` turns back.
 - `traffic` is the kind of traffic: with `none` nobody is in the roundabout before the learner has driven in, with `leaving` the first one turns out before it reaches the learner, with `row` many come close behind each other, and with `busy` a few come at a time, in all kinds of vehicles.
 - `sources` cites every provision that a remark of the teacher names: 3 kap. 16, 22 and 65 § of Trafikförordningen (SWR-CMS-086).
+
+A drive on a motorway has only one field in their place (SWR-CMS-087):
+
+```yaml
+task: road
+summary:
+  sv: Bilar kommer i en rad på motorvägen.
+place:
+  kind: motorway
+event: onInRow
+```
+
+- `event` is what happens there. It says where on the motorway the drive goes, what the teacher asks for and who comes:
+
+| `event` | What happens |
+|---|---|
+| `on`, `onInRow`, `onByLorry`, `onShort` | The learner drives on to the motorway: beside nobody, into a row of cars, beside a truck, and from a short lane. |
+| `off`, `offQueue`, `offByLorry` | The learner takes the next exit: with nobody ahead, with a queue in the lane of the exit, and behind a slow truck. |
+| `pass`, `passTwo` | The learner drives past one slow truck, or past two after each other. |
+| `fastBehind`, `blindSpot` | The learner goes over to the left lane, where somebody comes fast from behind, or is just behind. |
+| `letIn`, `letInFull` | Somebody comes from a slip road beside the learner, with a free left lane or a full one. |
+
+- `sources` cites 3 kap. 2, 16, 23, 37, 43 and 65 § and 9 kap. 1 § of Trafikförordningen, and 2 kap. 8 § of Vägmärkesförordningen (SWR-CMS-086).
 
 The course plan holds the goals of the authority's course plan for the package's licence (SWR-CMS-056). A package folder has at most one:
 
