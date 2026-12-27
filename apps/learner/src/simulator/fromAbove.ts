@@ -9,6 +9,7 @@ import {
   isRoundabout,
   laneAt,
   learnersRoad,
+  mix,
   motorway,
   roundaboutOf,
   startIn,
@@ -146,13 +147,13 @@ const unit = (a: Place): Place => {
   return [a[0] / long, a[1] / long, a[2] / long];
 };
 
-/** Gives where a place stands in a picture from above, in dp from its top left corner. */
-export function projectionAbove(
-  wide: number,
-  high: number,
-  covered: number,
-  part: Part,
-): (place: Place) => [x: number, y: number] {
+/** What a picture from above makes of a place: how far it is from the camera into the picture, in metres, and where it stands in it. */
+interface Projection {
+  readonly deep: (place: Place) => number;
+  readonly project: (place: Place) => [x: number, y: number];
+}
+
+function cameraAbove(wide: number, high: number, covered: number, part: Part): Projection {
   const { middle } = part;
   const from = eyeAbove(wide / high, covered, part);
   const eye: Place = [middle[0] + from[0], middle[1] + from[1], from[2]];
@@ -160,16 +161,25 @@ export function projectionAbove(
   const right = unit(cross(ahead, [0, 0, 1]));
   const up = cross(right, ahead);
   const scale = high / 2 / (Math.tan((fieldAbove * Math.PI) / 360) * zoomFor(covered));
-  return (place) => {
-    const away = minus(place, eye);
-    const deep = dot(away, ahead);
-    return [
-      wide / 2 + (dot(away, right) / deep) * scale,
-      // The middle of the scene stands in the middle of what the sheet leaves.
-      high / 2 - (dot(away, up) / deep) * scale - (covered * high) / 2,
-    ];
+  const deep = (place: Place): number => dot(minus(place, eye), ahead);
+  return {
+    deep,
+    project: (place) => {
+      const away = minus(place, eye);
+      const far = deep(place);
+      return [
+        wide / 2 + (dot(away, right) / far) * scale,
+        // The middle of the scene stands in the middle of what the sheet leaves.
+        high / 2 - (dot(away, up) / far) * scale - (covered * high) / 2,
+      ];
+    },
   };
 }
+
+/** Gives where a place stands in a picture from above, in dp from its top left corner. */
+export const projectionAbove = (
+  ...picture: Parameters<typeof cameraAbove>
+): Projection['project'] => cameraAbove(...picture).project;
 
 /** A line on the screen, and how long it is. */
 export interface DrawnRoad {
@@ -180,8 +190,16 @@ export interface DrawnRoad {
 /** Where the asphalt ends, in metres. Every crossing has the same roads, and only the signs differ, and so has every roundabout. */
 const edges: Partial<Record<'crossing' | 'roundabout', ReturnType<typeof edgesOf>>> = {};
 
+/** How the edges of a crossing and of a roundabout are looked for, and how far they go on straight out from there, in metres. */
+const looked = { square: 0.8, beyond: 55 };
 /** How much of a long road is drawn, from behind what the picture shows to ahead of it, and how far it is between two points, in metres. */
-const drawn = { behind: 40, ahead: 150, step: 5 };
+const drawn = { behind: 62, ahead: 150, step: 5 };
+/** What is nearer to the camera than this, or behind it, is not in the picture, in metres. */
+const nearest = 6;
+/** How far outside the picture its lines end, in dp, so that they come in from its edge and nobody sees where they begin. */
+const outside = 8;
+/** How high over the land the edge of the asphalt lies, in metres. */
+const kerb = 0.12;
 
 /** The edges of the asphalt of a long road, round a place along it. */
 function edgesAlong(road: LongRoad, middle: number): Point[][] {
@@ -207,12 +225,55 @@ function edgesAlong(road: LongRoad, middle: number): Point[][] {
 function edgesIn(place: AnyPlace, { road }: Part): readonly (readonly Point[])[] {
   if (isLongRoad(place)) return edgesAlong(motorway(), road?.s ?? 0);
   if (isRoundabout(place)) {
-    return (edges.roundabout ??= edgesOf(roundaboutOf({ turned: 0 }), { square: 0.8 }));
+    return (edges.roundabout ??= edgesOf(roundaboutOf({ turned: 0 }), looked));
   }
-  return (edges.crossing ??= edgesOf(crossingOf({ signs: {}, turned: 0 }), { square: 0.8 }));
+  return (edges.crossing ??= edgesOf(crossingOf({ signs: {}, turned: 0 }), looked));
 }
 
-/** The lines of the roads of a place, in a picture from above of which a sheet covers a share (SWR-APP-375). */
+/**
+ * The pieces of a line where all of some measures are above zero. A measure
+ * goes evenly from one point of the line to the next. A line that comes back to
+ * its start has no end there.
+ */
+function piecesWithin<Where extends readonly number[]>(
+  line: readonly Where[],
+  measures: readonly ((point: Where) => number)[],
+): Where[][] {
+  const pieces: Where[][] = [];
+  let piece: Where[] = [];
+  line.forEach((to, index) => {
+    const from = line[index - 1];
+    if (from === undefined) return;
+    let [enters, leaves] = [0, 1];
+    for (const measure of measures) {
+      const [before, after] = [measure(from), measure(to)];
+      if (before < 0 && after < 0) leaves = -1;
+      else if (before < 0) enters = Math.max(enters, before / (before - after));
+      else if (after < 0) leaves = Math.min(leaves, before / (before - after));
+    }
+    const at = (part: number): Where =>
+      from.map((value, axis) => mix(value, to[axis] ?? value, part)) as readonly number[] as Where;
+    if (enters > 0 || leaves < 0) piece = [];
+    if (enters >= leaves) return;
+    if (piece.length === 0) {
+      piece.push(enters > 0 ? at(enters) : from);
+      pieces.push(piece);
+    }
+    piece.push(leaves < 1 ? at(leaves) : to);
+    if (leaves < 1) piece = [];
+  });
+  const [start, end] = [line[0], line.at(-1)];
+  const closed = start?.every((value, axis) => value === end?.[axis]) === true;
+  const [first = [], last = []] = [pieces[0], pieces.at(-1)];
+  if (!closed || first === last || first[0] !== start || last.at(-1) !== end) return pieces;
+  return [[...last, ...first.slice(1)], ...pieces.slice(1, -1)];
+}
+
+/**
+ * The lines of the roads of a place, in a picture from above of which a sheet
+ * covers a share (SWR-APP-375), the longest first. They come in from the edges
+ * of the picture and go out of it, as the roads do.
+ */
 export function linesOfRoads(
   wide: number,
   high: number,
@@ -220,16 +281,30 @@ export function linesOfRoads(
   place: AnyPlace,
   part = wholeOf(place),
 ): DrawnRoad[] {
-  const project = projectionAbove(wide, high, covered, part);
-  return edgesIn(place, part).map((line) => {
-    const points = line.map(([x, y]) => project([x, y, 0.12]));
-    const long = points.reduce((sum, [x, y], index) => {
-      const from = points[index - 1];
-      return from === undefined ? sum : sum + Math.hypot(x - from[0], y - from[1]);
-    }, 0);
-    const path = points
-      .map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`)
-      .join('');
-    return { path, long };
-  });
+  const { deep, project } = cameraAbove(wide, high, covered, part);
+  const inPicture = [
+    ([x]: readonly [number, number]) => x + outside,
+    ([x]: readonly [number, number]) => wide + outside - x,
+    ([, y]: readonly [number, number]) => y + outside,
+    ([, y]: readonly [number, number]) => high + outside - y,
+  ];
+  return edgesIn(place, part)
+    .flatMap((line) =>
+      piecesWithin(
+        line.map(([x, y]): Place => [x, y, kerb]),
+        [(point) => deep(point) - nearest],
+      ),
+    )
+    .flatMap((line) => piecesWithin(line.map(project), inPicture))
+    .map((points) => {
+      const long = points.reduce((sum, [x, y], index) => {
+        const from = points[index - 1];
+        return from === undefined ? sum : sum + Math.hypot(x - from[0], y - from[1]);
+      }, 0);
+      const path = points
+        .map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`)
+        .join('');
+      return { path, long };
+    })
+    .sort((one, other) => other.long - one.long);
 }

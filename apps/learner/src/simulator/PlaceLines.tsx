@@ -19,9 +19,12 @@ import { linesOfRoads, type DrawnRoad, type Part } from './fromAbove';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-/** How long the lines take to be drawn, each a little after the one before it, in milliseconds. */
+/**
+ * How long the lines take to be drawn, in milliseconds. Each begins a little
+ * after the one before it, and the last of many has still most of the time.
+ */
 const drawing = 950;
-const after = 0.06;
+const after = { each: 0.06, last: 0.36 };
 /** How the sheet of lines comes over a scene that the learner leaves, and goes when the next one stands there. */
 const comes = 260;
 const goes = 480;
@@ -41,14 +44,19 @@ export function PlaceLines({
   place: AnyPlace;
   /** What the scene shows of the place at first, or undefined when it is the whole. */
   part?: Part | undefined;
-  size: { readonly width: number; readonly height: number };
-  /** How much of the screen the sheet covers from below, in dp, or undefined until it is known. */
+  /** The size of the scene, in dp, or undefined until it is known. */
+  size: { readonly width: number; readonly height: number } | undefined;
+  /** How much of the scene the sheet covers from below, in dp, or undefined until it is known. */
   covered: number | undefined;
 }) {
   const still = useReducedMotion();
   const cover = useSharedValue(1);
   const drawn = useSharedValue(0);
-  const known = covered !== undefined;
+  const lines =
+    size === undefined || covered === undefined
+      ? undefined
+      : linesOfRoads(size.width, size.height, covered / size.height, place, part);
+  const known = lines !== undefined;
 
   useEffect(() => {
     cover.set(withTiming(shown ? 1 : 0, { duration: shown ? comes : goes }));
@@ -60,9 +68,7 @@ export function PlaceLines({
   }, [shown, known, still, drawn]);
 
   const fading = useAnimatedStyle(() => ({ opacity: cover.get() }));
-  const lines = known
-    ? linesOfRoads(size.width, size.height, covered / size.height, place, part)
-    : [];
+  const each = Math.min(after.each, after.last / Math.max((lines?.length ?? 0) - 1, 1));
   return (
     <Animated.View
       pointerEvents="none"
@@ -71,9 +77,9 @@ export function PlaceLines({
       style={[StyleSheet.absoluteFill, styles.sheet, fading]}
       testID="place-lines"
     >
-      <Svg width={size.width} height={size.height}>
-        {lines.map((line, index) => (
-          <DrawnLine key={line.path} line={line} from={index * after} drawn={drawn} />
+      <Svg width="100%" height="100%">
+        {lines?.map((line, index) => (
+          <DrawnLine key={line.path} line={line} from={index * each} drawn={drawn} />
         ))}
       </Svg>
     </Animated.View>

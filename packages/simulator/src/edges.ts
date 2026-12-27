@@ -16,6 +16,44 @@ const sides = [
   { from: corners[0], stands: true },
 ] as const;
 
+/** How much a line turns where it needs more points to be round there, in radians, and how short its pieces get, in metres. */
+const round = { turn: 0.09, least: 0.12 };
+
+/** How much a line turns at the middle one of three points, in radians. */
+function turnAt([x0, y0]: Point, [x, y]: Point, [x1, y1]: Point): number {
+  const [ax, ay, bx, by] = [x - x0, y - y0, x1 - x, y1 - y];
+  return Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by));
+}
+
+/** Adds points to a line where it bends, each of them moved onto the edge, so that its corners are round. */
+function rounded(line: Point[], settle: (point: Point) => Point): Point[] {
+  const [first, last] = [line[0]!, line.at(-1)!];
+  const closed = Math.hypot(first[0] - last[0], first[1] - last[1]) < 1e-9;
+  let points = line;
+  for (let times = 0; times < 3; times += 1) {
+    const { length } = points;
+    const turns = points.map((point, index) => {
+      const inside = index > 0 && index < length - 1;
+      if (!inside && !closed) return 0;
+      return turnAt(
+        points[index > 0 ? index - 1 : length - 2]!,
+        point,
+        points[index < length - 1 ? index + 1 : 1]!,
+      );
+    });
+    points = points.flatMap((point, index) => {
+      const before = points[index - 1];
+      if (before === undefined) return [point];
+      const long = Math.hypot(point[0] - before[0], point[1] - before[1]);
+      if (Math.max(turns[index]!, turns[index - 1]!) < round.turn || long < round.least) {
+        return [point];
+      }
+      return [settle([(before[0] + point[0]) / 2, (before[1] + point[1]) / 2]), point];
+    });
+  }
+  return points;
+}
+
 /** Leaves out the points that lie on a straight line between those beside them, but for 2 mm. */
 function bendsOf(line: readonly Point[]): Point[] {
   const kept = line.slice(0, 1);
@@ -29,13 +67,14 @@ function bendsOf(line: readonly Point[]): Point[] {
 }
 
 /**
- * The lines where the asphalt ends, with the land on their left. They reach
- * `reach` metres from the middle to each side, and are looked for in squares of
- * `square` metres.
+ * The lines where the asphalt ends, with the land on their left. They are
+ * looked for in squares of `square` metres, up to `reach` metres from the
+ * middle to each side. Out there the roads are straight, and the lines go on
+ * for `beyond` metres more.
  */
 export function edgesOf(
   { road }: Pick<Crossing, 'road'>,
-  { reach = 46, square = 0.4 } = {},
+  { reach = 46, square = 0.4, beyond = 0 } = {},
 ): Point[][] {
   const count = Math.ceil((2 * reach) / square);
   const at = (step: number): number => step * square - reach;
@@ -44,14 +83,20 @@ export function edgesOf(
   );
   const off = (column: number, row: number): number => field[row * (count + 1) + column]!;
 
-  /** Moves a point that lies near the edge onto it. */
-  const settle = ([x, y]: Point): Point => {
-    const e = 0.02;
-    const east = (road(x + e, y) - road(x - e, y)) / (2 * e);
-    const north = (road(x, y + e) - road(x, y - e)) / (2 * e);
-    const steep = Math.max(east * east + north * north, 0.01);
-    const far = clamp(road(x, y), -square, square) / steep;
-    return [x - far * east, y - far * north];
+  /** Moves a point that lies near the edge onto it, a few times nearer each time, because the land is not as steep everywhere. */
+  const settle = (point: Point): Point => {
+    let [x, y] = point;
+    for (let times = 0; times < 4; times += 1) {
+      const off = road(x, y);
+      if (Math.abs(off) < 0.002) break;
+      const e = 0.02;
+      const east = (road(x + e, y) - road(x - e, y)) / (2 * e);
+      const north = (road(x, y + e) - road(x, y - e)) / (2 * e);
+      const steep = Math.max(east * east + north * north, 0.01);
+      const far = clamp(off, -square, square) / steep;
+      [x, y] = [x - far * east, y - far * north];
+    }
+    return [x, y];
   };
 
   const points = new Map<string, Point>();
@@ -64,7 +109,7 @@ export function edgesOf(
       const [near, far] = [off(x, y), stands ? off(x, y + 1) : off(x + 1, y)];
       const part = near / (near - far);
       const place: Point = stands ? [at(x), at(y + part)] : [at(x + part), at(y)];
-      points.set(name, settle(settle(place)));
+      points.set(name, settle(place));
     }
     return name;
   };
@@ -97,7 +142,19 @@ export function edgesOf(
       line.push(points.get(to)!);
       name = to;
     }
-    if (line.length > 1) lines.push(bendsOf(line));
+    if (line.length > 1) {
+      const whole = bendsOf(rounded(line, settle));
+      lines.push(beyond > 0 ? goingOn(whole, { reach, beyond }) : whole);
+    }
   }
   return lines;
+}
+
+/** Lets a line that ends where one looks no farther go straight on out from the middle. */
+function goingOn(line: Point[], { reach, beyond }: { reach: number; beyond: number }): Point[] {
+  const out = ([x, y]: Point): Point[] => {
+    if (Math.abs(x) > reach - 0.01) return [[x + Math.sign(x) * beyond, y]];
+    return Math.abs(y) > reach - 0.01 ? [[x, y + Math.sign(y) * beyond]] : [];
+  };
+  return [...out(line[0]!), ...line, ...out(line.at(-1)!)];
 }

@@ -15,8 +15,8 @@ import {
   AccessibilityInfo,
   BackHandler,
   StyleSheet,
-  useWindowDimensions,
   View,
+  type LayoutRectangle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -108,7 +108,6 @@ export function SituationPlayer({
   const { language, direction } = useLanguage();
   const fit = useFit();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
   const focused = useIsFocused();
   const list = useListInstead();
 
@@ -122,6 +121,8 @@ export function SituationPlayer({
   /** Whether the learner is on the way to another situation, or to the end of the round. */
   const [leaving, setLeaving] = useState<'next' | 'end'>();
   const [sharpness] = useState(readSharpness);
+  /** The screen that the scene fills. The window of the phone is lower on Android, where its bars are left out. */
+  const [filled, setFilled] = useState<LayoutRectangle>();
   const [heights, setHeights] = useState<{ step?: number; air?: number }>({});
   const [note, setNote] = useState<string>();
   const [law, setLaw] = useState<readonly SourceReference[]>([]);
@@ -161,7 +162,17 @@ export function SituationPlayer({
 
   const stepUp = play.up && !airOpen && leaving === undefined;
   const panel = airOpen ? heights.air : stepUp ? heights.step : undefined;
-  const covered = panel === undefined ? 0 : Math.max(0, panel - panelCorner * fit);
+  /** How much of the scene a sheet covers: all that is behind it but its round corners, in dp. */
+  const under = (sheet: number): number => Math.max(0, sheet - panelCorner * fit);
+  const covered = panel === undefined ? 0 : under(panel);
+  const { step } = heights;
+  /** How much of it the question covers, or the pedal and the arrows of a drive, once it is known. */
+  const atFirst =
+    drive !== undefined
+      ? filled && underControls * filled.height
+      : step === undefined
+        ? undefined
+        : under(step);
   const top = insets.top + 12 * fit;
   const barTop = insets.top + 66 * fit;
 
@@ -273,7 +284,13 @@ export function SituationPlayer({
   }, []);
 
   return (
-    <View style={[styles.screen, { direction }]} testID="situation">
+    <View
+      style={[styles.screen, { direction }]}
+      onLayout={({ nativeEvent }) => {
+        setFilled(nativeEvent.layout);
+      }}
+      testID="situation"
+    >
       {focused ? <StatusBar style={pale ? 'dark' : 'light'} /> : null}
       <View
         accessible
@@ -331,14 +348,8 @@ export function SituationPlayer({
         shown={!built}
         place={situation.place}
         part={situation.task === 'order' ? undefined : partAtStart(taskOf(situation))}
-        size={{ width, height }}
-        covered={
-          drive !== undefined
-            ? underControls * height
-            : heights.step === undefined
-              ? undefined
-              : Math.max(0, heights.step - panelCorner * fit)
-        }
+        size={filled}
+        covered={atFirst}
       />
 
       <View style={[styles.over, { top, start: close.side * fit }]}>
