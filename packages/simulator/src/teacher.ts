@@ -71,7 +71,7 @@ export type Saying =
   | 'stop';
 
 /** How much it matters: what is asked for, praise, a tip, what has to be done now, and the teacher's brake. */
-const tones = ['task', 'good', 'tip', 'warn', 'stop'] as const;
+export const tones = ['task', 'good', 'tip', 'warn', 'stop'] as const;
 export type Tone = (typeof tones)[number];
 
 export interface Line {

@@ -9,8 +9,9 @@ import {
   isRoundabout,
   laneAt,
   learnersRoad,
+  longRoadOf,
   mix,
-  motorway,
+  roadAt,
   roundaboutOf,
   startIn,
   startOf,
@@ -58,7 +59,7 @@ export const zoomFor = (covered: number): number => 1 / Math.max(1 - covered, le
 /** The whole of a place, or a stretch of a long road like any other. */
 export const wholeOf = (place: AnyPlace): Part =>
   isLongRoad(place)
-    ? partOnRoad(motorway(), 1000, 0)
+    ? partOnRoad(roadAt(place), 1000, 0)
     : { middle: [0, 0], reach: isRoundabout(place) ? reaches.roundabout : reaches.crossing };
 
 /** How much of the picture the pedal and the arrows cover from below, while the learner drives. */
@@ -110,12 +111,12 @@ export function partOnRoad({ line }: Pick<LongRoad, 'line'>, s: number, d: numbe
 /** Where the car stands when a drive on a road begins: along its line and to the left of it, in metres. */
 function startOnRoad({ event }: RoadTask): readonly [s: number, d: number] {
   const { lane, s } = startIn(event);
-  return [s, laneAt(motorway(), lane, s)?.middle(s) ?? 0];
+  return [s, laneAt(longRoadOf(event), lane, s)?.middle(s) ?? 0];
 }
 
 /** What it shows when a drive begins there. */
 export function partAtStart(where: RideTask): Part {
-  if (isOnRoad(where)) return partOnRoad(motorway(), ...startOnRoad(where));
+  if (isOnRoad(where)) return partOnRoad(longRoadOf(where.event), ...startOnRoad(where));
   const { route, at, speed } = startOf(roundaboutOf({ turned: 0 }), learnersRoad);
   return partOfDrive(route.way, at, speed);
 }
@@ -139,7 +140,7 @@ export function partOfFilm(
 
 /** What it shows when the film of an introduction to a drive begins. */
 export const partInFilm = (where: RideTask): Part =>
-  isOnRoad(where) ? partOfFilm(motorway(), startOnRoad(where), 1) : partAtStart(where);
+  isOnRoad(where) ? partOfFilm(longRoadOf(where.event), startOnRoad(where), 1) : partAtStart(where);
 
 /** Where the camera stands from the middle of what it shows, for a picture of a shape (its width by its height) of which a sheet covers a share. */
 export function eyeAbove(
@@ -246,7 +247,7 @@ function edgesAlong(road: LongRoad, middle: number): Point[][] {
 
 /** Where the roads end in what a picture shows of a place. */
 function edgesIn(place: AnyPlace, { road }: Part): readonly (readonly Point[])[] {
-  if (isLongRoad(place)) return edgesAlong(motorway(), road?.s ?? 0);
+  if (isLongRoad(place)) return edgesAlong(roadAt(place), road?.s ?? 0);
   if (isRoundabout(place)) {
     return (edges.roundabout ??= edgesOf(roundaboutOf({ turned: 0 }), looked));
   }

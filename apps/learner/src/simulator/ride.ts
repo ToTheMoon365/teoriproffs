@@ -2,7 +2,7 @@
 // shows of it comes out. The scene lets it go on with each picture that it
 // draws, in the web view where the engine runs fast (ADR-013). When the phone
 // cannot draw the scene, the app lets it go on itself (SWR-APP-372). It goes
-// through a roundabout, or along a motorway.
+// through a roundabout, or along a motorway or a country road.
 import {
   choicesIn,
   Drive,
@@ -13,9 +13,9 @@ import {
   type Help,
   type Judged,
   type Line,
-  type MotorwayEvent,
   type Road,
   type RoadChoice,
+  type RoadEvent,
   type RoadJudged,
   type RoadLine,
   type RoadPlace,
@@ -32,10 +32,10 @@ export interface RingTask {
   readonly to: Road;
   readonly traffic: TrafficKind;
 }
-/** A drive along a motorway: what happens there. */
+/** A drive along a motorway or a country road: what happens there. */
 export interface RoadTask {
   readonly place: RoadPlace;
-  readonly event: MotorwayEvent;
+  readonly event: RoadEvent;
 }
 export type RideTask = RingTask | RoadTask;
 export const isOnRoad = (task: RideTask): task is RoadTask => 'event' in task;
@@ -45,7 +45,7 @@ export type SaidLine = Line | RoadLine;
 export type Seen = Judged | RoadJudged;
 export type ListChoice = Choice | RoadChoice;
 /** What the learner has to decide where the list comes: on a road it is what happens there. */
-export type Decided = Decision | { readonly decides: MotorwayEvent };
+export type Decided = Decision | { readonly decides: RoadEvent };
 
 /** The seconds round a remark, which the learner sees again (SWR-APP-431). */
 export interface Again {

@@ -1,5 +1,5 @@
 {
   "screen": { "width": 393, "height": 852, "covered": 196 },
-  "top": { "crossing": 201, "roundabout": 250, "motorway": 262 },
+  "top": { "crossing": 201, "roundabout": 250, "motorway": 262, "countryRoad": 262 },
   "height": 244
 }

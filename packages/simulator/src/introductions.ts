@@ -3,7 +3,7 @@
 // one, and what each of its steps rests on. How the steps are driven is told
 // where each place has its engine (road/film.ts), and the app has the words.
 import { trafikforordningen, type CitedProvision } from './provisions.ts';
-import { asksIn, type MotorwayEvent } from './road/events.ts';
+import { asksIn, type RoadEvent } from './road/events.ts';
 
 /** The steps of each introduction, in the order in which one does them, with the provisions that each one rests on. */
 const steps = {
@@ -31,6 +31,6 @@ export const provisionsOfStep = (
   step: IntroductionStep,
 ): readonly CitedProvision[] => steps[introduction][step].map(trafikforordningen);
 
-/** The introduction to what happens in a drive on a motorway, when there is one. */
-export const introductionTo = (event: MotorwayEvent): Introduction | undefined =>
+/** The introduction to what happens in a drive on a long road, when there is one. */
+export const introductionTo = (event: RoadEvent): Introduction | undefined =>
   asksIn(event) === 'on' ? 'joinMotorway' : undefined;

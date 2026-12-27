@@ -6,6 +6,8 @@ import {
   offRoad,
   seedOnRoad,
   triedOnRoad,
+  type Asks,
+  type LaneId,
   type MotorwayEvent,
   type RoadDriver,
 } from '../src/index.ts';
@@ -93,7 +95,13 @@ describe('TC-APP-331 by the rules on the motorway (SWR-APP-444, SWR-APP-446)', {
   });
 
   it('ends where the teacher asked for', () => {
-    const lanes = { on: 'right', off: 'off', pass: 'right', over: 'left', along: 'right' } as const;
+    const lanes: Readonly<Partial<Record<Asks, LaneId>>> = {
+      on: 'right',
+      off: 'off',
+      pass: 'right',
+      over: 'left',
+      along: 'right',
+    };
     for (const event of motorwayEvents) {
       const { drive } = takeRoad(event, { seed: must(triedOnRoad(event)[0]) });
       expect([event, mine(drive).lane.id]).toEqual([event, lanes[asksIn(event)]]);

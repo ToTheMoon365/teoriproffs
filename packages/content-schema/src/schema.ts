@@ -1,5 +1,7 @@
 import {
+  countryEvents,
   lights,
+  longRoads,
   motorwayEvents,
   prioritySigns,
   roadUserKinds,
@@ -342,16 +344,16 @@ const driveSituationSchema = z.strictObject({
   traffic: z.enum(traffics),
 });
 
-/** The learner drives along a motorway, with a teacher in the seat beside (SWR-CMS-087). */
+/** The learner drives along a motorway or a country road, with a teacher in the seat beside (SWR-CMS-087). */
 const roadSituationSchema = z.strictObject({
   ...situationFields,
   task: z.literal('road'),
-  place: z.strictObject({ kind: z.literal('motorway') }),
+  place: z.strictObject({ kind: z.enum(longRoads) }),
   /**
-   * What happens there, which says where on the motorway it is and what the
-   * teacher asks for. Who comes differs from drive to drive.
+   * What happens there, which says where on the road it is and what the teacher
+   * asks for. Who comes differs from drive to drive.
    */
-  event: z.enum(motorwayEvents),
+  event: z.enum([...motorwayEvents, ...countryEvents]),
 });
 
 /**

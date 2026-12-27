@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  countryEvents,
+  provisionOfRoadRemark,
+  provisionsOnRoad,
+  roadChoicesIn,
+  triedOnRoad,
+  type RoadManner,
+} from '../src/index.ts';
+import { helpOf, timeout } from './drives.ts';
+import { must } from './must.ts';
+import {
+  mannerOf,
+  remarksOnRoad,
+  saysOnRoad,
+  takeRoad,
+  whoIsHit,
+  whoTouch,
+} from './road-drives.ts';
+
+const isRight = (manner: RoadManner): boolean => Object.keys(manner).length === 0;
+
+describe('TC-APP-371 mistakes on the country road', { timeout }, () => {
+  it.each(countryEvents)('sees each mistake from the list in any traffic: %s', (event) => {
+    const choices = roadChoicesIn(event);
+    const cited = provisionsOnRoad(event);
+    expect(choices).toHaveLength(3);
+    expect(choices.filter(({ manner }) => isRight(manner))).toHaveLength(1);
+    for (const { choice, manner } of choices) {
+      for (const [index, seed] of triedOnRoad(event).entries()) {
+        let hit: string | undefined;
+        const taken = takeRoad(event, { seed, help: helpOf(index), manner }, (drive) => {
+          hit ??= whoTouch(drive) ?? whoIsHit(drive);
+        });
+        const faults = remarksOnRoad(taken).length;
+        expect([choice, seed, faults > 0]).toEqual([choice, seed, !isRight(manner)]);
+        expect(hit).toBeUndefined();
+        // Each remark has its moment in the drive, and who it is about was there.
+        for (const remark of taken.remarks) {
+          const provision = provisionOfRoadRemark(remark);
+          if (provision !== undefined) expect(cited).toContainEqual(provision);
+          if (remark.grade === 'good') continue;
+          expect(remark.at).toBeGreaterThan(0);
+          expect(remark.at).toBeLessThanOrEqual(taken.drive.seconds);
+          const { who } = remark;
+          if (who !== undefined) expect(taken.drive.others.map(({ id }) => id)).toContain(who);
+        }
+      }
+    }
+  });
+
+  /** What the teacher sees of a choice, in the first traffic of an event. */
+  const taken = (...[event, choice]: Parameters<typeof mannerOf>) =>
+    takeRoad(event, { seed: must(triedOnRoad(event)[0]), manner: mannerOf(event, choice) });
+  const seen = (...choice: Parameters<typeof mannerOf>): string[] =>
+    remarksOnRoad(taken(...choice));
+
+  it('sees who comes too near, or brakes hard for somebody they saw in time (3 kap. 2 § and 16 §)', () => {
+    expect(seen('ahead', 'holdSpeed')).toEqual(['distance: braked, miss']);
+    expect(seen('ahead', 'brakeHard')).toEqual(['flow: hard, miss']);
+    expect(seen('closeBehind', 'closeUp')).toEqual(['distance: close, help']);
+  });
+
+  it('sees who comes too fast into the bend, or brakes in it (3 kap. 15 §)', () => {
+    expect(seen('bend', 'holdSpeed')).toEqual(['speed: bend, miss']);
+    expect(seen('bend', 'brakeInBend')).toEqual(['speed: inBend, help']);
+    expect(saysOnRoad(taken('bend', 'brakeInBend'), 'brakesInBend')).toBe(true);
+  });
+
+  it('sees who has not slowed down at the sign, or brakes hard there (3 kap. 16 §)', () => {
+    expect(seen('village', 'slowAfterSign')).toEqual(['speed: pastSign, miss']);
+    expect(seen('village', 'brakeAtSign')).toEqual(['flow: hard, miss']);
+  });
+
+  it('sees who wants past somebody while others come towards, or is too near before it (3 kap. 36 § and 2 §)', () => {
+    for (const event of ['tractor', 'cyclist'] as const) {
+      expect(seen(event, 'passNow')).toEqual(['passing: held, miss']);
+      expect(saysOnRoad(taken(event, 'passNow'), 'heldForMeeting')).toBe(true);
+      // Without a distance one has no speed when it is free, and needs longer past.
+      expect(seen(event, 'closeUpFirst')).toContain('distance: close, help');
+    }
+  });
+
+  it('sees who does not wait for the lights, for the train or for room (2 kap. 7 §)', () => {
+    expect(seen('barriers', 'hurryOver')).toEqual(['rails: braked, miss']);
+    expect(seen('barriers', 'goWhileRising')).toEqual(['rails: early, miss']);
+    expect(seen('queueAtRails', 'followOver')).toEqual(['rails: noRoom, miss']);
+    expect(seen('queueAtRails', 'goWhenItMoves')).toEqual(['rails: noRoom, miss']);
+    expect(must(seen('openRails', 'holdSpeed')[0])).toMatch(/^rails: (fast|braked), miss$/u);
+  });
+
+  it('sees who does not slow down for a deer, or drives on before the next one (3 kap. 14 §)', () => {
+    expect(seen('deer', 'holdSpeed')).toEqual(['animal: fast, miss']);
+    expect(seen('deer', 'brakeAndGo')).toEqual(['animal: early, help']);
+  });
+});

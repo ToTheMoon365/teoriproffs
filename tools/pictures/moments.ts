@@ -1,13 +1,15 @@
 // Which second of a drive its picture shows. In a roundabout it is the learner
-// at the line. A motorway is the same road each time, so its picture has to
-// show what happens there: the learner between two lanes, beside a lorry, or
-// with somebody who comes from behind.
+// at the line. A motorway or a country road is the same one each time, so its
+// picture has to show what happens there: the learner between two lanes, beside
+// a lorry, before a railway, or with somebody who comes from behind.
 import {
   Drive,
   exit,
   RoadDrive,
-  type MotorwayEvent,
+  sharpBend,
+  village,
   type RoadDriver,
+  type RoadEvent,
 } from '@teoriproffs/simulator';
 
 import type { Situation } from '../world/world.ts';
@@ -25,10 +27,12 @@ const isOver = ({ change, lane, s, d }: RoadDriver): boolean =>
 /** How far ahead of the learner somebody is, in metres. */
 const ahead = (you: RoadDriver, who: RoadDriver | undefined): number =>
   who === undefined ? Infinity : who.s - you.s;
+/** Whether the learner has stopped. */
+const stands = ({ speed }: RoadDriver): boolean => speed < 0.2;
 /** Whether the lane of a slip road runs beside the motorway where somebody is. */
 const isAlong = ({ lane, d }: RoadDriver): boolean => lane.id === 'on' && d > -4.4;
 
-const happens: Readonly<Record<MotorwayEvent, Happens>> = {
+const happens: Readonly<Record<RoadEvent, Happens>> = {
   on: { now: isOver },
   onInRow: { now: isAlong, back: 85 },
   onByLorry: { now: isAlong, back: 20 },
@@ -43,6 +47,16 @@ const happens: Readonly<Record<MotorwayEvent, Happens>> = {
   blindSpot: { now: (_, [who]) => who !== undefined, back: 30 },
   letIn: { now: (_, [who]) => who !== undefined && isAlong(who), back: -25 },
   letInFull: { now: (_, [who]) => who?.signal === 'left' },
+  ahead: { now: (you, [turns]) => turns?.signal !== 'straight' && ahead(you, turns) < 40 },
+  closeBehind: { now: (you, [behind]) => ahead(you, behind) > -14, back: 20 },
+  bend: { now: ({ s }) => s > sharpBend.from - 30 },
+  tractor: { now: isOver },
+  cyclist: { now: isOver },
+  village: { now: ({ s }) => s > village.from - 45 },
+  barriers: { now: stands },
+  queueAtRails: { now: stands },
+  openRails: { now: ({ speed }) => speed < 8 },
+  deer: { now: stands },
 };
 
 /** The second of a drive by the rules that its picture shows, and how much farther back the picture begins. */

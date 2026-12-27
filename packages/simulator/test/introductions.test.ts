@@ -58,7 +58,7 @@ describe.each(introductions)('the film of %s', (introduction) => {
 
   it('TC-APP-352 rests each step on a provision that every release with such a drive has', () => {
     // The content check asks for each of them (checks.ts in the content schema).
-    const inRelease = provisionsOnRoad.map(({ name, section }) => `${name} ${section}`);
+    const inRelease = provisionsOnRoad('on').map(({ name, section }) => `${name} ${section}`);
     for (const step of stepsOf(introduction)) {
       const provisions = provisionsOfStep(introduction, step);
       expect(provisions.length).toBeGreaterThan(0);

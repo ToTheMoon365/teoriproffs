@@ -14,8 +14,8 @@ import {
   type Choice,
   type DriveTask,
   type Help,
-  type MotorwayEvent,
   type RoadChoice,
+  type RoadEvent,
   type RoadPlace,
   type Scene,
 } from '@teoriproffs/simulator';
@@ -29,16 +29,16 @@ const file = path.join(import.meta.dirname, '../../apps/learner/src/simulator/wo
 export const views = ['above', 'behind', 'seat'] as const;
 type View = (typeof views)[number];
 
-/** What happens on a motorway while the learner drives there. */
+/** What happens on a long road while the learner drives there. */
 interface RoadTask {
   readonly place: RoadPlace;
-  readonly event: MotorwayEvent;
+  readonly event: RoadEvent;
 }
 
 /** What the app says of a drive of the learner (RideOrders in ride.ts). */
 export interface Driven {
   readonly run: number;
-  /** A drive through a roundabout, or one along a motorway. */
+  /** A drive through a roundabout, or one along a motorway or a country road. */
   readonly task: DriveTask | RoadTask;
   readonly seed: number;
   readonly help: Help;

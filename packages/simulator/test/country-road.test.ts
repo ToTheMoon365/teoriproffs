@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  countryEvents,
+  countryLimits,
+  countryRoad,
+  laneAt,
+  laneWide,
+  offRoad,
+  railsPlaces,
+  railways,
+  sharpBend,
+  sideRoads,
+  startIn,
+  stretchesOf,
+  village,
+  wild,
+  type Lane,
+} from '../src/index.ts';
+import { must } from './must.ts';
+
+const road = countryRoad();
+const lanes: readonly Lane[] = Object.values(road.lanes).flat();
+const along = (from: number, to: number, step = 5): number[] =>
+  Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, index) => from + index * step);
+const signs = (code: string) => road.posts.filter((post) => post.code === code);
+const at = (code: string): number => must(signs(code)[0]).s;
+
+describe('TC-APP-373 the country road', () => {
+  it('has asphalt under every lane, also for a lorry and for those who drive at the edge', () => {
+    for (const { id, middle } of lanes) {
+      const half = id === 'edge' ? 1 : 1.25;
+      for (const s of along(1, road.line.length - 1)) {
+        expect(offRoad(road, s, middle(s) - half)).toBeLessThan(0);
+        expect(offRoad(road, s, middle(s) + half)).toBeLessThan(0);
+      }
+    }
+  });
+
+  it('has one lane in each direction, and the way past somebody goes over that of the others', () => {
+    const [left, right, towards] = (['left', 'right', 'towards'] as const).map((id) =>
+      must(laneAt(road, id, 1200)).middle(1200),
+    );
+    expect(left).toBe(towards);
+    expect(must(left) - must(right)).toBe(laneWide);
+    expect(must(laneAt(road, 'towards', 1200)).towards).toBe(true);
+  });
+
+  it('has a whole line where one does not see far enough, and a line that warns of it before that (TSFS 2010:171, 2 kap. 3 to 5 §§)', () => {
+    const { whole = [] } = must(must(laneAt(road, 'right', 1200)).beside.left);
+    const isWhole = (s: number): boolean => whole.some(([from, to]) => s >= from && s <= to);
+    const places = [sharpBend.from, sharpBend.to, railways.barriers.at, railways.open.at];
+    for (const s of [...places, village.from, village.to])
+      expect([s, isWhole(s)]).toEqual([s, true]);
+    // The straight stretch where one can drive past somebody has none.
+    for (const s of along(sharpBend.to + 60, 1600)) expect(isWhole(s)).toBe(false);
+    const pieces = new Set(road.stripes.map((stripe) => stripe.pieces?.join('+') ?? 'whole'));
+    expect(pieces).toEqual(new Set(['3+12', '9+12', '1+3', 'whole']));
+  });
+
+  it('has 80 on it and 50 in the village, with signs that say so', () => {
+    expect(countryLimits).toEqual({ road: 80, village: 50 });
+    expect(road.limit('right', village.from - 1)).toBe(80);
+    expect(road.limit('right', village.from)).toBe(50);
+    expect(signs('C31').map(({ s, says }) => [Math.round(s), says])).toEqual([
+      [60, 80],
+      [village.from, 50],
+    ]);
+    // The sign of the village itself stands where the new speed begins.
+    expect(at('E5')).toBe(village.from);
+  });
+
+  it('warns of the bend, of each railway and of the animals long before them', () => {
+    expect(sharpBend.from - at('A1')).toBeGreaterThanOrEqual(150);
+    expect(railways.barriers.at - at('A35')).toBeGreaterThanOrEqual(150);
+    expect(railways.open.at - at('A36')).toBeGreaterThanOrEqual(150);
+    expect(wild.at - at('A19')).toBeGreaterThanOrEqual(150);
+    // Three boards count down to each railway, and a cross stands before its rails.
+    for (const count of ['A38-3', 'A38-2', 'A38-1']) expect(signs(count)).toHaveLength(2);
+    expect(signs('A39').map(({ s }) => s)).toEqual(
+      [railways.barriers, railways.open].map((one) => one.at - railsPlaces.signal),
+    );
+    // The line comes before the signal, and that before the barrier.
+    expect(railsPlaces.line).toBeGreaterThan(railsPlaces.signal);
+    expect(railsPlaces.signal).toBeGreaterThan(railsPlaces.barrier);
+    for (const { s, d } of road.posts) expect(offRoad(road, s, d)).toBeGreaterThan(0.3);
+  });
+
+  it('is bent as much as its sign says, and no more anywhere else', () => {
+    const turn = (s: number): number =>
+      Math.abs(road.line.at(s + 5, 0).angle - road.line.at(s - 5, 0).angle) / 10;
+    const middle = (sharpBend.from + sharpBend.to) / 2;
+    expect(1 / turn(middle)).toBeCloseTo(sharpBend.radius, 0);
+    for (const s of along(20, road.line.length - 20, 10)) {
+      if (s > sharpBend.from && s < sharpBend.to) continue;
+      expect(turn(s)).toBeLessThan(1 / 400);
+    }
+  });
+
+  it('is never slower for those who know it than the road asks for', () => {
+    for (const s of along(0, road.line.length, 10)) {
+      for (const pace of [must(road.pace).along(s), must(road.pace).towards(s)]) {
+        expect(pace * 3.6).toBeGreaterThan(44);
+        expect(pace * 3.6).toBeLessThanOrEqual(80.01);
+      }
+    }
+  });
+
+  it('has a side road where somebody turns off, and strips that cover all of it', () => {
+    for (const { at: s, side } of Object.values(sideRoads)) {
+      const d = side === 'right' ? -20 : 23;
+      expect(offRoad(road, s, d)).toBeLessThan(0);
+      expect(offRoad(road, s + 12, d)).toBeGreaterThan(0);
+    }
+    const stretches = stretchesOf(road);
+    let from = 0;
+    for (const strips of stretches) {
+      expect(must(strips[0]).from).toBe(from);
+      from = must(strips[0]).to;
+    }
+    expect(from).toBe(road.line.length);
+  });
+
+  it('begins every drive in a lane that is there, before what it is about', () => {
+    for (const event of countryEvents) {
+      const { lane, s, kmh } = startIn(event);
+      expect(laneAt(road, lane, s)).toBeDefined();
+      expect(kmh).toBeLessThanOrEqual(road.limit(lane, s));
+    }
+  });
+
+  it('is the same road each time, so that its picture is built once', () => {
+    expect(countryRoad()).toBe(road);
+  });
+});

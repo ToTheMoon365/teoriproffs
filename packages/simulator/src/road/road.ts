@@ -11,10 +11,11 @@ export type Along = (s: number) => number;
 
 /**
  * The lanes that a road can have: those that the learner drives in, the slip
- * roads on to a motorway and off it with the lanes beside it, and those of the
- * others who come towards the learner.
+ * roads on to a motorway and off it with the lanes beside it, the edge of a
+ * country road where slow ones keep, and the lanes of the others who come
+ * towards the learner. On a country road the left one is also theirs.
  */
-export type LaneId = 'right' | 'left' | 'on' | 'off' | 'towards' | 'towardsLeft';
+export type LaneId = 'right' | 'left' | 'on' | 'off' | 'edge' | 'towards' | 'towardsLeft';
 
 export interface Lane {
   readonly id: LaneId;
@@ -29,12 +30,21 @@ export interface Lane {
   readonly beside: Readonly<Partial<Record<'left' | 'right', Passage>>>;
 }
 
+/** From where to where along the road something is. */
+export type Stretch = readonly [from: number, to: number];
+
 /** Where one can come from one lane to another. */
-interface Passage {
+export interface Passage {
   readonly to: LaneId;
   readonly from: number;
   readonly until: number;
+  /** The stretches between them in which the line is whole, so that nobody may drive over it. */
+  readonly whole?: readonly Stretch[];
 }
+
+/** The stretch with a whole line that a place lies in, if any. */
+export const wholeAt = ({ whole = [] }: Passage, s: number): Stretch | undefined =>
+  whole.find(([from, to]) => s >= from && s <= to);
 
 /** A stretch of asphalt between two edges. */
 export interface Asphalt {
@@ -71,6 +81,21 @@ export interface Rail {
   readonly middle: Along;
 }
 
+/** Where a railway crosses the road, by the middle of its rails, and whether it has lights and barriers. */
+export interface Railway {
+  readonly at: number;
+  readonly barriers: boolean;
+}
+
+/** A road that comes to this one from a side, and ends there. */
+export interface SideRoad {
+  readonly at: number;
+  readonly side: 'left' | 'right';
+  /** Half its width, and how far out from the road it goes, in metres. */
+  readonly half: number;
+  readonly long: number;
+}
+
 export interface Road {
   readonly kind: 'motorway' | 'countryRoad';
   readonly line: Line;
@@ -81,6 +106,15 @@ export interface Road {
   readonly posts: readonly RoadPost[];
   /** The highest speed that is allowed in a lane at a place, in km/h. */
   readonly limit: (lane: LaneId, s: number) => number;
+  /** The speed that others have at a place where a limit or a bend slows them down, in m/s, by which way they drive. */
+  readonly pace?: {
+    readonly along: Along;
+    readonly towards: Along;
+    /** What the limits and the bends allow right there, however fast one comes. */
+    readonly there: Along;
+  };
+  readonly railways?: readonly Railway[];
+  readonly sideRoads?: readonly SideRoad[];
 }
 
 /** How wide a lane is, in metres. */

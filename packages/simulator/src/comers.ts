@@ -1,6 +1,7 @@
 // Those whom the learner meets in a drive through a roundabout. A seed gives
 // the same traffic each time, and another seed another one, so that a drive is
 // never the same twice and every one of them can be tested.
+import type { Form } from './road/driver.ts';
 import type { Roundabout } from './roundabout.ts';
 import { random } from './random.ts';
 import {
@@ -30,7 +31,7 @@ export interface Comer {
 }
 
 /** What someone in a drive is called by: the colour of a car, or the kind of another vehicle. */
-export type Called = Colour | Exclude<RoadUserKind, 'car'>;
+export type Called = Colour | Exclude<RoadUserKind, 'car'> | Form;
 
 /** The ID of someone in a drive begins with what it is called by. */
 export const calledOf = (id: string): Called => id.slice(0, id.lastIndexOf('-')) as Called;
