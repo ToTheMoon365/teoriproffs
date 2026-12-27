@@ -18,6 +18,7 @@ export type RoadSaying =
   | 'overRails'
   | 'passTractor'
   | 'passCyclist'
+  | 'passCar'
   /** A word in time. */
   | 'gas'
   | 'pickGap'
@@ -39,6 +40,14 @@ export type RoadSaying =
   | 'waitForMeeting'
   | 'freeToPass'
   | 'wholeLine'
+  /** Behind somebody slow: the line is whole soon, it is whole now, somebody behind drives past already, and who is ahead turns left. */
+  | 'waitForLine'
+  | 'waitOnLine'
+  | 'waitForPasser'
+  | 'waitForTurn'
+  /** While somebody drives past the learner, and when they are past. */
+  | 'letPast'
+  | 'speedAgain'
   | 'stopForLights'
   | 'lookForTrain'
   | 'stopForTrain'
@@ -59,6 +68,8 @@ export type RoadSaying =
   | 'goodStop'
   | 'goodLook'
   | 'goodBrake'
+  | 'goodLet'
+  | 'goodWait'
   /** What it says at once. */
   | 'driveOn'
   | 'passOn'
@@ -70,6 +81,10 @@ export type RoadSaying =
   | 'hadToBrake'
   | 'heldBack'
   | 'heldForMeeting'
+  | 'heldForLine'
+  | 'heldForPasser'
+  | 'heldForTurn'
+  | 'spedUp'
   | 'tightMeeting'
   | 'tookYouBack'
   | 'brakesHard'
@@ -104,6 +119,10 @@ const tasks: Readonly<Record<Asks, RoadSaying>> = {
 const own: Readonly<Partial<Record<RoadEvent, RoadSaying>>> = {
   passTwo: 'passLorries',
   cyclist: 'passCyclist',
+  slowCar: 'passCar',
+  shortGap: 'passCar',
+  wholeLine: 'passCar',
+  passedFirst: 'passCar',
 };
 
 /** What the teacher asks for when a drive begins. */

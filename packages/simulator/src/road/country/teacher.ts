@@ -4,6 +4,7 @@
 // which knows what one has to do there.
 import type { Help } from '../../teacher.ts';
 
+import type { Held } from '../car.ts';
 import {
   gapTo,
   isInWay,
@@ -14,10 +15,10 @@ import {
   type RoadDriver,
 } from '../driver.ts';
 import type { CountryEvent } from '../events.ts';
-import { leavesAt, noseOfTowards, takesToGoBack } from '../passing.ts';
+import { leavesAt, noseOfTowards, takesToGoBack, type Bars } from '../passing.ts';
 import type { RoadJudged, RoadRemark, RoadSubject } from '../remarks.ts';
 import { laneAt, wholeAt } from '../road.ts';
-import type { RoadLine } from '../sayings.ts';
+import type { RoadLine, RoadSaying } from '../sayings.ts';
 import { RoadTeacher, type Around, type Braking, type Near } from '../teacher.ts';
 
 /** How long one may stay in the left lane when the right one is free, before it is a tip and before it is a fault, in seconds. */
@@ -30,6 +31,12 @@ const stays = { long: 4, tooLong: 8 };
 const back = { seconds: 2.6, metres: 10, brakes: 6, says: 6 };
 /** How hard one brakes before it is hard, in m/s², for how long, in seconds, and from which speed on, in m/s. */
 const hard = { pull: 4.2, long: 0.4, from: 4 };
+/** What the teacher says when it holds the car because nobody may drive past somebody there. */
+const heldFor: Readonly<Record<Bars['why'], RoadSaying>> = {
+  line: 'heldForLine',
+  behind: 'heldForPasser',
+  turns: 'heldForTurn',
+};
 /** Everything that can be seen on a country road, in the order of the list at the end. */
 const subjects: readonly RoadSubject[] = [
   'passing',
@@ -141,10 +148,16 @@ export abstract class CountryTeacher extends RoadTeacher {
     this.says({ says: 'brakesHard', tone: 'warn', about: 'brake' });
   }
 
-  /** The car came over, or the teacher held it because somebody comes towards. */
-  protected override holds(who: RoadDriver): void {
+  /** The teacher held the car, because nobody may drive past there or because somebody comes towards. */
+  protected override holds(held: Held): void {
+    const { who, why } = held;
+    if (why !== undefined) {
+      this.note({ subject: 'passing', why }, 'miss', who);
+      this.says({ says: heldFor[why], tone: 'stop', about: 'signal' }, who);
+      return;
+    }
     if (who.lane.towards !== true) {
-      super.holds(who);
+      super.holds(held);
       return;
     }
     this.note({ subject: 'passing', why: 'held' }, 'miss', who);
@@ -189,8 +202,11 @@ export abstract class CountryTeacher extends RoadTeacher {
     const right = laneAt(road, 'right', driver.s)!;
     if (car.beside(right, traffic.others) !== undefined) return;
     const ahead = traffic.nearest(right, driver, 'ahead');
-    const needs =
-      ahead === undefined ? 0 : needToBrake(driver.speed, gapTo(driver, ahead), ahead.speed);
+    const after = traffic.nearest(right, driver, 'behind');
+    const needs = Math.max(
+      ahead === undefined ? 0 : needToBrake(driver.speed, gapTo(driver, ahead), ahead.speed),
+      after === undefined ? 0 : needToBrake(after.speed, gapTo(after, driver), driver.speed),
+    );
     if (needs > back.brakes) return;
     car.steersTo(right);
     this.note({ subject: 'passing', why: 'saved' }, 'miss', who);
@@ -232,6 +248,7 @@ export abstract class CountryTeacher extends RoadTeacher {
     if (heads === 'straight' || change !== undefined) return;
     const passage = lane.beside[heads];
     if (passage === undefined || wholeAt(passage, s) === undefined) return;
+    this.note({ subject: 'passing', why: 'line' }, 'help');
     this.says({ says: 'wholeLine', tone: 'tip', about: 'signal' });
   }
 

@@ -1,13 +1,14 @@
 // The distance on a country road: to somebody ahead who slows down and turns
-// off, and with somebody close behind (3 kap. 2 and 16 §§).
+// off, and with somebody close behind (3 kap. 2 and 16 §§). Nobody drives past
+// somebody who turns left (3 kap. 32 §).
 import type { Help } from '../../teacher.ts';
 
 import { sideRoads } from '../country-road.ts';
 import { CountryTeacher } from './teacher.ts';
-import { gapTo, hasLeft, type RoadDriver } from '../driver.ts';
-import type { RoadJudged } from '../remarks.ts';
+import { gapTo, hasLeft, noseOf, tailSpeedOf, type RoadDriver } from '../driver.ts';
+import type { RoadJudged, RoadSubject } from '../remarks.ts';
 import type { RoadLine } from '../sayings.ts';
-import type { Around } from '../teacher.ts';
+import type { Around, Braking } from '../teacher.ts';
 
 /** With somebody close behind one needs so many seconds to who is ahead when they slow down. */
 const longer = { least: 2.3, wanted: 3.4 };
@@ -20,7 +21,7 @@ export class FollowingTeacher extends CountryTeacher {
   /** For how long, in seconds: with too short a distance ahead, and with the gas on while they slow down. */
   private readonly lasting = { short: 0, gas: 0 };
 
-  constructor(around: Around, event: 'ahead' | 'closeBehind', help: Help) {
+  constructor(around: Around, event: 'ahead' | 'closeBehind' | 'turnsLeft', help: Help) {
     super(around, event, help);
     this.turns = around.about.find(({ turnsOff }) => turnsOff !== undefined)!;
   }
@@ -46,7 +47,22 @@ export class FollowingTeacher extends CountryTeacher {
     }
     if (this.leftAt !== undefined || !hasLeft(turns)) return;
     this.leftAt = this.time;
-    if (!this.seen.has('distance') && !this.seen.has('flow')) this.praises('goodDistance');
+    if (['distance', 'flow', 'passing'].some((subject) => this.seen.has(subject as RoadSubject)))
+      return;
+    this.praises(event === 'turnsLeft' ? 'goodWait' : 'goodDistance');
+  }
+
+  /** Whoever turns left stops for those who come towards, so the learner has to be able to stop behind them. */
+  protected override mustBrakeHere(hardest: number): Braking | undefined {
+    const { car, event, turns } = this;
+    const { driver } = car;
+    if (event !== 'turnsLeft' || !this.isTurning) return undefined;
+    const room = turns.turnsOff!.from - turns.size.rear - noseOf(driver) - 2;
+    if (driver.speed ** 2 / (2 * Math.max(room, 0.4)) <= hardest) return undefined;
+    if (driver.speed <= tailSpeedOf(turns) + 1) return undefined;
+    this.note({ subject: 'distance', why: 'braked' }, 'miss', turns);
+    this.says({ says: 'stop', tone: 'stop' }, turns);
+    return { who: turns, until: () => driver.speed <= tailSpeedOf(turns) + 0.2 };
   }
 
   /** Who is behind somebody who turns off is slow for a while. */
@@ -62,6 +78,9 @@ export class FollowingTeacher extends CountryTeacher {
   protected hint(seconds: number): RoadLine | undefined {
     const { car, help, turns, event, lasting } = this;
     if (this.changes) return undefined;
+    if (event === 'turnsLeft' && this.isTurning && (help === 2 || car.heads === 'left')) {
+      return { says: 'waitForTurn', tone: 'tip', about: 'signal', who: turns.id };
+    }
     lasting.gas = this.isTurning && car.gas ? lasting.gas + seconds : 0;
     if (lasting.gas > ([1.6, 0.8, 0.1] as const)[help]) {
       return { says: 'easeOff', tone: 'tip', about: 'pedal', who: turns.id };
@@ -75,7 +94,14 @@ export class FollowingTeacher extends CountryTeacher {
   }
 
   protected saw(): RoadJudged[] {
-    const why = this.event === 'closeBehind' ? 'longer' : 'kept';
-    return [this.good({ subject: 'distance', why }), this.good({ subject: 'flow', why: 'soft' })];
+    const { event, turns } = this;
+    const why = event === 'closeBehind' ? 'longer' : 'kept';
+    return [
+      ...(event === 'turnsLeft'
+        ? [this.good({ subject: 'passing', why: 'stayedBehind' }, turns)]
+        : []),
+      this.good({ subject: 'distance', why }),
+      this.good({ subject: 'flow', why: 'soft' }),
+    ];
   }
 }

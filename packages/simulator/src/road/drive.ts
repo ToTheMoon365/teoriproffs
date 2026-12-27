@@ -70,11 +70,12 @@ export class RoadDrive {
     const road = longRoadOf(event);
     const { lane, s, kmh } = startIn(event);
     const car = new RoadCar(road, { lane, s, speed: kmh / 3.6, comesFrom, looksFor });
-    const { others, about, shadow, rails, deer: herd } = castOf(road, event, seed);
+    const { others, about, shadow, passer, rails, deer: herd } = castOf(road, event, seed);
     const crossing = rails && new LevelCrossing(rails.railway, rails.train);
     const deer = herd && new Deer(herd);
     const traffic = new RoadTraffic(road, car, others, {
       shadow,
+      passer,
       stops: (ahead) => stopsFor(crossing, deer, crossing?.hasRoomFor(car.driver, ahead) !== false),
     });
     this.road = road;

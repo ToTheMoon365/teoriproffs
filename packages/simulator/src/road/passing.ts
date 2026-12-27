@@ -72,6 +72,15 @@ export function takesToPass(
   return { seconds: seconds + goesBack, metres: s + speed * goesBack - car.s, speed };
 }
 
+/**
+ * Why nobody may drive past somebody now, besides for those who come towards:
+ * one would not be back before the line is whole, somebody behind has begun to
+ * drive past already, or who is ahead turns left (3 kap. 11 and 32 §§).
+ */
+export type Bars =
+  | { readonly why: 'line'; readonly who?: undefined }
+  | { readonly why: 'behind' | 'turns'; readonly who: RoadDriver };
+
 /** How it goes to drive past now, with somebody who comes towards. */
 export interface Meets {
   readonly who: RoadDriver;

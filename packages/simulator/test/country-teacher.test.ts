@@ -6,61 +6,28 @@ import {
   railways,
   RoadDrive,
   sharpBend,
-  sideRoads,
   triedOnRoad,
   village,
   type CountryEvent,
-  type Help,
   type RoadDriver,
 } from '../src/index.ts';
 import { timeout } from './drives.ts';
 import { must } from './must.ts';
 import {
+  by,
   does,
   finish,
-  handle,
-  looksRound,
+  gas,
+  keeps,
   mine,
   remarksOnRoad,
   saysOnRoad,
   takeRoad,
+  watching,
+  when,
   whoIsHit,
-  whoTouch,
-  type Act,
-  type Acts,
-  type OnRoad,
 } from './road-drives.ts';
 
-const by = (event: CountryEvent, help: Help, acts: Acts, seed = 1): OnRoad =>
-  handle(event, { seed, help, acts });
-/** When the teacher first said something, in seconds. */
-const when = ({ said }: OnRoad, line: string): number =>
-  said.find(({ says }) => says === line)?.at ?? Infinity;
-/** Drives with a foot that looks at the road: what one does is worked out before each step. */
-const watching = (
-  event: CountryEvent,
-  foot: (you: RoadDriver, drive: RoadDrive) => Act | undefined,
-  { seed = 1, help = 1 }: { seed?: number; help?: Help } = {},
-): OnRoad => {
-  const drive = new RoadDrive(event, { seed, help });
-  return finish(drive, () => {
-    const act = foot(mine(drive), drive);
-    if (act !== undefined) does(drive, act);
-  });
-};
-/** Whoever holds the gas and does nothing else. */
-const gas: Acts = [[0.1, 'gas']];
-/** The foot of somebody who wants to drive so fast, in km/h. */
-const keeps = ({ speed }: RoadDriver, kmh: number): Act => {
-  if (speed * 3.6 > kmh + 2) return 'brake';
-  return speed * 3.6 < kmh - 0.5 ? 'gas' : 'roll';
-};
-/** How far it is to somebody ahead, in metres. */
-const gapTo = (you: RoadDriver, ahead: RoadDriver): number =>
-  ahead.s - ahead.size.rear - you.s - you.size.front;
-/** The speed with which one stays so many seconds behind somebody, in km/h. */
-const stays = (you: RoadDriver, ahead: RoadDriver, seconds: number): number =>
-  (ahead.speed + (gapTo(you, ahead) - 3 - you.speed * seconds) * 0.3) * 3.6;
 /** The speed with which one comes softly to a place and stops there, in km/h. */
 const stops = ({ s, size }: RoadDriver, at: number): number =>
   Math.sqrt(2 * 1.6 * Math.max(0, at - s - size.front)) * 3.6;
@@ -75,6 +42,7 @@ describe(
         ...['followRoad', 'followRoad', 'followRoad'],
         ...['passTractor', 'passCyclist', 'intoVillage'],
         ...['overRails', 'overRails', 'overRails', 'followRoad'],
+        ...['passCar', 'passCar', 'followRoad', 'passCar', 'passCar', 'followRoad'],
       ]);
     });
 
@@ -101,6 +69,9 @@ describe(
         barriers: 'goodStop',
         tractor: 'goodBack',
         deer: 'goodBrake',
+        slowCar: 'goodBack',
+        overtaken: 'goodLet',
+        turnsLeft: 'goodWait',
       };
       for (const [event, word] of Object.entries(says)) {
         const taken = takeRoad(event as CountryEvent, { seed: 1 });
@@ -259,184 +230,3 @@ describe(
     });
   },
 );
-
-describe('TC-APP-377 past somebody in the lane of the others (3 kap. 36 §)', { timeout }, () => {
-  it('keeps the car behind while somebody comes towards, and lets it out when it is free', () => {
-    for (const event of ['tractor', 'cyclist'] as const) {
-      for (const seed of triedOnRoad(event).slice(0, 6)) {
-        // Up behind the slow one, with the arrow on at once, and the gas as soon as the car is out.
-        let tapped = false;
-        let wide = 0;
-        const taken = watching(
-          event,
-          (you, { about }) => {
-            const slow = must(about[0]);
-            const gap = gapTo(you, slow);
-            wide = Math.max(wide, you.d);
-            if (you.lane.id === 'left')
-              return gap < -18 && you.signal === 'straight' ? 'right' : 'gas';
-            if (gap < -4) return 'gas';
-            if (gap < 40 && !tapped) {
-              tapped = true;
-              return 'left';
-            }
-            return keeps(you, Math.min(80, stays(you, slow, 1.7)));
-          },
-          { seed },
-        );
-        expect(remarksOnRoad(taken)).toContain('passing: held, miss');
-        expect(must(taken.said.find(({ says }) => says === 'heldForMeeting')).tone).toBe('stop');
-        expect(taken.drive.ended).toBe('out');
-        expect(wide).toBeLessThan(0.1);
-      }
-    }
-  });
-
-  it('waits with its arrow on while somebody drives by, and comes out after them', () => {
-    let out = 0;
-    for (const seed of triedOnRoad('tractor')) {
-      const asked = new Set<string>();
-      const taken = watching(
-        'tractor',
-        (you, { about, others, line: { says } }) => {
-          const slow = must(about[0]);
-          const gap = gapTo(you, slow);
-          if (you.signal === 'left') asked.add(says);
-          if (you.lane.id === 'left')
-            return gap < -18 && you.signal === 'straight' ? 'right' : 'gas';
-          if (gap < -4) return 'gas';
-          // The arrow is on just before the last of a few drives by. The next one is far away.
-          const come = others.filter(({ lane, s }) => lane.towards === true && s > you.s);
-          const [last, next] = come.sort((one, other) => one.s - other.s);
-          const isNext =
-            last !== undefined &&
-            (next === undefined || next.s - last.s > 900) &&
-            last.s - you.s < (last.speed + you.speed) * 3.2;
-          if (isNext && you.signal === 'straight' && gap < 60) return 'left';
-          return keeps(you, Math.min(80, stays(you, slow, 2.2)));
-        },
-        { seed },
-      );
-      if (asked.has('waitForMeeting') && taken.remarks[0]?.why === 'free') out += 1;
-    }
-    expect(out).toBeGreaterThan(0);
-  });
-
-  /**
-   * Learners who do what the teacher says. `reacts` is how long it takes them
-   * to find the arrow, and `gas` when they press the gas, in seconds after the
-   * car has begun to go out. The eager one holds it from the tap on.
-   */
-  const learners = [
-    ['quick', { reacts: 0.4, gas: 0 }],
-    ['ordinary', { reacts: 0.9, gas: 0.3 }],
-    ['slow', { reacts: 1.6, gas: 0.9 }],
-    ['eager', { reacts: 0.9, gas: undefined }],
-  ] as const;
-
-  it.each(learners)(
-    'has time for the look, the arrows and the way back, for a learner who is %s (D-225)',
-    (_, { reacts, gas }) => {
-      for (const event of ['tractor', 'cyclist'] as const) {
-        for (const help of [0, 1, 2] as const) {
-          for (const seed of triedOnRoad(event)) {
-            const drive = new RoadDrive(event, { seed, help, looksFor: looksRound });
-            let hit: string | undefined;
-            let [saidFor, says] = [0, ''];
-            let [behind, isFree, out] = [Infinity, Infinity, Infinity];
-            const taken = finish(
-              drive,
-              () => {
-                const you = mine(drive);
-                const slow = must(drive.about[0]);
-                const gap = gapTo(you, slow);
-                saidFor = drive.line.says === says ? saidFor + 1 / 60 : 0;
-                ({ says } = drive.line);
-                if (gap < you.speed * 3) behind = Math.min(behind, drive.seconds);
-                if (says === 'freeToPass') isFree = Math.min(isFree, drive.seconds);
-                if (you.lane.id === 'left') out = Math.min(out, drive.seconds);
-                const hears = saidFor > reacts && drive.signal === 'straight';
-                if (hears && says === 'freeToPass') does(drive, 'left');
-                if (hears && says === 'backRight') does(drive, 'right');
-                const goes =
-                  gas === undefined ? drive.signal === 'left' : drive.seconds > out + gas;
-                const isPast = goes || gap < 0 || drive.seconds > out + (gas ?? 0);
-                does(drive, isPast ? 'gas' : keeps(you, Math.min(80, stays(you, slow, 2.3))));
-              },
-              (now) => {
-                hit ??= whoTouch(now);
-              },
-            );
-            const drives = [event, help, seed];
-            // Whoever needed the teacher to see that it is free hears that, and nothing else.
-            const heard = remarksOnRoad(taken).filter((one) => one !== 'signals: told, help');
-            expect([...drives, hit, heard]).toEqual([...drives, undefined, []]);
-            expect([...drives, taken.remarks[0]?.why]).toEqual([...drives, 'free']);
-            // Nobody has to wait for long behind somebody slow.
-            expect(isFree - behind).toBeLessThan(6);
-            expect(drive.seconds).toBeLessThan(48);
-          }
-        }
-      }
-    },
-  );
-
-  it('says that the line is whole when somebody wants over it (3 kap. 11 §)', () => {
-    const taken = by('bend', 1, [
-      [0.5, 'gas'],
-      [5.4, 'left'],
-      [6.4, 'brake'],
-      [8.6, 'roll'],
-    ]);
-    expect(must(taken.said.find(({ says }) => says === 'wholeLine'))).toMatchObject({
-      tone: 'tip',
-      about: 'signal',
-    });
-    expect(mine(taken.drive).lane.id).toBe('right');
-  });
-
-  it('takes the car back before it meets somebody, when the learner forgets to go back', () => {
-    let saved = 0;
-    for (const seed of triedOnRoad('cyclist')) {
-      let hit: string | undefined;
-      let tapped = false;
-      const drive = new RoadDrive('cyclist', { seed, help: 1 });
-      const taken = finish(
-        drive,
-        () => {
-          const you = mine(drive);
-          const slow = must(drive.about[0]);
-          if (!tapped && drive.line.says === 'freeToPass') {
-            tapped = true;
-            does(drive, 'left');
-          }
-          const isOut = you.lane.id === 'left' || gapTo(you, slow) < 0;
-          does(drive, isOut ? 'gas' : keeps(you, Math.min(80, stays(you, slow, 2))));
-        },
-        (now) => {
-          hit ??= whoTouch(now);
-        },
-      );
-      const remarks = remarksOnRoad(taken);
-      expect([seed, hit, drive.ended]).toEqual([seed, undefined, 'out']);
-      expect(remarks.length).toBeGreaterThan(0);
-      if (!remarks.includes('passing: saved, miss')) continue;
-      saved += 1;
-      expect(mine(drive).lane.id).toBe('right');
-    }
-    expect(saved).toBeGreaterThan(2);
-  });
-
-  it('says when it is free, to whoever stays behind', () => {
-    // Behind the tractor until it turns off to the farm, and then on.
-    const taken = watching('tractor', (you, { about }) => {
-      const slow = must(about[0]);
-      const isOff = slow.s > sideRoads.farm.at + 5;
-      return keeps(you, isOff ? 80 : Math.min(80, stays(you, slow, 2.6)));
-    });
-    expect(saysOnRoad(taken, 'freeToPass')).toBe(true);
-    // To stay behind until the tractor turns off is right too.
-    expect(remarksOnRoad(taken)).toEqual([]);
-    expect(taken.remarks[0]).toMatchObject({ subject: 'passing', why: 'waited', grade: 'good' });
-  });
-});

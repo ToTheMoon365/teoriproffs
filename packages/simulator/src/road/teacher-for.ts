@@ -8,6 +8,7 @@ import { isOnCountryRoad, type CountryEvent, type RoadEvent } from './events.ts'
 import { FollowingTeacher } from './country/following.ts';
 import { MotorwayStandIn } from './motorway/stand-in.ts';
 import { MotorwayTeacher } from './motorway/teacher.ts';
+import { OvertakenTeacher } from './country/overtaken.ts';
 import { OvertakingTeacher } from './country/overtaking.ts';
 import { RailsTeacher } from './country/rails.ts';
 import { BendTeacher, VillageTeacher } from './country/slowing.ts';
@@ -18,6 +19,7 @@ function onCountryRoad(around: Around, event: CountryEvent, help: Help): Country
   switch (event) {
     case 'ahead':
     case 'closeBehind':
+    case 'turnsLeft':
       return new FollowingTeacher(around, event, help);
     case 'bend':
       return new BendTeacher(around, event, help);
@@ -25,7 +27,13 @@ function onCountryRoad(around: Around, event: CountryEvent, help: Help): Country
       return new VillageTeacher(around, event, help);
     case 'tractor':
     case 'cyclist':
+    case 'slowCar':
+    case 'shortGap':
+    case 'wholeLine':
+    case 'passedFirst':
       return new OvertakingTeacher(around, event, help);
+    case 'overtaken':
+      return new OvertakenTeacher(around, help);
     case 'barriers':
     case 'queueAtRails':
     case 'openRails':

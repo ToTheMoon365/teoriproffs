@@ -16,7 +16,7 @@ import {
   type Change,
   type RoadDriver,
 } from './driver.ts';
-import type { Before } from './passing.ts';
+import type { Bars, Before } from './passing.ts';
 import { laneAt, wholeAt, type Lane, type LaneId, type Road } from './road.ts';
 
 export type Side = Exclude<Turn, 'straight'>;
@@ -42,15 +42,19 @@ const softly = 3.2;
 /** How fast a foot moves that presses just as much as it takes: on to the brake, and in every other way, in m/s³. */
 const foot = { brakes: 14, moves: 5 };
 
-/** What came of it when the car was about to come over: it began to, or the teacher held it because of someone. */
+/** Why the teacher held the car: because of somebody who could not have braked in time, or because nobody may drive past there. */
+export type Held = { readonly who: RoadDriver; readonly why?: undefined } | Bars;
+
+/** What came of it when the car was about to come over: it began to, or the teacher held it. */
 export type Outcome =
-  | { readonly kind: 'over'; readonly change: Change }
-  | { readonly kind: 'held'; readonly who: RoadDriver };
+  { readonly kind: 'over'; readonly change: Change } | ({ readonly kind: 'held' } & Held);
 
 /** What there is to know of those in a lane when the car is about to come over: who would be close to it then, and who could not brake in time. */
 export interface Round {
   readonly isClose: (lane: Lane) => RoadDriver | undefined;
   readonly endangers: (lane: Lane) => RoadDriver | undefined;
+  /** Why nobody may drive past somebody there now, if it is so. */
+  readonly bars: (lane: Lane) => Bars | undefined;
   /** Who comes towards the car in a lane, and whether it is enough to let them drive by first. */
   readonly meets: (lane: Lane) => { readonly who: RoadDriver; readonly waits: boolean } | undefined;
 }
@@ -221,8 +225,11 @@ export class RoadCar {
     if (came === undefined && driver.signal !== 'straight' && !this.braked) {
       this.shown += seconds;
       const lane = this.aims();
-      if (lane !== undefined && this.shown >= showsFor) {
+      if (this.shown >= showsFor && lane !== undefined) {
         outcome = this.goOver(lane, others, round);
+      } else if (this.shown >= showsFor && this.isTooLate(driver.signal)) {
+        driver.signal = 'straight';
+        outcome = { kind: 'held', why: 'line' };
       } else if (this.shown > goesOff && !this.comes(driver.signal)) driver.signal = 'straight';
     }
     goOn(driver, this.foot(seconds), seconds);
@@ -243,9 +250,14 @@ export class RoadCar {
   private goOver(
     lane: Lane,
     others: readonly RoadDriver[],
-    { isClose, endangers, meets }: Round,
+    { isClose, endangers, bars, meets }: Round,
   ): Outcome | undefined {
     const { driver } = this;
+    const barred = bars(lane);
+    if (barred !== undefined) {
+      driver.signal = 'straight';
+      return { kind: 'held', ...barred };
+    }
     const met = meets(lane);
     // Whoever has waited for somebody beside waits until they have some distance too.
     this.waitsFor =
@@ -263,6 +275,14 @@ export class RoadCar {
     }
     comeOver(driver, lane);
     return { kind: 'over', change: driver.change! };
+  }
+
+  /** Whether the line on a side has become whole since the learner tapped the arrow. */
+  private isTooLate(side: Side): boolean {
+    const { driver, tappedAt = Infinity } = this;
+    const passage = driver.lane.beside[side];
+    const whole = passage && wholeAt(passage, driver.s);
+    return whole !== undefined && tappedAt < whole[0];
   }
 
   /** Whether a lane comes on a side soon. */
