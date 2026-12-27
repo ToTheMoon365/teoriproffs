@@ -7,6 +7,7 @@ import {
   beginsAt,
   introductions,
   introductionTo,
+  isInCrossing,
   motorwayEvents,
   provisionOfRemark,
   provisionsOfStep,
@@ -14,15 +15,16 @@ import {
   RingFilm,
   RoadFilm,
   stepsOf,
-  type RoadIntroduction,
 } from '../src/index.ts';
 import { must } from './must.ts';
 
-const onRoad = introductions.filter((one): one is RoadIntroduction => one !== 'driveInRing');
+/** Those in crossings have tests of their own (crossing-films.test.ts). */
+const driven = introductions.filter((one) => !isInCrossing(one));
+const onRoad = driven.filter((one) => one !== 'driveInRing');
 /** So far apart are the places in a film that a test looks at, in seconds. */
 const each = 1 / 30;
 
-const filmOf = (introduction: (typeof introductions)[number]): RoadFilm | RingFilm =>
+const filmOf = (introduction: (typeof driven)[number]): RoadFilm | RingFilm =>
   introduction === 'driveInRing' ? new RingFilm() : new RoadFilm(introduction);
 
 /** The places in a film, from its start to its end. */
@@ -68,7 +70,7 @@ describe('which situations have one', () => {
   });
 });
 
-describe.each(introductions)('the film of %s', (introduction) => {
+describe.each(driven)('the film of %s', (introduction) => {
   const film = filmOf(introduction);
 
   it('TC-APP-352 is driven by the rules, so the teacher has nothing to say of it', () => {

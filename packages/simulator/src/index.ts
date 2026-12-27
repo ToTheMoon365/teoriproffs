@@ -3,6 +3,7 @@
 export { choicesIn, decidesIn, type Choice, type Choosable, type Decides } from './choices.ts';
 export { calledOf, seedOf, tried, type Called } from './comers.ts';
 export { crossingOf, wayStart, type Crossing } from './crossing.ts';
+export { CrossingFilm, signsInFilm, startInFilm, type CrossingDrive } from './crossing-film.ts';
 export { Drive, type Decision, type DriveTask, type Shot } from './drive.ts';
 export { edgesOf } from './edges.ts';
 export { clamp, mix, smooth, type Point, type Shape } from './geometry.ts';
@@ -10,8 +11,10 @@ export type { Ground } from './ground.ts';
 export {
   introductions,
   introductionTo,
+  isInCrossing,
   provisionsOfStep,
   stepsOf,
+  type CrossingIntroduction,
   type Introduction,
   type IntroductionStep,
   type RoadIntroduction,
