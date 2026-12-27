@@ -100,7 +100,7 @@ Nobody is ever hit, whatever the learner does (SWR-APP-445). The teacher keeps t
 
 ## The learner drives on a country road
 
-`RoadDrive` takes the events of the country road too, and `longRoadOf(event)` says which road an event is on. `ahead` and `closeBehind` are about the distance, `bend` and `village` about the speed, `tractor` and `cyclist` about the way past somebody, `barriers`, `queueAtRails` and `openRails` about a railway, and `deer` about animals.
+`RoadDrive` takes the events of the country road too, and `longRoadOf(event)` says which road an event is on. `ahead` and `closeBehind` are about the distance, `bend` and `village` about the speed, `tractor`, `cyclist`, `slowCar`, `wholeLine`, `shortGap`, `passedFirst` and `turnsLeft` about the way past somebody, `overtaken` about somebody who drives past the learner, `barriers`, `queueAtRails` and `openRails` about a railway, and `deer` about animals.
 
 One drives past somebody in the lane of those who come towards the car. They have a lane of their own there, `towards`, and count their `s` from the other end of the road. `shotAt(seconds)` also has `rails`, with the lights, the barriers and the train, and `animals`, with where each deer is. `notices` of the road are the signs that warn, with from where to where each of them holds.
 
@@ -108,10 +108,11 @@ One drives past somebody in the lane of those who come towards the car. They hav
 |---|---|
 | `country-road.ts`, `side-road.ts` | The country road, 3300 metres long, with its bends, its railways and its village, and the round corners of its side roads |
 | `country/cast.ts`, `turning-off.ts` | Who comes in each event, and the way of whoever turns off |
-| `passing.ts` | For how long one is in the lane of the others to get past somebody, and who comes by then |
+| `passing.ts` | For how long one is in the lane of the others to get past somebody, who comes by then, and why nobody may drive past now |
+| `passer.ts` | Somebody who drives past the learner: when they go out, and when they come back |
 | `level-crossing.ts`, `deer.ts` | A railway with its lights, its barriers and its train, and the deer that run over the road |
 | `country/teacher.ts` | What the teacher looks for on every stretch of the road: the lane of the others, and a brake that is harder than it has to be |
-| `country/following.ts`, `slowing.ts`, `overtaking.ts`, `rails.ts`, `animals.ts` | A teacher for each kind of place there, which knows what one has to do |
+| `country/following.ts`, `slowing.ts`, `overtaking.ts`, `overtaken.ts`, `rails.ts`, `animals.ts` | A teacher for each kind of place there, which knows what one has to do |
 | `country/stand-in.ts` | Who drives in the learner's place there |
 
 No animal runs before a car that could not stop for it, and the teacher brakes when the learner does not. It stops the car before a railway that is closed, or that has no room behind it, and takes the car back before it meets somebody in their lane (SWR-APP-492 to SWR-APP-494).

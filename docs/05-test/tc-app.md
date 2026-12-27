@@ -4624,7 +4624,7 @@ status: passed
 
 ### TC-APP-381 What the scene shows of what comes ahead
 
-Drive the bend, the tractor, the deer, both railways and the village in the scene, in each view, and work out the view from above at several speeds on two phones and on a tablet. Expected: the signs that warn stand beside the speed until what they warn of is past, and the red lights while they blink. From above, the nearest one ahead in each lane has a label with its distance while it is outside the picture, and so have a deer that runs, also in the picture when it is far away, and a train. From behind the car only the train has one, and from the seat nobody. From the seat the head turns to the left and then to the right before the rails without lights when the car is slow enough, and not when it is too fast. At 80 km/h the camera leans forward and 100 metres of road ahead are in the picture, with the car in the same place, and the forest goes on beside all of it without a gap.
+Drive the bend, the tractor, the deer, both railways and the village in the scene, in each view, and work out the view from above at several speeds on two phones and on a tablet. Expected: the signs that warn stand beside the speed until what they warn of is past, and the red lights while they blink. From above, the nearest one ahead in each lane has a label with its distance until one sees it under the labels, so that nobody comes behind the label of the next one, and so have a deer that runs, also in the picture when it is far away, and a train. From behind the car only the train has one, and from the seat nobody. From the seat the head turns to the left and then to the right before the rails without lights when the car is slow enough, and not when it is too fast. At 80 km/h the camera leans forward and 100 metres of road ahead are in the picture, with the car in the same place, and the forest goes on beside all of it without a gap.
 
 ```test
 id: TC-APP-381
@@ -4798,6 +4798,42 @@ Open the page of a place with accident statistics, press the row "I verkligheten
 id: TC-APP-420
 title: In reality
 verifies: SWR-APP-530, SYS-291
+level: component
+status: passed
+```
+
+### TC-APP-421 Overtaking on a country road
+
+Drive behind somebody slow before a whole line, with somebody behind who has begun to overtake, and behind somebody who turns left, with much help and with little. Tap the left arrow just before the line is whole, from the seat and from outside. Let somebody overtake the learner while no pedal is held, while the gas is held, and while the learner drives as fast as they do. Expected: whoever wants much help hears what to wait for, and whoever wants little does not. The car never leaves its lane where nobody may overtake, and the teacher says why. Whoever rolls on while the other car is beside hears that they may drive faster again when it is past, and has no remark. Whoever holds the gas has exactly one, on that. Whoever overtakes the learner shows it first, never drives over a whole line and is never in the way of those who come towards them, and nobody touches anybody.
+
+```test
+id: TC-APP-421
+title: Overtaking on a country road
+verifies: SWR-APP-532, SWR-APP-533, SWR-APP-534, SWR-APP-535, SYS-292
+level: unit
+status: passed
+```
+
+### TC-APP-422 Arrow and blind spot from outside
+
+Tap an arrow from above and from behind the car, with nobody beside it and with somebody in the blind spot. Expected: the arrow comes on at once, and the eyes stay on the road. The name of the blind spot is over the one who is there while the arrow points to that side, and over nobody when it is empty. Somebody ahead of the driver's shoulder, far behind the car, two lanes away or on their way towards it is not in the blind spot.
+
+```test
+id: TC-APP-422
+title: Arrow and blind spot from outside
+verifies: SWR-APP-481, SWR-APP-531, SYS-285
+level: unit
+status: passed
+```
+
+### TC-APP-423 Exercise begins with its introduction
+
+Tap an exercise that has an introduction, on the page of the simulator and on the page of its place, when the learner has seen the introduction and solved the first drive. Tap the card of the next situation and the button under it when that situation has one. Tap an exercise without an introduction. Expected: the introduction plays from its first step each time. When the learner goes past it, the next drive of the exercise that has an introduction begins. Without an introduction the situation begins at once.
+
+```test
+id: TC-APP-423
+title: Exercise begins with its introduction
+verifies: SWR-APP-536, SYS-282
 level: component
 status: passed
 ```

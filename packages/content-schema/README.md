@@ -291,8 +291,11 @@ And these happen on a country road:
 | `queueAtRails` | A queue stands just behind the rails. | 2 kap. 7 § |
 | `openRails` | A railway has no lights and no barriers. | 2 kap. 7 § |
 | `deer` | A deer runs over the road, and there may be more of them. | 3 kap. 14 § |
+| `slowCar`, `wholeLine`, `shortGap` | A slow car is ahead: on a free road, before a whole line, and with a gap that is too short between those who come. | |
+| `passedFirst`, `turnsLeft` | A slow car is ahead, and somebody behind has begun to overtake, or the slow car turns left. | 3 kap. 32 § |
+| `overtaken` | Somebody behind overtakes the learner. | 3 kap. 32 § and 38 § |
 
-- `sources` cites 3 kap. 2, 16, 36, 37, 43 and 65 § of Trafikförordningen for each of them, and what the table says.
+- `sources` cites 3 kap. 2, 11, 16, 36, 37, 43 and 65 § of Trafikförordningen for each of them, and what the table says.
 
 The course plan holds the goals of the authority's course plan for the package's licence (SWR-CMS-056). A package folder has at most one:
 

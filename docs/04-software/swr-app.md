@@ -8171,7 +8171,7 @@ rationale: Somebody who cycles can be beside the car before a turn in a crossing
 
 ### SWR-APP-481 Look between the tap and the arrow
 
-When the learner taps an arrow in a drive along a road, the turn signal shall come on when the look over the shoulder is over, and the car shall come over only after that. In the list, the turn signal shall come on at once.
+When the learner taps an arrow from the driver's seat in a drive along a road, the turn signal shall come on when the look over the shoulder is over, and the car shall come over only after that. From above, from behind the car and in the list, the turn signal shall come on at once.
 
 ```req
 id: SWR-APP-481
@@ -8181,9 +8181,9 @@ status: verified
 priority: must
 phase: pilot
 parents: SYS-285
-sources: D-225
+sources: D-225, D-232
 verification: test
-rationale: The learner's own drives teach the same order as the introductions. In the list there is nothing to look at.
+rationale: The learner's own drives teach the same order as the introductions. From outside one sees all that is round the car already, and in the list there is nothing to look at.
 ```
 
 ### SWR-APP-482 Slow end before a touch
@@ -8660,6 +8660,108 @@ parents: SYS-291
 sources: D-231
 verification: test
 rationale: The number stands beside the exercises that are about it, and the button leads from the number to the practice. The bars show how one kind of accident compares with all who died, and the app has no pictures of accidents.
+```
+
+### SWR-APP-531 Blind spot from outside
+
+From above and from behind the car, in a drive along a road, the app shall show the name of the blind spot over who is in it on the side that the arrow points to, and over nobody else.
+
+```req
+id: SWR-APP-531
+title: Blind spot from outside
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-285
+sources: D-232
+verification: test
+rationale: The PO drove from above and was told of the blind spot at each change of lanes, although nobody was there. From outside one sees who is there, so the name is for them and not for the learner's own car.
+```
+
+### SWR-APP-532 Where nobody may overtake
+
+On a country road, the app shall keep the learner's car in its lane and say why while the line beside it is whole or would be whole before the car was back, while somebody behind has begun to overtake, and while the one ahead turns left.
+
+```req
+id: SWR-APP-532
+title: Where nobody may overtake
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-185, SYS-265, SYS-292
+sources: D-230
+verification: test
+rationale: Nobody may take a wheel over a whole line (trafikförordningen 3 kap. 11 §), overtake when somebody behind has begun to, or overtake on the left of somebody who has shown that they go there (32 §).
+```
+
+### SWR-APP-533 What one waits for behind somebody slow
+
+While the learner is behind somebody slow on a country road and may not overtake them, the app shall say what to wait for: who comes towards the car, the line to be broken again, who overtakes already, or the one ahead to turn left.
+
+```req
+id: SWR-APP-533
+title: What one waits for behind somebody slow
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-268, SYS-292
+sources: D-230
+verification: test
+rationale: Who knows what they wait for learns to see it on their own. How early the app says it follows the help that the learner needs (SWR-APP-432), and whoever needs none has to see it.
+```
+
+### SWR-APP-534 While somebody overtakes the learner
+
+While somebody overtakes the learner on a country road, the app shall ask the learner not to drive faster, remark on it when they do, and say when they may drive faster again.
+
+```req
+id: SWR-APP-534
+title: While somebody overtakes the learner
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-268, SYS-292
+sources: D-230
+verification: test
+rationale: Whoever is overtaken may not speed up or make it harder in any other way (trafikförordningen 3 kap. 38 §). The remark comes only for what the learner did when there had been time to see the other car.
+```
+
+### SWR-APP-535 How others overtake
+
+On the country road, whoever overtakes the learner shall show it with the turn signal first, begin only where the line is broken and nobody comes towards them within 15 seconds, and go back to the right when there is room.
+
+```req
+id: SWR-APP-535
+title: How others overtake
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-187, SYS-292
+sources: D-230
+verification: test
+rationale: What others do in the scene is an example, so they do it by the rules (trafikförordningen 3 kap. 11, 32, 36 and 37 §§), except that they are in a hurry, as many are who overtake. When somebody comes towards them after all, they go back behind the learner, and nobody is hit.
+```
+
+### SWR-APP-536 Exercise begins with its introduction
+
+When the learner opens an exercise that has an introduction, on the page of the simulator, on the page of its place, or with the card or the button of the next situation, the app shall begin the round with that introduction, also when the learner has seen it.
+
+```req
+id: SWR-APP-536
+title: Exercise begins with its introduction
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-282
+sources: D-233
+verification: test
+rationale: The PO asked for it: a tap on an exercise always begins with the film when there is one. The learner can go past it at once (SWR-APP-460). After it comes the next situation of the exercise that the introduction shows.
 ```
 
 ## Change log
