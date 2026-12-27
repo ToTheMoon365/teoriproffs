@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.111
+version: 1.112
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -3704,7 +3704,7 @@ status: passed
 
 ### TC-APP-305 Page of the simulator
 
-Open the simulator of the test package before the first answer, with two situations solved and one missed, and with all of them solved. Tap Börja. Expected: the card says Börja här, then Öva igen with the missed situation, and then that every one is solved. The card also names its exercise. Each place has its name and how many are solved, and one line names the two places to come. The round begins with the situation of the card, looking as its picture does. Every situation of car B has a picture that was made from the scene it has now, and no picture is left over.
+Open the simulator of the test package before the first answer, with two situations solved and one missed, and with all of them solved. Tap Börja. Expected: the card says Börja här, then Öva igen with the missed situation, and then that every one is solved. The card also names its exercise. Each place has its name and how many are solved, and one line names the two places to come. The round begins with the situation of the card, looking as its picture does. Every situation of car B has a picture that was made from the scene it has now, and no picture is left over. Each of them is a round world of the same size, with nothing round it (D-224).
 
 ```test
 id: TC-APP-305
@@ -4678,3 +4678,4 @@ status: approved
 | 1.109 | 2026-12-27 | WP-193, D-224: TC-APP-359 to TC-APP-361 are new and pass, for the road on the page of the simulator (SWR-APP-474 to SWR-APP-476). In TC-APP-305 the card names its exercise, and a place has no picture of its own. |
 | 1.110 | 2026-12-27 | WP-190, D-226: TC-APP-370 to TC-APP-382 are new, for the drives on a country road (SWR-APP-490 to SWR-APP-504). TC-APP-370 to TC-APP-381 pass, and TC-APP-382 is for a phone. The introduction counts the test cases again. TC-APP-362 to TC-APP-368 are kept for the introductions. |
 | 1.111 | 2026-12-27 | WP-190: TC-APP-370 and TC-APP-377 also take the look round before each arrow, and TC-APP-377 has learners who do only what the teacher says (SWR-APP-505, SWR-APP-506). |
+| 1.112 | 2026-12-27 | WP-190: TC-APP-305 also sees that every picture is a round world (D-224), because a merge had brought back the older ones that fill their frame. |
