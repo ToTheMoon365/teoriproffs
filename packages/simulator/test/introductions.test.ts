@@ -93,6 +93,14 @@ describe.each(introductions)('the film of %s', (introduction) => {
     expect(seconds).toBeLessThanOrEqual(film.drive.seconds);
   });
 
+  it('TC-APP-358 glides: the foot moves softly, so that nothing in the picture shakes', () => {
+    const pulls = timesOf(film).map((seconds) => youAt(film, seconds).pull);
+    const tenth = Math.round(0.1 / each);
+    pulls.slice(tenth).forEach((pull, index) => {
+      expect(Math.abs(pull - must(pulls[index]))).toBeLessThan(0.8);
+    });
+  });
+
   it('TC-APP-352 rests each step on a provision that every release with such a drive has', () => {
     // The content check asks for each of them (checks.ts in the content schema).
     const named = film instanceof RingFilm ? Object.values(provisionOfRemark) : provisionsOnRoad;

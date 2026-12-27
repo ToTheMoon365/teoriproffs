@@ -1,6 +1,6 @@
 // Someone who drives on a road, and how anybody keeps a distance and comes from
 // one lane to another. It draws nothing.
-import { clamp, mix, smooth } from '../geometry.ts';
+import { clamp, gliding, mix } from '../geometry.ts';
 import type { Moment } from '../playback.ts';
 import type { Colour, RoadUserKind, Turn } from '../scene.ts';
 import { sizes, type Figure, type Size } from '../traffic.ts';
@@ -175,7 +175,7 @@ export function goOn(driver: RoadDriver, pull: number, seconds: number): void {
 }
 
 /** How long it takes to come over to the lane beside, in seconds. Whoever drives slowly needs the same metres. */
-const takes = (speed: number): number => Math.max(3.1, 24 / Math.max(speed, 0.2));
+const takes = (speed: number): number => Math.max(3.6, 28 / Math.max(speed, 0.2));
 
 /** Moves someone aside who is on the way to another lane, and keeps everyone else in the middle of theirs. */
 function aside(driver: RoadDriver, seconds: number): void {
@@ -197,7 +197,7 @@ function aside(driver: RoadDriver, seconds: number): void {
 
 /** How far to the left somebody is who has come so much of the way over. */
 const placeIn = ({ from, to, off }: Change, s: number, part: number): number =>
-  mix(from.middle(s) + off, to.middle(s), smooth(0, 1, part));
+  mix(from.middle(s) + off, to.middle(s), gliding(part));
 
 /** Begins to come over to another lane, or back to the one that it was leaving. */
 export function comeOver(driver: RoadDriver, to: Lane): void {

@@ -30,6 +30,8 @@ const goesOff = 4;
 
 /** The brake that the teacher has, in m/s². */
 const teachersBrake = 7;
+/** How fast a foot moves that presses just as much as it takes: on to the brake, and in every other way, in m/s³. */
+const foot = { brakes: 14, moves: 5 };
 
 /** What came of it when the car was about to come over: it began to, or the teacher held it because of someone. */
 export type Outcome =
@@ -47,6 +49,12 @@ export class RoadCar {
   /** The two pedals. The learner's foot is on one of them, or on none. */
   gas = false;
   brake = false;
+  /**
+   * The pull that somebody in the learner's place wants, in m/s². Their foot
+   * presses a pedal just as far as that takes, so that the car glides. A thumb
+   * on a phone holds the pedal, or does not.
+   */
+  wants: number | undefined;
   /** Whether the teacher brakes. */
   braked = false;
   /** The hardest that the learner's brake takes now, in m/s², so that nobody close behind runs into the car. */
@@ -63,6 +71,8 @@ export class RoadCar {
   private waited = false;
   /** For how long the brake has been held, in seconds. */
   private pressed = 0;
+  /** The pull of the foot of who drives in the learner's place, in m/s². */
+  private presses = 0;
 
   constructor(
     road: Road,
@@ -123,11 +133,18 @@ export class RoadCar {
     const { speed } = this.driver;
     this.pressed = this.brake ? this.pressed + seconds : 0;
     if (this.braked) return -teachersBrake;
+    // The engine gives less pull the faster the car goes.
+    const most = Math.min(2.4, 46 / Math.max(speed, 1));
+    if (this.wants !== undefined) {
+      const wants = clamp(this.wants, -Math.min(7.2, this.mostBrake), most);
+      const by = wants - this.presses;
+      this.presses += clamp(by, -foot.brakes * seconds, foot.moves * seconds);
+      return this.presses;
+    }
     // The longer the brake is held, the harder it takes.
     if (this.brake) return -Math.min(clamp(2 + 4.5 * this.pressed, 2, 7.2), this.mostBrake);
     if (!this.gas) return rolls(speed);
-    // The engine gives less pull the faster the car goes. At the limit the learner holds the speed.
-    const most = Math.min(2.4, 46 / Math.max(speed, 1));
+    // At the limit the learner holds the speed.
     const room = this.limit - speed;
     return room < -0.3 ? rolls(speed) : most * clamp(room / 1.2, 0, 1);
   }

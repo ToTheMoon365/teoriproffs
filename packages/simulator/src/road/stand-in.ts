@@ -12,6 +12,8 @@ import type { RoadTraffic } from './traffic.ts';
 
 /** What somebody does in another way than the rules say. */
 export interface RoadManner {
+  /** Presses the pedals just as far as it takes, so that the car glides, as in a film. */
+  readonly glides?: boolean;
   /** Comes over as soon as there is a lane, without a look at who comes. */
   readonly blind?: boolean;
   /** Never drives faster than so many km/h. */
@@ -109,8 +111,9 @@ export class RoadStandIn {
     }
     if (manner.brakesHard === true && this.brakesNow()) pull = -7;
     const roll = rolls(speed);
+    if (manner.glides === true) car.wants = pull;
     // The brake takes harder the longer one holds it, so the foot lets go when it brakes enough.
-    const enough = driver.pull < pull - 0.3;
+    const enough = manner.glides !== true && driver.pull < pull - 0.3;
     car.brake = !enough && pull < roll - 0.4;
     car.gas = pull > roll * 0.45;
   }
@@ -143,7 +146,11 @@ export class RoadStandIn {
     const needs = needToBrake(driver.speed, gap, ahead.speed);
     if (needs > 2) return -needs * 1.25;
     // It is enough to lift the foot while there is time.
-    return Math.max(this.towards(speed), needs > 0.5 ? -3 : rolls(driver.speed));
+    const roll = rolls(driver.speed);
+    const eases = Math.max(this.towards(speed), needs > 0.5 ? -3 : roll);
+    // Who glides has the foot off the gas until there is some distance again.
+    if (this.manner.glides !== true) return eases;
+    return Math.min(eases, gap < wanted * 0.6 ? roll : 1.1);
   }
 
   /** The speed that it wants now, in m/s. */

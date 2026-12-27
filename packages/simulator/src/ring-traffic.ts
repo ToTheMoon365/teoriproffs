@@ -101,15 +101,24 @@ export class RingTraffic {
   private readonly traffic: Traffic<Driver>;
   /** True while the learner's car stands where nobody minds it: behind its line. */
   private readonly behindLine: () => boolean;
+  /** Whether the learner's car, when it glides, has seen that there is room. */
+  private goesIn = false;
   /** Those who come on slowly with the nose in the ring now. */
   private slow: readonly Driver[] = [];
 
-  /** `foot` gives the pull of the learner's car, from the one that a driver of its kind has. */
+  /**
+   * `foot` gives the pull of the learner's car, from the one that a driver of its kind has. When it
+   * `glides`, it minds its line as the others do.
+   */
   constructor(
     ring: Roundabout,
     you: Driver,
     comers: readonly Comer[],
-    { foot, behindLine }: { foot: (pull: number) => number; behindLine: () => boolean },
+    {
+      foot,
+      behindLine,
+      glides,
+    }: { foot: (pull: number) => number; behindLine: () => boolean; glides: () => boolean },
   ) {
     this.you = you;
     this.behindLine = behindLine;
@@ -117,10 +126,10 @@ export class RingTraffic {
     const everyone = [you, ...this.others];
     for (const driver of everyone) driver.meets = meetingsOf(driver, everyone);
     this.traffic = new Traffic<Driver>(everyone, {
-      heeds: (driver) =>
-        driver === you
-          ? []
-          : [...this.lineOf(driver), ...this.learnerOf(driver), ...this.slowOf(driver)],
+      heeds: (driver) => {
+        if (driver === you) return glides() ? this.ownLine() : [];
+        return [...this.lineOf(driver), ...this.learnerOf(driver), ...this.slowOf(driver)];
+      },
       foot: (driver, pull) => (driver === you ? foot(pull) : pull),
     });
   }
@@ -172,6 +181,14 @@ export class RingTraffic {
       const left = meeting.otherFrom - noseOf(other);
       return left > 7.2 && left < 9.8;
     });
+  }
+
+  /** The line of the learner's car when it glides. Once there is room it drives in, and does not wonder. */
+  private ownLine(): Ahead[] {
+    const { you } = this;
+    const ahead = this.goesIn ? [] : this.lineOf(you);
+    this.goesIn ||= ahead.length === 0 && you.route.line - noseOf(you) < 3;
+    return ahead;
   }
 
   /** The line of someone who has to wait there. */
