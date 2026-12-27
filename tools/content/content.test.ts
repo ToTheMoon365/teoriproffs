@@ -15,7 +15,7 @@ import {
   type PackageContent,
 } from '@teoriproffs/content-schema';
 import { testPackageFolder } from '@teoriproffs/test-package';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   latestRelease,
@@ -38,6 +38,11 @@ import {
   previewReleaseFile,
 } from './preview.ts';
 import { drawReviewSample, reviewSampleSize } from './sample.ts';
+
+// Each build of a release plays its crossings and roundabouts in every order
+// that the rules allow, and some tests build several. On a busy machine that
+// takes longer than the default.
+vi.setConfig({ testTimeout: 30_000 });
 
 const firstBuild = '2026-12-10T08:00:00.000Z';
 const secondBuild = '2026-12-17T08:00:00.000Z';

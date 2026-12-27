@@ -198,6 +198,7 @@ describe('traffic situations', () => {
   it('TC-CMS-043 rejects a situation in which two touch in an order that the rules allow', () => {
     vi.mocked(simulator.playOrder).mockReturnValue({
       seconds: 3,
+      through: 3,
       movers: [],
       touched: true,
       frames: [],
@@ -220,6 +221,7 @@ describe('traffic situations', () => {
     // The situation itself has a taxi and a truck. In two of its variants a bus comes in place of the taxi.
     vi.mocked(simulator.playOrder).mockImplementation((task, order) => ({
       seconds: 3,
+      through: 3,
       movers: [],
       touched: hasBus(task) && order[0] === 'bus',
       frames: [],
