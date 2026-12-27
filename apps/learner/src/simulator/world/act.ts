@@ -8,6 +8,7 @@ import type * as THREE from 'three';
 import type { Part } from '../fromAbove';
 
 import type { Label } from './labels';
+import type { Beside } from './long-road';
 import type { Comes, Speed } from './lower-edge';
 import type { StageProps } from './stage';
 
@@ -57,6 +58,8 @@ export interface Act {
   /** The speed of the learner's car, when it stands over the scene, and those who come from behind outside the picture. */
   readonly speed?: Speed | undefined;
   readonly comes?: readonly Comes[];
+  /** What moves beside the road where they drive: a train with its barriers, or deer. */
+  readonly beside?: Beside;
   /** What stands over the scene. */
   labels: () => readonly Label[];
   /** Whether someone flashes its head lamps. */

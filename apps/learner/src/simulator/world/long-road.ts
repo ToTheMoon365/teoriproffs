@@ -1,17 +1,23 @@
 // A long road in the world, built once: its ground, the rails, the posts and
 // the signs beside it, and the forest. Every situation has its own stretch of
 // it, so nothing is built between two of them.
-import { stretchesOf, type LongRoad, type Post, type Rail } from '@teoriproffs/simulator';
+import {
+  stretchesOf,
+  type LongRoad,
+  type Post,
+  type Rail,
+  type RoadShot,
+} from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { limitPicture, longRoadPictures } from '../signPictures';
 
-import { forestAlong } from './forest';
+import { forestAlong, type Woods } from './forest';
 import type { Lamp } from './lamps';
 import { makeNoise } from './noise';
 import { pieceLong, showFrom, type Piece } from './pieces';
 import { rest } from './rest';
-import { layRoad } from './road-ground';
+import { layRoad, type OwnLand } from './road-ground';
 import { throwsShadow } from './shared';
 import { signPosts, type Signs } from './signs';
 import { Pile, type Look } from './solid';
@@ -70,8 +76,31 @@ function rail(
   return shape;
 }
 
+/** What moves beside a road, in the drives that have it. */
+export type Beside = Pick<RoadShot, 'rails' | 'animals'>;
+
+/** What a road has of its own, when it is no motorway: its land, its forest and what stands there. */
+export interface Surroundings {
+  readonly land: OwnLand;
+  readonly woods: Woods;
+  /** Whether one of the white posts along the edges stands at a place. */
+  readonly hasPost: (s: number, d: number) => boolean;
+  /** The pictures of its signs, by the names that its posts know them by. */
+  readonly pictures: Readonly<Record<string, string>>;
+  /** The signs for others than the learner. */
+  readonly posts: readonly Post<string>[];
+  /** What else stands there, by the number of its piece of the road. */
+  readonly things: readonly (readonly THREE.Object3D[])[];
+  readonly lamps: readonly Lamp[];
+  /** Shows what moves beside the road, at a time in seconds. Gives whether it threw another shadow before. */
+  readonly show: (beside: Beside, clock: number) => boolean;
+}
+
 /** The rails with their posts, and the white posts along the edges, piece after piece. */
-async function furniture(road: LongRoad): Promise<THREE.Mesh[]> {
+async function furniture(
+  road: LongRoad,
+  hasPost: Surroundings['hasPost'] = () => true,
+): Promise<THREE.Mesh[]> {
   const { line, rails, asphalt } = road;
   const place = new THREE.Matrix4();
   const put = (s: number, d: number): THREE.Matrix4 => {
@@ -104,6 +133,7 @@ async function furniture(road: LongRoad): Promise<THREE.Mesh[]> {
         Math.min(...here.map(({ right }) => right(s))) - 0.6,
       ];
       for (const d of edges) {
+        if (!hasPost(s, d)) continue;
         const at = put(s, d);
         pile
           .add(parts.white, plastic, at)
@@ -142,28 +172,47 @@ const picturesOf = ({ posts }: LongRoad): Readonly<Record<string, string>> =>
 
 export class LongRoadPlace {
   readonly object = new THREE.Group();
-  /** Nothing lights a road between two towns but those who drive there. */
-  readonly lamps: readonly Lamp[] = [];
+  /** Nothing lights a road between two towns but those who drive there, unless it goes through a village. */
+  readonly lamps: readonly Lamp[];
   readonly picture: THREE.Texture | null;
+  readonly show: Surroundings['show'];
   private readonly pieces: readonly Piece[];
 
-  private constructor(pieces: readonly Piece[], { object, picture }: Signs) {
+  private constructor(
+    pieces: readonly Piece[],
+    { object, picture }: Signs,
+    { lamps = [], show = () => false }: Partial<Surroundings>,
+  ) {
     this.pieces = pieces;
     this.picture = picture;
+    this.lamps = lamps;
+    this.show = show;
     this.object.add(object, ...pieces.flatMap(({ all, near, far }) => [...all, ...near, ...far]));
   }
 
-  static async build(road: LongRoad): Promise<LongRoadPlace> {
+  static async build(
+    road: LongRoad,
+    own?: (road: LongRoad) => Promise<Surroundings>,
+  ): Promise<LongRoadPlace> {
     makeNoise();
     await rest();
-    const [ground, beside] = [await layRoad(road), await furniture(road)];
-    const forest = await forestAlong(road, stretchesOf(road));
+    const round = await own?.(road);
+    const [ground, beside] = [
+      await layRoad(road, round?.land),
+      await furniture(road, round?.hasPost),
+    ];
+    const forest = await forestAlong(road, stretchesOf(road), round?.woods);
     const pieces = forest.map(({ all, near, far }, index): Piece => {
       const { x, y } = road.line.at((index + 0.5) * pieceLong);
       const at = new THREE.Vector3(x, y, 0);
-      return { at, all: [...ground[index]!, beside[index]!, ...all], near, far };
+      const things = round?.things[index] ?? [];
+      return { at, all: [...ground[index]!, beside[index]!, ...things, ...all], near, far };
     });
-    return new LongRoadPlace(pieces, await signPosts(postsOf(road), picturesOf(road)));
+    const signs = await signPosts(
+      [...postsOf(road), ...(round?.posts ?? [])],
+      round?.pictures ?? picturesOf(road),
+    );
+    return new LongRoadPlace(pieces, signs, round ?? {});
   }
 
   look(eye: THREE.Vector3, haze: number): void {

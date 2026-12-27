@@ -5,6 +5,7 @@ import { partOnRoad, type Part } from '../fromAbove';
 
 import { paintOf } from './actors';
 import { DriveAct, type Seen, type Shown } from './drive';
+import type { Beside } from './long-road';
 import type { Comes, Speed } from './lower-edge';
 
 /** How much of its way the learner sees before the car: three seconds of it, which is also the distance to keep. */
@@ -22,6 +23,8 @@ export class RoadAct extends DriveAct<RoadDrive> {
   readonly looksBack = true;
   /** The highest speed that is allowed where the learner is, in km/h. */
   most = 0;
+  /** The railway that the learner drives over, and the deer, in the drives that have them. */
+  beside: Beside = {};
   /** How far to the left the car went for each metre in the picture before, where that was, and how much that way bent. */
   private last = { at: 0, slant: 0, bend: 0 };
   /** The arrow for which the head turned last, and until when it looks there. */
@@ -29,8 +32,9 @@ export class RoadAct extends DriveAct<RoadDrive> {
 
   protected shot(at: number | undefined): Seen {
     const { drive } = this;
-    const { moments, most } = at === undefined ? drive.now() : drive.shotAt(at);
+    const { moments, most, ...beside } = at === undefined ? drive.now() : drive.shotAt(at);
     this.most = most;
+    this.beside = beside;
     const own = moments[0]!.at;
     return {
       moments: moments.map((moment, index) => {

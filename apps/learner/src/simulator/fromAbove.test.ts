@@ -132,7 +132,7 @@ describe('TC-APP-345 the lines of the roads (SWR-APP-375)', () => {
         const lines = linesAt(at - 10);
         expect(lines).toHaveLength(3);
         const outside = lines.filter((line) =>
-          [line[0], line.at(-1)].some(([x] = [0]) => (side === 'right' ? x > wide : x < 0)),
+          [line[0], line.at(-1)].some(([x] = [0, 0]) => (side === 'right' ? x > wide : x < 0)),
         );
         expect(outside).toHaveLength(2);
       }
