@@ -9,7 +9,7 @@ import {
   type Introduction,
   type CitedProvision,
   type IntroductionStep,
-  type PrioritySign,
+  type OwnSign,
 } from '@teoriproffs/simulator';
 import type { StoredSituation } from '@teoriproffs/local-store';
 import type { TFunction } from 'i18next';
@@ -24,6 +24,7 @@ const inCrossings: ReadonlyMap<string, Introduction> = new Map([
   ['main-road', 'onMainRoad'],
   ['left-turn', 'turnLeft'],
   ['right-turn', 'turnRight'],
+  ['walkers', 'letWalk'],
 ]);
 
 /** The introduction to a situation, when what happens in it has one. */
@@ -41,7 +42,7 @@ export type EyesOn = InCar | 'ring' | 'toLeft' | 'toRight' | 'walks';
 export const isInCar = (eyes: EyesOn): eyes is InCar => inCar.some((one) => one === eyes);
 /**
  * What has its name in the scene: a gap, an exit or a distance on the road, the
- * learner's sign at a crossing, those who drive first there or wait for the
+ * learner's sign at a crossing, or that of the crossing for those who walk, those who drive first there or wait for the
  * learner, or whoever else the step is about.
  */
 type Named =
@@ -57,7 +58,7 @@ type Named =
   | 'cyclist'
   | 'walks';
 /** All that has a name in a film. Each sign has its own. */
-export type Marked = Exclude<Named, 'sign'> | PrioritySign | InCar;
+export type Marked = Exclude<Named, 'sign'> | OwnSign | InCar;
 
 /** How the scene shows a step (SWR-APP-462). The camera never stands still, so that the whole film is one soft take (SWR-APP-471). */
 export interface Shot {
@@ -166,6 +167,12 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
       // The head turns to those who walk when the camera is in the car.
       walks: { view: 'seat', eyes: ['walks'], after: 1.1 },
       turn: { view: 'behind', swing: 0 },
+    },
+    letWalk: {
+      sign: { view: 'above', wide: 0.5, names: 'sign' },
+      slow: { view: 'behind', wide: 0, swing: 0.28 },
+      walks: { view: 'seat', eyes: ['walks'], after: 1.1 },
+      drive: { view: 'behind', swing: -0.2 },
     },
   };
 

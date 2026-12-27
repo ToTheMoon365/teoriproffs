@@ -19,7 +19,6 @@ import {
   type Place,
   type Road,
   type RoadUser,
-  type Signs,
 } from './scene.ts';
 import {
   meetingOf,
@@ -93,7 +92,7 @@ export class CrossingDrive {
   readonly movers: readonly Driver[];
   /** Everyone who walks there. */
   readonly walkers: readonly Walker[];
-  readonly signs: Signs;
+  readonly place: Place;
   /** Who lets whom drive first, by the signs and the rules. */
   readonly duties: readonly Duty[];
   readonly ended = 'out';
@@ -111,7 +110,7 @@ export class CrossingDrive {
     const crossing = crossingOf(place);
     const { duties, waiting } = new RightOfWay({ place, roadUsers: [you, ...others] });
     this.walkers = walkers.map((plan) => new Walker(plan, crossing));
-    this.signs = signs;
+    this.place = place;
     this.duties = duties;
     this.own = own;
     this.movers = waiting.map(({ id, kind, user, way, size, line }, index): Driver => {

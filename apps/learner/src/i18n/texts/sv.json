@@ -2100,6 +2100,27 @@
             "text": "Håll till höger på vägen du kör in på."
           }
         }
+      },
+      "letWalk": {
+        "yourTurn": "Tryck i den ordning de får gå och köra.",
+        "steps": {
+          "sign": {
+            "title": "Övergångsställe",
+            "text": "Skylten och de vita strecken syns på långt håll."
+          },
+          "slow": {
+            "title": "Sakta in",
+            "text": "Titta åt båda håll. Var beredd att stanna."
+          },
+          "walks": {
+            "title": "Släpp fram gående",
+            "text": "Stanna också för den som just ska gå ut."
+          },
+          "drive": {
+            "title": "Kör när de är över",
+            "text": "Titta åt båda håll en gång till."
+          }
+        }
       }
     },
     "driving": {

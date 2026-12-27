@@ -108,6 +108,13 @@ const steps = {
     walks: by('3 kap. 24 §', '3 kap. 61 §'),
     turn: by('3 kap. 26 §', '3 kap. 61 §'),
   },
+  /** Straight on over a crossing for those who walk, where some come from both sides. */
+  letWalk: {
+    sign: [vagmarkesforordningen('2 kap. 6 §')],
+    slow: by('3 kap. 15 §', '3 kap. 61 §'),
+    walks: by('3 kap. 61 §'),
+    drive: by('2 kap. 1 §', '3 kap. 61 §'),
+  },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, readonly CitedProvision[]>>>>;
 
 /** What an introduction shows. */
@@ -130,6 +137,7 @@ const inCrossings = [
   'onMainRoad',
   'turnLeft',
   'turnRight',
+  'letWalk',
 ] as const;
 /** Whether an introduction shows how one comes to a crossing. */
 export const isInCrossing = (introduction: Introduction): introduction is CrossingIntroduction =>

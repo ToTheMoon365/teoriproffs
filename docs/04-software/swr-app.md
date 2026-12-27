@@ -8222,7 +8222,7 @@ rationale: The learner recognises the place from the road. The sign is the one o
 
 ### SWR-APP-484 Those who walk in an introduction
 
-An introduction to a turn and the one to the roundabout shall show people who walk over the road that the learner's car drives into, and the car that lets them pass. Whoever walks shall look to both sides before they step out, and shall let a car pass that can no longer stop.
+An introduction to a turn, the one to the roundabout and the one to those who walk shall show people who walk over the road at a pedestrian crossing, and the learner's car that lets them pass. Whoever walks shall look to both sides before they step out, and shall let a car pass that can no longer stop.
 
 ```req
 id: SWR-APP-484

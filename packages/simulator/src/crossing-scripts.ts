@@ -247,4 +247,17 @@ export const scripts: Readonly<Record<CrossingIntroduction, Script>> = {
     ],
     times: ({ before, past, goes }) => [before(30), before(6), goes - 0.3, past(27)],
   },
+  // Two walk over from the right, and one more from the left. The learner waits for all of them.
+  letWalk: {
+    signs: {},
+    walks: true,
+    own: { to: 'north', before: 92, speed: 8.4, slow: { from: 26, speed: 4.8 } },
+    others: [],
+    walkers: [
+      { id: 'woman', looks: 'woman', ...walksOver('east', 'south'), steps: 10.6 },
+      { id: 'child', looks: 'child', ...walksOver('east', 'south'), steps: 10.9, beside: 0.6 },
+      { id: 'man', looks: 'man', ...walksOver('west', 'south'), steps: 12 },
+    ],
+    times: ({ before, past, goes }) => [before(46), before(17), goes - 0.3, past(20)],
+  },
 };

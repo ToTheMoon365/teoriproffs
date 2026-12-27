@@ -4406,7 +4406,7 @@ status: passed
 
 ### TC-APP-363 What the scene shows at a crossing
 
-Let the film of each introduction to a crossing go in its views. Expected: the way before the car ends at the line until the crossing is free. The names say which sign the learner has, who drives first, who waits, and who cycles. From the seat the eyes go to the side from which the others come, and follow them.
+Let the film of each introduction to a crossing go in its views. Expected: the way before the car ends at the line until the crossing is free. The names say which sign the learner has or that a pedestrian crossing comes, who drives first, who waits, and who cycles. From the seat the eyes go to the side from which the others come, and follow them.
 
 ```test
 id: TC-APP-363
@@ -4658,7 +4658,7 @@ status: passed
 
 ### TC-APP-384 Those who walk in the films
 
-Take the films with people who walk without a picture. Expected: they look to the left and to the right, and step out when they should. Whoever can no longer stop goes by first, and then they walk on. They are in the way from just before the kerb until past the half of the road, nobody comes nearer to them than one metre, and the car of the learner stands still until they have passed. They walk as fast as people do.
+Take the films with people who walk without a picture. Expected: they look to the left and to the right, and step out when they should. Whoever can no longer stop goes by first, and then they walk on. They are in the way from just before the kerb until past the half of the road, nobody comes nearer to them than 0.6 metres, and the car of the learner stands still until they have passed. In the introduction to those who walk they come from both sides, and the car stops before the crossing already when somebody is about to walk out. They walk as fast as people do.
 
 ```test
 id: TC-APP-384

@@ -371,7 +371,13 @@ describe('the looks before an arrow (D-225)', () => {
       }
       last = signal;
     }
-    const without: readonly Introduction[] = ['letIn', 'yieldToRight', 'giveWay', 'stopAtLine'];
+    const without: readonly Introduction[] = [
+      'letIn',
+      'yieldToRight',
+      'giveWay',
+      'stopAtLine',
+      'letWalk',
+    ];
     if (one === 'onMainRoad' || without.includes(one)) expect(arrows).toBe(0);
     else expect(arrows).toBe(one === 'passSlower' ? 2 : 1);
   });
@@ -444,6 +450,7 @@ describe('the other films in the scene', () => {
     expect(namesIn('onMainRoad', 'ready')).toEqual(['Väntar på dig', 'Väntar på dig']);
     expect(namesIn('turnLeft', 'look')).toEqual(['Kör först', 'Kör först', 'Kör först']);
     expect(namesIn('turnRight', 'behind')).toEqual(['Cyklisten']);
+    expect(namesIn('letWalk', 'sign')).toEqual(['Övergångsställe']);
     expect(namesIn('turnRight', 'mirrors', 2.9)).toEqual(['Backspegeln']);
   });
 
@@ -470,6 +477,10 @@ describe('the other films in the scene', () => {
       expect(ways.at(-1)).toBe(0);
       expect(most).toBeLessThan(1);
     }
+    // After those who come from the right until they have gone past, and then after who comes from the left.
+    const { ways, most } = looksIn('letWalk', 'walks');
+    expect(ways.filter((way) => way !== 0)).toEqual([-1, 1, -1]);
+    expect(most).toBeLessThan(1);
   });
 
   it.each(introductions.filter(isInCrossing))(

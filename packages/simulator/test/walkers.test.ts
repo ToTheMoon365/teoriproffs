@@ -202,7 +202,7 @@ describe.each([...inTown, 'driveInRing'] as const)('those who walk in the film o
     }
   });
 
-  if (name === 'turnRight' || name === 'driveInRing') {
+  if (name === 'turnRight' || name === 'driveInRing' || name === 'letWalk') {
     it('TC-APP-384 pass before the car of the learner, which stands still for them', () => {
       const { from, to } = must(steps.find(({ id }) => id === 'walks'));
       const still = timesIn(seconds).filter(
@@ -211,4 +211,23 @@ describe.each([...inTown, 'driveInRing'] as const)('those who walk in the film o
       expect(still.length * each).toBeGreaterThan(1.2);
     });
   }
+});
+
+describe('the film about those who walk', () => {
+  it('TC-APP-384 stops before the crossing while somebody is about to walk out from either side, and drives on when all are over', () => {
+    const film = new CrossingFilm('letWalk');
+    const { drive, steps, goes } = film;
+    const [you] = drive.movers;
+    const { stops } = must(must(you).crosses.find(({ side }) => side === 1));
+    expect(drive.waitsAt).toBe(stops);
+    const { from, to } = must(steps.find(({ id }) => id === 'walks'));
+    expect(new Set(drive.walkers.map(({ over }) => must(over).from))).toEqual(new Set([1, -1]));
+    expect(goes).toBeGreaterThan(from);
+    expect(goes).toBeLessThan(to + 0.5);
+    const { moments } = drive.shotAt(to - 1);
+    expect(must(moments[0]).speed).toBeLessThan(0.05);
+    const nose = must(moments[0]).at + must(you).size.front;
+    expect(stops - nose).toBeGreaterThan(-0.05);
+    expect(stops - nose).toBeLessThan(0.8);
+  });
 });

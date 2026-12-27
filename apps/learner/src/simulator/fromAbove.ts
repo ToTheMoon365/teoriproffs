@@ -214,6 +214,7 @@ const wideCrossing: Readonly<
   // One sees who walks over the road into which the car turns.
   turnLeft: { reach: 2.3, near: 50, left: 4.5 },
   turnRight: { reach: 2.3, near: 50 },
+  letWalk: { reach: 2.3, near: 50 },
 };
 
 /**

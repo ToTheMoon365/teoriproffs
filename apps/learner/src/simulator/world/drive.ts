@@ -231,16 +231,12 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive | CrossingDrive>
     return this.shots?.now.names === 'walks' ? this.whoWalks() : [];
   }
 
-  /** The first of those who walk over a road. */
-  protected get walksOver(): WalkerNow | undefined {
-    return this.walked[this.walkers.findIndex(({ over }) => over !== undefined)];
-  }
-
   /** The name of those who walk over the road, over the first of them. */
   protected whoWalks(): readonly Label[] {
-    const { shots, walksOver, props } = this;
-    if (shots === undefined || walksOver === undefined) return [];
-    const { x, y } = walksOver;
+    const { shots, walked, walkers, props } = this;
+    const first = walked[walkers.findIndex(({ over }) => over !== undefined)];
+    if (shots === undefined || first === undefined) return [];
+    const { x, y } = first;
     const text = shots.film.marks.walks;
     return [{ of: [x, y, overHead], look: 'say', text, strength: shots.strength(props.still) }];
   }
