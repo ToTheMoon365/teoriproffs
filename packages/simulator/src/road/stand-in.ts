@@ -14,6 +14,8 @@ import type { RoadTraffic } from './traffic.ts';
 export interface RoadManner {
   /** Presses the pedals just as far as it takes, so that the car glides, as in a film. */
   readonly glides?: boolean;
+  /** Looks round for so long before it shows an arrow, in seconds: in both mirrors and where they do not reach, as in a film. */
+  readonly looks?: number;
   /** Comes over as soon as there is a lane, without a look at who comes. */
   readonly blind?: boolean;
   /** Never drives faster than so many km/h. */
@@ -48,8 +50,9 @@ interface Gap {
 
 /** How far one stays from who is ahead, in seconds. */
 const follows = 2.5;
-/** One looks round and moves the foot at every third step, which is as often as anybody can. */
+/** One looks round and moves the foot at every third step, of which there are 60 in a second. That is as often as anybody can. */
 const everySteps = 3;
+const perSecond = 60;
 
 export class RoadStandIn {
   private readonly road: Road;
@@ -59,6 +62,8 @@ export class RoadStandIn {
   private readonly about: readonly RoadDriver[];
   private readonly manner: RoadManner;
   private count = 0;
+  /** The side to which it is about to come over, and at which step it began to look round for that. */
+  private turnsTo: { readonly side: Side; readonly from: number } | undefined;
   /** The gap that it wants into. */
   private chosen: Gap | undefined;
 
@@ -93,7 +98,19 @@ export class RoadStandIn {
     this.pedals();
     const { driver } = this.car;
     if (driver.signal !== 'straight' || driver.change !== undefined) return undefined;
-    return this.arrow();
+    return this.hasLooked(this.arrow());
+  }
+
+  /** The arrow that it wants to show, once it has looked round. */
+  private hasLooked(side: Side | undefined): Side | undefined {
+    const { looks = 0 } = this.manner;
+    if (side !== this.turnsTo?.side) {
+      this.turnsTo = side === undefined ? undefined : { side, from: this.count };
+    }
+    const { turnsTo } = this;
+    if (turnsTo === undefined || this.count - turnsTo.from < looks * perSecond) return undefined;
+    this.turnsTo = undefined;
+    return side;
   }
 
   // --------------------------------------------------------------------- the foot
@@ -124,7 +141,7 @@ export class RoadStandIn {
     const { driver } = car;
     if (manner.fastOut === true && driver.lane.id === 'off') return false;
     if (asks !== 'pass' || driver.lane.id !== 'right') return true;
-    if (driver.signal === 'left') return false;
+    if (driver.signal === 'left' || this.turnsTo?.side === 'left') return false;
     const from = manner.closeFirst === true ? 1.5 : 2.9;
     return gapTo(driver, ahead) < driver.speed * from || !this.fits('left');
   }
@@ -262,7 +279,7 @@ export class RoadStandIn {
 
   private arrowOff(): Side | undefined {
     const { car, manner, about } = this;
-    const { s, lane } = car.driver;
+    const { s, speed, lane } = car.driver;
     const [lorry] = about;
     if (manner.passesFirst === true && lorry !== undefined && lane.id !== 'off') {
       if (lane.id === 'right' && lorry.s > s)
@@ -270,9 +287,9 @@ export class RoadStandIn {
       if (lane.id === 'left') return this.fits('right') ? 'right' : undefined;
     }
     if (lane.id !== 'right') return undefined;
-    return s > (manner.late === undefined ? exit.opens - 130 : exit.opens + manner.late)
-      ? 'right'
-      : undefined;
+    // Who looks round first begins so much earlier.
+    const from = manner.late === undefined ? exit.opens - 130 : exit.opens + manner.late;
+    return s + speed * (manner.looks ?? 0) > from ? 'right' : undefined;
   }
 
   private arrowPass(): Side | undefined {

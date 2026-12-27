@@ -109,7 +109,7 @@ describe.each(inCrossings)('the film of %s', (introduction) => {
     for (const at of times) {
       const { signal } = momentOf(learner, at);
       if (turn === 'straight') expect(signal).toBe('straight');
-      else if (past(learner, at) > -30 && past(learner, at) < 0) expect(signal).toBe(turn);
+      else if (past(learner, at) > -24 && past(learner, at) < 0) expect(signal).toBe(turn);
     }
   });
 });

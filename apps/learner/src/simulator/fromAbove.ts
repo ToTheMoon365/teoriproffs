@@ -148,7 +148,7 @@ const wideCrossing: Readonly<
   stopAtLine: { reach: 1.5, near: 16 },
   onMainRoad: { reach: 1.5, near: 18 },
   // Those who come towards the learner are in the picture from the start.
-  turnLeft: { reach: 1.95, near: 3 },
+  turnLeft: { reach: 2.2, near: 2 },
   turnRight: { reach: 1.5, near: 21 },
 };
 

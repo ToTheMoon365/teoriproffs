@@ -45,7 +45,9 @@ interface Script {
   readonly seed: number;
   /** Where the car is when the film begins, in metres along the road, when that is not where the drive does. */
   readonly begins?: number;
-  /** The car shows its arrow before this place and comes over from here on, so that there is time to look, in metres along the road. */
+  /** For how long somebody looks round before each arrow, in seconds. */
+  readonly looks?: number;
+  /** The car comes over from this place on and not before, so that the arrow shows in good time, in metres along the road. */
   readonly comesFrom?: number;
   /** For how long everyone drives on after the end of the drive, in seconds. */
   readonly goesOn?: number;
@@ -62,20 +64,21 @@ const scripts: Readonly<Record<RoadIntroduction, Script>> = {
   joinMotorway: {
     event: 'onInRow',
     seed: 30,
+    looks: 3,
     comesFrom: 696,
     times: ({ arrows, comes, over }) => {
-      const [arrow, moves] = [arrows[0]!, comes[0]! - sees];
-      return [arrow * 0.45, arrow, mix(arrow, moves, 0.46), moves, over[0]! + 2.6];
+      const [arrow] = arrows as [number];
+      return [(arrow - 3) * 0.45, arrow - 3, arrow, comes[0]! - sees, over[0]! + 2.6];
     },
     rooms: (drive, { over }) => [roomFor(drive, 0, 'right', [0, over[0]! - 1])],
   },
   leaveMotorway: {
     event: 'off',
     seed: 1,
-    begins: 1468,
+    looks: 3,
     times: ({ arrows, comes, over, at }) => {
-      const [arrow, moves] = [arrows[0]!, comes[0]! - sees];
-      return [arrow, mix(arrow, moves, 0.4), moves, over[0]! + 0.3, at(exitLimit.from) + 1.4];
+      const [arrow] = arrows as [number];
+      return [arrow - 3, arrow, comes[0]! - sees, over[0]! + 0.3, at(exitLimit.from) + 1.4];
     },
     rooms: (drive, { over }) => [
       {
@@ -89,11 +92,13 @@ const scripts: Readonly<Record<RoadIntroduction, Script>> = {
   passSlower: {
     event: 'pass',
     seed: 3,
-    comesFrom: 820,
-    times: ({ arrows, comes, over, beside }) => [
+    looks: 2.2,
+    comesFrom: 830,
+    // Back in the right lane somebody looks for the lorry in the mirror from when the car has nearly gone past it.
+    times: ({ arrows, over, past }) => [
+      arrows[0]! - 2.2,
       arrows[0]!,
-      comes[0]! - 0.6,
-      beside - 1,
+      past - 1,
       arrows[1]!,
       over[1]! + 1.2,
     ],
@@ -102,13 +107,12 @@ const scripts: Readonly<Record<RoadIntroduction, Script>> = {
   changeLanes: {
     event: 'fastBehind',
     seed: 1,
-    comesFrom: 1190,
-    times: ({ arrows, comes, over }) => [
-      arrows[0]! * 0.4,
-      arrows[0]!,
-      comes[0]! - 0.6,
-      over[0]! + 1.6,
-    ],
+    looks: 3,
+    comesFrom: 1240,
+    times: ({ arrows, over }) => {
+      const [arrow] = arrows as [number];
+      return [(arrow - 3) * 0.4, arrow - 3, arrow, over[0]! + 1.6];
+    },
     rooms: (drive, { past, over }) => [roomFor(drive, 0, 'left', [past, over[0]! - 1])],
   },
   letIn: {
@@ -175,12 +179,13 @@ export class RoadFilm {
 
   constructor(introduction: RoadIntroduction) {
     this.introduction = introduction;
-    const { event, seed, comesFrom, goesOn = 0, times, rooms } = scripts[introduction];
+    const { event, seed, looks, comesFrom, goesOn = 0, times, rooms } = scripts[introduction];
     const drive = new RoadDrive(event, {
       seed,
       help: 0,
       ...(comesFrom !== undefined && { comesFrom }),
     });
+    drive.letDrive({ glides: true, ...(looks !== undefined && { looks }) });
     const when = drivenBy(drive, goesOn);
     this.drive = drive;
     this.steps = stepsAt(
@@ -208,7 +213,6 @@ function drivenBy(drive: RoadDrive, goesOn: number): Happens {
   const places: number[] = [];
   let [beside, past] = [0, 0];
   let ends = longest;
-  drive.letDrive({ glides: true });
   while (drive.seconds < ends) {
     const { signal, change } = you!;
     const changes = who?.change;

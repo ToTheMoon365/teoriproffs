@@ -3,6 +3,7 @@
 // As on a road it is a whole drive with its traffic and its teacher
 // (road/film.ts, SWR-APP-468).
 import { Drive } from './drive.ts';
+import { mix } from './geometry.ts';
 import { stepsOf } from './introductions.ts';
 import { stepsAt, type FilmStep } from './road/film.ts';
 
@@ -12,8 +13,9 @@ const seed = 2;
 /** So far before the line the eyes go to who comes, in metres, and so long the car goes on after it has left the ring, in seconds. */
 const looks = 13;
 const after = 0.9;
-/** The step in which it drives in begins so long before it does, in seconds. */
+/** The step in which it drives in begins so long before it does, in seconds, and lasts for so much of the way to the arrow. */
 const sees = 0.5;
+const drivesIn = 0.3;
 
 export class RingFilm {
   /** The whole drive, from its start to its end. */
@@ -40,8 +42,8 @@ export class RingFilm {
       0,
       at.near,
       at.goes - sees,
+      mix(at.goes, at.shows, drivesIn),
       at.shows,
-      (at.shows + at.leaves) / 2,
       Math.min(at.leaves + after, drive.seconds),
     ]);
   }

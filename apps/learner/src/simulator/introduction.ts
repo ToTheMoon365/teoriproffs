@@ -44,7 +44,7 @@ export const isInCar = (eyes: EyesOn): eyes is InCar => inCar.some((one) => one 
  * learner's sign at a crossing, those who drive first there or wait for the
  * learner, or whoever else the step is about.
  */
-export type Named =
+type Named =
   | 'gap'
   | 'exit'
   | 'distance'
@@ -73,7 +73,7 @@ export interface Shot {
   readonly names?: Named;
 }
 
-/** Before the car comes over, the eyes go to three places (SWR-APP-465). */
+/** Before the arrow comes on, the eyes go to three places, and in this order (SWR-APP-465, D-225). */
 const around = inCar;
 /** Where others come from both sides, the eyes go to the left once more at last, from where the first of them would come. */
 const bothWays = ['toLeft', 'toRight', 'toLeft'] as const;
@@ -82,15 +82,15 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
   {
     joinMotorway: {
       look: { view: 'above', wide: 0.5, names: 'gap' },
-      speed: { view: 'behind', wide: 0, swing: 0.1 },
-      signal: { view: 'behind', swing: 0.36 },
+      speed: { view: 'behind', wide: 0, swing: 0.3 },
       shoulder: { view: 'seat', eyes: around, side: 'left' },
+      signal: { view: 'behind', swing: 0.12 },
       gap: { view: 'above' },
     },
     leaveMotorway: {
       look: { view: 'above', wide: 0.6 },
-      signal: { view: 'behind', wide: 0, swing: -0.3, names: 'exit' },
-      shoulder: { view: 'seat', eyes: around, side: 'right' },
+      shoulder: { view: 'seat', wide: 0, eyes: around, side: 'right' },
+      signal: { view: 'behind', swing: -0.3, names: 'exit' },
       over: { view: 'above', swing: 0 },
       brake: { view: 'behind', swing: 0.12 },
     },
@@ -98,7 +98,7 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
       look: { view: 'above', wide: 0.8, names: 'slower' },
       shoulder: { view: 'seat', wide: 0, eyes: around, side: 'left' },
       pass: { view: 'behind', swing: 0.34 },
-      mirror: { view: 'seat', eyes: ['mirror'], side: 'right' },
+      mirror: { view: 'seat', eyes: around, side: 'right' },
       back: { view: 'above' },
     },
     changeLanes: {
@@ -116,9 +116,9 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
     driveInRing: {
       slow: { view: 'above', wide: 0.4 },
       wait: { view: 'seat', wide: 0, eyes: ['ring'], side: 'left' },
-      enter: { view: 'above', swing: -0.1 },
-      signal: { view: 'behind', swing: -0.3 },
-      out: { view: 'behind', swing: 0 },
+      enter: { view: 'above', swing: -0.2 },
+      shoulder: { view: 'seat', eyes: around, side: 'right' },
+      out: { view: 'behind', swing: 0.1 },
     },
     yieldToRight: {
       look: { view: 'above', wide: 0.5 },
@@ -149,14 +149,14 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
     },
     turnLeft: {
       look: { view: 'above', wide: 0.6, names: 'first' },
-      signal: { view: 'seat', wide: 0, eyes: ['mirror'] },
+      shoulder: { view: 'seat', wide: 0, eyes: around, side: 'left' },
       place: { view: 'behind', swing: 0.18 },
       wait: { view: 'above', names: 'first' },
       turn: { view: 'behind', swing: 0 },
     },
     turnRight: {
       look: { view: 'above', wide: 0.5, names: 'cyclist' },
-      signal: { view: 'seat', wide: 0, eyes: ['mirror'] },
+      mirrors: { view: 'seat', wide: 0, eyes: around, side: 'right' },
       behind: { view: 'behind', swing: -0.3 },
       shoulder: { view: 'seat', eyes: ['side', 'blind'], side: 'right' },
       turn: { view: 'behind', swing: 0 },
@@ -218,7 +218,7 @@ export const restsAt: Readonly<Record<EyesOn, number>> = {
   toLeft: 2.6,
   toRight: 2.6,
 };
-export const backAgain = 1.9;
+export const backAgain = 2.4;
 /** How much longer the camera is on its way into the car from above than from behind it, in seconds. */
 export const longerIn = (before: Shot | undefined): number => (before?.view === 'above' ? 1.5 : 0);
 /** For how long the eyes are away from the road, which can take longer than the words do, in seconds. */

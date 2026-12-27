@@ -28,13 +28,14 @@ import { Camera } from './camera';
 import { CrossingFilmAct } from './crossing-film';
 import { RingAct, type DriveParts } from './drive';
 import { Film, type FilmOrders } from './film';
+import { FilmShots } from './film-shots';
 import { RoadFilmAct } from './road-film';
 import type { DriveOrders, StageProps } from './stage';
 
 const { t } = createI18n('sv');
 const steps = stepsOf('joinMotorway');
 /** For how long the app lets each step last, in seconds. */
-const lasts = [4, 6, 4, 10.2, 7.5];
+const lasts = [4, 6, 10.2, 6, 7.5];
 /** A picture on a phone, in seconds. */
 const picture = 1 / 60;
 
@@ -201,7 +202,8 @@ function scene(introduction: Introduction = 'joinMotorway') {
   return {
     act,
     task,
-    lasts: about.lasts,
+    // A step in which there is much to drive lasts longer than its words.
+    lasts: new Film({ ...orders, film: about }, jest.fn()).lasts,
     to: (step: IntroductionStep, more: Partial<StageProps> = {}) => {
       jumps += 1;
       told = { ...orders, film: { ...about, jumps, step: all.indexOf(step) }, sounds: false };
@@ -222,7 +224,7 @@ describe('what the film shows', () => {
     const { act, to, goOn } = scene();
     to('shoulder', { view: 'seat' });
     const looks: { turns: number; seconds: number }[] = [];
-    goOn((lasts[3] ?? 0) - picture, () => {
+    goOn((lasts[2] ?? 0) - picture, () => {
       const turns = act.glance();
       const last = looks.at(-1);
       if (last?.turns === turns) last.seconds += picture;
@@ -236,7 +238,7 @@ describe('what the film shows', () => {
     expect(shoulder?.turns).toBeGreaterThan((side?.turns ?? 0) + 0.3);
     // Each look is long enough to see something.
     for (const look of [mirror, side, shoulder]) expect(look?.seconds).toBeGreaterThan(1.4);
-    // The car comes over when the eyes are on the road again.
+    // The arrow comes on when the eyes are on the road again.
     expect(road?.seconds).toBeGreaterThan(0.6);
   });
 
@@ -324,6 +326,37 @@ function turnsOfFilm(introduction: Introduction): {
   return most;
 }
 
+describe('the looks before an arrow (D-225)', () => {
+  it.each(introductions)('TC-APP-365 has them in %s before the arrow comes on', (one) => {
+    const about = { ...shows, shows: one, lasts: lastsOf(one, wordsOf(t, one), 1) };
+    const film = new Film({ ...orders, film: about }, jest.fn());
+    const eyes = new FilmShots(film);
+    const goes = film.lasts.reduce((sum, seconds) => sum + seconds, 0);
+    /** What the eyes went to since the last arrow, and on which side. */
+    let looks: string[] = [];
+    let [last, arrows] = ['straight', 0];
+    for (let time = 0; time < goes; time += picture) {
+      film.advance(picture);
+      const { eyes: at, now } = eyes;
+      const look = `${String(at)} ${now.side ?? ''}`;
+      if (at !== undefined && look !== looks.at(-1)) looks.push(look);
+      const signal = film.drive.shotAt(film.at).moments[0]?.signal ?? 'straight';
+      if (signal !== last && signal !== 'straight') {
+        // The mirror, the one on that side, where neither reaches, and the road again.
+        const all = ['mirror', 'side', 'blind'].map((place) => `${place} ${signal}`);
+        expect(looks.slice(-3)).toEqual(all);
+        expect(at).toBeUndefined();
+        looks = [];
+        arrows += 1;
+      }
+      last = signal;
+    }
+    const without: readonly Introduction[] = ['letIn', 'yieldToRight', 'giveWay', 'stopAtLine'];
+    if (one === 'onMainRoad' || without.includes(one)) expect(arrows).toBe(0);
+    else expect(arrows).toBe(one === 'passSlower' ? 2 : 1);
+  });
+});
+
 describe('the camera of a film', () => {
   it.each(introductions)('TC-APP-357 turns the picture of %s softly to its end', (introduction) => {
     const { speed, change } = turnsOfFilm(introduction);
@@ -336,17 +369,17 @@ describe('the camera of a film', () => {
 
 describe('the other films in the scene', () => {
   /** What stands over the scene in the middle of a step, seen as the step is. */
-  function namesIn(introduction: Introduction, step: IntroductionStep) {
+  function namesIn(introduction: Introduction, step: IntroductionStep, seconds = 3.6) {
     const { act, to, goOn } = scene(introduction);
     to(step, { view: shotOf(introduction, step).view });
-    goOn(3.6);
+    goOn(seconds);
     return act.labels().map(({ text }) => text);
   }
 
   it('TC-APP-358 names what each film is about', () => {
     expect(namesIn('leaveMotorway', 'signal')).toEqual(['Avfarten']);
     expect(namesIn('passSlower', 'look')).toEqual(['Kör långsamt']);
-    expect(namesIn('passSlower', 'mirror')).toEqual(['Backspegeln']);
+    expect(namesIn('passSlower', 'mirror', 2.6)).toEqual(['Backspegeln']);
     expect(namesIn('changeLanes', 'look')).toEqual(['Kommer fort']);
     expect(namesIn('letIn', 'look')).toEqual(['Vill ut på vägen']);
     expect(namesIn('letIn', 'distance')).toEqual(['Avståndet']);
@@ -360,8 +393,9 @@ describe('the other films in the scene', () => {
       goOn(seconds);
       return act.glance();
     };
-    expect(turnsIn('leaveMotorway', 'shoulder', 7)).toBeLessThan(-1);
+    expect(turnsIn('leaveMotorway', 'shoulder', 9)).toBeLessThan(-1);
     expect(turnsIn('passSlower', 'shoulder', 9)).toBeGreaterThan(1);
+    expect(turnsIn('driveInRing', 'shoulder', 9)).toBeLessThan(-1);
     expect(turnsIn('driveInRing', 'wait', 3)).toBeGreaterThan(0.5);
   });
 
@@ -375,7 +409,7 @@ describe('the other films in the scene', () => {
     expect(namesIn('onMainRoad', 'ready')).toEqual(['Väntar på dig', 'Väntar på dig']);
     expect(namesIn('turnLeft', 'look')).toEqual(['Kör först', 'Kör först']);
     expect(namesIn('turnRight', 'look')).toEqual(['Cyklisten']);
-    expect(namesIn('turnRight', 'signal')).toEqual(['Backspegeln']);
+    expect(namesIn('turnRight', 'mirrors')).toEqual(['Backspegeln']);
   });
 
   it('TC-APP-363 looks to the side from which the others come, and follows them with the eyes', () => {

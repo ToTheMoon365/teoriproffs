@@ -27,10 +27,10 @@ const quiet = jest.mocked(Speech.stop);
 /** The drives on the motorway in the test package, by their numbers: one goes on to it, and one off it. */
 const drives = { on: 1, off: 2 };
 const steps = [
-  ['Titta tidigt', 'Leta efter en lucka redan på påfarten.', '3 kap. 23 §', 'above'],
+  ['Leta efter en lucka', 'Titta ut på vägen redan på påfarten.', '3 kap. 23 §', 'above'],
   ['Öka farten', 'Kom upp i samma fart som de andra.', '3 kap. 23 §', 'behind'],
-  ['Blinka vänster', 'Visa i god tid att du vill ut.', '3 kap. 65 §', 'behind'],
-  ['Titta över axeln', 'Backspegel, sidospegel och döda vinkeln.', '3 kap. 43 §', 'seat'],
+  ['Titta först', 'Backspegel, sidospegel och döda vinkeln.', '3 kap. 43 §', 'seat'],
+  ['Blinka sedan', 'Nu har du kollat allt. Visa att du vill ut.', '3 kap. 65 §', 'behind'],
   ['Kör ut i luckan', 'Glid över mjukt och håll avstånd.', '3 kap. 2 § och 23 §', 'above'],
 ] as const;
 const yourTurn = 'Nu är det din tur';
@@ -75,7 +75,7 @@ afterEach(() => {
 describe('when it comes (SWR-APP-457, SWR-APP-464)', () => {
   it('TC-APP-346 comes before the first drive that has one, until the learner has seen it', async () => {
     await openDrive(drives.on);
-    expect(title()).toBe('Titta tidigt');
+    expect(title()).toBe('Leta efter en lucka');
     expect(told().drive?.film).toMatchObject({ shows: 'joinMotorway', step: 0, plays: true });
     expect(screen.queryByTestId('pedal')).toBeNull();
     expect(screen.queryByTestId('open-introduction')).toBeNull();
@@ -84,7 +84,7 @@ describe('when it comes (SWR-APP-457, SWR-APP-464)', () => {
     // Whoever leaves in the middle of it has not seen it.
     await button('close-simulator');
     await openDrive(drives.on);
-    expect(title()).toBe('Titta tidigt');
+    expect(title()).toBe('Leta efter en lucka');
 
     await press('Hoppa över');
     await nextScene();
@@ -109,7 +109,7 @@ describe('when it comes (SWR-APP-457, SWR-APP-464)', () => {
     await nextScene();
     await openDrive(drives.off);
     expect(told().drive?.film).toMatchObject({ shows: 'leaveMotorway', step: 0, plays: true });
-    says('Ligg till höger och leta efter avfarten.');
+    says('Leta efter din avfart i god tid.');
     await press('Hoppa över');
     await nextScene();
     await openDrive(drives.off);
@@ -126,7 +126,7 @@ describe('when it comes (SWR-APP-457, SWR-APP-464)', () => {
 
     await press('Visa hur man gör');
     await nextScene();
-    expect(title()).toBe('Titta tidigt');
+    expect(title()).toBe('Leta efter en lucka');
     expect(told().drive?.run).toBeLessThan(0);
     await press('Hoppa över');
     await nextScene();
@@ -139,7 +139,7 @@ describe('when it comes (SWR-APP-457, SWR-APP-464)', () => {
     expect(title()).toBe('Bra kört');
     await press('Visa hur man gör');
     await nextScene();
-    expect(title()).toBe('Titta tidigt');
+    expect(title()).toBe('Leta efter en lucka');
     await press('Hoppa över');
     await nextScene();
     // The learner has seen how this one goes, so there are others in it.
@@ -214,7 +214,7 @@ describe('its steps (SWR-APP-458 to SWR-APP-463, SWR-APP-466, SWR-APP-470)', () 
       await goOnInFilm((film().lasts[index] ?? 0) + 0.01);
     }
     expect(title()).toBe(yourTurn);
-    says('Håll in Gas och blinka när du vill ut.');
+    says('Håll in Gas. Titta först, och blinka sedan.');
     expect(done()).toHaveLength(5);
     expect(film().over).toBe(true);
     expectAccessible();
@@ -240,7 +240,7 @@ describe('its steps (SWR-APP-458 to SWR-APP-463, SWR-APP-466, SWR-APP-470)', () 
       expect(screen.queryByTestId(gone)).toBeNull();
     }
     await press('Se igen');
-    expect(title()).toBe('Titta tidigt');
+    expect(title()).toBe('Leta efter en lucka');
     expect(film()).toMatchObject({ step: 0, into: 0, moves: true });
     expect(done()).toEqual([]);
 
@@ -257,7 +257,7 @@ describe('its steps (SWR-APP-458 to SWR-APP-463, SWR-APP-466, SWR-APP-470)', () 
     expect(screen.getByTestId('step-back')).toBeDisabled();
     await press('Nästa steg');
     await press('Nästa steg');
-    expect(title()).toBe('Blinka vänster');
+    expect(title()).toBe('Titta först');
     expect(film()).toMatchObject({ step: 2, into: 0 });
     await press('Ett steg tillbaka');
     expect(title()).toBe('Öka farten');
@@ -272,14 +272,14 @@ describe('its steps (SWR-APP-458 to SWR-APP-463, SWR-APP-466, SWR-APP-470)', () 
       });
     };
     await swipe(-300);
-    expect(title()).toBe('Blinka vänster');
+    expect(title()).toBe('Titta först');
     await swipe(300);
     await swipe(300);
-    expect(title()).toBe('Titta tidigt');
+    expect(title()).toBe('Leta efter en lucka');
     // Nothing is before the first step, and a short way turns nothing.
     await swipe(300);
     await swipe(-60);
-    expect(title()).toBe('Titta tidigt');
+    expect(title()).toBe('Leta efter en lucka');
 
     for (const [name] of steps) {
       expect(title()).toBe(name);
@@ -338,7 +338,7 @@ describe('its steps (SWR-APP-458 to SWR-APP-463, SWR-APP-466, SWR-APP-470)', () 
   it('TC-APP-350 says each step aloud, until the learner turns the sound off or stops the time', async () => {
     await openDrive(drives.on);
     const said = () => speak.mock.calls.map(([text]) => text);
-    expect(said()).toEqual(['Titta tidigt. Leta efter en lucka redan på påfarten.']);
+    expect(said()).toEqual(['Leta efter en lucka. Titta ut på vägen redan på påfarten.']);
     await press('Nästa steg');
     await wait(100);
     expect(said().at(-1)).toBe('Öka farten. Kom upp i samma fart som de andra.');

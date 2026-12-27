@@ -1773,23 +1773,23 @@
         "waits": "Väntar på dig"
       },
       "joinMotorway": {
-        "yourTurn": "Håll in Gas och blinka när du vill ut.",
+        "yourTurn": "Håll in Gas. Titta först, och blinka sedan.",
         "steps": {
           "look": {
-            "title": "Titta tidigt",
-            "text": "Leta efter en lucka redan på påfarten."
+            "title": "Leta efter en lucka",
+            "text": "Titta ut på vägen redan på påfarten."
           },
           "speed": {
             "title": "Öka farten",
             "text": "Kom upp i samma fart som de andra."
           },
-          "signal": {
-            "title": "Blinka vänster",
-            "text": "Visa i god tid att du vill ut."
-          },
           "shoulder": {
-            "title": "Titta över axeln",
+            "title": "Titta först",
             "text": "Backspegel, sidospegel och döda vinkeln."
+          },
+          "signal": {
+            "title": "Blinka sedan",
+            "text": "Nu har du kollat allt. Visa att du vill ut."
           },
           "gap": {
             "title": "Kör ut i luckan",
@@ -1798,19 +1798,19 @@
         }
       },
       "leaveMotorway": {
-        "yourTurn": "Blinka höger i god tid, och bromsa först i avfarten.",
+        "yourTurn": "Titta, blinka, och bromsa först i avfarten.",
         "steps": {
           "look": {
-            "title": "Titta tidigt",
-            "text": "Ligg till höger och leta efter avfarten."
-          },
-          "signal": {
-            "title": "Blinka höger",
-            "text": "Visa i god tid att du ska av."
+            "title": "Ligg till höger",
+            "text": "Leta efter din avfart i god tid."
           },
           "shoulder": {
-            "title": "Titta över axeln",
+            "title": "Titta först",
             "text": "Backspegel, höger spegel och döda vinkeln."
+          },
+          "signal": {
+            "title": "Blinka sedan",
+            "text": "Nu har du kollat allt. Visa att du ska av."
           },
           "over": {
             "title": "Kör av med farten kvar",
@@ -1830,20 +1830,20 @@
             "text": "Lastbilen kör långsamt. Bestäm dig innan du är nära."
           },
           "shoulder": {
-            "title": "Blinka och titta",
+            "title": "Titta först",
             "text": "Backspegel, sidospegel och döda vinkeln."
           },
           "pass": {
-            "title": "Kör om",
+            "title": "Blinka och kör om",
             "text": "Byt i god tid, och dröj dig inte kvar bredvid."
           },
           "mirror": {
             "title": "Vänta på hela lastbilen",
-            "text": "När du ser den i backspegeln har du plats."
+            "text": "Se den i backspegeln, och kolla sedan åt höger."
           },
           "back": {
-            "title": "Tillbaka till höger",
-            "text": "Blinka höger och glid mjukt tillbaka."
+            "title": "Blinka och byt tillbaka",
+            "text": "Glid mjukt tillbaka till höger körfält."
           }
         }
       },
@@ -1859,12 +1859,12 @@
             "text": "Ligg kvar tills den har kört förbi dig."
           },
           "shoulder": {
-            "title": "Blinka och titta igen",
+            "title": "Titta igen",
             "text": "Backspegel, sidospegel och döda vinkeln."
           },
           "over": {
-            "title": "Byt mjukt",
-            "text": "Glid över och håll farten uppe."
+            "title": "Blinka och byt mjukt",
+            "text": "Glid över, och håll farten uppe."
           }
         }
       },
@@ -1904,13 +1904,13 @@
             "title": "Kör in",
             "text": "När det är fritt kör du mjukt in i ringen."
           },
-          "signal": {
-            "title": "Blinka höger",
-            "text": "Gör det när du har passerat avfarten före din."
+          "shoulder": {
+            "title": "Titta åt höger",
+            "text": "Backspegel, höger spegel och döda vinkeln."
           },
           "out": {
-            "title": "Kör ut",
-            "text": "Håll till höger och öka farten mjukt."
+            "title": "Blinka och kör ut",
+            "text": "Blinka höger direkt efter avfarten före din."
           }
         }
       },
@@ -2013,13 +2013,13 @@
             "title": "Se vem du möter",
             "text": "De som kommer emot dig kör först."
           },
-          "signal": {
-            "title": "Spegel och blinkers",
-            "text": "Titta bakåt, och visa att du ska till vänster."
+          "shoulder": {
+            "title": "Titta först",
+            "text": "Backspegel, sidospegel och döda vinkeln."
           },
           "place": {
-            "title": "Lägg dig nära mitten",
-            "text": "Då ser de andra vart du ska."
+            "title": "Blinka vänster",
+            "text": "Lägg dig nära mitten, så ser alla vart du ska."
           },
           "wait": {
             "title": "Vänta på mötande",
@@ -2038,17 +2038,17 @@
             "title": "Se cyklisten framför",
             "text": "Cyklisten ska rakt fram, och du till höger."
           },
-          "signal": {
-            "title": "Spegel och blinkers",
-            "text": "Titta bakåt, och visa att du ska till höger."
+          "mirrors": {
+            "title": "Titta först",
+            "text": "Backspegel, höger spegel och döda vinkeln."
           },
           "behind": {
-            "title": "Håll dig bakom cyklisten",
-            "text": "Kör inte om strax före svängen."
+            "title": "Blinka höger",
+            "text": "Håll dig bakom cyklisten, och kör inte om."
           },
           "shoulder": {
-            "title": "Titta över höger axel",
-            "text": "Där kan en till cyklist komma."
+            "title": "Titta en gång till",
+            "text": "En cyklist till kan ha kommit upp bredvid dig."
           },
           "turn": {
             "title": "Sväng lugnt",

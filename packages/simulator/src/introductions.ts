@@ -9,29 +9,33 @@ import { asksIn, type Asks, type MotorwayEvent } from './road/events.ts';
 const by = (...sections: readonly string[]): readonly CitedProvision[] =>
   sections.map(trafikforordningen);
 
-/** The steps of each introduction, in the order in which one does them, with the provisions that each one rests on. */
+/**
+ * The steps of each introduction, in the order in which one does them, with the
+ * provisions that each one rests on. Before every arrow comes a step in which
+ * one looks in both mirrors and where they do not reach (D-225).
+ */
 const steps = {
   /** On to the motorway from its slip road. */
   joinMotorway: {
     look: by('3 kap. 23 §'),
     speed: by('3 kap. 23 §'),
-    signal: by('3 kap. 65 §'),
     shoulder: by('3 kap. 43 §'),
+    signal: by('3 kap. 65 §'),
     gap: by('3 kap. 2 §', '3 kap. 23 §'),
   },
   /** Off it by the next exit. */
   leaveMotorway: {
     look: by('3 kap. 23 §'),
-    signal: by('3 kap. 65 §'),
     shoulder: by('3 kap. 43 §'),
+    signal: by('3 kap. 65 §'),
     over: by('3 kap. 16 §', '3 kap. 23 §'),
     brake: [vagmarkesforordningen('2 kap. 8 §')],
   },
   /** Past somebody slow, and back to the right lane. */
   passSlower: {
     look: by('3 kap. 2 §'),
-    shoulder: by('3 kap. 43 §', '3 kap. 65 §'),
-    pass: by('3 kap. 37 §'),
+    shoulder: by('3 kap. 43 §'),
+    pass: by('3 kap. 37 §', '3 kap. 65 §'),
     mirror: by('3 kap. 37 §', '3 kap. 43 §'),
     back: by('3 kap. 37 §', '3 kap. 65 §'),
   },
@@ -39,8 +43,8 @@ const steps = {
   changeLanes: {
     look: by('3 kap. 43 §'),
     wait: by('3 kap. 43 §'),
-    shoulder: by('3 kap. 43 §', '3 kap. 65 §'),
-    over: by('3 kap. 16 §', '3 kap. 43 §'),
+    shoulder: by('3 kap. 43 §'),
+    over: by('3 kap. 16 §', '3 kap. 65 §'),
   },
   /** Room for who comes on the slip road beside. */
   letIn: {
@@ -54,7 +58,7 @@ const steps = {
     slow: by('3 kap. 22 §'),
     wait: by('3 kap. 22 §'),
     enter: by('3 kap. 16 §', '3 kap. 22 §'),
-    signal: by('3 kap. 65 §'),
+    shoulder: by('3 kap. 43 §'),
     out: by('3 kap. 65 §'),
   },
   /** Over a crossing without signs, where one comes from the right and one from the left. */
@@ -90,16 +94,16 @@ const steps = {
   /** To the left, where others come towards the learner. */
   turnLeft: {
     look: by('3 kap. 24 §'),
-    signal: by('3 kap. 26 §', '3 kap. 65 §'),
-    place: by('3 kap. 26 §'),
+    shoulder: by('3 kap. 43 §'),
+    place: by('3 kap. 26 §', '3 kap. 65 §'),
     wait: by('3 kap. 24 §'),
     turn: by('3 kap. 24 §', '3 kap. 26 §'),
   },
   /** To the right, where somebody cycles straight on. */
   turnRight: {
     look: by('3 kap. 26 §'),
-    signal: by('3 kap. 65 §'),
-    behind: by('3 kap. 26 §'),
+    mirrors: by('3 kap. 43 §'),
+    behind: by('3 kap. 26 §', '3 kap. 65 §'),
     shoulder: by('3 kap. 26 §'),
     turn: by('3 kap. 24 §', '3 kap. 26 §'),
   },
