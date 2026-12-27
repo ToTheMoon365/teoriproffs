@@ -234,10 +234,10 @@ describe('the traffic situations that wait for their check (WP-127, WP-106)', ()
     const oneTo = (count: number): number[] => Array.from({ length: count }, (_, i) => i + 1);
     const [crossings, countryRoad, motorway] = [
       [9, 8, 5, 6, 8, 5, 8],
-      [2, 1, 1, 3, 1, 1, 1],
+      [2, 1, 1, 3, 1, 1, 6, 1],
       [4, 3, 2, 2, 2],
     ].map((counts) => counts.map(oneTo));
-    expect(numbers).toEqual([crossings, [oneTo(10)], [], countryRoad, [], motorway, []]);
+    expect(numbers).toEqual([crossings, [oneTo(10)], [], countryRoad, motorway, []]);
     const misnamed = situations.filter(
       ({ id, exercise, number }) => id !== `se-b-situation-${exercise}-${String(number)}`,
     );

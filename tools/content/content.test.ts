@@ -367,6 +367,7 @@ describe('traffic situations (WP-102)', () => {
     const cited = release.provisions.filter(({ name }) => name === 'Trafikförordningen');
     expect(cited.map(({ section }) => section)).toEqual([
       '2 kap. 7 §',
+      '3 kap. 11 §',
       '3 kap. 14 §',
       '3 kap. 15 §',
       '3 kap. 16 §',

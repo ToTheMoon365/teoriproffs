@@ -177,7 +177,8 @@ roadSignCategories:
     moment: se-b-moment-traffic-signals
     sign: se-b-sign-sig5
 # The places of the simulator, and the exercises of each in the order in which one
-# learns them (SWR-CMS-076, D-218). A place without exercises is still to come. The
+# learns them: the basics first, then the advanced, and the dangerous last
+# (SWR-CMS-076, D-218, D-230). A place without exercises is still to come. The
 # names are only in Swedish so far (D-219).
 simulatorPlaces:
   - id: crossings
@@ -223,7 +224,7 @@ simulatorPlaces:
     name:
       sv: Landsväg
     about:
-      sv: Du möter kurvor, tåg, djur och traktorer, med en lärare bredvid.
+      sv: Du övar kurvor, tåg, djur och omkörning, med en lärare bredvid.
     exercises:
       - id: distance
         name:
@@ -237,18 +238,18 @@ simulatorPlaces:
       - id: railway
         name:
           sv: Järnvägskorsning
-      - id: animals
-        name:
-          sv: Djur på vägen
-      - id: slow-vehicles
-        name:
-          sv: Traktorer
       - id: cyclists
         name:
           sv: Cyklister
-  - id: overtaking
-    name:
-      sv: Omkörning
+      - id: slow-vehicles
+        name:
+          sv: Traktorer
+      - id: overtaking
+        name:
+          sv: Omkörning
+      - id: animals
+        name:
+          sv: Djur på vägen
   - id: motorway
     name:
       sv: Motorväg
@@ -316,7 +317,7 @@ accidents:
         sv: Nästan hälften dog i en mötesolycka.
       killed: 44
       kinds:
-        - { kind: head-on, killed: 20, practise: [bend] }
+        - { kind: head-on, killed: 20, practise: [overtaking, bend] }
         - { kind: single, killed: 13, practise: [bend] }
         - { kind: crossing, killed: 4, practise: [crossings] }
         - { kind: turning, killed: 2 }
@@ -324,7 +325,13 @@ accidents:
       where:
         sv: på motorvägar
       says:
-        sv: Flest dog till fots eller i påkörning bakifrån.
+        sv: Den som får stopp är till fots. Varna, lämna vägen och larma.
+      source:
+        name: Trafikverket
+        work: Om du får stopp på bilen – varna, lämna och larma
+        part: uppdaterad 2022-11-24
+        address: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/om-du-far-stopp-pa-bilen--varna-lamna-och-larma
+        checkedOn: 2026-12-27
       killed: 9
       kinds:
         - { kind: rear-end, killed: 3, practise: [joining, changing-lanes] }

@@ -163,7 +163,7 @@ function situations(): Input<'situation'>[] {
     )}`,
     ...scene,
     origin: { work: 'original', ai: false },
-    verifications: verifications(scene.sources),
+    verifications: verifications(scene.sources, scene.version),
   }));
 }
 
@@ -534,13 +534,13 @@ function coursePlan(): Input<'course-plan'> {
   };
 }
 
-/** Passed records for every language version: against the provision, and for translations also against the Swedish original. */
-function verifications(sources: Source[]): Input<'question'>['verifications'] {
+/** Passed records for every language of a version: against the provision, and for translations also against the Swedish original. */
+function verifications(sources: Source[], version = 1): Input<'question'>['verifications'] {
   return contentLanguages.flatMap((language) => {
     const against = sources.map((source) => formatSourceReference(source));
     if (language !== originalLanguage) against.unshift(againstOriginal);
     return against.map((what) => ({
-      version: 1,
+      version,
       language,
       against: what,
       result: 'passed' as const,
