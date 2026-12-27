@@ -4,8 +4,8 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.115
-date: 2026-12-27
+version: 1.116
+date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 394 test cases: 96 unit, 176 component, 10 integration, 99 system, 6 review, 7 analysis.
+This file has 399 test cases: 101 unit, 176 component, 10 integration, 99 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -4268,7 +4268,7 @@ status: passed
 
 ### TC-APP-352 Introduction driven by the rules
 
-Take the whole film of each introduction without a picture. Expected: the drive comes to its end, the teacher has no remark and nobody uses the horn. The steps follow each other without a gap, and each rests on a provision that every release with such a drive has. In the film of the way on to a motorway the gap is free before the car and behind it all the way. The car speeds up before the arrow, the arrow shows for more than 5 seconds before the car comes over, and it comes over only in the last step, at the speed of the others.
+Take the whole film of each introduction without a picture. Expected: the drive comes to its end, the teacher has no remark and nobody uses the horn. The steps follow each other without a gap, and each rests on a provision. On a motorway and in a roundabout every release with such a drive has it. In the film of the way on to a motorway the gap is free before the car and behind it all the way. The car speeds up before the arrow, the arrow shows for more than 5 seconds before the car comes over, and it comes over only in the last step, at the speed of the others.
 
 ```test
 id: TC-APP-352
@@ -4280,7 +4280,7 @@ status: passed
 
 ### TC-APP-353 Time of a step
 
-Work out how long each step of an introduction lasts at every speed of the voice. Then let the film go with such times, and with none. Expected: each step lasts at least 3.4 seconds and as long as its words take to say, and longer when the voice speaks more slowly. No step goes faster than somebody drives it, and those in a crossing and in a roundabout go just as fast. The drive never goes back, and its pace never jumps. While the time is stopped it stands still.
+Work out how long each step of an introduction lasts at every speed of the voice. Then let the film go with such times, and with none. Expected: each step lasts at least 3.4 seconds and as long as its words take to say, and longer when the voice speaks more slowly. No step goes faster than somebody drives it, and those in a crossing, in a roundabout and on a country road go just as fast. The drive never goes back, and its pace never jumps. While the time is stopped it stands still.
 
 ```test
 id: TC-APP-353
@@ -4328,7 +4328,7 @@ status: approved
 
 ### TC-APP-357 One soft take
 
-Let the whole film of each introduction go in the views of its steps, with 60 pictures in a second, and follow how the camera turns from one picture to the next. Expected: it turns by at most 60 degrees a second, and changes that by at most 120 degrees a second in each second. The two pictures on each side of the body of the car do not count, because one melts into the other there.
+Let the whole film of each introduction go in the views of its steps, with 60 pictures in a second, and follow how the camera turns from one picture to the next. Expected: it turns by at most 90 degrees a second, and changes that by at most 190 degrees a second in each second, or by at most 300 in a roundabout. The two pictures on each side of the body of the car do not count, because one melts into the other there.
 
 ```test
 id: TC-APP-357
@@ -4430,12 +4430,12 @@ status: passed
 
 ### TC-APP-365 Looks before the arrow in every introduction
 
-Follow the eyes and the turn signal through every introduction. Expected: before each arrow the eyes have been at the mirror and at the side mirror of that side, and at the blind spot where somebody can be beside the car. The arrow comes on when the looks are over.
+Follow the eyes and the turn signal through every introduction. Expected: before each arrow the eyes have been at the mirror and at the side mirror of that side, and at the blind spot where somebody can be beside the car: not on the way out of a roundabout with one lane, and not on the way back past somebody on a country road. The arrow comes on when the looks are over.
 
 ```test
 id: TC-APP-365
 title: Looks before the arrow in every introduction
-verifies: SWR-APP-465, SWR-APP-480, SYS-285
+verifies: SWR-APP-465, SWR-APP-480, SWR-APP-512, SYS-285
 level: unit
 status: passed
 ```
@@ -4790,6 +4790,73 @@ level: unit
 status: passed
 ```
 
+### TC-APP-395 Introduction to every exercise
+
+Take every exercise of the preview of car B, and look up the introduction to its first situation. Then look up the one to everything that can happen on a country road. Expected: each of them has one.
+
+```test
+id: TC-APP-395
+title: Introduction to every exercise
+verifies: SWR-APP-472
+level: unit
+status: passed
+```
+
+### TC-APP-396 What the introductions to a country road show
+
+Take the films of the country road in which nobody drives past anybody, without a picture. Expected: each shows in time what comes, slows down for it, and drives on.
+
+- The distance: three seconds to the one ahead, and a soft brake when they turn off.
+- The bend: the car has the speed of the sign where the bend begins, does not brake in it, and speeds up out of it.
+- The village: the car has at most 50 km/h from the sign on.
+- The railway with barriers: the car stands before the line from the red lights until they are dark and the barriers are up, and the train goes by.
+- The railway without barriers: the looks are over before the line, and the car does not stop on the rails.
+- The deer: the car brakes at once, stays in its lane, waits for the next one and drives on slowly.
+
+```test
+id: TC-APP-396
+title: What the introductions to a country road show
+verifies: SWR-APP-509
+level: unit
+status: passed
+```
+
+### TC-APP-397 Past somebody in an introduction
+
+Take the films in which the car drives past a tractor, somebody who cycles and a slow car, and the one in which somebody drives past the car, without a picture. Expected: the car waits behind them while somebody comes, and nobody is nearer than 250 metres in the other lane while the car is there. It is never faster than the limit, and shows that it comes back when they are more than 20 metres behind it. The car that is driven past keeps its speed and the right of its lane until the other one is past, and is three seconds behind it at the end.
+
+```test
+id: TC-APP-397
+title: Past somebody in an introduction
+verifies: SWR-APP-510, SWR-APP-511
+level: unit
+status: passed
+```
+
+### TC-APP-398 Names and eyes on a country road
+
+Let the films of the country road go in their views. Expected: the names say the sign that a film begins with, the distance, the place to brake, the deer, who turns off, who drives slowly and who drives past. The eyes go through the sharp bend to the left, along the left edge of the village and then the right one, and to the left and the right before the railways, and are on the road again when the step ends.
+
+```test
+id: TC-APP-398
+title: Names and eyes on a country road
+verifies: SWR-APP-473, SWR-APP-513
+level: unit
+status: passed
+```
+
+### TC-APP-399 People in the village
+
+Follow the people in the village for five minutes, and let its film go. Expected: they walk beside the road, never on it and never through each other, and go as far as their feet take them. They turn the head to a car that is near. When the eyes go along the left edge and the right edge of the road in the film, somebody walks there. No other film has them.
+
+```test
+id: TC-APP-399
+title: People in the village
+verifies: SWR-APP-514
+level: unit
+status: passed
+```
+
 ### TC-APP-420 In reality
 
 Open the page of a place with accident statistics, press the row "I verkligheten", close its sheet, open it again and press its button. Then open a place whose statistics have a source of their own and no kinds of accidents, and a place without statistics. Expected: the row and the title of the sheet say how many died, where and in which year. The sheet says each kind with how many of all who died it is about and what one practises against it, and nothing to practise where there is nothing. It names every source. Closed, the page of the place stands there again, and the button starts a round of the place. A place without statistics has no row.
@@ -4922,3 +4989,4 @@ status: passed
 | 1.113 | 2026-12-27 | WP-190: TC-APP-305 also sees that every picture is a round world (D-224), because a merge had brought back the older ones that fill their frame. |
 | 1.114 | 2026-12-27 | WP-185, D-227: TC-APP-389 to TC-APP-394 are new and pass, for the people whom the learner lets pass in the drives through a roundabout (SWR-APP-487 to SWR-APP-489, SWR-APP-507, SWR-APP-508). TC-APP-366 has a drive with them. |
 | 1.115 | 2026-12-27 | WP-196, D-231: TC-APP-420 is new and passes, for the accident statistics on the page of a place (SWR-APP-530). TC-APP-389 to TC-APP-419 are kept for the introductions. |
+| 1.116 | 2026-12-28 | WP-197, D-228: TC-APP-395 to TC-APP-399 are new and pass, for the introductions to the country road (SWR-APP-472, SWR-APP-509 to SWR-APP-514). TC-APP-352, TC-APP-353 and TC-APP-365 take the films of the country road too, and TC-APP-357 has the limits that its test has had since D-225. TC-APP-400 to TC-APP-419 are kept for the introductions. |
