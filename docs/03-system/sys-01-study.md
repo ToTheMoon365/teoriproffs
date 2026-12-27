@@ -2092,7 +2092,7 @@ rationale: Before a change of lanes one has to see that nobody is in the way (tr
 
 ### SYS-282 Introduction before the first try
 
-Before the learner's first situation of a kind that has an introduction, the system shall show the introduction.
+Before the learner's first situation of a kind that has an introduction, and each time the learner opens an exercise that has one, the system shall show the introduction.
 
 ```req
 id: SYS-282
@@ -2102,9 +2102,9 @@ status: approved
 priority: must
 phase: pilot
 parents: STK-065, STK-070
-sources: D-222
+sources: D-222, D-233
 verification: test
-rationale: An introduction is an explaining situation (SYS-241) that belongs to an exercise. The PO wants the learner to see how one drives on to a motorway or into a roundabout before they do it, as a teacher shows it first.
+rationale: An introduction is an explaining situation (SYS-241) that belongs to an exercise. The PO wants the learner to see how one drives on to a motorway or into a roundabout before they do it, as a teacher shows it first, and always when they open an exercise (D-233).
 ```
 
 ### SYS-283 Past an introduction
@@ -2143,7 +2143,7 @@ rationale: After a try that went wrong, the learner knows better what to look at
 
 ### SYS-285 Look before the signal
 
-Wherever it shows or lets the learner try a turn or a change of lanes, the system shall show that one looks first, and signals after that.
+Wherever it shows a turn or a change of lanes, or lets the learner try one from the driver's seat, the system shall show that one looks first, and signals after that.
 
 ```req
 id: SYS-285
@@ -2153,9 +2153,9 @@ status: approved
 priority: must
 phase: pilot
 parents: STK-065, STK-070
-sources: D-225
+sources: D-225, D-232
 verification: test
-rationale: The PO said it on 2026-12-27: the mirror, the side mirror, the blind spot, and only then the turn signal. Whoever signals first tells others of something that they have not checked.
+rationale: The PO said it on 2026-12-27: the mirror, the side mirror, the blind spot, and only then the turn signal. Whoever signals first tells others of something that they have not checked. From outside one sees all that is round the car, so there is no look to show (D-232).
 ```
 
 ### SYS-286 Those who walk and cycle over the road
@@ -2207,6 +2207,23 @@ parents: STK-065
 sources: D-231
 verification: test
 rationale: The PO asked for it on 2026-12-27. Who sees in which accidents people die knows why an exercise is there, and takes it seriously. The numbers are those of an authority, so that nobody has to take our word for them.
+```
+
+### SYS-292 Overtaking
+
+When the learner drives along a country road, the system shall let the learner practise to overtake and to be overtaken, where the rules allow it and where they do not.
+
+```req
+id: SYS-292
+title: Overtaking
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065, STK-070
+sources: D-230
+verification: test
+rationale: The PO has met overtaking as one of the most dangerous moments of a country road, and head-on collisions are the accidents in which most people die there (SYS-291). Whoever learns it has to know when one may (trafikförordningen 3 kap. 36 §), when nobody may (11 § and 32 §), and what to do when somebody else overtakes (38 §).
 ```
 
 ## 9. Moments, checks and the plan

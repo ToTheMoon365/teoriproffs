@@ -49,8 +49,9 @@ The PO approved the pilot's rules and its ten drives with the design of S36 on 2
 
 | Rule | Place | What the learner does | What the teacher watches | When |
 |---|---|---|---|---|
-| When one may overtake, 3 kap. 32 §, 36 § and 39 § | A country road with a slow vehicle, a curve, a crest and a crossing | Chooses when to pass, or stays behind | The road is free far enough, nobody behind has begun, and there is a gap to go back to | Now with a tractor and somebody who cycles, launch by a crest and a crossing |
+| When one may overtake, 3 kap. 11 §, 32 §, 36 § and 39 § | A country road with a slow vehicle, a curve, a crest and a crossing | Chooses when to pass, or stays behind | The road is free far enough, the line is broken, nobody behind has begun, who is ahead does not turn left, and there is a gap to go back to | Now with a slow car, a tractor and somebody who cycles, launch by a crest and a crossing |
 | How one overtakes, 3 kap. 31 §, 33 § and 37 § | The same road, and a motorway | Passes on the left, and goes back in time | The distance beside, and nobody has to brake | Now |
+| To be overtaken, 3 kap. 38 § | A country road with somebody in a hurry behind | Keeps to the right, and does not drive faster until they are past | The speed while they are beside | Now |
 | Make room for who drives on, 3 kap. 43 § | A motorway with a slip road | Eases off, or moves to the left lane | Who comes on the slip road gets in without a brake | Now |
 | Not before a pedestrian crossing, 3 kap. 40 § | A street with two lanes and a car that has stopped before the crossing | Stops beside it | The learner never drives past the car that stands there | Launch |
 
@@ -140,7 +141,8 @@ A scene counts the metres as our own questions do: the way during the reaction, 
 | The sharp bend | A radius of 95 metres, with the sign A1, 50 km/h on the sign that advises a speed (E11), and arrows (X1). At 50 km/h it presses the car outwards with 2 m/s² | The signs are those of Transportstyrelsen. The radius is our own |
 | The railways | The sign that warns (A35 or A36), three boards that count down (A38) and the cross (A39), and at the first one red lights and barriers | Vägmärkesförordningen 2 kap. 5 § and 6 kap. |
 | The time at the barriers | The lights blink for 2.5 seconds before the barriers fall, and the train comes 11 to 14 seconds after the first blink | Our own, so that nobody waits long in a scene. A source for the real times is still to be found |
-| How the others drive | 75 to 79 km/h, a tractor 30 and somebody who cycles 20 | Our own |
+| How the others drive | 75 to 79 km/h, a slow car 50, a tractor 30 and somebody who cycles 20. Whoever overtakes the learner is in a hurry and goes up to 99 km/h, which is too fast, as it often is on the road | Our own |
+| Room to overtake | Whoever overtakes the learner begins only when nobody comes towards them within 15 seconds | Our own. The rule says far enough (3 kap. 36 §) and has no number |
 
 ## What the simulator leaves to the lessons and the questions
 

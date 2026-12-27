@@ -326,6 +326,51 @@ describe('the road of the simulator (S34)', () => {
     expect(screen.getByTestId('pedal')).toBeOnTheScreen();
     expect(numberNow()).toBe(10);
   });
+
+  it('TC-APP-423 begins an exercise with its film, also when it is seen, and goes on where the learner is', async () => {
+    keepSeen('driveInRing');
+    answered(10);
+    for (const page of ['/simulator', '/simulator/place?id=test-place-3']) {
+      await open(page);
+      await tap('exercise-test-exercise-3-1');
+      await wait(600);
+      await layOutSheets();
+      expect(screen).toHavePathname('/simulator/practice');
+      expect(told().drive?.film).toMatchObject({ shows: 'driveInRing', step: 0, plays: true });
+      await press('Hoppa över');
+      await nextScene();
+      expect(told().drive?.film).toBeUndefined();
+      expect(screen.getByTestId('pedal')).toBeOnTheScreen();
+      // The first drive is solved. The two after it ask for an order, which the film does not show, so the next drive comes.
+      expect(numberNow()).toBe(13);
+    }
+  });
+
+  it('TC-APP-423 begins what the learner starts beside the car with its film too', async () => {
+    keepSeen('driveInRing');
+    for (let number = 1; number <= 9; number += 1) answered(number);
+    for (const start of ['next-situation-card', 'simulator-start']) {
+      await open('/simulator');
+      await tap(start);
+      await wait(600);
+      await layOutSheets();
+      expect(told().drive?.film).toMatchObject({ shows: 'driveInRing', step: 0, plays: true });
+      await press('Hoppa över');
+      await nextScene();
+      expect(numberNow()).toBe(10);
+    }
+  });
+
+  it('TC-APP-423 asks at once where an exercise has no film', async () => {
+    for (const page of ['/simulator', '/simulator/place?id=test-place-1']) {
+      await open(page);
+      await tap('exercise-test-exercise-1-2');
+      await wait(600);
+      await layOutSheets();
+      expect(told().drive).toBeUndefined();
+      expect(numberNow()).toBe(3);
+    }
+  });
 });
 
 describe('the page of a place (S53)', () => {

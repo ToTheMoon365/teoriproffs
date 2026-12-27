@@ -34,7 +34,7 @@ import { formatSourceReference } from './sources.ts';
  * places of the simulator with their exercises (WP-127), format 9 the
  * roundabouts and the drives (WP-103), format 10 the drives on a motorway
  * (WP-189), format 11 the drives on a country road (WP-190), and format 12
- * the accident statistics (WP-196).
+ * the accident statistics (WP-196) and the drives with overtaking (WP-194).
  */
 export const releaseFormat = 12;
 
