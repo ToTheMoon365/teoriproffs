@@ -131,6 +131,11 @@ export class RoadDrive {
     return looks && { side: looks.side, part: 1 - looks.left / looksFor };
   }
 
+  /** The ID of who is in the blind spot on the side of the arrow, or undefined when nobody is. */
+  get unseen(): string | undefined {
+    return this.car.unseen(this.others)?.id;
+  }
+
   /** The speed of the learner's car, and the highest that is allowed where it is, in km/h. */
   get speed(): { readonly now: number; readonly most: number } {
     const { car, road } = this;
@@ -163,10 +168,10 @@ export class RoadDrive {
     this.car.brake = down;
   }
 
-  /** The learner taps an arrow. */
-  tap(side: Side): void {
+  /** The learner taps an arrow, from the driver's seat or while they see the car from `outside`. */
+  tap(side: Side, outside = false): void {
     if (this.ended !== undefined) return;
-    this.car.tap(side, this.others);
+    this.car.tap(side, this.others, outside);
     this.teacher.signalled();
   }
 

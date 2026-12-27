@@ -30,6 +30,12 @@ const looksAhead = 700;
 const staysWhole = 60;
 const goesOff = 4;
 
+/**
+ * Where no mirror of the car reaches: beside it, from so far to the side to so
+ * far, and from the driver's shoulder to so far behind the car, in metres.
+ */
+const blindSpot = { from: 2, to: 5.2, behind: 4 };
+
 /** The brake that the teacher has, in m/s². */
 const teachersBrake = 7;
 /**
@@ -137,18 +143,19 @@ export class RoadCar {
   }
 
   /**
-   * The learner taps an arrow. They look round first, and then it comes on. The
-   * same arrow once more turns it off. A car that has only just begun to come
-   * over goes back.
+   * The learner taps an arrow. They look round first, and then it comes on. Who
+   * sees the car from `outside` sees all that is round it, so there it comes on
+   * at once. The same arrow once more turns it off. A car that has only just
+   * begun to come over goes back.
    */
-  tap(side: Side, others: readonly RoadDriver[]): void {
+  tap(side: Side, others: readonly RoadDriver[], outside = false): void {
     const { driver } = this;
     const { change } = driver;
     const back = change !== undefined && change.part < turnsBack ? change.from : undefined;
     const goesBack = back !== undefined && this.beside(back, others) === undefined;
     if (goesBack) comeOver(driver, back);
     const off = this.heads === side || goesBack;
-    const looks = !off && change === undefined && this.looksFor > 0;
+    const looks = !outside && !off && change === undefined && this.looksFor > 0;
     this.looks = looks ? { side, left: this.looksFor } : undefined;
     driver.signal = off || looks ? 'straight' : side;
     this.shown = 0;
@@ -184,6 +191,18 @@ export class RoadCar {
         tailOf(other) < noseOf(driver) + 1.5 &&
         noseOf(other) > tailOf(driver) - 1.5,
     );
+  }
+
+  /** Who is in the blind spot on the side that the arrow points to: beside the car, but behind the driver's shoulder and too near for a mirror. */
+  unseen(others: readonly RoadDriver[]): RoadDriver | undefined {
+    const { driver, heads } = this;
+    if (heads === 'straight') return undefined;
+    const side = heads === 'left' ? 1 : -1;
+    return others.find((other) => {
+      const [aside, nose] = [(other.d - driver.d) * side, noseOf(other)];
+      const isNext = aside > blindSpot.from && aside < blindSpot.to && other.lane.towards !== true;
+      return isNext && nose < driver.s && nose > tailOf(driver) - blindSpot.behind;
+    });
   }
 
   /** The pull of the learner's foot, or of the teacher's. */

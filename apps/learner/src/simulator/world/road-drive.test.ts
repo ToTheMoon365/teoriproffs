@@ -177,6 +177,33 @@ describe('what the scene shows of a drive on a motorway', () => {
     expect(act.now[0]?.signal).toBe('straight');
   });
 
+  it.each(['above', 'behind'] as const)(
+    'TC-APP-422 has the arrow at once %s, and the blind spot has its name only while somebody is there',
+    (view) => {
+      const named = (event: MotorwayEvent) => {
+        const { act, says, goOn } = drive(event, triedOnRoad(event)[0] ?? 0);
+        const over: string[] = [];
+        let signals = '';
+        says({}, view);
+        goOn(0.5);
+        says({ taps: ['left'] }, view);
+        goOn(6, () => {
+          expect(act.glance()).toBe(0);
+          signals ||= act.now[0]?.signal === 'left' ? 'left' : 'late';
+          for (const { of, text } of act.labels()) {
+            if (text === 'Döda vinkeln') over.push(String(of));
+          }
+        });
+        expect(signals).toBe('left');
+        return new Set(over);
+      };
+      // Nobody is beside the slip road, and in the other drive somebody is.
+      expect(named('on')).toEqual(new Set());
+      expect(named('blindSpot').size).toBe(1);
+      expect(named('blindSpot')).not.toContain('you');
+    },
+  );
+
   it('TC-APP-342 has the arrow in the list at once, where nobody waits for a look', () => {
     const { act, says } = drive('on', triedOnRoad('on')[0] ?? 0, { list: true });
     while (act.works()) act.play(0);

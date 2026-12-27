@@ -140,7 +140,7 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive | CrossingDrive>
     this.props = props;
     if (props.drive === undefined) return;
     this.orders = props.drive;
-    this.ride.follow(props.drive);
+    this.ride.follow(props.drive, props.view !== 'seat');
   }
 
   works(): boolean {
