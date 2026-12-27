@@ -1,4 +1,4 @@
-import type { Place, RoundaboutPlace } from '@teoriproffs/simulator';
+import type { AnyPlace } from '@teoriproffs/simulator';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
@@ -15,7 +15,7 @@ import Svg, { Path } from 'react-native-svg';
 import { colours } from '../design/tokens';
 import { partColours } from '../home/parts';
 
-import { linesOfRoads, type Part, type RoadLine } from './fromAbove';
+import { linesOfRoads, type DrawnRoad, type Part } from './fromAbove';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -38,7 +38,7 @@ export function PlaceLines({
   covered,
 }: {
   shown: boolean;
-  place: Place | RoundaboutPlace;
+  place: AnyPlace;
   /** What the scene shows of the place at first, or undefined when it is the whole. */
   part?: Part | undefined;
   size: { readonly width: number; readonly height: number };
@@ -86,7 +86,7 @@ function DrawnLine({
   from,
   drawn,
 }: {
-  line: RoadLine;
+  line: DrawnRoad;
   /** When it begins, as a share of the whole drawing. */
   from: number;
   drawn: SharedValue<number>;

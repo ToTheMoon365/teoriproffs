@@ -5,7 +5,7 @@
 // lives in a web view of its own (ADR-013) and only draws. What it shows is
 // decided here and there.
 import type { Provision, SourceReference } from '@teoriproffs/content-schema';
-import type { Place, RoundaboutPlace, Scene } from '@teoriproffs/simulator';
+import type { AnyPlace, Scene } from '@teoriproffs/simulator';
 import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import X from 'lucide-react-native/icons/x';
@@ -57,7 +57,7 @@ import { useDrivePlay } from './useDrivePlay';
 import { useListInstead } from './useListInstead';
 import { useOrderPlay } from './useOrderPlay';
 import { useScene } from './useScene';
-import type { MetSituation, SituationRound } from './useSituationRound';
+import { taskOf, type MetSituation, type SituationRound } from './useSituationRound';
 import type { View as SceneView } from './view';
 import World from './world/World';
 
@@ -75,7 +75,7 @@ const close = { size: 40, side: 16, gap: 12 };
  * the web view has nothing new to build when the learner changes them. Those
  * whom the learner meets in a drive come from its traffic, and not from here.
  */
-const sceneOf = (situation: MetSituation): Scene<Place | RoundaboutPlace> => ({
+const sceneOf = (situation: MetSituation): Scene<AnyPlace> => ({
   place: situation.place,
   light: 'day',
   weather: 'dry',
@@ -154,7 +154,7 @@ export function SituationPlayer({
     },
   };
   const order = useOrderPlay(situation.task === 'order' ? situation : undefined, page);
-  const drive = useDrivePlay(situation.task === 'drive' ? situation : undefined, page);
+  const drive = useDrivePlay(situation.task === 'order' ? undefined : situation, page);
   const play = order ?? drive;
   if (play === undefined) throw new Error('A situation asks for an order or for a drive.');
   const voice = useReadAloud(play.spoken, language, setNote);
@@ -290,6 +290,7 @@ export function SituationPlayer({
             view={built ? shows : 'above'}
             {...play.world}
             covered={covered}
+            floor={Math.max(panel ?? 0, overControls)}
             bar={{
               side: atTheEnd,
               from: barTop,
@@ -329,7 +330,7 @@ export function SituationPlayer({
       <PlaceLines
         shown={!built}
         place={situation.place}
-        part={drive === undefined ? undefined : partAtStart()}
+        part={situation.task === 'order' ? undefined : partAtStart(taskOf(situation))}
         size={{ width, height }}
         covered={
           drive !== undefined

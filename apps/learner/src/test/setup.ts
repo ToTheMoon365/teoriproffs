@@ -327,8 +327,7 @@ jest.mock('../simulator/world/World', () => {
       }
       if (world.drive?.run === drive.run) world.drive.ride.follow(drive);
       else {
-        const { turned } = props.scene.place;
-        const ride = new Ride({ kind: 'roundabout', turned }, drive, (state) => {
+        const ride = new Ride(drive, (state) => {
           void world.told?.onDrive(state);
         });
         world.drive = { run: drive.run, ride };

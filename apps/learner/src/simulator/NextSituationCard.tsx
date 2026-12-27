@@ -42,7 +42,7 @@ export function NextSituationCard({
   };
   const locked = kind === 'locked';
   const question =
-    situation.task === 'drive' ? t('simulator.driving.question') : t('simulator.question');
+    situation.task === 'order' ? t('simulator.question') : t('simulator.driving.question');
   const summary = textIn(situation.summary, language);
   const spoken = `${labels[kind]}: ${question} ${summary.text}`;
   return (

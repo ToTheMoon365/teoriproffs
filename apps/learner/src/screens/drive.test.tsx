@@ -11,6 +11,7 @@ import { AccessibilityInfo } from 'react-native';
 import * as Reanimated from 'react-native-reanimated';
 
 import * as releases from '../content/releases';
+import { isOnRoad } from '../simulator/ride';
 import { openStore } from '../store/StoreProvider';
 import { expectAccessible } from '../test/accessibility';
 import { clearStoredChoices, deleteStore, setDeviceLanguage } from '../test/device';
@@ -22,6 +23,7 @@ import {
   goOnDriving,
   hasWorld,
   loseScene,
+  moments,
   ride,
   setDrawing,
   takeDrive,
@@ -66,7 +68,7 @@ const remarks = () =>
   screen.queryAllByTestId(/^remark-/u).map((row) => String(row.props.accessibilityLabel));
 const well = () => String(screen.getByTestId('went-well').props.accessibilityLabel);
 /** How fast the learner's car drives now, in m/s. */
-const speed = () => ride().shot.moments[0]?.speed ?? 0;
+const speed = () => moments()[0]?.speed ?? 0;
 const spoken = () => speak.mock.calls.map(([text]) => text);
 const stored = () => situationAnswers(openStore(), 'test');
 
@@ -319,9 +321,9 @@ describe('what the teacher saw (SWR-APP-428 to SWR-APP-431)', () => {
     // It begins 3.4 seconds before, and the one who had to brake gets the mark when it happens.
     expect(ride().moves).toBe(true);
     expect(ride().marked).toBeUndefined();
-    const before = ride().shot.moments[0]?.at ?? 0;
+    const before = moments()[0]?.at ?? 0;
     await goOnDriving(1);
-    const drove = (ride().shot.moments[0]?.at ?? 0) - before;
+    const drove = (moments()[0]?.at ?? 0) - before;
     expect(drove).toBeGreaterThan(0);
     await goOnDriving(10);
     expect(ride().moves).toBe(false);
@@ -517,7 +519,9 @@ describe('new traffic for each drive (SWR-APP-418)', () => {
   it('TC-APP-329 never gives the same traffic or the same place twice in a row', async () => {
     const met: { seed: number; turned: number }[] = [];
     const note = () => {
-      met.push({ seed: toldDrive().seed, turned: told().scene.place.turned });
+      const { seed, task } = toldDrive();
+      if (isOnRoad(task)) throw new Error('The learner drives on a long road.');
+      met.push({ seed, turned: task.place.turned });
     };
     const ending = { by: 'out', judged: [], took: 2, laps: 0, stoodFor: 0 } as const;
     await open(drives.empty);

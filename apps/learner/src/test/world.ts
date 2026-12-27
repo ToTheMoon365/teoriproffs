@@ -1,7 +1,16 @@
 // The 3D world of the simulator in the tests (setup.ts): what the app last
 // told it, and what a finger or a drive in it makes it say.
 import { jest } from '@jest/globals';
-import { isRoundabout, type Manner, type Scene } from '@teoriproffs/simulator';
+import {
+  Drive,
+  isLongRoad,
+  isRoundabout,
+  RoadDrive,
+  type Manner,
+  type Moment,
+  type RoadManner,
+  type Scene,
+} from '@teoriproffs/simulator';
 import { act } from '@testing-library/react-native';
 
 import type { Ride } from '../simulator/ride';
@@ -30,7 +39,9 @@ export function told(): WorldProps {
 export function toldCrossing(): Scene {
   const { scene } = told();
   const { place } = scene;
-  if (isRoundabout(place)) throw new Error('The scene on the page is a roundabout.');
+  if (isRoundabout(place) || isLongRoad(place)) {
+    throw new Error('The scene on the page is not a crossing.');
+  }
   return { ...scene, place };
 }
 
@@ -38,6 +49,12 @@ export function toldCrossing(): Scene {
 export function ride(): Ride {
   if (world.drive === undefined) throw new Error('Nobody drives on the page.');
   return world.drive.ride;
+}
+
+/** Where everyone is in the drive on the page, the learner first: now, or in the seconds that play again. */
+export function moments(): readonly Moment[] {
+  const { drive, at } = ride();
+  return (at === undefined ? drive.now() : drive.shotAt(at)).moments;
 }
 
 /** Lets the drive go on for some seconds, in pictures as on a phone. */
@@ -49,9 +66,19 @@ export async function goOnDriving(seconds: number) {
   });
 }
 
-/** Lets somebody take the drive to its end in the learner's place: by the rules, or with a mistake. */
+/** Lets somebody take the drive through the roundabout to its end in the learner's place: by the rules, or with a mistake. */
 export async function takeDrive(manner: Manner = {}) {
-  ride().drive.letDrive(manner);
+  const { drive } = ride();
+  if (!(drive instanceof Drive)) throw new Error('The learner does not drive in a roundabout.');
+  drive.letDrive(manner);
+  await goOnDriving(90);
+}
+
+/** The same for a drive on a long road. */
+export async function takeRoadDrive(manner: RoadManner = {}) {
+  const { drive } = ride();
+  if (!(drive instanceof RoadDrive)) throw new Error('The learner does not drive on a long road.');
+  drive.letDrive(manner);
   await goOnDriving(90);
 }
 

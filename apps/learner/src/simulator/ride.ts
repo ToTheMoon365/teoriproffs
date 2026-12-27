@@ -1,21 +1,49 @@
 // A drive in the app (S36): what the app says of it goes in, and what the app
 // shows of it comes out. The scene lets it go on with each picture that it
 // draws, in the web view where the engine runs fast (ADR-013). When the phone
-// cannot draw the scene, the app lets it go on itself (SWR-APP-372).
+// cannot draw the scene, the app lets it go on itself (SWR-APP-372). It goes
+// through a roundabout, or along a motorway.
 import {
   choicesIn,
   Drive,
+  RoadDrive,
+  roadChoicesIn,
   type Choice,
   type Decision,
   type Help,
   type Judged,
   type Line,
+  type MotorwayEvent,
   type Road,
+  type RoadChoice,
+  type RoadJudged,
+  type RoadLine,
+  type RoadPlace,
   type RoundaboutPlace,
-  type Shot,
   type TrafficKind,
   type Turn,
 } from '@teoriproffs/simulator';
+
+/** A drive through a roundabout: the road that the teacher asks for, and who comes. */
+export interface RingTask {
+  readonly place: RoundaboutPlace;
+  readonly to: Road;
+  readonly traffic: TrafficKind;
+}
+/** A drive along a motorway: what happens there. */
+export interface RoadTask {
+  readonly place: RoadPlace;
+  readonly event: MotorwayEvent;
+}
+export type RideTask = RingTask | RoadTask;
+export const isOnRoad = (task: RideTask): task is RoadTask => 'event' in task;
+
+/** What the teacher says, what it saw, and what one can choose from the list, in either of them. */
+export type SaidLine = Line | RoadLine;
+export type Seen = Judged | RoadJudged;
+export type ListChoice = Choice | RoadChoice;
+/** What the learner has to decide where the list comes: on a road it is what happens there. */
+export type Decided = Decision | { readonly decides: MotorwayEvent };
 
 /** The seconds round a remark, which the learner sees again (SWR-APP-431). */
 export interface Again {
@@ -30,40 +58,44 @@ export interface Again {
 export interface RideOrders {
   /** Goes up by one for each drive. */
   readonly run: number;
-  readonly to: Road;
-  readonly traffic: TrafficKind;
+  readonly task: RideTask;
   readonly seed: number;
   readonly help: Help;
   /** Whether the learner holds the pedal. The time begins when they first do (SWR-APP-419). */
   readonly pressed: boolean;
+  /** Whether the learner holds the brake, which only a car on a road has (SWR-APP-441). */
+  readonly brakes: boolean;
   /** Every tap on an arrow in this drive, from the first. */
   readonly taps: readonly Exclude<Turn, 'straight'>[];
   /** The drive stops where the learner has to decide, and goes on as they choose, and nothing moves (SWR-APP-435). */
   readonly list: boolean;
-  readonly chosen?: Choice | undefined;
+  readonly chosen?: ListChoice | undefined;
   readonly again?: Again | undefined;
 }
 
 /** How a drive ended, and what the teacher saw. */
 export interface Ending {
   readonly by: 'out' | 'stopped';
-  readonly judged: readonly Judged[];
-  /** The number of the road by which the learner drove out. */
-  readonly took: number;
-  /** How many times the learner drove past the road that the teacher asked for. */
-  readonly laps: number;
-  /** For how long the car stood in the ring without a reason, in whole seconds. */
-  readonly stoodFor: number;
+  readonly judged: readonly Seen[];
+  /** What a drive in a roundabout has besides. */
+  readonly ring?: {
+    /** The number of the road by which the learner drove out. */
+    readonly took: number;
+    /** How many times the learner drove past the road that the teacher asked for. */
+    readonly laps: number;
+    /** For how long the car stood in the ring without a reason, in whole seconds. */
+    readonly stoodFor: number;
+  };
 }
 
 /** What a drive has come to. */
 export interface RideState {
   /** Which drive it is, by its run. */
   readonly run: number;
-  readonly line: Line;
+  readonly line: SaidLine;
   readonly signal: Turn;
   /** What the learner has to decide, while the drive waits for a choice from the list. */
-  readonly decision?: Decision;
+  readonly decision?: Decided;
   readonly ending?: Ending;
 }
 
@@ -80,8 +112,68 @@ const markedFrom = 1.3;
 const while_ = 12;
 const step = 1 / 60;
 
+/** What a drive in a roundabout and one on a road do each in their own way. */
+abstract class Driving<Engine extends Drive | RoadDrive> {
+  readonly drive: Engine;
+  constructor(drive: Engine) {
+    this.drive = drive;
+  }
+  /** Whether it has come to where a driver has to decide something. */
+  abstract get decides(): Decided | undefined;
+  abstract brake(down: boolean): void;
+  /** Lets somebody drive by the rules, or as the learner chose from the list. */
+  abstract letDrive(choice?: ListChoice): void;
+  abstract ending(by: Ending['by']): Ending;
+}
+
+class InRing extends Driving<Drive> {
+  private readonly task: RingTask;
+  constructor(task: RingTask, { seed, help }: RideOrders) {
+    super(new Drive(task, { seed, help }));
+    this.task = task;
+  }
+  get decides(): Decision | undefined {
+    return this.drive.decision;
+  }
+  /** In a roundabout the car brakes when the learner lets go of its pedal. */
+  brake(): void {
+    return;
+  }
+  letDrive(choice?: ListChoice): void {
+    // Up to where the learner decides, somebody drives who waits at the line.
+    const chosen = choicesIn(this.task).find((one) => one.choice === choice);
+    this.drive.letDrive(chosen?.manner ?? { dreams: Infinity });
+  }
+  ending(by: Ending['by']): Ending {
+    const { drive } = this;
+    const { took, laps, stoodFor } = drive;
+    return { by, judged: drive.judge(), ring: { took, laps, stoodFor } };
+  }
+}
+
+class OnRoad extends Driving<RoadDrive> {
+  constructor({ event }: RoadTask, { seed, help }: RideOrders) {
+    super(new RoadDrive(event, { seed, help }));
+  }
+  get decides(): Decided | undefined {
+    const { decides, event } = this.drive;
+    return decides ? { decides: event } : undefined;
+  }
+  brake(down: boolean): void {
+    this.drive.brake(down);
+  }
+  letDrive(choice?: ListChoice): void {
+    const chosen = roadChoicesIn(this.drive.event).find((one) => one.choice === choice);
+    this.drive.letDrive(chosen?.manner ?? {});
+  }
+  ending(by: Ending['by']): Ending {
+    return { by, judged: this.drive.judge() };
+  }
+}
+
 export class Ride {
-  readonly drive: Drive;
+  /** The drive, by the kind of its place. */
+  readonly on: InRing | OnRoad;
   private readonly tell: (state: RideState) => void;
   private orders: RideOrders;
   private goes = false;
@@ -92,28 +184,31 @@ export class Ride {
   private said = '';
   private shows: { readonly again: Again; at: number } | undefined;
 
-  constructor(place: RoundaboutPlace, orders: RideOrders, tell: (state: RideState) => void) {
-    const { to, traffic, seed, help, list } = orders;
-    this.drive = new Drive({ place, to, traffic }, { seed, help });
+  constructor(orders: RideOrders, tell: (state: RideState) => void) {
+    const { task } = orders;
+    this.on = isOnRoad(task) ? new OnRoad(task, orders) : new InRing(task, orders);
     this.tell = tell;
     this.orders = orders;
-    // Up to where the learner decides, somebody drives who waits at the line.
-    if (list) this.drive.letDrive({ dreams: Infinity });
+    if (orders.list) this.on.letDrive();
     this.follow(orders);
+  }
+
+  get drive(): Drive | RoadDrive {
+    return this.on.drive;
   }
 
   /** Takes in what the app says now. */
   follow(orders: RideOrders): void {
     this.orders = orders;
-    const { drive } = this;
+    const { drive, on } = this;
     for (const turn of orders.taps.slice(this.tapped)) drive.tap(turn);
     this.tapped = orders.taps.length;
     drive.press(orders.pressed);
+    on.brake(orders.brakes);
     this.goes ||= orders.pressed;
-    const chosen = choicesIn(orders).find(({ choice }) => choice === orders.chosen);
-    if (chosen !== undefined && !this.decided) {
+    if (orders.chosen !== undefined && !this.decided) {
       this.decided = true;
-      drive.letDrive(chosen.manner);
+      on.letDrive(orders.chosen);
     }
     const { again } = orders;
     if (again?.run !== this.shows?.again.run) {
@@ -124,11 +219,9 @@ export class Ride {
 
   /** Whether the list has more to work out before there is something new to see. */
   get works(): boolean {
-    const { drive } = this;
+    const { drive, on } = this;
     return (
-      this.orders.list &&
-      drive.ended === undefined &&
-      (this.decided || drive.decision === undefined)
+      this.orders.list && drive.ended === undefined && (this.decided || on.decides === undefined)
     );
   }
 
@@ -164,9 +257,9 @@ export class Ride {
     return Math.min(this.drive.seconds, this.orders.list ? at : at + after);
   }
 
-  /** Where everyone is in the picture now. */
-  get shot(): Shot {
-    return this.shows === undefined ? this.drive.now() : this.drive.shotAt(this.shows.at);
+  /** The time of the seconds that the learner sees again, or undefined while the picture shows the drive as it is now. */
+  get at(): number | undefined {
+    return this.shows?.at;
   }
 
   /** The ID of the road user with a mark over it: whom the teacher speaks of, or whom the remark is about. */
@@ -179,22 +272,15 @@ export class Ride {
   /** Tells what the drive has come to, when it is something new. */
   private say(): void {
     if (this.works) return;
-    const { drive, orders } = this;
-    const { line, signal, ended, decision } = drive;
-    if (ended !== undefined) {
-      this.ending ??= {
-        by: ended,
-        judged: drive.judge(),
-        took: drive.took,
-        laps: drive.laps,
-        stoodFor: drive.stoodFor,
-      };
-    }
+    const { drive, orders, on } = this;
+    const { line, signal, ended } = drive;
+    if (ended !== undefined) this.ending ??= on.ending(ended);
+    const decision = orders.list && !this.decided ? on.decides : undefined;
     const state: RideState = {
       run: orders.run,
       line,
       signal,
-      ...(orders.list && !this.decided && decision !== undefined && { decision }),
+      ...(decision !== undefined && { decision }),
       ...(this.ending !== undefined && { ending: this.ending }),
     };
     const said = JSON.stringify(state);

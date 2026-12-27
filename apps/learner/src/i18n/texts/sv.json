@@ -1753,6 +1753,9 @@
       "question": "Vad gör du?",
       "pedal": "Håll in för att köra",
       "release": "Släpp för att bromsa",
+      "gas": "Gas",
+      "brake": "Broms",
+      "hold": "Håll in",
       "signalLeft": "Blinka vänster",
       "signalRight": "Blinka höger",
       "soundOff": "Stäng av ljudet",
@@ -1826,7 +1829,10 @@
         "yielding": "Väjning",
         "signals": "Blinkers",
         "flow": "Flyt",
-        "exit": "Avfart"
+        "exit": "Avfart",
+        "speed": "Fart",
+        "lane": "Körfält",
+        "distance": "Avstånd"
       },
       "saw": {
         "yielding": {
@@ -1855,6 +1861,121 @@
           "lap": "Du tog rätt avfart efter ett varv till.",
           "other": "Du tog {{exit}} avfarten. Det är fel väg, men inget trafikfel.",
           "back": "Du vände i rondellen. Det är fel väg, men inget trafikfel."
+        }
+      },
+      "road": {
+        "says": {
+          "joinMotorway": "Kör ut på motorvägen",
+          "takeNextExit": "Ta nästa avfart",
+          "passLorry": "Kör om lastbilen",
+          "passLorries": "Kör om båda lastbilarna",
+          "changeLeft": "Byt till vänster körfält",
+          "stayInLane": "Fortsätt i höger körfält",
+          "gas": "Gasa upp i motorvägens fart",
+          "pickGap": "Välj en lucka och anpassa farten",
+          "signalLeft": "Blinka vänster",
+          "signalRight": "Blinka höger",
+          "waitBeside": "Vänta, {{who}} är bredvid",
+          "waitFaster": "Vänta, {{who}} kommer fort",
+          "freeLeft": "Nu är det fritt, blinka vänster",
+          "backRight": "Blinka höger och byt tillbaka",
+          "notYet": "Bromsa inte än, vänta till avfarten",
+          "brakeNow": "Bromsa nu, i avfarten",
+          "easeOff": "Släpp gasen och håll avstånd",
+          "makeRoom": "Släpp gasen och ge plats för {{who}}",
+          "laneEnds": "Fältet tar snart slut",
+          "missedMotorwayExit": "Du missade avfarten, kör till nästa",
+          "goodGap": "Bra, där hade du plats",
+          "goodBack": "Bra, tillbaka till höger",
+          "goodRoom": "Bra, du gav plats",
+          "passOn": "Kör förbi, ligg inte kvar bredvid",
+          "tooSlow": "För långsamt, gasa på",
+          "tooClose": "Håll avstånd till {{who}}",
+          "cutInClose": "För nära framför {{who}}",
+          "noReason": "Kör vidare, bromsa inte här",
+          "heldBack": "Jag höll emot, {{who}} är för nära"
+        },
+        "decides": {
+          "on": "Du är på påfarten, och det är fritt bredvid dig.",
+          "onInRow": "Bilar kommer i en rad på motorvägen.",
+          "onByLorry": "En lastbil kör bredvid dig på motorvägen.",
+          "onShort": "Påfarten är kort.",
+          "off": "Du ska ta nästa avfart.",
+          "offByLorry": "En långsam lastbil kör före dig mot avfarten.",
+          "offQueue": "Det är kö i avfarten.",
+          "pass": "En långsam lastbil kör före dig.",
+          "passTwo": "Du kör om två långsamma lastbilar.",
+          "fastBehind": "En bil kommer fort bakifrån i vänster körfält.",
+          "blindSpot": "En bil ligger snett bakom dig i vänster körfält.",
+          "letIn": "Någon kommer på påfarten bredvid dig.",
+          "letInFull": "Någon kommer på påfarten, och vänster körfält är fullt."
+        },
+        "choices": {
+          "withSpeed": "Du gasar upp i motorvägens fart",
+          "slowly": "Du kör ut i 65 km/h",
+          "toTheEnd": "Du kör till slutet av fältet",
+          "fitsIn": "Du anpassar farten till en lucka",
+          "atOnce": "Du byter körfält direkt",
+          "stayBeside": "Du kör kvar bredvid lastbilen",
+          "brakeInExit": "Du bromsar först i avfarten",
+          "brakeBefore": "Du bromsar redan på motorvägen",
+          "overLate": "Du svänger av i sista stund",
+          "behindLorry": "Du kör kvar bakom lastbilen",
+          "passFirst": "Du kör om lastbilen först",
+          "easeOffEarly": "Du släpper gasen i god tid",
+          "brakeLate": "Du bromsar när du är nära kön",
+          "passAndBack": "Du kör om och byter tillbaka till höger",
+          "passAndStay": "Du kör om och ligger kvar till vänster",
+          "closeFirst": "Du kör upp nära lastbilen först",
+          "passSlowly": "Du kör om långsamt",
+          "whenFree": "Du väntar tills det är fritt",
+          "brakeForThem": "Du bromsar hårt så att bilen kommer förbi",
+          "makeRoom": "Du släpper gasen och ger plats",
+          "holdSpeed": "Du håller farten",
+          "brakeHard": "Du bromsar hårt"
+        },
+        "saw": {
+          "speed": {
+            "theirs": "Du hade motorvägens fart när du bytte körfält.",
+            "slow": "Du körde ut för långsamt. Gasa upp farten först.",
+            "inExit": "Du bromsade först i avfarten.",
+            "early": "Du bromsade på motorvägen. Vänta till avfarten.",
+            "sign": "Du körde fortare än skylten visar i avfarten."
+          },
+          "lane": {
+            "room": "Du bytte körfält där det fanns plats.",
+            "back": "Du körde om och bytte tillbaka till höger.",
+            "cutIn": "Du bytte körfält för nära framför {{inside}}.",
+            "held": "{{who}} var för nära, så jag höll emot.",
+            "beside": "{{who}} var bredvid när du ville byta. Titta först.",
+            "ended": "Fältet tog slut innan du hade bytt.",
+            "stayed": "Du låg kvar till vänster fast det var fritt till höger.",
+            "never": "Du bytte aldrig körfält."
+          },
+          "distance": {
+            "kept": "Du höll avstånd till de andra.",
+            "close": "Du kom för nära {{inside}}.",
+            "braked": "Du kom för nära {{inside}}, så jag bromsade."
+          },
+          "signals": {
+            "inTime": "Du blinkade i god tid.",
+            "late": "Du blinkade sent.",
+            "told": "Jag påminde dig om att blinka."
+          },
+          "flow": {
+            "madeRoom": "Du gav plats för den som kom på påfarten.",
+            "kept": "Du höll trafiken igång.",
+            "noRoom": "{{who}} fick ingen plats. Släpp gasen lite.",
+            "slowed": "Du saktade in utan anledning.",
+            "lingered": "Du låg länge bredvid ett annat fordon. Kör förbi.",
+            "stood": "Du stod still på motorvägen."
+          },
+          "exit": {
+            "asked": "Du tog rätt avfart.",
+            "late": "Du bytte till avfarten sent. Byt där den börjar.",
+            "missed": "Du missade avfarten. Då kör man till nästa.",
+            "other": "Du körde av motorvägen. Det är fel väg, men inget trafikfel."
+          }
         }
       },
       "well": "Det här gick bra: {{subjects}}",

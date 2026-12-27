@@ -1,4 +1,4 @@
-import type { Road, Tone } from '@teoriproffs/simulator';
+import { asksIn, type Tone } from '@teoriproffs/simulator';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
@@ -9,6 +9,8 @@ import { overPictureShadow } from '../design/RoundTool';
 import { colours } from '../design/tokens';
 import { coachAvatar } from '../welcome/art';
 
+import { isOnRoad, type RideTask } from './ride';
+import { RoadDrawing } from './RoadDrawing';
 import { WayDrawing } from './WayDrawing';
 
 /** How high the bubble is, in dp at a fit of 1. It grows when the learner has chosen larger text. */
@@ -40,9 +42,9 @@ const looks: Readonly<Record<Tone, Look>> = {
 /**
  * What the teacher says in a drive (S36), at the top of the scene: its face,
  * its words on the colour of how much they matter, and the way that it asks
- * for (SWR-APP-407, SWR-APP-408, SWR-APP-421).
+ * for (SWR-APP-407, SWR-APP-408, SWR-APP-421, SWR-APP-443).
  */
-export function DrivePill({ text, tone, to }: { text: string; tone: Tone; to: Road }) {
+export function DrivePill({ text, tone, task }: { text: string; tone: Tone; task: RideTask }) {
   const fit = useFit();
   const { ground, ink, way, roads } = looks[tone];
   return (
@@ -72,7 +74,11 @@ export function DrivePill({ text, tone, to }: { text: string; tone: Tone; to: Ro
           <AppText style={[styles.text, { color: ink }]}>{text}</AppText>
         </Animated.View>
       </View>
-      <WayDrawing to={to} ink={way} ground={roads} />
+      {isOnRoad(task) ? (
+        <RoadDrawing asks={asksIn(task.event)} ink={way} ground={roads} />
+      ) : (
+        <WayDrawing to={task.to} ink={way} ground={roads} />
+      )}
     </Animated.View>
   );
 }

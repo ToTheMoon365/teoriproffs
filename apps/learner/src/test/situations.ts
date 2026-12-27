@@ -8,7 +8,7 @@ import * as releases from '../content/releases';
 
 import { endDrive, tapInScene } from './world';
 
-/** The release of the test package, with its nine crossings and six roundabouts. */
+/** The release of the test package, with its nine crossings, six roundabouts and five drives on a motorway. */
 export function releaseOfTestPackage() {
   const release = releases
     .bundledReleases()
