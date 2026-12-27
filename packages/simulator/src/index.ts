@@ -51,9 +51,11 @@ export {
   type Stripe,
 } from './road/road.ts';
 export type { RoadManner } from './road/stand-in.ts';
+export { stretchesOf, type Strip } from './road/surface.ts';
 export {
   asksForOnRoad,
   provisionOfRoadRemark,
+  provisionsOnRoad,
   type RoadJudged,
   type RoadLine,
   type RoadRemark,
@@ -70,6 +72,7 @@ export {
 export {
   colours,
   exitsFrom,
+  isLongRoad,
   isRoundabout,
   learner,
   learnersRoad,
@@ -81,11 +84,13 @@ export {
   traffics,
   turnOf,
   weathers,
+  type AnyPlace,
   type Colour,
   type Light,
   type Place,
   type PrioritySign,
   type Road,
+  type RoadPlace,
   type RoadUser,
   type RoadUserKind,
   type RoundaboutPlace,

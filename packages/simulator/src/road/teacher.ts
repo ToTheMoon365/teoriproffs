@@ -21,8 +21,7 @@ export type RoadRemark =
   | { readonly subject: 'speed'; readonly why: 'theirs' | 'slow' | 'inExit' | 'early' | 'sign' }
   | {
       readonly subject: 'lane';
-      readonly why:
-        'room' | 'back' | 'cutIn' | 'held' | 'beside' | 'ended' | 'stayed' | 'told' | 'never';
+      readonly why: 'room' | 'back' | 'cutIn' | 'held' | 'beside' | 'ended' | 'stayed' | 'never';
     }
   | { readonly subject: 'distance'; readonly why: 'kept' | 'close' | 'braked' }
   | { readonly subject: 'signals'; readonly why: 'inTime' | 'late' | 'told' }
@@ -46,6 +45,20 @@ const signs: CitedProvision = {
   section: '2 kap. 8 §',
 };
 
+/** Every provision that the teacher can name on a motorway, in the order of the statutes. */
+export const provisionsOnRoad: readonly CitedProvision[] = [
+  ...[
+    '3 kap. 2 §',
+    '3 kap. 16 §',
+    '3 kap. 23 §',
+    '3 kap. 37 §',
+    '3 kap. 43 §',
+    '3 kap. 65 §',
+    '9 kap. 1 §',
+  ].map(trafikforordningen),
+  signs,
+];
+
 /** The provision behind a remark. To drive past the exit, or off by another one, breaks none. */
 export function provisionOfRoadRemark(remark: RoadRemark): CitedProvision | undefined {
   switch (remark.subject) {
@@ -57,9 +70,7 @@ export function provisionOfRoadRemark(remark: RoadRemark): CitedProvision | unde
       if (remark.why === 'ended') return trafikforordningen('3 kap. 23 §');
       if (remark.why === 'never') return undefined;
       return trafikforordningen(
-        remark.why === 'back' || remark.why === 'stayed' || remark.why === 'told'
-          ? '3 kap. 37 §'
-          : '3 kap. 43 §',
+        remark.why === 'back' || remark.why === 'stayed' ? '3 kap. 37 §' : '3 kap. 43 §',
       );
     case 'distance':
       return trafikforordningen('3 kap. 2 §');
@@ -67,7 +78,9 @@ export function provisionOfRoadRemark(remark: RoadRemark): CitedProvision | unde
       return trafikforordningen('3 kap. 65 §');
     case 'flow':
       if (remark.why === 'stood') return trafikforordningen('9 kap. 1 §');
-      return trafikforordningen(remark.why === 'slowed' ? '3 kap. 16 §' : '3 kap. 43 §');
+      return trafikforordningen(
+        remark.why === 'madeRoom' || remark.why === 'noRoom' ? '3 kap. 43 §' : '3 kap. 16 §',
+      );
     case 'exit':
       return remark.why === 'late' || remark.why === 'asked'
         ? trafikforordningen('3 kap. 23 §')

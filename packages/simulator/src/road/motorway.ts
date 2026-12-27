@@ -41,9 +41,21 @@ interface SlipOn {
   readonly ends: number;
 }
 export const slipOn: SlipOn = { from: 200, nose: 520, to: 820, ends: 890 };
-export const shortSlipOn: SlipOn = { from: 2040, nose: 2350, to: 2490, ends: 2550 };
+export const shortSlipOn: SlipOn = { from: 2100, nose: 2350, to: 2490, ends: 2550 };
 /** The exit: where its lane begins to open and is open, where it leaves the motorway, and how far one can drive on it. */
 export const exit = { opens: 1700, from: 1760, leaves: 1900, to: 2062 } as const;
+/**
+ * The roads that cross the motorway's slip roads, from the middle of each one:
+ * nobody drives there, but every slip road comes from somewhere. The exit goes on
+ * to the same one from which the short slip road comes.
+ */
+const crossroads = [
+  { at: slipOn.from, near: -98 },
+  { at: shortSlipOn.from, near: -58 },
+] as const;
+const crossroad = { half: 4.2, far: -190 };
+/** Where the asphalt of the exit ends, at the road that crosses it. */
+const exitEnds = shortSlipOn.from + crossroad.half;
 /** Where the exit has its lower speed, and which one, in km/h. */
 export const exitLimit = { from: 1962, most: 60 } as const;
 /** The highest speed on the motorway in km/h (9 kap. 1 §). */
@@ -136,7 +148,8 @@ function paintOn(slip: SlipOn): Stripe[] {
 
 /** The lines of the exit. */
 function paintOff(): Stripe[] {
-  const { opens, from, leaves, to } = exit;
+  const { opens, from, leaves } = exit;
+  const to = exitEnds - 2 * crossroad.half;
   const right: Along = (s) =>
     offAt(s) -
     (half + edgeWide / 2) * smooth(opens, from, s) +
@@ -189,7 +202,13 @@ function asphalt(): Asphalt[] {
     { from: 0, to: long, right: () => right, left: () => left },
     { from: 0, to: long, right: () => mirrored(left), left: () => mirrored(right) },
     ...slips,
-    slipAsphalt(exit.opens, exit.to, offAt, (s) => smooth(exit.opens, exit.from, s)),
+    slipAsphalt(exit.opens, exitEnds, offAt, (s) => smooth(exit.opens, exit.from, s)),
+    ...crossroads.map(({ at, near }) => ({
+      from: at - crossroad.half,
+      to: at + crossroad.half,
+      right: () => crossroad.far,
+      left: () => near,
+    })),
   ];
 }
 

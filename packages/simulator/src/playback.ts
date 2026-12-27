@@ -3,15 +3,7 @@
 import { mix } from './geometry.ts';
 import type { Duty, RightOfWay, Waiting } from './right-of-way.ts';
 import type { Turn } from './scene.ts';
-import {
-  Traffic,
-  meetingOf,
-  poseOf,
-  touch,
-  type Aside,
-  type Mover,
-  type Pose,
-} from './traffic.ts';
+import { Traffic, meetingOf, poseOf, touch, type Aside, type Mover, type Pose } from './traffic.ts';
 
 /** Where someone is at one moment. */
 export interface Moment extends Aside {

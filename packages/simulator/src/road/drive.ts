@@ -21,9 +21,10 @@ import { RoadTraffic } from './traffic.ts';
 const step = 1 / 60;
 const perSecond = 30;
 
-/** Where everyone is at one moment, the learner first. */
+/** Where everyone is at one moment, the learner first, and the highest speed that is allowed where the learner is then, in km/h. */
 export interface RoadShot {
   readonly moments: readonly Moment[];
+  readonly most: number;
 }
 
 export class RoadDrive {
@@ -182,6 +183,7 @@ export class RoadDrive {
         const { at, aside = 0, slant = 0, speed } = moment;
         return { ...moment, at: at + speed * on, aside: aside + slant * speed * on };
       }),
+      most: this.speed.most,
     };
   }
 
@@ -205,10 +207,11 @@ export class RoadDrive {
           pull: mix(moment.pull, next.pull, part),
         };
       }),
+      most: from.most,
     };
   }
 
   private write(): void {
-    this.frames.push({ moments: this.movers.map(momentOf) });
+    this.frames.push({ moments: this.movers.map(momentOf), most: this.speed.most });
   }
 }
