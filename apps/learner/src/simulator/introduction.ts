@@ -75,6 +75,8 @@ export interface Shot {
 
 /** Before the arrow comes on, the eyes go to three places, and in this order (SWR-APP-465, D-225). */
 const around = inCar;
+/** Where nobody can be beside the car, they go to the two mirrors. */
+const mirrors = ['mirror', 'side'] as const;
 /** Where others come from both sides, the eyes go to the left once more at last, from where the first of them would come. */
 const bothWays = ['toLeft', 'toRight', 'toLeft'] as const;
 
@@ -117,7 +119,7 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
       slow: { view: 'above', wide: 0.4 },
       wait: { view: 'seat', wide: 0, eyes: ['ring'], side: 'left' },
       enter: { view: 'above', swing: -0.2 },
-      shoulder: { view: 'seat', eyes: around, side: 'right' },
+      mirrors: { view: 'seat', eyes: mirrors, side: 'right' },
       out: { view: 'behind', swing: 0.1 },
     },
     yieldToRight: {

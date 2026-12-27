@@ -15,7 +15,7 @@ const looks = 13;
 const after = 0.9;
 /** The step in which it drives in begins so long before it does, in seconds, and lasts for so much of the way to the arrow. */
 const sees = 0.5;
-const drivesIn = 0.3;
+const drivesIn = 0.45;
 
 export class RingFilm {
   /** The whole drive, from its start to its end. */

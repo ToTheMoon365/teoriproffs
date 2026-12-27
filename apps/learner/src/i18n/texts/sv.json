@@ -1904,13 +1904,13 @@
             "title": "Kör in",
             "text": "När det är fritt kör du mjukt in i ringen."
           },
-          "shoulder": {
-            "title": "Titta åt höger",
-            "text": "Backspegel, höger spegel och döda vinkeln."
+          "mirrors": {
+            "title": "Titta i speglarna",
+            "text": "Efter avfarten före din: backspegel, höger spegel."
           },
           "out": {
             "title": "Blinka och kör ut",
-            "text": "Blinka höger direkt efter avfarten före din."
+            "text": "Titta efter gående på övergångsstället."
           }
         }
       },

@@ -267,7 +267,7 @@ describe('the looks before an arrow (D-225)', () => {
       ['mirror', 'back'],
     ],
     changeLanes: [['shoulder', 'over']],
-    driveInRing: [['shoulder', 'out']],
+    driveInRing: [['mirrors', 'out']],
     turnLeft: [['shoulder', 'place']],
     turnRight: [['mirrors', 'behind']],
   };
