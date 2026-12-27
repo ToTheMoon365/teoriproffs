@@ -4,7 +4,7 @@ title: System Requirements - Study and Practice
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.19
+version: 1.20
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -2090,6 +2090,57 @@ verification: test
 rationale: Before a change of lanes one has to see that nobody is in the way (trafikförordningen 3 kap. 43 §). A driver has mirrors, and a phone is too narrow to have both the road and the mirrors in its picture.
 ```
 
+### SYS-282 Introduction before the first try
+
+Before the learner's first situation of a kind that has an introduction, the system shall show the introduction.
+
+```req
+id: SYS-282
+title: Introduction before the first try
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065, STK-070
+sources: D-222
+verification: test
+rationale: An introduction is an explaining situation (SYS-241) that belongs to an exercise. The PO wants the learner to see how one drives on to a motorway or into a roundabout before they do it, as a teacher shows it first.
+```
+
+### SYS-283 Past an introduction
+
+The system shall let the learner go past an introduction at any of its steps.
+
+```req
+id: SYS-283
+title: Past an introduction
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065
+sources: D-222
+verification: test
+rationale: Whoever already knows how one does it wants to drive at once, and nobody should have to wait for a film to end.
+```
+
+### SYS-284 Introduction once more
+
+The system shall let the learner open an introduction again from each situation that it introduces.
+
+```req
+id: SYS-284
+title: Introduction once more
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-065, STK-070
+sources: D-222
+verification: test
+rationale: After a try that went wrong, the learner knows better what to look at in the introduction than the first time.
+```
+
 ## 9. Moments, checks and the plan
 
 The theory of a package is divided into moments. Each moment has a lesson in the book (SYS-043) and a check, and the plan leads the learner through the moments to provklar (D-151, D-152, D-154, D-155). The plan follower tells the learner every day whether the plan holds (D-165).
@@ -2492,3 +2543,4 @@ rationale: Din plan said "Provklar runt 20 januari", and the learner booked the 
 | 1.17 | 2026-12-26 | D-215: the rationale of SYS-236 names the list of the road users in place of the flat view, for a phone that cannot draw the scene. No requirement changes (WP-102). |
 | 1.18 | 2026-12-26 | Change request for D-218, which the PO decided in chat: SYS-277 and SYS-278 are new, for the situations by place and exercise and for what the learner has solved there. A round has at most five situations of what the learner chose (SYS-239). The light and the weather are the learner's own choice, which stays (SYS-244, SYS-276), so a variant has other road users or surroundings and no other light (SYS-187). The PO's merge baselines them (WP-127). |
 | 1.19 | 2026-12-27 | Change request for D-220: SYS-279 to SYS-281 are new, for the learner who drives along a motorway or a country road: what the teacher asks for there, the speed beside the highest that is allowed, and who comes from behind. The PO's merge baselines them (WP-189). |
+| 1.20 | 2026-12-27 | Change request for D-222: SYS-282 to SYS-284 are new, for the introduction that shows how one does it before the first try: when it comes, the way past it and the way back to it (WP-191). |
