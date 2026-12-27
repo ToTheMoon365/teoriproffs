@@ -12,7 +12,9 @@ const by = (...sections: readonly string[]): readonly CitedProvision[] =>
 /**
  * The steps of each introduction, in the order in which one does them, with the
  * provisions that each one rests on. Before every arrow comes a step in which
- * one looks in both mirrors and where they do not reach (D-225).
+ * one looks (D-225): in the mirror and in the one on that side, and over the
+ * shoulder wherever somebody can be beside. In a roundabout with one lane
+ * nobody can, and there the eyes go on to the crossing at the exit.
  */
 const steps = {
   /** On to the motorway from its slip road. */
@@ -58,7 +60,7 @@ const steps = {
     slow: by('3 kap. 22 §'),
     wait: by('3 kap. 22 §'),
     enter: by('3 kap. 16 §', '3 kap. 22 §'),
-    shoulder: by('3 kap. 43 §'),
+    mirrors: by('3 kap. 43 §'),
     out: by('3 kap. 65 §'),
   },
   /** Over a crossing without signs, where one comes from the right and one from the left. */

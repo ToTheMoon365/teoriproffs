@@ -285,7 +285,11 @@ describe('what the film shows', () => {
   });
 });
 
-/** The most that the picture turns in a second in a whole film, in degrees, and the most that this changes in a second. */
+/**
+ * The most that the picture turns in a second in a whole film, in degrees, and
+ * the most that this changes in a second. The points of a way lie so close that
+ * a single picture shows them, so the change is that of three of them.
+ */
 function turnsOfFilm(introduction: Introduction): {
   readonly speed: number;
   readonly change: number;
@@ -296,7 +300,9 @@ function turnsOfFilm(introduction: Introduction): {
   camera.calm = true;
   const last = new Quaternion();
   const most = { speed: 0, change: 0 };
-  let [before, step, known] = [0, -1, 0];
+  /** How fast it has turned since the last melt. */
+  let speeds: number[] = [];
+  let step = -1;
   const goes = lasts.reduce((sum, one) => sum + one, 0);
   for (let time = 0; time < goes; time += picture) {
     act.play(picture);
@@ -318,11 +324,14 @@ function turnsOfFilm(introduction: Introduction): {
     camera.step(picture, car, act.glance(), [393, 852]);
     const speed = (last.angleTo(camera.lens.quaternion) * 180) / Math.PI / picture;
     last.copy(camera.lens.quaternion);
-    // A speed needs two pictures of the same side of the body of the car, and how it changes needs three.
-    known = time === 0 || melts ? 0 : known + 1;
-    if (known > 0) most.speed = Math.max(most.speed, speed);
-    if (known > 1) most.change = Math.max(most.change, Math.abs(speed - before) / picture);
-    before = speed;
+    // A speed needs two pictures of the same side of the body of the car.
+    if (time === 0 || melts) speeds = [];
+    else speeds.push(speed);
+    most.speed = Math.max(most.speed, speeds.at(-1) ?? 0);
+    const before = speeds.at(-4);
+    if (before !== undefined) {
+      most.change = Math.max(most.change, Math.abs(speed - before) / (3 * picture));
+    }
   }
   return most;
 }
@@ -343,9 +352,11 @@ describe('the looks before an arrow (D-225)', () => {
       if (at !== undefined && look !== looks.at(-1)) looks.push(look);
       const signal = film.drive.shotAt(film.at).moments[0]?.signal ?? 'straight';
       if (signal !== last && signal !== 'straight') {
-        // The mirror, the one on that side, where neither reaches, and the road again.
-        const all = ['mirror', 'side', 'blind'].map((place) => `${place} ${signal}`);
-        expect(looks.slice(-3)).toEqual(all);
+        // The mirror, the one on that side, where neither reaches, and the road again. In a
+        // roundabout with one lane nobody can be beside the car.
+        const places = ['mirror', 'side', ...(one === 'driveInRing' ? [] : ['blind'])];
+        const all = places.map((place) => `${place} ${signal}`);
+        expect(looks.slice(-all.length)).toEqual(all);
         expect(at).toBeUndefined();
         looks = [];
         arrows += 1;
@@ -396,7 +407,7 @@ describe('the other films in the scene', () => {
     };
     expect(turnsIn('leaveMotorway', 'shoulder', 9)).toBeLessThan(-1);
     expect(turnsIn('passSlower', 'shoulder', 9)).toBeGreaterThan(1);
-    expect(turnsIn('driveInRing', 'shoulder', 9)).toBeLessThan(-1);
+    expect(turnsIn('driveInRing', 'mirrors', 6)).toBeLessThan(-0.8);
     expect(turnsIn('driveInRing', 'wait', 3)).toBeGreaterThan(0.5);
   });
 
