@@ -1,8 +1,8 @@
 # The simulator in the app
 
-This folder holds the simulator: its page by place in traffic (S34), a place with its exercises (S53), a round of situations (S36), and the end of the round (S44). In a situation the learner says who drives first and then sees it happen, or drives with a teacher beside. This page says how it is put together, how to look at its 3D world on a computer, how to measure it, how to take the pictures of the situations, and what may not change without a word from the PO.
+This folder holds the simulator: its page by place in traffic (S34), a place with its exercises (S53), a round of situations (S36), and the end of the round (S44). In a situation the learner says who drives first and then sees it happen, or drives with a teacher beside. Before a new kind of drive an introduction shows how one does it. This page says how it is put together, how to look at its 3D world on a computer, how to measure it, how to take the pictures of the situations, and what may not change without a word from the PO.
 
-The approved pictures are [s34-places.jpg, s36-order.jpg, s36-drive.jpg and s36-calm.jpg](../../../../docs/06-ux/mockups/13-simulator/README.md), and [ADR-013](../../../../docs/decisions/adr/ADR-013-scene-engine-of-the-simulator.md) says why it is built this way.
+The approved pictures are [s34-places.jpg, s36-order.jpg, s36-drive.jpg, s36-introduction.jpg and s36-calm.jpg](../../../../docs/06-ux/mockups/13-simulator/README.md), and [ADR-013](../../../../docs/decisions/adr/ADR-013-scene-engine-of-the-simulator.md) says why it is built this way.
 
 ## The pages and a round
 
@@ -19,7 +19,7 @@ The content decides what there is: the package names the places with their exerc
 | S36: a round, and one situation of it | `roundScope.ts`, `useSituationRound.ts`, `src/screens/SituationRoundScreen.tsx`, `SituationPlayer.tsx` |
 | S44: the end of a round | `roundEnd.ts`, `EndOfRound.tsx` |
 
-The light and the weather belong to the learner and not to the situation (D-218). `choices.ts` keeps them on the phone, as it keeps the view.
+The light and the weather belong to the learner and not to the situation (D-218). `choices.ts` keeps them on the phone, as it keeps the view and which introductions the learner has seen.
 
 ## Three parts
 
@@ -29,16 +29,21 @@ The light and the weather belong to the learner and not to the situation (D-218)
 | The page | The files of this folder, from `SituationPlayer.tsx` | Asks, takes what the learner does, explains it, and has the sheets and the buttons. It is ordinary React Native. |
 | The world | `world/`, from `World.tsx` | Draws the scene in 3D with three, in a web view of its own inside the app (a DOM component of Expo). |
 
-A situation is of one of two kinds, and each has a hook that gives the page what it shows and the world what it draws (`Play` in `play.ts`):
+A situation is of one of two kinds, and some have an introduction before them. Each of the three has a hook that gives the page what it shows and the world what it draws (`Play` in `play.ts`):
 
 | Kind | Hook | The rest of it |
 |---|---|---|
 | "Vem kör först?" | `useOrderPlay.tsx` | `SituationSheet.tsx`, `RoadUserList.tsx`, `situationWords.ts` |
 | "Vad gör du?", the learner drives | `useDrivePlay.tsx` | `DriveControls.tsx` with the arrows and one pedal, or two on a road, `DrivePill.tsx` with the words of the teacher and `WayDrawing.tsx` or `RoadDrawing.tsx`, `DriveSheet.tsx` with the result, `driveWords.ts` and `roadWords.ts`, and `ride.ts` |
+| The introduction, before the first try | `useIntroductionPlay.tsx` | `introduction.ts` with the view and the time of each step, `IntroductionSheet.tsx` with the words that turn, `StepLine.tsx` with the line of steps, and `FilmCover.tsx`, where a tap stops the time |
 
 The page tells the world everything through the properties `StageProps` in `world/stage.ts`: the scene, the light, the weather, the view, the numbers, whether everyone drives, and in a drive what the learner does. The world calls back with seven things: it is ready, somebody was tapped, everyone has driven and how fast the pictures came, a drive has come to something new, how sharp the picture can be, the learner turned the head, and that it cannot draw or has lost the scene. Both work out what happens with the same engine, so the sheet never says anything else than the picture shows.
 
 **The drive of the learner goes on in the world**, because the engine is ten times as fast in the web view as on the page. `Ride` in `ride.ts` holds it: the page sends the pedals and the taps on the arrows, and gets back what the teacher says and how it ended. The list drives with the same `Ride`, with somebody in the learner's place (SWR-APP-436). When the scene is lost, `useRideHere.ts` lets it go on in the page, a few milliseconds at a time.
+
+**An introduction is a drive too** (D-222). The engine takes the whole drive before it shows (`RoadFilm` in the package), and `Film` in `world/film.ts` goes through it at the pace of the words, so that each step lasts as long as it takes to hear. `RoadFilmAct` in `world/road-film.ts` draws it as any other drive, with the gap in green and the head that turns to the mirrors and over the shoulder. For another introduction, add its steps and its drive in the engine, its views in `introduction.ts` and its words in the texts.
+
+**The page waits for each situation by a number** (`asked` in `useScene.ts`). It goes up when another situation is on its way, and the world says it back when that one stands there, also in a place that is already built. Until then the lines of the place are on the page, and the lines of the next one have time to be drawn (SWR-APP-375).
 
 **A phone can take the scene back**, by its graphics or by the whole process of the web view, as while the learner is in another app. `useScene.ts` follows it: the page shows the lines of the place, waits until the learner is back, and makes a new web view. So the world can begin in any phase, in the middle of an answer. A phone that soon loses it again gets the list (SWR-APP-381, SWR-APP-382).
 
@@ -49,7 +54,7 @@ The page tells the world everything through the properties `StageProps` in `worl
 | Files | What they draw |
 |---|---|
 | `stage.ts`, `camera.ts`, `pace.ts` | The loop, the three views and the soft moves between them, and how sharp the picture is |
-| `act.ts`, `order.ts`, `drive.ts`, `road-drive.ts` | What happens in a place, as the stage sees it: the order that the learner gives, or the drive of the learner with its blue way, its marks and its sound, through a roundabout or along a road |
+| `act.ts`, `order.ts`, `drive.ts`, `road-drive.ts`, `film.ts`, `road-film.ts` | What happens in a place, as the stage sees it: the order that the learner gives, the drive of the learner with its blue way, its marks and its sound, through a roundabout or along a road, or the film of an introduction with its clock |
 | `place.ts`, `ring.ts` | A crossing and a roundabout, each with its houses, its lamps and its green |
 | `long-road.ts`, `road-ground.ts`, `forest.ts`, `pieces.ts` | A long road: its signs, rails and posts, its asphalt with the paint, the forest beside it, and the pieces of 100 metres of which only those in the picture are drawn |
 | `land.ts`, `ground.ts`, `gardens.ts`, `town.ts`, `green.ts`, `signs.ts` | What they are made of: the asphalt with its paint, the kerbs and the land round it, the houses and lamps, the trees and hedges, the signs |

@@ -30,7 +30,7 @@ export const barWidth = sizes.wide;
  * The buttons over a scene (S36): one for each view (SWR-APP-353), the light
  * and the weather (SWR-APP-376), the voice that reads the question
  * (SWR-APP-377), or the sound of a drive (SWR-APP-434), and the introduction to
- * what one does in the situation (SWR-APP-460).
+ * what one does in the situation (SWR-APP-464).
  */
 export function SceneButtons({
   view,

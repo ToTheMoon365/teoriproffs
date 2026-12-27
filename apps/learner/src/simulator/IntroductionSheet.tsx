@@ -1,6 +1,7 @@
 // The sheet under the film of an introduction (S36): what each step is, with
 // the provision that it rests on, the way past it and from step to step, and
-// after the last one the way to try it (SWR-APP-458, SWR-APP-460, SWR-APP-463).
+// after the last one the way to try it (SWR-APP-458, SWR-APP-460, SWR-APP-463,
+// SWR-APP-470).
 // The words of the steps lie beside each other and turn as the signs of a group
 // do in their sheet (S47), and what stands beside them keeps its place.
 import type { Provision, SourceReference } from '@teoriproffs/content-schema';
@@ -32,8 +33,13 @@ import { useLanguage } from '../i18n/LanguageProvider';
 
 import { Buttons, Head, Law } from './sheetParts';
 
-/** The gap between a title and the way past the introduction, the one between the arrows, and how wide the soft edge is under which the words go when they turn, in dp. */
-const sizes = { skip: 16, arrows: 10, edge: 22 };
+/**
+ * The gap between a title and the way past the introduction, the one between
+ * the arrows, how wide the soft edge is under which the words go when they
+ * turn, and the corner of its ground, which keeps inside the round one of the
+ * sheet. In dp.
+ */
+const sizes = { skip: 16, arrows: 10, edge: 22, corner: 8 };
 /** How high the title of a sheet is, beside which the way past it stands, in dp. */
 const titleHeight = 27;
 /** How far beyond the first page and the last one a finger can pull, in pages, and how far or how fast it has to go to turn one. */
@@ -181,7 +187,7 @@ export function IntroductionSheet({
             setSkipWidth(nativeEvent.layout.width);
           }}
         >
-          <Ground above={2} below={-7} />
+          <Ground above={-8} below={-7} />
           <SmallLink
             label={t('simulator.introduction.skip')}
             onPress={onSkip}
@@ -240,7 +246,7 @@ function Ground({ above, below }: { above: number; below: number }) {
         </Defs>
         <Rect width="100%" height="100%" fill="url(#edge)" />
       </Svg>
-      <View style={styles.white} />
+      <View style={[styles.white, { borderTopEndRadius: sizes.corner * fit }]} />
     </View>
   );
 }

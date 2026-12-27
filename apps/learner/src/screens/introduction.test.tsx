@@ -137,7 +137,7 @@ describe('when it comes (SWR-APP-457, SWR-APP-464)', () => {
   });
 });
 
-describe('its steps (SWR-APP-458 to SWR-APP-463, SWR-APP-465)', () => {
+describe('its steps (SWR-APP-458 to SWR-APP-463, SWR-APP-466, SWR-APP-470)', () => {
   it('TC-APP-347 goes through each step by itself, with its words, its provision and its best view', async () => {
     await openDrive(drives.on);
     expect(stepsOf('joinMotorway')).toHaveLength(steps.length);
@@ -312,7 +312,7 @@ describe('the lines between two scenes (SWR-APP-375)', () => {
   });
 });
 
-describe('without a picture that moves (SYS-194)', () => {
+describe('without a picture that moves (SWR-APP-467, SYS-194)', () => {
   it('TC-APP-351 shows a still picture of each step, which the learner turns', async () => {
     jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
     await openDrive(drives.on);

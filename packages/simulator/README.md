@@ -94,8 +94,22 @@ Everyone on a long road has a place `s` metres along its line and `d` metres to 
 | `car.ts` | The learner's car: the pedals and the arrows |
 | `teacher.ts` | What the teacher sees and says, and what it remarks on afterwards |
 | `stand-in.ts`, `choices.ts` | Who drives in the learner's place, and the choices of the list |
+| `film.ts` | The drive of an introduction, from its first step to its last |
 
 Nobody is ever hit, whatever the learner does (SWR-APP-445). The teacher keeps the car in its lane when somebody could not brake in time, and brakes when the learner comes too near somebody or the end of a lane.
+
+## How one does it
+
+`introductionTo(event)` names the introduction that shows how one does what a drive asks for, or nothing when there is none yet. `stepsOf(introduction)` has its steps in order, and `provisionsOfStep(introduction, step)` what each one rests on. `new RoadFilm(introduction)` takes a whole drive by the rules, in the same traffic and with the same teacher as the learner's own:
+
+| Member | Gives |
+|---|---|
+| `steps` | Each step with where it begins and ends in the drive |
+| `drive` | The drive, whose `shotAt(seconds)` is where everyone is |
+| `course` | The way of the learner's car, for the line in front of it |
+| `gapAt(seconds)` | From where to where the lane is free, for the ground that shows the gap |
+
+A test sees to it that the teacher has no remark on it (SWR-APP-468).
 
 ## The place
 

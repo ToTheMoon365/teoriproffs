@@ -1,7 +1,7 @@
 // What the app adds to an introduction (S36): which situation has one, from
 // where one sees each step best, and for how long a step stands so that one can
 // read it and hear it. The engine has the steps with their provisions, and the
-// interface texts have the words (SWR-APP-457, SWR-APP-458).
+// interface texts have the words (SWR-APP-457, SWR-APP-458, SWR-APP-469).
 import {
   introductionTo,
   stepsOf,
@@ -50,7 +50,7 @@ const comesThere = 1.2;
 /** Over the shoulder the eyes go to three places, which takes longer than the words do, in seconds. */
 const looksAround = 6.8;
 
-/** For how long each step has to last, in seconds, when the voice speaks so fast. */
+/** For how long each step has to last, in seconds, when the voice speaks so fast (SWR-APP-469). */
 export function lastsOf(
   introduction: Introduction,
   words: readonly StepWords[],
