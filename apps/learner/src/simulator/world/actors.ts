@@ -183,7 +183,7 @@ gl_FragColor = vec4(gl_FragColor.rgb, vLamp.y) * a * vTint.a; }`,
 
 /** What someone looks like, which stays from one situation to the next. */
 interface Figure {
-  readonly object: THREE.Group;
+  readonly object: THREE.Object3D;
   readonly vehicle: Vehicle | null;
   readonly cyclist: Cyclist | null;
   readonly walker?: OnFoot;

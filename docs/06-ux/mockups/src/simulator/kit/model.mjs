@@ -115,6 +115,13 @@ export class Model {
       const I = n < 65536 ? Uint16Array.from(p.I) : p.I;
       e.wide = n >= 65536;
       push(Buffer.from(I.buffer));
+      // Which four bones carry each point, and how much of it each.
+      if (p.B) {
+        e.b = at;
+        push(Buffer.from(p.B.buffer));
+        e.w = at;
+        push(Buffer.from(p.W.buffer));
+      }
       head.parts.push(e);
     }
     mkdirSync(dir, { recursive: true });

@@ -3,6 +3,7 @@
 // point knows its colour and how it shines.
 import * as THREE from 'three';
 
+import { carrying, poses } from './bones';
 import { shadowLayer, shared } from './shared';
 
 /** What is drawn on something, in the order of the numbers that the shaders know it by. */
@@ -103,13 +104,17 @@ varying vec4 vTint, vFeel; varying float vOpen; varying vec3 vObj;`,
 const solid = new THREE.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: 0.03 });
 solid.onBeforeCompile = (shader) => {
   const { clock, dark } = shared;
-  Object.assign(shader.uniforms, { seamMap, clock, dark });
+  Object.assign(shader.uniforms, { seamMap, clock, dark, poses });
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', `${looksIn.vertex}\nvarying vec3 vObjN; uniform float clock;`)
+    .replace(
+      '#include <common>',
+      `${looksIn.vertex}\n${carrying.head}\nvarying vec3 vObjN; uniform float clock;`,
+    )
     .replace(
       '#include <beginnormal_vertex>',
       `#include <beginnormal_vertex>
 vec3 moved = position;
+${carrying.move('objectNormal')}
 if (int(tint.a * 255.0 + 0.5) == FLAG) {
   // The flag hangs on its pole at x = 0, and the wind takes it more the farther out it is.
   float wave = position.x * 3.1 - clock * 4.6, free = smoothstep(0.0, 1.6, position.x);
