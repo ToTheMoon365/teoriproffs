@@ -1,4 +1,4 @@
-import { clamp, mix, smooth, type Point } from './geometry.ts';
+import { clamp, mix, type Point } from './geometry.ts';
 
 /** A place on a way: where it is, which way it goes there in radians, and how much it bends, in 1/m. */
 export interface Place {
@@ -45,6 +45,9 @@ function soften(values: number[]): void {
  *
  * It keeps its points as two lists of numbers, because a phone reads those
  * many times faster than pairs, and a drive asks for thousands of places.
+ *
+ * `rounds` is how much its corners are softened. Points that lie on a soft line
+ * already need none, and then they stay where they are.
  */
 export class Way implements Track {
   /** How long the way is, in metres. */
@@ -57,7 +60,7 @@ export class Way implements Track {
   private readonly ys: readonly number[];
   private readonly angles: readonly number[];
 
-  constructor(through: readonly Point[], step = 0.25) {
+  constructor(through: readonly Point[], step = 0.25, rounds = 14) {
     const corners = through.filter(
       ([x, y], index) =>
         index === 0 || Math.hypot(x - through[index - 1]![0], y - through[index - 1]![1]) > 1e-6,
@@ -82,7 +85,7 @@ export class Way implements Track {
       xs.push(mix(x0, x1, part));
       ys.push(mix(y0, y1, part));
     }
-    for (let round = 0; round < 14; round += 1) {
+    for (let round = 0; round < rounds; round += 1) {
       soften(xs);
       soften(ys);
     }
@@ -166,28 +169,41 @@ export class Way implements Track {
   }
 }
 
-/** How far to the left of a way a point is, below zero to its right, in metres. */
-export function asideOf(way: Way, x: number, y: number): number {
-  const { x: east, y: north, angle } = way.at(way.near(x, y).at);
-  return (y - north) * Math.cos(angle) - (x - east) * Math.sin(angle);
-}
-
 /**
- * A way that lies so many metres to the left of another one up to a place on
- * it, and then comes over to it `within` some metres. It is as a car drives that
- * goes on along another way than before.
+ * The way of a car that goes on along another way than before: its own up to
+ * where its front wheels are, and from there softly over to the other one,
+ * `within` some metres. There is no corner where they join, so the car neither
+ * jumps nor turns at once. `joins` is where that is, and everything after it lies
+ * as far along this way as along the other one.
  */
-export function comingOver(way: Way, aside: number, from: number, within: number): Way {
-  const count = Math.round(way.length / way.step);
-  return new Way(
-    Array.from({ length: count + 1 }, (_, index): Point => {
-      const at = index * way.step;
-      const { x, y, angle } = way.at(at);
-      const off = aside * (1 - smooth(from, from + within, at));
-      return [x - Math.sin(angle) * off, y + Math.cos(angle) * off];
-    }),
-    way.step,
-  );
+export function goingOver(
+  own: Way,
+  wheels: number,
+  other: Way,
+  within: number,
+): { readonly way: Way; readonly joins: number } {
+  const { x, y, angle } = own.at(wheels);
+  const near = other.near(x, y).at;
+  const there = other.at(near);
+  const [cos, sin] = [Math.cos(there.angle), Math.sin(there.angle)];
+  const [east, north] = [x - there.x, y - there.y];
+  const joins = near + east * cos + north * sin;
+  const aside = north * cos - east * sin;
+  const slope = Math.tan(turnTo(other.at(joins).angle, angle));
+
+  const count = Math.round(other.length / other.step);
+  const points = Array.from({ length: count + 1 }, (_, index): Point => {
+    const at = index * other.step;
+    if (at < joins) {
+      const before = own.at(wheels - joins + at);
+      return [before.x, before.y];
+    }
+    const part = Math.min((at - joins) / within, 1);
+    const off = (aside * (1 + 2 * part) + slope * within * part) * (1 - part) ** 2;
+    const place = other.at(at);
+    return [place.x - Math.sin(place.angle) * off, place.y + Math.cos(place.angle) * off];
+  });
+  return { way: new Way(points, other.step, 0), joins };
 }
 
 /** The points of a soft curve from a point with its direction to another. */
