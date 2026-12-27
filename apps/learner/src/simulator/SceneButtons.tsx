@@ -9,6 +9,7 @@ import { overPictureShadow } from '../design/RoundTool';
 import { colours } from '../design/tokens';
 import { partColours } from '../home/parts';
 
+import type { SceneSound } from './play';
 import { SceneIcon } from './SceneIcon';
 import { views, type View as SceneView } from './view';
 
@@ -18,14 +19,18 @@ import { views, type View as SceneView } from './view';
  * finger has 44 dp for each (SWR-APP-071).
  */
 const sizes = { wide: 44, button: 36, room: 4, gap: 8, line: 1 };
-/** How high the bar is, in dp at a fit of 1: five buttons and a line, with the gaps between them. */
-export const barHeight = 5 * sizes.button + sizes.line + 5 * sizes.gap + 2 * sizes.room;
+/** How high the bar is, in dp at a fit of 1: five buttons and a line, with the gaps between them, and one more button when the situation has an introduction. */
+export const barHeight = (introduces: boolean): number => {
+  const count = introduces ? 6 : 5;
+  return count * sizes.button + sizes.line + count * sizes.gap + 2 * sizes.room;
+};
 export const barWidth = sizes.wide;
 
 /**
  * The buttons over a scene (S36): one for each view (SWR-APP-353), the light
- * and the weather (SWR-APP-376), and the voice that reads the question
- * (SWR-APP-377), or the sound of a drive (SWR-APP-434).
+ * and the weather (SWR-APP-376), the voice that reads the question
+ * (SWR-APP-377), or the sound of a drive (SWR-APP-434), and the introduction to
+ * what one does in the situation (SWR-APP-460).
  */
 export function SceneButtons({
   view,
@@ -35,6 +40,7 @@ export function SceneButtons({
   speaking,
   onVoice,
   sound,
+  onIntroduction,
 }: {
   view: SceneView;
   onView: (view: SceneView) => void;
@@ -43,7 +49,9 @@ export function SceneButtons({
   speaking: boolean;
   onVoice: () => void;
   /** The sound of a drive, while the learner drives. There is nothing to read then. */
-  sound?: { readonly on: boolean; readonly toggle: () => void } | undefined;
+  sound?: SceneSound | undefined;
+  /** Shows how one does it, when the situation has an introduction. */
+  onIntroduction?: (() => void) | undefined;
 }) {
   const { t } = useTranslation();
   const fit = useFit();
@@ -121,6 +129,17 @@ export function SceneButtons({
           testID="drive-sound"
         >
           <SceneIcon of={sound.on ? 'voice' : 'mute'} colour={ink} />
+        </BarButton>
+      )}
+      {onIntroduction === undefined ? null : (
+        <BarButton
+          accessibilityRole="button"
+          accessibilityLabel={t('simulator.introduction.open')}
+          chosen={false}
+          onPress={onIntroduction}
+          testID="open-introduction"
+        >
+          <SceneIcon of="film" colour={ink} />
         </BarButton>
       )}
     </View>

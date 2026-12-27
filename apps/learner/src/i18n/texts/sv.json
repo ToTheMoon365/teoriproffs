@@ -1749,6 +1749,43 @@
       "you": "Du och {{other}} kan köra samtidigt.",
       "others": "{{one}} och {{other}} kan köra samtidigt."
     },
+    "introduction": {
+      "open": "Visa hur man gör",
+      "step": "Steg {{step}} av {{count}}",
+      "skip": "Hoppa över",
+      "back": "Ett steg tillbaka",
+      "forward": "Nästa steg",
+      "pause": "Stanna tiden",
+      "play": "Fortsätt",
+      "yourTurn": "Nu är det din tur",
+      "tryIt": "Prova själv",
+      "joinMotorway": {
+        "gap": "Luckan",
+        "yourTurn": "Håll in Gas och blinka när du vill ut.",
+        "steps": {
+          "look": {
+            "title": "Titta tidigt",
+            "text": "Leta efter en lucka redan på påfarten."
+          },
+          "speed": {
+            "title": "Öka farten",
+            "text": "Kom upp i samma fart som de andra."
+          },
+          "signal": {
+            "title": "Blinka vänster",
+            "text": "Visa i god tid att du vill ut."
+          },
+          "shoulder": {
+            "title": "Titta över axeln",
+            "text": "Speglarna visar inte allt. Är det fritt?"
+          },
+          "gap": {
+            "title": "Kör ut i luckan",
+            "text": "Glid över mjukt och håll avstånd."
+          }
+        }
+      }
+    },
     "driving": {
       "question": "Vad gör du?",
       "pedal": "Håll in för att köra",

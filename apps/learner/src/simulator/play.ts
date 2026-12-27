@@ -5,6 +5,7 @@ import type { Provision, SourceReference } from '@teoriproffs/content-schema';
 import type { ReactNode } from 'react';
 
 import type { PanelTone } from './ScenePanel';
+import type { View } from './view';
 import type { WorldProps } from './world/World';
 
 /** What the page gives the situation. */
@@ -32,6 +33,15 @@ export interface PlayPage {
   readonly onNext: () => void;
   /** The same situation once more, with others in it. */
   readonly onRepeat: () => void;
+  /** The teacher's voice, the horns and the turn signal (SWR-APP-434). */
+  readonly sound: SceneSound;
+  /** How far up from below the sheet covers the scene, in dp. */
+  readonly covered: number;
+}
+
+export interface SceneSound {
+  readonly on: boolean;
+  readonly toggle: () => void;
 }
 
 /** What the situation gives the page. */
@@ -50,8 +60,26 @@ export interface Play {
   readonly top?: ReactNode;
   readonly foot?: ReactNode;
   /** The sound of a drive, whose button takes the place of the voice's while there is no sheet to read. */
-  readonly sound?: { readonly on: boolean; readonly toggle: () => void } | undefined;
+  readonly sound?: SceneSound | undefined;
+  /** The view in which it shows best, until the learner chooses another one. */
+  readonly view?: View;
+  /** What lies over the whole scene, under everything else that stands over it. */
+  readonly cover?: ReactNode;
 }
+
+/** What the scene is told of an order, when there is none to give. */
+export const noOrder = {
+  phase: 'ask',
+  order: [],
+  run: 0,
+  words: {
+    you: '',
+    names: {},
+    first: { rightHand: '', leftTurn: '', giveWay: '', stop: '', roundabout: '' },
+    youWait: '',
+    waits: '',
+  },
+} as const;
 
 /** What the web view calls in the app has to give a promise, which it waits for. */
 export const answers =

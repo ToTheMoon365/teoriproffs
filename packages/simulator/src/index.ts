@@ -7,6 +7,13 @@ export { Drive, type Decision, type DriveTask, type Shot } from './drive.ts';
 export { edgesOf } from './edges.ts';
 export { clamp, mix, smooth, type Point, type Shape } from './geometry.ts';
 export type { Ground } from './ground.ts';
+export {
+  introductionTo,
+  provisionsOfStep,
+  stepsOf,
+  type Introduction,
+  type IntroductionStep,
+} from './introductions.ts';
 export { startOf } from './own-car.ts';
 export {
   momentsAt,
@@ -36,6 +43,7 @@ export { roadChoicesIn, type RoadChoice, type RoadChoosable } from './road/choic
 export type { RoadDriver } from './road/driver.ts';
 export { RoadDrive, type RoadShot } from './road/drive.ts';
 export { asksIn, motorwayEvents, startIn, type Asks, type MotorwayEvent } from './road/events.ts';
+export { RoadFilm, type FilmStep } from './road/film.ts';
 export { exit, exitLimit, median, motorway, motorwayLimit } from './road/motorway.ts';
 export {
   laneAt,

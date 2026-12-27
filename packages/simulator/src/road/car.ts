@@ -56,15 +56,21 @@ export class RoadCar {
   /** Who is beside the car where the arrow points, so that it cannot come over yet. */
   waitsFor: RoadDriver | undefined;
   private readonly road: Road;
+  /** From where on the car comes over, in metres along the road. It is anywhere but in a film. */
+  private readonly comesFrom: number;
   /** For how long the arrow has shown, in seconds, and whether somebody has been beside the car since then. */
   private shown = 0;
   private waited = false;
   /** For how long the brake has been held, in seconds. */
   private pressed = 0;
 
-  constructor(road: Road, start: { lane: LaneId; s: number; speed: number }) {
-    const { lane, s, speed } = start;
+  constructor(
+    road: Road,
+    start: { lane: LaneId; s: number; speed: number; comesFrom?: number | undefined },
+  ) {
+    const { lane, s, speed, comesFrom = 0 } = start;
     this.road = road;
+    this.comesFrom = comesFrom;
     this.driver = driverIn({ line: road.line, back: road.line }, laneAt(road, lane, s)!, {
       id: learner,
       kind: 'car',
@@ -95,7 +101,7 @@ export class RoadCar {
   /** The lane that the arrow points at, where the car is now. */
   aims(): Lane | undefined {
     const { signal, lane, s, change } = this.driver;
-    if (signal === 'straight' || change !== undefined) return undefined;
+    if (signal === 'straight' || change !== undefined || s < this.comesFrom) return undefined;
     const passage = lane.beside[signal];
     if (passage === undefined || s < passage.from || s > passage.until) return undefined;
     return laneAt(this.road, passage.to, s);
