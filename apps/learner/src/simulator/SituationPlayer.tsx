@@ -103,6 +103,8 @@ const inOne = (sentences: readonly string[]): string =>
 interface SituationPlayerProps {
   round: SituationRound;
   provisions: readonly Provision[];
+  /** Whether it begins with the introduction to the first situation, also when the learner has seen it. */
+  introduces: boolean;
   /** Whether the end of the round comes over the scene, which stands still meanwhile. */
   ended: boolean;
   /** The learner leaves before any answer. */
@@ -114,6 +116,7 @@ interface SituationPlayerProps {
 export function SituationPlayer({
   round,
   provisions,
+  introduces,
   ended,
   onClose,
   onEnd,
@@ -128,7 +131,9 @@ export function SituationPlayer({
   const [opened] = useState(() => performance.now());
   const { situation } = round;
   /** What the scene shows how one does, before the learner tries it. */
-  const [introduction, setIntroduction] = useState(() => newIn(situation));
+  const [introduction, setIntroduction] = useState(() =>
+    introduces ? introductionOf(situation) : newIn(situation),
+  );
   const [air, setAir] = useState(readAir);
   const [airOpen, setAirOpen] = useState(false);
   /** The view that the learner chose, and the one that the scene shows now. */

@@ -128,6 +128,32 @@ describe('TC-APP-322 same drive at every pace (SWR-APP-357, SYS-272)', () => {
     }
   });
 
+  it('never jumps when an arrow comes on, or when the car passes a road', () => {
+    const now = drive('west');
+    now.press(true);
+    const place = () => poseOf(you(now), you(now).at);
+    let last = place();
+    const most = { moves: 0, turns: 0 };
+    until(now, () => {
+      const { at, way } = you(now);
+      // The arrow comes on where the car is in the bend.
+      if (now.toLine < -20 && now.signal === 'straight' && at > way.length * 0.2) now.tap('right');
+      const here = place();
+      const turned = here.angle - last.angle;
+      most.moves = Math.max(
+        most.moves,
+        Math.hypot(here.x - last.x, here.y - last.y) - you(now).speed / 60,
+      );
+      most.turns = Math.max(most.turns, Math.abs(Math.atan2(Math.sin(turned), Math.cos(turned))));
+      last = here;
+      return now.ended !== undefined;
+    });
+    expect(now.ended).toBe('out');
+    // It drives a tenth of a metre in each step, and turns 0.009 radians in the ring.
+    expect(most.moves).toBeLessThan(0.015);
+    expect(most.turns).toBeLessThan(0.012);
+  });
+
   it('shows everyone a little further on between two steps', () => {
     const now = at([60]);
     const going = new Drive(

@@ -13,9 +13,9 @@
     "testPassed": "Provdagen har varit",
     "noTest": "Inget prov bokat än",
     "firstPicture_one": "Din första bild kommer efter {{count}} fråga.",
-    "firstPicture_other": "Din första bild kommer efter {{count}}\u00a0frågor.",
+    "firstPicture_other": "Din första bild kommer efter {{count}} frågor.",
     "firstPictureLeft_one": "Din första bild kommer efter {{count}} fråga till.",
-    "firstPictureLeft_other": "Din första bild kommer efter {{count}}\u00a0frågor till.",
+    "firstPictureLeft_other": "Din första bild kommer efter {{count}} frågor till.",
     "noScore": "Din första bild kommer när alla områden har frågor.",
     "withWholeWay": "Med Hela vägen ser du hur nära godkänt du är.",
     "scoreOf": "av {{scored}}",
@@ -1060,10 +1060,10 @@
     "next": "Nästa",
     "start": "Kom igång",
     "page": "Sida {{page}} av {{count}}",
-    "provision": "Trafikförordningen 3\u00a0kap. 14\u00a0§",
+    "provision": "Trafikförordningen 3 kap. 14 §",
     "crossroads": {
       "title": "Förstå trafiken.\nKlara provet.",
-      "body": "Vägmärken, regler och situationer, förklarade med lagen bakom. Lär\u00a0dig rätt från början, i\u00a0din egen takt.",
+      "body": "Vägmärken, regler och situationer, förklarade med lagen bakom. Lär dig rätt från början, i din egen takt.",
       "tag": "Körkortsteori",
       "image": "En korsning med trafikljus, där en buss, en lastbil, en taxi, en motorcykel och en bil möts."
     },
@@ -1072,7 +1072,7 @@
       "body": "Du ser varför svaret är rätt och vilken lag som gäller. Så förstår du regeln och kan använda den ute på vägen.",
       "image": "Exempel på en övningsfråga, med det rätta svaret markerat i grönt och lagen bakom.",
       "tag": "Scenariofrågor",
-      "question": "Du kör på en landsväg i\u00a0mörker och ser bara en kort bit framåt i\u00a0strålkastarljuset. Hur fort får du köra?",
+      "question": "Du kör på en landsväg i mörker och ser bara en kort bit framåt i strålkastarljuset. Hur fort får du köra?",
       "speedLimit": "Så fort som hastighetsgränsen tillåter, eftersom den gäller oavsett sikt.",
       "fullBeam": "Något under hastighetsgränsen, så länge du har helljuset på.",
       "stop": "Inte fortare än att du kan stanna på den del av vägen som du ser framför dig."
@@ -1100,7 +1100,7 @@
       "motorcycle": "MC",
       "motorcycleLicence": "Körkort A",
       "taxi": "Taxi",
-      "taxiLicence": "Taxiförar\u00adlegitimation",
+      "taxiLicence": "Taxiförar­legitimation",
       "truck": "Lastbil",
       "truckLicence": "Körkort C",
       "bus": "Buss",
@@ -1507,10 +1507,11 @@
     "freeToTry_other": "{{count}} situationer är fria att prova",
     "page": {
       "title": "Du väljer, bilarna kör",
-      "subtitle": "En situation tar en minut.\nSedan ser du vad som hände och varför.",
+      "subtitle": "Följ vägen från värld till värld.\nEn situation tar en minut.",
+      "film": "Se hur man gör",
+      "filmSpoken": "Se hur man gör: {{exercise}}",
       "next": "Nästa situation",
       "allSolved": "Du har klarat alla",
-      "places": "Platserna",
       "solvedSpoken": "Du har klarat {{solved}} av {{total}} situationer.",
       "placeSpoken": "{{place}}, du har klarat {{solved}} av {{total}}",
       "soon": "Snart: {{places}}"
@@ -1761,8 +1762,18 @@
       "play": "Fortsätt",
       "yourTurn": "Nu är det din tur",
       "tryIt": "Prova själv",
-      "joinMotorway": {
+      "marks": {
         "gap": "Luckan",
+        "exit": "Avfarten",
+        "distance": "Avståndet",
+        "slower": "Kör långsamt",
+        "faster": "Kommer fort",
+        "joins": "Vill ut på vägen",
+        "mirror": "Backspegeln",
+        "side": "Sidospegeln",
+        "blind": "Döda vinkeln"
+      },
+      "joinMotorway": {
         "yourTurn": "Håll in Gas och blinka när du vill ut.",
         "steps": {
           "look": {
@@ -1784,6 +1795,123 @@
           "gap": {
             "title": "Kör ut i luckan",
             "text": "Glid över mjukt och håll avstånd."
+          }
+        }
+      },
+      "leaveMotorway": {
+        "yourTurn": "Blinka höger i god tid, och bromsa först i avfarten.",
+        "steps": {
+          "look": {
+            "title": "Titta tidigt",
+            "text": "Ligg till höger och leta efter avfarten."
+          },
+          "signal": {
+            "title": "Blinka höger",
+            "text": "Visa i god tid att du ska av."
+          },
+          "shoulder": {
+            "title": "Titta över axeln",
+            "text": "Backspegel, höger spegel och döda vinkeln."
+          },
+          "over": {
+            "title": "Kör av med farten kvar",
+            "text": "Byt så fort avfarten börjar, och bromsa inte än."
+          },
+          "brake": {
+            "title": "Bromsa i avfarten",
+            "text": "Nu saktar du ner mjukt, till farten på skylten."
+          }
+        }
+      },
+      "passSlower": {
+        "yourTurn": "Kör om lastbilen och lägg dig till höger igen.",
+        "steps": {
+          "look": {
+            "title": "Se den i tid",
+            "text": "Lastbilen kör långsamt. Bestäm dig innan du är nära."
+          },
+          "shoulder": {
+            "title": "Blinka och titta",
+            "text": "Backspegel, sidospegel och döda vinkeln."
+          },
+          "pass": {
+            "title": "Kör om",
+            "text": "Byt i god tid, och dröj dig inte kvar bredvid."
+          },
+          "mirror": {
+            "title": "Vänta på hela lastbilen",
+            "text": "När du ser den i backspegeln har du plats."
+          },
+          "back": {
+            "title": "Tillbaka till höger",
+            "text": "Blinka höger och glid mjukt tillbaka."
+          }
+        }
+      },
+      "changeLanes": {
+        "yourTurn": "Titta först, och byt körfält när det är fritt.",
+        "steps": {
+          "look": {
+            "title": "Titta bakåt först",
+            "text": "Någon kommer fort i det vänstra körfältet."
+          },
+          "wait": {
+            "title": "Släpp förbi",
+            "text": "Ligg kvar tills den har kört förbi dig."
+          },
+          "shoulder": {
+            "title": "Blinka och titta igen",
+            "text": "Backspegel, sidospegel och döda vinkeln."
+          },
+          "over": {
+            "title": "Byt mjukt",
+            "text": "Glid över och håll farten uppe."
+          }
+        }
+      },
+      "letIn": {
+        "yourTurn": "Gör plats för den som vill ut på vägen.",
+        "steps": {
+          "look": {
+            "title": "Se vem som kommer",
+            "text": "En bil på påfarten vill ut i ditt körfält."
+          },
+          "room": {
+            "title": "Lätta på gasen",
+            "text": "Då växer det en lucka framför dig."
+          },
+          "comes": {
+            "title": "Släpp in den",
+            "text": "Håll jämn fart medan den glider in."
+          },
+          "distance": {
+            "title": "Håll avstånd igen",
+            "text": "Låt avståndet växa till tre sekunder."
+          }
+        }
+      },
+      "driveInRing": {
+        "yourTurn": "Håll in Gas för att köra, och släpp för att bromsa.",
+        "steps": {
+          "slow": {
+            "title": "Sakta in",
+            "text": "Titta åt vänster redan på vägen fram."
+          },
+          "wait": {
+            "title": "Vänta på en lucka",
+            "text": "De som redan är i rondellen kör först."
+          },
+          "enter": {
+            "title": "Kör in",
+            "text": "När det är fritt kör du mjukt in i ringen."
+          },
+          "signal": {
+            "title": "Blinka höger",
+            "text": "Gör det när du har passerat avfarten före din."
+          },
+          "out": {
+            "title": "Kör ut",
+            "text": "Håll till höger och öka farten mjukt."
           }
         }
       }

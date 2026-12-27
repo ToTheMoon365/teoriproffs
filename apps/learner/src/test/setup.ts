@@ -153,7 +153,8 @@ function mockReanimated() {
     };
   }
   const useSharedValue = <T>(initial: T) => useRef(hold(initial)).current;
-  const { ScrollView } = jest.requireActual<{ ScrollView: unknown }>('react-native');
+  const { Image, ScrollView } =
+    jest.requireActual<Record<'Image' | 'ScrollView', unknown>>('react-native');
   const createAnimatedComponent = (component: unknown) => component;
   const curve = (t: number) => t;
   // A straight line through two points, clamped to the second range, as the
@@ -174,7 +175,7 @@ function mockReanimated() {
   };
   return {
     __esModule: true,
-    default: { View, ScrollView, createAnimatedComponent },
+    default: { View, Image, ScrollView, createAnimatedComponent },
     createAnimatedComponent,
     useSharedValue,
     makeMutable: hold,
@@ -185,6 +186,8 @@ function mockReanimated() {
       (handlers: { onScroll?: (event: unknown) => void }) => (event: { nativeEvent?: unknown }) => {
         handlers.onScroll?.(event.nativeEvent);
       },
+    // The stand-in page never scrolls by itself.
+    useScrollOffset: () => useSharedValue(0),
     useAnimatedReaction: () => undefined,
     useDerivedValue: <T>(updater: () => T) => ({
       get: updater,

@@ -43,6 +43,7 @@ import { RearMirror } from './rear-mirror';
 import { rest } from './rest';
 import { RingPlace } from './ring';
 import { RoadAct } from './road-drive';
+import { RingFilmAct } from './ring-film';
 import { RoadFilmAct } from './road-film';
 import { samples } from './samples';
 import { shared } from './shared';
@@ -109,8 +110,8 @@ export interface StageEvents {
 /** The most that the head turns to each side: 90 degrees (SWR-APP-355). */
 const headMost = Math.PI / 2;
 
-/** How long the last picture takes to melt away, in seconds: at the car, where everyone jumps to another place, and with another light. */
-const melts = { car: 0.32, jump: 0.5, light: 0.9 };
+/** How long the last picture takes to melt away, in seconds: at the car, there in a film, where everyone jumps to another place, and with another light. */
+const melts = { car: 0.32, film: 0.8, jump: 0.5, light: 0.9 };
 /** Nobody drives farther in a second than this, in metres. */
 const fastest = 45;
 
@@ -362,7 +363,7 @@ export class Stage {
         ? new OrderAct(props, onEnd)
         : isLongRoad(place)
           ? new (props.drive.film === undefined ? RoadAct : RoadFilmAct)(props, props.drive, parts)
-          : new RingAct(props, props.drive, parts);
+          : new (props.drive.film === undefined ? RingAct : RingFilmAct)(props, props.drive, parts);
     this.act = act;
     this.camera.calm = props.drive?.film !== undefined;
     this.gaps = [];
@@ -560,6 +561,7 @@ export class Stage {
     const softly = props.still ? 1 : 1 - Math.exp(-7 * seconds);
     camera.covered += (this.coveredIn(props) - camera.covered) * softly;
     camera.shows = act.part;
+    camera.swing = act.swing ?? 0;
     if (this.drag === null && this.clock > this.turnUntil) this.turn *= Math.exp(-3.4 * seconds);
     const facing = this.byId.get(act.facing() ?? '');
     const looks = facing === undefined ? (act.glance?.() ?? 0) : this.towards(facing, you);
@@ -595,7 +597,10 @@ export class Stage {
     this.rearMirror.show(hangs, camera.head, { size: this.size, bar: props.bar, softly });
     renderer.render(scene, camera.lens);
     // The camera goes through the body of the car with a picture that melts, and into it with one that grows.
-    if (camera.crosses) this.melt.take(renderer, melts.car, camera.view === 'seat' ? 0.1 : 0);
+    if (camera.crosses) {
+      const grows = camera.view === 'seat' ? 0.1 : 0;
+      this.melt.take(renderer, camera.calm ? melts.film : melts.car, grows);
+    }
     this.labels.show(act.labels(), {
       camera: camera.lens,
       view: camera.view,
@@ -717,7 +722,7 @@ export class Stage {
       const places = wheel ? [0] : [-0.7, 0, 0.7];
       const far = Math.min(
         ...places.map((part) => {
-          if (wheel) anchorOf(actor, 'plate', view, point);
+          if (wheel) anchorOf(actor, { look: 'plate' }, view, point);
           else point.set(part * mover.size.front, 0, 0.8).applyMatrix4(figure.object.matrixWorld);
           point.project(lens);
           return point.z < 1

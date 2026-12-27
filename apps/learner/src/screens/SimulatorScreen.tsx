@@ -1,14 +1,15 @@
-// S34 Simulator (D-211, D-218): the page of the traffic simulator, behind its
-// door on Home, in the pattern of Vägmärken (S18). The card on top shows the
-// situation that Börja begins with (SWR-APP-403). Under it stand the places,
-// each with how many of its situations the learner has solved (SWR-APP-389).
-// The free version has the first situation of each place, with the way to the
-// others (SWR-APP-401).
+// S34 Simulator (D-211, D-218, D-224): the page of the traffic simulator,
+// behind its door on Home. A road goes down the page, from place to place
+// (SWR-APP-389) and through the small world of each exercise (SWR-APP-474). The
+// learner's car stands before the exercise of the situation that Börja begins
+// with, which has a card of its own (SWR-APP-403). The free version has the
+// first situation of each place, with the way to the others (SWR-APP-401).
 import type { Database, InstalledRelease } from '@teoriproffs/local-store';
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedRef, useSharedValue } from 'react-native-reanimated';
 
 import { AccessGate } from '../access/AccessGate';
 import { useExplainLock } from '../access/LockProvider';
@@ -24,11 +25,14 @@ import { colours, pageMargin, partSizes, spacing } from '../design/tokens';
 import { partColours } from '../home/parts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useStudyPackage } from '../practice/useStudyPackage';
-import { NextSituationCard } from '../simulator/NextSituationCard';
-import { PlaceRows } from '../simulator/PlaceRows';
+import { filmParams, roundParams, type RoundScope } from '../simulator/roundScope';
 import { nextSituationOf, readSituationFacts } from '../simulator/situationFacts';
+import { WorldsRoad } from '../simulator/WorldsRoad';
 import { useStore } from '../store/StoreProvider';
 import { useSyncRevision } from '../sync/SyncProvider';
+
+/** The widest that the road is, in dp, so that it stays a road on a tablet. */
+const widest = 480;
 
 export function SimulatorScreen() {
   const { t } = useTranslation();
@@ -69,6 +73,9 @@ function Simulator({ release }: { release: InstalledRelease }) {
     }, [db, release, offer]),
   );
   const [scrolled, setScrolled] = useState(false);
+  const scroll = useAnimatedRef<Animated.ScrollView>();
+  const high = useSharedValue(0);
+  const touched = useSharedValue(false);
   const { facts, next } = page;
 
   // Without any situation on the device, the page of a part that is still to come shows (SWR-APP-378).
@@ -80,9 +87,13 @@ function Simulator({ release }: { release: InstalledRelease }) {
     explainLock({ what: 'situations', target: { pathname: '/simulator' } });
   }
 
+  function practise(scope: RoundScope) {
+    router.push({ pathname: '/simulator/practice', params: roundParams(scope) });
+  }
+
   function start() {
     if (locked) explain();
-    else router.push('/simulator/practice');
+    else practise({ kind: 'all' });
   }
 
   return (
@@ -95,40 +106,62 @@ function Simulator({ release }: { release: InstalledRelease }) {
           else router.replace('/');
         }}
       />
-      <ScrollView
-        contentContainerStyle={{
-          paddingHorizontal: pageMargin * fit,
-          paddingTop: 14 * fit,
-          paddingBottom: spacing.l * fit,
+      <Animated.ScrollView
+        ref={scroll}
+        contentContainerStyle={[
+          styles.page,
+          { maxWidth: widest * fit, paddingTop: 14 * fit, paddingBottom: spacing.xl * fit },
+        ]}
+        onLayout={(event) => {
+          high.set(event.nativeEvent.layout.height);
         }}
         onScroll={(event) => {
           setScrolled(event.nativeEvent.contentOffset.y > 0);
         }}
+        onScrollBeginDrag={() => {
+          touched.set(true);
+        }}
         scrollEventThrottle={32}
+        testID="simulator-page"
       >
-        <AppText accessibilityRole="header" style={styles.title}>
-          {t('simulator.page.title')}
-        </AppText>
-        <AppText style={[styles.subtitle, { marginTop: spacing.xs * fit }]}>
-          {t('simulator.page.subtitle')}
-        </AppText>
-        <NextSituationCard next={next} onPress={start} />
-        {open.length === all.length || locked ? null : (
-          <UnlockRow
-            title={t('simulator.unlockAll', { number: all.length })}
-            line={t('simulator.freeToTry', { count: open.length })}
-            look={partColours.sim}
-            onPress={explain}
-            testID="simulator-unlock"
-          />
-        )}
-        <PlaceRows
+        <View style={{ paddingHorizontal: pageMargin * fit }}>
+          <AppText accessibilityRole="header" style={styles.title}>
+            {t('simulator.page.title')}
+          </AppText>
+          <AppText style={[styles.subtitle, { marginTop: spacing.xs * fit }]}>
+            {t('simulator.page.subtitle')}
+          </AppText>
+          {open.length === all.length || locked ? null : (
+            <UnlockRow
+              title={t('simulator.unlockAll', { number: all.length })}
+              line={t('simulator.freeToTry', { count: open.length })}
+              look={partColours.sim}
+              onPress={explain}
+              testID="simulator-unlock"
+            />
+          )}
+        </View>
+        <WorldsRoad
+          // The road is laid anew when the page turns to the other direction.
+          key={direction}
           facts={facts}
-          onOpen={({ place }) => {
+          next={next}
+          page={scroll}
+          high={high}
+          touched={touched}
+          onStart={start}
+          onPlace={({ place }) => {
             router.push({ pathname: '/simulator/place', params: { id: place.id } });
           }}
+          onExercise={({ exercise, open: free }) => {
+            if (free) practise({ kind: 'exercise', exercise: exercise.id });
+            else explain();
+          }}
+          onFilm={({ exercise }) => {
+            router.push({ pathname: '/simulator/practice', params: filmParams(exercise.id) });
+          }}
         />
-      </ScrollView>
+      </Animated.ScrollView>
       <BookFooter
         label={t(locked ? 'lock.open' : 'home.start')}
         onPress={start}
@@ -142,6 +175,10 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colours.background,
+  },
+  page: {
+    width: '100%',
+    alignSelf: 'center',
   },
   title: {
     fontSize: partSizes.page,

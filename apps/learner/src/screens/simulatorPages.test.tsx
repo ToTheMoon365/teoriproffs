@@ -7,10 +7,12 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { recordSituationAnswer, situationAnswers } from '@teoriproffs/local-store';
 import { RightOfWay } from '@teoriproffs/simulator';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
-import { BackHandler } from 'react-native';
+import { BackHandler, ScrollView, StyleSheet, type ViewStyle } from 'react-native';
+import * as Reanimated from 'react-native-reanimated';
 
 import * as config from '../account/config';
 import * as releases from '../content/releases';
+import { keepSeen } from '../simulator/choices';
 import { openStore } from '../store/StoreProvider';
 import { expectAccessible } from '../test/accessibility';
 import { clearStoredChoices, deleteStore, lockAsTheApp, setDeviceLanguage } from '../test/device';
@@ -64,6 +66,49 @@ async function openRound(scope = '') {
 async function tap(testID: string) {
   await fireEvent.press(screen.getByTestId(testID));
 }
+
+/** How high each row of the road is on the page of these tests, in dp. */
+const high = 140;
+const ofRow =
+  /^(?:place-test-place-\d|exercise-test-exercise-\d-\d|next-situation-card|places-coming)$/u;
+/** The rows of the road by their names, from the first place to the clouds. */
+const rows = () =>
+  within(screen.getByTestId('simulator-road'))
+    .getAllByTestId(ofRow)
+    .map(({ props }) => String(props.testID));
+/** How much larger than on a phone everything is on the screen of these tests, which is 750 dp wide. */
+const fit = 1.2;
+/** How far under the top of its row the car stands before the card of the next situation, in dp. */
+const under = 28 * fit;
+/** Gives each row of the road its place, as a phone does by itself, which lays the road and puts the car on it. */
+async function layOutRoad() {
+  const layOut = async (testID: string, y: number) => {
+    let view = screen.getByTestId(testID);
+    // What the page measures is the row round a card or a world.
+    while (view.props.onLayout === undefined && view.parent !== null) view = view.parent;
+    await fireEvent(view, 'layout', {
+      nativeEvent: { layout: { x: 0, y, width: 393, height: high } },
+    });
+  };
+  await layOut('simulator-road', 90);
+  for (const [index, row] of rows().entries()) await layOut(row, index * high);
+  await wait(100);
+  // The stand-in of Reanimated shows where the car is when the road is drawn again.
+  await layOut('simulator-road', 90);
+  await wait(100);
+}
+/** Which rows of the page the road goes to in green. */
+const greenTo = () =>
+  screen
+    .getAllByTestId(/^road-to-.+-driven$/u, { includeHiddenElements: true })
+    .map(({ props }) => String(props.testID).replace(/^road-to-(?:test-)?(.+)-driven$/u, '$1'));
+/** How far down the road the middle of the car is, in dp. */
+function carAt(): number {
+  const car = screen.getByTestId('road-car', { includeHiddenElements: true });
+  const { transform, height } = StyleSheet.flatten(car.props.style as ViewStyle | undefined) ?? {};
+  const moves = transform as readonly Readonly<Record<string, number>>[];
+  return (moves.find((move) => 'translateY' in move)?.translateY ?? NaN) + Number(height) / 2;
+}
 function title(name: string) {
   expect(screen.getByRole('header', { name })).toBeOnTheScreen();
 }
@@ -112,7 +157,7 @@ describe('the page of the simulator (S34)', () => {
     title('Du väljer, bilarna kör');
     expect(card().getByText('Börja här')).toBeOnTheScreen();
     expect(card().getByText('Vem kör först?')).toBeOnTheScreen();
-    expect(screen.getByTestId('places-solved')).toHaveTextContent('0 av 20');
+    expect(card().getByText('Testövning 1.1')).toBeOnTheScreen();
     expect(
       screen.getByRole('button', { name: 'Testplats 1, du har klarat 0 av 7' }),
     ).toBeOnTheScreen();
@@ -130,7 +175,9 @@ describe('the page of the simulator (S34)', () => {
     answered(1);
     await open('/simulator');
     expect(card().getByText('Nästa situation')).toBeOnTheScreen();
-    expect(screen.getByTestId('places-solved')).toHaveTextContent('1 av 20');
+    expect(
+      screen.getByRole('button', { name: 'Testplats 1, du har klarat 1 av 7' }),
+    ).toBeOnTheScreen();
 
     answered(4, false);
     await tap('place-test-place-1');
@@ -166,6 +213,113 @@ describe('the page of the simulator (S34)', () => {
     await wait(600);
     expect(screen).toHavePathname('/simulator/practice');
     expect(place()).toHaveTextContent('1 av 5');
+  });
+});
+
+describe('the road of the simulator (S34)', () => {
+  const dots = (exercise: string, state: string) =>
+    screen.queryAllByTestId(`exercise-test-exercise-${exercise}-dots-${state}`).length;
+
+  it('TC-APP-359 goes from place to place through every exercise, with its state and its situations', async () => {
+    answered(1, true, 3);
+    answered(3, false, 3);
+    answered(8, true, 3);
+    await open('/simulator');
+    // The missed one is next, in the second exercise.
+    expect(rows().slice(0, 7)).toEqual([
+      'place-test-place-1',
+      'exercise-test-exercise-1-1',
+      'next-situation-card',
+      'exercise-test-exercise-1-3',
+      'exercise-test-exercise-1-4',
+      'place-test-place-2',
+      'exercise-test-exercise-2-1',
+    ]);
+    expect(rows().at(-1)).toBe('places-coming');
+    for (const name of [
+      'Testövning 1.1, på väg, du har klarat 1 av 3',
+      'Testövning 1.3, klarad, du har klarat 1 av 1',
+      'Testövning 1.4, ny, du har klarat 0 av 1',
+    ]) {
+      expect(screen.getByRole('button', { name })).toBeOnTheScreen();
+    }
+    expect(screen.getByTestId('exercise-test-exercise-1-1-line')).toHaveTextContent('1 av 3');
+    expect([dots('1-1', 'solved'), dots('1-1', 'missed'), dots('1-1', 'new')]).toEqual([1, 0, 2]);
+    expect([dots('1-2', 'solved'), dots('1-2', 'missed'), dots('1-2', 'new')]).toEqual([0, 1, 1]);
+
+    await tap('exercise-test-exercise-1-1');
+    await wait(600);
+    await layOutSheets();
+    expect(screen).toHavePathname('/simulator/practice');
+    expect(place()).toHaveTextContent('1 av 3');
+  });
+
+  it('TC-APP-360 has the car before the next exercise, and takes it there after a round', async () => {
+    await open('/simulator');
+    await layOutRoad();
+    const before = () => rows().indexOf('next-situation-card') * high;
+    expect(before()).toBe(high);
+    expect(carAt()).toBeCloseTo(before() + under, 0);
+    // The road and the car say nothing that the exercises do not say.
+    expect(screen.queryByTestId('road-car')).toBeNull();
+
+    answered(1);
+    answered(3);
+    await tap('place-test-place-1');
+    await wait(300);
+    await tap('back-button');
+    await wait(300);
+    await layOutRoad();
+    expect(before()).toBe(3 * high);
+    expect(carAt()).toBeCloseTo(before() + under, 0);
+  });
+
+  it('TC-APP-360 turns the road green where the learner has practised, also away from the car', async () => {
+    answered(1, true, 3);
+    await open('/simulator');
+    await layOutRoad();
+    expect(greenTo()).toEqual(['exercise-1-1']);
+
+    // The next one is still the second exercise, and the learner takes the fourth.
+    answered(6);
+    await tap('place-test-place-1');
+    await wait(300);
+    await tap('back-button');
+    await wait(300);
+    expect(rows().indexOf('next-situation-card')).toBe(2);
+    expect(greenTo()).toEqual(['exercise-1-1', 'exercise-1-4']);
+  });
+
+  it('TC-APP-360 opens at the car when the learner has come further, and stands still with reduced motion', async () => {
+    jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
+    // React Native's own stand-in, which also remembers the tests before.
+    const goTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockClear();
+    answered(1);
+    answered(3);
+    await open('/simulator');
+    await layOutRoad();
+    expect(goTo).toHaveBeenCalledTimes(1);
+    expect(carAt()).toBeCloseTo(3 * high + under, 0);
+    expect(goTo).toHaveBeenCalledWith({ y: 90 + carAt() - 128 * fit, animated: false });
+    expectAccessible();
+  });
+
+  it('TC-APP-361 shows how one does an exercise that has an introduction, also when it is seen', async () => {
+    keepSeen('driveInRing');
+    await open('/simulator');
+    expect(screen.queryByTestId('film-test-exercise-1-1')).toBeNull();
+    await press('Se hur man gör: Testövning 3.1');
+    await wait(600);
+    await layOutSheets();
+    expect(screen).toHavePathname('/simulator/practice');
+    expect(told().drive?.film).toMatchObject({ shows: 'driveInRing', step: 0, plays: true });
+
+    await press('Hoppa över');
+    await nextScene();
+    expect(told().drive?.film).toBeUndefined();
+    // Then it is the learner's turn, in the first drive of that exercise.
+    expect(screen.getByTestId('pedal')).toBeOnTheScreen();
+    expect(numberNow()).toBe(10);
   });
 });
 
@@ -331,6 +485,8 @@ describe('the end of a round (S44)', () => {
   });
 
   it('TC-APP-312 says what went well, and starts the next round', async () => {
+    // introduction.test.tsx has what comes before the first drive.
+    keepSeen('driveInRing');
     await openRound();
     for (let at = 1; at <= 5; at += 1) {
       await answer();

@@ -2,15 +2,18 @@
 // and the app draws the lines of the roads with it while the world is built
 // (SWR-APP-375), so that the scene comes exactly where its lines stood.
 import {
+  beginsAt,
   clamp,
   crossingOf,
   edgesOf,
+  introductionTo,
   isLongRoad,
   isRoundabout,
   laneAt,
   learnersRoad,
   longRoadOf,
   mix,
+  motorway,
   roadAt,
   roundaboutOf,
   startIn,
@@ -19,6 +22,7 @@ import {
   type AnyPlace,
   type LongRoad,
   type Point,
+  type RoadIntroduction,
   type Track,
 } from '@teoriproffs/simulator';
 
@@ -108,21 +112,33 @@ export function partOnRoad({ line }: Pick<LongRoad, 'line'>, s: number, d: numbe
   };
 }
 
-/** Where the car stands when a drive on a road begins: along its line and to the left of it, in metres. */
-function startOnRoad({ event }: RoadTask): readonly [s: number, d: number] {
-  const { lane, s } = startIn(event);
+/** Where the car stands in the lane in which a drive on a road begins: along its line and to the left of it, in metres. */
+function placeOnRoad({ event }: RoadTask, from?: number): readonly [s: number, d: number] {
+  const { lane, s: start } = startIn(event);
+  const s = from ?? start;
   return [s, laneAt(longRoadOf(event), lane, s)?.middle(s) ?? 0];
 }
 
 /** What it shows when a drive begins there. */
 export function partAtStart(where: RideTask): Part {
-  if (isOnRoad(where)) return partOnRoad(longRoadOf(where.event), ...startOnRoad(where));
+  if (isOnRoad(where)) return partOnRoad(longRoadOf(where.event), ...placeOnRoad(where));
   const { route, at, speed } = startOf(roundaboutOf({ turned: 0 }), learnersRoad);
   return partOfDrive(route.way, at, speed);
 }
 
-/** The film of an introduction begins with more of the road, also behind the car: how much farther it reaches, and how far back its middle is, in metres. */
-const wide = { reach: 1.45, back: 16 };
+/** The film of an introduction begins with more of the place: how much farther it reaches, and on a road how far back its middle is, in metres. */
+const wide: Readonly<Record<RoadIntroduction, { readonly reach: number; readonly back: number }>> =
+  {
+    joinMotorway: { reach: 1.45, back: 16 },
+    leaveMotorway: { reach: 1.6, back: -10 },
+    // The lorry is far ahead, and has to be in the picture with its name.
+    passSlower: { reach: 1.95, back: -32 },
+    // Who comes fast from behind is in the picture from the start.
+    changeLanes: { reach: 1.75, back: 46 },
+    letIn: { reach: 1.6, back: 4 },
+  };
+/** In a roundabout it reaches so much farther, and has its middle so far towards the learner's road, in metres. */
+const wideRing = { reach: 1.4, near: 10 };
 
 /**
  * What it shows in the film of an introduction on a road (SWR-APP-462).
@@ -130,17 +146,35 @@ const wide = { reach: 1.45, back: 16 };
  * @param share How much of the wide picture is left, from 1 when it begins to 0 when it shows what a drive does.
  */
 export function partOfFilm(
-  road: Pick<LongRoad, 'line'>,
+  shows: RoadIntroduction,
   [s, d]: readonly [s: number, d: number],
   share: number,
 ): Part {
-  const part = partOnRoad(road, s - wide.back * share, d);
-  return { ...part, reach: part.reach * mix(1, wide.reach, share) };
+  const { reach, back } = wide[shows];
+  const part = partOnRoad(motorway(), s - back * share, d);
+  return { ...part, reach: part.reach * mix(1, reach, share) };
+}
+
+/** The same in a roundabout, which one sees the whole of when the film begins. */
+export function partOfRingFilm(way: Track, at: number, speed: number, share: number): Part {
+  const { middle, reach } = partOfDrive(way, at, speed);
+  return {
+    middle: [mix(middle[0], 0, share), mix(middle[1], -wideRing.near, share)],
+    reach: reach * mix(1, wideRing.reach, share),
+  };
 }
 
 /** What it shows when the film of an introduction to a drive begins. */
-export const partInFilm = (where: RideTask): Part =>
-  isOnRoad(where) ? partOfFilm(longRoadOf(where.event), startOnRoad(where), 1) : partAtStart(where);
+export function partInFilm(where: RideTask): Part {
+  if (!isOnRoad(where)) {
+    const { route, at, speed } = startOf(roundaboutOf({ turned: 0 }), learnersRoad);
+    return partOfRingFilm(route.way, at, speed, 1);
+  }
+  const shows = introductionTo(where.event);
+  if (shows === undefined) return partAtStart(where);
+  const [s, d] = placeOnRoad(where, beginsAt(shows));
+  return partOfFilm(shows, [s, d], 1);
+}
 
 /** Where the camera stands from the middle of what it shows, for a picture of a shape (its width by its height) of which a sheet covers a share. */
 export function eyeAbove(

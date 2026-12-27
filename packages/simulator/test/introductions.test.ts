@@ -1,38 +1,75 @@
 // The introductions: what each step rests on, and the film in which somebody
-// drives it by the rules (SWR-APP-457, SWR-APP-458, SWR-APP-468).
+// drives it by the rules (SWR-APP-457, SWR-APP-458, SWR-APP-468, SWR-APP-472).
 import { describe, expect, it } from 'vitest';
 
 import {
+  asksIn,
+  beginsAt,
+  introductions,
   introductionTo,
   motorwayEvents,
+  provisionOfRemark,
   provisionsOfStep,
   provisionsOnRoad,
+  RingFilm,
   RoadFilm,
   stepsOf,
-  type Introduction,
+  type RoadIntroduction,
 } from '../src/index.ts';
 import { must } from './must.ts';
 
-const introductions: readonly Introduction[] = ['joinMotorway'];
+const onRoad = introductions.filter((one): one is RoadIntroduction => one !== 'driveInRing');
 /** So far apart are the places in a film that a test looks at, in seconds. */
 const each = 1 / 30;
 
+const filmOf = (introduction: (typeof introductions)[number]): RoadFilm | RingFilm =>
+  introduction === 'driveInRing' ? new RingFilm() : new RoadFilm(introduction);
+
 /** The places in a film, from its start to its end. */
-const timesOf = (film: RoadFilm): readonly number[] =>
-  Array.from({ length: Math.floor(film.seconds / each) }, (_, index) => index * each);
+const timesOf = ({ steps, seconds }: RoadFilm | RingFilm): readonly number[] => {
+  const { from } = must(steps[0]);
+  return Array.from(
+    { length: Math.floor((seconds - from) / each) },
+    (_, index) => from + index * each,
+  );
+};
 /** Where the learner's car is in it. */
-const youAt = (film: RoadFilm, seconds: number) => must(film.drive.shotAt(seconds).moments[0]);
+const youAt = (film: RoadFilm | RingFilm, seconds: number) =>
+  must(film.drive.shotAt(seconds).moments[0]);
+/** What it is about: a step of it, and how far the car is to the left of the right lane, and how fast it goes, in km/h. */
+function lookInto(film: RoadFilm | RingFilm) {
+  return {
+    step: (id: string) => must(film.steps.find((one) => one.id === id)),
+    asideAt: (seconds: number) => youAt(film, seconds).aside ?? 0,
+    speedAt: (seconds: number) => youAt(film, seconds).speed * 3.6,
+    /** How far the nose of somebody is ahead of the tail of the learner's car, in metres. */
+    aheadAt: (id: string, seconds: number) => {
+      const { movers } = film.drive;
+      const who = movers.findIndex((one) => one.id === id);
+      const { at } = must(film.drive.shotAt(seconds).moments[who]);
+      return (
+        at + must(movers[who]).size.front - (youAt(film, seconds).at - must(movers[0]).size.rear)
+      );
+    },
+  };
+}
 
 describe('which situations have one', () => {
-  it('TC-APP-346 has one for every drive on to the motorway, and for no other', () => {
-    const having = motorwayEvents.filter((event) => introductionTo(event) !== undefined);
-    expect(having).toEqual(['on', 'onInRow', 'onByLorry', 'onShort']);
-    expect(new Set(having.map(introductionTo))).toEqual(new Set(['joinMotorway']));
+  it('TC-APP-358 has one for every drive on a motorway, by what the teacher asks for', () => {
+    const shows = new Map(motorwayEvents.map((event) => [asksIn(event), introductionTo(event)]));
+    expect(Object.fromEntries(shows)).toEqual({
+      on: 'joinMotorway',
+      off: 'leaveMotorway',
+      pass: 'passSlower',
+      over: 'changeLanes',
+      along: 'letIn',
+    });
+    expect(new Set(shows.values())).toEqual(new Set(onRoad));
   });
 });
 
 describe.each(introductions)('the film of %s', (introduction) => {
-  const film = new RoadFilm(introduction);
+  const film = filmOf(introduction);
 
   it('TC-APP-352 is driven by the rules, so the teacher has nothing to say of it', () => {
     const { drive } = film;
@@ -44,12 +81,12 @@ describe.each(introductions)('the film of %s', (introduction) => {
   it('TC-APP-352 goes from step to step without a gap', () => {
     const { steps, seconds } = film;
     expect(steps.map(({ id }) => id)).toEqual(stepsOf(introduction));
-    let last = 0;
+    let last = must(steps[0]).from;
     for (const { from, to } of steps) {
       expect(from).toBe(last);
       // Long enough to see something happen, and never so long that nothing does.
       expect(to - from).toBeGreaterThan(1.5);
-      expect(to - from).toBeLessThan(9);
+      expect(to - from).toBeLessThan(10.5);
       last = to;
     }
     expect(last).toBe(seconds);
@@ -58,7 +95,10 @@ describe.each(introductions)('the film of %s', (introduction) => {
 
   it('TC-APP-352 rests each step on a provision that every release with such a drive has', () => {
     // The content check asks for each of them (checks.ts in the content schema).
-    const inRelease = provisionsOnRoad('on').map(({ name, section }) => `${name} ${section}`);
+    const event = motorwayEvents.find((one) => introductionTo(one) === introduction);
+    const named =
+      film instanceof RingFilm ? Object.values(provisionOfRemark) : provisionsOnRoad(must(event));
+    const inRelease = named.map(({ name, section }) => `${name} ${section}`);
     for (const step of stepsOf(introduction)) {
       const provisions = provisionsOfStep(introduction, step);
       expect(provisions.length).toBeGreaterThan(0);
@@ -66,6 +106,16 @@ describe.each(introductions)('the film of %s', (introduction) => {
         expect(inRelease).toContain(`${name} ${section}`);
       }
     }
+  });
+});
+
+describe.each(onRoad)('the road in the film of %s', (introduction) => {
+  const film = new RoadFilm(introduction);
+
+  it('TC-APP-352 begins where the app draws the lines of the road', () => {
+    expect(
+      Math.abs(youAt(film, must(film.steps[0]).from).at - beginsAt(introduction)),
+    ).toBeLessThan(1);
   });
 
   it('TC-APP-352 follows the way that the car takes', () => {
@@ -75,19 +125,35 @@ describe.each(introductions)('the film of %s', (introduction) => {
       expect(Math.hypot(there.x - here.x, there.y - here.y)).toBeLessThan(0.1);
     }
   });
+
+  it('TC-APP-358 shows something on the road, and leaves nobody in it but who comes in', () => {
+    expect(film.rooms.length).toBeGreaterThan(0);
+    const { movers, about } = film.drive;
+    for (const room of film.rooms) {
+      for (const seconds of timesOf(film)) {
+        if (seconds < room.from || seconds > room.until) continue;
+        const { from, to } = room.at(seconds);
+        expect(to).toBeGreaterThan(from);
+        film.drive.shotAt(seconds).moments.forEach(({ at, aside = 0 }, index) => {
+          const mover = must(movers[index]);
+          if (index === 0 || mover === about[0] || mover.lane.towards === true) return;
+          const inIt = at > from + 1 && at < to - 1 && Math.abs(aside - room.aside(at)) < 1.5;
+          expect(inIt).toBe(false);
+        });
+      }
+    }
+  });
 });
 
 describe('the film of the slip road', () => {
   const film = new RoadFilm('joinMotorway');
-  const step = (id: string) => must(film.steps.find((one) => one.id === id));
   /** How far to the left of the middle of the right lane the car is, which is 0 on the motorway and less on the slip road. */
-  const asideAt = (seconds: number) => youAt(film, seconds).aside ?? 0;
-  const speedAt = (seconds: number) => youAt(film, seconds).speed * 3.6;
+  const { step, asideAt, speedAt } = lookInto(film);
 
   it('TC-APP-352 has the gap beside the car from the first step, and the car in it at the end', () => {
     const { rear, front } = must(film.drive.movers[0]).size;
     for (const seconds of timesOf(film)) {
-      const { from, to } = film.gapAt(seconds);
+      const { from, to } = must(film.rooms[0]).at(seconds);
       const { at } = youAt(film, seconds);
       expect(at - rear - from).toBeGreaterThan(20);
       expect(to - at - front).toBeGreaterThan(20);
@@ -113,5 +179,69 @@ describe('the film of the slip road', () => {
     }
     // So early that there is time to look in the mirrors and over the shoulder.
     expect(step('gap').from - step('signal').from).toBeGreaterThan(5);
+  });
+});
+
+describe('what the other films show', () => {
+  it('TC-APP-358 leaves the motorway with its speed left, and brakes in the lane of the exit', () => {
+    const { step, asideAt, speedAt } = lookInto(new RoadFilm('leaveMotorway'));
+    expect(asideAt(step('over').from)).toBeCloseTo(0, 1);
+    expect(speedAt(step('over').from + 2)).toBeGreaterThan(105);
+    expect(asideAt(step('over').to)).toBeLessThan(-3);
+    expect(speedAt(step('brake').from)).toBeGreaterThan(95);
+    expect(speedAt(step('brake').to)).toBeLessThan(62);
+  });
+
+  it('TC-APP-358 drives past the lorry in its step, and comes back when all of it is behind', () => {
+    const film = new RoadFilm('passSlower');
+    const { step, asideAt, aheadAt } = lookInto(film);
+    const { id } = must(film.drive.about[0]);
+    expect(aheadAt(id, step('look').from)).toBeGreaterThan(90);
+    expect(asideAt(step('shoulder').to)).toBeLessThan(0.3);
+    expect(asideAt(step('mirror').from)).toBeGreaterThan(3.4);
+    // Its nose is behind the tail of the car, with a distance, before the car comes back.
+    expect(aheadAt(id, step('back').from)).toBeLessThan(-14);
+    expect(asideAt(step('back').to)).toBeCloseTo(0, 1);
+  });
+
+  it('TC-APP-358 lets the fast one go by before the car changes lanes', () => {
+    const film = new RoadFilm('changeLanes');
+    const { step, asideAt, aheadAt } = lookInto(film);
+    const { id } = must(film.drive.about[0]);
+    expect(aheadAt(id, step('look').from)).toBeLessThan(-20);
+    expect(aheadAt(id, step('wait').to)).toBeGreaterThan(8);
+    expect(asideAt(step('shoulder').to)).toBeLessThan(0.3);
+    expect(asideAt(step('over').to)).toBeGreaterThan(3.4);
+  });
+
+  it('TC-APP-358 makes room for who comes on the slip road, and gets its distance back', () => {
+    const film = new RoadFilm('letIn');
+    const { step, speedAt, aheadAt } = lookInto(film);
+    const who = must(film.drive.about[0]);
+    const whoIsAt = (seconds: number) =>
+      must(film.drive.shotAt(seconds).moments[film.drive.movers.indexOf(who)]).aside ?? 0;
+    expect(speedAt(step('look').from)).toBeGreaterThan(speedAt(step('room').to) + 8);
+    expect(whoIsAt(step('comes').from)).toBeLessThan(-3.4);
+    expect(whoIsAt(step('distance').from)).toBeCloseTo(0, 0);
+    expect(aheadAt(who.id, step('distance').to)).toBeGreaterThan(
+      aheadAt(who.id, step('distance').from),
+    );
+  });
+
+  it('TC-APP-358 waits at the roundabout, and shows to the right after the exit before its own', () => {
+    const film = new RingFilm();
+    const { step, speedAt } = lookInto(film);
+    const least = Math.min(...timesOf(film).map(speedAt));
+    expect(least).toBeLessThan(1);
+    const stands = must(timesOf(film).find((seconds) => speedAt(seconds) < 1));
+    expect(stands).toBeGreaterThan(step('wait').from);
+    expect(stands).toBeLessThan(step('wait').to);
+    for (const seconds of timesOf(film)) {
+      const { signal } = youAt(film, seconds);
+      if (seconds < step('signal').from - each) expect(signal).toBe('straight');
+      if (seconds > step('signal').from + each && seconds < step('out').from) {
+        expect(signal).toBe('right');
+      }
+    }
   });
 });

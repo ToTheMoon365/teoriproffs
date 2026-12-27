@@ -1,6 +1,6 @@
 // What the teacher beside the learner sees in a drive on a road, and the
 // provision behind it. The app has the words.
-import { trafikforordningen, type CitedProvision } from '../provisions.ts';
+import { trafikforordningen, vagmarkesforordningen, type CitedProvision } from '../provisions.ts';
 import type { Grade } from '../teacher.ts';
 
 import { isOnCountryRoad, type CountryEvent, type RoadEvent } from './events.ts';
@@ -90,11 +90,7 @@ export type RoadJudged = RoadRemark & {
 };
 
 /** The sign with the highest speed, C31. */
-const signs: CitedProvision = {
-  name: 'Vägmärkesförordningen',
-  number: '2007:90',
-  section: '2 kap. 8 §',
-};
+const signs = vagmarkesforordningen('2 kap. 8 §');
 
 const onMotorway: readonly CitedProvision[] = [
   ...[

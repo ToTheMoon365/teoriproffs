@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { signPictures } from '../signPictures';
 import type { View } from '../view';
 import type { Actor } from './actors';
+import { mirrorOn } from './mirror-place';
 
 /** The words over the scene, in the learner's language. */
 export interface LabelWords {
@@ -26,12 +27,16 @@ export interface LabelWords {
 /** A label that belongs to someone, or to a point on the road. */
 export interface Label {
   readonly of: string | readonly [x: number, y: number];
-  readonly look: 'plate' | 'number' | 'free' | 'mark' | 'say' | 'waits' | 'waitsBeyond';
+  readonly look: 'plate' | 'number' | 'free' | 'mark' | 'say' | 'mirror' | 'waits' | 'waitsBeyond';
   readonly sign?: PrioritySign | undefined;
   readonly number?: number | undefined;
   readonly text?: string | undefined;
   /** How much of its width lies to the left of its point, which is half of it otherwise. */
   readonly before?: number;
+  /** A place in the learner's car or beside it, when it belongs there: ahead of its middle, to the left and up, in metres. */
+  readonly beside?: readonly [ahead: number, left: number, high: number];
+  /** How much one sees of it, from 0 to 1. */
+  readonly strength?: number;
   /** True when a tap on it is a tap on its road user, who then also has a name at the edge of the picture. */
   readonly tapped?: boolean;
 }
@@ -68,14 +73,15 @@ export const labelStyle = `
 .plate :is(i, b, u) { width: 32px; height: 32px; border-radius: 16px; font-size: 17px; line-height: 32px; text-align: center; }
 .plate b { font-size: 15px; line-height: 31px; }
 .plate b.long { width: auto; min-width: 32px; padding: 0 4px; }
-.say, .waits, .waitsBeyond { height: 28px; padding: 0 11px 1px; border-radius: 14px; font-size: 14px; }
+.say, .mirror, .waits, .waitsBeyond { height: 28px; padding: 0 11px 1px; border-radius: 14px; font-size: 14px; }
 .say { margin-top: -9px; }
+.mirror { margin-top: 12px; }
 .waits, .waitsBeyond { margin-top: 12px; background: #ffd777; }
 .waitsBeyond { margin-top: -12px; }
 .signed { height: 36px; padding: 0 12px 0 5px; gap: 7px; border-radius: 13px; }
 .signed img { width: 27px; height: 27px; }
-.plate::after, .say::after, .waits::after, .waitsBeyond::after { content: ''; position: absolute; left: var(--point, 50%); bottom: -4px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 2px; background: inherit; transform: rotate(45deg); }
-.waits::after { top: -4px; bottom: auto; }
+.plate::after, .say::after, .mirror::after, .waits::after, .waitsBeyond::after { content: ''; position: absolute; left: var(--point, 50%); bottom: -4px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 2px; background: inherit; transform: rotate(45deg); }
+.mirror::after, .waits::after { top: -4px; bottom: auto; }
 .edge { height: 34px; padding: 0 12px 1px 10px; gap: 7px; border-radius: 17px; font-size: 14px; }
 .edge.right { padding: 0 10px 1px 12px; }
 .edge i { width: 22px; height: 22px; margin: 0 -1px; border-radius: 11px; font-size: 13px; line-height: 22px; }
@@ -131,19 +137,19 @@ const tops: Readonly<Record<string, number>> = { truck: 3.4, bus: 3.3 };
 /** Where the hub of the steering wheel is in the learner's car: ahead, to the left, and up. */
 const hub = [0.5, 0.36, 0.82] as const;
 
-/** The point in the world that a label belongs to: over someone, or on the wheel of who sits in the car. */
+/** The point in the world that a label belongs to: over someone, on the wheel of who sits in the car, or beside them. */
 export function anchorOf(
   { mover, pose }: Actor,
-  look: Label['look'],
+  { look, beside }: Pick<Label, 'look' | 'beside'>,
   view: View,
   point: THREE.Vector3,
 ): THREE.Vector3 {
   const inside = mover.id === learner && view === 'seat';
   // Over the driver, who sits far ahead in a bus and in a truck.
   const over = look === 'say' ? 0 : Math.max(0, mover.size.front - 2.6) * 0.8;
-  const [ahead, left, high] = inside
-    ? hub
-    : ([over, 0, tops[mover.kind] ?? (view === 'above' ? 2.1 : 1.6)] as const);
+  const [ahead, left, high] =
+    beside ??
+    (inside ? hub : ([over, 0, tops[mover.kind] ?? (view === 'above' ? 2.1 : 1.6)] as const));
   const [cos, sin] = [Math.cos(pose.angle), Math.sin(pose.angle)];
   return point.set(pose.x + ahead * cos - left * sin, pose.y + ahead * sin + left * cos, high);
 }
@@ -216,12 +222,18 @@ export class Labels {
         return;
       }
       const { point } = this;
-      if (typeof label.of === 'string') anchorOf(actor!, label.look, view, point);
+      if (typeof label.of === 'string') anchorOf(actor!, label, view, point);
       else point.set(...label.of, 0);
       point.applyMatrix4(camera.matrixWorldInverse);
-      const ahead = point.z < 0;
+      const hangs = label.look === 'mirror';
+      const ahead = point.z < 0 || hangs;
       const side = point.x < 0 ? 'left' : 'right';
       point.applyMatrix4(camera.projectionMatrix);
+      if (hangs) {
+        // The mirror that hangs over the road is a part of the screen, and not of the scene.
+        const { middle, low } = mirrorOn(where.size, bar);
+        point.set((2 * middle) / wide - 1, 1 - (2 * low) / high, 0);
+      }
       const out = !ahead || Math.abs(point.x) > 1;
       const id = typeof label.of === 'string' ? label.of : undefined;
       const named = out && label.tapped === true && id !== undefined && id !== learner;
@@ -231,6 +243,7 @@ export class Labels {
         return;
       }
       element.style.display = '';
+      element.style.opacity = String(label.strength ?? 1);
       const looks = named
         ? `label edge ${side}${label.sign === undefined ? '' : ' high'}`
         : `label ${label.look}${
@@ -248,7 +261,8 @@ export class Labels {
       let [x, y] = [((point.x + 1) / 2) * wide, ((1 - point.y) / 2) * high];
       const { half } = drawn;
       const before = label.before ?? 0.5;
-      let shift = `${String(-100 * before)}%, ${label.look === 'waits' ? '0' : '-100%'}`;
+      const under = hangs || label.look === 'waits';
+      let shift = `${String(-100 * before)}%, ${under ? '0' : '-100%'}`;
       if (named) {
         x = side === 'left' ? 8 : wide - 8;
         // Under the buttons of the views, and under each other.

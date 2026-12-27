@@ -3,36 +3,145 @@
 // a whole drive with its traffic and its teacher, so a test can see that the
 // teacher has nothing to say of it (SWR-APP-468).
 import { mix } from '../geometry.ts';
-import { stepsOf, type Introduction, type IntroductionStep } from '../introductions.ts';
+import { stepsOf, type IntroductionStep, type RoadIntroduction } from '../introductions.ts';
 import type { Track } from '../way.ts';
 
 import { RoadDrive } from './drive.ts';
 import { noseOf, tailOf, type RoadDriver } from './driver.ts';
-import type { MotorwayEvent } from './events.ts';
+import { startIn, type MotorwayEvent } from './events.ts';
+import { exit, exitLimit } from './motorway.ts';
+import { laneAt, type Along, type LaneId } from './road.ts';
 
-/** What is driven in an introduction: which traffic comes, and from where on the car comes over. */
-interface Script {
-  readonly event: MotorwayEvent;
-  readonly seed: number;
-  /** The car shows its arrow before this place and comes over from here on, so that there is time to look, in metres along the road. */
-  readonly comesFrom: number;
-  /** For how long it goes on in the new lane, in seconds. */
-  readonly after: number;
+/** When what a step is about happens in a drive, in its seconds. */
+interface Happens {
+  /** When each arrow came on, when each change of lanes began, and when it was over, in their order. */
+  readonly arrows: readonly number[];
+  readonly comes: readonly number[];
+  readonly over: readonly number[];
+  /** The same for whom the drive is about, who comes over once at most. */
+  readonly theirs: { readonly comes: number; readonly over: number };
+  /** When the car and whom the drive is about come beside each other, and when they no longer are. */
+  readonly beside: number;
+  readonly past: number;
+  /** When the car comes to a place along the road, in metres. */
+  readonly at: (s: number) => number;
 }
 
-const scripts: Readonly<Record<Introduction, Script>> = {
-  // The cars come in a row, and the car is beside the gap in it from the start.
-  joinMotorway: { event: 'onInRow', seed: 30, comesFrom: 696, after: 2.6 },
-};
+/** A piece of a lane that a film shows: the gap that somebody comes into, the lane of the exit, or the distance to who is ahead. */
+export interface FilmRoom {
+  /** From when until when it is there, in seconds of the drive. */
+  readonly from: number;
+  readonly until: number;
+  /** Where along the road it is at a time, in metres. */
+  readonly at: (seconds: number) => { readonly from: number; readonly to: number };
+  /** How far to the left of the right lane its middle is, by the metres along the road. */
+  readonly aside: Along;
+}
 
-/** The part of the time before the arrow in which one only looks, and of the time with the arrow before one looks over the shoulder. */
-const parts = { looks: 0.45, shows: 0.46 };
+/** What is driven in an introduction. */
+interface Script {
+  /** Which traffic comes. */
+  readonly event: MotorwayEvent;
+  readonly seed: number;
+  /** Where the car is when the film begins, in metres along the road, when that is not where the drive does. */
+  readonly begins?: number;
+  /** The car shows its arrow before this place and comes over from here on, so that there is time to look, in metres along the road. */
+  readonly comesFrom?: number;
+  /** For how long everyone drives on after the end of the drive, in seconds. */
+  readonly goesOn?: number;
+  /** When each step after the first one begins, and when the last one ends, in seconds of the drive. */
+  readonly times: (when: Happens) => readonly number[];
+  readonly rooms: (drive: RoadDrive, when: Happens) => readonly FilmRoom[];
+}
+
 /** The last step begins so long before the car comes over, in seconds, so that one sees all of it. */
 const sees = 1;
+
+const scripts: Readonly<Record<RoadIntroduction, Script>> = {
+  // The cars come in a row, and the car is beside the gap in it from the start.
+  joinMotorway: {
+    event: 'onInRow',
+    seed: 30,
+    comesFrom: 696,
+    times: ({ arrows, comes, over }) => {
+      const [arrow, moves] = [arrows[0]!, comes[0]! - sees];
+      return [arrow * 0.45, arrow, mix(arrow, moves, 0.46), moves, over[0]! + 2.6];
+    },
+    rooms: (drive, { over }) => [roomFor(drive, 0, 'right', [0, over[0]! - 1])],
+  },
+  leaveMotorway: {
+    event: 'off',
+    seed: 1,
+    begins: 1468,
+    times: ({ arrows, comes, over, at }) => {
+      const [arrow, moves] = [arrows[0]!, comes[0]! - sees];
+      return [arrow, mix(arrow, moves, 0.4), moves, over[0]! + 0.3, at(exitLimit.from) + 1.4];
+    },
+    rooms: (drive, { over }) => [
+      {
+        from: 0,
+        until: over[0]!,
+        at: () => ({ from: exit.opens, to: exit.leaves + 34 }),
+        aside: laneAt(drive.road, 'off', exit.from)!.middle,
+      },
+    ],
+  },
+  passSlower: {
+    event: 'pass',
+    seed: 3,
+    comesFrom: 820,
+    times: ({ arrows, comes, over, beside }) => [
+      arrows[0]!,
+      comes[0]! - 0.6,
+      beside,
+      arrows[1]!,
+      over[1]! + 1.2,
+    ],
+    rooms: (drive, { past, over }) => [roomFor(drive, 0, 'right', [past, over[1]! - 1])],
+  },
+  changeLanes: {
+    event: 'fastBehind',
+    seed: 1,
+    comesFrom: 1190,
+    times: ({ arrows, comes, over }) => [
+      arrows[0]! * 0.4,
+      arrows[0]!,
+      comes[0]! - 0.6,
+      over[0]! + 1.6,
+    ],
+    rooms: (drive, { past, over }) => [roomFor(drive, 0, 'left', [past, over[0]! - 1])],
+  },
+  letIn: {
+    event: 'letIn',
+    seed: 1,
+    begins: 388,
+    goesOn: 8,
+    times: ({ theirs }) => [
+      theirs.comes - 3.6,
+      theirs.comes - 0.6,
+      theirs.over + 0.2,
+      theirs.over + 6.2,
+    ],
+    rooms: (drive, { theirs }) => {
+      const who = drive.movers.indexOf(drive.about[0]!);
+      const ahead = (seconds: number): { from: number; to: number } => ({
+        from: ends(drive, 0, seconds).nose,
+        to: ends(drive, who, seconds).tail,
+      });
+      return [
+        roomFor(drive, who, 'right', [theirs.comes - 3.6, theirs.over - 1]),
+        { from: theirs.over, until: Infinity, at: ahead, aside: () => 0 },
+      ];
+    },
+  },
+};
+
 /** Nobody drives longer in a film than this, in seconds. */
 const longest = 60;
 /** How far apart the places are at which the way of the car is written down, in seconds. */
 const each = 0.1;
+/** Where nobody is ahead of who comes in, or behind, the gap goes on for so many metres. */
+const open = { ahead: 60, behind: 30 };
 
 /** A step of a film, from when until when in its drive, in seconds. */
 export interface FilmStep {
@@ -41,71 +150,122 @@ export interface FilmStep {
   readonly to: number;
 }
 
+/** The steps of a film, by the times at which each of them begins and the last one ends. */
+export const stepsAt = (
+  steps: readonly IntroductionStep[],
+  times: readonly number[],
+): readonly FilmStep[] =>
+  steps.map((id, index) => ({ id, from: times[index]!, to: times[index + 1]! }));
+
+/** Where the car is when a film begins, in metres along the road, so that the app can draw the lines of the road there first. */
+export function beginsAt(introduction: RoadIntroduction): number {
+  const { event, begins } = scripts[introduction];
+  return begins ?? startIn(event).s;
+}
+
 export class RoadFilm {
   /** The whole drive, from its start to its end. */
   readonly drive: RoadDrive;
   readonly steps: readonly FilmStep[];
+  /** What it shows on the road, in the order in which it comes. */
+  readonly rooms: readonly FilmRoom[];
   /** The way that the car takes, by the metres along the road. */
   readonly course: Track;
-  /** Between whom the car comes in. */
-  private readonly between: { readonly ahead: number; readonly behind: number };
 
-  constructor(introduction: Introduction) {
-    const { event, seed, comesFrom, after } = scripts[introduction];
-    const drive = new RoadDrive(event, { seed, help: 0, comesFrom });
-    drive.letDrive({});
-    const [you] = drive.movers;
-    /** When the arrow came on, and when the car began to come over and had done it. */
-    const at = { shows: 0, comes: 0, over: 0 };
-    while (drive.ended === undefined && drive.seconds < longest) {
-      drive.step(1 / 60);
-      const { seconds } = drive;
-      if (at.shows === 0 && you!.signal !== 'straight') at.shows = seconds;
-      if (at.comes === 0 && you!.change !== undefined) at.comes = seconds;
-      if (at.comes > 0 && at.over === 0 && you!.change === undefined) at.over = seconds;
-    }
-    this.drive = drive;
-    this.between = betweenWhom(drive.movers);
-    const starts: Readonly<Record<IntroductionStep, number>> = {
-      look: 0,
-      speed: at.shows * parts.looks,
-      signal: at.shows,
-      shoulder: mix(at.shows, at.comes - sees, parts.shows),
-      gap: at.comes - sees,
-    };
-    const end = Math.min(at.over + after, drive.seconds);
-    this.steps = stepsOf(introduction).map((id, index, all) => {
-      const next = all[index + 1];
-      return { id, from: starts[id], to: next === undefined ? end : starts[next] };
+  constructor(introduction: RoadIntroduction) {
+    const { event, seed, comesFrom, goesOn = 0, times, rooms } = scripts[introduction];
+    const drive = new RoadDrive(event, {
+      seed,
+      help: 0,
+      ...(comesFrom !== undefined && { comesFrom }),
     });
+    const when = drivenBy(drive, goesOn);
+    this.drive = drive;
+    this.steps = stepsAt(
+      stepsOf(introduction),
+      [when.at(beginsAt(introduction)), ...times(when)].map((time) =>
+        Math.min(time, drive.seconds),
+      ),
+    );
+    this.rooms = rooms(drive, when);
     this.course = courseOf(drive);
   }
 
-  /** How long the film is, in seconds of its drive. */
+  /** When its last step ends, in seconds of its drive. */
   get seconds(): number {
     return this.steps.at(-1)!.to;
   }
-
-  /** The gap that the car comes into, from the nose of who is behind it to the tail of who is ahead, so many seconds into the drive. */
-  gapAt(seconds: number): { readonly from: number; readonly to: number } {
-    const { drive, between } = this;
-    const { moments } = drive.shotAt(seconds);
-    const { ahead, behind } = between;
-    return {
-      from: moments[behind]!.at + drive.movers[behind]!.size.front,
-      to: moments[ahead]!.at - drive.movers[ahead]!.size.rear,
-    };
-  }
 }
 
-/** Who drives ahead of the learner's car in its lane at the end, and who behind, by their places among all. */
-function betweenWhom(movers: readonly RoadDriver[]): { ahead: number; behind: number } {
-  const [you, ...others] = movers;
-  const inLane = others.filter(({ lane }) => lane === you!.lane);
-  const ahead = inLane.filter((one) => tailOf(one) > noseOf(you!)).sort((a, b) => a.s - b.s)[0];
-  const behind = inLane.filter((one) => noseOf(one) < tailOf(you!)).sort((a, b) => b.s - a.s)[0];
-  if (ahead === undefined || behind === undefined) throw new Error('The film needs a gap.');
-  return { ahead: movers.indexOf(ahead), behind: movers.indexOf(behind) };
+/** Drives to the end by the rules and so many seconds more, and gives when everything happened. */
+function drivenBy(drive: RoadDrive, goesOn: number): Happens {
+  const [you] = drive.movers;
+  const [who] = drive.about;
+  const [arrows, comes, over]: [number[], number[], number[]] = [[], [], []];
+  const theirs = { comes: 0, over: 0 };
+  const places: number[] = [];
+  let [beside, past] = [0, 0];
+  let ends = longest;
+  drive.letDrive({});
+  while (drive.seconds < ends) {
+    const { signal, change } = you!;
+    const changes = who?.change;
+    if (drive.ended === undefined) drive.step(1 / 60);
+    else drive.goOn(1 / 60);
+    const { seconds } = drive;
+    if (drive.ended !== undefined && ends === longest) ends = seconds + goesOn - 1e-6;
+    places.push(you!.s);
+    if (you!.signal !== signal && you!.signal !== 'straight') arrows.push(seconds);
+    if (you!.change !== undefined && change === undefined) comes.push(seconds);
+    if (you!.change === undefined && change !== undefined) over.push(seconds);
+    if (who === undefined) continue;
+    if (who.change !== undefined && changes === undefined) theirs.comes = seconds;
+    if (who.change === undefined && changes !== undefined) theirs.over = seconds;
+    if (tailOf(who) >= noseOf(you!) || noseOf(who) <= tailOf(you!)) continue;
+    if (beside === 0) beside = seconds;
+    past = seconds;
+  }
+  const at = (s: number): number => {
+    const step = places.findIndex((place) => place >= s);
+    return step < 0 ? drive.seconds : step / 60;
+  };
+  return { arrows, comes, over, theirs, beside, past, at };
+}
+
+/** Where the nose and the tail of somebody are at a time, in metres along the road. */
+function ends(drive: RoadDrive, who: number, seconds: number): { nose: number; tail: number } {
+  const { front, rear } = drive.movers[who]!.size;
+  const { at } = drive.shotAt(seconds).moments[who]!;
+  return { nose: at + front, tail: at - rear };
+}
+
+/** The gap in a lane that somebody comes into: between those who are around it there when the drive is over. */
+function roomFor(
+  drive: RoadDrive,
+  who: number,
+  lane: LaneId,
+  [from, until]: readonly [from: number, until: number],
+): FilmRoom {
+  const { movers, road } = drive;
+  const own = movers[who]!;
+  const others = movers.filter((one) => one !== own && one.lane.id === lane);
+  const nearest = (ones: readonly RoadDriver[]): number | undefined => {
+    const [one] = [...ones].sort((a, b) => Math.abs(a.s - own.s) - Math.abs(b.s - own.s));
+    return one && movers.indexOf(one);
+  };
+  const ahead = nearest(others.filter((one) => tailOf(one) > noseOf(own)));
+  const behind = nearest(others.filter((one) => noseOf(one) < tailOf(own)));
+  return {
+    from,
+    until,
+    at: (seconds) => {
+      const { nose, tail } = ends(drive, who, seconds);
+      const least = behind === undefined ? -Infinity : ends(drive, behind, seconds).nose;
+      const most = ahead === undefined ? Infinity : ends(drive, ahead, seconds).tail;
+      return { from: Math.max(least, tail - open.behind), to: Math.min(most, nose + open.ahead) };
+    },
+    aside: (s) => laneAt(road, lane, s)?.middle(s) ?? 0,
+  };
 }
 
 /** The way that the learner's car took in a drive that is over. After its end it goes on as it was. */

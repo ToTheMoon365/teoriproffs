@@ -2,7 +2,7 @@
 
 This folder holds the simulator: its page by place in traffic (S34), a place with its exercises (S53), a round of situations (S36), and the end of the round (S44). In a situation the learner says who drives first and then sees it happen, or drives with a teacher beside. Before a new kind of drive an introduction shows how one does it. This page says how it is put together, how to look at its 3D world on a computer, how to measure it, how to take the pictures of the situations, and what may not change without a word from the PO.
 
-The approved pictures are [s34-places.jpg, s36-order.jpg, s36-drive.jpg, s36-introduction.jpg and s36-calm.jpg](../../../../docs/06-ux/mockups/13-simulator/README.md), and [ADR-013](../../../../docs/decisions/adr/ADR-013-scene-engine-of-the-simulator.md) says why it is built this way.
+The approved pictures are [s34-places.jpg, s34-road.jpg, s36-order.jpg, s36-drive.jpg, s36-introduction.jpg and s36-calm.jpg](../../../../docs/06-ux/mockups/13-simulator/README.md), and [ADR-013](../../../../docs/decisions/adr/ADR-013-scene-engine-of-the-simulator.md) says why it is built this way.
 
 ## The pages and a round
 
@@ -14,10 +14,12 @@ The content decides what there is: the package names the places with their exerc
 | The same situation with other vehicles, and the houses on other sides | `variantsOf` in [packages/simulator](../../../../packages/simulator/README.md) |
 | The answers on the device, which never change | [packages/local-store/src/situations.ts](../../../../packages/local-store/src/situations.ts) |
 | What the pages show, from the content and the answers | `situationFacts.ts` |
-| S34: the card with the situation that comes, and the places | `NextSituationCard.tsx`, `PlaceRows.tsx`, `src/screens/SimulatorScreen.tsx` |
+| S34: the road through the places and the exercises, the card with the situation that comes, and the learner's car | `WorldsRoad.tsx` with its rows `PlaceSign.tsx`, `WorldStop.tsx`, `NextSituationCard.tsx` and `RoadEnd.tsx`, `RoadStretch.tsx` and `RoadCar.tsx`, `roadOfWorlds.ts` with the way that they follow, `src/screens/SimulatorScreen.tsx` |
 | S53: a place with its exercises | `ExerciseTiles.tsx`, `src/screens/PlaceScreen.tsx` |
 | S36: a round, and one situation of it | `roundScope.ts`, `useSituationRound.ts`, `src/screens/SituationRoundScreen.tsx`, `SituationPlayer.tsx` |
 | S44: the end of a round | `roundEnd.ts`, `EndOfRound.tsx` |
+
+The road on S34 has no fixed heights, because texts grow. Each row says where it stands (`onLayout`), and then the road is laid behind the rows, with its ends under the worlds and the cards. The car follows a list of points on the thread that draws, and the page goes along with it (`useCar`).
 
 The light and the weather belong to the learner and not to the situation (D-218). `choices.ts` keeps them on the phone, as it keeps the view and which introductions the learner has seen.
 
@@ -87,9 +89,11 @@ The situations of the test package, which `pnpm world` draws: 1 day, 2 a cyclist
 
 ## The pictures of the situations
 
-S34, S53 and S44 show a place as a picture from above. The app has one for each situation of car B, in `apps/learner/assets/situations`, taken in the real `World.tsx` in daylight and dry weather with everyone at the line. In a drive through a roundabout the learner's car has come to the line, and the others drive. Every picture of a road would show the same road, so there each is taken in the second that says what its drive is about, such as between the two lanes (`tools/pictures/moments.ts`). `situationPictures.ts` lists them, and `pictureFrame.json` says which part of the screen a picture shows. A situation without a picture, as those of the test package, shows the lines of its roads, as they are drawn before a scene.
+S34, S53 and S44 show a situation as a small world: a round piece of its place on a bowl of stone (D-224). The app has one for each situation of car B, in `apps/learner/assets/situations`. The development build of the app takes them in the real 3D world (`world/island.ts`), in daylight and dry weather with everyone at the line: it cuts the piece out, gives it a small garden of its own (`world/island-garden.ts`), makes the vehicles and the sign of the learner's road larger, draws the learner's way in blue, and gives back a picture that one sees through round the world. No release has this code. In a drive through a roundabout the learner's car has come to the line, and the others drive. Every picture of a road would show the same road, so there each is taken in the second that says what its drive is about, such as between the two lanes (`tools/pictures/moments.ts`). `situationPictures.ts` lists them. A situation without a picture, as those of the test package, shows the lines of its roads on a round ground.
 
-After a situation has changed or come, run `node tools/content/dev-release.ts` and then `pnpm world:pictures`, while the app's development server runs. It takes only the pictures that are missing or that show an older scene, and a test fails until it has. **After a change of the 3D world, run `pnpm world:pictures --all`**, because no test can see that a tree looks different. Look at the pictures before you commit them.
+The same code takes the learner's car from every side for the road of S34 (`car-round.webp`, whose rows `carSheet.json` counts), and the cloud at its end.
+
+After a situation has changed or come, run `node tools/content/dev-release.ts` and then `pnpm world:pictures`, while the app's development server runs. It takes only the pictures that are missing or that show an older scene, and a test fails until it has. **After a change of the 3D world, run `pnpm world:pictures --all`**, which also takes the car and the cloud again, because no test can see that a tree looks different. Look at the pictures before you commit them.
 
 ## How it stays fast
 

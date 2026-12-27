@@ -202,7 +202,9 @@ export class Drive {
   /** Where everyone was so many seconds into the drive. */
   shotAt(seconds: number): Shot {
     const { frames } = this;
-    const place = Math.min(Math.max(seconds, 0) * perSecond, frames.length - 1);
+    // The last one is written at the end, which can be in the middle between two others.
+    const last = seconds >= this.seconds;
+    const place = last ? frames.length - 1 : Math.max(seconds, 0) * perSecond;
     const index = Math.min(Math.floor(place), Math.max(frames.length - 2, 0));
     const from = frames[index]!;
     const to = frames[index + 1] ?? from;

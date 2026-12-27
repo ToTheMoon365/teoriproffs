@@ -42,10 +42,16 @@ const calm = { from: 8, to: 34, pace: 0.76 };
 const eyes = { ahead: -0.12, left: 0.36, high: 1.2 };
 /** So near the seat the camera is in the car, and from so far away it sees the car from outside, in metres. */
 const [seated, clear] = [0.45, 3.1];
+/** So far over the eyes of the driver the camera comes to the roof of the car, in metres. */
+const roof = 0.06;
 /** The most that the camera behind the car comes after it, in metres, however fast that goes. */
 const elastic = 2.4;
-/** How calm a film is, where the learner only looks on: how much of its pace a flight keeps, and how fast the head turns. */
-const film = { pace: 0.62, neck: 3.2 };
+/** Where the camera behind the car stands and looks: so far behind it, so high, and so far ahead of it, or nearer when it has gone round to its side by so much. */
+const trails = { behind: 8.4, high: 3.7, ahead: 7.5, near: 3.6, side: 0.36 };
+/** How calm a film is, where the learner only looks on: how much of its pace a flight keeps, and at what pace the head turns by one radian. A longer turn is calmer. */
+const film = { pace: 0.62, turns: 3.5 };
+/** On its way up in a film it goes back first, so that the car stays in the picture. */
+const rises: Shot = [8.5, 8.5, 6.4, 7, 7, 7, 7, 7, 7];
 
 const far = (one: Shot, other: Shot): number =>
   Math.hypot(one[0] - other[0], one[1] - other[1], one[2] - other[2]);
@@ -59,6 +65,8 @@ export class Camera {
   shows: Part = { middle: [0, 0], reach: 17 };
   /** Whether it moves as calmly as in a film (SWR-APP-471). */
   calm = false;
+  /** How far the camera behind the car has gone round it, to its left side and in radians. */
+  swing = 0;
   /** How the learner's car leans, and whether a finger holds the head. */
   lean: Lean = { pitch: 0, roll: 0 };
   held = false;
@@ -77,6 +85,9 @@ export class Camera {
   /** What is left of the flight to the view. */
   private readonly ways = paces.map(() => new Glide());
   private readonly neck = new Spring(6.5, 0.89);
+  /** What is left of a turn of the head in a film, which also sets off softly, and where it turns to. */
+  private readonly turning = new Glide();
+  private faces = 0;
   /** What the camera behind the car follows: the place of the car, and its way with some delay. */
   private readonly follows = { x: new Spring(12), y: new Spring(12), angle: new Spring(5.5) };
   /** The middle of the view from above, which follows softly. */
@@ -122,9 +133,8 @@ export class Camera {
     glance: number,
     [wide, high]: readonly [number, number],
   ): boolean {
-    const { now, ways, speeds, neck } = this;
-    if (this.cut) neck.rest(glance);
-    else neck.step(seconds, glance, this.held ? 20 : this.calm ? film.neck : undefined);
+    const { now, ways, speeds } = this;
+    this.turnHead(seconds, glance);
     this.follow(seconds, car);
     this.aim(car, wide / high);
     const [to, last] = [this.places[this.view], this.before[this.view]];
@@ -136,10 +146,11 @@ export class Camera {
       this.turns = false;
       const long = mix(1, calm.pace, smooth(calm.from, calm.to, far(now, to)));
       const pace = this.calm ? long * film.pace : long;
+      const each = this.calm && to[2] > now[2] + 3 ? rises : paces;
       ways.forEach((way, part) => {
         // The view moves with the car, unless no time has passed.
         const moves = seconds > 0 ? (to[part]! - last[part]!) / seconds : 0;
-        way.turn(now[part]! - last[part]!, speeds[part]! - moves, paces[part]! * pace);
+        way.turn(now[part]! - last[part]!, speeds[part]! - moves, each[part]! * pace);
       });
     }
     this.fly(seconds, to);
@@ -149,6 +160,24 @@ export class Camera {
     this.travels = ways.some(({ left, speed }) => Math.abs(left) > 0.03 || Math.abs(speed) > 0.1);
     this.set(wide, high);
     return this.inside;
+  }
+
+  /** Turns the head: as a driver does, or in a film as calmly as somebody who shows it. */
+  private turnHead(seconds: number, glance: number): void {
+    const { neck, turning, faces } = this;
+    this.faces = glance;
+    if (this.cut || !this.calm || this.held) {
+      turning.end();
+      if (this.cut) neck.rest(glance);
+      else neck.step(seconds, glance, this.held ? 20 : undefined);
+      return;
+    }
+    if (glance !== faces) {
+      const left = neck.at - glance;
+      turning.turn(left, neck.speed, film.turns / Math.sqrt(Math.max(Math.abs(left), 0.4)));
+    }
+    neck.at = glance + turning.step(seconds);
+    neck.speed = turning.speed;
   }
 
   /** Flies on for some seconds. */
@@ -161,11 +190,15 @@ export class Camera {
     });
   }
 
-  /** Whether the camera has come so near the body of the car that the next picture is on its other side. */
+  /**
+   * Whether the camera has come so near the body of the car that the next picture
+   * is on its other side. In a film it goes out as soon as it leaves the seat, and
+   * nobody sees it speed up in the car.
+   */
   private shallCross(): boolean {
     const away = far(this.now, this.places.seat);
     return this.inside
-      ? this.view !== 'seat' && away > seated
+      ? this.view !== 'seat' && (this.calm || away > seated)
       : this.view === 'seat' && away < clear;
   }
 
@@ -240,14 +273,17 @@ export class Camera {
     const ahead = mix(angle.at, this.angleNear(car.angle), 0.4);
     // The faster the car goes, the wider one sees.
     const pace = Math.min(Math.hypot(x.speed, y.speed), 14);
+    // From its side one looks nearer to the car, or it would not have room in the picture.
+    const from = angle.at - this.swing;
+    const looks = mix(trails.ahead, trails.near, Math.min(1, Math.abs(this.swing) / trails.side));
     places.behind.splice(
       0,
       9,
-      x.at - 8.4 * Math.cos(angle.at),
-      y.at - 8.4 * Math.sin(angle.at),
-      3.7,
-      car.x + 7.5 * Math.cos(ahead),
-      car.y + 7.5 * Math.sin(ahead),
+      x.at - trails.behind * Math.cos(from),
+      y.at - trails.behind * Math.sin(from),
+      trails.high,
+      car.x + looks * Math.cos(ahead),
+      car.y + looks * Math.sin(ahead),
       0.9,
       50 + 0.45 * pace,
       0,
@@ -285,8 +321,8 @@ export class Camera {
     const { lens, now } = this;
     const [x, y, z, atX, atY, atZ, field, east, north] = now;
     // The camera stays under the roof of the car, and over the ground when it turns back in the middle of a dive.
-    const roof = this.places.seat[2] + 0.06;
-    lens.position.set(x, y, this.inside ? Math.min(z, roof) : Math.max(z, 0.9));
+    const most = this.places.seat[2] + roof;
+    lens.position.set(x, y, this.inside ? Math.min(z, most) : Math.max(z, 0.9));
     lens.up.set(east, north, 1);
     lens.near = this.inside ? 0.05 : 0.4;
     const zoom = zoomFor(this.covered);

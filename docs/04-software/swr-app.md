@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.107
+version: 1.110
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 455 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 449 in force, 408 are for the pilot, 37 for the launch and 4 for later.
+This file has 475 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 469 in force, 428 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -6607,7 +6607,7 @@ rationale: Who has no turn signals shows the turn with the arm (trafikförordnin
 
 ### SWR-APP-389 Places of the simulator
 
-The page of the simulator shall show each place of the package that has traffic situations, in the package's order, with a picture of the place from above, its name and how many of its situations the learner has solved.
+The page of the simulator shall show each place of the package that has traffic situations, in the package's order, with its name and how many of its situations the learner has solved.
 
 ```req
 id: SWR-APP-389
@@ -6617,9 +6617,9 @@ status: verified
 priority: should
 phase: pilot
 parents: SYS-277, SYS-278
-sources: D-218
+sources: D-218, D-224
 verification: test
-rationale: The learner finds a place in the simulator as a group of road signs on the page of the road signs (SWR-APP-278). The picture is one of its situations, the first with the most road users, drawn by the simulator itself, so it shows what the learner will meet.
+rationale: The learner finds a place in the simulator as a group of road signs on the page of the road signs (SWR-APP-278). The exercises of the place follow it with their pictures (SWR-APP-474).
 ```
 
 ### SWR-APP-390 Places to come
@@ -6641,7 +6641,7 @@ rationale: The learner sees what is on its way, and nothing looks finished that 
 
 ### SWR-APP-391 Page of a place
 
-The app shall show a place of the simulator on a page of its own: what the learner practises there, how many of its situations are in each state (SWR-APP-392), and each of its exercises with a picture from above, its name, how many of its situations the learner has solved and the symbol of its state (SWR-APP-393).
+The app shall show a place of the simulator on a page of its own: what the learner practises there, how many of its situations are in each state (SWR-APP-392), and each of its exercises with a picture of one of its situations, its name, how many of its situations the learner has solved and the symbol of its state (SWR-APP-393).
 
 ```req
 id: SWR-APP-391
@@ -6845,7 +6845,7 @@ rationale: The door says something made for the learner, as that of the road sig
 
 ### SWR-APP-403 Next traffic situation
 
-The page of the simulator shall show on a card the situation that the next round begins with, with its picture from above, its question and its scene in one sentence. The card shall say whether the round is the learner's first, begins with a situation to practise again, goes on with the next one, or repeats because every situation is solved. When a learner without access to the package has solved the free situations, the card shall show the next one as locked.
+The page of the simulator shall show on a card the situation that the next round begins with, with its picture, its question and its scene in one sentence, and with the name of its exercise and the state of each situation there (SWR-APP-392). The card shall say whether the round is the learner's first, begins with a situation to practise again, goes on with the next one, or repeats because every situation is solved. When a learner without access to the package has solved the free situations, the card shall show the next one as locked.
 
 ```req
 id: SWR-APP-403
@@ -6855,9 +6855,9 @@ status: verified
 priority: should
 phase: pilot
 parents: SYS-239, SYS-278
-sources: D-218
+sources: D-218, D-224
 verification: test
-rationale: The learner sees what the button starts. The card never says the rule, because the rule is the answer.
+rationale: The learner sees what the button starts, and where in the exercise it is. The card never says the rule, because the rule is the answer.
 ```
 
 ### SWR-APP-404 Repetition of a solved situation
@@ -7999,6 +7999,108 @@ verification: test
 rationale: One can see a step once more without the whole introduction. The steps turn as the signs of a group do (SWR-APP-281).
 ```
 
+### SWR-APP-471 One soft take
+
+While an introduction plays, the scene shall turn its picture by at most 60 degrees a second, and change how fast it turns by at most 120 degrees a second in each second.
+
+```req
+id: SWR-APP-471
+title: One soft take
+type: performance
+status: verified
+priority: must
+phase: pilot
+parents: SYS-195, SYS-241
+sources: D-223
+verification: test
+rationale: The PO said on 2026-12-27 that the films must not be stiff or have sharp movements of the camera, and that it must not hurt to look at them. Before that the picture turned by up to 182 degrees a second. Where the camera goes through the body of the car, one picture melts into the next.
+```
+
+### SWR-APP-472 Exercises with an introduction
+
+The app shall have an introduction to each exercise on a motorway and to the drives in a roundabout.
+
+```req
+id: SWR-APP-472
+title: Exercises with an introduction
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-282
+sources: D-222
+verification: test
+rationale: The PO named the way off a motorway and into a roundabout when they ordered the introductions, and liked the first one. What the teacher asks for in a drive decides which one belongs to it, so a new situation of the same kind has it too. The crossings get theirs with the rest of WP-192.
+```
+
+### SWR-APP-473 Names in an introduction
+
+While a step of an introduction is about a gap, an exit or another road user, the scene shall mark it and show its name beside it.
+
+```req
+id: SWR-APP-473
+title: Names in an introduction
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-241
+sources: D-222, D-223
+verification: test
+rationale: The learner understands with the eyes, without searching for what the sentence is about. A gap and an exit have a green ground, also in the mirrors, and a road user has only the name.
+```
+
+### SWR-APP-474 Exercises on the page of the simulator
+
+Under each place, the page of the simulator shall show its exercises in the package's order, each with a picture of one of its situations, its name, the state of each of its situations (SWR-APP-392), how many of them the learner has solved, and the symbol of its state (SWR-APP-393). When the learner taps an exercise, the app shall start a round of its situations.
+
+```req
+id: SWR-APP-474
+title: Exercises on the page of the simulator
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-277, SYS-278
+sources: D-224
+verification: test
+rationale: The learner sees the whole way at once, in the order in which one learns to drive, with what is done and what is left on it. The exercise of the next situation has its card there (SWR-APP-403).
+```
+
+### SWR-APP-475 The learner's car on the page of the simulator
+
+The page of the simulator shall show a road from place to place through every exercise, in green where the learner has practised, with the learner's car before the exercise of the next situation. When that exercise is further down the road than the last time that the learner saw the page, the car shall drive there, and the page shall go along until the learner scrolls it. When the device asks for reduced motion, the car shall stand at its new place at once.
+
+```req
+id: SWR-APP-475
+title: The learner's car on the page of the simulator
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-278
+sources: D-224
+verification: test
+rationale: The PO asked for a page that is enticing and that the learner can follow. The road and the car show with a picture what the names and the figures of the exercises say, so a screen reader does not read them.
+```
+
+### SWR-APP-476 Introduction from the page of the simulator
+
+The page of the simulator shall have a button at each exercise that has an introduction and that the learner may open. The button shall start a round of the exercise that begins with its introduction, also when the learner has seen it.
+
+```req
+id: SWR-APP-476
+title: Introduction from the page of the simulator
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-282
+sources: D-222, D-224
+verification: test
+rationale: The learner sees where the app can show how one does it, and comes back to it without a drive first (SWR-APP-464).
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -8111,3 +8213,6 @@ rationale: One can see a step once more without the whole introduction. The step
 | 1.105 | 2026-12-27 | WP-189, D-212, D-220: SWR-APP-441 to SWR-APP-454 are new, for the drives on a motorway: two pedals and one tap for a change of lanes, what the teacher asks for, says, sees and does there, the list, the speed beside its limit, the view that turns with the road, who comes from behind, the mirror and the look over the shoulder, and the road itself. SWR-APP-407, SWR-APP-409, SWR-APP-415, SWR-APP-420 and SWR-APP-428 say that they are about a drive through a roundabout, which was the only one before. SWR-APP-441 to SWR-APP-447, SWR-APP-449, SWR-APP-452 and SWR-APP-453 are verified, because TC-APP-331 to TC-APP-342 pass. SWR-APP-448, SWR-APP-450, SWR-APP-451 and SWR-APP-454 are implemented and wait for TC-APP-343 on a phone, where one sees what the scene draws. |
 | 1.106 | 2026-12-27 | D-221, after the PO's test of the simulator on a phone: SWR-APP-455 and SWR-APP-456 are new, for the pace at which an order plays. They are verified, because TC-APP-344 passes. SWR-APP-375 is verified by TC-APP-345: the lines of the roads now have the size of the scene and go out of the picture as the roads do. |
 | 1.107 | 2026-12-27 | WP-191, D-222: SWR-APP-457 to SWR-APP-470 are new, for the introduction that shows how one does it before the first try: when it comes and how one goes past it and back to it, its steps with their line, their view and their time, the looks before a change of lanes, the voice, the list, and that it is driven by the rules. They are verified, because TC-APP-346 to TC-APP-354 pass. SWR-APP-375 is also verified by TC-APP-355: between two scenes in the same place the lines stay until the next one stands there. |
+| 1.108 | 2026-12-27 | D-223: SWR-APP-471 is new, because the films of the introductions must not have sharp movements of the camera. It is verified, because TC-APP-357 passes. |
+| 1.109 | 2026-12-27 | WP-192, D-222: SWR-APP-472 and SWR-APP-473 are new, for the introductions to the other exercises of the motorway and to the roundabout, and for the names of what they are about. They are verified, because TC-APP-352 and TC-APP-358 pass. |
+| 1.110 | 2026-12-27 | WP-193, D-224: SWR-APP-474 to SWR-APP-476 are new, for the road on the page of the simulator: its exercises with their states, the learner's car, and the introduction from there. SWR-APP-389 no longer has a picture of a place, SWR-APP-403 also says how far the learner has come in the exercise, and SWR-APP-391 has a picture of one of its situations. They are verified, because TC-APP-305, TC-APP-306 and TC-APP-359 to TC-APP-361 pass. The figures at the top of the file count every requirement again. |

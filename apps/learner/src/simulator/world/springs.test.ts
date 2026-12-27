@@ -34,6 +34,38 @@ describe('what a spring pulls', () => {
   });
 });
 
+describe('what follows a place that moves', () => {
+  const pace = 20;
+  /** How far behind it is after two seconds with so many pictures in each. */
+  const behind = (pictures: number): number => {
+    const spring = new Spring(12);
+    let time = 0;
+    goes(2, pictures, (seconds) => {
+      time += seconds;
+      spring.follow(seconds, pace * time);
+    });
+    return pace * time - spring.at;
+  };
+
+  test('comes as far behind after 30 pictures in a second as after 120', () => {
+    expect(behind(30)).toBeCloseTo(behind(120), 6);
+    expect(behind(60)).toBeCloseTo((2 * pace) / 12, 6);
+  });
+
+  test('does not jerk when the phone leaves a picture out', () => {
+    const spring = new Spring(12);
+    let time = 0;
+    const moved = [1, 1, 1, 1, 1, 1, 2, 1, 1, 3, 1].map((pictures, index) => {
+      const seconds = index === 0 ? 2 : pictures / 60;
+      const before = spring.at;
+      time += seconds;
+      spring.follow(seconds, pace * time);
+      return (spring.at - before) / seconds;
+    });
+    for (const speed of moved.slice(1)) expect(speed).toBeCloseTo(pace, 6);
+  });
+});
+
 describe('what is left of a flight', () => {
   const flight = (left = 30): Glide => {
     const way = new Glide();

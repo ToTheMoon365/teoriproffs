@@ -23,7 +23,7 @@ const testRelease = releaseOfTestPackage();
 const speak = jest.mocked(Speech.speak);
 const quiet = jest.mocked(Speech.stop);
 
-/** The drives on the motorway in the test package, by their numbers. Only the first one goes on to it. */
+/** The drives on the motorway in the test package, by their numbers: one goes on to it, and one off it. */
 const drives = { on: 1, off: 2 };
 const steps = [
   ['Titta tidigt', 'Leta efter en lucka redan på påfarten.', '3 kap. 23 §', 'above'],
@@ -97,13 +97,23 @@ describe('when it comes (SWR-APP-457, SWR-APP-464)', () => {
   });
 
   it('TC-APP-346 does not come where there is none, and has no button there', async () => {
-    await openDrive(drives.off);
-    expect(told().drive?.film).toBeUndefined();
-    expect(screen.getByTestId('pedal')).toBeOnTheScreen();
-    expect(screen.queryByTestId('open-introduction')).toBeNull();
     await open('situation=test-situation-1');
     expect(told().drive).toBeUndefined();
     expect(screen.queryByTestId('open-introduction')).toBeNull();
+  });
+
+  it('TC-APP-346 comes once for each exercise, with the one that belongs to it', async () => {
+    await openDrive(drives.on);
+    await press('Hoppa över');
+    await nextScene();
+    await openDrive(drives.off);
+    expect(told().drive?.film).toMatchObject({ shows: 'leaveMotorway', step: 0, plays: true });
+    says('Ligg till höger och leta efter avfarten.');
+    await press('Hoppa över');
+    await nextScene();
+    await openDrive(drives.off);
+    expect(told().drive?.film).toBeUndefined();
+    expect(screen.getByTestId('pedal')).toBeOnTheScreen();
   });
 
   it('TC-APP-346 comes again from its button, before the drive and after it', async () => {

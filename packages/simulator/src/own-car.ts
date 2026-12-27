@@ -6,7 +6,7 @@ import { slowlyIn, type Roundabout, type Route } from './roundabout.ts';
 import { learner, type Road, type Turn } from './scene.ts';
 import { poseNow, sizes, speedsAlong, type Temper } from './traffic.ts';
 import { noseOf, type Driver } from './yielding.ts';
-import { asideOf, comingOver } from './way.ts';
+import { goingOver } from './way.ts';
 
 /** On the way in, in the ring, or on the way out. */
 export type Where = 'in' | 'ring' | 'out';
@@ -165,13 +165,10 @@ export class OwnCar {
       this.heads = right ? this.next().road : farthest[0]!;
       driver.route = ring.onwards(from, angle, this.heads);
     }
-    const { x, y } = poseNow(driver);
-    const { way } = driver.route;
-    const { at } = way.near(x, y);
-    const aside = asideOf(way, x, y);
-    driver.way =
-      Math.abs(aside) > 0.04 ? comingOver(way, aside, at + driver.size.axles[0], comesOver) : way;
-    driver.at = at;
+    const [front] = driver.size.axles;
+    const { way, joins } = goingOver(driver.way, driver.at + front, driver.route.way, comesOver);
+    driver.way = way;
+    driver.at = joins - front;
     driver.allowed = speedsAlong(driver.way, 'car', carTop, slowlyIn(driver.route));
   }
 }

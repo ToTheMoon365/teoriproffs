@@ -11,3 +11,10 @@ export const trafikforordningen = (section: string): CitedProvision => ({
   number: '1998:1276',
   section,
 });
+
+/** A section of Vägmärkesförordningen (2007:90). */
+export const vagmarkesforordningen = (section: string): CitedProvision => ({
+  name: 'Vägmärkesförordningen',
+  number: '2007:90',
+  section,
+});

@@ -7,14 +7,12 @@ import * as THREE from 'three';
 import type { Cockpit } from './cockpit';
 import type { Bar } from './labels';
 import { screenLayer } from './melt';
+import { mirrorOn } from './mirror-place';
 
-/** How wide and high the mirror is, how round its corners are, how wide its frame is, how far its shadow reaches, and how far it is from the edge of the screen, in dp. */
-const wide = 264;
-const high = 62;
+/** How round the corners of the mirror are, how wide its frame is, and how far its shadow reaches, in dp. */
 const corner = 17;
 const frame = 3;
 const shadow = 14;
-const side = 16;
 /** How far the head may turn before the mirror begins to go away, and where it is gone, in radians. The mirror in the car comes into the picture then. */
 const turns = { from: 0.12, to: 0.34 };
 
@@ -66,11 +64,9 @@ gl_FragColor = vec4(mix(vec3(0.09, 0.1, 0.115), behind * mix(0.86, 0.98, smooths
     this.seen.value += ((hangs ? ahead : 0) - this.seen.value) * softly;
     this.object.visible = hangs && this.seen.value > 0.01;
     if (!this.object.visible) return;
-    const free = size[0] - bar.wide - side;
-    const across = Math.min(wide, free);
-    const start = bar.side === 'right' ? side : bar.wide;
-    this.half.set(across, (across / wide) * high).multiplyScalar(0.5);
-    this.middle.set(start + free / 2, size[1] - bar.from - this.half.y);
+    const { middle, across, low } = mirrorOn(size, bar);
+    this.half.set(across, low - bar.from).multiplyScalar(0.5);
+    this.middle.set(middle, size[1] - bar.from - this.half.y);
     this.screen.set(...size);
   }
 }

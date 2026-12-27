@@ -30,6 +30,8 @@ export interface Act {
   readonly marks: THREE.Object3D;
   /** What the view from above shows. */
   readonly part: Part;
+  /** How far the camera behind the learner's car has gone round it, to its left side and in radians. */
+  readonly swing?: number;
   /** How much of the picture the app's controls cover from below, from 0 to 1, when no sheet does. */
   readonly under: number;
   /** Whether everyone drives, so that the pictures come at the pace of the phone. */
