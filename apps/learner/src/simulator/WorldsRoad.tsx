@@ -4,11 +4,12 @@
 // before it stands the learner's car. When the next one has changed since the
 // learner was here, the car drives there and the page goes along (SWR-APP-475).
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { View, type LayoutChangeEvent } from 'react-native';
-import {
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import Animated, {
   Easing,
   scrollTo,
   useAnimatedReaction,
+  useAnimatedStyle,
   useDerivedValue,
   useReducedMotion,
   useScrollOffset,
@@ -18,7 +19,6 @@ import {
   type AnimatedRef,
   type SharedValue,
 } from 'react-native-reanimated';
-import type Animated from 'react-native-reanimated';
 
 import { useFit } from '../design/fit';
 import type { Curve } from '../home/road';
@@ -57,22 +57,35 @@ interface Box {
   readonly height: number;
 }
 
-/** The road as it is laid out: where each row stands, its curves, and how far along it the car stands before each exercise. */
+/** The road as it is laid out: where each row stands, its curves, and what the car does on it. */
 interface Laid {
   readonly top: number;
   readonly way: CarWay;
   readonly curves: readonly { readonly curve: Curve; readonly from: number; readonly to: number }[];
   readonly boxes: ReadonlyMap<string, Box>;
-  readonly stands: ReadonlyMap<string, number>;
-  /** The exercises in which the learner has practised. */
-  readonly begun: ReadonlySet<string>;
   readonly next: string;
+  readonly trip: Trip;
 }
 
-/** A drive of the car, with which the page goes along. */
+/** What the learner has seen of the road: before which exercise the car stood, and which ones were begun. */
+interface Seen {
+  readonly next: string;
+  readonly begun: ReadonlySet<string>;
+}
+
 interface Trip {
+  /**
+   * What the car does when the road is laid. It stands where it stood, or it
+   * drives on from there with the page. Otherwise it rolls in to where it stands
+   * now: at the top of the page before the first exercise (begins), further down,
+   * where the page opens (opens), or further up, to which the page goes (returns).
+   */
+  readonly kind: 'stands' | 'drives' | 'begins' | 'opens' | 'returns';
+  /** From where and to where it goes, in dp along its way. */
   readonly from: number;
   readonly to: number;
+  /** The exercises that the learner has begun since then, to which the road turns green behind the car. */
+  readonly turns: ReadonlySet<string>;
 }
 const none: ReadonlySet<string> = new Set();
 
@@ -92,6 +105,27 @@ function rowsOf({ places, coming }: SituationFacts, next: NextSituation): Row[] 
     }),
   ]);
   return coming.length === 0 ? rows : [...rows, { kind: 'end', id: 'the end' }];
+}
+
+/** What the car does, when it stands so far along the road before each exercise. */
+function tripOf(
+  stands: ReadonlyMap<string, number>,
+  { next, begun }: Seen,
+  before: Seen | undefined,
+  still: boolean,
+  fit: number,
+): Trip {
+  const to = stands.get(next) ?? 0;
+  if (before?.next === next) return { kind: 'stands', from: to, to, turns: none };
+  const from = before === undefined ? undefined : stands.get(before.next);
+  if (!still && before !== undefined && from !== undefined && from <= to) {
+    const isPassed = (id: string): boolean => id !== before.next && (stands.get(id) ?? 0) >= from;
+    const turns = [...begun].filter((id) => !before.begun.has(id) && isPassed(id));
+    return { kind: 'drives', from, to, turns: new Set(turns) };
+  }
+  const isFirst = before === undefined && stands.keys().next().value === next;
+  const kind = isFirst ? 'begins' : before === undefined || still ? 'opens' : 'returns';
+  return { kind, from: still ? to : Math.max(0, to - rolls * fit), to, turns: none };
 }
 
 /** Where the road goes through a row. */
@@ -141,9 +175,13 @@ export function WorldsRoad({
   const still = useReducedMotion();
   const offset = useScrollOffset(page);
   const rows = rowsOf(facts, next);
-  const { laid, measure } = useLaidRoad(rows, fit, rtl);
-  const { far, turns } = useCar(laid, { page, offset, touched, still, fit });
-  const { way, curves = [], boxes, top = 0, begun = none } = laid ?? {};
+  const { laid, measure } = useLaidRoad(rows, { fit, rtl, still });
+  const { way, curves = [], boxes, top = 0, trip } = laid ?? {};
+  // Until the rows have their new places after a round, the road of before does not lie under them.
+  const lies =
+    laid?.next === next.situation.exercise && rows.every(({ id }) => boxes?.has(id) === true);
+  const { far, shown } = useCar(laid, lies, { page, offset, touched, fit });
+  const shows = useAnimatedStyle(() => ({ opacity: shown.get() }));
 
   return (
     <View onLayout={measure('road')} testID="simulator-road">
@@ -151,26 +189,29 @@ export function WorldsRoad({
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+          style={[styles.road, !lies && styles.unseen]}
           pointerEvents="none"
         >
-          {curves.map(({ curve, from, to }, index) => {
-            // On its way under the card of a place it goes to the first exercise there.
-            const goal = rows.slice(index + 1).find(({ kind }) => kind !== 'place');
-            const driven = goal !== undefined && begun.has(goal.id);
-            return (
-              <RoadStretch
-                key={rows[index + 1]?.id}
-                curve={curve}
-                from={from}
-                long={to - from}
-                driven={driven}
-                comes={driven ? turns.has(goal.id) : goal?.kind === 'next'}
-                far={far}
-              />
-            );
-          })}
-          <RoadCar way={way} far={far} />
+          <Animated.View style={[styles.road, shows]}>
+            {curves.map(({ curve, from, to }, index) => {
+              // On its way under the card of a place it goes to the first exercise there.
+              const goal = rows.slice(index + 1).find(({ kind }) => kind !== 'place');
+              const driven = goal !== undefined && isBegun(goal);
+              return (
+                <RoadStretch
+                  key={rows[index + 1]?.id}
+                  curve={curve}
+                  from={from}
+                  long={to - from}
+                  driven={driven}
+                  comes={driven ? trip?.turns.has(goal.id) === true : goal?.kind === 'next'}
+                  far={far}
+                  testID={`road-to-${rows[index + 1]?.id ?? ''}`}
+                />
+              );
+            })}
+            <RoadCar way={way} far={far} />
+          </Animated.View>
         </View>
       )}
       {rows.map((row, index) => {
@@ -254,17 +295,33 @@ function RoadRow({
   );
 }
 
+/** Whether a row is an exercise in which the learner has practised. */
+const isBegun = (row: Row): boolean =>
+  (row.kind === 'next' || row.kind === 'world') && row.group.state !== 'new';
+
 /** Lays the road through the rows once all of them have their places, and again when one of them has moved. */
-function useLaidRoad(rows: readonly Row[], fit: number, rtl: boolean) {
+function useLaidRoad(
+  rows: readonly Row[],
+  { fit, rtl, still }: { fit: number; rtl: boolean; still: boolean },
+) {
   const [laid, setLaid] = useState<Laid>();
   const found = useRef(new Map<string, Box & { readonly width: number }>());
   const waits = useRef<number | undefined>(undefined);
+  const seen = useRef<Seen | undefined>(undefined);
   useEffect(
     () => () => {
       if (waits.current !== undefined) cancelAnimationFrame(waits.current);
     },
     [],
   );
+  const begun = rows.filter(isBegun).map(({ id }) => id);
+  const next = rows.find(({ kind }) => kind === 'next')?.id;
+  useEffect(() => {
+    // What the learner practises away from the car is green at once.
+    if (next !== undefined && seen.current?.next === next) {
+      seen.current = { next, begun: new Set(begun) };
+    }
+  });
 
   function lay() {
     waits.current = undefined;
@@ -274,7 +331,6 @@ function useLaidRoad(rows: readonly Row[], fit: number, rtl: boolean) {
       const box = found.current.get(id);
       if (box !== undefined) boxes.set(id, box);
     }
-    const next = rows.find(({ kind }) => kind === 'next');
     if (road === undefined || next === undefined || boxes.size < rows.length) return;
     const passed = rows.map((row) => through(row, boxes.get(row.id) ?? road, road.width, fit, rtl));
     const curves = passed.flatMap((to, index) => {
@@ -289,6 +345,9 @@ function useLaidRoad(rows: readonly Row[], fit: number, rtl: boolean) {
         stands.set(id, farAt(way, y + (kind === 'next' ? cardSizes.over - 30 : 4) * fit));
       }
     }
+    const now = { next, begun: new Set(begun) };
+    const trip = tripOf(stands, now, seen.current, still, fit);
+    seen.current = now;
     setLaid({
       top: road.y,
       way,
@@ -298,15 +357,8 @@ function useLaidRoad(rows: readonly Row[], fit: number, rtl: boolean) {
         to: farAt(way, curve[3][1]),
       })),
       boxes,
-      stands,
-      begun: new Set(
-        rows.flatMap((row) =>
-          (row.kind === 'next' || row.kind === 'world') && row.group.state !== 'new'
-            ? [row.id]
-            : [],
-        ),
-      ),
-      next: next.id,
+      next,
+      trip,
     });
   }
 
@@ -323,65 +375,59 @@ function useLaidRoad(rows: readonly Row[], fit: number, rtl: boolean) {
   return { laid, measure };
 }
 
-/** The car, which stands before the next exercise. It drives there from the one where it stood before, and the page goes along. */
+/**
+ * How far along the road the car is, which goes as its trip says, and the page
+ * goes along when it drives on. The road shows once the car stands on it.
+ */
 function useCar(
   laid: Laid | undefined,
+  lies: boolean,
   {
     page,
     offset,
     touched,
-    still,
     fit,
   }: {
     page: AnimatedRef<Animated.ScrollView>;
     offset: SharedValue<number>;
     touched: SharedValue<boolean>;
-    still: boolean;
     fit: number;
   },
-) {
+): { readonly far: SharedValue<number>; readonly shown: SharedValue<number> } {
   const far = useSharedValue(0);
-  /** Where the car stood before, and in which exercises the learner had practised then. */
-  const stood = useRef<Pick<Laid, 'next' | 'begun'> | undefined>(undefined);
-  /** The exercises that the learner has begun since then, to which the road turns green behind the car. */
-  const [turns, setTurns] = useState(none);
+  const shown = useSharedValue(0);
   /** What the page goes along with: the trip, and where the page was when it began. */
-  const along = useSharedValue<(Trip & { readonly page: number }) | null>(null);
+  const along = useSharedValue<{
+    readonly from: number;
+    readonly to: number;
+    readonly page: number;
+  } | null>(null);
 
   useEffect(() => {
+    if (!lies) shown.set(0);
+  }, [lies, shown]);
+  useEffect(() => {
     if (laid === undefined) return;
-    const { way, stands, next, top, begun } = laid;
-    const to = stands.get(next) ?? 0;
-    const { next: before, begun: had = none } = stood.current ?? {};
-    stood.current = { next, begun };
-    if (before === next) {
-      far.set(to);
-      return;
-    }
-    const from = before === undefined ? undefined : stands.get(before);
-    const goal = Math.max(0, top + placeOn(way, to).y - lead * fit);
-    const isFirst = stands.keys().next().value === next;
-    if (still || from === undefined || from > to) {
-      // Whoever comes here first sees the page from its top.
-      if (before !== undefined || !isFirst) {
-        page.current?.scrollTo({ y: goal, animated: before !== undefined && !still });
-      }
-      far.set(still ? to : Math.max(0, to - rolls * fit));
-      if (!still) {
-        far.set(
-          withDelay(260, withTiming(to, { duration: 1_250, easing: Easing.out(Easing.cubic) })),
-        );
-      }
-      return;
-    }
-    const isPassed = (id: string): boolean => (stands.get(id) ?? 0) >= from;
-    setTurns(new Set([...begun].filter((id) => !had.has(id) && isPassed(id) && id !== before)));
-    touched.set(false);
+    const { way, top, trip } = laid;
+    const { kind, from, to } = trip;
     far.set(from);
-    along.set({ from, to, page: -1 });
-    const duration = Math.min(5_600, Math.max(1_500, (to - from) * 2.1));
-    far.set(withDelay(520, withTiming(to, { duration, easing: Easing.inOut(Easing.quad) })));
-  }, [laid, page, touched, still, fit, far, along]);
+    shown.set(withTiming(1, { duration: 180 }));
+    along.set(null);
+    if (kind === 'opens' || kind === 'returns') {
+      const goal = Math.max(0, top + placeOn(way, to).y - lead * fit);
+      page.current?.scrollTo({ y: goal, animated: kind === 'returns' });
+    }
+    if (kind === 'drives') {
+      touched.set(false);
+      along.set({ from, to, page: -1 });
+      const duration = Math.min(5_600, Math.max(1_500, (to - from) * 2.1));
+      far.set(withDelay(520, withTiming(to, { duration, easing: Easing.inOut(Easing.quad) })));
+    } else if (from !== to) {
+      far.set(
+        withDelay(260, withTiming(to, { duration: 1_250, easing: Easing.out(Easing.cubic) })),
+      );
+    }
+  }, [laid, page, touched, fit, far, shown, along]);
 
   const { way, top = 0 } = laid ?? {};
   useAnimatedReaction(
@@ -402,5 +448,14 @@ function useCar(
       if (share >= 1) along.set(null);
     },
   );
-  return { far, turns };
+  return { far, shown };
 }
+
+const styles = StyleSheet.create({
+  road: {
+    ...StyleSheet.absoluteFill,
+  },
+  unseen: {
+    opacity: 0,
+  },
+});

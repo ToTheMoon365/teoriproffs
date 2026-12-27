@@ -97,6 +97,11 @@ async function layOutRoad() {
   await layOut('simulator-road', 90);
   await wait(100);
 }
+/** Which rows of the page the road goes to in green. */
+const greenTo = () =>
+  screen
+    .getAllByTestId(/^road-to-.+-driven$/u, { includeHiddenElements: true })
+    .map(({ props }) => String(props.testID).replace(/^road-to-(?:test-)?(.+)-driven$/u, '$1'));
 /** How far down the road the middle of the car is, in dp. */
 function carAt(): number {
   const car = screen.getByTestId('road-car', { includeHiddenElements: true });
@@ -269,9 +274,26 @@ describe('the road of the simulator (S34)', () => {
     expect(carAt()).toBeCloseTo(before() + under, 0);
   });
 
+  it('TC-APP-360 turns the road green where the learner has practised, also away from the car', async () => {
+    answered(1, true, 3);
+    await open('/simulator');
+    await layOutRoad();
+    expect(greenTo()).toEqual(['exercise-1-1']);
+
+    // The next one is still the second exercise, and the learner takes the fourth.
+    answered(6);
+    await tap('place-test-place-1');
+    await wait(300);
+    await tap('back-button');
+    await wait(300);
+    expect(rows().indexOf('next-situation-card')).toBe(2);
+    expect(greenTo()).toEqual(['exercise-1-1', 'exercise-1-4']);
+  });
+
   it('TC-APP-360 opens at the car when the learner has come further, and stands still with reduced motion', async () => {
     jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
-    const goTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => undefined);
+    // React Native's own stand-in, which also remembers the tests before.
+    const goTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockClear();
     answered(1);
     answered(3);
     await open('/simulator');

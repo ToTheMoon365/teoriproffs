@@ -19,6 +19,7 @@ export function RoadStretch({
   driven,
   comes,
   far,
+  testID,
 }: {
   curve: Curve;
   /** How far along the way of the car it begins, and how long it is. */
@@ -29,6 +30,7 @@ export function RoadStretch({
   /** Whether the car is on it or drives over it now, so that it turns green behind the car. */
   comes: boolean;
   far: SharedValue<number>;
+  testID: string;
 }) {
   const fit = useFit();
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = curve;
@@ -46,6 +48,7 @@ export function RoadStretch({
       height={height}
       viewBox={`${f(left)} ${f(y0)} ${f(width)} ${f(height)}`}
       style={{ position: 'absolute', left, top: y0 }}
+      testID={driven ? `${testID}-driven` : testID}
     >
       <Path
         {...road}
