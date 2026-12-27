@@ -38,7 +38,7 @@ In a roundabout, a road user of a question is `inRing` or waits at the line of i
 
 ## The drive of an order
 
-`playOrder(task, order)` plays an order that the rules allow: each road user drives when those before it have left its way. `playMistake(task, duty)` lets the two of a mistake drive and ends just before they touch (SWR-APP-363). `showsWhy(task, duty)` says whether they come near each other at all, which the content build asks (SWR-CMS-072). The first two give a `Playback`, in which everyone's place is written down 30 times a second. `momentsAt(playback, seconds)` gives any moment of it, so the drive takes the same time on every phone, however many pictures it draws (SWR-APP-357). `momentsAtTheLine(task)` gives everyone where they wait before the drive, and whoever turns signals already there (SWR-APP-386).
+`playOrder(task, order)` plays an order that the rules allow, at the pace of real traffic (D-221): whoever waits rolls while the one before is on its way out, and comes where their ways meet just after it. `through` says when the last one is well on its way, and the reasons can come (SWR-APP-455, SWR-APP-456). `playMistake(task, duty)` lets the two of a mistake drive and ends just before they touch (SWR-APP-363). `showsWhy(task, duty)` says whether they come near each other at all, which the content build asks (SWR-CMS-072). The first two give a `Playback`, in which everyone's place is written down 30 times a second. `momentsAt(playback, seconds)` gives any moment of it, so the drive takes the same time on every phone, however many pictures it draws (SWR-APP-357). `momentsAtTheLine(task)` gives everyone where they wait before the drive, and whoever turns signals already there (SWR-APP-386).
 
 A driver slows down for the bends of its way and keeps room to those ahead of it, by the intelligent driver model of Treiber, Hennecke and Helbing.
 
@@ -94,8 +94,22 @@ Everyone on a long road has a place `s` metres along its line and `d` metres to 
 | `car.ts` | The learner's car: the pedals and the arrows |
 | `teacher.ts` | What the teacher sees and says, and what it remarks on afterwards |
 | `stand-in.ts`, `choices.ts` | Who drives in the learner's place, and the choices of the list |
+| `film.ts` | The drive of an introduction, from its first step to its last |
 
 Nobody is ever hit, whatever the learner does (SWR-APP-445). The teacher keeps the car in its lane when somebody could not brake in time, and brakes when the learner comes too near somebody or the end of a lane.
+
+## How one does it
+
+`introductionTo(event)` names the introduction that shows how one does what a drive asks for, or nothing when there is none yet. `stepsOf(introduction)` has its steps in order, and `provisionsOfStep(introduction, step)` what each one rests on. `new RoadFilm(introduction)` takes a whole drive by the rules, in the same traffic and with the same teacher as the learner's own:
+
+| Member | Gives |
+|---|---|
+| `steps` | Each step with where it begins and ends in the drive |
+| `drive` | The drive, whose `shotAt(seconds)` is where everyone is |
+| `course` | The way of the learner's car, for the line in front of it |
+| `gapAt(seconds)` | From where to where the lane is free, for the ground that shows the gap |
+
+A test sees to it that the teacher has no remark on it (SWR-APP-468).
 
 ## The place
 

@@ -5,6 +5,7 @@ import { learnersRoad, motorway, roundaboutOf, roads, startIn } from '@teoriprof
 import * as THREE from 'three';
 
 import {
+  linesOfRoads,
   partAtStart,
   partOfDrive,
   partOnRoad,
@@ -47,6 +48,64 @@ describe('the view from above', () => {
       const [x, y] = project(place);
       expect(x).toBeCloseTo(((point.x + 1) / 2) * wide, 2);
       expect(y).toBeCloseTo(((1 - point.y) / 2) * high, 2);
+    }
+  });
+});
+
+describe('TC-APP-345 the lines of the roads (SWR-APP-375)', () => {
+  const crossing = { signs: {}, turned: 0 } as const;
+  const roundabout = { kind: 'roundabout', turned: 0 } as const;
+  const drive = partAtStart({ place: roundabout, to: 'north', traffic: 'none' });
+  /** The places in the picture that a line goes through, in dp. */
+  const pointsOf = (path: string): [x: number, y: number][] =>
+    path
+      .split(/[ML]/u)
+      .slice(1)
+      .map((point) => point.split(' ').map(Number) as [number, number]);
+
+  it.each([
+    ['a crossing with the question under it', crossing, undefined, 0.23, 4],
+    ['a roundabout with the question under it', roundabout, undefined, 0.23, 5],
+    ['a roundabout that the learner drives through', roundabout, drive, underControls, 5],
+  ] as const)('go out of the picture as the roads do: %s', (_, place, part, covered, least) => {
+    for (const [wide, high] of screens) {
+      const lines = linesOfRoads(wide, high, covered, place, part);
+      expect(lines.length).toBeGreaterThanOrEqual(least);
+      const longs = lines.map(({ long }) => long);
+      expect(longs).toEqual([...longs].sort((one, other) => other - one));
+      const ends = lines.map(({ path }) => {
+        const points = pointsOf(path);
+        return [points[0] ?? [0, 0], points.at(-1) ?? [0, 0]] as const;
+      });
+      const outside = ([x, y]: readonly [number, number]): boolean =>
+        x < 0 || x > wide || y < 0 || y > high;
+      for (const [first, last] of ends) {
+        // A line round an island ends where it began, and every other one is cut by the edge.
+        if (outside(first)) expect(outside(last)).toBe(true);
+        else expect(last).toEqual(first);
+      }
+      // The road that the learner comes on goes out of the picture under the sheet or the pedal.
+      expect(ends.flat().filter(([, y]) => y > high).length).toBeGreaterThanOrEqual(2);
+      for (const [x, y] of lines.flatMap(({ path }) => pointsOf(path))) {
+        expect(x).toBeGreaterThan(-9);
+        expect(x).toBeLessThan(wide + 9);
+        expect(y).toBeGreaterThan(-9);
+        expect(y).toBeLessThan(high + 9);
+      }
+    }
+  });
+
+  it('have a motorway from the lower edge of the picture to far ahead', () => {
+    const place = { kind: 'motorway' } as const;
+    for (const [wide, high] of screens) {
+      for (const event of ['on', 'off', 'pass'] as const) {
+        const part = partAtStart({ place, event });
+        const points = linesOfRoads(wide, high, underControls, place, part).map(({ path }) =>
+          pointsOf(path).map(([, y]) => y),
+        );
+        expect(points.filter((downs) => Math.max(...downs) > high).length).toBeGreaterThan(0);
+        expect(points.filter((downs) => Math.min(...downs) < high * 0.1).length).toBeGreaterThan(1);
+      }
     }
   });
 });

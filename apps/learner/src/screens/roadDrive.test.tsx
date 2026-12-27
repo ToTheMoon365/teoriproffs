@@ -10,6 +10,7 @@ import { AccessibilityInfo } from 'react-native';
 import * as Reanimated from 'react-native-reanimated';
 
 import * as releases from '../content/releases';
+import { keepSeen } from '../simulator/choices';
 import { openStore } from '../store/StoreProvider';
 import { expectAccessible } from '../test/accessibility';
 import { clearStoredChoices, deleteStore, setDeviceLanguage } from '../test/device';
@@ -71,6 +72,8 @@ beforeEach(() => {
   jest.useFakeTimers({ now: new Date('2027-03-10T12:00:00Z') });
   jest.spyOn(releases, 'bundledReleases').mockReturnValue([testRelease]);
   clearStoredChoices();
+  // introduction.test.tsx has what comes before the first drive.
+  keepSeen('joinMotorway');
   deleteStore();
   setDeviceLanguage('sv');
   setDrawing('draws');

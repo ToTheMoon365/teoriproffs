@@ -7,6 +7,7 @@ This list has 18 exercises for crossings, 17 for roundabouts and 11 for the moto
 ## How it works
 
 - **The exercises come in the order in which one learns them.** The app shows them in the order of this list.
+- **Before the first situation the learner sees how one does it** (D-222): an introduction of three to five steps in the same scene. "Köra på" on the motorway has the first one (WP-191, #380), and the other exercises get theirs in the same form (WP-192, #381).
 - **A real place comes last**, because everything before it meets there.
 - **No exercise is about the light or the weather.** The learner chooses them, and the choice stays until the learner changes it. The same crossing in snow is the same situation. Only "Hinner du stanna?" has them as facts, because the way to a stop depends on them.
 - **Each situation has something to learn.** The engine can put together more than 1,200 scenes of an ordinary crossing where the learner meets somebody. This list takes those that a teacher would choose, and the others give a missed situation new clothes when it comes back (SYS-187).

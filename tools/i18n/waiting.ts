@@ -18,6 +18,7 @@ export const waitingForTranslation: readonly string[] = [
   'simulator.end',
   'simulator.exits',
   'simulator.freeToTry',
+  'simulator.introduction',
   'simulator.marks.roundabout',
   'simulator.mistakes.roundabout',
   'simulator.none',

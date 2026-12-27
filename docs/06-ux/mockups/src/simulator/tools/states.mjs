@@ -6,8 +6,8 @@
 // `ask` a question to the simulator. Of the situations, `order` is who drives first, `drive` the learner
 // who drives with the teacher, `stop` the way to a stop, `round` a round of five with its end (S44), and
 // `calm` the scene that explains, the light and the weather, and the list without a scene that moves.
-// `places` and `motorway` only lay out pictures of the app itself, which stand in the folder already
-// (WP-127, WP-189).
+// `places`, `motorway` and `introduction` only lay out pictures of the app itself, which stand in the
+// folder already (WP-127, WP-189, WP-191).
 //
 // First it takes the pictures, of an iPhone 15 (393 × 852) and twice as sharp. Time is counted in
 // pictures, as in a film, so that every run gives the same ones. Then ../home/sheet.html lays them out,
@@ -468,6 +468,7 @@ const SHEETS = {
   calm: ['simulatorcalm', 's36-calm'],
   places: ['simulatorplaces', 's34-places'],
   motorway: ['simulatormotorway', 's36-motorway'],
+  introduction: ['simulatorintroduction', 's36-introduction'],
 };
 /** Lays the pictures of a chapter out on its sheet. */
 async function lay([view, name]) {

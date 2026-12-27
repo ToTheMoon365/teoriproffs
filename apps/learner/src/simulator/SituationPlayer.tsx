@@ -1,11 +1,12 @@
 // The situations of a round, each from its question to its reasons (S36): the
 // scene in 3D over the whole screen, the buttons of the views over it, and a
 // sheet (D-213). What the learner does in it is the order in a crossing
-// (useOrderPlay), or a drive with a teacher beside (useDrivePlay). The scene
-// lives in a web view of its own (ADR-013) and only draws. What it shows is
-// decided here and there.
+// (useOrderPlay), or a drive with a teacher beside (useDrivePlay). Before the
+// first of an exercise the scene shows how one does it (useIntroductionPlay).
+// The scene lives in a web view of its own (ADR-013) and only draws. What it
+// shows is decided here and there.
 import type { Provision, SourceReference } from '@teoriproffs/content-schema';
-import type { AnyPlace, Scene } from '@teoriproffs/simulator';
+import type { AnyPlace, Introduction, Scene } from '@teoriproffs/simulator';
 import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import X from 'lucide-react-native/icons/x';
@@ -15,8 +16,8 @@ import {
   AccessibilityInfo,
   BackHandler,
   StyleSheet,
-  useWindowDimensions,
   View,
+  type LayoutRectangle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -31,22 +32,28 @@ import { partColours } from '../home/parts';
 import { ProvisionSheet } from '../practice/AnswerSheets';
 import { provisionsOf } from '../practice/legalBasis';
 import { VoiceTool } from '../readAloud/ReadAloudButton';
+import { stopSpeaking } from '../readAloud/speech';
 import { useReadAloud } from '../readAloud/useReadAloud';
 
 import {
+  hasSeen,
   headHasTurned,
   keepAir,
   keepFirstScene,
   keepHeadTurned,
+  keepSeen,
   keepSharpness,
+  keepSound,
   keepView,
   readAir,
   readSharpness,
+  readSound,
   readView,
 } from './choices';
 import { controlsHeight } from './DriveControls';
 import { pillHeight } from './DrivePill';
-import { partAtStart, underControls } from './fromAbove';
+import { partAtStart, partInFilm, underControls } from './fromAbove';
+import { introductionOf } from './introduction';
 import { LightAndWeather } from './LightAndWeather';
 import { PlaceLines } from './PlaceLines';
 import { answers, type PlayPage } from './play';
@@ -54,6 +61,7 @@ import { barHeight, barWidth, SceneButtons } from './SceneButtons';
 import { SceneNote } from './SceneNote';
 import { panelCorner, ScenePanel } from './ScenePanel';
 import { useDrivePlay } from './useDrivePlay';
+import { useIntroductionPlay } from './useIntroductionPlay';
 import { useListInstead } from './useListInstead';
 import { useOrderPlay } from './useOrderPlay';
 import { useScene } from './useScene';
@@ -82,6 +90,12 @@ const sceneOf = (situation: MetSituation): Scene<AnyPlace> => ({
   roadUsers: situation.task === 'order' ? situation.roadUsers : [],
 });
 
+/** The introduction to a situation, when the learner has not seen it yet. */
+const newIn = (situation: MetSituation): Introduction | undefined => {
+  const introduction = introductionOf(situation);
+  return introduction === undefined || hasSeen(introduction) ? undefined : introduction;
+};
+
 /** Sentences as one text, in which a screen reader pauses after each. */
 const inOne = (sentences: readonly string[]): string =>
   sentences.map((text) => (/[.?!؟]$/u.test(text) ? text : `${text}.`)).join(' ');
@@ -108,20 +122,26 @@ export function SituationPlayer({
   const { language, direction } = useLanguage();
   const fit = useFit();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
   const focused = useIsFocused();
   const list = useListInstead();
 
   const [opened] = useState(() => performance.now());
   const { situation } = round;
+  /** What the scene shows how one does, before the learner tries it. */
+  const [introduction, setIntroduction] = useState(() => newIn(situation));
   const [air, setAir] = useState(readAir);
   const [airOpen, setAirOpen] = useState(false);
   /** The view that the learner chose, and the one that the scene shows now. */
   const [chosen, setChosen] = useState<SceneView>(readView);
   const [shows, setShows] = useState<SceneView>(chosen);
+  /** Whether the learner has chosen a view in this introduction, which then no longer changes it. */
+  const [looked, setLooked] = useState(false);
+  const [sounds, setSounds] = useState(readSound);
   /** Whether the learner is on the way to another situation, or to the end of the round. */
   const [leaving, setLeaving] = useState<'next' | 'end'>();
   const [sharpness] = useState(readSharpness);
+  /** The screen that the scene fills. The window of the phone is lower on Android, where its bars are left out. */
+  const [filled, setFilled] = useState<LayoutRectangle>();
   const [heights, setHeights] = useState<{ step?: number; air?: number }>({});
   const [note, setNote] = useState<string>();
   const [law, setLaw] = useState<readonly SourceReference[]>([]);
@@ -133,11 +153,14 @@ export function SituationPlayer({
     setAirOpen(false);
   });
   const built = scene.stands && leaving !== 'next';
+  /** How much of the scene a sheet covers: all that is behind it but its round corners, in dp. */
+  const under = (sheet: number): number => Math.max(0, sheet - panelCorner * fit);
+  const { step } = heights;
   const page: PlayPage = {
     list: list || scene.lost,
     lost: scene.lost,
     world: scene.world,
-    open: built && !airOpen && leaving === undefined,
+    open: built && !airOpen && law.length === 0 && leaving === undefined,
     place: round.again
       ? t('simulator.round.again')
       : t('practice.page.ofCount', { done: round.number, total: round.size }),
@@ -152,16 +175,37 @@ export function SituationPlayer({
     onRepeat: () => {
       comeWith(round.repeat);
     },
+    sound: {
+      on: sounds,
+      toggle: () => {
+        if (sounds) stopSpeaking();
+        keepSound(!sounds);
+        setSounds(!sounds);
+      },
+    },
+    covered: step === undefined ? 0 : under(step),
   };
+  const toDrive = situation.task === 'order' ? undefined : situation;
+  const film = useIntroductionPlay(introduction, toDrive, page, tryIt);
   const order = useOrderPlay(situation.task === 'order' ? situation : undefined, page);
-  const drive = useDrivePlay(situation.task === 'order' ? undefined : situation, page);
-  const play = order ?? drive;
+  const drive = useDrivePlay(introduction === undefined ? toDrive : undefined, page);
+  const play = film ?? order ?? drive;
   if (play === undefined) throw new Error('A situation asks for an order or for a drive.');
   const voice = useReadAloud(play.spoken, language, setNote);
 
   const stepUp = play.up && !airOpen && leaving === undefined;
   const panel = airOpen ? heights.air : stepUp ? heights.step : undefined;
-  const covered = panel === undefined ? 0 : Math.max(0, panel - panelCorner * fit);
+  const covered = panel === undefined ? 0 : under(panel);
+  /** The view of the introduction, until the learner chooses one. */
+  const view = play.view === undefined || looked ? shows : play.view;
+  const again = introductionOf(situation);
+  /** How much of it the question covers, or the pedal and the arrows of a drive, once it is known. */
+  const atFirst =
+    drive !== undefined
+      ? filled && underControls * filled.height
+      : step === undefined
+        ? undefined
+        : under(step);
   const top = insets.top + 12 * fit;
   const barTop = insets.top + 66 * fit;
 
@@ -197,6 +241,7 @@ export function SituationPlayer({
   function look(view: SceneView) {
     setChosen(view);
     setShows(view);
+    setLooked(true);
     keepView(view);
     setNote(undefined);
     if (view === 'seat' && !headHasTurned()) {
@@ -218,17 +263,35 @@ export function SituationPlayer({
     timers.current.push(setTimeout(then, sheetLeaving + 40));
   }
 
-  /** Lets the situation that `comes` gives take the place of the one on the page. */
-  function comeWith(comes: () => MetSituation | undefined) {
+  /**
+   * Lets the situation that `comes` gives take the place of the one on the
+   * page. The first of an exercise has its introduction before it.
+   */
+  function comeWith(comes: () => MetSituation | undefined, introduces = newIn) {
     leaveScene('next', () => {
       const following = comes();
       if (following === undefined) return;
+      setIntroduction(introduces(following));
       setShows(chosen);
-      // A situation with only one look begins again in the scene that stands there.
-      const same = JSON.stringify(sceneOf(following)) === JSON.stringify(sceneOf(situation));
-      if (!same) scene.onChange();
+      setLooked(false);
+      scene.onChange();
       setLeaving(undefined);
     });
+  }
+
+  /** After the introduction, or past it, the learner tries it. It comes no more by itself. */
+  function tryIt() {
+    if (introduction !== undefined) keepSeen(introduction);
+    comeWith(
+      () => situation,
+      () => undefined,
+    );
+  }
+
+  /** Shows once more how one does it. Then the situation begins again, with others in it when it has an answer. */
+  function introduce() {
+    stopSpeaking();
+    comeWith(() => round.repeat() ?? situation, introductionOf);
   }
 
   /** To the next situation, or to the end of the round when none is left. */
@@ -262,7 +325,7 @@ export function SituationPlayer({
   // Behind the clock and the battery is the pale ground of the lines, snow, or the sky of a grey day.
   const pale =
     !built ||
-    (air.light !== 'night' && (shows === 'above' ? air.weather === 'snow' : air.weather !== 'dry'));
+    (air.light !== 'night' && (view === 'above' ? air.weather === 'snow' : air.weather !== 'dry'));
   const atTheEnd = direction === 'rtl' ? 'left' : 'right';
   const summary = textIn(situation.summary, language).text;
   // The note stands over the sheet, and over the controls of a drive, which has none.
@@ -273,7 +336,13 @@ export function SituationPlayer({
   }, []);
 
   return (
-    <View style={[styles.screen, { direction }]} testID="situation">
+    <View
+      style={[styles.screen, { direction }]}
+      onLayout={({ nativeEvent }) => {
+        setFilled(nativeEvent.layout);
+      }}
+      testID="situation"
+    >
       {focused ? <StatusBar style={pale ? 'dark' : 'light'} /> : null}
       <View
         accessible
@@ -287,19 +356,20 @@ export function SituationPlayer({
             scene={sceneOf(situation)}
             light={air.light}
             weather={air.weather}
-            view={built ? shows : 'above'}
+            view={built ? view : 'above'}
             {...play.world}
             covered={covered}
             floor={Math.max(panel ?? 0, overControls)}
             bar={{
               side: atTheEnd,
               from: barTop,
-              to: barTop + barHeight * fit,
+              to: barTop + barHeight(again !== undefined) * fit,
               wide: (barWidth + 16 + 8) * fit,
             }}
             holds={airOpen}
             still={list}
             sleeps={!focused || ended}
+            asked={scene.asked}
             sharpness={sharpness}
             onReady={answers(scene.onBuilt)}
             onSharpness={answers(keepSharpness)}
@@ -329,17 +399,19 @@ export function SituationPlayer({
       </View>
       <PlaceLines
         shown={!built}
+        draws={leaving !== 'next'}
         place={situation.place}
-        part={situation.task === 'order' ? undefined : partAtStart(taskOf(situation))}
-        size={{ width, height }}
-        covered={
-          drive !== undefined
-            ? underControls * height
-            : heights.step === undefined
-              ? undefined
-              : Math.max(0, heights.step - panelCorner * fit)
+        part={
+          toDrive === undefined
+            ? undefined
+            : film === undefined
+              ? partAtStart(taskOf(toDrive))
+              : partInFilm(taskOf(toDrive))
         }
+        size={filled}
+        covered={atFirst}
       />
+      {built ? play.cover : null}
 
       <View style={[styles.over, { top, start: close.side * fit }]}>
         <RoundTool
@@ -386,7 +458,7 @@ export function SituationPlayer({
       ) : (
         <View style={[styles.over, { top: barTop, end: close.side * fit }]}>
           <SceneButtons
-            view={shows}
+            view={view}
             onView={look}
             airOpen={airOpen}
             onAir={() => {
@@ -395,6 +467,7 @@ export function SituationPlayer({
             speaking={voice.speaking}
             onVoice={voice.toggle}
             sound={play.sound}
+            onIntroduction={again === undefined || film !== undefined ? undefined : introduce}
           />
         </View>
       )}

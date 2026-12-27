@@ -73,8 +73,9 @@
 // for one or more phones at a time; and ?view=simulator, S34 the simulator (WP-102), with ?view=simulatorwindow and
 // ?view=simulatorask, and S36 its situations, with ?view=simulatororder, simulatordrive, simulatorstop, simulatorround
 // and simulatorcalm, from the pictures that ../simulator/tools/states.mjs takes, in the folder of &from=; and
-// ?view=simulatorplaces, S34 and S53 by place as the app has them (WP-127), and ?view=simulatormotorway, a drive
-// on the motorway (WP-189), both from pictures of the app in &from=.
+// ?view=simulatorplaces, S34 and S53 by place as the app has them (WP-127), ?view=simulatormotorway, a drive
+// on the motorway (WP-189), and ?view=simulatorintroduction, how one does it before one tries (WP-191), all from
+// pictures of the app in &from=.
 const VIEW = new URLSearchParams(location.search).get('view') || 'learners';
 const M = 56, GAP = 96, TOP = 300;
 const q = text => `“${text}”`;
@@ -1912,6 +1913,47 @@ if (VIEW === 'book' || VIEW === 'lesson') {
       <li>The places of the words, the pedals, the arrows and the buttons for the view, the light and the reading.</li>
       <li>The teacher speaks in time, and is not strict about a second here or there.</li>
       <li>The result has the same shape, and Nästa stands where it always stands.</li>
+    </ul>`));
+} else if (VIEW === 'simulatorintroduction') {
+  const ROW2 = TOP + PH + 250, SIDE = X(6), SIDE_W = 440;
+  SHEET_W = SIDE + SIDE_W + M; SHEET_H = ROW2 + PH + 150;
+  title = 'Before one tries: how one does it, step by step';
+  sub = `S36 for WP-191 (#380). The first one, Köra på, whose pattern all the others follow (WP-192, #381). The pictures are of the app itself. The scene goes on by itself through five steps, which the learner can go past, turn and stop. The top row and the first picture under it are the film, and the rest is what comes after it and what the learner can do meanwhile.`;
+  picturesOf([
+    [
+      ['look', '1 Titta tidigt', 'from above', `The whole slip road shows at first. The green lane is the gap that the car comes into.`],
+      ['speed', '2 Öka farten', 'from behind', `The car speeds up to the pace of the others, and the gap comes along beside it.`],
+      ['signal', '3 Blinka vänster', 'from behind', `The arrow comes on long before the car moves over.`],
+      ['mirror', '4 Titta över axeln', 'first the mirror', `From the seat. The gap is green in the mirror too, and nobody comes in it.`],
+      ['side', 'Then the side mirror', '', `The head turns to the mirror on the side of the lane.`],
+      ['shoulder', 'Last the blind spot', '', `The head turns on over the shoulder, where no mirror reaches. Then the eyes are on the road again.`],
+    ],
+    [
+      ['gap', '5 Kör ut i luckan', 'from above', `The car glides over, and the green goes out when it is there.`],
+      ['end', 'The learner’s turn', '', `Once more, or a try of one’s own. The sheet has the same height in every step and here.`],
+      ['drive', 'The drive', 'with its button', `The last button over the scene opens the introduction again, before the drive and after it.`],
+      ['paused', 'A tap stops the time', '', `Another tap lets it go on. It also stands still while the learner reads the wording of a provision.`],
+      ['list', 'Without motion', '', `One still picture for each step, which the learner turns. A phone that cannot draw the scene has the words.`],
+    ],
+  ], ROW2);
+  html.push(arrowsOf(5, TOP + 430, ['', '', '', '', '']));
+  html.push(side(SIDE, SIDE_W, `
+    <h2>What every introduction has (D-222)</h2>
+    <ol>
+      <li><b>It comes by itself</b> before the first situation of its kind, until the learner has seen it or gone past it.</li>
+      <li><b>A line of steps</b> at the top, which fills as the step goes on.</li>
+      <li><b>A title, one short sentence and the provision</b> for each step. The voice reads them while the sound is on.</li>
+      <li><b>The view that shows the step best.</b> A view that the learner chooses stays.</li>
+      <li><b>Before a change of lanes the eyes go to three places:</b> the mirror, the side mirror and the blind spot, as the PO said on 2026-12-27.</li>
+      <li><b>Green is where there is room.</b> Blue is the way of the car, as in a drive.</li>
+      <li><b>It is driven by the rules.</b> The teacher of the drives has nothing to say of it, and a test sees to that.</li>
+    </ol>
+    <div class="gap"></div>
+    <h2>As in the other parts</h2>
+    <ul>
+      <li>The words turn as the signs of a group do, with a button or with a finger.</li>
+      <li>The close button, the views, the light and the sound stand where they always stand.</li>
+      <li>The lines of the road are drawn before the drive begins.</li>
     </ul>`));
 } else if (VIEW === 'colours') {
   SHEET_W = M + BOOK_COLOURS.length * 393 + M; SHEET_H = TOP + 540;

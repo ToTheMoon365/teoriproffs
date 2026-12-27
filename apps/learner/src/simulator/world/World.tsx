@@ -16,7 +16,7 @@ import { Stage, type StageProps } from './stage';
 export interface WorldProps extends StageProps {
   /** How sharp the picture was the last time on this phone. */
   readonly sharpness?: Sharpness | undefined;
-  readonly onReady: () => Promise<void>;
+  readonly onReady: (asked: number | undefined) => Promise<void>;
   readonly onPick: (id: string) => Promise<void>;
   readonly onPlayed: (pace: DrivePace | null) => Promise<void>;
   /** The learner's drive has come to something new. */
@@ -56,7 +56,7 @@ export default function World(props: WorldProps) {
     };
     element.addEventListener('webglcontextlost', lost);
     Stage.create(element, over, latest.current.sharpness, {
-      ready: () => void latest.current.onReady(),
+      ready: (asked) => void latest.current.onReady(asked),
       pick: (id) => void latest.current.onPick(id),
       played: (pace) => void latest.current.onPlayed(pace),
       drive: (state) => void latest.current.onDrive(state),
