@@ -1,6 +1,7 @@
 // Builds the two releases that the development build of the learner app
 // installs: the release of the test package (WP-006) and the preview of the
-// car B drafts in content/se-b (WP-045). Run it after a change to either.
+// car B drafts in content/se-b and content/se-b-drafts (WP-045). Run it after a
+// change to any of them.
 //
 // Usage: node tools/content/dev-release.ts
 //

@@ -4,8 +4,8 @@ title: System Requirements - Study and Practice
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.17
-date: 2026-12-26
+version: 1.20
+date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -1000,7 +1000,7 @@ rationale: Asking at the right time increases the number of reported results.
 
 ## 8. Traffic situations
 
-A traffic situation is defined in [syrs.md](syrs.md) section 5. The pilot has three kinds: the right-of-way order, the decision and the stopping distance. The launch adds the hazard to tap and the risks to find, which train hazard perception (D-144).
+A traffic situation is defined in [syrs.md](syrs.md) section 5. The pilot has three kinds: the right-of-way order, the decision and the stopping distance. The launch adds the hazard to tap and the risks to find, which train hazard perception (D-144). The learner finds the situations by place in traffic and by exercise, and meets the question that fits the place (D-218).
 
 ### SYS-180 Traffic situation
 
@@ -1123,7 +1123,7 @@ rationale: As for questions, every explanation cites its source (STK-004).
 
 ### SYS-187 Variant of a situation
 
-After a situation, the system shall offer a variant of it in which the same rule applies with other details: mirrored, with other road users or in other light.
+When the learner meets a traffic situation that they have already answered, the system shall show a variant of it, in which the same rules hold on the same roads with other road users or other surroundings.
 
 ```req
 id: SYS-187
@@ -1133,9 +1133,9 @@ status: approved
 priority: should
 phase: pilot
 parents: STK-065
-sources: D-144
+sources: D-144, D-218
 verification: test
-rationale: A variant shows whether the learner understood the rule or remembered the picture (D-144).
+rationale: A variant shows whether the learner understood the rule or remembered the picture (D-144). The light and the weather make no variant, because the learner chooses them (D-218).
 ```
 
 ### SYS-188 Right-of-way rule check
@@ -1361,7 +1361,7 @@ rationale: The answer gives a result to count (SYS-190), and after it the learne
 
 ### SYS-239 Rounds of situations
 
-When the learner starts a kind of traffic situation, the system shall give a round of five situations.
+When the learner starts a round of traffic situations, of the whole simulator, of a place or of an exercise, the system shall give at most five situations of it.
 
 ```req
 id: SYS-239
@@ -1371,9 +1371,9 @@ status: approved
 priority: should
 phase: pilot
 parents: STK-065
-sources: D-209
+sources: D-209, D-218
 verification: test
-rationale: A round has an end, so that the learner knows how long it takes (D-209).
+rationale: A round has an end, so that the learner knows how long it takes (D-209). It is started in the same way as in every other part of the app (D-218).
 ```
 
 ### SYS-240 A missed rule comes back
@@ -1446,7 +1446,7 @@ rationale: The same moment looks different from the seat, and the learner choose
 
 ### SYS-244 Light and weather
 
-The system shall draw each traffic situation in the light and the weather that its description gives: daylight, dusk or darkness, and dry weather, rain, snow or fog.
+The system shall be able to draw every traffic situation in daylight, at dusk and in darkness, and in dry weather, rain, snow and fog.
 
 ```req
 id: SYS-244
@@ -1456,9 +1456,9 @@ status: approved
 priority: should
 phase: pilot
 parents: STK-065
-sources: D-209
+sources: D-209, D-218
 verification: test
-rationale: The PO wants scenes that feel like real life (D-209), and the way to a stop, the lights and the distance to see depend on both.
+rationale: The PO wants scenes that feel like real life (D-209), and the way to a stop, the lights and the distance to see depend on both. Which of them a situation has is the learner's choice (SYS-276, D-218).
 ```
 
 ### SYS-245 Question to the simulator
@@ -1990,7 +1990,7 @@ rationale: From behind the car and from the driver's seat, most of the road user
 
 ### SYS-276 The learner's light and weather
 
-The system shall let the learner change the light and the weather of a traffic situation in which the question is not about them.
+The system shall show every traffic situation whose question is not about the light or the weather in those that the learner last chose, and in daylight and dry weather until the learner has chosen.
 
 ```req
 id: SYS-276
@@ -2000,9 +2000,145 @@ status: approved
 priority: should
 phase: pilot
 parents: STK-065
-sources: D-210, D-213
+sources: D-210, D-213, D-218
 verification: test
-rationale: The PO asked for snow, rain and night in the scenes (D-210) and approved the sheet Ljus och väder with the design of S36 (D-213). The same rule holds in every weather, and the learner sees how it looks.
+rationale: The PO asked for snow, rain and night in the scenes (D-210) and approved the sheet Ljus och väder with the design of S36 (D-213). The same rule holds in every weather, so what one practises does not depend on it, and the choice stays (D-218).
+```
+
+### SYS-277 Situations by place and exercise
+
+The system shall let the learner choose what to practise in the simulator by place in traffic and, at each place, by exercise.
+
+```req
+id: SYS-277
+title: Situations by place and exercise
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-065
+sources: D-218
+verification: test
+rationale: The learner finds what they need, such as a left turn, as a traffic teacher would plan it (D-218). [simulator-situations.md](simulator-situations.md) lists the places and their exercises.
+```
+
+### SYS-278 Progress in the simulator
+
+The system shall show the learner how many traffic situations they have solved, how many they have to practise again and how many are new, in all, at each place and in each exercise.
+
+```req
+id: SYS-278
+title: Progress in the simulator
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-065, STK-006
+sources: D-218
+verification: test
+rationale: The PO asked where the learner sees which exercises they have solved (2026-12-26). It is the same as in the other parts of the app, so the learner knows it already (D-218).
+```
+
+### SYS-279 What a road asks for
+
+When the learner drives along a motorway or a country road, the system shall ask the learner to do one thing that the road trains, such as to drive on to it, to drive past somebody or to drive off it.
+
+```req
+id: SYS-279
+title: What a road asks for
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065
+sources: D-218, D-220
+verification: test
+rationale: A long road has no exits to count, as a roundabout has. What one practises there is the speed, the gaps and the lanes (trafikförordningen 3 kap. 23 §, 37 § and 43 §).
+```
+
+### SYS-280 Speed and its limit
+
+When the learner drives along a motorway or a country road, the system shall show the speed of the learner's car and the highest speed that is allowed there.
+
+```req
+id: SYS-280
+title: Speed and its limit
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065
+sources: D-220
+verification: test
+rationale: The speed decides when there is room to come over and how long the way to a stop is, and a driver has an instrument for it. In a scene without houses close by, nobody can judge 110 km/h by eye.
+```
+
+### SYS-281 Who comes from behind
+
+When the learner drives along a road with two lanes in the same direction, the system shall show the learner in every view who comes from behind.
+
+```req
+id: SYS-281
+title: Who comes from behind
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065
+sources: D-220
+verification: test
+rationale: Before a change of lanes one has to see that nobody is in the way (trafikförordningen 3 kap. 43 §). A driver has mirrors, and a phone is too narrow to have both the road and the mirrors in its picture.
+```
+
+### SYS-282 Introduction before the first try
+
+Before the learner's first situation of a kind that has an introduction, the system shall show the introduction.
+
+```req
+id: SYS-282
+title: Introduction before the first try
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065, STK-070
+sources: D-222
+verification: test
+rationale: An introduction is an explaining situation (SYS-241) that belongs to an exercise. The PO wants the learner to see how one drives on to a motorway or into a roundabout before they do it, as a teacher shows it first.
+```
+
+### SYS-283 Past an introduction
+
+The system shall let the learner go past an introduction at any of its steps.
+
+```req
+id: SYS-283
+title: Past an introduction
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065
+sources: D-222
+verification: test
+rationale: Whoever already knows how one does it wants to drive at once, and nobody should have to wait for a film to end.
+```
+
+### SYS-284 Introduction once more
+
+The system shall let the learner open an introduction again from each situation that it introduces.
+
+```req
+id: SYS-284
+title: Introduction once more
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-065, STK-070
+sources: D-222
+verification: test
+rationale: After a try that went wrong, the learner knows better what to look at in the introduction than the first time.
 ```
 
 ## 9. Moments, checks and the plan
@@ -2405,3 +2541,6 @@ rationale: Din plan said "Provklar runt 20 januari", and the learner booked the 
 | 1.15 | 2026-12-26 | D-213: the PO approved the design of S36 with the end of a round, and with it SYS-236 to SYS-244, SYS-254 to SYS-259 and SYS-262 to SYS-274. Change request in the same approval: the choice from a list in SYS-182 is for the learner who does not drive, and SYS-275 is new, for the order from every view. The PO's merge baselines them. SYS-250 to SYS-253 wait for the design of the learner's own road (WP-102). |
 | 1.16 | 2026-12-26 | SYS-276 is new: the learner's own light and weather, which the approved design of S36 has (D-213) and no requirement had (WP-102). |
 | 1.17 | 2026-12-26 | D-215: the rationale of SYS-236 names the list of the road users in place of the flat view, for a phone that cannot draw the scene. No requirement changes (WP-102). |
+| 1.18 | 2026-12-26 | Change request for D-218, which the PO decided in chat: SYS-277 and SYS-278 are new, for the situations by place and exercise and for what the learner has solved there. A round has at most five situations of what the learner chose (SYS-239). The light and the weather are the learner's own choice, which stays (SYS-244, SYS-276), so a variant has other road users or surroundings and no other light (SYS-187). The PO's merge baselines them (WP-127). |
+| 1.19 | 2026-12-27 | Change request for D-220: SYS-279 to SYS-281 are new, for the learner who drives along a motorway or a country road: what the teacher asks for there, the speed beside the highest that is allowed, and who comes from behind. The PO's merge baselines them (WP-189). |
+| 1.20 | 2026-12-27 | Change request for D-222: SYS-282 to SYS-284 are new, for the introduction that shows how one does it before the first try: when it comes, the way past it and the way back to it (WP-191). |

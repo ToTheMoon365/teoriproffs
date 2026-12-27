@@ -1,10 +1,9 @@
-import { unevenRules } from '@teoriproffs/core';
+import { situationCounts, unevenRules } from '@teoriproffs/core';
 import {
   latestChecks,
   lessonOf,
   momentsWithLessons,
   publishedMoments,
-  publishedSituations,
   type InstalledRelease,
 } from '@teoriproffs/local-store';
 import { useFocusEffect, useIsFocused, useNavigation, useRouter } from 'expo-router';
@@ -85,6 +84,7 @@ import { useStartStep } from '../plan/startStep';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { LastDaysPrompt } from '../purchase/LastDaysPrompt';
 import { readSignFacts, signStanding } from '../signs/signFacts';
+import { readSituationFacts } from '../simulator/situationFacts';
 import { useStore } from '../store/StoreProvider';
 import { useSyncRevision } from '../sync/SyncProvider';
 import { UpdateNotice } from '../updates/UpdateNotice';
@@ -160,9 +160,22 @@ function readFacts(
     firstResult: firstDue ? { uneven: unevenRules(questions, events) } : undefined,
     // The road signs that the learner may study, for the door of Vägmärken (SWR-APP-284).
     signs: signStanding(readSignFacts(db, release, offer)),
+    // What the learner has solved in the simulator, for its door (SWR-APP-402).
+    situations: situationsOnDoor(db, release, offer),
     // The latest exam, whose outcome Prov's door says (SWR-APP-251).
     latestExam: examsOf(db, packageId, examOfferOf(release, offer).free)[0],
   };
+}
+
+/** How many of the package's traffic situations the learner has solved, and how many are to be practised again. */
+function situationsOnDoor(
+  db: ReturnType<typeof useStore>,
+  release: InstalledRelease,
+  offer: Offer,
+): { solved: number; missed: number; total: number } {
+  const { all, records } = readSituationFacts(db, release, offer);
+  const { solved, missed } = situationCounts(all, records);
+  return { solved, missed, total: all.length };
 }
 
 function Hub({ release }: { release: InstalledRelease }) {
@@ -305,10 +318,11 @@ function Hub({ release }: { release: InstalledRelease }) {
   /** Opens a part, or says in a popup why it is locked (SWR-APP-262). */
   function openPart(part: Part) {
     if (locks[part] === 'open') {
-      const hasSituations = part === 'sim' && publishedSituations(db, release.package).length > 0;
-      router.push(doorTarget(part, hasSituations));
+      router.push(doorTarget(part, facts.situations.total > 0));
     } else if (part === 'signs' || part === 'practice' || part === 'exam') {
       explainLock({ what: part, target: { pathname: `/${part}` } });
+    } else if (part === 'sim') {
+      explainLock({ what: 'situations', target: { pathname: '/simulator' } });
     }
   }
 
@@ -318,7 +332,8 @@ function Hub({ release }: { release: InstalledRelease }) {
     signs: partLock(access, offer),
     practice: partLock(access, offer),
     exam: partLock(access, offer),
-    sim: 'open',
+    // Without any situation, the door opens the page of a part that is still to come (SWR-APP-378).
+    sim: facts.situations.total === 0 ? 'open' : partLock(access, offer),
     drive: 'open',
   };
 
@@ -352,8 +367,12 @@ function Hub({ release }: { release: InstalledRelease }) {
               minutes: examFormat.timeLimitMinutes,
             })
           : t('home.doors.examLatest', { outcome: '' });
-      case 'sim':
-        return t('home.doors.sim');
+      case 'sim': {
+        // The situations to practise again follow in their flag (flagOf).
+        const { solved, missed, total } = facts.situations;
+        if (solved === 0) return missed > 0 ? '' : t('home.doors.sim');
+        return t(missed > 0 ? 'home.doors.simKnown' : 'home.doors.simSolved', { solved, total });
+      }
       case 'signs': {
         // The signs to practise again follow in their flag (flagOf).
         const { known, started, missed, total } = facts.signs;
@@ -448,12 +467,18 @@ function Hub({ release }: { release: InstalledRelease }) {
   const shown = parts.filter((part) => locks[part] !== 'hidden');
   /**
    * The flag after the line of a door (C42): the moments to read again on
-   * Teorikunskap's (D-173), and the signs to practise again on Vägmärken's
-   * (D-196).
+   * Teorikunskap's (D-173), the signs to practise again on Vägmärken's
+   * (D-196), and the situations to practise again on Simulator's (SWR-APP-402).
    */
   function flagOf(part: Part): PartRow['flag'] {
     if (part === 'signs' && facts.signs.missed > 0) {
       return { meaning: 'wrong', text: t('home.doors.signsAgain', { count: facts.signs.missed }) };
+    }
+    if (part === 'sim' && facts.situations.missed > 0) {
+      return {
+        meaning: 'wrong',
+        text: t('home.doors.signsAgain', { count: facts.situations.missed }),
+      };
     }
     const again = part === 'book' ? toReadAgain(book) : 0;
     return again === 0

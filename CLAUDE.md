@@ -47,12 +47,12 @@ The repository is a pnpm workspace with one app, one service, the shared package
 | The domain rules without a user interface: the exam's assembly, mastery, spaced repetition, readiness, study time and the plan's engine (`plan.ts`: `nextStep`, `sessionPlan` and `dailyGoal`) | `packages/core/src/` |
 | The store on the device in SQLite: the content releases, the answers, the checks, the exams, the study time, the saved questions, the purchases and the outbox of the sync | `packages/local-store/src/` |
 | The content schema and its checks, for the content build, the API and the app | `packages/content-schema/src/` |
-| The engine of the simulator without a picture: the crossing, who drives first by the rules, and how everyone drives (ADR-013) | `packages/simulator/src/` |
+| The engine of the simulator without a picture: the crossing, the roundabout and the motorway (`road/`), who drives first by the rules, how everyone drives, and the teacher beside the learner (ADR-013) | `packages/simulator/src/` |
 | The AI coach's gateway: the question check, the grounded request, the limits and the cost cap | `packages/coach/src/` |
-| The synthetic test package: 90 questions and 9 moments in 3 test areas, and 9 traffic situations | `packages/test-package/`, in the app's development build as `apps/learner/src/dev/test-release.json` |
+| The synthetic test package: 90 questions and 9 moments in 3 test areas, and 20 traffic situations | `packages/test-package/`, in the app's development build as `apps/learner/src/dev/test-release.json` |
 | The API: accounts, entitlements, the sync, the content releases, the payments and the AI gateway | `services/api/src/` |
 | The content of car B in Sweden | `content/se-b/` |
-| The tools behind the `pnpm` scripts: the trace, the git checks, the texts, the licences and trackers, the content build, the admin commands, the AI evaluation and the pictures of the simulator's 3D world | `tools/` |
+| The tools behind the `pnpm` scripts: the trace, the git checks, the texts, the licences and trackers, the content build, the admin commands, the AI evaluation, and the simulator's 3D world with the pictures of its situations | `tools/` |
 | The sources of the mockups by part, which headless Chrome renders | `docs/06-ux/mockups/src/`, with the command in `docs/06-ux/mockups/README.md` |
 | The specs of the flowcharts, which `docs/03-system/flowcharts/src/build.sh` draws | `docs/03-system/flowcharts/src/specs/` |
 
@@ -64,13 +64,13 @@ The learner app, `apps/learner`, runs on Expo Router:
 | The screens | `src/screens/<Name>Screen.tsx` |
 | The tests of the screens, through the app's router and store with the test package, and their helpers | `src/screens/*.test.tsx` and `src/test/` |
 | The design tokens and the shared components, such as `AppText`, `Button`, `Sheet` (C31), `Icon` and `fit` | `src/design/` |
-| The interface texts in Swedish, English, Arabic and Somali. `pnpm check:texts` needs every key and plural form in all four | `src/i18n/texts/` |
+| The interface texts in Swedish, English, Arabic and Somali. `pnpm check:texts` needs every key and plural form in all four, but new texts are only in Swedish for now and stand on the list in `tools/i18n/waiting.ts` (D-219) | `src/i18n/texts/` |
 | Home: the head, the doors and the road | `src/home/` |
 | Din plan (S32): the facts from the store, what the page shows, and its cards and sheets | `src/plan/`, with `planFacts.ts` and `planView.ts` |
 | Teorikunskap: the chapters, the lessons, the checks and the states of the moments | `src/book/`, and the screens `BookScreen`, `LessonScreen` and `CheckScreen` |
 | Vägmärken: the page of the groups, a group, a sign in its sheet, the search and the rounds of practice | `src/signs/`, and the screens `SignsScreen`, `SignGroupScreen`, `SignSearchScreen` and `SignRoundScreen` |
 | Practice, the exam and the progress | `src/practice/`, `src/exam/` and `src/progress/` |
-| Simulator (S36): the page with its question and its sheets, and the world in 3D in `world/`. Its [README](apps/learner/src/simulator/README.md) says how to look at the world on a computer and measure it with `pnpm world` | `src/simulator/`, and the screen `SimulatorScreen` |
+| Simulator: its page by place (S34), a place with its exercises (S53), a round of situations (S36), in which the learner gives an order or drives, with its end (S44), and the world in 3D in `world/`. Its [README](apps/learner/src/simulator/README.md) says how to look at the world on a computer, measure it with `pnpm world` and take the pictures of the situations with `pnpm world:pictures` | `src/simulator/`, and the screens `SimulatorScreen`, `PlaceScreen` and `SituationRoundScreen` |
 | The locks, and Hela vägen with its offer and its purchase | `src/access/` and `src/purchase/` |
 | The settings (S24 to S27), and the purchases with their receipts (S51) | `src/settings/` and `src/receipts/`, and the screens `SettingsScreen`, `ChangeEmailScreen`, `LegalScreen`, `OpenSourceScreen` and `ReceiptsScreen` |
 | The settings of a tester (S50) for `haidar@test.se`, and the test server of the development build with its accounts and its purchases. No release contains them | `src/tester/` |

@@ -46,6 +46,8 @@
       "examPassed": "godkänd",
       "examFailed": "underkänd",
       "sim": "Trafiksituationer att lösa",
+      "simSolved": "{{solved}} av {{total}} klarade",
+      "simKnown": "{{solved}} av {{total}}",
       "signs": "Alla skyltar och vad de betyder",
       "signsKnown": "{{known}} av {{total}}",
       "signsProgress_one": "Du kan {{known}} av {{count}} skylt",
@@ -141,6 +143,10 @@
       "title": "Alla {{number}} vägmärken",
       "text": "Du ser vad varje skylt betyder."
     },
+    "situations": {
+      "title": "Alla {{number}} situationer",
+      "text": "Du ser vad som händer och varför."
+    },
     "score": {
       "title": "Din troliga poäng",
       "text": "Den kräver fler svar än gratisfrågorna ger."
@@ -189,6 +195,8 @@
     "moments_other": "{{count}} moment i Teorikunskap",
     "signs_one": "{{count}} vägmärke",
     "signs_other": "{{count}} vägmärken",
+    "situations_one": "{{count}} trafiksituation",
+    "situations_other": "{{count}} trafiksituationer",
     "coach_one": "{{count}} fråga om dagen till AI-coachen",
     "coach_other": "{{count}} frågor om dagen till AI-coachen",
     "withAccount": "Med ett konto får du framsteg och AI-coachen.",
@@ -222,6 +230,7 @@
       "signs": "Vad varje skylt betyder",
       "practice": "Förklaring till varje svar",
       "exam": "Precis som det riktiga",
+      "sim": "Du väljer, bilarna kör",
       "coach": "Svarar när du undrar"
     },
     "ready": {
@@ -322,6 +331,7 @@
       "exam": "Fortsätt till provet",
       "book": "Fortsätt läsa",
       "signs": "Fortsätt med skyltarna",
+      "sim": "Fortsätt i simulatorn",
       "coach": "Fortsätt till coachen",
       "progress": "Fortsätt till Framsteg",
       "home": "Fortsätt"
@@ -1489,6 +1499,57 @@
     "close": "Stäng simulatorn",
     "and": "och",
     "numbered": "Nummer {{number}}",
+    "none": "Paketet har inga situationer ännu.",
+    "count_one": "{{count}} situation",
+    "count_other": "{{count}} situationer",
+    "unlockAll": "Lås upp alla {{number}} situationer",
+    "freeToTry_one": "En situation är fri att prova",
+    "freeToTry_other": "{{count}} situationer är fria att prova",
+    "page": {
+      "title": "Du väljer, bilarna kör",
+      "subtitle": "En situation tar en minut.\nSedan ser du vad som hände och varför.",
+      "next": "Nästa situation",
+      "allSolved": "Du har klarat alla",
+      "places": "Platserna",
+      "solvedSpoken": "Du har klarat {{solved}} av {{total}} situationer.",
+      "placeSpoken": "{{place}}, du har klarat {{solved}} av {{total}}",
+      "soon": "Snart: {{places}}"
+    },
+    "place": {
+      "solved": "Du har klarat",
+      "figure_one": "{{solved}} av {{count}} situation",
+      "figure_other": "{{solved}} av {{count}} situationer",
+      "start": "Öva {{place}}",
+      "exerciseSpoken": "{{exercise}}, {{state}}, du har klarat {{solved}} av {{total}}"
+    },
+    "states": {
+      "solved": "klarad",
+      "started": "på väg",
+      "missed": "öva igen",
+      "new": "ny"
+    },
+    "tally": {
+      "solved_one": "klarad",
+      "solved_other": "klarade",
+      "missed_one": "öva igen",
+      "missed_other": "öva igen",
+      "new_one": "ny",
+      "new_other": "nya"
+    },
+    "round": {
+      "again": "En gång till"
+    },
+    "end": {
+      "subtitle": "{{situations}} på {{minutes}}.",
+      "solved": "Klarade situationer",
+      "gained": "Klarade situationer, {{number}} fler än förut",
+      "practised": "Det du övade på",
+      "firstTry": "Rätt på första försöket",
+      "bothTimes": "Rätt båda gångerna",
+      "allTimes": "Rätt alla {{word}} gångerna",
+      "lesson": "Läs lektionen, {{minutes}}",
+      "comesBack": "Kommer igen nästa gång"
+    },
     "names": {
       "you": "Du",
       "taxi": "Taxin",
@@ -1530,6 +1591,21 @@
       },
       "allStraight": "Inga skyltar, och alla ska rakt fram."
     },
+    "exits": {
+      "first": "första",
+      "second": "andra",
+      "third": "tredje"
+    },
+    "ringClues": {
+      "before": {
+        "exit": "Du ska ut vid {{exit}} avfarten.",
+        "back": "Du ska vända i rondellen."
+      },
+      "inside": {
+        "exit": "Du är i rondellen och ska ut vid {{exit}} avfarten.",
+        "back": "Du är i rondellen och ska vända."
+      }
+    },
     "ways": {
       "south": {
         "left": "Svänger till vänster",
@@ -1552,9 +1628,31 @@
         "right": "Från vänster, svänger till höger"
       }
     },
+    "ringWays": {
+      "you": {
+        "waits": "Vid linjen, ska köra in",
+        "inside": "I rondellen"
+      },
+      "east": {
+        "waits": "Till höger, ska köra in",
+        "passes": "I rondellen till höger, kör förbi dig",
+        "leaves": "I rondellen till höger, kör ut före dig"
+      },
+      "north": {
+        "waits": "Mitt emot, ska köra in",
+        "passes": "I rondellen mitt emot, kör förbi dig",
+        "leaves": "I rondellen mitt emot, kör ut före dig"
+      },
+      "west": {
+        "waits": "Till vänster, ska köra in",
+        "passes": "I rondellen till vänster, kör förbi dig",
+        "leaves": "I rondellen till vänster, kör ut före dig"
+      }
+    },
     "marks": {
       "rightHand": "Från höger",
       "leftTurn": "Mötande",
+      "roundabout": "I rondellen",
       "mainRoad": "Huvudled",
       "first": "Kör först",
       "youWait": "Här väntar du",
@@ -1586,6 +1684,14 @@
         "forYou_bike": "Du kommer från höger om {{who}}. Cyklisten väjer för dig.",
         "others": "{{to}} kommer från höger om {{who}} och kör först.",
         "others_bike": "{{to}} kommer från höger om {{who}} och kör först."
+      },
+      "roundabout": {
+        "you": "{{to}} är i rondellen. Du väjer för den.",
+        "you_bike": "{{to}} är i rondellen. Du väjer för cyklisten.",
+        "forYou": "Du är i rondellen och kör före {{who}}.",
+        "forYou_bike": "Du är i rondellen och kör före {{who}}.",
+        "others": "{{to}} är i rondellen och kör före {{who}}.",
+        "others_bike": "{{to}} är i rondellen och kör före {{who}}."
       }
     },
     "reasons": {
@@ -1625,11 +1731,295 @@
         "forYou_bike": "{{who}} har dig till höger.",
         "others": "{{who}} har {{to}} till höger.",
         "others_bike": "{{who}} har {{to}} till höger."
+      },
+      "inTheRing": {
+        "you": "Du är i rondellen.",
+        "other": "{{who}} är i rondellen.",
+        "other_bike": "{{who}} är i rondellen."
+      },
+      "roundabout": {
+        "you": "Du väjer för {{to}} i rondellen.",
+        "forYou": "{{who}} väjer för dig i rondellen.",
+        "forYou_bike": "{{who}} väjer för dig i rondellen.",
+        "others": "{{who}} väjer för {{to}} i rondellen.",
+        "others_bike": "{{who}} väjer för {{to}} i rondellen."
       }
     },
     "atOnce": {
       "you": "Du och {{other}} kan köra samtidigt.",
       "others": "{{one}} och {{other}} kan köra samtidigt."
+    },
+    "introduction": {
+      "open": "Visa hur man gör",
+      "step": "Steg {{step}} av {{count}}",
+      "skip": "Hoppa över",
+      "back": "Ett steg tillbaka",
+      "forward": "Nästa steg",
+      "pause": "Stanna tiden",
+      "play": "Fortsätt",
+      "yourTurn": "Nu är det din tur",
+      "tryIt": "Prova själv",
+      "joinMotorway": {
+        "gap": "Luckan",
+        "yourTurn": "Håll in Gas och blinka när du vill ut.",
+        "steps": {
+          "look": {
+            "title": "Titta tidigt",
+            "text": "Leta efter en lucka redan på påfarten."
+          },
+          "speed": {
+            "title": "Öka farten",
+            "text": "Kom upp i samma fart som de andra."
+          },
+          "signal": {
+            "title": "Blinka vänster",
+            "text": "Visa i god tid att du vill ut."
+          },
+          "shoulder": {
+            "title": "Titta över axeln",
+            "text": "Backspegel, sidospegel och döda vinkeln."
+          },
+          "gap": {
+            "title": "Kör ut i luckan",
+            "text": "Glid över mjukt och håll avstånd."
+          }
+        }
+      }
+    },
+    "driving": {
+      "question": "Vad gör du?",
+      "pedal": "Håll in för att köra",
+      "release": "Släpp för att bromsa",
+      "gas": "Gas",
+      "brake": "Broms",
+      "hold": "Håll in",
+      "signalLeft": "Blinka vänster",
+      "signalRight": "Blinka höger",
+      "soundOff": "Stäng av ljudet",
+      "soundOn": "Sätt på ljudet",
+      "cars": {
+        "names": {
+          "red": "Den röda bilen",
+          "white": "Den vita bilen",
+          "silver": "Den silvriga bilen",
+          "dark": "Den svarta bilen",
+          "green": "Den gröna bilen",
+          "sand": "Den beige bilen",
+          "brown": "Den bruna bilen"
+        },
+        "inside": {
+          "red": "den röda bilen",
+          "white": "den vita bilen",
+          "silver": "den silvriga bilen",
+          "dark": "den svarta bilen",
+          "green": "den gröna bilen",
+          "sand": "den beige bilen",
+          "brown": "den bruna bilen"
+        }
+      },
+      "says": {
+        "takeExit": "Ta {{exit}} avfarten",
+        "turnBack": "Vänd i rondellen",
+        "straightOn": "Kör rakt fram",
+        "turnLeft": "Sväng vänster",
+        "turnRight": "Sväng höger",
+        "signalAlready": "Blinka höger redan nu",
+        "signalNext": "Nästa är din, blinka höger",
+        "signalNow": "Blinka höger",
+        "notThisExit": "Vänta, inte den här avfarten",
+        "giveWay": "Väj för {{who}}",
+        "waitForRoom": "Vänta på en lucka",
+        "upToTheLine": "Kör fram till linjen",
+        "driveIn": "Nu är det fritt, kör in",
+        "missedExit": "Du missade avfarten, ta ett varv till",
+        "waitedWell": "Bra, du väntade på en lucka",
+        "driveOn": "Kör vidare",
+        "stopsTraffic": "Kör vidare, du stoppar trafiken",
+        "hadToSlow": "{{who}} fick sakta in",
+        "hadToBrake": "{{who}} fick bromsa",
+        "stop": "Stopp!"
+      },
+      "decides": {
+        "row": "{{who}} är redan i rondellen.",
+        "leaving": "{{who}} blinkar höger och ska ut före dig.",
+        "none": "Ingen kommer från vänster i rondellen.",
+        "exit": "Du ska ta {{exit}} avfarten.",
+        "back": "Du ska vända i rondellen."
+      },
+      "choices": {
+        "before": "Du kör in före den",
+        "before_bike": "Du kör in före cyklisten",
+        "gap": "Du väntar på en lucka",
+        "now": "Du kör in utan att stanna",
+        "wait": "Du väntar tills rondellen är tom",
+        "stop": "Du kör in och stannar i ringen",
+        "signalBefore": "Du blinkar höger före rondellen",
+        "signalAfter": "Du blinkar höger efter {{exit}} avfarten",
+        "noSignal": "Du blinkar inte"
+      },
+      "titles": {
+        "good": "Bra kört",
+        "help": "Bra, med lite hjälp",
+        "braked": "Jag bromsade"
+      },
+      "subjects": {
+        "yielding": "Väjning",
+        "signals": "Blinkers",
+        "flow": "Flyt",
+        "exit": "Avfart",
+        "speed": "Fart",
+        "lane": "Körfält",
+        "distance": "Avstånd"
+      },
+      "saw": {
+        "yielding": {
+          "waited": "Du väntade på en lucka och körde in.",
+          "free": "Du körde in när det var fritt.",
+          "braked": "{{who}} fick bromsa för att du körde in.",
+          "stopped": "{{who}} var redan i rondellen. Den som kör in väjer.",
+          "touched": "{{who}} var redan där. Den som kör in väjer."
+        },
+        "signals": {
+          "inTime": "Du blinkade höger i god tid.",
+          "late": "Du blinkade sent.",
+          "told": "Jag påminde dig om att blinka.",
+          "forgot_one": "Du glömde blinka, så det blev ett varv till.",
+          "forgot_other": "Du glömde blinka, så det blev {{count}} varv till."
+        },
+        "flow": {
+          "kept": "Du höll trafiken igång.",
+          "room": "Det fanns en lucka tidigare som du hade hunnit med.",
+          "stood_one": "Du stod still i en sekund fast det var fritt.",
+          "stood_other": "Du stod still i {{count}} sekunder fast det var fritt.",
+          "braked": "{{who}} fick bromsa för att du stannade."
+        },
+        "exit": {
+          "asked": "Du tog rätt avfart.",
+          "lap": "Du tog rätt avfart efter ett varv till.",
+          "other": "Du tog {{exit}} avfarten. Det är fel väg, men inget trafikfel.",
+          "back": "Du vände i rondellen. Det är fel väg, men inget trafikfel."
+        }
+      },
+      "road": {
+        "says": {
+          "joinMotorway": "Kör ut på motorvägen",
+          "takeNextExit": "Ta nästa avfart",
+          "passLorry": "Kör om lastbilen",
+          "passLorries": "Kör om båda lastbilarna",
+          "changeLeft": "Byt till vänster körfält",
+          "stayInLane": "Fortsätt i höger körfält",
+          "gas": "Gasa upp i motorvägens fart",
+          "pickGap": "Välj en lucka och anpassa farten",
+          "signalLeft": "Blinka vänster",
+          "signalRight": "Blinka höger",
+          "waitBeside": "Vänta, {{who}} är bredvid",
+          "waitFaster": "Vänta, {{who}} kommer fort",
+          "freeLeft": "Nu är det fritt, blinka vänster",
+          "backRight": "Blinka höger och byt tillbaka",
+          "notYet": "Bromsa inte än, vänta till avfarten",
+          "brakeNow": "Bromsa nu, i avfarten",
+          "easeOff": "Släpp gasen och håll avstånd",
+          "makeRoom": "Släpp gasen och ge plats för {{who}}",
+          "laneEnds": "Fältet tar snart slut",
+          "missedMotorwayExit": "Du missade avfarten, kör till nästa",
+          "goodGap": "Bra, där hade du plats",
+          "goodBack": "Bra, tillbaka till höger",
+          "goodRoom": "Bra, du gav plats",
+          "passOn": "Kör förbi, ligg inte kvar bredvid",
+          "tooSlow": "För långsamt, gasa på",
+          "tooClose": "Håll avstånd till {{who}}",
+          "cutInClose": "För nära framför {{who}}",
+          "noReason": "Kör vidare, bromsa inte här",
+          "heldBack": "Jag höll emot, {{who}} är för nära"
+        },
+        "decides": {
+          "on": "Du är på påfarten, och det är fritt bredvid dig.",
+          "onInRow": "Bilar kommer i en rad på motorvägen.",
+          "onByLorry": "En lastbil kör bredvid dig på motorvägen.",
+          "onShort": "Påfarten är kort.",
+          "off": "Du ska ta nästa avfart.",
+          "offByLorry": "En långsam lastbil kör före dig mot avfarten.",
+          "offQueue": "Det är kö i avfarten.",
+          "pass": "En långsam lastbil kör före dig.",
+          "passTwo": "Du kör om två långsamma lastbilar.",
+          "fastBehind": "En bil kommer fort bakifrån i vänster körfält.",
+          "blindSpot": "En bil ligger snett bakom dig i vänster körfält.",
+          "letIn": "Någon kommer på påfarten bredvid dig.",
+          "letInFull": "Någon kommer på påfarten, och vänster körfält är fullt."
+        },
+        "choices": {
+          "withSpeed": "Du gasar upp i motorvägens fart",
+          "slowly": "Du kör ut i 65 km/h",
+          "toTheEnd": "Du kör till slutet av fältet",
+          "fitsIn": "Du anpassar farten till en lucka",
+          "atOnce": "Du byter körfält direkt",
+          "stayBeside": "Du kör kvar bredvid lastbilen",
+          "brakeInExit": "Du bromsar först i avfarten",
+          "brakeBefore": "Du bromsar redan på motorvägen",
+          "overLate": "Du svänger av i sista stund",
+          "behindLorry": "Du kör kvar bakom lastbilen",
+          "passFirst": "Du kör om lastbilen först",
+          "easeOffEarly": "Du släpper gasen i god tid",
+          "brakeLate": "Du bromsar när du är nära kön",
+          "passAndBack": "Du kör om och byter tillbaka till höger",
+          "passAndStay": "Du kör om och ligger kvar till vänster",
+          "closeFirst": "Du kör upp nära lastbilen först",
+          "passSlowly": "Du kör om långsamt",
+          "whenFree": "Du väntar tills det är fritt",
+          "brakeForThem": "Du bromsar hårt så att bilen kommer förbi",
+          "makeRoom": "Du släpper gasen och ger plats",
+          "holdSpeed": "Du håller farten",
+          "brakeHard": "Du bromsar hårt"
+        },
+        "saw": {
+          "speed": {
+            "theirs": "Du hade motorvägens fart när du bytte körfält.",
+            "slow": "Du körde ut för långsamt. Gasa upp farten först.",
+            "inExit": "Du bromsade först i avfarten.",
+            "early": "Du bromsade på motorvägen. Vänta till avfarten.",
+            "sign": "Du körde fortare än skylten visar i avfarten."
+          },
+          "lane": {
+            "room": "Du bytte körfält där det fanns plats.",
+            "back": "Du körde om och bytte tillbaka till höger.",
+            "cutIn": "Du bytte körfält för nära framför {{inside}}.",
+            "held": "{{who}} var för nära, så jag höll emot.",
+            "beside": "{{who}} var bredvid när du ville byta. Titta först.",
+            "ended": "Fältet tog slut innan du hade bytt.",
+            "stayed": "Du låg kvar till vänster fast det var fritt till höger.",
+            "never": "Du bytte aldrig körfält."
+          },
+          "distance": {
+            "kept": "Du höll avstånd till de andra.",
+            "close": "Du kom för nära {{inside}}.",
+            "braked": "Du kom för nära {{inside}}, så jag bromsade."
+          },
+          "signals": {
+            "inTime": "Du blinkade i god tid.",
+            "late": "Du blinkade sent.",
+            "told": "Jag påminde dig om att blinka."
+          },
+          "flow": {
+            "madeRoom": "Du gav plats för den som kom på påfarten.",
+            "kept": "Du höll trafiken igång.",
+            "noRoom": "{{who}} fick ingen plats. Släpp gasen lite.",
+            "slowed": "Du saktade in utan anledning.",
+            "lingered": "Du körde om långsamt. Gasa på förbi.",
+            "stood": "Du stod still på motorvägen."
+          },
+          "exit": {
+            "asked": "Du tog rätt avfart.",
+            "late": "Du bytte till avfarten sent. Byt där den börjar.",
+            "missed": "Du missade avfarten. Då kör man till nästa.",
+            "other": "Du körde av motorvägen. Det är fel väg, men inget trafikfel."
+          }
+        }
+      },
+      "well": "Det här gick bra: {{subjects}}",
+      "seeMoment": "Visar ögonblicket igen",
+      "again": "Kör igen",
+      "tryAgain": "Försök igen",
+      "back": "Tillbaka"
     },
     "views": {
       "label": "Vy",

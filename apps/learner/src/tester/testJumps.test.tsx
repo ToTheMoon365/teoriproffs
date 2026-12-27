@@ -13,6 +13,7 @@ import {
 } from '@teoriproffs/local-store';
 import { router } from 'expo-router';
 import { act, screen, within } from 'expo-router/testing-library';
+import * as SQLite from 'expo-sqlite';
 import { DevSettings } from 'react-native';
 
 import { signInWithCode } from '../account/client';
@@ -305,6 +306,23 @@ describe('TC-APP-278 jump to a moment (SWR-APP-339 to SWR-APP-341)', () => {
     expect(rowSays('fact-answers')).toBe('Svar på telefonen, 0');
     await startAgain('/plan');
     expect(within(screen.getByTestId('plan-phase')).getByText('Kom igång')).toBeOnTheScreen();
+  }, 20_000);
+
+  it('leaves a store that the phone still holds open to a later start', async () => {
+    await start('/tester');
+    await jumpTo('two-weeks');
+    await jumpTo('day-1');
+    const replaced = await storesOfNobody();
+    expect(replaced).toHaveLength(2);
+
+    jest.spyOn(SQLite, 'deleteDatabaseSync').mockImplementationOnce(() => {
+      throw new Error('Unable to delete a database that is currently open.');
+    });
+    await startAgain('/tester');
+    expect(rowSays('fact-answers')).toBe('Svar på telefonen, 0');
+    expect(await storesOfNobody()).toEqual(replaced.slice(0, 1));
+    await startAgain('/tester');
+    expect(await storesOfNobody()).toEqual([]);
   }, 20_000);
 });
 

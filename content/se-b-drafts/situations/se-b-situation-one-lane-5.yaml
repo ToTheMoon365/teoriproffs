@@ -1,0 +1,25 @@
+kind: situation
+id: se-b-situation-one-lane-5
+package: se-b
+version: 1
+state: draft
+exercise: one-lane
+number: 5
+knowledgePoint: roundabout-entry
+task: order
+summary:
+  sv: 'Någon kommer från vänster i rondellen.'
+place:
+  kind: roundabout
+  turned: 1
+roadUsers:
+  - { id: you, kind: car, from: south, to: north }
+  - { id: taxi, kind: taxi, from: west, to: east, inRing: true }
+order: [taxi, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 22 §
+origin:
+  work: original
+  ai: true

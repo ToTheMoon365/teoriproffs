@@ -307,11 +307,17 @@ attribute float open; attribute vec4 tint;
 uniform float clock, snow, wet, envMapIntensity; uniform vec3 sunWay, sunColour; uniform samplerCube envMap;
 varying vec2 vSpot; varying vec4 vTint; varying vec3 vShade, vSunned;
 void main() {
-  float sway = tint.a * 2.0, wind = position.x * 0.12 + position.y * 0.17, gust = sin(clock * 1.3 + wind + position.z * 0.5) + 0.5 * sin(clock * 3.1 + position.x * 2.0 + wind);
+  mat4 stands = modelMatrix;
+  float wind = position.x * 0.12 + position.y * 0.17;
+  #ifdef USE_INSTANCING
+  stands *= instanceMatrix;
+  wind += instanceMatrix[3].x * 0.12 + instanceMatrix[3].y * 0.17;
+  #endif
+  float sway = tint.a * 2.0, gust = sin(clock * 1.3 + wind + position.z * 0.5) + 0.5 * sin(clock * 3.1 + position.x * 2.0 + wind);
   vec3 swayed = position + vec3(vec2(0.9, 0.5) * gust * 0.022 * sway, 0.012 * sway * sin(clock * 4.3 + position.x * 5.0 + position.y * 3.0));
-  vec4 worldPosition = modelMatrix * vec4(swayed, 1.0), mvPosition = viewMatrix * worldPosition;
+  vec4 worldPosition = stands * vec4(swayed, 1.0), mvPosition = viewMatrix * worldPosition;
   gl_Position = projectionMatrix * mvPosition;
-  vec3 way = normalize(mat3(modelMatrix) * normal), transformedNormal = mat3(viewMatrix) * way;
+  vec3 way = normalize(mat3(stands) * normal), transformedNormal = mat3(viewMatrix) * way;
   #include <shadowmap_vertex>
   #include <fog_vertex>
   float opened = clamp(open, 0.0, 1.0), direct = mix(0.35, 1.0, opened);

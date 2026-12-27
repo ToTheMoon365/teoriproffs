@@ -1,4 +1,4 @@
-import { crossingOf, edgesOf } from '@teoriproffs/simulator';
+import type { AnyPlace } from '@teoriproffs/simulator';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
@@ -15,41 +15,19 @@ import Svg, { Path } from 'react-native-svg';
 import { colours } from '../design/tokens';
 import { partColours } from '../home/parts';
 
-import { projectionAbove } from './fromAbove';
+import { linesOfRoads, type DrawnRoad, type Part } from './fromAbove';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-/** How long the lines take to be drawn, each a little after the one before it, in milliseconds. */
+/**
+ * How long the lines take to be drawn, in milliseconds. Each begins a little
+ * after the one before it, and the last of many has still most of the time.
+ */
 const drawing = 950;
-const after = 0.06;
+const after = { each: 0.06, last: 0.36 };
 /** How the sheet of lines comes over a scene that the learner leaves, and goes when the next one stands there. */
 const comes = 260;
 const goes = 480;
-
-/** Where the asphalt of a crossing ends, in metres. Every crossing has the same roads, and only the signs differ. */
-let edges: ReturnType<typeof edgesOf> | undefined;
-
-/** A line on the screen, and how long it is. */
-interface Line {
-  readonly path: string;
-  readonly long: number;
-}
-
-function linesOn(wide: number, high: number, covered: number): Line[] {
-  edges ??= edgesOf(crossingOf({ signs: {}, turned: 0 }), { square: 0.8 });
-  const project = projectionAbove(wide, high, covered);
-  return edges.map((edge) => {
-    const points = edge.map(([x, y]) => project([x, y, 0.12]));
-    const long = points.reduce((sum, [x, y], index) => {
-      const from = points[index - 1];
-      return from === undefined ? sum : sum + Math.hypot(x - from[0], y - from[1]);
-    }, 0);
-    const path = points
-      .map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`)
-      .join('');
-    return { path, long };
-  });
-}
 
 /**
  * The lines of the roads on milk white, where the scene will stand, while it
@@ -57,30 +35,44 @@ function linesOn(wide: number, high: number, covered: number): Line[] {
  */
 export function PlaceLines({
   shown,
+  draws,
+  place,
+  part,
   size,
   covered,
 }: {
   shown: boolean;
-  size: { readonly width: number; readonly height: number };
-  /** How much of the screen the sheet covers from below, in dp, or undefined until it is known. */
+  /** Whether the lines are those of the place that comes. Until it is known, the page is only white. */
+  draws: boolean;
+  place: AnyPlace;
+  /** What the scene shows of the place at first, or undefined when it is the whole. */
+  part?: Part | undefined;
+  /** The size of the scene, in dp, or undefined until it is known. */
+  size: { readonly width: number; readonly height: number } | undefined;
+  /** How much of the scene the sheet covers from below, in dp, or undefined until it is known. */
   covered: number | undefined;
 }) {
   const still = useReducedMotion();
   const cover = useSharedValue(1);
   const drawn = useSharedValue(0);
-  const known = covered !== undefined;
+  const lines =
+    size === undefined || covered === undefined
+      ? undefined
+      : linesOfRoads(size.width, size.height, covered / size.height, place, part);
+  const known = lines !== undefined;
 
   useEffect(() => {
     cover.set(withTiming(shown ? 1 : 0, { duration: shown ? comes : goes }));
   }, [shown, cover]);
   useEffect(() => {
-    if (!shown || !known) return;
+    if (!shown) return;
     drawn.set(0);
+    if (!known || !draws) return;
     drawn.set(still ? 1 : withTiming(1, { duration: drawing, easing: Easing.linear }));
-  }, [shown, known, still, drawn]);
+  }, [shown, known, draws, still, drawn]);
 
   const fading = useAnimatedStyle(() => ({ opacity: cover.get() }));
-  const lines = known ? linesOn(size.width, size.height, covered / size.height) : [];
+  const each = Math.min(after.each, after.last / Math.max((lines?.length ?? 0) - 1, 1));
   return (
     <Animated.View
       pointerEvents="none"
@@ -89,9 +81,9 @@ export function PlaceLines({
       style={[StyleSheet.absoluteFill, styles.sheet, fading]}
       testID="place-lines"
     >
-      <Svg width={size.width} height={size.height}>
-        {lines.map((line, index) => (
-          <DrawnLine key={line.path} line={line} from={index * after} drawn={drawn} />
+      <Svg width="100%" height="100%">
+        {lines?.map((line, index) => (
+          <DrawnLine key={line.path} line={line} from={index * each} drawn={drawn} />
         ))}
       </Svg>
     </Animated.View>
@@ -104,7 +96,7 @@ function DrawnLine({
   from,
   drawn,
 }: {
-  line: Line;
+  line: DrawnRoad;
   /** When it begins, as a share of the whole drawing. */
   from: number;
   drawn: SharedValue<number>;

@@ -1,0 +1,29 @@
+kind: situation
+id: se-b-situation-main-road-5
+package: se-b
+version: 1
+state: draft
+exercise: main-road
+number: 5
+knowledgePoint: main-road-signs
+task: order
+summary:
+  sv: 'Du svänger till vänster från en huvudled.'
+place:
+  signs: { south: B4, east: B2, north: B4, west: B2 }
+  turned: 0
+roadUsers:
+  - { id: you, kind: car, from: south, to: west }
+  - { id: truck, kind: truck, from: north, to: south }
+  - { id: taxi, kind: taxi, from: east, to: west }
+order: [truck, you, taxi]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 19 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 24 §
+origin:
+  work: original
+  ai: true

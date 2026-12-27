@@ -15,7 +15,15 @@ import {
 } from '@teoriproffs/content-schema';
 import { Document, isMap, isScalar, visit } from 'yaml';
 
-import { trafficScenes, trafficStatute, trafficWordings } from './traffic.ts';
+import {
+  exerciseId,
+  crossingScenes,
+  motorwayScenes,
+  roundaboutScenes,
+  speedSign,
+  trafficStatute,
+  trafficWordings,
+} from './traffic.ts';
 
 type Texts = Record<ContentLanguage, string>;
 type Input<Kind extends ContentFileInput['kind']> = Extract<ContentFileInput, { kind: Kind }>;
@@ -38,6 +46,8 @@ export const shape = {
   theorySectionsPerArea: 2,
   /** Each moment teaches 5 knowledge points, so the 3 moments of a test area hold its 15. */
   momentsPerArea: 3,
+  /** The exercises of each place of the simulator, in order. The fourth place is still to come. */
+  exercisesPerPlace: [4, 1, 1, 0, 1],
 } as const;
 
 /** Files in content/ that the generator does not write, because they are binary. */
@@ -106,9 +116,17 @@ function provision(chapter: number, section: number): Input<'provision'> {
   };
 }
 
-/** The provisions that decide the order of the traffic situations. */
+/** The provisions that the traffic situations cite. */
 function trafficProvisions(): Input<'provision'>[] {
-  return [...trafficWordings].map(([section, wording]) => ({
+  const signs: Input<'provision'> = {
+    kind: 'provision',
+    id: 'test-vagmarkesforordningen-2-8',
+    package: testPackageId,
+    ...speedSign,
+    source: 'https://data.riksdagen.se/dokument/sfs-2007-90.text',
+    retrieved: '2026-12-23',
+  };
+  const traffic = [...trafficWordings].map(([section, wording]): Input<'provision'> => ({
     kind: 'provision',
     id: `test-trafikforordningen-${section
       .replaceAll(/[^0-9 ]/g, '')
@@ -122,18 +140,25 @@ function trafficProvisions(): Input<'provision'>[] {
     source: 'https://data.riksdagen.se/dokument/sfs-1998-1276.text',
     retrieved: '2026-12-10',
   }));
+  return [...traffic, signs];
 }
 
-/** The traffic situations (SWR-CMS-067), each on a knowledge point of the first test area. */
+/** The traffic situations (SWR-CMS-067), each on a knowledge point of its own: those of the first test area, and then of the second. */
 function situations(): Input<'situation'>[] {
-  return trafficScenes.map((scene, index) => ({
+  const named = [
+    ...crossingScenes.map((scene, index) => ({ name: String(index + 1), scene })),
+    ...roundaboutScenes.map((scene, index) => ({ name: `ring-${String(index + 1)}`, scene })),
+    ...motorwayScenes.map((scene, index) => ({ name: `road-${String(index + 1)}`, scene })),
+  ];
+  return named.map(({ name, scene }, index) => ({
     kind: 'situation',
-    id: `test-situation-${String(index + 1)}`,
+    id: `test-situation-${name}`,
     package: testPackageId,
     version: 1,
     state: 'approved',
-    knowledgePoint: `kp-1-${pad(index + 1)}`,
-    task: 'order',
+    knowledgePoint: `kp-${String(1 + Math.floor(index / shape.knowledgePointsPerArea))}-${pad(
+      1 + (index % shape.knowledgePointsPerArea),
+    )}`,
     ...scene,
     origin: { work: 'original', ai: false },
     verifications: verifications(scene.sources),
@@ -193,6 +218,9 @@ function definition(): Input<'package'> {
     contentLanguages: [...contentLanguages],
     testAreas: areas,
     roadSignCategories: categories,
+    simulatorPlaces: shape.exercisesPerPlace.map((count, index) =>
+      simulatorPlace(index + 1, count),
+    ),
     examFormat: {
       questions: 12,
       scored: 10,
@@ -585,6 +613,43 @@ function categoryAbout(category: number): Texts {
     en: `The test signs in test category ${c} have a yellow triangle with a red border.`,
     ar: `علامات الاختبار في فئة الاختبار ${c} لها مثلث أصفر بحافة حمراء.`,
     so: `Calaamadaha tijaabada ee kooxda tijaabada ${c} waxay leeyihiin saddex-xagal jaale ah oo gees cas leh.`,
+  };
+}
+
+/** A place of the simulator with its exercises, or one that is still to come (SWR-CMS-076). */
+function simulatorPlace(
+  number: number,
+  exercises: number,
+): NonNullable<Input<'package'>['simulatorPlaces']>[number] {
+  const p = String(number);
+  return {
+    id: `test-place-${p}`,
+    name: {
+      sv: `Testplats ${p}`,
+      en: `Test place ${p}`,
+      ar: `موقع الاختبار ${p}`,
+      so: `Goobta tijaabada ${p}`,
+    },
+    ...(exercises > 0 && {
+      about: {
+        sv: `Det här är testplats ${p}. Du visar vem som kör först.`,
+        en: `This is test place ${p}. You show who drives first.`,
+        ar: `هذا موقع الاختبار ${p}. أنت تبيّن من يسير أولًا.`,
+        so: `Tani waa goobta tijaabada ${p}. Adigaa tusaya cidda marka hore wadda.`,
+      },
+      exercises: range(exercises).map((exercise) => {
+        const e = `${p}.${String(exercise)}`;
+        return {
+          id: exerciseId(number, exercise),
+          name: {
+            sv: `Testövning ${e}`,
+            en: `Test exercise ${e}`,
+            ar: `تمرين الاختبار ${e}`,
+            so: `Layliga tijaabada ${e}`,
+          },
+        };
+      }),
+    }),
   };
 }
 

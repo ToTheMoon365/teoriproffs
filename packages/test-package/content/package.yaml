@@ -63,6 +63,103 @@ roadSignCategories:
       ar: علامات الاختبار في فئة الاختبار 3 لها مثلث أصفر بحافة حمراء.
       so: Calaamadaha tijaabada ee kooxda tijaabada 3 waxay leeyihiin saddex-xagal jaale ah oo gees cas leh.
     sign: test-sign-11
+simulatorPlaces:
+  - id: test-place-1
+    name:
+      sv: Testplats 1
+      en: Test place 1
+      ar: موقع الاختبار 1
+      so: Goobta tijaabada 1
+    about:
+      sv: Det här är testplats 1. Du visar vem som kör först.
+      en: This is test place 1. You show who drives first.
+      ar: هذا موقع الاختبار 1. أنت تبيّن من يسير أولًا.
+      so: Tani waa goobta tijaabada 1. Adigaa tusaya cidda marka hore wadda.
+    exercises:
+      - id: test-exercise-1-1
+        name:
+          sv: Testövning 1.1
+          en: Test exercise 1.1
+          ar: تمرين الاختبار 1.1
+          so: Layliga tijaabada 1.1
+      - id: test-exercise-1-2
+        name:
+          sv: Testövning 1.2
+          en: Test exercise 1.2
+          ar: تمرين الاختبار 1.2
+          so: Layliga tijaabada 1.2
+      - id: test-exercise-1-3
+        name:
+          sv: Testövning 1.3
+          en: Test exercise 1.3
+          ar: تمرين الاختبار 1.3
+          so: Layliga tijaabada 1.3
+      - id: test-exercise-1-4
+        name:
+          sv: Testövning 1.4
+          en: Test exercise 1.4
+          ar: تمرين الاختبار 1.4
+          so: Layliga tijaabada 1.4
+  - id: test-place-2
+    name:
+      sv: Testplats 2
+      en: Test place 2
+      ar: موقع الاختبار 2
+      so: Goobta tijaabada 2
+    about:
+      sv: Det här är testplats 2. Du visar vem som kör först.
+      en: This is test place 2. You show who drives first.
+      ar: هذا موقع الاختبار 2. أنت تبيّن من يسير أولًا.
+      so: Tani waa goobta tijaabada 2. Adigaa tusaya cidda marka hore wadda.
+    exercises:
+      - id: test-exercise-2-1
+        name:
+          sv: Testövning 2.1
+          en: Test exercise 2.1
+          ar: تمرين الاختبار 2.1
+          so: Layliga tijaabada 2.1
+  - id: test-place-3
+    name:
+      sv: Testplats 3
+      en: Test place 3
+      ar: موقع الاختبار 3
+      so: Goobta tijaabada 3
+    about:
+      sv: Det här är testplats 3. Du visar vem som kör först.
+      en: This is test place 3. You show who drives first.
+      ar: هذا موقع الاختبار 3. أنت تبيّن من يسير أولًا.
+      so: Tani waa goobta tijaabada 3. Adigaa tusaya cidda marka hore wadda.
+    exercises:
+      - id: test-exercise-3-1
+        name:
+          sv: Testövning 3.1
+          en: Test exercise 3.1
+          ar: تمرين الاختبار 3.1
+          so: Layliga tijaabada 3.1
+  - id: test-place-4
+    name:
+      sv: Testplats 4
+      en: Test place 4
+      ar: موقع الاختبار 4
+      so: Goobta tijaabada 4
+  - id: test-place-5
+    name:
+      sv: Testplats 5
+      en: Test place 5
+      ar: موقع الاختبار 5
+      so: Goobta tijaabada 5
+    about:
+      sv: Det här är testplats 5. Du visar vem som kör först.
+      en: This is test place 5. You show who drives first.
+      ar: هذا موقع الاختبار 5. أنت تبيّن من يسير أولًا.
+      so: Tani waa goobta tijaabada 5. Adigaa tusaya cidda marka hore wadda.
+    exercises:
+      - id: test-exercise-5-1
+        name:
+          sv: Testövning 5.1
+          en: Test exercise 5.1
+          ar: تمرين الاختبار 5.1
+          so: Layliga tijaabada 5.1
 examFormat:
   questions: 12
   scored: 10

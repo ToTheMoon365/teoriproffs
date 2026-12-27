@@ -1,0 +1,29 @@
+kind: situation
+id: se-b-situation-stop-5
+package: se-b
+version: 1
+state: draft
+exercise: stop
+number: 5
+knowledgePoint: stopping-at-a-stop-line
+task: order
+summary:
+  sv: 'Du och en mötande har stoppskylt.'
+place:
+  signs: { south: B2, east: B4, north: B2, west: B4 }
+  turned: 2
+roadUsers:
+  - { id: you, kind: car, from: south, to: west }
+  - { id: taxi, kind: taxi, from: north, to: south }
+  - { id: truck, kind: truck, from: east, to: west }
+order: [truck, taxi, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 19 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 24 §
+origin:
+  work: original
+  ai: true

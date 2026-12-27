@@ -8,6 +8,8 @@ export class Spring {
   speed = 0;
   private readonly beat: number;
   private readonly damped: number;
+  /** Where the place was that it follows. */
+  private to = 0;
 
   /** `beat` is how fast it is, in radians a second. A spring that is `damped` by 1 never goes too far, and one by less swings back. */
   constructor(beat: number, damped = 1) {
@@ -17,7 +19,7 @@ export class Spring {
 
   /** Stands still at a place, as if it had always been there. */
   rest(at = 0): void {
-    this.at = at;
+    this.at = this.to = at;
     this.speed = 0;
   }
 
@@ -33,6 +35,26 @@ export class Spring {
     const { speed } = this;
     this.at = to + fades * (off * cos + (speed + damped * beat * off) * sin);
     this.speed = fades * (speed * cos - (damped * beat * speed + beat * beat * off) * sin);
+    return this.at;
+  }
+
+  /**
+   * Follows a place that has moved evenly since the last time. It comes as far
+   * behind whatever the pace of the pictures, so that nothing jerks when the
+   * phone leaves one out.
+   */
+  follow(seconds: number, to: number, beat = this.beat): number {
+    const from = this.to;
+    this.to = to;
+    if (seconds === 0) return this.at;
+    // Seen from a point that goes on just as fast, so far behind the place, it is a spring like any other.
+    const pace = (to - from) / seconds;
+    const behind = (2 * this.damped * pace) / beat;
+    this.at += behind - from;
+    this.speed -= pace;
+    this.step(seconds, 0, beat);
+    this.at += to - behind;
+    this.speed += pace;
     return this.at;
   }
 }

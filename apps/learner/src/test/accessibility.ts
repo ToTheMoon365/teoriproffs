@@ -184,10 +184,21 @@ function inFixedPart(element: TestInstance): boolean {
  * The test IDs of the parts that stay on the screen while the rest scrolls:
  * the back button, the bar at the top of a page of Teorikunskap, of a practice
  * session and of an exam, the clock of an exam under it, the bar with the main
- * action at the bottom, the coach's field for the question above the keyboard, and the head of Home,
- * which shrinks into a bar as Home scrolls (C36). They must stay short.
+ * action at the bottom, the coach's field for the question above the keyboard, the head of Home,
+ * which shrinks into a bar as Home scrolls (C36), and the words of the teacher and the pedals over
+ * the scene of a drive. They must stay short.
  */
-const fixedParts = ['standing', 'back-button', 'book-bar', 'clock', 'action-bar', 'coach-bar'];
+const fixedParts = [
+  'standing',
+  'back-button',
+  'book-bar',
+  'clock',
+  'action-bar',
+  'coach-bar',
+  'teacher',
+  'pedal',
+  'brake',
+];
 
 /** Every accessibility problem in the rendered tree, one line each. */
 export function accessibilityProblems(root: TestInstance): string[] {

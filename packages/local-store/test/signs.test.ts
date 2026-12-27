@@ -138,6 +138,7 @@ describe('the answers about road signs (SWR-APP-276)', () => {
     const db = storeWithSigns();
     // The store as version 11 of the schema had it.
     db.execSync(`
+      DROP TABLE situation_answers;
       DROP TABLE situations;
       DROP TABLE ended_access;
       DROP TABLE purchases;

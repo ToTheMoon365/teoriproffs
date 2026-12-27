@@ -29,8 +29,9 @@ import {
   nextDevelopmentRelease,
   readDevelopmentRelease,
 } from './development.ts';
-import { readPackageFolder } from './folder.ts';
+import { readContentFiles, readPackageFolder } from './folder.ts';
 import {
+  previewDraftsFolder,
   nextPreviewRelease,
   previewPackageFolder,
   previewPackageId,
@@ -351,8 +352,8 @@ describe('traffic situations (WP-102)', () => {
   it('TC-CMS-044 puts the approved situations into the release, with the provisions that they cite', () => {
     const { release, problems } = buildRelease(testPackage(), { builtAt: firstBuild });
     expect(problems).toEqual([]);
-    expect(release.format).toBe(7);
-    expect(release.situations).toHaveLength(9);
+    expect(release.format).toBe(10);
+    expect(release.situations).toHaveLength(20);
     expect(release.situations[0]).toMatchObject({
       id: 'test-situation-1',
       publishedAt: firstBuild,
@@ -360,10 +361,18 @@ describe('traffic situations (WP-102)', () => {
     });
     const cited = release.provisions.filter(({ name }) => name === 'Trafikförordningen');
     expect(cited.map(({ section }) => section)).toEqual([
+      '3 kap. 16 §',
       '3 kap. 18 §',
       '3 kap. 19 §',
+      '3 kap. 2 §',
       '3 kap. 21 §',
+      '3 kap. 22 §',
+      '3 kap. 23 §',
       '3 kap. 24 §',
+      '3 kap. 37 §',
+      '3 kap. 43 §',
+      '3 kap. 65 §',
+      '9 kap. 1 §',
     ]);
 
     const draft = buildRelease(withSituation({ state: 'draft' }), { builtAt: firstBuild });
@@ -382,6 +391,53 @@ describe('traffic situations (WP-102)', () => {
     expect(problems.map(formatProblem)).toEqual([
       'test-situation-1: package: belongs to package other, but the folder holds package test (SWR-CMS-067)',
       'test-situation-1: knowledgePoint: has knowledge point kp-9-99, which belongs to no moment (SWR-CMS-074)',
+    ]);
+  });
+
+  it('TC-CMS-045 rejects a situation in an exercise that the package does not have, or with the number of another', () => {
+    const problemsWith = (changes: object): string[] =>
+      buildRelease(withSituation(changes), { builtAt: firstBuild }).problems.map(formatProblem);
+    expect(problemsWith({ exercise: 'left-turn' })).toEqual([
+      'test-situation-1: exercise: names exercise left-turn, which the package does not have (SWR-CMS-078)',
+    ]);
+    expect(problemsWith({ number: 3 })).toEqual([
+      'test-situation-5: number: has number 3 in exercise test-exercise-1-1, as situation test-situation-1 has (SWR-CMS-078)',
+    ]);
+  });
+
+  it('TC-CMS-048 rejects a release whose learner would read a place or an exercise in another language', () => {
+    const { definition, ...content } = testPackage();
+    const swedish = ({ sv }: { sv: string }) => ({ sv });
+    const simulatorPlaces = definition.simulatorPlaces.map(({ name, ...place }) => ({
+      ...place,
+      name: swedish(name),
+      exercises: place.exercises.map((exercise) =>
+        exercise.id === 'test-exercise-2-1'
+          ? { ...exercise, name: swedish(exercise.name) }
+          : exercise,
+      ),
+    }));
+    const { problems } = buildRelease(
+      { ...content, definition: { ...definition, simulatorPlaces } },
+      { builtAt: firstBuild },
+    );
+    // The place that is still to come is not in the way of a release.
+    expect(problems.map(formatProblem)).toEqual([
+      'test: simulatorPlaces[0].name.en: the name of place test-place-1 lacks English (SWR-CMS-081)',
+      'test: simulatorPlaces[0].name.ar: the name of place test-place-1 lacks Arabic (SWR-CMS-081)',
+      'test: simulatorPlaces[0].name.so: the name of place test-place-1 lacks Somali (SWR-CMS-081)',
+      'test: simulatorPlaces[1].name.en: the name of place test-place-2 lacks English (SWR-CMS-081)',
+      'test: simulatorPlaces[1].name.ar: the name of place test-place-2 lacks Arabic (SWR-CMS-081)',
+      'test: simulatorPlaces[1].name.so: the name of place test-place-2 lacks Somali (SWR-CMS-081)',
+      'test: simulatorPlaces[1].exercises.test-exercise-2-1.name.en: the name of exercise test-exercise-2-1 lacks English (SWR-CMS-081)',
+      'test: simulatorPlaces[1].exercises.test-exercise-2-1.name.ar: the name of exercise test-exercise-2-1 lacks Arabic (SWR-CMS-081)',
+      'test: simulatorPlaces[1].exercises.test-exercise-2-1.name.so: the name of exercise test-exercise-2-1 lacks Somali (SWR-CMS-081)',
+      'test: simulatorPlaces[2].name.en: the name of place test-place-3 lacks English (SWR-CMS-081)',
+      'test: simulatorPlaces[2].name.ar: the name of place test-place-3 lacks Arabic (SWR-CMS-081)',
+      'test: simulatorPlaces[2].name.so: the name of place test-place-3 lacks Somali (SWR-CMS-081)',
+      'test: simulatorPlaces[4].name.en: the name of place test-place-5 lacks English (SWR-CMS-081)',
+      'test: simulatorPlaces[4].name.ar: the name of place test-place-5 lacks Arabic (SWR-CMS-081)',
+      'test: simulatorPlaces[4].name.so: the name of place test-place-5 lacks Somali (SWR-CMS-081)',
     ]);
   });
 });
@@ -788,7 +844,7 @@ describe('the command', () => {
     const archive = temporaryFolder();
     const output = run(testPackageFolder, '--archive', archive, '--seed', '5', '--check');
     expect(output).toContain('Release 1 of package test: 90 questions, 12 road signs');
-    expect(output).toContain('Review sample with seed 5: 20 of 135 new or changed items.');
+    expect(output).toContain('Review sample with seed 5: 20 of 146 new or changed items.');
     expect(latestRelease(archive)).toBeUndefined();
 
     const folder = packageCopy();
@@ -907,13 +963,11 @@ describe('the preview of the car B drafts in the learner app (WP-045)', () => {
       ...(release?.moments ?? []),
       ...(release?.lessons ?? []),
     ];
-    // The situations are those of the test package, until car B has its own (WP-106).
+    // The situations are drafts beside the package, until they have been checked (WP-106).
     expect(ids('situation')).toEqual([]);
-    expect(release?.situations.map(({ id }) => id)).toEqual(
-      testPackage()
-        .items.filter(({ kind }) => kind === 'situation')
-        .map(({ id }) => id),
-    );
+    const drafts = readContentFiles(previewDraftsFolder).items.map(({ id }) => id);
+    expect(drafts.length).toBeGreaterThan(30);
+    expect(release?.situations.map(({ id }) => id)).toEqual([...drafts].sort());
     const items = [...released, ...(release?.situations ?? []), ...(release?.provisions ?? [])];
     expect(new Set(items.map((item) => item.package))).toEqual(new Set(['se-b-preview']));
     expect(new Set(released.map(({ state }) => state))).toEqual(new Set(['approved']));

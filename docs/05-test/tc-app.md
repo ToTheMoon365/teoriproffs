@@ -4,8 +4,8 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.100
-date: 2026-12-26
+version: 1.105
+date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 303 test cases: 46 unit, 140 component, 9 integration, 95 system, 6 review, 7 analysis.
+This file has 344 test cases: 66 unit, 158 component, 10 integration, 97 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -1104,7 +1104,7 @@ status: approved
 
 ### TC-APP-045 Missing translation fails the build
 
-Remove one Somali text and one Arabic plural form from the translation files and run the build. Expected: the build fails and names both keys.
+Remove one Somali text and one Arabic plural form from the translation files and run the build. Then put a new Swedish text on the list of those that wait for their translation, and last translate it without taking it off the list. Expected: the build fails and names both keys, it passes and names the text that waits, and it fails until the text is off the list.
 
 ```test
 id: TC-APP-045
@@ -1532,7 +1532,7 @@ status: approved
 
 ### TC-APP-073 Free tier without an account
 
-Install the app and use it without signing in. Expected: the five free practice questions, the free exam simulation of ten questions in seven minutes, the first three moments and the first group of road signs are open, and progress is stored on the device. Everything else is shown as locked, the coach and Framsteg too. A press on a locked function opens a popup that says what opens it. For the coach and Framsteg, its Logga in opens the sign-in and shows that function after the sign-in. For the rest, Se Hela vägen opens the offer, whose way to the sign-in shows that function after the sign-in to an account with access.
+Install the app and use it without signing in. Expected: the five free practice questions, the free exam simulation of ten questions in seven minutes, the first three moments, the first group of road signs and the first traffic situation of each place of the simulator are open, and progress is stored on the device. Everything else is shown as locked, the coach and Framsteg too. A press on a locked function opens a popup that says what opens it. For the coach and Framsteg, its Logga in opens the sign-in and shows that function after the sign-in. For the rest, Se Hela vägen opens the offer, whose way to the sign-in shows that function after the sign-in to an account with access.
 
 ```test
 id: TC-APP-073
@@ -3500,7 +3500,7 @@ status: passed
 
 ### TC-APP-287 Playback of an order
 
-Play every order of the road users of the nine crossings. Expected: in an order that the rules allow, everyone leaves the crossing and nobody touches anybody. In every other order, the playback stops with the two road users of the mistake between 0.5 m and 1.2 m apart.
+Play every order of the road users of the nine crossings. Expected: in an order that the rules allow, everyone leaves the crossing and nobody touches anybody. In every other order, the playback stops with the two road users of the mistake between 0.5 m and 1.2 m apart, also when a slow truck turns in front of a car on its way to the same road.
 
 ```test
 id: TC-APP-287
@@ -3632,7 +3632,7 @@ status: approved
 
 ### TC-APP-298 Door of the simulator
 
-Press the door Simulator on Home with a content release that has a situation, and with one that has none. Expected: the first opens the situation, and the second the page Under utveckling.
+Press the door Simulator on Home with a content release that has a situation, and with one that has none. Expected: the first opens the page of the simulator, and the second the page Under utveckling.
 
 ```test
 id: TC-APP-298
@@ -3668,26 +3668,26 @@ status: passed
 
 ### TC-APP-301 Scene that the phone takes back
 
-Open a situation, give two numbers, and take the scene from the web view. Do it again after more than 30 seconds, while everyone drives, once while the learner is in another app, and then twice within 30 seconds. Expected: each time the app builds the scene again with the numbers and the drive as they were, but not before the learner is back in the app. After the second loss within 30 seconds the learner goes on in the list with the same numbers, without the buttons that change the scene, and an answer that was playing comes at once.
+Open a situation, give two numbers, and take the scene from the web view. Do it again after more than 30 seconds, while everyone drives, once while the learner is in another app, and then twice within 30 seconds. Expected: each time the app builds the scene again with the numbers and the drive as they were, but not before the learner is back in the app. After the second loss within 30 seconds the learner goes on in the list with the same numbers, without the buttons that change the scene, and an answer that was playing comes at once. Then take the scene in the middle of a drive with a teacher. Expected: a drive with the same task begins, with nothing of what was tapped before.
 
 ```test
 id: TC-APP-301
 title: Scene that the phone takes back
-verifies: SWR-APP-381, SWR-APP-382, SWR-APP-383
+verifies: SWR-APP-381, SWR-APP-382, SWR-APP-383, SWR-APP-440
 level: component
 status: passed
 ```
 
 ### TC-APP-302 Next situation
 
-Answer the eighth situation of the test package and tap Nästa. Leave Simulator without an answer to the ninth, and open it again. Expected: Nästa leads to the ninth situation without any numbers, and Simulator opens with the ninth again, because the eighth was answered last.
+Not run: SWR-APP-385 is deprecated, because a round chooses its situations by what the learner knows (D-218), and TC-APP-308 tests that choice. The test case stays for traceability. Answer the eighth situation of the test package and tap Nästa. Leave Simulator without an answer to the ninth, and open it again. Expected: Nästa leads to the ninth situation without any numbers, and Simulator opens with the ninth again, because the eighth was answered last.
 
 ```test
 id: TC-APP-302
 title: Next situation
 verifies: SWR-APP-385
 level: component
-status: passed
+status: approved
 ```
 
 ### TC-APP-303 Turn signals
@@ -3700,6 +3700,630 @@ title: Turn signals
 verifies: SWR-APP-386
 level: unit
 status: passed
+```
+
+### TC-APP-305 Page of the simulator
+
+Open the simulator of the test package before the first answer, with two situations solved and one missed, and with all of them solved. Tap Börja. Expected: the card says Börja här, then Öva igen with the missed situation, and then that every one is solved. Each place has its picture, its name and how many are solved, and one line names the two places to come. The round begins with the situation of the card, looking as its picture does. Every situation of car B has a picture that was made from the scene it has now, and no picture is left over.
+
+```test
+id: TC-APP-305
+title: Page of the simulator
+verifies: SWR-APP-389, SWR-APP-390, SWR-APP-403, SYS-277, SYS-278
+level: component
+status: passed
+```
+
+### TC-APP-306 Page of a place
+
+Open the first place with two of its seven situations solved and one missed, tap an exercise, close the round without an answer, and tap the button of the place. Then open the second place with one of its two solved, and a place that the package does not have. Expected: the page shows how many are solved, to practise again and new, in the singular for one, and its four exercises are on the way, to practise again, solved and new, each with its own count. The exercise starts a round of its two situations and the button one of five. The unknown place says that the package has no situations yet.
+
+```test
+id: TC-APP-306
+title: Page of a place
+verifies: SWR-APP-391, SWR-APP-393, SYS-277, SYS-278
+level: component
+status: passed
+```
+
+### TC-APP-307 States of situations and exercises
+
+Give the core answers in rounds: right, wrong, and right again in the same round after a mistake, then right answers on the day when the situation is due and before it. Expected: a situation is new, then solved or missed by the first answer in the latest round. It is due after 1, 3, 8, 20 and 50 days, and an early answer changes nothing. An exercise is missed with one missed situation, solved with all of them solved, new before the first answer, and otherwise started.
+
+```test
+id: TC-APP-307
+title: States of situations and exercises
+verifies: SWR-APP-392, SWR-APP-393, SWR-APP-404, SYS-278
+level: unit
+status: passed
+```
+
+### TC-APP-308 Round of situations
+
+Choose rounds of the test package and of made-up places: without answers, with missed situations of different ages, with solved ones that are due, with everything solved, and round after round in one sitting. Then play a round from the page of the simulator. Expected: the round has five situations or all of the few there are. The missed ones come first, the one missed longest ago before the others, then a new one, then at most two solved ones that are due, and then new ones, the first of each exercise before the second of any, also with more exercises than a round has room for. Those met in this sitting come last, and those solved in it only when nothing else is left. The same answers always give the same round.
+
+```test
+id: TC-APP-308
+title: Round of situations
+verifies: SWR-APP-394, SWR-APP-395, SYS-239
+level: unit
+status: passed
+```
+
+### TC-APP-309 Missed situation in the same round
+
+Answer the first situation of a round of five wrong and the next ones right. Then miss the only one in a round of one. Expected: the missed one comes back after two others with the words En gång till, and does not count as one more of the five. The round of one asks it again until it is right, and only then leads to the result.
+
+```test
+id: TC-APP-309
+title: Missed situation in the same round
+verifies: SWR-APP-396, SYS-240
+level: component
+status: passed
+```
+
+### TC-APP-310 Variants of a situation
+
+Make every variant of the nine crossings of the design, of a crossing with a cyclist and of one in which a car turns. Expected: everyone comes from the same road and goes the same way, and yields to the same roads by the same rules. Every variant has other vehicles than the situation and than each other, none twice, and the houses on other sides. A cyclist stays a cyclist, and a bus never turns. A crossing with a cyclist alone has one variant, in which only the houses differ. In a round, a missed situation comes back as another scene.
+
+```test
+id: TC-APP-310
+title: Variants of a situation
+verifies: SWR-APP-397, SYS-187
+level: unit
+status: passed
+```
+
+### TC-APP-311 Situation answers on the device
+
+Give a wrong order in a situation and tap Kör, then watch the right order. Then change and delete the stored answer in the store itself, and open a store that an earlier version of the app made. Expected: the answer is stored before anyone drives, with the order that the learner gave, whether it is right, the version of the situation, the release, the round and the time, and only the first try counts. The store refuses the change and the deletion, and the earlier store gets the new table and keeps what it has.
+
+```test
+id: TC-APP-311
+title: Situation answers on the device
+verifies: SWR-APP-398, SYS-278
+level: integration
+status: passed
+```
+
+### TC-APP-312 End of a round of situations
+
+Play a round of two with one mistake, a round of five without any, and one that the learner closes after one answer with the button and with the phone's Back. Expected: the end comes over the last scene and says how many were right at the first try, how many are solved now of all and how many more than before, and the exercises of the round, those with a mistake first. Klar leads back to where the round began. The link starts the next five when there are more, and otherwise says Öva igen.
+
+```test
+id: TC-APP-312
+title: End of a round of situations
+verifies: SWR-APP-399, SYS-278
+level: component
+status: passed
+```
+
+### TC-APP-313 Light and weather that stay
+
+Open a round, choose night and rain, answer, and go on. Close the app and start a round of another place. Expected: the first scene is in daylight and dry weather, and every scene after the choice is by night in rain, also after the restart.
+
+```test
+id: TC-APP-313
+title: Light and weather that stay
+verifies: SWR-APP-400, SYS-276
+level: component
+status: passed
+```
+
+### TC-APP-314 Free version of the simulator
+
+Open the simulator as a learner without access, tap Lås upp, an exercise that is locked and one that has a free situation. Then solve the free ones, and open a round of a locked exercise by its address. Expected: the first situation of each place is open, and the page says how many are free and how many there are in all. The locked exercise and Lås upp lead to the popup of the lock, the free one plays alone in its round, the card then shows a locked situation, and the address leads to the page of the lock.
+
+```test
+id: TC-APP-314
+title: Free version of the simulator
+verifies: SWR-APP-401, SYS-203
+level: component
+status: passed
+```
+
+### TC-APP-315 Door of the simulator with progress
+
+Look at Home with two situations solved, then with one missed besides. Expected: the door of the simulator says that two of all situations are solved, and then also that one is to be practised again, without a restart of the app.
+
+```test
+id: TC-APP-315
+title: Door of the simulator with progress
+verifies: SWR-APP-402, SYS-278
+level: component
+status: passed
+```
+
+### TC-APP-316 Right of way in a roundabout
+
+Give the rule engine a roundabout with somebody in it from the left of the learner, one with somebody who waits on the road towards the learner and a bus in the roundabout, and one in which the learner is in the roundabout and somebody waits on the next road. Then play every order. Expected: whoever waits yields to who is in the roundabout and whose way meets theirs, by 3 kap. 22 §, and the two that may drive at once are named. Nobody touches anybody in an order that is right, and each mistake ends just before the two would touch.
+
+```test
+id: TC-APP-316
+title: Right of way in a roundabout
+verifies: SWR-APP-405, SWR-APP-439
+level: unit
+status: passed
+```
+
+### TC-APP-317 Question in a roundabout
+
+Open the right-of-way situations of "Ett körfält" with the picture and with the list, and give a wrong and a right order. Expected: the page says by which road the learner drives out and, where it is so, that the learner is in the roundabout already. The reasons name the roundabout and 3 kap. 22 §, and the list says who waits and who is in the roundabout.
+
+```test
+id: TC-APP-317
+title: Question in a roundabout
+verifies: SWR-APP-405, SWR-APP-406
+level: component
+status: passed
+```
+
+### TC-APP-318 Drive by the book
+
+Let a driver who follows the rules take the traffic of every drive that the app can choose, to every road out, with each amount of help. Expected: every drive ends out by the road that the teacher asked for, with every remark good, and the driver never waits longer than 15 seconds for room. In a drive with a row or with much traffic the driver waits for somebody, and in the two other kinds for nobody. The time to the end is under a minute.
+
+```test
+id: TC-APP-318
+title: Drive by the book
+verifies: SWR-APP-407, SWR-APP-412, SWR-APP-415, SWR-APP-417, SYS-257, SYS-258, SYS-263
+level: unit
+status: passed
+```
+
+### TC-APP-319 Mistakes that the teacher sees
+
+Let a driver take the traffic of the drives and drive in without looking, stop in the roundabout for 9 seconds, wait at the line although there is room, stop 2 metres over the line, forget the turn signal for a lap, show it late, and drive out by another road. Expected: the teacher remarks on that mistake, with its moment and who it touched, and on no other. Whoever drives in without looking hears "Stopp!" or who had to brake, and nobody touches anybody. Over the line without hindering anybody is no remark. Whoever stands in the roundabout hears it within 3 seconds, the horn follows when somebody stands behind, and whoever forgets the signal drives another lap.
+
+```test
+id: TC-APP-319
+title: Mistakes that the teacher sees
+verifies: SWR-APP-414, SWR-APP-420, SWR-APP-423, SWR-APP-425, SWR-APP-426, SWR-APP-427, SWR-APP-430, SYS-185, SYS-266, SYS-267, SYS-268
+level: unit
+status: passed
+```
+
+### TC-APP-320 The learner's car
+
+Drive with the pedal and the arrows alone in an empty roundabout. Expected: the car pulls away while the pedal is held and brakes when it is not. Without a signal it goes round and round, and with the signal to the right it drives out by the next road. An arrow turns its signal on, and off again with a second tap. The signal to the left goes out in the roundabout, and the one to the right behind it.
+
+```test
+id: TC-APP-320
+title: The learner's car
+verifies: SWR-APP-409, SWR-APP-410, SWR-APP-411, SWR-APP-412, SYS-262
+level: unit
+status: passed
+```
+
+### TC-APP-321 Others in the roundabout
+
+Let the learner drive by the rules, stop in the roundabout for 6 and for 14 seconds, and drive in without looking, in 48 drives, and look at every vehicle in every tenth of a second. Expected: no two of them ever touch, whoever waits at a line drives on when there is room, and everyone shows to the right before the road where they drive out, and not before the road ahead of it.
+
+```test
+id: TC-APP-321
+title: Others in the roundabout
+verifies: SWR-APP-416, SWR-APP-439, SYS-185
+level: unit
+status: passed
+```
+
+### TC-APP-322 Same drive at every pace
+
+Take the same drive with 60, 24 and 7 pictures a second and with uneven ones. Expected: everyone is in the same place at the same time in all of them, and the teacher says the same.
+
+```test
+id: TC-APP-322
+title: Same drive at every pace
+verifies: SWR-APP-357, SYS-272
+level: unit
+status: passed
+```
+
+### TC-APP-323 Help that fades
+
+Give the core drives in a row: none, one without remarks, two without remarks, then one with a fault, and one with a reminder. Expected: the most help at first, then one step less, the least, one step more, and the same.
+
+```test
+id: TC-APP-323
+title: Help that fades
+verifies: SWR-APP-432, SYS-269
+level: unit
+status: passed
+```
+
+### TC-APP-324 Drive in the app
+
+Open a drive. Look at it before the start, hold and let go of the pedal, tap both arrows, and let the scene say each line of the teacher. Expected: the teacher asks for the road out with its drawing, and nothing moves until the pedal is held. The scene gets each press and each tap, and the arrow that shows has its colour. Each line stands in its colour, with a ring round the control that it is about, and names the vehicle by its colour or its kind.
+
+```test
+id: TC-APP-324
+title: Drive in the app
+verifies: SWR-APP-407, SWR-APP-408, SWR-APP-409, SWR-APP-410, SWR-APP-419, SWR-APP-421, SWR-APP-422, SWR-APP-424, SYS-273
+level: component
+status: passed
+```
+
+### TC-APP-325 Result of a drive
+
+End drives without a remark, with a reminder, with a fault, with the brake of the teacher and out by another road. Expected: each has its heading, one sentence with its provision for what was not good, the name of what was, and the wording of the provision with a tap. The drive is stored with its remarks, and only one with a fault is wrong and comes back in the round.
+
+```test
+id: TC-APP-325
+title: Result of a drive
+verifies: SWR-APP-398, SWR-APP-428, SWR-APP-429, SWR-APP-430, SYS-186
+level: component
+status: passed
+```
+
+### TC-APP-326 Moment again
+
+Tap the remark of a drive, then Se igen and Tillbaka. Expected: the scene plays the seconds round the moment from above, more slowly and with a mark on the road user of the remark, and the result comes back as it was.
+
+```test
+id: TC-APP-326
+title: Moment again
+verifies: SWR-APP-431, SYS-270
+level: component
+status: passed
+```
+
+### TC-APP-327 Sound of a drive
+
+Drive with a device that has a voice for the language and with one that has none. Turn the sound off, close the app and drive again. Expected: each new line is read aloud once, a newer one takes the place of the one that is read, and nothing is read without a voice. With the sound off the voice, the horns and the ticking are silent, also after the restart.
+
+```test
+id: TC-APP-327
+title: Sound of a drive
+verifies: SWR-APP-433, SWR-APP-434, SYS-271
+level: component
+status: passed
+```
+
+### TC-APP-328 List of a drive
+
+Open the drives of "Ett körfält" with a screen reader, with reduced motion and on a device that cannot draw the scene, and choose each row. Expected: one sentence says who comes, and three rows say what a driver could do. Each choice leads to what the teacher saw of it: the right one to no remark, and the others to the remark that belongs to them.
+
+```test
+id: TC-APP-328
+title: List of a drive
+verifies: SWR-APP-435, SWR-APP-436, SYS-182, SYS-193, SYS-194
+level: component
+status: passed
+```
+
+### TC-APP-329 New traffic for each drive
+
+Drive the same situation 13 times, in rounds and with Kör igen. Expected: no two drives in a row have the same traffic or the same houses and gardens, and the first 12 all have different traffic.
+
+```test
+id: TC-APP-329
+title: New traffic for each drive
+verifies: SWR-APP-418, SYS-259
+level: component
+status: passed
+```
+
+### TC-APP-330 Drive on a phone
+
+Take the seven drives of "Ett körfält" on the reference devices in each of the three views, by the rules and with each mistake of TC-APP-319. Expected: the blue way lies ahead of the car and bends with the signal. The view from above follows the car to the end, the view from the seat looks to the left at the line, and the vehicle that had to brake has a mark. The pedal answers at once, and the horn and the ticking are heard.
+
+```test
+id: TC-APP-330
+title: Drive on a phone
+verifies: SWR-APP-413, SWR-APP-424, SWR-APP-427, SWR-APP-434, SWR-APP-437, SWR-APP-438, SYS-236, SYS-255, SYS-262
+level: system
+status: approved
+```
+
+### TC-APP-331 Motorway by the book
+
+Let a driver who follows the rules take the traffic of every drive on the motorway that the app can choose, with each amount of help. Expected: the teacher has no remark and holds nobody, everyone has asphalt under them all the way, and the drive ends where the teacher asked for in under a minute and a half. Where the learner has to decide, everything that the list says is true: the row of cars, the truck or the queue is there, and whoever comes from behind does.
+
+```test
+id: TC-APP-331
+title: Motorway by the book
+verifies: SWR-APP-444, SWR-APP-446, SYS-279
+level: unit
+status: passed
+```
+
+### TC-APP-332 Mistakes on the motorway
+
+Let a driver take the same traffic with each of the choices of the list. Then come over close before a faster one with the gas held. Expected: exactly one of the three leads to no remark, and each other one to a remark on what was wrong with it, with its moment and who it is about. Whoever comes over less than a second before a faster one hears about it, also when nobody had to brake hard. Nobody touches anybody. Every remark that breaks a rule has its provision.
+
+```test
+id: TC-APP-332
+title: Mistakes on the motorway
+verifies: SWR-APP-444, SWR-APP-446, SWR-APP-447, SYS-268
+level: unit
+status: passed
+```
+
+### TC-APP-333 Nobody is hit on the motorway
+
+Let a learner who presses and taps without a thought drive every situation of the motorway 25 times, with other traffic each time. Expected: no two vehicles ever touch, and every drive ends.
+
+```test
+id: TC-APP-333
+title: Nobody is hit on the motorway
+verifies: SWR-APP-445, SYS-185
+level: unit
+status: passed
+```
+
+### TC-APP-334 Pedals and arrows on a road
+
+Drive with the gas, the brake and the arrows alone, with nobody else on the road and with somebody beside the car. Expected: the car speeds up with the gas and holds the limit, rolls on softly without a pedal, and brakes harder the longer the brake is held. An arrow shows for 1.2 seconds, the car comes over in about three and the arrow goes out. The same arrow once more keeps the car in its lane, or takes it back when it has only just begun. While somebody is beside the car it waits with its arrow on.
+
+```test
+id: TC-APP-334
+title: Pedals and arrows on a road
+verifies: SWR-APP-441, SWR-APP-442, SYS-262, SYS-265
+level: unit
+status: passed
+```
+
+### TC-APP-335 Motorway
+
+Take the measures of the motorway from the engine and of the strips that the app draws of it. Expected: its lanes, the lane of its slip roads and of its exit, its lines and its signs are as TSFS 2010:171 and vägmärkesförordningen say, with 110 km/h on it and 60 in the exit. One can change lanes only where both lanes are. The strips cover the asphalt and nothing else, without a gap and without two over each other.
+
+```test
+id: TC-APP-335
+title: Motorway
+verifies: SWR-APP-453
+level: unit
+status: passed
+```
+
+### TC-APP-336 What the teacher says on the motorway
+
+Drive each situation of the motorway by the rules and with mistakes, with each amount of help, and listen. Expected: the teacher asks for one thing first, says each word earlier the more help the learner needs, praises a good gap, the way back to the right and room for others, and says at once who had to brake. Beside a truck it asks for more gas, and not for the way back. It keeps the car in its lane when somebody could not brake in time, and stops it where the lane ends.
+
+```test
+id: TC-APP-336
+title: What the teacher says on the motorway
+verifies: SWR-APP-443, SWR-APP-444, SWR-APP-445, SYS-268, SYS-269
+level: unit
+status: passed
+```
+
+### TC-APP-337 Drive on a motorway in the app
+
+Open each drive on the motorway of the test package. Look at it before the start, hold and let go of both pedals, tap an arrow and tap it again, and let the scene say each line of the teacher. Expected: the teacher asks for one thing with its drawing and reads it aloud, and nothing moves until the gas is held. Without a pedal the car rolls on, and with the brake it slows down. One tap takes the car over to the motorway, and a second tap keeps it where it is. Each line stands in its colour, with a ring round the gas, the brake or the arrow that it is about.
+
+```test
+id: TC-APP-337
+title: Drive on a motorway in the app
+verifies: SWR-APP-441, SWR-APP-442, SWR-APP-443, SYS-279
+level: component
+status: passed
+```
+
+### TC-APP-338 Result of a drive on a motorway
+
+End each drive on the motorway by the rules, and one with a mistake. Tap its remark and then its provision. Expected: a drive by the rules has the heading Bra kört and says what went well. The other has one sentence with its provision, plays the moment again from above, opens the wording, and is stored with its remark.
+
+```test
+id: TC-APP-338
+title: Result of a drive on a motorway
+verifies: SWR-APP-447, SYS-186, SYS-270
+level: component
+status: passed
+```
+
+### TC-APP-339 List of a drive on a motorway
+
+Open each drive on the motorway with reduced motion, and one on a device that cannot draw the scene, and choose each row. Expected: one sentence says what is there, and three rows what a driver could do. One of them leads to Bra kört, and the two others to a remark with its provision.
+
+```test
+id: TC-APP-339
+title: List of a drive on a motorway
+verifies: SWR-APP-446, SYS-182, SYS-193
+level: component
+status: passed
+```
+
+### TC-APP-340 View from above along a road
+
+Work out the view from above in the app and in the world for places along the whole motorway, on two phones and on a tablet. Expected: the two agree, the road goes up in the picture wherever it leads, and the car, both lanes and 45 metres ahead are in it, over the controls. On a slip road the car is as far into the picture as on the motorway.
+
+```test
+id: TC-APP-340
+title: View from above along a road
+verifies: SWR-APP-449
+level: unit
+status: passed
+```
+
+### TC-APP-341 Speed and its limit in the scene
+
+Drive on the motorway with the gas and with the brake in each view, and take the exit. Expected: the speed is that of the car, and the limit is 110 and in the exit 60. From the driver's seat neither stands over the scene, because the instrument of the car shows them.
+
+```test
+id: TC-APP-341
+title: Speed and its limit in the scene
+verifies: SWR-APP-448, SYS-280
+level: unit
+status: passed
+```
+
+### TC-APP-342 Those behind, and a look over the shoulder
+
+Drive with traffic from behind in both lanes, and tap an arrow from the driver's seat. Expected: the nearest one in each lane within 120 metres is told of, with how far away it is, and nobody else. From the seat nobody is, because the mirrors show them. The head turns to the side of the arrow for at most 3 seconds, and looks at the road again when the car comes over, also on a slip road.
+
+```test
+id: TC-APP-342
+title: Those behind, and a look over the shoulder
+verifies: SWR-APP-450, SWR-APP-451, SWR-APP-452, SYS-281
+level: unit
+status: passed
+```
+
+### TC-APP-343 Motorway on a phone
+
+On the reference devices, drive on to the motorway, past a truck and off it from each view, by day and by night, in rain, in snow and in fog. Expected: the lines between the lanes are seen in every weather. The speed stands beside its sign and turns red over the limit, and whoever comes from behind has a label with its colour and its distance that goes away as the vehicle comes into the picture. From the seat the mirror hangs over the road and goes away as the head turns. The pictures come evenly, and the voice, the horn and the ticking are heard.
+
+```test
+id: TC-APP-343
+title: Motorway on a phone
+verifies: SWR-APP-448, SWR-APP-450, SWR-APP-451, SWR-APP-454, SYS-195, SYS-281
+level: system
+status: approved
+```
+
+### TC-APP-344 Pace of an order
+
+Play every right order of the nine crossings, of the roundabouts and of the traffic situations of car B. Then play one in the scene, and ask for it again before the last road user has left. Expected: the first one sets off within half a second. Whoever waits for others sets off before the last of them is 2 m past the place where their ways meet, comes there after them, and nobody touches anybody. After at most 9 seconds the app says why the order is right, while the last one still drives out. Then everyone stands at the line again. The second time it plays from the start.
+
+```test
+id: TC-APP-344
+title: Pace of an order
+verifies: SWR-APP-455, SWR-APP-456, SYS-184
+level: unit
+status: passed
+```
+
+### TC-APP-345 Lines where the scene comes
+
+Draw the lines of a crossing, of a roundabout and of a motorway for two phones and a tablet, and open a situation on a phone whose window is lower than its screen, as on Android with its bars. Expected: the lines have the size of the screen that the scene fills. Every line goes out of the picture where the road does, also under the sheet and the pedals, or comes back to its start round an island, and the longest are drawn first.
+
+```test
+id: TC-APP-345
+title: Lines where the scene comes
+verifies: SWR-APP-375
+level: component
+status: passed
+```
+
+### TC-APP-346 When an introduction comes
+
+Open a drive on to the motorway for the first time, leave it in the middle of its introduction, and open it again. Go past the introduction, open the drive once more, and press "Visa hur man gör" before the drive and after it. Open a drive off the motorway and a right-of-way situation too. Expected: the introduction comes both of the first times, before the pedals, and no more by itself after the learner has gone past it. The button opens it again, and the drive after it begins from its start. The two other situations have neither an introduction nor the button.
+
+```test
+id: TC-APP-346
+title: When an introduction comes
+verifies: SWR-APP-457, SWR-APP-460, SWR-APP-464, SYS-282, SYS-283, SYS-284
+level: component
+status: passed
+```
+
+### TC-APP-347 Steps of an introduction
+
+Let the introduction "Köra på" go on by itself, and open the provision of a step. Expected: its five steps come one after the other, each with its title, its sentence and its provision, in the view that is set for it, and the line of steps has one more full part each time. The part of the step that goes on fills evenly for as long as the step lasts, also when a value that the app sets comes to the screen a moment later, as on a phone. While the wording of the provision is open, the film stands still. After the last step the whole line is full.
+
+```test
+id: TC-APP-347
+title: Steps of an introduction
+verifies: SWR-APP-458, SWR-APP-459, SWR-APP-462, SYS-241
+level: component
+status: passed
+```
+
+### TC-APP-348 From step to step, and the end
+
+Go through the steps with the arrows and with a finger, also before the first one. Then let the film come to its end, press "Se igen", and at the next end "Prova själv". Expected: the arrows and a swipe go one step back or on, and a short swipe goes nowhere. "Se igen" begins with the first step. After "Prova själv" the learner has the pedals, at the start of the drive.
+
+```test
+id: TC-APP-348
+title: From step to step, and the end
+verifies: SWR-APP-463, SWR-APP-470, SYS-242
+level: component
+status: passed
+```
+
+### TC-APP-349 Time and view in the hands of the learner
+
+Tap the scene of an introduction twice, stop it and go to another step, open the light and the weather, and choose a view. Expected: the film stops at the first tap and goes on from there at the second. It goes on when the learner goes to another step, and stands still behind the sheet. The chosen view stays in the steps after it and in the drive. When the learner has chosen none, the drive has the view that it had before.
+
+```test
+id: TC-APP-349
+title: Time and view in the hands of the learner
+verifies: SWR-APP-461, SWR-APP-462
+level: component
+status: passed
+```
+
+### TC-APP-350 Introduction read aloud
+
+Let an introduction begin with the sound on, go to the next step, stop the time, turn the sound off and go on. Expected: the title and the sentence of each step are said once. The voice stops when the time does, and says nothing with the sound off.
+
+```test
+id: TC-APP-350
+title: Introduction read aloud
+verifies: SWR-APP-466
+level: component
+status: passed
+```
+
+### TC-APP-351 Introduction without motion
+
+Open an introduction with reduced motion, and on a phone that cannot draw the scene. Expected: each step stands until the learner goes on, as a still picture in its view with its words, or with the words alone on the phone without a scene. Nothing goes on by itself, and nothing is said. After "Prova själv" the learner has the list of the drive.
+
+```test
+id: TC-APP-351
+title: Introduction without motion
+verifies: SWR-APP-467, SYS-194
+level: component
+status: passed
+```
+
+### TC-APP-352 Introduction driven by the rules
+
+Take the whole film of an introduction without a picture. Expected: the car comes out on the motorway, the teacher has no remark and nobody uses the horn. The steps follow each other without a gap, and each rests on a provision that every release with such a drive has. The gap is free before the car and behind it all the way. The car speeds up before the arrow, the arrow shows for more than 5 seconds before the car comes over, and it comes over only in the last step, at the speed of the others.
+
+```test
+id: TC-APP-352
+title: Introduction driven by the rules
+verifies: SWR-APP-458, SWR-APP-468
+level: unit
+status: passed
+```
+
+### TC-APP-353 Time of a step
+
+Work out how long each step of an introduction lasts at every speed of the voice. Then let the film go with such times, and with none. Expected: each step lasts at least 4 seconds and as long as its words take to say, and longer when the voice speaks more slowly. No step goes faster than somebody drives it, the drive never goes back, and its pace never jumps. While the time is stopped it stands still.
+
+```test
+id: TC-APP-353
+title: Time of a step
+verifies: SWR-APP-469
+level: unit
+status: passed
+```
+
+### TC-APP-354 Three looks before the change of lanes
+
+Let the film come to the step "Titta över axeln", and follow where the head turns in it and in the other steps. Expected: the eyes are on the mirror, then on the side mirror, then further back over the shoulder, each for more than 1.4 seconds, and on the road again before the car comes over. The head turns in no other step. The first step names the gap and shows more of the road than the others do.
+
+```test
+id: TC-APP-354
+title: Three looks before the change of lanes
+verifies: SWR-APP-465
+level: unit
+status: passed
+```
+
+### TC-APP-355 Lines between two scenes
+
+Go from an introduction to the drive in the same place. Let the web view answer before the lines are drawn, and once more for the scene that was there before. Expected: the drive and its pedals come when the lines have been drawn and the web view has said that the drive stands there, and not before.
+
+```test
+id: TC-APP-355
+title: Lines between two scenes
+verifies: SWR-APP-375
+level: component
+status: passed
+```
+
+### TC-APP-356 Introduction on a phone
+
+On the reference devices, see the introduction "Köra på" to its end, by day and by night in snow. Expected: the pictures come evenly, also when the view changes between two steps. The green ground of the gap is seen in every view and in the mirrors. The mirror, the side mirror and the blind spot come one after the other, and the voice says each step to its end.
+
+```test
+id: TC-APP-356
+title: Introduction on a phone
+verifies: SWR-APP-462, SWR-APP-465, SWR-APP-466, SWR-APP-469, SYS-195, SYS-241
+level: system
+status: approved
 ```
 
 ## Change log
@@ -3807,3 +4431,8 @@ status: passed
 | 1.98 | 2026-12-26 | WP-102: TC-APP-286 to TC-APP-295, TC-APP-298 and TC-APP-299 are passed, because their automated tests pass. TC-APP-296 and TC-APP-297 are approved and wait for a production build on a phone. TC-APP-293 says what a screen reader gets: the picture as one image with the situation in one sentence, and what the sheet says after the answer. TC-APP-300 is new, for the pace that a tester reads (SWR-APP-380). |
 | 1.99 | 2026-12-26 | WP-102: TC-APP-301 is new, for a scene that the phone takes back (SWR-APP-381 to SWR-APP-383), and TC-APP-302 for the situation that comes next (SWR-APP-385). TC-APP-293 and TC-APP-294 also look at the buttons, and TC-APP-294 at a web view that never answers. TC-APP-296 leaves the app for other apps and comes back. The same was done in the emulator, by taking the graphics from the web view and by ending its process. |
 | 1.100 | 2026-12-26 | WP-102, D-216: TC-APP-303 is new, for the turn signals at the line and in the drive (SWR-APP-386), and passes. TC-APP-296 also looks at a car and a cyclist who turn (SWR-APP-387). The same was looked at in the emulator from all three views, with the ninth situation of the test package. |
+| 1.101 | 2026-12-26 | WP-127, D-218: TC-APP-305 to TC-APP-315 are new, for the simulator by place and exercise, and pass (SWR-APP-389 to SWR-APP-404). TC-APP-302 is no longer run, because SWR-APP-385 is deprecated. TC-APP-287 also has a truck that turns in front of a car, and TC-APP-298 opens the page of the simulator. D-219: TC-APP-045 also has the list of the texts that wait for their translation. TC-APP-304 is kept for the 3D world (WP-178). |
+| 1.102 | 2026-12-26 | WP-103, D-212, D-213: TC-APP-316 to TC-APP-330 are new, for the right-of-way questions in a roundabout and the drives with a teacher (SWR-APP-405 to SWR-APP-439). TC-APP-316 to TC-APP-329 pass, and TC-APP-330 is for a phone. TC-APP-301 also takes the scene in the middle of a drive (SWR-APP-440). |
+| 1.103 | 2026-12-27 | WP-189, D-220: TC-APP-331 to TC-APP-343 are new, for the drives on a motorway (SWR-APP-441 to SWR-APP-454). TC-APP-331 to TC-APP-342 pass, and TC-APP-343 is for a phone. TC-APP-305 and TC-APP-315 no longer say how many situations the test package has. The test of the signs of the simulator, TC-APP-299, also has the sign of a motorway, that of 60 km/h and the one that shows the exit. |
+| 1.104 | 2026-12-27 | D-221: TC-APP-344 and TC-APP-345 are new and pass, for the pace of an order (SWR-APP-455, SWR-APP-456) and for the lines before a scene (SWR-APP-375). TC-APP-316 no longer waits until the road is empty. The introduction counts the test cases again. |
+| 1.105 | 2026-12-27 | WP-191, D-222: TC-APP-346 to TC-APP-356 are new, for the introduction before the first try of an exercise (SWR-APP-457 to SWR-APP-470) and for the lines between two scenes in the same place (SWR-APP-375). TC-APP-346 to TC-APP-355 pass, and TC-APP-356 is for a phone. |

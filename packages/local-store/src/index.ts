@@ -28,9 +28,12 @@ export {
   publishedTheorySections,
   storedQuestion,
   type InstalledRelease,
+  type StoredDrive,
   type StoredLesson,
   type StoredMoment,
+  type StoredOrder,
   type StoredQuestion,
+  type StoredRoadDrive,
   type StoredRoadSign,
   type StoredSituation,
   type StoredTheorySection,
@@ -72,6 +75,12 @@ export {
   type NewSignAnswer,
   type StoredSignAnswer,
 } from './signs.ts';
+export {
+  recordSituationAnswer,
+  situationAnswers,
+  type NewSituationAnswer,
+  type StoredSituationAnswer,
+} from './situations.ts';
 export {
   queueReport,
   sendWaitingReports,

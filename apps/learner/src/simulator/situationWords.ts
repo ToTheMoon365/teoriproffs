@@ -10,6 +10,7 @@ import {
   turnOf,
   type Duty,
   type RightOfWay,
+  type Road,
   type RoadUser,
   type RoadUserKind,
   type YieldRule,
@@ -20,6 +21,17 @@ import type { LabelWords } from './world/labels';
 
 /** Everyone but the learner. The content has no other car (SWR-CMS-067). */
 type Other = Exclude<RoadUserKind, 'car'>;
+
+/** The roads out of a roundabout by their number, which is as far as one counts. The last one is the learner's own. */
+const exitNames = {
+  1: 'simulator.exits.first',
+  2: 'simulator.exits.second',
+  3: 'simulator.exits.third',
+} as const;
+
+/** The number of a road out in words, such as the second. */
+export const exitName = (t: TFunction, exit: number): string =>
+  t(exitNames[exit as keyof typeof exitNames]);
 
 /** Which sentence fits: of a cyclist, whom some languages speak of in another way than of a vehicle, or of a vehicle. */
 const contextOf = (kind: RoadUserKind): 'bike' | undefined => (kind === 'bike' ? kind : undefined);
@@ -54,21 +66,42 @@ export class SituationWords {
     return this.t(`simulator.inside.${this.kindOf(id) as Other}`);
   }
 
-  /** What the learner has to go by before the answer: the sign on the own road, or that there is none, and the way. */
+  /**
+   * What the learner has to go by before the answer: the sign on the own road,
+   * or that there is none, and the way. In a roundabout all roads have the same
+   * signs, so there it is the road out, and whether the learner is in it (SWR-APP-406).
+   */
   clue(): string {
-    const { sign, turn, allStraight } = this.task.clues();
-    if (sign === undefined && allStraight) return this.t('simulator.clues.allStraight');
-    return this.t(`simulator.clues.${sign ?? 'none'}.${turn}`);
+    const { t, task } = this;
+    const ring = task.ringClues();
+    if (ring !== undefined) {
+      const where = ring.inRing ? 'inside' : 'before';
+      return ring.exit in exitNames
+        ? t(`simulator.ringClues.${where}.exit`, { exit: exitName(t, ring.exit) })
+        : t(`simulator.ringClues.${where}.back`);
+    }
+    const { sign, turn, allStraight } = task.clues();
+    if (sign === undefined && allStraight) return t('simulator.clues.allStraight');
+    return t(`simulator.clues.${sign ?? 'none'}.${turn}`);
   }
 
   /** Where someone comes from and goes, for the list (SWR-APP-370). */
   way(user: RoadUser): string {
-    return this.t(`simulator.ways.${user.from}.${turnOf(user)}`);
+    const { t, task } = this;
+    if (task.ring === undefined) return t(`simulator.ways.${user.from}.${turnOf(user)}`);
+    if (user.id === learner)
+      return t(`simulator.ringWays.you.${user.inRing === true ? 'inside' : 'waits'}`);
+    const from = user.from as Exclude<Road, 'south'>;
+    if (user.inRing !== true) return t(`simulator.ringWays.${from}.waits`);
+    // The roads out come in their order, so whoever takes one after the learner's drives past it.
+    const exits = task.ring.exits(user.from);
+    const passes = exits.indexOf(user.to) > exits.indexOf('south');
+    return t(`simulator.ringWays.${from}.${passes ? 'passes' : 'leaves'}`);
   }
 
   /** Whether someone drives on a main road, as its sign says. */
   private onMainRoad(id: string): boolean {
-    return this.task.crossing.signs[this.user(id).from] === 'B4';
+    return this.task.signFor(this.user(id)) === 'B4';
   }
 
   /** Why the one who drove too early had to wait: the duty, and who drives first. */
@@ -85,13 +118,15 @@ export class SituationWords {
             });
       return `${this.alone(who, by)} ${first}`;
     }
+    // The sentence is about the one who turns to the left, and otherwise about the one who drives first.
+    const turns = by === 'leftTurn';
     if (who === learner) {
       return t(`simulator.mistakes.${by}.you`, {
         context: contextOf(this.kindOf(to)),
-        to: by === 'rightHand' ? this.name(to) : this.inside(to),
+        to: turns ? this.inside(to) : this.name(to),
       });
     }
-    const name = by === 'rightHand' ? this.inside(who) : this.name(who);
+    const name = turns ? this.name(who) : this.inside(who);
     if (to === learner) {
       return t(`simulator.mistakes.${by}.forYou`, {
         context: contextOf(this.kindOf(who)),
@@ -99,17 +134,23 @@ export class SituationWords {
       });
     }
     return t(`simulator.mistakes.${by}.others`, {
-      // The sentence is about the one who comes from the right, or about the one who turns.
-      context: contextOf(this.kindOf(by === 'rightHand' ? to : who)),
+      context: contextOf(this.kindOf(turns ? who : to)),
       who: name,
-      to: by === 'rightHand' ? this.name(to) : this.inside(to),
+      to: turns ? this.inside(to) : this.name(to),
     });
   }
 
   /** A sentence about someone that names nobody else. */
   private alone(
     id: string,
-    kind: 'giveWay' | 'stop' | 'leftTurn' | 'mainRoad' | 'crossesNobody' | 'nobodyToTheRight',
+    kind:
+      | 'giveWay'
+      | 'stop'
+      | 'leftTurn'
+      | 'mainRoad'
+      | 'crossesNobody'
+      | 'nobodyToTheRight'
+      | 'inTheRing',
   ): string {
     return id === learner
       ? this.t(`simulator.reasons.${kind}.you`)
@@ -122,14 +163,16 @@ export class SituationWords {
   /** Why someone has its place in the right order, in one short sentence. */
   reason(id: string, order: readonly string[]): string {
     const reason = this.task.reasonFor(id, order);
-    if (reason.kind !== 'rightHand') return this.alone(id, reason.kind);
+    if (reason.kind !== 'rightHand' && reason.kind !== 'roundabout') {
+      return this.alone(id, reason.kind);
+    }
     const { t } = this;
-    const { to } = reason;
-    if (id === learner) return t('simulator.reasons.rightHand.you', { to: this.inside(to) });
+    const { kind, to } = reason;
+    if (id === learner) return t(`simulator.reasons.${kind}.you`, { to: this.inside(to) });
     const context = contextOf(this.kindOf(id));
     return to === learner
-      ? t('simulator.reasons.rightHand.forYou', { context, who: this.name(id) })
-      : t('simulator.reasons.rightHand.others', {
+      ? t(`simulator.reasons.${kind}.forYou`, { context, who: this.name(id) })
+      : t(`simulator.reasons.${kind}.others`, {
           context,
           who: this.name(id),
           to: this.inside(to),
@@ -162,6 +205,7 @@ export class SituationWords {
       leftTurn: t('simulator.marks.leftTurn'),
       giveWay: first,
       stop: first,
+      roundabout: t('simulator.marks.roundabout'),
     };
     return {
       you: t('simulator.names.you'),

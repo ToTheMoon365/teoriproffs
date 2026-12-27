@@ -80,9 +80,20 @@ function requirementFor(path: readonly PropertyKey[], kind: string | undefined):
   if (kind === 'course-plan') return 'SWR-CMS-056';
   if (kind === 'moment') return field === 'goals' ? 'SWR-CMS-056' : 'SWR-CMS-055';
   if (kind === 'lesson') return field === 'check' ? 'SWR-CMS-058' : 'SWR-CMS-010';
-  if (kind === 'situation') return field === 'order' ? 'SWR-CMS-068' : 'SWR-CMS-067';
+  if (kind === 'situation') {
+    return situationRequirement(path);
+  }
   if (kind === 'question') return path.includes('alt') ? 'SWR-CMS-015' : 'SWR-CMS-023';
   return 'SWR-CMS-024';
+}
+
+function situationRequirement([field, child, part]: readonly PropertyKey[]): string {
+  if (field === 'exercise' || field === 'number') return 'SWR-CMS-077';
+  if (field === 'order') return 'SWR-CMS-068';
+  if (field === 'to' || field === 'traffic') return 'SWR-CMS-084';
+  if (field === 'event') return 'SWR-CMS-087';
+  if (field === 'roadUsers' && part === 'inRing') return 'SWR-CMS-083';
+  return field === 'place' && child === 'kind' ? 'SWR-CMS-082' : 'SWR-CMS-067';
 }
 
 function packageRequirement(path: readonly PropertyKey[]): string {
@@ -92,6 +103,7 @@ function packageRequirement(path: readonly PropertyKey[]): string {
     if (part === 'moment') return 'SWR-CMS-064';
     return part === 'sign' ? 'SWR-CMS-066' : 'SWR-CMS-050';
   }
+  if (field === 'simulatorPlaces') return 'SWR-CMS-076';
   if (field === 'freeTier') return child === 'examFormat' ? 'SWR-CMS-053' : 'SWR-CMS-038';
   return 'SWR-CMS-036';
 }

@@ -1,7 +1,8 @@
 // What stands over the scene: for each road user the sign of its road with its
-// number, a name at the edge for who is outside the picture (SWR-APP-359), and
-// the rule after a mistake (SWR-APP-364). They are plain elements that are
-// moved in every picture, so that they follow the cars without a delay.
+// number, a name at the edge for who is outside the picture (SWR-APP-359), the
+// rule after a mistake (SWR-APP-364), and in a drive the mark of whom the
+// teacher speaks of. They are plain elements that are moved in every picture,
+// so that they follow the cars without a delay.
 import { clamp, learner, type PrioritySign, type YieldRule } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
@@ -25,7 +26,7 @@ export interface LabelWords {
 /** A label that belongs to someone, or to a point on the road. */
 export interface Label {
   readonly of: string | readonly [x: number, y: number];
-  readonly look: 'plate' | 'number' | 'free' | 'say' | 'waits' | 'waitsBeyond';
+  readonly look: 'plate' | 'number' | 'free' | 'mark' | 'say' | 'waits' | 'waitsBeyond';
   readonly sign?: PrioritySign | undefined;
   readonly number?: number | undefined;
   readonly text?: string | undefined;
@@ -58,7 +59,8 @@ export const labelStyle = `
 .label u { display: block; flex: none; box-shadow: inset 0 0 0 2px #d9d2c5; }
 .label img { position: relative; z-index: 1; display: block; flex: none; object-fit: contain; }
 .label svg { flex: none; color: #4a5568; }
-.number { margin-top: -9px; width: 36px; height: 36px; border-radius: 18px; background: #29588e; color: #fff; box-shadow: 0 0 0 3px #fff, 0 4px 14px rgba(16, 22, 32, .4); }
+.number, .mark { margin-top: -9px; width: 36px; height: 36px; border-radius: 18px; background: #29588e; color: #fff; box-shadow: 0 0 0 3px #fff, 0 4px 14px rgba(16, 22, 32, .4); }
+.mark { background: #b42318; font-size: 20px; }
 .free { margin-top: -9px; width: 36px; height: 36px; border-radius: 18px; box-shadow: 0 0 0 3px #fff, 0 4px 14px rgba(16, 22, 32, .4); }
 .free u { width: 30px; height: 30px; border-radius: 15px; }
 .plate { margin-top: -9px; height: 46px; padding: 0 6px 0 5px; gap: 5px; border-radius: 15px; }
@@ -109,6 +111,7 @@ function insideOf({ look, sign, number, text = '' }: Label): string {
     );
   }
   if (look === 'number') return String(number);
+  if (look === 'mark') return '!';
   return look === 'free' ? '<u></u>' : picture + safe(text);
 }
 

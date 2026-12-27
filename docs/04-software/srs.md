@@ -3,11 +3,11 @@ id: SRS-001
 title: Software Requirements Specification
 type: specification
 status: approved
-version: 1.39
-date: 2026-12-26
+version: 1.44
+date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
-sources: SYRS-001 v1.22, ADR-001 to ADR-009, D-107, D-151 to D-156, D-165, D-166, D-203, D-204, D-206 to D-208
+sources: SYRS-001 v1.28, ADR-001 to ADR-013, D-107, D-151 to D-156, D-165, D-166, D-203, D-204, D-206 to D-221
 ---
 
 # Software Requirements Specification
@@ -18,7 +18,7 @@ This specification states the software requirements (SWR) for Teoriproffs, follo
 
 A software requirement says what one subsystem shall do. It may name a technology that an ADR has chosen, for example the AI model or the voice for Somali audio. It does not prescribe how the code is designed.
 
-This version covers the system requirements SYS-001 to SYS-179, SYS-202 and SYS-205 to SYS-235, and every one of them has at least one software requirement. SYS-213, SYS-221 and SYS-225 are deprecated, with their software requirements (D-167). SYS-180 to SYS-201, SYS-203 and SYS-204 get their software requirements with the work packages that build them (D-144 to D-146).
+This version covers the system requirements SYS-001 to SYS-179, SYS-202 and SYS-205 to SYS-235, and every one of them has at least one software requirement. SYS-213, SYS-221 and SYS-225 are deprecated, with their software requirements (D-167). Of the system requirements of the simulator and the lessons with scenes, SYS-180 to SYS-201, SYS-203, SYS-204 and SYS-236 to SYS-284, it covers those that section 5 allocates. The others get their software requirements with the work packages that build them (D-144 to D-146, D-209 to D-222).
 
 ## 2. Document map
 
@@ -26,10 +26,10 @@ Each file holds the requirements of one subsystem and has its own change log.
 
 | File | Subsystem | IDs | Requirements |
 |---|---|---|---|
-| [swr-app.md](swr-app.md) | Learner app (APP) | SWR-APP-001 to SWR-APP-387 | 387 |
+| [swr-app.md](swr-app.md) | Learner app (APP) | SWR-APP-001 to SWR-APP-470, without SWR-APP-388 | 469 |
 | [swr-api.md](swr-api.md) | Backend (API) | SWR-API-001 to SWR-API-110 | 110 |
 | [swr-ai.md](swr-ai.md) | AI services (AI) | SWR-AI-001 to SWR-AI-026 | 26 |
-| [swr-cms.md](swr-cms.md) | Content system (CMS) | SWR-CMS-001 to SWR-CMS-075 | 75 |
+| [swr-cms.md](swr-cms.md) | Content system (CMS) | SWR-CMS-001 to SWR-CMS-087 | 87 |
 | [swr-adm.md](swr-adm.md) | Admin (ADM) | SWR-ADM-001 to SWR-ADM-029 | 29 |
 | [swr-web.md](swr-web.md) | Web pages (WEB) | SWR-WEB-001 to SWR-WEB-023 | 23 |
 
@@ -140,7 +140,10 @@ ADR-001, section 5, allocates each system requirement to subsystems. Writing the
 | SYS-230 to SYS-232 | – | APP | These came after ADR-001 (D-203, D-204). The core recommends the access period and counts its last day, and the app shows the offer and the opened road. |
 | SYS-233 | – | APP, API | SYS-233 came after ADR-001 (D-206, D-207). The API gives the purchases with the sync, and the app shows their receipts and makes the file. |
 | SYS-234, SYS-235 | – | APP | These came after ADR-001 (D-206, D-207). The app shows the settings, and a development build has those of a tester. |
-| SYS-180, SYS-181, SYS-184 to SYS-186, SYS-188, SYS-190, SYS-193 to SYS-195, SYS-236, SYS-237, SYS-243, SYS-244, SYS-254 to SYS-256, SYS-272, SYS-275, SYS-276 | – | CMS, APP | These came after ADR-001 (D-144, D-209, D-210, D-213). The content holds each situation as a description, the content build plays it by the rules, and the app draws it on the device (ADR-013). |
+| SYS-180, SYS-181, SYS-184 to SYS-188, SYS-190, SYS-193 to SYS-195, SYS-236, SYS-237, SYS-243, SYS-244, SYS-254 to SYS-256, SYS-272, SYS-275, SYS-276 | – | CMS, APP | These came after ADR-001 (D-144, D-209, D-210, D-213). The content holds each situation as a description, the content build plays it and its variants by the rules, and the app draws it on the device (ADR-013). |
+| SYS-203, SYS-239, SYS-240, SYS-277, SYS-278 | – | CMS, APP | These came after ADR-001 (D-146, D-209, D-218). The content has the places and the exercises of the simulator, and the app chooses the situations of a round and counts what the learner has solved on the device (ADR-001, principle 1). |
+| SYS-182, SYS-257 to SYS-259, SYS-262, SYS-263, SYS-265 to SYS-271, SYS-273, SYS-279 to SYS-281 | – | CMS, APP | These came after ADR-001 (D-212, D-220). The content says which road out a drive asks for and what kind of traffic comes, or what happens on the motorway, and the app lets the engine drive on the device, with the teacher who sees and speaks (ADR-013). |
+| SYS-241, SYS-242, SYS-282 to SYS-284 | – | APP | These came after ADR-001 (D-209, D-222). The engine drives each step of an introduction, and the app has its words, shows it before the first try and keeps on the device that the learner has seen it (ADR-013). |
 
 ## 6. Verification methods
 
@@ -148,7 +151,7 @@ The methods are the same as in the SyRS, section 6. Every requirement gets at le
 
 ## 7. Summary
 
-650 software requirements, of which 17 are deprecated: SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195, SWR-WEB-003, SWR-WEB-010, SWR-API-017 to SWR-API-019, SWR-API-021, SWR-API-023, SWR-API-027 to SWR-API-029, SWR-API-050 and SWR-API-051. Of the 633 in force, 504 are for the pilot, 111 for the public launch and 18 for later. 387 are must, 236 should and 10 could. Every system requirement in force from SYS-001 to SYS-179, SYS-202 and SYS-205 to SYS-235 has at least one software requirement.
+744 software requirements, of which 18 are deprecated: SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195, SWR-APP-385, SWR-WEB-003, SWR-WEB-010, SWR-API-017 to SWR-API-019, SWR-API-021, SWR-API-023, SWR-API-027 to SWR-API-029, SWR-API-050 and SWR-API-051. Of the 726 in force, 597 are for the pilot, 111 for the public launch and 18 for later. 441 are must, 275 should and 10 could. Every system requirement in force from SYS-001 to SYS-179, SYS-202 and SYS-205 to SYS-235 has at least one software requirement.
 
 ## Change log
 
@@ -194,3 +197,8 @@ The methods are the same as in the SyRS, section 6. Every requirement gets at le
 | 1.37 | 2026-12-26 | SWR-APP-380 is new, for the pace of the simulator on a tester's phone. The document map and the summary count it (WP-102). |
 | 1.38 | 2026-12-26 | SWR-APP-381 to SWR-APP-385 are new, for a scene that the phone takes back or cannot draw (D-215), and for the situation that comes next. The document map and the summary count them (WP-102). |
 | 1.39 | 2026-12-26 | SWR-APP-386 and SWR-APP-387 are new, for the turn signals and the arm of a cyclist (D-216). The document map and the summary count them (WP-102). |
+| 1.40 | 2026-12-26 | WP-127, D-218, D-219: SWR-APP-389 to SWR-APP-404 and SWR-CMS-076 to SWR-CMS-081 are new, for the simulator by place and exercise, and SWR-APP-385 is deprecated. Section 5 allocates SYS-187, SYS-203, SYS-239, SYS-240, SYS-277 and SYS-278, and section 1 says which system requirements of the simulator this version covers. The document map and the summary count them. SWR-APP-388 is kept for the 3D world (WP-178). |
+| 1.41 | 2026-12-26 | WP-103, D-212, D-213, D-218: SWR-APP-405 to SWR-APP-440 and SWR-CMS-082 to SWR-CMS-086 are new, for the roundabouts and the learner who drives with a teacher. Section 5 allocates SYS-182, SYS-257 to SYS-259, SYS-262, SYS-263, SYS-266 to SYS-271 and SYS-273. The document map and the summary count them. |
+| 1.42 | 2026-12-27 | WP-189, D-220: SWR-APP-441 to SWR-APP-454 and SWR-CMS-087 are new, for the drives on a motorway. Section 5 allocates SYS-265 and SYS-279 to SYS-281. The document map and the summary count them. |
+| 1.43 | 2026-12-27 | D-221: SWR-APP-455 and SWR-APP-456 are new, for the pace at which an order plays. The document map and the summary count them. |
+| 1.44 | 2026-12-27 | WP-191, D-222: SWR-APP-457 to SWR-APP-470 are new, for the introduction before the first try of an exercise. Section 5 allocates SYS-241, SYS-242 and SYS-282 to SYS-284. The document map and the summary count them. |

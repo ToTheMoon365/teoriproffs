@@ -1,0 +1,26 @@
+kind: situation
+id: se-b-situation-left-turn-8
+package: se-b
+version: 1
+state: draft
+exercise: left-turn
+number: 8
+knowledgePoint: turning-across-oncoming-traffic
+task: order
+summary:
+  sv: 'En mötande ska också till vänster.'
+place:
+  signs: { south: B4, east: B1, north: B4, west: B1 }
+  turned: 1
+roadUsers:
+  - { id: you, kind: car, from: south, to: west }
+  - { id: taxi, kind: taxi, from: north, to: east }
+  - { id: truck, kind: truck, from: east, to: west }
+order: [you, taxi, truck]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 21 §
+origin:
+  work: original
+  ai: true

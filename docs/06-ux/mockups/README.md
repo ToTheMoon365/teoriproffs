@@ -18,7 +18,7 @@ The images stand in one folder for each part of the app, numbered in the order t
 | Framsteg | S16 and S48 | [08-progress](08-progress/README.md) | [08-progress](../../03-system/flowcharts/08-progress/README.md) |
 | Locks, the free version and Hela vägen | C52, C53, S28 and S49 | [10-access-and-purchase](10-access-and-purchase/README.md) | [10-access-and-purchase](../../03-system/flowcharts/10-access-and-purchase/README.md) |
 | Settings, and the settings of a tester | S24 to S27, S50 and S51 | [11-settings](11-settings/README.md) | [11-settings](../../03-system/flowcharts/11-settings/README.md) |
-| Simulator | S34, S36, and S44 after a round | [13-simulator](13-simulator/README.md) | [13-simulator](../../03-system/flowcharts/13-simulator/README.md) |
+| Simulator | S34, S53, S36, and S44 after a round | [13-simulator](13-simulator/README.md) | [13-simulator](../../03-system/flowcharts/13-simulator/README.md) |
 
 ## An image without a folder
 

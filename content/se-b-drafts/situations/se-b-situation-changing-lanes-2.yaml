@@ -1,0 +1,42 @@
+kind: situation
+id: se-b-situation-changing-lanes-2
+package: se-b
+version: 1
+state: draft
+exercise: changing-lanes
+number: 2
+knowledgePoint: changing-lanes
+task: road
+summary:
+  sv: 'En bil ligger snett bakom dig.'
+place:
+  kind: motorway
+event: blindSpot
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 2 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 23 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 37 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 43 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 9 kap. 1 §
+  - name: Vägmärkesförordningen
+    number: 2007:90
+    section: 2 kap. 8 §
+origin:
+  work: original
+  ai: true

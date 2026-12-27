@@ -2,25 +2,18 @@
 // an order is wrong, and the right order with a reason for each one.
 import type { Provision, SourceReference } from '@teoriproffs/content-schema';
 import type { Duty, RightOfWay } from '@teoriproffs/simulator';
-import Scale from 'lucide-react-native/icons/scale';
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { RightMark, WrongMark } from '../design/AnswerMarks';
 import { AppText } from '../design/AppText';
 import { Button } from '../design/Button';
 import { useFit } from '../design/fit';
-import { Icon } from '../design/Icon';
-import { Pressable } from '../design/Pressable';
-import { PressGround } from '../design/PressGround';
-import { colours, minTouchSize, partSizes } from '../design/tokens';
-import { partColours } from '../home/parts';
-import { provisionOf } from '../practice/legalBasis';
+import { colours } from '../design/tokens';
 
 import type { Answer } from './answer';
 import { NumberMark, RoadUserList } from './RoadUserList';
-import { sectionsText, sourcesOf, type SituationWords } from './situationWords';
+import { Buttons, Head, Law } from './sheetParts';
+import { sourcesOf, type SituationWords } from './situationWords';
 
 /** What the sheet says in a phase: nothing new while everyone drives, when it is down. */
 export type Said = Exclude<Answer['phase'], 'drive'>;
@@ -54,6 +47,10 @@ interface SituationSheetProps {
   mistake: Duty | undefined;
   /** Whether the road users stand in a list and nothing moves, so there is nothing to see again (SWR-APP-370, SWR-APP-384). */
   list: boolean;
+  /** Where the situation stands in its round, such as 1 av 5, or that it comes back. */
+  place: string;
+  /** Whether the end of the round comes after it. */
+  last: boolean;
   /** The wording of the provisions in the release on the device. */
   provisions: readonly Provision[];
   onPick: (id: string) => void;
@@ -71,6 +68,8 @@ export function SituationSheet({
   words,
   mistake,
   list,
+  place,
+  last,
   provisions,
   onPick,
   onDrive,
@@ -83,7 +82,7 @@ export function SituationSheet({
   if (said === 'ask') {
     return (
       <>
-        <Head title={t('simulator.question')} />
+        <Head title={t('simulator.question')} place={place} />
         <View style={{ marginTop: 5 * fit }}>
           <AppText style={styles.text}>{words.clue()}</AppText>
           <AppText style={styles.text}>{t('simulator.instruction')}</AppText>
@@ -105,7 +104,7 @@ export function SituationSheet({
   if (said === 'mistake') {
     return (
       <>
-        <Head mark="wrong" title={t('book.notQuite')} />
+        <Head mark="wrong" title={t('book.notQuite')} place={place} />
         {mistake === undefined ? null : (
           <>
             <AppText style={[styles.text, { marginTop: 5 * fit }]} testID="why">
@@ -122,11 +121,13 @@ export function SituationSheet({
   }
   const right = answer.right === true;
   const both = words.atOnce();
+  const onward = t(last ? 'book.seeResult' : 'simulator.next');
   return (
     <>
       <Head
-        {...(right ? { mark: 'right' } : {})}
+        mark={right ? 'right' : undefined}
         title={right ? t('book.right') : t('simulator.rightOrder')}
+        place={place}
       />
       {both === undefined ? null : (
         <AppText style={[styles.text, { marginTop: 5 * fit }]} testID="at-once">
@@ -153,7 +154,7 @@ export function SituationSheet({
       />
       {list ? (
         <Buttons>
-          <Button label={t('simulator.next')} onPress={onNext} testID="next-situation" />
+          <Button label={onward} onPress={onNext} testID="next-situation" />
         </Buttons>
       ) : (
         <Buttons row>
@@ -164,115 +165,14 @@ export function SituationSheet({
             onPress={onShow}
             testID="again"
           />
-          <Button label={t('simulator.next')} half onPress={onNext} testID="next-situation" />
+          <Button label={onward} half onPress={onNext} testID="next-situation" />
         </Buttons>
       )}
     </>
   );
 }
 
-/** The title, with the mark and the colour of an answer that was right or wrong. */
-function Head({ title, mark }: { title: string; mark?: 'right' | 'wrong' }) {
-  const fit = useFit();
-  return (
-    <View style={[styles.head, { gap: 10 * fit }]}>
-      {mark === 'right' ? <RightMark /> : null}
-      {mark === 'wrong' ? <WrongMark /> : null}
-      <AppText
-        accessibilityRole="header"
-        style={[
-          styles.title,
-          mark === 'right' && { color: colours.correct },
-          mark === 'wrong' && { color: colours.incorrect },
-        ]}
-      >
-        {title}
-      </AppText>
-    </View>
-  );
-}
-
-/** What the answer rests on (SWR-APP-369): the statute and its sections, which open their wording. */
-function Law({
-  sources,
-  provisions,
-  onOpen,
-}: {
-  sources: readonly SourceReference[];
-  provisions: readonly Provision[];
-  onOpen: (sources: readonly SourceReference[]) => void;
-}) {
-  const { t } = useTranslation();
-  const fit = useFit();
-  const [first] = sources;
-  if (first === undefined) return null;
-  const { ink } = partColours.sim;
-  const sections = sectionsText(
-    sources.map(({ section }) => section),
-    t('simulator.and'),
-  );
-  const opens = sources.some((source) => provisionOf(provisions, source) !== undefined);
-  const place = {
-    minHeight: minTouchSize * fit,
-    marginTop: 10 * fit,
-    gap: 10 * fit,
-  };
-  const content = (
-    <>
-      <Icon icon={Scale} colour={ink} size={18} />
-      <View style={styles.lawTexts}>
-        <AppText style={styles.statute}>{first.name}</AppText>
-        <AppText style={[styles.sections, { color: ink }]}>{sections}</AppText>
-      </View>
-    </>
-  );
-  if (!opens) {
-    return (
-      <View accessible style={[styles.law, place]} testID="law">
-        {content}
-      </View>
-    );
-  }
-  return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={`${first.name} ${sections}`}
-      accessibilityHint={t('practice.openProvision')}
-      onPress={() => {
-        onOpen(sources);
-      }}
-      style={[styles.law, place]}
-      testID="law"
-    >
-      {({ pressed }) => (
-        <>
-          <PressGround pressed={pressed} start={-10} end={-14} top={0} bottom={0} onTint />
-          {content}
-        </>
-      )}
-    </Pressable>
-  );
-}
-
-/** The foot of the sheet: its button, or two beside each other. */
-function Buttons({ children, row = false }: { children: ReactNode; row?: boolean }) {
-  const fit = useFit();
-  return (
-    <View style={[row && styles.row, { marginTop: 14 * fit, gap: 10 * fit }]}>{children}</View>
-  );
-}
-
 const styles = StyleSheet.create({
-  head: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  title: {
-    flexShrink: 1,
-    fontSize: 20,
-    lineHeight: 27,
-    fontWeight: '600',
-  },
   text: {
     color: colours.mutedText,
     lineHeight: 23,
@@ -284,26 +184,5 @@ const styles = StyleSheet.create({
   reasonText: {
     flex: 1,
     lineHeight: 22,
-  },
-  law: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-  },
-  lawTexts: {
-    flexShrink: 1,
-  },
-  statute: {
-    color: colours.mutedText,
-    fontSize: partSizes.source,
-    lineHeight: 18,
-  },
-  sections: {
-    fontSize: 15,
-    lineHeight: 20,
-    fontWeight: '600',
-  },
-  row: {
-    flexDirection: 'row',
   },
 });

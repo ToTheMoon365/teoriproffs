@@ -1,0 +1,32 @@
+kind: situation
+id: se-b-situation-one-lane-9
+package: se-b
+version: 1
+state: draft
+exercise: one-lane
+number: 9
+knowledgePoint: roundabout-entry
+task: drive
+summary:
+  sv: 'Ingen kommer från vänster i rondellen.'
+place:
+  kind: roundabout
+  turned: 1
+to: west
+traffic: none
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 13 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 22 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+origin:
+  work: original
+  ai: true

@@ -1,0 +1,26 @@
+kind: situation
+id: se-b-situation-give-way-5
+package: se-b
+version: 1
+state: draft
+exercise: give-way
+number: 5
+knowledgePoint: showing-give-way
+task: order
+summary:
+  sv: 'Du ska ut till vänster på en huvudled.'
+place:
+  signs: { south: B1, east: B4, north: B1, west: B4 }
+  turned: 3
+roadUsers:
+  - { id: you, kind: car, from: south, to: west }
+  - { id: taxi, kind: taxi, from: west, to: east }
+  - { id: truck, kind: truck, from: east, to: west }
+order: [taxi, truck, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 21 §
+origin:
+  work: original
+  ai: true

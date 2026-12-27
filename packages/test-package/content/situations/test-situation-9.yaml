@@ -7,11 +7,13 @@ version: 1
 state: approved
 knowledgePoint: kp-1-09
 task: order
+exercise: test-exercise-2-1
+number: 2
 summary:
-  sv: En lastbil kommer emot dig.
-  en: A lorry is coming towards you.
-  ar: شاحنة تأتي نحوك.
-  so: Gaari xamuul ah baa kaa soo horjeeda.
+  sv: En mötande, och en cyklist från vänster.
+  en: One oncoming, and a cyclist from the left.
+  ar: مركبة من المقابل، وراكب دراجة من اليسار.
+  so: Mid kaa soo horjeeda iyo baaskiil-wade bidixda ka imanaya.
 place:
   signs: {}
   turned: 2

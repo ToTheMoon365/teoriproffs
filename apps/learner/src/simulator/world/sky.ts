@@ -98,7 +98,10 @@ export const skies = {
   },
 } satisfies Record<string, Sky>;
 
-/** The sky as a dome round the camera, with the sun and the clouds. */
+/**
+ * The sky as a dome round the camera, with the sun and the clouds. `melts` says
+ * how much of it is `haze` at the horizon, and whether all of it is, as in fog.
+ */
 export function skyDome(l: Sky): THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial> {
   const m = new THREE.ShaderMaterial({
     side: THREE.BackSide,
@@ -112,14 +115,18 @@ export function skyDome(l: Sky): THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMa
       ground: { value: l.ground },
       cloud: { value: l.cloud },
       disc: { value: 1 },
+      haze: { value: new THREE.Color() },
+      melts: { value: new THREE.Vector2() },
     },
+    // The sky lies behind everything, however short a camera sees, as the one in the mirrors.
     vertexShader:
-      'varying vec3 d; void main() { d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec3 d; uniform vec3 sun, sunColour, zenith, horizon, ground; uniform float cloud, disc;
+      'varying vec3 d; void main() { d = position; gl_Position = (projectionMatrix * modelViewMatrix * vec4(position, 1.0)).xyww; }',
+    fragmentShader: `varying vec3 d; uniform vec3 sun, sunColour, zenith, horizon, ground, haze; uniform float cloud, disc; uniform vec2 melts;
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); } float fb(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n2(p); p = p * 2.03 + 17.0; a *= 0.5; } return s; }
 void main() { vec3 v = normalize(d); float up = max(v.z, 0.0), t = pow(1.0 - up, 3.2); vec3 c = mix(zenith, horizon, t); float s = max(dot(v, sun), 0.0); c += sunColour * (0.22 * pow(s, 8.0) + 0.5 * pow(s, 64.0)) * 0.55; if (v.z > 0.02) { vec2 p = v.xy / (v.z + 0.12); float k = smoothstep(0.62 - cloud * 0.22, 0.86, fb(p * 1.4 + 3.0)); c = mix(c, mix(vec3(0.96), sunColour, 0.4) * (0.82 + 0.35 * fb(p * 3.1)), k * 0.8 * smoothstep(0.02, 0.22, v.z)); } c += sunColour * disc * smoothstep(0.9994, 0.9998, s) * 30.0; if (v.z < 0.0) c = mix(horizon, ground, smoothstep(0.0, -0.06, v.z)); gl_FragColor = vec4(c, 1.0);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
+gl_FragColor.rgb = mix(gl_FragColor.rgb, haze, mix(melts.x * exp(-12.0 * up), 1.0 - 0.15 * smoothstep(0.3, 1.0, v.z), melts.y));
 }`,
   });
   return new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m);

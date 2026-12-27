@@ -1,6 +1,7 @@
 // Fails the build when an interface text of the learner app lacks a
 // translation in Swedish, English, Arabic or Somali, including every plural
-// form of the language (SWR-APP-059).
+// form of the language (SWR-APP-059). The new texts that waiting.ts names may
+// wait for their translation (D-219).
 //
 // Usage: node tools/i18n/check-texts.ts [texts-folder]
 //
@@ -9,14 +10,20 @@
 import { fileURLToPath } from 'node:url';
 
 import { checkTexts, formatTextProblem, readTexts } from './texts.ts';
+import { waitingForTranslation } from './waiting.ts';
 
 const defaultFolder = fileURLToPath(new URL('../../apps/learner/src/i18n/texts', import.meta.url));
 const folder = process.argv[2] ?? defaultFolder;
 
-const problems = checkTexts(await readTexts(folder));
+const problems = checkTexts(await readTexts(folder), waitingForTranslation);
 if (problems.length > 0) {
   console.error(`The interface texts in ${folder} are incomplete:`);
   for (const problem of problems) console.error(`  ${formatTextProblem(problem)}`);
   process.exit(1);
 }
 console.log('The interface texts are complete in Swedish, English, Arabic and Somali.');
+if (waitingForTranslation.length > 0) {
+  console.log(
+    `These are in Swedish only for now (D-219, WP-180): ${waitingForTranslation.join(', ')}.`,
+  );
+}

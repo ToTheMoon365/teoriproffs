@@ -120,6 +120,7 @@ describe('TC-APP-286 right-of-way rules (SWR-APP-361, SYS-181, SYS-237)', () => 
       '3 kap. 24 §',
       '3 kap. 21 §',
       '3 kap. 19 §',
+      '3 kap. 22 §',
     ]);
   });
 });

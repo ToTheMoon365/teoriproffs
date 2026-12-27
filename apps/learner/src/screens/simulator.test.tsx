@@ -3,7 +3,6 @@
 // stand-in (src/test/setup.ts), so these tests check what the page says and
 // what it tells the world.
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { parseRelease } from '@teoriproffs/content-schema';
 import { RightOfWay } from '@teoriproffs/simulator';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import * as Speech from 'expo-speech';
@@ -12,11 +11,20 @@ import * as Reanimated from 'react-native-reanimated';
 
 import RootLayout from '../../app/_layout';
 import * as releases from '../content/releases';
+import { linesOfRoads } from '../simulator/fromAbove';
 import { labelsOver } from '../simulator/world/over';
 import { openStore } from '../store/StoreProvider';
 import { clearStoredChoices, deleteStore, setDeviceLanguage } from '../test/device';
 import { takeHaptics } from '../test/haptics';
 import { expectRoundPresses } from '../test/press';
+import {
+  drive,
+  layOutSheets,
+  press,
+  releaseOfTestPackage,
+  sceneOfCrossing,
+  wait,
+} from '../test/situations';
 import {
   endDrive,
   hasWorld,
@@ -25,72 +33,35 @@ import {
   takeMadeWorlds,
   tapInScene,
   told,
+  toldCrossing,
 } from '../test/world';
 
 import { PartUnderDevelopmentScreen } from './PartUnderDevelopmentScreen';
 import { SimulatorScreen } from './SimulatorScreen';
+import { SituationRoundScreen } from './SituationRoundScreen';
 import { StartScreen } from './StartScreen';
 
 const routes = {
   _layout: RootLayout,
   index: StartScreen,
-  simulator: SimulatorScreen,
+  'simulator/index': SimulatorScreen,
+  'simulator/practice': SituationRoundScreen,
   soon: PartUnderDevelopmentScreen,
 };
 
-const testRelease = releases
-  .bundledReleases()
-  .map(parseRelease)
-  .find((release) => release.package.id === 'test');
-if (testRelease === undefined) throw new Error('The development build has no test package.');
+const testRelease = releaseOfTestPackage();
 
-/** Lets what comes by itself come, in short steps, because React runs its effects when an act() ends. */
-async function wait(milliseconds: number) {
-  for (let left = milliseconds; left > 0; left -= 100) {
-    await act(async () => {
-      await jest.advanceTimersByTimeAsync(Math.min(100, left));
-    });
-  }
+/** Opens a round of one situation, by its number in the test package. */
+async function open(number: number) {
+  await openRound(`situation=test-situation-${String(number)}`);
 }
-
-/** Gives the sheets the heights that the phone would, without which they do not come up. */
-async function layOut() {
-  for (const sheet of ['situation-sheet', 'air-sheet']) {
-    await fireEvent(screen.getByTestId(sheet, { includeHiddenElements: true }), 'layout', {
-      nativeEvent: { layout: { x: 0, y: 0, width: 393, height: 210 } },
-    });
-  }
-  await wait(100);
-}
-
-/** Opens the situation with a number of the test package, or the one that comes next. */
-async function open(number?: number) {
-  const named = number === undefined ? '' : `?situation=test-situation-${String(number)}`;
-  await renderRouter(routes, { initialUrl: `/simulator${named}` });
-  await layOut();
-}
-
-/** The scene of a situation, as the world gets it. */
-function sceneOf(number: number) {
-  const situation = testRelease?.situations[number - 1];
-  if (situation === undefined) throw new Error(`No situation has the number ${String(number)}.`);
-  const { place, light, weather, roadUsers } = situation;
-  return { place, light, weather, roadUsers };
-}
-
-async function press(name: string | RegExp) {
-  await fireEvent.press(screen.getByRole('button', { name }));
+async function openRound(scope: string) {
+  await renderRouter(routes, { initialUrl: `/simulator/practice?${scope}` });
+  await layOutSheets();
 }
 
 function title(name: string) {
   expect(screen.getByRole('header', { name })).toBeOnTheScreen();
-}
-
-/** Gives an order in the scene, lets everyone drive and waits for what the page says. */
-async function drive(...order: string[]) {
-  await tapInScene(...order);
-  await press('Kör');
-  await endDrive();
 }
 
 /** The phone's own Back, which tells whether something in the app has taken it. */
@@ -125,7 +96,7 @@ function takeAppState() {
 /** What stands over the scene, as the world works it out from what the app has told it. */
 function overScene() {
   const props = told();
-  const task = new RightOfWay(props.scene);
+  const task = new RightOfWay(toldCrossing());
   return labelsOver(props, task, task.mistakeIn(props.order));
 }
 
@@ -251,20 +222,6 @@ describe('who drives first (SWR-APP-350, SWR-APP-358 to SWR-APP-369)', () => {
     },
   );
 
-  it('TC-APP-302 goes on to the next situation, and begins next time after the last answered', async () => {
-    await open(8);
-    await drive('bus', 'taxi', 'you');
-    await press('Nästa');
-    await wait(500);
-    title('Vem kör först?');
-    expect(told()).toMatchObject({ phase: 'ask', order: [], scene: sceneOf(9), light: 'day' });
-
-    // Situation 9 has no answer yet, so it comes again.
-    await screen.unmount();
-    await open();
-    expect(told().scene).toEqual(sceneOf(9));
-  });
-
   it('counts the time in a situation as study time (SWR-APP-173)', async () => {
     await open(1);
     await wait(2000);
@@ -306,7 +263,28 @@ describe('the scene (SWR-APP-352 to SWR-APP-354, SWR-APP-376, SWR-APP-377, SWR-A
     expect(told().view).toBe('seat');
   });
 
+  it('TC-APP-345 draws the lines of the roads in the size that the scene has', async () => {
+    await open(1);
+    const pathsOf = () =>
+      screen
+        .getByTestId('place-lines', { includeHiddenElements: true })
+        .queryAll(({ type }) => type === 'RNSVGPath')
+        .map(({ props }) => String(props.d));
+    // The window that the phone tells of is lower on Android than the screen that the scene fills.
+    expect(pathsOf()).toEqual([]);
+    const [width, height] = [448, 998];
+    await fireEvent(screen.getByTestId('situation'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width, height } },
+    });
+    const { scene, covered } = told();
+    expect(covered).toBeGreaterThan(0);
+    expect(pathsOf()).toEqual(
+      linesOfRoads(width, height, covered / height, scene.place).map(({ path }) => path),
+    );
+  });
+
   it('TC-APP-295 lets the learner change the light and the weather while everyone waits', async () => {
+    const back = takePhonesBack();
     await open(1);
     await press('Ljus och väder');
     title('Ljus och väder');
@@ -323,7 +301,6 @@ describe('the scene (SWR-APP-352 to SWR-APP-354, SWR-APP-376, SWR-APP-377, SWR-A
     title('Vem kör först?');
 
     // The phone's own Back closes the sheet, and does not leave the situation.
-    const back = takePhonesBack();
     await press('Ljus och väder');
     expect(told().holds).toBe(true);
     await act(back);
@@ -402,7 +379,7 @@ describe('without the scene (SWR-APP-370 to SWR-APP-372, SWR-APP-381 to SWR-APP-
   it('TC-APP-293 lists the road users for a screen reader, which reads the reason', async () => {
     jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
     const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockClear();
-    await open(3);
+    await openRound('exercise=test-exercise-1-2');
     // What the page opens with a screen reader reads by itself.
     expect(announce).not.toHaveBeenCalled();
     expect(rows()).toEqual([
@@ -447,7 +424,7 @@ describe('without the scene (SWR-APP-370 to SWR-APP-372, SWR-APP-381 to SWR-APP-
     await press('Nästa');
     await wait(500);
     expect(announce).toHaveBeenLastCalledWith(
-      'Vem kör först? Inga skyltar, och du ska till vänster. Tryck i den ordning de får köra.',
+      expect.stringMatching(/^Vem kör först\? .+ Tryck i den ordning de får köra\.$/u),
     );
   });
 
@@ -469,7 +446,7 @@ describe('without the scene (SWR-APP-370 to SWR-APP-372, SWR-APP-381 to SWR-APP-
 
   it('TC-APP-294 asks in the list on a phone that cannot draw the scene', async () => {
     setDrawing('cannot');
-    await open(1);
+    await openRound('exercise=test-exercise-1-1');
     expect(rows()).toHaveLength(3);
     expect(hasWorld()).toBe(false);
     expectButtonsOfScene(false);
@@ -512,7 +489,11 @@ describe('without the scene (SWR-APP-370 to SWR-APP-372, SWR-APP-381 to SWR-APP-
     await tapInScene('bus', 'truck');
     await loseScene();
     expect(takeMadeWorlds()).toBe(1);
-    expect(told()).toMatchObject({ phase: 'ask', order: ['bus', 'truck'], scene: sceneOf(3) });
+    expect(told()).toMatchObject({
+      phase: 'ask',
+      order: ['bus', 'truck'],
+      scene: sceneOfCrossing(3),
+    });
     expect(rows()).toEqual([]);
 
     // The next time is later, and in the middle of the drive.
@@ -567,18 +548,19 @@ describe('without the scene (SWR-APP-370 to SWR-APP-372, SWR-APP-381 to SWR-APP-
     await press('Kör');
     takeHaptics();
     await loseScene();
+    await wait(10);
     title('Inte riktigt');
     expect(takeHaptics()).toEqual(['warning']);
   });
 });
 
 describe('TC-APP-298 the door of the simulator (SWR-APP-378)', () => {
-  it('opens the situations when the release has any', async () => {
+  it('opens the page of the simulator when the release has any situation', async () => {
     await renderRouter(routes, { initialUrl: '/' });
     await wait(500);
     await press(/^Simulator, /u);
     await wait(500);
-    title('Vem kör först?');
+    title('Du väljer, bilarna kör');
   });
 
   it('opens the page Under utveckling when it has none', async () => {

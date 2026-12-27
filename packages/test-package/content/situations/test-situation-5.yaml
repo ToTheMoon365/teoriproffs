@@ -7,11 +7,13 @@ version: 1
 state: approved
 knowledgePoint: kp-1-05
 task: order
+exercise: test-exercise-1-1
+number: 3
 summary:
-  sv: En cyklist och en taxi i en korsning.
-  en: A cyclist and a taxi at a junction.
-  ar: راكب دراجة وسيارة أجرة عند تقاطع.
-  so: Baaskiil-wade iyo taksi baa isgoys jooga.
+  sv: En cyklist från vänster, och en mötande.
+  en: A cyclist from the left, and one oncoming.
+  ar: راكب دراجة من اليسار ومركبة من المقابل.
+  so: Baaskiil-wade bidixda ka yimid iyo gaari kaa soo horjeeda.
 place:
   signs: {}
   turned: 1

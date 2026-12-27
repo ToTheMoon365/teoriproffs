@@ -1,27 +1,48 @@
 // The traffic situations of the test package: the nine crossings of the
-// approved design (D-213), with the light and the weather that the simulator
-// can draw. The rules of the road decide their order, so they cite
-// Trafikförordningen with its official wording, and not the fictional statute.
+// approved design (D-213), each in an exercise of a place, with the light and
+// the weather that the simulator can draw, so that `pnpm world` has all of
+// them. In the app the learner chooses both (D-218). After them come six in a
+// roundabout: two questions, and a drive for each kind of traffic. Then come
+// five on the motorway, one for each thing that the teacher asks for there. The
+// rules of the road decide what is right, so they cite Trafikförordningen and
+// Vägmärkesförordningen with their official wording, and not the fictional
+// statute.
 import type { ContentFileInput } from '@teoriproffs/content-schema';
 
-type Situation = Extract<ContentFileInput, { kind: 'situation' }>;
-type Scene = Pick<
-  Situation,
-  'summary' | 'place' | 'light' | 'weather' | 'roadUsers' | 'order' | 'sources'
->;
+type Input = Extract<ContentFileInput, { kind: 'situation' }>;
+type Situation = Extract<Input, { task: 'order' }>;
+type Drive = Extract<Input, { task: 'drive' }>;
+type RoadDrive = Extract<Input, { task: 'road' }>;
+/** The fields that content.ts gives every situation. */
+type Given =
+  'kind' | 'id' | 'package' | 'version' | 'state' | 'knowledgePoint' | 'origin' | 'verifications';
+type Scene = Omit<Situation, Given> | Omit<Drive, Given> | Omit<RoadDrive, Given>;
 type RoadUser = Situation['roadUsers'][number];
 type Road = RoadUser['from'];
 type Sign = 'B1' | 'B2' | 'B4';
 
 export const trafficStatute = { name: 'Trafikförordningen', number: '1998:1276' };
+const signStatute = { name: 'Vägmärkesförordningen', number: '2007:90' };
 
 const rightHand = '3 kap. 18 §';
 const stop = '3 kap. 19 §';
+const flow = '3 kap. 16 §';
+const roundabout = '3 kap. 22 §';
+const signals = '3 kap. 65 §';
 const giveWay = '3 kap. 21 §';
 const leftTurn = '3 kap. 24 §';
+const distance = '3 kap. 2 §';
+const onAndOff = '3 kap. 23 §';
+const backRight = '3 kap. 37 §';
+const changeLanes = '3 kap. 43 §';
+const motorway = '9 kap. 1 §';
 
-/** The wording of the provisions that the situations cite, by their section. */
+/** The wording of the provisions of Trafikförordningen that the situations cite, by their section. */
 export const trafficWordings: ReadonlyMap<string, string> = new Map([
+  [
+    flow,
+    'En förare får inte utan giltigt skäl köra med överdrivet låg hastighet, plötsligt bromsa eller på något annat sätt hindra andra förares körning.',
+  ],
   [
     rightHand,
     'När två fordons kurser skär varandra har förare väjningsplikt mot det fordon som närmar sig från höger utom i de fall som avses i 21-23 §§.',
@@ -51,8 +72,62 @@ En förare har dessutom väjningsplikt mot fordon på en körbana när föraren 
 Väjningsplikten enligt första och andra styckena gäller inte cyklande och förare av moped klass II som ska korsa en körbana eller cykelbana på en cykelöverfart.`,
   ],
   [
+    roundabout,
+    'En förare som kör in i en cirkulationsplats har väjningsplikt mot varje fordon som befinner sig i cirkulationen.',
+  ],
+  [
     leftTurn,
     'En förare som skall svänga i en vägkorsning eller skall lämna eller korsa den körbana han eller hon färdas på skall förvissa sig om att det kan ske utan hinder för mötande trafik eller för trafikanterna på den körbana som föraren avser att köra in på.',
+  ],
+  [
+    signals,
+    `När en förare avser att starta från en vägkant eller att vända, svänga, byta körfält eller ändra fordonets placering i sidled på något annat inte oväsentligt sätt skall föraren ge tecken med körriktningsvisaren för att visa sin avsikt. Om fordonet inte har körriktningsvisare, skall föraren i stället visa sin avsikt genom att sträcka ut armen.
+
+En förare som avser att stanna eller hastigt minska farten skall ge tecken med stopplyktan för att visa sin avsikt. Om fordonet inte har någon stopplykta skall föraren i stället visa sin avsikt genom att höja armen.
+
+Tecken skall ges i god tid innan den avsedda manövern genomförs och vara väl synligt och otvetydigt. Teckengivningen skall upphöra så snart manövern är avslutad.`,
+  ],
+  [
+    distance,
+    'Avståndet till ett framförvarande fordon skall anpassas så att det inte finns risk för påkörning om det saktar in eller stannar. Avståndet skall också anpassas så att andra trafikanters omkörning underlättas.',
+  ],
+  [
+    onAndOff,
+    `En förare som färdas i ett accelerationsfält skall anpassa hastigheten till trafiken i det körfält som han eller hon avser att köra in i. Föraren skall lämna accelerationsfältet så snart det kan ske utan fara eller onödigt hinder.
+
+En förare som avser att lämna vägen skall i god tid inta det körfält som är bäst lämpat för detta. Om det finns ett retardationsfält skall föraren snarast möjligt köra in i det.`,
+  ],
+  [
+    backRight,
+    `När en omkörning på väg sker till vänster skall den som kör om hålla till höger så snart det kan ske utan fara eller olägenhet. Detta gäller dock inte på sådan väg som avses i 7 § fjärde stycket.
+
+Om körbanan har minst två körfält för färd i samma riktning, behöver den omkörande inte köra tillbaka till det högra körfältet, om han eller hon strax efter omkörningen avser att köra om ytterligare fordon eller svänga till vänster och om det inte uppstår någon påtaglig olägenhet för upphinnande trafik.`,
+  ],
+  [
+    changeLanes,
+    `En förare får starta från vägkanten, byta körfält eller på annat sätt ändra fordonets placering i sidled endast om det kan ske utan fara eller onödigt hinder för andra vägtrafikanter. Detsamma gäller när en förare stannar eller hastigt minskar farten.
+
+En förare som uppmärksammar att någon annan förare avser att köra in i det körfält han eller hon färdas i skall anpassa hastigheten så att inkörningen underlättas.`,
+  ],
+  [
+    motorway,
+    `På en motorväg gäller följande.
+
+1. Endast trafik med motorfordon eller motorfordon med tillkopplat fordon som är konstruerade för och får framföras med en hastighet av minst 40 kilometer i timmen får förekomma. Mopeder klass I får dock inte framföras på en motorväg.
+
+2. Fordon får föras in på en motorväg endast vid vägens början eller på en påfartsväg och föras av motorvägen endast på en avfartsväg eller vid dess slut.
+
+3. Fordon får inte föras på skiljeremsan eller på en tvärgående förbindelseväg mellan körbanorna.
+
+4. Fordon får inte vändas eller backas.
+
+5. Fordon får inte stannas eller parkeras annat än på platser som utmärkts med ett vägmärke som parkerings- eller rastplats. Bussar i linjetrafik får dock stannas vid särskilt anordnade hållplatser.
+
+6. Fordon får inte föras med högre hastighet än 110 kilometer i timmen.
+
+Transportstyrelsen får meddela föreskrifter om att fordon eller fordonståg även i andra fall än som anges i första stycket 1 får föras på motorväg. Föreskrifterna ska vara förenade med sådana villkor att trafiksäkerheten inte äventyras.
+
+Trafikverket får meddela föreskrifter om att den högsta tillåtna hastigheten på en motorväg ska vara 120 kilometer i timmen.`,
   ],
 ]);
 
@@ -64,18 +139,62 @@ const other = (kind: 'taxi' | 'bus' | 'truck' | 'bike', from: Road, to: Road): R
   to,
 });
 /** The signs of a crossing in which the road of the learner and the road across it have one each. */
-const signs = (own: Sign, across: Sign): Situation['place']['signs'] => ({
+const signs = (own: Sign, across: Sign): Record<Road, Sign> => ({
   south: own,
   east: across,
   north: own,
   west: across,
 });
+/** The provision on the signs with a speed. Of its many signs only that one stands here. */
+export const speedSign = {
+  ...signStatute,
+  section: '2 kap. 8 §',
+  wording: `Förbudsmärken är följande.
+
+[…]
+
+C31 Hastighetsbegränsning
+Märket anger förbud mot att föra fordon med högre hastighet än den som anges på märket.`,
+};
+
 const cites = (...sections: string[]): Scene['sources'] =>
   sections.map((section) => ({ ...trafficStatute, section }));
 
-/** The nine scenes: the right-hand rule, the signs, and a turn to the left. */
-export const trafficScenes: readonly Scene[] = [
+/** The ID of an exercise of a place in the test package, by their numbers. */
+export const exerciseId = (place: number, exercise: number): string =>
+  `test-exercise-${String(place)}-${String(exercise)}`;
+
+/** A situation in a roundabout. Its sentence only says which one it is, because the app says the rest. */
+const inRoundabout = (number: number) => ({
+  exercise: exerciseId(3, 1),
+  number,
+  summary: {
+    sv: `Testrondell ${String(number)}.`,
+    en: `Test roundabout ${String(number)}.`,
+    ar: `دوار الاختبار ${String(number)}.`,
+    so: `Wareegga tijaabada ${String(number)}.`,
+  },
+  place: { kind: 'roundabout' as const, turned: number % 4 },
+});
+/** A drive through a roundabout, with the provisions that the teacher names. */
+const drive = (number: number, to: Road, traffic: Drive['traffic']): Omit<Drive, Given> => ({
+  task: 'drive',
+  ...inRoundabout(number),
+  to,
+  traffic,
+  sources: cites(flow, roundabout, signals),
+});
+
+/**
+ * The nine crossings. Exercise 1 of place 1 has the right-hand rule, exercise 2
+ * the give-way sign, exercise 3 the stop sign and exercise 4 the main road, and
+ * exercise 1 of place 2 has a turn to the left.
+ */
+export const crossingScenes: readonly Scene[] = [
   {
+    task: 'order',
+    exercise: exerciseId(1, 1),
+    number: 1,
     summary: {
       sv: 'Tre möts i en korsning utan skyltar.',
       en: 'Three meet at a junction without signs.',
@@ -88,11 +207,14 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(rightHand),
   },
   {
+    task: 'order',
+    exercise: exerciseId(1, 1),
+    number: 2,
     summary: {
-      sv: 'En cyklist och en buss i en korsning.',
-      en: 'A cyclist and a bus at a junction.',
-      ar: 'راكب دراجة وحافلة عند تقاطع.',
-      so: 'Baaskiil-wade iyo bas baa isgoys jooga.',
+      sv: 'En cyklist kommer från höger.',
+      en: 'A cyclist is coming from the right.',
+      ar: 'راكب دراجة قادم من اليمين.',
+      so: 'Baaskiil-wade baa midigta ka imanaya.',
     },
     place: { signs: {}, turned: 1 },
     roadUsers: [you('north'), other('bike', 'east', 'west'), other('bus', 'west', 'east')],
@@ -100,6 +222,9 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(rightHand),
   },
   {
+    task: 'order',
+    exercise: exerciseId(1, 2),
+    number: 1,
     summary: {
       sv: 'Din väg korsar en större väg.',
       en: 'Your road crosses a larger road.',
@@ -113,11 +238,14 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(giveWay),
   },
   {
+    task: 'order',
+    exercise: exerciseId(2, 1),
+    number: 1,
     summary: {
-      sv: 'En buss kommer emot dig.',
-      en: 'A bus is coming towards you.',
-      ar: 'حافلة تأتي نحوك.',
-      so: 'Bas baa kaa soo horjeeda.',
+      sv: 'En mötande, och någon från vänster.',
+      en: 'One oncoming, and one from the left.',
+      ar: 'مركبة من المقابل وأخرى من اليسار.',
+      so: 'Mid kaa soo horjeeda iyo mid bidixda ka imanaya.',
     },
     place: { signs: {}, turned: 3 },
     light: 'dusk',
@@ -126,11 +254,14 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(rightHand, leftTurn),
   },
   {
+    task: 'order',
+    exercise: exerciseId(1, 1),
+    number: 3,
     summary: {
-      sv: 'En cyklist och en taxi i en korsning.',
-      en: 'A cyclist and a taxi at a junction.',
-      ar: 'راكب دراجة وسيارة أجرة عند تقاطع.',
-      so: 'Baaskiil-wade iyo taksi baa isgoys jooga.',
+      sv: 'En cyklist från vänster, och en mötande.',
+      en: 'A cyclist from the left, and one oncoming.',
+      ar: 'راكب دراجة من اليسار ومركبة من المقابل.',
+      so: 'Baaskiil-wade bidixda ka yimid iyo gaari kaa soo horjeeda.',
     },
     place: { signs: {}, turned: 1 },
     roadUsers: [you('north'), other('bike', 'west', 'east'), other('taxi', 'north', 'south')],
@@ -138,6 +269,9 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(rightHand),
   },
   {
+    task: 'order',
+    exercise: exerciseId(1, 4),
+    number: 1,
     summary: {
       sv: 'Tre möts vid en större väg.',
       en: 'Three meet at a larger road.',
@@ -151,6 +285,9 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(stop, leftTurn),
   },
   {
+    task: 'order',
+    exercise: exerciseId(1, 2),
+    number: 2,
     summary: {
       sv: 'Du ska ut på en större väg.',
       en: 'You are going out onto a larger road.',
@@ -164,6 +301,9 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(giveWay),
   },
   {
+    task: 'order',
+    exercise: exerciseId(1, 3),
+    number: 1,
     summary: {
       sv: 'En väg med en skylt som säger stopp.',
       en: 'A road with a sign that says stop.',
@@ -177,11 +317,14 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(stop),
   },
   {
+    task: 'order',
+    exercise: exerciseId(2, 1),
+    number: 2,
     summary: {
-      sv: 'En lastbil kommer emot dig.',
-      en: 'A lorry is coming towards you.',
-      ar: 'شاحنة تأتي نحوك.',
-      so: 'Gaari xamuul ah baa kaa soo horjeeda.',
+      sv: 'En mötande, och en cyklist från vänster.',
+      en: 'One oncoming, and a cyclist from the left.',
+      ar: 'مركبة من المقابل، وراكب دراجة من اليسار.',
+      so: 'Mid kaa soo horjeeda iyo baaskiil-wade bidixda ka imanaya.',
     },
     place: { signs: {}, turned: 2 },
     roadUsers: [you('west'), other('bike', 'west', 'south'), other('truck', 'north', 'south')],
@@ -189,3 +332,50 @@ export const trafficScenes: readonly Scene[] = [
     sources: cites(rightHand, leftTurn),
   },
 ];
+
+/** The six scenes in a roundabout, in exercise 1 of place 3: two questions, and a drive for each kind of traffic. */
+export const roundaboutScenes: readonly Scene[] = [
+  drive(1, 'north', 'none'),
+  {
+    task: 'order',
+    ...inRoundabout(2),
+    roadUsers: [you('north'), { ...other('taxi', 'west', 'east'), inRing: true }],
+    order: ['taxi', 'you'],
+    sources: cites(roundabout),
+  },
+  {
+    task: 'order',
+    ...inRoundabout(3),
+    roadUsers: [{ ...you('west'), inRing: true }, other('truck', 'east', 'south')],
+    order: ['you', 'truck'],
+    sources: cites(roundabout),
+  },
+  drive(4, 'west', 'leaving'),
+  drive(5, 'north', 'row'),
+  drive(6, 'east', 'busy'),
+];
+
+/** The five drives on the motorway, in exercise 1 of place 5: one for each thing that the teacher asks for. */
+export const motorwayScenes: readonly Scene[] = (
+  ['on', 'off', 'pass', 'fastBehind', 'letIn'] as const
+).map((event, index) => {
+  const number = String(index + 1);
+  const { name, number: of, section } = speedSign;
+  return {
+    task: 'road',
+    exercise: exerciseId(5, 1),
+    number: index + 1,
+    summary: {
+      sv: `Testmotorväg ${number}.`,
+      en: `Test motorway ${number}.`,
+      ar: `طريق الاختبار السريع ${number}.`,
+      so: `Waddada weyn ee tijaabada ${number}.`,
+    },
+    place: { kind: 'motorway' },
+    event,
+    sources: [
+      ...cites(distance, flow, onAndOff, backRight, changeLanes, signals, motorway),
+      { name, number: of, section },
+    ],
+  };
+});

@@ -15,7 +15,7 @@ import { useAccess, useOffer } from './useAccess';
 interface AccessGateProps {
   children: ReactNode;
   /** The part that the page belongs to, whose page says why it is locked. */
-  what: 'practice' | 'exam' | 'signs';
+  what: 'practice' | 'exam' | 'signs' | 'situations';
   /** Whether the page belongs to the free tier too, as practice and the exam simulation do (SWR-APP-096). */
   freeTier?: boolean;
   /** The function that the page shows once it is open (SWR-APP-152, SWR-APP-312). */
@@ -26,8 +26,8 @@ interface AccessGateProps {
  * Shows the page only when the learner may study it: the whole package with
  * an entitlement that holds, or the free tier of the package for a page that
  * belongs to it (SWR-APP-001, SWR-APP-096, SWR-APP-100). Otherwise it says
- * why, with the way on. It guards practice, the exam simulation and the road
- * signs wherever they are opened from.
+ * why, with the way on. It guards practice, the exam simulation, the road
+ * signs and the simulator wherever they are opened from.
  */
 export function AccessGate({ children, what, freeTier = false, target }: AccessGateProps) {
   const offer = useOffer();

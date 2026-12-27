@@ -1,0 +1,25 @@
+kind: situation
+id: se-b-situation-main-road-1
+package: se-b
+version: 1
+state: draft
+exercise: main-road
+number: 1
+knowledgePoint: main-road-signs
+task: order
+summary:
+  sv: 'Huvudled, och någon kommer från höger.'
+place:
+  signs: { south: B4, east: B1, north: B4, west: B1 }
+  turned: 2
+roadUsers:
+  - { id: you, kind: car, from: south, to: north }
+  - { id: taxi, kind: taxi, from: east, to: west }
+order: [you, taxi]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 21 §
+origin:
+  work: original
+  ai: true

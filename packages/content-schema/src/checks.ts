@@ -1,10 +1,16 @@
 import {
   RightOfWay,
+  everyRoadWaits,
+  isRoundabout,
   learner,
   ordersOf,
   playOrder,
   provisionOf,
+  provisionOfRemark,
+  provisionsOnRoad,
   showsWhy,
+  variantsOf,
+  type CitedProvision,
   type Duty,
 } from '@teoriproffs/simulator';
 
@@ -29,6 +35,7 @@ import {
   type Provision,
   type SourceReference,
   type Question,
+  type RightOfWaySituation,
   type RoadSign,
   type Situation,
   type TheorySection,
@@ -305,19 +312,18 @@ function checkLesson(lesson: Lesson, report: Report): void {
 }
 
 /**
- * A traffic situation has road users that the app can draw and name, and one
- * sentence in every language from the state verified on. The rules of the
- * simulator then say whether its order is right, and play it.
+ * A traffic situation has one sentence about its scene, in every language from
+ * the state verified on, and what its own kind needs.
  */
 function checkSituation(situation: Situation, report: Report): void {
-  const faults = roadUserFaults(situation);
-  for (const { path, message } of faults) report(path, message, 'SWR-CMS-067');
-  const ids = situation.roadUsers.map(({ id }) => id);
-  const complete =
-    situation.order.length === ids.length && ids.every((id) => situation.order.includes(id));
-  if (!complete) report('order', 'does not have each road user once', 'SWR-CMS-068');
-  // The rules can only play a scene whose road users are sound.
-  if (faults.length === 0 && complete) checkRightOfWay(situation, report);
+  if (situation.task === 'order') checkOrder(situation, report);
+  else {
+    // The learner opens the wording of a provision from the teacher's remark.
+    const named = situation.task === 'drive' ? Object.values(provisionOfRemark) : provisionsOnRoad;
+    requireSources(situation, named, (provision) => {
+      report('sources', `lacks ${provision}, which the teacher names`, 'SWR-CMS-086');
+    });
+  }
   if (!mustBeComplete(situation.state)) return;
   requireAllLanguages(
     situation.summary,
@@ -328,8 +334,44 @@ function checkSituation(situation: Situation, report: Report): void {
   );
 }
 
+/** Calls back with each provision that the item does not cite. */
+function requireSources(
+  { sources }: Pick<ContentItem, 'sources'>,
+  provisions: readonly CitedProvision[],
+  lacks: (provision: string) => void,
+): void {
+  const cited = new Set(sources.map(formatSourceReference));
+  for (const provision of new Set(provisions.map(formatSourceReference))) {
+    if (!cited.has(provision)) lacks(provision);
+  }
+}
+
+/**
+ * A right-of-way situation has road users that the app can draw and name. The
+ * rules of the simulator then say whether its order is right, and play it.
+ */
+function checkOrder(situation: RightOfWaySituation, report: Report): void {
+  const faults = roadUserFaults(situation);
+  for (const { path, message } of faults) report(path, message, 'SWR-CMS-067');
+  const ring = isRoundabout(situation.place);
+  situation.roadUsers.forEach(({ id, inRing }, index) => {
+    if (inRing !== true || ring) return;
+    const message = `has ${id} in a roundabout, but the place is a crossing`;
+    report(`roadUsers[${String(index)}].inRing`, message, 'SWR-CMS-083');
+  });
+  const ids = situation.roadUsers.map(({ id }) => id);
+  const complete =
+    situation.order.length === ids.length && ids.every((id) => situation.order.includes(id));
+  if (!complete) report('order', 'does not have each road user once', 'SWR-CMS-068');
+  // The rules can only play a scene whose road users are sound.
+  if (faults.length === 0 && complete) checkRightOfWay(situation, report);
+}
+
 /** What the app could not draw or name: the learner is there, each road has one road user, and no two have the same name. */
-function roadUserFaults({ roadUsers }: Situation): { path: string; message: string }[] {
+function roadUserFaults({ place, roadUsers }: RightOfWaySituation): {
+  path: string;
+  message: string;
+}[] {
   const at = (message: string): { path: string; message: string } => ({
     path: 'roadUsers',
     message,
@@ -351,8 +393,9 @@ function roadUserFaults({ roadUsers }: Situation): { path: string; message: stri
     ...roadUsers
       .filter(({ id, kind }) => (id === learner) !== (kind === 'car'))
       .map(({ id, kind }) => at(`has ${id} of the kind ${kind}, but only the learner has a car`)),
+    // One can only turn back in a roundabout.
     ...roadUsers
-      .filter(({ from, to }) => from === to)
+      .filter(({ from, to }) => from === to && !isRoundabout(place))
       .map(({ id, from }) => at(`has ${id} leave by the ${from}, where it came from`)),
   ];
 }
@@ -361,10 +404,23 @@ function roadUserFaults({ roadUsers }: Situation): { path: string; message: stri
  * The rules of the simulator decide the order of a situation (SWR-CMS-069),
  * each rule that makes someone wait is cited (SWR-CMS-070), nobody touches
  * anybody in an order that is right (SWR-CMS-071), and every mistake shows
- * why it is one (SWR-CMS-072).
+ * why it is one (SWR-CMS-072). All of it holds in every variant too, in which
+ * the situation can come back (SWR-CMS-080).
  */
-function checkRightOfWay(situation: Situation, report: Report): void {
+function checkRightOfWay(situation: RightOfWaySituation, report: Report): void {
+  const { place } = situation;
+  if (!isRoundabout(place) && everyRoadWaits(place.signs)) {
+    const message = 'has signs that make every road wait, and no provision says who begins then';
+    report('place.signs', message, 'SWR-CMS-079');
+    return;
+  }
   const task = new RightOfWay(situation);
+  const undecided = task.undecided();
+  if (undecided !== undefined) {
+    const message = `has ${undecided.join(' and ')} wait to drive into the roundabout where their ways meet, and no provision says who begins then`;
+    report('roadUsers', message, 'SWR-CMS-085');
+    return;
+  }
   if (task.duties.length === 0) {
     report('roadUsers', 'has nobody who yields, so every order is right', 'SWR-CMS-075');
     return;
@@ -381,28 +437,40 @@ function checkRightOfWay(situation: Situation, report: Report): void {
     report('order', message, 'SWR-CMS-069');
   }
 
-  const cited = new Set(situation.sources.map(formatSourceReference));
-  for (const rule of new Set(task.duties.map(({ by }) => by))) {
-    const provision = formatSourceReference(provisionOf[rule]);
-    if (!cited.has(provision)) {
-      report('sources', `lacks ${provision}, which decides the order`, 'SWR-CMS-070');
+  const rules = task.duties.map(({ by }) => provisionOf[by]);
+  requireSources(situation, rules, (provision) => {
+    report('sources', `lacks ${provision}, which decides the order`, 'SWR-CMS-070');
+  });
+
+  const faults = playbackFaults(task);
+  for (const { message, requirement } of faults) report('roadUsers', message, requirement);
+  if (faults.length > 0) return;
+  for (const variant of variantsOf(situation)) {
+    const kinds = variant.roadUsers.filter(({ id }) => id !== learner).map(({ kind }) => kind);
+    for (const { message } of playbackFaults(new RightOfWay(variant))) {
+      report('roadUsers', `with ${kinds.join(' and ')} in it, ${message}`, 'SWR-CMS-080');
     }
   }
+}
 
+/** What goes wrong when a scene plays: two who touch in an order that is right, or a mistake that shows nothing. */
+function playbackFaults(task: RightOfWay): { message: string; requirement: string }[] {
+  const faults: { message: string; requirement: string }[] = [];
   const mistakes = new Set<Duty>();
-  for (const order of ordersOf(situation.roadUsers.map(({ id }) => id))) {
+  for (const order of ordersOf(task.waiting.map(({ id }) => id))) {
     const mistake = task.mistakeIn(order);
     if (mistake !== undefined) mistakes.add(mistake);
     else if (playOrder(task, order).touched) {
       const message = `has two who touch in the order ${order.join(', ')}, which the rules allow`;
-      report('roadUsers', message, 'SWR-CMS-071');
+      faults.push({ message, requirement: 'SWR-CMS-071' });
     }
   }
   for (const mistake of mistakes) {
     if (showsWhy(task, mistake)) continue;
     const message = `shows nothing when ${mistake.who} drives before ${mistake.to}, because they never come near each other`;
-    report('roadUsers', message, 'SWR-CMS-072');
+    faults.push({ message, requirement: 'SWR-CMS-072' });
   }
+  return faults;
 }
 
 /** The longest name of a source that a lesson writes as it is, and the longest short name (SWR-CMS-061). */
@@ -523,6 +591,18 @@ export function checkPackage(definition: ContentPackage): ContentProblem[] {
     problems.push({ item: definition.id, path, message, requirement });
   };
   const { contentLanguages: languages, testAreas, roadSignCategories, examFormat } = definition;
+  const requireLanguages = (
+    text: LocalizedText,
+    path: string,
+    what: string,
+    requirement: string,
+  ): void => {
+    for (const language of languages) {
+      if (text[language] === undefined) {
+        report(`${path}.${language}`, `${what} lacks ${languageNames[language]}`, requirement);
+      }
+    }
+  };
 
   if (!languages.includes(originalLanguage)) {
     report(
@@ -535,28 +615,30 @@ export function checkPackage(definition: ContentPackage): ContentProblem[] {
   for (const area of duplicates(testAreas.map(({ id }) => id)))
     report('testAreas', `lists ${area} twice`);
 
-  testAreas.forEach((area, index) => {
-    for (const language of languages) {
-      if (area.name[language] === undefined) {
-        const message = `the name of test area ${area.id} lacks ${languageNames[language]}`;
-        report(`testAreas[${String(index)}].name.${language}`, message);
-      }
-    }
+  testAreas.forEach(({ id, name }, index) => {
+    const what = `the name of test area ${id}`;
+    requireLanguages(name, `testAreas[${String(index)}].name`, what, 'SWR-CMS-036');
   });
   problems.push(...checkFormatAreas(definition, examFormat, 'examFormat', 'SWR-CMS-036'));
   for (const category of duplicates(roadSignCategories.map(({ id }) => id)))
     report('roadSignCategories', `lists ${category} twice`, 'SWR-CMS-050');
-  roadSignCategories.forEach((category, index) => {
+  roadSignCategories.forEach(({ id, name, about }, index) => {
     const at = `roadSignCategories[${String(index)}]`;
-    for (const language of languages) {
-      const lacks = `of road sign category ${category.id} lacks ${languageNames[language]}`;
-      if (category.name[language] === undefined) {
-        report(`${at}.name.${language}`, `the name ${lacks}`, 'SWR-CMS-050');
-      }
-      if (category.about[language] === undefined) {
-        report(`${at}.about.${language}`, `the description ${lacks}`, 'SWR-CMS-063');
-      }
-    }
+    const of = `of road sign category ${id}`;
+    requireLanguages(name, `${at}.name`, `the name ${of}`, 'SWR-CMS-050');
+    requireLanguages(about, `${at}.about`, `the description ${of}`, 'SWR-CMS-063');
+  });
+
+  const { simulatorPlaces } = definition;
+  for (const place of duplicates(simulatorPlaces.map(({ id }) => id)))
+    report('simulatorPlaces', `lists ${place} twice`, 'SWR-CMS-076');
+  const exercises = simulatorPlaces.flatMap((place) => place.exercises.map(({ id }) => id));
+  for (const exercise of duplicates(exercises))
+    report('simulatorPlaces', `lists exercise ${exercise} twice`, 'SWR-CMS-076');
+  simulatorPlaces.forEach(({ id, about, exercises: own }, index) => {
+    if (about !== undefined || own.length === 0) return;
+    const message = `place ${id} has exercises, but no description`;
+    report(`simulatorPlaces[${String(index)}].about`, message, 'SWR-CMS-076');
   });
   problems.push(...checkExamFormat(definition.id, examFormat, 'examFormat'));
   if (definition.freeTier !== undefined) {

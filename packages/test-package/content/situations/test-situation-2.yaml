@@ -7,11 +7,13 @@ version: 1
 state: approved
 knowledgePoint: kp-1-02
 task: order
+exercise: test-exercise-1-1
+number: 2
 summary:
-  sv: En cyklist och en buss i en korsning.
-  en: A cyclist and a bus at a junction.
-  ar: راكب دراجة وحافلة عند تقاطع.
-  so: Baaskiil-wade iyo bas baa isgoys jooga.
+  sv: En cyklist kommer från höger.
+  en: A cyclist is coming from the right.
+  ar: راكب دراجة قادم من اليمين.
+  so: Baaskiil-wade baa midigta ka imanaya.
 place:
   signs: {}
   turned: 1

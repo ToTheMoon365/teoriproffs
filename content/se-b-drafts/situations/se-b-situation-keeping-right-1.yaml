@@ -1,0 +1,42 @@
+kind: situation
+id: se-b-situation-keeping-right-1
+package: se-b
+version: 1
+state: draft
+exercise: keeping-right
+number: 1
+knowledgePoint: returning-after-overtaking
+task: road
+summary:
+  sv: 'En långsam lastbil kör före dig.'
+place:
+  kind: motorway
+event: pass
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 2 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 23 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 37 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 43 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 9 kap. 1 §
+  - name: Vägmärkesförordningen
+    number: 2007:90
+    section: 2 kap. 8 §
+origin:
+  work: original
+  ai: true

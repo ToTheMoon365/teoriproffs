@@ -2,44 +2,53 @@
 // that draws them. The app says what the scene shows, and the stage answers
 // with who was tapped and when everyone has driven (ADR-013).
 import {
-  RightOfWay,
   clamp,
   crossingOf,
+  isLongRoad,
+  isRoundabout,
   learner,
   mix,
-  momentsAt,
-  momentsAtTheLine,
-  playMistake,
-  playOrder,
-  wayStart,
-  type Duty,
+  motorway,
+  roundaboutOf,
+  type AnyPlace,
   type Light,
   type Moment,
-  type Playback,
   type Scene,
   type Weather,
 } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
+import type { RideOrders, RideState } from '../ride';
 import { views, type View } from '../view';
+
+import type { Act } from './act';
 import { Actors, blinks, type Actor } from './actors';
 import { Camera } from './camera';
 import { Cockpit } from './cockpit';
-import { Labels, anchorOf, type Bar, type Label, type LabelWords } from './labels';
-import { hang } from './lamps';
+import { RingAct } from './drive';
 import { loadTypeface } from './files';
+import { horizon } from './green';
+import { Labels, anchorOf, type Bar, type LabelWords } from './labels';
+import type { Lamp } from './lamps';
 import { LeafPainting } from './leaves';
 import { Daylight } from './light';
-import { marksOf } from './marks';
+import { LongRoadPlace } from './long-road';
+import { LowerEdge } from './lower-edge';
 import { Melt, screenLayer } from './melt';
-import { labelsOver } from './over';
 import { loadModels } from './models';
+import { OrderAct } from './order';
 import { drivePace, Pace, type DrivePace, type Sharpness } from './pace';
 import { CrossingPlace } from './place';
+import { RearMirror } from './rear-mirror';
 import { rest } from './rest';
+import { RingPlace } from './ring';
+import { RoadAct } from './road-drive';
+import { RoadFilmAct } from './road-film';
 import { samples } from './samples';
 import { shared } from './shared';
 import { setSeams } from './solid';
+import { Sound } from './sound';
+import { pictures } from './surfaces';
 import { Windscreen } from './windscreen';
 
 /**
@@ -49,9 +58,13 @@ import { Windscreen } from './windscreen';
  */
 export type Phase = 'ask' | 'drive' | 'mistake' | 'solved';
 
+/** What the learner does in a drive, and whether it has sound (SWR-APP-434). */
+export type DriveOrders = RideOrders & { readonly sounds: boolean };
+
 /** All that the app tells the scene. */
 export interface StageProps {
-  readonly scene: Scene;
+  /** A crossing, a roundabout or a long road, with those who wait there. */
+  readonly scene: Scene<AnyPlace>;
   readonly light: Light;
   readonly weather: Weather;
   readonly view: View;
@@ -60,8 +73,12 @@ export interface StageProps {
   readonly order: readonly string[];
   /** Goes up by one each time that everyone shall drive. */
   readonly run: number;
+  /** When the learner drives, and gives no order. */
+  readonly drive?: DriveOrders | undefined;
   /** How much of the picture a sheet covers from below, in dp. */
   readonly covered: number;
+  /** How far up a sheet or the controls of a drive reach, in dp, also at its round corners. What stands at the lower edge stands over them. */
+  readonly floor: number;
   readonly bar: Bar;
   readonly words: LabelWords;
   /** True while everyone waits, as they do under the sheet of the light and the weather. */
@@ -70,15 +87,19 @@ export interface StageProps {
   readonly still: boolean;
   /** True while something else covers the scene, which is then not drawn. */
   readonly sleeps: boolean;
+  /** Goes up by one each time that the app waits for another situation, and is said back when it stands there. */
+  readonly asked?: number | undefined;
 }
 
 export interface StageEvents {
-  /** The scene is built, and its first picture is drawn. */
-  readonly ready: () => void;
+  /** The scene is built, and its first picture is drawn. `asked` is what the app said last when it asked for it. */
+  readonly ready: (asked: number | undefined) => void;
   /** The learner tapped a road user. */
   readonly pick: (id: string) => void;
   /** Everyone has driven, or two almost touch, and this is how the phone kept up. */
   readonly played: (pace: DrivePace | null) => void;
+  /** The learner's drive has come to something new. */
+  readonly drive: (state: RideState) => void;
   /** The phone keeps up with another sharpness than before. */
   readonly sharpness: (kept: Sharpness) => void;
   /** The learner turned the head with a finger. */
@@ -88,36 +109,44 @@ export interface StageEvents {
 /** The most that the head turns to each side: 90 degrees (SWR-APP-355). */
 const headMost = Math.PI / 2;
 
-/** How long the last picture takes to melt away, in seconds: at the car, at the line, and with another light. */
-const melts = { car: 0.32, line: 0.5, light: 0.9 };
-
-/** How long before two would touch the time goes slower, in seconds. */
-const slows = 0.7;
-
-/**
- * Where a drive is after some seconds more. Where two almost touch the time
- * goes slower and slower until it stands, so that the learner sees it coming.
- */
-function later(time: number, seconds: number, end: number, softly: boolean): number {
-  if (!softly) return Math.min(end, time + seconds);
-  const free = Math.max(0, end - slows - time);
-  if (seconds <= free) return time + seconds;
-  const left = Math.sqrt(Math.min(slows, end - time));
-  return end - Math.max(0, left - (seconds - free) / (2 * Math.sqrt(slows))) ** 2;
-}
-
-/** Whether everyone stands at the line. A still picture of the right order shows where they have come instead. */
-const atTheLine = ({ phase, still }: StageProps): boolean =>
-  phase === 'ask' || (phase === 'solved' && !still);
+/** How long the last picture takes to melt away, in seconds: at the car, where everyone jumps to another place, and with another light. */
+const melts = { car: 0.32, jump: 0.5, light: 0.9 };
+/** Nobody drives farther in a second than this, in metres. */
+const fastest = 45;
 
 /** The app sends its scene as text, so the same scene comes as another object each time. */
-const same = (scene: Scene, other: Scene | undefined): boolean =>
+const same = (scene: StageProps['scene'], other: StageProps['scene'] | undefined): boolean =>
   other !== undefined && JSON.stringify(scene) === JSON.stringify(other);
 
-/** A drive in the order that the learner gave. */
-interface Drive {
-  readonly play: Playback;
-  readonly mistake: Duty | undefined;
+/**
+ * Whether somebody has not driven to where they are now: everyone is back at the
+ * line, or a film goes on from another step. The learner is `first`. The others
+ * count while one sees them.
+ */
+function haveJumped(
+  now: readonly Moment[],
+  before: readonly Moment[],
+  first: number,
+  seconds: number,
+): boolean {
+  return now.some(({ at, gone }, index) => {
+    const last = before[index]!;
+    if (index !== first && (gone || last.gone)) return false;
+    return at < last.at - 0.05 || at > last.at + fastest * seconds + 0.5;
+  });
+}
+
+/** A place with all that stands still in it. */
+interface Built {
+  readonly object: THREE.Group;
+  /** Where the lights of its street lamps hang. */
+  readonly lamps: readonly Lamp[];
+  /** The picture that its signs are in. */
+  readonly picture: THREE.Texture | null;
+  /** Lets the pictures from here have what one sees when the haze hides everything that is so far away, in metres. */
+  readonly look?: (eye: THREE.Vector3, haze: number) => void;
+  /** Gives the graphics chip all of it, also what is out of sight, some of it for each time that `draw` is called. */
+  readonly upload?: (draw: () => void) => Promise<void>;
 }
 
 /** A finger on the scene: where it began, how far the head was turned then, and how fast it turns it now, in a second. */
@@ -139,6 +168,7 @@ interface Parts {
   readonly actors: Actors;
   readonly cockpit: Cockpit;
   readonly labels: Labels;
+  readonly lowerEdge: LowerEdge;
   readonly pace: Pace;
   readonly events: StageEvents;
   /** Comes when the phone has translated the shaders of a picture from above. */
@@ -153,6 +183,7 @@ export class Stage {
   private readonly actors: Actors;
   private readonly cockpit: Cockpit;
   private readonly labels: Labels;
+  private readonly lowerEdge: LowerEdge;
   private readonly pace: Pace;
   private readonly events: StageEvents;
   private readonly translated: Promise<unknown>;
@@ -161,25 +192,31 @@ export class Stage {
   private readonly camera = new Camera();
   private readonly melt = new Melt();
   private readonly glass = new Windscreen();
+  private readonly rearMirror: RearMirror;
+  private readonly sound = new Sound();
+  /** What lies on the road. */
   private readonly marks = new THREE.Group();
+  /** The edge of the forest far away, which one does not see from above. */
+  private edge: THREE.Mesh | null = null;
   private readonly size: [number, number] = [1, 1];
   private readonly byId = new Map<string, Actor>();
-  private place: CrossingPlace | null = null;
-  private task: RightOfWay | null = null;
+  /** The place of the scene, and those that were built before, one of each kind. */
+  private place: Built | null = null;
+  private readonly places: {
+    crossing?: CrossingPlace;
+    roundabout?: RingPlace;
+    motorway?: LongRoadPlace;
+  } = {};
+  /** What happens in the place. */
+  private act: Act | null = null;
   private props: StageProps | null = null;
   /** What the app said while a scene was being built. */
   private wanted: StageProps | null = null;
   private builds = false;
-  /** What stands over the scene, until the app says something else. */
-  private stands: readonly Label[] | null = null;
   /** How many still pictures have been drawn since something changed. */
   private quiet = 0;
-  private drive: Drive | null = null;
-  private now: readonly Moment[] = [];
-  /** Seconds since the start, and into the drive. */
+  /** Seconds since the start. */
   private clock = 0;
-  private time = 0;
-  private ended = false;
   private last = 0;
   /** The time between the pictures of the drive, in milliseconds. */
   private gaps: number[] = [];
@@ -189,6 +226,8 @@ export class Stage {
   private turn = 0;
   private turnUntil = 0;
   private drag: Drag | null = null;
+  /** How far up the app reaches from below, in dp, which the lower edge of what one sees comes after softly. */
+  private floor = 0;
   private frame = 0;
   private readonly pose = new Float32Array(32);
 
@@ -199,7 +238,10 @@ export class Stage {
     this.daylight = parts.daylight;
     this.actors = parts.actors;
     this.cockpit = parts.cockpit;
+    this.rearMirror = new RearMirror(parts.cockpit);
+    this.cockpit.object.add(this.rearMirror.object);
     this.labels = parts.labels;
+    this.lowerEdge = parts.lowerEdge;
     this.pace = parts.pace;
     this.events = parts.events;
     this.translated = parts.translated;
@@ -217,11 +259,10 @@ export class Stage {
   ): Promise<Stage> {
     // The files are asked for first, because they come while everything else is made.
     const files = Promise.all([loadModels(), loadTypeface()]);
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      powerPreference: 'high-performance',
-    });
+    // Without an alpha channel, or the page behind shines through the soft edges of the leaves.
+    const wishes = { alpha: false, antialias: true, powerPreference: 'high-performance' } as const;
+    const context = canvas.getContext('webgl2', wishes) as WebGL2RenderingContext | null;
+    const renderer = new THREE.WebGLRenderer({ canvas, ...wishes, ...(context && { context }) });
     const pace = new Pace(devicePixelRatio, kept);
     renderer.setPixelRatio(pace.ratio);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -247,6 +288,7 @@ export class Stage {
       actors,
       cockpit,
       labels: new Labels(labels),
+      lowerEdge: new LowerEdge(labels),
       pace,
       events,
       translated,
@@ -261,15 +303,21 @@ export class Stage {
     while (this.wanted !== null) {
       const next: StageProps = this.wanted;
       this.wanted = null;
-      if (same(next.scene, this.props?.scene)) {
+      const before = this.props;
+      if (same(next.scene, before?.scene)) {
         // From above everyone can drive at once. The other views may need a moment more.
         if (next.view !== 'above') await this.whole;
         this.change(next);
+        if (next.asked === before?.asked) continue;
+        // Another situation begins in the place that stands there.
+        while (this.act?.works() === true) await rest(0);
+        this.draw(0);
+        this.events.ready(next.asked);
       } else {
         await this.whole;
         await this.open(next);
         this.start();
-        this.events.ready();
+        this.events.ready(next.asked);
         this.whole = this.finish();
       }
     }
@@ -280,38 +328,51 @@ export class Stage {
   private change(props: StageProps): void {
     const before = this.props!;
     const relit = props.light !== before.light || props.weather !== before.weather;
-    if (!props.still && (relit || (atTheLine(props) && this.away))) {
+    // Another drive begins in the same place, where the camera is at once.
+    const another = props.drive?.run !== before.drive?.run;
+    if (!props.still && (relit || another)) {
       // The scene jumps, so the last picture melts into the next one.
       this.draw(0);
-      this.melt.take(this.renderer, relit ? melts.light : melts.line);
+      this.melt.take(this.renderer, relit ? melts.light : melts.jump);
     }
     this.props = props;
-    this.stands = null;
     this.quiet = 0;
     if (relit) this.daylight.set(props.light, props.weather);
-    if (props.view !== before.view) this.camera.look(props.view, props.still);
-    const ready = props.order.length === this.task!.waiting.length;
-    if (props.order.join() !== before.order.join()) {
-      this.drive = null;
-      // The drive is worked out while the learner looks at the last number, and not when Kör is pressed.
-      if (ready) setTimeout(() => this.driveOf(props.order), 60);
+    if (props.phase !== before.phase || props.run !== before.run) this.gaps = [];
+    if (another) {
+      this.begin(props);
+      this.camera.look(props.view, true);
+      return;
     }
-    if (props.phase !== before.phase || props.run !== before.run) this.enter(props);
+    if (props.view !== before.view) this.camera.look(props.view, props.still);
+    // In still pictures the head stays where it was turned, until the next phase.
+    if (props.still && props.phase !== before.phase) this.turn = 0;
+    this.act!.follow(props);
   }
 
-  /** Begins a phase: how far everyone has driven, and the ring where two almost touch. */
-  private enter(props: StageProps): void {
-    this.marks.clear();
-    this.ended = false;
-    this.time = 0;
+  /** Puts everyone in the place, for the order of the scene or for a drive. */
+  private begin(props: StageProps): void {
+    const { place } = props.scene;
+    const onEnd = (): void => {
+      this.events.played(drivePace(this.gaps, this.pace.ratio));
+    };
+    const parts = { sound: this.sound, tell: this.events.drive, onEnd };
+    const act =
+      props.drive === undefined
+        ? new OrderAct(props, onEnd)
+        : isLongRoad(place)
+          ? new (props.drive.film === undefined ? RoadAct : RoadFilmAct)(props, props.drive, parts)
+          : new RingAct(props, props.drive, parts);
+    this.act = act;
+    this.camera.calm = props.drive?.film !== undefined;
     this.gaps = [];
-    // In still pictures the head stays where it was turned, until the next phase.
-    if (props.still) this.turn = 0;
-    if (atTheLine(props)) return;
-    const { play, mistake } = this.driveOf(props.order);
-    const almost = props.phase === 'mistake';
-    if (almost || props.still) this.time = play.seconds;
-    if (almost && mistake) this.mark(play, mistake);
+    this.marks.clear();
+    this.marks.add(act.marks);
+    this.actors.cast(act.cast);
+    this.byId.clear();
+    for (const actor of this.actors.list) this.byId.set(actor.mover.id, actor);
+    this.turn = 0;
+    this.sitIn();
   }
 
   /** Draws picture after picture. */
@@ -322,6 +383,11 @@ export class Stage {
       const gap = now - this.last;
       const { props, pace } = this;
       if (props === null || props.sleeps || pace.waits(gap, this.moves)) return;
+      // A still picture waits until what it shows has been worked out.
+      if (this.act?.works() === true) {
+        this.quiet = 0;
+        return;
+      }
       // Still pictures are drawn when something has changed, and then once more.
       if (props.still && this.quiet > 1) return;
       this.quiet += 1;
@@ -331,7 +397,7 @@ export class Stage {
         this.events.sharpness(pace.kept);
       }
       this.last = now;
-      if (props.phase === 'drive' && !props.holds) this.gaps.push(gap);
+      if (this.act?.drives === true) this.gaps.push(gap);
       this.draw(props.still ? 0 : Math.min(0.1, gap / 1000));
     };
     cancelAnimationFrame(this.frame);
@@ -341,45 +407,63 @@ export class Stage {
 
   stop(): void {
     cancelAnimationFrame(this.frame);
+    this.sound.close();
     this.renderer.dispose();
   }
 
-  /** Builds a scene: the place with its signs, everyone at the line, the light and the weather. */
+  /** Builds a scene: the place with its signs, everyone in it, the light and the weather. */
   private async open(props: StageProps): Promise<void> {
     cancelAnimationFrame(this.frame);
     this.canvas.style.visibility = 'hidden';
-    const crossing = crossingOf(props.scene.place);
-    const task = new RightOfWay(props.scene);
-    if (this.place === null) {
-      this.place = await CrossingPlace.build(crossing);
-      this.scene.add(this.place.object);
-    }
-    await this.place.become(crossing);
-    hang(this.place.lamps);
+    const place = await this.placeOf(props.scene.place);
+    if (this.place !== null) this.place.object.visible = false;
+    this.place = place;
+    place.object.visible = true;
+    pictures.signs.value = place.picture ?? pictures.signs.value;
     this.props = props;
-    this.task = task;
-    this.drive = null;
-    this.stands = null;
     this.quiet = 0;
     this.daylight.set(props.light, props.weather);
     await rest();
-    this.actors.cast(task.waiting);
-    this.byId.clear();
-    for (const actor of this.actors.list) this.byId.set(actor.mover.id, actor);
-    this.now = momentsAtTheLine(task);
-    // The app may be in the middle of an answer, when the phone had lost the scene.
-    this.enter(props);
-    this.turn = 0;
-    this.sitIn();
+    this.begin(props);
+    while (this.act?.works() === true) await rest(0);
     this.melt.end();
     this.resize();
     this.camera.look(props.view, true);
-    this.camera.covered = props.covered / this.size[1];
+    this.camera.covered = this.coveredIn(props);
+    this.floor = props.floor;
     // What one does not see from above waits until the first picture is there.
     if (props.view === 'above') await this.translated;
     else await this.finish();
     this.draw(0);
     this.moves = false;
+  }
+
+  /** The place of a scene. All that places of its kind have in common is built when the first of them comes. */
+  private async placeOf(place: AnyPlace): Promise<Built> {
+    const { places, scene, daylight } = this;
+    daylight.sees(isLongRoad(place) ? 'road' : 'place');
+    if (isLongRoad(place)) {
+      const built = (places.motorway ??= await LongRoadPlace.build(motorway()));
+      scene.add(built.object);
+      return built;
+    }
+    if (isRoundabout(place)) {
+      const ring = roundaboutOf(place);
+      const built = (places.roundabout ??= await RingPlace.build(ring));
+      built.become(ring);
+      scene.add(built.object);
+      return built;
+    }
+    const crossing = crossingOf(place);
+    const built = (places.crossing ??= await CrossingPlace.build(crossing));
+    await built.become(crossing);
+    scene.add(built.object);
+    return built;
+  }
+
+  /** How much of the picture the app covers from below: a sheet, or the controls of a drive, which one looks past from the seat. */
+  private coveredIn({ covered, view }: StageProps): number {
+    return Math.max(covered / this.size[1], view === 'seat' ? 0 : (this.act?.under ?? 0));
   }
 
   /** Puts the cabin and the windscreen in the learner's car. */
@@ -393,19 +477,25 @@ export class Stage {
    * no picture waits for the graphics chip.
    */
   private async finish(): Promise<void> {
-    const { renderer, scene, camera, cockpit, place, actors } = this;
+    const { renderer, scene, camera, cockpit, actors } = this;
+    const { place } = this.props!.scene;
     await rest(0);
-    cockpit.place(this.task!.crossing);
+    if (isLongRoad(place)) cockpit.drivesAlong(motorway());
+    else if (isRoundabout(place)) cockpit.place('roundabout', roundaboutOf(place));
+    else cockpit.place('crossing', crossingOf(place));
     await rest();
-    place!.surround();
+    // A long road has a forest of its own.
+    if (!isLongRoad(place)) this.place!.object.add((this.edge ??= horizon()));
     for (const { figure } of actors.list) {
       await rest();
       figure.vehicle?.finish();
     }
-    // One thing of each material at a time.
-    const things = new Map<unknown, THREE.Object3D>();
+    // One thing of each material at a time. What stands at many places is drawn by a program of its own.
+    const things = new Map<string, THREE.Object3D>();
     scene.traverse((thing) => {
-      if ('material' in thing) things.set(thing.material, thing);
+      if (!('material' in thing)) return;
+      const { uuid } = thing.material as THREE.Material;
+      things.set(`${uuid} ${String(thing instanceof THREE.InstancedMesh)}`, thing);
     });
     const translated: Promise<unknown>[] = [];
     for (const thing of things.values()) {
@@ -416,7 +506,7 @@ export class Stage {
     for (const view of views) {
       await rest(0);
       // Who drives already has all that the picture needs, and the camera must not jump.
-      if (view === camera.view || !atTheLine(this.props!)) continue;
+      if (view === camera.view || this.act!.drives || camera.travels) continue;
       const { view: now } = camera;
       camera.look(view, true);
       this.draw(0);
@@ -425,6 +515,11 @@ export class Stage {
       this.draw(0);
       this.moves = false;
     }
+    const you = this.byId.get(learner)?.figure.vehicle;
+    if (!you) return;
+    await this.place!.upload?.(() => {
+      cockpit.mirror(renderer, scene, you, true);
+    });
   }
 
   private resize(): void {
@@ -434,51 +529,53 @@ export class Stage {
     this.renderer.setSize(clientWidth, clientHeight, false);
   }
 
-  /** The drive of an order: to the end when the rules allow it, and otherwise until two almost touch. */
-  private driveOf(order: readonly string[]): Drive {
-    if (this.drive === null) {
-      const task = this.task!;
-      const mistake = task.mistakeIn(order);
-      const play = (mistake && playMistake(task, mistake)) ?? playOrder(task, order);
-      this.drive = { play, mistake };
+  /** Lets time pass for everyone. Gives whether someone has moved since the last picture. */
+  private play(act: Act, seconds: number): boolean {
+    const { now } = act;
+    const drives = act.play(seconds);
+    const first = act.cast.findIndex(({ id }) => id === learner);
+    if (haveJumped(act.now, now, first, seconds)) {
+      // The scene still stands as it was, so that picture melts into the next one.
+      if (seconds > 0) {
+        this.renderer.render(this.scene, this.camera.lens);
+        this.melt.take(this.renderer, melts.jump);
+      }
+      this.camera.jump();
     }
-    return this.drive;
-  }
-
-  private mark({ movers }: Playback, { who, to }: Duty): void {
-    const [waits, first] = [who, to].map((id) => movers.find((mover) => mover.id === id)!);
-    this.marks.add(marksOf(this.task!.crossing, waits!, first!));
-  }
-
-  /** Whether someone has left the line. */
-  private get away(): boolean {
-    return this.now.some(({ at }, index) => at !== this.task!.waiting[index]!.at);
+    return drives;
   }
 
   /** One picture: where everyone is, the camera, and the inside of the car when we sit in it. */
   private draw(seconds: number): void {
-    const { props, task, camera, cockpit, glass, renderer, scene, daylight } = this;
+    const { props, act, camera, cockpit, glass, renderer, scene, daylight } = this;
     const you = this.byId.get(learner);
-    if (props === null || task === null || you === undefined) return;
+    if (props === null || act === null || you === undefined) return;
     this.clock += seconds;
     shared.clock.value = this.clock;
     this.melt.step(seconds);
-    const drives = this.play(props, task, seconds);
+    const drives = this.play(act, seconds);
     const { clock } = this;
-    const beams = this.actors.show(this.now, { seconds, clock, dark: daylight.dark });
-    if (daylight.dark > 0) daylight.shine(beams);
+    const beams = this.actors.show(act, { seconds, clock, dark: daylight.dark });
 
-    const covered = props.covered / this.size[1];
-    camera.covered += (covered - camera.covered) * (props.still ? 1 : 1 - Math.exp(-7 * seconds));
+    const softly = props.still ? 1 : 1 - Math.exp(-7 * seconds);
+    camera.covered += (this.coveredIn(props) - camera.covered) * softly;
+    camera.shows = act.part;
     if (this.drag === null && this.clock > this.turnUntil) this.turn *= Math.exp(-3.4 * seconds);
-    const glance = clamp(this.facing(props, task, you) + this.turn, -headMost, headMost);
+    const facing = this.byId.get(act.facing() ?? '');
+    const looks = facing === undefined ? (act.glance?.() ?? 0) : this.towards(facing, you);
     camera.lean = you.lean;
     camera.held = this.drag?.moved === true;
+    // A still picture has no time in which the head could turn.
     if (props.still) camera.jump();
-    const inside = camera.step(seconds, you.pose, glance, this.size);
+    const inside = camera.step(
+      seconds,
+      you.pose,
+      clamp(looks + this.turn, -headMost, headMost),
+      this.size,
+    );
     cockpit.object.visible = inside;
     // The ring lies on the road where the two meet, and from the seat it would go through the car.
-    this.marks.visible = !inside;
+    this.marks.visible = !inside || props.drive !== undefined;
     this.actors.detail(camera.lens.position, inside);
     const falls = props.weather === 'rain' || props.weather === 'snow';
     glass.object.visible = inside && falls;
@@ -486,57 +583,34 @@ export class Stage {
     if (inside) this.showCabin(you);
     if (drives) renderer.shadowMap.needsUpdate = true;
     this.moves = drives || this.drag !== null || this.camera.travels || this.cameraMoved();
-    daylight.follow(camera.lens);
+    daylight.follow(camera.lens, camera.middle);
+    this.place!.look?.(camera.lens.position, daylight.haze);
+    if (daylight.dark > 0) daylight.shine(this.place!.lamps, beams);
     // The mirror goes at half the pace of the picture, or 40 times a second.
     if (inside && (seconds === 0 || this.clock - this.mirrored > 0.024)) {
       this.mirrored = this.clock;
       cockpit.mirror(renderer, scene, you.figure.vehicle!);
     }
+    const hangs = inside && act.looksBack === true;
+    this.rearMirror.show(hangs, camera.head, { size: this.size, bar: props.bar, softly });
     renderer.render(scene, camera.lens);
     // The camera goes through the body of the car with a picture that melts, and into it with one that grows.
     if (camera.crosses) this.melt.take(renderer, melts.car, camera.view === 'seat' ? 0.1 : 0);
-    this.stands ??= labelsOver(
-      props,
-      task,
-      props.phase === 'drive' || props.phase === 'mistake'
-        ? this.driveOf(props.order).mistake
-        : undefined,
-    );
-    this.labels.show(this.stands, {
+    this.labels.show(act.labels(), {
       camera: camera.lens,
       view: camera.view,
       size: this.size,
       bar: props.bar,
       actors: this.byId,
       words: props.words,
-      right:
-        props.phase === 'solved' ||
-        (props.phase === 'drive' && this.driveOf(props.order).mistake === undefined),
+      right: act.right,
     });
-  }
-
-  /** Moves everyone on in the drive. Gives whether someone has moved since the last picture. */
-  private play(props: StageProps, task: RightOfWay, seconds: number): boolean {
-    const { phase } = props;
-    if (atTheLine(props)) {
-      const back = this.away;
-      if (back) {
-        this.now = momentsAtTheLine(task);
-        this.camera.jump();
-      }
-      return back;
-    }
-    const { play, mistake } = this.driveOf(props.order);
-    const before = this.time;
-    if (phase === 'drive' && !props.holds) {
-      this.time = later(before, seconds, play.seconds, mistake !== undefined);
-    }
-    this.now = momentsAt(play, this.time);
-    if (phase === 'drive' && this.time >= play.seconds && !this.ended) {
-      this.ended = true;
-      this.events.played(drivePace(this.gaps, this.pace.ratio));
-    }
-    return this.time !== before || seconds === 0;
+    this.floor += (props.floor - this.floor) * softly;
+    this.lowerEdge.show(act.speed, act.comes ?? [], {
+      camera: camera.lens,
+      size: this.size,
+      up: this.floor,
+    });
   }
 
   /** The screens and the wheel, seen from the seat. */
@@ -544,9 +618,10 @@ export class Stage {
     this.cockpit.show({
       pose: you.pose,
       speed: you.moment.speed * 3.6,
-      signal: blinks(this.clock) ? you.moment.signal : 'straight',
-      way: you.mover.way,
+      signal: (this.act?.lit?.() ?? blinks(this.clock)) ? you.moment.signal : 'straight',
+      way: this.act?.course ?? you.mover.way,
       at: you.moment.at,
+      limit: this.act?.most,
     });
   }
 
@@ -554,17 +629,6 @@ export class Stage {
   private towards({ pose }: Actor, you: Actor): number {
     const angle = Math.atan2(pose.y - you.pose.y, pose.x - you.pose.x) - you.pose.angle;
     return clamp(Math.atan2(Math.sin(angle), Math.cos(angle)), -1.15, 1.15);
-  }
-
-  /** Where the learner's head turns by itself while everyone drives: to those who drive first, until they have passed (SWR-APP-356). */
-  private facing(props: StageProps, task: RightOfWay, you: Actor): number {
-    if (props.phase !== 'drive') return 0;
-    const passed = wayStart + task.crossing.line;
-    const next = props.order
-      .filter((id) => task.duties.some(({ who, to }) => who === learner && to === id))
-      .map((id) => this.byId.get(id)!)
-      .find(({ mover, moment }) => !moment.gone && moment.at - mover.size.rear < passed);
-    return next === undefined ? 0 : this.towards(next, you);
   }
 
   /** Whether one sees that the camera stands somewhere else than in the last picture. */
@@ -629,7 +693,8 @@ export class Stage {
 
   /** Finds who was tapped: the one whose label it was, or else the one who stands nearest. */
   private tap(x: number, y: number): void {
-    if (this.props?.phase !== 'ask') return;
+    // In a drive there is nobody to choose.
+    if (this.props?.phase !== 'ask' || this.props.drive !== undefined) return;
     const id = this.labels.at(x, y) ?? this.nearest(x, y);
     if (id === undefined) return;
     const [actor, you] = [this.byId.get(id)!, this.byId.get(learner)!];

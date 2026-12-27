@@ -1,0 +1,26 @@
+kind: situation
+id: se-b-situation-stop-4
+package: se-b
+version: 1
+state: draft
+exercise: stop
+number: 4
+knowledgePoint: stopping-at-a-stop-line
+task: order
+summary:
+  sv: 'Stoppskylt, och du svänger till vänster.'
+place:
+  signs: { south: B2, east: B4, north: B2, west: B4 }
+  turned: 3
+roadUsers:
+  - { id: you, kind: car, from: south, to: west }
+  - { id: taxi, kind: taxi, from: west, to: east }
+  - { id: bus, kind: bus, from: east, to: west }
+order: [taxi, bus, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 19 §
+origin:
+  work: original
+  ai: true

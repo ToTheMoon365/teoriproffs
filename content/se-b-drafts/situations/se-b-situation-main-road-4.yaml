@@ -1,0 +1,25 @@
+kind: situation
+id: se-b-situation-main-road-4
+package: se-b
+version: 1
+state: draft
+exercise: main-road
+number: 4
+knowledgePoint: main-road-signs
+task: order
+summary:
+  sv: 'Du svänger till höger från en huvudled.'
+place:
+  signs: { south: B4, east: B1, north: B4, west: B1 }
+  turned: 1
+roadUsers:
+  - { id: you, kind: car, from: south, to: east }
+  - { id: bus, kind: bus, from: west, to: east }
+order: [you, bus]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 21 §
+origin:
+  work: original
+  ai: true

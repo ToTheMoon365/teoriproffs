@@ -12,6 +12,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccessGate } from '../access/AccessGate';
+import { LockCorner } from '../access/LockCorner';
 import { useExplainLock } from '../access/LockProvider';
 import { useOffer } from '../access/useAccess';
 import { BookBar } from '../book/BookBar';
@@ -28,7 +29,6 @@ import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { findSigns, readSignFacts, type SignFacts } from '../signs/signFacts';
-import { LockCorner } from '../signs/SignGroups';
 import { SignTile } from '../signs/SignPicture';
 import { SignSheet } from '../signs/SignSheet';
 import { SignStateSymbol, useSignStateWord } from '../signs/SignState';
@@ -202,7 +202,7 @@ function Hit({ sign, facts, open, onPress }: HitProps) {
         <>
           <RowGround pressed={pressed} lines />
           <SignTile sign={sign} room={[40, 40]} height={52} width={52} radius={13}>
-            {open ? null : <LockCorner size={52 * fit} />}
+            {open ? null : <LockCorner size={52 * fit} look={look} />}
           </SignTile>
           <View style={styles.text}>
             <ContentText language={name.language} style={[styles.name, !open && styles.muted]}>

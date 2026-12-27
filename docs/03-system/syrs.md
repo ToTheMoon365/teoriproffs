@@ -3,11 +3,11 @@ id: SYRS-001
 title: System Requirements Specification
 type: specification
 status: approved
-version: 1.26
-date: 2026-12-26
+version: 1.29
+date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
-sources: STRS-001 v1.15, D-001 to D-043, D-102 to D-104, D-107, D-144 to D-156, D-165, D-166, D-203, D-204, D-206, D-207, D-209, ADR-004, ADR-007, ADR-009
+sources: STRS-001 v1.15, D-001 to D-043, D-102 to D-104, D-107, D-144 to D-156, D-165, D-166, D-203, D-204, D-206, D-207, D-209, D-218, ADR-004, ADR-007, ADR-009
 ---
 
 # System Requirements Specification
@@ -22,11 +22,11 @@ System requirements say what the system shall do and how well, not how it is bui
 
 The requirements are split by area. Each file has its own change log.
 
-[simulator-rules.md](simulator-rules.md) is no requirement. It lists the traffic rules that the simulator is for, with the place that shows each one, and SYS-274 points to it.
+[simulator-rules.md](simulator-rules.md) is no requirement. It lists the traffic rules that the simulator is for, with the place that shows each one, and SYS-274 points to it. Neither is [simulator-situations.md](simulator-situations.md), which lists the situations of the simulator by place and exercise (SYS-277).
 
 | File | Area | IDs |
 |---|---|---|
-| [sys-01-study.md](sys-01-study.md) | Practice, explanations, exam simulation, adaptive practice, misunderstandings, AI coach, study content, learner reports, traffic situations, moments, checks and the plan | SYS-001 to SYS-052, SYS-179 to SYS-202, SYS-205 to SYS-218, SYS-220 to SYS-225, SYS-227 to SYS-229, SYS-236 to SYS-276 |
+| [sys-01-study.md](sys-01-study.md) | Practice, explanations, exam simulation, adaptive practice, misunderstandings, AI coach, study content, learner reports, traffic situations, moments, checks and the plan | SYS-001 to SYS-052, SYS-179 to SYS-202, SYS-205 to SYS-218, SYS-220 to SYS-225, SYS-227 to SYS-229, SYS-236 to SYS-284 |
 | [sys-02-language-accessibility-offline.md](sys-02-language-accessibility-offline.md) | Languages, read-aloud, accessibility, offline use | SYS-053 to SYS-069 |
 | [sys-03-accounts-purchases.md](sys-03-accounts-purchases.md) | Sign-in without passwords, devices, guardians, settings, purchases, access given by the business owner, pass guarantee | SYS-070 to SYS-101, SYS-163 to SYS-167, SYS-173 to SYS-178, SYS-203, SYS-219, SYS-226, SYS-230 to SYS-234 |
 | [sys-04-content-packages.md](sys-04-content-packages.md) | Content management, content delivery, packages and countries | SYS-102 to SYS-117 |
@@ -90,6 +90,8 @@ A requirement applies in both modes unless it says otherwise. The `phase` attrib
 | Provklar | The state of a learner whose readiness estimate (SYS-025) is at least 0.9, with the answers that the estimate needs (SYS-026): the learner would pass the test 9 times in 10, and the lower end of the range of the likely score has reached the pass mark (D-155). The word comes from the app's Swedish texts (D-198). |
 | Likely score | The number of correct answers that the learner would most likely get in an exam simulation today, out of the exam's scored questions (D-155). |
 | Traffic situation | An animated scene of road users in 3D, seen from above or from the driver's seat, in which the learner acts: gives the order in which the road users may drive, makes a decision, sets the conditions of a stopping distance, taps a hazard when it appears, or finds the risks in a still scene. It tests one knowledge point (D-144). |
+| Place (of the simulator) | A kind of place in traffic, such as crossings, roundabouts or motorways, by which the traffic situations of a package are sorted (D-218). The app calls it by its name, such as Korsningar. |
+| Exercise | What one practises at a place of the simulator, such as a left turn in a crossing. Every traffic situation belongs to one exercise, and every exercise to one place (D-218). The PO calls it a moment, which in this specification is a topic of the theory. |
 | Misunderstanding | A wrong belief about a rule that choosing a wrong answer option shows, such as mixing up the duty to give way and the duty to stop (D-146). |
 | Content release | A set of approved content changes that reaches learners together. |
 | Practice mode | Study where the learner gets feedback after each answer. |
@@ -112,7 +114,7 @@ A requirement applies in both modes unless it says otherwise. The `phase` attrib
 
 ## 7. Summary
 
-276 system requirements, of which SYS-070 to SYS-072, SYS-163 to SYS-168, SYS-213, SYS-221 and SYS-225 are deprecated. SYS-250 to SYS-253 are drafts, which the PO approves with the design of the learner's own road. Of the 260 in force, 202 are for the pilot, 49 for the public launch and 9 for later. 171 are must, 87 should and 2 could. Every stakeholder requirement STK-001 to STK-071 has at least one system requirement, and STK-071 is a draft too.
+284 system requirements, of which SYS-070 to SYS-072, SYS-163 to SYS-168, SYS-213, SYS-221 and SYS-225 are deprecated. SYS-250 to SYS-253 are drafts, which the PO approves with the design of the learner's own road. Of the 268 in force, 210 are for the pilot, 49 for the public launch and 9 for later. 176 are must, 90 should and 2 could. Every stakeholder requirement STK-001 to STK-071 has at least one system requirement, and STK-071 is a draft too.
 
 ## Change log
 
@@ -145,3 +147,6 @@ A requirement applies in both modes unless it says otherwise. The `phase` attrib
 | 1.24 | 2026-12-26 | D-211 and D-212: SYS-245 to SYS-249, SYS-260 and SYS-261 are approved with the design of S34, and the drafts SYS-262 to SYS-274 in sys-01 are for the teacher in the simulator. [simulator-rules.md](simulator-rules.md) lists the traffic rules that the simulator is for. The table of files and the summary count them (WP-102). |
 | 1.25 | 2026-12-26 | D-213: the PO approved the design of the situations. SYS-236 to SYS-244, SYS-254 to SYS-259 and SYS-262 to SYS-274 in sys-01 are approved, SYS-182 is changed, and SYS-275 is new. The table of files and the summary count them (WP-102). |
 | 1.26 | 2026-12-26 | SYS-276 in sys-01: the learner's own light and weather, which the approved design of S36 has (D-213). The table of files and the summary count it (WP-102). |
+| 1.27 | 2026-12-26 | Change request for D-218, which the PO decided in chat: the simulator is organised by place and exercise. SYS-277 and SYS-278 in sys-01 are new, and SYS-187, SYS-239, SYS-244 and SYS-276 there and SYS-203 in sys-03 change. Section 5 defines the place and the exercise. The table of files and the summary count them (WP-127). |
+| 1.28 | 2026-12-27 | Change request for D-220: SYS-279 to SYS-281 in sys-01 are new, for the learner who drives along a motorway or a country road. The table of files and the summary count them (WP-189). |
+| 1.29 | 2026-12-27 | Change request for D-222: SYS-282 to SYS-284 in sys-01 are new, for the introduction before the first try of an exercise. The table of files and the summary count them (WP-191). |

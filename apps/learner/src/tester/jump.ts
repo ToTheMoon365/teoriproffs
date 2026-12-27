@@ -108,11 +108,24 @@ async function startOver(email: string): Promise<void> {
   DevSettings.reload();
 }
 
-/** Deletes the stores that jumps have replaced, at a start of the app. */
+/**
+ * Deletes the stores that jumps have replaced, at a start of the app. When new
+ * code has started the app again, the phone may still hold a store open. Such
+ * a store goes at a later start.
+ */
 export async function deleteReplacedStores(): Promise<void> {
-  const replaced = await storesOfNobody();
-  if (replaced.length === 0) return;
-  deleteStoresFromDevice(replaced);
-  replaced.forEach(learnerStorage.forget);
-  await forgetOwnersOf(replaced);
+  const deleted = (await storesOfNobody()).filter(deletesFromDevice);
+  if (deleted.length === 0) return;
+  deleted.forEach(learnerStorage.forget);
+  await forgetOwnersOf(deleted);
+}
+
+/** Deletes a store, and says whether the phone could. */
+function deletesFromDevice(store: string): boolean {
+  try {
+    deleteStoresFromDevice([store]);
+    return true;
+  } catch {
+    return false;
+  }
 }

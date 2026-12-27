@@ -50,6 +50,10 @@ export function goOnWord(t: TFunction, target: LockedFunction | undefined): stri
     case '/signs/practice':
     case '/signs/group':
       return t('purchase.goOn.signs');
+    case '/simulator':
+    case '/simulator/place':
+    case '/simulator/practice':
+      return t('purchase.goOn.sim');
     case '/coach':
       return t('purchase.goOn.coach');
     case '/progress':

@@ -4,8 +4,8 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.102
-date: 2026-12-26
+version: 1.107
+date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 387 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172 and SWR-APP-195 are deprecated. Of the 382 in force, 341 are for the pilot, 37 for the launch and 4 for later.
+This file has 455 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 449 in force, 408 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -2221,7 +2221,7 @@ rationale: Learners study in the language they read best.
 
 ### SWR-APP-059 Complete interface translations
 
-The app's build shall fail when an interface text lacks a translation in Swedish, English, Arabic or Somali, including every plural form of the language.
+The app's build shall fail when an interface text lacks a translation in Swedish, English, Arabic or Somali, including every plural form of the language, unless the text stands on the list of those that wait for their translation. It shall also fail when a text on the list has all its translations.
 
 ```req
 id: SWR-APP-059
@@ -2231,9 +2231,9 @@ status: verified
 priority: must
 phase: pilot
 parents: SYS-053
-sources: D-007
+sources: D-007, D-219
 verification: test
-rationale: A missing text would show a key or another language to the learner.
+rationale: A missing text would show a key or another language to the learner. A text on the list shows in Swedish, and the list only becomes shorter: it holds the texts from the time when the PO wants new texts only in Swedish (D-219), and is empty again before the pilot (WP-180).
 ```
 
 ### SWR-APP-060 Right-to-left interface
@@ -2914,7 +2914,7 @@ rationale: Trying the app without an account lowers the threshold to start (D-01
 
 ### SWR-APP-096 Free tier contents
 
-Without a valid entitlement to a package, the app shall offer only the package's free-tier questions, its free-tier exam simulation, its free moments (SWR-APP-183), its free road signs (SWR-APP-267) and the practice of the questions of a free exam simulation that the learner has submitted, and show the rest of the package as locked.
+Without a valid entitlement to a package, the app shall offer only the package's free-tier questions, its free-tier exam simulation, its free moments (SWR-APP-183), its free road signs (SWR-APP-267), its free traffic situations (SWR-APP-401) and the practice of the questions of a free exam simulation that the learner has submitted, and show the rest of the package as locked.
 
 ```req
 id: SWR-APP-096
@@ -5783,7 +5783,7 @@ rationale: The PO asked to see a receipt without the whole way through the offer
 
 ### SWR-APP-339 Jump to a moment
 
-The settings of a tester shall put the account at the first start, the first day, two weeks in, provklar, the planned test day or the day after it, with the answers, checks and exam simulations that such a learner has.
+The settings of a tester shall put the account at the first start, the first day, two weeks in, provklar, the planned test day or the day after it, with the answers, checks, exam simulations and traffic situations that such a learner has.
 
 ```req
 id: SWR-APP-339
@@ -5972,9 +5972,11 @@ rationale: Whoever holds a phone can then say how the simulator runs on it, with
 
 A traffic situation is one description in the content release (SWR-CMS-067). The right-of-way rules and the drive are worked out from it by code that draws nothing, in `packages/simulator`, which the content build, the tests and the phone share (ADR-013).
 
+A right-of-way situation asks "Vem kör först?". In a drive, the question is "Vad gör du?": the learner drives, and the app has the part of a teacher in the seat beside (D-212). A remark of the teacher is either help, for what was late or was said first, or a fault.
+
 ### SWR-APP-350 Scene from its description
 
-The app shall draw each traffic situation in 3D from its description in the content release: its place, its signs, its road users, its light and its weather.
+The app shall draw each traffic situation in 3D from its description in the content release: its place, its signs and its road users.
 
 ```req
 id: SWR-APP-350
@@ -5983,10 +5985,10 @@ type: functional
 status: implemented
 priority: must
 phase: pilot
-parents: SYS-180, SYS-244
-sources: D-209, ADR-013
+parents: SYS-180
+sources: D-209, D-218, ADR-013
 verification: test
-rationale: A new situation then needs no new code and no new drawing.
+rationale: A new situation then needs no new code and no new drawing. The light and the weather are the learner's (SWR-APP-400).
 ```
 
 ### SWR-APP-351 Scene without a connection
@@ -6407,18 +6409,18 @@ While the app builds a scene, it shall draw the lines of the roads where the sce
 id: SWR-APP-375
 title: Lines of the place
 type: functional
-status: implemented
+status: verified
 priority: should
 phase: pilot
 parents: SYS-180
-sources: D-213
+sources: D-213, D-221
 verification: test
 rationale: The learner never sees an empty page.
 ```
 
 ### SWR-APP-376 Learner's light and weather
 
-A right-of-way situation shall have a button that lets the learner change its light between daylight, dusk and darkness, and its weather between dry weather, rain, snow and fog.
+A right-of-way situation and a drive shall have a button that lets the learner change its light between daylight, dusk and darkness, and its weather between dry weather, rain, snow and fog.
 
 ```req
 id: SWR-APP-376
@@ -6427,7 +6429,7 @@ type: functional
 status: verified
 priority: should
 phase: pilot
-parents: SYS-276
+parents: SYS-244, SYS-276
 sources: D-213
 verification: test
 rationale: The same rule holds in snow and in the dark, and the learner sees how it looks.
@@ -6560,13 +6562,13 @@ The app shall open Simulator with the traffic situation after the one that the l
 id: SWR-APP-385
 title: Next situation
 type: functional
-status: verified
+status: deprecated
 priority: should
 phase: pilot
 parents: SYS-180
 sources: D-209
 verification: test
-rationale: The learner meets something new at each visit. The rounds of WP-104 choose the situations by what the learner knows, and take its place.
+rationale: The learner meets something new at each visit. Deprecated by D-218: a round chooses the situations by what the learner knows (SWR-APP-394, SWR-APP-395), and the page of the simulator shows which one comes (SWR-APP-403).
 ```
 
 ### SWR-APP-386 Turn signals
@@ -6601,6 +6603,1400 @@ parents: SYS-181
 sources: D-216
 verification: test
 rationale: Who has no turn signals shows the turn with the arm (trafikförordningen 3 kap. 65 §). In the bend both hands are on the handlebars.
+```
+
+### SWR-APP-389 Places of the simulator
+
+The page of the simulator shall show each place of the package that has traffic situations, in the package's order, with a picture of the place from above, its name and how many of its situations the learner has solved.
+
+```req
+id: SWR-APP-389
+title: Places of the simulator
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-277, SYS-278
+sources: D-218
+verification: test
+rationale: The learner finds a place in the simulator as a group of road signs on the page of the road signs (SWR-APP-278). The picture is one of its situations, the first with the most road users, drawn by the simulator itself, so it shows what the learner will meet.
+```
+
+### SWR-APP-390 Places to come
+
+Below the places, the page of the simulator shall name in one line at most three places of the package that have no traffic situation yet.
+
+```req
+id: SWR-APP-390
+title: Places to come
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-277
+sources: D-218
+verification: test
+rationale: The learner sees what is on its way, and nothing looks finished that is not.
+```
+
+### SWR-APP-391 Page of a place
+
+The app shall show a place of the simulator on a page of its own: what the learner practises there, how many of its situations are in each state (SWR-APP-392), and each of its exercises with a picture from above, its name, how many of its situations the learner has solved and the symbol of its state (SWR-APP-393).
+
+```req
+id: SWR-APP-391
+title: Page of a place
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-277, SYS-278
+sources: D-218
+verification: test
+rationale: The learner sees the whole place at once and where the gaps are, as on the page of a sign category (SWR-APP-280).
+```
+
+### SWR-APP-392 State of a traffic situation
+
+The core shall count a traffic situation as new before the learner's first answer to it, as solved when the latest answer that counts was right, and otherwise as missed. Only the first answer to a situation in a round shall count.
+
+```req
+id: SWR-APP-392
+title: State of a traffic situation
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-278
+sources: D-218
+verification: test
+rationale: A right answer just after a mistake shows that the learner read the reason, and not that they will know it tomorrow. So a missed one stays missed until a later round, as a road sign does (SWR-APP-270).
+```
+
+### SWR-APP-393 State of an exercise
+
+The core shall count an exercise of the simulator as missed while one of its situations is missed, as solved when all of them are solved, as new before the first answer to one of them, and otherwise as started.
+
+```req
+id: SWR-APP-393
+title: State of an exercise
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-278
+sources: D-218
+verification: test
+rationale: The symbol of the exercise then says at once where to go on. The four states have the four symbols that the moments have.
+```
+
+### SWR-APP-394 Round of traffic situations
+
+The app shall start a round of traffic situations from the whole simulator, from a place, from an exercise or from one situation, as the learner chooses. A round shall have five situations, or every one that it may take when they are fewer.
+
+```req
+id: SWR-APP-394
+title: Round of traffic situations
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-239, SYS-277
+sources: D-209, D-218
+verification: test
+rationale: Five situations take a few minutes. The learner can leave the choice to the app, or go straight to what they want to practise.
+```
+
+### SWR-APP-395 Choice of the situations in a round
+
+The core shall choose for a round first the missed situations, the one missed longest ago first, then at most two solved ones that are due, and then new ones, the first of each exercise before the second of any. When too few are left, the solved ones that are due next shall fill the round, and last those that the learner solved in this sitting. The round shall give the missed ones first, then a new one, then the solved ones and then the others, but those that the learner has met in this sitting after the rest.
+
+```req
+id: SWR-APP-395
+title: Choice of the situations in a round
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-239, SYS-022
+sources: D-201, D-218
+verification: test
+rationale: A mistake comes back first, a few solved ones keep the memory fresh, and every round has something new and more than one rule (D-201). No exercise waits for the others, also when a round has no room for them all. The new one comes before the solved ones, because it looks as its picture on the card does (SWR-APP-403), while a solved one comes as a variant (SWR-APP-397).
+```
+
+### SWR-APP-396 Missed situation in the same round
+
+After a wrong answer in a round, the core shall give the situation again after two others, or last when fewer are left, until the learner answers it right.
+
+```req
+id: SWR-APP-396
+title: Missed situation in the same round
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-240
+sources: D-209, D-218
+verification: test
+rationale: The rule comes back while it is fresh, with something else to think of in between, as a missed road sign does (SWR-APP-275).
+```
+
+### SWR-APP-397 Variant of a traffic situation
+
+When the learner meets a traffic situation that they have already answered, the app shall show it with other vehicles that come from the same roads and go the same way, or with the houses and the gardens on other sides of the crossing.
+
+```req
+id: SWR-APP-397
+title: Variant of a traffic situation
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-187, SYS-240
+sources: D-144, D-218
+verification: test
+rationale: The rules and the right order stay the same, so the learner needs the rule and not the memory of the picture. The content build has played every variant (SWR-CMS-080).
+```
+
+### SWR-APP-398 Situation answers on the device
+
+The app shall store each answer to a traffic situation on the device as an event that never changes: the situation and its version, the content release, the order that the learner gave or the remarks of the teacher, whether it was right, the round and the time. An order shall be stored before anyone drives, and a drive when it ends.
+
+```req
+id: SWR-APP-398
+title: Situation answers on the device
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-278
+sources: D-218
+verification: test
+rationale: What the learner has solved follows from the answers, and an answer must not be lost when the app closes. The answers stay apart from those of the questions, so that they never count in the likely score. In the pilot they stay on the phone.
+```
+
+### SWR-APP-399 End of a round of traffic situations
+
+When a round of traffic situations ends, or the learner closes one with answers, the app shall show how many of its situations the learner had right at the first try, how many the learner has solved now of all the situations, and the exercises of the round, those with a mistake first and with the way to the lesson that explains the rule when the package has that lesson.
+
+```req
+id: SWR-APP-399
+title: End of a round of traffic situations
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-239, SYS-278
+sources: D-213, D-218
+verification: test
+rationale: The learner sees what the round gave and what comes back, in the same places as at the end of a round of road signs (SWR-APP-283).
+```
+
+### SWR-APP-400 Light and weather that stay
+
+The app shall show every right-of-way situation and every drive in the light and the weather that the learner last chose, and in daylight and dry weather until the learner has chosen.
+
+```req
+id: SWR-APP-400
+title: Light and weather that stay
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-276
+sources: D-218
+verification: test
+rationale: What the learner practises does not depend on the weather, so the choice belongs to the learner and not to the situation. It stays as the view does (SWR-APP-354).
+```
+
+### SWR-APP-401 Free traffic situations
+
+Without a valid entitlement to a package, the app shall open the first traffic situation of each place of the simulator, and show the other situations as locked.
+
+```req
+id: SWR-APP-401
+title: Free traffic situations
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-203, SYS-095
+sources: D-191, D-218
+verification: test
+rationale: A learner without access tries every place, as the first sign of each road sign category is free (SWR-APP-267).
+```
+
+### SWR-APP-402 Simulator on Home
+
+Once the learner has solved or missed a traffic situation, the door of the simulator on Home shall say how many situations the learner has solved and how many the learner has to practise again.
+
+```req
+id: SWR-APP-402
+title: Simulator on Home
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-278
+sources: D-218
+verification: test
+rationale: The door says something made for the learner, as that of the road signs does (SWR-APP-284), and the situations to practise again are the reason to open it.
+```
+
+### SWR-APP-403 Next traffic situation
+
+The page of the simulator shall show on a card the situation that the next round begins with, with its picture from above, its question and its scene in one sentence. The card shall say whether the round is the learner's first, begins with a situation to practise again, goes on with the next one, or repeats because every situation is solved. When a learner without access to the package has solved the free situations, the card shall show the next one as locked.
+
+```req
+id: SWR-APP-403
+title: Next traffic situation
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-239, SYS-278
+sources: D-218
+verification: test
+rationale: The learner sees what the button starts. The card never says the rule, because the rule is the answer.
+```
+
+### SWR-APP-404 Repetition of a solved situation
+
+The core shall make a solved traffic situation due for repetition after 1 day, and make the interval longer after each right answer to one that is due: 3, 8, 20 and 50 days. A right answer to one that is not due yet shall keep the interval.
+
+```req
+id: SWR-APP-404
+title: Repetition of a solved situation
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-278, SYS-022
+sources: D-218
+verification: test
+rationale: Spaced repetition counters forgetting, with the intervals of the questions and the road signs (SWR-APP-026, SWR-APP-271).
+```
+
+### SWR-APP-405 Right of way in a roundabout
+
+In a right-of-way situation in a roundabout, the app shall let a road user who is in the roundabout drive before everyone who waits to drive into it and whose way meets theirs.
+
+```req
+id: SWR-APP-405
+title: Right of way in a roundabout
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-181
+sources: D-218
+verification: test
+rationale: Whoever drives into a roundabout yields to every vehicle in it (trafikförordningen 3 kap. 22 §).
+```
+
+### SWR-APP-406 Clue in a roundabout
+
+Before the answer to a right-of-way situation in a roundabout, the app shall say by which road the learner drives out and whether the learner is in the roundabout already.
+
+```req
+id: SWR-APP-406
+title: Clue in a roundabout
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-181, SYS-193
+sources: D-218
+verification: test
+rationale: The learner needs the facts and not the rule, as in a crossing.
+```
+
+### SWR-APP-407 Exit that the teacher asks for
+
+When a drive through a roundabout opens, the app shall ask the learner to take the road out of its situation, by its number in the order in which the roads come, or to turn back when it is the learner's own road.
+
+```req
+id: SWR-APP-407
+title: Exit that the teacher asks for
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-263
+sources: D-212, D-213
+verification: test
+rationale: To count the exits is a part of driving through a roundabout. The learner who no longer needs help hears a direction in place of the number (SWR-APP-432).
+```
+
+### SWR-APP-408 Drawing of the way
+
+Beside the words of the teacher, the app shall draw the roundabout with the way to the road out that the teacher asks for.
+
+```req
+id: SWR-APP-408
+title: Drawing of the way
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-263
+sources: D-212, D-213
+verification: test
+rationale: A sign before a roundabout shows the same thing, and a drawing is quicker to read than a sentence.
+```
+
+### SWR-APP-409 Pedal of the car
+
+In a drive through a roundabout, the app shall let the car pull away while the learner holds the button Håll in för att köra, and brake while the learner does not hold it.
+
+```req
+id: SWR-APP-409
+title: Pedal of the car
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-262
+sources: D-212, D-213
+verification: test
+rationale: One thumb does what the foot does, and to let go is always safe.
+```
+
+### SWR-APP-410 Turn signals by the learner
+
+When the learner taps an arrow in a drive, the app shall turn that turn signal of the car on, or off when it is on already.
+
+```req
+id: SWR-APP-410
+title: Turn signals by the learner
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-262
+sources: D-212, D-213
+verification: test
+rationale: To show the way in time is one of the things to practise (trafikförordningen 3 kap. 65 §).
+```
+
+### SWR-APP-411 Turn signals that go out
+
+The app shall turn off the signal to the left when the car of a drive has come into the roundabout, and the signal to the right when the car has driven out of it.
+
+```req
+id: SWR-APP-411
+title: Turn signals that go out
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-262
+sources: D-212, D-213
+verification: test
+rationale: The signal stops when the manoeuvre is done (trafikförordningen 3 kap. 65 §), and a car's own lever goes back by itself.
+```
+
+### SWR-APP-412 Way of the car
+
+In a drive, the app shall lead the car out of the roundabout by the next road while the car shows to the right, and on round the roundabout while it does not.
+
+```req
+id: SWR-APP-412
+title: Way of the car
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-262
+sources: D-212, D-213
+verification: test
+rationale: The car keeps to its lane by itself, so the learner thinks of the traffic and the signals and not of a steering wheel on a screen.
+```
+
+### SWR-APP-413 Way on the road
+
+In a drive, the app shall show on the road the way that the car takes next.
+
+```req
+id: SWR-APP-413
+title: Way on the road
+type: functional
+status: implemented
+priority: should
+phase: pilot
+parents: SYS-262
+sources: D-212, D-213
+verification: test
+rationale: The learner sees at once what the arrow did.
+```
+
+### SWR-APP-414 Another lap
+
+When the car of a drive passes the road out that the teacher asked for, the app shall say so and let the learner drive round once more.
+
+```req
+id: SWR-APP-414
+title: Another lap
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-263
+sources: D-212, D-213
+verification: test
+rationale: Everybody may drive another lap, and it is better than to turn out late.
+```
+
+### SWR-APP-415 Kinds of traffic
+
+The app shall give a drive through a roundabout the kind of traffic of its situation: nobody whom the learner has to yield to, somebody who turns out just before the learner, several close behind each other, or a few at a time in vehicles of different kinds.
+
+```req
+id: SWR-APP-415
+title: Kinds of traffic
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-257
+sources: D-210, D-212
+verification: test
+rationale: Each kind trains something of its own, such as to wait for a gap or to see that nobody is in the way.
+```
+
+### SWR-APP-416 Others who yield
+
+In a drive, the app shall let every other driver yield to those who are in the roundabout, keep a distance to the one ahead and brake for the learner's car.
+
+```req
+id: SWR-APP-416
+title: Others who yield
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-257
+sources: D-210, D-212
+verification: test
+rationale: The learner sees the rules in what everybody does, and nobody drives into a car that stands still (SYS-185).
+```
+
+### SWR-APP-417 Room to drive in
+
+When the learner waits at the line of a roundabout, the app shall give room to drive in within 15 seconds.
+
+```req
+id: SWR-APP-417
+title: Room to drive in
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-258
+sources: D-210
+verification: test
+rationale: Whoever decides right must be able to drive on. The tests take the traffic of every drive that the app can choose.
+```
+
+### SWR-APP-418 New traffic for each drive
+
+When the learner drives a situation again, the app shall give it other traffic, and other houses and gardens round the roundabout, than the last time.
+
+```req
+id: SWR-APP-418
+title: New traffic for each drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-259, SYS-187
+sources: D-210, D-212
+verification: test
+rationale: The learner decides from what comes, and not from the memory of a picture.
+```
+
+### SWR-APP-419 Start of a drive
+
+The app shall let the time of a drive begin when the learner first holds the pedal.
+
+```req
+id: SWR-APP-419
+title: Start of a drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-273
+sources: D-212, D-213
+verification: test
+rationale: The learner has heard what the teacher asks for, and has looked at the place, before anybody moves.
+```
+
+### SWR-APP-420 Word in time
+
+In a drive through a roundabout, the app shall tell the learner what is left to do before the car comes to where it has to be done: to show to the right before the road out, to give way at the line, to drive on when there is room, or not to turn out by a road that the teacher did not ask for.
+
+```req
+id: SWR-APP-420
+title: Word in time
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-268
+sources: D-212, D-213
+verification: test
+rationale: A teacher in the seat beside says it before the mistake. How early it is said follows the help that the learner needs (SWR-APP-432).
+```
+
+### SWR-APP-421 Words of the teacher
+
+In a drive, the app shall show the teacher's latest words at the top of the scene, on one colour for what is good to know, on another for what has to be done now, and on a third when the teacher brakes.
+
+```req
+id: SWR-APP-421
+title: Words of the teacher
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-268, SYS-271
+sources: D-212, D-213
+verification: test
+rationale: What matters most is seen without reading.
+```
+
+### SWR-APP-422 Ring round a control
+
+While the teacher speaks of the pedal or of an arrow, the app shall show a ring round that control.
+
+```req
+id: SWR-APP-422
+title: Ring round a control
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-268
+sources: D-212, D-213
+verification: test
+rationale: The learner finds the control without looking for it.
+```
+
+### SWR-APP-423 Fault against the duty to give way
+
+In a drive, the app shall note a breach of the duty to give way only when somebody who was in the roundabout before the learner has to brake harder than 1.5 m/s² for the learner's car, and count it as a fault from 2.7 m/s² on.
+
+```req
+id: SWR-APP-423
+title: Fault against the duty to give way
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-266
+sources: D-212, D-213
+verification: test
+rationale: The PO drove a little over the line without hindering anybody, and that is no fault (D-212). The driver who lets go of the pedal brakes by about 1 m/s², and 2.7 m/s² is a brake that everybody in the car feels.
+```
+
+### SWR-APP-424 Who had to brake
+
+When another driver has to brake for the learner's car, the app shall say at once who it was and mark that vehicle in the scene.
+
+```req
+id: SWR-APP-424
+title: Who had to brake
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-266, SYS-268
+sources: D-212, D-213
+verification: test
+rationale: The learner connects what they did with who it touched.
+```
+
+### SWR-APP-425 Brake of the teacher
+
+When the learner's car is about to touch somebody who cannot stop softly in time, the app shall brake the car and end the drive before the two touch.
+
+```req
+id: SWR-APP-425
+title: Brake of the teacher
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-185
+sources: D-212, D-213
+verification: test
+rationale: A driving instructor has a brake too, and no drive shows a collision.
+```
+
+### SWR-APP-426 Standing in the roundabout
+
+When the learner's car stands still in a roundabout without a reason, the app shall tell the learner within 3 seconds to drive on.
+
+```req
+id: SWR-APP-426
+title: Standing in the roundabout
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-267
+sources: D-212, D-213
+verification: test
+rationale: The PO stopped in the middle of a roundabout and nothing happened (D-212). To hinder others without a valid reason is not allowed (trafikförordningen 3 kap. 16 §).
+```
+
+### SWR-APP-427 Horn from behind
+
+When the learner's car stands still without a reason and somebody has to stand behind it, the app shall sound that vehicle's horn.
+
+```req
+id: SWR-APP-427
+title: Horn from behind
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-267
+sources: D-212, D-213
+verification: test
+rationale: The learner hears who waits, as on the road. It takes 3 seconds in the roundabout and 5 before it.
+```
+
+### SWR-APP-428 What the teacher saw
+
+After a drive through a roundabout, the app shall show one sentence with its provision for each of the duty to give way, the turn signals, the flow and the road out that needed help or was a fault, and name those that went well.
+
+```req
+id: SWR-APP-428
+title: What the teacher saw
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-186
+sources: D-212, D-213
+verification: test
+rationale: What was not so good comes first and says why. What went well needs no more than its name.
+```
+
+### SWR-APP-429 Heading of a drive
+
+After a drive, the app shall say that it went well when the teacher had no remark, that it went well with some help when no remark was a fault, that it was not quite right when one was, and that the teacher braked when the teacher did.
+
+```req
+id: SWR-APP-429
+title: Heading of a drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-184, SYS-186
+sources: D-212, D-213
+verification: test
+rationale: One look says how it went, before the learner reads the reasons.
+```
+
+### SWR-APP-430 Right drive
+
+The app shall take a drive without a fault as solved right.
+
+```req
+id: SWR-APP-430
+title: Right drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-278
+sources: D-212, D-213
+verification: test
+rationale: A reminder is a part of learning. Another road out than the one that was asked for is the wrong way and no fault in the traffic (D-212).
+```
+
+### SWR-APP-431 Moment again
+
+When the learner taps a remark after a drive, the app shall play the seconds round its moment from above and slower than in the drive, with a mark on the road user that the remark is about.
+
+```req
+id: SWR-APP-431
+title: Moment again
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-270
+sources: D-212, D-213
+verification: test
+rationale: The learner sees what the teacher saw.
+```
+
+### SWR-APP-432 Help by the last drives
+
+The core shall give the first drive of a learner the most help of three steps, one step less after a drive without remarks, and one step more after a drive with a fault.
+
+```req
+id: SWR-APP-432
+title: Help by the last drives
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-269
+sources: D-212, D-213
+verification: test
+rationale: With the most help the teacher says everything before it comes, with less only what the learner forgets, and with the least almost nothing, as on the way to the driving test.
+```
+
+### SWR-APP-433 Voice of the teacher
+
+In a drive, the app shall read each new line of the teacher aloud when the device has a voice for the language.
+
+```req
+id: SWR-APP-433
+title: Voice of the teacher
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-271
+sources: D-212, D-213
+verification: test
+rationale: A driver looks at the traffic and not at a text. The voice is the device's own and costs nothing.
+```
+
+### SWR-APP-434 Sound of a drive off
+
+A drive shall have a button that turns the voice of the teacher, the horns and the ticking of the turn signal off and on, and the app shall keep the choice for the next drives.
+
+```req
+id: SWR-APP-434
+title: Sound of a drive off
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-271
+sources: D-212, D-213
+verification: test
+rationale: Many learners practise where others hear them.
+```
+
+### SWR-APP-435 List of a drive
+
+When a screen reader is on, or when the device asks for reduced motion or cannot draw the scene, the app shall stop a drive where the learner has to decide, say in one sentence who comes and list three things that a driver could do there.
+
+```req
+id: SWR-APP-435
+title: List of a drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-182, SYS-193, SYS-194
+sources: D-212, D-213
+verification: test
+rationale: Whoever does not see the scene, or feels sick when it moves, practises the same rule (D-213).
+```
+
+### SWR-APP-436 Choice from the list of a drive
+
+When the learner chooses from the list of a drive, the app shall let a driver who does what the learner chose take the drive to its end, and show what the teacher saw.
+
+```req
+id: SWR-APP-436
+title: Choice from the list of a drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-182, SYS-184
+sources: D-212, D-213
+verification: test
+rationale: The choice has the same consequence as the same drive with the pedal, because the same traffic and the same teacher work it out.
+```
+
+### SWR-APP-437 View that goes with the car
+
+In a drive, the view from above shall go with the learner's car and keep the road ahead of it in the picture until the drive ends.
+
+```req
+id: SWR-APP-437
+title: View that goes with the car
+type: functional
+status: implemented
+priority: must
+phase: pilot
+parents: SYS-236
+sources: D-210, D-212
+verification: test
+rationale: The PO drove out by the third exit and did not see who walked over the road there.
+```
+
+### SWR-APP-438 Look to the left at a roundabout
+
+On the way into a roundabout, the app shall turn the view from the driver's seat to the left, towards those whom the learner has to yield to.
+
+```req
+id: SWR-APP-438
+title: Look to the left at a roundabout
+type: functional
+status: implemented
+priority: should
+phase: pilot
+parents: SYS-255
+sources: D-210
+verification: test
+rationale: The PO wants to see more to the left, as when one turns the head (D-210).
+```
+
+### SWR-APP-439 Turn signals in a roundabout
+
+In a roundabout, the app shall show the turn signal to the right of every vehicle but the learner's from the road before the one where it drives out.
+
+```req
+id: SWR-APP-439
+title: Turn signals in a roundabout
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-181, SYS-257
+sources: D-212, D-216
+verification: test
+rationale: Whoever waits at the line can then see who turns out before them (trafikförordningen 3 kap. 65 §).
+```
+
+### SWR-APP-440 Drive that begins again after a lost scene
+
+When the device takes back the scene of a drive before the drive has ended, the app shall begin a new drive with the same task and the same traffic when it has built the scene again.
+
+```req
+id: SWR-APP-440
+title: Drive that begins again after a lost scene
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-180, SYS-262
+sources: D-212, D-215
+verification: test
+rationale: The drive goes on where the scene is drawn, so a new scene knows nothing of how far the learner had come.
+```
+
+### SWR-APP-441 Two pedals on a road
+
+In a drive along a road, the app shall let the car speed up while the learner holds Gas, brake while the learner holds Broms, and roll on while the learner holds neither.
+
+```req
+id: SWR-APP-441
+title: Two pedals on a road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-262
+sources: D-220
+verification: test
+rationale: On a fast road one lifts the foot to keep a distance, and brakes only when it is needed. With the one pedal of a roundabout the car would brake every time that the learner lets go, which is a fault on a motorway (trafikförordningen 3 kap. 16 §).
+```
+
+### SWR-APP-442 Change of lanes with one tap
+
+When the learner taps an arrow in a drive along a road, the app shall move the car to the lane on that side, and then turn the arrow off, as soon as the arrow has shown for 1.2 seconds, the lane is there and nobody is beside the car in it.
+
+```req
+id: SWR-APP-442
+title: Change of lanes with one tap
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-262, SYS-265
+sources: D-212, D-220
+verification: test
+rationale: The arrow is what the learner decides, and the car keeps to its lane by itself. A signal has to be seen before the car moves (trafikförordningen 3 kap. 65 §), so it shows for a moment first.
+```
+
+### SWR-APP-443 What the teacher asks for on a motorway
+
+When a drive on a motorway opens, the app shall ask the learner in words and with a drawing for what its situation trains: to drive on to the motorway, to take the next exit, to drive past a truck, to change lanes or to keep to the right lane.
+
+```req
+id: SWR-APP-443
+title: What the teacher asks for on a motorway
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-279
+sources: D-212, D-220
+verification: test
+rationale: The learner knows what the drive is about before it begins, as beside a teacher in a car. The drawing shows the lanes and the way through them.
+```
+
+### SWR-APP-444 Word in time on a motorway
+
+In a drive on a motorway, the app shall tell the learner what is left to do before it has to be done: to reach the speed of the motorway, to choose a gap, to show the way, to wait for somebody, to brake first in the exit, to make room, or to go back to the right lane.
+
+```req
+id: SWR-APP-444
+title: Word in time on a motorway
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-268
+sources: D-212, D-220
+verification: test
+rationale: A teacher in the seat beside says it before the mistake. How early it is said follows the help that the learner needs (SWR-APP-432).
+```
+
+### SWR-APP-445 Nobody is hit on a road
+
+When the learner's car is about to touch somebody in a drive along a road, or to move over so close in front of somebody that they could not brake in time, the app shall brake the car or keep it in its lane.
+
+```req
+id: SWR-APP-445
+title: Nobody is hit on a road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-185
+sources: D-212, D-220
+verification: test
+rationale: A driving instructor has a brake and a hand for the wheel, and no drive shows a collision. The learner hears that the teacher held the car, and for whom.
+```
+
+### SWR-APP-446 List of a drive on a motorway
+
+In the list of a drive on a motorway, the app shall have three things to choose from, of which one leads to a drive without a remark and each of the two others to a remark on what was wrong with it.
+
+```req
+id: SWR-APP-446
+title: List of a drive on a motorway
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-182, SYS-193
+sources: D-213, D-220
+verification: test
+rationale: Whoever does not see the scene practises the same rules (D-213). The same traffic and the same teacher work out what the choice leads to.
+```
+
+### SWR-APP-447 What the teacher saw on a motorway
+
+After a drive on a motorway, the app shall show one sentence with its provision for each of the speed, the lane, the distance, the turn signals, the flow and the exit that needed help or was a fault, and name those that went well.
+
+```req
+id: SWR-APP-447
+title: What the teacher saw on a motorway
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-186
+sources: D-212, D-220
+verification: test
+rationale: What was not so good comes first and says why. What went well needs no more than its name.
+```
+
+### SWR-APP-448 Speed beside its limit
+
+In a drive along a road, the app shall show the speed of the learner's car in the scene beside the sign with the highest speed that is allowed there, in red while the car is faster, and from the driver's seat on the instrument of the car.
+
+```req
+id: SWR-APP-448
+title: Speed beside its limit
+type: functional
+status: implemented
+priority: must
+phase: pilot
+parents: SYS-280
+sources: D-220
+verification: test
+rationale: The learner reads both with one look, and sees at once when the limit changes, as in the exit of a motorway.
+```
+
+### SWR-APP-449 View that turns with the road
+
+In a drive along a road, the view from above shall have the road upright in the picture and the learner's car in its lower part.
+
+```req
+id: SWR-APP-449
+title: View that turns with the road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-236
+sources: D-210, D-220
+verification: test
+rationale: The road bends, and 110 km/h are 30 metres a second. With the road upright one always sees both lanes and farthest ahead.
+```
+
+### SWR-APP-450 Who comes from behind outside the picture
+
+In a drive along a road, the app shall show at the lower edge of the scene the colour of the nearest vehicle in each lane that comes from behind outside the picture within 120 metres, and how far away it is.
+
+```req
+id: SWR-APP-450
+title: Who comes from behind outside the picture
+type: functional
+status: implemented
+priority: must
+phase: pilot
+parents: SYS-281
+sources: D-220
+verification: test
+rationale: From above and from behind the car the picture ends just behind the car, and whoever wants to change lanes has to know who is farther back. In a car the mirrors say it.
+```
+
+### SWR-APP-451 Mirror over the road
+
+From the driver's seat in a drive along a road, the app shall show what the mirror of the car shows over the road, while the learner looks ahead.
+
+```req
+id: SWR-APP-451
+title: Mirror over the road
+type: functional
+status: implemented
+priority: should
+phase: pilot
+parents: SYS-281
+sources: D-220
+verification: test
+rationale: A phone is so narrow that the mirror of the car stands outside its picture.
+```
+
+### SWR-APP-452 Look over the shoulder
+
+When the learner taps an arrow in a drive along a road, the app shall turn the view from the driver's seat over the shoulder on that side, for at most 3 seconds and until the car comes over.
+
+```req
+id: SWR-APP-452
+title: Look over the shoulder
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-255
+sources: D-210, D-220
+verification: test
+rationale: The PO wants to see more to the side, as when one turns the head (D-210). Before a change of lanes one looks where no mirror shows it, and then at the road again.
+```
+
+### SWR-APP-453 Motorway as it is on the road
+
+The motorway of the simulator shall have the lanes, the road markings and the signs that vägmärkesförordningen and TSFS 2010:171 give for a motorway, with 110 km/h on it and 60 km/h in its exit.
+
+```req
+id: SWR-APP-453
+title: Motorway as it is on the road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-279
+sources: D-218, D-220
+verification: test
+rationale: What the learner sees in the scene has to be what they meet on the road: 3 metres of line and 9 between them, a line twice as wide beside a slip road, and the signs that show the exit and its speed.
+```
+
+### SWR-APP-454 Lines of the lanes in every weather
+
+In every light and weather, the scene of a drive along a road shall show the lines between the lanes.
+
+```req
+id: SWR-APP-454
+title: Lines of the lanes in every weather
+type: functional
+status: implemented
+priority: should
+phase: pilot
+parents: SYS-244
+sources: D-218, D-220
+verification: test
+rationale: The learner chooses the weather, and the task is to keep to a lane and to change it. In snow a motorway is ploughed and salted, so its lines are seen there too.
+```
+
+### SWR-APP-455 Next one on its way
+
+While an order plays, the app shall let a road user that waits for others set off before the last of them is 2 m past the place where their ways meet.
+
+```req
+id: SWR-APP-455
+title: Next one on its way
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-180, SYS-184
+sources: D-221
+verification: test
+rationale: People who know whose turn it is roll when the one before is on its way out. A vehicle that stands still until the road is empty looks wrong, and the learner has to wait for it.
+```
+
+### SWR-APP-456 Time of a right order
+
+The app shall show the reasons for a right order at most 9 s after the order has begun to play.
+
+```req
+id: SWR-APP-456
+title: Time of a right order
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-184, SYS-186
+sources: D-221
+verification: test
+rationale: A round has several situations, and the PO found the 13 s that an order took on average far too long. The last road user drives out while the learner already reads.
+```
+
+### SWR-APP-457 When an introduction comes
+
+When a situation opens whose kind has an introduction, the app shall show the introduction first, until the learner has gone past it or tried what it shows.
+
+```req
+id: SWR-APP-457
+title: When an introduction comes
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-282
+sources: D-222
+verification: test
+rationale: The learner sees how one does it before the first try. Whoever leaves in the middle of it has not seen it, so it comes again the next time.
+```
+
+### SWR-APP-458 Step of an introduction
+
+The app shall show each step of an introduction with its title, one sentence and the provision that it rests on.
+
+```req
+id: SWR-APP-458
+title: Step of an introduction
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-241
+sources: D-213, D-222
+verification: test
+rationale: One thing at a time and in few words, as the PO wants the texts of the simulator, with the law behind it, whose wording opens with a tap.
+```
+
+### SWR-APP-459 Line of the steps
+
+While an introduction is on the screen, the app shall show a line with one part for each of its steps, which fills as the steps go on.
+
+```req
+id: SWR-APP-459
+title: Line of the steps
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-241
+sources: D-213, D-222
+verification: test
+rationale: The learner sees how much there is and how far it has come. The PO asked for it on 2026-12-27.
+```
+
+### SWR-APP-460 Way past an introduction
+
+In every step of an introduction, the app shall have a button that takes the learner to the situation.
+
+```req
+id: SWR-APP-460
+title: Way past an introduction
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-283
+sources: D-222
+verification: test
+rationale: The PO wants the learner to be able to skip it.
+```
+
+### SWR-APP-461 Time of an introduction stopped
+
+When the learner taps the scene of an introduction, the app shall stop the time in it until the next tap.
+
+```req
+id: SWR-APP-461
+title: Time of an introduction stopped
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-241
+sources: D-213, D-222
+verification: test
+rationale: The learner can look round for as long as they want. The time also stands still while the wording of a provision or the light and the weather are open.
+```
+
+### SWR-APP-462 View of a step
+
+The app shall show each step of an introduction in the view that is set for the step, until the learner chooses a view.
+
+```req
+id: SWR-APP-462
+title: View of a step
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-241, SYS-254
+sources: D-210, D-222
+verification: test
+rationale: A gap in the traffic shows best from above, the speed and the turn signal from behind, and the mirrors only from the seat. A view that the learner chooses stays, and one that came with a step does not change the view of the drives.
+```
+
+### SWR-APP-463 End of an introduction
+
+After the last step of an introduction, the app shall let the learner choose between seeing it again and driving.
+
+```req
+id: SWR-APP-463
+title: End of an introduction
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-242, SYS-284
+sources: D-213, D-222
+verification: test
+rationale: What one has just seen, one should try at once.
+```
+
+### SWR-APP-464 Button of an introduction
+
+The app shall open the introduction from a button over the scene of each situation that it introduces, before the learner drives and after it.
+
+```req
+id: SWR-APP-464
+title: Button of an introduction
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-284
+sources: D-222
+verification: test
+rationale: The PO wants the learner to be able to go back to it.
+```
+
+### SWR-APP-465 Eyes before a change of lanes
+
+Before the car changes lanes in an introduction, the scene shall show from the driver's seat first the mirror, then the side mirror of the lane that the car goes to, and then the blind spot.
+
+```req
+id: SWR-APP-465
+title: Eyes before a change of lanes
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-241
+sources: D-222
+verification: test
+rationale: The PO asked for it on 2026-12-27. Who changes lanes has to do it without danger and without being in the way of others (trafikförordningen 3 kap. 43 §), and no mirror shows the blind spot.
+```
+
+### SWR-APP-466 Introduction read aloud
+
+While the sound of the drives is on, the app shall read the title and the sentence of each step of an introduction aloud.
+
+```req
+id: SWR-APP-466
+title: Introduction read aloud
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-271
+sources: D-222
+verification: test
+rationale: The eyes are on the scene, as when somebody sits beside and tells.
+```
+
+### SWR-APP-467 Introduction without motion
+
+When the device reads the screen aloud, asks for reduced motion or cannot draw the scene, the app shall show each step of an introduction until the learner goes to the next one.
+
+```req
+id: SWR-APP-467
+title: Introduction without motion
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-193, SYS-194
+sources: D-024, D-222
+verification: test
+rationale: Each learner takes the time that they need. Where the device can draw the scene, a still picture shows each step in its view, and otherwise the words stand over the lines of the road.
+```
+
+### SWR-APP-468 Introduction by the rules
+
+The car in an introduction shall drive so that the teacher of the drives has no remark on it.
+
+```req
+id: SWR-APP-468
+title: Introduction by the rules
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-241
+sources: D-222
+verification: test
+rationale: The learner does as it does. The engine drives it and judges it as it does the learner's own drive, so a test finds a change of the rules or of the road that breaks it.
+```
+
+### SWR-APP-469 Time of a step
+
+Each step of an introduction shall last at least 4 s, and at least as long as the voice needs for its words at the speed that the learner has chosen.
+
+```req
+id: SWR-APP-469
+title: Time of a step
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-241
+sources: D-222
+verification: test
+rationale: Two seconds of a real drive are too short to read a sentence and to see what it is about. The step over the shoulder has three places to look at and lasts longer.
+```
+
+### SWR-APP-470 From step to step
+
+The app shall let the learner go to the step before and to the step after, with a button and with a swipe over the words.
+
+```req
+id: SWR-APP-470
+title: From step to step
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-241
+sources: D-213, D-222
+verification: test
+rationale: One can see a step once more without the whole introduction. The steps turn as the signs of a group do (SWR-APP-281).
 ```
 
 ## Change log
@@ -6710,3 +8106,8 @@ rationale: Who has no turn signals shows the turn with the arm (trafikförordnin
 | 1.100 | 2026-12-26 | WP-102: the first kind of traffic situation is built. SWR-APP-352 to SWR-APP-354, SWR-APP-357, SWR-APP-358, SWR-APP-360 to SWR-APP-363, SWR-APP-365 to SWR-APP-372 and SWR-APP-376 to SWR-APP-379 are verified, because TC-APP-286 to TC-APP-295, TC-APP-298 and TC-APP-299 pass. SWR-APP-350, SWR-APP-351, SWR-APP-355, SWR-APP-356, SWR-APP-359, SWR-APP-364, SWR-APP-374 and SWR-APP-375 are implemented and wait for TC-APP-296 and TC-APP-297 on a phone, and SWR-APP-373 is approved until its time is measured there. SWR-APP-380 is new and verified: a tester reads how the simulator runs on the phone. |
 | 1.101 | 2026-12-26 | D-215: SWR-APP-381 to SWR-APP-384 are new, after the scene was taken from the app in the emulator, as a phone does that needs its memory. The app builds it again, says when a device cannot draw it, and shows no button that would change nothing. SWR-APP-385 says with which situation Simulator opens, as the app has done from the start. TC-APP-293, TC-APP-294, TC-APP-301 and TC-APP-302 pass, so they are verified (WP-102). |
 | 1.102 | 2026-12-26 | D-216, as the PO asked in chat after testing on the phone: SWR-APP-386 and SWR-APP-387 are new. Whoever turns shows it from the question on, with the turn signals or the arm. SWR-APP-386 is verified, because TC-APP-303 passes, and SWR-APP-387 is implemented and waits for TC-APP-296 on a phone (WP-102). |
+| 1.103 | 2026-12-26 | WP-127, D-218: SWR-APP-389 to SWR-APP-404 are new, for the simulator by place and exercise: its page and the page of a place, what the learner has solved, the rounds and the choice of their situations, the variants, the answers on the device, the end of a round, the light and the weather that stay, the free version and the door on Home. SWR-APP-385 is deprecated, SWR-APP-350 no longer takes the light and the weather from the content, and SWR-APP-339 gives a tester's learner solved situations too. D-219: SWR-APP-059 has a list of the texts that wait for their translation. SWR-APP-096 names the free traffic situations. The new ones are verified, because TC-APP-305 to TC-APP-315 pass. SWR-APP-388 is kept for the 3D world (WP-178). |
+| 1.104 | 2026-12-26 | WP-103, D-212, D-213, D-218: SWR-APP-405 to SWR-APP-440 are new, for the roundabouts: the right-of-way questions in them, and the drives, in which the learner has a pedal and two arrows and a teacher sits beside. They have the kinds of traffic, the room to drive in, what the teacher says, sees and does, the result with the moment again, the help that fades, the sound and the list. SWR-APP-376 and SWR-APP-400 also hold for a drive, and SWR-APP-398 also stores the remarks of the teacher when a drive ends. They are built: SWR-APP-405 to SWR-APP-412, SWR-APP-414 to SWR-APP-436, SWR-APP-439 and SWR-APP-440 are verified, because TC-APP-316 to TC-APP-329 and TC-APP-301 pass, and SWR-APP-413, SWR-APP-437 and SWR-APP-438 are implemented and wait for TC-APP-330 on a phone. |
+| 1.105 | 2026-12-27 | WP-189, D-212, D-220: SWR-APP-441 to SWR-APP-454 are new, for the drives on a motorway: two pedals and one tap for a change of lanes, what the teacher asks for, says, sees and does there, the list, the speed beside its limit, the view that turns with the road, who comes from behind, the mirror and the look over the shoulder, and the road itself. SWR-APP-407, SWR-APP-409, SWR-APP-415, SWR-APP-420 and SWR-APP-428 say that they are about a drive through a roundabout, which was the only one before. SWR-APP-441 to SWR-APP-447, SWR-APP-449, SWR-APP-452 and SWR-APP-453 are verified, because TC-APP-331 to TC-APP-342 pass. SWR-APP-448, SWR-APP-450, SWR-APP-451 and SWR-APP-454 are implemented and wait for TC-APP-343 on a phone, where one sees what the scene draws. |
+| 1.106 | 2026-12-27 | D-221, after the PO's test of the simulator on a phone: SWR-APP-455 and SWR-APP-456 are new, for the pace at which an order plays. They are verified, because TC-APP-344 passes. SWR-APP-375 is verified by TC-APP-345: the lines of the roads now have the size of the scene and go out of the picture as the roads do. |
+| 1.107 | 2026-12-27 | WP-191, D-222: SWR-APP-457 to SWR-APP-470 are new, for the introduction that shows how one does it before the first try: when it comes and how one goes past it and back to it, its steps with their line, their view and their time, the looks before a change of lanes, the voice, the list, and that it is driven by the rules. They are verified, because TC-APP-346 to TC-APP-354 pass. SWR-APP-375 is also verified by TC-APP-355: between two scenes in the same place the lines stay until the next one stands there. |

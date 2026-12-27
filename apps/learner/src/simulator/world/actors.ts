@@ -4,15 +4,17 @@ import {
   clamp,
   learner,
   poseOf,
+  showsBrakes,
   smooth,
+  type Colour,
   type Moment,
-  type Mover,
   type Pose,
   type RoadUserKind,
   type Turn,
 } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
+import type { Act, Cast } from './act';
 import type { Lean } from './camera';
 import type { Beam } from './lamps';
 import type { Models } from './models';
@@ -60,13 +62,30 @@ const springs: Readonly<Record<RoadUserKind, typeof soft>> = {
 };
 
 /** The learner's car is blue, and nobody else's is. */
+const own = '#5a97cf';
 const coats = {
-  you: '#5a97cf',
-  car: '#dfe2e4',
   taxi: '#f0b61a',
   bus: '#f1efe8',
   truck: '#c4502f',
 };
+/** The cars that the texts call by their colours. Where they do not, a car is white. */
+const cars: Readonly<Record<Colour, string>> = {
+  white: '#dfe2e4',
+  red: '#b3281e',
+  green: '#4f7a5b',
+  dark: '#33383f',
+  silver: '#a9b0b6',
+  sand: '#c9b48a',
+  brown: '#5e4334',
+};
+
+/** The colour of a vehicle. */
+export const paintOf = ({
+  id,
+  kind,
+  colour = 'white',
+}: Pick<Cast, 'id' | 'kind' | 'colour'>): string =>
+  id === learner ? own : kind === 'car' || kind === 'bike' ? cars[colour] : coats[kind];
 
 const tone = (colour: string) => new THREE.Color(colour).toArray() as [number, number, number];
 const amber = tone('#ff9a1f');
@@ -85,7 +104,7 @@ class Glow {
   private readonly most: number;
   private count = 0;
 
-  constructor(most = 48) {
+  constructor(most = 176) {
     this.most = most;
     const shape = new THREE.BufferGeometry();
     const room = (name: string, size: number): THREE.BufferAttribute => {
@@ -152,7 +171,7 @@ interface Figure {
 
 /** Someone who takes part, and where they are. */
 export interface Actor {
-  readonly mover: Mover;
+  readonly mover: Cast;
   readonly figure: Figure;
   pose: Pose;
   moment: Moment;
@@ -218,11 +237,11 @@ export class Actors {
   }
 
   /** Says who takes part from now on. A figure that was made before comes back. */
-  cast(movers: readonly Mover[]): void {
+  cast(movers: readonly Cast[]): void {
     for (const { figure } of this.list) figure.object.removeFromParent();
     const met = new Map<string, number>();
     this.list = movers.map((mover) => {
-      const kind = mover.id === learner ? learner : mover.kind;
+      const kind = mover.id === learner ? learner : [mover.kind, mover.colour].join(' ');
       const count = (met.get(kind) ?? 0) + 1;
       met.set(kind, count);
       const key = `${kind} ${String(count)}`;
@@ -238,23 +257,24 @@ export class Actors {
     return this.list.find(({ mover }) => mover.id === id);
   }
 
-  private make({ id, kind }: Mover): Figure {
+  private make(one: Cast): Figure {
     const { models } = this;
+    const { id, kind } = one;
     if (kind === 'bike') {
       const made = cyclist(models.bike, models.rider);
       return { object: made.object, vehicle: null, cyclist: made };
     }
-    const own = id === learner;
+    const isOwn = id === learner;
     const shape = kind === 'bus' || kind === 'truck' ? kind : 'car';
     const vehicle = new Vehicle({
       near: models[shape],
       far: models[`${shape}Far`],
       driver: { near: models.driver, far: models.driverFar },
       seat: seats[kind],
-      colour: own ? coats.you : coats[kind],
+      colour: paintOf(one),
       ...(kind === 'bus' && { second: '#2f7f79' }),
       ...(kind === 'taxi' && { roof: taxiSign() }),
-      ...(own && { mirrors: this.mirrors }),
+      ...(isOwn && { mirrors: this.mirrors }),
     });
     return { object: vehicle.object, vehicle, cyclist: null };
   }
@@ -273,14 +293,17 @@ export class Actors {
    * lamps, from 0 to 1. Gives the head lamps, those of the learner first.
    */
   show(
-    moments: readonly Moment[],
+    act: Act,
     { seconds, clock, dark }: { seconds: number; clock: number; dark: number },
   ): Beam[] {
     const beams: Beam[] = [];
     const lit = blinks(clock);
     this.list.forEach((actor, index) => {
-      const moment = moments[index]!;
-      const { mover, figure, lean } = actor;
+      const moment = act.now[index]!;
+      const { figure, lean } = actor;
+      const own = actor.mover.id === learner;
+      // Only the learner's car can take another way in the middle of its drive.
+      const mover = own && act.way !== undefined ? { ...actor.mover, way: act.way } : actor.mover;
       const { object } = figure;
       // Who is back at the line at once stands still there.
       if (moment.at < actor.moment.at) lean.rest();
@@ -288,10 +311,12 @@ export class Actors {
       actor.moment = moment;
       object.visible = !moment.gone;
       if (moment.gone) return;
-      const pose = (actor.pose = poseOf(mover, moment.at));
+      const steer = own ? act.steer?.() : undefined;
+      const stands = poseOf(mover, moment.at, moment);
+      const pose = (actor.pose = steer === undefined ? stands : { ...stands, steer });
       object.position.set(pose.x, pose.y, 0);
       object.rotation.set(0, 0, pose.angle);
-      const { speed, pull, signal, at } = moment;
+      const { speed, signal, at } = moment;
       if (figure.cyclist) {
         figure.cyclist.ride({
           metres: at,
@@ -309,9 +334,10 @@ export class Actors {
         mover.kind as Driven,
         { ...pose, lean },
         {
-          signal: lit ? signal : 'straight',
-          brakes: pull < -0.55 || speed < 0.06,
+          signal: (own ? (act.lit?.() ?? lit) : lit) ? signal : 'straight',
+          brakes: showsBrakes(moment),
           dark,
+          flashes: act.flashes?.(mover.id) === true,
         },
       );
       if (dark > 0) {
@@ -323,7 +349,7 @@ export class Actors {
           1,
           pose.angle,
         ];
-        if (mover.id === learner) beams.unshift(beam);
+        if (own) beams.unshift(beam);
         else beams.push(beam);
       }
     });
@@ -335,7 +361,12 @@ export class Actors {
   private light(
     kind: Driven,
     { x, y, angle, lean }: Pose & { readonly lean: Lean },
-    { signal, brakes, dark }: { signal: Turn; brakes: boolean; dark: number },
+    {
+      signal,
+      brakes,
+      dark,
+      flashes,
+    }: { signal: Turn; brakes: boolean; dark: number; flashes: boolean },
   ): void {
     const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
     const { front, back, side } = lamps[kind];
@@ -363,7 +394,8 @@ export class Actors {
     }
     for (const way of [1, -1]) {
       if (brakes || dark > 0) put(back, way, 0.62, red, brakes ? 0.95 : 0.34 * dark);
-      if (dark > 0) put(front, way, 0.9, white, 0.8 * dark);
+      if (flashes) put(front, way, 1.4, white, 1);
+      else if (dark > 0) put(front, way, 0.9, white, 0.8 * dark);
     }
   }
 }

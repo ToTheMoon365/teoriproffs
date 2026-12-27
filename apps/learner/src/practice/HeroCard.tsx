@@ -60,46 +60,22 @@ export function HeroCard({
   testID,
 }: HeroCardProps) {
   const fit = useFit();
-  const id = `hero${useId().replace(/[^a-zA-Z0-9]/gu, '')}`;
-  const [size, setSize] = useState({ width: 0, height: 0 });
   return (
     <View
       accessible
       accessibilityLabel={spoken.replaceAll('\n', ' ')}
       style={[
         styles.card,
+        heroShape(look, fit),
         {
-          marginTop: 16 * fit,
-          borderRadius: 24 * fit,
           paddingTop: 16 * fit,
           paddingHorizontal: 16 * fit,
           paddingBottom: 18 * fit,
-          backgroundColor: look.tint,
-          boxShadow: `inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(30, 42, 59, 0.05), 0 8px 22px ${shadowOf(look.ink)}`,
         },
       ]}
-      onLayout={(event) => {
-        const { width, height } = event.nativeEvent.layout;
-        setSize({ width, height });
-      }}
       testID={testID}
     >
-      {size.width > 0 ? (
-        <Svg
-          width={size.width}
-          height={size.height}
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        >
-          <Defs>
-            <LinearGradient id={`${id}g`} x1="0.3" y1="0" x2="0.7" y2="1">
-              <Stop offset="0" stopColor={mixColours(look.tint, '#ffffff', 0.4)} />
-              <Stop offset="1" stopColor={mixColours(look.tint, look.pill, 0.45)} />
-            </LinearGradient>
-          </Defs>
-          <Rect width={size.width} height={size.height} fill={`url(#${id}g)`} />
-        </Svg>
-      ) : null}
+      <HeroGround look={look} />
       <View style={[styles.top, { gap: 12 * fit }]}>
         <View style={[styles.say, { paddingTop: 2 * fit }]}>
           <AppText style={[styles.label, { color: look.ink }]}>{label}</AppText>
@@ -147,6 +123,44 @@ export function HeroCard({
         <AppText style={[styles.line, { marginTop: 6 * fit }]}>{line}</AppText>
       )}
       {foot}
+    </View>
+  );
+}
+
+/** The place, the corners and the shadow of the card on top of a part's page. */
+export function heroShape(look: PartColours, fit: number) {
+  return {
+    marginTop: 16 * fit,
+    borderRadius: 24 * fit,
+    backgroundColor: look.tint,
+    boxShadow: `inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(30, 42, 59, 0.05), 0 8px 22px ${shadowOf(look.ink)}`,
+  };
+}
+
+/** The soft light from the top left over the ground of such a card. It fills the view that it lies in. */
+export function HeroGround({ look }: { look: PartColours }) {
+  const id = `hero${useId().replace(/[^a-zA-Z0-9]/gu, '')}`;
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  return (
+    <View
+      pointerEvents="none"
+      style={StyleSheet.absoluteFill}
+      onLayout={(event) => {
+        const { width, height } = event.nativeEvent.layout;
+        setSize({ width, height });
+      }}
+    >
+      {size.width > 0 ? (
+        <Svg width={size.width} height={size.height}>
+          <Defs>
+            <LinearGradient id={`${id}g`} x1="0.3" y1="0" x2="0.7" y2="1">
+              <Stop offset="0" stopColor={mixColours(look.tint, '#ffffff', 0.4)} />
+              <Stop offset="1" stopColor={mixColours(look.tint, look.pill, 0.45)} />
+            </LinearGradient>
+          </Defs>
+          <Rect width={size.width} height={size.height} fill={`url(#${id}g)`} />
+        </Svg>
+      ) : null}
     </View>
   );
 }

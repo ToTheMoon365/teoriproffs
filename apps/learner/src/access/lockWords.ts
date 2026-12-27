@@ -27,7 +27,7 @@ export function useLockWords(): (
   function numbersOf(what: Locked, versions: Versions | undefined) {
     if (versions === undefined) return {};
     if (what === 'exam') return { questions: versions.exam.whole, minutes: versions.examMinutes };
-    if (what === 'practice' || what === 'moment' || what === 'signs') {
+    if (what === 'practice' || what === 'moment' || what === 'signs' || what === 'situations') {
       return { number: versions[what].whole };
     }
     return {};
@@ -47,6 +47,8 @@ export function useLockWords(): (
         return both(versions.moment, (count) => t('lock.moments', { count }));
       case 'signs':
         return both(versions.signs, (count) => t('signs.count', { count }));
+      case 'situations':
+        return both(versions.situations, (count) => t('simulator.count', { count }));
       case 'score':
         return both(versions.score, (count) => t('practice.questionCount', { count }));
       case 'coach':

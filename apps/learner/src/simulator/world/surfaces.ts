@@ -189,7 +189,11 @@ ${linear}`,
     .replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
-vTint = vec4(linear(tint.rgb), tint.a); vSpot = spot; vAt = position; vWay = normalize(mat3(modelMatrix) * normal);`,
+vTint = vec4(linear(tint.rgb), tint.a); vSpot = spot; vAt = position; vWay = normal;
+#ifdef USE_INSTANCING
+vWay = mat3(instanceMatrix) * vWay;
+#endif
+vWay = normalize(mat3(modelMatrix) * vWay);`,
     );
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>\n${pattern}`)

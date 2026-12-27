@@ -49,6 +49,42 @@ export function bar([x0, y0]: Point, [x1, y1]: Point, width: number): Shape {
   };
 }
 
+/** A line of paint that follows a circle round the middle of a place, from one angle to a larger one. */
+export function arc(radius: number, width: number, from: number, to: number): Shape {
+  const middle = (from + to) / 2;
+  const half = (to - from) / 2;
+  // It reaches farthest at one of its ends, or where it passes a quarter of the circle.
+  const quarter = Math.PI / 2;
+  const angles = [from, to];
+  for (let at = Math.ceil(from / quarter) * quarter; at < to; at += quarter) angles.push(at);
+  const xs = angles.map((angle) => Math.cos(angle) * radius);
+  const ys = angles.map((angle) => Math.sin(angle) * radius);
+  return {
+    box: [
+      Math.min(...xs) - width,
+      Math.min(...ys) - width,
+      Math.max(...xs) + width,
+      Math.max(...ys) + width,
+    ],
+    distance: (x, y) => {
+      const out = Math.hypot(x, y);
+      const angle = Math.atan2(y, x) - middle;
+      const off = Math.abs(angle - 2 * Math.PI * Math.round(angle / (2 * Math.PI)));
+      const along = (off - half) * out;
+      const across = Math.abs(out - radius) - width / 2;
+      return (
+        Math.hypot(Math.max(along, 0), Math.max(across, 0)) + Math.min(Math.max(along, across), 0)
+      );
+    },
+  };
+}
+
+/** The smaller of two distances, with a soft corner where the two shapes meet, `room` metres wide. */
+export function softly(one: number, other: number, room: number): number {
+  const part = Math.max(room - Math.abs(one - other), 0) / room;
+  return Math.min(one, other) - (part * part * room) / 4;
+}
+
 /** A shape with straight sides and no corner that points inwards. */
 export function wedge(corners: readonly Point[]): Shape {
   const next = (index: number): Point => corners[(index + 1) % corners.length]!;

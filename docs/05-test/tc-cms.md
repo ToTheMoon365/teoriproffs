@@ -4,8 +4,8 @@ title: Test Cases - Content System (CMS)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.16
-date: 2026-12-26
+version: 1.19
+date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the content schema, the content checks and the content build. Unit tests run with Vitest on the test package and on fixtures that each contain one deliberate fault. The [test plan](test-plan.md) describes the test package and the environments.
 
-This file has 44 test cases: 29 unit, 8 integration, 1 system, 6 review.
+This file has 49 test cases: 33 unit, 9 integration, 1 system, 6 review.
 
 ## 1. Questions, explanations and sources
 
@@ -216,12 +216,12 @@ status: passed
 
 ### TC-CMS-040 Situation model
 
-Validate the sample situation of the test package, and copies of it with one fault each: without its knowledge point, without its scene in one sentence, with a road user that comes from a road that the place does not have, with two road users from the same road, without the learner's own car, with two of the same kind, with an order that leaves out a road user, and, in the state verified, with a sentence that lacks Somali. Expected: only the sample passes, and each message names the field and the requirement.
+Validate the sample situation of the test package, and copies of it with one fault each: without its knowledge point, without its exercise or its number there, without its scene in one sentence, with a road user that comes from a road that the place does not have, with two road users from the same road, without the learner's own car, with two of the same kind, with an order that leaves out a road user, and, in the state verified, with a sentence that lacks Somali. Expected: only the sample passes, and each message names the field and the requirement.
 
 ```test
 id: TC-CMS-040
 title: Situation model
-verifies: SWR-CMS-067, SWR-CMS-068
+verifies: SWR-CMS-067, SWR-CMS-068, SWR-CMS-077
 level: unit
 status: passed
 ```
@@ -271,6 +271,102 @@ id: TC-CMS-044
 title: Situations in a release
 verifies: SWR-CMS-073, SWR-CMS-074
 level: integration
+status: passed
+```
+
+### TC-CMS-045 Places and exercises
+
+Validate a package definition with two places of the simulator, and copies of it with the same place twice, with an exercise in two places, with a place that has exercises and no description, and with an exercise without a name. Then build a release with a situation in an exercise that the package does not have, and one with two situations of the same number. Expected: the places and their exercises keep their order, a place that is still to come passes without a description, and every fault is rejected with a message that names the place, the exercise or the situation.
+
+```test
+id: TC-CMS-045
+title: Places and exercises
+verifies: SWR-CMS-076, SWR-CMS-078
+level: unit
+status: passed
+```
+
+### TC-CMS-046 All-way stop
+
+Validate a crossing in which all four roads have the stop sign. Expected: it is rejected with the message that no provision says who begins.
+
+```test
+id: TC-CMS-046
+title: All-way stop
+verifies: SWR-CMS-079
+level: unit
+status: passed
+```
+
+### TC-CMS-047 Variants that hold
+
+Validate the sample situation, which has a taxi and a truck, with an engine in which a bus touches another vehicle in a right order, and with one in which a mistake with a bus brings nobody near anybody. Expected: both are rejected because of the variants with a bus, and each message names the vehicles of the variant and what goes wrong.
+
+```test
+id: TC-CMS-047
+title: Variants that hold
+verifies: SWR-CMS-080, SYS-187
+level: unit
+status: passed
+```
+
+### TC-CMS-048 Languages of the places
+
+Build a release of the test package in which the names of the places and of one exercise are only in Swedish. Expected: the release is rejected, and a message names each language that a place or an exercise with situations lacks. The places that are still to come are not in the way.
+
+```test
+id: TC-CMS-048
+title: Languages of the places
+verifies: SWR-CMS-081
+level: integration
+status: passed
+```
+
+### TC-CMS-049 Situation in a roundabout
+
+Validate a crossing without the kind of its place, a roundabout with a road user in it, a roundabout with signs, and a crossing with a road user in a roundabout. Expected: the first two are valid, the place of the first is a crossing, and the last two are rejected.
+
+```test
+id: TC-CMS-049
+title: Situation in a roundabout
+verifies: SWR-CMS-082, SWR-CMS-083
+level: unit
+status: passed
+```
+
+### TC-CMS-050 Drive
+
+Validate a drive that is complete, one without its road out, one with a kind of traffic that does not exist, one with road users of its own, and one without 3 kap. 16 § among its sources. Expected: the first is valid, the others are rejected, and the message of the last names the provision.
+
+```test
+id: TC-CMS-050
+title: Drive
+verifies: SWR-CMS-084, SWR-CMS-086
+level: unit
+status: passed
+```
+
+### TC-CMS-051 Somebody who comes first
+
+Validate a roundabout where the learner and a taxi on the next road to the right both wait to drive in. Expected: it is rejected with the message that no provision says who begins.
+
+```test
+id: TC-CMS-051
+title: Somebody who comes first
+verifies: SWR-CMS-085, SYS-188
+level: unit
+status: passed
+```
+
+### TC-CMS-052 Drive on a motorway
+
+Validate a drive on a motorway that is complete, one without what happens there, one with something that does not exist, one with road users or a road out of its own, one in a roundabout, and one for each of its provisions without that one among its sources. Expected: the first is valid, the others are rejected, and each message names the field or the provision.
+
+```test
+id: TC-CMS-052
+title: Drive on a motorway
+verifies: SWR-CMS-082, SWR-CMS-086, SWR-CMS-087
+level: unit
 status: passed
 ```
 
@@ -581,3 +677,6 @@ status: approved
 | 1.14 | 2026-12-23 | WP-154, D-189: TC-CMS-038 checks the signs that a learner easily takes a sign for, and TC-CMS-039 the description, the moment and the typical sign of a road sign category. Both pass in the Vitest tests of packages/content-schema, packages/test-package and tools/content. |
 | 1.15 | 2026-12-26 | WP-102: TC-CMS-040 to TC-CMS-044 check a traffic situation, its order by the rules, its provisions, its playback and its place in a release. |
 | 1.16 | 2026-12-26 | WP-102: TC-CMS-040 to TC-CMS-044 pass in the Vitest tests of packages/content-schema, packages/test-package and tools/content. TC-CMS-043 also has a playback in which two touch, and a mistake that shows nothing. |
+| 1.17 | 2026-12-26 | WP-127, D-218: TC-CMS-045 to TC-CMS-048 check the places of the simulator with their exercises, an all-way stop, the variants of a situation and the languages of the places. TC-CMS-040 also leaves out the exercise and the number of a situation. They pass in the Vitest tests of packages/content-schema, packages/test-package and tools/content. |
+| 1.18 | 2026-12-26 | WP-103, D-212: TC-CMS-049 to TC-CMS-051 are new, for the place of a situation, the road users in a roundabout and the drives (SWR-CMS-082 to SWR-CMS-086). They pass. |
+| 1.19 | 2026-12-27 | WP-189, D-220: TC-CMS-052 is new, for a drive on a motorway (SWR-CMS-087). It passes in the Vitest tests of packages/content-schema. |

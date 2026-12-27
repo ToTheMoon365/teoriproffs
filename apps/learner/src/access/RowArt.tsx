@@ -7,7 +7,7 @@ import { PartDrawing } from '../home/PartDrawing';
 import { CoachDrawing } from '../practice/PracticeDrawings';
 
 /** The parts that the free version and Hela vägen hold something of, and the coach. */
-export type RowPart = 'practice' | 'exam' | 'book' | 'signs' | 'coach';
+export type RowPart = 'practice' | 'exam' | 'book' | 'signs' | 'sim' | 'coach';
 
 /** The drawing at 40 dp. The coach's keeps its mark outside its corner. */
 export function RowArt({ part }: { part: RowPart }) {

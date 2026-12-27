@@ -1,5 +1,5 @@
 // The signs on their poles, and the words on a taxi and on a bus.
-import { type Crossing, type PrioritySign, roads } from '@teoriproffs/simulator';
+import type { Post } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { signPictures } from '../signPictures';
@@ -24,19 +24,24 @@ const pole: Look = { colour: '#8d9398', metal: 0.65, rough: 0.42, bare: true };
 /** The back of a sign is grey. */
 const back: Look = { colour: '#8b9095', metal: 0.35, rough: 0.6, bare: true };
 const front: Surface = { kind: 'sign', colour: '#ffffff' };
-/** How wide each sign is, in metres. */
-const widths: Readonly<Record<PrioritySign, number>> = { B1: 0.9, B2: 0.9, B4: 0.75 };
-/** How high the lower edge of a sign is, in metres. */
-const low = 2.1;
+/** The arrow of its picture points to the left, and everyone drives to the right of an island. */
+const mirrored: ReadonlySet<string> = new Set(['X1']);
+/** How far it is between two signs on a pole, and how wide a board is that stands on two, in metres. */
+const between = 0.05;
+const boards = 2;
 /** How large a sign is at most in the picture of them all, and the room that it has there with its edges, in points. */
 const [size, room, edge] = [512, 576, 32];
 
-/** A sign: its shape with its places in the picture, which stands on the middle of its lower edge, and how high it is. */
+/** A sign that is a metre wide: its shape with its places in the picture, which stands on the middle of its lower edge, and how high it is. */
 interface Plate {
   readonly shape: THREE.BufferGeometry;
   readonly high: number;
 }
-type Plates = Readonly<Record<PrioritySign, Plate>>;
+/** The signs of a place in one picture, so that they are drawn at once. */
+interface Plates {
+  readonly picture: THREE.Texture;
+  readonly signs: ReadonlyMap<string, Plate>;
+}
 
 /** The outline of a sign from the steps of its picture, of which each is counted from the point before. Up is above zero. */
 function outlineOf(steps: string): THREE.Shape {
@@ -58,13 +63,14 @@ function outlineOf(steps: string): THREE.Shape {
   return outline;
 }
 
-/** All the signs in one picture, so that the signs of a crossing are drawn at once. */
-async function platesOf(): Promise<Plates> {
-  const signs = Object.keys(widths) as PrioritySign[];
-  const [context, texture] = drawing(room * signs.length, room);
-  const plates = await Promise.all(
-    signs.map(async (sign, index) => {
-      const text = signPictures[sign];
+/** The pictures of the signs of a place, by the names that its posts know them by. */
+type Pictures = Readonly<Record<string, string>>;
+
+async function platesOf(texts: Pictures): Promise<Plates> {
+  const all = Object.entries(texts);
+  const [context, picture] = drawing(room * all.length, room);
+  const signs = await Promise.all(
+    all.map(async ([sign, text], index) => {
       // Its size, and the steps and the colour of its outline, which its picture begins with.
       const [, wide, high, steps, colour] =
         /viewBox="0 0 ([\d.]+) ([\d.]+)"><path d="([^"]+)" fill="([^"]+)"/.exec(text)!;
@@ -83,56 +89,80 @@ async function platesOf(): Promise<Plates> {
 
       const shape = new THREE.ShapeGeometry(outlineOf(steps!), 6);
       const [at, spots] = [shape.getAttribute('position'), shape.getAttribute('uv')];
-      const metres = widths[sign] / w;
       for (let point = 0; point < at.count; point += 1) {
         const [x, y] = [at.getX(point), at.getY(point)];
-        const [right, down] = [left + x * scale, edge - y * scale];
-        spots.setXY(point, right / (room * signs.length), 1 - down / room);
-        at.setXY(point, (x - w / 2) * metres, (y + h) * metres);
+        const right = left + (mirrored.has(sign) ? w - x : x) * scale;
+        spots.setXY(point, right / (room * all.length), 1 - (edge - y * scale) / room);
+        at.setXY(point, x / w - 0.5, (y + h) / w);
       }
-      return [sign, { shape, high: h * metres }] as const;
+      return [sign, { shape, high: h / w }] as const;
     }),
   );
-  pictures.signs.value = texture;
-  return Object.fromEntries(plates) as unknown as Plates;
+  return { picture, signs: new Map(signs) };
 }
-let plates: Promise<Plates> | null = null;
+const plates = new Map<Pictures, Promise<Plates>>();
 
 const [ahead, left, up] = [
   new THREE.Vector3(1, 0, 0),
   new THREE.Vector3(0, 1, 0),
   new THREE.Vector3(0, 0, 1),
 ];
-/** Puts a sign up before its pole, towards who comes, and its back behind it. */
-const forth = new THREE.Matrix4()
-  .makeBasis(left.clone().negate(), up, ahead.clone().negate())
-  .setPosition(-0.051, 0, low);
-const behind = new THREE.Matrix4().makeBasis(left, up, ahead).setPosition(-0.039, 0, low);
+/** How a sign is turned before its pole, towards who comes, and its back behind it, and how far out each of them is, in metres. */
+const forth = {
+  way: new THREE.Matrix4().makeBasis(left.clone().negate(), up, ahead.clone().negate()),
+  out: -0.051,
+};
+const behind = { way: new THREE.Matrix4().makeBasis(left, up, ahead), out: -0.039 };
 
-/** The signs of a crossing on their poles, each towards who comes on its road. */
-export async function signPosts({ signs, post }: Crossing): Promise<THREE.Group> {
-  plates ??= platesOf();
-  const made = await plates;
-  const all = new THREE.Group();
+/** The signs of a place on their poles, and the picture that the scene reads for them (surfaces.ts). */
+export interface Signs {
+  readonly object: THREE.Group;
+  readonly picture: THREE.Texture | null;
+}
+
+/** Puts up the signs of a place, each towards who comes. A place in a town has the pictures of the town. */
+export async function signPosts(
+  posts: readonly Post<string>[],
+  texts: Pictures = signPictures,
+): Promise<Signs> {
+  const object = new THREE.Group();
+  if (posts.length === 0) return { object, picture: null };
+  const drawn = plates.get(texts) ?? platesOf(texts);
+  plates.set(texts, drawn);
+  const { picture, signs: made } = await drawn;
   const [metal, faces]: [Pile, Piece[]] = [new Pile(), []];
   const place = new THREE.Matrix4();
-  for (const road of roads) {
-    const sign = signs[road];
-    if (sign === undefined) continue;
-    const { at, angle } = post(road);
+  for (const { signs, low, at, angle } of posts) {
     place.makeRotationZ(angle).setPosition(...at, 0.1);
-    const { shape, high } = made[sign];
-    const top = low + high + 0.03;
-    const stick = new THREE.CylinderGeometry(0.03, 0.03, top, 10)
-      .rotateX(Math.PI / 2)
-      .translate(0, 0, top / 2);
-    metal.add(stick, pole, place).add(shape, back, place.clone().multiply(behind));
-    faces.push(pieceOf(front, shape.clone().applyMatrix4(place.clone().multiply(forth))));
+    let top = low - between;
+    for (const { code, wide } of [...signs].reverse()) {
+      const { shape, high } = made.get(code)!;
+      const from = top + between;
+      top = from + wide * high;
+      const [face, reverse] = [forth, behind].map(({ way, out }) =>
+        place
+          .clone()
+          .multiply(way.clone().setPosition(out, 0, from))
+          .scale(new THREE.Vector3(wide, wide, wide)),
+      );
+      faces.push(pieceOf(front, shape.clone().applyMatrix4(face!)));
+      metal.add(shape, back, reverse);
+    }
+    // A board needs two poles, which it hides the ends of.
+    const widest = Math.max(...signs.map(({ wide }) => wide));
+    const [feet, thick, tall] =
+      widest > boards ? [[-0.3, 0.3], 0.055, top - 0.1] : [[0], 0.03, top + 0.03];
+    for (const foot of feet) {
+      const stick = new THREE.CylinderGeometry(thick, thick, tall, 10)
+        .rotateX(Math.PI / 2)
+        .translate(thick - 0.03, foot * widest, tall / 2);
+      metal.add(stick, pole, place);
+    }
   }
-  if (metal.empty) return all;
-  const posts = metal.mesh();
+  const poles = metal.mesh();
   // A sign is thin, so the sun finds it from whatever side it comes.
-  return all.add(posts, casterOf([posts.geometry], Infinity, true), patterned(faces));
+  object.add(poles, casterOf([poles.geometry], Infinity, true), patterned(faces));
+  return { object, picture };
 }
 
 /** The words on a bus and on a taxi, in one picture: the lamps of the bus above, and the sign of the taxi under them. */

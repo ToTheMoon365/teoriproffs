@@ -1,0 +1,32 @@
+kind: situation
+id: se-b-situation-one-lane-8
+package: se-b
+version: 1
+state: draft
+exercise: one-lane
+number: 8
+knowledgePoint: roundabout-entry
+task: drive
+summary:
+  sv: 'Någon i rondellen blinkar och kör ut.'
+place:
+  kind: roundabout
+  turned: 2
+to: north
+traffic: leaving
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 13 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 22 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+origin:
+  work: original
+  ai: true

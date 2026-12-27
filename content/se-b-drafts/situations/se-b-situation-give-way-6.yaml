@@ -1,0 +1,29 @@
+kind: situation
+id: se-b-situation-give-way-6
+package: se-b
+version: 1
+state: draft
+exercise: give-way
+number: 6
+knowledgePoint: showing-give-way
+task: order
+summary:
+  sv: 'Du och en mötande har samma skylt.'
+place:
+  signs: { south: B1, east: B4, north: B1, west: B4 }
+  turned: 1
+roadUsers:
+  - { id: you, kind: car, from: south, to: west }
+  - { id: bus, kind: bus, from: north, to: south }
+  - { id: taxi, kind: taxi, from: east, to: west }
+order: [taxi, bus, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 21 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 24 §
+origin:
+  work: original
+  ai: true

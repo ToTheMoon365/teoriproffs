@@ -355,6 +355,36 @@ export const steps: readonly string[] = [
     PRIMARY KEY (package, id)
   ) STRICT;
   `,
+  // 15: the answers in the traffic situations (WP-127, D-218, SWR-APP-398):
+  // events that never change, apart from the answer events of the questions.
+  // Which situations are solved follows from them (SWR-APP-392). They stay on
+  // the device in the pilot.
+  `
+  CREATE TABLE situation_answers (
+    id TEXT NOT NULL PRIMARY KEY,
+    package TEXT NOT NULL,
+    situation TEXT NOT NULL,
+    situation_version INTEGER NOT NULL,
+    release INTEGER NOT NULL,
+    given TEXT NOT NULL,
+    correct INTEGER NOT NULL CHECK (correct IN (0, 1)),
+    round_id TEXT NOT NULL,
+    answered_at INTEGER NOT NULL,
+    without_account INTEGER NOT NULL DEFAULT 0 CHECK (without_account IN (0, 1))
+  ) STRICT;
+
+  CREATE INDEX situation_answers_by_time ON situation_answers (package, answered_at);
+
+  CREATE TRIGGER situation_answers_cannot_change BEFORE UPDATE ON situation_answers
+  BEGIN
+    SELECT RAISE(ABORT, 'An answer in a traffic situation cannot change.');
+  END;
+
+  CREATE TRIGGER situation_answers_cannot_be_deleted BEFORE DELETE ON situation_answers
+  BEGIN
+    SELECT RAISE(ABORT, 'An answer in a traffic situation cannot be deleted.');
+  END;
+  `,
 ];
 
 /** The schema version that this code expects. */

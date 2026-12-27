@@ -4,8 +4,8 @@ title: Software Requirements - Content System (CMS)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.19
-date: 2026-12-26
+version: 1.22
+date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -16,7 +16,7 @@ The content system holds the content schema, the content pipeline with its check
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 75 software requirements: 62 for the pilot, 11 for the launch and 2 for later.
+This file has 82 software requirements: 69 for the pilot, 11 for the launch and 2 for later.
 
 ## 1. Questions, explanations and sources
 
@@ -480,7 +480,7 @@ rationale: A lesson names each source in one short line under its paragraph (SWR
 
 ### SWR-CMS-067 Situation model
 
-The content schema shall store each traffic situation with its package, its knowledge point, its kind, its scene in one sentence in every content language, its place, its light, its weather, and its road users with the road that each one comes from and the road that it leaves by.
+The content schema shall store each traffic situation with its package, its knowledge point, its kind, its scene in one sentence in every content language, the signs of its roads, and its road users with the road that each one comes from and the road that it leaves by.
 
 ```req
 id: SWR-CMS-067
@@ -489,10 +489,10 @@ type: functional
 status: verified
 priority: must
 phase: pilot
-parents: SYS-180, SYS-244
-sources: D-144, D-209, ADR-013
+parents: SYS-180
+sources: D-144, D-209, D-218, ADR-013
 verification: test
-rationale: One description is what the content build checks, the phone draws and a screen reader reads, so all three say the same (ADR-013).
+rationale: One description is what the content build checks, the phone draws and a screen reader reads, so all three say the same (ADR-013). The light and the weather are the learner's own choice (SYS-276), so a description names them only for the pictures and the measurements of `pnpm world`.
 ```
 
 ### SWR-CMS-068 Right order of a situation
@@ -629,6 +629,210 @@ parents: SYS-181
 sources: D-144
 verification: test
 rationale: Every order would be right, so there would be nothing to learn from the answer.
+```
+
+### SWR-CMS-076 Places and exercises
+
+The content schema shall store in the package the places of the simulator in the order in which the app shows them, each with its name, a description and its exercises in the order in which one learns them.
+
+```req
+id: SWR-CMS-076
+title: Places and exercises
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-277
+sources: D-218
+verification: test
+rationale: A new place or exercise is content and needs no code. A place without exercises is one that is still to come, and needs no description.
+```
+
+### SWR-CMS-077 Exercise of a situation
+
+The content schema shall store with each traffic situation the exercise that it belongs to and its number in that exercise.
+
+```req
+id: SWR-CMS-077
+title: Exercise of a situation
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-277
+sources: D-218
+verification: test
+rationale: The number is the order in which a teacher would take the situations, from the easiest, and it stays when new ones come (simulator-situations.md).
+```
+
+### SWR-CMS-078 Known exercise
+
+The content build shall reject a release with a traffic situation whose exercise the package does not have, or whose number another situation of the exercise has.
+
+```req
+id: SWR-CMS-078
+title: Known exercise
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-277
+sources: D-218
+verification: test
+rationale: A situation without a place would never show, and two with one number would have no order.
+```
+
+### SWR-CMS-079 Road that goes first
+
+The content checks shall reject a crossing whose signs make every road wait.
+
+```req
+id: SWR-CMS-079
+title: Road that goes first
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-188
+sources: D-218
+verification: test
+rationale: No provision says who begins at an all-way stop, so the app must not say that one order is right.
+```
+
+### SWR-CMS-080 Variants that hold
+
+The content checks shall reject a right-of-way situation when two road users touch in a right order of one of its variants (SWR-APP-397), or when a wrong order of a variant does not show why it is wrong.
+
+```req
+id: SWR-CMS-080
+title: Variants that hold
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-187, SYS-188
+sources: D-144, D-218
+verification: test
+rationale: A bus is longer than a taxi, so a variant can go wrong where the situation itself does not. The learner meets the variants as often as the situation.
+```
+
+### SWR-CMS-081 Languages of the places
+
+The content build shall reject a release in which the name or the description of a place with traffic situations, or the name of an exercise that has any, lacks a text in a content language of the package.
+
+```req
+id: SWR-CMS-081
+title: Languages of the places
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-054, SYS-277
+sources: D-007, D-219
+verification: test
+rationale: The learner reads them in the language of the content. The preview of the drafts in a development build does without, because new texts are only in Swedish for now (D-219).
+```
+
+### SWR-CMS-082 Place of a situation
+
+The content schema shall store with each traffic situation whether its place is a crossing, with the signs of its roads, a roundabout or a motorway.
+
+```req
+id: SWR-CMS-082
+title: Place of a situation
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-180, SYS-277
+sources: D-218
+verification: test
+rationale: Another place has other rules and is drawn in another way.
+```
+
+### SWR-CMS-083 Road user in a roundabout
+
+The content schema shall store with each road user of a right-of-way situation in a roundabout whether it is in the roundabout already or waits to drive into it.
+
+```req
+id: SWR-CMS-083
+title: Road user in a roundabout
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-181
+sources: D-218
+verification: test
+rationale: Who is in the roundabout has the right of way (trafikförordningen 3 kap. 22 §), so the order follows from it.
+```
+
+### SWR-CMS-084 Drive
+
+The content schema shall store with each drive the road out that the teacher asks for and the kind of traffic that the learner meets.
+
+```req
+id: SWR-CMS-084
+title: Drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-257, SYS-263
+sources: D-212, D-218
+verification: test
+rationale: A teacher can read and write both. The road users themselves differ from drive to drive (SWR-APP-418), so the content does not name them.
+```
+
+### SWR-CMS-085 Somebody who comes first
+
+The content checks shall reject a right-of-way situation in which two road users wait to drive into a roundabout where their ways meet.
+
+```req
+id: SWR-CMS-085
+title: Somebody who comes first
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-188
+sources: D-218
+verification: test
+rationale: Whoever comes into the roundabout first has the right of way, and no provision says who that is, so the app must not say that one order is right.
+```
+
+### SWR-CMS-086 Provisions of a drive
+
+The content build shall reject a drive that does not cite each provision that a remark of the teacher names.
+
+```req
+id: SWR-CMS-086
+title: Provisions of a drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-186
+sources: D-212
+verification: test
+rationale: The learner opens the wording from the remark, so the release has to carry it (SWR-CMS-004).
+```
+
+### SWR-CMS-087 Drive on a motorway
+
+The content schema shall store with each drive on a motorway what happens there, which says where on the motorway it goes, what the teacher asks for and who comes.
+
+```req
+id: SWR-CMS-087
+title: Drive on a motorway
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-279
+sources: D-212, D-220
+verification: test
+rationale: A teacher can read and write it in one word. The road users themselves differ from drive to drive (SWR-APP-418), so the content does not name them.
 ```
 
 ## 4. Languages and translations
@@ -1322,3 +1526,6 @@ rationale: A compromised content tool could publish wrong rules to every learner
 | 1.17 | 2026-12-24 | D-198: the name is Teoriproffs in place of the working name. No requirement changes its meaning (WP-159). |
 | 1.18 | 2026-12-26 | WP-102, D-209, D-213: SWR-CMS-067 to SWR-CMS-075 store a traffic situation as one description, and check its order, its provisions and its playback before a release. |
 | 1.19 | 2026-12-26 | WP-102: SWR-CMS-067 to SWR-CMS-075 are verified, because TC-CMS-040 to TC-CMS-044 pass. |
+| 1.20 | 2026-12-26 | WP-127, D-218: SWR-CMS-076 to SWR-CMS-081 store the places of the simulator with their exercises and the exercise of each situation, and check them, an all-way stop, the variants and the languages before a release. SWR-CMS-067 no longer has the light and the weather, which the learner chooses. They are verified, because TC-CMS-040 and TC-CMS-045 to TC-CMS-048 pass. Releases move to format 8. |
+| 1.21 | 2026-12-26 | WP-103, D-212, D-218: SWR-CMS-082 to SWR-CMS-086 store and check the place of a situation, a road user who is in a roundabout, a drive with its road out and its traffic, that somebody comes first in every question, and the provisions of a drive. A release with them has the format 9. They are verified, because TC-CMS-049 to TC-CMS-051 pass. |
+| 1.22 | 2026-12-27 | WP-189, D-220: SWR-CMS-087 is new and stores what happens in a drive on a motorway, and SWR-CMS-082 has the motorway among the places. SWR-CMS-086 holds for these drives too. A release with them has the format 10. They are verified, because TC-CMS-049, TC-CMS-050 and TC-CMS-052 pass. |
