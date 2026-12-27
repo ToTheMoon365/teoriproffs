@@ -1,7 +1,15 @@
 // The lines of the roads stand where the scene comes (SWR-APP-375): the app
 // works out the view from above in the same way as the camera of the world.
 import { describe, expect, it } from '@jest/globals';
-import { learnersRoad, motorway, roundaboutOf, roads, startIn } from '@teoriproffs/simulator';
+import {
+  learnersRoad,
+  motorway,
+  roadAt,
+  roads,
+  roundaboutOf,
+  sideRoads,
+  startIn,
+} from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import {
@@ -105,6 +113,28 @@ describe('TC-APP-345 the lines of the roads (SWR-APP-375)', () => {
         );
         expect(points.filter((downs) => Math.max(...downs) > high).length).toBeGreaterThan(0);
         expect(points.filter((downs) => Math.min(...downs) < high * 0.1).length).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it('go round the corners of a side road and out along it on a country road', () => {
+    const place = { kind: 'countryRoad' } as const;
+    const { farm, station } = sideRoads;
+    for (const [wide, high] of screens) {
+      const linesAt = (s: number) =>
+        linesOfRoads(wide, high, 0, place, partOnRoad(roadAt(place), s, 0)).map(({ path }) =>
+          pointsOf(path),
+        );
+      // Between two side roads there are two edges, and each of them goes through the picture.
+      expect(linesAt(1100)).toHaveLength(2);
+      // At a side road one of them goes out along it, and comes back on its other side.
+      for (const { at, side } of [farm, station]) {
+        const lines = linesAt(at - 10);
+        expect(lines).toHaveLength(3);
+        const outside = lines.filter((line) =>
+          [line[0], line.at(-1)].some(([x] = [0]) => (side === 'right' ? x > wide : x < 0)),
+        );
+        expect(outside).toHaveLength(2);
       }
     }
   });

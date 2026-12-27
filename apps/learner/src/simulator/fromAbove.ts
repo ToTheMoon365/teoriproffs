@@ -4,6 +4,8 @@
 import {
   beginsAt,
   clamp,
+  cornerOf,
+  cornerRadius,
   crossingOf,
   edgesOf,
   introductionTo,
@@ -23,6 +25,7 @@ import {
   type LongRoad,
   type Point,
   type RoadIntroduction,
+  type SideRoad,
   type Track,
 } from '@teoriproffs/simulator';
 
@@ -259,22 +262,50 @@ const outside = 8;
 /** How high over the land the edge of the asphalt lies, in metres. */
 const kerb = 0.12;
 
-/** The edges of the asphalt of a long road, round a place along it. */
+/**
+ * The edge of a side road before it or after it, from the road round the corner
+ * and out: how far along the road each point is, and how far out from it.
+ */
+const edgeOut = (one: SideRoad, way: 1 | -1): Point[] => [
+  ...cornerOf(one).map(([beside, out]): Point => [one.at + way * beside, out]),
+  [one.at + way * one.half, one.long],
+];
+
+/** The edges of the asphalt of a long road, round a place along it. At a side road an edge goes round the corner and out. */
 function edgesAlong(road: LongRoad, middle: number): Point[][] {
-  const { line } = road;
+  const { line, sideRoads = [] } = road;
   const [from, to] = [middle - drawn.behind, middle + drawn.ahead];
   return stretchesOf(road).flatMap((strips) =>
     strips.flatMap((strip) => {
       const [start, end] = [Math.max(strip.from, from), Math.min(strip.to, to)];
       if (end - start < 1) return [];
-      const count = Math.ceil((end - start) / drawn.step);
-      return [strip.right, strip.left].map((edge) =>
-        Array.from({ length: count + 1 }, (_, index): Point => {
-          const s = start + ((end - start) * index) / count;
-          const at = line.at(s, edge(s));
-          return [at.x, at.y];
-        }),
-      );
+      return (['right', 'left'] as const).flatMap((side) => {
+        const edge = strip[side];
+        const place = ([s, out]: Point): Point => {
+          const { x, y } = line.at(s, edge(s) + (side === 'left' ? out : -out));
+          return [x, y];
+        };
+        const wide = (one: SideRoad): number => one.half + cornerRadius;
+        const opens = sideRoads
+          .filter((one) => one.side === side && one.at > start && one.at < end)
+          .sort((one, other) => one.at - other.at);
+        // From one side road to the next: out of the one, along the road, and out by the other.
+        return [undefined, ...opens].map((before, index) => {
+          const next = opens[index];
+          const first = before === undefined ? start : before.at + wide(before);
+          const last = next === undefined ? end : next.at - wide(next);
+          const count = Math.max(1, Math.ceil((last - first) / drawn.step));
+          const along = Array.from({ length: count + 1 }, (_, step): Point => [
+            first + ((last - first) * step) / count,
+            0,
+          ]);
+          return [
+            ...(before === undefined ? [] : edgeOut(before, 1).reverse()),
+            ...along,
+            ...(next === undefined ? [] : edgeOut(next, -1)),
+          ].map(place);
+        });
+      });
     }),
   );
 }

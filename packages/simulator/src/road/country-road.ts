@@ -166,18 +166,9 @@ function paint(): Stripe[] {
   return [...broken, ...ends, ...doubled, ...outer, ...stops];
 }
 
-/** The road itself and its side roads, each from the edge of the road and out. */
-function asphalt(): Asphalt[] {
-  return [
-    { from: 0, to: long, right: () => edges.right, left: () => edges.left },
-    ...Object.values(sideRoads).map(({ at, side, half: own, long: out }) => ({
-      from: at - own,
-      to: at + own,
-      right: () => (side === 'right' ? edges.right - out : edges.left),
-      left: () => (side === 'right' ? edges.right : edges.left + out),
-    })),
-  ];
-}
+const asphalt: readonly Asphalt[] = [
+  { from: 0, to: long, right: () => edges.right, left: () => edges.left },
+];
 
 /** The signs for those who drive the learner's way. Each stands beside the road, to its right. */
 function posts(): RoadPost[] {
@@ -258,7 +249,7 @@ export function countryRoad(): Road {
       edge: [lanes.edge()],
       towards: [lanes.towards()],
     },
-    asphalt: asphalt(),
+    asphalt,
     stripes: paint(),
     rails: [],
     posts: posts(),

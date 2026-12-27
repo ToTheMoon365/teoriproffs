@@ -5,6 +5,7 @@
 import type { Point } from '../geometry.ts';
 
 import type { Line } from './line.ts';
+import { offSideRoad } from './side-road.ts';
 
 /** Something that changes along the road, such as how far to the left an edge is. */
 export type Along = (s: number) => number;
@@ -87,7 +88,7 @@ export interface Railway {
   readonly barriers: boolean;
 }
 
-/** A road that comes to this one from a side, and ends there. */
+/** A road that comes to this one from a side, and ends there. It begins at the edge of the asphalt, with round corners (side-road.ts). */
 export interface SideRoad {
   readonly at: number;
   readonly side: 'left' | 'right';
@@ -127,11 +128,19 @@ export function laneAt(road: Road, id: LaneId, s: number): Lane | undefined {
 }
 
 /** How far a place is from the edge of the asphalt, in metres and below zero on it. */
-export function offRoad({ asphalt }: Pick<Road, 'asphalt'>, s: number, d: number): number {
+export function offRoad(
+  { asphalt, sideRoads = [] }: Pick<Road, 'asphalt' | 'sideRoads'>,
+  s: number,
+  d: number,
+): number {
   let least = Infinity;
   for (const { from, to, right, left } of asphalt) {
     if (s < from || s > to) continue;
     least = Math.min(least, Math.max(right(s) - d, d - left(s)));
+    for (const one of sideRoads) {
+      const out = one.side === 'right' ? right(s) - d : d - left(s);
+      if (out > 0) least = Math.min(least, offSideRoad(one, s - one.at, out));
+    }
   }
   return least;
 }

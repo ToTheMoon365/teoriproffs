@@ -9,6 +9,8 @@ import type { Railway } from './road.ts';
 
 /** What one sees of a railway at one moment. */
 export interface RailsNow {
+  /** Which railway it is, by the middle of its rails in metres along the road. */
+  readonly at: number;
   /** Whether its two red lights blink. */
   readonly red: boolean;
   /** How far down the barriers are, from 0 to 1. */
@@ -95,14 +97,18 @@ export class LevelCrossing {
 
   get now(): RailsNow {
     const { time, plan, railway, gone } = this;
-    if (time === undefined || plan === undefined) return { red: false, down: 0, train: undefined };
+    const { at } = railway;
+    if (time === undefined || plan === undefined) {
+      return { at, red: false, down: 0, train: undefined };
+    }
     const position = (time - plan.comes) * train.speed;
     const seen = position < train.long + 260 ? position : undefined;
-    if (!railway.barriers) return { red: false, down: 0, train: seen };
+    if (!railway.barriers) return { at, red: false, down: 0, train: seen };
     const rises = gone + times.rises;
     const falls = clamp((time - times.falls) / (times.down - times.falls), 0, 1);
     const up = clamp((time - rises) / (times.up - times.rises), 0, 1);
     return {
+      at,
       red: time < rises + (times.up - times.rises) + times.dark,
       down: Math.min(falls, 1 - up),
       train: seen,

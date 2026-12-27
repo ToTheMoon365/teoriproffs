@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  cornerOf,
+  cornerRadius,
   countryEvents,
   countryLimits,
   countryRoad,
@@ -119,6 +121,27 @@ describe('TC-APP-373 the country road', () => {
       from = must(strips[0]).to;
     }
     expect(from).toBe(road.line.length);
+  });
+
+  it('has round corners at each side road, so that a car can turn there', () => {
+    for (const one of Object.values(sideRoads)) {
+      const sign = one.side === 'right' ? -1 : 1;
+      const edge = one.side === 'right' ? -2.575 : 6.225;
+      const off = (beside: number, out: number): number =>
+        offRoad(road, one.at + beside, edge + sign * out);
+      for (const way of [-1, 1]) {
+        for (const [beside, out] of cornerOf(one).slice(1)) {
+          // On its edge one is on neither side of it.
+          expect(off(way * beside, out)).toBeCloseTo(0, 5);
+          expect(off(way * (beside - 0.2), out)).toBeLessThan(0);
+          expect(off(way * (beside + 0.2), out)).toBeGreaterThan(0);
+        }
+        // At the road it is widest, and farther out only as wide as it is itself.
+        expect(off(way * (one.half + 6), 0.02)).toBeLessThan(0);
+        expect(off(way * (one.half + 0.5), cornerRadius + 3)).toBeCloseTo(0.5, 5);
+      }
+      expect(off(0, one.long + 2)).toBeCloseTo(2, 5);
+    }
   });
 
   it('begins every drive in a lane that is there, before what it is about', () => {

@@ -13,7 +13,7 @@ import { decidesIn } from './decides.ts';
 import { Deer, type AnimalNow, type Comes } from './deer.ts';
 import { asideAhead, momentOf, noseOf, type RoadDriver } from './driver.ts';
 import { startIn, type RoadEvent } from './events.ts';
-import { LevelCrossing, looksAt, type RailsNow } from './level-crossing.ts';
+import { LevelCrossing, looksAt, train, type RailsNow } from './level-crossing.ts';
 import { noseOfTowards } from './passing.ts';
 import type { RoadJudged } from './remarks.ts';
 import type { Road } from './road.ts';
@@ -202,8 +202,15 @@ export class RoadDrive {
   /** Where everyone is now. Between two steps they go on as fast as before. */
   now(): RoadShot {
     const on = this.ended === undefined ? this.owed : 0;
+    const { rails, animals } = this.beside();
     return {
-      ...this.beside(),
+      ...(rails !== undefined && {
+        rails:
+          rails.train === undefined ? rails : { ...rails, train: rails.train + train.speed * on },
+      }),
+      ...(animals !== undefined && {
+        animals: animals.map((one) => ({ ...one, d: one.d + one.looks * one.speed * on })),
+      }),
       moments: this.movers.map((mover) => {
         const moment = momentOf(mover);
         const { at, aside = 0, slant = 0, speed } = moment;
@@ -222,7 +229,7 @@ export class RoadDrive {
     const to = frames[index + 1] ?? from;
     const part = place - index;
     return {
-      ...(from.rails !== undefined && { rails: from.rails }),
+      ...(from.rails !== undefined && { rails: railsBetween(from.rails, to.rails, part) }),
       ...(from.animals !== undefined && {
         animals: from.animals.map((animal, which) => {
           const next = to.animals?.[which] ?? animal;
@@ -258,6 +265,16 @@ export class RoadDrive {
     this.frames.push({ ...this.beside(), moments, most: this.speed.most });
   }
 }
+
+/** A railway between two moments that follow each other. */
+const railsBetween = (from: RailsNow, to: RailsNow | undefined, part: number): RailsNow => ({
+  ...from,
+  down: mix(from.down, to?.down ?? from.down, part),
+  train:
+    from.train === undefined || to?.train === undefined
+      ? from.train
+      : mix(from.train, to.train, part),
+});
 
 /** How far it is for somebody to where the deer come over the road. */
 const comesTo = ({ at }: Deer, who: RoadDriver): Comes => ({

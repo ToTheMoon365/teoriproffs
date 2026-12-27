@@ -24,7 +24,12 @@ describe('TC-APP-375 the railway (2 kap. 7 §)', () => {
     const crossing = new LevelCrossing(railways.barriers, plan);
     for (let count = 0; count < 600; count += 1) crossing.step(step, crossing.line - 101);
     expect(crossing.isClosed).toBe(false);
-    expect(crossing.now).toEqual({ red: false, down: 0, train: undefined });
+    expect(crossing.now).toEqual({
+      at: railways.barriers.at,
+      red: false,
+      down: 0,
+      train: undefined,
+    });
     crossing.step(step, crossing.line - 99);
     crossing.step(step, crossing.line - 99);
     expect(crossing.now.red).toBe(true);

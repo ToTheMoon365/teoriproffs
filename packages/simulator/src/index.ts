@@ -89,11 +89,14 @@ export {
   type Rail,
   type Road as LongRoad,
   type RoadPost,
+  type SideRoad,
+  type Stretch,
   type Stripe,
 } from './road/road.ts';
 export { longRoadOf, roadAt } from './road/roads.ts';
 export { asksForOnRoad, type RoadLine, type RoadSaying } from './road/sayings.ts';
 export type { RoadManner } from './road/stand-in.ts';
+export { cornerOf, cornerRadius, offSideRoad } from './road/side-road.ts';
 export { stretchesOf, type Strip } from './road/surface.ts';
 export { showsBrakes } from './rolling.ts';
 export {
