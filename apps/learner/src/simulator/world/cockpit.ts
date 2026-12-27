@@ -1,6 +1,14 @@
 // The inside of the learner's car, seen from the driver's seat: the wheel with
 // the hands, the screens and the mirror.
-import { clamp, type Ground, type Pose, type Turn, type Way } from '@teoriproffs/simulator';
+import {
+  clamp,
+  stretchesOf,
+  type Ground,
+  type LongRoad,
+  type Pose,
+  type Track,
+  type Turn,
+} from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { noiseMap } from './ground';
@@ -68,8 +76,10 @@ export interface Dashboard {
   /** The turn signal while it is lit, and otherwise straight. */
   readonly signal: Turn;
   /** The way of the learner, and how far along it the car has come. */
-  readonly way: Way;
+  readonly way: Track;
   readonly at: number;
+  /** The speed limit as the car reads it from the signs, in km/h, when it is not that of the streets. */
+  readonly limit?: number | undefined;
 }
 
 /** The glass of the mirrors on the doors, which shows the edges of the picture in the middle mirror. */
@@ -85,14 +95,18 @@ float out_ = abs(position.y), side_ = sign(position.y); vMapUv = vec2(0.5 + side
   return glass;
 }
 
-/** The speed limit in the streets of the places, as the car reads it from the signs, in km/h. */
-const limit = 40;
+/** How far one sees in the mirror, in metres. Along a road there is more to draw, and the picture is small. */
+const mirrorReach = { place: 1500, road: 330 };
+/** The speed limit in the streets of the places, in km/h. */
+const inTown = 40;
 
 const gaugeSize = [672, 202] as const;
 const mapSize = [568, 328] as const;
 /** How many metres the map of the place shows, in so many points. */
 const mapSpan = 120;
 const mapPoints = 480;
+/** How far behind the car and before it the map shows a long road, and how far it is between two points of its edges, in metres. */
+const along = { behind: 20, ahead: 60, step: 5 };
 
 export class Cockpit {
   readonly object = new THREE.Group();
@@ -105,11 +119,14 @@ export class Cockpit {
   private readonly map = drawing(...mapSize);
   private readonly wheel: THREE.Object3D;
   private readonly hands: readonly THREE.Object3D[];
-  private readonly eye = new THREE.PerspectiveCamera(17, 512 / 124, 0.3, 1500);
+  private readonly eye = new THREE.PerspectiveCamera(17, 512 / 124, 0.3, mirrorReach.place);
   private readonly behind = new THREE.Vector3();
   /** The roads that the map shows, and those that were drawn before, by the kinds of their places. */
   private roads: HTMLCanvasElement | null = null;
   private readonly maps = new Map<string, HTMLCanvasElement>();
+  /** The long road that the map shows, when it shows one. */
+  private long: { readonly road: LongRoad; readonly parts: ReturnType<typeof stretchesOf> } | null =
+    null;
   /** What the gauge shows, and where the car is on the map, so that they are drawn only when they change. */
   private shown = '';
   private here = '';
@@ -155,6 +172,8 @@ export class Cockpit {
   /** Draws the map of a place, which the screen shows from then on. Every place of a kind has the same roads. */
   place(kind: string, { road: from }: Pick<Ground, 'road'>): void {
     this.here = '';
+    this.long = null;
+    this.seesBack(mirrorReach.place);
     this.roads = this.maps.get(kind) ?? null;
     if (this.roads !== null) return;
     const [context] = drawing(mapPoints, mapPoints);
@@ -183,18 +202,34 @@ export class Cockpit {
     this.maps.set(kind, context.canvas);
   }
 
+  /** The map shows a long road from now on, which goes by under the car. */
+  drivesAlong(road: LongRoad): void {
+    this.here = '';
+    this.roads = null;
+    this.long = { road, parts: stretchesOf(road) };
+    this.seesBack(mirrorReach.road);
+  }
+
+  /** How far one sees in the mirror, in metres. */
+  private seesBack(metres: number): void {
+    this.eye.far = metres;
+    this.eye.updateProjectionMatrix();
+  }
+
   /** Draws what the screens show, and turns the wheel with the hands on it. */
   show(now: Dashboard): void {
-    const { speed, signal, pose } = now;
+    const { speed, signal, pose, limit = inTown } = now;
     const angle = clamp(pose.steer * -5.2, -1.9, 1.9);
     this.wheel.rotation.x = angle;
     for (const hand of this.hands) hand.rotation.x = clamp(angle, -0.95, 0.95);
-    const shown = `${String(Math.round(speed))} ${signal}`;
+    const shown = `${String(Math.round(speed))} ${signal} ${String(limit)}`;
     if (shown !== this.shown) {
       this.shown = shown;
-      this.drawGauge(Math.round(speed), signal);
+      this.drawGauge(Math.round(speed), signal, limit);
     }
-    const here = [pose.x * 8, pose.y * 8, pose.angle * 60].map(Math.round).join(' ');
+    // A fast car needs no new map for every hand's breadth.
+    const fine = this.long === null ? 8 : 2;
+    const here = [pose.x * fine, pose.y * fine, pose.angle * 60].map(Math.round).join(' ');
     if (here !== this.here) {
       this.here = here;
       this.drawMap(now);
@@ -202,7 +237,7 @@ export class Cockpit {
   }
 
   /** The speed with the limit, and the arrows of the turn signals. */
-  private drawGauge(speed: number, signal: Turn): void {
+  private drawGauge(speed: number, signal: Turn, limit: number): void {
     const [context, texture] = this.gauge;
     const write = (text: string, x: number, y: number, font: string, colour: string): void => {
       context.font = `${font} Arial, sans-serif`;
@@ -240,13 +275,14 @@ export class Cockpit {
       context.fillStyle = colour;
       context.fill();
     }
-    write(String(limit), 600, 95, '700 40px', '#111111');
+    write(String(limit), 600, 95, `700 ${limit > 99 ? '32' : '40'}px`, '#111111');
     texture.needsUpdate = true;
   }
 
   /** The place from above with the way that the learner takes, and the car in the middle of it. */
   private drawMap({ pose, way, at }: Dashboard): void {
-    if (this.roads === null) return;
+    const { roads, long } = this;
+    if (roads === null && long === null) return;
     const [context, texture] = this.map;
     const half = mapSpan / 2;
     context.setTransform(1, 0, 0, 1, 0, 0);
@@ -257,9 +293,11 @@ export class Cockpit {
     context.rotate(pose.angle - Math.PI / 2);
     context.scale(6.4, 6.4);
     context.translate(-pose.x, pose.y);
-    context.imageSmoothingQuality = 'high';
-    context.drawImage(this.roads, -half, -half, mapSpan, mapSpan);
     context.lineJoin = context.lineCap = 'round';
+    if (roads !== null) {
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(roads, -half, -half, mapSpan, mapSpan);
+    } else if (long !== null) this.drawRoad(long, at);
     for (const [colour, wide] of [
       ['#0c2b45', 2.5],
       ['#4db3ff', 1.7],
@@ -267,7 +305,8 @@ export class Cockpit {
       context.strokeStyle = colour;
       context.lineWidth = wide;
       context.beginPath();
-      for (let metres = at; metres < way.length; metres += 1) {
+      const end = long === null ? way.length : at + along.ahead;
+      for (let metres = at; metres < end; metres += long === null ? 1 : 3) {
         const { x, y } = way.at(metres);
         context.lineTo(x, -y);
       }
@@ -282,6 +321,35 @@ export class Cockpit {
     context.lineTo(264, 246);
     context.fill();
     texture.needsUpdate = true;
+  }
+
+  /** The asphalt of a long road round the car, with its edges. */
+  private drawRoad({ road, parts }: NonNullable<Cockpit['long']>, at: number): void {
+    const [context] = this.map;
+    const [from, to] = [at - along.behind, at + along.ahead];
+    for (const strip of parts.flat()) {
+      const [start, end] = [Math.max(strip.from, from), Math.min(strip.to, to)];
+      if (end - start < 0.5) continue;
+      const count = Math.ceil((end - start) / along.step);
+      const edges = [strip.right, strip.left].map((edge) =>
+        Array.from({ length: count + 1 }, (_, index) => {
+          const s = start + ((end - start) * index) / count;
+          return road.line.at(s, edge(s));
+        }),
+      );
+      const [right, left] = edges as [(typeof edges)[number], (typeof edges)[number]];
+      context.fillStyle = '#5c6470';
+      context.beginPath();
+      for (const { x, y } of [...right, ...[...left].reverse()]) context.lineTo(x, -y);
+      context.fill();
+      context.strokeStyle = '#7e8692';
+      context.lineWidth = 0.5;
+      for (const edge of edges) {
+        context.beginPath();
+        for (const { x, y } of edge) context.lineTo(x, -y);
+        context.stroke();
+      }
+    }
   }
 
   /** Draws what is behind the car. The car itself is not in the mirror, but its shadow is. */

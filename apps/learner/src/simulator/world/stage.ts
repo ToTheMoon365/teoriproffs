@@ -4,12 +4,13 @@
 import {
   clamp,
   crossingOf,
+  isLongRoad,
   isRoundabout,
   learner,
+  motorway,
   roundaboutOf,
+  type AnyPlace,
   type Light,
-  type Place,
-  type RoundaboutPlace,
   type Scene,
   type Weather,
 } from '@teoriproffs/simulator';
@@ -22,17 +23,20 @@ import type { Act } from './act';
 import { Actors, blinks, type Actor } from './actors';
 import { Camera } from './camera';
 import { Cockpit, doorMirror } from './cockpit';
-import { DriveAct } from './drive';
+import { RingAct } from './drive';
 import { loadTypeface } from './files';
 import { Labels, anchorOf, type Bar, type LabelWords } from './labels';
 import type { Lamp } from './lamps';
 import { Daylight } from './light';
+import { LongRoadPlace } from './long-road';
+import { LowerEdge } from './lower-edge';
 import { loadModels } from './models';
 import { OrderAct } from './order';
 import { drivePace, Pace, type DrivePace, type Sharpness } from './pace';
 import { CrossingPlace } from './place';
 import { rest } from './rest';
 import { RingPlace } from './ring';
+import { RoadAct } from './road-drive';
 import { shared } from './shared';
 import { setSeams } from './solid';
 import { Sound } from './sound';
@@ -50,8 +54,8 @@ export type DriveOrders = RideOrders & { readonly sounds: boolean };
 
 /** All that the app tells the scene. */
 export interface StageProps {
-  /** A crossing or a roundabout, with those who wait there. */
-  readonly scene: Scene<Place | RoundaboutPlace>;
+  /** A crossing, a roundabout or a long road, with those who wait there. */
+  readonly scene: Scene<AnyPlace>;
   readonly light: Light;
   readonly weather: Weather;
   readonly view: View;
@@ -64,6 +68,8 @@ export interface StageProps {
   readonly drive?: DriveOrders | undefined;
   /** How much of the picture a sheet covers from below, in dp. */
   readonly covered: number;
+  /** How far up a sheet or the controls of a drive reach, in dp, also at its round corners. What stands at the lower edge stands over them. */
+  readonly floor: number;
   readonly bar: Bar;
   readonly words: LabelWords;
   /** True while everyone waits, as they do under the sheet of the light and the weather. */
@@ -101,6 +107,10 @@ interface Built {
   readonly object: THREE.Group;
   /** Where the lights of its street lamps hang. */
   readonly lamps: readonly Lamp[];
+  /** Lets the pictures from here have what one sees when the haze hides everything that is so far away, in metres. */
+  readonly look?: (eye: THREE.Vector3, haze: number) => void;
+  /** Draws what is out of sight too, so that the graphics chip has all of it, or only what is in sight. */
+  readonly showAll?: (all: boolean) => void;
 }
 
 /** What a stage is made of. */
@@ -112,6 +122,7 @@ interface Parts {
   readonly actors: Actors;
   readonly cockpit: Cockpit;
   readonly labels: Labels;
+  readonly lowerEdge: LowerEdge;
   readonly pace: Pace;
   readonly events: StageEvents;
 }
@@ -124,6 +135,7 @@ export class Stage {
   private readonly actors: Actors;
   private readonly cockpit: Cockpit;
   private readonly labels: Labels;
+  private readonly lowerEdge: LowerEdge;
   private readonly pace: Pace;
   private readonly events: StageEvents;
   private readonly camera = new Camera();
@@ -135,7 +147,11 @@ export class Stage {
   private readonly byId = new Map<string, Actor>();
   /** The place of the scene, and those that were built before, one of each kind. */
   private place: Built | null = null;
-  private readonly places: { crossing?: CrossingPlace; roundabout?: RingPlace } = {};
+  private readonly places: {
+    crossing?: CrossingPlace;
+    roundabout?: RingPlace;
+    motorway?: LongRoadPlace;
+  } = {};
   /** What happens in the place. */
   private act: Act | null = null;
   private props: StageProps | null = null;
@@ -150,11 +166,15 @@ export class Stage {
   /** The time between the pictures of the drive, in milliseconds. */
   private gaps: number[] = [];
   private moves = true;
+  /** True in the picture that has all of the place. */
+  private warms = false;
   private mirrored = 0;
   /** How far the finger has turned the head, and until when it stays so. */
   private turn = 0;
   private turnUntil = 0;
   private drag: { id: number; from: number; turn: number; moved: boolean } | null = null;
+  /** How far up the app reaches from below, in dp, which the lower edge of what one sees comes after softly. */
+  private floor = 0;
   private frame = 0;
   private readonly pose = new Float32Array(32);
 
@@ -166,6 +186,7 @@ export class Stage {
     this.actors = parts.actors;
     this.cockpit = parts.cockpit;
     this.labels = parts.labels;
+    this.lowerEdge = parts.lowerEdge;
     this.pace = parts.pace;
     this.events = parts.events;
     this.scene.add(this.actors.object, this.marks);
@@ -179,11 +200,10 @@ export class Stage {
     kept: Sharpness | undefined,
     events: StageEvents,
   ): Promise<Stage> {
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      powerPreference: 'high-performance',
-    });
+    // Without an alpha channel, or the page behind shines through the soft edges of the leaves.
+    const wishes = { alpha: false, antialias: true, powerPreference: 'high-performance' } as const;
+    const context = canvas.getContext('webgl2', wishes) as WebGL2RenderingContext | null;
+    const renderer = new THREE.WebGLRenderer({ canvas, ...wishes, ...(context && { context }) });
     const pace = new Pace(devicePixelRatio, kept);
     renderer.setPixelRatio(pace.ratio);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -204,6 +224,7 @@ export class Stage {
       actors,
       cockpit,
       labels: new Labels(labels),
+      lowerEdge: new LowerEdge(labels),
       pace,
       events,
     });
@@ -252,14 +273,13 @@ export class Stage {
     const onEnd = (): void => {
       this.events.played(drivePace(this.gaps, this.pace.ratio));
     };
+    const parts = { sound: this.sound, tell: this.events.drive, onEnd };
     const act =
-      props.drive !== undefined && isRoundabout(place)
-        ? new DriveAct(place, props, props.drive, {
-            sound: this.sound,
-            tell: this.events.drive,
-            onEnd,
-          })
-        : new OrderAct(props, onEnd);
+      props.drive === undefined
+        ? new OrderAct(props, onEnd)
+        : isLongRoad(place)
+          ? new RoadAct(props, props.drive, parts)
+          : new RingAct(props, props.drive, parts);
     this.act = act;
     this.gaps = [];
     this.marks.clear();
@@ -324,13 +344,22 @@ export class Stage {
     this.resize();
     this.camera.look(props.view, true);
     this.camera.covered = this.coveredIn(props);
+    this.floor = props.floor;
     await this.warm();
     this.moves = true;
   }
 
   /** The place of a scene. All that places of its kind have in common is built when the first of them comes. */
-  private async placeOf(place: Place | RoundaboutPlace): Promise<Built> {
-    const { places, scene, cockpit } = this;
+  private async placeOf(place: AnyPlace): Promise<Built> {
+    const { places, scene, cockpit, daylight } = this;
+    daylight.sees(isLongRoad(place) ? 'road' : 'place');
+    if (isLongRoad(place)) {
+      const road = motorway();
+      const built = (places.motorway ??= await LongRoadPlace.build(road));
+      cockpit.drivesAlong(road);
+      scene.add(built.object);
+      return built;
+    }
     if (isRoundabout(place)) {
       const ring = roundaboutOf(place);
       const built = (places.roundabout ??= await RingPlace.build(ring));
@@ -375,10 +404,14 @@ export class Stage {
     hidden.forEach((object, index) => {
       object.visible = seen[index]!;
     });
+    this.place?.showAll?.(true);
+    this.warms = true;
     for (const each of ['seat', 'behind', 'above'] as const) {
       camera.look(each, true);
       this.draw(0);
       await rest(0);
+      this.warms = false;
+      this.place?.showAll?.(false);
     }
     camera.look(view, true);
     this.draw(0);
@@ -401,12 +434,12 @@ export class Stage {
     const drives = act.play(seconds);
     const beams = this.actors.show(act, this.clock, daylight.dark);
 
-    camera.covered +=
-      (this.coveredIn(props) - camera.covered) * (props.still ? 1 : 1 - Math.exp(-7 * seconds));
+    const softly = props.still ? 1 : 1 - Math.exp(-7 * seconds);
+    camera.covered += (this.coveredIn(props) - camera.covered) * softly;
     camera.shows = act.part;
     if (this.drag === null && this.clock > this.turnUntil) this.turn *= Math.exp(-3.4 * seconds);
     const facing = this.byId.get(act.facing() ?? '');
-    const glance = facing === undefined ? 0 : this.towards(facing, you);
+    const glance = facing === undefined ? (act.glance?.() ?? 0) : this.towards(facing, you);
     const inside = camera.step(
       seconds,
       you.pose,
@@ -423,6 +456,7 @@ export class Stage {
     if (drives) renderer.shadowMap.needsUpdate = true;
     this.moves = drives || this.drag !== null || this.camera.travels || this.cameraMoved();
     daylight.follow(camera.lens, camera.middle);
+    if (!this.warms) this.place!.look?.(camera.lens.position, daylight.haze);
     if (daylight.dark > 0) daylight.shine(this.place!.lamps, beams);
     // The mirror goes at half the pace of the picture, or 40 times a second.
     if (inside && (seconds === 0 || this.clock - this.mirrored > 0.024)) {
@@ -439,6 +473,12 @@ export class Stage {
       words: props.words,
       right: act.right,
     });
+    this.floor += (props.floor - this.floor) * softly;
+    this.lowerEdge.show(act.speed, act.comes ?? [], {
+      camera: camera.lens,
+      size: this.size,
+      up: this.floor,
+    });
   }
 
   /** The screens, the drops and the wipers, seen from the seat. */
@@ -448,8 +488,9 @@ export class Stage {
       pose: you.pose,
       speed: you.moment.speed * 3.6,
       signal: (this.act?.lit?.() ?? blinks(this.clock)) ? you.moment.signal : 'straight',
-      way: this.act?.way ?? you.mover.way,
+      way: this.act?.course ?? you.mover.way,
       at: you.moment.at,
+      limit: this.act?.most,
     });
     if (!falls) return;
     glass.much.value = 1;

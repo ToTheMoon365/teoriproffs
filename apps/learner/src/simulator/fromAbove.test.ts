@@ -73,8 +73,9 @@ describe('the view from above in a drive (SWR-APP-437)', () => {
   );
 
   it('begins with the car below and the roundabout above it', () => {
-    const { middle, reach } = partAtStart();
+    const place = { kind: 'roundabout', turned: 0 } as const;
+    const { middle, reach } = partAtStart({ place, to: 'north', traffic: 'none' });
     expect(middle[1]).toBeLessThan(0);
-    expect(reach).toBe(wholeOf({ kind: 'roundabout', turned: 0 }).reach);
+    expect(reach).toBe(wholeOf(place).reach);
   });
 });

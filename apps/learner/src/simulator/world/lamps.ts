@@ -62,8 +62,12 @@ export function shine(
     const [x, y, z, bright] = lamp;
     uniform.set(x, y, z, bright * Math.min(1, (out - far) / comesOn));
   }
+  // The learner's own head lamps are the first, and then those that are nearest.
+  const [own, ...others] = beams;
+  const away = ([x, y]: Beam): number => Math.hypot(x - east, y - north);
+  const near = [...(own ? [own] : []), ...others.sort((one, other) => away(one) - away(other))];
   for (const [index, from] of uniforms.beamAt.value.entries()) {
-    const [x, y, z, strength, angle] = beams[index] ?? [0, 0, 0, 0, 0];
+    const [x, y, z, strength, angle] = near[index] ?? [0, 0, 0, 0, 0];
     from.set(x, y, z, strength);
     const way = uniforms.beamTo.value[index]!;
     way.set(Math.cos(angle), Math.sin(angle), -0.045, 0).normalize();

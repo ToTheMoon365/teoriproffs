@@ -2,6 +2,7 @@
 // the order, the drive in that order, and what a mistake leads to.
 import {
   RightOfWay,
+  isLongRoad,
   learner,
   momentsAt,
   momentsAtTheLine,
@@ -52,13 +53,15 @@ export class OrderAct implements Act {
 
   /** `onEnd` is called when everyone has driven, or two almost touch. */
   constructor(props: StageProps, onEnd: () => void) {
-    const task = new RightOfWay(props.scene);
+    const { place } = props.scene;
+    if (isLongRoad(place)) throw new Error('Nobody waits for others at a line on a long road.');
+    const task = new RightOfWay({ ...props.scene, place });
     this.task = task;
     this.cast = task.waiting;
     this.waitedFor = new Map(
       task.duties.filter(({ who }) => who === learner).map((duty) => [duty.to, task.clears(duty)]),
     );
-    this.part = wholeOf(props.scene.place);
+    this.part = wholeOf(place);
     this.now = momentsAtTheLine(task);
     this.onEnd = onEnd;
     this.props = props;

@@ -21,6 +21,10 @@ const ease = (part: number): number =>
 const eyes = { ahead: -0.12, left: 0.36, high: 1.2 };
 /** How long the move from one view to another takes, in seconds. */
 const travel = 1.5;
+/** Behind the car the camera comes after as someone on an elastic does: how fast, for each second, and how far behind that may bring it, in metres. */
+const elastic = { pace: 5, most: 2.4 };
+/** A car that has come so far since the last picture has not driven there, in metres. */
+const jump = 25;
 
 export class Camera {
   readonly lens = new THREE.PerspectiveCamera(30, 1, 0.12, 900);
@@ -36,6 +40,8 @@ export class Camera {
   private readonly now = shot();
   private readonly from = { ...shot(), zoom: 1, up: 0 };
   private readonly to = shot();
+  /** Where the camera should have stood in the picture before, and where the car was. */
+  private readonly before = { ...shot(), car: new THREE.Vector2() };
   private zoom = 1;
   private up = 0;
   /** How far the head is turned, against the clock and in radians, and how fast it turns. */
@@ -83,7 +89,18 @@ export class Camera {
       this.turning += ((glance - this.head) * 42 - this.turning * 11.5) * time;
       this.head += this.turning * time;
     }
+    const { before } = this;
+    const [east, north] = [car.x - before.car.x, car.y - before.car.y];
+    before.car.set(car.x, car.y);
+    if (Math.hypot(east, north) > jump) this.look(this.view, true);
+    // The view that the camera leaves goes with the car, which drives on meanwhile.
+    for (const point of [this.from.eye, this.from.at]) {
+      point.x += east;
+      point.y += north;
+    }
     this.follow(seconds);
+    before.eye.copy(this.to.eye);
+    before.at.copy(this.to.at);
     this.aim(car, wide / high);
     this.part = Math.min(1, this.part + seconds / travel);
     this.zoom = zoomFor(this.covered);
@@ -98,10 +115,11 @@ export class Camera {
       now.eye.z += Math.sin(Math.PI * part) * from.eye.distanceTo(to.eye) * 0.06;
       now.fov = mix(from.fov, to.fov, part);
     } else {
-      // Behind the car the camera follows as someone on an elastic does.
-      const follows = this.view === 'behind' && !this.cut ? 1 - Math.exp(-5 * seconds) : 1;
-      now.eye.lerp(to.eye, follows);
-      now.at.lerp(to.at, follows);
+      if (this.view === 'behind' && !this.cut) this.comeAfter(seconds);
+      else {
+        now.eye.copy(to.eye);
+        now.at.copy(to.at);
+      }
       now.fov = to.fov;
     }
     this.cut = false;
@@ -122,11 +140,26 @@ export class Camera {
     );
   }
 
-  /** Moves the middle of the view from above to where it should be, as a spring that never swings. */
+  /** Behind the car the camera comes after as on an elastic, at the same distance whatever the pace of the pictures. */
+  private comeAfter(seconds: number): void {
+    if (seconds === 0) return;
+    const { now, to, before } = this;
+    const speed = to.eye.distanceTo(before.eye) / seconds;
+    const pace = Math.max(elastic.pace, speed / elastic.most) * seconds;
+    const rest = Math.exp(-pace);
+    for (const point of ['eye', 'at'] as const) {
+      // Where it was behind goes away with time, and how far the car came just now adds to it.
+      const lag = before[point].clone().sub(now[point]).multiplyScalar(rest);
+      lag.addScaledVector(before[point].sub(to[point]), (rest - 1) / pace);
+      now[point].copy(to[point]).sub(lag);
+    }
+  }
+
+  /** Moves the middle of the view from above to where it should be, as a spring that never swings. On a long road it goes with the car. */
   private follow(seconds: number): void {
     const { middle, drift } = this;
-    const { middle: to } = this.shows;
-    if (this.cut || this.travels || seconds === 0) {
+    const { middle: to, road } = this.shows;
+    if (this.cut || this.travels || seconds === 0 || road !== undefined) {
       [middle[0], middle[1]] = to;
       drift.fill(0);
       return;
@@ -148,7 +181,7 @@ export class Camera {
       point.set(car.x + ahead * cos - left * sin, car.y + ahead * sin + left * cos, high);
     if (this.view === 'above') {
       const [x, y] = this.middle;
-      const [east, north, up] = eyeAbove(aspect, this.covered, this.shows.reach);
+      const [east, north, up] = eyeAbove(aspect, this.covered, this.shows);
       eye.set(x + east, y + north, up);
       at.set(x, y, 0);
       this.to.fov = fieldAbove;

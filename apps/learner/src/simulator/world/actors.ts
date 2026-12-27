@@ -6,7 +6,6 @@ import {
   smooth,
   type Colour,
   type Moment,
-  type Mover,
   type Pose,
   type RoadUserKind,
   type Turn,
@@ -47,8 +46,8 @@ const seats: Readonly<Record<Driven, readonly [x: number, y: number, z: number]>
   truck: [2.98, 0.62, 1.42],
 };
 /** The learner's car is blue, and nobody else's is. */
+const own = '#5a97cf';
 const coats = {
-  you: '#5a97cf',
   taxi: '#f0b61a',
   bus: '#f1efe8',
   truck: '#c4502f',
@@ -63,6 +62,14 @@ const cars: Readonly<Record<Colour, string>> = {
   sand: '#c9b48a',
   brown: '#5e4334',
 };
+
+/** The colour of a vehicle. */
+export const paintOf = ({
+  id,
+  kind,
+  colour = 'white',
+}: Pick<Cast, 'id' | 'kind' | 'colour'>): string =>
+  id === learner ? own : kind === 'car' || kind === 'bike' ? cars[colour] : coats[kind];
 
 const tone = (colour: string) => new THREE.Color(colour).toArray() as [number, number, number];
 const amber = tone('#ff9a1f');
@@ -81,7 +88,7 @@ class Glow {
   private readonly most: number;
   private count = 0;
 
-  constructor(most = 112) {
+  constructor(most = 176) {
     this.most = most;
     const shape = new THREE.BufferGeometry();
     const room = (name: string, size: number): THREE.BufferAttribute => {
@@ -191,7 +198,7 @@ interface Figure {
 
 /** Someone who takes part, and where they are. */
 export interface Actor {
-  readonly mover: Mover;
+  readonly mover: Cast;
   readonly figure: Figure;
   pose: Pose;
   moment: Moment;
@@ -241,23 +248,24 @@ export class Actors {
     return this.list.find(({ mover }) => mover.id === id);
   }
 
-  private make({ id, kind, colour = 'white' }: Cast): Figure {
+  private make(one: Cast): Figure {
     const { models } = this;
+    const { id, kind } = one;
     if (kind === 'bike') {
       const made = cyclist(models.bike, models.rider);
       return { object: made.object, vehicle: null, cyclist: made };
     }
-    const own = id === learner;
+    const isOwn = id === learner;
     const shape = kind === 'bus' || kind === 'truck' ? kind : 'car';
     const vehicle = new Vehicle({
       near: models[shape],
       far: models[`${shape}Far`],
       driver: { near: models.driver, far: models.driverFar },
       seat: seats[kind],
-      colour: own ? coats.you : kind === 'car' ? cars[colour] : coats[kind],
+      colour: paintOf(one),
       ...(kind === 'bus' && { second: '#2f7f79', board: busBoard('4  Centrum') }),
       ...(kind === 'taxi' && { roof: roofSign() }),
-      ...(own && { mirrors: this.mirrors }),
+      ...(isOwn && { mirrors: this.mirrors }),
     });
     return { object: vehicle.object, vehicle, cyclist: null };
   }
@@ -287,7 +295,9 @@ export class Actors {
       actor.moment = moment;
       object.visible = !moment.gone;
       if (moment.gone) return;
-      const pose = (actor.pose = poseOf(mover, moment.at));
+      const steer = own ? act.steer?.() : undefined;
+      const stands = poseOf(mover, moment.at, moment);
+      const pose = (actor.pose = steer === undefined ? stands : { ...stands, steer });
       object.position.set(pose.x, pose.y, 0);
       object.rotation.set(0, 0, pose.angle);
       const { speed, pull, signal, at } = moment;
