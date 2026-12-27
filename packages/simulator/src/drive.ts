@@ -64,6 +64,7 @@ export class Drive {
     this.traffic = new RingTraffic(ring, car.driver, comersOf(ring, { traffic, own, seed }), {
       foot: (pull) => car.foot(pull),
       behindLine: () => car.behindLine(),
+      glides: () => car.glides,
     });
     this.others = this.traffic.others;
     this.movers = [car.driver, ...this.others];

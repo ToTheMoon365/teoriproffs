@@ -22,7 +22,7 @@ export class RingFilm {
 
   constructor() {
     const drive = new Drive(task, { seed, help: 0 });
-    drive.letDrive({});
+    drive.letDrive({ glides: true });
     const [you] = drive.movers;
     const at = { near: 0, goes: 0, shows: 0, leaves: 0 };
     while (drive.ended === undefined) {

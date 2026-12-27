@@ -20,6 +20,8 @@ const eager: Temper = { pull: 2.3, brake: 2.4, bend: 2.9 };
 /** The brake when the learner lets go of the pedal, and the one that the teacher has, in m/s². */
 export const softBrake = 4.2;
 export const hardBrake = 6.8;
+/** How much more gas a foot gives that glides from one step of a drive to the next, in m/s². */
+const eases = 0.07;
 /** How far before the line a drive begins, in metres, and how fast the car goes there, in m/s. */
 const startsBefore = 34;
 const startSpeed = 7.6;
@@ -43,6 +45,9 @@ export class OwnCar {
   /** Whether the learner holds the pedal, and whether the teacher brakes. */
   pressed = false;
   braked = false;
+  /** Whether it brakes and gets away as softly as the others do, as in a film. */
+  glides = false;
+  private presses = 0;
   /** The road that the car drives out by, as things are now. */
   heads: Road;
   private readonly ring: Roundabout;
@@ -77,7 +82,9 @@ export class OwnCar {
   /** The pull of the learner's foot, or of the teacher's. */
   foot(pull: number): number {
     if (this.braked) return -hardBrake;
-    return this.pressed ? pull : -softBrake;
+    if (!this.glides) return this.pressed ? pull : -softBrake;
+    this.presses = Math.min(pull, Math.max(this.presses, 0) + eases);
+    return this.presses;
   }
 
   /** Whether the car stands where nobody has to mind it. The nose may be a little over the line. */

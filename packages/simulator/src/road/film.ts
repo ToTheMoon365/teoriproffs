@@ -93,7 +93,7 @@ const scripts: Readonly<Record<RoadIntroduction, Script>> = {
     times: ({ arrows, comes, over, beside }) => [
       arrows[0]!,
       comes[0]! - 0.6,
-      beside,
+      beside - 1,
       arrows[1]!,
       over[1]! + 1.2,
     ],
@@ -114,7 +114,7 @@ const scripts: Readonly<Record<RoadIntroduction, Script>> = {
   letIn: {
     event: 'letIn',
     seed: 1,
-    begins: 388,
+    begins: 370,
     goesOn: 8,
     times: ({ theirs }) => [
       theirs.comes - 3.6,
@@ -206,7 +206,7 @@ function drivenBy(drive: RoadDrive, goesOn: number): Happens {
   const places: number[] = [];
   let [beside, past] = [0, 0];
   let ends = longest;
-  drive.letDrive({});
+  drive.letDrive({ glides: true });
   while (drive.seconds < ends) {
     const { signal, change } = you!;
     const changes = who?.change;

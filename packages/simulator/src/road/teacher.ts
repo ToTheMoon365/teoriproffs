@@ -7,7 +7,15 @@ import type { Help } from '../teacher.ts';
 
 import type { Outcome, RoadCar } from './car.ts';
 import type { Deer } from './deer.ts';
-import { gapTo, isInWay, isSameLane, needToBrake, tailSpeedOf, type RoadDriver } from './driver.ts';
+import {
+  gapTo,
+  isInWay,
+  isSameLane,
+  needToBrake,
+  tailSpeedOf,
+  takesToComeOver,
+  type RoadDriver,
+} from './driver.ts';
 import type { RoadEvent } from './events.ts';
 import type { LevelCrossing } from './level-crossing.ts';
 import type { RoadJudged, RoadRemark, RoadSubject } from './remarks.ts';
@@ -419,7 +427,7 @@ export abstract class RoadTeacher {
     if (change === undefined || !isInWay(driver, change.from)) return undefined;
     const left = traffic.nearest(change.from, driver, 'ahead');
     if (left === undefined || left.speed >= speed) return undefined;
-    const out = Math.max(0, 0.6 - change.part) * 3.1;
+    const out = Math.max(0, 0.6 - change.part) * takesToComeOver(speed);
     return gapTo(driver, left) - (speed - left.speed) * out < 1.5 ? left : undefined;
   }
 

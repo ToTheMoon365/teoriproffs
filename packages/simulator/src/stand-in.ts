@@ -7,6 +7,8 @@ import type { Road } from './scene.ts';
 
 /** What somebody does in another way than the rules say. */
 export interface Manner {
+  /** Brakes for the line and gets away as softly as the others do, as in a film. */
+  readonly glides?: boolean;
   /** Drives in without a look at who comes. */
   readonly blind?: boolean;
   /** Stands still in the ring without a reason, for so many seconds. */
@@ -57,6 +59,7 @@ export class StandIn {
 
   /** Looks, and moves the hand and the foot. Gives whether it taps the arrow to the right. */
   act(seconds: number): boolean {
+    this.car.glides = this.manner.glides === true;
     this.car.pressed = this.presses(seconds);
     return this.signals();
   }

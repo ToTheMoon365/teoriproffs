@@ -4,7 +4,14 @@
 // which knows what one has to do there.
 import type { Help } from '../../teacher.ts';
 
-import { gapTo, isInWay, needToBrake, noseOf, type RoadDriver } from '../driver.ts';
+import {
+  gapTo,
+  isInWay,
+  needToBrake,
+  noseOf,
+  takesToComeOver,
+  type RoadDriver,
+} from '../driver.ts';
 import type { CountryEvent } from '../events.ts';
 import { noseOfTowards } from '../passing.ts';
 import type { RoadJudged, RoadRemark, RoadSubject } from '../remarks.ts';
@@ -190,7 +197,7 @@ export abstract class CountryTeacher extends RoadTeacher {
     const { change, speed } = driver;
     if (change?.to.id === 'right') {
       // It is on its way out of theirs.
-      const out = Math.max(0, 0.62 - change.part) * 3.1;
+      const out = Math.max(0, 0.62 - change.part) * takesToComeOver(speed);
       if (gap - (speed + who.speed) * out > 6) return undefined;
     }
     const both = speed ** 2 / 14 + speed * 0.1 + who.speed ** 2 / 11 + 8;

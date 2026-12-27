@@ -21,7 +21,7 @@ import { laneAt, wholeAt, type Lane, type LaneId, type Road } from './road.ts';
 export type Side = Exclude<Turn, 'straight'>;
 
 /** For how long the arrow shows before the car begins to come over, in seconds. */
-const showsFor = 1.2;
+export const showsFor = 1.2;
 /** So far over the car can still turn back. */
 const turnsBack = 0.35;
 /** An arrow with no lane on its side so far ahead, in metres, or with a whole line for so far, goes off by itself after so many seconds. */
@@ -37,6 +37,8 @@ const teachersBrake = 7;
  * and as hard as it takes when there is not.
  */
 const softly = 3.2;
+/** How fast a foot moves that presses just as much as it takes: on to the brake, and in every other way, in m/s³. */
+const foot = { brakes: 14, moves: 5 };
 
 /** What came of it when the car was about to come over: it began to, or the teacher held it because of someone. */
 export type Outcome =
@@ -56,6 +58,12 @@ export class RoadCar {
   /** The two pedals. The learner's foot is on one of them, or on none. */
   gas = false;
   brake = false;
+  /**
+   * The pull that somebody in the learner's place wants, in m/s². Their foot
+   * presses a pedal just as far as that takes, so that the car glides. A thumb
+   * on a phone holds the pedal, or does not.
+   */
+  wants: number | undefined;
   /** Whether the teacher brakes. */
   braked = false;
   /** The hardest that the learner's brake takes now, in m/s², so that nobody close behind runs into the car. */
@@ -76,6 +84,8 @@ export class RoadCar {
   private waited = false;
   /** For how long the brake has been held, in seconds. */
   private pressed = 0;
+  /** The pull of the foot of who drives in the learner's place, in m/s². */
+  private presses = 0;
 
   constructor(
     road: Road,
@@ -145,16 +155,23 @@ export class RoadCar {
     const { speed } = this.driver;
     this.pressed = this.brake ? this.pressed + seconds : 0;
     if (this.braked) return -teachersBrake;
-    if (this.brake) return -this.presses();
-    if (!this.gas) return rolls(speed);
-    // The engine gives less pull the faster the car goes. At the limit the learner holds the speed.
+    // The engine gives less pull the faster the car goes.
     const most = Math.min(2.4, 46 / Math.max(speed, 1));
+    if (this.wants !== undefined) {
+      const wants = clamp(this.wants, -Math.min(7.2, this.mostBrake), most);
+      const by = wants - this.presses;
+      this.presses += clamp(by, -foot.brakes * seconds, foot.moves * seconds);
+      return this.presses;
+    }
+    if (this.brake) return -this.takes();
+    if (!this.gas) return rolls(speed);
+    // At the limit the learner holds the speed.
     const room = this.limit - speed;
     return room < -0.3 ? rolls(speed) : most * clamp(room / 1.2, 0, 1);
   }
 
   /** How hard the learner's brake takes now, in m/s². The longer it is held, the harder it does, up to what is enough. */
-  private presses(): number {
+  private takes(): number {
     const { needsBrake, slams, mostBrake, pressed } = this;
     const enough =
       needsBrake === undefined || slams ? Infinity : Math.max(softly, needsBrake * 1.15);

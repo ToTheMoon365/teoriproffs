@@ -1,16 +1,25 @@
 // Somebody who drives in the learner's place on a country road.
 import { rolls } from '../../rolling.ts';
 
-import type { Side } from '../car.ts';
+import { showsFor, type Side } from '../car.ts';
 import { sharpBend, village } from '../country-road.ts';
 import type { Deer } from '../deer.ts';
-import { gapTo, hasLeft, needToBrake, noseOf, tailOf, type RoadDriver } from '../driver.ts';
+import {
+  gapTo,
+  hasLeft,
+  needToBrake,
+  noseOf,
+  tailOf,
+  takesToComeOver,
+  type RoadDriver,
+} from '../driver.ts';
 import type { CountryEvent } from '../events.ts';
 import type { LevelCrossing } from '../level-crossing.ts';
 import { RoadStandIn, type RoadManner } from '../stand-in.ts';
 import type { Around } from '../teacher.ts';
 
-const byTheRules: RoadManner = {};
+/** The foot presses just as far as it takes, so that the car glides for whoever watches. */
+const byTheRules: RoadManner = { glides: true };
 /** The speed in the sharp bend, at the sign of the village, over rails without lights, and where there are deer, in m/s. */
 const calm = { bend: 13.6, village: 13.3, rails: 10.8, deer: 5.6 };
 /** One stops so far before the line at a railway, in metres. */
@@ -27,7 +36,7 @@ export class CountryStandIn extends RoadStandIn {
   private taught = false;
 
   constructor(around: Around, event: CountryEvent, manner: RoadManner) {
-    super(around, manner);
+    super(around, { ...manner, ...byTheRules });
     this.event = event;
     this.crossing = around.crossing;
     this.deer = around.deer;
@@ -89,7 +98,9 @@ export class CountryStandIn extends RoadStandIn {
     const gap = slow === undefined ? 0 : gapTo(driver, slow);
     if (slow === undefined || !this.isOnItsWay || gap < -1) return limit;
     const { change, lane } = driver;
-    const out = lane.id === 'right' ? 3.1 : Math.max(0, 0.6 - (change?.part ?? 1)) * 3.1;
+    const comes = takesToComeOver(driver.speed);
+    const out =
+      lane.id === 'right' ? showsFor + 0.6 * comes : Math.max(0, 0.6 - (change?.part ?? 1)) * comes;
     return out === 0 ? limit : Math.min(limit, slow.speed + Math.max(0, gap - 3) / out);
   }
 
