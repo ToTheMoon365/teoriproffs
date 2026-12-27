@@ -47,6 +47,8 @@ const voice = { letters: 14.5, rest: 1 };
 /** Nobody has time to look at a shorter step than this, and the picture needs some time to come to another view, in seconds. */
 const shortest = 4;
 const comesThere = 1.2;
+/** Over the shoulder the eyes go to three places, which takes longer than the words do, in seconds. */
+const looksAround = 6.8;
 
 /** For how long each step has to last, in seconds, when the voice speaks so fast. */
 export function lastsOf(
@@ -59,6 +61,6 @@ export function lastsOf(
     const before = words[index - 1];
     const comes = before !== undefined && views[before.id] !== views[id] ? comesThere : 0;
     const said = (title.length + text.length) / (voice.letters * speed) + voice.rest;
-    return Math.max(shortest, said) + comes;
+    return Math.max(Math.max(shortest, said) + comes, id === 'shoulder' ? looksAround : 0);
   });
 }

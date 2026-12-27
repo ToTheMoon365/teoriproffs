@@ -160,7 +160,7 @@ export function SituationPlayer({
     list: list || scene.lost,
     lost: scene.lost,
     world: scene.world,
-    open: built && !airOpen && leaving === undefined,
+    open: built && !airOpen && law.length === 0 && leaving === undefined,
     place: round.again
       ? t('simulator.round.again')
       : t('practice.page.ofCount', { done: round.number, total: round.size }),

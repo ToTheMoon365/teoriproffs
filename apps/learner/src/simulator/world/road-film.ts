@@ -14,8 +14,12 @@ import type { DriveOrders, StageProps } from './stage';
 
 /** At first one sees the slip road and the motorway beside it, and with the second step the picture comes to the car, in so many seconds. */
 const comesNear = 2;
-/** When the head turns over the shoulder in its step, after the eyes have been in the mirror, and when it turns back, in seconds. */
-const shoulder = { from: 2.1, before: 0.9, turns: 0.86 };
+/** Where the head turns in the step over the shoulder, and from when, in seconds: the eyes are in the mirror first, then in the one on the side, and then where no mirror reaches. So long before the end they are on the road again. */
+const looks = [
+  { from: 2.7, turns: 0.72 },
+  { from: 4.3, turns: 1.22 },
+];
+const backAgain = 0.9;
 /** How far from the cars before it and behind it the band of the gap ends, in metres, and how fast it comes and goes. */
 const gap = { room: 7, comes: 2.4 };
 /** The words over the gap stand so far ahead of the learner's car, in metres. */
@@ -95,9 +99,9 @@ export class RoadFilmAct extends RoadAct {
   override glance(): number {
     const { film, step } = this;
     if (step !== 'shoulder') return 0;
-    const { from, before, turns } = shoulder;
     const { into, lasts } = film;
-    return into > from && into < lasts[film.step]! - before ? turns : 0;
+    if (into > lasts[film.step]! - backAgain) return 0;
+    return looks.filter(({ from }) => into > from).at(-1)?.turns ?? 0;
   }
 
   /** Who comes from behind is not what the film is about. */

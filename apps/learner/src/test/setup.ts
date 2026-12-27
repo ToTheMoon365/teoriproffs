@@ -4,7 +4,8 @@ import { jest } from '@jest/globals';
 // Gesture Handler's own mocks of its native parts (ADR-011).
 import 'react-native-gesture-handler/jestSetup';
 
-import type { Ride as MockRide } from '../simulator/ride';
+import type { Ride as MockRide, RideState as MockRideState } from '../simulator/ride';
+import type { Film as MockFilm } from '../simulator/world/film';
 import type { WorldProps as MockWorldProps } from '../simulator/world/World';
 
 // Gesture Handler uses Reanimated and Worklets when it finds them. Under Jest
@@ -307,11 +308,12 @@ jest.mock('expo-speech', () => ({
 jest.mock('../simulator/world/World', () => {
   const { useEffect } = jest.requireActual<typeof import('react')>('react');
   const { Ride } = jest.requireActual<{ Ride: typeof MockRide }>('../simulator/ride');
+  const { Film } = jest.requireActual<{ Film: typeof MockFilm }>('../simulator/world/film');
   const world: {
     told?: MockWorldProps;
     drawing: 'draws' | 'cannot' | 'silent';
     made: number;
-    drive?: { readonly run: number; readonly ride: MockRide };
+    drive?: { readonly run: number; readonly ride: MockRide | MockFilm };
   } = {
     drawing: 'draws',
     made: 0,
@@ -327,9 +329,12 @@ jest.mock('../simulator/world/World', () => {
       }
       if (world.drive?.run === drive.run) world.drive.ride.follow(drive);
       else {
-        const ride = new Ride(drive, (state) => {
+        const { film } = drive;
+        const tell = (state: MockRideState) => {
           void world.told?.onDrive(state);
-        });
+        };
+        const ride =
+          film === undefined ? new Ride(drive, tell) : new Film({ ...drive, film }, tell);
         world.drive = { run: drive.run, ride };
       }
       const { ride } = world.drive;

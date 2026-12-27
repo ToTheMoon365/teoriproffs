@@ -6,7 +6,7 @@ import Svg, { Path } from 'react-native-svg';
 import { useFit } from '../design/fit';
 import { Pressable } from '../design/Pressable';
 import { overPictureShadow } from '../design/RoundTool';
-import { colours } from '../design/tokens';
+import { colours, minTouchSize } from '../design/tokens';
 
 /** The size of the mark over a scene that stands still, in dp. */
 const size = 68;
@@ -61,6 +61,7 @@ export function FilmCover({
 
 const styles = StyleSheet.create({
   cover: {
+    minHeight: minTouchSize,
     alignItems: 'center',
     justifyContent: 'center',
   },

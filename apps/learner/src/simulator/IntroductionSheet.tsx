@@ -7,7 +7,7 @@ import type { Provision, SourceReference } from '@teoriproffs/content-schema';
 import type { LucideIcon } from 'lucide-react-native';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -16,6 +16,7 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
 } from 'react-native-reanimated';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { AppText } from '../design/AppText';
@@ -25,13 +26,16 @@ import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
 import { secondHalf, toPage } from '../design/pageMotion';
 import { Pressable } from '../design/Pressable';
-import { colours, minTouchSize } from '../design/tokens';
+import { SmallLink } from '../design/SmallLink';
+import { colours, minTouchSize, pageMargin } from '../design/tokens';
 import { useLanguage } from '../i18n/LanguageProvider';
 
 import { Buttons, Head, Law } from './sheetParts';
 
-/** The room beside a title for the way past the introduction, and the gap between the arrows, in dp. */
-const sizes = { skip: 104, arrows: 10 };
+/** The gap between a title and the way past the introduction, the one between the arrows, and how wide the soft edge is under which the words go when they turn, in dp. */
+const sizes = { skip: 16, arrows: 10, edge: 22 };
+/** How high the title of a sheet is, beside which the way past it stands, in dp. */
+const titleHeight = 27;
 /** How far beyond the first page and the last one a finger can pull, in pages, and how far or how fast it has to go to turn one. */
 const swipe = { give: 0.12, far: 0.28, fast: 1.4 };
 
@@ -72,6 +76,8 @@ export function IntroductionSheet({
   const { direction } = useLanguage();
   const last = steps.length;
   const over = at === last;
+  /** How wide the way past it is, which has another length in each language. */
+  const [skipWidth, setSkipWidth] = useState(0);
   // When it begins once more, its first step follows its end as any other step follows the one before.
   const first = again * (last + 1);
   const endAt = over || again === 0 ? first + last : first - 1;
@@ -89,6 +95,9 @@ export function IntroductionSheet({
   }
   const pan = usePanGesture({
     enabled: !over && !reduceMotion,
+    // The sheet has room round the words, from which a finger can swipe too.
+    hitSlop: pageMargin,
+    testID: 'steps',
     activeOffsetX: [-12, 12],
     failOffsetY: [-12, 12],
     onActivate: () => {
@@ -130,7 +139,7 @@ export function IntroductionSheet({
               first + index,
               index === at,
               <>
-                <View style={{ paddingEnd: sizes.skip * fit }}>
+                <View style={{ paddingEnd: skipWidth + sizes.skip * fit }}>
                   <Head title={title} />
                 </View>
                 <Said text={text} />
@@ -165,20 +174,25 @@ export function IntroductionSheet({
             </>,
           )}
         </View>
-        <Animated.View {...skipped(!over)} style={[styles.skip, still]}>
-          <Pressable
-            accessibilityRole="button"
+        <Animated.View
+          {...skipped(!over)}
+          style={[styles.skip, { top: ((titleHeight - minTouchSize) / 2) * fit }, still]}
+          onLayout={({ nativeEvent }) => {
+            setSkipWidth(nativeEvent.layout.width);
+          }}
+        >
+          <Ground above={2} below={-7} />
+          <SmallLink
+            label={t('simulator.introduction.skip')}
             onPress={onSkip}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             testID="skip-introduction"
-          >
-            <AppText style={styles.skipText}>{t('simulator.introduction.skip')}</AppText>
-          </Pressable>
+          />
         </Animated.View>
         <Animated.View
           {...skipped(!over)}
           style={[styles.arrows, { gap: sizes.arrows * fit }, still]}
         >
+          <Ground above={8} below={8} />
           <Arrow
             icon={ChevronLeft}
             label={t('simulator.introduction.back')}
@@ -203,6 +217,33 @@ export function IntroductionSheet({
 }
 
 const arrowsWidth = (fit: number): number => (2 * minTouchSize + 2 * sizes.arrows) * fit;
+
+/** The ground of what stands still beside the words. They go under its soft edge when they turn, and never through what it says. */
+function Ground({ above, below }: { above: number; below: number }) {
+  const fit = useFit();
+  const { direction } = useLanguage();
+  const [out, over] = direction === 'rtl' ? ['1', '0'] : ['0', '1'];
+  const edge = sizes.edge * fit;
+  return (
+    <View
+      style={[
+        styles.ground,
+        { start: -edge, end: -pageMargin * fit, top: -above * fit, bottom: -below * fit },
+      ]}
+    >
+      <Svg width={edge} height="100%">
+        <Defs>
+          <LinearGradient id="edge" x1={out} y1="0" x2={over} y2="0">
+            <Stop offset="0" stopColor={colours.surface} stopOpacity={0} />
+            <Stop offset="1" stopColor={colours.surface} stopOpacity={1} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#edge)" />
+      </Svg>
+      <View style={styles.white} />
+    </View>
+  );
+}
 
 /** The sentence under the title of a page. */
 function Said({ text }: { text: string }) {
@@ -260,16 +301,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 23,
   },
+  ground: {
+    position: 'absolute',
+    flexDirection: 'row',
+    pointerEvents: 'none',
+  },
+  white: {
+    flex: 1,
+    backgroundColor: colours.surface,
+  },
   skip: {
     position: 'absolute',
-    top: 2,
     end: 0,
-  },
-  skipText: {
-    color: colours.accent,
-    fontSize: 15,
-    lineHeight: 22,
-    fontWeight: '600',
   },
   arrows: {
     position: 'absolute',
