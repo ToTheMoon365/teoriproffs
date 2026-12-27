@@ -74,7 +74,7 @@
 // ?view=simulatorask, and S36 its situations, with ?view=simulatororder, simulatordrive, simulatorstop, simulatorround
 // and simulatorcalm, from the pictures that ../simulator/tools/states.mjs takes, in the folder of &from=; and
 // ?view=simulatorplaces, S34 and S53 by place as the app has them (WP-127), ?view=simulatormotorway, a drive
-// on the motorway (WP-189), and ?view=simulatorintroduction, how one does it before one tries (WP-191), all from
+// on the motorway (WP-189), ?view=simulatorcountryroad, on a country road (WP-190), and ?view=simulatorintroduction, how one does it before one tries (WP-191), all from
 // pictures of the app in &from=.
 const VIEW = new URLSearchParams(location.search).get('view') || 'learners';
 const M = 56, GAP = 96, TOP = 300;
@@ -1913,6 +1913,49 @@ if (VIEW === 'book' || VIEW === 'lesson') {
       <li>The places of the words, the pedals, the arrows and the buttons for the view, the light and the reading.</li>
       <li>The teacher speaks in time, and is not strict about a second here or there.</li>
       <li>The result has the same shape, and Nästa stands where it always stands.</li>
+    </ul>`));
+} else if (VIEW === 'simulatorcountryroad') {
+  const ROW2 = TOP + PH + 250, SIDE = X(6), SIDE_W = 440;
+  SHEET_W = SIDE + SIDE_W + M; SHEET_H = ROW2 + PH + 150;
+  title = 'Vad gör du? on a country road, as the app has it';
+  sub = `S53 and S36 for WP-190 (#378), in the same track as Motorväg. The pictures are of the app itself. The top row is one drive past a tractor, from the page of the place to what the teacher saw, and the result of a drive with a mistake. The bottom row has the deer, the railways, the bend, the village in snow, and the list.`;
+  picturesOf([
+    [
+      ['place', 'S53 Landsväg', '', `Seven exercises, from the distance to the one ahead to somebody who cycles. Each one is a piece of the road.`],
+      ['start', 'S36 The start', 'behind a tractor', `The teacher says what to do. The pills at the upper edge say who is ahead outside the picture, and how far away.`],
+      ['waits', 'S36 Somebody comes', 'so the car waits', `The arrow is on, and the car stays behind until they have driven by. The teacher says who it is.`],
+      ['past', 'S36 Past the tractor', 'when it is free', `The car drives in the lane of the others for a short while, with a line that one may drive over.`],
+      ['good', 'S36 By the book', '', `What the situation is about comes first: Omkörning, and then the distance, the lane and the signals.`],
+      ['bad', 'S36 With a mistake', 'from Järnvägskorsning', `The teacher stopped the car. Each remark has one sentence and its provision, and the button plays the moment again.`],
+    ],
+    [
+      ['deer', 'From above', 'Djur på vägen', `The camera leans forward, so that one sees 100 metres ahead. The deer has its pill with it, and its sign stands beside the speed.`],
+      ['rails', 'From behind', 'Järnvägskorsning', `The barriers are down, and the red lights blink beside the speed too. The pill at the side says how far away the train is.`],
+      ['look', 'From the seat', 'without lights', `The head looks to the left and then to the right along the rails, when the car is slow enough for it.`],
+      ['bend', 'The sharp bend', 'Kurva', `The sign that warns and the speed that it advises stand beside the speed, until the bend is past.`],
+      ['village', 'In snow', 'at dusk', `The road is ploughed, so the lines can be seen. From the sign of the village on the limit is 50.`],
+      ['list', 'The list', 'without a scene that moves', `For who uses a screen reader or has asked for less motion: three choices, and the same remarks.`],
+    ],
+  ], ROW2);
+  html.push(arrowsOf(4, TOP + 430, ['Traktorer', 'Vänster pil', '', '']));
+  html.push(side(SIDE, SIDE_W, `
+    <h2>New on a country road (D-226)</h2>
+    <ol>
+      <li><b>One road of 3.3 kilometres,</b> with a sharp bend, a farm, two railways, a forest and a village. Each situation has a stretch of its own.</li>
+      <li><b>The lane of the others.</b> The teacher keeps the car behind while somebody comes, says when it is free, and takes the car back in time.</li>
+      <li><b>The teacher stops the car</b> at a railway and brakes for a deer. Nobody is ever hit, and no animal is.</li>
+      <li><b>The view from above leans forward</b> at speed, so that one sees 100 metres ahead.</li>
+      <li><b>Who is ahead</b> stands at the upper edge, with the distance: a car, a deer, a train.</li>
+      <li><b>The signs that warn</b> stand beside the speed, until what they warn of is past.</li>
+      <li><b>The brake takes as much as it needs,</b> because a thumb cannot press a pedal a little.</li>
+      <li><b>The exercises</b> begin with what one does all the time.</li>
+    </ol>
+    <div class="gap"></div>
+    <h2>As on the motorway</h2>
+    <ul>
+      <li>Two pedals, one tap on an arrow, and the speed beside its limit.</li>
+      <li>The teacher holds the car in its lane when somebody is there, and says why.</li>
+      <li>The lines and the signs have the measures of the regulations.</li>
     </ul>`));
 } else if (VIEW === 'simulatorintroduction') {
   const ROW2 = TOP + PH + 250, SIDE = X(6), SIDE_W = 440;

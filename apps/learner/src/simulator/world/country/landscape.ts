@@ -40,7 +40,7 @@ const rooms = {
 } as const;
 
 /** How far out the edge of the deeper forest is at a place, in metres. */
-export function forestEdge(side: Side, s: number): number {
+function forestEdge(side: Side, s: number): number {
   const railway = railways.open.at;
   const isOpen = smooth(wild.to, railway - 160, s) * (1 - smooth(railway + 190, village.from, s));
   const behind = s > railway ? forest.village : forest.fields;

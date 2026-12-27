@@ -113,7 +113,7 @@ function fieldsOf(strips: readonly Strip[], s: number): (readonly [from: number,
 }
 
 /** A tree at a place: its kind, how far along the road it stands and how far to the left of its line, and how large it is. */
-export interface Tree {
+interface Tree {
   readonly kind: TreeKind;
   readonly s: number;
   readonly d: number;
