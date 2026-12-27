@@ -1,6 +1,7 @@
 // The driver's place of our own car, for the view through the windscreen. The same measures as car.mjs.
 import { DIR, Model, joined, surface, tube } from './model.mjs';
 import * as C from './car.mjs';
+import { elbow, hand, held, nail, sleeve, wrist } from './hand.mjs';
 import { box, bump, curve, egg, limb, mix, outline, rounded, smax, smin, ss } from './solid.mjs';
 const m = new Model('cockpit'),
   not =
@@ -232,7 +233,7 @@ const R = 0.182,
     return (
       Math.hypot(r - R, x * 0.94) -
       0.0152 -
-      0.0024 * (bump(a, 0.12, 0.3) + bump(a, Math.PI - 0.12, 0.3))
+      0.0022 * (bump(a, held, 0.35) + bump(a, Math.PI - held, 0.35))
     );
   },
   spoke = (x, y, z) => {
@@ -255,9 +256,9 @@ const R = 0.182,
   pad = (x, y, z) =>
     smax(egg(x - 0.012, y, z + 0.008, 0.036, 0.075, 0.062), Math.abs(x) - 0.024, 0.012);
 const wb = { lo: [-0.06, -0.22, -0.22], hi: [0.07, 0.22, 0.22] };
-m.solid('leather', ring, { ...wb, h: 0.0075, error: 0.0009, extra: { turn: 1 } });
+m.solid('leather', ring, { ...wb, h: 0.006, error: 0.0003, extra: { turn: 1 } });
 m.solid('spoke', spoke, { ...wb, h: 0.008, error: 0.001, extra: { turn: 1 } });
-m.solid('leather', pad, { ...wb, h: 0.009, error: 0.001, extra: { turn: 1 } });
+m.solid('leather', pad, { ...wb, h: 0.006, error: 0.0003, extra: { turn: 1 } });
 m.solid(
   'chrome',
   (x, y, z) =>
@@ -266,72 +267,40 @@ m.solid(
         box(x + 0.004, Math.abs(y) - 0.115, z + 0.006 - q * 0.8, 0.004, 0.016, 0.0052, 0.003),
       ),
     ),
-  { ...wb, h: 0.004, error: 0.0008, extra: { turn: 1 } },
+  { ...wb, h: 0.0024, error: 0.0002, extra: { turn: 1 } },
 );
-/** A hand that holds the rim at three o'clock: the palm outside, the fingers round to the front and the thumb on the inside. */
-const hand = (x, y, z) => {
-    let d = smin(
-      egg(x + 0.016, y - 0.024, z - 0.002, 0.026, 0.019, 0.045),
-      egg(x + 0.03, y - 0.022, z + 0.03, 0.022, 0.02, 0.03),
-      0.02,
-    );
-    for (let k = 0; k < 4; k++) {
-      const q = 0.034 - k * 0.0205,
-        e = k === 3 ? 0.9 : 1;
-      d = smin(
-        d,
-        smin(
-          limb(x, y, z, [-0.012, 0.031, q + 0.002], [0.022, 0.026 * e, q], 0.0102, 0.0096),
-          smin(
-            limb(x, y, z, [0.022, 0.026 * e, q], [0.029, 0.004, q - 0.001], 0.0096, 0.009),
-            limb(x, y, z, [0.029, 0.004, q - 0.001], [0.018, -0.013, q - 0.002], 0.009, 0.0078),
-            0.004,
-          ),
-          0.005,
-        ),
-        0.0065,
-      );
-    }
-    d = smin(
-      d,
-      smin(
-        limb(x, y, z, [-0.024, 0.014, 0.016], [-0.027, -0.004, 0.036], 0.0125, 0.0105),
-        limb(x, y, z, [-0.027, -0.004, 0.036], [-0.021, -0.012, 0.058], 0.0105, 0.0085),
-        0.004,
-      ),
-      0.012,
-    );
-    return smin(
-      d,
-      limb(x, y, z, [-0.03, 0.02, -0.035], [-0.085, 0.024, -0.08], 0.024, 0.0265),
-      0.02,
-    );
-  },
-  sleeve = (x, y, z) => {
-    const d = limb(x, y, z, [-0.075, 0.023, -0.072], [-0.36, 0.07, -0.2], 0.036, 0.05);
-    return Math.max(d + 0.0016 * Math.sin(Math.hypot(x, z) * 150), -(d + 0.012)) < 9
-      ? d + 0.0018 * Math.sin((x - z) * 90)
-      : d;
-  };
+// The left hand on the rim with its arm, and the right one as in a mirror. The arm says so, because it
+// bends at the wrist and the elbow when the wheel turns.
+const [cos, sin] = [Math.cos(held), Math.sin(held)],
+  /** Turns a shape round the middle of the wheel to where the hand holds it, from millimetres to metres. */
+  onRim = (f, s) => (x, y, z) =>
+    f(x * 1000, (s * y * cos + z * sin - R) * 1000, (z * cos - s * y * sin) * 1000) / 1000,
+  place = ([x, y, z]) => [
+    x / 1000,
+    (y / 1000 + R) * cos - (z / 1000) * sin,
+    (y / 1000 + R) * sin + (z / 1000) * cos,
+  ];
 for (const s of [1, -1]) {
-  const at = (f) => (x, y, z) => f(x, s * y - R, z),
-    b = (a0, a1, z0, z1) => ({
-      lo: [a0, s > 0 ? R - 0.06 : -R - 0.15, z0],
-      hi: [a1, s > 0 ? R + 0.15 : -R + 0.06, z1],
-    });
-  m.solid('skin', at(hand), {
-    ...b(-0.14, 0.05, -0.13, 0.08),
-    h: 0.0055,
-    error: 0.0007,
-    ao: (x, y, z) => Math.min(at(hand)(x, y, z), ring(x, y, z)),
-    reach: 0.08,
-    extra: { hand: s },
-  });
-  m.solid('sleeve', at(sleeve), {
-    ...b(-0.44, 0.0, -0.28, 0.0),
-    h: 0.0125,
-    error: 0.0014,
-    extra: { hand: s },
+  const [skin, cloth, own] = [hand, sleeve, nail].map((f) => onRim(f, s)),
+    whole = (x, y, z) => Math.min(ring(x, y, z), skin(x, y, z), cloth(x, y, z)),
+    of = (f, [x0, y0, z0], [x1, y1, z1], h) =>
+      surface(f, [x0, s > 0 ? y0 : -y1, z0], [x1, s > 0 ? y1 : -y0, z1], h),
+    fist = of(skin, [-0.14, 0.09, -0.06], [0.06, 0.26, 0.16], 0.0014),
+    fine = { ao: whole, reach: 0.07, fine: 0.0006, extra: { hand: s } };
+  m.piece('skin', skin, fist, { ...fine, keep: not(own), error: 0.00025 });
+  m.piece('nail', skin, fist, { ...fine, keep: own, error: 0.0001 });
+  m.piece('sleeve', cloth, of(cloth, [-0.42, 0.1, -0.08], [-0.06, 0.34, 0.18], 0.0024), {
+    ao: whole,
+    reach: 0.07,
+    error: 0.0004,
+    extra: { hand: s, arm: 1 },
   });
 }
-m.save(DIR, { wheel: [0.405, Y, 0.822], tilt: 0.42, eye: [-0.12, Y, 1.2], rim: R });
+m.save(DIR, {
+  wheel: [0.405, Y, 0.822],
+  tilt: 0.42,
+  eye: [-0.12, Y, 1.2],
+  rim: R,
+  wrist: place(wrist),
+  elbow: place(elbow),
+});

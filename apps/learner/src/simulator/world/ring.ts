@@ -58,13 +58,16 @@ const shadowsFrom = 56;
 
 export class RingPlace {
   readonly object = new THREE.Group();
+  picture: THREE.Texture | null = null;
   private readonly gardens = new Gardens();
 
   static async build(ring: Roundabout): Promise<RingPlace> {
     const place = new RingPlace();
     const maps: GroundMaps = { field: { value: null }, paint: { value: await paintMap(ring) } };
     const land = await layLand(ring, maps);
-    place.object.add(...land, await signPosts(ring.posts), place.gardens.object);
+    const { object, picture } = await signPosts(ring.posts);
+    place.picture = picture;
+    place.object.add(...land, object, place.gardens.object);
     await place.plant(ring);
     return place;
   }

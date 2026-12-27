@@ -7,16 +7,17 @@ export interface Picture {
   readonly drawings: number;
   readonly triangles: number;
   readonly processor: number;
-  /** Missing where Chrome cannot time the graphics chip. */
+  /** Missing where Chrome cannot time the graphics chip. Where the processor draws, it is the time of that. */
   readonly graphics?: number;
 }
 
 /**
  * Runs in the page before the world does. It counts every drawing between two
- * pictures, and asks the graphics chip how long it took.
+ * pictures, and asks the graphics chip how long it took. With `meter.waits` it
+ * waits for each picture instead, which is how long the processor drew it.
  */
 export const meterScript = `(() => {
-  const meter = (window.meter = { on: false, pictures: [] });
+  const meter = (window.meter = { on: false, waits: false, pictures: [], asked: [] });
   let drawings = 0;
   let triangles = 0;
   const trianglesOf = (mode, points) =>
@@ -37,7 +38,7 @@ export const meterScript = `(() => {
   }
   let gl;
   let timer;
-  const asked = [];
+  const { asked } = meter;
   const getContext = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (kind, ...given) {
     const made = getContext.call(this, kind, ...given);
@@ -52,7 +53,7 @@ export const meterScript = `(() => {
     next((now) => {
       drawings = 0;
       triangles = 0;
-      const query = meter.on && timer ? gl.createQuery() : null;
+      const query = meter.on && timer && !meter.waits ? gl.createQuery() : null;
       if (query) gl.beginQuery(timer.TIME_ELAPSED_EXT, query);
       const from = performance.now();
       draw(now);
@@ -60,6 +61,10 @@ export const meterScript = `(() => {
       if (query) gl.endQuery(timer.TIME_ELAPSED_EXT);
       if (meter.on && drawings > 0) {
         const picture = { at: now, drawings, triangles, processor };
+        if (meter.waits) {
+          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+          picture.graphics = performance.now() - from - processor;
+        }
         meter.pictures.push(picture);
         if (query) asked.push([query, picture]);
       }

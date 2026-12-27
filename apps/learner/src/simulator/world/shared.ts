@@ -22,6 +22,9 @@ export const shared = {
   /** The way to the sun, and the light that shines through the leaves. */
   sunWay: { value: new Vector3(0, 0, 1) },
   sunColour: { value: new Color('#ffffff') },
+  /** The colours of the sky and of the road, as the drops on the windscreen show them. */
+  above: { value: new Color('#ffffff') },
+  below: { value: new Color('#000000') },
   /** How dark it is, from 0 to 1. */
   dark: { value: 0 },
 };

@@ -83,16 +83,16 @@ function wayThrough(from: Road, to: Road): Way {
 
 /** Works out a crossing from its description. */
 export function crossingOf({ signs, turned }: Place): Crossing {
-  const near = (value: number, middle: number): number =>
-    Math.exp(-(((value - middle) / 0.3) ** 2));
   /** The two tracks of wheels in each of the two lanes. */
-  const rut = (aside: number): number =>
-    Math.max(
-      ...[-lane, lane].flatMap((middle) => [
-        near(aside, middle - 0.78),
-        near(aside, middle + 0.78),
-      ]),
-    );
+  const tracks = [-lane, lane].flatMap((middle) => [middle - 0.78, middle + 0.78]);
+  /** How worn a road is so far to the side of its middle. The ground asks this of every point of it. */
+  const rut = (aside: number): number => {
+    const on = smooth(half + 0.6, half - 0.4, Math.abs(aside));
+    if (on === 0) return 0;
+    const near = (most: number, track: number): number =>
+      Math.max(most, Math.exp(-(((aside - track) / 0.3) ** 2)));
+    return on * tracks.reduce(near, 0);
+  };
   return {
     signs,
     turned,
@@ -106,11 +106,7 @@ export function crossingOf({ signs, turned }: Place): Crossing {
         : Math.min(east, north);
     },
     paint: paintOf(signs),
-    worn: (x, y) =>
-      Math.max(
-        rut(x) * smooth(half + 0.6, half - 0.4, Math.abs(x)),
-        rut(y) * smooth(half + 0.6, half - 0.4, Math.abs(y)),
-      ),
+    worn: (x, y) => Math.max(rut(x), rut(y)),
     pavement: (distance) => 2.55 - distance,
     way: wayThrough,
     post: (road) => ({ at: on(road, half + 4.9, half + 1.25), angle: outwards[road] + Math.PI }),

@@ -131,20 +131,47 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, haze, mix(melts.x * exp(-12.0 * up), 1.
   });
   return new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m);
 }
-/** The light that comes from all of the sky, and what shines in windows and paint. */
-export function environment(renderer: THREE.WebGLRenderer, l: Sky): THREE.Texture {
-  const grey = (c: THREE.Color, k: number) => {
-    const q = c.clone(),
-      y = 0.3 * q.r + 0.59 * q.g + 0.11 * q.b;
-    return q.lerp(new THREE.Color(y, y, y), k);
-  };
-  const s = new THREE.Scene(),
-    d = skyDome({ ...l, zenith: grey(l.zenith, 0.42), horizon: grey(l.horizon, 0.3) });
-  d.material.uniforms.disc!.value = 0;
-  d.scale.setScalar(50);
-  s.add(d);
-  const p = new THREE.PMREMGenerator(renderer),
-    t = p.fromScene(s, 0, 0.1, 100);
-  p.dispose();
-  return t.texture;
+/**
+ * Makes the light that comes from all of a sky, and what shines in windows and
+ * paint. It is kept for every sky, because its shaders take time to translate.
+ */
+export class SkyLight {
+  private readonly renderer: THREE.WebGLRenderer;
+  private readonly maker: THREE.PMREMGenerator;
+
+  constructor(renderer: THREE.WebGLRenderer) {
+    this.renderer = renderer;
+    this.maker = new THREE.PMREMGenerator(renderer);
+  }
+
+  of(l: Sky): THREE.Texture {
+    const grey = (c: THREE.Color, k: number) => {
+      const q = c.clone(),
+        y = 0.3 * q.r + 0.59 * q.g + 0.11 * q.b;
+      return q.lerp(new THREE.Color(y, y, y), k);
+    };
+    const s = new THREE.Scene(),
+      d = skyDome({ ...l, zenith: grey(l.zenith, 0.42), horizon: grey(l.horizon, 0.3) });
+    d.material.uniforms.disc!.value = 0;
+    d.scale.setScalar(50);
+    s.add(d);
+    return this.maker.fromScene(s, 0, 0.1, 100).texture;
+  }
+
+  /**
+   * Lets the phone translate the shaders on the side, while the place is built.
+   * Gives a light without anything in it, which the other shaders need to know of.
+   */
+  prepare(): THREE.Texture {
+    const { renderer } = this;
+    const render = renderer.render.bind(renderer);
+    renderer.render = (scene, camera) => {
+      renderer.compile(scene, camera);
+    };
+    try {
+      return this.of(skies.day);
+    } finally {
+      renderer.render = render;
+    }
+  }
 }

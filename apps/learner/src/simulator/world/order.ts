@@ -29,6 +29,22 @@ interface Drive {
   readonly mistake: Duty | undefined;
 }
 
+/** How long before two would touch the time goes slower, in seconds. */
+const slows = 0.7;
+
+/**
+ * Where a drive is after some seconds more. Where two almost touch the time
+ * goes slower and slower until it stands, so that the learner sees it coming.
+ */
+function later(time: number, seconds: number, { play, mistake }: Drive): number {
+  const end = play.seconds;
+  if (mistake === undefined) return Math.min(end, time + seconds);
+  const free = Math.max(0, end - slows - time);
+  if (seconds <= free) return time + seconds;
+  const left = Math.sqrt(Math.min(slows, end - time));
+  return end - Math.max(0, left - (seconds - free) / (2 * Math.sqrt(slows))) ** 2;
+}
+
 export class OrderAct implements Act {
   readonly cast: readonly Waiting[];
   readonly marks = new THREE.Group();
@@ -145,9 +161,10 @@ export class OrderAct implements Act {
       if (back) this.now = momentsAtTheLine(task);
       return back;
     }
-    const { play } = this.driven();
+    const drive = this.driven();
+    const { play } = drive;
     const before = this.time;
-    if (this.drives) this.time = Math.min(play.seconds, before + seconds);
+    if (this.drives) this.time = later(before, seconds, drive);
     this.now = momentsAt(play, this.time);
     if (props.phase === 'drive' && this.time >= play.through && !this.ended) {
       this.ended = true;

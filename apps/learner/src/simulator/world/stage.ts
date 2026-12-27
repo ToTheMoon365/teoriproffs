@@ -7,29 +7,34 @@ import {
   isLongRoad,
   isRoundabout,
   learner,
+  mix,
   motorway,
   roundaboutOf,
   type AnyPlace,
   type Light,
+  type Moment,
   type Scene,
   type Weather,
 } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import type { RideOrders, RideState } from '../ride';
-import type { View } from '../view';
+import { views, type View } from '../view';
 
 import type { Act } from './act';
 import { Actors, blinks, type Actor } from './actors';
 import { Camera } from './camera';
-import { Cockpit, doorMirror } from './cockpit';
+import { Cockpit } from './cockpit';
 import { RingAct } from './drive';
 import { loadTypeface } from './files';
+import { horizon } from './green';
 import { Labels, anchorOf, type Bar, type LabelWords } from './labels';
 import type { Lamp } from './lamps';
+import { LeafPainting } from './leaves';
 import { Daylight } from './light';
 import { LongRoadPlace } from './long-road';
 import { LowerEdge } from './lower-edge';
+import { Melt, screenLayer } from './melt';
 import { loadModels } from './models';
 import { OrderAct } from './order';
 import { drivePace, Pace, type DrivePace, type Sharpness } from './pace';
@@ -39,10 +44,12 @@ import { rest } from './rest';
 import { RingPlace } from './ring';
 import { RoadAct } from './road-drive';
 import { RoadFilmAct } from './road-film';
+import { samples } from './samples';
 import { shared } from './shared';
 import { setSeams } from './solid';
 import { Sound } from './sound';
-import { windscreen } from './weather';
+import { pictures } from './surfaces';
+import { Windscreen } from './windscreen';
 
 /**
  * What the scene shows: everyone at the line while the learner gives the order,
@@ -102,19 +109,54 @@ export interface StageEvents {
 /** The most that the head turns to each side: 90 degrees (SWR-APP-355). */
 const headMost = Math.PI / 2;
 
+/** How long the last picture takes to melt away, in seconds: at the car, where everyone jumps to another place, and with another light. */
+const melts = { car: 0.32, jump: 0.5, light: 0.9 };
+/** Nobody drives farther in a second than this, in metres. */
+const fastest = 45;
+
 /** The app sends its scene as text, so the same scene comes as another object each time. */
 const same = (scene: StageProps['scene'], other: StageProps['scene'] | undefined): boolean =>
   other !== undefined && JSON.stringify(scene) === JSON.stringify(other);
+
+/**
+ * Whether somebody has not driven to where they are now: everyone is back at the
+ * line, or a film goes on from another step. The learner is `first`. The others
+ * count while one sees them.
+ */
+function haveJumped(
+  now: readonly Moment[],
+  before: readonly Moment[],
+  first: number,
+  seconds: number,
+): boolean {
+  return now.some(({ at, gone }, index) => {
+    const last = before[index]!;
+    if (index !== first && (gone || last.gone)) return false;
+    return at < last.at - 0.05 || at > last.at + fastest * seconds + 0.5;
+  });
+}
 
 /** A place with all that stands still in it. */
 interface Built {
   readonly object: THREE.Group;
   /** Where the lights of its street lamps hang. */
   readonly lamps: readonly Lamp[];
+  /** The picture that its signs are in. */
+  readonly picture: THREE.Texture | null;
   /** Lets the pictures from here have what one sees when the haze hides everything that is so far away, in metres. */
   readonly look?: (eye: THREE.Vector3, haze: number) => void;
-  /** Draws what is out of sight too, so that the graphics chip has all of it, or only what is in sight. */
-  readonly showAll?: (all: boolean) => void;
+  /** Gives the graphics chip all of it, also what is out of sight, some of it for each time that `draw` is called. */
+  readonly upload?: (draw: () => void) => Promise<void>;
+}
+
+/** A finger on the scene: where it began, how far the head was turned then, and how fast it turns it now, in a second. */
+interface Drag {
+  readonly id: number;
+  readonly from: number;
+  readonly turn: number;
+  moved: boolean;
+  speed: number;
+  last: number;
 }
 
 /** What a stage is made of. */
@@ -129,6 +171,8 @@ interface Parts {
   readonly lowerEdge: LowerEdge;
   readonly pace: Pace;
   readonly events: StageEvents;
+  /** Comes when the phone has translated the shaders of a picture from above. */
+  readonly translated: Promise<unknown>;
 }
 
 export class Stage {
@@ -142,12 +186,18 @@ export class Stage {
   private readonly lowerEdge: LowerEdge;
   private readonly pace: Pace;
   private readonly events: StageEvents;
+  private readonly translated: Promise<unknown>;
+  /** Comes when every view of the scene is ready, and not only the first one. */
+  private whole: Promise<void> = Promise.resolve();
   private readonly camera = new Camera();
-  private readonly glass = windscreen();
+  private readonly melt = new Melt();
+  private readonly glass = new Windscreen();
   private readonly rearMirror: RearMirror;
   private readonly sound = new Sound();
   /** What lies on the road. */
   private readonly marks = new THREE.Group();
+  /** The edge of the forest far away, which one does not see from above. */
+  private edge: THREE.Mesh | null = null;
   private readonly size: [number, number] = [1, 1];
   private readonly byId = new Map<string, Actor>();
   /** The place of the scene, and those that were built before, one of each kind. */
@@ -171,13 +221,11 @@ export class Stage {
   /** The time between the pictures of the drive, in milliseconds. */
   private gaps: number[] = [];
   private moves = true;
-  /** True in the picture that has all of the place. */
-  private warms = false;
   private mirrored = 0;
   /** How far the finger has turned the head, and until when it stays so. */
   private turn = 0;
   private turnUntil = 0;
-  private drag: { id: number; from: number; turn: number; moved: boolean } | null = null;
+  private drag: Drag | null = null;
   /** How far up the app reaches from below, in dp, which the lower edge of what one sees comes after softly. */
   private floor = 0;
   private frame = 0;
@@ -190,13 +238,15 @@ export class Stage {
     this.daylight = parts.daylight;
     this.actors = parts.actors;
     this.cockpit = parts.cockpit;
-    this.rearMirror = new RearMirror(parts.cockpit.back.texture);
+    this.rearMirror = new RearMirror(parts.cockpit);
     this.cockpit.object.add(this.rearMirror.object);
     this.labels = parts.labels;
     this.lowerEdge = parts.lowerEdge;
     this.pace = parts.pace;
     this.events = parts.events;
-    this.scene.add(this.actors.object, this.marks);
+    this.translated = parts.translated;
+    this.scene.add(this.actors.object, this.marks, this.melt.object);
+    this.camera.lens.layers.enable(screenLayer);
     this.listen();
   }
 
@@ -207,6 +257,8 @@ export class Stage {
     kept: Sharpness | undefined,
     events: StageEvents,
   ): Promise<Stage> {
+    // The files are asked for first, because they come while everything else is made.
+    const files = Promise.all([loadModels(), loadTypeface()]);
     // Without an alpha channel, or the page behind shines through the soft edges of the leaves.
     const wishes = { alpha: false, antialias: true, powerPreference: 'high-performance' } as const;
     const context = canvas.getContext('webgl2', wishes) as WebGL2RenderingContext | null;
@@ -217,12 +269,17 @@ export class Stage {
     renderer.shadowMap.enabled = true;
     // The shadows are drawn again only when someone has moved.
     renderer.shadowMap.autoUpdate = false;
-    const [{ models, seams }] = await Promise.all([loadModels(), loadTypeface()]);
-    setSeams(seams);
-    const cockpit = new Cockpit(models.cockpit);
-    const actors = new Actors(models, doorMirror(cockpit.back.texture));
+    // To look for faults the page would have to wait for the graphics chip.
+    renderer.debug.checkShaderErrors = __DEV__;
+    const leaves = new LeafPainting(renderer);
     const scene = new THREE.Scene();
     const daylight = new Daylight(renderer, scene, 2048);
+    const translated = renderer.compileAsync(samples(), new THREE.Camera(), scene);
+    const [{ models, seams }] = await files;
+    setSeams(seams);
+    const cockpit = new Cockpit(models.cockpit);
+    const actors = new Actors(models, cockpit.mirrors);
+    leaves.paint();
     return new Stage({
       canvas,
       renderer,
@@ -234,6 +291,7 @@ export class Stage {
       lowerEdge: new LowerEdge(labels),
       pace,
       events,
+      translated,
     });
   }
 
@@ -247,16 +305,21 @@ export class Stage {
       this.wanted = null;
       const before = this.props;
       if (same(next.scene, before?.scene)) {
+        // From above everyone can drive at once. The other views may need a moment more.
+        if (next.view !== 'above') await this.whole;
         this.change(next);
         if (next.asked === before?.asked) continue;
         // Another situation begins in the place that stands there.
         while (this.act?.works() === true) await rest(0);
         this.draw(0);
+        this.events.ready(next.asked);
       } else {
+        await this.whole;
         await this.open(next);
         this.start();
+        this.events.ready(next.asked);
+        this.whole = this.finish();
       }
-      this.events.ready(next.asked);
     }
     this.builds = false;
   }
@@ -264,19 +327,26 @@ export class Stage {
   /** What the scene shows changes, and the place and those in it stay. */
   private change(props: StageProps): void {
     const before = this.props!;
+    const relit = props.light !== before.light || props.weather !== before.weather;
+    // Another drive begins in the same place, where the camera is at once.
+    const another = props.drive?.run !== before.drive?.run;
+    if (!props.still && (relit || another)) {
+      // The scene jumps, so the last picture melts into the next one.
+      this.draw(0);
+      this.melt.take(this.renderer, relit ? melts.light : melts.jump);
+    }
     this.props = props;
     this.quiet = 0;
-    if (props.light !== before.light || props.weather !== before.weather) {
-      this.daylight.set(props.light, props.weather);
-    }
+    if (relit) this.daylight.set(props.light, props.weather);
     if (props.phase !== before.phase || props.run !== before.run) this.gaps = [];
-    if (props.drive?.run !== before.drive?.run) {
-      // Another drive begins in the same place, where the camera is at once.
+    if (another) {
       this.begin(props);
       this.camera.look(props.view, true);
       return;
     }
     if (props.view !== before.view) this.camera.look(props.view, props.still);
+    // In still pictures the head stays where it was turned, until the next phase.
+    if (props.still && props.phase !== before.phase) this.turn = 0;
     this.act!.follow(props);
   }
 
@@ -294,6 +364,7 @@ export class Stage {
           ? new (props.drive.film === undefined ? RoadAct : RoadFilmAct)(props, props.drive, parts)
           : new RingAct(props, props.drive, parts);
     this.act = act;
+    this.camera.calm = props.drive?.film !== undefined;
     this.gaps = [];
     this.marks.clear();
     this.marks.add(act.marks);
@@ -348,44 +419,43 @@ export class Stage {
     if (this.place !== null) this.place.object.visible = false;
     this.place = place;
     place.object.visible = true;
+    pictures.signs.value = place.picture ?? pictures.signs.value;
     this.props = props;
     this.quiet = 0;
     this.daylight.set(props.light, props.weather);
     await rest();
     this.begin(props);
     while (this.act?.works() === true) await rest(0);
+    this.melt.end();
     this.resize();
     this.camera.look(props.view, true);
     this.camera.covered = this.coveredIn(props);
     this.floor = props.floor;
-    await this.warm();
-    this.moves = true;
+    // What one does not see from above waits until the first picture is there.
+    if (props.view === 'above') await this.translated;
+    else await this.finish();
+    this.draw(0);
+    this.moves = false;
   }
 
   /** The place of a scene. All that places of its kind have in common is built when the first of them comes. */
   private async placeOf(place: AnyPlace): Promise<Built> {
-    const { places, scene, cockpit, daylight } = this;
+    const { places, scene, daylight } = this;
     daylight.sees(isLongRoad(place) ? 'road' : 'place');
     if (isLongRoad(place)) {
-      const road = motorway();
-      const built = (places.motorway ??= await LongRoadPlace.build(road));
-      cockpit.drivesAlong(road);
+      const built = (places.motorway ??= await LongRoadPlace.build(motorway()));
       scene.add(built.object);
       return built;
     }
     if (isRoundabout(place)) {
       const ring = roundaboutOf(place);
       const built = (places.roundabout ??= await RingPlace.build(ring));
-      cockpit.place('roundabout', ring);
-      await rest();
       built.become(ring);
       scene.add(built.object);
       return built;
     }
     const crossing = crossingOf(place);
     const built = (places.crossing ??= await CrossingPlace.build(crossing));
-    cockpit.place('crossing', crossing);
-    await rest();
     await built.become(crossing);
     scene.add(built.object);
     return built;
@@ -398,37 +468,58 @@ export class Stage {
 
   /** Puts the cabin and the windscreen in the learner's car. */
   private sitIn(): void {
-    this.byId.get(learner)?.figure.vehicle?.body.add(this.cockpit.object, this.glass.all);
+    this.byId.get(learner)?.figure.vehicle?.body.add(this.cockpit.object, this.glass.object);
   }
 
-  /** Draws each view once before anyone sees it, so that no picture waits for the graphics chip. */
-  private async warm(): Promise<void> {
-    const { renderer, scene, camera, cockpit, glass, daylight, rearMirror } = this;
-    const { view } = camera;
-    const { rain, snow } = daylight.falling;
-    const hidden = [cockpit.object, rearMirror.object, glass.all, rain, snow];
-    const seen = hidden.map(({ visible }) => visible);
-    for (const object of hidden) object.visible = true;
-    await renderer.compileAsync(scene, camera.lens);
-    // The mirror is a picture of another kind, with drawings of its own.
-    renderer.setRenderTarget(cockpit.back);
-    const mirror = renderer.compileAsync(scene, camera.lens);
-    renderer.setRenderTarget(null);
-    await mirror;
-    hidden.forEach((object, index) => {
-      object.visible = seen[index]!;
-    });
-    this.place?.showAll?.(true);
-    this.warms = true;
-    for (const each of ['seat', 'behind', 'above'] as const) {
-      camera.look(each, true);
-      this.draw(0);
-      await rest(0);
-      this.warms = false;
-      this.place?.showAll?.(false);
+  /**
+   * Makes the rest of a scene in short turns: what one sees only from behind the
+   * car or from its seat. Each view is drawn once before anyone sees it, so that
+   * no picture waits for the graphics chip.
+   */
+  private async finish(): Promise<void> {
+    const { renderer, scene, camera, cockpit, actors } = this;
+    const { place } = this.props!.scene;
+    await rest(0);
+    if (isLongRoad(place)) cockpit.drivesAlong(motorway());
+    else if (isRoundabout(place)) cockpit.place('roundabout', roundaboutOf(place));
+    else cockpit.place('crossing', crossingOf(place));
+    await rest();
+    // A long road has a forest of its own.
+    if (!isLongRoad(place)) this.place!.object.add((this.edge ??= horizon()));
+    for (const { figure } of actors.list) {
+      await rest();
+      figure.vehicle?.finish();
     }
-    camera.look(view, true);
-    this.draw(0);
+    // One thing of each material at a time. What stands at many places is drawn by a program of its own.
+    const things = new Map<string, THREE.Object3D>();
+    scene.traverse((thing) => {
+      if (!('material' in thing)) return;
+      const { uuid } = thing.material as THREE.Material;
+      things.set(`${uuid} ${String(thing instanceof THREE.InstancedMesh)}`, thing);
+    });
+    const translated: Promise<unknown>[] = [];
+    for (const thing of things.values()) {
+      await rest();
+      translated.push(renderer.compileAsync(thing, camera.lens, scene));
+    }
+    await Promise.all(translated);
+    for (const view of views) {
+      await rest(0);
+      // Who drives already has all that the picture needs, and the camera must not jump.
+      if (view === camera.view || this.act!.drives || camera.travels) continue;
+      const { view: now } = camera;
+      camera.look(view, true);
+      this.draw(0);
+      // Only the last picture of a turn comes on the screen.
+      camera.look(now, true);
+      this.draw(0);
+      this.moves = false;
+    }
+    const you = this.byId.get(learner)?.figure.vehicle;
+    if (!you) return;
+    await this.place!.upload?.(() => {
+      cockpit.mirror(renderer, scene, you, true);
+    });
   }
 
   private resize(): void {
@@ -438,6 +529,22 @@ export class Stage {
     this.renderer.setSize(clientWidth, clientHeight, false);
   }
 
+  /** Lets time pass for everyone. Gives whether someone has moved since the last picture. */
+  private play(act: Act, seconds: number): boolean {
+    const { now } = act;
+    const drives = act.play(seconds);
+    const first = act.cast.findIndex(({ id }) => id === learner);
+    if (haveJumped(act.now, now, first, seconds)) {
+      // The scene still stands as it was, so that picture melts into the next one.
+      if (seconds > 0) {
+        this.renderer.render(this.scene, this.camera.lens);
+        this.melt.take(this.renderer, melts.jump);
+      }
+      this.camera.jump();
+    }
+    return drives;
+  }
+
   /** One picture: where everyone is, the camera, and the inside of the car when we sit in it. */
   private draw(seconds: number): void {
     const { props, act, camera, cockpit, glass, renderer, scene, daylight } = this;
@@ -445,22 +552,25 @@ export class Stage {
     if (props === null || act === null || you === undefined) return;
     this.clock += seconds;
     shared.clock.value = this.clock;
-    const drives = act.play(seconds);
-    const beams = this.actors.show(act, this.clock, daylight.dark);
+    this.melt.step(seconds);
+    const drives = this.play(act, seconds);
+    const { clock } = this;
+    const beams = this.actors.show(act, { seconds, clock, dark: daylight.dark });
 
     const softly = props.still ? 1 : 1 - Math.exp(-7 * seconds);
     camera.covered += (this.coveredIn(props) - camera.covered) * softly;
     camera.shows = act.part;
     if (this.drag === null && this.clock > this.turnUntil) this.turn *= Math.exp(-3.4 * seconds);
     const facing = this.byId.get(act.facing() ?? '');
-    const looks = act.glance?.() ?? 0;
-    const glance = facing === undefined ? looks : this.towards(facing, you);
+    const looks = facing === undefined ? (act.glance?.() ?? 0) : this.towards(facing, you);
+    camera.lean = you.lean;
+    camera.held = this.drag?.moved === true;
     // A still picture has no time in which the head could turn.
-    if (props.still) camera.head = looks;
+    if (props.still) camera.jump();
     const inside = camera.step(
       seconds,
       you.pose,
-      clamp(glance + this.turn, -headMost, headMost),
+      clamp(looks + this.turn, -headMost, headMost),
       this.size,
     );
     cockpit.object.visible = inside;
@@ -468,12 +578,13 @@ export class Stage {
     this.marks.visible = !inside || props.drive !== undefined;
     this.actors.detail(camera.lens.position, inside);
     const falls = props.weather === 'rain' || props.weather === 'snow';
-    glass.all.visible = inside && falls;
-    if (inside) this.showCabin(you, falls);
+    glass.object.visible = inside && falls;
+    if (glass.object.visible) glass.move(this.clock);
+    if (inside) this.showCabin(you);
     if (drives) renderer.shadowMap.needsUpdate = true;
     this.moves = drives || this.drag !== null || this.camera.travels || this.cameraMoved();
     daylight.follow(camera.lens, camera.middle);
-    if (!this.warms) this.place!.look?.(camera.lens.position, daylight.haze);
+    this.place!.look?.(camera.lens.position, daylight.haze);
     if (daylight.dark > 0) daylight.shine(this.place!.lamps, beams);
     // The mirror goes at half the pace of the picture, or 40 times a second.
     if (inside && (seconds === 0 || this.clock - this.mirrored > 0.024)) {
@@ -483,6 +594,8 @@ export class Stage {
     const hangs = inside && act.looksBack === true;
     this.rearMirror.show(hangs, camera.head, { size: this.size, bar: props.bar, softly });
     renderer.render(scene, camera.lens);
+    // The camera goes through the body of the car with a picture that melts, and into it with one that grows.
+    if (camera.crosses) this.melt.take(renderer, melts.car, camera.view === 'seat' ? 0.1 : 0);
     this.labels.show(act.labels(), {
       camera: camera.lens,
       view: camera.view,
@@ -500,9 +613,8 @@ export class Stage {
     });
   }
 
-  /** The screens, the drops and the wipers, seen from the seat. */
-  private showCabin(you: Actor, falls: boolean): void {
-    const { glass, daylight, props } = this;
+  /** The screens and the wheel, seen from the seat. */
+  private showCabin(you: Actor): void {
     this.cockpit.show({
       pose: you.pose,
       speed: you.moment.speed * 3.6,
@@ -511,11 +623,6 @@ export class Stage {
       at: you.moment.at,
       limit: this.act?.most,
     });
-    if (!falls) return;
-    glass.much.value = 1;
-    glass.snowy.value = props?.weather === 'snow' ? 1 : 0;
-    glass.glow.value = daylight.dark >= 1 ? 0.35 : 0.9;
-    glass.move(this.clock);
   }
 
   /** How far to turn the head to look at someone. To the left is above zero. */
@@ -524,14 +631,14 @@ export class Stage {
     return clamp(Math.atan2(Math.sin(angle), Math.cos(angle)), -1.15, 1.15);
   }
 
-  /** Whether the camera stands somewhere else than in the last picture. */
+  /** Whether one sees that the camera stands somewhere else than in the last picture. */
   private cameraMoved(): boolean {
     const { matrixWorld, projectionMatrix } = this.camera.lens;
     let moved = false;
     for (let index = 0; index < 32; index += 1) {
       const value =
         index < 16 ? matrixWorld.elements[index]! : projectionMatrix.elements[index - 16]!;
-      if (Math.abs(value - this.pose[index]!) > 2e-4) moved = true;
+      if (Math.abs(value - this.pose[index]!) > 1e-3) moved = true;
       this.pose[index] = value;
     }
     return moved;
@@ -542,7 +649,14 @@ export class Stage {
   private listen(): void {
     const { canvas } = this;
     canvas.addEventListener('pointerdown', (event) => {
-      this.drag = { id: event.pointerId, from: event.clientX, turn: this.turn, moved: false };
+      this.drag = {
+        id: event.pointerId,
+        from: event.clientX,
+        turn: this.turn,
+        moved: false,
+        speed: 0,
+        last: event.timeStamp,
+      };
       canvas.setPointerCapture(event.pointerId);
     });
     canvas.addEventListener('pointermove', (event) => {
@@ -552,7 +666,11 @@ export class Stage {
       if (Math.abs(by) > 6) drag.moved = true;
       if (!drag.moved || this.camera.view !== 'seat') return;
       this.quiet = 0;
+      const before = this.turn;
       this.turn = clamp(drag.turn + (by / this.size[0]) * 2.1, -headMost, headMost);
+      const time = Math.max(event.timeStamp - drag.last, 1) / 1000;
+      drag.last = event.timeStamp;
+      drag.speed = mix(drag.speed, (this.turn - before) / time, Math.min(1, time * 25));
       this.events.turned();
     });
     const up = (event: PointerEvent): void => {
@@ -560,6 +678,9 @@ export class Stage {
       if (drag?.id !== event.pointerId) return;
       this.drag = null;
       this.turnUntil = this.clock + 1.6;
+      // The head goes on for a bit after a quick finger, unless that had stopped.
+      const flung = event.timeStamp - drag.last < 80 ? drag.speed * 0.16 : 0;
+      this.turn = clamp(this.turn + flung, -headMost, headMost);
       if (!drag.moved && event.type === 'pointerup') this.tap(event.offsetX, event.offsetY);
     };
     canvas.addEventListener('pointerup', up);

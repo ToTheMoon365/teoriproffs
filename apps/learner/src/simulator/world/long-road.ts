@@ -8,12 +8,13 @@ import { limitPicture, longRoadPictures } from '../signPictures';
 
 import { forestAlong } from './forest';
 import type { Lamp } from './lamps';
+import { makeNoise } from './noise';
 import { pieceLong, showFrom, type Piece } from './pieces';
 import { rest } from './rest';
 import { layRoad } from './road-ground';
 import { throwsShadow } from './shared';
-import { signPosts } from './signs';
-import { Pile, solidOnBothSides, type Look } from './solid';
+import { signPosts, type Signs } from './signs';
+import { Pile, type Look } from './solid';
 
 const steel: Look = { colour: '#a9afb4', metal: 0.55, rough: 0.45, bare: true };
 const post: Look = { colour: '#8d9398', metal: 0.6, rough: 0.5, bare: true };
@@ -31,6 +32,8 @@ const beam = [
   [0.045, 0.71],
   [-0.03, 0.755],
 ] as const;
+/** How many pieces of the road the graphics chip gets at once. */
+const atOnce = 4;
 /** How far it is between two posts of a rail, and between two of the white posts beside the road. */
 const every = { rail: 4, white: 50 };
 
@@ -88,7 +91,7 @@ async function furniture(road: LongRoad): Promise<THREE.Mesh[]> {
     const pile = new Pile();
     const to = Math.min(from + pieceLong, line.length);
     for (const one of rails) {
-      pile.add(rail(road, one, from, to), steel);
+      pile.addThin(rail(road, one, from, to), steel);
       for (let s = from; s < to; s += every.rail) pile.add(parts.post, post, put(s, one.middle(s)));
     }
     for (let s = from + 20; s < to; s += every.white) {
@@ -108,7 +111,7 @@ async function furniture(road: LongRoad): Promise<THREE.Mesh[]> {
           .add(parts.shine, reflector, at);
       }
     }
-    pieces.push(throwsShadow(pile.mesh(solidOnBothSides)));
+    pieces.push(throwsShadow(pile.mesh()));
     await rest();
   }
   return pieces;
@@ -141,14 +144,18 @@ export class LongRoadPlace {
   readonly object = new THREE.Group();
   /** Nothing lights a road between two towns but those who drive there. */
   readonly lamps: readonly Lamp[] = [];
+  readonly picture: THREE.Texture | null;
   private readonly pieces: readonly Piece[];
 
-  private constructor(pieces: readonly Piece[], signs: THREE.Object3D) {
+  private constructor(pieces: readonly Piece[], { object, picture }: Signs) {
     this.pieces = pieces;
-    this.object.add(signs, ...pieces.flatMap(({ all, near, far }) => [...all, ...near, ...far]));
+    this.picture = picture;
+    this.object.add(object, ...pieces.flatMap(({ all, near, far }) => [...all, ...near, ...far]));
   }
 
   static async build(road: LongRoad): Promise<LongRoadPlace> {
+    makeNoise();
+    await rest();
     const [ground, beside] = [await layRoad(road), await furniture(road)];
     const forest = await forestAlong(road, stretchesOf(road));
     const pieces = forest.map(({ all, near, far }, index): Piece => {
@@ -163,10 +170,23 @@ export class LongRoadPlace {
     showFrom(this.pieces, eye, haze);
   }
 
-  showAll(all: boolean): void {
-    this.object.traverse((part) => {
-      part.frustumCulled = !all;
-      if (all) part.visible = true;
-    });
+  /** Gives the graphics chip all of the road, some pieces at a time, so that none of them has to wait for that when it comes into sight. */
+  async upload(draw: () => void): Promise<void> {
+    for (let first = 0; first < this.pieces.length; first += atOnce) {
+      const now = this.pieces.slice(first, first + atOnce);
+      const show = (seen: boolean): void => {
+        for (const part of now.flatMap(({ all, near, far }) => [...all, ...near, ...far])) {
+          part.frustumCulled = !seen;
+          part.visible = seen;
+        }
+      };
+      for (const { all, near, far } of this.pieces) {
+        for (const part of [...all, ...near, ...far]) part.visible = false;
+      }
+      show(true);
+      draw();
+      show(false);
+      await rest(0);
+    }
   }
 }

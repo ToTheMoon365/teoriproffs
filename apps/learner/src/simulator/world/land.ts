@@ -1,10 +1,11 @@
 // The land of a place: its roads and pavements with their kerbs, the grass, and
-// the forest far away round it.
+// the trees far away round it.
 import { clamp, type Ground } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { Greenery, horizon } from './green';
-import { fieldMap, groundMaterial, kerbs, stoneMaterial, type GroundMaps } from './ground';
+import { Greenery } from './green';
+import { fieldMap, groundMaterial, kerbs, type GroundMaps } from './ground';
+import { makeNoise } from './noise';
 import { random } from './random';
 import { rest } from './rest';
 import { throwsShadow } from './shared';
@@ -60,6 +61,8 @@ function plantFar({ road }: Ground, green: Greenery): void {
 
 /** Lays the land of a place, and gives all that it is made of. The maps tell its ground what it is. */
 export async function layLand(ground: Ground, maps: GroundMaps): Promise<THREE.Object3D[]> {
+  makeNoise();
+  await rest();
   maps.field.value = await fieldMap(ground);
   const shape = plane();
   const road = new THREE.Mesh(shape, groundMaterial(maps, false));
@@ -69,12 +72,12 @@ export async function layLand(ground: Ground, maps: GroundMaps): Promise<THREE.O
   // that no point is worked out that something else hides.
   land.renderOrder = 2;
   road.renderOrder = 3;
+  road.receiveShadow = land.receiveShadow = true;
   await rest();
-  const kerb = throwsShadow(new THREE.Mesh(kerbs(ground), stoneMaterial()));
-  for (const mesh of [road, land, kerb]) mesh.receiveShadow = true;
+  const kerb = throwsShadow(kerbs(ground));
   await rest();
   const forest = new Greenery(0);
   plantFar(ground, forest);
   await rest();
-  return [road, land, kerb, await forest.object(), horizon()];
+  return [road, land, kerb, await forest.object()];
 }
