@@ -160,8 +160,12 @@ const teacherBrakes = { rolling: 4.8, braking: 6.4 };
 const near = { much: 1.5, very: 0.9 };
 /** Less than so many seconds to somebody in the lane that one comes into is a fault. */
 const muchTooClose = 0.25;
-/** How long one may drive beside somebody whom one passes, before it is a tip and before it is a fault, in seconds. */
-const passes = { long: 8, tooLong: 14 };
+/**
+ * How long one may take to drive past somebody, before it is a tip and before
+ * it is a fault, in seconds. Somebody whom one is about to pass is so near, in
+ * metres, and one who drives past is so much faster, in metres per second.
+ */
+const passes = { long: 8, tooLong: 14, near: 250, faster: 2.5 };
 /** How long one may stay in the left lane when the right one is free, before it is a tip and before it is a fault, in seconds. */
 const stays = { long: 6, tooLong: 11 };
 /** How much of the speed of the others one has to have when one comes over to their lane. */
@@ -207,6 +211,7 @@ export class RoadTeacher {
     very: 0,
     left: 0,
     beside: 0,
+    past: 0,
     slow: 0,
     hard: 0,
     still: 0,
@@ -476,16 +481,29 @@ export class RoadTeacher {
     if (driver.lane.id !== 'left' || this.changes || asks === 'over') {
       long.left = 0;
       long.beside = 0;
+      long.past = 0;
       return;
     }
     const right = laneAt(this.road, 'right', driver.s)!;
-    long.beside = car.beside(right, this.traffic.others) === undefined ? 0 : long.beside + seconds;
-    if (long.beside > passes.long) this.note({ subject: 'flow', why: 'lingered' }, 'help');
-    if (long.beside > passes.tooLong) this.note({ subject: 'flow', why: 'lingered' }, 'miss');
-    if (!this.isFreeRight()) return;
+    const next = this.toPass();
+    const beside = car.beside(right, this.traffic.others) !== undefined;
+    // Who is behind the lorry, in the lane for driving past it, has to come nearer.
+    const crawls = next !== undefined && driver.speed < next.speed + passes.faster;
+    long.beside = beside ? long.beside + seconds : 0;
+    long.past = beside || crawls ? long.past + seconds : 0;
+    if (long.past > passes.long) this.note({ subject: 'flow', why: 'lingered' }, 'help');
+    if (long.past > passes.tooLong) this.note({ subject: 'flow', why: 'lingered' }, 'miss');
+    if (next !== undefined || !this.isFreeRight()) return;
     long.left += seconds;
     if (long.left > stays.long) this.note({ subject: 'lane', why: 'stayed' }, 'help');
     if (long.left > stays.tooLong) this.note({ subject: 'lane', why: 'stayed' }, 'miss');
+  }
+
+  /** Who is left to drive past of those whom the teacher asked for, and near enough to stay in the left lane for. */
+  private toPass(): RoadDriver | undefined {
+    const { driver } = this.car;
+    if (this.asks !== 'pass') return undefined;
+    return this.about.find(({ s }) => s > driver.s && s - driver.s < passes.near);
   }
 
   /** Whether there is room in the right lane, with nobody there whom the learner drives past soon. */
@@ -635,7 +653,8 @@ export class RoadTeacher {
     };
     const lost = lane.id === 'off' && asks !== 'off' && done > 1.5;
     // Nobody drives on for ever, and the road has an end.
-    const far = this.time > 75 || s > this.road.line.length - 260 || long.left > stays.tooLong + 3;
+    const seenEnough = long.left > stays.tooLong + 3 || long.past > passes.tooLong + 2;
+    const far = this.time > 75 || s > this.road.line.length - 260 || seenEnough;
     if (!ended[asks] && !lost && !far) return;
     if (far && !ended[asks]) {
       if (lane.id === 'on') this.note({ subject: 'lane', why: 'ended' }, 'miss');
@@ -687,7 +706,7 @@ export class RoadTeacher {
       case 'off':
         return this.hintOff();
       case 'pass':
-        return this.hintPass();
+        return this.hintPass(seconds);
       case 'over':
         return this.hintOver(seconds);
       case 'along':
@@ -735,11 +754,17 @@ export class RoadTeacher {
       : undefined;
   }
 
-  private hintPass(): RoadLine | undefined {
+  private hintPass(seconds: number): RoadLine | undefined {
     const { car, help, about, long, traffic } = this;
     const { driver } = car;
     if (driver.signal !== 'straight') return undefined;
     if (driver.lane.id === 'left') {
+      // Whoever does not come nearer to the lorry has nothing to do in the left lane yet but drive past it.
+      const slow = this.toPass() !== undefined && !car.gas && driver.speed < car.limit * 0.92;
+      long.noGas = slow ? long.noGas + seconds : 0;
+      if (long.noGas > ([2.6, 1.3, 0.5] as const)[help]) {
+        return { says: 'tooSlow', tone: 'tip', about: 'pedal' };
+      }
       const from = ([stays.long - 1, 3, 0.4] as const)[help];
       return long.left > from ? { says: 'backRight', tone: 'tip', about: 'signal' } : undefined;
     }

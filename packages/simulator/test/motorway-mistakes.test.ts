@@ -72,7 +72,7 @@ describe('TC-APP-332 mistakes on the motorway (SWR-APP-444, SWR-APP-447)', { tim
   it('sees who stays in the left lane, or beside the lorry (3 kap. 7 §, 16 § and 37 §)', () => {
     expect(seen('pass', 'passAndStay')).toEqual(['lane: stayed, miss']);
     expect(seen('pass', 'closeFirst')).toContain('distance: close, help');
-    expect(seen('passTwo', 'passSlowly')).toEqual(['lane: stayed, miss']);
+    expect(seen('passTwo', 'passSlowly')).toEqual(['flow: lingered, miss']);
   });
 
   it('sees who makes no room, or brakes hard for it (3 kap. 43 § and 16 §)', () => {

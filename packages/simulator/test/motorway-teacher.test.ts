@@ -135,6 +135,27 @@ describe('TC-APP-336 what the teacher says on the motorway (SWR-APP-444, SYS-267
     expect(saysOnRoad(taken, 'passOn')).toBe(true);
   });
 
+  it('asks for more gas, and not to change back, while the lorry is still ahead', () => {
+    // The learner comes over in time, and then forgets the gas in the left lane.
+    const drive = new RoadDrive('pass', { seed: 1, help: 1 });
+    let ahead = '';
+    const taken = finish(
+      drive,
+      () => {
+        if (drive.seconds > 0.5 && drive.seconds < 4) does(drive, 'gas');
+        if (drive.seconds > 4 && drive.seconds < 4.02) does(drive, 'left');
+        if (drive.seconds > 6) does(drive, 'roll');
+      },
+      ({ line, others }) => {
+        if (must(others[0]).s > mine(drive).s) ahead += ` ${line.says}`;
+      },
+    );
+    expect(ahead).toContain('tooSlow');
+    expect(ahead).not.toContain('backRight');
+    expect(remarksOnRoad(taken)).toContain('flow: lingered, miss');
+    expect(remarksOnRoad(taken).some((remark) => remark.startsWith('lane'))).toBe(false);
+  });
+
   it('remarks on whoever stops on the motorway (9 kap. 1 §)', () => {
     const taken = by('letIn', 1, [[1, 'brake']]);
     expect(remarksOnRoad(taken).some((remark) => remark.startsWith('flow'))).toBe(true);
