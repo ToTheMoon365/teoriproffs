@@ -23,8 +23,9 @@ export function drawing(
 const pole: Look = { colour: '#8d9398', metal: 0.65, rough: 0.42, bare: true };
 /** The arrow of its picture points to the left, and everyone drives to the right of an island. */
 const mirrored: ReadonlySet<string> = new Set(['X1']);
-/** How far it is between two signs on a pole, in metres. */
+/** How far it is between two signs on a pole, and how wide a board is that stands on two, in metres. */
 const between = 0.05;
+const boards = 2;
 
 /** Where a sign is in the picture of them all, as parts of it, and how wide it is for its height. */
 interface Tile {
@@ -137,10 +138,16 @@ export async function signPosts(
       faces.front.add(place, -0.051, [wide / 2, -wide / 2], [from, top], tile);
       faces.back.add(place, -0.039, [wide / 2, -wide / 2], [from, top], tile);
     }
-    const stick = new THREE.CylinderGeometry(0.03, 0.03, top + 0.03, 10)
-      .rotateX(Math.PI / 2)
-      .translate(0, 0, (top + 0.03) / 2);
-    sticks.add(stick, pole, place);
+    // A board needs two poles, which it hides the ends of.
+    const widest = Math.max(...signs.map(({ wide }) => wide));
+    const [feet, thick, up] =
+      widest > boards ? [[-0.3, 0.3], 0.055, top - 0.1] : [[0], 0.03, top + 0.03];
+    for (const foot of feet) {
+      const stick = new THREE.CylinderGeometry(thick, thick, up, 10)
+        .rotateX(Math.PI / 2)
+        .translate(thick - 0.03, foot * widest, up / 2);
+      sticks.add(stick, pole, place);
+    }
   }
   return all.add(
     throwsShadow(sticks.mesh()),

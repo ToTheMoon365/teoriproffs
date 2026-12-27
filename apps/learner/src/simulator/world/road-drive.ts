@@ -1,5 +1,5 @@
 // The learner drives on a long road in the scene (SWR-APP-441 to SWR-APP-450).
-import { clamp, learner, type RoadDrive } from '@teoriproffs/simulator';
+import { clamp, learner, type RoadDrive, type Turn } from '@teoriproffs/simulator';
 
 import { partOnRoad, type Part } from '../fromAbove';
 
@@ -15,14 +15,17 @@ const farthest = 420;
 const behind = 120;
 /** How long it is between the axles of the learner's car, in metres, and how much more the wheel turns than on a real road, where one hardly sees it. */
 const steers = { axles: 2.7, more: 4 };
-/** How far the head turns over the shoulder on the side of the arrow, in radians. */
-const shoulder = 0.62;
+/** How far the head turns over the shoulder on the side of the arrow, in radians, and for how long at most, in seconds. */
+const shoulder = { turns: 0.62, longest: 3 };
 
 export class RoadAct extends DriveAct<RoadDrive> {
+  readonly looksBack = true;
   /** The highest speed that is allowed where the learner is, in km/h. */
   most = 0;
   /** How far to the left the car went for each metre in the picture before, where that was, and how much that way bent. */
   private last = { at: 0, slant: 0, bend: 0 };
+  /** The arrow for which the head turned last, and until when it looks there. */
+  private looked: { readonly signal: Turn; until: number } = { signal: 'straight', until: 0 };
 
   protected shot(at: number | undefined): Seen {
     const { drive } = this;
@@ -53,15 +56,19 @@ export class RoadAct extends DriveAct<RoadDrive> {
     return { from: nose + seen.from, metres: seen.least + speed * seen.seconds };
   }
 
-  /** The learner looks at the road, and over the shoulder with the arrow (glance). */
+  /** The learner looks at the road, and over the shoulder before the car comes over (glance). */
   protected looksAt(): undefined {
     return undefined;
   }
 
   glance(): number {
-    const { signal } = this.now[0]!;
-    if (!this.live || signal === 'straight') return 0;
-    return signal === 'left' ? shoulder : -shoulder;
+    const { signal, slant = 0 } = this.now[0]!;
+    const { seconds } = this.drive;
+    if (signal !== this.looked.signal) this.looked = { signal, until: seconds + shoulder.longest };
+    // The car comes over now, and the eyes go back to the road.
+    if (Math.abs(slant) > 0.01) this.looked.until = 0;
+    if (!this.live || signal === 'straight' || seconds > this.looked.until) return 0;
+    return signal === 'left' ? shoulder.turns : -shoulder.turns;
   }
 
   steer(): number {

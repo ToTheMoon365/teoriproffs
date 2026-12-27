@@ -50,6 +50,8 @@ export interface Act {
   steer?: () => number;
   /** The highest speed that is allowed where the learner is, in km/h, when it is not that of the streets. */
   readonly most?: number;
+  /** Whether the learner needs to know who is behind, so that the mirror hangs over the road from the seat. */
+  readonly looksBack?: boolean;
   /** The speed of the learner's car, when it stands over the scene, and those who come from behind outside the picture. */
   readonly speed?: Speed | undefined;
   readonly comes?: readonly Comes[];

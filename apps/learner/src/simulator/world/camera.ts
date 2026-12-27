@@ -45,7 +45,7 @@ export class Camera {
   private zoom = 1;
   private up = 0;
   /** How far the head is turned, against the clock and in radians, and how fast it turns. */
-  private head = 0;
+  head = 0;
   private turning = 0;
   /** True when the next picture stands where the view does, without a move to it. */
   private cut = true;

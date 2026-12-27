@@ -95,8 +95,12 @@ float out_ = abs(position.y), side_ = sign(position.y); vMapUv = vec2(0.5 + side
   return glass;
 }
 
-/** How far one sees in the mirror, in metres. Along a road there is more to draw, and the picture is small. */
-const mirrorReach = { place: 1500, road: 330 };
+/**
+ * How far one sees in the mirror, in metres, and how high its picture is, in
+ * degrees. Along a road there is more to draw, and those who matter are farther
+ * away.
+ */
+const mirrors = { place: { far: 1500, field: 17 }, road: { far: 330, field: 11 } };
 /** The speed limit in the streets of the places, in km/h. */
 const inTown = 40;
 
@@ -119,7 +123,12 @@ export class Cockpit {
   private readonly map = drawing(...mapSize);
   private readonly wheel: THREE.Object3D;
   private readonly hands: readonly THREE.Object3D[];
-  private readonly eye = new THREE.PerspectiveCamera(17, 512 / 124, 0.3, mirrorReach.place);
+  private readonly eye = new THREE.PerspectiveCamera(
+    mirrors.place.field,
+    512 / 124,
+    0.3,
+    mirrors.place.far,
+  );
   private readonly behind = new THREE.Vector3();
   /** The roads that the map shows, and those that were drawn before, by the kinds of their places. */
   private roads: HTMLCanvasElement | null = null;
@@ -173,7 +182,7 @@ export class Cockpit {
   place(kind: string, { road: from }: Pick<Ground, 'road'>): void {
     this.here = '';
     this.long = null;
-    this.seesBack(mirrorReach.place);
+    this.seesBack(mirrors.place);
     this.roads = this.maps.get(kind) ?? null;
     if (this.roads !== null) return;
     const [context] = drawing(mapPoints, mapPoints);
@@ -207,12 +216,13 @@ export class Cockpit {
     this.here = '';
     this.roads = null;
     this.long = { road, parts: stretchesOf(road) };
-    this.seesBack(mirrorReach.road);
+    this.seesBack(mirrors.road);
   }
 
-  /** How far one sees in the mirror, in metres. */
-  private seesBack(metres: number): void {
-    this.eye.far = metres;
+  /** What one sees in the mirror. */
+  private seesBack({ far, field }: { readonly far: number; readonly field: number }): void {
+    this.eye.far = far;
+    this.eye.fov = field;
     this.eye.updateProjectionMatrix();
   }
 

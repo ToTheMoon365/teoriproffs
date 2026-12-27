@@ -212,6 +212,9 @@ function asphalt(): Asphalt[] {
   ];
 }
 
+/** Where the sign stands that shows the exit. */
+const signAtNose = 1990;
+
 /** The signs. A sign stands to the right of the road that it is for. */
 function posts(): RoadPost[] {
   const beside = (middle: Along, s: number): number => middle(s) - half - 2.7;
@@ -226,6 +229,8 @@ function posts(): RoadPost[] {
     ...signs(slipOn),
     ...signs(shortSlipOn),
     { ...speed, s: exitLimit.from, d: beside(offAt, exitLimit.from), says: exitLimit.most },
+    // Between the motorway and the exit, where there is room for it.
+    { s: signAtNose, d: (offAt(signAtNose) - laneWide) / 2, code: 'F7', wide: 4.6, low: 1.5 },
   ];
 }
 

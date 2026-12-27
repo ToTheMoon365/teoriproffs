@@ -34,6 +34,7 @@ import { loadModels } from './models';
 import { OrderAct } from './order';
 import { drivePace, Pace, type DrivePace, type Sharpness } from './pace';
 import { CrossingPlace } from './place';
+import { RearMirror } from './rear-mirror';
 import { rest } from './rest';
 import { RingPlace } from './ring';
 import { RoadAct } from './road-drive';
@@ -140,6 +141,7 @@ export class Stage {
   private readonly events: StageEvents;
   private readonly camera = new Camera();
   private readonly glass = windscreen();
+  private readonly rearMirror: RearMirror;
   private readonly sound = new Sound();
   /** What lies on the road. */
   private readonly marks = new THREE.Group();
@@ -185,6 +187,8 @@ export class Stage {
     this.daylight = parts.daylight;
     this.actors = parts.actors;
     this.cockpit = parts.cockpit;
+    this.rearMirror = new RearMirror(parts.cockpit.back.texture);
+    this.cockpit.object.add(this.rearMirror.object);
     this.labels = parts.labels;
     this.lowerEdge = parts.lowerEdge;
     this.pace = parts.pace;
@@ -390,9 +394,10 @@ export class Stage {
 
   /** Draws each view once before anyone sees it, so that no picture waits for the graphics chip. */
   private async warm(): Promise<void> {
-    const { renderer, scene, camera, cockpit, glass, daylight } = this;
+    const { renderer, scene, camera, cockpit, glass, daylight, rearMirror } = this;
     const { view } = camera;
-    const hidden = [cockpit.object, glass.all, daylight.falling.rain, daylight.falling.snow];
+    const { rain, snow } = daylight.falling;
+    const hidden = [cockpit.object, rearMirror.object, glass.all, rain, snow];
     const seen = hidden.map(({ visible }) => visible);
     for (const object of hidden) object.visible = true;
     await renderer.compileAsync(scene, camera.lens);
@@ -463,6 +468,8 @@ export class Stage {
       this.mirrored = this.clock;
       cockpit.mirror(renderer, scene, you.figure.vehicle!);
     }
+    const hangs = inside && act.looksBack === true;
+    this.rearMirror.show(hangs, camera.head, { size: this.size, bar: props.bar, softly });
     renderer.render(scene, camera.lens);
     this.labels.show(act.labels(), {
       camera: camera.lens,

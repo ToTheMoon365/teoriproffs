@@ -62,7 +62,11 @@ float line(vec2 its, vec2 point) { float kind = floor(its.y); vec2 piece = piece
 float painted(vec2 p) { vec2 point = max(fwidth(vSpot.xy), vec2(0.001));
 float sum = line(vLineA.xy, point) + line(vLineA.zw, point) + line(vLineB.xy, point) + line(vLineB.zw, point) + line(vLineC.xy, point) + line(vLineC.zw, point);
 float in_ = min(vSpot.y - vChevron.x, vChevron.y - vSpot.y); if (vChevron.z != 0.0 && in_ > 0.0) { float s = vSpot.x - vChevron.z * in_, wide = 0.566, off = mod(s - vChevron.w + 1.2, 2.4) - 1.2; sum += inside(off, 0.5 * wide, max(fwidth(s), 0.001)) * smoothstep(0.0, 0.04, in_); }
-return min(sum, 1.0); }`,
+return min(sum, 1.0); }
+// Fast wheels throw the water aside, and what is left stands in long stripes where they roll.
+float pooled(float soft, float worn_) { return 0.30 * soft + 0.50 * nz(vec2(vSpot.x * 0.006, vSpot.y * 0.07)).r + 0.12 * worn_ - 0.02; }
+// The plough and the salt keep the lanes free, and leave the snow beside them.
+float ploughed() { vec4 off = abs(vSpot.y - vLanes); return 0.95 * smoothstep(2.3, 1.7, min(min(off.x, off.y), min(off.z, off.w))); }`,
 };
 /** The land has only the way out from the asphalt. The floor of the forest begins where its trees do. */
 const landReads: GroundReads = {
@@ -74,7 +78,9 @@ const landReads: GroundReads = {
   },
   fragment: `varying vec2 vOut;
 vec4 gmap(vec2 p) { float off = min(vOut.x, vOut.y); vec4 n = texture2D(noiseTex, p * 0.13); float gravel = 0.55 + 0.35 * n.r; return vec4(off + 0.14, 0.0, 1.0 - smoothstep(gravel, gravel + 0.25, off), smoothstep(10.5, 15.0, off + 4.0 * (n.r - 0.5))); }
-float painted(vec2 p) { return 0.0; }`,
+float painted(vec2 p) { return 0.0; }
+float pooled(float soft, float worn) { return 0.0; }
+float ploughed() { return 0.0; }`,
 };
 
 /** A part of a mesh, whose places are counted from `from`. */

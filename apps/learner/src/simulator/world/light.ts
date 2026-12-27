@@ -20,12 +20,13 @@ const daylight: Readonly<Record<Weather, SkyName>> = {
 /**
  * How far one sees: the shadows are drawn on a square of so many metres from
  * the middle of it, the haze takes over so much farther away, and it has so
- * much of its light. On a long road one sees far and drives fast, and the
- * forest at its end melts into the sky.
+ * much of its light. In fog it takes over from so near to so far. On a long
+ * road one sees far and drives fast, and the forest at its end melts into the
+ * sky, which has so much of the haze at the horizon.
  */
 const sights = {
-  place: { shadows: 28.5, far: 1, haze: 1 },
-  road: { shadows: 50, far: 1.8, haze: 0.83 },
+  place: { shadows: 28.5, far: 1, haze: 1, fog: [4, 62], melts: 0 },
+  road: { shadows: 50, far: 1.8, haze: 0.83, fog: [10, 150], melts: 0.8 },
 } as const;
 
 /** The picture of the shadows, which only says how far the light reached. It is half as heavy as the one that three makes. */
@@ -45,7 +46,7 @@ export class Daylight {
   /** How dark it is, from 0 to 1. */
   dark = 0;
   private readonly fog = new THREE.Fog('#ffffff', 55, 330);
-  private readonly domes = new Map<SkyName, THREE.Mesh>();
+  private readonly domes = new Map<SkyName, ReturnType<typeof skyDome>>();
   private readonly rooms = new Map<SkyName, THREE.Texture>();
   private sky: Sky = skies.day;
   private weather: Weather = 'dry';
@@ -110,6 +111,7 @@ export class Daylight {
       // After the ground, which hides most of it.
       dome.renderOrder = 4;
       dome.frustumCulled = false;
+      this.hazes(dome);
       this.domes.set(name, dome);
       scene.add(dome);
       this.rooms.set(name, environment(renderer, sky));
@@ -139,9 +141,26 @@ export class Daylight {
 
     const [near, far] = sky.fog ?? [55, 330];
     const thick = weather !== 'dry' && light !== 'day' ? 0.7 : 1;
-    const { far: farther, haze } = this.sight;
-    this.air = weather === 'fog' ? [4, 62] : [near, far * thick * farther];
-    this.fog.color.copy(sky.haze).multiplyScalar(haze);
+    const { far: farther, haze, fog, melts } = this.sight;
+    const foggy = weather === 'fog';
+    this.air = foggy ? fog : [near, far * thick * farther];
+    this.fog.color.copy(sky.haze).multiplyScalar(foggy ? 0.9 : haze);
+    // Fog hides the sky as it hides what stands far away, or a tree in it would be lighter than the sky behind it.
+    dome.material.uniforms.melts!.value.set(melts, foggy ? 1 : 0);
+  }
+
+  /** Gives a sky the haze as three.js lays it over all else: over the finished colours on the screen, and over the light itself in the mirror. */
+  private hazes(dome: ReturnType<typeof skyDome>): void {
+    const { fog } = this;
+    const haze = dome.material.uniforms.haze!.value as THREE.Color;
+    dome.onBeforeRender = (renderer) => {
+      const screen = renderer.getRenderTarget() === null;
+      fog.color.getRGB(
+        haze,
+        screen ? renderer.outputColorSpace : THREE.ColorManagement.workingColorSpace,
+      );
+      dome.material.uniformsNeedUpdate = true;
+    };
   }
 
   /**
