@@ -148,7 +148,7 @@ export class Gait {
         0,
         0.018 * goes * Math.sin(turn - 0.3) +
           still * (0.026 * rests + 0.004 * Math.sin(clock * 0.8)),
-        0.905 - 0.0065 * still - goes * (0.03 - 0.019 * Math.cos(2 * turn - 1.2 * Math.PI)),
+        0.905 - 0.0065 * still - goes * (0.031 - 0.018 * Math.cos(2 * turn - 1.2 * Math.PI)),
       )
       .multiplyScalar(k);
     pelvis[0] = -0.09 * goes * Math.cos(turn);
