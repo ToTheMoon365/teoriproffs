@@ -8,6 +8,14 @@ export interface Place {
   readonly bend: number;
 }
 
+/** What someone follows: a way, or the line of a road, by the metres along it. */
+export interface Track {
+  /** How long it is, in metres. */
+  readonly length: number;
+  /** The place that lies so many metres along it. */
+  at: (metres: number) => Place;
+}
+
 /** Where a way passes a point. */
 export interface Passing {
   /** How far along the way, in metres. */
@@ -38,7 +46,7 @@ function soften(values: number[]): void {
  * It keeps its points as two lists of numbers, because a phone reads those
  * many times faster than pairs, and a drive asks for thousands of places.
  */
-export class Way {
+export class Way implements Track {
   /** How long the way is, in metres. */
   readonly length: number;
   /** How far it is between two of its points, in metres. */

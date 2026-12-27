@@ -31,6 +31,35 @@ export {
   type Waiting,
   type YieldRule,
 } from './right-of-way.ts';
+export { seedOnRoad, triedOnRoad } from './road/cast.ts';
+export { roadChoicesIn, type RoadChoice, type RoadChoosable } from './road/choices.ts';
+export type { RoadDriver } from './road/driver.ts';
+export { RoadDrive, type RoadShot } from './road/drive.ts';
+export { asksIn, motorwayEvents, startIn, type Asks, type MotorwayEvent } from './road/events.ts';
+export { exit, exitLimit, median, motorway, motorwayLimit } from './road/motorway.ts';
+export {
+  laneAt,
+  laneWide,
+  offRoad,
+  type Along,
+  type Asphalt,
+  type Lane,
+  type LaneId,
+  type Rail,
+  type Road as LongRoad,
+  type RoadPost,
+  type Stripe,
+} from './road/road.ts';
+export type { RoadManner } from './road/stand-in.ts';
+export {
+  asksForOnRoad,
+  provisionOfRoadRemark,
+  type RoadJudged,
+  type RoadLine,
+  type RoadRemark,
+  type RoadSaying,
+  type RoadSubject,
+} from './road/teacher.ts';
 export {
   roundaboutOf,
   type Post,
@@ -79,6 +108,14 @@ export {
   type Subject,
   type Tone,
 } from './teacher.ts';
-export { poseOf, sizes, type Mover, type Pose, type Size } from './traffic.ts';
+export {
+  poseOf,
+  sizes,
+  type Aside,
+  type Figure,
+  type Mover,
+  type Pose,
+  type Size,
+} from './traffic.ts';
 export { variantsOf } from './variants.ts';
-export { Way, type Passing, type Place as PlaceOnWay } from './way.ts';
+export { Way, type Passing, type Place as PlaceOnWay, type Track } from './way.ts';

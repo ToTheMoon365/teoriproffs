@@ -1,10 +1,10 @@
 # @teoriproffs/simulator
 
-The engine of the traffic simulator (ADR-013). It works out a scene from its description: the crossing or the roundabout, the ways through it, who drives first, and how everyone drives. In a roundabout the learner can drive too, with a teacher beside. The engine draws nothing, so the content build and the tests run the same code as the phone.
+The engine of the traffic simulator (ADR-013). It works out a scene from its description: the crossing, the roundabout or the motorway, the ways through it, who drives first, and how everyone drives. In a roundabout and on the motorway the learner can drive too, with a teacher beside. The engine draws nothing, so the content build and the tests run the same code as the phone.
 
 The code runs on Hermes, in the web view that draws the scene and on Node.js, so it uses only the built-ins of ES2022 and no Node.js or browser APIs. Its `tsconfig.json` enforces this.
 
-All lengths are in metres, all angles in radians against the clock from the east, and all times in seconds. The middle of the place is 0, 0. The learner comes from the south.
+All lengths are in metres, all angles in radians against the clock from the east, and all times in seconds. The middle of a crossing or a roundabout is 0, 0, and the learner comes from the south. A long road begins at 0, 0 and goes north.
 
 ## From the description to the rules
 
@@ -69,8 +69,38 @@ What it is made of:
 
 The teacher sees what a teacher would see. Over the line without hindering anybody is no fault, and another lap is none either. It is a fault when somebody has to brake harder than 2.7 m/s², or when the teacher has to brake (SWR-APP-423, SWR-APP-425).
 
+## The learner drives on a motorway
+
+`new RoadDrive(event, { seed, help })` lets the learner drive on the motorway. The event says what happens there: `on`, `onInRow`, `onByLorry` and `onShort` lead on to it, `off`, `offByLorry` and `offQueue` off it, `pass` and `passTwo` past lorries, `fastBehind` and `blindSpot` over to the left lane, and in `letIn` and `letInFull` somebody comes on the slip road. `seedOnRoad(event, number)` picks the traffic.
+
+The drive has the same members as a drive in a roundabout, and these of its own:
+
+| Member | Does |
+|---|---|
+| `press(down)`, `brake(down)` | The gas and the brake. The car rolls on when neither is held. |
+| `tap(side)` | Shows where the car is going. After 1.2 seconds it comes over, when there is a lane and nobody is beside it. |
+| `speed` | The speed of the car now and the highest that is allowed there, in km/h |
+| `path` | The way that the car takes from here, for the line in front of it |
+| `decides` | Whether the drive has come to where the list asks what to do. `roadChoicesIn(event)` has the three choices. |
+
+Everyone on a long road has a place `s` metres along its line and `d` metres to the left of it. A car that keeps its lane goes along, and one that changes lanes goes aside. The drawing gets them as `at`, `aside` and `slant`, for `poseOf`.
+
+| File in `road/` | Has |
+|---|---|
+| `line.ts`, `road.ts` | The line that a road follows, and what a road is made of: lanes, asphalt, paint, rails and signs |
+| `motorway.ts` | The motorway, 3200 metres long. Each event has its own stretch of it, so the picture of it is built once. |
+| `events.ts`, `cast.ts` | What happens, where the drive begins, and who else is there |
+| `driver.ts`, `traffic.ts` | How anybody keeps a distance and changes lanes, and how the others mind the learner |
+| `car.ts` | The learner's car: the pedals and the arrows |
+| `teacher.ts` | What the teacher sees and says, and what it remarks on afterwards |
+| `stand-in.ts`, `choices.ts` | Who drives in the learner's place, and the choices of the list |
+
+Nobody is ever hit, whatever the learner does (SWR-APP-445). The teacher keeps the car in its lane when somebody could not brake in time, and brakes when the learner comes too near somebody or the end of a lane.
+
 ## The place
 
 `crossingOf(place)` gives the crossing, and `roundaboutOf(place)` the roundabout: how far a point is from the edge of the asphalt, the paint, the wear of the wheels, the pavement, the ways through it and where the signs stand. The picture and the rules use the same numbers, so what the learner sees is what the rules look at. `edgesOf(place)` gives the lines where the asphalt ends, for the kerbs and for the drawing that shows while the scene is built. In a roundabout they have the land on their left too, so the lines round the islands close.
 
-To draw either of them, take it as a `Ground`: `road`, `paint`, `worn` and `pavement`, which needs the point too, because a roundabout has islands. Then `posts` has the signs of a roundabout, and `island`, `inner`, `outer` and `crossing` say where its rings and its crossings are.
+`motorway()` gives the motorway in the same way: its lanes, its asphalt and its paint by `s` and `d`, and where its rails and its signs stand.
+
+To draw a crossing or a roundabout, take it as a `Ground`: `road`, `paint`, `worn` and `pavement`, which needs the point too, because a roundabout has islands. Then `posts` has the signs of a roundabout, and `island`, `inner`, `outer` and `crossing` say where its rings and its crossings are.

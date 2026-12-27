@@ -1,0 +1,118 @@
+// A road along a line: its lanes, its asphalt with the paint, the rails and the
+// signs beside it. The rules, the drawing and those who drive all use the same
+// numbers. Every place is `s` metres along the line and `d` metres to the left
+// of it (line.ts).
+import type { Point } from '../geometry.ts';
+
+import type { Line } from './line.ts';
+
+/** Something that changes along the road, such as how far to the left an edge is. */
+export type Along = (s: number) => number;
+
+/**
+ * The lanes that a road can have: those that the learner drives in, the slip
+ * roads on to a motorway and off it with the lanes beside it, and those of the
+ * others who come towards the learner.
+ */
+export type LaneId = 'right' | 'left' | 'on' | 'off' | 'towards' | 'towardsLeft';
+
+export interface Lane {
+  readonly id: LaneId;
+  /** Where along the line one can drive in it. */
+  readonly from: number;
+  readonly to: number;
+  /** How far to the left of the line its middle is. */
+  readonly middle: Along;
+  /** Whether one drives there against the way that the line goes. */
+  readonly towards?: boolean;
+  /** The lane to its left and the one to its right, and between which places one can change to them. */
+  readonly beside: Readonly<Partial<Record<'left' | 'right', Passage>>>;
+}
+
+/** Where one can come from one lane to another. */
+export interface Passage {
+  readonly to: LaneId;
+  readonly from: number;
+  readonly until: number;
+}
+
+/** A stretch of asphalt between two edges. */
+export interface Asphalt {
+  readonly from: number;
+  readonly to: number;
+  readonly right: Along;
+  readonly left: Along;
+}
+
+/** A line of paint through places on the road, whole or broken. */
+export interface Stripe {
+  readonly points: readonly Point[];
+  readonly wide: number;
+  /** How long each piece is, and how far it is from the start of one to the start of the next. */
+  readonly pieces?: readonly [long: number, every: number];
+}
+
+/** A sign beside the road, or over it. */
+export interface RoadPost {
+  readonly s: number;
+  readonly d: number;
+  /** The sign by its code, and the number that stands on it when it has one. */
+  readonly code: string;
+  readonly says?: number;
+  /** How wide the sign is and how high over the ground its lowest edge is, in metres. */
+  readonly wide: number;
+  readonly low: number;
+}
+
+/** A rail beside the road, that a car cannot pass. */
+export interface Rail {
+  readonly from: number;
+  readonly to: number;
+  readonly middle: Along;
+}
+
+export interface Road {
+  readonly kind: 'motorway' | 'countryRoad';
+  readonly line: Line;
+  readonly lanes: Readonly<Partial<Record<LaneId, readonly Lane[]>>>;
+  readonly asphalt: readonly Asphalt[];
+  readonly stripes: readonly Stripe[];
+  readonly rails: readonly Rail[];
+  readonly posts: readonly RoadPost[];
+  /** The highest speed that is allowed in a lane at a place, in km/h. */
+  readonly limit: (lane: LaneId, s: number) => number;
+}
+
+/** How wide a lane is, in metres. */
+export const laneWide = 3.65;
+
+/** A lane of a road at a place along it, or undefined where there is none. */
+export function laneAt(road: Road, id: LaneId, s: number): Lane | undefined {
+  const lanes = road.lanes[id];
+  return lanes?.find(({ from, to }) => s >= from && s <= to);
+}
+
+/** How far a place is from the edge of the asphalt, in metres and below zero on it. */
+export function offRoad({ asphalt }: Pick<Road, 'asphalt'>, s: number, d: number): number {
+  let least = Infinity;
+  for (const { from, to, right, left } of asphalt) {
+    if (s < from || s > to) continue;
+    least = Math.min(least, Math.max(right(s) - d, d - left(s)));
+  }
+  return least;
+}
+
+/** A line of paint along the road from one place to another, that stays so far to the left of the line. */
+export function stripeAlong(
+  [from, to]: readonly [from: number, to: number],
+  middle: Along,
+  wide: number,
+  pieces?: Stripe['pieces'],
+): Stripe {
+  const count = Math.max(1, Math.ceil((to - from) / 5));
+  const points = Array.from({ length: count + 1 }, (_, index): Point => {
+    const s = from + ((to - from) * index) / count;
+    return [s, middle(s)];
+  });
+  return { points, wide, ...(pieces !== undefined && { pieces }) };
+}

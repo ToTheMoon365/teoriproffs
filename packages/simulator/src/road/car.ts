@@ -1,0 +1,178 @@
+// The learner's car on a road. It keeps to its lane by itself. The learner has
+// a pedal for the gas and one for the brake, and rolls on when neither is
+// held. An arrow shows where the car is going, and then it comes over to the
+// lane there, unless somebody is beside it.
+import { clamp } from '../geometry.ts';
+import { learner, type Turn } from '../scene.ts';
+
+import {
+  comeOver,
+  driverIn,
+  goOn,
+  isInWay,
+  noseOf,
+  tailOf,
+  type Change,
+  type RoadDriver,
+} from './driver.ts';
+import { laneAt, type Lane, type LaneId, type Road } from './road.ts';
+
+export type Side = Exclude<Turn, 'straight'>;
+
+/** For how long the arrow shows before the car begins to come over, in seconds. */
+export const showsFor = 1.2;
+/** So far over the car can still turn back. */
+const turnsBack = 0.35;
+/** An arrow with no lane on its side so far ahead, in metres, goes off by itself after so many seconds. */
+const looksAhead = 700;
+const goesOff = 4;
+
+/** The brake that the teacher has, in m/s². */
+const teachersBrake = 7;
+
+/** The pull of the car when it rolls: the air and the engine hold it back, and more so the faster it goes. */
+export const rolls = (speed: number): number => (speed < 0.05 ? 0 : -(0.45 + 0.0009 * speed ** 2));
+
+/** What came of it when the car was about to come over: it began to, or the teacher held it because of someone. */
+export type Outcome =
+  | { readonly kind: 'over'; readonly change: Change }
+  | { readonly kind: 'held'; readonly who: RoadDriver };
+
+/** What there is to know of those in a lane when the car is about to come over: who would be close to it then, and who could not brake in time. */
+export interface Round {
+  readonly isClose: (lane: Lane) => RoadDriver | undefined;
+  readonly endangers: (lane: Lane) => RoadDriver | undefined;
+}
+
+export class RoadCar {
+  readonly driver: RoadDriver;
+  /** The two pedals. The learner's foot is on one of them, or on none. */
+  gas = false;
+  brake = false;
+  /** Whether the teacher brakes. */
+  braked = false;
+  /** The hardest that the learner's brake takes now, in m/s², so that nobody close behind runs into the car. */
+  mostBrake = Infinity;
+  /** Where the car was when the learner tapped the arrow that shows now, or that showed last. */
+  tappedAt: number | undefined;
+  /** Who is beside the car where the arrow points, so that it cannot come over yet. */
+  waitsFor: RoadDriver | undefined;
+  private readonly road: Road;
+  /** For how long the arrow has shown, in seconds, and whether somebody has been beside the car since then. */
+  private shown = 0;
+  private waited = false;
+  /** For how long the brake has been held, in seconds. */
+  private pressed = 0;
+
+  constructor(road: Road, start: { lane: LaneId; s: number; speed: number }) {
+    const { lane, s, speed } = start;
+    this.road = road;
+    this.driver = driverIn({ line: road.line, back: road.line }, laneAt(road, lane, s)!, {
+      id: learner,
+      kind: 'car',
+      s,
+      speed,
+    });
+  }
+
+  /** The highest speed that is allowed where the car is, in m/s. */
+  get limit(): number {
+    const { lane, s } = this.driver;
+    return this.road.limit(lane.id, s) / 3.6;
+  }
+
+  /** The learner taps an arrow. The same arrow once more turns it off. A car that has only just begun to come over goes back. */
+  tap(side: Side, others: readonly RoadDriver[]): void {
+    const { driver } = this;
+    const { change, signal } = driver;
+    const back = change !== undefined && change.part < turnsBack ? change.from : undefined;
+    const goesBack = back !== undefined && this.beside(back, others) === undefined;
+    if (goesBack) comeOver(driver, back);
+    driver.signal = signal === side || goesBack ? 'straight' : side;
+    this.shown = 0;
+    this.waited = false;
+    this.tappedAt = driver.s;
+  }
+
+  /** The lane that the arrow points at, where the car is now. */
+  aims(): Lane | undefined {
+    const { signal, lane, s, change } = this.driver;
+    if (signal === 'straight' || change !== undefined) return undefined;
+    const passage = lane.beside[signal];
+    if (passage === undefined || s < passage.from || s > passage.until) return undefined;
+    return laneAt(this.road, passage.to, s);
+  }
+
+  /** Who is beside the car in another lane, so that there is no room to come over. */
+  beside(lane: Lane, others: readonly RoadDriver[]): RoadDriver | undefined {
+    const { driver } = this;
+    return others.find(
+      (other) =>
+        isInWay(other, lane) &&
+        tailOf(other) < noseOf(driver) + 1.5 &&
+        noseOf(other) > tailOf(driver) - 1.5,
+    );
+  }
+
+  /** The pull of the learner's foot, or of the teacher's. */
+  private foot(seconds: number): number {
+    const { speed } = this.driver;
+    this.pressed = this.brake ? this.pressed + seconds : 0;
+    if (this.braked) return -teachersBrake;
+    // The longer the brake is held, the harder it takes.
+    if (this.brake) return -Math.min(clamp(2 + 4.5 * this.pressed, 2, 7.2), this.mostBrake);
+    if (!this.gas) return rolls(speed);
+    // The engine gives less pull the faster the car goes. At the limit the learner holds the speed.
+    const most = Math.min(2.4, 46 / Math.max(speed, 1));
+    const room = this.limit - speed;
+    return room < -0.3 ? rolls(speed) : most * clamp(room / 1.2, 0, 1);
+  }
+
+  /** Lets time pass, in seconds, and comes over to where the arrow points when there is a lane and nobody is beside. */
+  step(seconds: number, others: readonly RoadDriver[], round: Round): Outcome | undefined {
+    const { driver } = this;
+    const came = driver.change;
+    this.waitsFor = undefined;
+    let outcome: Outcome | undefined;
+    // Nobody comes over while the teacher brakes.
+    if (came === undefined && driver.signal !== 'straight' && !this.braked) {
+      this.shown += seconds;
+      const lane = this.aims();
+      if (lane !== undefined && this.shown >= showsFor) {
+        outcome = this.goOver(lane, others, round);
+      } else if (this.shown > goesOff && !this.comes(driver.signal)) driver.signal = 'straight';
+    }
+    goOn(driver, this.foot(seconds), seconds);
+    // The arrow goes off when the car has come over, as when one turns the wheel back.
+    if (came !== undefined && driver.change === undefined) driver.signal = 'straight';
+    return outcome;
+  }
+
+  private goOver(
+    lane: Lane,
+    others: readonly RoadDriver[],
+    { isClose, endangers }: Round,
+  ): Outcome | undefined {
+    const { driver } = this;
+    // Whoever has waited for somebody beside waits until they have some distance too.
+    this.waitsFor = this.beside(lane, others) ?? (this.waited ? isClose(lane) : undefined);
+    if (this.waitsFor !== undefined) {
+      this.waited = true;
+      return undefined;
+    }
+    const who = endangers(lane);
+    if (who !== undefined) {
+      driver.signal = 'straight';
+      return { kind: 'held', who };
+    }
+    comeOver(driver, lane);
+    return { kind: 'over', change: driver.change! };
+  }
+
+  /** Whether a lane comes on a side soon. */
+  private comes(side: Side): boolean {
+    const { lane, s } = this.driver;
+    const passage = lane.beside[side];
+    return passage !== undefined && s <= passage.until && passage.from - s < looksAhead;
+  }
+}
