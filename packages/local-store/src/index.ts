@@ -33,6 +33,7 @@ export {
   type StoredMoment,
   type StoredOrder,
   type StoredQuestion,
+  type StoredRoadDrive,
   type StoredRoadSign,
   type StoredSituation,
   type StoredTheorySection,

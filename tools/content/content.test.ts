@@ -352,8 +352,8 @@ describe('traffic situations (WP-102)', () => {
   it('TC-CMS-044 puts the approved situations into the release, with the provisions that they cite', () => {
     const { release, problems } = buildRelease(testPackage(), { builtAt: firstBuild });
     expect(problems).toEqual([]);
-    expect(release.format).toBe(9);
-    expect(release.situations).toHaveLength(15);
+    expect(release.format).toBe(10);
+    expect(release.situations).toHaveLength(20);
     expect(release.situations[0]).toMatchObject({
       id: 'test-situation-1',
       publishedAt: firstBuild,
@@ -364,10 +364,15 @@ describe('traffic situations (WP-102)', () => {
       '3 kap. 16 §',
       '3 kap. 18 §',
       '3 kap. 19 §',
+      '3 kap. 2 §',
       '3 kap. 21 §',
       '3 kap. 22 §',
+      '3 kap. 23 §',
       '3 kap. 24 §',
+      '3 kap. 37 §',
+      '3 kap. 43 §',
       '3 kap. 65 §',
+      '9 kap. 1 §',
     ]);
 
     const draft = buildRelease(withSituation({ state: 'draft' }), { builtAt: firstBuild });
@@ -430,6 +435,9 @@ describe('traffic situations (WP-102)', () => {
       'test: simulatorPlaces[2].name.en: the name of place test-place-3 lacks English (SWR-CMS-081)',
       'test: simulatorPlaces[2].name.ar: the name of place test-place-3 lacks Arabic (SWR-CMS-081)',
       'test: simulatorPlaces[2].name.so: the name of place test-place-3 lacks Somali (SWR-CMS-081)',
+      'test: simulatorPlaces[4].name.en: the name of place test-place-5 lacks English (SWR-CMS-081)',
+      'test: simulatorPlaces[4].name.ar: the name of place test-place-5 lacks Arabic (SWR-CMS-081)',
+      'test: simulatorPlaces[4].name.so: the name of place test-place-5 lacks Somali (SWR-CMS-081)',
     ]);
   });
 });
@@ -836,7 +844,7 @@ describe('the command', () => {
     const archive = temporaryFolder();
     const output = run(testPackageFolder, '--archive', archive, '--seed', '5', '--check');
     expect(output).toContain('Release 1 of package test: 90 questions, 12 road signs');
-    expect(output).toContain('Review sample with seed 5: 20 of 141 new or changed items.');
+    expect(output).toContain('Review sample with seed 5: 20 of 146 new or changed items.');
     expect(latestRelease(archive)).toBeUndefined();
 
     const folder = packageCopy();

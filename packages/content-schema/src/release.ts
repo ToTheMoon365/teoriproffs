@@ -31,10 +31,11 @@ import { formatSourceReference } from './sources.ts';
  * lessons of the moments with their checks (WP-129), format 6 the signs that
  * are easily confused, and the description and the moment of each road sign
  * category (WP-154), format 7 the traffic situations (WP-102), format 8 the
- * places of the simulator with their exercises (WP-127), and format 9 the
- * roundabouts and the drives (WP-103).
+ * places of the simulator with their exercises (WP-127), format 9 the
+ * roundabouts and the drives (WP-103), and format 10 the drives on a motorway
+ * (WP-189).
  */
-export const releaseFormat = 9;
+export const releaseFormat = 10;
 
 /** An item version in a release, with the time from which it is published (SWR-CMS-028). */
 export type Released<Item> = Item & { publishedAt: string };
@@ -52,10 +53,11 @@ const publishedVersionSchema = z.strictObject({
 /** One item version that a release of the package has published. */
 export type PublishedVersion = z.output<typeof publishedVersionSchema>;
 
-const [releasedOrder, releasedDrive] = situationSchema.options;
+const [releasedOrder, releasedDrive, releasedRoad] = situationSchema.options;
 const releasedSituationSchema = z.discriminatedUnion('task', [
   releasedOrder.extend(publishedAt),
   releasedDrive.extend(publishedAt),
+  releasedRoad.extend(publishedAt),
 ]);
 
 /** A content release of one package. The app installs it, and the release archive keeps it. */

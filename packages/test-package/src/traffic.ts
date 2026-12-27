@@ -2,23 +2,27 @@
 // approved design (D-213), each in an exercise of a place, with the light and
 // the weather that the simulator can draw, so that `pnpm world` has all of
 // them. In the app the learner chooses both (D-218). After them come six in a
-// roundabout: two questions, and a drive for each kind of traffic. The rules of
-// the road decide what is right, so they cite Trafikförordningen with its
-// official wording, and not the fictional statute.
+// roundabout: two questions, and a drive for each kind of traffic. Then come
+// five on the motorway, one for each thing that the teacher asks for there. The
+// rules of the road decide what is right, so they cite Trafikförordningen and
+// Vägmärkesförordningen with their official wording, and not the fictional
+// statute.
 import type { ContentFileInput } from '@teoriproffs/content-schema';
 
 type Input = Extract<ContentFileInput, { kind: 'situation' }>;
 type Situation = Extract<Input, { task: 'order' }>;
 type Drive = Extract<Input, { task: 'drive' }>;
+type RoadDrive = Extract<Input, { task: 'road' }>;
 /** The fields that content.ts gives every situation. */
 type Given =
   'kind' | 'id' | 'package' | 'version' | 'state' | 'knowledgePoint' | 'origin' | 'verifications';
-type Scene = Omit<Situation, Given> | Omit<Drive, Given>;
+type Scene = Omit<Situation, Given> | Omit<Drive, Given> | Omit<RoadDrive, Given>;
 type RoadUser = Situation['roadUsers'][number];
 type Road = RoadUser['from'];
 type Sign = 'B1' | 'B2' | 'B4';
 
 export const trafficStatute = { name: 'Trafikförordningen', number: '1998:1276' };
+const signStatute = { name: 'Vägmärkesförordningen', number: '2007:90' };
 
 const rightHand = '3 kap. 18 §';
 const stop = '3 kap. 19 §';
@@ -27,8 +31,13 @@ const roundabout = '3 kap. 22 §';
 const signals = '3 kap. 65 §';
 const giveWay = '3 kap. 21 §';
 const leftTurn = '3 kap. 24 §';
+const distance = '3 kap. 2 §';
+const onAndOff = '3 kap. 23 §';
+const backRight = '3 kap. 37 §';
+const changeLanes = '3 kap. 43 §';
+const motorway = '9 kap. 1 §';
 
-/** The wording of the provisions that the situations cite, by their section. */
+/** The wording of the provisions of Trafikförordningen that the situations cite, by their section. */
 export const trafficWordings: ReadonlyMap<string, string> = new Map([
   [
     flow,
@@ -78,6 +87,48 @@ En förare som avser att stanna eller hastigt minska farten skall ge tecken med 
 
 Tecken skall ges i god tid innan den avsedda manövern genomförs och vara väl synligt och otvetydigt. Teckengivningen skall upphöra så snart manövern är avslutad.`,
   ],
+  [
+    distance,
+    'Avståndet till ett framförvarande fordon skall anpassas så att det inte finns risk för påkörning om det saktar in eller stannar. Avståndet skall också anpassas så att andra trafikanters omkörning underlättas.',
+  ],
+  [
+    onAndOff,
+    `En förare som färdas i ett accelerationsfält skall anpassa hastigheten till trafiken i det körfält som han eller hon avser att köra in i. Föraren skall lämna accelerationsfältet så snart det kan ske utan fara eller onödigt hinder.
+
+En förare som avser att lämna vägen skall i god tid inta det körfält som är bäst lämpat för detta. Om det finns ett retardationsfält skall föraren snarast möjligt köra in i det.`,
+  ],
+  [
+    backRight,
+    `När en omkörning på väg sker till vänster skall den som kör om hålla till höger så snart det kan ske utan fara eller olägenhet. Detta gäller dock inte på sådan väg som avses i 7 § fjärde stycket.
+
+Om körbanan har minst två körfält för färd i samma riktning, behöver den omkörande inte köra tillbaka till det högra körfältet, om han eller hon strax efter omkörningen avser att köra om ytterligare fordon eller svänga till vänster och om det inte uppstår någon påtaglig olägenhet för upphinnande trafik.`,
+  ],
+  [
+    changeLanes,
+    `En förare får starta från vägkanten, byta körfält eller på annat sätt ändra fordonets placering i sidled endast om det kan ske utan fara eller onödigt hinder för andra vägtrafikanter. Detsamma gäller när en förare stannar eller hastigt minskar farten.
+
+En förare som uppmärksammar att någon annan förare avser att köra in i det körfält han eller hon färdas i skall anpassa hastigheten så att inkörningen underlättas.`,
+  ],
+  [
+    motorway,
+    `På en motorväg gäller följande.
+
+1. Endast trafik med motorfordon eller motorfordon med tillkopplat fordon som är konstruerade för och får framföras med en hastighet av minst 40 kilometer i timmen får förekomma. Mopeder klass I får dock inte framföras på en motorväg.
+
+2. Fordon får föras in på en motorväg endast vid vägens början eller på en påfartsväg och föras av motorvägen endast på en avfartsväg eller vid dess slut.
+
+3. Fordon får inte föras på skiljeremsan eller på en tvärgående förbindelseväg mellan körbanorna.
+
+4. Fordon får inte vändas eller backas.
+
+5. Fordon får inte stannas eller parkeras annat än på platser som utmärkts med ett vägmärke som parkerings- eller rastplats. Bussar i linjetrafik får dock stannas vid särskilt anordnade hållplatser.
+
+6. Fordon får inte föras med högre hastighet än 110 kilometer i timmen.
+
+Transportstyrelsen får meddela föreskrifter om att fordon eller fordonståg även i andra fall än som anges i första stycket 1 får föras på motorväg. Föreskrifterna ska vara förenade med sådana villkor att trafiksäkerheten inte äventyras.
+
+Trafikverket får meddela föreskrifter om att den högsta tillåtna hastigheten på en motorväg ska vara 120 kilometer i timmen.`,
+  ],
 ]);
 
 const you = (to: Road): RoadUser => ({ id: 'you', kind: 'car', from: 'south', to });
@@ -94,6 +145,18 @@ const signs = (own: Sign, across: Sign): Record<Road, Sign> => ({
   north: own,
   west: across,
 });
+/** The provision on the signs with a speed. Of its many signs only that one stands here. */
+export const speedSign = {
+  ...signStatute,
+  section: '2 kap. 8 §',
+  wording: `Förbudsmärken är följande.
+
+[…]
+
+C31 Hastighetsbegränsning
+Märket anger förbud mot att föra fordon med högre hastighet än den som anges på märket.`,
+};
+
 const cites = (...sections: string[]): Scene['sources'] =>
   sections.map((section) => ({ ...trafficStatute, section }));
 
@@ -291,3 +354,28 @@ export const roundaboutScenes: readonly Scene[] = [
   drive(5, 'north', 'row'),
   drive(6, 'east', 'busy'),
 ];
+
+/** The five drives on the motorway, in exercise 1 of place 5: one for each thing that the teacher asks for. */
+export const motorwayScenes: readonly Scene[] = (
+  ['on', 'off', 'pass', 'fastBehind', 'letIn'] as const
+).map((event, index) => {
+  const number = String(index + 1);
+  const { name, number: of, section } = speedSign;
+  return {
+    task: 'road',
+    exercise: exerciseId(5, 1),
+    number: index + 1,
+    summary: {
+      sv: `Testmotorväg ${number}.`,
+      en: `Test motorway ${number}.`,
+      ar: `طريق الاختبار السريع ${number}.`,
+      so: `Waddada weyn ee tijaabada ${number}.`,
+    },
+    place: { kind: 'motorway' },
+    event,
+    sources: [
+      ...cites(distance, flow, onAndOff, backRight, changeLanes, signals, motorway),
+      { name, number: of, section },
+    ],
+  };
+});

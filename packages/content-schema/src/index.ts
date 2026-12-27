@@ -44,6 +44,7 @@ export {
   type QuestionMedia,
   type RightOfWaySituation,
   type RoadSign,
+  type RoadSituation,
   type Situation,
   type SourceReference,
   type TheorySection,

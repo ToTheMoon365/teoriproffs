@@ -142,6 +142,24 @@ simulatorPlaces:
       en: Test place 4
       ar: موقع الاختبار 4
       so: Goobta tijaabada 4
+  - id: test-place-5
+    name:
+      sv: Testplats 5
+      en: Test place 5
+      ar: موقع الاختبار 5
+      so: Goobta tijaabada 5
+    about:
+      sv: Det här är testplats 5. Du visar vem som kör först.
+      en: This is test place 5. You show who drives first.
+      ar: هذا موقع الاختبار 5. أنت تبيّن من يسير أولًا.
+      so: Tani waa goobta tijaabada 5. Adigaa tusaya cidda marka hore wadda.
+    exercises:
+      - id: test-exercise-5-1
+        name:
+          sv: Testövning 5.1
+          en: Test exercise 5.1
+          ar: تمرين الاختبار 5.1
+          so: Layliga tijaabada 5.1
 examFormat:
   questions: 12
   scored: 10
