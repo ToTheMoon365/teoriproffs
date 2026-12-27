@@ -852,6 +852,23 @@ verification: test
 rationale: A railway on a motorway, or a slip road on a country road, has no place in the scene, and the learner would drive where nothing is.
 ```
 
+### SWR-CMS-090 Who goes over a road
+
+When a situation has somebody walk or cycle over a road, the content build shall reject it if the place has no crossing for that on that road, if they do not go from one side of the road to the other, if a long vehicle would wait on that crossing, or if no provision says who is first.
+
+```req
+id: SWR-CMS-090
+title: Who goes over a road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-286, SYS-259
+sources: D-227
+verification: test
+rationale: A mistake in a file would show somebody who walks where nobody can, or ask for an order that the law does not give. Whoever drives straight on yields to who walks, but only adapts the speed to who cycles on a cycle passage (trafikförordningen 3 kap. 61 §).
+```
+
 ## 4. Languages and translations
 
 ### SWR-CMS-013 All content languages
@@ -1547,3 +1564,4 @@ rationale: A compromised content tool could publish wrong rules to every learner
 | 1.21 | 2026-12-26 | WP-103, D-212, D-218: SWR-CMS-082 to SWR-CMS-086 store and check the place of a situation, a road user who is in a roundabout, a drive with its road out and its traffic, that somebody comes first in every question, and the provisions of a drive. A release with them has the format 9. They are verified, because TC-CMS-049 to TC-CMS-051 pass. |
 | 1.22 | 2026-12-27 | WP-189, D-220: SWR-CMS-087 is new and stores what happens in a drive on a motorway, and SWR-CMS-082 has the motorway among the places. SWR-CMS-086 holds for these drives too. A release with them has the format 10. They are verified, because TC-CMS-049, TC-CMS-050 and TC-CMS-052 pass. |
 | 1.23 | 2026-12-27 | WP-190, D-226: SWR-CMS-082 and SWR-CMS-087 also hold for a country road, and SWR-CMS-088 is new and rejects a drive that does not happen on the road of its place. A release with a country road has the format 11. They are verified, because TC-CMS-050, TC-CMS-052 and TC-CMS-053 pass. |
+| 1.24 | 2026-12-27 | WP-185, D-227: SWR-CMS-090 is new and rejects a situation in which somebody goes over a road where they cannot. A crossing says which of its roads one can walk and cycle over, and a road user says over which road they go. It is verified, because TC-CMS-055 passes. SWR-CMS-089 is kept for the country road. |

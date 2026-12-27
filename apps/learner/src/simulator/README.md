@@ -60,7 +60,8 @@ The page tells the world everything through the properties `StageProps` in `worl
 | `place.ts`, `ring.ts` | A crossing and a roundabout, each with its houses, its lamps and its green |
 | `long-road.ts`, `road-ground.ts`, `forest.ts`, `pieces.ts` | A long road: its signs, rails and posts, its asphalt with the paint, the forest beside it, and the pieces of 100 metres of which only those in the picture are drawn |
 | `land.ts`, `ground.ts`, `gardens.ts`, `town.ts`, `green.ts`, `signs.ts` | What they are made of: the asphalt with its paint, the kerbs and the land round it, the houses and lamps, the trees and hedges, the signs |
-| `vehicles.ts`, `people.ts`, `actors.ts`, `cockpit.ts` | The vehicles, the cyclist, who stands where, and the inside of the learner's car |
+| `vehicles.ts`, `people.ts`, `actors.ts`, `cockpit.ts` | The vehicles, the bodies of the people and the cyclist, who stands where, and the inside of the learner's car |
+| `bones.ts`, `gait.ts`, `walkers.ts` | The bones that bend a body, how somebody walks, and those who walk in the scene |
 | `sky.ts`, `light.ts`, `lamps.ts`, `weather.ts` | The sky, the sun with its shadow, the lamps of the night, the rain, the snow and the fog |
 | `country/` | What only the country road has: its land with the fields, the forest and the side roads, the farm, the station and the village, the railways with their barriers and the train, the deer, and who is ahead outside the picture |
 | `lower-edge.ts`, `upper-edge.ts`, `rear-mirror.ts` | On a road: the speed beside its limit with the signs that warn, and who comes from behind outside the picture; who and what comes ahead, on the country road; and the mirror over the road from the seat |

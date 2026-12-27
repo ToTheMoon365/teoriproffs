@@ -2141,6 +2141,40 @@ verification: test
 rationale: After a try that went wrong, the learner knows better what to look at in the introduction than the first time.
 ```
 
+### SYS-285 Look before the signal
+
+Wherever it shows or lets the learner try a turn or a change of lanes, the system shall show that one looks first, and signals after that.
+
+```req
+id: SYS-285
+title: Look before the signal
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065, STK-070
+sources: D-225
+verification: test
+rationale: The PO said it on 2026-12-27: the mirror, the side mirror, the blind spot, and only then the turn signal. Whoever signals first tells others of something that they have not checked.
+```
+
+### SYS-286 Those who walk and cycle over the road
+
+The system shall have traffic situations in which people walk or cycle over the road at a crossing for that, and shall teach who lets them pass.
+
+```req
+id: SYS-286
+title: Those who walk and cycle over the road
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065
+sources: D-227
+verification: test
+rationale: Every town has them, and those who are not in a car are the ones who get hurt. The PO missed them on 2026-12-27.
+```
+
 ### SYS-290 What comes ahead
 
 When the learner drives along a country road, the system shall show the learner in time who and what the learner has to slow down or wait for ahead.
@@ -2562,3 +2596,4 @@ rationale: Din plan said "Provklar runt 20 januari", and the learner booked the 
 | 1.19 | 2026-12-27 | Change request for D-220: SYS-279 to SYS-281 are new, for the learner who drives along a motorway or a country road: what the teacher asks for there, the speed beside the highest that is allowed, and who comes from behind. The PO's merge baselines them (WP-189). |
 | 1.20 | 2026-12-27 | Change request for D-222: SYS-282 to SYS-284 are new, for the introduction that shows how one does it before the first try: when it comes, the way past it and the way back to it (WP-191). |
 | 1.21 | 2026-12-27 | Change request for D-226: SYS-290 is new, for what the learner has to see in time on a country road. SYS-285 to SYS-289 are kept for the introductions. The PO's merge baselines it (WP-190). |
+| 1.22 | 2026-12-27 | Change request for D-225 and D-227: SYS-285 and SYS-286 are new, for the look before the turn signal, and for those who walk and cycle over the road. SYS-287 to SYS-289 are kept for the introductions. The PO's merge baselines them (WP-185, WP-192). |

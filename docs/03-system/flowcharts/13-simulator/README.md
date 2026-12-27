@@ -7,10 +7,10 @@ The traffic simulator, the groundbreaking function of Teoriproffs (D-144). The l
 | Screens | S34 Simulator, S53 A place, S36 A situation, S44 The end of a round |
 | Design | [The design of S34, S53, S36 and S44](../../../06-ux/mockups/13-simulator/README.md) was approved on 2026-12-26 (D-211, D-213, D-218) |
 | To see and feel | A playable page with S34 and four situations in 3D: a roundabout with one lane and with two, who drives first in a crossing, and whether the car stops in time at a school. A fifth takes the first lesson to a real roundabout in Gothenburg, made from map data. [How to build and open it](../../../06-ux/mockups/README.md#sources) |
-| Requirements | STK-065, STK-070, SYS-180 to SYS-195, SYS-201, SYS-203, SYS-204, SYS-236 to SYS-249, SYS-254 to SYS-284. Drafts until the design of one's own road: STK-071, SYS-250 to SYS-253. Hazard perception follows at the launch: STK-066, SYS-196, SYS-197 |
+| Requirements | STK-065, STK-070, SYS-180 to SYS-195, SYS-201, SYS-203, SYS-204, SYS-236 to SYS-249, SYS-254 to SYS-286, SYS-290. Drafts until the design of one's own road: STK-071, SYS-250 to SYS-253. Hazard perception follows at the launch: STK-066, SYS-196, SYS-197 |
 | Situations | [The situations of the simulator](../../simulator-situations.md): every place with its exercises and its situations, and the steps in which they are built |
 | Rules | [The rules of the simulator](../../simulator-rules.md): which traffic rules it is for, the place that shows each one, and what the teacher watches |
-| Decisions | D-142, D-144, D-146 to D-148, D-153, D-161, D-209 to D-216, D-218, D-220 to D-224, and [ADR-013](../../../decisions/adr/ADR-013-scene-engine-of-the-simulator.md) on the engine |
+| Decisions | D-142, D-144, D-146 to D-148, D-153, D-161, D-209 to D-216, D-218, D-220 to D-227, and [ADR-013](../../../decisions/adr/ADR-013-scene-engine-of-the-simulator.md) on the engine |
 | Risks | RISK-012 and RISK-013 in the [risk register](../../../decisions/risk-register.md) |
 
 ## The learner's way

@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 475 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 469 in force, 428 are for the pilot, 37 for the launch and 4 for later.
+This file has 499 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 493 in force, 452 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -7678,7 +7678,7 @@ rationale: A phone is so narrow that the mirror of the car stands outside its pi
 
 ### SWR-APP-452 Look over the shoulder
 
-When the learner taps an arrow in a drive along a road, the app shall turn the view from the driver's seat over the shoulder on that side, for at most 3 seconds and until the car comes over.
+When the learner taps an arrow in a drive along a road, the app shall turn the view from the driver's seat to the side mirror and then over the shoulder on that side, for at most 3 seconds, and back to the road before the car comes over.
 
 ```req
 id: SWR-APP-452
@@ -7688,9 +7688,9 @@ status: verified
 priority: should
 phase: pilot
 parents: SYS-255
-sources: D-210, D-220
+sources: D-210, D-220, D-225
 verification: test
-rationale: The PO wants to see more to the side, as when one turns the head (D-210). Before a change of lanes one looks where no mirror shows it, and then at the road again.
+rationale: The PO wants to see more to the side, as when one turns the head (D-210). The head goes past the pillar of the door, because the blind spot is behind it, and then one looks at the road again. SWR-APP-481 says when the arrow comes on.
 ```
 
 ### SWR-APP-453 Motorway as it is on the road
@@ -7899,7 +7899,7 @@ rationale: The PO wants the learner to be able to go back to it.
 
 ### SWR-APP-465 Eyes before a change of lanes
 
-Before the car changes lanes in an introduction, the scene shall show from the driver's seat first the mirror, then the side mirror of the lane that the car goes to, and then the blind spot.
+Before the turn signal shows a change of lanes in an introduction, the scene shall show from the driver's seat first the mirror, then the side mirror of the lane that the car goes to, and then the blind spot.
 
 ```req
 id: SWR-APP-465
@@ -7967,7 +7967,7 @@ rationale: The learner does as it does. The engine drives it and judges it as it
 
 ### SWR-APP-469 Time of a step
 
-Each step of an introduction shall last at least 4 s, and at least as long as the voice needs for its words at the speed that the learner has chosen.
+Each step of an introduction shall last at least 3.4 s, and at least as long as the voice needs for its words at the speed that the learner has chosen. In a crossing and in a roundabout the film shall show the drive as fast as one drives it.
 
 ```req
 id: SWR-APP-469
@@ -7979,7 +7979,7 @@ phase: pilot
 parents: SYS-241
 sources: D-222
 verification: test
-rationale: Two seconds of a real drive are too short to read a sentence and to see what it is about. The step over the shoulder has three places to look at and lasts longer.
+rationale: Two seconds of a real drive are too short to read a sentence and to see what it is about. The step over the shoulder has three places to look at and lasts longer. The PO took the slow films in town for a slow phone on 2026-12-27, so there every step has as much to drive as its words need.
 ```
 
 ### SWR-APP-470 From step to step
@@ -8018,7 +8018,7 @@ rationale: The PO said on 2026-12-27 that the films must not be stiff or have sh
 
 ### SWR-APP-472 Exercises with an introduction
 
-The app shall have an introduction to each exercise on a motorway and to the drives in a roundabout.
+The app shall have an introduction to each exercise on a motorway and in a crossing, and to the drives in a roundabout.
 
 ```req
 id: SWR-APP-472
@@ -8030,7 +8030,7 @@ phase: pilot
 parents: SYS-282
 sources: D-222
 verification: test
-rationale: The PO named the way off a motorway and into a roundabout when they ordered the introductions, and liked the first one. What the teacher asks for in a drive decides which one belongs to it, so a new situation of the same kind has it too. The crossings get theirs with the rest of WP-192.
+rationale: The PO named the way off a motorway and into a roundabout when they ordered the introductions, and liked the first one. What the teacher asks for in a drive decides which one belongs to it, so a new situation of the same kind has it too. In a crossing, the introduction shows how one drives there before the learner gives the first order.
 ```
 
 ### SWR-APP-473 Names in an introduction
@@ -8099,6 +8099,159 @@ parents: SYS-282
 sources: D-222, D-224
 verification: test
 rationale: The learner sees where the app can show how one does it, and comes back to it without a drive first (SWR-APP-464).
+```
+
+### SWR-APP-477 Introduction to a crossing
+
+An introduction to a crossing shall show where one slows down, where one looks, who drives first, and when it is the learner's turn.
+
+```req
+id: SWR-APP-477
+title: Introduction to a crossing
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-282, SYS-241
+sources: D-222
+verification: test
+rationale: The order that the learner gives after it has the same four parts. The engine drives everyone in the film by the rules, so nobody has to brake for somebody who should have waited.
+```
+
+### SWR-APP-478 Scene of an introduction to a crossing
+
+In an introduction to a crossing, the scene shall show the way of the learner's car as far as it is free, the line at which the car waits, and who drives first. From the driver's seat it shall turn the eyes to the side from which the others come.
+
+```req
+id: SWR-APP-478
+title: Scene of an introduction to a crossing
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-282, SYS-236
+sources: D-222, D-223
+verification: test
+rationale: The learner understands with the eyes. The way ends at the line until the crossing is free, so nobody has to read that the car waits.
+```
+
+### SWR-APP-479 Even picture of a drive
+
+While somebody drives in the scene, the app shall move the picture by the time that has gone since the last one, so that nothing jumps when the pictures come unevenly or when the car takes another way in a ring.
+
+```req
+id: SWR-APP-479
+title: Even picture of a drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-236
+sources: D-223
+verification: test
+rationale: The PO saw on 2026-12-27 that the picture jerked from the seat, and that a drive in a roundabout skipped a little. A phone does not give every picture the same time.
+```
+
+### SWR-APP-480 Eyes before a turn
+
+Before the turn signal comes on for a turn in a crossing or out of a roundabout in an introduction, the scene shall show the mirror and then the side mirror of that side. In a crossing it shall show the blind spot of that side too.
+
+```req
+id: SWR-APP-480
+title: Eyes before a turn
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-285, SYS-282
+sources: D-225
+verification: test
+rationale: Somebody who cycles can be beside the car before a turn in a crossing. In a roundabout with one lane nobody can be there, as the PO said, so the head does not turn back there.
+```
+
+### SWR-APP-481 Look between the tap and the arrow
+
+When the learner taps an arrow in a drive along a road, the turn signal shall come on when the look over the shoulder is over, and the car shall come over only after that. In the list, the turn signal shall come on at once.
+
+```req
+id: SWR-APP-481
+title: Look between the tap and the arrow
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-285
+sources: D-225
+verification: test
+rationale: The learner's own drives teach the same order as the introductions. In the list there is nothing to look at.
+```
+
+### SWR-APP-483 Pedestrian crossings in the scene
+
+Where the place of a situation has a pedestrian crossing, the scene shall show its stripes over the whole road, and its sign for who drives in and for who drives out.
+
+```req
+id: SWR-APP-483
+title: Pedestrian crossings in the scene
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-286, SYS-240
+sources: D-227
+verification: test
+rationale: The learner recognises the place from the road. The sign is the one of the road signs in the app, B3.
+```
+
+### SWR-APP-484 Those who walk in an introduction
+
+An introduction to a turn and the one to the roundabout shall show people who walk over the road that the learner's car drives into, and the car that lets them pass. Whoever walks shall look to both sides before they step out, and shall let a car pass that can no longer stop.
+
+```req
+id: SWR-APP-484
+title: Those who walk in an introduction
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-286, SYS-282
+sources: D-227
+verification: test
+rationale: The PO asked for it on 2026-12-27. Whoever has turned or leaves a roundabout yields to those who are on the crossing or are about to walk out (trafikförordningen 3 kap. 61 §).
+```
+
+### SWR-APP-485 Order with those who go over the road
+
+When somebody walks or cycles over a road in a situation that asks for an order, the app shall let the learner give them a place in the order, and shall show the sign of the pedestrian crossing at who walks. The view from above shall show all of the crossing that they go over.
+
+```req
+id: SWR-APP-485
+title: Order with those who go over the road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-286, SYS-254
+sources: D-227
+verification: test
+rationale: The question is the same as between vehicles: who is first? From above one sees the signs of the road only from their edge, so the label at who walks has it.
+```
+
+### SWR-APP-486 People who move as people do
+
+The scene shall show those who walk and cycle as people with one soft body that bends at its joints. Whoever walks shall land on the heel, roll over the foot and leave from the toes, and a foot on the ground shall stand still.
+
+```req
+id: SWR-APP-486
+title: People who move as people do
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-236, SYS-286
+sources: D-227
+verification: test
+rationale: The PO found on 2026-12-27 that those who walked looked square and did not feel like people. The bodies are our own, from the kit of the mockups.
 ```
 
 ### SWR-APP-490 What the teacher asks for on a country road
@@ -8472,3 +8625,4 @@ rationale: A roe deer is a metre long, and that far away nobody sees on a phone 
 | 1.109 | 2026-12-27 | WP-192, D-222: SWR-APP-472 and SWR-APP-473 are new, for the introductions to the other exercises of the motorway and to the roundabout, and for the names of what they are about. They are verified, because TC-APP-352 and TC-APP-358 pass. |
 | 1.110 | 2026-12-27 | WP-193, D-224: SWR-APP-474 to SWR-APP-476 are new, for the road on the page of the simulator: its exercises with their states, the learner's car, and the introduction from there. SWR-APP-389 no longer has a picture of a place, SWR-APP-403 also says how far the learner has come in the exercise, and SWR-APP-391 has a picture of one of its situations. They are verified, because TC-APP-305, TC-APP-306 and TC-APP-359 to TC-APP-361 pass. The figures at the top of the file count every requirement again. |
 | 1.111 | 2026-12-27 | WP-190, D-226: SWR-APP-490 to SWR-APP-504 are new, for the drives on a country road. They are verified, because TC-APP-370 to TC-APP-381 pass. SWR-APP-477 to SWR-APP-489 are kept for the introductions. |
+| 1.112 | 2026-12-27 | WP-192, D-225: SWR-APP-477 to SWR-APP-481 are new, for the introductions to the crossings, the even picture of a drive, and the look before every turn signal. SWR-APP-452, SWR-APP-465, SWR-APP-469 and SWR-APP-472 change for that. WP-185, D-227: SWR-APP-483 to SWR-APP-486 are new, for the pedestrian crossings, for those who walk and cycle over a road, and for people who move as people do. They are verified, because TC-APP-342, TC-APP-352 to TC-APP-354, TC-APP-358, TC-APP-362 to TC-APP-368 and TC-APP-383 to TC-APP-388 pass. SWR-APP-482 and SWR-APP-487 to SWR-APP-489 are kept for the introductions. |
