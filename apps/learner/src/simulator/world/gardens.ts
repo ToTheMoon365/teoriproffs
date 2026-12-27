@@ -25,7 +25,7 @@ export class Gardens {
     object.updateMatrixWorld();
     this.lamps = lights.map((light): Lamp => {
       const { x, y, z } = light.clone().applyMatrix4(object.matrixWorld);
-      return [x, y, z, 1];
+      return [x, y, z];
     });
   }
 }

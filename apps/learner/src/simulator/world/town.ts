@@ -4,75 +4,13 @@
 import type { Point } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { noiseMap } from './ground';
 import { random } from './random';
-import { shared, throwsShadow } from './shared';
 import { drawing } from './signs';
 import { Pile, casterOf, type Look } from './solid';
+import { patterned, pictures, type Piece, type Surface } from './surfaces';
 
-/** A wall or a roof: its material draws a pattern on it, and it has a colour of its own. */
-interface Surface {
-  readonly material: THREE.Material;
-  readonly colour: string;
-}
+/** A wall or a roof has a pattern, and everything else is plain. */
 type Stuff = Look | Surface;
-
-/** A material whose pattern is drawn in metres, with the snow and the rain that lie on it. */
-function patterned(key: string, roughness: number, pattern: string): THREE.Material {
-  const material = new THREE.MeshStandardMaterial({ roughness, vertexColors: true });
-  material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, {
-      noiseTex: { value: noiseMap() },
-      snow: shared.snow,
-      wet: shared.wet,
-    });
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vM; varying vec3 vWN;')
-      .replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nvM = uv; vWN = normalize(mat3(modelMatrix) * normal);',
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nvarying vec2 vM; varying vec3 vWN; uniform sampler2D noiseTex; uniform float snow, wet; vec2 tilt = vec2(0.0);',
-      )
-      .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-${pattern}
-{ float sn = smoothstep(0.35, 0.75, vWN.z) * smoothstep(0.15, 0.6, snow); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.9, 0.96), sn); tilt *= 1.0 - 0.8 * sn; diffuseColor.rgb *= mix(1.0, 0.78, wet * (1.0 - sn)); }`,
-      )
-      .replace(
-        '#include <normal_fragment_maps>',
-        `{ vec3 wn = normalize(vWN), tu = normalize(abs(wn.z) > 0.95 ? vec3(1.0, 0.0, 0.0) : cross(vec3(0.0, 0.0, 1.0), wn)), tv = cross(wn, tu); wn = normalize(wn + tu * tilt.x + tv * tilt.y); normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz); }`,
-      );
-  };
-  material.customProgramCacheKey = () => key;
-  return material;
-}
-/** Wooden boards that stand, with a narrow board over each joint. */
-const boards = patterned(
-  'boards',
-  0.86,
-  `float k = vM.x / 0.19, f = fract(k), aw = fwidth(k), id = floor(k); vec4 q = texture2D(noiseTex, vec2(vM.x * 0.9, vM.y * 0.06)), q2 = texture2D(noiseTex, vec2(id * 0.173, vM.y * 0.021)); float e1 = smoothstep(0.0, 0.02 + aw, abs(f - 0.36)), e2 = smoothstep(0.0, 0.02 + aw, abs(f - 0.64)), fade = clamp(1.4 - aw * 5.0, 0.0, 1.0); diffuseColor.rgb *= (0.84 + 0.22 * q.a) * (0.9 + 0.2 * q2.r) * mix(1.0, 0.42 + 0.58 * min(e1, e2), fade); tilt.x = fade * 0.55 * ((1.0 - smoothstep(0.0, 0.05, abs(f - 0.34))) * -1.0 + (1.0 - smoothstep(0.0, 0.05, abs(f - 0.66)))); diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(0.0, 0.7, vM.y));`,
-);
-/** Curved roof tiles in rows. */
-const tiles = patterned(
-  'tiles',
-  0.78,
-  `float ku = vM.x / 0.235, kv = vM.y / 0.34, aw = max(fwidth(ku), fwidth(kv)), fade = clamp(1.5 - aw * 3.0, 0.0, 1.0), fu = fract(ku), fv = fract(kv); vec4 q = texture2D(noiseTex, vec2(floor(ku) * 0.137, floor(kv) * 0.211)), q2 = texture2D(noiseTex, vM * 0.31), q3 = texture2D(noiseTex, vM * 0.05); float wave = sin(fu * 6.2832); diffuseColor.rgb *= (0.78 + 0.34 * q.r) * (0.86 + 0.24 * q2.a) * mix(1.0, 0.80 + 0.2 * wave, fade) * mix(1.0, smoothstep(0.0, 0.16, fv) * 0.5 + 0.5, fade); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.18, 0.12), smoothstep(0.6, 0.8, q3.r) * 0.35); tilt = fade * vec2(-cos(fu * 6.2832) * 0.6, fv < 0.12 ? -0.35 : 0.1);`,
-);
-const plaster = patterned(
-  'plaster',
-  0.92,
-  `vec4 q = texture2D(noiseTex, vM * 0.7), q2 = texture2D(noiseTex, vM * 0.05), q3 = texture2D(noiseTex, vec2(vM.x * 0.4, vM.y * 0.02)); diffuseColor.rgb *= (0.9 + 0.14 * q.a) * (0.92 + 0.16 * q2.r) * (0.95 + 0.1 * q3.r) * mix(0.75, 1.0, smoothstep(0.0, 0.9, vM.y)); tilt = (q.gb - 0.5) * 0.25;`,
-);
-const bricks = patterned(
-  'bricks',
-  0.9,
-  `float row = vM.y / 0.075, r0 = floor(row), ku = vM.x / 0.25 + mod(r0, 2.0) * 0.5, aw = max(fwidth(row), fwidth(ku)), fade = clamp(1.4 - aw * 2.6, 0.0, 1.0); vec2 f = vec2(fract(ku), fract(row)); vec4 q = texture2D(noiseTex, vec2(floor(ku) * 0.071, r0 * 0.113)); float mortar = 1.0 - smoothstep(0.03, 0.06 + aw, min(f.x, 1.0 - f.x) * 3.0) * smoothstep(0.05, 0.12 + aw, min(f.y, 1.0 - f.y)); diffuseColor.rgb *= 0.72 + 0.5 * q.r; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.40, 0.37), mortar * fade * 0.8);`,
-);
 
 /** Two rooms behind the windows, with their curtains. */
 function rooms(): THREE.Texture {
@@ -130,45 +68,18 @@ function rooms(): THREE.Texture {
   }
   return texture;
 }
-let glass: THREE.MeshPhysicalMaterial | null = null;
-/** The glass of every window, with the rooms behind it. */
-function pane(): THREE.MeshPhysicalMaterial {
-  if (glass === null) {
-    const map = rooms();
-    glass = new THREE.MeshPhysicalMaterial({
-      map,
-      color: '#59616a',
-      emissiveMap: map,
-      emissive: '#ffb35c',
-      emissiveIntensity: 0,
-      roughness: 0.08,
-      clearcoat: 1,
-      clearcoatRoughness: 0.02,
-    });
-  }
-  return glass;
-}
-const lampGlass = new THREE.MeshStandardMaterial({
-  color: '#f3f4f2',
-  emissive: '#ffd9a0',
-  emissiveIntensity: 0,
-  roughness: 0.4,
-});
-/** Lights the lamps in the houses and in the street, as far as it is dark. */
-export function lightHouses(dark: number): void {
-  const windows = pane();
-  windows.emissiveIntensity = 1.5 * dark;
-  windows.color.set(dark > 0.5 ? '#2a2c30' : '#59616a');
-  lampGlass.emissiveIntensity = 7 * dark;
-}
-
 const white: Look = { colour: '#eceae4', rough: 0.62, bare: true };
 const metal: Look = { colour: '#5c6166', rough: 0.45, metal: 0.7, bare: true };
 const lampMetal: Look = { colour: '#3d4247', rough: 0.5, metal: 0.55, bare: true };
 const hedge: Look = { colour: '#1d2a12', rough: 1, bare: true };
-const stone: Surface = { material: plaster, colour: '#9a9890' };
-const chimney: Surface = { material: bricks, colour: '#8b5a46' };
-const lampHead: Surface = { material: lampGlass, colour: '#ffffff' };
+const lampHead: Look = { colour: '#f3f4f2', rough: 0.4, bare: true, pattern: 'lamp' };
+const stone: Surface = { kind: 'plaster', colour: '#9a9890' };
+const chimney: Surface = { kind: 'bricks', colour: '#8b5a46' };
+const panes: Surface = { kind: 'pane', colour: '#59616a' };
+/** What each house has in its own colour. */
+const wall: Surface = { kind: 'boards', colour: '#ffffff' };
+const cover: Surface = { kind: 'tiles', colour: '#ffffff' };
+const leaf: Look = { colour: '#ffffff', rough: 0.5, bare: true };
 
 type Corner = readonly [x: number, y: number, z: number];
 /** Where a piece is on its pattern: its left, lower, right and upper edge, in metres. */
@@ -190,11 +101,28 @@ export interface HouseLook {
   readonly wide?: number;
 }
 
+/** Everything of one or more things that stand together, by what it is made of. */
+type Stock = Map<Stuff, Pieces>;
+
+/**
+ * The sides of a box, against the clock from outside. A corner is a number whose
+ * bits say whether it is to the east, to the north and up.
+ */
+const boxSides = [
+  ['u', [4, 5, 7, 6]],
+  ['d', [2, 3, 1, 0]],
+  ['s', [0, 1, 5, 4]],
+  ['n', [3, 2, 6, 7]],
+  ['e', [1, 3, 7, 5]],
+  ['w', [2, 0, 4, 6]],
+] as const;
+
 const [edge, up, facing] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 
 export class Town {
-  private readonly panes: Surface = { material: pane(), colour: '#ffffff' };
-  private readonly stuffs = new Map<Stuff, Pieces>();
+  private stock: Stock = new Map();
+  /** Each shape of a house, by how wide it is, as it stands in the middle. */
+  private readonly houses = new Map<number, Stock>();
   /** Where the thing stands that is built now, and which side of it is being built. */
   private readonly ground = new THREE.Matrix4();
   private readonly here = new THREE.Matrix4();
@@ -203,6 +131,7 @@ export class Town {
 
   constructor(shadowsFrom: number) {
     this.shadowsFrom = shadowsFrom;
+    pictures.rooms.value ??= rooms();
   }
 
   /** Begins something new at a place on the ground, turned by an angle. */
@@ -217,10 +146,10 @@ export class Town {
   }
 
   private piecesOf(stuff: Stuff): Pieces {
-    let pieces = this.stuffs.get(stuff);
+    let pieces = this.stock.get(stuff);
     if (pieces === undefined) {
       pieces = { places: [], ways: [], spots: [], corners: [] };
-      this.stuffs.set(stuff, pieces);
+      this.stock.set(stuff, pieces);
     }
     return pieces;
   }
@@ -230,16 +159,16 @@ export class Town {
     const { places, ways, spots: on, corners: index } = this.piecesOf(stuff);
     const first = places.length / 3;
     const [a, b, c] = corners as readonly [Corner, Corner, Corner];
-    up.set(...c).sub(edge.set(...a));
-    edge.set(...b).sub(facing.set(...a));
+    edge.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    up.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
     facing.crossVectors(edge, up).transformDirection(this.here);
-    for (const [number, corner] of corners.entries()) {
-      edge.set(...corner).applyMatrix4(this.here);
+    corners.forEach((corner, number) => {
+      edge.set(corner[0], corner[1], corner[2]).applyMatrix4(this.here);
       places.push(edge.x, edge.y, edge.z);
       ways.push(facing.x, facing.y, facing.z);
-      on.push(...spots[number]!);
+      on.push(spots[number]![0], spots[number]![1]);
       if (number > 1) index.push(first, first + number - 1, first + number);
-    }
+    });
   }
 
   private quad(
@@ -268,61 +197,54 @@ export class Town {
   }
 
   /** A box between two corners, without the sides that `without` names: up, down, south, north, east and west. */
-  private box(stuff: Stuff, [x0, y0, z0]: Corner, [x1, y1, z1]: Corner, without = ''): void {
-    const sides: Readonly<Record<string, readonly [Corner, Corner, Corner, Corner]>> = {
-      u: [
-        [x0, y0, z1],
-        [x1, y0, z1],
-        [x1, y1, z1],
-        [x0, y1, z1],
-      ],
-      d: [
-        [x0, y1, z0],
-        [x1, y1, z0],
-        [x1, y0, z0],
-        [x0, y0, z0],
-      ],
-      s: [
-        [x0, y0, z0],
-        [x1, y0, z0],
-        [x1, y0, z1],
-        [x0, y0, z1],
-      ],
-      n: [
-        [x1, y1, z0],
-        [x0, y1, z0],
-        [x0, y1, z1],
-        [x1, y1, z1],
-      ],
-      e: [
-        [x1, y0, z0],
-        [x1, y1, z0],
-        [x1, y1, z1],
-        [x1, y0, z1],
-      ],
-      w: [
-        [x0, y1, z0],
-        [x0, y0, z0],
-        [x0, y0, z1],
-        [x0, y1, z1],
-      ],
-    };
-    for (const [side, corners] of Object.entries(sides)) {
-      if (!without.includes(side)) this.quad(stuff, ...corners);
+  private box(stuff: Stuff, low: Corner, high: Corner, without = ''): void {
+    const corner = (bits: number): Corner => [
+      ((bits & 1) === 0 ? low : high)[0],
+      ((bits & 2) === 0 ? low : high)[1],
+      ((bits & 4) === 0 ? low : high)[2],
+    ];
+    for (const [side, [a, b, c, d]] of boxSides) {
+      if (without.includes(side)) continue;
+      this.quad(stuff, corner(a), corner(b), corner(c), corner(d));
     }
+  }
+
+  /** Pieces that are made already, at the place where we are now. */
+  private put(stuff: Stuff, pieces: Pieces): void {
+    const { places, ways, spots, corners } = this.piecesOf(stuff);
+    const first = places.length / 3;
+    const m = this.here.elements;
+    for (let at = 0; at < pieces.places.length; at += 3) {
+      const x = pieces.places[at]!;
+      const y = pieces.places[at + 1]!;
+      const z = pieces.places[at + 2]!;
+      places.push(
+        m[0] * x + m[4] * y + m[8] * z + m[12],
+        m[1] * x + m[5] * y + m[9] * z + m[13],
+        m[2] * x + m[6] * y + m[10] * z + m[14],
+      );
+      const a = pieces.ways[at]!;
+      const b = pieces.ways[at + 1]!;
+      const c = pieces.ways[at + 2]!;
+      ways.push(
+        m[0] * a + m[4] * b + m[8] * c,
+        m[1] * a + m[5] * b + m[9] * c,
+        m[2] * a + m[6] * b + m[10] * c,
+      );
+    }
+    for (const spot of pieces.spots) spots.push(spot);
+    for (const corner of pieces.corners) corners.push(first + corner);
   }
 
   /** Any shape, at the place where we are now. */
   private shape(stuff: Stuff, geometry: THREE.BufferGeometry): void {
-    const { places, ways, spots, corners } = this.piecesOf(stuff);
-    const first = places.length / 3;
-    const own = geometry.clone().applyMatrix4(this.here);
-    const count = own.getAttribute('position').count;
-    places.push(...own.getAttribute('position').array);
-    ways.push(...own.getAttribute('normal').array);
-    spots.push(...own.getAttribute('uv').array);
-    const index = own.getIndex()?.array ?? Array.from({ length: count }, (_, point) => point);
-    for (const point of index) corners.push(first + point);
+    const points = geometry.getAttribute('position').count;
+    this.put(stuff, {
+      places: Array.from(geometry.getAttribute('position').array),
+      ways: Array.from(geometry.getAttribute('normal').array),
+      spots: Array.from(geometry.getAttribute('uv').array),
+      corners: Array.from(geometry.getIndex()?.array ?? Array(points).keys()),
+    });
   }
 
   /** A round pipe through points. */
@@ -345,7 +267,7 @@ export class Town {
   ): void {
     const [w, h, frame] = [wide / 2, high / 2, 0.09];
     this.quad(
-      this.panes,
+      panes,
       [x - w, y - 0.012, z - h],
       [x + w, y - 0.012, z - h],
       [x + w, y - 0.012, z + h],
@@ -365,10 +287,31 @@ export class Town {
     this.box(white, [x - w, y - 0.03, bar - 0.018], [x + w, y, bar + 0.018], 'n');
   }
 
-  /** A wooden house of a storey and a half. Its front faces -y before it is turned. */
+  /** A wooden house of a storey and a half, in its own colours. */
   house({ colour, roof, seed, wide = 9.2 }: HouseLook, x: number, y: number, turn: number): void {
-    const wall: Surface = { material: boards, colour };
-    const cover: Surface = { material: tiles, colour: roof };
+    const shape = this.houses.get(wide) ?? this.houseShape(wide);
+    const own = new Map<Stuff, Stuff>([
+      [wall, { ...wall, colour }],
+      [cover, { ...cover, colour: roof }],
+      [leaf, { ...leaf, colour: random(seed)() < 0.5 ? '#2f4a46' : '#28415c' }],
+    ]);
+    this.stand(x, y, 0.1, turn);
+    for (const [stuff, pieces] of shape) this.put(own.get(stuff) ?? stuff, pieces);
+  }
+
+  /** Builds the shape of the houses of this width, once for all of them. */
+  private houseShape(wide: number): Stock {
+    const { stock } = this;
+    const shape: Stock = new Map();
+    this.stock = shape;
+    this.build(wide);
+    this.stock = stock;
+    this.houses.set(wide, shape);
+    return shape;
+  }
+
+  /** The shape of a house in the middle of the place. Its front faces -y. */
+  private build(wide: number): void {
     const [w, d, foot, high] = [wide / 2, 3.6, 0.38, 3];
     const top = foot + high;
     const pitch = 0.74;
@@ -377,16 +320,16 @@ export class Town {
     const front = (half: 0 | 1): void => {
       this.to(0, 0, 0, half * Math.PI);
     };
-    this.stand(x, y, 0.1, turn);
+    this.stand(0, 0, 0, 0);
     this.box(stone, [-w - 0.05, -d - 0.05, -0.1], [w + 0.05, d + 0.05, foot], 'd');
     for (const half of [0, 1] as const) {
       front(half);
       this.quad(wall, [-w, -d, foot], [w, -d, foot], [w, -d, top], [-w, -d, top]);
       this.posts(w, d, foot, top);
       this.box(white, [-w - 0.4, -d - 0.06, top - 0.16], [w + 0.4, -d + 0.02, top + 0.02], 'n');
-      this.roof(cover, size, pitch);
+      this.roof(size, pitch);
       this.to(0, 0, 0, (half + 0.5) * Math.PI);
-      this.gable(wall, size);
+      this.gable(size);
     }
     front(0);
     this.pipe(
@@ -403,7 +346,7 @@ export class Town {
     this.box(metal, [flue - 0.42, -0.36, over], [flue + 0.42, 0.48, over + 0.09]);
     this.window([-w * 0.62, -d, foot + 1.55], [1.15, 1.3], 0);
     this.window([w * 0.62, -d, foot + 1.55], [1.15, 1.3], 1);
-    this.door(size, wall, cover, random(seed)() < 0.5 ? '#2f4a46' : '#28415c');
+    this.door(size);
     front(1);
     this.window([-w * 0.6, -d, foot + 1.55], [1.15, 1.3], 1);
     this.window([0, -d, foot + 1.55], [1.15, 1.3], 0);
@@ -417,7 +360,7 @@ export class Town {
   }
 
   /** The end of a house, up to the ridge. */
-  private gable(wall: Surface, { w, d, foot, top, rise }: HouseSize): void {
+  private gable({ w, d, foot, top, rise }: HouseSize): void {
     this.quad(wall, [-d, -w, foot], [d, -w, foot], [d, -w, top], [-d, -w, top]);
     this.flat(
       wall,
@@ -439,7 +382,7 @@ export class Town {
   }
 
   /** One side of the roof, with the boards under its edges, the gutter and the pipe down from it. */
-  private roof(cover: Surface, { w, d, top, rise }: HouseSize, pitch: number): void {
+  private roof({ w, d, top, rise }: HouseSize, pitch: number): void {
     const [half, out] = [w + 0.42, -d - 0.5];
     const eaves = top - 0.5 * Math.tan(pitch) + 0.1;
     const ridge = top + rise + 0.1;
@@ -506,13 +449,12 @@ export class Town {
   }
 
   /** The door with its steps, and the small roof over them. */
-  private door({ d, foot }: HouseSize, wall: Surface, cover: Surface, colour: string): void {
+  private door({ d, foot }: HouseSize): void {
     const x = 0.2;
-    const leaf: Look = { colour, rough: 0.5, bare: true };
     this.box(white, [x - 0.62, -d - 0.05, foot], [x + 0.62, -d + 0.02, foot + 2.22], 'n');
     this.box(leaf, [x - 0.48, -d - 0.075, foot], [x + 0.48, -d, foot + 2.08], 'n');
     this.quad(
-      this.panes,
+      panes,
       [x - 0.24, -d - 0.08, foot + 1.35],
       [x + 0.24, -d - 0.08, foot + 1.35],
       [x + 0.24, -d - 0.08, foot + 1.88],
@@ -647,12 +589,10 @@ export class Town {
   object(): THREE.Group {
     const all = new THREE.Group();
     const plain = new Pile();
-    const surfaces = new Map<THREE.Material, [Surface, Pieces][]>();
-    const shapes: THREE.BufferGeometry[] = [];
-    for (const [stuff, pieces] of this.stuffs) {
-      if ('material' in stuff) {
-        surfaces.set(stuff.material, [...(surfaces.get(stuff.material) ?? []), [stuff, pieces]]);
-      } else {
+    const surfaces: Piece[] = [];
+    for (const [stuff, pieces] of this.stock) {
+      if ('kind' in stuff) surfaces.push({ surface: stuff, ...pieces });
+      else {
         const shape = new THREE.BufferGeometry();
         shape.setAttribute('position', new THREE.Float32BufferAttribute(pieces.places, 3));
         shape.setAttribute('normal', new THREE.Float32BufferAttribute(pieces.ways, 3));
@@ -660,17 +600,8 @@ export class Town {
         plain.add(shape, stuff);
       }
     }
-    const solid = plain.mesh();
-    all.add(solid);
-    shapes.push(solid.geometry);
-    for (const [material, parts] of surfaces) {
-      const mesh = new THREE.Mesh(together(parts), material);
-      mesh.receiveShadow = true;
-      all.add(mesh);
-      shapes.push(mesh.geometry);
-    }
-    all.add(casterOf(shapes, this.shadowsFrom));
-    return all;
+    const [walls, others] = [patterned(surfaces), plain.mesh()];
+    return all.add(walls, others, casterOf([walls.geometry, others.geometry], this.shadowsFrom));
   }
 }
 
@@ -683,67 +614,37 @@ interface HouseSize {
   readonly rise: number;
 }
 
-/** The pieces of one material as one shape, each with its own colour. */
-function together(parts: readonly [Surface, Pieces][]): THREE.BufferGeometry {
-  const colour = new THREE.Color();
-  const all: Pieces & { readonly tones: number[] } = {
-    places: [],
-    ways: [],
-    spots: [],
-    corners: [],
-    tones: [],
-  };
-  for (const [surface, { places, ways, spots, corners }] of parts) {
-    const first = all.places.length / 3;
-    for (const value of places) all.places.push(value);
-    for (const value of ways) all.ways.push(value);
-    for (const value of spots) all.spots.push(value);
-    for (const point of corners) all.corners.push(first + point);
-    colour.set(surface.colour);
-    for (let point = 0; point < places.length / 3; point += 1) {
-      all.tones.push(colour.r, colour.g, colour.b);
+/** The flag in the wind, on a pole of that height. */
+export function flag(x: number, y: number, high: number): THREE.Group {
+  const cloth = new Pile();
+  // Its cross is yellow. In metres from the pole, and from the middle up.
+  for (const [left, right] of [
+    [0.05, 0.8],
+    [0.8, 1.1],
+    [1.1, 2.45],
+  ] as const) {
+    for (const [low, top] of [
+      [-0.75, -0.15],
+      [-0.15, 0.15],
+      [0.15, 0.75],
+    ] as const) {
+      const yellow = left === 0.8 || low === -0.15;
+      const [wide, tall] = [right - left, top - low];
+      const field = new THREE.PlaneGeometry(wide, tall, Math.ceil(wide * 8), 2)
+        .rotateX(Math.PI / 2)
+        .translate(left + wide / 2, 0, low + tall / 2);
+      cloth.addThin(field, {
+        colour: yellow ? '#f7c600' : '#00538f',
+        rough: 0.85,
+        pattern: 'flag',
+      });
     }
   }
-  const shape = new THREE.BufferGeometry();
-  shape.setAttribute('position', new THREE.Float32BufferAttribute(all.places, 3));
-  shape.setAttribute('normal', new THREE.Float32BufferAttribute(all.ways, 3));
-  shape.setAttribute('uv', new THREE.Float32BufferAttribute(all.spots, 2));
-  shape.setAttribute('color', new THREE.Float32BufferAttribute(all.tones, 3));
-  shape.setIndex(all.corners);
-  return shape;
-}
-
-/** The flag in the wind, on a pole of that height. */
-export function flag(x: number, y: number, high: number): THREE.Mesh {
-  const [context, texture] = drawing(320, 200);
-  context.fillStyle = '#00538f';
-  context.fillRect(0, 0, 320, 200);
-  context.fillStyle = '#f7c600';
-  context.fillRect(100, 0, 40, 200);
-  context.fillRect(0, 80, 320, 40);
-  const cloth = new THREE.PlaneGeometry(2.4, 1.5, 18, 6);
-  cloth.rotateX(Math.PI / 2);
-  cloth.translate(1.25, 0, 0);
-  const material = new THREE.MeshStandardMaterial({
-    map: texture,
-    side: THREE.DoubleSide,
-    roughness: 0.85,
-  });
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.clock = shared.clock;
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float clock;')
-      .replace(
-        '#include <beginnormal_vertex>',
-        'float ph = position.x * 3.1 - clock * 4.6, k = smoothstep(0.0, 1.6, position.x); vec3 objectNormal = normalize(vec3(-cos(ph) * 0.42 * k, -1.0, 0.0));',
-      )
-      .replace(
-        '#include <begin_vertex>',
-        'vec3 transformed = position; transformed.y += sin(ph) * 0.14 * k + 0.03 * sin(clock * 2.1 + position.z * 2.0) * k; transformed.z -= 0.09 * position.x * position.x * 0.35;',
-      );
-  };
-  const mesh = throwsShadow(new THREE.Mesh(cloth, material));
-  mesh.position.set(x, y, high - 0.9);
-  mesh.rotation.z = -0.5;
-  return mesh;
+  const [waves, all] = [cloth.mesh(), new THREE.Group()];
+  // Its own shadow hangs still, and would lie on it in stripes.
+  waves.receiveShadow = false;
+  all.add(waves, casterOf([waves.geometry]));
+  all.position.set(x, y, high - 0.9);
+  all.rotation.z = -0.5;
+  return all;
 }

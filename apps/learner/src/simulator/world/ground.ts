@@ -1,71 +1,23 @@
 // The ground of a place: the asphalt with its paint, the pavements, the grass
 // and the kerbs. It is one drawing, in which every point knows from a map what
 // it is.
-import { clamp, edgesOf, mix, type Ground } from '@teoriproffs/simulator';
+import { clamp, edgesOf, type Ground } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { random } from './random';
+import { noise } from './noise';
 import { rest } from './rest';
 import { shared } from './shared';
+import { patterned, type Surface } from './surfaces';
 
 /** So many metres of the ground are in its maps. */
 const SPAN = 120;
-
-let noise: THREE.DataTexture | null = null;
-/** A picture of noise that fits itself on every side: soft spots, small bumps and grain. */
-export function noiseMap(): THREE.DataTexture {
-  if (noise) return noise;
-  const N = 512,
-    r = random(7),
-    out = new Uint8Array(N * N * 4),
-    lattice = (n: number) => {
-      const g = new Float32Array(n * n);
-      for (let i = 0; i < n * n; i++) g[i] = r();
-      return (x: number, y: number) => {
-        const u = x * n,
-          v = y * n,
-          i = Math.floor(u),
-          j = Math.floor(v),
-          a = u - i,
-          b = v - j,
-          p = a * a * (3 - 2 * a),
-          q = b * b * (3 - 2 * b),
-          at = (k: number, l: number) => g[(((k % n) + n) % n) + (((l % n) + n) % n) * n];
-        return mix(mix(at(i, j)!, at(i + 1, j)!, p), mix(at(i, j + 1)!, at(i + 1, j + 1)!, p), q);
-      };
-    };
-  const L = [4, 8, 16, 32, 64, 128, 256].map(lattice),
-    soft = (x: number, y: number) =>
-      0.45 * L[0]!(x, y) + 0.27 * L[1]!(x, y) + 0.16 * L[2]!(x, y) + 0.12 * L[3]!(x, y),
-    fine = (x: number, y: number) => 0.35 * L[4]!(x, y) + 0.35 * L[5]!(x, y) + 0.3 * L[6]!(x, y);
-  const H = new Float32Array(N * N);
-  for (let j = 0; j < N; j++)
-    for (let i = 0; i < N; i++) H[j * N + i] = fine(i / N, j / N) * 0.6 + r() * 0.4;
-  for (let j = 0; j < N; j++)
-    for (let i = 0; i < N; i++) {
-      const k = 4 * (j * N + i),
-        h = (a: number, b: number) => H[((b + N) % N) * N + ((a + N) % N)];
-      out[k] = 255 * soft(i / N, j / N);
-      out[k + 1] = 255 * clamp(0.5 + (h(i + 1, j)! - h(i - 1, j)!) * 0.9, 0, 1);
-      out[k + 2] = 255 * clamp(0.5 + (h(i, j + 1)! - h(i, j - 1)!) * 0.9, 0, 1);
-      out[k + 3] = 255 * H[j * N + i]!;
-    }
-  noise = new THREE.DataTexture(out, N, N, THREE.RGBAFormat);
-  noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
-  noise.minFilter = THREE.LinearMipmapLinearFilter;
-  noise.magFilter = THREE.LinearFilter;
-  noise.generateMipmaps = true;
-  noise.anisotropy = 8;
-  noise.needsUpdate = true;
-  return noise;
-}
 
 /**
  * What each point of the ground is, in a map that is drawn soft between its
  * points: how far it is from the edge of the road in metres, below zero on it,
  * how worn the asphalt is, and how much of a pavement it is.
  */
-export async function fieldMap(ground: Ground): Promise<THREE.DataTexture> {
+export async function fieldMap({ road, worn, pavement }: Ground): Promise<THREE.DataTexture> {
   const points = 512;
   const step = SPAN / points;
   const half = (value: number): number => THREE.DataUtils.toHalfFloat(value);
@@ -75,10 +27,11 @@ export async function fieldMap(ground: Ground): Promise<THREE.DataTexture> {
       const x = (column + 0.5) * step - SPAN / 2;
       const y = (row + 0.5) * step - SPAN / 2;
       const at = 4 * (row * points + column);
-      const off = ground.road(x, y);
+      const off = road(x, y);
       field[at] = half(off);
-      if (off < 1) field[at + 1] = half(ground.worn(x, y));
-      if (off > -1) field[at + 2] = half(clamp(ground.pavement(off, x, y), 0, 1));
+      if (off < 1) field[at + 1] = half(worn(x, y));
+      const paved = off > -1 ? pavement(off, x, y) : 0;
+      if (paved > 0) field[at + 2] = half(Math.min(paved, 1));
     }
     if (row % 4 === 3) await rest();
   }
@@ -127,8 +80,11 @@ const section = [
   { out: 0.165, high: kerbHigh - 0.03, aside: 1, up: 0 },
 ] as const;
 
+/** Granite, lighter than the pavement, so that one sees where the road ends. */
+const stone: Surface = { kind: 'kerb', colour: '#c9c4b9' };
+
 /** The kerbs: a stone edge with a round corner, along the lines where the road ends. */
-export function kerbs(ground: Ground): THREE.BufferGeometry {
+export function kerbs(ground: Ground): THREE.Mesh {
   const places: number[] = [];
   const ways: number[] = [];
   const spots: number[] = [];
@@ -149,22 +105,17 @@ export function kerbs(ground: Ground): THREE.BufferGeometry {
       for (const { out, high, aside, up } of section) {
         places.push(x + cos * out, y + sin * out, high);
         ways.push(cos * aside, sin * aside, up);
-        spots.push(long, out + high);
+        spots.push(long, out);
       }
       if (index === 0) continue;
       for (let part = 0; part < across - 1; part += 1) {
         const b = first + index * across + part;
         const a = b - across;
-        corners.push(a, a + 1, b, a + 1, b + 1, b);
+        corners.push(a, b, a + 1, a + 1, b, b + 1);
       }
     }
   }
-  const shape = new THREE.BufferGeometry();
-  shape.setAttribute('position', new THREE.Float32BufferAttribute(places, 3));
-  shape.setAttribute('normal', new THREE.Float32BufferAttribute(ways, 3));
-  shape.setAttribute('uv', new THREE.Float32BufferAttribute(spots, 2));
-  shape.setIndex(corners);
-  return shape;
+  return patterned([{ surface: stone, places, ways, spots, corners }]);
 }
 
 const COMMON = `uniform sampler2D noiseTex; uniform float wet, snow, rainy, clock; varying vec3 vWorld;
@@ -209,7 +160,7 @@ export function groundOf(reads: GroundReads, land: boolean): THREE.Material {
   const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }),
     u = {
       ...reads.uniforms,
-      noiseTex: { value: noiseMap() },
+      noiseTex: noise,
       wet: shared.wet,
       snow: shared.snow,
       rainy: shared.rain,
@@ -258,40 +209,5 @@ float ruts = smoothstep(0.30, 0.75, tr + (b.r - 0.5) * 0.5), lay = smoothstep(0.
       .replace('#include <normal_fragment_maps>', '');
   };
   m.customProgramCacheKey = () => `${reads.name}${land ? 'land' : 'road'}`;
-  return m;
-}
-/** The stone of the kerbs, with its joints. */
-export function stoneMaterial(): THREE.Material {
-  const m = new THREE.MeshStandardMaterial({
-    color: '#a19e98',
-    roughness: 0.85,
-    side: THREE.DoubleSide,
-  });
-  m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, {
-      noiseTex: { value: noiseMap() },
-      wet: shared.wet,
-      snow: shared.snow,
-    });
-    s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWorld; varying vec2 vRun;')
-      .replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nvWorld = (modelMatrix * vec4(position, 1.0)).xyz; vRun = uv;',
-      );
-    s.fragmentShader = s.fragmentShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nvarying vec3 vWorld; varying vec2 vRun; uniform sampler2D noiseTex; uniform float wet, snow;',
-      )
-      .replace(
-        '#include <color_fragment>',
-        `vec4 e = texture2D(noiseTex, vWorld.xy * 5.3 + vWorld.z), b = texture2D(noiseTex, vWorld.xy * 0.3); float joint = 1.0 - smoothstep(0.004, 0.012, abs(fract(vRun.x) - 0.5) * 1.0 < 0.02 ? abs(fract(vRun.x) - 0.5) : 1.0); diffuseColor.rgb *= (0.72 + 0.5 * e.a) * (0.85 + 0.3 * b.r) * (1.0 - 0.55 * joint) * mix(0.62, 1.0, smoothstep(0.0, 0.09, vWorld.z)) * mix(1.0, 0.6, wet); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.9, 0.96), smoothstep(0.35, 0.6, snow) * smoothstep(0.08, 0.11, vWorld.z));`,
-      )
-      .replace(
-        '#include <roughnessmap_fragment>',
-        'float roughnessFactor = mix(roughness, 0.3, wet);',
-      );
-  };
   return m;
 }

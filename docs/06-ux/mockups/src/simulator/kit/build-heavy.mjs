@@ -603,10 +603,10 @@ if (!which.length || which.includes('truck')) {
       let d = 9;
       for (let k = 0; k < 6; k++)
         d = Math.min(d, box(z - 0.985 - k * 0.092, y, 0, 0.026, 2, 1, 0.01));
-      return Math.max(d, cab(x, y, z) + 0.004, -(cab(x, y, z) + 0.04));
+      return smax(d, Math.abs(cab(x, y, z) + 0.024) - 0.02, 0.014);
     },
     (x, y, z) => grille(x, y, z) - 0.006,
-    { lo: [3.6, -1, 0.85], hi: [4.4, 1, 1.6], h: 0.02 },
+    { lo: [3.6, -1, 0.85], hi: [4.4, 1, 1.6], h: 0.013, error: 0.0012 },
   );
   const lampBox = { lo: [3.4, -1.3, 0.55], hi: [4.4, 1.3, 0.95], h: 0.025 };
   patch(
@@ -653,18 +653,19 @@ if (!which.length || which.includes('truck')) {
     ao: shade,
     error: 0.006,
   });
+  // The sun visor: a rounded board over the windscreen that follows the cab.
   m.solid(
     'gloss',
-    (x, y, z) => {
-      const a = Math.abs(y);
-      return Math.max(
-        Math.abs(cab(x, y, z) - 0.055) - 0.01,
-        Math.abs(z - 2.76) - 0.07,
-        a - 1.05,
+    (x, y, z) =>
+      Math.max(
+        smax(
+          smax(Math.abs(cab(x, y, z) - 0.055) - 0.02, Math.abs(z - 2.75) - 0.085, 0.03),
+          Math.abs(y) - 1.06,
+          0.06,
+        ),
         3.5 - x,
-      );
-    },
-    { lo: [3.4, -1.1, 2.6], hi: [4.4, 1.1, 2.9], h: 0.02, error: 0.002 },
+      ),
+    { lo: [3.4, -1.1, 2.62], hi: [4.4, 1.1, 2.88], h: 0.014, error: 0.0008, ao: shade },
   );
   const seam = (x, y, z) => {
       const a = Math.abs(y);

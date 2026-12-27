@@ -38,6 +38,16 @@ export interface Screen {
   readonly scale?: number;
   /** How many times slower the processor is, so that a computer can stand in for a phone. */
   readonly slow?: number;
+  /**
+   * True when the pictures do not wait for the screen. A strong graphics chip
+   * that waits goes down in speed, and its times then say little.
+   */
+  readonly free?: boolean;
+  /**
+   * True when the processor draws in place of the graphics chip. It feels
+   * everything that a point of the picture works out, as a weak chip does.
+   */
+  readonly soft?: boolean;
   /** A script that runs in the page before its own. */
   readonly before?: string;
 }
@@ -102,16 +112,29 @@ export class Page {
 
   static async open(
     url: string,
-    { width = 393, height = 852, scale = 2, slow = 1, before }: Screen = {},
+    {
+      width = 393,
+      height = 852,
+      scale = 2,
+      slow = 1,
+      free = false,
+      soft = false,
+      before,
+    }: Screen = {},
   ): Promise<Page> {
     const profile = mkdtempSync(path.join(tmpdir(), 'world-'));
     const chrome = spawn(
       findChrome(),
       [
         '--headless=new',
-        ...(process.platform === 'darwin' ? ['--use-angle=metal'] : []),
+        ...(soft
+          ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+          : process.platform === 'darwin'
+            ? ['--use-angle=metal']
+            : []),
         '--enable-gpu',
         '--ignore-gpu-blocklist',
+        ...(free ? ['--disable-frame-rate-limit', '--disable-gpu-vsync'] : []),
         '--hide-scrollbars',
         '--no-first-run',
         `--user-data-dir=${profile}`,

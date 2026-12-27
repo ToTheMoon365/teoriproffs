@@ -122,6 +122,7 @@ export class CrossingPlace {
   private readonly maps: GroundMaps = { field: { value: null }, paint: { value: null } };
   private readonly gardens = new Gardens();
   private readonly signs = new THREE.Group();
+  picture: THREE.Texture | null = null;
 
   /** Builds what every crossing has. */
   static async build(crossing: Crossing): Promise<CrossingPlace> {
@@ -138,15 +139,17 @@ export class CrossingPlace {
   /** The paint and the signs of a crossing, with the gardens turned as it says. */
   async become(crossing: Crossing): Promise<void> {
     const paint = await paintMap(crossing);
-    const posts = await signPosts(postsOf(crossing));
+    const { object, picture } = await signPosts(postsOf(crossing));
     // Everything changes in the same picture.
     this.maps.paint.value?.dispose();
     this.maps.paint.value = paint;
     this.signs.traverse((part) => {
       if (part instanceof THREE.Mesh) (part.geometry as THREE.BufferGeometry).dispose();
+      if (part instanceof THREE.InstancedMesh) part.dispose();
     });
     this.signs.clear();
-    this.signs.add(posts);
+    this.signs.add(object);
+    this.picture = picture;
     this.gardens.turn(crossing.turned);
   }
 

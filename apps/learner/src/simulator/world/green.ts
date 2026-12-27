@@ -1,319 +1,18 @@
-// The trees, the hedges, the grass and the edge of the forest. The leaves are
-// drawn in code, and each tree grows from a number of its own. What stands in
-// the same direction is one drawing, so that what is out of sight costs nothing.
+// The trees, the hedges, the grass and the edge of the forest. Each tree grows
+// from a number of its own. What stands in the same direction is one drawing,
+// so that what is out of sight costs nothing.
 import { clamp, mix, type Point } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { noiseMap } from './ground';
+import { leafMaterial, tiles, type Tile } from './leaves';
 import { random } from './random';
 import { rest } from './rest';
 import { shared, throwsShadow } from './shared';
 import { drawing } from './signs';
-import { linear } from './solid';
+import { patterned, type Piece, type Surface } from './surfaces';
 
-type Tile = 'broad' | 'birch' | 'spruce' | 'grass';
-/** Where each tile begins in the picture of the leaves, as a part of it. */
-const tiles: Readonly<Record<Tile, Point>> = {
-  broad: [0, 0],
-  birch: [0.5, 0],
-  spruce: [0, 0.5],
-  grass: [0.5, 0.5],
-};
-/** The colour that a tile has between its leaves, so that they keep theirs from far away. */
-const between: Readonly<Record<Tile, readonly [number, number, number]>> = {
-  broad: [0.2, 0.27, 0.11],
-  birch: [0.3, 0.38, 0.14],
-  spruce: [0.1, 0.16, 0.11],
-  grass: [0.27, 0.36, 0.13],
-};
-const tileSize = 512;
-
-const hsl = (hue: number, saturation: number, light: number, alpha = 1): string =>
-  `hsla(${String(hue)},${String(saturation)}%,${String(light)}%,${String(alpha)})`;
-
-/** Draws the leaves of one tile, round the middle of it. */
-class LeafPainter {
-  private readonly context: CanvasRenderingContext2D;
-  private readonly chance = random(11);
-
-  constructor(context: CanvasRenderingContext2D) {
-    this.context = context;
-  }
-
-  private line(width: number, style: string, draw: (to: CanvasRenderingContext2D) => void): void {
-    const { context } = this;
-    context.strokeStyle = style;
-    context.lineWidth = width;
-    context.beginPath();
-    draw(context);
-    context.stroke();
-  }
-
-  /** One leaf from its stalk, turned by an angle. */
-  private leaf(
-    [x, y]: Point,
-    turn: number,
-    [long, wide]: readonly [long: number, wide: number],
-    [hue, saturation, light]: readonly [number, number, number],
-  ): void {
-    const { context } = this;
-    context.save();
-    context.translate(x, y);
-    context.rotate(turn);
-    context.beginPath();
-    context.moveTo(0, 0);
-    const teeth = 7;
-    const half = (part: number): number =>
-      wide * Math.sin(Math.PI * part ** 0.72) * (1 - 0.15 * part);
-    for (let tooth = 1; tooth <= teeth; tooth += 1) {
-      const part = tooth / teeth;
-      context.lineTo(long * part - long * 0.02, -half(part));
-      context.lineTo(long * part, -half(part) * 0.9);
-    }
-    for (let tooth = teeth - 1; tooth >= 0; tooth -= 1) {
-      const part = tooth / teeth;
-      context.lineTo(long * part, half(part) * 0.9);
-      context.lineTo(long * part - long * 0.02, half(part));
-    }
-    context.closePath();
-    const shade = context.createLinearGradient(0, -wide, 0, wide);
-    shade.addColorStop(0, hsl(hue, saturation, light + 6));
-    shade.addColorStop(0.5, hsl(hue - 4, saturation, light));
-    shade.addColorStop(1, hsl(hue + 3, saturation, light - 6));
-    context.fillStyle = shade;
-    context.fill();
-    this.line(Math.max(1, wide * 0.07), hsl(hue - 14, saturation - 6, light + 16, 0.7), (to) => {
-      to.moveTo(0, 0);
-      to.lineTo(long * 0.94, 0);
-    });
-    context.restore();
-  }
-
-  /** A ball of leaves on nine twigs. */
-  broad(): void {
-    const { chance } = this;
-    for (let twig = 0; twig < 9; twig += 1) {
-      const angle = (2 * Math.PI * twig) / 9 + chance();
-      const on = (turn: number, far: number): Point => [
-        Math.cos(angle + turn) * far,
-        Math.sin(angle + turn) * far,
-      ];
-      this.line(4, 'hsl(35,28%,24%)', (to) => {
-        to.moveTo(0, 0);
-        to.quadraticCurveTo(...on(0, 90), ...on(0.3, 190));
-      });
-    }
-    for (let number = 0; number < 118; number += 1) {
-      const angle = chance() * 6.283;
-      const far = 205 * Math.sqrt(chance());
-      const long = 46 + chance() * 26;
-      this.leaf(
-        [Math.cos(angle) * far, Math.sin(angle) * far],
-        angle + (chance() - 0.5) * 1.8,
-        [long, long * 0.36],
-        [84 + chance() * 22, 38 + chance() * 14, 22 + chance() * 17 + far * 0.02],
-      );
-    }
-  }
-
-  /** Seven long twigs that hang, with a leaf on each side. */
-  birch(): void {
-    const { chance } = this;
-    for (let twig = 0; twig < 7; twig += 1) {
-      const aim = (twig - 3) * 62 + (chance() - 0.5) * 30;
-      let [x, y] = [aim * 0.35, -236];
-      for (let joint = 0; joint < 15; joint += 1) {
-        const [from, down] = [x, y];
-        x += (aim - x) * 0.14 + (chance() - 0.5) * 9;
-        y += 30;
-        const [to, low] = [x, y];
-        this.line(2.4, 'hsl(20,20%,26%)', (path) => {
-          path.moveTo(from, down);
-          path.lineTo(to, low);
-        });
-        for (const side of [-1, 1]) {
-          if (chance() >= 0.86) continue;
-          const long = 27 + chance() * 15;
-          this.leaf(
-            [x, y],
-            Math.PI / 2 + side * (0.5 + chance() * 0.8),
-            [long, long * 0.36],
-            [74 + chance() * 20, 44 + chance() * 14, 29 + chance() * 18],
-          );
-        }
-      }
-    }
-  }
-
-  /** A twig of a spruce with its needles. */
-  private needles([x, y]: Point, turn: number, long: number, wide: number): void {
-    const { chance } = this;
-    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-    const count = Math.round(long / 3.1);
-    for (let number = 0; number < count; number += 1) {
-      const part = number / count;
-      const at: Point = [x + cos * long * part, y + sin * long * part];
-      for (const side of [-1, 1]) {
-        const angle = turn + side * (0.75 + 0.35 * chance());
-        const needle = wide * (1 - 0.45 * part) * (0.75 + 0.5 * chance());
-        const colour = hsl(118 + chance() * 34, 24 + chance() * 16, 13 + chance() * 17);
-        this.line(2.2, colour, (to) => {
-          to.moveTo(...at);
-          to.lineTo(at[0] + Math.cos(angle) * needle, at[1] + Math.sin(angle) * needle);
-        });
-      }
-    }
-    this.line(3, 'hsl(24,30%,20%)', (to) => {
-      to.moveTo(x, y);
-      to.lineTo(x + cos * long * 0.9, y + sin * long * 0.9);
-    });
-  }
-
-  /** A branch of a spruce with twigs on both sides. */
-  spruce(): void {
-    for (let twig = 0; twig < 12; twig += 1) {
-      const part = twig / 12;
-      for (const side of [-1, 1]) {
-        const long = (205 - 145 * part) * (0.85 + 0.25 * this.chance());
-        this.needles([-236 + 440 * part, 0], side * (0.95 - 0.25 * part), long, 19);
-      }
-    }
-    this.needles([-250, 0], 0, 490, 21);
-  }
-
-  /** A tuft of grass. */
-  grass(): void {
-    const { chance, context } = this;
-    for (let straw = 0; straw < 74; straw += 1) {
-      const x = (chance() - 0.5) * 330;
-      const high = 190 + chance() * 270;
-      const lean = (chance() - 0.5) * 150;
-      const half = 4 + chance() * 4.5;
-      context.fillStyle = hsl(72 + chance() * 34, 36 + chance() * 20, 23 + chance() * 24);
-      context.beginPath();
-      context.moveTo(x - half, 250);
-      context.quadraticCurveTo(x - half + lean * 0.25, 250 - high * 0.6, x + lean, 250 - high);
-      context.quadraticCurveTo(x + half + lean * 0.25, 250 - high * 0.6, x + half, 250);
-      context.fill();
-    }
-  }
-}
-
-/** The leaves, the needles and the grass: four tiles in one picture. */
-function leafPicture(): THREE.Texture {
-  const size = 2 * tileSize;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const context = canvas.getContext('2d', { willReadFrequently: true })!;
-  const painter = new LeafPainter(context);
-  for (const [tile, [left, top]] of Object.entries(tiles) as [Tile, Point][]) {
-    context.save();
-    context.beginPath();
-    context.rect(left * size + 2, top * size + 2, tileSize - 4, tileSize - 4);
-    context.clip();
-    context.translate(left * size + tileSize / 2, top * size + tileSize / 2);
-    painter[tile]();
-    context.restore();
-  }
-  const { data } = context.getImageData(0, 0, size, size);
-  for (let point = 0; point < size * size; point += 1) {
-    if (data[4 * point + 3]! >= 200) continue;
-    const solid = data[4 * point + 3]! / 255;
-    const [right, low] = [point % size >= tileSize, point >= size * tileSize];
-    const colour = between[low ? (right ? 'grass' : 'spruce') : right ? 'birch' : 'broad'];
-    for (const [part, value] of colour.entries()) {
-      data[4 * point + part] = data[4 * point + part]! * solid + 255 * value * (1 - solid);
-    }
-  }
-  const picture = new THREE.DataTexture(new Uint8Array(data.buffer), size, size);
-  picture.colorSpace = THREE.SRGBColorSpace;
-  picture.minFilter = THREE.LinearMipmapLinearFilter;
-  picture.magFilter = THREE.LinearFilter;
-  picture.generateMipmaps = true;
-  picture.anisotropy = 4;
-  picture.needsUpdate = true;
-  return picture;
-}
-
-/** The leaves: they sway, the sun shines through them, and snow lies on those that face up. */
-function leafMaterial(): THREE.Material {
-  const material = new THREE.MeshStandardMaterial({
-    map: leafPicture(),
-    alphaTest: 0.45,
-    alphaToCoverage: true,
-    side: THREE.DoubleSide,
-    roughness: 0.78,
-  });
-  material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, {
-      clock: shared.clock,
-      snow: shared.snow,
-      wet: shared.wet,
-      sunDir: shared.sunWay,
-      sunCol: shared.sunColour,
-    });
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nattribute float open; attribute vec4 tint; varying float vOpen; varying vec3 vTint; varying vec3 vUp; uniform float clock;',
-      )
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-vOpen = open; vTint = tint.rgb * 2.0; vUp = normalize(normalMatrix * vec3(0.0, 0.0, 1.0));
-float sway = tint.a * 2.0, wind = position.x * 0.12 + position.y * 0.17, gust = sin(clock * 1.3 + wind + position.z * 0.5) + 0.5 * sin(clock * 3.1 + position.x * 2.0 + wind); transformed.xy += vec2(0.9, 0.5) * gust * 0.022 * sway; transformed.z += 0.012 * sway * sin(clock * 4.3 + position.x * 5.0 + position.y * 3.0);`,
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nvarying float vOpen; varying vec3 vTint; varying vec3 vUp; uniform float snow, wet; uniform vec3 sunDir, sunCol;',
-      )
-      .replace(
-        '#include <map_fragment>',
-        `#include <map_fragment>
-vec2 mu = vMapUv * 1024.0; float mip = max(0.0, 0.5 * log2(max(dot(dFdx(mu), dFdx(mu)), dot(dFdy(mu), dFdy(mu))))); diffuseColor.a *= 1.0 + mip * 0.28; diffuseColor.rgb *= vTint * mix(1.0, 0.72, wet);`,
-      )
-      .replace(
-        '#include <normal_fragment_begin>',
-        'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.0; { float up = dot(normal, normalize(vUp)); float sn = smoothstep(0.62 - snow * 0.6, 0.95 - snow * 0.45, up * 0.6 + 0.5 * vOpen) * snow; sn *= mix(0.35, 0.92, clamp(vOpen, 0.0, 1.0)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.85, 0.92), sn); }',
-      )
-      .replace(
-        '#include <aomap_fragment>',
-        `float od = clamp(vOpen, 0.0, 1.0); reflectedLight.indirectDiffuse *= od; reflectedLight.indirectSpecular *= 0.0; reflectedLight.directSpecular *= 0.0; reflectedLight.directDiffuse *= mix(0.35, 1.0, od);
-vec3 toEye = normalize(vViewPosition), sv = normalize((viewMatrix * vec4(sunDir, 0.0)).xyz); float back = pow(max(dot(-toEye, sv), 0.0), 2.0); reflectedLight.directDiffuse += diffuseColor.rgb * sunCol * vec3(1.05, 1.1, 0.45) * (0.10 + 0.5 * back) * od * od;`,
-      );
-  };
-  return material;
-}
-
-/** The bark, where `own` is a place on its own tree. The white one is that of a birch. */
-function barkMaterial(): THREE.Material {
-  const material = new THREE.MeshStandardMaterial({ roughness: 0.92 });
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.noiseTex = { value: noiseMap() };
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>\nattribute vec4 tint; attribute vec3 own; varying vec4 vTint; varying vec3 vOwn;\n${linear}`,
-      )
-      .replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nvTint = vec4(linear(tint.rgb), tint.a); vOwn = own;',
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nvarying vec4 vTint; varying vec3 vOwn; uniform sampler2D noiseTex;',
-      )
-      .replace(
-        '#include <color_fragment>',
-        `float an = atan(vOwn.y, vOwn.x); diffuseColor.rgb = vTint.rgb;
-if (vTint.a > 0.5) { vec4 q = texture2D(noiseTex, vec2(an * 0.12, vOwn.z * 0.9)), w = texture2D(noiseTex, vec2(an * 0.05, vOwn.z * 0.21)); float mk = smoothstep(0.60, 0.66, q.r) * smoothstep(0.42, 0.6, w.r) + smoothstep(0.7, 0.0, vOwn.z) * smoothstep(0.35, 0.6, q.a); diffuseColor.rgb = mix(diffuseColor.rgb * (0.86 + 0.2 * w.r), vec3(0.045, 0.04, 0.036), clamp(mk, 0.0, 1.0)); }
-else { vec4 q = texture2D(noiseTex, vec2(an * 0.5, vOwn.z * 0.16)); diffuseColor.rgb *= 0.55 + 0.9 * q.a * q.r * 1.6; }`,
-      );
-  };
-  return material;
-}
+const hsl = (hue: number, saturation: number, light: number): string =>
+  `hsl(${String(hue)},${String(saturation)}%,${String(light)}%)`;
 
 type Vector = THREE.Vector3;
 type Tint = readonly [red: number, green: number, blue: number];
@@ -332,14 +31,18 @@ interface Card {
   readonly sway: number;
 }
 
-const cardCorners = [
-  [-1, -1],
-  [1, -1],
-  [1, 1],
-  [-1, 1],
-] as const;
+/** From where to where each tile goes in the picture, as whole numbers, a little inside its edges. */
+const rims = Object.fromEntries(
+  Object.entries(tiles).map(([tile, corner]) => [
+    tile,
+    corner.map((from) => [from + 0.004, from + 0.496].map((part) => Math.round(part * 65_535))),
+  ]),
+) as unknown as Readonly<Record<Tile, readonly [Point, Point]>>;
 
-/** Cards as the graphics chip reads them, with four points each. */
+/**
+ * Cards as the graphics chip reads them, with four points each. There are some
+ * fifty thousand of them, so nothing in here makes a list for each one.
+ */
 class Cards {
   count = 0;
   places = new Float32Array(12 * 256);
@@ -364,53 +67,53 @@ class Cards {
 
   add({ middle, across, along, facing, open, tint, tile, sway }: Card): void {
     this.room(this.count + 1);
-    const [left, top] = tiles[tile];
-    const rim = 0.004;
-    cardCorners.forEach(([i, j], corner) => {
+    const { places, lights, spots, tints } = this;
+    const [aside, down] = rims[tile];
+    for (let corner = 0; corner < 4; corner += 1) {
       const point = this.count * 4 + corner;
-      this.places.set(
-        [
-          middle.x + across.x * i + along.x * j,
-          middle.y + across.y * i + along.y * j,
-          middle.z + across.z * i + along.z * j,
-        ],
-        point * 3,
-      );
-      this.lights.set(
-        [facing.x, facing.y, facing.z, open].map((part) => Math.round(part * 127)),
-        point * 4,
-      );
-      this.spots.set(
-        [left + (i < 0 ? rim : 0.5 - rim), top + (j < 0 ? 0.5 - rim : rim)].map((part) =>
-          Math.round(part * 65_535),
-        ),
-        point * 2,
-      );
-      this.tints.set(
-        [...tint, sway].map((part) => Math.min(Math.round(part * 127.5), 255)),
-        point * 4,
-      );
-    });
+      const i = corner === 1 || corner === 2 ? 1 : -1;
+      const j = corner > 1 ? 1 : -1;
+      places[point * 3] = middle.x + across.x * i + along.x * j;
+      places[point * 3 + 1] = middle.y + across.y * i + along.y * j;
+      places[point * 3 + 2] = middle.z + across.z * i + along.z * j;
+      lights[point * 4] = Math.round(facing.x * 127);
+      lights[point * 4 + 1] = Math.round(facing.y * 127);
+      lights[point * 4 + 2] = Math.round(facing.z * 127);
+      lights[point * 4 + 3] = Math.round(open * 127);
+      spots[point * 2] = aside[i < 0 ? 0 : 1];
+      spots[point * 2 + 1] = down[j < 0 ? 1 : 0];
+      for (let part = 0; part < 3; part += 1) {
+        tints[point * 4 + part] = Math.min(Math.round(tint[part]! * 127.5), 255);
+      }
+      tints[point * 4 + 3] = Math.min(Math.round(sway * 127.5), 255);
+    }
     this.count += 1;
   }
 
   /** Adds all the cards of a tree where it stands. */
   plant(tree: Cards, { x, y, size, turn = 0 }: TreeAt): void {
     this.room(this.count + tree.count);
-    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const { places, lights } = this;
+    const { places: own, lights: ownLights } = tree;
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
     const first = this.count * 4;
     for (let point = 0; point < tree.count * 4; point += 1) {
-      const [from, to] = [point * 3, (first + point) * 3];
-      const [px, py] = [tree.places[from]! * size, tree.places[from + 1]! * size];
-      this.places[to] = x + px * cos - py * sin;
-      this.places[to + 1] = y + px * sin + py * cos;
-      this.places[to + 2] = 0.1 + tree.places[from + 2]! * size;
-      const [lit, put] = [point * 4, (first + point) * 4];
-      const [nx, ny] = [tree.lights[lit]!, tree.lights[lit + 1]!];
-      this.lights[put] = Math.round(nx * cos - ny * sin);
-      this.lights[put + 1] = Math.round(nx * sin + ny * cos);
-      this.lights[put + 2] = tree.lights[lit + 2]!;
-      this.lights[put + 3] = tree.lights[lit + 3]!;
+      const from = point * 3;
+      const to = (first + point) * 3;
+      const px = own[from]! * size;
+      const py = own[from + 1]! * size;
+      places[to] = x + px * cos - py * sin;
+      places[to + 1] = y + px * sin + py * cos;
+      places[to + 2] = 0.1 + own[from + 2]! * size;
+      const lit = point * 4;
+      const put = (first + point) * 4;
+      const nx = ownLights[lit]!;
+      const ny = ownLights[lit + 1]!;
+      lights[put] = Math.round(nx * cos - ny * sin);
+      lights[put + 1] = Math.round(nx * sin + ny * cos);
+      lights[put + 2] = ownLights[lit + 2]!;
+      lights[put + 3] = ownLights[lit + 3]!;
     }
     this.spots.set(tree.spots.subarray(0, tree.count * 8), first * 2);
     this.tints.set(tree.tints.subarray(0, tree.count * 16), first * 4);
@@ -436,10 +139,9 @@ class Cards {
     shape.setAttribute('normal', new THREE.InterleavedBufferAttribute(light, 3, 0, true));
     shape.setAttribute('open', new THREE.InterleavedBufferAttribute(light, 1, 3, true));
     const index = new (count * 4 < 65_536 ? Uint16Array : Uint32Array)(count * 6);
-    for (let card = 0; card < count; card += 1) {
-      for (const [corner, point] of [0, 1, 2, 0, 2, 3].entries()) {
-        index[card * 6 + corner] = card * 4 + point;
-      }
+    const corners = [0, 1, 2, 0, 2, 3];
+    for (let at = 0; at < index.length; at += 1) {
+      index[at] = Math.floor(at / 6) * 4 + corners[at % 6]!;
     }
     shape.setIndex(new THREE.BufferAttribute(index, 1));
     const mesh = new THREE.Mesh(shape, material);
@@ -448,14 +150,11 @@ class Cards {
   }
 }
 
-/** The trunks and the branches: round pieces of wood. */
+/** The trunk and the branches of a tree: round pieces of wood. */
 class Wood {
-  readonly places: number[] = [];
-  readonly ways: number[] = [];
-  /** Where each point is on its own tree. */
-  readonly own: number[] = [];
-  readonly tints: number[] = [];
-  readonly corners: number[] = [];
+  private readonly places: number[] = [];
+  private readonly ways: number[] = [];
+  private readonly corners: number[] = [];
 
   /** A piece of wood along points, thinner towards its end. */
   branch(line: readonly Vector[], [thick, thin]: readonly [number, number], sides: number): void {
@@ -489,36 +188,27 @@ class Wood {
     }
   }
 
-  /** Adds the wood of a tree where it stands. */
-  plant(tree: Wood, { kind, x, y, size, turn = 0 }: TreeAt): void {
-    const first = this.places.length / 3;
-    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-    const hex = new THREE.Color(bark[kind]).getHex();
-    for (let point = 0; point < tree.places.length; point += 3) {
-      const [px, py, pz] = [tree.places[point]!, tree.places[point + 1]!, tree.places[point + 2]!];
-      const [nx, ny, nz] = [tree.ways[point]!, tree.ways[point + 1]!, tree.ways[point + 2]!];
-      this.places.push(
+  /** All of it where the tree stands, unless there is none. */
+  plant({ kind, x, y, size, turn = 0 }: TreeAt): Piece[] {
+    const { places: spots, corners } = this;
+    if (corners.length === 0) return [];
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    const places: number[] = [];
+    const ways: number[] = [];
+    for (let point = 0; point < spots.length; point += 3) {
+      const px = spots[point]!;
+      const py = spots[point + 1]!;
+      const nx = this.ways[point]!;
+      const ny = this.ways[point + 1]!;
+      places.push(
         x + (px * cos - py * sin) * size,
         y + (px * sin + py * cos) * size,
-        0.1 + pz * size,
+        0.1 + spots[point + 2]! * size,
       );
-      this.ways.push(nx * cos - ny * sin, nx * sin + ny * cos, nz);
-      this.own.push(px, py, pz);
-      this.tints.push(hex >> 16, (hex >> 8) & 255, hex & 255, kind === 'birch' ? 255 : 0);
+      ways.push(nx * cos - ny * sin, nx * sin + ny * cos, this.ways[point + 2]!);
     }
-    for (const point of tree.corners) this.corners.push(first + point);
-  }
-
-  mesh(material: THREE.Material): THREE.Mesh {
-    const shape = new THREE.BufferGeometry();
-    shape.setAttribute('position', new THREE.Float32BufferAttribute(this.places, 3));
-    shape.setAttribute('normal', new THREE.Float32BufferAttribute(this.ways, 3));
-    shape.setAttribute('own', new THREE.Float32BufferAttribute(this.own, 3));
-    shape.setAttribute('tint', new THREE.Uint8BufferAttribute(this.tints, 4, true));
-    shape.setIndex(this.corners);
-    const mesh = new THREE.Mesh(shape, material);
-    mesh.receiveShadow = true;
-    return mesh;
+    return [{ surface: bark[kind], places, ways, spots, corners }];
   }
 }
 
@@ -533,11 +223,12 @@ export interface TreeAt {
   readonly size: number;
   readonly turn?: number;
 }
-const bark: Readonly<Record<TreeKind, string>> = {
-  broad: '#5f5347',
-  birch: '#dcd8cf',
-  spruce: '#5a4436',
-  bush: '#5f5347',
+const brown: Surface = { kind: 'bark', colour: '#5f5347' };
+const bark: Readonly<Record<TreeKind, Surface>> = {
+  broad: brown,
+  birch: { kind: 'birch', colour: '#dcd8cf' },
+  spruce: { kind: 'bark', colour: '#5a4436' },
+  bush: brown,
 };
 
 /** One tree. */
@@ -737,13 +428,10 @@ function grow(kind: TreeKind, seed: number, far: boolean): Tree {
   return kind === 'spruce' ? spruce(far, between) : leafy(kind, far, between);
 }
 
-let leaves: THREE.Material | null = null;
-let trunks: THREE.Material | null = null;
-
 /** Trees, hedges and grass, gathered by where they stand. */
 export class Greenery {
   private readonly areas = new Map<string, Cards>();
-  private readonly wood = { near: new Wood(), far: new Wood() };
+  private readonly wood: Record<'near' | 'far', Piece[]> = { near: [], far: [] };
   private readonly grown = new Map<string, Tree>();
   /** What throws shadows stands at most so far from the middle to each side, in metres. */
   private readonly shadowsFrom: number;
@@ -772,7 +460,7 @@ export class Greenery {
     const sector = Math.floor((Math.atan2(y, x) / Math.PI) * 6);
     const area = far ? `far ${String(sector)}` : this.quarter(x, y);
     this.area(shades ? `${area} shades` : area).plant(grown.leaves, tree);
-    this.wood[far ? 'far' : 'near'].plant(grown.wood, tree);
+    this.wood[far ? 'far' : 'near'].push(...grown.wood.plant(tree));
   }
 
   /** The leaves of a clipped hedge from one point to another. */
@@ -863,18 +551,14 @@ export class Greenery {
   /** Everything that has been planted. */
   async object(): Promise<THREE.Group> {
     const all = new THREE.Group();
-    leaves ??= leafMaterial();
-    trunks ??= barkMaterial();
     for (const [name, cards] of this.areas) {
-      const mesh = cards.mesh(leaves);
+      const mesh = cards.mesh(leafMaterial);
       all.add(name.endsWith('shades') ? throwsShadow(mesh) : mesh);
       await rest();
     }
-    for (const wood of [this.wood.near, this.wood.far]) {
-      if (wood.places.length === 0) continue;
-      const mesh = wood.mesh(trunks);
-      all.add(wood === this.wood.near ? throwsShadow(mesh) : mesh);
-    }
+    const { near, far } = this.wood;
+    if (near.length > 0) all.add(throwsShadow(patterned(near)));
+    if (far.length > 0) all.add(patterned(far));
     return all;
   }
 }

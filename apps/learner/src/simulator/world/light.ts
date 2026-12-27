@@ -5,8 +5,7 @@ import * as THREE from 'three';
 
 import { shine, type Beam, type Lamp } from './lamps';
 import { shadowLayer, shared } from './shared';
-import { environment, skies, skyDome, type Sky } from './sky';
-import { lightHouses } from './town';
+import { SkyLight, skies, skyDome, type Sky } from './sky';
 import { Falling } from './weather';
 
 type SkyName = keyof typeof skies;
@@ -28,6 +27,9 @@ const sights = {
   place: { shadows: 28.5, far: 1, haze: 1, fog: [4, 62], melts: 0 },
   road: { shadows: 50, far: 1.8, haze: 0.83, fog: [10, 150], melts: 0.8 },
 } as const;
+
+/** The road before the car in the light of its head lamps. */
+const litRoad = new THREE.Color('#8f8a80');
 
 /** The picture of the shadows, which only says how far the light reached. It is half as heavy as the one that three makes. */
 function shadowPicture(size: number): THREE.WebGLRenderTarget {
@@ -62,6 +64,7 @@ export class Daylight {
 
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene: THREE.Scene;
+  private readonly skyLight: SkyLight;
 
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, shadow: number) {
     this.renderer = renderer;
@@ -76,6 +79,8 @@ export class Daylight {
     sun.shadow.camera.layers.set(shadowLayer);
     sun.shadow.map = shadowPicture(shadow);
     scene.fog = this.fog;
+    this.skyLight = new SkyLight(renderer);
+    scene.environment = this.skyLight.prepare();
     scene.add(sun, sun.target, falling.rain, falling.snow);
   }
 
@@ -111,10 +116,9 @@ export class Daylight {
       // After the ground, which hides most of it.
       dome.renderOrder = 4;
       dome.frustumCulled = false;
-      this.hazes(dome);
       this.domes.set(name, dome);
       scene.add(dome);
-      this.rooms.set(name, environment(renderer, sky));
+      this.rooms.set(name, this.skyLight.of(sky));
     }
     dome.visible = true;
     scene.environment = this.rooms.get(name)!;
@@ -129,8 +133,13 @@ export class Daylight {
     shared.sunWay.value.copy(sky.sun);
     shared.sunColour.value.copy(sky.sunColour).multiplyScalar(sky.sunPower / 3.6);
     shared.dark.value = this.dark;
-    lightHouses(this.dark);
-    // The lamps of the scene before go out, and those of this one are lit with its first picture.
+    // The head lamps light the road.
+    shared.above.value.copy(sky.horizon);
+    shared.below.value
+      .copy(sky.ground)
+      .multiplyScalar(0.45)
+      .lerp(litRoad, 0.3 * this.dark);
+    // The head lamps of the scene before go out, and those of this one are lit with its first picture.
     this.shine([], []);
 
     shared.wet.value = shared.rain.value = weather === 'rain' ? 1 : 0;
@@ -146,21 +155,10 @@ export class Daylight {
     this.air = foggy ? fog : [near, far * thick * farther];
     this.fog.color.copy(sky.haze).multiplyScalar(foggy ? 0.9 : haze);
     // Fog hides the sky as it hides what stands far away, or a tree in it would be lighter than the sky behind it.
-    (dome.material.uniforms.melts!.value as THREE.Vector2).set(melts, foggy ? 1 : 0);
-  }
-
-  /** Gives a sky the haze as three.js lays it over all else: over the finished colours on the screen, and over the light itself in the mirror. */
-  private hazes(dome: ReturnType<typeof skyDome>): void {
-    const { fog } = this;
-    const haze = dome.material.uniforms.haze!.value as THREE.Color;
-    dome.onBeforeRender = (renderer) => {
-      const screen = renderer.getRenderTarget() === null;
-      fog.color.getRGB(
-        haze,
-        screen ? renderer.outputColorSpace : THREE.ColorManagement.workingColorSpace,
-      );
-      dome.material.uniformsNeedUpdate = true;
-    };
+    const { haze: over, melts: much } = dome.material.uniforms;
+    (much!.value as THREE.Vector2).set(melts, foggy ? 1 : 0);
+    // three.js lays the haze over the finished colours of all else, which the mirror has too.
+    this.fog.color.getRGB(over!.value as THREE.Color, renderer.outputColorSpace);
   }
 
   /**
@@ -170,10 +168,10 @@ export class Daylight {
   private place(): void {
     const { sun, sides, middle } = this;
     const step = (2 * this.sight.shadows) / sun.shadow.mapSize.x;
-    const to = new THREE.Vector3();
+    const to = new THREE.Vector3(...middle, 0);
     for (const side of sides) {
-      const far = middle[0] * side.x + middle[1] * side.y;
-      to.addScaledVector(side, Math.round(far / step) * step);
+      const far = to.dot(side);
+      to.addScaledVector(side, Math.round(far / step) * step - far);
     }
     sun.target.position.copy(to);
     sun.position.copy(this.sky.sun).multiplyScalar(80).add(to);
@@ -182,13 +180,8 @@ export class Daylight {
 
   /** Lights the street lamps and the head lamps, which matter only in the dark. On snow they need less. */
   shine(lamps: readonly Lamp[], beams: readonly Beam[]): void {
-    const white = this.weather === 'snow';
-    shine(
-      this.dark,
-      white ? lamps.map(([x, y, z, power]): Lamp => [x, y, z, power * 0.5]) : lamps,
-      white ? beams.map(([x, y, z, power, way]): Beam => [x, y, z, power * 0.55, way]) : beams,
-      this.middle,
-    );
+    const left = this.weather === 'snow' ? ([0.5, 0.55] as const) : ([1, 1] as const);
+    shine(this.dark, { lamps, beams, middle: this.middle, left });
   }
 
   /**

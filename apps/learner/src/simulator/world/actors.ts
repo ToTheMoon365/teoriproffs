@@ -1,6 +1,7 @@
 // Everyone who takes part, drawn where the traffic says that they are, with the
 // lamps that shine.
 import {
+  clamp,
   learner,
   poseOf,
   showsBrakes,
@@ -14,11 +15,13 @@ import {
 import * as THREE from 'three';
 
 import type { Act, Cast } from './act';
+import type { Lean } from './camera';
 import type { Beam } from './lamps';
 import type { Models } from './models';
 import { cyclist, type Cyclist } from './people';
-import { busBoard, drawing } from './signs';
-import { Vehicle, type VehicleParts } from './vehicles';
+import { taxiSign } from './signs';
+import { Spring } from './springs';
+import { Vehicle } from './vehicles';
 
 type Driven = Exclude<RoadUserKind, 'bike'>;
 type Spot = readonly [ahead: number, aside: number, high: number];
@@ -46,6 +49,18 @@ const seats: Readonly<Record<Driven, readonly [x: number, y: number, z: number]>
   bus: [4.62, 0.6, 1.02],
   truck: [2.98, 0.62, 1.42],
 };
+/** The springs under a body: how fast they swing, and how far they give way for each m/s², ahead and to the side, in radians. */
+const soft = { beat: 8.5, ahead: 0.011, aside: 0.012 };
+const heavy = { beat: 5.6, ahead: 0.012, aside: 0.016 };
+const springs: Readonly<Record<RoadUserKind, typeof soft>> = {
+  car: soft,
+  taxi: soft,
+  bus: heavy,
+  truck: heavy,
+  // A cyclist leans into the bend, as much as holds against it.
+  bike: { beat: 7, ahead: 0, aside: 1 / 9.81 },
+};
+
 /** The learner's car is blue, and nobody else's is. */
 const own = '#5a97cf';
 const coats = {
@@ -147,49 +162,6 @@ gl_FragColor = vec4(gl_FragColor.rgb, vLamp.y) * a * vTint.a; }`,
   }
 }
 
-/** The lit sign on the roof of a taxi: its box, and the word on both sides of it. */
-function roofSign(): NonNullable<VehicleParts['roof']> {
-  const [context, texture] = drawing(256, 80);
-  context.fillStyle = '#f7f5ec';
-  context.fillRect(0, 0, 256, 80);
-  context.fillStyle = '#16181b';
-  context.font = '700 58px Arial, sans-serif';
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.fillText('TAXI', 128, 43);
-  const lit = new THREE.MeshStandardMaterial({
-    map: texture,
-    emissive: '#ffffff',
-    emissiveMap: texture,
-    emissiveIntensity: 0.25,
-    roughness: 0.4,
-  });
-  const [x, z] = [-0.15, 1.555];
-  const sides = new THREE.BufferGeometry();
-  const corners = [1, -1].flatMap((way) =>
-    [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, 1],
-    ].map(([across, up]) => ({ way, across: across!, up: up! })),
-  );
-  const lay = (name: string, size: number, of: (corner: (typeof corners)[number]) => number[]) =>
-    sides.setAttribute(name, new THREE.Float32BufferAttribute(corners.flatMap(of), size));
-  lay('position', 3, ({ way, across, up }) => [
-    x + way * 0.0665,
-    way * across * 0.25,
-    z + up * 0.07,
-  ]);
-  lay('normal', 3, ({ way }) => [way, 0, 0]);
-  lay('uv', 2, ({ across, up }) => [(across + 1) / 2, (up + 1) / 2]);
-  sides.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
-  return {
-    box: new THREE.BoxGeometry(0.13, 0.52, 0.15).translate(x, 0, z),
-    text: new THREE.Mesh(sides, lit),
-  };
-}
-
 /** What someone looks like, which stays from one situation to the next. */
 interface Figure {
   readonly object: THREE.Group;
@@ -203,6 +175,41 @@ export interface Actor {
   readonly figure: Figure;
   pose: Pose;
   moment: Moment;
+  /** How the body leans on its springs. */
+  readonly lean: Sway;
+}
+
+/** A body on its springs. It gives way when its vehicle pulls away, brakes or turns, and swings back. */
+class Sway implements Lean {
+  private readonly nose: Spring;
+  private readonly side: Spring;
+  private readonly gives: typeof soft;
+
+  constructor(kind: RoadUserKind) {
+    this.gives = springs[kind];
+    const damped = kind === 'bike' ? 1 : 0.36;
+    this.nose = new Spring(this.gives.beat, damped);
+    this.side = new Spring(this.gives.beat, damped);
+  }
+
+  get pitch(): number {
+    return this.nose.at;
+  }
+
+  get roll(): number {
+    return this.side.at;
+  }
+
+  rest(): void {
+    this.nose.rest();
+    this.side.rest();
+  }
+
+  /** Moves on by some seconds. `pull` is how the speed changes, and `bend` how much the way does. */
+  step(seconds: number, { pull, speed }: Moment, bend: number): void {
+    this.nose.step(seconds, clamp(pull, -5, 5) * this.gives.ahead);
+    this.side.step(seconds, clamp(speed * speed * bend, -4, 4) * this.gives.aside);
+  }
 }
 
 const waiting = (at: number): Moment => ({
@@ -241,7 +248,8 @@ export class Actors {
       const figure = this.figures.get(key) ?? this.make(mover);
       this.figures.set(key, figure);
       this.object.add(figure.object);
-      return { mover, figure, pose: poseOf(mover, mover.at), moment: waiting(mover.at) };
+      const lean = new Sway(mover.kind);
+      return { mover, figure, pose: poseOf(mover, mover.at), moment: waiting(mover.at), lean };
     });
   }
 
@@ -264,8 +272,8 @@ export class Actors {
       driver: { near: models.driver, far: models.driverFar },
       seat: seats[kind],
       colour: paintOf(one),
-      ...(kind === 'bus' && { second: '#2f7f79', board: busBoard('4  Centrum') }),
-      ...(kind === 'taxi' && { roof: roofSign() }),
+      ...(kind === 'bus' && { second: '#2f7f79' }),
+      ...(kind === 'taxi' && { roof: taxiSign() }),
       ...(isOwn && { mirrors: this.mirrors }),
     });
     return { object: vehicle.object, vehicle, cyclist: null };
@@ -280,19 +288,26 @@ export class Actors {
   }
 
   /**
-   * Shows everyone at a moment. `clock` is for what blinks, and `dark` lights
-   * the lamps, from 0 to 1. Gives the head lamps, those of the learner first.
+   * Shows everyone at a moment, so many seconds after the last one, or as a
+   * still picture without any. `clock` is for what blinks, and `dark` lights the
+   * lamps, from 0 to 1. Gives the head lamps, those of the learner first.
    */
-  show(act: Act, clock: number, dark: number): Beam[] {
+  show(
+    act: Act,
+    { seconds, clock, dark }: { seconds: number; clock: number; dark: number },
+  ): Beam[] {
     const beams: Beam[] = [];
     const lit = blinks(clock);
     this.list.forEach((actor, index) => {
       const moment = act.now[index]!;
-      const { figure } = actor;
+      const { figure, lean } = actor;
       const own = actor.mover.id === learner;
       // Only the learner's car can take another way in the middle of its drive.
       const mover = own && act.way !== undefined ? { ...actor.mover, way: act.way } : actor.mover;
       const { object } = figure;
+      // Who is back at the line at once stands still there.
+      if (moment.at < actor.moment.at) lean.rest();
+      else lean.step(seconds, moment, mover.way.at(moment.at).bend);
       actor.moment = moment;
       object.visible = !moment.gone;
       if (moment.gone) return;
@@ -309,16 +324,22 @@ export class Actors {
           signal,
           // Both hands are back on the handlebars in the bend.
           out: 1 - smooth(0.4, armBack, at - mover.at),
+          left: lean.roll,
         });
         return;
       }
       figure.vehicle?.roll(at, pose.steer);
-      this.light(mover.kind as Driven, pose, {
-        signal: (own ? (act.lit?.() ?? lit) : lit) ? signal : 'straight',
-        brakes: showsBrakes(moment),
-        dark,
-        flashes: act.flashes?.(mover.id) === true,
-      });
+      figure.vehicle?.lean(lean);
+      this.light(
+        mover.kind as Driven,
+        { ...pose, lean },
+        {
+          signal: (own ? (act.lit?.() ?? lit) : lit) ? signal : 'straight',
+          brakes: showsBrakes(moment),
+          dark,
+          flashes: act.flashes?.(mover.id) === true,
+        },
+      );
       if (dark > 0) {
         const [ahead] = lamps[mover.kind as Driven].front;
         const beam: Beam = [
@@ -339,7 +360,7 @@ export class Actors {
   /** Lights the lamps of a vehicle. */
   private light(
     kind: Driven,
-    { x, y, angle }: Pose,
+    { x, y, angle, lean }: Pose & { readonly lean: Lean },
     {
       signal,
       brakes,
@@ -359,7 +380,7 @@ export class Actors {
       this.glow.put(
         x + ahead * cos - aside * way * sin,
         y + ahead * sin + aside * way * cos,
-        high,
+        high + ahead * lean.pitch + aside * way * lean.roll,
         wide,
         colour,
         strength,

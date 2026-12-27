@@ -4,7 +4,9 @@
 // learner looks ahead. It shows the same picture as the one in the car.
 import * as THREE from 'three';
 
+import type { Cockpit } from './cockpit';
 import type { Bar } from './labels';
+import { screenLayer } from './melt';
 
 /** How wide and high the mirror is, how round its corners are, how wide its frame is, how far its shadow reaches, and how far it is from the edge of the screen, in dp. */
 const wide = 264;
@@ -23,13 +25,13 @@ export class RearMirror {
   private readonly screen = new THREE.Vector2(1, 1);
   private readonly seen = { value: 0 };
 
-  constructor(back: THREE.Texture) {
+  constructor({ back, looks }: Cockpit) {
     const material = new THREE.ShaderMaterial({
       transparent: true,
       depthTest: false,
       depthWrite: false,
       uniforms: {
-        back: { value: back },
+        back: { value: back.texture },
         middle: { value: this.middle },
         half_: { value: this.half },
         screen: { value: this.screen },
@@ -41,9 +43,8 @@ void main() { at = position.xy * (half_ + ${shadow.toFixed(1)}); gl_Position = v
 float box(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
 void main() { vec2 pane = half_ - ${frame.toFixed(1)}; float outer = box(at, half_, ${corner.toFixed(1)}), inner = box(at, pane, ${(corner - frame).toFixed(1)}), soft = 0.75 * fwidth(at.x);
 float body = smoothstep(soft, -soft, outer), glass = smoothstep(soft, -soft, inner); vec3 behind = texture2D(back, 0.5 + vec2(-at.x, at.y) / pane * 0.5).rgb;
-gl_FragColor = vec4(mix(vec3(0.011, 0.013, 0.016), behind * mix(0.78, 0.96, smoothstep(0.0, -5.0, inner)), glass) * body, max(body, 0.3 * exp(-max(outer, 0.0) * 0.26)) * seen);
-#include <tonemapping_fragment>
-#include <colorspace_fragment>
+// The picture has the colours of the screen already.
+gl_FragColor = vec4(mix(vec3(0.09, 0.1, 0.115), behind * mix(0.86, 0.98, smoothstep(0.0, -5.0, inner)), glass) * body, max(body, 0.3 * exp(-max(outer, 0.0) * 0.26)) * seen);
 }`,
     });
     this.object = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
@@ -51,6 +52,8 @@ gl_FragColor = vec4(mix(vec3(0.011, 0.013, 0.016), behind * mix(0.78, 0.96, smoo
     this.object.visible = false;
     // Over all else in the picture, also the drops on the windscreen.
     this.object.renderOrder = 60;
+    this.object.layers.set(screenLayer);
+    this.object.onBeforeRender = looks;
   }
 
   /** Hangs it over the road, beside the buttons of the app. `softly` is how much of the way it comes in this picture. */

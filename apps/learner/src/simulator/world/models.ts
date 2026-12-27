@@ -36,11 +36,15 @@ type ModelName = keyof typeof files;
 export interface Part {
   readonly material: string;
   readonly geometry: THREE.BufferGeometry;
+  /** Whether it is thin, and is seen from behind too. */
+  readonly both?: 1;
   readonly wheel?: number;
   readonly deep?: boolean;
   readonly crank?: number;
   readonly turn?: number;
+  /** The left hand, 1, or the right one, and whether the part is of the arm behind it. */
   readonly hand?: 1 | -1;
+  readonly arm?: 1;
   readonly piece?: string;
 }
 
@@ -67,6 +71,9 @@ export interface CabinMeta {
   /** Where the steering wheel is, and how much it leans. */
   readonly wheel: readonly [x: number, y: number, z: number];
   readonly tilt: number;
+  /** The left wrist and elbow in the axes of the wheel. The right ones are as in a mirror. */
+  readonly wrist: readonly [x: number, y: number, z: number];
+  readonly elbow: readonly [x: number, y: number, z: number];
 }
 interface Metas {
   readonly bike: BikeMeta;

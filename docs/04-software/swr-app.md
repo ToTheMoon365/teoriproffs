@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.107
+version: 1.108
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 455 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 449 in force, 408 are for the pilot, 37 for the launch and 4 for later.
+This file has 470 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 464 in force, 423 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -6212,6 +6212,23 @@ verification: test
 rationale: The learner sees why the rule is there without seeing a crash.
 ```
 
+### SWR-APP-482 Slow end before a touch
+
+In the last 0.7 seconds before the app stops the playback of a wrong order, the app shall slow the playback down evenly until it stands still.
+
+```req
+id: SWR-APP-482
+title: Slow end before a touch
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-184, SYS-185
+sources: D-209
+verification: test
+rationale: The PO wants the scenes to move as smoothly as those of a game (2026-12-26). A picture that stops dead looks like a fault, and in a slow end the learner has time to see who meets whom.
+```
+
 ### SWR-APP-364 Marks of the conflict
 
 When the playback of a wrong order has stopped, the app shall mark the place where the two road users would have met, the way of the one that drives first, and the line where the other one waits.
@@ -8111,3 +8128,4 @@ rationale: One can see a step once more without the whole introduction. The step
 | 1.105 | 2026-12-27 | WP-189, D-212, D-220: SWR-APP-441 to SWR-APP-454 are new, for the drives on a motorway: two pedals and one tap for a change of lanes, what the teacher asks for, says, sees and does there, the list, the speed beside its limit, the view that turns with the road, who comes from behind, the mirror and the look over the shoulder, and the road itself. SWR-APP-407, SWR-APP-409, SWR-APP-415, SWR-APP-420 and SWR-APP-428 say that they are about a drive through a roundabout, which was the only one before. SWR-APP-441 to SWR-APP-447, SWR-APP-449, SWR-APP-452 and SWR-APP-453 are verified, because TC-APP-331 to TC-APP-342 pass. SWR-APP-448, SWR-APP-450, SWR-APP-451 and SWR-APP-454 are implemented and wait for TC-APP-343 on a phone, where one sees what the scene draws. |
 | 1.106 | 2026-12-27 | D-221, after the PO's test of the simulator on a phone: SWR-APP-455 and SWR-APP-456 are new, for the pace at which an order plays. They are verified, because TC-APP-344 passes. SWR-APP-375 is verified by TC-APP-345: the lines of the roads now have the size of the scene and go out of the picture as the roads do. |
 | 1.107 | 2026-12-27 | WP-191, D-222: SWR-APP-457 to SWR-APP-470 are new, for the introduction that shows how one does it before the first try: when it comes and how one goes past it and back to it, its steps with their line, their view and their time, the looks before a change of lanes, the voice, the list, and that it is driven by the rules. They are verified, because TC-APP-346 to TC-APP-354 pass. SWR-APP-375 is also verified by TC-APP-355: between two scenes in the same place the lines stay until the next one stands there. |
+| 1.108 | 2026-12-27 | WP-178: SWR-APP-482 is new, for the slow end of a wrong order in the scene. It is verified, because TC-APP-369 passes. The numbers up to SWR-APP-481 belong to the work packages of the introductions and of the simulator's page, which come after this one. |
