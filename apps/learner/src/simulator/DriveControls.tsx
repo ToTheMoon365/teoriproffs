@@ -28,8 +28,8 @@ import { colours } from '../design/tokens';
 
 export type Side = Exclude<Turn, 'straight'>;
 
-/** How high the controls are, and how far they stand from the sides and from each other, in dp. */
-const controlsHeight = 72;
+/** How high the controls are, in dp. */
+export const controlsHeight = 72;
 const corner = 24;
 const amber = '#ffb21a';
 

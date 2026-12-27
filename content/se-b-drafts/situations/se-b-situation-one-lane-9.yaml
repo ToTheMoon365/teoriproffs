@@ -8,7 +8,7 @@ number: 9
 knowledgePoint: roundabout-entry
 task: drive
 summary:
-  sv: 'Ingen är i rondellen.'
+  sv: 'Ingen kommer från vänster i rondellen.'
 place:
   kind: roundabout
   turned: 1

@@ -5,7 +5,6 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import type { ContentRelease } from '@teoriproffs/content-schema';
-import { isRoundabout } from '@teoriproffs/simulator';
 
 import { readDevelopmentRelease } from '../content/development.ts';
 import { previewReleaseFile } from '../content/preview.ts';
@@ -23,14 +22,9 @@ const takenFile = path.join(import.meta.dirname, 'taken.json');
 
 export type Pictured = ContentRelease['situations'][number];
 
-/**
- * Every situation of car B that the world can draw, also those that still wait
- * for their check (preview.ts). The roundabouts wait for WP-183, and the app
- * shows the lines of their place meanwhile.
- */
+/** Every situation of car B, also those that still wait for their check (preview.ts). */
 export function situationsOfCarB(): readonly Pictured[] {
-  const all = readDevelopmentRelease(previewReleaseFile)?.situations ?? [];
-  return all.filter(({ place }) => !isRoundabout(place));
+  return readDevelopmentRelease(previewReleaseFile)?.situations ?? [];
 }
 
 /** A short print of what one sees in a situation, which changes when the place or somebody in it does. */

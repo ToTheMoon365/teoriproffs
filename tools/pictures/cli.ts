@@ -1,6 +1,7 @@
 // The pictures of the traffic situations on the pages of Simulator (S34, S53
 // and S44, D-218): each place from above with everyone at the line, in
-// daylight and dry weather, taken in the app's own 3D world. See
+// daylight and dry weather, taken in the app's own 3D world. In a drive the
+// learner has come to the line, and the others drive. See
 // apps/learner/src/simulator/README.md.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,7 +9,7 @@ import path from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
-import { isRoundabout } from '@teoriproffs/simulator';
+import { seedOf } from '@teoriproffs/simulator';
 
 import pictureFrame from '../../apps/learner/src/simulator/pictureFrame.json' with { type: 'json' };
 import { World, type Situation } from '../world/world.ts';
@@ -52,8 +53,9 @@ function run(world: World, expression: string): Promise<unknown> {
 }
 
 /** Cuts the part that the app shows out of a picture of the whole screen, and gives it as WebP. */
-async function cut(world: World, screen: string): Promise<Buffer> {
-  const { screen: phone, top, height } = pictureFrame;
+async function cut(world: World, screen: string, { place }: Pictured): Promise<Buffer> {
+  const { screen: phone, height } = pictureFrame;
+  const top = pictureFrame.top[place.kind ?? 'crossing'];
   const address = `data:image/png;base64,${readFileSync(screen).toString('base64')}`;
   const picture = await run(
     world,
@@ -76,11 +78,16 @@ async function cut(world: World, screen: string): Promise<Buffer> {
 /** The situation in daylight and dry weather, whatever the learner chooses in the app. */
 function asSituation(situation: Pictured): Situation {
   const { place } = situation;
-  if (situation.task === 'drive' || isRoundabout(place)) {
-    throw new Error(`The world cannot draw ${situation.id} yet (WP-183).`);
+  const air = { light: 'day', weather: 'dry' } as const;
+  if (situation.task === 'order') {
+    const scene = { place, roadUsers: situation.roadUsers, ...air };
+    return { number: 0, scene, right: [], wrong: [] };
   }
-  const scene = { place, roadUsers: situation.roadUsers, light: 'day', weather: 'dry' } as const;
-  return { number: 0, scene, right: [], wrong: [] };
+  const { id, to, traffic } = situation;
+  const scene = { place, roadUsers: [], ...air };
+  // Each drive has traffic of its own, so that no two pictures of a place are the same.
+  const seed = seedOf(traffic, Number(/\d+$/u.exec(id)?.[0] ?? 0));
+  return { number: 0, scene, right: [], wrong: [], drive: { to, traffic, seed } };
 }
 
 /** Takes the pictures in a world of their own, and gives the errors of its page. */
@@ -93,6 +100,7 @@ async function take(situations: readonly Pictured[]): Promise<readonly string[]>
       const port = Number(values.port);
       world = await World.open(asSituation(situation), { port, scale, slow: 1, still: true });
     } else await world.become(asSituation(situation));
+    if (situation.task === 'drive') await world.atTheLine();
     // The names over the scene belong to the question, and a picture asks nothing.
     await run(
       world,
@@ -101,7 +109,7 @@ async function take(situations: readonly Pictured[]): Promise<readonly string[]>
     // The world draws a still picture twice, at the pace of the screen.
     await pause(400);
     await world.picture(screen);
-    writeFileSync(fileOf(situation.id), await cut(world, screen));
+    writeFileSync(fileOf(situation.id), await cut(world, screen, situation));
     console.log(situation.id);
   }
   await world?.close();

@@ -44,6 +44,7 @@ import {
   readSharpness,
   readView,
 } from './choices';
+import { controlsHeight } from './DriveControls';
 import { pillHeight } from './DrivePill';
 import { partAtStart, underControls } from './fromAbove';
 import { LightAndWeather } from './LightAndWeather';
@@ -60,6 +61,8 @@ import type { MetSituation, SituationRound } from './useSituationRound';
 import type { View as SceneView } from './view';
 import World from './world/World';
 
+/** How far the controls of a drive stand from the bottom, in dp. */
+const footGap = 16;
 /** When the hint of the head comes, after the camera has come into the car, in milliseconds. */
 const hintAfter = 1_700;
 
@@ -261,7 +264,9 @@ export function SituationPlayer({
     (air.light !== 'night' && (shows === 'above' ? air.weather === 'snow' : air.weather !== 'dry'));
   const atTheEnd = direction === 'rtl' ? 'left' : 'right';
   const summary = textIn(situation.summary, language).text;
-  const noteBottom = covered + (40 + 12) * fit;
+  // The note stands over the sheet, and over the controls of a drive, which has none.
+  const overControls = play.foot == null ? 0 : insets.bottom + (footGap + controlsHeight) * fit;
+  const noteBottom = Math.max(covered + 40 * fit, overControls) + 12 * fit;
   const goneNote = useCallback(() => {
     setNote(undefined);
   }, []);
@@ -362,7 +367,11 @@ export function SituationPlayer({
       <View
         style={[
           styles.over,
-          { bottom: insets.bottom + 16 * fit, start: close.side * fit, end: close.side * fit },
+          {
+            bottom: insets.bottom + footGap * fit,
+            start: close.side * fit,
+            end: close.side * fit,
+          },
         ]}
         pointerEvents="box-none"
       >

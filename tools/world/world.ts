@@ -5,8 +5,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import {
+  Drive,
   RightOfWay,
   choicesIn,
+  isRoundabout,
+  seedOf,
   type Choice,
   type Help,
   type Place,
@@ -49,7 +52,7 @@ export interface Situation {
   readonly scene: Scene<Place | RoundaboutPlace>;
   readonly right: readonly string[];
   readonly wrong: readonly string[];
-  readonly drive?: Pick<Driven, 'to' | 'traffic'>;
+  readonly drive?: Pick<Driven, 'to' | 'traffic' | 'seed'>;
 }
 
 /** The situations of the test package, nine crossings and then six roundabouts, or those with these numbers. */
@@ -61,7 +64,8 @@ export function situations(numbers?: readonly number[]): Situation[] {
       if (situation.task === 'drive') {
         const { to, traffic } = situation;
         const scene = { place, light, weather, roadUsers: [] };
-        return { number, scene, right: [], wrong: [], drive: { to, traffic } };
+        const drive = { to, traffic, seed: seedOf(traffic, 0) };
+        return { number, scene, right: [], wrong: [], drive };
       }
       const scene = { place, light, weather, roadUsers: situation.roadUsers };
       const right = new RightOfWay(scene).order ?? [];
@@ -96,7 +100,6 @@ function begins({ scene, drive }: Situation, run: number): Omit<Told, 'run' | 's
     drive: drive && {
       ...drive,
       run,
-      seed: 1,
       help: 2,
       pressed: false,
       taps: [],
@@ -229,6 +232,19 @@ export class World {
   async drivesRight(): Promise<void> {
     const right = choicesIn(this.driven).find(({ manner }) => Object.keys(manner).length === 0);
     await this.say({ chosen: right?.choice });
+  }
+
+  /** Shows the learner's car as it has come to the line, among those who drive there then. */
+  async atTheLine(): Promise<void> {
+    await this.toTheLine();
+    await this.drivesRight();
+    const { to, traffic, seed, help } = this.driven;
+    const { place } = this.told.scene;
+    if (!isRoundabout(place)) throw new Error('The learner drives only in a roundabout.');
+    const drive = new Drive({ place, to, traffic }, { seed, help });
+    drive.letDrive({});
+    while (drive.toLine > 1 && drive.ended === undefined) drive.step(1 / 60);
+    await this.say({ again: { run: 1, at: drive.seconds } });
   }
 
   private async times(name: Name): Promise<number> {

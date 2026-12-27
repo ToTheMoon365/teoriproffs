@@ -12,8 +12,9 @@ import { situationPictures } from './situationPictures';
 
 /**
  * What a picture shows: this part of the scene from above, over the whole
- * width of a phone with a sheet under it, in dp. Everyone at the line is to be
- * seen there. `pnpm world:pictures` takes the pictures with it.
+ * width of a phone with a sheet under it, in dp. It begins farther down in a
+ * roundabout, which is larger, because everyone at the line is to be seen
+ * there. `pnpm world:pictures` takes the pictures with it.
  */
 const { screen, top, height } = pictureFrame;
 
@@ -62,7 +63,8 @@ export function SituationPicture({
 }
 
 function Roads({ place }: Pick<StoredSituation, 'place'>) {
-  const path = (lines[place.kind ?? 'crossing'] ??= linesOfRoads(
+  const { kind = 'crossing' } = place;
+  const path = (lines[kind] ??= linesOfRoads(
     screen.width,
     screen.height,
     screen.covered / screen.height,
@@ -74,7 +76,7 @@ function Roads({ place }: Pick<StoredSituation, 'place'>) {
     <Svg
       width="100%"
       height="100%"
-      viewBox={`0 ${String(top)} ${String(screen.width)} ${String(height)}`}
+      viewBox={`0 ${String(top[kind])} ${String(screen.width)} ${String(height)}`}
       preserveAspectRatio="xMidYMid slice"
     >
       <Path

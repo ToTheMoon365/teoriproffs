@@ -30,6 +30,16 @@ import seBSituationNoSigns6 from '../../assets/situations/se-b-situation-no-sign
 import seBSituationNoSigns7 from '../../assets/situations/se-b-situation-no-signs-7.webp';
 import seBSituationNoSigns8 from '../../assets/situations/se-b-situation-no-signs-8.webp';
 import seBSituationNoSigns9 from '../../assets/situations/se-b-situation-no-signs-9.webp';
+import seBSituationOneLane1 from '../../assets/situations/se-b-situation-one-lane-1.webp';
+import seBSituationOneLane10 from '../../assets/situations/se-b-situation-one-lane-10.webp';
+import seBSituationOneLane2 from '../../assets/situations/se-b-situation-one-lane-2.webp';
+import seBSituationOneLane3 from '../../assets/situations/se-b-situation-one-lane-3.webp';
+import seBSituationOneLane4 from '../../assets/situations/se-b-situation-one-lane-4.webp';
+import seBSituationOneLane5 from '../../assets/situations/se-b-situation-one-lane-5.webp';
+import seBSituationOneLane6 from '../../assets/situations/se-b-situation-one-lane-6.webp';
+import seBSituationOneLane7 from '../../assets/situations/se-b-situation-one-lane-7.webp';
+import seBSituationOneLane8 from '../../assets/situations/se-b-situation-one-lane-8.webp';
+import seBSituationOneLane9 from '../../assets/situations/se-b-situation-one-lane-9.webp';
 import seBSituationRightTurn1 from '../../assets/situations/se-b-situation-right-turn-1.webp';
 import seBSituationRightTurn2 from '../../assets/situations/se-b-situation-right-turn-2.webp';
 import seBSituationRightTurn3 from '../../assets/situations/se-b-situation-right-turn-3.webp';
@@ -74,6 +84,16 @@ export const situationPictures: Readonly<Partial<Record<string, number>>> = {
   'se-b-situation-no-signs-7': seBSituationNoSigns7,
   'se-b-situation-no-signs-8': seBSituationNoSigns8,
   'se-b-situation-no-signs-9': seBSituationNoSigns9,
+  'se-b-situation-one-lane-1': seBSituationOneLane1,
+  'se-b-situation-one-lane-10': seBSituationOneLane10,
+  'se-b-situation-one-lane-2': seBSituationOneLane2,
+  'se-b-situation-one-lane-3': seBSituationOneLane3,
+  'se-b-situation-one-lane-4': seBSituationOneLane4,
+  'se-b-situation-one-lane-5': seBSituationOneLane5,
+  'se-b-situation-one-lane-6': seBSituationOneLane6,
+  'se-b-situation-one-lane-7': seBSituationOneLane7,
+  'se-b-situation-one-lane-8': seBSituationOneLane8,
+  'se-b-situation-one-lane-9': seBSituationOneLane9,
   'se-b-situation-right-turn-1': seBSituationRightTurn1,
   'se-b-situation-right-turn-2': seBSituationRightTurn2,
   'se-b-situation-right-turn-3': seBSituationRightTurn3,
