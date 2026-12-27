@@ -16,7 +16,7 @@ import {
   type Change,
   type RoadDriver,
 } from './driver.ts';
-import type { Before } from './passing.ts';
+import type { Bars, Before } from './passing.ts';
 import { laneAt, wholeAt, type Lane, type LaneId, type Road } from './road.ts';
 
 export type Side = Exclude<Turn, 'straight'>;
@@ -30,6 +30,12 @@ const looksAhead = 700;
 const staysWhole = 60;
 const goesOff = 4;
 
+/**
+ * Where no mirror of the car reaches: beside it, from so far to the side to so
+ * far, and from the driver's shoulder to so far behind the car, in metres.
+ */
+const blindSpot = { from: 2, to: 5.2, behind: 4 };
+
 /** The brake that the teacher has, in m/s². */
 const teachersBrake = 7;
 /**
@@ -42,15 +48,19 @@ const softly = 3.2;
 /** How fast a foot moves that presses just as much as it takes: on to the brake, and in every other way, in m/s³. */
 const foot = { brakes: 14, moves: 5 };
 
-/** What came of it when the car was about to come over: it began to, or the teacher held it because of someone. */
+/** Why the teacher held the car: because of somebody who could not have braked in time, or because nobody may drive past there. */
+export type Held = { readonly who: RoadDriver; readonly why?: undefined } | Bars;
+
+/** What came of it when the car was about to come over: it began to, or the teacher held it. */
 export type Outcome =
-  | { readonly kind: 'over'; readonly change: Change }
-  | { readonly kind: 'held'; readonly who: RoadDriver };
+  { readonly kind: 'over'; readonly change: Change } | ({ readonly kind: 'held' } & Held);
 
 /** What there is to know of those in a lane when the car is about to come over: who would be close to it then, and who could not brake in time. */
 export interface Round {
   readonly isClose: (lane: Lane) => RoadDriver | undefined;
   readonly endangers: (lane: Lane) => RoadDriver | undefined;
+  /** Why nobody may drive past somebody there now, if it is so. */
+  readonly bars: (lane: Lane) => Bars | undefined;
   /** Who comes towards the car in a lane, and whether it is enough to let them drive by first. */
   readonly meets: (lane: Lane) => { readonly who: RoadDriver; readonly waits: boolean } | undefined;
 }
@@ -133,18 +143,19 @@ export class RoadCar {
   }
 
   /**
-   * The learner taps an arrow. They look round first, and then it comes on. The
-   * same arrow once more turns it off. A car that has only just begun to come
-   * over goes back.
+   * The learner taps an arrow. They look round first, and then it comes on. Who
+   * sees the car from `outside` sees all that is round it, so there it comes on
+   * at once. The same arrow once more turns it off. A car that has only just
+   * begun to come over goes back.
    */
-  tap(side: Side, others: readonly RoadDriver[]): void {
+  tap(side: Side, others: readonly RoadDriver[], outside = false): void {
     const { driver } = this;
     const { change } = driver;
     const back = change !== undefined && change.part < turnsBack ? change.from : undefined;
     const goesBack = back !== undefined && this.beside(back, others) === undefined;
     if (goesBack) comeOver(driver, back);
     const off = this.heads === side || goesBack;
-    const looks = !off && change === undefined && this.looksFor > 0;
+    const looks = !outside && !off && change === undefined && this.looksFor > 0;
     this.looks = looks ? { side, left: this.looksFor } : undefined;
     driver.signal = off || looks ? 'straight' : side;
     this.shown = 0;
@@ -180,6 +191,18 @@ export class RoadCar {
         tailOf(other) < noseOf(driver) + 1.5 &&
         noseOf(other) > tailOf(driver) - 1.5,
     );
+  }
+
+  /** Who is in the blind spot on the side that the arrow points to: beside the car, but behind the driver's shoulder and too near for a mirror. */
+  unseen(others: readonly RoadDriver[]): RoadDriver | undefined {
+    const { driver, heads } = this;
+    if (heads === 'straight') return undefined;
+    const side = heads === 'left' ? 1 : -1;
+    return others.find((other) => {
+      const [aside, nose] = [(other.d - driver.d) * side, noseOf(other)];
+      const isNext = aside > blindSpot.from && aside < blindSpot.to && other.lane.towards !== true;
+      return isNext && nose < driver.s && nose > tailOf(driver) - blindSpot.behind;
+    });
   }
 
   /** The pull of the learner's foot, or of the teacher's. */
@@ -221,8 +244,11 @@ export class RoadCar {
     if (came === undefined && driver.signal !== 'straight' && !this.braked) {
       this.shown += seconds;
       const lane = this.aims();
-      if (lane !== undefined && this.shown >= showsFor) {
+      if (this.shown >= showsFor && lane !== undefined) {
         outcome = this.goOver(lane, others, round);
+      } else if (this.shown >= showsFor && this.isTooLate(driver.signal)) {
+        driver.signal = 'straight';
+        outcome = { kind: 'held', why: 'line' };
       } else if (this.shown > goesOff && !this.comes(driver.signal)) driver.signal = 'straight';
     }
     goOn(driver, this.foot(seconds), seconds);
@@ -243,9 +269,14 @@ export class RoadCar {
   private goOver(
     lane: Lane,
     others: readonly RoadDriver[],
-    { isClose, endangers, meets }: Round,
+    { isClose, endangers, bars, meets }: Round,
   ): Outcome | undefined {
     const { driver } = this;
+    const barred = bars(lane);
+    if (barred !== undefined) {
+      driver.signal = 'straight';
+      return { kind: 'held', ...barred };
+    }
     const met = meets(lane);
     // Whoever has waited for somebody beside waits until they have some distance too.
     this.waitsFor =
@@ -263,6 +294,14 @@ export class RoadCar {
     }
     comeOver(driver, lane);
     return { kind: 'over', change: driver.change! };
+  }
+
+  /** Whether the line on a side has become whole since the learner tapped the arrow. */
+  private isTooLate(side: Side): boolean {
+    const { driver, tappedAt = Infinity } = this;
+    const passage = driver.lane.beside[side];
+    const whole = passage && wholeAt(passage, driver.s);
+    return whole !== undefined && tappedAt < whole[0];
   }
 
   /** Whether a lane comes on a side soon. */

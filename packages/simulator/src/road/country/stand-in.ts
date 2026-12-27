@@ -19,6 +19,17 @@ const beforeTheLine = 1;
 /** So much time has to be left before somebody who comes towards, in seconds, and who is that near drives by first. */
 const freeWith = 4;
 const tooNear = 4;
+/** Whoever stays in the other lane does it for so many seconds more than it takes, until the teacher has said it. */
+const staysOut = 8.8;
+/** The drives in which one comes past somebody slow. */
+const passing: readonly CountryEvent[] = [
+  'tractor',
+  'cyclist',
+  'slowCar',
+  'shortGap',
+  'wholeLine',
+  'passedFirst',
+];
 
 export class CountryStandIn extends RoadStandIn {
   private readonly event: CountryEvent;
@@ -26,6 +37,10 @@ export class CountryStandIn extends RoadStandIn {
   private readonly deer: Deer | undefined;
   /** Whether the teacher had to brake or to hold it, or it has made its mistake. From then on it drives by the rules. */
   private taught = false;
+  /** From where on it could have gone back to the right, in metres along the road. */
+  private couldGoBack: number | undefined;
+  /** The lowest speed that it has had since somebody began to drive past it, in m/s. */
+  private held = Infinity;
 
   constructor(around: Around, event: CountryEvent, manner: RoadManner) {
     super(around, { ...manner, ...byTheRules });
@@ -55,11 +70,15 @@ export class CountryStandIn extends RoadStandIn {
     const { driver } = this.car;
     const { speed } = driver;
     const gap = gapTo(driver, ahead);
-    const seconds = this.does.closeFirst === true ? 0.75 : this.follows;
+    const isClose = this.does.closeFirst === true;
+    const seconds = isClose ? 0.75 : this.follows;
     const left = gap - 3 - Math.min(speed, ahead.speed + 3) * seconds;
     const comes =
       left > 0
-        ? Math.max(Math.sqrt(ahead.speed ** 2 + 4 * left), ahead.speed + Math.min(2.5, left * 0.45))
+        ? Math.max(
+            Math.sqrt(ahead.speed ** 2 + 4 * left),
+            ahead.speed + Math.min(isClose && this.passes ? 5 : 2.5, left * 0.45),
+          )
         : ahead.speed - Math.min(1.6, left * -0.12);
     const needs = needToBrake(speed, gap, ahead.speed);
     if (needs > 2) return -needs * 1.25;
@@ -74,7 +93,8 @@ export class CountryStandIn extends RoadStandIn {
   }
 
   private get passes(): boolean {
-    return this.event === 'tractor' || this.event === 'cyclist';
+    // Nobody drives past somebody who turns left, but whoever does not think of it wants to.
+    return passing.includes(this.event) || (this.event === 'turnsLeft' && this.does.blind === true);
   }
 
   /** Whether the car is about to come over to the left, or has. */
@@ -113,8 +133,14 @@ export class CountryStandIn extends RoadStandIn {
         return this.overOpenRails();
       case 'deer':
         return this.whereDeerAre();
+      case 'overtaken':
+        return this.whileTheyPass();
       case 'tractor':
       case 'cyclist':
+      case 'slowCar':
+      case 'shortGap':
+      case 'wholeLine':
+      case 'passedFirst':
         return this.toGetPast();
       default:
         return limit;
@@ -130,6 +156,17 @@ export class CountryStandIn extends RoadStandIn {
     return does.slowsThere === true
       ? this.softly(6.7, line - 4 - size.front, 2.6)
       : this.softly(calm.rails, line - 27 - size.front);
+  }
+
+  /** Whoever is driven past does not speed up until they are past (3 kap. 38 §). */
+  private whileTheyPass(): number {
+    const { car, does, traffic } = this;
+    const { driver, limit } = car;
+    const { passer } = traffic;
+    if (passer === undefined || tailOf(passer.who) > noseOf(driver) + 3) return limit;
+    if (!passer.hasBegun) return limit;
+    this.held = Math.min(this.held, driver.speed);
+    return does.goesEarly === true ? limit : this.held;
   }
 
   private whereDeerAre(): number {
@@ -175,6 +212,11 @@ export class CountryStandIn extends RoadStandIn {
       const needs = (speed ** 2 - calm.village ** 2) / (2 * Math.max(village.from - s, 0.5));
       return needs > 5 && speed > calm.village + 0.4;
     }
+    if (event === 'overtaken') {
+      if (this.traffic.passer?.hasBegun !== true) return false;
+      if (speed < 9) this.taught = true;
+      return true;
+    }
     const turns = about.find(({ turnsOff }) => turnsOff !== undefined);
     if (turns === undefined || turns.pull > -1.2) return false;
     if (speed < 8) this.taught = true;
@@ -192,7 +234,12 @@ export class CountryStandIn extends RoadStandIn {
     if (driver.lane.id === 'left') {
       // Whoever looks round first does it while the car drives past.
       const then = past + Math.max(0, driver.speed - slow.speed) * this.looksFor;
-      return then > Math.max(7, slow.speed * 1.05) && this.fits('right') ? 'right' : undefined;
+      if (then <= Math.max(7, slow.speed * 1.05) || !this.fits('right')) return undefined;
+      this.couldGoBack ??= driver.s;
+      const stays =
+        does.staysLeft === true &&
+        driver.s - this.couldGoBack < driver.speed * (staysOut + this.looksFor);
+      return stays ? undefined : 'right';
     }
     if (hasLeft(slow) || past > 0) return undefined;
     const gap = gapTo(driver, slow);
@@ -207,6 +254,8 @@ export class CountryStandIn extends RoadStandIn {
     // Whoever comes nearer fast has to have time to come over first.
     const least = (close ? 2 : 4) + Math.max(0, driver.speed - slow.speed) * 2.6;
     if (gap > (close ? slow.speed + 3 : driver.speed * 3.4 + 4) || gap < least) return undefined;
+    // Not where the line is whole, or when somebody behind has begun already.
+    if (traffic.barsNow(this.before) !== undefined || !traffic.isClearLeft()) return undefined;
     return met === undefined || met.spare > freeWith ? 'left' : undefined;
   }
 }

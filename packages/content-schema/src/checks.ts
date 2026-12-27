@@ -28,6 +28,7 @@ import {
 import type { ContentProblem } from './problems.ts';
 import {
   againstOriginal,
+  type Accidents,
   type ContentItem,
   type ContentPackage,
   type ContentState,
@@ -704,10 +705,48 @@ export function checkPackage(definition: ContentPackage): ContentProblem[] {
     const message = `place ${id} has exercises, but no description`;
     report(`simulatorPlaces[${String(index)}].about`, message, 'SWR-CMS-076');
   });
+  if (definition.accidents !== undefined) {
+    problems.push(...checkAccidents(definition, definition.accidents));
+  }
   problems.push(...checkExamFormat(definition.id, examFormat, 'examFormat'));
   if (definition.freeTier !== undefined) {
     problems.push(...checkFreeTier(definition, definition.freeTier));
   }
+  return problems;
+}
+
+/**
+ * The accident statistics (SWR-CMS-089): each place and all that one practises is
+ * in the simulator, no place and no kind of accident is there twice, the most
+ * common kind comes first, and the kinds are no more than all who died there.
+ */
+function checkAccidents({ id, simulatorPlaces }: ContentPackage, { places }: Accidents) {
+  const problems: ContentProblem[] = [];
+  const known = new Set(simulatorPlaces.map((place) => place.id));
+  const practised = new Set([
+    ...known,
+    ...simulatorPlaces.flatMap(({ exercises }) => exercises.map((one) => one.id)),
+  ]);
+  const report = (path: string, message: string): void => {
+    problems.push({ item: id, path, message, requirement: 'SWR-CMS-089' });
+  };
+  for (const place of duplicates(places.map((one) => one.place)))
+    report('accidents.places', `lists ${place} twice`);
+  places.forEach(({ place, killed, kinds }, index) => {
+    const at = `accidents.places[${String(index)}]`;
+    if (!known.has(place)) report(`${at}.place`, `names ${place}, which is no place`);
+    for (const kind of duplicates(kinds.map((one) => one.kind)))
+      report(`${at}.kinds`, `lists ${kind} twice`);
+    for (const what of kinds.flatMap(({ practise }) => practise)) {
+      if (!practised.has(what))
+        report(`${at}.kinds`, `names ${what}, which is no exercise and no place`);
+    }
+    if (kinds.some((one, which) => one.killed > (kinds[which - 1]?.killed ?? Infinity)))
+      report(`${at}.kinds`, 'must have the most common kind first');
+    const sum = kinds.reduce((all, one) => all + one.killed, 0);
+    if (sum > killed)
+      report(`${at}.kinds`, `add up to ${String(sum)}, but only ${String(killed)} died there`);
+  });
   return problems;
 }
 

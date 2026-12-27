@@ -4,7 +4,7 @@ title: System Requirements - Study and Practice
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.22
+version: 1.23
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -2192,6 +2192,23 @@ verification: test
 rationale: At 80 km/h a car goes 22 metres in a second. From a car one sees far ahead who comes towards it, a train or a deer, and has to be able to stop for them (trafikförordningen 3 kap. 14 § and 36 §). A phone shows only what is near.
 ```
 
+### SYS-291 What the accidents say
+
+For each place of the simulator that the official statistics of road accidents name, the system shall show how many people died at such places in one year and in which kinds of accidents, with the source.
+
+```req
+id: SYS-291
+title: What the accidents say
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-065
+sources: D-231
+verification: test
+rationale: The PO asked for it on 2026-12-27. Who sees in which accidents people die knows why an exercise is there, and takes it seriously. The numbers are those of an authority, so that nobody has to take our word for them.
+```
+
 ## 9. Moments, checks and the plan
 
 The theory of a package is divided into moments. Each moment has a lesson in the book (SYS-043) and a check, and the plan leads the learner through the moments to provklar (D-151, D-152, D-154, D-155). The plan follower tells the learner every day whether the plan holds (D-165).
@@ -2597,3 +2614,4 @@ rationale: Din plan said "Provklar runt 20 januari", and the learner booked the 
 | 1.20 | 2026-12-27 | Change request for D-222: SYS-282 to SYS-284 are new, for the introduction that shows how one does it before the first try: when it comes, the way past it and the way back to it (WP-191). |
 | 1.21 | 2026-12-27 | Change request for D-226: SYS-290 is new, for what the learner has to see in time on a country road. SYS-285 to SYS-289 are kept for the introductions. The PO's merge baselines it (WP-190). |
 | 1.22 | 2026-12-27 | Change request for D-225 and D-227: SYS-285 and SYS-286 are new, for the look before the turn signal, and for those who walk and cycle over the road. SYS-287 to SYS-289 are kept for the introductions. The PO's merge baselines them (WP-185, WP-192). |
+| 1.23 | 2026-12-27 | Change request for D-231: SYS-291 is new, for how many died at a place in one year, and in which accidents (WP-196). |

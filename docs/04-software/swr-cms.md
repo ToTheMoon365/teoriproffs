@@ -4,7 +4,7 @@ title: Software Requirements - Content System (CMS)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.25
+version: 1.26
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The content system holds the content schema, the content pipeline with its check
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 90 software requirements: 77 for the pilot, 11 for the launch and 2 for later.
+This file has 91 software requirements: 78 for the pilot, 11 for the launch and 2 for later.
 
 ## 1. Questions, explanations and sources
 
@@ -718,7 +718,7 @@ rationale: A bus is longer than a taxi, so a variant can go wrong where the situ
 
 ### SWR-CMS-081 Languages of the places
 
-The content build shall reject a release in which the name or the description of a place with traffic situations, or the name of an exercise that has any, lacks a text in a content language of the package.
+The content build shall reject a release in which the name or the description of a place with traffic situations, what the accident statistics say of such a place (SWR-CMS-089), or the name of an exercise that has any situations, lacks a text in a content language of the package.
 
 ```req
 id: SWR-CMS-081
@@ -850,6 +850,23 @@ parents: SYS-279
 sources: D-220, D-226
 verification: test
 rationale: A railway on a motorway, or a slip road on a country road, has no place in the scene, and the learner would drive where nothing is.
+```
+
+### SWR-CMS-089 Accident statistics of a place
+
+The content schema shall store in the package, for one year and with its source, how many people died at places of the simulator, each place with what the teacher says of it and with its most common kinds of accidents. The content build shall reject statistics that name a place or an exercise that the simulator does not have, that have a place or a kind of accident twice, whose most common kind does not come first, or whose kinds add up to more than all who died at the place.
+
+```req
+id: SWR-CMS-089
+title: Accident statistics of a place
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-291
+sources: D-231
+verification: test
+rationale: A number is content: the statistics come out once a year, and no code changes for them. A mistake in a number about people who died would cost the app its trust.
 ```
 
 ### SWR-CMS-090 Who goes over a road
@@ -1583,3 +1600,4 @@ rationale: A compromised content tool could publish wrong rules to every learner
 | 1.23 | 2026-12-27 | WP-190, D-226: SWR-CMS-082 and SWR-CMS-087 also hold for a country road, and SWR-CMS-088 is new and rejects a drive that does not happen on the road of its place. A release with a country road has the format 11. They are verified, because TC-CMS-050, TC-CMS-052 and TC-CMS-053 pass. |
 | 1.24 | 2026-12-27 | WP-185, D-227: SWR-CMS-090 is new and rejects a situation in which somebody goes over a road where they cannot. A crossing says which of its roads one can walk and cycle over, and a road user says over which road they go. It is verified, because TC-CMS-055 passes. SWR-CMS-089 is kept for the country road. |
 | 1.25 | 2026-12-27 | WP-185, D-227: SWR-CMS-091 is new and stores where somebody walks over the road in a drive through a roundabout. It is verified, because TC-CMS-056 passes. |
+| 1.26 | 2026-12-27 | WP-196, D-231: SWR-CMS-089 is new, for the accident statistics of the places, and SWR-CMS-081 also asks for the languages of what they say. TC-CMS-054 verifies the first. |

@@ -1,0 +1,39 @@
+kind: situation
+id: se-b-situation-overtaking-2
+package: se-b
+version: 1
+state: draft
+exercise: overtaking
+number: 2
+knowledgePoint: centre-lines
+task: road
+summary:
+  sv: 'En långsam bil kör före dig mot en kurva.'
+place:
+  kind: countryRoad
+event: wholeLine
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 2 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 11 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 36 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 37 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 43 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+origin:
+  work: original
+  ai: true

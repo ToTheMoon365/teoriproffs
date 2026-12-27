@@ -21,6 +21,7 @@ export const waitingForTranslation: readonly string[] = [
   'simulator.end',
   'simulator.exits',
   'simulator.freeToTry',
+  'simulator.inReality',
   'simulator.inside.tractor',
   'simulator.inside.walker',
   'simulator.instruction_walker',

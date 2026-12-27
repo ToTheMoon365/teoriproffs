@@ -3,7 +3,7 @@ id: UXS-001
 title: UX Specification
 type: specification
 status: draft
-version: 0.85
+version: 0.86
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -831,11 +831,11 @@ Each screen lists what it is for, what it shows, what the learner can do, its st
 
 - **Purpose:** see everything that one practises at a place, and where the gaps are, as a traffic teacher would plan it (D-218).
 - **Reached from:** a place of S34.
-- **Shows:** the name of the place, and what one practises there with a row for each sentence, such as "Med skyltar och utan." and "Du visar vem som kör först."; a card with how many of its situations the learner has solved, a bar with a stretch for each state, and the number of situations in each state (C55); and its exercises (C74), such as "Utan skyltar", "Väjningsplikt" and "Vänstersväng", in the order in which one learns them.
-- **Actions:** a tap on an exercise starts a round with its situations, and the button a round with those of the place, such as "Öva korsningar" (S36).
+- **Shows:** the name of the place, and what one practises there with a row for each sentence, such as "Med skyltar och utan." and "Du visar vem som kör först."; a card with how many of its situations the learner has solved, a bar with a stretch for each state, and the number of situations in each state (C55); a row that says how many people died at such places in one year (C90); and its exercises (C74), such as "Utan skyltar", "Väjningsplikt" and "Vänstersväng", in the order in which one learns them.
+- **Actions:** a tap on an exercise starts a round with its situations, and the button a round with those of the place, such as "Öva korsningar" (S36). The row "I verkligheten" opens a sheet with the accidents (C91), and its button starts the same round.
 - **States:** every situation new; on the way; some to practise again; every one solved; the free version, where the exercise with the free situation is open and the others have a lock on their corner and open the popup of the lock (C52).
 - **Design:** `s34-places.jpg` in [mockups/13-simulator](mockups/13-simulator/README.md) (D-218).
-- **Requirements:** SWR-APP-262, SWR-APP-391 to SWR-APP-394, SWR-APP-401.
+- **Requirements:** SWR-APP-262, SWR-APP-391 to SWR-APP-394, SWR-APP-401, SWR-APP-530.
 
 ### S36 A situation of the simulator
 
@@ -1148,6 +1148,8 @@ These are the building blocks that the designer specifies with all their variant
 | C84 | The learner's car on the road (RoadCar) | S34 | The car of the simulator, 74 dp, seen from the side that goes the way of the road, before the next exercise. It rolls in when the page opens, and drives on after a round with the page behind it | SWR-APP-475 |
 | C85 | End of the road (RoadEnd) | S34 | Three soft clouds that the road goes into and that part a little as the page scrolls. Under them the two places that come next: "Snart: stadskörning och omkörning" | SWR-APP-390 |
 | C86 | Who is ahead (UpperEdge) | S36 | On a country road, at the upper edge of the scene and at its sides: a white pill, 34 dp high, where somebody will come into the picture, with an arrow that points there, a dot in the colour of the vehicle, and the distance, in steps of 5 metres and from 100 metres on of 10, such as "240 m". A deer that runs and a train have their outline in place of the dot. At a side the pill is 62 × 54 dp, with the distance under the outline. A deer farther away than 38 metres has its pill in the picture too, with a small point at the deer. At most three stand there at once. From behind the car only the train has one, and from the driver's seat nobody | SWR-APP-500, SWR-APP-504 |
+| C90 | In reality (InReality, CardRow) | S53 | A white card with one row between the card of the place and its exercises. A tile with small bars, one for each kind of accident with the most common first and darker, "I verkligheten", and one line that says how many, where and when: "44 dog på 80-vägar 2025". A press opens its sheet (C91). A place that the statistics do not name has no row | SWR-APP-530 |
+| C91 | Accidents of a place (InReality in a Sheet) | S53 | The line of the row as its title, and one short sentence such as "Nästan hälften dog i en mötesolycka." A white card, "Vanligaste olyckorna", with a row for each kind: its name, at the right edge what one practises against it, a bar over the share of all who died there, and the number. The first bar has the ink of the simulator, and the others its line colour. Under the card the sources in small text, then "Öva landsväg" and "Stäng". A screen reader reads a row as "Mötesolycka, 20 av 44. Öva kurva". No pictures of accidents, and nothing that moves | SWR-APP-530 |
 
 ## 11. The web pages of the pilot
 
@@ -1301,3 +1303,4 @@ Practical notes:
 | 0.83 | 2026-12-27 | WP-190 (#378), D-226: "Vad gör du?" of S36 also goes along a country road, in ten situations of seven exercises. Section 7 says what is different there: the lane of those who come towards the car, the railways, the deer, the view that leans forward, who and what comes ahead, and the signs beside the speed. Section 10 has the component C86, and C76 to C78 name the country road. The end of the road on S34 (C85) names the two places that come next. |
 | 0.84 | 2026-12-27 | WP-192 (#381), D-225: the crossings have their introductions in S36, and the eyes go to the mirrors and the blind spot before every turn signal. WP-185 (#372), D-227: those who walk and cycle over the road take part in the order of a crossing, the crossings and the roundabouts have pedestrian crossings with their signs, and people have a soft body and walk as people do. |
 | 0.85 | 2026-12-27 | WP-185 (#372), D-227: in "Vad gör du?" of S36 somebody walks over the road on the way in to a roundabout or out of it, in the five situations of "Gående och cyklister". Section 7 says what the teacher says and does then, and that two more people walk along the pavements in every drive through a roundabout. C76 and C77 name the new requirements. |
+| 0.86 | 2026-12-27 | WP-196 (#387), D-231: the page of a place, S53, says how many people died at such places in one year, and in which kinds of accidents. Section 10 has the components C90 and C91. C87 to C89 are kept for the introductions. |

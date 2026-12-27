@@ -70,11 +70,12 @@ export class RoadDrive {
     const road = longRoadOf(event);
     const { lane, s, kmh } = startIn(event);
     const car = new RoadCar(road, { lane, s, speed: kmh / 3.6, comesFrom, looksFor });
-    const { others, about, shadow, rails, deer: herd } = castOf(road, event, seed);
+    const { others, about, shadow, passer, rails, deer: herd } = castOf(road, event, seed);
     const crossing = rails && new LevelCrossing(rails.railway, rails.train);
     const deer = herd && new Deer(herd);
     const traffic = new RoadTraffic(road, car, others, {
       shadow,
+      passer,
       stops: (ahead) => stopsFor(crossing, deer, crossing?.hasRoomFor(car.driver, ahead) !== false),
     });
     this.road = road;
@@ -130,6 +131,11 @@ export class RoadDrive {
     return looks && { side: looks.side, part: 1 - looks.left / looksFor };
   }
 
+  /** The ID of who is in the blind spot on the side of the arrow, or undefined when nobody is. */
+  get unseen(): string | undefined {
+    return this.car.unseen(this.others)?.id;
+  }
+
   /** The speed of the learner's car, and the highest that is allowed where it is, in km/h. */
   get speed(): { readonly now: number; readonly most: number } {
     const { car, road } = this;
@@ -162,10 +168,10 @@ export class RoadDrive {
     this.car.brake = down;
   }
 
-  /** The learner taps an arrow. */
-  tap(side: Side): void {
+  /** The learner taps an arrow, from the driver's seat or while they see the car from `outside`. */
+  tap(side: Side, outside = false): void {
     if (this.ended !== undefined) return;
-    this.car.tap(side, this.others);
+    this.car.tap(side, this.others, outside);
     this.teacher.signalled();
   }
 

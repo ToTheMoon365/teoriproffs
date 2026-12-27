@@ -1,7 +1,7 @@
 // Those whom the learner meets in a drive on the country road, and the trains
 // and the deer that come there.
 import type { Between, Cast, Casting } from '../casting.ts';
-import { railways, sideRoads, wild } from '../country-road.ts';
+import { railways, sharpBend, sideRoads, wild } from '../country-road.ts';
 import { sizeOf, type RoadDriver } from '../driver.ts';
 import type { CountryEvent } from '../events.ts';
 import type { Road } from '../road.ts';
@@ -14,8 +14,14 @@ import type { Road } from '../road.ts';
 const steady: Between = [75, 79];
 const often: Between = [110, 230];
 const seldom: Between = [1040, 1180];
+/** Nobody else comes towards for as long as the drive lasts. */
+const nobodyElse = Infinity;
 /** Who follows somebody closely would drive faster if they could, so the distance does not grow. */
 const close = { wants: 110, keeps: 0.5 } as const;
+/** Somebody slow drives so fast, in km/h: slower than anybody has to on this road, and with nothing wrong in it. */
+const slowly = 50;
+/** Who wants past the learner is in a hurry. */
+const inAHurry = { wants: 112, pulls: 3.2 } as const;
 /** So far ahead there is always somebody who comes towards, in metres. */
 const farthest = 1350;
 const farthestSeldom = 2300;
@@ -144,7 +150,93 @@ const events: Readonly<Record<CountryEvent, (casting: Casting) => Comes>> = {
       towards: casting.between([640, 760]),
     };
   },
+  slowCar: (casting) => {
+    const about = casting.add({ lane: 'right', ahead: casting.between([84, 94]), kmh: slowly });
+    follows(casting, [-82, -66]);
+    // One drives by while the learner comes up behind the slow car. Then nobody comes for long.
+    casting.add({ lane: 'towards', ahead: casting.between([205, 245]), kmh: 77 });
+    return { about: [about], towards: nobodyElse };
+  },
+  shortGap: (casting) => {
+    const about = casting.add({ lane: 'right', ahead: casting.between([78, 88]), kmh: slowly });
+    follows(casting, [-82, -66]);
+    // Between the ones in front and the ones behind them there is a gap that looks long.
+    const first = row(casting, casting.between([95, 120]), 3);
+    row(casting, first + casting.between([245, 270]), 2);
+    return { about: [about], towards: nobodyElse };
+  },
+  wholeLine: (casting) => {
+    const about = casting.add({ lane: 'right', ahead: casting.between([52, 60]), kmh: slowly });
+    follows(casting, [-82, -66]);
+    // They come round the bend until the line is broken again.
+    const last = casting.between([505, 575]);
+    for (
+      let ahead = casting.between([190, 220]);
+      ahead < last - 90;
+      ahead += casting.between(often)
+    )
+      casting.add({ lane: 'towards', ahead, kmh: casting.between(steady) });
+    casting.add({ lane: 'towards', ahead: last, kmh: 77 });
+    return { about: [about], towards: nobodyElse };
+  },
+  overtaken: (casting) => {
+    const { start } = casting;
+    const who = casting.add({
+      lane: 'right',
+      ahead: -casting.between([13, 15.5]),
+      kmh: start.kmh,
+      ...inAHurry,
+      keeps: 0.6,
+    });
+    // It goes out as soon as the line is broken after the bend, or a little later.
+    const from = sharpBend.to + casting.between([16, 22]);
+    return {
+      about: [who],
+      passer: { who, from },
+      towards: casting.between([900, 1040]),
+      apart: seldom,
+    };
+  },
+  passedFirst: (casting) => {
+    const slow = casting.add({ lane: 'right', ahead: casting.between([88, 97]), kmh: slowly });
+    const who = casting.add({
+      lane: 'left',
+      ahead: -casting.between([100, 114]),
+      kmh: 97,
+      hurries: true,
+      ...inAHurry,
+    });
+    follows(casting, [-168, -150]);
+    return {
+      about: [slow, who],
+      passer: { who, from: 0 },
+      towards: nobodyElse,
+    };
+  },
+  turnsLeft: (casting) => {
+    const about = casting.add({
+      lane: 'right',
+      ahead: casting.between([62, 70]),
+      kmh: 58,
+      turnsOff: sideRoads.across,
+    });
+    follows(casting, [-82, -66]);
+    casting.add({ lane: 'towards', ahead: casting.between([40, 110]), kmh: 77 });
+    // It has to wait in the middle of the road for those who come just then.
+    const last = row(casting, casting.between([545, 580]), 2);
+    return { about: [about], towards: last + casting.between([330, 420]) };
+  },
 };
+
+/** Some who come towards the learner near each other, from so many metres ahead. Gives how far ahead the last one is. */
+function row(casting: Casting, first: number, count: number): number {
+  let ahead = first;
+  for (let index = 0; index < count; index += 1) {
+    if (index > 0) ahead += casting.between([42, 58]);
+    casting.add({ lane: 'towards', ahead, kmh: 77 });
+  }
+  return ahead;
+}
 
 /** Somebody behind the learner, so far behind as one should be. */
 function follows(casting: Casting, ahead: Between): RoadDriver {

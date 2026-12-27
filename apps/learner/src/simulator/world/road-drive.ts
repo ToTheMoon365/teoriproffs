@@ -34,6 +34,9 @@ const steers = { axles: 2.7, more: 4, most: 0.01 };
  */
 const looksAt = { side: 0.1, blind: 0.34 };
 
+/** How much of the name over who is in the blind spot lies away from the learner's car, so that it does not cover it. */
+const besideCar = 0.8;
+
 /** How fast the view from above leans forward, and after how long it does so at once, in seconds, as when one looks at another moment. */
 const leaning = { beat: 1.9, jumps: 0.4 };
 /** An animal has crossed the road when it is so far from its middle, in metres. */
@@ -127,13 +130,25 @@ export class RoadAct extends DriveAct<RoadDrive> {
     return turnTo(looks.part < looksAt.blind ? 'side' : 'blind', looks.side);
   }
 
-  /** Where no mirror reaches has its name while the learner looks there, from every view. */
+  /**
+   * Where no mirror reaches has its name while the learner looks there from the
+   * seat. From outside one sees all that is round the car, so only somebody who
+   * is there gets the name, when the arrow points at them.
+   */
   override labels(): readonly Label[] {
-    const { looks } = this.drive;
-    const { blind } = this.props.words;
-    if (!this.live || looks === undefined || blind === undefined) return super.labels();
+    const { drive, props, ride } = this;
+    const { looks } = drive;
+    const { blind } = props.words;
+    if (!this.live || blind === undefined) return super.labels();
+    if (props.view !== 'seat') {
+      const who = drive.unseen;
+      if (who === undefined) return super.labels();
+      const others = ride.marked === who ? [] : super.labels();
+      const before = drive.signal === 'left' ? besideCar : 1 - besideCar;
+      return [...others, { of: who, look: 'say', text: blind, before }];
+    }
+    if (looks === undefined || looks.part < looksAt.blind) return super.labels();
     const { side, part } = looks;
-    if (part < looksAt.blind) return super.labels();
     const strength =
       smooth(looksAt.blind, looksAt.blind + 0.15, part) * (1 - smooth(0.88, 1, part));
     return [...super.labels(), nameOf('blind', side, { text: blind, strength })];

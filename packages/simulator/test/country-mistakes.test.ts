@@ -82,6 +82,27 @@ describe('TC-APP-371 mistakes on the country road', { timeout }, () => {
     }
   });
 
+  it('sees who wants past somebody where the line is whole, or stays in the other lane (3 kap. 11 § and 37 §)', () => {
+    expect(seen('wholeLine', 'passNow')).toEqual(['passing: line, miss']);
+    expect(saysOnRoad(taken('wholeLine', 'passNow'), 'heldForLine')).toBe(true);
+    expect(seen('slowCar', 'passAndStay')).toContain('lane: stayed, miss');
+    expect(seen('shortGap', 'passNow')).toEqual(['passing: held, miss']);
+  });
+
+  it('sees who wants out when somebody behind has begun, or past somebody who turns left (3 kap. 32 §)', () => {
+    expect(seen('passedFirst', 'passNow')).toEqual(['passing: behind, miss']);
+    expect(saysOnRoad(taken('passedFirst', 'passNow'), 'heldForPasser')).toBe(true);
+    expect(seen('turnsLeft', 'passNow')).toEqual(['passing: turns, miss']);
+    expect(saysOnRoad(taken('turnsLeft', 'passNow'), 'heldForTurn')).toBe(true);
+    expect(seen('turnsLeft', 'holdSpeed')).toEqual(['distance: braked, miss']);
+  });
+
+  it('sees who speeds up while somebody drives past, or brakes hard for them (3 kap. 38 § and 16 §)', () => {
+    expect(seen('overtaken', 'speedUp')).toEqual(['passing: spedUp, miss']);
+    expect(saysOnRoad(taken('overtaken', 'speedUp'), 'spedUp')).toBe(true);
+    expect(seen('overtaken', 'brakeHard')).toEqual(['flow: hard, miss']);
+  });
+
   it('sees who does not wait for the lights, for the train or for room (2 kap. 7 §)', () => {
     expect(seen('barriers', 'hurryOver')).toEqual(['rails: braked, miss']);
     expect(seen('barriers', 'goWhileRising')).toEqual(['rails: early, miss']);

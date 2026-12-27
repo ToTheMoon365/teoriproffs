@@ -8,6 +8,7 @@ import type { DeerCome } from './deer.ts';
 import { driverIn, sizeOf, type Form, type RoadDriver } from './driver.ts';
 import { startIn, type RoadEvent, type Start } from './events.ts';
 import type { TrainComes } from './level-crossing.ts';
+import type { Passes } from './passer.ts';
 import { laneAt, type LaneId, type Railway, type Road, type SideRoad } from './road.ts';
 import type { Shadow } from './traffic.ts';
 import { turningOff } from './turning-off.ts';
@@ -16,6 +17,8 @@ import { turningOff } from './turning-off.ts';
 export interface Cast {
   readonly others: readonly RoadDriver[];
   readonly shadow?: Shadow;
+  /** Who drives past the learner on a country road. */
+  readonly passer?: Passes;
   /** Those whom the drive is about, such as the lorry to drive past, from the nearest. */
   readonly about: readonly RoadDriver[];
   /** The railway that the learner drives over, and its train when one comes. */
@@ -32,8 +35,11 @@ export interface Comer {
   readonly kmh: number;
   /** The speed that it wants, when it has another one from the start. */
   readonly wants?: number;
-  /** How far behind others it stays, in seconds, when that is not what most do. */
+  /** How far behind others it stays, in seconds, and how fast it gets away, in m/s², when that is not what most do. */
   readonly keeps?: number;
+  readonly pulls?: number;
+  /** Whether it drives faster than the road allows, from the start. */
+  readonly hurries?: boolean;
   readonly kind?: RoadUserKind;
   readonly form?: Form;
   /** The side road by which it leaves this one. */
@@ -58,21 +64,32 @@ export class Casting {
     return least + this.chance() * (most - least);
   }
 
-  add({ lane, ahead, kmh, wants, keeps, kind = 'car', form, turnsOff }: Comer): RoadDriver {
+  add({
+    lane,
+    ahead,
+    kmh,
+    wants,
+    hurries = false,
+    kind = 'car',
+    form,
+    ...more
+  }: Comer): RoadDriver {
     const { road, others, seed } = this;
     const s = this.start.s + ahead;
     const colour = kind === 'car' ? colours[(others.length + seed) % colours.length] : undefined;
     const own = laneAt(road, lane, s)!;
     // Where a bend or a village slows everybody down, one is that slow from the start.
     const pace = own.towards === true ? road.pace?.towards : road.pace?.along;
+    const { turnsOff, keeps, pulls } = more;
     const driver = driverIn({ line: road.line, back: road.line.back() }, own, {
       id: `${colour ?? form ?? kind}-${String(others.length)}`,
       kind,
       colour,
       s,
-      speed: Math.min(kmh / 3.6, pace?.(s) ?? Infinity),
+      speed: Math.min(kmh / 3.6, hurries ? Infinity : (pace?.(s) ?? Infinity)),
       wants: (wants ?? kmh) / 3.6,
       keeps,
+      pulls,
       form,
       turnsOff: turnsOff && turningOff(road.line, turnsOff, sizeOf(kind, form)),
     });

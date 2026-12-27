@@ -130,7 +130,14 @@ const asksForNone: readonly SaidLine['says'][] = [
   'heldBack',
   'waitForMeeting',
   'heldForMeeting',
+  'waitForLine',
+  'waitOnLine',
   'wholeLine',
+  'heldForLine',
+  'waitForPasser',
+  'heldForPasser',
+  'waitForTurn',
+  'heldForTurn',
 ];
 
 /**

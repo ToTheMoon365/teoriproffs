@@ -50,6 +50,13 @@ export type RoadChoice =
   | 'passWhenFree'
   | 'passNow'
   | 'closeUpFirst'
+  /** With a bend ahead: past them when it is over. With somebody behind who has begun: after them. Behind who turns left: stay there. */
+  | 'passAfterBend'
+  | 'letThemFirst'
+  | 'stayBehind'
+  /** While somebody drives past: let them, or speed up. */
+  | 'letThemPast'
+  | 'speedUp'
   /** Over a railway: stop at the line, hurry over, or go while the barriers rise. */
   | 'stopAtLine'
   | 'hurryOver'
@@ -90,6 +97,7 @@ const brakeHard: RoadChoosable = { choice: 'brakeHard', manner: { brakesHard: tr
 const passWhenFree: RoadChoosable = { choice: 'passWhenFree', manner: right };
 const passNow: RoadChoosable = { choice: 'passNow', manner: { blind: true } };
 const closeUpFirst: RoadChoosable = { choice: 'closeUpFirst', manner: { closeFirst: true } };
+const passAndStay: RoadChoosable = { choice: 'passAndStay', manner: { staysLeft: true } };
 
 const choices: Readonly<Record<RoadEvent, readonly RoadChoosable[]>> = {
   on: [slowly, withSpeed, toTheEnd],
@@ -113,13 +121,13 @@ const choices: Readonly<Record<RoadEvent, readonly RoadChoosable[]>> = {
   ],
   pass: [
     { choice: 'closeFirst', manner: { closeFirst: true } },
-    { choice: 'passAndStay', manner: { staysLeft: true } },
+    passAndStay,
     { choice: 'passAndBack', manner: right },
   ],
   passTwo: [
     { choice: 'passAndBack', manner: right },
     { choice: 'passSlowly', manner: { most: 86 } },
-    { choice: 'passAndStay', manner: { staysLeft: true } },
+    passAndStay,
   ],
   fastBehind: [
     atOnce,
@@ -171,6 +179,16 @@ const choices: Readonly<Record<RoadEvent, readonly RoadChoosable[]>> = {
     holdSpeed,
     { choice: 'brakeAndWait', manner: right },
   ],
+  slowCar: [closeUpFirst, passAndStay, { choice: 'passAndBack', manner: right }],
+  shortGap: [passWhenFree, passNow, closeUpFirst],
+  wholeLine: [passNow, { choice: 'passAfterBend', manner: right }, closeUpFirst],
+  overtaken: [
+    { choice: 'speedUp', manner: { goesEarly: true } },
+    { choice: 'letThemPast', manner: right },
+    brakeHard,
+  ],
+  passedFirst: [closeUpFirst, passNow, { choice: 'letThemFirst', manner: right }],
+  turnsLeft: [{ choice: 'stayBehind', manner: right }, passNow, holdSpeed],
 };
 
 /** Three things that a driver could do where the drive stops. The one without a mistake is not always in the same place. */

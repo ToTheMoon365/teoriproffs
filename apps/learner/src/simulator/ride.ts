@@ -29,6 +29,8 @@ import {
 
 import type { FilmOrders, FilmState } from './world/film';
 
+type Side = Exclude<Turn, 'straight'>;
+
 /** A drive through a roundabout: the road that the teacher asks for, who comes, and where somebody walks over the road. */
 export interface RingTask {
   readonly place: RoundaboutPlace;
@@ -82,7 +84,7 @@ export interface RideOrders extends Orders {
   /** Whether the learner holds the brake, which only a car on a road has (SWR-APP-441). */
   readonly brakes: boolean;
   /** Every tap on an arrow in this drive, from the first. */
-  readonly taps: readonly Exclude<Turn, 'straight'>[];
+  readonly taps: readonly Side[];
   readonly chosen?: ListChoice | undefined;
   readonly again?: Again | undefined;
 }
@@ -130,8 +132,8 @@ export interface Goes {
   readonly at: number | undefined;
   /** The ID of the road user with a mark over it. */
   readonly marked: string | undefined;
-  /** Takes in what the app says now. */
-  follow: (orders: RideOrders | FilmRun) => void;
+  /** Takes in what the app says now, and whether the learner sees the car from outside. */
+  follow: (orders: RideOrders | FilmRun, outside?: boolean) => void;
   /** Lets time pass, in seconds. */
   advance: (seconds: number) => void;
 }
@@ -157,6 +159,7 @@ abstract class Driving<Engine extends Drive | RoadDrive> {
   }
   /** Whether it has come to where a driver has to decide something. */
   abstract get decides(): Decided | undefined;
+  abstract tap(side: Side, outside: boolean): void;
   abstract brake(down: boolean): void;
   /** Lets somebody drive by the rules, or as the learner chose from the list. */
   abstract letDrive(choice?: ListChoice): void;
@@ -171,6 +174,9 @@ class InRing extends Driving<Drive> {
   }
   get decides(): Decision | undefined {
     return this.drive.decision;
+  }
+  tap(side: Side): void {
+    this.drive.tap(side);
   }
   /** In a roundabout the car brakes when the learner lets go of its pedal. */
   brake(): void {
@@ -190,7 +196,7 @@ class InRing extends Driving<Drive> {
   }
 }
 
-/** For how long the learner looks round between their tap and the arrow, in seconds (D-225). Nobody waits for that in the list. */
+/** For how long the learner looks round between their tap and the arrow, in seconds (D-225). Nobody waits for that in the list, or from outside the car, where one sees all that is round it (D-232). */
 const looksRound = 2.6;
 
 class OnRoad extends Driving<RoadDrive> {
@@ -200,6 +206,9 @@ class OnRoad extends Driving<RoadDrive> {
   get decides(): Decided | undefined {
     const { decides, event } = this.drive;
     return decides ? { decides: event } : undefined;
+  }
+  tap(side: Side, outside: boolean): void {
+    this.drive.tap(side, outside);
   }
   brake(down: boolean): void {
     this.drive.brake(down);
@@ -247,11 +256,11 @@ export class Ride implements Goes {
     return this.drive.ended !== undefined;
   }
 
-  follow(orders: RideOrders | FilmRun): void {
+  follow(orders: RideOrders | FilmRun, outside = false): void {
     if (orders.film !== undefined) return;
     this.orders = orders;
     const { drive, on } = this;
-    for (const turn of orders.taps.slice(this.tapped)) drive.tap(turn);
+    for (const side of orders.taps.slice(this.tapped)) on.tap(side, outside);
     this.tapped = orders.taps.length;
     drive.press(orders.pressed);
     on.brake(orders.brakes);

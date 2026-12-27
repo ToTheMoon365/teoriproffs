@@ -42,7 +42,13 @@ export type MotorwayEvent = (typeof motorwayEvents)[number];
  * - `barriers`, `queueAtRails` and `openRails`: over a railway, where the
  *   lights turn red, where a queue stands just behind the rails, and where
  *   there are no lights and no barriers;
- * - `deer`: a deer runs over the road, and there may be more of them.
+ * - `deer`: a deer runs over the road, and there may be more of them;
+ * - `slowCar`, `wholeLine`, `shortGap` and `passedFirst`: a slow car ahead, on a
+ *   long straight where nobody comes, before a bend with a whole line, where
+ *   others come with a gap between them that is too short, and where somebody
+ *   behind has begun to drive past already;
+ * - `overtaken`: somebody behind drives past the learner;
+ * - `turnsLeft`: a slow car ahead that turns left.
  */
 export const countryEvents = [
   'ahead',
@@ -55,6 +61,12 @@ export const countryEvents = [
   'queueAtRails',
   'openRails',
   'deer',
+  'slowCar',
+  'wholeLine',
+  'overtaken',
+  'shortGap',
+  'passedFirst',
+  'turnsLeft',
 ] as const;
 export type CountryEvent = (typeof countryEvents)[number];
 
@@ -88,8 +100,14 @@ const asked: Readonly<Record<RoadEvent, Asks>> = {
   closeBehind: 'follow',
   bend: 'follow',
   deer: 'follow',
+  overtaken: 'follow',
+  turnsLeft: 'follow',
   tractor: 'overtake',
   cyclist: 'overtake',
+  slowCar: 'overtake',
+  shortGap: 'overtake',
+  wholeLine: 'overtake',
+  passedFirst: 'overtake',
   village: 'village',
   barriers: 'rails',
   queueAtRails: 'rails',
@@ -138,5 +156,12 @@ const starts: Readonly<Record<RoadEvent, Start>> = {
   deer: at(1975),
   openRails: at(2300),
   village: at(2650),
+  slowCar: at(915),
+  shortGap: at(915),
+  passedFirst: at(915),
+  wholeLine: at(610, 60),
+  // Out of the bend, where the learner wants to speed up too.
+  overtaken: at(912, 50),
+  turnsLeft: at(215),
 };
 export const startIn = (event: RoadEvent): Start => starts[event];

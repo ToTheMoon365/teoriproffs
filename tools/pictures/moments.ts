@@ -18,12 +18,15 @@ import {
 import type { Situation } from '../world/world.ts';
 
 interface Happens {
-  /** Whether it is what the picture shows. `you` is the learner, and `who` are those whom it is about. */
+  /** Whether it is what the picture shows. `you` is the learner, `who` are those whom it is about, and `all` is everybody. */
   readonly now: (
     you: RoadDriver,
     who: readonly RoadDriver[],
     animals: readonly AnimalNow[],
+    all: readonly RoadDriver[],
   ) => boolean;
+  /** Whether it may show what comes before the learner has to decide anything. */
+  readonly early?: true;
   /** How far ahead of the learner the picture has its middle, in metres, or below zero when somebody behind belongs to it. */
   readonly ahead?: number;
   /** The lane that the learner goes over to there, or follows away from the motorway. */
@@ -33,7 +36,7 @@ interface Happens {
 }
 
 /** What a picture shows, and when in the drive it is. */
-interface Shows extends Omit<Happens, 'now' | 'nearer'> {
+interface Shows extends Omit<Happens, 'now' | 'early' | 'nearer'> {
   readonly at: number;
   readonly nearer?: { readonly metres: number; readonly who?: string | undefined };
   /** Where in a roundabout the picture has its middle, and how large its piece is, in metres. */
@@ -84,6 +87,20 @@ const happens: Readonly<Record<RoadEvent, Happens>> = {
   openRails: { now: ({ speed }) => speed < 4, ahead: 6 },
   // One of them is on the road, and another one still waits beside it.
   deer: { now: (_you, _who, animals) => animals.some(({ d }) => d < 0), ahead: 8, nearer: 14 },
+  slowCar: { now: (you, [slow]) => ahead(you, slow) < 4, ahead: 3 },
+  wholeLine: { now: ({ s }) => s > sharpBend.from + 14, ahead: 5, nearer: 14 },
+  overtaken: { now: (you, [who]) => ahead(you, who) > 1.5 },
+  // Somebody comes towards just then.
+  shortGap: {
+    early: true,
+    now: (you, _who, _animals, all) =>
+      all.some((one) => one.lane.towards === true && ahead(you, one) > 0 && ahead(you, one) < 10),
+    ahead: 6,
+    nearer: 14,
+  },
+  // Somebody comes past from behind.
+  passedFirst: { now: (you, [, who]) => ahead(you, who) > -5, ahead: 4, nearer: 14 },
+  turnsLeft: { now: (you, [turns]) => ahead(you, turns) < 14, ahead: 6 },
 };
 
 type InRing = ConstructorParameters<typeof Drive>[0];
@@ -116,12 +133,13 @@ export function pictured({ task, seed }: NonNullable<Situation['drive']>): Shows
     return { at: drive.seconds };
   }
   const drive = new RoadDrive(task.event, { seed, help: 2 });
-  const { now, nearer, ...shows } = happens[task.event];
+  const { now, early, nearer, ...shows } = happens[task.event];
   const { about } = drive;
   const [you] = drive.movers;
   if (you === undefined) throw new Error('Nobody drives here.');
   drive.letDrive({});
-  const comes = (): boolean => drive.decides && now(you, about, drive.now().animals ?? []);
+  const comes = (): boolean =>
+    (early === true || drive.decides) && now(you, about, drive.now().animals ?? [], drive.movers);
   while (drive.ended === undefined && !comes()) drive.step(1 / 60);
   if (drive.ended !== undefined) throw new Error(`The picture of ${task.event} never comes.`);
   return {

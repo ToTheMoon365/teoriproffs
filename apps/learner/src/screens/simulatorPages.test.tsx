@@ -370,6 +370,54 @@ describe('the page of a place (S53)', () => {
     expect(screen.getByTestId('place-tally')).toHaveTextContent('1 klarad0 öva igen1 ny');
   });
 
+  it('TC-APP-420 says how many died at such places, in which accidents, and what one practises against them', async () => {
+    await open('/simulator/place?id=test-place-1');
+    const row = () => screen.getByRole('button', { name: /^I verkligheten/u });
+    expect(row()).toHaveTextContent('I verkligheten20 dog på testplats 1 2020');
+    expect(screen.queryByTestId('in-reality-kinds')).toBeNull();
+    await fireEvent.press(row());
+    await wait(600);
+    title('20 dog på testplats 1 2020');
+    expect(screen.getByText('Flest dog i en mötesolycka.')).toBeOnTheScreen();
+    for (const spoken of [
+      'Mötesolycka, 10 av 20. Öva testövning 1.1 och testövning 1.3',
+      'Singelolycka, 5 av 20. Öva testplats 2',
+      'Viltolycka, 1 av 20',
+    ]) {
+      expect(screen.getByLabelText(spoken)).toBeOnTheScreen();
+    }
+    expect(screen.getByTestId('in-reality-sources')).toHaveTextContent(
+      'Källa: Testmyndigheten, Testskador 2020, tabell 1.',
+    );
+    expectAccessible();
+    await tap('in-reality-close');
+    await wait(600);
+    expect(screen.queryByTestId('in-reality-kinds')).toBeNull();
+    expect(screen).toHavePathname('/simulator/place');
+
+    await fireEvent.press(row());
+    await wait(600);
+    await tap('in-reality-practise');
+    await wait(600);
+    expect(screen).toHavePathname('/simulator/practice');
+    expect(place()).toHaveTextContent('1 av 5');
+  });
+
+  it('TC-APP-420 names the source of what the numbers do not say, and says nothing where there are none', async () => {
+    await open('/simulator/place?id=test-place-2');
+    await tap('in-reality');
+    await wait(600);
+    title('1 dog på testplats 2 2020');
+    expect(screen.queryByTestId('in-reality-kinds')).toBeNull();
+    expect(screen.getByTestId('in-reality-sources')).toHaveTextContent(
+      'Källa: Testmyndigheten, Testskador 2020, tabell 1.Källa: Testverket, Säkra testplatser, sidan 7.',
+    );
+
+    await open('/simulator/place?id=test-place-3');
+    expect(screen.getByRole('header', { name: 'Testplats 3' })).toBeOnTheScreen();
+    expect(screen.queryByTestId('in-reality')).toBeNull();
+  });
+
   it('TC-APP-306 says so when the package has no such place', async () => {
     await open('/simulator/place?id=nowhere');
     expect(screen.getByText('Paketet har inga situationer ännu.')).toBeOnTheScreen();

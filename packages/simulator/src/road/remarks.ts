@@ -64,7 +64,25 @@ export type RoadRemark =
        * teacher had to take the car out of the way; and never drove past
        * although it was free for long.
        */
-      readonly why: 'free' | 'waited' | 'tight' | 'held' | 'saved' | 'stayed';
+      readonly why:
+        | 'free'
+        | 'waited'
+        | 'tight'
+        | 'held'
+        | 'saved'
+        | 'stayed'
+        /** Waited until the line was broken, or wanted out where it is whole or is so soon. */
+        | 'afterLine'
+        | 'line'
+        /** Let somebody behind drive past first, or wanted out when they had begun. */
+        | 'letFirst'
+        | 'behind'
+        /** Stayed behind somebody who turned left, or wanted past them. */
+        | 'stayedBehind'
+        | 'turns'
+        /** Did not speed up while somebody drove past, or did. */
+        | 'letPast'
+        | 'spedUp';
     }
   | {
       readonly subject: 'rails';
@@ -107,6 +125,7 @@ const onMotorway: readonly CitedProvision[] = [
 /** What every drive on a country road can be about, whatever happens there. */
 const onCountryRoad = [
   '3 kap. 2 §',
+  '3 kap. 11 §',
   '3 kap. 16 §',
   '3 kap. 36 §',
   '3 kap. 37 §',
@@ -114,6 +133,8 @@ const onCountryRoad = [
   '3 kap. 65 §',
 ].map(trafikforordningen);
 const overRails = trafikforordningen('2 kap. 7 §');
+/** Nobody drives past when somebody behind has begun to, or to the left of somebody who goes there. */
+const notNow = trafikforordningen('3 kap. 32 §');
 /** What it is about besides, by what happens there. */
 const own: Readonly<Partial<Record<CountryEvent, CitedProvision>>> = {
   bend: trafikforordningen('3 kap. 15 §'),
@@ -122,13 +143,18 @@ const own: Readonly<Partial<Record<CountryEvent, CitedProvision>>> = {
   queueAtRails: overRails,
   openRails: overRails,
   deer: trafikforordningen('3 kap. 14 §'),
+  passedFirst: notNow,
+  turnsLeft: notNow,
+  overtaken: trafikforordningen('3 kap. 38 §'),
 };
 
 /** Every provision that the teacher can name in a drive on a road. */
 export function provisionsOnRoad(event: RoadEvent): readonly CitedProvision[] {
   if (!isOnCountryRoad(event)) return onMotorway;
   const { [event]: one } = own;
-  return one === undefined ? onCountryRoad : [...onCountryRoad, one];
+  // Whoever is driven past can want out themselves then.
+  const more = one === undefined ? [] : event === 'overtaken' ? [notNow, one] : [one];
+  return [...onCountryRoad, ...more];
 }
 
 /**
@@ -160,11 +186,37 @@ export function provisionOfRoadRemark(remark: RoadRemark): CitedProvision | unde
         ? trafikforordningen('3 kap. 23 §')
         : undefined;
     case 'passing':
-      return remark.why === 'stayed' ? undefined : trafikforordningen('3 kap. 36 §');
+      return ofPassing(remark.why);
     case 'rails':
       return trafikforordningen('2 kap. 7 §');
     case 'animal':
       return trafikforordningen('3 kap. 14 §');
+  }
+}
+
+function ofPassing(
+  why: (RoadRemark & { readonly subject: 'passing' })['why'],
+): CitedProvision | undefined {
+  switch (why) {
+    case 'stayed':
+      return undefined;
+    case 'afterLine':
+    case 'line':
+      return trafikforordningen('3 kap. 11 §');
+    case 'letFirst':
+    case 'behind':
+    case 'stayedBehind':
+    case 'turns':
+      return notNow;
+    case 'letPast':
+    case 'spedUp':
+      return trafikforordningen('3 kap. 38 §');
+    case 'free':
+    case 'waited':
+    case 'tight':
+    case 'held':
+    case 'saved':
+      return trafikforordningen('3 kap. 36 §');
   }
 }
 

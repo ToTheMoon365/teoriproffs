@@ -75,8 +75,9 @@ export interface Begins {
   readonly speed: number;
   /** The speed that it wants, when it has another one from the start. */
   readonly wants?: number | undefined;
-  /** How far behind others it stays, in seconds, when that is not what most do. */
+  /** How far behind others it stays, in seconds, and how fast it gets away, in m/s², when that is not what most do. */
   readonly keeps?: number | undefined;
+  readonly pulls?: number | undefined;
   readonly form?: Form | undefined;
   readonly turnsOff?: TurnsOff | undefined;
 }
@@ -89,17 +90,17 @@ export const sizeOf = (kind: RoadUserKind, form?: Form): Size =>
 export function driverIn(
   { line, back }: { line: Line; back: Track },
   lane: Lane,
-  { id, kind, colour, s, speed, wants = speed, keeps, form, turnsOff }: Begins,
+  { id, kind, colour, s, speed, wants = speed, keeps, pulls, form, turnsOff }: Begins,
 ): RoadDriver {
   const towards = lane.towards === true;
-  const habit = habits[kind];
+  const { behind: seconds, pull, brake } = habits[kind];
   return {
     id,
     kind,
     colour,
     form,
     size: sizeOf(kind, form),
-    habit: keeps === undefined ? habit : { ...habit, behind: keeps },
+    habit: { pull: pulls ?? pull, brake, behind: keeps ?? seconds },
     turnsOff,
     way: turnsOff?.way ?? (towards ? back : line),
     lane,

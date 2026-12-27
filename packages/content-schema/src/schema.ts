@@ -489,6 +489,69 @@ const freeTierSchema = z.strictObject({
   examFormat: examFormatSchema,
 });
 
+/**
+ * The kinds of accidents in which somebody dies on a road, as Trafikanalys
+ * counts them: by the crash that hit hardest, between those who were in it.
+ */
+export const accidentKinds = [
+  'single',
+  'overtaking',
+  'rear-end',
+  'head-on',
+  'turning',
+  'crossing',
+  'moped',
+  'cyclist',
+  'walker',
+  'wildlife',
+] as const;
+
+/** Something that an authority has published and that the app names as a source. */
+const publicationSchema = z.strictObject({
+  /** Who published it, what it is called, and where in it one finds what the app says. */
+  name: text,
+  work: text,
+  part: text,
+  address: z.url({ protocol: /^https$/, error: 'must be the https address of the source' }),
+  /** The day it was compared with what the app says, for example 2026-12-27. */
+  checkedOn: z.iso.date({ error: 'must be a date such as 2026-12-27' }),
+});
+
+/**
+ * How many died on the roads in one year, for the places of the simulator
+ * (SWR-CMS-089). Every number stands in one table of the official statistics,
+ * because whoever works them up may not name Trafikanalys as the source.
+ */
+const accidentsSchema = z.strictObject({
+  /** The year in which they died. */
+  year: z.int().min(2000, { error: 'must be a year such as 2025' }),
+  source: publicationSchema,
+  places: z
+    .array(
+      z.strictObject({
+        /** The ID of a place of the simulator. */
+        place: slug,
+        /** Where they died, as it stands after "44 dog", such as "på 80-vägar". */
+        where: localizedTextSchema,
+        /** What a teacher says about it, in one short sentence, and where that stands when the numbers do not say it. */
+        says: localizedTextSchema,
+        source: publicationSchema.optional(),
+        killed: count.min(1),
+        /** The most common kinds of accidents there, the most common first, each with the IDs of the exercises or places where one practises against it. */
+        kinds: z
+          .array(
+            z.strictObject({
+              kind: z.enum(accidentKinds),
+              killed: count.min(1),
+              practise: z.array(slug).default([]),
+            }),
+          )
+          .default([]),
+      }),
+    )
+    .min(1, { error: 'needs at least one place' }),
+});
+
 /** A package as SWR-CMS-036 defines it. */
 export const packageSchema = z.strictObject({
   kind: z.literal('package'),
@@ -543,6 +606,7 @@ export const packageSchema = z.strictObject({
       }),
     )
     .default([]),
+  accidents: accidentsSchema.optional(),
   examFormat: examFormatSchema,
   examFormatCheck: examFormatCheckSchema.optional(),
   /**
@@ -597,6 +661,8 @@ export type RoadSituation = Extract<Situation, { task: 'road' }>;
 export type CoursePlan = z.output<typeof coursePlanSchema>;
 export type CoursePlanGoal = z.output<typeof coursePlanGoalSchema>;
 export type ExamFormat = z.output<typeof examFormatSchema>;
+export type Accidents = z.output<typeof accidentsSchema>;
+export type AccidentKind = (typeof accidentKinds)[number];
 export type FreeTier = z.output<typeof freeTierSchema>;
 export type ContentPackage = z.output<typeof packageSchema>;
 export type Provision = z.output<typeof provisionSchema>;

@@ -58,6 +58,12 @@ import seBSituationOneLane6 from '../../assets/situations/se-b-situation-one-lan
 import seBSituationOneLane7 from '../../assets/situations/se-b-situation-one-lane-7.webp';
 import seBSituationOneLane8 from '../../assets/situations/se-b-situation-one-lane-8.webp';
 import seBSituationOneLane9 from '../../assets/situations/se-b-situation-one-lane-9.webp';
+import seBSituationOvertaking1 from '../../assets/situations/se-b-situation-overtaking-1.webp';
+import seBSituationOvertaking2 from '../../assets/situations/se-b-situation-overtaking-2.webp';
+import seBSituationOvertaking3 from '../../assets/situations/se-b-situation-overtaking-3.webp';
+import seBSituationOvertaking4 from '../../assets/situations/se-b-situation-overtaking-4.webp';
+import seBSituationOvertaking5 from '../../assets/situations/se-b-situation-overtaking-5.webp';
+import seBSituationOvertaking6 from '../../assets/situations/se-b-situation-overtaking-6.webp';
 import seBSituationRailway1 from '../../assets/situations/se-b-situation-railway-1.webp';
 import seBSituationRailway2 from '../../assets/situations/se-b-situation-railway-2.webp';
 import seBSituationRailway3 from '../../assets/situations/se-b-situation-railway-3.webp';
@@ -148,6 +154,12 @@ export const situationPictures: Readonly<Partial<Record<string, number>>> = {
   'se-b-situation-one-lane-7': seBSituationOneLane7,
   'se-b-situation-one-lane-8': seBSituationOneLane8,
   'se-b-situation-one-lane-9': seBSituationOneLane9,
+  'se-b-situation-overtaking-1': seBSituationOvertaking1,
+  'se-b-situation-overtaking-2': seBSituationOvertaking2,
+  'se-b-situation-overtaking-3': seBSituationOvertaking3,
+  'se-b-situation-overtaking-4': seBSituationOvertaking4,
+  'se-b-situation-overtaking-5': seBSituationOvertaking5,
+  'se-b-situation-overtaking-6': seBSituationOvertaking6,
   'se-b-situation-railway-1': seBSituationRailway1,
   'se-b-situation-railway-2': seBSituationRailway2,
   'se-b-situation-railway-3': seBSituationRailway3,

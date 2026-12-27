@@ -5,7 +5,7 @@
 // motorway and on a country road is in files of their own.
 import type { Help } from '../teacher.ts';
 
-import type { Outcome, RoadCar } from './car.ts';
+import type { Held, Outcome, RoadCar } from './car.ts';
 import type { Deer } from './deer.ts';
 import {
   gapTo,
@@ -40,6 +40,8 @@ const slows = 1.5;
 const brakes = 2.7;
 /** How hard the car would have to brake before the teacher does it, when the learner does not brake and when it does, in m/s². */
 const teacherBrakes = { rolling: 4.8, braking: 6.4 };
+/** Whoever is so much faster ahead, in m/s, drives away from the learner. */
+const drivesAway = 2.5;
 /** Less than so many seconds to somebody in the lane that one comes into is a fault. */
 const muchTooClose = 0.25;
 /** The words that ask the learner to show an arrow. */
@@ -135,7 +137,7 @@ export abstract class RoadTeacher {
   watch(seconds: number, outcome: Outcome | undefined): void {
     this.time += seconds;
     if (outcome?.kind === 'over') this.comesOver(outcome.change);
-    else if (outcome?.kind === 'held') this.holds(outcome.who);
+    else if (outcome?.kind === 'held') this.holds(outcome);
     const { came } = this;
     if (came !== undefined && came.done === undefined && !this.changes) {
       came.done = this.time;
@@ -251,9 +253,10 @@ export abstract class RoadTeacher {
     this.horns.push(who.id);
   }
 
-  /** What was seen of a subject, or else that it went well. */
-  protected good(remark: RoadRemark): RoadJudged {
-    return this.seen.get(remark.subject) ?? { ...remark, grade: 'good' };
+  /** What was seen of a subject, or else that it went well, and with whom when it is about somebody. */
+  protected good(remark: RoadRemark, who?: RoadDriver): RoadJudged {
+    const went = { ...remark, grade: 'good', ...(who !== undefined && { who: who.id }) } as const;
+    return this.seen.get(remark.subject) ?? went;
   }
 
   /** What was seen of a subject that is only worth a word when it did not go well. */
@@ -291,7 +294,8 @@ export abstract class RoadTeacher {
   }
 
   /** The teacher held the car in its lane, because somebody could not have braked in time. */
-  protected holds(who: RoadDriver): void {
+  protected holds({ who }: Held): void {
+    if (who === undefined) return;
     this.note({ subject: 'lane', why: 'held' }, 'miss', who);
     this.says({ says: 'heldBack', tone: 'stop', about: 'signal' }, who);
   }
@@ -340,7 +344,8 @@ export abstract class RoadTeacher {
     const time = ahead === undefined ? Infinity : gapTo(driver, ahead) / driver.speed;
     // Whoever has just come over, or has let somebody in, does what one should when the distance grows.
     const opens = ahead !== undefined && driver.speed < ahead.speed + 0.3;
-    const grows = !car.gas && (opens || this.since(came?.at) < 6);
+    const leaves = ahead !== undefined && driver.speed < ahead.speed - drivesAway;
+    const grows = leaves || (!car.gas && (opens || this.since(came?.at) < 6));
     const counts = driver.speed > near.from && !grows;
     lasts.near = counts && time < near.much ? lasts.near + seconds : 0;
     lasts.very = counts && time < near.very ? lasts.very + seconds : 0;
