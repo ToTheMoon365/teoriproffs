@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.113
+version: 1.114
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 387 test cases: 93 unit, 172 component, 10 integration, 99 system, 6 review, 7 analysis.
+This file has 393 test cases: 96 unit, 175 component, 10 integration, 99 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -4442,7 +4442,7 @@ status: passed
 
 ### TC-APP-366 Even picture with uneven time
 
-Let a drive go while the pictures come at uneven times, as on a phone, from the seat and from behind. Expected: the picture turns as softly as when they come evenly.
+Let a drive go while the pictures come at uneven times, as on a phone, from the seat and from behind. Take one drive in which the eyes follow somebody who walks over the road. Expected: the picture turns as softly as when they come evenly.
 
 ```test
 id: TC-APP-366
@@ -4718,6 +4718,78 @@ level: unit
 status: passed
 ```
 
+### TC-APP-389 Those who walk in a drive
+
+Let somebody drive by the rules through the roundabout to every road out, while people walk over the road on the way in, on the way out, or both, with much traffic and with none. Then take a learner who lets go of the pedal 1.1 seconds after they come. Expected: the drive ends without a remark, the teacher says that it was right, and nobody comes nearer to those who walk than 0.8 metres. The learner who needs a second stops in time too.
+
+```test
+id: TC-APP-389
+title: Those who walk in a drive
+verifies: SWR-APP-487, SWR-APP-488, SYS-286
+level: unit
+status: passed
+```
+
+### TC-APP-390 Word about those who walk
+
+Take a learner who sees nobody by themselves, and lets go of the pedal 0.4 seconds after the word of the teacher. Then take the same drive with each amount of help. Expected: the learner stops in time, and the result says that the teacher reminded them, as a help and no fault. The word comes sooner with more help. Whoever has let go of the pedal by themselves does not hear it. In the app it says "Släpp fram gående" with a ring round the pedal, and then "Bra, du släppte fram gående".
+
+```test
+id: TC-APP-390
+title: Word about those who walk
+verifies: SWR-APP-488, SWR-APP-420, SYS-268
+level: component
+status: passed
+```
+
+### TC-APP-391 Remark on those who walk
+
+Let somebody drive on before those who walk over the road. Expected: the teacher brakes before the two touch, or remarks afterwards that one has to let them pass. The remark is a fault, it names trafikförordningen 3 kap. 61 §, it is about somebody who walks over the road, and it is the only one.
+
+```test
+id: TC-APP-391
+title: Remark on those who walk
+verifies: SWR-APP-489, SWR-APP-425, SWR-APP-428, SYS-186
+level: component
+status: passed
+```
+
+### TC-APP-392 People on the pavements
+
+Take drives of each kind of traffic in which nobody walks over the road. Expected: two people walk along the pavements all the time, never nearer to a car than 1.5 metres, and the teacher says nothing about them. They are the same in the same drive, and others in the next.
+
+```test
+id: TC-APP-392
+title: People on the pavements
+verifies: SWR-APP-507
+level: unit
+status: passed
+```
+
+### TC-APP-393 List about those who walk
+
+Open a drive in which somebody walks over the road with reduced motion, and choose each row. Do the same without a picture in drives to every road out. Expected: the drive stops before the crossing, one sentence says that somebody is about to walk over the road, and three rows say what a driver could do: let them pass, drive on before them, or use the horn. The first leads to no remark, and the two others to the one about those who walk.
+
+```test
+id: TC-APP-393
+title: List about those who walk
+verifies: SWR-APP-435, SYS-182
+level: component
+status: passed
+```
+
+### TC-APP-394 Eyes on those who walk
+
+Take drives from the driver's seat in which somebody walks over the road, and one that the teacher ends with its brake. Expected: the head follows them from one side to the other while the car stands, and turns back to the road when they have gone past the car. The mark of the teacher stands over the one that it braked for.
+
+```test
+id: TC-APP-394
+title: Eyes on those who walk
+verifies: SWR-APP-508, SWR-APP-425
+level: unit
+status: passed
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -4836,3 +4908,4 @@ status: passed
 | 1.111 | 2026-12-27 | WP-192, D-225: TC-APP-362 to TC-APP-368 are new and pass, for the introductions to the crossings, the look before every turn signal and the even picture of a drive (SWR-APP-477 to SWR-APP-481). TC-APP-342, TC-APP-353, TC-APP-354 and TC-APP-358 change with their requirements. WP-185, D-227: TC-APP-383 to TC-APP-388 are new and pass, for the pedestrian crossings and those who walk and cycle (SWR-APP-483 to SWR-APP-486). |
 | 1.112 | 2026-12-27 | WP-190: TC-APP-370 and TC-APP-377 also take the look round before each arrow, and TC-APP-377 has learners who do only what the teacher says (SWR-APP-505, SWR-APP-506). |
 | 1.113 | 2026-12-27 | WP-190: TC-APP-305 also sees that every picture is a round world (D-224), because a merge had brought back the older ones that fill their frame. |
+| 1.114 | 2026-12-27 | WP-185, D-227: TC-APP-389 to TC-APP-394 are new and pass, for the people whom the learner lets pass in the drives through a roundabout (SWR-APP-487 to SWR-APP-489, SWR-APP-507, SWR-APP-508). TC-APP-366 has a drive with them. |
