@@ -8,6 +8,7 @@ Claude's local memory may be missing or out of date, for example on a new machin
 
 - The Product Owner (PO) sets the goals, decides what ships and approves every pull request by merging it (D-101).
 - Claude is the senior systems engineer, developer and tester. Claude makes the technical decisions and records them as ADRs or decisions with a short reason. Ask the PO only about product scope, priorities, money, the legal entity and the go or no-go of a release.
+- Claude is also the senior traffic teacher of the app, because traffic is about people's lives (D-230). A learner takes the basics first, then the advanced, and the dangerous situations last. The order holds for the exercises of a place and inside each exercise.
 - Claude never merges a pull request and never pushes to `main` or `release/*`.
 
 ## Language
@@ -17,6 +18,7 @@ Claude's local memory may be missing or out of date, for example on a new machin
 
 ## Hard rules
 
+- Teach nothing about traffic without its law or rule. Read the wording of the provision at its source before you write a situation, a lesson, a question, a film or a word of the teacher. What has no provision is advice, and the app says so (D-230).
 - Never copy or paraphrase questions or texts from competitors. Raw competitor material goes only in `.research/`, which git ignores. Laws, regulations and official syllabi may be used.
 - When you look at a competitor's product, only look. Never send messages, change settings, save forms, challenge other users or buy anything, and start a test only when the PO allows it.
 - Never commit secrets, `.env` files or personal data.
