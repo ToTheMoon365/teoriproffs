@@ -1759,8 +1759,13 @@
       "play": "Fortsätt",
       "yourTurn": "Nu är det din tur",
       "tryIt": "Prova själv",
-      "joinMotorway": {
+      "marks": {
         "gap": "Luckan",
+        "mirror": "Backspegeln",
+        "side": "Sidospegeln",
+        "blind": "Döda vinkeln"
+      },
+      "joinMotorway": {
         "yourTurn": "Håll in Gas och blinka när du vill ut.",
         "steps": {
           "look": {

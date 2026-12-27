@@ -3,7 +3,7 @@ id: UXS-001
 title: UX Specification
 type: specification
 status: draft
-version: 0.79
+version: 0.80
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -870,7 +870,8 @@ Each screen lists what it is for, what it shows, what the learner can do, its st
   - The lines of the road are drawn, and then the car drives by itself, by the rules. At the top, beside the close button, a line with one part for each step fills as the steps go on (C80).
   - The sheet has the title of the step, such as "Titta tidigt", one short sentence, such as "Leta efter en lucka redan på påfarten.", and its provision (C81). "Hoppa över" stands beside the title in every step, and two round arrows go to the step before and after. The words turn as the signs of a group do (S47), also with a finger, and what stands beside them keeps its place.
   - Each step comes in the view that shows it best, until the learner chooses a view. The gap that the car comes into has a green ground, in the mirrors too, and in the first step the name "Luckan".
-  - Before the car comes over, the eyes go to three places, as the PO said: first the mirror, then the side mirror, and last over the shoulder to the blind spot.
+  - The film is one soft take (D-223). The camera sinks slowly from above, comes down behind the car, goes round it to the side of the gap, melts in beside the driver's window and out again, and rises over the road. It never stands still, and never turns fast or with a jerk (SWR-APP-471).
+  - Before the car comes over, the eyes go to three places, as the PO said: first the mirror, then the side mirror, and last over the shoulder to the blind spot. They rest at each one, and its name fades in beside it: "Backspegeln", "Sidospegeln" and "Döda vinkeln".
   - A tap on the scene stops the time, with a white play mark in its middle, and another tap lets it go on. The voice says each step while the sound is on. A step lasts as long as it takes to hear.
   - After the last step the sheet, in the same height, says "Nu är det din tur" and how one does it, "Håll in Gas och blinka när du vill ut.", with "Se igen" and "Prova själv". Then the lines are drawn once more, and the learner drives.
   - The last button over the scene, "Visa hur man gör", opens it again, before the drive and after it. By itself it comes only until the learner has gone past it or tried.
@@ -879,7 +880,7 @@ Each screen lists what it is for, what it shows, what the learner can do, its st
 - **Actions:** the close button and the phone's Back lead to the end of the round when something is answered, and otherwise back to where the situation opened.
 - **States:** each kind before and after the answer, right and wrong; an introduction in each step, stopped and at its end; each view; the light and the weather; the lines of a place that is not built yet; the list. With a screen reader or less motion, the phone gives the list by itself: the same sheet with a row for each road user or action, and the scene as a still picture (SYS-193, SYS-194). A phone that cannot draw the scene gets the list too, over the lines of the roads, and the speaker stands alone at the top, because no other button would change anything (D-215). "Se igen" is there only when something moves. A scene that the phone takes back, as it may while the learner is in another app, is built again over the same lines, with the answer as it was.
 - **Design:** `s36-order.jpg`, `s36-drive.jpg`, `s36-stop.jpg`, `s36-round.jpg` and `s36-calm.jpg` in [mockups/13-simulator](mockups/13-simulator/README.md), which the PO approved on 2026-12-26 (D-213). `s36-motorway.jpg` shows the motorway in the app, which waits for the PO's test (D-220), and `s36-introduction.jpg` the introduction "Köra på", which the PO liked on the phone on 2026-12-27 (D-222).
-- **Requirements:** SYS-180 to SYS-188, SYS-193 to SYS-195, SYS-236 to SYS-244, SYS-254 to SYS-259, SYS-262 to SYS-273, SYS-275 and SYS-279 to SYS-284. SWR-APP-350 to SWR-APP-379, SWR-APP-381 to SWR-APP-384, SWR-APP-386, SWR-APP-387, SWR-APP-405, SWR-APP-406, SWR-APP-439, SWR-APP-455 and SWR-APP-456 for "Vem kör först?", SWR-APP-407 to SWR-APP-438 and SWR-APP-441 to SWR-APP-454 for "Vad gör du?", SWR-APP-457 to SWR-APP-470 for the introduction, and SWR-APP-394 to SWR-APP-398 and SWR-APP-400 for the rounds. Those of "Hinner du stanna?" come with its code (WP-170).
+- **Requirements:** SYS-180 to SYS-188, SYS-193 to SYS-195, SYS-236 to SYS-244, SYS-254 to SYS-259, SYS-262 to SYS-273, SYS-275 and SYS-279 to SYS-284. SWR-APP-350 to SWR-APP-379, SWR-APP-381 to SWR-APP-384, SWR-APP-386, SWR-APP-387, SWR-APP-405, SWR-APP-406, SWR-APP-439, SWR-APP-455 and SWR-APP-456 for "Vem kör först?", SWR-APP-407 to SWR-APP-438 and SWR-APP-441 to SWR-APP-454 for "Vad gör du?", SWR-APP-457 to SWR-APP-471 for the introduction, and SWR-APP-394 to SWR-APP-398 and SWR-APP-400 for the rounds. Those of "Hinner du stanna?" come with its code (WP-170).
 
 ### S39 Teorikunskap
 
@@ -1269,3 +1270,4 @@ Practical notes:
 | 0.77 | 2026-12-27 | WP-189 (#377), D-220: "Vad gör du?" of S36 also goes along a motorway, in 13 situations of five exercises. Section 7 says what is different there: two pedals, one tap for a change of lanes, the speed beside its limit, who comes from behind, the mirror and the view that turns with the road. Section 10 has the components C78 and C79, and C75 to C77 name the road. |
 | 0.78 | 2026-12-27 | D-221, after the PO's test on a phone: section 7 says at which pace an order plays in S36 and when its reasons come, and section 10 that the lines of a place (C72) go out to the edges of the screen. |
 | 0.79 | 2026-12-27 | WP-191 (#380), D-222: before the first try of an exercise S36 shows how one does it, first on the way on to a motorway. Section 7 describes the introduction in the place of the scene that explains, and section 10 has the components C80 and C81. C68 has the button that opens it, and the lines of a place (C72) also stand between two scenes in the same place. |
+| 0.80 | 2026-12-27 | D-223, after the PO saw the first introduction: section 7 says that the film of S36 is one soft take, and that the names of what the eyes go to come beside it. |

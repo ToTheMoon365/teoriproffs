@@ -1,11 +1,15 @@
 // The film of an introduction in the scene: its clock, which goes as slowly as
-// one reads and jumps to a step, and what the picture shows in each step
-// (SWR-APP-462, SWR-APP-465, SWR-APP-469).
+// one reads and jumps to a step, what the picture shows in each step, and the
+// camera, for which the whole film is one soft take (SWR-APP-462, SWR-APP-465,
+// SWR-APP-469, SWR-APP-471).
 import { describe, expect, it, jest } from '@jest/globals';
 import { motorway, stepsOf, type IntroductionStep } from '@teoriproffs/simulator';
+import { Quaternion } from 'three';
 
+import { shotsOf } from '../introduction';
 import type { RideOrders, RideState } from '../ride';
 
+import { Camera } from './camera';
 import type { DriveParts } from './drive';
 import { Film, type FilmOrders } from './film';
 import { RoadFilmAct } from './road-film';
@@ -14,7 +18,7 @@ import type { DriveOrders, StageProps } from './stage';
 const steps = stepsOf('joinMotorway');
 const place = { kind: 'motorway' } as const;
 /** For how long the app lets each step last, in seconds. */
-const lasts = [4, 5, 4, 7, 7];
+const lasts = [4, 6, 4, 10.2, 7];
 /** A picture on a phone, in seconds. */
 const picture = 1 / 60;
 
@@ -32,7 +36,7 @@ const shows: FilmOrders = {
   jumps: 0,
   step: 0,
   plays: true,
-  gap: 'Luckan',
+  marks: { gap: 'Luckan', mirror: 'Backspegeln', side: 'Sidospegeln', blind: 'Döda vinkeln' },
 };
 const orders = {
   run: -1,
@@ -240,5 +244,48 @@ describe('what the film shows', () => {
     const you = motorway().line.at(at, aside);
     const way = act.course.at(at);
     expect(Math.hypot(way.x - you.x, way.y - you.y)).toBeLessThan(0.1);
+  });
+});
+
+/** The most that the picture turns in a second in a whole film, in degrees, and the most that this changes in a second. */
+function turnsOfFilm(): { readonly speed: number; readonly change: number } {
+  const { act } = scene();
+  const camera = new Camera();
+  camera.calm = true;
+  const last = new Quaternion();
+  const most = { speed: 0, change: 0 };
+  let [before, step, known] = [0, -1, 0];
+  const goes = lasts.reduce((sum, one) => sum + one, 0);
+  for (let time = 0; time < goes; time += picture) {
+    act.play(picture);
+    const now = lasts.findIndex(
+      (_, index) => time < lasts.slice(0, index + 1).reduce((sum, one) => sum + one, 0) - picture,
+    );
+    const id = steps[now] ?? 'gap';
+    if (now !== step) camera.look(shotsOf.joinMotorway[id].view, step < 0);
+    step = now;
+    camera.shows = act.part;
+    camera.swing = act.swing;
+    const { at, aside = 0 } = act.now[0] ?? { at: 0 };
+    const melts = camera.crosses;
+    camera.step(picture, { ...motorway().line.at(at, aside), steer: 0 }, act.glance(), [393, 852]);
+    const speed = (last.angleTo(camera.lens.quaternion) * 180) / Math.PI / picture;
+    last.copy(camera.lens.quaternion);
+    // A speed needs two pictures of the same side of the body of the car, and how it changes needs three.
+    known = time === 0 || melts ? 0 : known + 1;
+    if (known > 0) most.speed = Math.max(most.speed, speed);
+    if (known > 1) most.change = Math.max(most.change, Math.abs(speed - before) / picture);
+    before = speed;
+  }
+  return most;
+}
+
+describe('the camera of a film', () => {
+  it('TC-APP-357 turns the picture softly from the first step to the last', () => {
+    const { speed, change } = turnsOfFilm();
+    // It does turn, and nobody gets dizzy.
+    expect(speed).toBeGreaterThan(20);
+    expect(speed).toBeLessThan(60);
+    expect(change).toBeLessThan(120);
   });
 });

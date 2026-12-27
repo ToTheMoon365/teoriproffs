@@ -11,7 +11,7 @@ import { stopSpeaking } from '../readAloud/speech';
 import { readSpeed } from '../readAloud/speed';
 
 import { FilmCover } from './FilmCover';
-import { lastsOf, viewsOf, wordsOf } from './introduction';
+import { lastsOf, shotsOf, wordsOf } from './introduction';
 import { IntroductionSheet } from './IntroductionSheet';
 import { answers, noOrder, type Play, type PlayPage } from './play';
 import type { RideOrders, RideState } from './ride';
@@ -99,7 +99,12 @@ export function useIntroductionPlay(
     jumps,
     step: over ? words.length : step,
     plays: page.open && !paused,
-    gap: t(`simulator.introduction.${introduction}.gap`),
+    marks: {
+      gap: t('simulator.introduction.marks.gap'),
+      mirror: t('simulator.introduction.marks.mirror'),
+      side: t('simulator.introduction.marks.side'),
+      blind: t('simulator.introduction.marks.blind'),
+    },
   };
   const orders: RideOrders = {
     run,
@@ -153,7 +158,7 @@ export function useIntroductionPlay(
     up: true,
     tone: 'plain',
     spoken: over ? [end.title, end.text] : [now.title, now.text],
-    view: viewsOf[introduction][now.id],
+    view: shotsOf[introduction][now.id].view,
     top: (
       <StepLine
         count={words.length}

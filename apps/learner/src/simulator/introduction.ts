@@ -17,14 +17,25 @@ import type { View } from './view';
 export const introductionOf = (situation: StoredSituation): Introduction | undefined =>
   situation.task === 'road' ? introductionTo(situation.event) : undefined;
 
-/** The view in which each step shows best, until the learner chooses one (SWR-APP-462). */
-export const viewsOf: Readonly<Record<Introduction, Readonly<Record<IntroductionStep, View>>>> = {
+/** How the scene shows a step (SWR-APP-462). The camera never stands still, so that the whole film is one soft take (SWR-APP-471). */
+export interface Shot {
+  /** Where one sees it best, until the learner chooses a view. */
+  readonly view: View;
+  /** From above: how much is left at its end of the wide picture with which the film begins, from 1 to 0. */
+  readonly wide?: number;
+  /** From behind: how far the camera has gone round the car by then, to its left side and in radians. */
+  readonly swing?: number;
+  /** From the seat: the side to which the eyes go, by way of the mirrors and as far as the blind spot. */
+  readonly over?: 'left' | 'right';
+}
+
+export const shotsOf: Readonly<Record<Introduction, Readonly<Record<IntroductionStep, Shot>>>> = {
   joinMotorway: {
-    look: 'above',
-    speed: 'behind',
-    signal: 'behind',
-    shoulder: 'seat',
-    gap: 'above',
+    look: { view: 'above', wide: 0.5 },
+    speed: { view: 'behind', wide: 0, swing: 0.1 },
+    signal: { view: 'behind', swing: 0.36 },
+    shoulder: { view: 'seat', over: 'left' },
+    gap: { view: 'above' },
   },
 };
 
@@ -46,9 +57,9 @@ export const wordsOf = (t: TFunction, introduction: Introduction): readonly Step
 const voice = { letters: 14.5, rest: 1 };
 /** Nobody has time to look at a shorter step than this, and the picture needs some time to come to another view, in seconds. */
 const shortest = 4;
-const comesThere = 1.2;
-/** Over the shoulder the eyes go to three places, which takes longer than the words do, in seconds. */
-const looksAround = 6.8;
+const comesThere = 2;
+/** Over the shoulder the eyes go to three places, and rest at each, which takes longer than the words do, in seconds. */
+const looksAround = 10.2;
 
 /** For how long each step has to last, in seconds, when the voice speaks so fast (SWR-APP-469). */
 export function lastsOf(
@@ -56,11 +67,12 @@ export function lastsOf(
   words: readonly StepWords[],
   speed: number,
 ): readonly number[] {
-  const views = viewsOf[introduction];
+  const shots = shotsOf[introduction];
   return words.map(({ id, title, text }, index) => {
     const before = words[index - 1];
-    const comes = before !== undefined && views[before.id] !== views[id] ? comesThere : 0;
+    const { view, over } = shots[id];
+    const comes = before !== undefined && shots[before.id].view !== view ? comesThere : 0;
     const said = (title.length + text.length) / (voice.letters * speed) + voice.rest;
-    return Math.max(Math.max(shortest, said) + comes, id === 'shoulder' ? looksAround : 0);
+    return Math.max(Math.max(shortest, said) + comes, over === undefined ? 0 : looksAround);
   });
 }

@@ -17,8 +17,8 @@ export interface FilmOrders {
   readonly step: number;
   /** Whether time goes on. */
   readonly plays: boolean;
-  /** What stands over the gap that the car comes into. */
-  readonly gap: string;
+  /** What stands over the gap that the car comes into, and beside what the eyes go to. */
+  readonly marks: Readonly<Record<'gap' | 'mirror' | 'side' | 'blind', string>>;
 }
 
 /** Where a film is. */
@@ -58,6 +58,7 @@ export class Film implements Goes {
   readonly works = false;
   readonly marked = undefined;
   readonly film: RoadFilm;
+  readonly shows: Introduction;
   /** For how long each step lasts, and when each one begins, in seconds of the film. */
   readonly lasts: readonly number[];
   readonly starts: readonly number[];
@@ -75,6 +76,7 @@ export class Film implements Goes {
   ) {
     const film = new RoadFilm(orders.film.shows);
     this.film = film;
+    this.shows = orders.film.shows;
     this.tell = tell;
     this.orders = orders;
     // No step goes faster than one drives.

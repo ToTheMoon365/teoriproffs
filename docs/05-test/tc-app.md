@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.105
+version: 1.106
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 344 test cases: 66 unit, 158 component, 10 integration, 97 system, 6 review, 7 analysis.
+This file has 345 test cases: 67 unit, 158 component, 10 integration, 97 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -4326,6 +4326,18 @@ level: system
 status: approved
 ```
 
+### TC-APP-357 One soft take
+
+Let the whole film of each introduction go in the views of its steps, with 60 pictures in a second, and follow how the camera turns from one picture to the next. Expected: it turns by at most 60 degrees a second, and changes that by at most 120 degrees a second in each second. The two pictures on each side of the body of the car do not count, because one melts into the other there.
+
+```test
+id: TC-APP-357
+title: One soft take
+verifies: SWR-APP-471
+level: unit
+status: passed
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -4436,3 +4448,4 @@ status: approved
 | 1.103 | 2026-12-27 | WP-189, D-220: TC-APP-331 to TC-APP-343 are new, for the drives on a motorway (SWR-APP-441 to SWR-APP-454). TC-APP-331 to TC-APP-342 pass, and TC-APP-343 is for a phone. TC-APP-305 and TC-APP-315 no longer say how many situations the test package has. The test of the signs of the simulator, TC-APP-299, also has the sign of a motorway, that of 60 km/h and the one that shows the exit. |
 | 1.104 | 2026-12-27 | D-221: TC-APP-344 and TC-APP-345 are new and pass, for the pace of an order (SWR-APP-455, SWR-APP-456) and for the lines before a scene (SWR-APP-375). TC-APP-316 no longer waits until the road is empty. The introduction counts the test cases again. |
 | 1.105 | 2026-12-27 | WP-191, D-222: TC-APP-346 to TC-APP-356 are new, for the introduction before the first try of an exercise (SWR-APP-457 to SWR-APP-470) and for the lines between two scenes in the same place (SWR-APP-375). TC-APP-346 to TC-APP-355 pass, and TC-APP-356 is for a phone. |
+| 1.106 | 2026-12-27 | D-223: TC-APP-357 is new and passes, for the camera in the films of the introductions (SWR-APP-471). |
