@@ -49,9 +49,9 @@ async function shapeOf(kind: TreeKind, seed: number): Promise<TreeShape> {
 }
 
 /** The leaves of a tree as one sees them from far away: some of its cards, and larger ones. */
-function simplified(
+export function simplified(
   shape: THREE.BufferGeometry,
-  { keeps, grows }: (typeof simple)[keyof typeof simple],
+  { keeps, grows }: { readonly keeps: number; readonly grows: number },
 ): THREE.BufferGeometry {
   const kept: number[] = [];
   for (let card = 0; card < shape.getAttribute('position').count / 4; card += 1) {
@@ -298,10 +298,10 @@ export async function forestAlong(
   }
   const material = horizon().material as THREE.Material;
   material.side = THREE.DoubleSide;
-  const deeper =
+  const [deeper, own] =
     woods === undefined
-      ? (['left', 'right'] as const).map((side) => walls(road, stretches, side, material))
-      : [ownWalls(road, woods.edges, material)];
+      ? [(['left', 'right'] as const).map((side) => walls(road, stretches, side, material)), []]
+      : [[], ownWalls(road, woods.edges, material)];
   const pieces: Omit<Piece, 'at'>[] = [];
   for (const [index, planted] of plantAlong(road, stretches, woods).entries()) {
     const of = (part: (shape: (typeof shapes)[number]) => THREE.Mesh | undefined): THREE.Mesh[] =>
@@ -313,6 +313,8 @@ export async function forestAlong(
       all: [...deeper.map((one) => one[index]!), ...of(({ wood }) => wood)],
       near: of(({ leaves }) => leaves),
       far: of(({ simple: leaves }) => leaves),
+      // From above one would see that a picture is flat, and such a road has trees behind it.
+      low: own.slice(index, index + 1),
     });
     await rest();
   }

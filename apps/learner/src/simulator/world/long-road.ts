@@ -15,7 +15,7 @@ import { limitPicture, longRoadPictures } from '../signPictures';
 import { forestAlong, type Woods } from './forest';
 import type { Lamp } from './lamps';
 import { makeNoise } from './noise';
-import { pieceLong, showFrom, type Piece } from './pieces';
+import { partsOf, pieceLong, showFrom, type Piece } from './pieces';
 import { rest } from './rest';
 import { layRoad, type OwnLand } from './road-ground';
 import { throwsShadow } from './shared';
@@ -89,8 +89,9 @@ export interface Surroundings {
   readonly pictures: Readonly<Record<string, string>>;
   /** The signs for others than the learner. */
   readonly posts: readonly Post<string>[];
-  /** What else stands there, by the number of its piece of the road. */
+  /** What else stands there, by the number of its piece of the road, and what of it one only sees from above. */
   readonly things: readonly (readonly THREE.Object3D[])[];
+  readonly above: readonly (readonly THREE.Object3D[])[];
   readonly lamps: readonly Lamp[];
   /** Shows what moves beside the road, at a time in seconds. Gives whether it threw another shadow before. */
   readonly show: (beside: Beside, clock: number) => boolean;
@@ -187,7 +188,7 @@ export class LongRoadPlace {
     this.picture = picture;
     this.lamps = lamps;
     this.show = show;
-    this.object.add(object, ...pieces.flatMap(({ all, near, far }) => [...all, ...near, ...far]));
+    this.object.add(object, ...pieces.flatMap(partsOf));
   }
 
   static async build(
@@ -202,11 +203,12 @@ export class LongRoadPlace {
       await furniture(road, round?.hasPost),
     ];
     const forest = await forestAlong(road, stretchesOf(road), round?.woods);
-    const pieces = forest.map(({ all, near, far }, index): Piece => {
+    const pieces = forest.map(({ all, ...trees }, index): Piece => {
       const { x, y } = road.line.at((index + 0.5) * pieceLong);
       const at = new THREE.Vector3(x, y, 0);
       const things = round?.things[index] ?? [];
-      return { at, all: [...ground[index]!, beside[index]!, ...things, ...all], near, far };
+      const high = round?.above[index] ?? [];
+      return { at, all: [...ground[index]!, beside[index]!, ...things, ...all], ...trees, high };
     });
     const signs = await signPosts(
       [...postsOf(road), ...(round?.posts ?? [])],
@@ -224,14 +226,12 @@ export class LongRoadPlace {
     for (let first = 0; first < this.pieces.length; first += atOnce) {
       const now = this.pieces.slice(first, first + atOnce);
       const show = (seen: boolean): void => {
-        for (const part of now.flatMap(({ all, near, far }) => [...all, ...near, ...far])) {
+        for (const part of now.flatMap(partsOf)) {
           part.frustumCulled = !seen;
           part.visible = seen;
         }
       };
-      for (const { all, near, far } of this.pieces) {
-        for (const part of [...all, ...near, ...far]) part.visible = false;
-      }
+      for (const part of this.pieces.flatMap(partsOf)) part.visible = false;
       show(true);
       draw();
       show(false);

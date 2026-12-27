@@ -13,6 +13,7 @@ import {
 import * as THREE from 'three';
 
 import {
+  leanFor,
   linesOfRoads,
   partAtStart,
   partOfDrive,
@@ -169,6 +170,45 @@ describe('the view from above in a drive (SWR-APP-437)', () => {
     const { middle, reach } = partAtStart({ place, to: 'north', traffic: 'none' });
     expect(middle[1]).toBeLessThan(0);
     expect(reach).toBe(wholeOf(place).reach);
+  });
+});
+
+describe('TC-APP-381 the view from above on a country road (SWR-APP-503)', () => {
+  const place = { kind: 'countryRoad' } as const;
+  const road = roadAt(place);
+
+  it('leans forward when the car drives fast, and for what one waits for farther away', () => {
+    const fast = 80 / 3.6;
+    expect(leanFor(fast)).toBe(1);
+    expect(leanFor(0)).toBe(0);
+    expect(leanFor(7)).toBeGreaterThan(0.2);
+    expect(leanFor(7)).toBeLessThan(0.8);
+    // Whoever stands before a railway or animals close by sees them, and those far away need the lean.
+    expect(leanFor(0, 40)).toBe(0);
+    expect(leanFor(0, 110)).toBe(1);
+    expect(partAtStart({ place, event: 'deer' }).road?.lean).toBe(1);
+    expect(partAtStart({ place: { kind: 'motorway' }, event: 'pass' }).road?.lean).toBe(0);
+  });
+
+  it('shows the road 100 metres ahead then, with the car about as large and in the same place', () => {
+    for (const [wide, high] of screens) {
+      /** Where a place on the road is in the picture of a car 1,400 metres along it. */
+      const pictureOf = (lean: number) => {
+        const part = partOnRoad(road, 1400, -1.8, lean);
+        const project = projectionAbove(wide, high, underControls, part);
+        return (along: number, left = -1.8) => {
+          const { x, y } = road.line.at(along, left);
+          return project([x, y, 0]);
+        };
+      };
+      const [upright, leaning] = [pictureOf(0), pictureOf(1)];
+      expect(Math.abs(leaning(1400)[1] - upright(1400)[1])).toBeLessThan(high * 0.03);
+      const widthOf = (at: typeof upright): number => at(1400, -0.8)[0] - at(1400, -2.8)[0];
+      expect(Math.abs(widthOf(leaning) / widthOf(upright) - 1)).toBeLessThan(0.2);
+      // As far up in the picture as one saw 50 metres ahead before, one now sees farther than 80.
+      expect(leaning(1500)[1]).toBeGreaterThan(0);
+      expect(leaning(1480)[1]).toBeGreaterThan(upright(1450)[1]);
+    }
   });
 });
 

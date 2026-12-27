@@ -22,6 +22,7 @@ import { asphaltOfRoad, Part } from '../road-ground';
 import { throwsShadow } from '../shared';
 import { Pile } from '../solid';
 
+import { deeperForest } from './canopy';
 import { Herd } from './deer';
 import { bales, layFields, pieceAt } from './fields';
 import { countryLand, laySideRoad, patchMaterial } from './ground';
@@ -102,9 +103,11 @@ export function otherPosts({ line, sideRoads = [] }: LongRoad): Post<string>[] {
 /** Everything that the country road has of its own. */
 export async function countrySurroundings(road: LongRoad): Promise<Surroundings> {
   const count = Math.ceil(road.line.length / pieceLong);
-  const things: THREE.Object3D[][] = Array.from({ length: count }, () => []);
-  const put = (all: readonly (readonly [number, THREE.Object3D])[]): void => {
-    for (const [index, thing] of all) things[Math.min(index, count - 1)]!.push(thing);
+  const [things, above] = [0, 1].map(() =>
+    Array.from({ length: count }, (): THREE.Object3D[] => []),
+  ) as [THREE.Object3D[][], THREE.Object3D[][]];
+  const put = (all: readonly (readonly [number, THREE.Object3D])[], to = things): void => {
+    for (const [index, thing] of all) to[Math.min(index, count - 1)]!.push(thing);
   };
 
   const [patches, roads] = [new Pieces(road), new Pieces(road)];
@@ -133,6 +136,8 @@ export async function countrySurroundings(road: LongRoad): Promise<Surroundings>
 
   const herd = await Herd.build(road);
   put([[pieceAt(wild.at), herd.object]]);
+  await rest();
+  put(await deeperForest(), above);
 
   const isByRails = (s: number): boolean =>
     Object.values(railways).some(({ at }) => Math.abs(s - at) < free.rails);
@@ -143,6 +148,7 @@ export async function countrySurroundings(road: LongRoad): Promise<Surroundings>
     pictures: countryPictures,
     posts: otherPosts(road),
     things,
+    above,
     lamps: places.lamps,
     show: ({ rails, animals }, clock) => {
       const moves = crossings.map(({ at, crossing }) =>

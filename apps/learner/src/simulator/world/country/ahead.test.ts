@@ -7,6 +7,7 @@ import { countryRoad, triedOnRoad, type CountryEvent } from '@teoriproffs/simula
 import type { DriveParts } from '../drive';
 import { RoadAct } from '../road-drive';
 import type { DriveOrders, StageProps } from '../stage';
+import { toldIn, type Ahead, type Frame } from '../upper-edge';
 
 /** A drive on the country road in the scene, in which nobody touches the gas or the brake at first. */
 function drive(event: CountryEvent, seed: number) {
@@ -121,6 +122,36 @@ describe('what the scene shows of a drive on the country road', () => {
     expect(told('animal')).toBeGreaterThan(90);
     // It is told of until it is out of the way.
     expect(goOn(12, () => told('animal') === undefined)).toBe(true);
+  });
+
+  it('TC-APP-381 has a pill with an animal far away in the picture, and else with those outside it', () => {
+    const frame: Frame = { left: 16, right: 317, top: 100, bottom: 700 };
+    /** A picture in which a metre is 5 dp, with the car low in it. */
+    const project = ({ x, y }: { x: number; y: number }) => [160 + 5 * x, 600 - 5 * y] as const;
+    const along = (x: number, y: number) =>
+      [0, 0.25, 0.5, 0.75, 1].map((part) => ({ x: x * part, y: y * part }));
+    const one = (who: Ahead['who'], lane: string, x: number, y: number): Ahead => ({
+      who,
+      lane,
+      metres: Math.hypot(x, y),
+      along: along(x, y),
+    });
+    const car = { colour: '#26527a' };
+    const all = [
+      one('animal', 'animal', 4, 60),
+      one(car, 'along', 0, 80),
+      one(car, 'towards', -3, 150),
+      one(car, 'towards', -3, 200),
+    ];
+    const [deer, other, ...more] = toldIn(all, project, frame);
+    expect(more).toEqual([]);
+    expect(deer).toMatchObject({ lane: 'animal', isIn: true, at: project({ x: 4, y: 60 }) });
+    // Only the nearest one of those who come towards is told of, where they come into the picture.
+    expect(other).toMatchObject({ lane: 'towards', isIn: false, metres: Math.hypot(3, 150) });
+    expect(other?.at[1]).toBeCloseTo(frame.top, -1);
+    // Close to the car one sees the animal itself.
+    expect(toldIn([one('animal', 'animal', 2, 30)], project, frame)).toEqual([]);
+    expect(toldIn([one('train', 'train', -90, 30)], project, frame)[0]?.at[0]).toBe(frame.left);
   });
 
   it('TC-APP-381 tells of a train at the side, also from behind the car', () => {

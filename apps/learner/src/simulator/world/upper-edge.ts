@@ -1,7 +1,8 @@
 // What stands at the upper edge of the picture and at its sides while one drives
 // on a country road: who is ahead there, but outside the picture. It is the
 // other half of the lower edge, where those stand who come from behind
-// (lower-edge.ts), and it looks the same.
+// (lower-edge.ts), and it looks the same. An animal in the picture is so small
+// far away that it has its pill with it over the road.
 import * as THREE from 'three';
 
 import type { Bar } from './labels';
@@ -30,6 +31,10 @@ export const upperEdgeStyle = `
 .ahead[data-edge=left] span, .ahead[data-edge=right] span { order: 2; }
 .ahead[data-edge=left] i { transform: rotate(-90deg); }
 .ahead[data-edge=right] i { transform: rotate(90deg); order: 1; }
+.ahead[data-edge=over] i, .ahead[data-edge=under] i { display: none; }
+.ahead[data-edge=over]::after, .ahead[data-edge=under]::after { content: ''; position: absolute; left: 50%; width: 11px; height: 11px; margin-left: -6px; background: #fff; transform: rotate(45deg); }
+.ahead[data-edge=over]::after { bottom: -5px; }
+.ahead[data-edge=under]::after { top: -5px; }
 .ahead u { width: 13px; height: 13px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(16, 22, 32, .3); }
 .ahead svg.who { display: none; height: 21px; margin: 0 -1px; }
 .ahead[data-who=animal] svg.animal, .ahead[data-who=train] svg.train { display: block; }
@@ -45,7 +50,7 @@ const train =
   '<svg class="who train" viewBox="0 0 24 28"><path fill="#fdf8ef" stroke="#4a5568" stroke-width="1.6" d="M5.5 24V8.500C5.5 4 8 2 12 2s6.5 2 6.5 6.500V24z"/><path fill="#33415a" d="M7.9 9.300C7.9 6.2 9.3 5 12 5s4.1 1.2 4.1 4.300v3.200H7.900z"/><path fill="#d1553a" d="M6.3 15.200h11.400v3.600H6.300z"/><path fill="none" stroke="#4a5568" stroke-width="2" stroke-linecap="round" d="M4.5 26.600h15"/></svg>';
 
 /** The four sides between which they stand, in dp. */
-interface Frame {
+export interface Frame {
   readonly left: number;
   readonly right: number;
   readonly top: number;
@@ -53,11 +58,19 @@ interface Frame {
 }
 type Place = readonly [x: number, y: number];
 type Edge = 'top' | 'left' | 'right';
+/** Where a point on the ground is in the picture, in dp. */
+type Project = (at: Point) => Place;
+/** Somebody with a pill: where they come into the picture, or where they are in it. */
+type Told = Ahead & { readonly at: Place; readonly isIn: boolean };
 
 /** How far they stand from the sides of the screen and from each other, and how high they are at a side, in dp. */
 const side = 16;
 const gap = 8;
 const tall = 54;
+/** How high a pill is, and how far it is from an animal that it goes with, in dp. */
+const pill = { high: 34, away: 13 };
+/** An animal has its pill in the picture too, when it is farther away than this, in metres. */
+const small = 38;
 /** What stands over the lower edge of the picture takes so much room, in dp. */
 const lowest = 78;
 /** How many can stand there at once: one in each of the two lanes, and an animal or a train. */
@@ -71,6 +84,39 @@ function edgeOf([x, y]: Place, { left, right, top }: Frame): Edge {
   const [up, before, after] = [y - top, x - left, right - x];
   if (up <= before && up <= after) return 'top';
   return before < after ? 'left' : 'right';
+}
+
+/** Where in the picture somebody will come in: the last place on the way to them that is in it. */
+function enters(along: readonly Point[], project: Project, frame: Frame): Place {
+  const { left, right, top, bottom } = frame;
+  const held = ([x, y]: Place): Place => [
+    Math.min(Math.max(x, left), right),
+    Math.min(Math.max(y, top), bottom),
+  ];
+  const last = along.findIndex((at) => !isInside(project(at), frame));
+  if (last <= 0) return held(project(along[Math.max(last, 0)]!));
+  let [from, to] = [along[last - 1]!, along[last]!];
+  for (let halves = 0; halves < 6; halves += 1) {
+    const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+    if (isInside(project(middle), frame)) from = middle;
+    else to = middle;
+  }
+  return held(project(from));
+}
+
+/** Who of those ahead has a pill in a picture, the nearest first: whoever is outside it, and an animal that one hardly sees in it. */
+export function toldIn(ahead: readonly Ahead[], project: Project, frame: Frame): Told[] {
+  const told = new Set<string>();
+  return ahead
+    .flatMap((one): Told[] => {
+      const { lane, who, metres, along } = one;
+      const there = project(along.at(-1)!);
+      const isIn = isInside(there, frame);
+      if (told.has(lane) || (isIn && (who !== 'animal' || metres < small))) return [];
+      told.add(lane);
+      return [{ ...one, at: isIn ? there : enters(along, project, frame), isIn }];
+    })
+    .slice(0, most);
 }
 
 export class UpperEdge {
@@ -110,37 +156,10 @@ export class UpperEdge {
       const { x, y, z } = this.point.set(ahead, aside, 0).project(camera);
       return z > 1 ? [wide / 2, -Infinity] : [((x + 1) / 2) * wide, ((1 - y) / 2) * high];
     };
-    const told = new Set<string>();
-    const outside = ahead
-      .filter(({ lane, along }) => {
-        if (told.has(lane) || isInside(project(along.at(-1)!), frame)) return false;
-        told.add(lane);
-        return true;
-      })
-      .slice(0, most)
-      .map((one) => ({ ...one, at: this.enters(one.along, project, frame) }));
-    this.place(outside, frame);
+    this.place(toldIn(ahead, project, frame), frame);
   }
 
-  /** Where in the picture somebody will come in: the last place on the way to them that is in it. */
-  private enters(along: readonly Point[], project: (at: Point) => Place, frame: Frame): Place {
-    const { left, right, top, bottom } = frame;
-    const held = ([x, y]: Place): Place => [
-      Math.min(Math.max(x, left), right),
-      Math.min(Math.max(y, top), bottom),
-    ];
-    let last = along.findIndex((at) => !isInside(project(at), frame));
-    if (last <= 0) return held(project(along[Math.max(last, 0)]!));
-    let [from, to] = [along[last - 1]!, along[last]!];
-    for (last = 0; last < 6; last += 1) {
-      const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
-      if (isInside(project(middle), frame)) from = middle;
-      else to = middle;
-    }
-    return held(project(from));
-  }
-
-  private place(ahead: readonly (Ahead & { at: Place })[], frame: Frame): void {
+  private place(ahead: readonly Told[], frame: Frame): void {
     // The one farthest to the left is the first.
     const row = [...ahead].sort((one, other) => one.at[0] - other.at[0]);
     const above: { element: HTMLElement; wide: number; left: number }[] = [];
@@ -148,10 +167,14 @@ export class UpperEdge {
       const one = row[index];
       element.style.display = one === undefined ? 'none' : '';
       if (one === undefined) return;
-      const { at } = one;
+      const { at, isIn } = one;
+      write(element, one);
+      if (isIn) {
+        follow(element, at, frame);
+        return;
+      }
       const edge = edgeOf(at, frame);
       element.dataset.edge = edge;
-      write(element, one);
       const { offsetWidth: wide } = element;
       if (edge === 'top') above.push({ element, wide, left: at[0] - wide / 2 });
       else move(element, edge === 'left' ? frame.left : frame.right - wide, at[1] - tall / 2);
@@ -174,6 +197,16 @@ export class UpperEdge {
 const move = (element: HTMLElement, left: number, top: number): void => {
   element.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
 };
+
+/** Puts a pill over somebody in the picture, or under them where those at the upper edge have no room for it. */
+function follow(element: HTMLElement, [x, y]: Place, { left, right, top }: Frame): void {
+  const free = top + pill.high + gap;
+  const over = y - pill.away - pill.high;
+  element.dataset.edge = over < free ? 'under' : 'over';
+  const { offsetWidth: wide } = element;
+  const from = Math.min(Math.max(x - wide / 2, left), right - wide);
+  move(element, from, over < free ? Math.max(y + pill.away, free) : over);
+}
 
 /** Says who it is and how far it is to them. */
 function write(element: HTMLElement, { who, metres }: Ahead): void {

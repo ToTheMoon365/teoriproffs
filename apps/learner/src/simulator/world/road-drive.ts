@@ -2,13 +2,14 @@
 import { clamp, learner, noticeAt, type RoadDrive, type Turn } from '@teoriproffs/simulator';
 
 import { nameOfSign } from '../countrySigns';
-import { partOnRoad, type Part } from '../fromAbove';
+import { leanFor, partOnRoad, type Part } from '../fromAbove';
 
 import { paintOf } from './actors';
 import { LookForTrain, whoIsAhead } from './country/ahead';
 import { DriveAct, type Seen, type Shown } from './drive';
 import type { Beside } from './long-road';
 import type { Comes, Speed } from './lower-edge';
+import { Spring } from './springs';
 import type { Ahead } from './upper-edge';
 
 /** How much of its way the learner sees before the car: three seconds of it, which is also the distance to keep. */
@@ -26,6 +27,18 @@ const steers = { axles: 2.7, more: 4 };
 /** How far the head turns over the shoulder on the side of the arrow, in radians, and for how long at most, in seconds (SWR-APP-452). */
 const shoulder = { turns: 0.62, longest: 3 };
 
+/** How fast the view from above leans forward, and after how long it does so at once, in seconds, as when one looks at another moment. */
+const leaning = { beat: 1.9, jumps: 0.4 };
+/** An animal has crossed the road when it is so far from its middle, in metres. */
+const crossed = 9;
+
+/** How far along the road the last thing is that one waits for there: a train or red lights, and the animals that are still to cross. */
+function waitedFor({ rails, animals = [] }: Beside): number {
+  const closed = rails !== undefined && (rails.red || rails.train !== undefined);
+  const comes = animals.filter(({ d, looks }) => d * looks < crossed).map(({ s }) => s);
+  return Math.max(-Infinity, ...(closed ? [rails.at] : []), ...comes);
+}
+
 export class RoadAct extends DriveAct<RoadDrive> {
   readonly looksBack = true;
   /** The highest speed that is allowed where the learner is, in km/h. */
@@ -37,10 +50,14 @@ export class RoadAct extends DriveAct<RoadDrive> {
   /** The arrow for which the head turned last, and until when it looks there. */
   private looked: { readonly signal: Turn; until: number } = { signal: 'straight', until: 0 };
   private readonly tracks = new LookForTrain();
+  /** When the picture is, in seconds into the drive, and how far the view from above leans forward there. The first picture asks for them before this class has any. */
+  private time?: number;
+  private leans?: { readonly spring: Spring; time: number };
 
   protected shot(at: number | undefined): Seen {
     const { drive } = this;
     const { moments, most, ...beside } = at === undefined ? drive.now() : drive.shotAt(at);
+    this.time = at ?? drive.seconds;
     this.most = most;
     this.beside = beside;
     const own = moments[0]!.at;
@@ -66,8 +83,22 @@ export class RoadAct extends DriveAct<RoadDrive> {
   }
 
   protected around(): Part {
+    const { road } = this.drive;
     const { at, aside = 0 } = this.now[0]!;
-    return partOnRoad(this.drive.road, at, aside);
+    return partOnRoad(road, at, aside, road.kind === 'countryRoad' ? this.lean() : 0);
+  }
+
+  /** How far the view from above leans forward: by the speed, and as long as one waits for something ahead. It goes over softly. */
+  private lean(): number {
+    const { now, beside, time = 0 } = this;
+    const { at, speed } = now[0]!;
+    const to = leanFor(speed, waitedFor(beside) - at);
+    const leans = (this.leans ??= { spring: new Spring(leaning.beat), time: -Infinity });
+    const passed = time - leans.time;
+    leans.time = time;
+    if (passed < 0 || passed > leaning.jumps) leans.spring.rest(to);
+    else leans.spring.step(passed, to);
+    return clamp(leans.spring.at, 0, 1);
   }
 
   protected ahead(nose: number, speed: number): Shown {

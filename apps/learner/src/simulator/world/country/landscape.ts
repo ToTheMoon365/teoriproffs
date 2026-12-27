@@ -10,6 +10,7 @@ import {
   mix,
   offRoad,
   railways,
+  sharpBend,
   sideRoads,
   smooth,
   village,
@@ -103,6 +104,60 @@ export function landOut(side: Side, s: number): number {
     .filter(({ at, half }) => Math.abs(s - at) <= half + 1)
     .map(({ to }) => to);
   return Math.max(forestEdge(side, s), ...through) + 6;
+}
+
+/** The deeper forest is laid in squares with the same trees: how wide each of them is, and how far it is from one to the next, in metres. */
+export const square = { wide: 24, next: 21.5 } as const;
+/** How far behind the edge of the forest the first row of them has its middle, how far out from the asphalt the last one has it, or how far behind the edge where the forest begins far out, in metres. */
+const rows = { first: 8, out: 72, behind: 40 } as const;
+/** Before and in the sharp bend one looks straight into the forest from above, so there it goes on, so far before and after it and so far out, in metres. */
+const bend = { round: 40, out: 160 } as const;
+const isInBend = (s: number): boolean =>
+  s > sharpBend.from - bend.round && s < sharpBend.to + bend.round;
+
+/** A square of the deeper forest: how far along the road it is, where its middle is in the world, and how it is turned. */
+export interface Square {
+  readonly s: number;
+  readonly at: Point;
+  readonly turn: number;
+}
+
+/** The deeper forest, as far as one sees it from above: row behind row from its edge. */
+export function deepForest(): Square[] {
+  const { line } = countryRoad();
+  const chance = random(31);
+  const road = Array.from({ length: Math.ceil(line.length / 10) }, (_, index) =>
+    line.at(index * 10, 0),
+  );
+  const all: Square[] = [];
+  const { wide, next } = square;
+  for (const side of sides) {
+    const openings = openingsOn(side);
+    /** Whether the forest has room for a square there, so many metres out from the asphalt. */
+    const hasRoom = (s: number, out: number): boolean =>
+      s <= line.length &&
+      out <= Math.max(isInBend(s) ? bend.out : rows.out, forestEdge(side, s) + rows.behind) &&
+      !openings.some(({ at, half, to }) => Math.abs(s - at) < half + wide / 2 - 2 && out < to);
+    for (let row = 0; row * next < bend.out; row += 1) {
+      const outAt = (s: number): number => forestEdge(side, s) + rows.first + row * next;
+      let last: ReturnType<typeof line.at> | undefined;
+      for (let s = 0; s <= line.length; s += 2) {
+        if (!hasRoom(s, outAt(s))) continue;
+        const d = leftOf(side, s, outAt(s));
+        const place = line.at(s, d);
+        const { x, y, angle } = place;
+        // The last one before an opening stands close to the one before it, so that the row has no gap there.
+        const needs = hasRoom(s + 2, outAt(s + 2)) ? next : next / 4;
+        if (last !== undefined && Math.hypot(x - last.x, y - last.y) < needs) continue;
+        // In a bend the forest of one part of the road does not stand on another part of it.
+        if (road.some((one) => Math.hypot(x - one.x, y - one.y) < Math.abs(d) - 4)) continue;
+        last = place;
+        // No two that stand beside each other are turned alike.
+        all.push({ s, at: [x, y], turn: angle + (Math.floor(chance() * 4) * Math.PI) / 2 });
+      }
+    }
+  }
+  return all;
 }
 
 /** What a field grows: rape in bloom, green wheat, or grass that is cut, with its bales. */

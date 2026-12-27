@@ -94,7 +94,7 @@ export class DeerTeacher extends CountryTeacher {
       return { says: 'brakeForDeer', tone: 'warn', about: 'brake' };
     }
     const nears = this.isBetween && !deer.isDue && car.driver.speed > slowly;
-    return nears && help > 0 ? { says: 'moreDeer', tone: 'tip', about: 'pedal' } : undefined;
+    return nears && help > 0 ? { says: 'moreDeer', tone: 'tip' } : undefined;
   }
 
   protected saw(): RoadJudged[] {
