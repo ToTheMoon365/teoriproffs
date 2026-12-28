@@ -2903,5 +2903,128 @@
       "fog": "Dimma",
       "done": "Klar"
     }
+  },
+  "driving": {
+    "title": "Kör. Se. Kör om.",
+    "subtitle": "Telefonen märker vart du tittar. Efteråt ser du körningen igen, upplyst av dina egna blickar.",
+    "example": "Exempel",
+    "last": {
+      "when": "Igår · 34 min",
+      "title": "Högersvängen",
+      "line": "Hit tittade du aldrig",
+      "play": "Se svängen igen"
+    },
+    "eye": {
+      "title": "Din trafikblick",
+      "line": "Så ofta kom blicken innan du svängde eller bytte fil.",
+      "of": "{{times}} av {{all}}",
+      "blindLeft": "Vänster axel",
+      "sideLeft": "Vänster spegel",
+      "mirror": "Backspegel",
+      "sideRight": "Höger spegel",
+      "blindRight": "Höger axel"
+    },
+    "next": {
+      "title": "En sak till nästa gång",
+      "what": "Titta över höger axel innan du blinkar",
+      "supervisor": "Till din handledare",
+      "ask": "Fråga före varje högersväng: ”Vad ser du över axeln?”",
+      "practise": "Öva den i simulatorn"
+    },
+    "private": "Inget filmas. Bara vart du tittar sparas, och det stannar i telefonen.",
+    "start": "Starta en körning",
+    "before": {
+      "title": "Innan ni rullar",
+      "holder": {
+        "title": "Telefonen sitter i hållaren",
+        "line": "Den ser ditt ansikte och skymmer inte vägen. Ingen av er håller i den."
+      },
+      "beside": {
+        "title": "Handledaren sitter bredvid",
+        "line": "När du övar räknas hen som förare."
+      },
+      "sign": {
+        "title": "Skylten sitter bak",
+        "line": "ÖVNINGSKÖR ska synas tydligt bakifrån."
+      },
+      "go": "Kör",
+      "notNow": "Inte nu"
+    },
+    "now": {
+      "title": "Nu kör ni",
+      "line": "Telefonen är mörk och tyst tills ni är framme.",
+      "end": "Vi är framme",
+      "sketch": "Skiss: kameran är inte på."
+    },
+    "names": {
+      "mirror": "Backspegeln",
+      "side": "Höger spegel",
+      "blind": "Döda vinkeln",
+      "cyclist": "Cyklist"
+    },
+    "links": {
+      "mirror": "Backspegel",
+      "side": "Sidospegel",
+      "blind": "Över axeln",
+      "signal": "Blinkers"
+    },
+    "states": {
+      "waits": "inte än",
+      "done": "i tid",
+      "missed": "missad"
+    },
+    "story": {
+      "yours": {
+        "title": "Din högersväng",
+        "line": "Ljuset är dina blickar. Det du inte tittar på är mörkt."
+      },
+      "signal": {
+        "title": "Här blinkade du",
+        "line": "Då hade du bara tittat i backspegeln."
+      },
+      "missed": {
+        "title": "Hit tittade du aldrig",
+        "line": "Högra spegeln och döda vinkeln. Appen såg ingen blick dit."
+      },
+      "someone": {
+        "title": "Tänk om någon cyklade här",
+        "line": "Appen har satt dit cyklisten. Den vet vart du tittade, inte vem som var där.",
+        "law": "3 kap. 61 §: efter en sväng kör man sakta och låter den som cyklar över passera."
+      },
+      "teacher": {
+        "title": "Så gör du nästa gång",
+        "line": "Backspegel, sidospegel, över axeln. Blinka sedan.",
+        "law": "Lagen, 3 kap. 26 §: sväng bara när det är ofarligt för andra. Hur du tittar är ett råd."
+      }
+    },
+    "try": {
+      "ask": {
+        "title": "Nu svänger du höger",
+        "line": "Bilen kör. Tryck dit du tittar, och blinka sist."
+      },
+      "whole": {
+        "title": "Nu såg du allt",
+        "line": "Du hittade cyklisten i tid och släppte fram hen."
+      },
+      "noSignal": {
+        "title": "Du tittade överallt",
+        "line": "Nu saknas bara blinkersen, innan du svänger."
+      },
+      "almost": {
+        "title": "Cyklisten såg du",
+        "line": "Men dit det är rött tittade du aldrig i tid."
+      },
+      "stopped": {
+        "title": "Hit tittade du aldrig",
+        "line": "Cyklisten var där hela tiden."
+      }
+    },
+    "go": "Kör",
+    "again": "Se igen",
+    "driveIt": "Kör om",
+    "done": "Klar",
+    "close": "Stäng",
+    "comes": "Hämtar din körning …",
+    "lost": "Telefonen kan inte visa körningen."
   }
 }

@@ -1,6 +1,7 @@
 // The synthetic test package is never shipped (test plan, section 5), and
 // neither is the preview of the car B drafts (WP-045) or what a tester has:
-// the settings of a tester and the test server (SWR-APP-335). The development
+// the settings of a tester and the test server (SWR-APP-335), and the sketch of
+// the practice drives with its made-up numbers (EP-024). The development
 // build of the learner app carries them all, which Metro keeps out of a
 // production build only while the app loads them in a __DEV__ branch. The
 // licence check bundles the app for production, and this finds them in those
@@ -15,7 +16,7 @@ export interface Bundle {
   sources: readonly string[];
 }
 
-/** The folders that only a development build has, as they appear in the source paths of a bundle. */
+/** The folders and files that only a development build has, as they appear in the source paths of a bundle. */
 const developmentFolders = [
   // The test package, by its folder and by its package name.
   '/packages/test-package/',
@@ -24,6 +25,8 @@ const developmentFolders = [
   '/apps/learner/src/dev/',
   // The settings of a tester with the jumps and the moved day, and the test server.
   '/apps/learner/src/tester/',
+  // The file through which all pages of the sketch of the practice drives come.
+  '/apps/learner/src/driving/pages.ts',
 ];
 
 /** The IDs of the items and provisions of the test package. No other content has them. */
