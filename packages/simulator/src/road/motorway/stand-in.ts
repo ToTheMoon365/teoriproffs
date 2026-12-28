@@ -161,7 +161,7 @@ export class MotorwayStandIn extends RoadStandIn {
     const { s, speed, lane } = car.driver;
     const passage = lane.beside.left!;
     const from = passage.from + (does.late ?? 0);
-    if (s + speed * (1.1 + this.looksFor) < from) return undefined;
+    if (s + speed * (1.1 + this.looksBefore('left')) < from) return undefined;
     if (does.blind === true || (does.most !== undefined && s > passage.from)) return 'left';
     return this.fits('right') ? 'left' : undefined;
   }
@@ -178,7 +178,7 @@ export class MotorwayStandIn extends RoadStandIn {
     if (lane.id !== 'right') return undefined;
     // Who looks round first begins so much earlier.
     const from = does.late === undefined ? exit.opens - 130 : exit.opens + does.late;
-    return s + speed * this.looksFor > from ? 'right' : undefined;
+    return s + speed * this.looksBefore('right') > from ? 'right' : undefined;
   }
 
   private arrowPass(): Side | undefined {

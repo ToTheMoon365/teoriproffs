@@ -7,7 +7,7 @@ import type { Turn } from '../scene.ts';
 import type { Help } from '../teacher.ts';
 import type { Place, Track } from '../way.ts';
 
-import { RoadCar, type Side } from './car.ts';
+import { RoadCar, type Looks, type Side } from './car.ts';
 import { castOf } from './cast.ts';
 import { sideRoads } from './country-road.ts';
 import { decidesIn } from './decides.ts';
@@ -143,10 +143,12 @@ export class RoadDrive {
     return this.car.heads;
   }
 
-  /** To which side the learner looks round before the arrow comes on, and for how much of that time they have, from 0 to 1. */
-  get looks(): { readonly side: Side; readonly part: number } | undefined {
-    const { looks, looksFor } = this.car;
-    return looks && { side: looks.side, part: 1 - looks.left / looksFor };
+  /** To which side the learner looks round before the arrow comes on, for how much of that time they have, from 0 to 1, and whether they only look in the two mirrors. */
+  get looks(): (Pick<Looks, 'side' | 'inMirrors'> & { readonly part: number }) | undefined {
+    const { looks } = this.car;
+    if (looks === undefined) return undefined;
+    const { side, left, lasts, inMirrors } = looks;
+    return { side, part: 1 - left / lasts, inMirrors };
   }
 
   /** The ID of who is in the blind spot on the side of the arrow, or undefined when nobody is. */
@@ -156,9 +158,8 @@ export class RoadDrive {
 
   /** The speed of the learner's car, and the highest that is allowed where it is, in km/h. */
   get speed(): { readonly now: number; readonly most: number } {
-    const { car, road } = this;
-    const { speed, lane, s } = car.driver;
-    return { now: speed * 3.6, most: road.limit(lane.id, s) };
+    const { driver, limit } = this.car;
+    return { now: driver.speed * 3.6, most: Math.round(limit * 3.6) };
   }
 
   /** Whether the drive has come to where a driver has to decide something, for the list (SYS-182). */

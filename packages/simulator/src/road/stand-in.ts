@@ -139,10 +139,11 @@ export abstract class RoadStandIn {
     return car.heads === 'left' || (turnsTo?.side === 'left' && (manner.looks ?? 0) < shortLook);
   }
 
-  /** How long it looks round before the arrow with which it comes back, in seconds. */
-  protected get looksFor(): number {
-    const { looks, looksBack = looks } = this.manner;
-    return looksBack ?? this.car.looksFor;
+  /** How long it takes to look round before the arrow to a side, in seconds: as this one does, or as the learner does. */
+  protected looksBefore(side: Side): number {
+    const { car, manner } = this;
+    const { looks, looksBack = looks } = manner;
+    return side === 'left' ? (looks ?? car.looksFor) : (looksBack ?? car.looksBack);
   }
 
   /** What is left before the car can come over, and what it takes before it can go back, with its own look round. */

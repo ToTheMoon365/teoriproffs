@@ -132,6 +132,6 @@ export class TurningStandIn extends RoadStandIn {
     const left = turn!.from - driver.s;
     if (!this.turns || left < 0) return undefined;
     const from = does.late ?? shows[event === 'leftClose' ? 'early' : 'first'];
-    return left < from + driver.speed * this.looksFor ? 'left' : undefined;
+    return left < from + driver.speed * this.looksBefore('left') ? 'left' : undefined;
   }
 }

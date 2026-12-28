@@ -66,6 +66,14 @@ describe('TC-APP-424 a left turn off the country road (3 kap. 24 and 26 §§)', 
     }
   });
 
+  it('has 80 on the road, and the base speed on a side road without a sign (3 kap. 17 §)', () => {
+    const limits: number[] = [];
+    takeRoad('leftFree', { seed: 1 }, ({ speed: { most } }) => {
+      if (limits.at(-1) !== most) limits.push(most);
+    });
+    expect(limits).toEqual([80, 70]);
+  });
+
   it('lets everyone who comes towards drive by, so that nobody has to brake (3 kap. 24 §)', () => {
     for (const event of turned) {
       for (const seed of triedOnRoad(event)) {

@@ -17,10 +17,33 @@ import {
   type RoadDriver,
 } from './driver.ts';
 import type { Bars, Before } from './passing.ts';
-import { laneAt, wholeAt, type Lane, type LaneId, type Road, type SideRoad } from './road.ts';
+import {
+  baseSpeed,
+  laneAt,
+  wholeAt,
+  type Lane,
+  type LaneId,
+  type Road,
+  type SideRoad,
+} from './road.ts';
 import { quarter, turningOff, type TurnsOff } from './turning-off.ts';
 
 export type Side = Exclude<Turn, 'straight'>;
+
+/** Where the learner looks between their tap and the arrow: to which side, for how long yet and in all, in seconds, and whether the two mirrors are enough there. */
+export interface Looks {
+  readonly side: Side;
+  readonly left: number;
+  readonly lasts: number;
+  readonly inMirrors: boolean;
+}
+
+/**
+ * On a road with one lane in each direction nobody can be beside the car on its
+ * way back to the right but the one that it has just driven past, so the look
+ * in the two mirrors is enough there, and takes so long, in seconds (D-228).
+ */
+const lookInMirrors = 1.3;
 
 /** For how long the arrow shows before the car begins to come over, in seconds. */
 const showsFor = 1.2;
@@ -91,10 +114,11 @@ export class RoadCar {
   slams = false;
   /** Where the car was when the learner tapped the arrow that shows now, or that showed last. */
   tappedAt: number | undefined;
-  /** Where the learner wants to go while they look round before the arrow comes on, and for how long yet, in seconds (D-225). */
-  looks: { readonly side: Side; readonly left: number } | undefined;
-  /** For how long they look round before each arrow, in seconds. */
+  /** Where the learner wants to go while they look round before the arrow comes on (D-225). */
+  looks: Looks | undefined;
+  /** For how long they look round before each arrow, and before the one with which the car comes back to the right, in seconds. */
   readonly looksFor: number;
+  readonly looksBack: number;
   /** Who is beside the car where the arrow points, so that it cannot come over yet. */
   waitsFor: RoadDriver | undefined;
   /** The corner at which the arrow means that the car turns off to a side road, in the drives in which it can. */
@@ -119,6 +143,7 @@ export class RoadCar {
     const { lane, s, speed, turns, comesFrom = 0, looksFor = 0 } = start;
     this.road = road;
     this.looksFor = looksFor;
+    this.looksBack = road.kind === 'countryRoad' ? Math.min(looksFor, lookInMirrors) : looksFor;
     this.comesFrom = comesFrom;
     this.driver = driverIn({ line: road.line, back: road.line }, laneAt(road, lane, s)!, {
       id: learner,
@@ -129,10 +154,11 @@ export class RoadCar {
     this.corner = turns && turningOff(road.line, turns, this.driver.size);
   }
 
-  /** The highest speed that is allowed where the car is, in m/s. */
+  /** The highest speed that is allowed where the car is, in m/s. The signs of the road hold no more on a side road. */
   get limit(): number {
-    const { lane, s } = this.driver;
-    return this.road.limit(lane.id, s) / 3.6;
+    const { lane, s, turnsOff } = this.driver;
+    const [, off = Infinity] = turnsOff?.across ?? [];
+    return (s > off ? baseSpeed : this.road.limit(lane.id, s)) / 3.6;
   }
 
   /** Where the arrow shows that the car goes, or will show it when the learner has looked round. */
@@ -142,10 +168,10 @@ export class RoadCar {
 
   /** What is left before the car can come over, and what it takes before it can go back. */
   get before(): Before {
-    const { looks, looksFor, driver, shown } = this;
+    const { looks, looksFor, looksBack, driver, shown } = this;
     const isOn = driver.signal !== 'straight';
     const out = isOn ? Math.max(0, showsFor - shown) : (looks?.left ?? looksFor) + showsFor;
-    return { out, back: looksFor + showsFor };
+    return { out, back: looksBack + showsFor };
   }
 
   /**
@@ -164,11 +190,19 @@ export class RoadCar {
     if (goesBack) comeOver(driver, back);
     const off = this.heads === side || goesBack;
     const looks = !outside && !off && change === undefined && this.looksFor > 0;
-    this.looks = looks ? { side, left: this.looksFor } : undefined;
+    this.looks = looks ? this.lookTo(side) : undefined;
     driver.signal = off || looks ? 'straight' : side;
     this.shown = 0;
     this.waited = false;
     this.tappedAt = driver.s;
+  }
+
+  /** The look round that comes before the arrow to a side. */
+  private lookTo(side: Side): Looks {
+    const { driver, looksFor, looksBack } = this;
+    const comesBack = side === 'right' && driver.lane.id === 'left';
+    const lasts = comesBack ? looksBack : looksFor;
+    return { side, left: lasts, lasts, inMirrors: lasts < looksFor };
   }
 
   /** Whether the car is in its corner, from where one cannot drive on along the road any more. */
@@ -300,7 +334,7 @@ export class RoadCar {
     if (this.looks === undefined) return;
     const { side, left } = this.looks;
     const goesOn = left - seconds > 1e-9;
-    this.looks = goesOn ? { side, left: left - seconds } : undefined;
+    this.looks = goesOn ? { ...this.looks, left: left - seconds } : undefined;
     if (!goesOn) this.driver.signal = side;
   }
 
