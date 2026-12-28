@@ -9,12 +9,6 @@ import seBSituationCountryLeftTurn3 from '../../assets/situations/se-b-situation
 import seBSituationCountryLeftTurn4 from '../../assets/situations/se-b-situation-country-left-turn-4.webp';
 import seBSituationCountryLeftTurn5 from '../../assets/situations/se-b-situation-country-left-turn-5.webp';
 import seBSituationCountryLeftTurn6 from '../../assets/situations/se-b-situation-country-left-turn-6.webp';
-import seBSituationCountryLeftTurn1 from '../../assets/situations/se-b-situation-country-left-turn-1.webp';
-import seBSituationCountryLeftTurn2 from '../../assets/situations/se-b-situation-country-left-turn-2.webp';
-import seBSituationCountryLeftTurn3 from '../../assets/situations/se-b-situation-country-left-turn-3.webp';
-import seBSituationCountryLeftTurn4 from '../../assets/situations/se-b-situation-country-left-turn-4.webp';
-import seBSituationCountryLeftTurn5 from '../../assets/situations/se-b-situation-country-left-turn-5.webp';
-import seBSituationCountryLeftTurn6 from '../../assets/situations/se-b-situation-country-left-turn-6.webp';
 import seBSituationCyclists1 from '../../assets/situations/se-b-situation-cyclists-1.webp';
 import seBSituationDistance1 from '../../assets/situations/se-b-situation-distance-1.webp';
 import seBSituationDistance2 from '../../assets/situations/se-b-situation-distance-2.webp';
@@ -111,12 +105,6 @@ export const situationPictures: Readonly<Partial<Record<string, number>>> = {
   'se-b-situation-bend-1': seBSituationBend1,
   'se-b-situation-changing-lanes-1': seBSituationChangingLanes1,
   'se-b-situation-changing-lanes-2': seBSituationChangingLanes2,
-  'se-b-situation-country-left-turn-1': seBSituationCountryLeftTurn1,
-  'se-b-situation-country-left-turn-2': seBSituationCountryLeftTurn2,
-  'se-b-situation-country-left-turn-3': seBSituationCountryLeftTurn3,
-  'se-b-situation-country-left-turn-4': seBSituationCountryLeftTurn4,
-  'se-b-situation-country-left-turn-5': seBSituationCountryLeftTurn5,
-  'se-b-situation-country-left-turn-6': seBSituationCountryLeftTurn6,
   'se-b-situation-country-left-turn-1': seBSituationCountryLeftTurn1,
   'se-b-situation-country-left-turn-2': seBSituationCountryLeftTurn2,
   'se-b-situation-country-left-turn-3': seBSituationCountryLeftTurn3,
