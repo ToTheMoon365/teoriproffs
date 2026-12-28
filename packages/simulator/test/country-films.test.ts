@@ -1,6 +1,6 @@
 // What the films of the introductions to the country road show: everything in
 // them happens as the rules say and as fast as on a real road (SWR-APP-509,
-// SWR-APP-510, SWR-APP-511).
+// SWR-APP-510, SWR-APP-511, SWR-APP-518).
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -8,12 +8,11 @@ import {
   introductions,
   introductionTo,
   isAboutCountryRoad,
-  leftTurns,
   RoadFilm,
   type RoadIntroduction,
   type RoadShot,
 } from '../src/index.ts';
-import { railsPlaces, railways, sharpBend, village } from '../src/road/country-road.ts';
+import { railsPlaces, railways, sharpBend, sideRoads, village } from '../src/road/country-road.ts';
 import { must } from './must.ts';
 
 /** So far apart are the places in a film that a test looks at, in seconds. */
@@ -72,9 +71,8 @@ function look(introduction: RoadIntroduction) {
 }
 
 describe('which drives on the country road have a film', () => {
-  it('TC-APP-395 has one for everything that can happen there but the left turn, which comes next', () => {
-    const filmed = countryEvents.filter((event) => !leftTurns.some((one) => one === event));
-    const shows = Object.fromEntries(filmed.map((event) => [event, introductionTo(event)]));
+  it('TC-APP-395 has one for everything that can happen there', () => {
+    const shows = Object.fromEntries(countryEvents.map((event) => [event, introductionTo(event)]));
     expect(shows).toEqual({
       ahead: 'keepDistance',
       closeBehind: 'keepDistance',
@@ -92,6 +90,12 @@ describe('which drives on the country road have a film', () => {
       passedFirst: 'passCar',
       turnsLeft: 'passCar',
       overtaken: 'letPast',
+      leftFree: 'turnOffLeft',
+      leftClose: 'turnOffLeft',
+      leftMeets: 'turnOffLeft',
+      leftQueue: 'driveOnWithQueue',
+      leftHidden: 'turnOffLeft',
+      leftPassed: 'turnOffLeft',
     });
     expect(new Set(Object.values(shows))).toEqual(
       new Set(introductions.filter(isAboutCountryRoad)),
@@ -215,5 +219,72 @@ describe('the films of driving past somebody', () => {
     expect(ahead(step('keep').to)).toBeGreaterThan(-6);
     expect(them(step('gap').from).aside ?? 0).toBeCloseTo(0, 1);
     expect(ahead(step('gap').to) / (kmh(step('gap').to) / 3.6)).toBeGreaterThan(3);
+  });
+});
+
+describe('the films of the left turn', () => {
+  it('TC-APP-403 waits near the middle of the road until all who come are past, and turns in on the right half of the side road', () => {
+    const { film, step, shot, kmh, aside, from } = look('turnOffLeft');
+    const { drive } = film;
+    const { movers, about, road } = drive;
+    const you = (seconds: number) => must(shot(seconds).moments[0]);
+    const { from: corner, across, way } = must(must(movers[0]).turnsOff);
+    const [into] = must(across);
+    // It has looked round and shows where it goes in good time, and brakes softly for those behind.
+    expect(you(step('look').to - each).signal).toBe('straight');
+    expect(you(step('signal').from + each).signal).toBe('left');
+    expect(corner - you(step('signal').from).at).toBeGreaterThan(130);
+    const pulls = from('look', 'wait').map((seconds) => you(seconds).pull);
+    expect(Math.min(...pulls)).toBeGreaterThan(-2.2);
+    const stands = from('wait', 'turn').filter((seconds) => kmh(seconds) < 1);
+    expect(stands.length * each).toBeGreaterThan(4);
+    for (const seconds of stands) {
+      expect(aside(seconds)).toBeGreaterThan(0.5);
+      expect(you(seconds).at).toBeLessThan(corner);
+    }
+    // The eyes are back on the road before it goes, and the last of them is past before it is in their lane.
+    expect(kmh(step('mirror').to)).toBeLessThan(1);
+    const crosses = must(from('turn').find((seconds) => you(seconds).at > into));
+    expect(about).toHaveLength(3);
+    for (const who of about) {
+      const { at } = must(shot(crosses).moments[movers.indexOf(who)]);
+      expect(road.line.length - at + who.size.rear).toBeLessThan(you(crosses).at);
+    }
+    // A side road has its middle where it leaves the road, and one keeps to the right of it.
+    const { at, signal } = you(step('turn').to);
+    expect([signal, aside(step('turn').to)]).toEqual(['straight', expect.closeTo(0, 1)]);
+    const [here, there] = [way.at(at), road.line.at(sideRoads.across.at)];
+    const ahead =
+      (here.x - there.x) * Math.cos(there.angle) + (here.y - there.y) * Math.sin(there.angle);
+    expect(ahead).toBeGreaterThan(1);
+    expect(ahead).toBeLessThan(sideRoads.across.half);
+  });
+
+  it('TC-APP-403 drives on past the side road with a queue behind it, as fast as before and without an arrow', () => {
+    const { film, step, shot, kmh, behind, nose, from } = look('driveOnWithQueue');
+    const { movers, road } = film.drive;
+    for (const seconds of from('mirror', 'later')) {
+      expect(must(shot(seconds).moments[0]).signal).toBe('straight');
+      expect(kmh(seconds)).toBeGreaterThan(76);
+      expect(behind(seconds)).toBeLessThan(22);
+    }
+    const { at } = sideRoads.across;
+    expect(nose(step('later').from)).toBeLessThan(at);
+    expect(nose(step('later').to)).toBeGreaterThan(at + 60);
+    // They come so close after each other that nobody can turn between two of them: from a
+    // standstill it takes four seconds, and one leaves two more.
+    const comes = movers.flatMap(({ lane }, index) => {
+      if (lane.towards !== true) return [];
+      const passes = from('mirror', 'later').find(
+        (seconds) => road.line.length - must(shot(seconds).moments[index]).at < at,
+      );
+      return passes === undefined ? [] : [passes];
+    });
+    const [first, ...others] = comes.sort((one, other) => one - other);
+    expect(others.length).toBeGreaterThan(4);
+    others.reduce((before, next) => {
+      expect(next - before).toBeLessThan(5);
+      return next;
+    }, must(first));
   });
 });

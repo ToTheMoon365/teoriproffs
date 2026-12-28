@@ -1,7 +1,7 @@
 // How the films of the introductions to the country road are driven. Each step
 // takes as long as it does on a real road.
 import type { CountryIntroduction } from '../../introductions.ts';
-import { railsPlaces, railways, sharpBend, village } from '../country-road.ts';
+import { railsPlaces, railways, sharpBend, sideRoads, village } from '../country-road.ts';
 import { looksAt, train } from '../level-crossing.ts';
 import { distanceTo, roomFor, type FilmRoom, type Happens, type Script } from '../script.ts';
 
@@ -151,5 +151,35 @@ export const countryScripts: Readonly<Record<CountryIntroduction, Script>> = {
       first(({ moments }) => moments[1]!.signal === 'left') + 0.6,
       theirs.over,
     ],
+  },
+  // Three come towards. The car waits near the middle of the road until the last of them is past, and turns.
+  turnOffLeft: {
+    event: 'leftMeets',
+    seed: 4,
+    before: 4.1,
+    looks: 9,
+    times: ({ arrows, first }) => {
+      const [arrow] = arrows as [number];
+      const stands = first(({ moments }) => moments[0]!.speed < 0.2, arrow);
+      const goes = first(({ moments }) => moments[0]!.speed > 0.4, stands + 0.5);
+      // The eyes are back on the road, and it is free, before the car goes.
+      return [arrow, stands - 7.1, goes - 6, goes - 0.6, goes + 5.4];
+    },
+    rooms: (_, { at }) => {
+      const to = sideRoads.across.at - 14;
+      return [brakes(to - 104, to, at(to))];
+    },
+  },
+  // Many come towards, and the car drives on past the side road with its queue.
+  driveOnWithQueue: {
+    event: 'leftQueue',
+    seed: 1,
+    before: 5,
+    goesOn: 1,
+    times: ({ at }) => {
+      const beside = at(sideRoads.across.at);
+      return [beside - 11.5, beside - 6.4, beside - 1.2, beside + 3.8];
+    },
+    rooms: () => [],
   },
 };

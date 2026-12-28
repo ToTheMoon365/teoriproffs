@@ -223,6 +223,9 @@ const wide: Readonly<
   passCar: { reach: 1.4, back: -20 },
   // Whoever wants past is behind the car.
   letPast: { reach: 1.4, back: 24 },
+  turnOffLeft: { reach: 1.4, back: -10 },
+  // The queue behind the car is in the picture too.
+  driveOnWithQueue: { reach: 1.8, back: 26 },
 };
 /**
  * In a roundabout and in a crossing it reaches so much farther, and has its middle so far towards the

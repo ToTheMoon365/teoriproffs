@@ -61,6 +61,7 @@ type Named =
   | 'slower'
   | 'faster'
   | 'passes'
+  | 'queue'
   | 'deer'
   | 'joins'
   | 'sign'
@@ -197,6 +198,20 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
       keep: { view: 'above', wide: 0.8, names: 'passes' },
       comes: { view: 'behind', wide: 0, swing: -0.28 },
       gap: { view: 'above', swing: 0, names: 'distance' },
+    },
+    turnOffLeft: {
+      look: { view: 'seat', wide: 0, eyes: around, side: 'left' },
+      signal: { view: 'behind', swing: 0.28, names: 'brakes' },
+      wait: { view: 'above', names: 'first' },
+      // One sees the last of them drive by, and then the eyes go to the mirror once more.
+      mirror: { view: 'seat', eyes: ['side'], side: 'left', after: 1.2 },
+      turn: { view: 'behind', swing: 0 },
+    },
+    driveOnWithQueue: {
+      mirror: { view: 'seat', eyes: ['mirror'] },
+      ahead: { view: 'above', wide: 0.8, names: 'queue' },
+      on: { view: 'behind', wide: 0, swing: 0.28 },
+      later: { view: 'above', swing: 0 },
     },
     driveInRing: {
       slow: { view: 'above', wide: 0.4 },
