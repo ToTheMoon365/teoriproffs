@@ -70,7 +70,21 @@ export type RoadChoice =
   | 'slowLate'
   /** For a deer: brake and wait for more of them, or brake and drive on at once. */
   | 'brakeAndWait'
-  | 'brakeAndGo';
+  | 'brakeAndGo'
+  /** Before a left turn: signal, slow down and turn; signal early and brake softly; or signal late. */
+  | 'signalAndTurn'
+  | 'signalEarly'
+  | 'signalLate'
+  /** With others who come towards: turn before them, or wait at the middle of the road; and with a car behind a lorry turn right after the lorry, or wait until one sees. */
+  | 'turnBefore'
+  | 'waitInMiddle'
+  | 'turnBehindLorry'
+  | 'waitToSee'
+  /** With a queue behind: stop and wait for a gap, or drive on. With somebody who drives past: turn at once, or let them go first. */
+  | 'stopAndWait'
+  | 'driveOnPast'
+  | 'turnNow'
+  | 'letThemBy';
 
 /** How somebody drives who does it. */
 export interface RoadChoosable {
@@ -98,6 +112,9 @@ const passWhenFree: RoadChoosable = { choice: 'passWhenFree', manner: right };
 const passNow: RoadChoosable = { choice: 'passNow', manner: { blind: true } };
 const closeUpFirst: RoadChoosable = { choice: 'closeUpFirst', manner: { closeFirst: true } };
 const passAndStay: RoadChoosable = { choice: 'passAndStay', manner: { staysLeft: true } };
+
+const signalLate: RoadChoosable = { choice: 'signalLate', manner: { late: 42 } };
+const turnBefore: RoadChoosable = { choice: 'turnBefore', manner: { blind: true } };
 
 const choices: Readonly<Record<RoadEvent, readonly RoadChoosable[]>> = {
   on: [slowly, withSpeed, toTheEnd],
@@ -189,6 +206,24 @@ const choices: Readonly<Record<RoadEvent, readonly RoadChoosable[]>> = {
   ],
   passedFirst: [closeUpFirst, passNow, { choice: 'letThemFirst', manner: right }],
   turnsLeft: [{ choice: 'stayBehind', manner: right }, passNow, holdSpeed],
+  leftFree: [signalLate, { choice: 'signalAndTurn', manner: right }, holdSpeed],
+  leftClose: [{ choice: 'signalEarly', manner: right }, brakeHard, signalLate],
+  leftMeets: [turnBefore, signalLate, { choice: 'waitInMiddle', manner: right }],
+  leftQueue: [
+    { choice: 'stopAndWait', manner: { stops: true } },
+    { choice: 'driveOnPast', manner: right },
+    { choice: 'turnNow', manner: { blind: true } },
+  ],
+  leftHidden: [
+    { choice: 'waitToSee', manner: right },
+    { choice: 'turnBehindLorry', manner: { goesEarly: true } },
+    turnBefore,
+  ],
+  leftPassed: [
+    { choice: 'turnNow', manner: { blind: true } },
+    holdSpeed,
+    { choice: 'letThemBy', manner: right },
+  ],
 };
 
 /** Three things that a driver could do where the drive stops. The one without a mistake is not always in the same place. */

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   asksIn,
   countryEvents,
+  leftTurns,
   offRoad,
   railways,
   seedOnRoad,
@@ -140,6 +141,23 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
         about.some((one) => one.s < you.s && one.lane.id === 'left' && one.speed > you.speed),
     ],
     ['turnsLeft', (drive, you) => by(drive).signal === 'left' && by(drive).s > you.s],
+    ['leftFree', (drive) => !isMet(drive)],
+    ['leftClose', (drive, you) => by(drive).s < you.s && secondsTo(by(drive), you) < 1],
+    ['leftMeets', (drive) => by(drive).lane.towards === true && isMet(drive)],
+    [
+      'leftQueue',
+      (drive, you) =>
+        drive.about.length > 3 && drive.about.every(({ s }) => s < you.s) && isMet(drive),
+    ],
+    [
+      'leftHidden',
+      ({ about: [lorry, hidden] }) =>
+        lorry?.kind === 'truck' && must(hidden).s > lorry.s && must(hidden).s < lorry.s + 40,
+    ],
+    [
+      'leftPassed',
+      (drive, you) => by(drive).lane.id === 'left' && by(drive).s < you.s && !isMet(drive),
+    ],
   ])('is as the list says where the learner has to decide: %s', (event, isTrue) => {
     for (const seed of triedOnRoad(event)) {
       let decides: number | undefined;
@@ -173,6 +191,12 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
       overtaken: 912,
       passedFirst: 915,
       turnsLeft: sideRoads.across.at,
+      leftFree: sideRoads.across.at,
+      leftClose: sideRoads.across.at,
+      leftMeets: sideRoads.across.at,
+      leftQueue: sideRoads.across.at,
+      leftHidden: sideRoads.across.at,
+      leftPassed: sideRoads.across.at,
     };
     for (const event of countryEvents) {
       const { drive } = takeRoad(event, { seed: must(triedOnRoad(event)[0]) });
@@ -205,6 +229,12 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
       overtaken: ['passing'],
       passedFirst: ['passing', 'distance', 'lane', 'signals'],
       turnsLeft: ['passing', 'distance', 'flow'],
+      leftFree: ['turn', 'signals', 'flow'],
+      leftClose: ['turn', 'signals', 'flow'],
+      leftMeets: ['turn', 'signals', 'flow'],
+      leftQueue: ['turn'],
+      leftHidden: ['turn', 'signals', 'flow'],
+      leftPassed: ['turn', 'signals', 'flow'],
     });
   });
 
@@ -214,6 +244,7 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
       ...['overtake', 'overtake', 'village'],
       ...['rails', 'rails', 'rails', 'follow'],
       ...['overtake', 'overtake', 'follow', 'overtake', 'overtake', 'follow'],
+      ...leftTurns.map(() => 'turn'),
     ]);
   });
 

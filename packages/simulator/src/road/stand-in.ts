@@ -29,8 +29,10 @@ export interface RoadManner {
   readonly closeFirst?: boolean;
   /** Brakes on the motorway itself, before the lane of the exit. */
   readonly brakesEarly?: boolean;
-  /** Goes over to the lane of the exit only so far from where it begins, in metres. */
+  /** Goes over to the lane of the exit only so far from where it begins, or shows the arrow so late before a corner, in metres. */
   readonly late?: number;
+  /** Stops in the road for a left turn, although a queue is behind it. */
+  readonly stops?: boolean;
   /** Holds the speed in the exit, and does not see who stands there. */
   readonly fastOut?: boolean;
   /** Drives past the lorry before the exit. */

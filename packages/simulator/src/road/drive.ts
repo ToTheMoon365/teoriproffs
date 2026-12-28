@@ -9,10 +9,11 @@ import type { Place, Track } from '../way.ts';
 
 import { RoadCar, type Side } from './car.ts';
 import { castOf } from './cast.ts';
+import { sideRoads } from './country-road.ts';
 import { decidesIn } from './decides.ts';
 import { Deer, type AnimalNow, type Comes } from './deer.ts';
 import { asideAhead, momentOf, noseOf, type RoadDriver } from './driver.ts';
-import { startIn, type RoadEvent } from './events.ts';
+import { isLeftTurn, startIn, type RoadEvent } from './events.ts';
 import { LevelCrossing, looksAt, train, type RailsNow } from './level-crossing.ts';
 import { noseOfTowards } from './passing.ts';
 import type { RoadJudged } from './remarks.ts';
@@ -69,7 +70,14 @@ export class RoadDrive {
   ) {
     const road = longRoadOf(event);
     const { lane, s, kmh } = startIn(event);
-    const car = new RoadCar(road, { lane, s, speed: kmh / 3.6, comesFrom, looksFor });
+    const car = new RoadCar(road, {
+      lane,
+      s,
+      speed: kmh / 3.6,
+      ...(isLeftTurn(event) && { turns: sideRoads.across }),
+      comesFrom,
+      looksFor,
+    });
     const { others, about, shadow, passer, rails, deer: herd } = castOf(road, event, seed);
     const crossing = rails && new LevelCrossing(rails.railway, rails.train);
     const deer = herd && new Deer(herd);
@@ -150,11 +158,15 @@ export class RoadDrive {
 
   /** The way that the learner's car takes from here when it goes on as now, for the line in front of it. */
   get path(): Track {
-    const { road, car } = this;
-    const { driver } = car;
+    const { driver } = this.car;
+    const { way } = driver;
     return {
-      length: road.line.length,
-      at: (s): Place => road.line.at(s, asideAhead(driver, s - driver.s)),
+      length: way.length,
+      at: (s): Place => {
+        const { x, y, angle, bend } = way.at(s);
+        const left = asideAhead(driver, s - driver.s);
+        return { x: x - Math.sin(angle) * left, y: y + Math.cos(angle) * left, angle, bend };
+      },
     };
   }
 

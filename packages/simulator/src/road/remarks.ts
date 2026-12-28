@@ -3,12 +3,12 @@
 import { trafikforordningen, vagmarkesforordningen, type CitedProvision } from '../provisions.ts';
 import type { Grade } from '../teacher.ts';
 
-import { isOnCountryRoad, type CountryEvent, type RoadEvent } from './events.ts';
+import { isLeftTurn, isOnCountryRoad, type CountryEvent, type RoadEvent } from './events.ts';
 
 /**
  * What the teacher judges: the speed, the lane, the distance, the turn signals,
  * the traffic and the exit, and on a country road also how one drives past
- * somebody, over a railway and where there are animals.
+ * somebody, turns left, drives over a railway and where there are animals.
  */
 export type RoadSubject = RoadRemark['subject'];
 
@@ -28,7 +28,9 @@ export type RoadRemark =
         | 'inBend'
         /** The new speed at the sign of the village, or too fast past it. */
         | 'atSign'
-        | 'pastSign';
+        | 'pastSign'
+        /** Too fast to turn off at a corner. */
+        | 'corner';
     }
   | {
       readonly subject: 'lane';
@@ -85,6 +87,24 @@ export type RoadRemark =
         | 'spedUp';
     }
   | {
+      readonly subject: 'turn';
+      readonly why:
+        /** Turned left when nobody came, let those who came towards go first, or waited until one saw behind the lorry. */
+        | 'free'
+        | 'waited'
+        | 'looked'
+        /** Let somebody drive past from behind first, or drove on in place of stopping a queue. */
+        | 'letPast'
+        | 'droveOn'
+        /** Somebody who came had to brake, or the teacher braked for who came towards or from behind. */
+        | 'tight'
+        | 'braked'
+        | 'behind'
+        /** Stopped a queue on the road, or never turned although one could. */
+        | 'queue'
+        | 'missed';
+    }
+  | {
       readonly subject: 'rails';
       /**
        * Waited for the lights, slowed down to look, or waited for room behind
@@ -132,12 +152,24 @@ const onCountryRoad = [
   '3 kap. 43 §',
   '3 kap. 65 §',
 ].map(trafikforordningen);
+/** Whoever turns left hinders nobody who comes towards, and nobody behind (3 kap. 24 and 26 §§). */
+const towardsYou = trafikforordningen('3 kap. 24 §');
+const behindYou = trafikforordningen('3 kap. 26 §');
+const inTime = trafikforordningen('3 kap. 15 §');
+const onLeftTurn: readonly CitedProvision[] = [
+  trafikforordningen('3 kap. 2 §'),
+  inTime,
+  trafikforordningen('3 kap. 16 §'),
+  towardsYou,
+  behindYou,
+  trafikforordningen('3 kap. 65 §'),
+];
 const overRails = trafikforordningen('2 kap. 7 §');
 /** Nobody drives past when somebody behind has begun to, or to the left of somebody who goes there. */
 const notNow = trafikforordningen('3 kap. 32 §');
 /** What it is about besides, by what happens there. */
 const own: Readonly<Partial<Record<CountryEvent, CitedProvision>>> = {
-  bend: trafikforordningen('3 kap. 15 §'),
+  bend: inTime,
   village: signs,
   barriers: overRails,
   queueAtRails: overRails,
@@ -151,6 +183,7 @@ const own: Readonly<Partial<Record<CountryEvent, CitedProvision>>> = {
 /** Every provision that the teacher can name in a drive on a road. */
 export function provisionsOnRoad(event: RoadEvent): readonly CitedProvision[] {
   if (!isOnCountryRoad(event)) return onMotorway;
+  if (isLeftTurn(event)) return onLeftTurn;
   const { [event]: one } = own;
   // Whoever is driven past can want out themselves then.
   const more = one === undefined ? [] : event === 'overtaken' ? [notNow, one] : [one];
@@ -159,7 +192,8 @@ export function provisionsOnRoad(event: RoadEvent): readonly CitedProvision[] {
 
 /**
  * The provision behind a remark. To drive past the exit, or off by another one,
- * breaks none, and neither does it to stay behind somebody slow.
+ * breaks none, and neither does it to stay behind somebody slow or to drive on
+ * where one could turn.
  */
 export function provisionOfRoadRemark(remark: RoadRemark): CitedProvision | undefined {
   switch (remark.subject) {
@@ -187,6 +221,8 @@ export function provisionOfRoadRemark(remark: RoadRemark): CitedProvision | unde
         : undefined;
     case 'passing':
       return ofPassing(remark.why);
+    case 'turn':
+      return ofTurn(remark.why);
     case 'rails':
       return trafikforordningen('2 kap. 7 §');
     case 'animal':
@@ -220,6 +256,26 @@ function ofPassing(
   }
 }
 
+function ofTurn(
+  why: (RoadRemark & { readonly subject: 'turn' })['why'],
+): CitedProvision | undefined {
+  switch (why) {
+    case 'missed':
+      return undefined;
+    case 'free':
+    case 'waited':
+    case 'looked':
+    case 'tight':
+    case 'braked':
+      return towardsYou;
+    case 'letPast':
+    case 'behind':
+    case 'droveOn':
+    case 'queue':
+      return behindYou;
+  }
+}
+
 function ofSpeed(why: (RoadRemark & { readonly subject: 'speed' })['why']): CitedProvision {
   switch (why) {
     case 'sign':
@@ -232,7 +288,8 @@ function ofSpeed(why: (RoadRemark & { readonly subject: 'speed' })['why']): Cite
     case 'beforeBend':
     case 'bend':
     case 'inBend':
-      return trafikforordningen('3 kap. 15 §');
+    case 'corner':
+      return inTime;
     case 'theirs':
     case 'slow':
     case 'inExit':

@@ -48,7 +48,12 @@ export type MotorwayEvent = (typeof motorwayEvents)[number];
  *   others come with a gap between them that is too short, and where somebody
  *   behind has begun to drive past already;
  * - `overtaken`: somebody behind drives past the learner;
- * - `turnsLeft`: a slow car ahead that turns left.
+ * - `turnsLeft`: a slow car ahead that turns left;
+ * - `leftFree`, `leftClose`, `leftMeets`, `leftQueue`, `leftHidden` and
+ *   `leftPassed`: the learner turns left off the road, with nobody near, with
+ *   somebody close behind, with others who come towards, with a queue behind
+ *   and no gap between those who come towards, with a car behind a lorry that
+ *   comes towards, and with somebody from behind who drives past already.
  */
 export const countryEvents = [
   'ahead',
@@ -67,8 +72,27 @@ export const countryEvents = [
   'shortGap',
   'passedFirst',
   'turnsLeft',
+  'leftFree',
+  'leftClose',
+  'leftMeets',
+  'leftQueue',
+  'leftHidden',
+  'leftPassed',
 ] as const;
 export type CountryEvent = (typeof countryEvents)[number];
+
+/** The drives in which the learner turns left off the country road. */
+export const leftTurns = [
+  'leftFree',
+  'leftClose',
+  'leftMeets',
+  'leftQueue',
+  'leftHidden',
+  'leftPassed',
+] as const satisfies readonly CountryEvent[];
+export type LeftTurn = (typeof leftTurns)[number];
+export const isLeftTurn = (event: RoadEvent): event is LeftTurn =>
+  leftTurns.some((one) => one === event);
 
 export type RoadEvent = MotorwayEvent | CountryEvent;
 export const isOnCountryRoad = (event: RoadEvent): event is CountryEvent =>
@@ -77,10 +101,11 @@ export const isOnCountryRoad = (event: RoadEvent): event is CountryEvent =>
 /**
  * What the teacher asks for: on to the motorway, off it, past somebody, over to
  * the left lane, or only to drive on; and on a country road to follow it, into
- * the village, over the railway, and past somebody slow when it is free.
+ * the village, over the railway, past somebody slow when it is free, and off it
+ * to the left when one can.
  */
 export type Asks =
-  'on' | 'off' | 'pass' | 'over' | 'along' | 'follow' | 'village' | 'rails' | 'overtake';
+  'on' | 'off' | 'pass' | 'over' | 'along' | 'follow' | 'village' | 'rails' | 'overtake' | 'turn';
 
 const asked: Readonly<Record<RoadEvent, Asks>> = {
   on: 'on',
@@ -112,6 +137,12 @@ const asked: Readonly<Record<RoadEvent, Asks>> = {
   barriers: 'rails',
   queueAtRails: 'rails',
   openRails: 'rails',
+  leftFree: 'turn',
+  leftClose: 'turn',
+  leftMeets: 'turn',
+  leftQueue: 'turn',
+  leftHidden: 'turn',
+  leftPassed: 'turn',
 };
 export const asksIn = (event: RoadEvent): Asks => asked[event];
 
@@ -163,5 +194,12 @@ const starts: Readonly<Record<RoadEvent, Start>> = {
   // Out of the bend, where the learner wants to speed up too.
   overtaken: at(912, 50),
   turnsLeft: at(215),
+  // Long enough before the side road to look in the mirror, to signal and to brake softly.
+  leftFree: at(215),
+  leftClose: at(215),
+  leftMeets: at(215),
+  leftQueue: at(215),
+  leftHidden: at(215),
+  leftPassed: at(215),
 };
 export const startIn = (event: RoadEvent): Start => starts[event];

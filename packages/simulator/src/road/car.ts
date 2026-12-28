@@ -17,7 +17,8 @@ import {
   type RoadDriver,
 } from './driver.ts';
 import type { Bars, Before } from './passing.ts';
-import { laneAt, wholeAt, type Lane, type LaneId, type Road } from './road.ts';
+import { laneAt, wholeAt, type Lane, type LaneId, type Road, type SideRoad } from './road.ts';
+import { quarter, turningOff, type TurnsOff } from './turning-off.ts';
 
 export type Side = Exclude<Turn, 'straight'>;
 
@@ -29,6 +30,8 @@ const turnsBack = 0.35;
 const looksAhead = 700;
 const staysWhole = 60;
 const goesOff = 4;
+/** A car whose arrow has shown for less than this when it comes to a corner, in seconds, drives on past it, unless it is slower than so, in m/s. Nobody has seen the arrow by then. */
+const atCorner = { shown: 0.9, slow: 3 };
 
 /**
  * Where no mirror of the car reaches: beside it, from so far to the side to so
@@ -94,6 +97,8 @@ export class RoadCar {
   readonly looksFor: number;
   /** Who is beside the car where the arrow points, so that it cannot come over yet. */
   waitsFor: RoadDriver | undefined;
+  /** The corner at which the arrow means that the car turns off to a side road, in the drives in which it can. */
+  readonly corner: TurnsOff | undefined;
   private readonly road: Road;
   /** From where on the car comes over, in metres along the road. It is anywhere but in a film. */
   private readonly comesFrom: number;
@@ -107,11 +112,11 @@ export class RoadCar {
 
   constructor(
     road: Road,
-    start: { lane: LaneId; s: number; speed: number } & Partial<
+    start: { lane: LaneId; s: number; speed: number; turns?: SideRoad | undefined } & Partial<
       Record<'comesFrom' | 'looksFor', number | undefined>
     >,
   ) {
-    const { lane, s, speed, comesFrom = 0, looksFor = 0 } = start;
+    const { lane, s, speed, turns, comesFrom = 0, looksFor = 0 } = start;
     this.road = road;
     this.looksFor = looksFor;
     this.comesFrom = comesFrom;
@@ -121,6 +126,7 @@ export class RoadCar {
       s,
       speed,
     });
+    this.corner = turns && turningOff(road.line, turns, this.driver.size);
   }
 
   /** The highest speed that is allowed where the car is, in m/s. */
@@ -150,6 +156,8 @@ export class RoadCar {
    */
   tap(side: Side, others: readonly RoadDriver[], outside = false): void {
     const { driver } = this;
+    // The arrow shows until the car is round the corner (3 kap. 65 §).
+    if (this.isInCorner) return;
     const { change } = driver;
     const back = change !== undefined && change.part < turnsBack ? change.from : undefined;
     const goesBack = back !== undefined && this.beside(back, others) === undefined;
@@ -163,10 +171,23 @@ export class RoadCar {
     this.tappedAt = driver.s;
   }
 
+  /** Whether the car is in its corner, from where one cannot drive on along the road any more. */
+  get isInCorner(): boolean {
+    const { s, turnsOff } = this.driver;
+    return turnsOff !== undefined && s > turnsOff.from;
+  }
+
+  /** The teacher turns the arrow off, so that the car drives on past the corner. */
+  drivesOn(): void {
+    this.looks = undefined;
+    this.driver.signal = 'straight';
+  }
+
   /** The lane that the arrow points at, where the car is now. */
   aims(): Lane | undefined {
     const { signal, lane, s, change } = this.driver;
     if (signal === 'straight' || change !== undefined || s < this.comesFrom) return undefined;
+    if (signal === this.corner?.side) return undefined;
     const passage = lane.beside[signal];
     if (passage === undefined || s < passage.from || s > passage.until) return undefined;
     if (wholeAt(passage, s) !== undefined) return undefined;
@@ -251,10 +272,27 @@ export class RoadCar {
         outcome = { kind: 'held', why: 'line' };
       } else if (this.shown > goesOff && !this.comes(driver.signal)) driver.signal = 'straight';
     }
+    this.headsForCorner();
     goOn(driver, this.foot(seconds), seconds);
     // The arrow goes off when the car has come over, as when one turns the wheel back.
     if (came !== undefined && driver.change === undefined) driver.signal = 'straight';
     return outcome;
+  }
+
+  /** Whoever shows the arrow at the corner turns there. Until then one can still drive on along the road. */
+  private headsForCorner(): void {
+    const { corner, driver, road, shown } = this;
+    if (corner === undefined) return;
+    if (driver.s > corner.from) {
+      if (driver.turnsOff === undefined || driver.s < corner.from + quarter) return;
+      driver.signal = 'straight';
+      return;
+    }
+    const { s, speed } = driver;
+    const isSeen = shown >= atCorner.shown || speed < atCorner.slow;
+    const turns = driver.signal === corner.side && (isSeen || corner.from - s > speed / 30);
+    driver.turnsOff = turns ? corner : undefined;
+    driver.way = turns ? corner.way : road.line;
   }
 
   /** Looks round, and shows the arrow when that is done. */
@@ -307,6 +345,7 @@ export class RoadCar {
   /** Whether a lane comes on a side soon. */
   private comes(side: Side): boolean {
     const { lane, s } = this.driver;
+    if (side === this.corner?.side) return s < this.corner.from || this.isInCorner;
     const passage = lane.beside[side];
     if (passage === undefined || s > passage.until || passage.from - s >= looksAhead) return false;
     const whole = wholeAt(passage, s);

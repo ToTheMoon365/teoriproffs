@@ -40,6 +40,7 @@ const heldFor: Readonly<Record<Bars['why'], RoadSaying>> = {
 /** Everything that can be seen on a country road, in the order of the list at the end. */
 const subjects: readonly RoadSubject[] = [
   'passing',
+  'turn',
   'rails',
   'animal',
   'speed',

@@ -19,6 +19,7 @@ export type RoadSaying =
   | 'passTractor'
   | 'passCyclist'
   | 'passCar'
+  | 'turnLeftThere'
   /** A word in time. */
   | 'gas'
   | 'pickGap'
@@ -45,6 +46,11 @@ export type RoadSaying =
   | 'waitOnLine'
   | 'waitForPasser'
   | 'waitForTurn'
+  /** Before a left turn: slow down for it, look behind the lorry that comes, turn when it is free, or drive on with a queue behind. */
+  | 'slowForTurn'
+  | 'lookBehindLorry'
+  | 'freeToTurn'
+  | 'driveOnWithQueue'
   /** While somebody drives past the learner, and when they are past. */
   | 'letPast'
   | 'speedAgain'
@@ -70,6 +76,8 @@ export type RoadSaying =
   | 'goodBrake'
   | 'goodLet'
   | 'goodWait'
+  | 'goodTurn'
+  | 'goodFlow'
   /** What it says at once. */
   | 'driveOn'
   | 'passOn'
@@ -87,6 +95,8 @@ export type RoadSaying =
   | 'spedUp'
   | 'tightMeeting'
   | 'tookYouBack'
+  | 'tooFastToTurn'
+  | 'stopsQueue'
   | 'brakesHard'
   | 'brakesInBend'
   | 'tooFastInBend'
@@ -115,6 +125,7 @@ const tasks: Readonly<Record<Asks, RoadSaying>> = {
   village: 'intoVillage',
   rails: 'overRails',
   overtake: 'passTractor',
+  turn: 'turnLeftThere',
 };
 const own: Readonly<Partial<Record<RoadEvent, RoadSaying>>> = {
   passTwo: 'passLorries',
