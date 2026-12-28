@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.120
+version: 1.121
 date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 412 test cases: 112 unit, 178 component, 10 integration, 99 system, 6 review, 7 analysis.
+This file has 415 test cases: 115 unit, 178 component, 10 integration, 99 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -4648,7 +4648,7 @@ status: approved
 
 ### TC-APP-383 Pedestrian crossings and their signs
 
-Build a crossing in which one can walk over some of the roads, and one in which one cannot. Expected: the stripes lie over the whole road, behind the line where cars wait. The sign stands for who drives in and for who drives out, and nothing is there where the place has no crossing.
+Build a crossing in which one can walk over some of the roads, and one in which one cannot. Expected: the stripes lie over the whole road, behind the line where cars wait. The sign stands on both sides of the road, for who drives in and for who drives out, and nothing is there where the place has no crossing.
 
 ```test
 id: TC-APP-383
@@ -4920,6 +4920,42 @@ level: unit
 status: passed
 ```
 
+### TC-APP-405 Pictures of the signs of a town
+
+Lay the boards of the town out again from the pictures of the signs in the content, and compare the pictures at the crossings and in the roundabout with them. Expected: each one is the picture of the content, or the board that comes out of its pieces.
+
+```test
+id: TC-APP-405
+title: Pictures of the signs of a town
+verifies: SWR-APP-516
+level: unit
+status: passed
+```
+
+### TC-APP-406 Direction signs of a roundabout
+
+Take the signs of the roundabout from the engine. Expected: each of its four roads has one direction sign with a name of its own. It stands on the refuge with its whole board, points out along the road and faces who comes round the ring, and no other sign hides it from there.
+
+```test
+id: TC-APP-406
+title: Direction signs of a roundabout
+verifies: SWR-APP-520
+level: unit
+status: passed
+```
+
+### TC-APP-407 Names of the streets at a crossing
+
+Take the names of the streets at a crossing from the engine. Expected: both stand on one post at a corner, each along its own street, with the same names on the back. The post stands behind the pavement, over the heads, and more than 0.6 metres from the way of everyone who walks or cycles round the corner.
+
+```test
+id: TC-APP-407
+title: Names of the streets at a crossing
+verifies: SWR-APP-521
+level: unit
+status: passed
+```
+
 ### TC-APP-420 In reality
 
 Open the page of a place with accident statistics, press the row "I verkligheten", close its sheet, open it again and press its button. Then open a place whose statistics have a source of their own and no kinds of accidents, and a place without statistics. Expected: the row and the title of the sheet say how many died, where and in which year. The sheet says each kind with how many of all who died it is about and what one practises against it, and nothing to practise where there is nothing. It names every source. Closed, the page of the place stands there again, and the button starts a round of the place. A place without statistics has no row.
@@ -5153,3 +5189,4 @@ status: passed
 | 1.118 | 2026-12-28 | WP-197, D-228: TC-APP-402 is new and passes, for the introduction to those who walk at a roundabout (SWR-APP-517). |
 | 1.119 | 2026-12-28 | WP-197, D-228: TC-APP-403 and TC-APP-404 are new and pass, for the introductions to a left turn off a country road (SWR-APP-518, SWR-APP-519). |
 | 1.120 | 2026-12-28 | WP-194, D-230 and D-232 to D-234: TC-APP-421 to TC-APP-425 are new and pass, for overtaking and the left turn on a country road, the turn signal from outside, the exercise that begins with its film, and the two mirrors on the way back. WP-198, D-235: TC-APP-426 and TC-APP-427 are new and pass, for the sign of the risk, and TC-APP-428 for larger deer. |
+| 1.121 | 2026-12-28 | WP-195, D-236: TC-APP-405 to TC-APP-407 are new and pass, for the signs of a town and their pictures (SWR-APP-516, SWR-APP-520, SWR-APP-521). TC-APP-383 has the sign of a pedestrian crossing on both sides of the road. |
