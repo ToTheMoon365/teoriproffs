@@ -9,6 +9,7 @@ import { placesOf, Roads, wayOf, type Place, type RoadPack } from '@teoriproffs/
 
 import { driven, numbers, type Stop } from './drive.ts';
 import { packOf, type OpenMap } from './pack.ts';
+import { townOf } from './town.ts';
 
 const day = { timestamp_osm_base: '2026-12-28T09:00:00Z' };
 const node = (id: number, lat: number, lon: number, tags = {}) =>
@@ -35,6 +36,7 @@ describe('the file of an area', () => {
       node(5, 57.661, 11.9105),
       node(6, 57.661, 11.9095),
       node(7, 57.6601, 11.9101),
+      node(9, 57.6603, 11.9099, { highway: 'speed_camera' }),
     ],
   };
 
@@ -68,8 +70,33 @@ describe('the file of an area', () => {
     expect(all.parks).toHaveLength(1);
   });
 
+  it('has the cameras beside the roads, and where the area ends', () => {
+    const pack = packOf(map, 'Test');
+    const all = new Roads(pack);
+    const { x, y } = all.placeOf(57.6603, 11.9099);
+    expect(all.beside).toHaveLength(1);
+    expect(all.beside[0]?.kind).toBe('camera');
+    expect(all.beside[0]?.x).toBeCloseTo(x);
+    expect(all.beside[0]?.y).toBeCloseTo(y);
+    expect(pack.bounds).toEqual([57.66, 11.91, 57.661, 11.912]);
+  });
+
+  it('knows a town by the houses along the road', () => {
+    const elements = Array.from({ length: 14 }, (_, i) => [
+      node(100 + i, 57.6602 + i * 0.00004, 11.9103),
+      way(200 + i, [100 + i], { building: 'yes' }),
+    ]).flat();
+    const isTown = townOf({ osm3s: day, elements });
+    expect(isTown(57.6605, 11.91)).toBe(true);
+    expect(isTown(57.68, 11.91)).toBe(false);
+    expect(townOf({ osm3s: day, elements: elements.slice(2) })(57.6605, 11.91)).toBe(false);
+    const { roads } = new Roads(packOf(map, 'Test', { isTown }));
+    expect(roads.map(({ town }) => town)).toEqual([true, true, true]);
+    expect(new Roads(packOf(map, 'Test')).roads.some(({ town }) => town)).toBe(false);
+  });
+
   it('names those who made the map, and can hold only a part of it', () => {
-    const pack = packOf(map, 'Test', (_, east) => east > 11.9103);
+    const pack = packOf(map, 'Test', { keeps: (_, east) => east > 11.9103 });
     expect(pack).toMatchObject({ credit: '© OpenStreetMap contributors', day: '2026-12-28' });
     expect(new Roads(pack).roads.map(({ name }) => name)).toEqual(['Skolgatan', '']);
   });
@@ -100,6 +127,25 @@ describe('the analysis of a drive', () => {
     return kind !== 'service' && kind !== 'aisle' && !kind.endsWith('Link') && kind !== 'trunk';
   });
   const [low, high] = [roads.placeOf(57, 11), roads.placeOf(58, 12)];
+
+  it('reads only the roads near the drive, and finds the same on them', () => {
+    const drive = driven(
+      roads,
+      [
+        { north: 57.6586, east: 11.92425, stands: 0 },
+        { north: 57.6555, east: 11.9262, stands: 0 },
+      ],
+      { seed: 3, slips: [], wrong: 5 },
+    );
+    if (drive === undefined) throw new Error('The example has no road between the two places.');
+    const near = new Roads(pack, drive.fixes);
+    expect(near.roads.length).toBeLessThan(roads.roads.length / 2);
+    const [some, all] = [near, roads].map((map) =>
+      placesOf(map, wayOf(map, drive.fixes)).map(({ kind, at, name }) => ({ kind, at, name })),
+    );
+    expect(some?.length).toBeGreaterThan(1);
+    expect(some).toEqual(all);
+  });
 
   it('finds what was there, although the phone is some metres wrong', () => {
     let [real, right, extra] = [0, 0, 0];

@@ -27,6 +27,7 @@
     "admin": "node tools/admin/cli.ts",
     "world": "node tools/world/cli.ts",
     "world:pictures": "node tools/pictures/cli.ts",
+    "roads:area": "node tools/roads/area.ts",
     "roads:example": "node tools/roads/example.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm knip && pnpm check:texts && pnpm check:trackers && pnpm check:licences && pnpm check:audit",
     "format": "prettier --write .",

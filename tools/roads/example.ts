@@ -41,7 +41,7 @@ const isNear = (north: number, east: number) => {
   const { x, y } = all.placeOf(north, east);
   return spots.some((spot) => Math.hypot(spot.x - x, spot.y - y) < 230);
 };
-const pack = packOf(map, 'Göteborg', isNear);
+const pack = packOf(map, 'Göteborg', { keeps: isNear });
 
 let [north, east] = [0, 0];
 const drive = fixes.flatMap((fix) => {

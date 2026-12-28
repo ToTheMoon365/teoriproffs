@@ -2,6 +2,7 @@
 // (packages/simulator/src/route). The map comes from OpenStreetMap under the ODbL, so the
 // file and every map that is drawn from it name its contributors.
 import {
+  besides,
   marks,
   roadFlags,
   roadKinds,
@@ -48,11 +49,17 @@ const kinds: Readonly<Record<string, RoadKind>> = {
   service: 'service',
 };
 
+interface Options {
+  /** Only the roads with a point here, for the pack of one drive. */
+  readonly keeps?: (north: number, east: number) => boolean;
+  /** Whether houses stand along the road there, as they do in a town. */
+  readonly isTown?: (north: number, east: number) => boolean;
+}
+
 export function packOf(
   map: OpenMap,
   area: string,
-  /** Only the roads with a point here, for the pack of one drive. */
-  keeps: (north: number, east: number) => boolean = () => true,
+  { keeps = () => true, isTown = () => false }: Options = {},
 ): RoadPack {
   const nodes = new Map<number, Node>();
   for (const { type, id, lat, lon, tags = {} } of map.elements) {
@@ -86,6 +93,7 @@ export function packOf(
     const oneWay =
       back || ring || kind === 'motorway' || ['yes', '1', 'true'].includes(tags.oneway ?? '');
     const mainRoad = ['designated', 'yes_unposted'].includes(tags.priority_road ?? '');
+    const town = 2 * line.filter(({ lat, lon }) => isTown(lat, lon)).length > line.length;
     const name = tags.name ?? '';
     const named = names.get(name) ?? names.size;
     names.set(name, named);
@@ -94,7 +102,8 @@ export function packOf(
       roadKinds.indexOf(kind),
       (oneWay ? roadFlags.oneWay : 0) +
         (ring ? roadFlags.ring : 0) +
-        (mainRoad ? roadFlags.mainRoad : 0),
+        (mainRoad ? roadFlags.mainRoad : 0) +
+        (town ? roadFlags.town : 0),
       /^\d+$/.test(tags.maxspeed ?? '') ? Number(tags.maxspeed) : 0,
       named,
       along.length,
@@ -107,27 +116,51 @@ export function packOf(
     if (type !== 'way' || tags.amenity !== 'parking' || center === undefined) continue;
     if (keeps(center.lat, center.lon)) parks.add(center);
   }
+  const beside = new Steps();
+  const cameras = new Map(
+    map.elements.flatMap(({ type, id, lat, lon, tags }) =>
+      type === 'node' && tags?.highway === 'speed_camera' && lat !== undefined && lon !== undefined
+        ? [[id, { lat, lon }] as const]
+        : [],
+    ),
+  );
+  for (const camera of cameras.values()) if (keeps(camera.lat, camera.lon)) beside.add(camera);
   return {
     area,
     day: map.osm3s.timestamp_osm_base.slice(0, 10),
     credit: '© OpenStreetMap contributors',
+    bounds: points.bounds,
     names: [...names.keys()],
     points: points.numbers.join(' '),
     marks: marked.join(' '),
     roads: roads.join(' '),
     parks: parks.numbers.join(' '),
+    beside: beside.numbers
+      .flatMap((step, i) => (i % 2 === 0 ? [besides.indexOf('camera'), step] : [step]))
+      .join(' '),
   };
 }
 
 /** Places as steps north and east from the one before, in millionths of a degree. */
 class Steps {
   readonly numbers: number[] = [];
+  /** South, west, north and east of every place. */
+  readonly bounds: [number, number, number, number] = [90, 180, -90, -180];
   private north = 0;
   private east = 0;
 
   add({ lat, lon }: { readonly lat: number; readonly lon: number }): void {
     const [north, east] = [Math.round(lat * 1e6), Math.round(lon * 1e6)];
     this.numbers.push(north - this.north, east - this.east);
+    const [south, west, top, right] = this.bounds;
+    this.bounds.splice(
+      0,
+      4,
+      Math.min(south, lat),
+      Math.min(west, lon),
+      Math.max(top, lat),
+      Math.max(right, lon),
+    );
     [this.north, this.east] = [north, east];
   }
 }
@@ -166,7 +199,17 @@ function marksOf(tags: Tags): readonly Mark[] {
         !['no', undefined].includes(tags['crossing:markings'])
       ) {
         found.push('walkers');
+      } else if (tags.crossing === undefined && tags['crossing:markings'] === undefined) {
+        found.push('walkersMaybe');
       }
+      break;
+    case 'mini_roundabout':
+      found.push('smallRing');
+      break;
+    case 'bus_stop':
+      found.push(
+        way === 'forward' ? 'busStopWith' : way === 'backward' ? 'busStopAgainst' : 'busStop',
+      );
       break;
   }
   if (['level_crossing', 'tram_level_crossing'].includes(tags.railway ?? '')) found.push('rail');

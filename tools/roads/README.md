@@ -4,7 +4,9 @@ The phone finds out by itself what a practice drive held: the roundabouts, the c
 
 | File | What it does |
 |---|---|
-| `pack.ts` | `packOf(map, area, keeps)` turns the open map of an area into the file for the phone |
+| `pack.ts` | `packOf(map, area, { keeps, isTown })` turns the open map of an area into the file for the phone |
+| `area.ts` | Makes the map of a whole area, with which a development build reads real drives |
+| `town.ts` | `townOf(map)` says where a town is, from the houses of the open map. Sweden's open map has no borders of the built-up areas |
 | `drive.ts` | `driven(roads, stops, …)` drives through real streets as a learner does, with the mistakes that one asks for, and says what a phone would say of it, some metres wrong |
 | `example.ts` | Makes the round that the sketch of the page shows, `apps/learner/src/driving/route/example.json` |
 | `roads.test.ts` | Tests the file, and that at least 97 of 100 places of 16 made-up rounds are found |
@@ -25,6 +27,32 @@ pnpm roads:example <map.json>
 .r out body qt;
 node(w.r); out body qt;
 way(57.6300,11.8950,57.6780,11.9750)["amenity"="parking"]; out tags center qt;
+```
+
+## The map of a whole area
+
+A real drive needs the map of the whole area around it. The file goes to `apps/learner/src/driving/route/areas/`, which git ignores, and Metro takes it into the app:
+
+```sh
+pnpm roads:area <the area's name> <roads.json> <houses.json>
+```
+
+Two queries give the two files. The numbers are the south, the west, the north and the east of the area, here those of the example. An area of 60 by 60 kilometres is about 70 MB from the Overpass API and 3 MB for the phone. The houses only say where a town is, so the tool works without them, and then no road has a town around it.
+
+```text
+[out:json][timeout:170][maxsize:900000000][bbox:57.6300,11.8950,57.6780,11.9750];
+way["highway"~"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|service)$"]->.r;
+.r out body qt;
+node(w.r); out body qt;
+way["amenity"="parking"]; out tags center qt;
+node["highway"="speed_camera"]; out body qt;
+```
+
+```text
+[out:json][timeout:170][maxsize:900000000][bbox:57.6300,11.8950,57.6780,11.9750];
+way["building"]->.b;
+.b out body qt;
+node(w.b); out skel qt;
 ```
 
 ## A real drive never comes here
