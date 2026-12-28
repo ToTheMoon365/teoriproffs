@@ -5,7 +5,7 @@
 // moves it with the page in one and the same picture: Reanimated comes a picture
 // or two later on Android, and one saw the car shake (the PO, 2026-12-28).
 import Check from 'lucide-react-native/icons/check';
-import { memo, useMemo, useState } from 'react';
+import { memo, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Animated as ByThePhone,
@@ -126,15 +126,16 @@ export function Journey({
       {stands ? (
         <Animated.View entering={FadeIn.duration(320)} style={StyleSheet.absoluteFill}>
           <Driven
-            // The way is another when a kind of it has come or gone, or when the texts take more room.
-            key={middles.map(({ y }) => Math.round(y)).join()}
+            // The way is another when a kind of it has come or gone, when the texts take more room and when a tablet turns.
+            key={[wide, ...middles.map(({ y }) => y)].map(Math.round).join()}
             points={[start, ...middles, end]}
             wide={wide}
             top={top}
             scrolled={scrolled}
-          />
-          <View style={[styles.ring, ringAt(start)]} />
-          <View style={[styles.ring, ringAt(end)]} />
+          >
+            <View style={[styles.ring, ringAt(start)]} />
+            <View style={[styles.ring, ringAt(end)]} />
+          </Driven>
         </Animated.View>
       ) : null}
       <AppText style={[styles.end, { top: 0, ...beyond }]}>
@@ -302,17 +303,19 @@ function wentWell(moments: readonly DriveMoment[]): boolean {
   return known > 0 && 2 * known >= met;
 }
 
-/** The road and the car on it, which has driven as far as the page has scrolled. */
+/** The road, what stands on it and the car, which has driven as far as the page has scrolled. */
 function Driven({
   points: [start = nowhere, ...others],
   wide,
   top,
   scrolled,
+  children,
 }: {
   points: readonly { readonly x: number; readonly y: number }[];
   wide: number;
   top: number;
   scrolled: ByThePhone.Value;
+  children: ReactNode;
 }) {
   const fit = useFit();
   const { height } = useWindowDimensions();
@@ -382,6 +385,7 @@ function Driven({
           <Road shape={shape} wide={wide} high={high} fit={fit} lines={driven} />
         </ByThePhone.View>
       </ByThePhone.View>
+      {children}
       <ByThePhone.View style={[styles.car, drives]}>
         <FlatCar fit={fit} edge={2.4} />
       </ByThePhone.View>

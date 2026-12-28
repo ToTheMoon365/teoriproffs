@@ -44,6 +44,8 @@ import { RoundMap } from './RoundMap';
 import { RoundMoment } from './RoundMoment';
 import { widest } from './pageWidth';
 import { SignSheet } from './SignSheet';
+import { SignsMet } from './SignsMet';
+import { signsOn } from './signsOn';
 import { Speed } from './Speed';
 import { stopsIn, stopsOf, type Stop } from './stops';
 import { mostToPractise, ToPractise } from './ToPractise';
@@ -127,6 +129,7 @@ function OneDrive({ id }: { id: number | undefined }) {
     [practise],
   );
   const moments = useMemo(() => (round === undefined ? [] : momentsOf(round)), [round]);
+  const signs = useMemo(() => (round === undefined ? [] : signsOn(round)), [round]);
   const stops = useMemo(() => (round === undefined ? noStops : stopsOf(round)), [round]);
   const kinds = useMemo(
     () =>
@@ -354,6 +357,11 @@ function OneDrive({ id }: { id: number | undefined }) {
                 }}
               />
             </View>
+            <SignsMet
+              title={t('driving.signsMet.title')}
+              signs={signs}
+              inPage={[column, { marginTop: 30 * fit }]}
+            />
             <View style={column}>
               <AppText accessibilityRole="header" style={[styles.head, { marginTop: 24 * fit }]}>
                 {t('driving.pace.title')}

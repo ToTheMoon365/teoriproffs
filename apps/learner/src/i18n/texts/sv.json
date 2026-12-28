@@ -3051,8 +3051,8 @@
       "ring": "Rondell med ett körfält",
       "ringTwo": "Rondell med två körfält",
       "ringSmall": "Liten rondell",
-      "walkers": "Övergång",
-      "cyclists": "Cyklister",
+      "walkers": "Övergångsställe",
+      "cyclists": "Cykelpassage",
       "joins": "Påfart",
       "motorway": "Motorväg",
       "leaves": "Avfart",
@@ -3836,6 +3836,25 @@
       "places_other": "Här mötte ni dem",
       "learn": "Se och öva",
       "film": "Se filmen"
+    },
+    "signsMet": {
+      "title": "Skyltar ni mötte",
+      "today": "Skyltar i dag",
+      "yesterday": "Skyltar i går",
+      "day": "Skyltar {{day}}",
+      "line": "Efter kartan. Tryck på en skylt och läs om den.",
+      "names": {
+        "rail": "Järnväg",
+        "giveWay": "Väjningsplikt",
+        "stop": "Stopplikt",
+        "walkers": "Övergångsställe",
+        "mainRoad": "Huvudled",
+        "limit": "Högst {{limit}}",
+        "ring": "Rondell",
+        "motorway": "Motorväg",
+        "busStop": "Busshållplats",
+        "camera": "Fartkamera"
+      }
     }
   }
 }

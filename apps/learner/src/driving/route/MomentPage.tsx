@@ -165,7 +165,11 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
             {t(`driving.met.${kind}`)}
           </AppText>
           {moment === undefined ? null : (
-            <AppText style={[styles.muted, { marginTop: 2 * fit }]}>{lineOf(moment)}</AppText>
+            <AppText style={[styles.muted, { marginTop: 2 * fit }]}>
+              {moment.judged === undefined && moment.metres === undefined
+                ? t('driving.moment.here', { count: moment.times })
+                : lineOf(moment)}
+            </AppText>
           )}
           <AppText accessibilityRole="header" style={[head, { marginTop: 24 * fit }]}>
             {t('driving.steps.title')}

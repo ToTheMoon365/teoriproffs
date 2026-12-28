@@ -61,7 +61,7 @@ export function useMomentWords() {
     }
     return t('driving.moment.spoken', { name, figure: figureOf(moment) });
   };
-  return { lineOf, spokenOf, timesOf };
+  return { lineOf, spokenOf, timesOf, farOf };
 }
 
 /** The name of a main kind. Without a motorway on the drive it is only a road that one joins and leaves. */

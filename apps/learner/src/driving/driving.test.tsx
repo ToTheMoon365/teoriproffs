@@ -252,6 +252,18 @@ describe('the page of a drive', () => {
       'Gående och cyklister. 33 gånger',
       'Längs vägen. 9 gånger',
     ]);
+    // Where a roundabout is, the sign of giving way stands too.
+    expect(labelsOf(/^way-sign-/u)).toEqual([
+      'Väjningsplikt, 7 gånger',
+      'Övergångsställe, 17 gånger',
+      'Huvudled, 3,8 km',
+      'Högst 30, 0,9 km',
+      'Högst 50, 4,1 km',
+      'Högst 70, 2,6 km',
+      'Högst 80, 2,5 km',
+      'Rondell, 6 gånger',
+      'Busshållplats, 2 gånger',
+    ]);
     expect(labelsOf(/^moment-/u)).toEqual([
       'Rondell med ett körfält, 5 av 5 gick bra',
       'Rondell med två körfält, 1 av 1 gick bra',
@@ -264,8 +276,8 @@ describe('the page of a drive', () => {
       'Vänstersväng, 6 gånger',
       'Påfart, 2 av 2 gick bra',
       'Avfart, 2 gånger',
-      'Övergång, 18 gånger',
-      'Cyklister, 15 gånger',
+      'Övergångsställe, 18 gånger',
+      'Cykelpassage, 15 gånger',
       'Hållplats, 2 gånger',
       'Farthinder, 5 gånger',
       'Parkering, 2 gånger',
@@ -359,8 +371,8 @@ describe('the page of a drive', () => {
     await open('/driving/round');
     await press('moment-signals');
     await wait(400);
-    // How that went only the two in the car know, because the phone sees no colour.
-    expect(screen.getByText(/^6 gånger på rundan\. Hur det gick vet bara ni/u)).toBeOnTheScreen();
+    // How that went the phone cannot know, because it sees no colour. So it says only how often.
+    expect(screen.getByText('6 gånger på rundan.')).toBeOnTheScreen();
     // The meaning of the lights is in another law than the rest, so its tag says which.
     expect(screen.getByText('3 kap. 19 §')).toBeOnTheScreen();
     expect(screen.getByText('Vägmärkesförordningen 3 kap. 6 §')).toBeOnTheScreen();

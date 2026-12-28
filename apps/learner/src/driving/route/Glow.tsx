@@ -1,5 +1,6 @@
-// The light blue of the door over the top of a page (EP-024). It goes from a deeper tone where the line begins to a light one where it ends,
-// and it melts into the page without an edge or a frame (the PO, 2026-12-28).
+// The light blue of the door over the top of a page (EP-024). It goes from a
+// deeper tone where the line begins to a light one where it ends, and it melts
+// into the page without an edge or a frame (the PO, 2026-12-28).
 import { useId } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';

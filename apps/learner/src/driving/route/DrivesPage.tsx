@@ -21,14 +21,16 @@ import { allowRecording, mayRecord } from '../record/consent';
 import type { Drive } from '../record/drives';
 import { useRecording } from '../record/recorder';
 
-import { useDriveWords } from './driveName';
+import { midnight, useDriveWords } from './driveName';
 import { DriveRow, driveText } from './DriveRow';
 import { Glow } from './Glow';
 import { LastDrive } from './LastDrive';
 import { widest } from './pageWidth';
 import { exampleDrive, type Result } from './results';
+import { SignsMet } from './SignsMet';
+import { together } from './signsOn';
 import { StartWheel, useStartRoom } from './StartWheel';
-import { useDrives } from './useDrives';
+import { useDrives, type Drives } from './useDrives';
 
 /** So many of the drives before the last one stand there at first. */
 const few = 3;
@@ -37,17 +39,17 @@ const noShape: Drive['shape'] = [];
 export function DrivesPage() {
   return (
     <Fit>
-      <Drives />
+      <Page />
     </Fit>
   );
 }
 
-function Drives() {
+function Page() {
   const { t } = useTranslation();
   const { direction } = useLanguage();
   const router = useRouter();
   const fit = useFit();
-  const { sizeOf, spanOf, sumOf } = useDriveWords();
+  const { sizeOf, spanOf, signsOfDay, sumOf } = useDriveWords();
   const recording = useRecording();
   const now = recording.kind === 'drives' ? recording.id : undefined;
   const { drives, found } = useDrives(now);
@@ -142,6 +144,13 @@ function Drives() {
             testID={`drive-${String(last.id)}`}
           />
         )}
+        {last === undefined ? null : (
+          <SignsMet
+            title={signsOfDay(last.id)}
+            signs={signsOf(last, drives, found)}
+            inPage={{ marginTop: 28 * fit }}
+          />
+        )}
         <Before drives={before} found={found} onDrive={opensDrive} />
       </ScrollView>
       <StartWheel
@@ -171,6 +180,14 @@ function Drives() {
     </View>
   );
 }
+
+/** The signs that they met on the day of the last drive, on all the drives of that day. */
+const signsOf = (last: Drive, drives: readonly Drive[], found: Drives['found']) =>
+  together(
+    drives
+      .filter(({ id }) => midnight(id) === midnight(last.id))
+      .map(({ id }) => found.get(id)?.signs ?? []),
+  );
 
 /** The drives before the last one, and all of them month by month when they ask for them. */
 function Before({

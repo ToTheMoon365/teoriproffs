@@ -1,9 +1,7 @@
 // The signs that stand at a kind of place (EP-024), each with its name and what
 // it means, in the words of Vägmärken. A press opens the sign there.
-import { publishedRoadSigns } from '@teoriproffs/local-store';
-import { useRouter } from 'expo-router';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import { Fragment, useMemo } from 'react';
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -17,10 +15,9 @@ import { Hairline, RowGround, WhiteCard } from '../../design/WhiteCard';
 import { partColours } from '../../home/parts';
 import { textIn } from '../../i18n/contentText';
 import { useLanguage } from '../../i18n/LanguageProvider';
-import { useStudyPackage } from '../../practice/useStudyPackage';
 import { SignTile } from '../../signs/SignPicture';
-import { useStore } from '../../store/StoreProvider';
 
+import { useRoadSigns } from './roadSigns';
 import type { Met } from './signs';
 import { signsAt } from './knowHow';
 
@@ -31,17 +28,9 @@ const tile = 92;
 export function SignsHere({ of, headStyle }: { of: Met; headStyle: object }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const router = useRouter();
   const fit = useFit();
-  const db = useStore();
-  const release = useStudyPackage();
-  const all = useMemo(
-    () => (release === undefined ? [] : publishedRoadSigns(db, release.package)),
-    [db, release],
-  );
-  const signs = signsAt[of].flatMap(
-    (code) => all.find(({ id }) => id.endsWith(`-sign-${code}`)) ?? [],
-  );
+  const { signOf, opens } = useRoadSigns();
+  const signs = signsAt[of].flatMap((code) => signOf(code) ?? []);
   if (signs.length === 0) return null;
   return (
     <>
@@ -60,10 +49,7 @@ export function SignsHere({ of, headStyle }: { of: Met; headStyle: object }) {
                   accessibilityLabel={`${name.text}. ${meaning.text}`}
                   accessibilityHint={t('driving.about.openSign')}
                   onPress={() => {
-                    router.push({
-                      pathname: '/signs/group',
-                      params: { id: sign.category, sign: sign.id },
-                    });
+                    opens(sign);
                   }}
                   style={[styles.row, { minHeight: 120 * fit, gap: 14 * fit, padding: 14 * fit }]}
                   testID={`sign-${sign.id}`}
