@@ -43,13 +43,18 @@ export function ComingOn({
     .filter(({ id }) => id === 'speed' || id === 'braking')
     .flatMap(({ moments: [one] }) => one);
   const unmet = unmetOf(progress);
-  const wentOf = ({ kind, lately }: Progress) =>
-    lately.length === 0
-      ? ''
-      : `, ${t('driving.progress.well', {
-          count: lately.length,
-          well: lately.filter(Boolean).length,
-        })}. ${t(`driving.types.${kind}`)}`;
+  /** What a screen reader says for a moment: its dots in words, and how often. */
+  const saidOf = ({ kind, tally, lately }: Progress) => {
+    const well = { count: lately.length, well: lately.filter(Boolean).length };
+    return [
+      [
+        t(`driving.met.${kind}`),
+        ...(lately.length === 0 ? [] : [t('driving.progress.well', well)]),
+      ].join(', '),
+      sumOf([tally]),
+      t(`driving.types.${kind}`),
+    ].join('. ');
+  };
   return (
     <>
       <AppText
@@ -101,7 +106,7 @@ export function ComingOn({
                 <TypeCell
                   key={one.kind}
                   kind={one.kind}
-                  spoken={`${t(`driving.met.${one.kind}`)}, ${figureOf(one.tally)}${wentOf(one)}`}
+                  spoken={saidOf(one)}
                   tone={one.lately.at(-1) === false ? 'practise' : 'plain'}
                   onPress={() => {
                     setShown(one.kind);

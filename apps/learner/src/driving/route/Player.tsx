@@ -6,6 +6,7 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Route from 'lucide-react-native/icons/route';
 import SkipBack from 'lucide-react-native/icons/skip-back';
 import SkipForward from 'lucide-react-native/icons/skip-forward';
+import { useRef, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOutDown } from 'react-native-reanimated';
@@ -34,8 +35,17 @@ import { useSecond, type Clock } from './useFilm';
 
 const look = partColours.drive;
 const orange = meaningColours.gap.mark;
-/** In dp: how far the card keeps from the edges, the air in it, the sign, the speed, the dots over it, and the buttons. */
-const sizes = { around: 12, inside: 14, sign: 46, speed: 40, dots: 15, plays: 54, steps: 46 };
+/** In dp: how far the card keeps from the edges, the air in it, the sign, the speed, the dots over it, the buttons, and how much stands before a choice. */
+const sizes = {
+  around: 12,
+  inside: 14,
+  sign: 46,
+  speed: 40,
+  dots: 15,
+  plays: 54,
+  steps: 46,
+  before: 56,
+};
 /** The triangle and the two bars of the button, in a square of 20. */
 const pictures = { goes: 'M6.500 4 16 10 6.500 16Z', stops: 'M5.500 4h2v12h-2ZM12.500 4h2v12h-2Z' };
 /** So many seconds before the car is at a place, the card tells of it, and so many after it only of the street. */
@@ -92,6 +102,15 @@ export function Player({
   const next = stops.find(({ second }) => at === undefined || second > at + tells.before);
   const xOf = (second: number) => ((second - round.from) / Math.max(round.lasted, 1)) * wide;
   const count = at === undefined || index < 0 ? undefined : index + 1;
+
+  // The row brings the choice in from its edge, with a part of the one before it.
+  const row = useRef<ComponentRef<typeof ScrollView>>(null);
+  const begins = useRef(new Map<GroupId, number>());
+  const chooses = (id: GroupId) => {
+    onChoose(chosen === id ? undefined : id);
+    const x = Math.max((begins.current.get(id) ?? 0) - sizes.before * fit, 0);
+    row.current?.scrollTo({ x, animated: true });
+  };
   return (
     <Animated.View
       entering={FadeInDown.duration(320).delay(120)}
@@ -107,6 +126,7 @@ export function Player({
         <Credit text={round.roads.credit} />
       </View>
       <ScrollView
+        ref={row}
         horizontal
         showsHorizontalScrollIndicator={false}
         style={[styles.kinds, { marginVertical: -shade * fit }]}
@@ -132,7 +152,10 @@ export function Player({
             count={many}
             isChosen={chosen === id}
             onPress={() => {
-              onChoose(chosen === id ? undefined : id);
+              chooses(id);
+            }}
+            onPlace={(x) => {
+              begins.current.set(id, x);
             }}
             testID={`kind-${id}`}
           />
@@ -149,13 +172,7 @@ export function Player({
           },
         ]}
       >
-        <Told
-          round={round}
-          stop={stop}
-          street={now === undefined ? undefined : now}
-          count={stops.length}
-          onOpen={onOpen}
-        />
+        <Told stop={stop} street={now} count={stops.length} onOpen={onOpen} />
         <SpeedLine
           round={round}
           width={wide}
@@ -251,13 +268,11 @@ export function Player({
 
 /** Which place it is, or the street between two places, or how much there is to see. */
 function Told({
-  round,
   stop,
   street,
   count,
   onOpen,
 }: {
-  round: Round;
   stop: Stop | undefined;
   street: ReturnType<typeof momentAt>;
   count: number;
@@ -354,12 +369,15 @@ function Kind({
   count,
   isChosen,
   onPress,
+  onPlace,
   testID,
 }: {
   words: string;
   count?: number;
   isChosen: boolean;
   onPress: () => void;
+  /** Where in the row it begins. */
+  onPlace?: (x: number) => void;
   testID: string;
 }) {
   const fit = useFit();
@@ -372,6 +390,9 @@ function Kind({
       feel="choice"
       hitSlop={{ top: 6 * fit, bottom: 6 * fit }}
       onPress={onPress}
+      onLayout={({ nativeEvent }) => {
+        onPlace?.(nativeEvent.layout.x);
+      }}
       style={({ pressed }) => [
         styles.kind,
         {

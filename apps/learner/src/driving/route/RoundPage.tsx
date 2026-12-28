@@ -5,9 +5,9 @@
 import type { Notice } from '@teoriproffs/simulator/route';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import Ellipsis from 'lucide-react-native/icons/ellipsis';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   FadeIn,
   useAnimatedScrollHandler,

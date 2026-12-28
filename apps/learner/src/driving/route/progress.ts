@@ -8,7 +8,7 @@ import type { Result } from './results';
 const back = 5;
 
 /** A drive that had a moment, and how it went there. */
-export interface Had {
+interface Had {
   readonly drive: number;
   readonly tally: Tally;
 }

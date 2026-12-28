@@ -16,17 +16,19 @@ export interface Shot {
 }
 
 /** So many metres are between two steps on the way, and so many moments has a second of the film. */
-const steps = { metres: 4, second: 20 };
+const steps = { metres: 4, second: 60 };
 /** How fast the film goes, in metres of the way a second: past a place, in between, and at both ends. */
 const speeds = { place: 40, least: 90, most: 300, ends: 16 };
 /** How far around a place it is calm, in metres, and by how much of itself the speed changes in a second. */
 const calm = { before: 42, after: 14, changes: 1.15 };
+/** How many degrees one turns in a second at most where the way bends, as it is over so many metres to each side, and how slowly the car goes there at least. */
+const bends = { degrees: 80, reach: 40, least: 18 };
 /** How long the way between the places takes in all, in seconds, by its metres. */
-const between = { metres: 150, least: 12, most: 75 };
+const between = { metres: 165, least: 12, most: 75 };
 /** How many dp of the ground go by in a second, how near and how far one is, and how many metres a dp is at zoom 0. */
 const sees = { dp: 235, near: 16.9, far: 15.2, whole: 78_271.5 };
 /** Over how many seconds of the film each thing is made soft. */
-const soft = { way: 0.22, bearing: 0.72, zoom: 1.25 };
+const soft = { way: 0.22, bearing: 0.9, zoom: 1.25 };
 
 export class Tour {
   /** How long the film is, in seconds. */
@@ -38,7 +40,7 @@ export class Tour {
 
   /** The way, the places that the film is calm at, in metres of the way, and how far north it is, in degrees. */
   constructor(way: Track, places: readonly number[], north: number) {
-    const times = timesOn(way.long, places);
+    const times = timesOn(way, places);
     this.lasts = times.at(-1) ?? 0;
     const count = Math.ceil(this.lasts * steps.second) + 1;
     const along = new Float32Array(count);
@@ -50,7 +52,7 @@ export class Tour {
       const part = to > from ? (time - from) / (to - from) : 0;
       along[i] = Math.min((step + part) * steps.metres, way.long);
     }
-    this.along = blurred(along, soft.way);
+    this.along = blurred(along, soft.way, true);
     this.second = this.along.map((at) => way.second(at));
     let turned = 0;
     let last: number | undefined;
@@ -108,7 +110,8 @@ export class Tour {
 }
 
 /** When the film has come to each step of the way. It speeds up and slows down as softly as it can. */
-function timesOn(long: number, places: readonly number[]): Float32Array {
+function timesOn(way: Track, places: readonly number[]): Float32Array {
+  const { long } = way;
   const count = Math.max(Math.ceil(long / steps.metres), 1) + 1;
   const lasts = Math.min(Math.max(long / between.metres, between.least), between.most);
   const quick = Math.min(Math.max(long / lasts, speeds.least), speeds.most);
@@ -118,6 +121,12 @@ function timesOn(long: number, places: readonly number[]): Float32Array {
     for (let i = Math.max(Math.ceil(from!), 0); i <= to! && i < count; i += 1) {
       speed[i] = speeds.place;
     }
+  }
+  for (let i = 0; i < count; i += 1) {
+    const at = i * steps.metres;
+    const [before, after] = [at - bends.reach, at + bends.reach].map((one) => way.angle(one, 6));
+    const bend = Math.abs(shortest(((after! - before!) * 180) / Math.PI)) / (2 * bends.reach);
+    speed[i] = Math.min(speed[i]!, Math.max(bends.degrees / Math.max(bend, 1e-6), bends.least));
   }
   [speed[0], speed[count - 1]] = [speeds.ends, speeds.ends];
   const more = steps.metres * calm.changes;
@@ -130,17 +139,21 @@ function timesOn(long: number, places: readonly number[]): Float32Array {
   return times;
 }
 
-/** Each number as a mean of those around it in time, three times over. The two ends stay. */
-function blurred(list: Float32Array, seconds: number): Float32Array {
+/** Each number as a mean of those around it in time, three times over. What has two ends that count begins and ends there. */
+function blurred(list: Float32Array, seconds: number, hasEnds = false): Float32Array {
   const reach = Math.max(Math.round(seconds * steps.second), 1);
   let from = list;
   for (let time = 0; time < 3; time += 1) {
     const sums = new Float64Array(from.length + 1);
     for (let i = 0; i < from.length; i += 1) sums[i + 1] = sums[i]! + from[i]!;
     const next = new Float32Array(from.length);
-    for (let i = 0; i < from.length; i += 1) {
-      const wide = Math.min(reach, i, from.length - 1 - i);
-      next[i] = (sums[i + wide + 1]! - sums[i - wide]!) / (2 * wide + 1);
+    const last = from.length - 1;
+    for (let i = 0; i <= last; i += 1) {
+      const wide = hasEnds ? Math.min(reach, i, last - i) : reach;
+      const [one, other] = [Math.max(i - wide, 0), Math.min(i + wide, last)];
+      // Before the first number it was as that, and so it is after the last one.
+      const around = (i - wide - one) * -from[0]! + (i + wide - other) * from[last]!;
+      next[i] = (sums[other + 1]! - sums[one]! + around) / (2 * wide + 1);
     }
     from = next;
   }

@@ -1,0 +1,77 @@
+// The film of a drive on the map (EP-024), without drawing it: where the car is
+// and how one sees it at each picture, on the way of the example.
+import { describe, expect, test } from '@jest/globals';
+
+import { Track as Way } from '../../../simulator/world/round/track';
+import { must } from '../../../test/must';
+import { noAnswers } from '../../record/answers';
+import { follow, judged } from '../round';
+import { stopsOf } from '../stops';
+
+import { shortest, Tour } from './tour';
+import { trackOf } from './trackOf';
+
+const round = judged(follow(undefined), noAnswers);
+const way = new Way(trackOf(round, 'example').ways);
+const calm = stopsOf(round)
+  .filter((stop) => stop.calm)
+  .map((stop) => way.on(stop.way, stop.along));
+const tour = new Tour(way, calm, 57.65);
+/** Every picture of the film, as many a second as a phone draws. */
+const rate = 60;
+const shots = Array.from({ length: Math.floor(tour.lasts * rate) }, (_, i) => tour.at(i / rate));
+/** How much a figure changes from one picture to the next. */
+const changes = (of: (shot: (typeof shots)[number]) => number) =>
+  shots.slice(1).map((shot, i) => of(shot) - of(must(shots[i])));
+const most = (numbers: readonly number[]) => Math.max(...numbers.map(Math.abs));
+
+describe('the film of a drive on the map', () => {
+  test('takes less than two minutes for a drive of 19 minutes, and shows all of it', () => {
+    expect(round.lasted / 60).toBeGreaterThan(18);
+    expect(tour.lasts).toBeGreaterThan(60);
+    expect(tour.lasts).toBeLessThan(120);
+    expect(tour.at(0).along).toBe(0);
+    expect(tour.at(tour.lasts).along).toBeCloseTo(way.long, 0);
+  });
+
+  test('never lets the car go back, on its way or in time', () => {
+    expect(Math.min(...changes(({ along }) => along))).toBeGreaterThanOrEqual(0);
+    expect(Math.min(...changes(({ second }) => second))).toBeGreaterThanOrEqual(0);
+  });
+
+  test('turns, comes near and goes away so softly that nobody sees a jerk', () => {
+    const turns = changes(({ bearing }) => bearing);
+    const nears = changes(({ zoom }) => zoom);
+    // In degrees and in steps of the zoom from one picture to the next.
+    expect(most(turns)).toBeLessThan(1.35);
+    expect(most(nears)).toBeLessThan(0.006);
+    // What the change itself changes is what one sees as a jerk.
+    expect(most(turns.slice(1).map((turn, i) => turn - must(turns[i])))).toBeLessThan(0.025);
+    expect(most(nears.slice(1).map((near, i) => near - must(nears[i])))).toBeLessThan(0.0002);
+  });
+
+  test('goes calmly past each place, and quickly in between', () => {
+    const speedAt = (along: number) => {
+      const time = tour.timeOf(along);
+      return tour.at(time + 0.25).along - tour.at(time - 0.25).along;
+    };
+    // In metres of the way in half a second.
+    for (const at of calm) expect(speedAt(at)).toBeLessThan(32);
+    expect(most(changes(({ along }) => along)) * (rate / 2)).toBeGreaterThan(55);
+  });
+
+  test('finds the picture of a second of the drive, for the finger on the speed', () => {
+    for (const second of [0, 60, 400, 900, 1100]) {
+      expect(tour.at(tour.time(second)).second).toBeCloseTo(second, 0);
+    }
+    // Before the first and after the last there is nothing more.
+    expect(tour.time(-5)).toBe(0);
+    expect(tour.time(99_999)).toBeCloseTo(tour.lasts, 1);
+  });
+
+  test('turns the short way round', () => {
+    expect(shortest(350)).toBe(-10);
+    expect(shortest(-190)).toBe(170);
+    expect(shortest(725)).toBe(5);
+  });
+});

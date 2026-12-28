@@ -42,7 +42,7 @@ export function useDrives(recording: number | undefined): Drives {
 }
 
 /** The numbers of the drives, or that of the example before the first one. */
-const wanted = (drives: readonly Drive[]): readonly number[] =>
+export const wanted = (drives: readonly Drive[]): readonly number[] =>
   drives.length === 0 ? [exampleDrive] : drives.map(({ id }) => id);
 
 function read(recording: number | undefined): Drives {

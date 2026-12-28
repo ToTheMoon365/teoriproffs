@@ -162,7 +162,7 @@ function summed(drive: number): Pick<Drive, 'metres' | 'shape'> {
 const settings = { step: 15, corners: 60 };
 
 /** The way in a square of 100, with the north up. */
-export function shapeOf(trace: readonly Pick<Heard, 'north' | 'east'>[]): Drive['shape'] {
+function shapeOf(trace: readonly Pick<Heard, 'north' | 'east'>[]): Drive['shape'] {
   const each = Math.max(1, Math.ceil(trace.length / settings.corners));
   const kept = trace.filter((_, i) => i % each === 0 || i === trace.length - 1);
   const wide = Math.cos(((kept[0]?.north ?? 0) * Math.PI) / 180);

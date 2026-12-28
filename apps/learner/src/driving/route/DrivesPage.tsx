@@ -32,8 +32,8 @@ import { mapColours } from './mapColours';
 import { widest } from './pageWidth';
 import { PlayPill } from './PlayPill';
 import { progressOf } from './progress';
-import { exampleDrive, type Result } from './results';
-import { useDrives } from './useDrives';
+import type { Result } from './results';
+import { useDrives, wanted } from './useDrives';
 import { useFullMap } from './useFullMap';
 
 const look = partColours.drive;
@@ -83,14 +83,11 @@ function Drives() {
   const covered = useMemo(() => ({ top: bar, bottom: 24 }), [bar]);
 
   const isFirst = drives.length === 0;
-  const [newest] = isFirst ? [exampleDrive] : drives.map(({ id }) => id);
-  const ways = useMemo(
-    () => waysOf(isFirst ? [exampleDrive] : drives.map(({ id }) => id), found),
-    [isFirst, drives, found],
-  );
+  const ids = useMemo(() => wanted(drives), [drives]);
+  const ways = useMemo(() => waysOf(ids, found), [ids, found]);
   const progress = useMemo(() => progressOf(drives, found), [drives, found]);
   /** The phone still reads the newest drive over the map. */
-  const reads = newest !== undefined && !found.has(newest);
+  const reads = ids.slice(0, 1).some((newest) => !found.has(newest));
   const wide = (Math.min(screen.width / fit, widest) - 2 * pageMargin) * fit;
   const card = useMemo(() => ({ width: wide, height: sizes.map * fit }), [wide, fit]);
   const opensDrive = (drive: number) => {

@@ -68,7 +68,9 @@ export function stopsOf(round: Round): readonly Stop[] {
   const found: Found[] = [];
   const met = round.places
     .flatMap((place) => metsOf(place).map((kind) => ({ kind, place })))
-    .sort((one, other) => one.place.way - other.place.way || one.place.from - other.place.from);
+    .sort(({ place: one }, { place: other }) =>
+      one.way === other.way ? one.from - other.from : one.way - other.way,
+    );
   for (const { kind, place } of met) {
     // A long road is met where it begins.
     const isLong = kind === 'motorway' || kind === 'mainRoad';

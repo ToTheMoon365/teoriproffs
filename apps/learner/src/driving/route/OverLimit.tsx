@@ -1,6 +1,6 @@
 // How fast they drove where they were over the limit, and for how long (EP-024):
-// the speed from second to second, the limit as a line with its sign, and what
-// is over it in orange. The words of the sheet say the same.
+// the speed from second to second, the limit as a line with its sign, and the
+// time over it in orange. The words of the sheet say the same.
 import { stepAt, type Moment, type Notice } from '@teoriproffs/simulator/route';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -40,7 +40,6 @@ export function OverLimit({
   if (drawn === undefined) return null;
   const { under, over, limits, line, top, from, to, limitAt } = drawn;
   const high = sizes.over + sizes.high + sizes.under;
-  const sign = limitPicture(notice.limit);
   const ink = meaningColours.gap.mark;
   return (
     <View
@@ -62,11 +61,13 @@ export function OverLimit({
           strokeLinecap="round"
         />
       </Svg>
-      {sign === undefined ? null : (
-        <View style={[styles.stands, { top: (limitAt - sizes.sign / 2) * fit }]}>
-          <SvgXml xml={sign} width={sizes.sign * fit} height={sizes.sign * fit} />
-        </View>
-      )}
+      <View style={[styles.stands, { top: (limitAt - sizes.sign / 2) * fit }]}>
+        <SvgXml
+          xml={limitPicture(notice.limit)}
+          width={sizes.sign * fit}
+          height={sizes.sign * fit}
+        />
+      </View>
       <Label at={top.x} width={width} top={0}>
         {t('driving.place.speed', { speed: notice.speed })}
       </Label>
@@ -128,6 +129,7 @@ function drawnOf({ ways, roads }: Round, notice: Fast, width: number) {
       const isTop = Math.round(moment.speed * 3.6) === notice.speed && moment.at === notice.at;
       return {
         x: xOf(moment.at),
+        at: moment.at,
         speed: isTop ? notice.speed : Math.min(speed, notice.speed),
         limit: limitOf(moment),
       };
@@ -137,9 +139,12 @@ function drawnOf({ ways, roads }: Round, notice: Fast, width: number) {
   const lineOf = (of: (spot: (typeof spots)[number]) => number, all = spots) =>
     all.map((spot) => `${spot.x.toFixed(1)} ${yOf(of(spot)).toFixed(1)}`).join('L');
   const ground = yOf(0);
+  // Before and after it, a moment over the limit is too short to tell of.
+  const told = spots.filter(({ at }) => at >= first.at - 1 && at <= last.at + 1);
+  const isTold = ({ at }: (typeof spots)[number]) => at > first.at - 1 && at < last.at + 1;
   return {
-    under: `M${String(one.x)} ${String(ground)}L${lineOf(({ speed, limit }) => Math.min(speed, limit))}L${String(other.x)} ${String(ground)}Z`,
-    over: `M${lineOf(({ speed, limit }) => Math.max(speed, limit))}L${lineOf(({ limit }) => limit, [...spots].reverse())}Z`,
+    under: `M${String(one.x)} ${String(ground)}L${lineOf((spot) => (isTold(spot) ? Math.min(spot.speed, spot.limit) : spot.speed))}L${String(other.x)} ${String(ground)}Z`,
+    over: `M${lineOf(({ speed, limit }) => Math.max(speed, limit), told)}L${lineOf(({ limit }) => limit, [...told].reverse())}Z`,
     limits: `M${lineOf(({ limit }) => limit)}`,
     line: `M${lineOf(({ speed }) => speed)}`,
     top: { x: xOf(notice.at), y: yOf(notice.speed) },

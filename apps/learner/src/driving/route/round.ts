@@ -20,7 +20,7 @@ import {
 } from '@teoriproffs/simulator/route';
 
 import { sameCrossroads, type Answers } from '../record/answers';
-import { fixesOf, shapeOf } from '../record/drives';
+import { fixesOf } from '../record/drives';
 
 import { areaOf } from './areas';
 import example from './example.json';
@@ -165,14 +165,6 @@ export const exampleDay = example.pack.day;
 /** What a phone would have said on the example, which nobody drove. */
 export function exampleFixes(): readonly Fix[] {
   return fixesIn(numbersIn(example.drive), example.accuracy);
-}
-
-let shape: ReturnType<typeof shapeOf> | undefined;
-
-/** The way of the example as a small picture, as the recorded drives have one. */
-export function exampleShape(): ReturnType<typeof shapeOf> {
-  shape ??= shapeOf(exampleFixes());
-  return shape;
 }
 
 function exampleWay(): Followable {
