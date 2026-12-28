@@ -135,8 +135,9 @@ function waitsOn(roads: Roads, { steps, starts }: Way, random: () => number): Ma
     const { to, with: along } = roads.step(step);
     const at = Math.floor(starts[i + 1] ?? 0);
     const there = roads.marksAt(to);
-    if (there.includes('signals') && random() < 0.45)
-      waits.set(Math.max(1, at - 4), 8 + random() * 25);
+    const isTheirs =
+      there.includes('signals') || there.includes(along ? 'signalsWith' : 'signalsAgainst');
+    if (isTheirs && random() < 0.45) waits.set(Math.max(1, at - 4), 8 + random() * 25);
     if (there.includes(along ? 'giveWayWith' : 'giveWayAgainst') && random() < 0.4)
       waits.set(Math.max(1, at - 1), 2 + random() * 5);
   });

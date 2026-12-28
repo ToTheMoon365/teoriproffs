@@ -51,8 +51,10 @@ export type Place =
       /** The roads that lead there, as angles from the learner's own, for the simulator. */
       readonly arms: readonly number[];
     })
-  /** A road that people walk over. The map is not sure when it does not say how it is marked. */
-  | (At & { readonly kind: 'walkers'; readonly signals: boolean; readonly sure: boolean })
+  /** One set of traffic lights, such as those of a crossroads: whether people walk over the road there, and for how many seconds the car stood before it. */
+  | (At & { readonly kind: 'lights'; readonly walkers: boolean; readonly waited: number })
+  /** A road that people walk over without lights. The map is not sure when it does not say how it is marked. */
+  | (At & { readonly kind: 'walkers'; readonly sure: boolean })
   | (At & { readonly kind: 'rail' })
   /** A hump in the road, a bus stop on the learner's side and a speed camera on the right. */
   | (At & { readonly kind: 'hump' | 'busStop' | 'camera' })
@@ -69,8 +71,13 @@ export type Place =
 const metres = {
   /** Crossings of roads closer than this are one crossroads. */
   together: 26,
-  /** How far before a crossroads its sign or its lights may stand. */
+  /** How far before a crossroads its sign may stand, and its lights. */
   sign: 38,
+  lights: 60,
+  /** Lights closer than this are one set. So are those before and after one crossroads, each this near to it. */
+  oneSet: 45,
+  /** How far before the lights the last car of a queue stands. */
+  queue: 80,
   /** How far before and after a place one sees which way the learner turns. */
   before: 22,
   after: 24,
@@ -89,6 +96,8 @@ const metres = {
 } as const;
 /** For how long the car has to stand still to be parked, in seconds. */
 const parked = 40;
+/** Up to this speed the car stands still, in metres a second. A phone is never quite sure. */
+const still = 0.7;
 
 const yards: ReadonlySet<RoadKind> = new Set(['service', 'aisle']);
 const greatest: ReadonlySet<RoadKind> = new Set(['motorway', 'trunk']);
@@ -156,6 +165,7 @@ class Reader {
     return [
       ...rings,
       ...this.crossroads(rings),
+      ...this.lights(),
       ...this.crossings(),
       ...this.along(),
       ...this.cameras(),
@@ -298,13 +308,15 @@ class Reader {
   private signs(first: Meeting, last: Meeting): ReadonlySet<'signals' | 'stop' | 'giveWay'> {
     const { roads, way } = this;
     const found = new Set<'signals' | 'stop' | 'giveWay'>();
-    for (let i = first.step; i >= 0 && way.starts[i + 1]! > first.along - metres.sign; i -= 1) {
+    for (let i = first.step; i >= 0 && way.starts[i + 1]! > first.along - metres.lights; i -= 1) {
       const step = roads.steps[way.steps[i]!]!;
       const isIn = i === first.step;
-      for (const mark of roads.marksAt(step.to)) {
-        if (mark === 'signals' || mark === 'walkersWithSignals') found.add('signals');
+      const isNear = way.starts[i + 1]! > first.along - metres.sign;
+      const light = this.lightAt(i);
+      if (light === 'cars' || (light === 'walkers' && isNear)) found.add('signals');
+      for (const mark of isNear ? roads.marksAt(step.to) : []) {
         // A sign at the crossing itself says nothing of whom it is for.
-        else if (mark === (step.with ? 'stopWith' : 'stopAgainst') || (mark === 'stop' && !isIn)) {
+        if (mark === (step.with ? 'stopWith' : 'stopAgainst') || (mark === 'stop' && !isIn)) {
           found.add('stop');
         } else if (
           mark === (step.with ? 'giveWayWith' : 'giveWayAgainst') ||
@@ -317,10 +329,56 @@ class Reader {
       if (i < first.step && this.realArms(step.to).length >= 3) break;
     }
     for (let i = first.step; i <= last.step; i += 1) {
-      const { to } = roads.steps[way.steps[i]!]!;
-      if (roads.marksAt(to).includes('signals')) found.add('signals');
+      if (this.lightAt(i) !== undefined) found.add('signals');
     }
     return found;
+  }
+
+  /** The light for the learner where a step ends: one for the cars, or the one of a crossing. */
+  private lightAt(index: number): 'cars' | 'walkers' | undefined {
+    const step = this.roads.steps[this.way.steps[index]!]!;
+    const there = this.roads.marksAt(step.to);
+    if (there.includes('walkersWithSignals')) return 'walkers';
+    // Many a map does not say for which way a light is.
+    if (there.includes('signals') || there.includes(step.with ? 'signalsWith' : 'signalsAgainst')) {
+      return 'cars';
+    }
+    return undefined;
+  }
+
+  /** The traffic lights, a set at a time: a crossroads has lights before it, in it and at its crossings. */
+  private lights(): readonly Place[] {
+    const { roads, way } = this;
+    const sets: { from: number; to: number; walkers: boolean; first: number }[] = [];
+    /** The last crossroads after the last light. */
+    let crossed: number | undefined;
+    way.steps.forEach((number, i) => {
+      const along = way.starts[i + 1]!;
+      const light = this.lightAt(i);
+      const last = sets.at(-1);
+      if (light !== undefined) {
+        const isSame =
+          last !== undefined &&
+          (along - last.to <= metres.oneSet ||
+            (crossed !== undefined &&
+              crossed - last.to <= metres.oneSet &&
+              along - crossed <= metres.oneSet));
+        if (isSame) {
+          last.to = along;
+          last.walkers ||= light === 'walkers';
+        } else sets.push({ from: along, to: along, walkers: light === 'walkers', first: i });
+        crossed = undefined;
+      } else if (crossed === undefined && this.realArms(roads.steps[number]!.to).length >= 3) {
+        crossed = along;
+      }
+    });
+    return sets.map(({ from, to, walkers, first }) => ({
+      kind: 'lights',
+      walkers,
+      waited: this.stood(from - metres.queue, to),
+      ...this.at(from, to),
+      name: this.nameOf(first, first),
+    }));
   }
 
   /** Whether whoever comes in on an arm has a sign to wait. */
@@ -345,6 +403,17 @@ class Reader {
     return false;
   }
 
+  /** For how many seconds the car stood still on a part of the way. */
+  private stood(from: number, to: number): number {
+    const { moments } = this.way;
+    let seconds = 0;
+    moments.forEach(({ at, along, speed }, i) => {
+      if (i > 0 && speed <= still && along >= from && along <= to)
+        seconds += at - moments[i - 1]!.at;
+    });
+    return Math.round(seconds);
+  }
+
   private crossings(): readonly Place[] {
     const { roads, way } = this;
     const found: Place[] = [];
@@ -353,7 +422,8 @@ class Reader {
       const along = way.starts[i + 1]!;
       const there = roads.marksAt(roads.steps[way.steps[i]!]!.to);
       const kind = there.includes('rail') ? 'rail' : 'walkers';
-      if (kind === 'walkers' && !there.some((mark) => mark.startsWith('walkers'))) continue;
+      const isMarked = there.includes('walkers');
+      if (kind === 'walkers' && !isMarked && !there.includes('walkersMaybe')) continue;
       const before = found.at(-1);
       if (before?.kind === kind && along - (last ?? 0) <= metres.island) {
         last = along;
@@ -362,10 +432,7 @@ class Reader {
       last = along;
       const place = { ...this.at(along, along), name: this.road(i).name };
       if (kind === 'rail') found.push({ kind, ...place });
-      else {
-        const signals = there.includes('walkersWithSignals');
-        found.push({ kind, signals, sure: signals || there.includes('walkers'), ...place });
-      }
+      else found.push({ kind, sure: isMarked, ...place });
     }
     return found;
   }
@@ -448,9 +515,9 @@ class Reader {
     const { moments } = way;
     const found: Place[] = [];
     for (let i = 0; i < moments.length; i += 1) {
-      if (moments[i]!.speed > 0.7) continue;
+      if (moments[i]!.speed > still) continue;
       let last = i;
-      while (last + 1 < moments.length && moments[last + 1]!.speed <= 0.7) last += 1;
+      while (last + 1 < moments.length && moments[last + 1]!.speed <= still) last += 1;
       const stands = moments[last]!.at - moments[i]!.at;
       const isEnd = i <= 2 || last >= moments.length - 3;
       if (stands >= parked || (isEnd && stands >= 3)) {

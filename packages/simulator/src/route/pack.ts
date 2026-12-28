@@ -41,6 +41,8 @@ export const marks = [
   'busStopWith',
   'busStopAgainst',
   'busStop',
+  'signalsWith',
+  'signalsAgainst',
 ] as const;
 export type Mark = (typeof marks)[number];
 

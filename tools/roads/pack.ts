@@ -179,9 +179,15 @@ function marksOf(tags: Tags): readonly Mark[] {
   const found: Mark[] = [];
   const way = tags.direction;
   switch (tags.highway) {
-    case 'traffic_signals':
-      found.push('signals');
+    case 'traffic_signals': {
+      // Also those with the value bus_priority are for the cars: they turn red when a bus comes.
+      const theirs = tags['traffic_signals:direction'] ?? way;
+      found.push(
+        theirs === 'forward' ? 'signalsWith' : theirs === 'backward' ? 'signalsAgainst' : 'signals',
+      );
+      if (tags.crossing === 'traffic_signals') found.push('walkersWithSignals');
       break;
+    }
     case 'give_way':
       found.push(
         way === 'forward' ? 'giveWayWith' : way === 'backward' ? 'giveWayAgainst' : 'giveWay',

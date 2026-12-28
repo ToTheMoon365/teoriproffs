@@ -26,7 +26,7 @@ export interface GroundMap {
 }
 
 export const layers = ['green', 'built', 'water', 'lines', 'roads', 'houses', 'names'] as const;
-export type Layer = (typeof layers)[number];
+type Layer = (typeof layers)[number];
 /** A thing on the map, and the least zoom at which it is there. */
 export interface Seen {
   readonly layer: Layer;
