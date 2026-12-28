@@ -42,7 +42,14 @@ S35 keeps the cards for the next driving lesson that the PO approved on 2026-12-
 
 Microsoft Research has shown that a phone in the windscreen can do this. Its system was right in over 98 of 100 cases when it said that the driver looked in a side mirror, and it found over 85 of 100 such looks (SenSys 2019). It has been used in real driving tests in India since 2019.
 
-Two libraries fit the app, and neither works in Expo Go, so the app needs a development build: `react-native-vision-camera` with `react-native-vision-camera-face-detector`, both under the MIT licence, with Google's ML Kit on the phone. They go through section 12 of the process handbook before anybody adds them. An iPhone lets an app use the camera only while the app is on the screen, which the dark page is.
+The app needs a development build for this, because Expo Go has no camera that hands over its pictures. `react-native-vision-camera` (MIT) does. There are two ways to find the face in them:
+
+| Way | For | Against |
+|---|---|---|
+| The model of MediaPipe's Face Landmarker (Apache 2.0) in a runtime of our own, `react-native-fast-tflite` (MIT). **The first choice.** | Nothing leaves the phone. | We work out the angle from the points ourselves. |
+| Google's ML Kit, through `react-native-vision-camera-face-detector` (MIT) | It gives the angle at once. | It sends Google counts of its use, with an identifier of the installation. Its terms name no way to turn that off, and the app has no trackers. |
+
+Every library goes through section 12 of the process handbook before anybody adds it. An iPhone lets an app use the camera only while the app is on the screen, which the dark page is.
 
 ## What the app may say
 
@@ -70,7 +77,7 @@ Two libraries fit the app, and neither works in Expo Go, so the app needs a deve
   node docs/06-ux/mockups/src/driving/build.mjs <an empty folder> --face --serve 8091
   ```
 
-  Then open http://localhost:8091 and press "Kör om med ditt huvud". The page fetches MediaPipe's Face Landmarker (Google, Apache 2.0) into that folder. It is not in the repository, and the app does not use it.
+  Then open http://localhost:8091 and press "Kör om med ditt huvud". The script fetches MediaPipe's Face Landmarker (Google, Apache 2.0) into that folder. It is not in the repository, and the app does not use it. That library too wants to send Google counts of its use. The page lets the browser stop every call out of the computer, and nothing is sent.
 
 The engine is `packages/simulator/src/looks.ts` and `replay.ts`: what each look shows, which looks belong to which manoeuvre, and the turn with the cyclist. The scene is `apps/learner/src/simulator/world/replay*.ts` with the light in `gaze.ts`, and the pages are in `apps/learner/src/driving/`.
 
@@ -82,6 +89,7 @@ Read in December 2026.
 - What the examiner looks at: https://www.trafikverket.se/korkort/ta-korkort/personbil-och-latt-lastbil/sa-gar-korprovet-till/
 - The most common faults in Great Britain, with observation at junctions first and the mirrors second: https://www.gov.uk/government/publications/top-10-reasons-for-failing-the-driving-test/top-10-reasons-for-failing-the-driving-test-in-great-britain
 - Faults in Sweden in 2025: https://www.borskollen.se/nyheter/27/77-000-underkandes-for-samma-misstag-pa-uppkorningen-nu-pekar-experterna-ut-orsaken
+- What ML Kit sends: https://developers.google.com/ml-kit/terms and https://developers.google.com/ml-kit/android-data-disclosure
 - Microsoft Research, ALT: https://www.microsoft.com/en-us/research/wp-content/uploads/2019/10/ALT-SenSys2019.pdf and https://www.microsoft.com/en-us/research/project/hams/
 - Trafikförordningen: https://www.riksdagen.se/sv/dokument-lagar/dokument/_sfs-1998-1276, with the wording of each provision in `content/se-b/provisions/`
 - SteerClear, Körpasset and Körkoll: https://www.steerclear.io/se, https://apps.apple.com/se/app/k%C3%B6rpasset/id6814100094 and https://xn--krkoll-wxa.se/

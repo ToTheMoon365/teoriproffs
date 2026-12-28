@@ -7,7 +7,12 @@
       name="claude:search"
       content="En skiss av dörren Övningskörning i en körkortsapp, med en demo i 3D. En högersväng spelas upp igen och är mörk överallt där eleven inte tittade. Besökaren kör sedan om svängen med sitt eget huvud framför kameran, eller med knappar. Sidan visar också mål, syfte, teknik, lag och nästa steg. Mörk scen överst, ljusa avsnitt under."
     />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!--
+      Nothing leaves the computer. The library that finds the face would send
+      counts of its own use to Google, and the browser stops that here.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob:" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

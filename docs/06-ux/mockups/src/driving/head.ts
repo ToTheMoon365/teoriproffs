@@ -1,7 +1,9 @@
 // Where the learner looks, by how the head turns before a camera. MediaPipe's
 // Face Landmarker (Apache-2.0) finds the face, and everything is worked out on
 // the device: no picture is kept or sent, and only the angle of the head is
-// used. The library and its model lie beside the page and not in the repository.
+// used. The library sends counts of its own use to Google, which the page's
+// Content-Security-Policy stops (index.html). It and its model lie beside the
+// page and not in the repository.
 import type { LookTarget } from '@teoriproffs/simulator';
 
 export interface Point {
