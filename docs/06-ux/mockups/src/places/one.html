@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>One place</title><style>html,body{margin:0;background:#cde4b3}#p{position:absolute;inset:0;overflow:hidden}</style><div id="p"></div><script src="pictures.js"></script><script>
+const [id, wide] = location.search.slice(1).split('&'); const p = place(document.getElementById('p'), id, wide ? { moves: false, signs: true, up: 18 } : { moves: false, signs: false }); window.ready = Promise.all([...document.querySelectorAll('image')].map((i) => new Promise((ok) => { const t = new Image(); t.onload = t.onerror = ok; t.src = i.getAttribute('href'); }))).then(() => new Promise((ok) => setTimeout(ok, 120)));
+</script>

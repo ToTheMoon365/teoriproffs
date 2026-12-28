@@ -1,0 +1,68 @@
+// The places as living pictures: one take of a drive through each of them at real speed, with where the
+// driver looks, when the indicator blinks and whom the learner has to mind. `films` holds the take of each,
+// `filmOf` works out where everybody is at every moment, and `stage` shows it through a round lens.
+(() => {
+  const K = window.kit, { line, way, on, pose, nearest, drives, through, scenes, colour } = K;
+  const { sin, cos, PI, min, max, floor, hypot, abs } = Math, rad = (d) => (d * PI) / 180;
+
+  /** Where the driver looks: the direction from the car, half the angle, how far and from where, in units. */
+  const looks = {
+    rear: { turn: 180, half: 11, far: 118, from: [-9, 0] }, rightMirror: { turn: 161, half: 9, far: 112, from: [4, 8] }, leftMirror: { turn: -161, half: 9, far: 112, from: [4, -8] },
+    rightBlind: { turn: 118, half: 25, far: 66, from: [0, 5] }, leftBlind: { turn: -118, half: 25, far: 66, from: [0, -5] },
+    left: { turn: -58, half: 24, far: 150, from: [5, -2] }, right: { turn: 58, half: 24, far: 150, from: [5, 2] }, ahead: { turn: 0, half: 15, far: 120, from: [12, 0] }, both: undefined,
+  };
+  const cone = ({ turn, half, far, from: [x, y] }) => { const p = (a) => [x + cos(rad(a)) * far, y + sin(rad(a)) * far].map((v) => v.toFixed(1)).join(' '); return `M${x} ${y}L${p(turn - half)}A${far} ${far} 0 0 1 ${p(turn + half)}Z`; };
+
+  const films = {
+    ring: () => {
+      const base = K.ring(false), me = base.me.on, other = base.cars[0].on;
+      const entry = nearest(me, 18, 134), zebra = nearest(me, 17, -140);
+      return {
+        base: 'ring', span: 262, time: 21.4,
+        me: { on: me, speed: 62, from: 52, first: 62, stops: [{ at: entry, until: 7.6 }, { at: zebra, until: 18.1 }], signals: [['right', nearest(me, 80, -35), nearest(me, 17, -190)]] },
+        cars: [{ on: other, paint: 'yellow', speed: 56, from: 60, first: 50 }, { on: other, paint: 'white', speed: 56, from: 2, first: 50 }],
+        people: [{ on: way(line([90, -166], [-90, -166])), speed: 12, from: -118, coat: '#d9534a' }],
+        steps: [['ringSlow', 0], ['ringWait', 3.2], ['ringOut', 8.8], ['ringLeave', 14.3]],
+        looks: [['left', 2.7, 7.7], ['rear', 11.2, 12.2], ['rightMirror', 12.2, 13.2], ['ahead', 14.2, 18]],
+        marks: [['sign', 54, 103, 0.9, 2.9], ['car', 0, 3.5, 5.9], ['car', 1, 5.9, 7.7], ['person', 0, 14.6, 18]],
+      };
+    },
+  };
+  const made = new Map();
+  function filmOf(id) {
+    if (made.has(id)) return made.get(id);
+    const f = films[id](), rolls = [f.me, ...(f.cars ?? [])].map((c) => drives(c, ceilTime(f.time))), walks = (f.people ?? []).map((p) => drives({ pull: 60, ...p }, ceilTime(f.time)));
+    const film = { ...f, scene: scenes[f.base](), rolls, walks }; made.set(id, film); return film;
+  }
+  const ceilTime = (t) => Math.ceil(t) + 2;
+  const at = (list, t) => { const i = min(max(t * 60, 0), list.length - 2), a = floor(i); return list[a] + (list[a + 1] - list[a]) * (i - a); };
+  // ---- The stage: the place through a round lens, `size` wide, at the moment `t`.
+  const mix = (a, b, k) => a + (b - a) * k, soft = (k) => { const u = min(max(k, 0), 1); return u * u * (3 - 2 * u); };
+  const during = (t, from, to, rise = 0.28) => min(soft((t - from) / rise), soft((to - t) / rise));
+  /** The camera leans after the car, softly: a spring that never swings over. */
+  function cameraOf(f) {
+    if (f.camera) return f.camera; const n = f.rolls[0].s.length, out = new Float32Array(n * 2), share = f.leans ?? 0.56; let [x, y, vx, vy] = [0, 0, 0, 0];
+    for (let k = 0; k < n; k += 1) { const [a, b] = pose(f.me.on, f.rolls[0].s[k]), [tx, ty] = [a * share * 0.62, b * share]; if (k === 0) { x = tx; y = ty; } const w = 2.2, dt = 1 / 60; vx += (w * w * (tx - x) - 2 * w * vx) * dt; vy += (w * w * (ty - y) - 2 * w * vy) * dt; x += vx * dt; y += vy * dt; out[2 * k] = x; out[2 * k + 1] = y; }
+    f.camera = out; return out;
+  }
+  function stage(element, id, size) {
+    const f = filmOf(id), s = f.scene, k = size / f.span, camera = cameraOf(f), [x0, y0, x1, y1] = s.box, ground = s.ground();
+    const all = [...(f.cars ?? []).map((c, i) => [c, f.rolls[i + 1]]), [f.me, f.rolls[0]]];
+    element.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block;border-radius:50%"><defs><radialGradient id="see" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="150"><stop offset="0" stop-color="#fffbe8" stop-opacity=".95"/><stop offset=".55" stop-color="#fffbe8" stop-opacity=".62"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></radialGradient></defs><g class="world"><g>${ground}</g><path d="${f.me.on.d}" fill="none" stroke="${colour.way}" stroke-width="13" stroke-linecap="round" opacity=".34"/><g class="cones"></g>${all.map(() => `<g class="shade"><rect x="-14.4" y="-7.2" width="28" height="14.4" rx="5" fill="#1e2a3b" opacity=".2"/></g>`).join('')}${all.map(([c]) => `<g class="body">${K.carOf(c.paint ?? 'me')}<g class="brake" fill="#ff4b3a"><rect x="-15" y="-6.6" width="2.6" height="4.4" rx="1.2"/><rect x="-15" y="2.2" width="2.6" height="4.4" rx="1.2"/></g><g class="lamps left" fill="#ffae1a"><circle cx="13.6" cy="-6.6" r="2.6"/><circle cx="-14.4" cy="-6.6" r="2.6"/></g><g class="lamps right" fill="#ffae1a"><circle cx="13.6" cy="6.6" r="2.6"/><circle cx="-14.4" cy="6.6" r="2.6"/></g></g>`).join('')}${(f.people ?? []).map((p) => `<g class="who">${K.person(p)}</g>`).join('')}${(f.signs ?? s.signs ?? []).map(K.signOf).join('')}<g class="marks"></g></g></svg>`;
+    const q = (c) => [...element.querySelectorAll(c)], world = q('.world')[0], [bodies, shades, people] = [q('.body'), q('.shade'), q('.who')], cones = q('.cones')[0], marks = q('.marks')[0];
+    return (t) => {
+      const i = min(floor(t * 60), camera.length / 2 - 2), g = t * 60 - i, cx = mix(camera[2 * i], camera[2 * i + 2], g), cy = mix(camera[2 * i + 1], camera[2 * i + 3], g);
+      world.setAttribute('transform', `translate(${(size / 2 - cx * k).toFixed(2)} ${(size / 2 - cy * k).toFixed(2)}) scale(${k})`);
+      const places = all.map(([c, roll], n) => {
+        const far = at(roll.s, t), p = pose(c.on, far); bodies[n].setAttribute('transform', `translate(${p[0].toFixed(2)} ${p[1].toFixed(2)}) rotate(${p[2].toFixed(2)})`); shades[n].setAttribute('transform', `translate(${(p[0] + 3).toFixed(2)} ${(p[1] + 4).toFixed(2)}) rotate(${p[2].toFixed(2)})`);
+        const signal = (c.signals ?? []).find(([, from, to]) => far > from && far < to)?.[0], isOn = (t * 1.5) % 1 < 0.55; const [brake, left, right] = ['.brake', '.left', '.right'].map((c2) => bodies[n].querySelector(c2));
+        brake.setAttribute('opacity', roll.slows[floor(t * 60)] ? 1 : 0); left.setAttribute('opacity', signal === 'left' && isOn ? 1 : 0); right.setAttribute('opacity', signal === 'right' && isOn ? 1 : 0); return p;
+      });
+      const walkers = (f.people ?? []).map((p, n) => { const far = at(f.walks[n].s, t), w = pose(p.on, far, 2); people[n].setAttribute('transform', `translate(${w[0].toFixed(2)} ${w[1].toFixed(2)}) rotate(${w[2].toFixed(1)})`); people[n].querySelectorAll('.foot').forEach((e, j) => e.setAttribute('cx', (sin(far * 0.62 + j * PI) * 3.4).toFixed(2))); return w; });
+      const mine = places.at(-1);
+      cones.innerHTML = (f.looks ?? []).map(([to, from, until]) => { const o = during(t, from, until); return o <= 0 ? '' : `<path d="${cone(looks[to])}" transform="translate(${mine[0].toFixed(2)} ${mine[1].toFixed(2)}) rotate(${mine[2].toFixed(2)})" fill="url(#see)" opacity="${o.toFixed(2)}"/>`; }).join('');
+      marks.innerHTML = (f.marks ?? []).map((m) => { const [kind, a, b, c, d] = m, [x, y, from, until, r] = kind === 'sign' ? [a, b, c, d, 23] : kind === 'car' ? [places[a][0], places[a][1], b, c, 25] : [walkers[a][0], walkers[a][1], b, c, 15]; const o = during(t, from, until); if (o <= 0) return ''; const beat = 1 + 0.06 * sin(t * 5); return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${(r * beat * (1.25 - 0.25 * o)).toFixed(2)}" fill="none" stroke="#fff" stroke-width="3" opacity="${o.toFixed(2)}"/>`; }).join('');
+    };
+  }
+  window.films = { stage, cameraOf, films, filmOf, looks, cone, at };
+})();
