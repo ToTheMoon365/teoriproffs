@@ -1,7 +1,15 @@
 // The map of a page (EP-024). It stands in its card and shows where they drove.
 // A press lets it grow to the full screen, where fingers move it. It is the same
 // map all the time, so that nothing loads and nothing jumps on the way.
-import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
+import {
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -59,6 +67,8 @@ interface DriveMapProps {
   under?: (now: 'waits' | 'lost') => ReactNode;
   /** What stands on the map of the page only when the phone has drawn it, such as the button of its film. */
   whenDrawn?: ReactNode;
+  /** The map stands there, or it never will, and the page has come to rest. */
+  onDrawn?: () => void;
   /** What always stands on the map of the page, such as who made it. */
   children: ReactNode;
 }
@@ -97,6 +107,7 @@ export function DriveMap({
   onFree = nothing,
   under,
   whenDrawn,
+  onDrawn,
   children,
 }: DriveMapProps) {
   const { t } = useTranslation();
@@ -134,6 +145,11 @@ export function DriveMap({
   const seen = useSharedValue(0);
   const comes = useAnimatedStyle(() => ({ opacity: seen.get() }));
   const isLost = map === undefined || drawn === 'lost';
+  const stands = isLost || drawn === 'stands';
+  const tells = useEffectEvent(() => onDrawn?.());
+  useEffect(() => {
+    if (stands) tells();
+  }, [stands]);
   const area = map === 'example' ? undefined : map?.area;
   return (
     <View style={[styles.place, { height: tall }]} testID="route-map">

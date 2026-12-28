@@ -1,5 +1,6 @@
-// The button on the map of a drive that lets the car drive the way again (EP-024).
-// It stands over the wave at the foot of the map.
+// The button over a picture that plays (EP-024): on the map of a drive it lets the
+// car drive the way again, and on the picture of a place it opens its film. It
+// stands over the wave at the foot of the picture.
 import { StyleSheet } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -10,7 +11,16 @@ import { overPictureShadow } from '../../design/RoundTool';
 import { colours, minTouchSize, pageMargin } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 
-export function PlayPill({ label, onPress }: { label: string; onPress: () => void }) {
+export function PlayPill({
+  label,
+  onPress,
+  over = 44,
+}: {
+  label: string;
+  onPress: () => void;
+  /** How far over the foot of the picture it stands, in dp. */
+  over?: number | undefined;
+}) {
   const fit = useFit();
   return (
     <Pressable
@@ -19,7 +29,7 @@ export function PlayPill({ label, onPress }: { label: string; onPress: () => voi
       style={({ pressed }) => [
         styles.pill,
         {
-          bottom: 44 * fit,
+          bottom: over * fit,
           start: pageMargin * fit,
           minHeight: minTouchSize * fit,
           borderRadius: (minTouchSize / 2) * fit,

@@ -353,6 +353,12 @@ const pages: Record<string, { address?: () => string; meets: Record<Learner, Mee
       header('Exempel');
     }),
   },
+  '/driving/moment': {
+    address: () => '/driving/moment?kind=ring',
+    meets: everybody(() => {
+      header('Rondell med ett körfält');
+    }),
+  },
   '/driving/film': {
     meets: everybody(() => {
       header('Er runda');

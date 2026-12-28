@@ -75,6 +75,8 @@ export function useGroupName(): (id: GroupId, kinds: readonly MomentKind[]) => s
 
 /** What a place is called. A crossroads says its form and its rule, such as "T-korsning med högerregeln". */
 export function nameOfPlace(kind: MomentKind, place: Place | undefined, t: TFunction): string {
+  // One lane is what a roundabout usually has, and beside its street there is no room for it.
+  if (kind === 'ring') return t('driving.place.ring');
   if (place?.kind === 'crossroads') {
     const rule = kind === 'tRight' ? 'rightHand' : kind;
     if (rule === 'rightHand' || rule === 'giveWay' || rule === 'stop') {

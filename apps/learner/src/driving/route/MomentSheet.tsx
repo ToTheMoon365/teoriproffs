@@ -51,7 +51,7 @@ export function MomentSheet({
       title={t(`driving.met.${kind}`)}
       line={line}
       art={art}
-      action={{ label: t('driving.close'), onPress: onClose, testID: 'moment-close' }}
+      quiet={{ label: t('driving.close'), onPress: onClose, testID: 'moment-close' }}
       testID="moment-sheet"
     >
       <View style={{ gap: 16 * fit, marginTop: 14 * fit }}>

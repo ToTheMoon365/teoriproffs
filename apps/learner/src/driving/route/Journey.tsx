@@ -1,21 +1,20 @@
 // The way down the page of a drive (EP-024), as a road from above: from its start
 // past every main kind of what it met to its end. Each kind is a round picture
 // that shows it without a word, with its types as small ones, and a press opens
-// it. The small car drives along as the page scrolls.
+// it. The small car drives along as the page scrolls. The phone's own drawing
+// moves it with the page in one and the same picture: Reanimated comes a picture
+// or two later on Android, and one saw the car shake (the PO, 2026-12-28).
 import Check from 'lucide-react-native/icons/check';
 import { memo, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, useWindowDimensions, View, type LayoutRectangle } from 'react-native';
-import Animated, {
-  Easing,
-  FadeIn,
-  interpolate,
-  useAnimatedReaction,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-  type SharedValue,
-} from 'react-native-reanimated';
+import {
+  Animated as ByThePhone,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type LayoutRectangle,
+} from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import Svg, { Path, SvgXml } from 'react-native-svg';
 
 import { AppText } from '../../design/AppText';
@@ -55,8 +54,8 @@ const road = [
 const driven = [{ wide: 14, colour: look.line, opacity: 1, down: 0 }] as const;
 /** The picture of the road comes in pieces so high, because a phone cannot draw a very high one. */
 const piece = 260;
-/** The car is so far down the screen, and takes so long to come after a finger, in milliseconds. */
-const follows = { at: 0.62, for: 340 };
+/** The car is so far down the screen. */
+const carAt = 0.62;
 /** The sign of a main kind, where all of it has one. */
 const signOf: Readonly<Partial<Record<GroupId, Met>>> = {
   rings: 'ring',
@@ -78,8 +77,8 @@ export function Journey({
   /** What the clock said at both ends. */
   times: { readonly from: string; readonly to: string };
   /** How far down the page it stands, and how far the page has scrolled, in dp. */
-  top: SharedValue<number>;
-  scrolled: SharedValue<number>;
+  top: number;
+  scrolled: ByThePhone.Value;
   onMoment: (moment: DriveMoment) => void;
 }) {
   const { t } = useTranslation();
@@ -312,57 +311,80 @@ function Driven({
 }: {
   points: readonly { readonly x: number; readonly y: number }[];
   wide: number;
-  top: SharedValue<number>;
-  scrolled: SharedValue<number>;
+  top: number;
+  scrolled: ByThePhone.Value;
 }) {
   const fit = useFit();
   const { height } = useWindowDimensions();
   const end = others.at(-1) ?? start;
   const [shape] = useState(() => journeyThrough(start, others.slice(0, -1), end));
   const { xs, ys, turns } = shape;
-  const [begins, ends] = [start.y, end.y];
   const high = (end.y + sizes.ring) * fit;
-  const at = useSharedValue(begins);
-  useAnimatedReaction(
-    () => {
-      const wants = (scrolled.get() + follows.at * height - top.get()) / fit;
-      return Math.min(Math.max(wants, begins), ends);
-    },
-    (wants, before) => {
-      if (before === null) at.set(wants);
-      else if (wants !== before) {
-        at.set(withTiming(wants, { duration: follows.for, easing: Easing.out(Easing.quad) }));
-      }
-    },
-  );
-  const drives = useAnimatedStyle(() => {
-    const y = at.get();
-    return {
-      transform: [
-        { translateX: (interpolate(y, ys, xs) - carSize.long / 2) * fit },
-        { translateY: (y - carSize.wide / 2) * fit },
-        { rotate: `${String(interpolate(y, ys, turns))}deg` },
-      ],
-    };
-  });
+  /** What something is as the page scrolls, by where the car is on the way then. */
+  const asItDrives = <Of extends number | string>(
+    places: readonly number[],
+    outputRange: readonly Of[],
+  ) =>
+    scrolled.interpolate<Of>({
+      inputRange: places.map((y) => y * fit + top - carAt * height),
+      outputRange: [...outputRange],
+      extrapolate: 'clamp',
+    });
+  const both = [start.y, end.y];
+  const drives = {
+    transform: [
+      {
+        translateX: asItDrives(
+          ys,
+          xs.map((x) => (x - carSize.long / 2) * fit),
+        ),
+      },
+      {
+        translateY: asItDrives(
+          ys,
+          ys.map((y) => (y - carSize.wide / 2) * fit),
+        ),
+      },
+      {
+        rotate: asItDrives(
+          ys,
+          turns.map((turn) => `${turn.toFixed(2)}deg`),
+        ),
+      },
+    ],
+  };
   // The part that it has driven is a window over the whole way in another colour.
-  const window = useAnimatedStyle(() => ({
-    transform: [{ translateY: at.get() * fit - high }],
-  }));
-  const inside = useAnimatedStyle(() => ({
-    transform: [{ translateY: high - at.get() * fit }],
-  }));
+  const window = {
+    transform: [
+      {
+        translateY: asItDrives(
+          both,
+          both.map((y) => y * fit - high),
+        ),
+      },
+    ],
+  };
+  const inside = {
+    transform: [
+      {
+        translateY: asItDrives(
+          both,
+          both.map((y) => high - y * fit),
+        ),
+      },
+    ],
+  };
   return (
     <>
       <Road shape={shape} wide={wide} high={high} fit={fit} lines={road} />
-      <Animated.View style={[styles.window, { height: high }, window]}>
-        <Animated.View style={[{ height: high }, inside]}>
+      <ByThePhone.View style={[styles.window, { height: high }, window]}>
+        <ByThePhone.View style={[{ height: high }, inside]}>
           <Road shape={shape} wide={wide} high={high} fit={fit} lines={driven} />
-        </Animated.View>
-      </Animated.View>
-      <Animated.View style={[styles.car, drives]}>
+        </ByThePhone.View>
+      </ByThePhone.View>
+      <ByThePhone.View style={[styles.car, drives]}>
         <FlatCar fit={fit} edge={2.4} />
-      </Animated.View>
+      </ByThePhone.View>
     </>
   );
 }

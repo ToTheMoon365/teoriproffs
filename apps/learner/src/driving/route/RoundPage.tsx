@@ -8,13 +8,14 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import Ellipsis from 'lucide-react-native/icons/ellipsis';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
-import Animated, {
-  FadeIn,
-  useAnimatedScrollHandler,
-  useSharedValue,
-} from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import {
+  Animated as ByThePhone,
+  StyleSheet,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
+import Animated, { FadeIn, useSharedValue } from 'react-native-reanimated';
 
 import { PartBar } from '../../book/PartBar';
 import { AppText } from '../../design/AppText';
@@ -85,14 +86,21 @@ function OneDrive({ id }: { id: number | undefined }) {
   const past = useSharedValue(1);
   const down = useSharedValue(0);
   const mapTop = useSharedValue(0);
-  const journeyTop = useSharedValue(1e6);
-  const scrolls = useAnimatedScrollHandler({
-    onScroll: ({ contentOffset }) => {
-      const isPast = contentOffset.y > past.get();
-      if (down.get() > past.get() !== isPast) scheduleOnRN(setScrolled, isPast);
-      down.set(contentOffset.y);
-    },
-  });
+  const [journeyTop, setJourneyTop] = useState<number>();
+  /** The same for the car on the way, which the phone moves with the page. */
+  const [rolled] = useState(() => new ByThePhone.Value(0));
+  const [scrolls] = useState(() =>
+    ByThePhone.event<NativeScrollEvent>([{ nativeEvent: { contentOffset: { y: rolled } } }], {
+      useNativeDriver: true,
+      listener: ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
+        const { y } = nativeEvent.contentOffset;
+        setScrolled(y > past.get());
+        down.set(y);
+      },
+    }),
+  );
+  /** Whether the map stands there, after which the page has come to rest. */
+  const [drawn, setDrawn] = useState(false);
   const [shown, setShown] = useState<Shown>();
   const [moment, setMoment] = useState<DriveMoment>();
   const [opens, setOpens] = useState<'signs' | 'edit'>();
@@ -225,7 +233,7 @@ function OneDrive({ id }: { id: number | undefined }) {
           }
         />
       </View>
-      <Animated.ScrollView
+      <ByThePhone.ScrollView
         scrollEnabled={!full}
         {...hides}
         style={StyleSheet.absoluteFill}
@@ -262,6 +270,9 @@ function OneDrive({ id }: { id: number | undefined }) {
               onMoves={film.moves}
               onRests={film.rests}
               onFree={film.frees}
+              onDrawn={() => {
+                setDrawn(true);
+              }}
               whenDrawn={
                 hasMap ? (
                   <PlayPill
@@ -288,7 +299,7 @@ function OneDrive({ id }: { id: number | undefined }) {
           {lasted === undefined ? null : (
             <>
               <View style={{ marginTop: 6 * fit }}>
-                <Trip began={began} lasted={lasted} />
+                <Trip began={began} lasted={lasted} goes={drawn} />
               </View>
               <AppText style={[styles.muted, { marginTop: 4 * fit }]}>
                 {sizeOf({ metres: round?.length ?? drive?.metres ?? 0, lasted, id: began })}
@@ -327,15 +338,20 @@ function OneDrive({ id }: { id: number | undefined }) {
           <>
             <View
               onLayout={({ nativeEvent }) => {
-                journeyTop.set(nativeEvent.layout.y);
+                setJourneyTop(nativeEvent.layout.y);
               }}
             >
               <Journey
                 moments={moments}
                 times={{ from: clockOf(began), to: clockOf(began + lasted * 1000) }}
-                top={journeyTop}
-                scrolled={down}
-                onMoment={setMoment}
+                top={journeyTop ?? 0}
+                scrolled={rolled}
+                onMoment={({ kind }) => {
+                  router.push({
+                    pathname: '/driving/moment',
+                    params: { kind, ...(id === undefined ? {} : { drive: String(id) }) },
+                  });
+                }}
               />
             </View>
             <View style={column}>
@@ -355,7 +371,7 @@ function OneDrive({ id }: { id: number | undefined }) {
             </View>
           </>
         ) : null}
-      </Animated.ScrollView>
+      </ByThePhone.ScrollView>
       {full && hasMap ? (
         <MapTools top={heights.bar} free={film.free} onZoom={film.zooms} onSees={film.sees} />
       ) : null}

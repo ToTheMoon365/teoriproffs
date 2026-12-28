@@ -91,7 +91,6 @@ export function PlaceSheet({
     Math.min(width / fit, widest) - 2 * pageMargin,
     braked ? high.braked : high.place,
   ] as const;
-  const close = { label: t('driving.close'), onPress: onClose, testID: 'place-close' };
   return (
     <Sheet
       open={shown !== undefined}
@@ -113,29 +112,19 @@ export function PlaceSheet({
           room={room}
         />
       }
-      action={
-        notice !== undefined && isFilmed(notice)
-          ? {
+      {...(notice !== undefined && isFilmed(notice)
+        ? {
+            action: {
               label: t('driving.scene.watch'),
               onPress: () => {
                 onClose();
                 watch(notice);
               },
               testID: 'watch-place',
-            }
-          : close
-      }
-      {...(notice === undefined
-        ? {}
-        : {
-            quiet: {
-              label: t(wrongOf(notice)),
-              onPress: () => {
-                onWrong(notice);
-              },
-              testID: 'place-wrong',
             },
-          })}
+          }
+        : {})}
+      quiet={{ label: t('driving.close'), onPress: onClose, testID: 'place-close' }}
       testID="place-sheet"
     >
       <View style={{ gap: 14 * fit, marginTop: 16 * fit, marginBottom: 6 * fit }}>
@@ -148,6 +137,15 @@ export function PlaceSheet({
         ))}
         <Doors key={why ?? kind} kind={why ?? kind} onLeave={onClose} />
         {braked ? null : <Street round={round} {...whereOf(kept)} />}
+        {notice === undefined ? null : (
+          <Choice
+            text={t(wrongOf(notice))}
+            onPress={() => {
+              onWrong(notice);
+            }}
+            testID="place-wrong"
+          />
+        )}
       </View>
     </Sheet>
   );
@@ -212,13 +210,13 @@ function Reasons({
 /** A white row that leads on, or one answer of several. */
 function Choice({
   text,
-  role,
+  role = 'button',
   chosen = false,
   onPress,
   testID,
 }: {
   text: string;
-  role: 'radio' | 'link';
+  role?: 'button' | 'radio' | 'link';
   chosen?: boolean;
   onPress: () => void;
   testID: string;

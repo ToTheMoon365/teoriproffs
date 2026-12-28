@@ -13,6 +13,7 @@ import { deleteStoresFromDevice } from '../store/StoreProvider';
 import { expectAccessible } from '../test/accessibility';
 import { clearStoredChoices, deleteStore, setDeviceLanguage } from '../test/device';
 import { holdPedal, letGoOfPedal } from '../test/drives';
+import { must } from '../test/must';
 import { takeHaptics } from '../test/haptics';
 import { letMapDraw, mapSays, mapTold, takeOrders } from '../test/map';
 import { isHeard, letPhone, takePhoneAlong } from '../test/phone';
@@ -26,6 +27,7 @@ import { closeDrives, drivesFile, fixesOf, keep, recordedDrives } from './record
 import { endRecording } from './record/recorder';
 import * as areas from './route/areas';
 import example from './route/example.json';
+import { signsAt } from './route/knowHow';
 import { exerciseAt, theoryAt } from './route/lessons';
 import { exampleFixes } from './route/round';
 
@@ -251,7 +253,7 @@ describe('the page of a drive', () => {
       'Längs vägen. 9 gånger',
     ]);
     expect(labelsOf(/^moment-/u)).toEqual([
-      'Rondell, 5 av 5 gick bra',
+      'Rondell med ett körfält, 5 av 5 gick bra',
       'Rondell med två körfält, 1 av 1 gick bra',
       'Trafikljus, 6 gånger',
       'Väjningsplikt, 1 av 1 gick bra',
@@ -281,21 +283,26 @@ describe('the page of a drive', () => {
     expectAccessible();
   });
 
-  it('opens a moment with its rule and its places, and a place with its street', async () => {
+  it('opens a kind of place with what one does there and its places, and a place with its street', async () => {
     await open('/driving/round');
     await press('moment-ring');
     await wait(400);
-    header('Rondell');
+    pageIs('/driving/moment');
+    header('Rondell med ett körfält');
     expect(screen.getByText('5 gånger på rundan. 5 av 5 gick bra.')).toBeOnTheScreen();
-    expect(screen.getByText('3 kap. 22 §')).toBeOnTheScreen();
-    expect(labelsOf(/^place-\d/u)).toHaveLength(4);
+    // The knowledge stands on the page itself, step by step, each with its provision.
+    const steps = within(screen.getByTestId('steps'));
+    expect(steps.getByText('Släpp fram dem i rondellen')).toBeOnTheScreen();
+    expect(
+      steps.getAllByTestId('law-of-rule').map(({ props }) => String(props.accessibilityLabel)),
+    ).toEqual(['15', '22', '65', '61'].map((section) => `Trafikförordningen 3 kap. ${section} §`));
+    expect(labelsOf(/^place-1$/u)).toEqual(['Musikvägen. Andra utfarten. Som lägst 17 km/h.']);
     expectAccessible();
-    await press('moment-all');
-    expect(labelsOf(/^place-\d/u)).toHaveLength(5);
     await press('place-1');
     await wait(400);
     header('Rondell på Musikvägen');
-    expect(screen.getByText('Andra utfarten. Som lägst 17 km/h.')).toBeOnTheScreen();
+    const sheet = within(screen.getByTestId('place-sheet'));
+    expect(sheet.getByText('Andra utfarten. Som lägst 17 km/h.')).toBeOnTheScreen();
     expectAccessible();
     // The street itself, as they came to it, shows a sign that the map lacks.
     const opens = jest.spyOn(Linking, 'openURL').mockResolvedValue();
@@ -324,6 +331,30 @@ describe('the page of a drive', () => {
     pageIs(address);
   });
 
+  it('goes from one type of the same main kind to another on its page', async () => {
+    await open('/driving/moment?kind=ring');
+    expect(screen.getByTestId('type-ring')).toBeChecked();
+    await press('type-ringTwo');
+    header('Rondell med två körfält');
+    expect(screen.getByText('Välj fil i god tid')).toBeOnTheScreen();
+    expect(screen.getByTestId('type-ring')).not.toBeChecked();
+    expectAccessible();
+  });
+
+  it('leads from the sign of a place to its own sheet among the road signs', async () => {
+    jest.replaceProperty(signsAt, 'ring', ['01']);
+    await open('/driving/moment?kind=ring');
+    header('Skylten');
+    const { name, meaning } = must(
+      releaseOfTestPackage().roadSigns.find(({ id }) => id === 'test-sign-01'),
+    );
+    expect(labelsOf(/^sign-/u)).toEqual([`${name.sv}. ${meaning.sv}`]);
+    await press('sign-test-sign-01');
+    await wait(600);
+    pageIs('/signs/group');
+    expect(within(screen.getByTestId('sign-sheet')).getByText(name.sv)).toBeOnTheScreen();
+  });
+
   it('shows the traffic lights, whether they had to wait, and what red and yellow mean', async () => {
     await open('/driving/round');
     await press('moment-signals');
@@ -336,8 +367,9 @@ describe('the page of a drive', () => {
     await press('place-1');
     await wait(400);
     expect(screen.getByRole('header', { name: /^Trafikljus på /u })).toBeOnTheScreen();
+    const sheet = within(screen.getByTestId('place-sheet'));
     expect(
-      screen.getByText(/^Ni (stod still i \d+ sekunder|körde igenom utan att stanna)\.$/u),
+      sheet.getByText(/^Ni (stod still i \d+ sekunder|körde igenom utan att stanna)\.$/u),
     ).toBeOnTheScreen();
     expectAccessible();
   });

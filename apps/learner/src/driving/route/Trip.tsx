@@ -1,22 +1,12 @@
 // From when to when a drive was (EP-024): the small car drives from the one time
-// to the other while the clock goes with it, once as the page opens.
+// to the other, once, when the page has come to rest.
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedReaction,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withDelay,
-  withTiming,
-} from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import { Animated, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
-import { colours } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 import { useLanguage } from '../../i18n/LanguageProvider';
 
@@ -24,71 +14,95 @@ import { useDriveWords } from './driveName';
 import { carSize, FlatCar } from './FlatCar';
 
 const look = partColours.drive;
-/** When the car leaves and how long it takes, in milliseconds. */
-const drives = { after: 420, for: 2_100 };
-/** The clock shows so many times on the way at most, so that one can read them. */
-const mostTicks = 26;
+/**
+ * How fast the car comes along, in one through seconds. It pulls away softly
+ * and rolls out at the end, some two seconds later. A spring has a step for each
+ * picture of the phone, and a timing of React Native only for every sixtieth of
+ * a second. The phone's own drawing moves it, because Reanimated works out the
+ * whole page anew for each picture on Android, which one saw (the PO, 2026-12-28).
+ */
+const pull = 3.1;
+const rolls = {
+  toValue: 1,
+  mass: 1,
+  stiffness: pull ** 2,
+  damping: 2 * pull,
+  overshootClamping: true,
+  restDisplacementThreshold: 0.001,
+  restSpeedThreshold: 0.001,
+  useNativeDriver: true,
+} as const;
 
-export function Trip({ began, lasted }: { began: number; lasted: number }) {
+export function Trip({
+  began,
+  lasted,
+  goes,
+}: {
+  began: number;
+  lasted: number;
+  /** Whether the page has come to rest, so that the car may leave. */
+  goes: boolean;
+}) {
   const { t } = useTranslation();
   const fit = useFit();
   const { direction } = useLanguage();
   const { clockOf } = useDriveWords();
   const isStill = useReducedMotion();
   const [wide, setWide] = useState(0);
-  const end = began + lasted * 1000;
-  const minutes = Math.floor(end / 60_000) - Math.floor(began / 60_000);
-  const ticks = Math.max(1, Math.min(minutes, mostTicks));
-  const [tick, setTick] = useState(isStill ? ticks : 0);
-  const far = useSharedValue(isStill ? 1 : 0);
+  const [far] = useState(() => new Animated.Value(isStill ? 1 : 0));
+  const mayGo = goes && wide > 0 && !isStill;
   useEffect(() => {
-    if (isStill || wide === 0) return;
-    far.set(
-      withDelay(
-        drives.after,
-        withTiming(1, { duration: drives.for, easing: Easing.inOut(Easing.cubic) }),
-      ),
-    );
-  }, [isStill, wide, far]);
-  useAnimatedReaction(
-    () => Math.floor(far.get() * ticks + 1e-6),
-    (now, before) => {
-      if (before !== null && now !== before) scheduleOnRN(setTick, now);
-    },
-  );
+    if (!mayGo) return undefined;
+    const drive = Animated.spring(far, rolls);
+    drive.start();
+    return () => {
+      drive.stop();
+    };
+  }, [mayGo, far]);
   const room = wide - carSize.long * fit;
   const way = direction === 'rtl' ? -1 : 1;
-  const goes = useAnimatedStyle(() => ({
-    transform: [{ translateX: way * far.get() * room }, { scaleX: way }],
-  }));
-  const driven = useAnimatedStyle(() => ({
-    transform: [{ translateX: way * (far.get() - 1) * (room + (carSize.long / 2) * fit) }],
-  }));
+  const [from, to] = [clockOf(began), clockOf(began + lasted * 1000)];
   const line = { height: 6 * fit, borderRadius: 3 * fit };
+  const goesTo = (start: number, end: number) =>
+    far.interpolate({ inputRange: [0, 1], outputRange: [way * start, way * end] });
   return (
     <View
       style={[styles.trip, { gap: 10 * fit }]}
       accessible
-      accessibilityLabel={t('driving.trip.spoken', { from: clockOf(began), to: clockOf(end) })}
+      accessibilityLabel={t('driving.trip.spoken', { from, to })}
       testID="trip"
     >
-      <AppText style={styles.time}>{clockOf(began)}</AppText>
+      <AppText style={styles.time}>{from}</AppText>
       <View
         style={[styles.road, { height: carSize.wide * fit }]}
         onLayout={({ nativeEvent }) => {
           setWide(nativeEvent.layout.width);
         }}
       >
-        <View style={[styles.line, line]}>
-          <Animated.View style={[StyleSheet.absoluteFill, styles.driven, line, driven]} />
-        </View>
         {wide === 0 ? null : (
-          <Animated.View style={[styles.car, goes]}>
-            <FlatCar fit={fit} />
-          </Animated.View>
+          <>
+            <View style={[styles.line, line]}>
+              <Animated.View
+                style={[
+                  StyleSheet.absoluteFill,
+                  styles.driven,
+                  line,
+                  { transform: [{ translateX: goesTo(-room - (carSize.long / 2) * fit, 0) }] },
+                ]}
+              />
+            </View>
+            <Animated.View
+              style={[
+                styles.car,
+                { transform: [{ translateX: goesTo(0, room) }, { scaleX: way }] },
+              ]}
+            >
+              <FlatCar fit={fit} />
+            </Animated.View>
+          </>
         )}
       </View>
-      <AppText style={styles.time}>{clockOf(began + (tick / ticks) * (end - began))}</AppText>
+      <AppText style={styles.time}>{to}</AppText>
     </View>
   );
 }
@@ -119,6 +133,5 @@ const styles = StyleSheet.create({
   car: {
     position: 'absolute',
     start: 0,
-    borderColor: colours.surface,
   },
 });

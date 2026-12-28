@@ -202,8 +202,8 @@ export function SheetFoot({
   note,
   still = false,
 }: {
-  /** The main button. */
-  children: ReactNode;
+  /** The main button, or nothing in a sheet that has only its link. */
+  children?: ReactNode;
   quiet?: SheetLink | undefined;
   /** A short note under the link, in the middle. */
   note?: string | undefined;
@@ -226,7 +226,10 @@ export function SheetFoot({
         style={[
           styles.quiet,
           atStart && styles.start,
-          { minHeight: minTouchSize * fit, marginTop: spacing.s * fit },
+          {
+            minHeight: minTouchSize * fit,
+            marginTop: children === undefined ? 0 : spacing.s * fit,
+          },
         ]}
       >
         {quiet === undefined ? null : (
@@ -319,7 +322,8 @@ export function Sheet({
   figure?: ReactNode;
   /** A drawing above the title. */
   art?: ReactNode;
-  action: SheetAction;
+  /** The main button, or nothing when the ways on stand in the content and the link closes the sheet. */
+  action?: SheetAction | undefined;
   quiet?: SheetLink;
   /** A short note under the link, in the middle. */
   note?: string;
@@ -380,13 +384,15 @@ export function Sheet({
         {children}
       </ScrollView>
       <SheetFoot quiet={quiet} note={note} still={still}>
-        <Button
-          label={action.label}
-          onPress={action.onPress}
-          disabled={action.disabled}
-          oneLine={action.oneLine}
-          testID={action.testID}
-        />
+        {action === undefined ? undefined : (
+          <Button
+            label={action.label}
+            onPress={action.onPress}
+            disabled={action.disabled}
+            oneLine={action.oneLine}
+            testID={action.testID}
+          />
+        )}
       </SheetFoot>
     </SheetFrame>
   );

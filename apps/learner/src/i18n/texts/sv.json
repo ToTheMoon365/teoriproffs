@@ -3048,7 +3048,7 @@
       "mainRoad": "Huvudled",
       "right": "Högersväng",
       "left": "Vänstersväng",
-      "ring": "Rondell",
+      "ring": "Rondell med ett körfält",
       "ringTwo": "Rondell med två körfält",
       "ringSmall": "Liten rondell",
       "walkers": "Övergång",
@@ -3116,7 +3116,8 @@
       "named": "Se {{street}} i Google Maps",
       "unnamed": "Utan gatunamn",
       "slowest": "Som lägst {{speed}} km/h.",
-      "stood": "Ni stannade."
+      "stood": "Ni stannade.",
+      "ring": "Rondell"
     },
     "wrong": {
       "couldNotStop": {
@@ -3497,7 +3498,8 @@
       "questions_other": "{{count}} frågor",
       "film": "Film",
       "how": "Så gör man",
-      "practice": "Öva"
+      "practice": "Öva",
+      "questionsName": "Frågor"
     },
     "groups": {
       "speed": "Hastighet",
@@ -3546,6 +3548,294 @@
       "rightHand": "{{form}} med högerregeln",
       "giveWay": "{{form}} med väjningsplikt",
       "stop": "{{form}} med stopplikt"
+    },
+    "steps": {
+      "title": "Så gör du",
+      "ringSlow": {
+        "title": "Sakta ner",
+        "line": "Håll låg fart där andra kan korsa din väg. Den runda blå skylten visar att det är en rondell."
+      },
+      "ringWait": {
+        "title": "Släpp fram dem i rondellen",
+        "line": "Väj för alla som redan kör där. De kommer från vänster."
+      },
+      "ringOut": {
+        "title": "Titta, sedan blinka",
+        "line": "Backspegel, höger sidospegel och sedan höger blinkers, i god tid före din utfart."
+      },
+      "ringLeave": {
+        "title": "Kör ut sakta",
+        "line": "Släpp fram dem som går och cyklar över gatan du kör ut på."
+      },
+      "ringLane": {
+        "title": "Välj fil i god tid",
+        "line": "Höger fil om du ska åt höger, vänster fil om du ska åt vänster."
+      },
+      "ringWaitTwo": {
+        "title": "Väj för båda filerna",
+        "line": "Släpp fram alla som redan kör i rondellen, vilken fil de än är i."
+      },
+      "changesLane": {
+        "title": "Byt fil med koll",
+        "line": "Backspegel, sidospegel, döda vinkeln. Sedan blinkers, och byt när du inte hindrar någon."
+      },
+      "ringSame": {
+        "title": "Liten, men samma regel",
+        "line": "Väj för alla som redan kör där, precis som i en stor rondell."
+      },
+      "ringSoon": {
+        "title": "Titta, sedan blinka",
+        "line": "Utfarten kommer fort. Backspegel, höger sidospegel och sedan höger blinkers."
+      },
+      "noSign": {
+        "title": "Ingen skylt och inga ljus?",
+        "line": "Då gäller högerregeln. Väj för den som kommer från höger."
+      },
+      "crossSlow": {
+        "title": "Sakta ner",
+        "line": "Håll låg fart, så att du hinner se vem som kommer."
+      },
+      "showsIt": {
+        "title": "Visa att du väjer",
+        "line": "Sakta ner i god tid eller stanna, så att den andra förstår."
+      },
+      "crossClear": {
+        "title": "Kör när du kommer över",
+        "line": "Bli inte stående i korsningen, i vägen för de andra."
+      },
+      "teeBoth": {
+        "title": "Väj åt höger här också",
+        "line": "Även när din väg fortsätter rakt fram väjer du för den som kommer från höger."
+      },
+      "teeEnds": {
+        "title": "Tar din väg slut?",
+        "line": "Då väjer du för den från höger, och den från vänster väjer för dig."
+      },
+      "teeYard": {
+        "title": "Är det bara en utfart?",
+        "line": "Den som kommer från en parkering eller en tomt väjer för dig."
+      },
+      "waySlow": {
+        "title": "Sakta ner i god tid",
+        "line": "Visa tydligt att du tänker väja."
+      },
+      "wayLook": {
+        "title": "Titta åt båda hållen",
+        "line": "Väj för alla fordon på vägen du korsar eller kör ut på."
+      },
+      "wayStop": {
+        "title": "Måste du stanna?",
+        "line": "Bara om någon annars hindras. Ofta räcker det att sakta ner."
+      },
+      "wayGo": {
+        "title": "Kör när ingen hindras",
+        "line": "Se hur nära de andra är och hur fort de kör."
+      },
+      "stopLine": {
+        "title": "Stanna helt",
+        "line": "Hjulen ska stå still, vid stopplinjen."
+      },
+      "stopNoLine": {
+        "title": "Finns ingen linje?",
+        "line": "Stanna precis innan du kör in på den korsande vägen."
+      },
+      "stopGo": {
+        "title": "Kör när ingen hindras",
+        "line": "Titta åt båda hållen. Du väjer för alla fordon på den korsande vägen."
+      },
+      "red": {
+        "title": "Rött: stanna",
+        "line": "Vid stopplinjen. Finns ingen linje stannar du precis före signalen."
+      },
+      "yellow": {
+        "title": "Gult: stanna också",
+        "line": "Kör bara vidare om du är så nära att du inte kan stanna utan fara."
+      },
+      "green": {
+        "title": "Grönt: kör om det är fritt",
+        "line": "Släpp fram den som redan har gått ut på övergångsstället."
+      },
+      "lightsTurn": {
+        "title": "Ska du svänga?",
+        "line": "Kör sakta och väj för dem som går och cyklar över gatan du svänger in på."
+      },
+      "mainFirst": {
+        "title": "De andra väjer för dig",
+        "line": "Den som kör in på huvudleden släpper fram dig."
+      },
+      "mainCare": {
+        "title": "Var beredd ändå",
+        "line": "Håll en fart så att du kan stanna om någon kör ut."
+      },
+      "mainPark": {
+        "title": "Parkera inte här",
+        "line": "På en huvudled får du inte parkera, om ingen skylt tillåter det."
+      },
+      "mainEnds": {
+        "title": "När den tar slut",
+        "line": "Samma skylt med svarta streck över säger att huvudleden slutar."
+      },
+      "looksRight": {
+        "title": "Titta, sedan blinka",
+        "line": "Backspegel, höger sidospegel, döda vinkeln. Sedan höger blinkers."
+      },
+      "looksLeft": {
+        "title": "Titta, sedan blinka",
+        "line": "Backspegel, vänster sidospegel, döda vinkeln. Sedan vänster blinkers."
+      },
+      "rightEdge": {
+        "title": "Håll nära högerkanten",
+        "line": "Kör så nära den högra kanten som det går."
+      },
+      "intoStreet": {
+        "title": "Sväng sakta",
+        "line": "Släpp fram dem som går och cyklar över gatan du svänger in på."
+      },
+      "signalOff": {
+        "title": "Blinkers av",
+        "line": "Se att blinkern slocknar när svängen är klar."
+      },
+      "leftMiddle": {
+        "title": "Håll nära mitten",
+        "line": "Kör så nära vägens mitt som det går."
+      },
+      "leftWait": {
+        "title": "Vänta på mötande",
+        "line": "Sväng först när du inte hindrar någon som möter dig."
+      },
+      "joinSpeed": {
+        "title": "Öka på påfarten",
+        "line": "Anpassa farten till bilarna i filen bredvid."
+      },
+      "joinIn": {
+        "title": "Kör in i en lucka",
+        "line": "Så snart det går utan fara och utan att hindra i onödan."
+      },
+      "distance": {
+        "title": "Håll avstånd",
+        "line": "Så långt att du hinner stanna om bilen framför bromsar."
+      },
+      "laneRight": {
+        "title": "Håll till höger",
+        "line": "Kör i höger fil när du inte kör om."
+      },
+      "neverStop": {
+        "title": "Stanna aldrig på vägen",
+        "line": "Du får inte stanna, backa eller vända på motorvägen."
+      },
+      "most110": {
+        "title": "Högst 110",
+        "line": "Det gäller om ingen skylt säger något annat."
+      },
+      "leaveLane": {
+        "title": "Byt fil i god tid",
+        "line": "Ta den fil som leder till avfarten."
+      },
+      "leaveIn": {
+        "title": "In i avfarten direkt",
+        "line": "Kör in så snart den börjar, och sakta ner där."
+      },
+      "leaveSlow": {
+        "title": "Titta på mätaren",
+        "line": "Efter motorvägen känns farten lägre än den är."
+      },
+      "walkSlow": {
+        "title": "Sakta ner",
+        "line": "Håll låg fart vid varje övergångsställe."
+      },
+      "walkWait": {
+        "title": "Väj för dem som går",
+        "line": "Den som har gått ut, eller just ska gå ut, går först."
+      },
+      "walkPass": {
+        "title": "Kör inte om här",
+        "line": "Kör aldrig om strax före eller på ett övergångsställe utan trafikljus."
+      },
+      "walkFree": {
+        "title": "Stanna inte på det",
+        "line": "Kör över först när du får plats på andra sidan."
+      },
+      "bikeWhich": {
+        "title": "Passage eller överfart?",
+        "line": "Blå skylt med cykel är en cykelöverfart. Bara vita rutor är en cykelpassage."
+      },
+      "bikePass": {
+        "title": "Cykelpassage",
+        "line": "Sakta ner så att ingen som är ute på den hamnar i fara."
+      },
+      "bikeOver": {
+        "title": "Cykelöverfart",
+        "line": "Väj för den som är ute på den eller just ska dit."
+      },
+      "bikeTurn": {
+        "title": "Har du precis svängt?",
+        "line": "Då släpper du fram dem som cyklar, också vid en cykelpassage."
+      },
+      "railSlow": {
+        "title": "Sakta ner och titta",
+        "line": "Håll en fart så att du kan stanna före spåret."
+      },
+      "railStop": {
+        "title": "Rött, ljud eller en bom?",
+        "line": "Stanna. Kör aldrig in när det lyser rött, ringer eller en bom rör sig."
+      },
+      "railFree": {
+        "title": "Står det kö på andra sidan?",
+        "line": "Vänta. Kör in först när du kan köra hela vägen över."
+      },
+      "busOut": {
+        "title": "Blinkar bussen ut?",
+        "line": "Där gränsen är 50 eller lägre saktar du ner och släpper ut den."
+      },
+      "busStands": {
+        "title": "Står bussen still?",
+        "line": "Kör sakta förbi. Någon kan komma fram framför den."
+      },
+      "busFree": {
+        "title": "Stå inte i vägen",
+        "line": "Vid hållplatsen får du bara släppa av och på, om det inte hindrar bussen."
+      },
+      "humpSlow": {
+        "title": "Bromsa före guppet",
+        "line": "Farten ska passa vägen."
+      },
+      "calmBrake": {
+        "title": "Bromsa inte tvärt",
+        "line": "Titta i backspegeln. Någon kan ligga nära bakom dig."
+      },
+      "humpOver": {
+        "title": "Rulla över",
+        "line": "Släpp bromsen när hjulen går upp på guppet."
+      },
+      "cameraAll": {
+        "title": "Gränsen gäller hela vägen",
+        "line": "Den gäller före kameran och efter den."
+      },
+      "cameraSign": {
+        "title": "Skylten kommer först",
+        "line": "Den blå skylten säger att trafiken kan övervakas med kamera."
+      },
+      "parkWait": {
+        "title": "Väj för alla på vägen",
+        "line": "Den som kommer från en parkering eller en tomt väntar på de andra."
+      },
+      "parkWalk": {
+        "title": "Titta efter gående",
+        "line": "Någon kan gå eller cykla precis framför dig."
+      },
+      "parkLook": {
+        "title": "Titta, sedan blinka",
+        "line": "Backspegel, sidospegel, döda vinkeln. Sedan blinkers åt det håll du ska."
+      }
+    },
+    "about": {
+      "signs_one": "Skylten",
+      "signs_other": "Skyltarna",
+      "openSign": "Läs mer i Vägmärken",
+      "places_one": "Här mötte ni den",
+      "places_other": "Här mötte ni dem",
+      "learn": "Se och öva",
+      "film": "Se filmen"
     }
   }
 }
