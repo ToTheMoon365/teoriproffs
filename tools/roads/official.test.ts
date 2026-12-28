@@ -1,0 +1,119 @@
+import { deflateSync } from 'node:zlib';
+
+import { describe, expect, it } from 'vitest';
+
+import { flat, mainStretches, marksOn, withRegister, type Register } from './official.ts';
+import type { OpenMap } from './pack.ts';
+import { readPicture, type Raster } from './picture.ts';
+
+const node = (id: number, lat: number, lon: number, tags = {}) =>
+  ({ type: 'node', id, lat, lon, tags }) as const;
+const way = (id: number, nodes: readonly number[], tags: Record<string, string>) =>
+  ({ type: 'way', id, nodes, tags }) as const;
+
+/** A street from west to east, and one from the south that ends on it. */
+const open: OpenMap = {
+  osm3s: { timestamp_osm_base: '2026-12-29T00:00:00Z' },
+  elements: [
+    node(1, 57.66, 11.9),
+    node(2, 57.66, 11.904),
+    node(3, 57.66, 11.908),
+    node(4, 57.658, 11.904),
+    way(10, [1, 2, 3], { highway: 'tertiary' }),
+    way(11, [4, 2], { highway: 'residential' }),
+  ],
+};
+const isMain: Register['isMain'] = ([, y]) => Math.abs(y - flat(57.66, 0)[1]) < 10;
+const made = (signs: Register['signs']) => withRegister(open, { isMain, signs });
+
+describe('the signs of the register in the open map', () => {
+  it('makes the street a main road, and not the one that ends on it', () => {
+    const { map } = made([]);
+    const mainOf = (id: number) => map.elements.find((one) => one.id === id)?.tags?.priority_road;
+    expect(mainOf(10)).toBe('designated');
+    expect(mainOf(11)).toBeUndefined();
+  });
+
+  it('puts a sign on its road, for those who come to the crossing', () => {
+    const { map, told } = made([{ sign: 'giveWay', at: flat(57.6599, 11.90402) }]);
+    const sign = map.elements.find(({ tags }) => tags?.highway === 'give_way');
+    expect(sign?.tags?.direction).toBe('forward');
+    expect(sign?.lon).toBeCloseTo(11.904, 6);
+    const road = map.elements.find(({ id }) => id === 11);
+    expect(road?.nodes).toEqual([4, sign?.id, 2]);
+    expect(told).toMatchObject({ giveWay: 1, stop: 0, known: 0, nowhere: 0 });
+  });
+
+  it('leaves a sign that stands at no road', () => {
+    expect(made([{ sign: 'stop', at: flat(57.655, 11.92) }]).told).toMatchObject({
+      stop: 0,
+      nowhere: 1,
+    });
+  });
+
+  it('fills a short gap in a main road, and leaves a short touch of one', () => {
+    const of = (...all: readonly (readonly [number, number])[]) =>
+      mainStretches(all.map(([metres, share]) => ({ metres, share })));
+    expect(of([200, 1], [12, 0.2], [200, 1])).toEqual([true, true, true]);
+    expect(of([200, 0], [12, 1])).toEqual([false, false]);
+    expect(of([12, 1])).toEqual([true]);
+  });
+});
+
+describe('the pictures of the register', () => {
+  const [width, height] = [40, 30];
+  const picture = (inks: (x: number, y: number) => boolean): Raster => {
+    const data = new Uint8Array(width * height * 4);
+    for (let i = 0; i < width * height; i += 1)
+      if (inks(i % width, Math.floor(i / width))) data.set([0, 0, 255, 255], i * 4);
+    return { width, height, data };
+  };
+  const round = (left: number, top: number) => (x: number, y: number) =>
+    Math.hypot(x - left, y - top) < 5;
+
+  it('finds the middle of each sign, also of two that lie over each other', () => {
+    expect(marksOn(picture(round(10, 12)))).toEqual([[10, 12]]);
+    const [one, other] = [round(12, 12), round(20, 12)];
+    const two = marksOn(picture((x, y) => one(x, y) || other(x, y)));
+    expect(two).toHaveLength(2);
+    expect(two[0]?.[0]).toBeCloseTo(12, 0);
+    expect(two[1]?.[0]).toBeCloseTo(20, 0);
+  });
+
+  it('reads a PNG with each of its five filters', () => {
+    const { data } = picture(round(20, 15));
+    const line = width * 4;
+    const lines = Array.from({ length: height }, (_, y) => {
+      const filter = y % 5;
+      const at = (x: number, row: number) => (x < 0 || row < 0 ? 0 : (data[row * line + x] ?? 0));
+      const guess = (x: number) => {
+        const [left, above, corner] = [at(x - 4, y), at(x, y - 1), at(x - 4, y - 1)];
+        const about = left + above - corner;
+        const best = [left, above, corner].sort(
+          (a, b) => Math.abs(about - a) - Math.abs(about - b),
+        )[0];
+        return [0, left, above, (left + above) >> 1, best ?? 0][filter] ?? 0;
+      };
+      return Buffer.from([
+        filter,
+        ...Array.from({ length: line }, (__, x) => (at(x, y) - guess(x)) & 255),
+      ]);
+    });
+    const part = (name: string, body: Buffer) => {
+      const size = Buffer.alloc(4);
+      size.writeUInt32BE(body.length);
+      return Buffer.concat([size, Buffer.from(name, 'latin1'), body, Buffer.alloc(4)]);
+    };
+    const head = Buffer.alloc(13);
+    head.writeUInt32BE(width, 0);
+    head.writeUInt32BE(height, 4);
+    head.set([8, 6, 0, 0, 0], 8);
+    const file = Buffer.concat([
+      Buffer.alloc(8),
+      part('IHDR', head),
+      part('IDAT', deflateSync(Buffer.concat(lines))),
+      part('IEND', Buffer.alloc(0)),
+    ]);
+    expect(readPicture(file)).toEqual({ width, height, data });
+  });
+});
