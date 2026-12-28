@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.119
+version: 1.120
 date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 407 test cases: 108 unit, 177 component, 10 integration, 99 system, 6 review, 7 analysis.
+This file has 412 test cases: 112 unit, 178 component, 10 integration, 99 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -4968,6 +4968,66 @@ level: component
 status: passed
 ```
 
+### TC-APP-424 Left turn off a country road
+
+Drive each of the six situations of the left turn by the rules, with many kinds of traffic and with each amount of help. Then turn in front of somebody who comes, stand still with a queue behind, come too fast, show it too late, and begin while somebody drives past. Look at the scene and at the controls while it goes. Expected: whoever drives by the rules has no remark and hinders nobody. Each mistake has its own remark with its provision. The teacher stops the car near the middle of the road before somebody who comes, and nobody is hit. After the turn, and past the side road, the teacher says to follow the road. In every view the picture goes with the car to the side road, and never turns faster than one can follow. The arrow has a ring only when the learner is to tap it.
+
+```test
+id: TC-APP-424
+title: Left turn off a country road
+verifies: SWR-APP-537, SWR-APP-538, SYS-293
+level: unit
+status: passed
+```
+
+### TC-APP-425 Way back past somebody on a country road
+
+Tap the right arrow from the seat after an overtaking on a country road, and in a change of lanes on the motorway. Expected: on the country road the eyes go to the mirror and to the side mirror, which takes 1.3 seconds, the name of the blind spot does not come, and then the arrow is on. On the motorway they go over the shoulder too.
+
+```test
+id: TC-APP-425
+title: Way back past somebody on a country road
+verifies: SWR-APP-539, SYS-285
+level: unit
+status: passed
+```
+
+### TC-APP-426 Grade of a risk
+
+Work out the grade for 0, 1, 9, 10, 43, 99, 100, 236 and 5,000 people who died in five years, and for each exercise of car B. Expected: 1 up to 9, 2 from 10 to 99 and 3 from 100. For car B it is 3 for "Kurva" and "Omkörning", 1 for both exercises of the roundabouts, and 2 for all the others.
+
+```test
+id: TC-APP-426
+title: Grade of a risk
+verifies: SWR-APP-541
+level: unit
+status: passed
+```
+
+### TC-APP-427 Sign of the risk
+
+Open the page of the simulator and the page of a place whose exercises have the three grades. Open "I verkligheten" there. Expected: every world has the sign with the word "Risk", also a locked one and the one on the card of the next situation. A screen reader hears the grade with the name of the exercise, such as "risk 2 av 3". The sheet says what one, two and three triangles stand for, and that the scale is our own.
+
+```test
+id: TC-APP-427
+title: Sign of the risk
+verifies: SWR-APP-541, SWR-APP-542, SYS-294
+level: component
+status: passed
+```
+
+### TC-APP-428 Deer that one sees in time
+
+Drive towards the deer on the country road eight times, with other traffic each time. Work out how large the deer are for an eye on the road, behind the car and high above it. Expected: the first deer begins to run when the front of the car is 90 to 105 metres away. The mother is 1.8 times as large as a real one from the seat, more than 2.3 times from high above, and larger the higher one looks from. The young one is smaller.
+
+```test
+id: TC-APP-428
+title: Deer that one sees in time
+verifies: SWR-APP-540
+level: unit
+status: passed
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -5092,3 +5152,4 @@ status: passed
 | 1.117 | 2026-12-28 | WP-195, D-229: TC-APP-400 and TC-APP-401 are new and pass, for the signs of the motorway and the pictures beside the roads (SWR-APP-515, SWR-APP-516). TC-APP-335 leaves the signs to them. WP-197, D-228: TC-APP-353 asks for the pace of the road in every film, TC-APP-352, TC-APP-358 and TC-APP-381 have the new films of the motorway, and TC-APP-358 also sees that the first step has what it is about in the picture of a phone. |
 | 1.118 | 2026-12-28 | WP-197, D-228: TC-APP-402 is new and passes, for the introduction to those who walk at a roundabout (SWR-APP-517). |
 | 1.119 | 2026-12-28 | WP-197, D-228: TC-APP-403 and TC-APP-404 are new and pass, for the introductions to a left turn off a country road (SWR-APP-518, SWR-APP-519). |
+| 1.120 | 2026-12-28 | WP-194, D-230 and D-232 to D-234: TC-APP-421 to TC-APP-425 are new and pass, for overtaking and the left turn on a country road, the turn signal from outside, the exercise that begins with its film, and the two mirrors on the way back. WP-198, D-235: TC-APP-426 and TC-APP-427 are new and pass, for the sign of the risk, and TC-APP-428 for larger deer. |

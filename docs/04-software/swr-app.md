@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.120
+version: 1.121
 date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 525 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 519 in force, 478 are for the pilot, 37 for the launch and 4 for later.
+This file has 531 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 525 in force, 484 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -8951,6 +8951,108 @@ verification: test
 rationale: The PO asked for it: a tap on an exercise always begins with the film when there is one. The learner can go past it at once (SWR-APP-460). After it comes the next situation of the exercise that the introduction shows.
 ```
 
+### SWR-APP-537 Left turn off a country road
+
+In a left turn off a country road, the teacher shall say in time when to show it, when to slow down, whom to wait for and when it is free. The teacher shall tell the learner who has so many behind that a stop would hinder them, and no gap ahead, to drive on, and shall say that this is advice. The app shall stop the learner's car near the middle of the road when somebody comes who could not brake in time.
+
+```req
+id: SWR-APP-537
+title: Left turn off a country road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-293, SYS-267, SYS-268
+sources: D-230, D-234
+verification: test
+rationale: The learner crosses the lane of those who come towards the car (trafikförordningen 3 kap. 24 §) and slows down before those behind (26 §). Six situations have both: with nobody near, with somebody close behind, with others who come, with a queue behind, with a car behind a lorry that comes, and with somebody who drives past already. Whoever comes too fast to the corner drives on, because a hard brake there is worse than another way (15 § and 16 §).
+```
+
+### SWR-APP-538 Picture that goes with a left turn
+
+When the learner's car turns off a country road, the scene shall go with it to the side road in every view, with the road that it turns into in the picture before the car begins to turn.
+
+```req
+id: SWR-APP-538
+title: Picture that goes with a left turn
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-293
+sources: D-234
+verification: test
+rationale: Whoever turns has to see where to. The picture turns no faster than one can follow with the eyes.
+```
+
+### SWR-APP-539 Two mirrors on the way back
+
+When the learner taps the right arrow on the way back past somebody on a country road, the app shall show the look in the mirror and in the side mirror before the turn signal, without the look over the shoulder.
+
+```req
+id: SWR-APP-539
+title: Two mirrors on the way back
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-285, SYS-292
+sources: D-228, D-234
+verification: test
+rationale: The road has one lane in each direction, so nobody can be beside the car there but the one that it has just driven past. The car comes back when the mirror shows that one. A look over the shoulder takes the eyes away from those who come towards the car.
+```
+
+### SWR-APP-540 Deer that one sees in time
+
+The scene shall draw a deer 1.8 times as large as it is, and larger still from high above, up to 2.3 times. The first one shall begin to run when the learner's car is 92 to 104 metres away.
+
+```req
+id: SWR-APP-540
+title: Deer that one sees in time
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-292, SYS-185
+sources: D-234
+verification: test
+rationale: The PO asked for larger deer. On a phone a deer of its own size is a few points high from above. At 80 km/h a car goes 22 metres in a second, so whoever sees the deer at 100 metres has time to brake.
+```
+
+### SWR-APP-541 Sign of the risk
+
+On the world of each exercise that has a number for its risk, on the road of the simulator, on the card of the next situation and on the page of its place, the app shall show the word "Risk" and one, two or three filled triangles of three: one when fewer than 10 people died in five years in the kind of accident that the exercise is about, two for 10 to 99, and three for 100 or more. A screen reader shall hear the grade with the name of the exercise.
+
+```req
+id: SWR-APP-541
+title: Sign of the risk
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-294
+sources: D-235
+verification: test
+rationale: The number of triangles says it, and never the colour alone. The limits lie where few numbers are near them, so that a new year does not move an exercise by chance.
+```
+
+### SWR-APP-542 What the sign of the risk means
+
+The sheet "I verkligheten" of a place shall say what one, two and three triangles stand for, that they are about the kind of accident that the exercise is about, and that the scale is our own.
+
+```req
+id: SWR-APP-542
+title: What the sign of the risk means
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-294, SYS-291
+sources: D-235, D-231
+verification: test
+rationale: The numbers of the scale are added up, and whoever works up the statistics may not name Trafikanalys as the source of the result. So the scale stands apart from the numbers of the year, which have their source.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -9076,3 +9178,4 @@ rationale: The PO asked for it: a tap on an exercise always begins with the film
 | 1.118 | 2026-12-28 | WP-195, D-229: SWR-APP-515 and SWR-APP-516 are new, for the signs of the motorway and their pictures, and are verified. SWR-APP-453 leaves the signs to them. WP-197, D-228: the films of the motorway go as fast as one drives too (SWR-APP-469), and the view from above leans forward there as on a country road (SWR-APP-503). |
 | 1.119 | 2026-12-28 | WP-197, D-228: SWR-APP-517 is new, for the introduction to those who walk at a roundabout, and is verified, because TC-APP-402 passes. |
 | 1.120 | 2026-12-28 | WP-197, D-228: SWR-APP-518 and SWR-APP-519 are new, for the introductions to a left turn off a country road and the straight wheels of a car that waits there, and are verified, because TC-APP-403 and TC-APP-404 pass. |
+| 1.121 | 2026-12-28 | WP-194, D-230, D-232, D-233 and D-234: SWR-APP-531 to SWR-APP-540 are new and verified, for overtaking and the left turn on a country road, for the turn signal that comes on at once from outside, for the exercise that begins with its film, and for larger deer. WP-198, D-235: SWR-APP-541 and SWR-APP-542 are new and verified, for the sign of the risk. |

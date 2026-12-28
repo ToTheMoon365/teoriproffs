@@ -4,8 +4,8 @@ title: Software Requirements - Content System (CMS)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.26
-date: 2026-12-27
+version: 1.27
+date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -16,7 +16,7 @@ The content system holds the content schema, the content pipeline with its check
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 91 software requirements: 78 for the pilot, 11 for the launch and 2 for later.
+This file has 92 software requirements: 79 for the pilot, 11 for the launch and 2 for later.
 
 ## 1. Questions, explanations and sources
 
@@ -903,6 +903,23 @@ verification: test
 rationale: Who walks there differs from drive to drive, as the other traffic does (SWR-CMS-084), so the content does not name them. The learner opens the wording of the provision from the remark (SWR-CMS-086).
 ```
 
+### SWR-CMS-094 Risks of the exercises
+
+The content schema shall store in the package, for each exercise of the simulator, how many people died in five years in the kind of accident that the exercise is about, and the day the numbers were compared with the statistics. When a package has such numbers, the content build shall reject it if an exercise has none or two, or if a number is for something that is no exercise.
+
+```req
+id: SWR-CMS-094
+title: Risks of the exercises
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-294
+sources: D-235
+verification: test
+rationale: The numbers are content, because new ones come every year. The comments in the file say which row and which kind of accident each one is from. The app shows only the grade that a number gives.
+```
+
 ## 4. Languages and translations
 
 ### SWR-CMS-013 All content languages
@@ -1601,3 +1618,4 @@ rationale: A compromised content tool could publish wrong rules to every learner
 | 1.24 | 2026-12-27 | WP-185, D-227: SWR-CMS-090 is new and rejects a situation in which somebody goes over a road where they cannot. A crossing says which of its roads one can walk and cycle over, and a road user says over which road they go. It is verified, because TC-CMS-055 passes. SWR-CMS-089 is kept for the country road. |
 | 1.25 | 2026-12-27 | WP-185, D-227: SWR-CMS-091 is new and stores where somebody walks over the road in a drive through a roundabout. It is verified, because TC-CMS-056 passes. |
 | 1.26 | 2026-12-27 | WP-196, D-231: SWR-CMS-089 is new, for the accident statistics of the places, and SWR-CMS-081 also asks for the languages of what they say. TC-CMS-054 verifies the first. |
+| 1.27 | 2026-12-28 | WP-198, D-235: SWR-CMS-094 is new, for the risks of the exercises, and is verified, because TC-CMS-058 passes. SWR-CMS-092 and SWR-CMS-093 are kept for the films. |

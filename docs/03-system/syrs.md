@@ -3,8 +3,8 @@ id: SYRS-001
 title: System Requirements Specification
 type: specification
 status: approved
-version: 1.32
-date: 2026-12-27
+version: 1.33
+date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
 sources: STRS-001 v1.15, D-001 to D-043, D-102 to D-104, D-107, D-144 to D-156, D-165, D-166, D-203, D-204, D-206, D-207, D-209, D-218, ADR-004, ADR-007, ADR-009
@@ -26,7 +26,7 @@ The requirements are split by area. Each file has its own change log.
 
 | File | Area | IDs |
 |---|---|---|
-| [sys-01-study.md](sys-01-study.md) | Practice, explanations, exam simulation, adaptive practice, misunderstandings, AI coach, study content, learner reports, traffic situations, moments, checks and the plan | SYS-001 to SYS-052, SYS-179 to SYS-202, SYS-205 to SYS-218, SYS-220 to SYS-225, SYS-227 to SYS-229, SYS-236 to SYS-286, SYS-290, SYS-291 |
+| [sys-01-study.md](sys-01-study.md) | Practice, explanations, exam simulation, adaptive practice, misunderstandings, AI coach, study content, learner reports, traffic situations, moments, checks and the plan | SYS-001 to SYS-052, SYS-179 to SYS-202, SYS-205 to SYS-218, SYS-220 to SYS-225, SYS-227 to SYS-229, SYS-236 to SYS-286, SYS-290 to SYS-294 |
 | [sys-02-language-accessibility-offline.md](sys-02-language-accessibility-offline.md) | Languages, read-aloud, accessibility, offline use | SYS-053 to SYS-069 |
 | [sys-03-accounts-purchases.md](sys-03-accounts-purchases.md) | Sign-in without passwords, devices, guardians, settings, purchases, access given by the business owner, pass guarantee | SYS-070 to SYS-101, SYS-163 to SYS-167, SYS-173 to SYS-178, SYS-203, SYS-219, SYS-226, SYS-230 to SYS-234 |
 | [sys-04-content-packages.md](sys-04-content-packages.md) | Content management, content delivery, packages and countries | SYS-102 to SYS-117 |
@@ -114,7 +114,7 @@ A requirement applies in both modes unless it says otherwise. The `phase` attrib
 
 ## 7. Summary
 
-288 system requirements, of which SYS-070 to SYS-072, SYS-163 to SYS-168, SYS-213, SYS-221 and SYS-225 are deprecated. SYS-250 to SYS-253 are drafts, which the PO approves with the design of the learner's own road. Of the 272 in force, 214 are for the pilot, 49 for the public launch and 9 for later. 179 are must, 91 should and 2 could. Every stakeholder requirement STK-001 to STK-071 has at least one system requirement, and STK-071 is a draft too.
+291 system requirements, of which SYS-070 to SYS-072, SYS-163 to SYS-168, SYS-213, SYS-221 and SYS-225 are deprecated. SYS-250 to SYS-253 are drafts, which the PO approves with the design of the learner's own road. Of the 275 in force, 217 are for the pilot, 49 for the public launch and 9 for later. 181 are must, 92 should and 2 could. Every stakeholder requirement STK-001 to STK-071 has at least one system requirement, and STK-071 is a draft too.
 
 ## Change log
 
@@ -153,3 +153,4 @@ A requirement applies in both modes unless it says otherwise. The `phase` attrib
 | 1.30 | 2026-12-27 | Change request for D-226: SYS-290 in sys-01 is new, for what comes ahead on a country road. The table of files and the summary count it (WP-190). |
 | 1.31 | 2026-12-27 | Change request for D-225 and D-227: SYS-285 and SYS-286 in sys-01 are new, for the look before the turn signal, and for those who walk and cycle over the road. The table of files and the summary count them (WP-185, WP-192). |
 | 1.32 | 2026-12-27 | Change request for D-231: SYS-291 in sys-01 is new, for what the accident statistics say of a place. The table of files and the summary count it. The summary also counts the must requirements that 1.31 had left out (WP-196). |
+| 1.33 | 2026-12-28 | Change request for D-230, D-234 and D-235: SYS-292 to SYS-294 in sys-01 are new, for overtaking and the left turn on a country road, and for how dangerous it is what an exercise is about. The table of files and the summary count them (WP-194, WP-198). |
