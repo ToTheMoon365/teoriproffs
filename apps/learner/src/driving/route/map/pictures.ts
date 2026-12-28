@@ -1,14 +1,19 @@
-// The small pictures on the map (EP-024): the official signs, the numbers of
-// what to practise, the shields of the road numbers, and the ends of the drive.
+// The small pictures on the map (EP-024): the official signs, those of what to
+// practise as pins with an orange edge, the shields of the road numbers, and the
+// ends of the drive.
 import type { Map as MapView, StyleImageMetadata } from 'maplibre-gl';
 
 import { mapColours } from '../mapColours';
-import { met, metPictures } from '../signs';
+import { meaningColours } from '../../../design/tokens';
+import { pinShape } from '../pinShape';
+import { met, metPictures, pictureOf, type Picture } from '../signs';
 
 /** How many points a dp of a picture has. */
 const sharp = 3;
-/** How large a sign, a traffic light and a number are, in dp. A light is narrow, so it is higher than a sign. */
-const sizes = { sign: 30, light: 36, number: 30, end: 20 };
+/** How large a sign, a traffic light, a pin with the sign in it and an end are, in dp. A light is narrow, so it is higher than a sign. */
+const sizes = { sign: 30, light: 36, pin: 42, inside: 24, point: 9, end: 20 };
+/** The room around a pin for its shadow, in dp. */
+const shade = 4;
 
 type Draws = (pen: CanvasRenderingContext2D) => void;
 
@@ -22,8 +27,8 @@ function drawn(width: number, height: number, draws: Draws): ImageData {
   return pen.getImageData(0, 0, paper.width, paper.height);
 }
 
-/** A sign from its file. It has its own proportions, in a square. */
-async function signOf(xml: string, size: number): Promise<ImageData> {
+/** A sign from its file as a picture of a size, and how wide and high it is in dp. It has its own proportions. */
+async function loaded(xml: string, size: number) {
   const [, , wide = 1, high = 1] = (/viewBox="([^"]+)"/u.exec(xml)?.[1] ?? '')
     .split(' ')
     .map(Number);
@@ -37,8 +42,33 @@ async function signOf(xml: string, size: number): Promise<ImageData> {
   const picture = new Image();
   picture.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sized)}`;
   await picture.decode();
+  return { picture, width, height };
+}
+
+async function signOf(xml: string, size: number): Promise<ImageData> {
+  const { picture, width, height } = await loaded(xml, size);
   return drawn(size, size, (pen) => {
     pen.drawImage(picture, (size - width) / 2, (size - height) / 2, width, height);
+  });
+}
+
+/** A sign on a white pin with an orange edge. Its point is at the lower edge of the picture. */
+async function pinOf(xml: string): Promise<ImageData> {
+  const { pin, inside, point } = sizes;
+  const { picture, width, height } = await loaded(xml, inside);
+  return drawn(pin + 2 * shade, pin + point + shade, (pen) => {
+    pen.translate(shade, shade);
+    pen.shadowColor = 'rgba(90, 45, 5, 0.42)';
+    pen.shadowBlur = 4 * sharp;
+    pen.shadowOffsetY = 1.5 * sharp;
+    pen.fillStyle = meaningColours.gap.mark;
+    pen.fill(new Path2D(pinShape(pin, point)));
+    pen.shadowColor = 'transparent';
+    pen.beginPath();
+    pen.arc(pin / 2, pin / 2, pin / 2 - 3.2, 0, 2 * Math.PI);
+    pen.fillStyle = '#ffffff';
+    pen.fill();
+    pen.drawImage(picture, (pin - width) / 2, (pin - height) / 2, width, height);
   });
 }
 
@@ -48,17 +78,6 @@ function circle(pen: CanvasRenderingContext2D, size: number, radius: number, col
   pen.fillStyle = colour;
   pen.fill();
 }
-
-const numberOf = (number: string) =>
-  drawn(sizes.number, sizes.number, (pen) => {
-    circle(pen, sizes.number, 14, '#ffffff');
-    circle(pen, sizes.number, 12, '#cf5f0a');
-    pen.fillStyle = '#ffffff';
-    pen.font = '600 14px "Map Strong", sans-serif';
-    pen.textAlign = 'center';
-    pen.textBaseline = 'middle';
-    pen.fillText(number, sizes.number / 2, sizes.number / 2 + 0.8);
-  });
 
 const endOf = (inside: string, ring: string) =>
   drawn(sizes.end, sizes.end, (pen) => {
@@ -96,7 +115,7 @@ const shield = (colour: string) =>
     pen.fill();
   });
 
-/** The pictures that are no signs and no numbers, by their names in the style of the map. */
+/** The pictures that are no signs, by their names in the style of the map. */
 const others: Readonly<Record<string, () => ImageData>> = {
   begins: () => endOf('#ffffff', '#2560a8'),
   ends: () => endOf('#ffffff', mapColours.end),
@@ -113,19 +132,20 @@ const stretches: Partial<StyleImageMetadata> = {
   content: [4 * sharp, 2 * sharp, 18 * sharp, 14 * sharp],
 };
 
-async function pictureOf(name: string): Promise<ImageData | undefined> {
+async function drawnFor(name: string): Promise<ImageData | undefined> {
   const sign = met.find((one) => one === name);
   if (sign !== undefined) {
     return signOf(metPictures[sign], sign === 'signals' ? sizes.light : sizes.sign);
   }
-  const [, number] = /^number-(\d+)$/u.exec(name) ?? [];
-  return number === undefined ? others[name]?.() : numberOf(number);
+  return name.startsWith('pin-')
+    ? pinOf(pictureOf(name.slice('pin-'.length) as Picture))
+    : others[name]?.();
 }
 
 /** Lets the map get each picture when it first needs it. */
 export function bringPictures(map: MapView): void {
   map.setMissingStyleImageResolver(async (name) => {
-    const picture = await pictureOf(name);
+    const picture = await drawnFor(name);
     if (picture === undefined || map.hasImage(name)) return;
     map.addImage(name, picture, {
       pixelRatio: sharp,

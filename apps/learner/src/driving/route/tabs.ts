@@ -1,3 +1,3 @@
-/** What the page of a drive shows under its map, one at a time: how it went, how fast they drove, and what they met. */
-export const tabs = ['went', 'pace', 'met'] as const;
+/** What the page of a drive shows under its map, one at a time: the evaluation, and how fast they drove. */
+export const tabs = ['went', 'pace'] as const;
 export type Tab = (typeof tabs)[number];

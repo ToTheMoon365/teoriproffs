@@ -1,14 +1,17 @@
-// What the learner can learn at each kind of place of a drive (EP-024): the
-// rule that holds there with its provision (D-230), and the exercise of the
-// simulator that is about it. A line without a provision is advice.
-import type { Assessed, Notice, Place } from '@teoriproffs/simulator/route';
+// What the learner can learn at each moment of a drive (EP-024): the rule that
+// holds there with its provision (D-230), the moment of the theory that is about
+// it, and the exercise of the simulator, whose film shows how one does it. To
+// know and to do go hand in hand (the PO, 2026-12-28). A line without a
+// provision is advice.
+import type { Area, Assessed, Notice, Place } from '@teoriproffs/simulator/route';
+import type { ParseKeys } from 'i18next';
 
 import type { Round } from './round';
-import type { Met } from './signs';
+import { met, type Met, type Picture } from './signs';
 
 /** The provisions that a line rests on, by their law and their sections in it. */
 export interface Rule {
-  readonly words: string;
+  readonly words: Extract<ParseKeys, `driving.rules.${string}`>;
   readonly law: Law;
   readonly sections: readonly string[];
 }
@@ -39,9 +42,29 @@ export const rulesAt = {
     rule('driving.rules.signals', '3 kap. 19 §'),
     ruleIn('signs')('driving.rules.yellow', '3 kap. 6 §'),
   ],
+  mainRoad: [rule('driving.rules.mainRoad', '3 kap. 21 §')],
   ring: [rule('driving.rules.ring', '3 kap. 22 §')],
+  ringTwo: [
+    rule('driving.rules.ring', '3 kap. 22 §'),
+    rule('driving.rules.ringLanes', '3 kap. 65 §'),
+  ],
+  ringSmall: [rule('driving.rules.ring', '3 kap. 22 §')],
+  right: [
+    rule('driving.rules.rightPlace', '3 kap. 26 §'),
+    rule('driving.rules.rightCycles', '3 kap. 61 §'),
+  ],
   left: [rule('driving.rules.left', '3 kap. 24 §'), rule('driving.rules.leftPlace', '3 kap. 26 §')],
-  walkers: [rule('driving.rules.walkers', '3 kap. 61 §')],
+  walkers: [
+    rule('driving.rules.walkers', '3 kap. 61 §'),
+    rule('driving.rules.walkersCalm', '3 kap. 62 §'),
+  ],
+  cyclists: [
+    rule('driving.rules.cyclists', '3 kap. 61 §'),
+    rule('driving.rules.cyclistsFirst', '3 kap. 61 a §'),
+  ],
+  joins: [rule('driving.rules.fastRoad', '3 kap. 23 §')],
+  motorway: [rule('driving.rules.motorway', '9 kap. 1 §')],
+  leaves: [rule('driving.rules.leaves', '3 kap. 23 §')],
   rail: [rule('driving.rules.rail', '2 kap. 7 §')],
   hump: [rule('driving.rules.hump', '3 kap. 14 §')],
   busStop: [
@@ -58,20 +81,41 @@ export function rulesOfPlace(met: Met, place: Place) {
   return [rulesAt.signals[0], rule('driving.rules.green', '3 kap. 60 §')];
 }
 
-/** The rule behind each thing to look at. */
-export function rulesOf(notice: Notice) {
+/** The rule behind each moment of a drive. */
+export function rulesOf(kind: MomentKind): readonly Rule[] {
+  if (kind === 'speed') return [rule('driving.rules.fast', '3 kap. 17 §')];
+  if (kind === 'braking') return [rule('driving.rules.braked', '3 kap. 14 §')];
+  return rulesAt[kind];
+}
+
+/** Which moment a thing to practise belongs to. */
+export function momentOf(notice: Notice): MomentKind {
   switch (notice.kind) {
     case 'couldNotStop':
-      return rulesAt[waitsAt(notice)];
+      return notice.place.kind === 'ring' ? ringOf(notice.place) : waitsAt(notice);
     case 'fast':
-      return [rule('driving.rules.fast', '3 kap. 17 §')];
+      return 'speed';
     case 'rolled':
-      return rulesAt.stop;
+      return 'stop';
     case 'joinedSlowly':
-      return [rule('driving.rules.fastRoad', '3 kap. 23 §')];
+      return 'joins';
     case 'braked':
-      return [rule('driving.rules.braked', '3 kap. 14 §')];
+      return 'braking';
   }
+}
+
+/** The picture of a thing to practise: its sign, or the limit that the map has there. */
+export function pictureOfNotice(notice: Notice): Picture {
+  if (notice.kind === 'fast') return `limit-${String(notice.limit)}`;
+  const kind = momentOf(notice);
+  return kind === 'speed' ? 'limit-50' : kind;
+}
+
+/** The picture of a moment. That of the speed is the limit of the worst time, or the one of a town. */
+export function pictureOfMoment({ kind, judged }: DriveMoment): Picture {
+  if (kind !== 'speed') return kind;
+  const [worst] = judged?.notices ?? [];
+  return worst === undefined ? 'limit-50' : pictureOfNotice(worst);
 }
 
 /** Who the learner waits for where the car could not have stopped. */
@@ -80,47 +124,78 @@ export function waitsAt({ place }: Extract<Notice, { kind: 'couldNotStop' }>) {
   return place.kind === 'crossroads' && place.rule === 'giveWay' ? 'giveWay' : 'rightHand';
 }
 
-/** The exercise about each kind of place. The simulator has none yet about traffic lights, humps, buses and car parks. */
-export const exerciseAt: Readonly<Partial<Record<Met, string>>> = {
+/** The kinds of roundabout, by their lanes and their size. */
+function ringOf({ size }: Extract<Place, { kind: 'ring' }>) {
+  return ({ oneLane: 'ring', twoLanes: 'ringTwo', small: 'ringSmall' } as const)[size];
+}
+
+/** The exercise about each moment. The simulator has none yet about traffic lights, humps, buses and car parks. */
+export const exerciseAt: Readonly<Partial<Record<MomentKind, string>>> = {
   rightHand: 'no-signs',
   crossing: 'no-signs',
   giveWay: 'give-way',
   stop: 'stop',
-  ring: 'one-lane',
+  mainRoad: 'main-road',
+  right: 'right-turn',
   left: 'left-turn',
+  ring: 'one-lane',
+  ringTwo: 'one-lane',
+  ringSmall: 'one-lane',
   walkers: 'walkers',
+  cyclists: 'ring-walkers',
+  joins: 'joining',
+  motorway: 'keeping-right',
+  leaves: 'leaving',
   rail: 'railway',
   camera: 'village',
+  speed: 'village',
+  braking: 'distance',
 };
 
-/** The exercise about a thing to look at. Why they braked decides it for a hard brake. */
-export function exerciseOf(notice: Notice): string | undefined {
-  switch (notice.kind) {
-    case 'couldNotStop':
-      return exerciseAt[waitsAt(notice)];
-    case 'fast':
-      return 'village';
-    case 'rolled':
-      return 'stop';
-    case 'joinedSlowly':
-      return 'joining';
-    case 'braked':
-      return undefined;
-  }
-}
+/** The moment of the theory about each moment of a drive, by its ID in the package. */
+export const theoryAt: Readonly<Record<MomentKind, string>> = {
+  rightHand: 'give-way',
+  crossing: 'give-way',
+  giveWay: 'give-way',
+  stop: 'give-way',
+  mainRoad: 'priority-signs',
+  signals: 'traffic-signals',
+  right: 'turning',
+  left: 'turning',
+  ring: 'roundabouts',
+  ringTwo: 'roundabouts',
+  ringSmall: 'roundabouts',
+  walkers: 'pedestrians-and-cyclists',
+  cyclists: 'pedestrians-and-cyclists',
+  joins: 'motorways',
+  motorway: 'motorways',
+  leaves: 'motorways',
+  rail: 'emergency-vehicles-and-railways',
+  busStop: 'interaction',
+  hump: 'speed-rules',
+  camera: 'speed-rules',
+  park: 'stopping-and-parking',
+  speed: 'speed-rules',
+  braking: 'safety-margins',
+};
 
-/** Why one brakes hard, and the exercise about each. Only the two in the car know why. */
+/** Why one brakes hard, and the moment that each is about. Only the two in the car know why. */
 export const reasons = [
-  { id: 'ahead', exercise: 'distance' },
-  { id: 'walker', exercise: 'walkers' },
-  { id: 'sign', exercise: 'give-way' },
-] as const;
+  { id: 'ahead', kind: 'braking' },
+  { id: 'walker', kind: 'walkers' },
+  { id: 'sign', kind: 'giveWay' },
+] as const satisfies readonly { id: string; kind: MomentKind }[];
 
-/** Under which kinds a place of the drive counts on the page. A left turn is also a crossroads with its rule. */
+/** Under which kinds a place of the drive counts on the page. A turn is also a crossroads with its rule. */
 export function metsOf(place: Place): readonly Met[] {
   switch (place.kind) {
     case 'ring':
+      return [ringOf(place)];
     case 'walkers':
+    case 'cyclists':
+    case 'joins':
+    case 'leaves':
+    case 'mainRoad':
     case 'rail':
     case 'hump':
     case 'busStop':
@@ -131,10 +206,10 @@ export function metsOf(place: Place): readonly Met[] {
       return ['signals'];
     case 'crossroads': {
       const { rule: waits, turn } = place;
-      return [...ruleOf(waits), ...(turn === 'left' ? (['left'] as const) : [])];
+      return [...ruleOf(waits), ...(turn === 'left' || turn === 'right' ? [turn] : [])];
     }
     case 'fastRoad':
-      return [];
+      return place.isMotorway ? ['motorway'] : [];
   }
 }
 
@@ -158,10 +233,69 @@ function ruleOf(waits: Extract<Place, { kind: 'crossroads' }>['rule']): readonly
   }
 }
 
-/** The areas as the page lists them: first what there is to practise, the most dangerous on top. */
-export function inOrder(round: Pick<Round, 'areas' | 'notices'> | undefined): readonly Assessed[] {
-  const { areas = [], notices = [] } = round ?? {};
-  const place = ({ notices: [first] }: Assessed) =>
-    first === undefined ? notices.length : notices.indexOf(first);
-  return [...areas].sort((one, other) => place(one) - place(other));
+/** A moment of the driving test that a drive can have something of: what it met, and its speed and its brakes all along. */
+export type MomentKind = Met | 'speed' | 'braking';
+
+/** A moment of a drive: where it met it, and how that went where the app can say it. */
+export interface DriveMoment {
+  readonly kind: MomentKind;
+  readonly places: readonly Place[];
+  /** How many of them the app could judge, how many went well, and what did not. */
+  readonly judged: Assessed | undefined;
+  /** How far they drove on a motorway or a main road, in metres. */
+  readonly metres: number | undefined;
+}
+
+/** The moments in the order of the page: the speed, the crossroads and the turns, the roundabouts, the people, the great roads and the rest. */
+const inOrder: readonly MomentKind[] = ['speed', 'braking', ...met];
+
+/** Which areas of the assessment say how each kind went. */
+const judgedBy: Readonly<Partial<Record<MomentKind, Area>>> = {
+  speed: 'speed',
+  braking: 'braking',
+  giveWay: 'giveWay',
+  stop: 'stop',
+  rightHand: 'rightHand',
+  joins: 'joins',
+};
+
+/** Every moment that a drive had something of. */
+export const momentsOf = (round: Pick<Round, 'areas' | 'places'>): readonly DriveMoment[] =>
+  inOrder.flatMap((kind) => metOn(round, kind) ?? []);
+
+/** A moment as a drive had it, or nothing where it had nothing of it. */
+function metOn(
+  { areas, places }: Pick<Round, 'areas' | 'places'>,
+  kind: MomentKind,
+): DriveMoment | undefined {
+  const here = places.filter((place) => metsOf(place).some((one) => one === kind));
+  const area = areas.find((one) => one.area === judgedBy[kind]);
+  if (here.length === 0 && (area === undefined || area.all === 0)) return undefined;
+  const isLong = kind === 'motorway' || kind === 'mainRoad';
+  return {
+    kind,
+    places: here,
+    judged: kind.startsWith('ring') ? ringsOf(areas, here) : area,
+    metres: isLong ? here.reduce((sum, { from, to }) => sum + to - from, 0) : undefined,
+  };
+}
+
+/** How it went in the roundabouts of one kind. */
+function ringsOf(areas: readonly Assessed[], here: readonly Place[]): Assessed | undefined {
+  const area = areas.find((one) => one.area === 'ring');
+  if (area === undefined) return undefined;
+  const notices = area.notices.filter((notice) => 'place' in notice && here.includes(notice.place));
+  return { area: 'ring', all: here.length, well: here.length - notices.length, notices };
+}
+
+/** What there is to practise, the most dangerous first: the worst of each moment, and how many more it has. */
+export function toPractise(
+  notices: readonly Notice[],
+): readonly { readonly notice: Notice; readonly others: number }[] {
+  const kinds = notices.map(momentOf);
+  return notices.flatMap((notice, i) => {
+    const kind = kinds[i];
+    if (kinds.indexOf(momentOf(notice)) !== i) return [];
+    return [{ notice, others: kinds.filter((one) => one === kind).length - 1 }];
+  });
 }

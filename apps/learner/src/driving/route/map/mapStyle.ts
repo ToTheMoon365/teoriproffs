@@ -253,7 +253,7 @@ export function styleOf(
       },
       way: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, tolerance: 0.2 },
       places: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
-      numbers: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      pins: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       ends: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
     },
     sky: {
@@ -458,6 +458,8 @@ export function styleOf(
         id: 'places',
         type: 'symbol',
         source: 'places',
+        // The signs of the road show when one comes near. From far above they would only lie on each other.
+        minzoom: 14,
         layout: {
           'icon-image': ['get', 'picture'],
           'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.68, 17, 0.72, 19, 1.05],
@@ -466,11 +468,12 @@ export function styleOf(
         },
       },
       {
-        id: 'numbers',
+        id: 'pins',
         type: 'symbol',
-        source: 'numbers',
+        source: 'pins',
         layout: {
           'icon-image': ['get', 'picture'],
+          'icon-anchor': 'bottom',
           'icon-allow-overlap': true,
           'symbol-sort-key': ['-', 9, ['get', 'id']],
         },

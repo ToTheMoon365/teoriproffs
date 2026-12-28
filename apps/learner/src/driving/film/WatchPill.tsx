@@ -1,5 +1,5 @@
-// The way from the page of a drive into its film (EP-024). It lies on the
-// picture that it is about: the map of the whole drive, or one place.
+// The way from the page of a drive into its film (EP-024). The film of the whole
+// drive opens from its map, and that of one place from the sheet of the place.
 import type { Notice } from '@teoriproffs/simulator/route';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -18,26 +18,24 @@ import { hands } from './hands';
 
 const look = partColours.drive;
 
-export function WatchPill({
-  round,
-  notice,
-  onOpen,
-}: {
-  round: Round;
-  /** The place that the film shows, or nothing for all of the drive. */
-  notice?: Notice;
-  onOpen?: () => void;
-}) {
-  const { t } = useTranslation();
+/** Opens the film of the drive, or of one thing to practise on it. */
+export function useWatch(round: Round): (notice?: Notice) => void {
   const router = useRouter();
+  return (notice) => {
+    hands(round, notice);
+    router.push('/driving/film');
+  };
+}
+
+export function WatchPill({ round }: { round: Round }) {
+  const { t } = useTranslation();
+  const watch = useWatch(round);
   const fit = useFit();
   return (
     <Pressable
       accessibilityRole="button"
       onPress={() => {
-        hands(round, notice);
-        onOpen?.();
-        router.push('/driving/film');
+        watch();
       }}
       hitSlop={((minTouchSize - 40) / 2) * fit}
       style={({ pressed }) => [
@@ -53,7 +51,7 @@ export function WatchPill({
         },
         pressed && styles.pressed,
       ]}
-      testID={notice === undefined ? 'watch-drive' : 'watch-place'}
+      testID="watch-drive"
     >
       <Svg width={13 * fit} height={14 * fit} viewBox="0 0 13 14">
         <Path
@@ -64,9 +62,7 @@ export function WatchPill({
           strokeLinejoin="round"
         />
       </Svg>
-      <AppText style={styles.words}>
-        {t(notice === undefined ? 'driving.scene.open' : 'driving.scene.watch')}
-      </AppText>
+      <AppText style={styles.words}>{t('driving.scene.open')}</AppText>
     </Pressable>
   );
 }

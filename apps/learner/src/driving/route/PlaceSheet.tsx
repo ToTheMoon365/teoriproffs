@@ -1,10 +1,10 @@
 // One place of the drive in its sheet (EP-024): the place from above, what the
-// phone measured there, the rule with its provision, and the same thing to
-// drive in the simulator. The two in the car have the last word, because a map
-// can lack a sign.
+// phone measured there, the rule with its provision, and the theory, the film and
+// the exercise about it. The two in the car have the last word, because a map can
+// lack a sign.
 import type { Notice, Place } from '@teoriproffs/simulator/route';
-import { useRouter } from 'expo-router';
 import type { TFunction } from 'i18next';
+import Check from 'lucide-react-native/icons/check';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,26 +21,28 @@ import { partColours } from '../../home/parts';
 import { provisionsOf } from '../../practice/legalBasis';
 import { ProvisionWording } from '../../practice/ProvisionWording';
 import { useStudyPackage } from '../../practice/useStudyPackage';
-import { filmParams } from '../../simulator/roundScope';
-import { limitPicture } from '../../simulator/signPictures';
 import { isFilmed } from '../film/scene';
-import { WatchPill } from '../film/WatchPill';
+import { useWatch } from '../film/WatchPill';
 import { LawTag } from '../LawTag';
 
+import { Doors } from './Doors';
+import { factOf } from './evaluationWords';
 import {
-  exerciseAt,
-  exerciseOf,
   laws,
+  momentOf,
+  pictureOfNotice,
   reasons,
   rulesOf,
   rulesOfPlace,
   waitsAt,
   type Law,
+  type MomentKind,
 } from './lessons';
+import { noticeWords } from './noticeWords';
 import { widest } from './pageWidth';
 import { PlaceMap, type Marked } from './PlaceMap';
 import type { Round } from './round';
-import { metPictures, type Met } from './signs';
+import { metPictures, pictureOf, type Met } from './signs';
 import { streetViewOf } from './streetView';
 
 /** What the sheet is about: a thing to look at, or a place. */
@@ -49,7 +51,6 @@ export type Shown =
   | { readonly kind: 'place'; readonly met: Met; readonly place: Place };
 
 const look = partColours.drive;
-const exits = ['first', 'second', 'third', 'fourth'] as const;
 /** How high the picture of the place is, in dp. It is lower over the answers to why they braked. */
 const high = { place: 232, braked: 176 };
 
@@ -66,28 +67,30 @@ export function PlaceSheet({
   onWrong: (notice: Notice) => void;
 }) {
   const { t } = useTranslation();
-  const router = useRouter();
+  const watch = useWatch(round);
   const fit = useFit();
   const { width } = useWindowDimensions();
   // The sheet keeps what it is about while it goes out.
   const [kept, setKept] = useState(shown);
-  if (shown !== undefined && shown !== kept) setKept(shown);
+  /** Why they braked, once they have said it. */
+  const [why, setWhy] = useState<MomentKind>();
+  if (shown !== undefined && shown !== kept) {
+    setKept(shown);
+    setWhy(undefined);
+  }
   if (kept === undefined) return null;
 
-  const { title, line } = wordsOf(kept, t);
-  const exercise = kept.kind === 'notice' ? exerciseOf(kept.notice) : exerciseAt[kept.met];
-  const practise = (id: string) => {
-    onClose();
-    router.push({
-      pathname: '/simulator/practice',
-      params: filmParams({ kind: 'exercise', exercise: id }),
-    });
-  };
-  const rules = kept.kind === 'notice' ? rulesOf(kept.notice) : rulesOfPlace(kept.met, kept.place);
+  const notice = kept.kind === 'notice' ? kept.notice : undefined;
+  const { title, line } =
+    kept.kind === 'notice' ? noticeWords(kept.notice, t) : placeWords(round, kept, t);
+  const kind = kept.kind === 'notice' ? momentOf(kept.notice) : kept.met;
+  const braked = notice?.kind === 'braked';
+  const rules = kept.kind === 'notice' ? rulesOf(why ?? kind) : rulesOfPlace(kept.met, kept.place);
   const room = [
     Math.min(width / fit, widest) - 2 * pageMargin,
-    kept.kind === 'notice' && kept.notice.kind === 'braked' ? high.braked : high.place,
+    braked ? high.braked : high.place,
   ] as const;
+  const close = { label: t('driving.close'), onPress: onClose, testID: 'place-close' };
   return (
     <Sheet
       open={shown !== undefined}
@@ -95,52 +98,52 @@ export function PlaceSheet({
       title={title}
       line={line}
       art={
-        <View>
-          <PlaceMap
-            round={round}
-            {...(kept.kind === 'place' ? spanOf(kept.place) : spanOfNotice(kept.notice))}
-            marked={kept.kind === 'notice' ? markedOf(kept.notice, t) : undefined}
-            picture={pictureOf(kept)}
-            room={room}
-          />
-          {kept.kind === 'notice' && isFilmed(kept.notice) ? (
-            <WatchPill round={round} notice={kept.notice} onOpen={onClose} />
-          ) : null}
-        </View>
+        <PlaceMap
+          round={round}
+          {...(kept.kind === 'place' ? spanOf(kept.place) : spanOfNotice(kept.notice))}
+          marked={notice === undefined ? undefined : markedOf(notice, t)}
+          picture={
+            kept.kind === 'place'
+              ? metPictures[kept.met]
+              : braked
+                ? undefined
+                : pictureOf(pictureOfNotice(kept.notice))
+          }
+          room={room}
+        />
       }
       action={
-        exercise === undefined
-          ? { label: t('driving.close'), onPress: onClose, testID: 'place-close' }
-          : {
-              label: t('driving.practise'),
+        notice !== undefined && isFilmed(notice)
+          ? {
+              label: t('driving.scene.watch'),
               onPress: () => {
-                practise(exercise);
+                onClose();
+                watch(notice);
               },
-              testID: 'place-practise',
+              testID: 'watch-place',
             }
+          : close
       }
-      {...(kept.kind === 'notice'
-        ? {
+      {...(notice === undefined
+        ? {}
+        : {
             quiet: {
-              label: t(wrongOf(kept.notice)),
+              label: t(wrongOf(notice)),
               onPress: () => {
-                onWrong(kept.notice);
+                onWrong(notice);
               },
               testID: 'place-wrong',
             },
-          }
-        : {})}
+          })}
       testID="place-sheet"
     >
       <View style={{ gap: 14 * fit, marginTop: 16 * fit, marginBottom: 6 * fit }}>
-        {kept.kind === 'notice' && kept.notice.kind === 'braked' ? (
-          <Reasons onChoose={practise} />
-        ) : (
-          <Street round={round} {...whereOf(kept)} />
-        )}
+        {braked ? <Reasons chosen={why} onChoose={setWhy} /> : null}
         {rules.map(({ words, law, sections }) => (
           <RuleLine key={words} words={t(words)} law={law} sections={sections} />
         ))}
+        <Doors key={why ?? kind} kind={why ?? kind} onLeave={onClose} />
+        {braked ? null : <Street round={round} {...whereOf(kept)} />}
       </View>
     </Sheet>
   );
@@ -174,19 +177,26 @@ export function Street({
   );
 }
 
-/** Why they braked. Each answer is an exercise. */
-function Reasons({ onChoose }: { onChoose: (exercise: string) => void }) {
+/** Why they braked. Each answer has its own rule, theory and exercise. */
+function Reasons({
+  chosen,
+  onChoose,
+}: {
+  chosen: MomentKind | undefined;
+  onChoose: (kind: MomentKind) => void;
+}) {
   const { t } = useTranslation();
   const fit = useFit();
   return (
-    <View style={{ gap: 8 * fit }}>
-      {reasons.map(({ id, exercise }) => (
+    <View style={{ gap: 8 * fit }} accessibilityRole="radiogroup">
+      {reasons.map(({ id, kind }) => (
         <Choice
           key={id}
           text={t(`driving.reasons.${id}`)}
-          role="button"
+          role="radio"
+          chosen={chosen === kind}
           onPress={() => {
-            onChoose(exercise);
+            onChoose(kind);
           }}
           testID={`reason-${id}`}
         />
@@ -195,15 +205,17 @@ function Reasons({ onChoose }: { onChoose: (exercise: string) => void }) {
   );
 }
 
-/** A white row that leads on. */
+/** A white row that leads on, or one answer of several. */
 function Choice({
   text,
   role,
+  chosen = false,
   onPress,
   testID,
 }: {
   text: string;
-  role: 'button' | 'link';
+  role: 'radio' | 'link';
+  chosen?: boolean;
   onPress: () => void;
   testID: string;
 }) {
@@ -211,6 +223,7 @@ function Choice({
   return (
     <Pressable
       accessibilityRole={role}
+      accessibilityState={role === 'radio' ? { checked: chosen } : undefined}
       onPress={onPress}
       style={({ pressed }) => [
         styles.reason,
@@ -219,12 +232,16 @@ function Choice({
           borderRadius: 16 * fit,
           paddingHorizontal: 16 * fit,
         },
+        chosen && styles.chosen,
         pressed && styles.pressed,
       ]}
       testID={testID}
     >
       <AppText style={styles.grows}>{text}</AppText>
-      <Icon icon={ChevronRight} colour={look.ink} size={20} />
+      {role === 'link' ? (
+        <Icon icon={ChevronRight} directional colour={look.ink} size={20} />
+      ) : null}
+      {chosen ? <Icon icon={Check} colour={look.ink} size={20} strokeWidth={2.6} /> : null}
     </Pressable>
   );
 }
@@ -272,81 +289,25 @@ export function RuleLine({
   );
 }
 
-function wordsOf(shown: Shown, t: TFunction): { title: string; line: string } {
-  if (shown.kind === 'place') {
-    const { met, place } = shown;
-    return {
-      title: t(place.name === '' ? 'driving.place.nowhere' : 'driving.place.title', {
-        place: t(`driving.met.${met}`),
-        street: place.name,
-      }),
-      line:
-        place.kind === 'lights'
-          ? place.waited < 2
-            ? t('driving.place.through')
-            : t('driving.place.waited', { count: place.waited })
-          : place.kind === 'ring'
-            ? t(`driving.place.exits.${exits[place.exit - 1] ?? 'later'}`)
-            : place.kind === 'crossroads' && place.rule === 'signed'
-              ? t('driving.place.signed')
-              : t('driving.place.passed'),
-    };
-  }
-  return noticeWords(shown.notice, t);
-}
-
-/** The words of a thing to look at, on its row and in its sheet. */
-export function noticeWords(notice: Notice, t: TFunction): { title: string; line: string } {
-  const street = notice.name === '' ? t('driving.look.road') : notice.name;
-  switch (notice.kind) {
-    case 'couldNotStop':
-      return {
-        title: t(`driving.look.couldNotStop.${waitsAt(notice)}`, { street }),
-        line: t('driving.look.couldNotStop.line', { speed: notice.speed, needs: notice.needs }),
-      };
-    case 'joinedSlowly':
-      return {
-        title: t('driving.look.joinedSlowly.title'),
-        line: t('driving.look.joinedSlowly.line', { speed: notice.speed, limit: notice.limit }),
-      };
-    case 'fast':
-      return {
-        title: t('driving.look.fast.title', { street }),
-        line: t('driving.look.fast.line', { speed: notice.speed, limit: notice.limit }),
-      };
-    case 'rolled':
-      return {
-        title: t('driving.look.rolled.title', { street }),
-        line: t('driving.look.rolled.line', { speed: notice.speed }),
-      };
-    case 'braked':
-      return {
-        title: t('driving.look.braked.title'),
-        line: t('driving.look.braked.line', { from: notice.from, to: notice.to }),
-      };
-  }
+/** The words of a place: what it is, on which street, and what the phone measured there. */
+function placeWords(
+  round: Round,
+  { met, place }: Extract<Shown, { kind: 'place' }>,
+  t: TFunction,
+): { title: string; line: string } {
+  return {
+    title: t(place.name === '' ? 'driving.place.nowhere' : 'driving.place.title', {
+      place: t(`driving.met.${met}`),
+      street: place.name,
+    }),
+    line: factOf(round, place, t),
+  };
 }
 
 /** What the two in the car can answer when a thing to look at is not right. */
 function wrongOf(notice: Notice) {
   if (notice.kind !== 'couldNotStop') return `driving.wrong.${notice.kind}` as const;
   return `driving.wrong.couldNotStop.${waitsAt(notice)}` as const;
-}
-
-/** The sign of the place. For a speed it is the limit that the map has. */
-function pictureOf(shown: Shown): string | undefined {
-  if (shown.kind === 'place') return metPictures[shown.met];
-  switch (shown.notice.kind) {
-    case 'couldNotStop':
-      return metPictures[waitsAt(shown.notice)];
-    case 'rolled':
-      return metPictures.stop;
-    case 'fast':
-    case 'joinedSlowly':
-      return limitPicture(shown.notice.limit);
-    case 'braked':
-      return undefined;
-  }
 }
 
 /** The part of the way that the picture marks, and what it says there. */
@@ -385,7 +346,13 @@ const styles = StyleSheet.create({
   reason: {
     flexDirection: 'row',
     alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: 'transparent',
     backgroundColor: colours.surface,
+  },
+  chosen: {
+    borderColor: look.line,
+    backgroundColor: look.tint,
   },
   pressed: {
     backgroundColor: colours.pressed,

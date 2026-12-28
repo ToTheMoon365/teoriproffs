@@ -3037,26 +3037,34 @@
     "reads": "Läser rutten …",
     "practise": "Öva i simulatorn",
     "met": {
-      "rightHand": "Högerregel",
-      "giveWay": "Väjning",
-      "stop": "Stopplikt",
+      "speed": "Hastighet",
+      "braking": "Inbromsning",
       "signals": "Trafikljus",
-      "ring": "Rondell",
-      "walkers": "Övergång",
-      "park": "Parkering",
-      "left": "Vänstersväng",
-      "rail": "Järnväg",
-      "hump": "Farthinder",
-      "busStop": "Hållplats",
-      "camera": "Fartkamera",
-      "spoken_one": "{{place}}, {{count}} gång",
-      "spoken_other": "{{place}}, {{count}} gånger",
+      "giveWay": "Väjningsplikt",
+      "stop": "Stopplikt",
+      "rightHand": "Högerregeln",
+      "mainRoad": "Huvudled",
       "crossing": "Korsning",
-      "hint": "Tryck på en skylt, så visar kartan var."
+      "right": "Högersväng",
+      "left": "Vänstersväng",
+      "ring": "Rondell",
+      "ringTwo": "Rondell med två filer",
+      "ringSmall": "Liten rondell",
+      "walkers": "Övergång",
+      "cyclists": "Cyklister",
+      "joins": "Påfart",
+      "motorway": "Motorväg",
+      "leaves": "Avfart",
+      "rail": "Järnväg",
+      "busStop": "Hållplats",
+      "hump": "Farthinder",
+      "camera": "Fartkamera",
+      "park": "Parkering"
     },
     "look": {
-      "number": "Plats {{number}} att öva på",
       "road": "vägen",
+      "more_one": "Och {{count}} ställe till.",
+      "more_other": "Och {{count}} ställen till.",
       "couldNotStop": {
         "line": "Ni kom i {{speed}} km/h. Då behöver bilen ungefär {{needs}} meter för att stanna.",
         "rightHand": "Högerregeln på {{street}}",
@@ -3065,7 +3073,7 @@
       },
       "fast": {
         "title": "För fort på {{street}}",
-        "line": "Som mest {{speed}} km/h. Kartan säger {{limit}}."
+        "line": "Som mest {{speed}}, kartan säger {{limit}}."
       },
       "rolled": {
         "title": "Stopplikten på {{street}}",
@@ -3077,7 +3085,7 @@
       },
       "joinedSlowly": {
         "title": "Farten på påfarten",
-        "line": "Ni kom ut i {{speed}} km/h. Gränsen var {{limit}}."
+        "line": "Ut i {{speed}} km/h. Gränsen var {{limit}}."
       }
     },
     "place": {
@@ -3089,10 +3097,10 @@
       "speeds": "{{from}} → {{to}} km/h",
       "picture": "Platsen uppifrån, med er väg",
       "exits": {
-        "first": "Ni tog första utfarten.",
-        "second": "Ni tog andra utfarten.",
-        "third": "Ni tog tredje utfarten.",
-        "fourth": "Ni tog fjärde utfarten.",
+        "first": "Första utfarten.",
+        "second": "Andra utfarten.",
+        "third": "Tredje utfarten.",
+        "fourth": "Fjärde utfarten.",
         "later": "Ni körde runt i rondellen."
       },
       "street": "Se gatan i Google Maps",
@@ -3100,7 +3108,9 @@
       "through": "Ni körde igenom utan att stanna.",
       "waited_one": "Ni stod still i {{count}} sekund.",
       "waited_other": "Ni stod still i {{count}} sekunder.",
-      "named": "Se {{street}} i Google Maps"
+      "named": "Se {{street}} i Google Maps",
+      "unnamed": "Utan gatunamn",
+      "slowest": "Som lägst {{speed}} km/h."
     },
     "wrong": {
       "couldNotStop": {
@@ -3129,7 +3139,7 @@
       "walkers": "Utan trafikljus väjer ni för den som har gått ut eller just ska gå ut.",
       "park": "När ni kör ut från en parkering väjer ni för fordonen på vägen.",
       "fastRoad": "På påfarten anpassar ni farten till bilarna i filen bredvid, och kör in så snart det går utan fara.",
-      "fast": "I tättbebyggt område är gränsen 50, och kommunen får sänka den till 30 eller 40. Skylten på gatan gäller före kartan.",
+      "fast": "Gränsen är 50 i tättbebyggt område och 70 utanför, om ingen skylt säger något annat. Skylten på vägen gäller före kartan.",
       "braked": "Kör aldrig fortare än att ni kan stanna framför varje hinder som går att förutse.",
       "left": "Innan ni svänger ska ni vara säkra på att ni inte hindrar någon som möter er.",
       "leftPlace": "Håll nära mitten av vägen före svängen.",
@@ -3138,7 +3148,16 @@
       "busStop": "Blinkar bussen för att köra ut där gränsen är 50 eller lägre saktar ni ner och släpper ut den.",
       "busStands": "Kör sakta förbi en buss som har stannat för passagerare.",
       "camera": "Gränsen gäller hela vägen, inte bara vid kameran.",
-      "crossing": "Kartan visar ingen skylt här. Finns det ingen väjer ni för den som kommer från höger."
+      "crossing": "Kartan visar ingen skylt här. Finns det ingen väjer ni för den som kommer från höger.",
+      "mainRoad": "Den som kör in på huvudleden väjer för er som redan är på den.",
+      "ringLanes": "Ska ni byta fil i rondellen ger ni tecken med blinkers innan.",
+      "rightPlace": "Håll nära högra kanten före svängen.",
+      "rightCycles": "Korsar en cykelpassage gatan ni svänger in på kör ni sakta och släpper fram dem som cyklar.",
+      "walkersCalm": "Kör så att ni aldrig blir stående på övergångsstället.",
+      "cyclists": "Vid en cykelpassage utan trafikljus anpassar ni farten så att ingen som är ute på den hamnar i fara.",
+      "cyclistsFirst": "Vid en cykelöverfart väjer ni för den som är ute på den eller just ska dit.",
+      "motorway": "På motorvägen får ni inte stanna, backa eller vända. Gränsen är 110 om ingen skylt säger något annat.",
+      "leaves": "Välj rätt körfält i god tid, och kör in i avfartens fält så snart ni kan."
     },
     "story": {
       "yours": {
@@ -3232,14 +3251,6 @@
     "map": {
       "open": "Öppna kartan"
     },
-    "went": {
-      "speed": "Hastigheten",
-      "crossroads": "Korsningarna",
-      "ring": "Rondellerna",
-      "joining": "Påfarterna",
-      "braking": "Inbromsningarna",
-      "unseen": "Speglar, blinkers och placering ser inte telefonen. Det ser handledaren."
-    },
     "drives": {
       "title": "Era körningar",
       "first": "Er första körning",
@@ -3256,9 +3267,8 @@
     },
     "start": "Starta körning",
     "tabs": {
-      "went": "Så gick det",
-      "pace": "Farten",
-      "met": "Ni mötte"
+      "went": "Utvärdering",
+      "pace": "Farten"
     },
     "edit": {
       "title": "Er körning",
@@ -3277,7 +3287,9 @@
       "why": "Kartan visar ingen. Utan skylt gäller högerregeln, och ni kom i {{speed}} km/h.",
       "yes": "Ja, det fanns en skylt",
       "no": "Nej, ingen skylt",
-      "left": "{{count}} kvar"
+      "left": "{{count}} kvar",
+      "where_one": "Kartan är inte säker på en korsning.",
+      "where_other": "Kartan är inte säker på {{count}} korsningar."
     },
     "advice": "Råd",
     "scene": {
@@ -3421,6 +3433,49 @@
           "line": "Vid stopplikt ska hjulen stå still vid linjen."
         }
       }
+    },
+    "verdict": {
+      "good": "Det här gick bra",
+      "goodLine": "Appen hittade inget att öva på den här gången.",
+      "practise_one": "En sak att öva på",
+      "practise_other": "{{count}} saker att öva på",
+      "line": "Resten som appen kan bedöma gick bra.",
+      "lights_one": "{{count}} stopp vid trafikljus",
+      "lights_other": "{{count}} stopp vid trafikljus",
+      "queue_one": "{{count}} minut i kö",
+      "queue_other": "{{count}} minuter i kö",
+      "held": "{{waited}} räknas inte."
+    },
+    "toPractise": "Att öva på",
+    "moments": "Momenten på vägen",
+    "onTheRound": "På er runda",
+    "unseen": "Speglar, blinkers och placering ser inte telefonen. Det ser handledaren.",
+    "moment": {
+      "times_one": "{{count}} gång",
+      "times_other": "{{count}} gånger",
+      "far": "{{km}} km",
+      "here_one": "{{count}} gång på rundan.",
+      "here_other": "{{count}} gånger på rundan.",
+      "drove": "Ni körde {{far}} här.",
+      "onlyYou": "Hur det gick vet bara ni, för appen ser inte de andra.",
+      "well_one": "{{well}} av {{count}} gick bra.",
+      "well_other": "{{well}} av {{count}} gick bra.",
+      "judged_one": "Appen kunde bedöma {{count}}, och {{well}} gick bra.",
+      "judged_other": "Appen kunde bedöma {{count}}, och {{well}} gick bra.",
+      "speed": "{{share}} av tiden höll ni gränsen.",
+      "braking_one": "{{well}} av {{count}} inbromsning var mjuk.",
+      "braking_other": "{{well}} av {{count}} inbromsningar var mjuka.",
+      "spoken": "{{name}}, {{figure}} gick bra",
+      "margin": "Gränsen är gränsen. Appen säger till först när ni låg mer än 5 km/h över i flera sekunder, för telefonen och kartan kan ha lite fel.",
+      "all": "Visa alla {{count}}"
+    },
+    "doors": {
+      "theory": "Teori",
+      "questions_one": "{{count}} fråga",
+      "questions_other": "{{count}} frågor",
+      "film": "Film",
+      "how": "Så gör man",
+      "practice": "Öva"
     }
   }
 }

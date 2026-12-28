@@ -1,8 +1,8 @@
-// S55, one practice drive (EP-024): the way on the map, and under it one thing
-// at a time: how it went, how fast they drove, or what they met. The map shows
-// the same thing. A press lets it grow to the full screen, where the car drives
-// the way again. Without a drive it is an example that nobody drove.
-import type { Assessed, Notice } from '@teoriproffs/simulator/route';
+// S55, one practice drive (EP-024): the way on the map with the signs of what
+// there is to practise, and under it the evaluation, or how fast they drove. A
+// press lets the map grow to the full screen, where the car drives the way
+// again. Without a drive it is an example that nobody drove.
+import type { Notice } from '@teoriproffs/simulator/route';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import Ellipsis from 'lucide-react-native/icons/ellipsis';
 import { useEffect, useMemo, useState } from 'react';
@@ -31,20 +31,18 @@ import { forget, recordedDrives, rename, type Drive } from '../record/drives';
 import { DriveMap } from './DriveMap';
 import { useDriveWords } from './driveName';
 import { EditSheet } from './EditSheet';
+import { Evaluation, mostToPractise } from './Evaluation';
 import { Credit, FullMap } from './FullMap';
-import { inOrder, metsOf } from './lessons';
+import { metsOf, momentsOf, toPractise, type DriveMoment } from './lessons';
 import { mapColours } from './mapColours';
-import { MetSigns } from './MetSigns';
-import { NoticesSheet } from './Notices';
+import { MomentSheet } from './MomentSheet';
 import { Pace } from './Pace';
 import { PlaceSheet, type Shown } from './PlaceSheet';
 import { widest } from './pageWidth';
 import { SignSheet } from './SignSheet';
-import { met, type Met } from './signs';
 import { tabs, type Tab } from './tabs';
 import { useFilm } from './useFilm';
 import { useRound } from './useRound';
-import { Went } from './Went';
 
 const look = partColours.drive;
 /** How high the map is on the page, its corners, and the air in the card of the speed, in dp. */
@@ -92,18 +90,20 @@ function OneDrive({
     },
   });
   const [tab, setTab] = useState<Tab>('went');
-  /** The only kind of sign on the map, or nothing for all of them. */
-  const [lit, setLit] = useState<Met>();
   const [shown, setShown] = useState<Shown>();
-  const [listed, setListed] = useState<Assessed>();
+  const [moment, setMoment] = useState<DriveMoment>();
   const [opens, setOpens] = useState<'signs' | 'edit'>();
   /** The map in full screen, and whether one sees it from the side. */
   const [full, setFull] = useState(false);
   const [tilted, setTilted] = useState(false);
   const [heights, setHeights] = useState({ bar: 0, card: 210 });
 
-  const areas = useMemo(() => inOrder(round), [round]);
-  const first = useMemo(() => areas.flatMap(({ notices }) => notices.slice(0, 1)), [areas]);
+  const practise = useMemo(() => toPractise(round?.notices ?? none), [round]);
+  const pinned = useMemo(
+    () => practise.slice(0, mostToPractise).map(({ notice }) => notice),
+    [practise],
+  );
+  const moments = useMemo(() => (round === undefined ? [] : momentsOf(round)), [round]);
   const covered = useMemo(
     () => ({ top: heights.bar, bottom: heights.card }),
     [heights.bar, heights.card],
@@ -145,7 +145,9 @@ function OneDrive({
     importantForAccessibility: full ? 'no-hide-descendants' : 'auto',
   } as const;
   const hasMap = round !== undefined && round.ways.length > 0;
+  // One sheet goes as the next one comes.
   const opensNotice = (notice: Notice) => {
+    setMoment(undefined);
     setShown({ kind: 'notice', notice });
   };
   return (
@@ -248,8 +250,7 @@ function OneDrive({
               corner={sizes.corner * fit}
               full={full}
               tilted={tilted}
-              lit={tab === 'met' ? (lit ?? 'all') : undefined}
-              numbered={tab === 'went' ? first : none}
+              pinned={tab === 'went' ? pinned : none}
               comes={comes}
               top={mapTop}
               scrolled={down}
@@ -259,7 +260,7 @@ function OneDrive({
                 setFull(true);
               }}
               onPlace={(place) => {
-                const [kind] = tab === 'met' && lit !== undefined ? [lit] : metsOf(place);
+                const [kind] = metsOf(place);
                 if (kind !== undefined) setShown({ kind: 'place', met: kind, place });
               }}
               onNotice={opensNotice}
@@ -280,7 +281,6 @@ function OneDrive({
                 chosen={tab}
                 onChoose={(chosen) => {
                   setTab(tabs.find((one) => one === chosen) ?? 'went');
-                  setLit(undefined);
                   film.looks(undefined);
                 }}
                 look={look}
@@ -289,19 +289,17 @@ function OneDrive({
             </View>
             <Animated.View key={tab} entering={FadeIn.duration(180)}>
               {tab === 'went' ? (
-                <Went
-                  areas={areas}
-                  asks={round.asks.length}
-                  onOpen={(area) => {
-                    const [only, ...others] = area.notices;
-                    if (only !== undefined && others.length === 0) opensNotice(only);
-                    else setListed(area);
-                  }}
+                <Evaluation
+                  round={round}
+                  practise={practise}
+                  moments={moments}
+                  onNotice={opensNotice}
                   onAsk={() => {
                     setOpens('signs');
                   }}
+                  onMoment={setMoment}
                 />
-              ) : tab === 'pace' ? (
+              ) : (
                 <WhiteCard padded>
                   <View style={{ paddingTop: 9 * fit, paddingBottom: 6 * fit }}>
                     <Pace
@@ -312,15 +310,6 @@ function OneDrive({
                     />
                   </View>
                 </WhiteCard>
-              ) : (
-                <MetSigns
-                  counts={met.flatMap((kind) => {
-                    const times = round.places.filter((place) => metsOf(place).includes(kind));
-                    return times.length === 0 ? [] : [[kind, times.length] as const];
-                  })}
-                  lit={lit}
-                  onLight={setLit}
-                />
               )}
             </Animated.View>
           </>
@@ -342,19 +331,20 @@ function OneDrive({
           }}
         />
       ) : null}
-      <NoticesSheet
-        notices={listed?.notices}
-        title={listed === undefined ? '' : t(`driving.went.${listed.area}`)}
-        onOpen={(notice) => {
-          setListed(undefined);
-          opensNotice(notice);
-        }}
-        onClose={() => {
-          setListed(undefined);
-        }}
-      />
       {round === undefined ? null : (
         <>
+          <MomentSheet
+            round={round}
+            moment={moment}
+            onClose={() => {
+              setMoment(undefined);
+            }}
+            onPlace={(met, place) => {
+              setMoment(undefined);
+              setShown({ kind: 'place', met, place });
+            }}
+            onNotice={opensNotice}
+          />
           <PlaceSheet
             round={round}
             shown={shown}
@@ -399,7 +389,7 @@ function OneDrive({
   );
 }
 
-/** The numbers on the map belong to how it went. One and the same list keeps the web part still. */
+/** The pins on the map belong to the evaluation. One and the same list keeps the web part still. */
 const none: readonly Notice[] = [];
 
 const styles = StyleSheet.create({

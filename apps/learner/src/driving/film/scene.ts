@@ -156,11 +156,11 @@ const mostStops = 3;
 /** How fast one comes to a crossroads and to a roundabout, in km/h, so that the car can stop before it. It is advice. */
 const calmSpeeds = { rightHand: 20, giveWay: 20, ring: 30 } as const;
 /** How far before a crossroads one usually sees who comes, in metres, as the rules of the notices have it. */
-const sees = { rightHand: 16, giveWay: 16, ring: 23 } as const;
+const sees = { rightHand: 19, giveWay: 19, ring: 24 } as const;
 /** How far the way of whoever could come goes back from the crossroads, in metres. */
 const theirRoad = 42;
 /** What is no sign that one passes, but a kind of place. */
-const noSigns: readonly Met[] = ['left', 'crossing'];
+const noSigns: readonly Met[] = ['right', 'left', 'crossing', 'cyclists', 'joins', 'leaves'];
 /** A second before the foot brakes, and how much slower the car gets in a second then, as in `stoppingDistance`. */
 const brakes = { after: 1, by: 2 * 0.6 * 9.81 };
 

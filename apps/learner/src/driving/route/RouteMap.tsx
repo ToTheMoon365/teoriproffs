@@ -1,6 +1,7 @@
 // The drive on a map that the app draws itself (EP-024): the streets in white,
-// the way that they took in the colours of where it went, and the numbers of
-// what to practise or the signs of what they met.
+// the way that they took in the colours of where it went, and the signs of what
+// to practise as pins. In the sheet of a moment it has the way alone, with the
+// signs of that moment.
 import { type Notice, type Place, type Spot } from '@teoriproffs/simulator/route';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +18,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, G, Path, SvgXml } from 'react-native-svg';
 
-import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
 import { Pressable } from '../../design/Pressable';
 import { meaningColours, minTouchSize } from '../../design/tokens';
@@ -32,16 +32,19 @@ import {
   type Street,
 } from './drawing';
 import { groundColours } from './grounds';
+import { pictureOfNotice } from './lessons';
 import { mapColours } from './mapColours';
+import { noticeWords } from './noticeWords';
+import { pinShape } from './pinShape';
 import type { Round } from './round';
-import { metPictures, type Met } from './signs';
+import { metPictures, pictureOf, type Met } from './signs';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-/** The sizes on the map in dp: a sign, a number, the least between two signs, and the spot under the finger. */
-const sizes = { sign: 27, number: 28, apart: 21 };
-/** The air around the way in dp. Above it the page has its tags. */
-const air = { top: 60, around: 34 };
+/** The sizes on the map in dp: a sign, a pin with the sign in it and its point, and the least between two signs. */
+const sizes = { sign: 27, pin: 38, inside: 21, point: 8, apart: 21 };
+/** The air around the way in dp: above it the page has its tags, and in a sheet only its signs need room. */
+const air = { page: { top: 60, around: 34 }, bare: { top: 26, around: 24 } };
 /** When the way begins to draw itself after a drive, and for how long, in milliseconds. */
 const draws = { after: 350, for: 1_900 };
 /** How wide the way and the streets are in dp: the small ones, those between, and the great ones. */
@@ -50,16 +53,19 @@ const wide = { way: 4.6, small: 1.6, middle: 2.8, great: 4.2 };
 const far = { scale: 40, small: 0, middle: 1.3, great: 2.6 };
 
 /** A place of the drive with the sign that it has on the map. */
-export interface Sign {
+interface Sign {
   readonly met: Met;
   readonly place: Place;
 }
 
+const none: readonly Sign[] = [];
+
 export function RouteMap({
   round,
   room,
-  signs,
-  numbered,
+  signs = none,
+  pinned,
+  bare = false,
   comes = false,
   onPlace,
   onNotice,
@@ -67,12 +73,14 @@ export function RouteMap({
   round: Round;
   /** How large the map is, in dp at a fit of 1. */
   room: readonly [width: number, height: number];
-  /** The places whose signs stand on the map, and the things to practise that have a number there. */
-  signs: readonly Sign[];
-  numbered: readonly Notice[];
+  /** The places whose signs stand on the map, and the things to practise, whose signs are pins. */
+  signs?: readonly Sign[];
+  pinned: readonly Notice[];
+  /** Whether it has only the way, and no streets. */
+  bare?: boolean;
   /** Whether the way draws itself, right after a drive. */
   comes?: boolean;
-  onPlace: (place: Place) => void;
+  onPlace?: (place: Place) => void;
   onNotice: (notice: Notice) => void;
 }) {
   const { t } = useTranslation();
@@ -84,9 +92,9 @@ export function RouteMap({
   const view = viewOf(
     lines.flatMap(({ spots }) => spots),
     room,
-    air,
+    bare ? air.bare : air.page,
   );
-  const streets = joined(streetsOf(roads));
+  const streets = bare ? [] : joined(streetsOf(roads));
   const widths = view.scale * 1000 < far.scale ? far : wide;
   const begins = lines[0]?.spots[0];
   const start = begins === undefined ? undefined : placed(view, room, begins);
@@ -151,7 +159,7 @@ export function RouteMap({
             accessibilityLabel={[t(`driving.met.${met}`), place.name].filter(Boolean).join(', ')}
             hitSlop={((minTouchSize - sizes.sign) / 2) * fit}
             onPress={() => {
-              onPlace(place);
+              onPlace?.(place);
             }}
             style={{ width: sizes.sign * fit, height: sizes.sign * fit }}
             testID={`sign-${String(Math.round(place.from))}`}
@@ -160,40 +168,79 @@ export function RouteMap({
           </Pressable>
         </Animated.View>
       ))}
-      {numbered.map((notice, index) => {
-        const at = placed(view, room, notice);
-        return (
-          <Animated.View
-            key={index}
-            entering={FadeIn.duration(180).delay(comes ? draws.after + draws.for : 0)}
-            style={[
-              styles.marker,
-              { left: (at.x - sizes.number / 2) * fit, top: (at.y - sizes.number / 2) * fit },
-            ]}
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('driving.look.number', { number: index + 1 })}
-              hitSlop={((minTouchSize - sizes.number) / 2) * fit}
-              onPress={() => {
-                onNotice(notice);
-              }}
-              style={[
-                styles.number,
-                {
-                  width: sizes.number * fit,
-                  height: sizes.number * fit,
-                  borderRadius: (sizes.number / 2) * fit,
-                },
-              ]}
-              testID={`number-${String(index + 1)}`}
-            >
-              <AppText style={styles.figure}>{index + 1}</AppText>
-            </Pressable>
-          </Animated.View>
-        );
-      })}
+      {pinned.map((notice, index) => (
+        <Pin
+          key={`${notice.kind}-${String(notice.at)}`}
+          notice={notice}
+          at={placed(view, room, notice)}
+          comesAfter={comes ? draws.after + draws.for : 0}
+          onPress={() => {
+            onNotice(notice);
+          }}
+          testID={`pin-${String(index + 1)}`}
+        />
+      ))}
     </View>
+  );
+}
+
+/** The sign of a thing to practise on a white pin with an orange edge, whose point is at the place. */
+function Pin({
+  notice,
+  at,
+  comesAfter,
+  onPress,
+  testID,
+}: {
+  notice: Notice;
+  at: Spot;
+  /** In milliseconds. */
+  comesAfter: number;
+  onPress: () => void;
+  testID: string;
+}) {
+  const { t } = useTranslation();
+  const fit = useFit();
+  const { pin, point, inside } = sizes;
+  return (
+    <Animated.View
+      entering={FadeIn.duration(180).delay(comesAfter)}
+      style={[
+        styles.marker,
+        styles.pin,
+        {
+          left: (at.x - pin / 2) * fit,
+          top: (at.y - pin - point + 2) * fit,
+          width: pin * fit,
+          height: (pin + point) * fit,
+        },
+      ]}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={noticeWords(notice, t).title}
+        hitSlop={((minTouchSize - pin) / 2) * fit}
+        onPress={onPress}
+        style={{ width: pin * fit, height: (pin + point) * fit }}
+        testID={testID}
+      >
+        <Svg
+          width={pin * fit}
+          height={(pin + point) * fit}
+          viewBox={`0 0 ${String(pin)} ${String(pin + point)}`}
+        >
+          <Path d={pinShape(pin, point)} fill={meaningColours.gap.mark} />
+          <Circle cx={pin / 2} cy={pin / 2} r={pin / 2 - 3} fill="#ffffff" />
+        </Svg>
+        <View style={[styles.inside, { width: pin * fit, height: pin * fit }]}>
+          <SvgXml
+            xml={pictureOf(pictureOfNotice(notice))}
+            width={inside * fit}
+            height={inside * fit}
+          />
+        </View>
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -312,18 +359,12 @@ const styles = StyleSheet.create({
   marker: {
     position: 'absolute',
   },
-  number: {
+  pin: {
+    zIndex: 2,
+  },
+  inside: {
+    position: 'absolute',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#ffffff',
-    backgroundColor: meaningColours.gap.mark,
-    boxShadow: '0 2px 8px rgba(120, 60, 8, 0.35)',
-  },
-  figure: {
-    color: '#ffffff',
-    fontSize: 14,
-    lineHeight: 18,
-    fontWeight: '700',
   },
 });

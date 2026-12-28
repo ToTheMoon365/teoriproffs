@@ -14,7 +14,7 @@ import {
 } from 'maplibre-gl';
 
 import { bytesOf } from '../../../simulator/world/files';
-import { met, type Met } from '../signs';
+import { met, type Picture } from '../signs';
 
 import { MapCar } from './car';
 import { styleOf } from './mapStyle';
@@ -25,10 +25,8 @@ import { seatAt, type Degrees, type Seat, type Track } from './track';
 /** What the app says to the map. All lengths are in dp. */
 export interface ChartProps {
   readonly track: Track;
-  /** The things to practise that have a number. */
-  readonly numbers: readonly Degrees[];
-  /** The kind of place whose signs stand on the map, or all of them. Without it they show when one comes near. */
-  readonly lit: Met | 'all' | undefined;
+  /** The things to practise: where they are, and the sign on the pin of each. */
+  readonly pins: readonly { readonly at: Degrees; readonly picture: Picture }[];
   /** The part of the map that the page shows, and how much of the full screen lies under the app's own things. */
   readonly card: { readonly width: number; readonly height: number };
   readonly covered: { readonly top: number; readonly bottom: number };
@@ -47,10 +45,6 @@ export interface ChartEvents {
 
 /** How long the map takes from the page to the full screen, in milliseconds. The app's frame takes as long. */
 const opens = 420;
-/** How long it takes to the places of one kind, and back to the whole drive, in milliseconds. */
-const goes = 700;
-/** Up to so many signs of one kind all show, also where they stand close. */
-const few = 12;
 /** How many seconds of the drive go in a second. */
 const pace = 8;
 /** How near the ground the map is while it follows the car. */
@@ -146,11 +140,7 @@ export class Chart {
       this.looks(0);
       return;
     }
-    if (props.lit !== before.lit) {
-      this.signs();
-      if (!props.open && kindOf(props) !== kindOf(before)) this.looks(goes);
-    }
-    if (String(props.numbers) !== String(before.numbers)) this.counts();
+    if (JSON.stringify(props.pins) !== JSON.stringify(before.pins)) this.puts();
     if (props.open !== before.open) {
       if (!props.open) this.halts();
       if (props.open && props.tilted) this.tilts(3 * opens);
@@ -203,7 +193,7 @@ export class Chart {
         [x - near, y - near],
         [x + near, y + near],
       ],
-      { layers: ['numbers', 'places'] },
+      { layers: ['pins', 'places'] },
     );
     const [first] = found
       .map((feature) => {
@@ -214,7 +204,7 @@ export class Chart {
       .sort((one, other) => one.away - other.away);
     if (first === undefined) return false;
     const id = Number(first.feature.properties.id);
-    if (first.feature.layer.id === 'numbers') this.events.notice(id);
+    if (first.feature.layer.id === 'pins') this.events.notice(id);
     else this.events.place(id);
     return true;
   }
@@ -264,7 +254,7 @@ export class Chart {
     return { top: covered.top + (tilted ? 160 : 0), bottom: covered.bottom, left: 0, right: 0 };
   }
 
-  /** The whole drive, or the places of the one kind that shows, in the part of the map that one sees. */
+  /** The whole drive, in the part of the map that one sees. */
   private looks(during: number): void {
     const { open, tilted } = this.props;
     this.houses();
@@ -324,34 +314,28 @@ export class Chart {
       ...(last === undefined ? [] : [pointOf(last, { picture: 'ends' })]),
       ...(first === undefined ? [] : [pointOf(first, { picture: 'begins' })]),
     ]);
-    this.counts();
+    this.puts();
     this.signs();
   }
 
-  /** The numbers of what to practise. */
-  private counts(): void {
+  /** The pins of what to practise. */
+  private puts(): void {
     this.fills(
-      'numbers',
-      this.props.numbers.map((at, id) => pointOf(at, { id, picture: `number-${String(id + 1)}` })),
+      'pins',
+      this.props.pins.map(({ at, picture }, id) => pointOf(at, { id, picture: `pin-${picture}` })),
     );
   }
 
-  /** The signs of one kind of place, or every sign. Where two have no room, the first kind of the page stays. */
+  /** The signs of what they met. Where two have no room, the first kind of the page stays. */
   private signs(): void {
-    const { track, lit } = this.props;
-    const only = kindOf(this.props);
-    const signs = track.places.flatMap(({ id, mets, at }) => {
-      const picture = only ?? mets[0];
-      if (picture === undefined || !mets.includes(picture)) return [];
-      return [pointOf(at, { id, picture, rank: met.indexOf(picture) * 1000 + id })];
-    });
-    this.fills('places', signs);
-    this.map.setLayoutProperty(
+    this.fills(
       'places',
-      'icon-allow-overlap',
-      only !== undefined && signs.length <= few,
+      this.props.track.places.flatMap(({ id, mets, at }) => {
+        const [picture] = mets;
+        if (picture === undefined) return [];
+        return [pointOf(at, { id, picture, rank: met.indexOf(picture) * 1000 + id })];
+      }),
     );
-    this.map.setLayerZoomRange('places', lit === undefined ? 14 : 0, 24);
   }
 
   private fills(source: string, features: Feature[]): void {
@@ -367,16 +351,8 @@ const pointOf = (at: Degrees, properties: Record<string, string | number>): Feat
   geometry: { type: 'Point', coordinates: [...at] },
 });
 
-/** The only kind of place whose signs stand on the map. */
-const kindOf = ({ lit }: ChartProps): Met | undefined => (lit === 'all' ? undefined : lit);
-
-function boundsOf(props: ChartProps): LngLatBoundsLike {
-  const { lines, places } = props.track;
-  const kind = kindOf(props);
-  const theirs = places.flatMap(({ mets, at }) =>
-    kind !== undefined && mets.includes(kind) ? [at] : [],
-  );
-  const points = theirs.length > 0 ? theirs : lines.flatMap((line) => line.points);
+function boundsOf({ track }: ChartProps): LngLatBoundsLike {
+  const points = track.lines.flatMap((line) => line.points);
   const [east, north] = [points.map(([one]) => one), points.map(([, one]) => one)];
   return [
     [Math.min(...east), Math.min(...north)],

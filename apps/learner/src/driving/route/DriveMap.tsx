@@ -28,13 +28,12 @@ import type { Notice, Place } from '@teoriproffs/simulator/route';
 import { useFit } from '../../design/fit';
 import { Pressable } from '../../design/Pressable';
 
-import { metsOf } from './lessons';
+import { pictureOfNotice } from './lessons';
 import AreaMap, { type AreaMapHandle, type Order } from './map/AreaMap';
 import { degreesIn, trackOf } from './map/trackOf';
 import { mapColours } from './mapColours';
 import type { Round } from './round';
-import { RouteMap, type Sign } from './RouteMap';
-import type { Met } from './signs';
+import { RouteMap } from './RouteMap';
 
 /** How long the map takes to grow, as the web part's own move (chart.ts), in milliseconds. */
 const grows = 420;
@@ -54,9 +53,8 @@ interface DriveMapProps {
   corner: number;
   full: boolean;
   tilted: boolean;
-  /** The kind of place whose signs stand on the map, or all of them, or none while it shows the whole drive. */
-  lit: Met | 'all' | undefined;
-  numbered: readonly Notice[];
+  /** What there is to practise, whose signs are pins on the map. */
+  pinned: readonly Notice[];
   comes: boolean;
   /** How far down the page the map stands, how far the page has scrolled, and what lies over the full screen above and below, in dp. */
   top: SharedValue<number>;
@@ -88,8 +86,7 @@ export function DriveMap({
   corner,
   full,
   tilted,
-  lit,
-  numbered,
+  pinned,
   comes,
   top,
   scrolled,
@@ -109,7 +106,14 @@ export function DriveMap({
   // Which signs the drive has can change with what the two in the car say.
   const of = `${name}-${String(round.notices.length)}-${String(round.asks.length)}`;
   const track = useMemo(() => trackOf(round, of), [round, of]);
-  const numbers = useMemo(() => numbered.map(degreesIn(round.roads)), [numbered, round]);
+  const pins = useMemo(
+    () =>
+      pinned.map((notice) => ({
+        at: degreesIn(round.roads)(notice),
+        picture: pictureOfNotice(notice),
+      })),
+    [pinned, round],
+  );
   const [wide, tall] = [across * fit, high * fit];
   const card = useMemo(() => ({ width: wide, height: tall }), [wide, tall]);
   useImperativeHandle(
@@ -145,9 +149,7 @@ export function DriveMap({
           round={round}
           room={[across, high]}
           comes={comes}
-          signs={signsOf(round.places, lit)}
-          numbered={numbered}
-          onPlace={onPlace}
+          pinned={pinned}
           onNotice={onNotice}
         />
         {round.map === undefined || drawn === 'lost' ? null : (
@@ -160,8 +162,7 @@ export function DriveMap({
               ref={web}
               area={area}
               track={track}
-              numbers={numbers}
-              lit={lit}
+              pins={pins}
               card={card}
               covered={covered}
               open={full}
@@ -174,7 +175,7 @@ export function DriveMap({
                 if (place !== undefined) onPlace(place);
               })}
               onNotice={says((index: number) => {
-                const notice = numbered[index];
+                const notice = pinned[index];
                 if (notice !== undefined) onNotice(notice);
               })}
               onOpen={says(onOpen)}
@@ -220,15 +221,6 @@ export function DriveMap({
       {full ? null : children}
     </View>
   );
-}
-
-function signsOf(places: readonly Place[], lit: Met | 'all' | undefined): readonly Sign[] {
-  if (lit === undefined) return [];
-  return places.flatMap((place) => {
-    const mets = metsOf(place);
-    const met = lit === 'all' ? mets[0] : mets.find((one) => one === lit);
-    return met === undefined ? [] : [{ met, place }];
-  });
 }
 
 const styles = StyleSheet.create({
