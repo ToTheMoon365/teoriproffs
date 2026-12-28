@@ -1,0 +1,32 @@
+# The roads for a practice drive
+
+The phone finds out by itself what a practice drive held: the roundabouts, the crossroads and who gives way there, the lights, the crossings, the car parks and the speeds (EP-024). For that it needs the roads of the area as a file, and it keeps the route to itself. These tools make the file, and a drive that nobody made to try it on. The analysis itself is in [packages/simulator/src/route](../../packages/simulator/README.md#a-recorded-drive).
+
+| File | What it does |
+|---|---|
+| `pack.ts` | `packOf(map, area, keeps)` turns the open map of an area into the file for the phone |
+| `drive.ts` | `driven(roads, stops, …)` drives through real streets as a learner does, with the mistakes that one asks for, and says what a phone would say of it, some metres wrong |
+| `example.ts` | Makes the round that the sketch of the page shows, `apps/learner/src/driving/route/example.json` |
+| `roads.test.ts` | Tests the file, and that at least 97 of 100 places of 16 made-up rounds are found |
+
+## The map
+
+The map is OpenStreetMap under the [ODbL](https://opendatacommons.org/licenses/odbl/), so every map that the app draws from it says "© OpenStreetMap contributors". The [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) gives the area of the example for this query, which costs nothing. Save the answer outside the repository and make the example with it:
+
+```sh
+pnpm roads:example <map.json>
+```
+
+```text
+[out:json][timeout:90];
+(
+  way(57.6300,11.8950,57.6780,11.9750)["highway"~"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|service)$"];
+)->.r;
+.r out body qt;
+node(w.r); out body qt;
+way(57.6300,11.8950,57.6780,11.9750)["amenity"="parking"]; out tags center qt;
+```
+
+## A real drive never comes here
+
+Where somebody drove, and how fast, is personal, and a speed over the limit at a place can be data about an offence. So no real drive is in the repository, in a test or in an issue, and none goes to a map service. Ask the Overpass API for a whole area, and never for the places of a drive.
