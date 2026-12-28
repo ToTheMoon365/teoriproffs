@@ -1,8 +1,11 @@
 // The analysis of a recorded drive (EP-024): which roads it followed, which
 // places it met and what the driving was like there. It runs on the phone,
 // because a route never leaves it.
-export { stepAt, wayOf, type Fix, type Moment, type Way } from './match.ts';
+export { areaOf, type Area, type Assessed } from './assessment.ts';
+export { followDrive, judgeDrive, readDrive, type Drive, type Followed } from './drive.ts';
+export { stepAt, staysOf, wayOf, type Fix, type Moment, type Stay, type Way } from './match.ts';
 export { noticesOf, stoppingDistance, type Notice } from './notices.ts';
+export { paceOf, type Slice } from './pace.ts';
 export {
   besides,
   marks,
@@ -16,4 +19,5 @@ export {
   type RoadPack,
   type Spot,
 } from './pack.ts';
-export { placesOf, pointOn, type Place } from './places.ts';
+export { partsOf, type Ground, type Part } from './parts.ts';
+export { placesOf, pointOn, type Place, type Signs } from './places.ts';
