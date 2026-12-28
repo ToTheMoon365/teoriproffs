@@ -3114,7 +3114,8 @@
       "waited_other": "Ni stod still i {{count}} sekunder.",
       "named": "Se {{street}} i Google Maps",
       "unnamed": "Utan gatunamn",
-      "slowest": "Som lägst {{speed}} km/h."
+      "slowest": "Som lägst {{speed}} km/h.",
+      "stood": "Ni stannade."
     },
     "wrong": {
       "couldNotStop": {

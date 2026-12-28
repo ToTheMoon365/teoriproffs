@@ -69,13 +69,22 @@ export function useMomentWords() {
   return { figureOf, lineOf, spokenOf, sumOf };
 }
 
+/** Slower than this, in km/h, a car stood still for a phone. */
+const stood = 3;
 const exits = ['first', 'second', 'third', 'fourth'] as const;
 
 /** What the phone measured at a place, in one sentence. */
 export function factOf(round: Round, place: Place, t: TFunction): string {
   const way = round.ways[place.way];
   const slowest = way === undefined ? undefined : slowestAt(way, place);
-  const speed = slowest === undefined ? [] : [t('driving.place.slowest', { speed: slowest })];
+  const speed =
+    slowest === undefined
+      ? []
+      : [
+          slowest < stood
+            ? t('driving.place.stood')
+            : t('driving.place.slowest', { speed: slowest }),
+        ];
   switch (place.kind) {
     case 'lights':
       return place.waited < 2

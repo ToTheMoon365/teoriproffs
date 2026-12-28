@@ -23,8 +23,10 @@ import { partColours } from '../../home/parts';
 
 import { Credit } from './Credit';
 import { isIn, type GroupId } from './groups';
+import type { MomentKind } from './lessons';
 import { mapColours } from './mapColours';
 import { momentAt } from './momentAt';
+import { useGroupName } from './MomentGroups';
 import { noticeWords } from './noticeWords';
 import { widest } from './pageWidth';
 import type { Round } from './round';
@@ -74,8 +76,12 @@ export function Player({
   plays: boolean;
   /** The places that the film tells of, one after the other. */
   stops: readonly Stop[];
-  /** The main kinds that the drive has, with how many places each has. */
-  kinds: readonly { readonly id: GroupId; readonly count: number }[];
+  /** The main kinds that the drive has, with how many places each has, and their types. */
+  kinds: readonly {
+    readonly id: GroupId;
+    readonly count: number;
+    readonly types: readonly MomentKind[];
+  }[];
   chosen: GroupId | undefined;
   onChoose: (kind: GroupId | undefined) => void;
   onAt: (second: number) => void;
@@ -90,6 +96,7 @@ export function Player({
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const at = useSecond(clock);
+  const nameOf = useGroupName();
   const across = Math.min(width / fit, widest) - 2 * sizes.around;
   const wide = across - 2 * sizes.inside;
 
@@ -145,10 +152,10 @@ export function Player({
           }}
           testID="kind-all"
         />
-        {kinds.map(({ id, count: many }) => (
+        {kinds.map(({ id, count: many, types }) => (
           <Kind
             key={id}
-            words={t(`driving.groups.${id}`)}
+            words={nameOf(id, types)}
             count={many}
             isChosen={chosen === id}
             onPress={() => {

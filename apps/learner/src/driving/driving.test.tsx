@@ -536,11 +536,11 @@ describe('the map of a drive', () => {
 
   it('lets the car drive the way again from the side, and stops for a finger', async () => {
     await open('/driving/round');
-    await mapSays(({ onOpen }) => onOpen());
-    await wait(500);
     takeOrders();
-    await press('play-drive');
-    expect(mapTold().tilted).toBe(true);
+    // One press opens the map in full screen and lets the car go.
+    await press('play-pill');
+    await wait(500);
+    expect(mapTold()).toMatchObject({ open: true, tilted: true });
     expect(takeOrders()).toEqual([{ kind: 'play', on: true, from: null }]);
     expect(screen.getByRole('button', { name: 'Pausa' })).toBeOnTheScreen();
     await mapSays(({ onMoves }) => onMoves(12));
@@ -552,6 +552,45 @@ describe('the map of a drive', () => {
     await press('play-drive');
     await mapSays(({ onRests }) => onRests());
     expect(screen.getByRole('button', { name: 'Spela upp körningen' })).toBeOnTheScreen();
+  });
+
+  it('goes from place to place, and shows one main kind of them alone', async () => {
+    await open('/driving/round');
+    await press('play-pill');
+    await wait(500);
+    const all = mapTold().stops.length;
+    expect(labelsOf(/^kind-/u)).toEqual([
+      'Alla',
+      'Hastighet, 1',
+      'Inbromsning, 1',
+      'Rondell, 6',
+      'Korsning, 22',
+      'Sväng, 10',
+      'Påfart och avfart, 4',
+      'Gående och cyklister, 16',
+      'Längs vägen, 9',
+    ]);
+    await press('kind-rings');
+    expect(screen.getByTestId('kind-rings')).toBeSelected();
+    expect(mapTold().stops).toHaveLength(6);
+    expect(mapTold().few).toBe(true);
+    takeOrders();
+    await press('stop-next');
+    const [first] = mapTold().stops;
+    expect(takeOrders()).toMatchObject([{ kind: 'go' }]);
+    // The card says which place it is: first the main kind, and then the type of it.
+    expect(first?.picture).toBe('ring');
+    expect(within(screen.getByTestId('told')).getByText('Rondell')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('told')).getByText(/^Ett körfält · /u)).toBeOnTheScreen();
+    expect(screen.getByText('1 av 6')).toBeOnTheScreen();
+    expectAccessible();
+    await press('told');
+    await wait(400);
+    expect(screen.getByRole('header', { name: /^Rondell på /u })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('place-sheet-scrim', { includeHiddenElements: true }));
+    await wait(400);
+    await press('kind-rings');
+    expect(mapTold().stops).toHaveLength(all);
   });
 
   it('opens the place of a sign and of a pin', async () => {
@@ -572,6 +611,8 @@ describe('the map of a drive', () => {
     await open('/driving/round');
     await mapSays(({ onLost }) => onLost());
     expect(screen.queryByTestId('open-map')).toBeNull();
+    // Without the map there is nothing to drive on.
+    expect(screen.queryByTestId('play-pill')).toBeNull();
     expect(screen.getAllByTestId(/^pin-\d/u)).toHaveLength(2);
   });
 });

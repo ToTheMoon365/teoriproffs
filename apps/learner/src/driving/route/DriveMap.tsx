@@ -56,7 +56,9 @@ interface DriveMapProps {
   onRests?: () => void;
   /** What stands there before the web part has drawn the map, and where it cannot. */
   under?: (now: 'waits' | 'lost') => ReactNode;
-  /** What stands on the map of the page, such as its tags. */
+  /** What stands on the map of the page only when the phone has drawn it, such as the button of its film. */
+  whenDrawn?: ReactNode;
+  /** What always stands there, such as who made the map. */
   children: ReactNode;
 }
 
@@ -92,6 +94,7 @@ export function DriveMap({
   onMoves = nothing,
   onRests = nothing,
   under,
+  whenDrawn,
   children,
 }: DriveMapProps) {
   const { t } = useTranslation();
@@ -179,7 +182,11 @@ export function DriveMap({
         )}
       </Animated.View>
       {full || drawn !== 'stands' ? null : (
-        <Animated.View entering={FadeIn.duration(180)} style={StyleSheet.absoluteFill}>
+        <Animated.View
+          entering={FadeIn.duration(180)}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="box-none"
+        >
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('driving.map.open')}
@@ -193,6 +200,7 @@ export function DriveMap({
             style={StyleSheet.absoluteFill}
             testID="open-map"
           />
+          {whenDrawn}
         </Animated.View>
       )}
       {full ? null : children}

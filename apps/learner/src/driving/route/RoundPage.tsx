@@ -114,7 +114,10 @@ function OneDrive({ id }: { id: number | undefined }) {
   const kinds = useMemo(
     () =>
       groups
-        .map(({ id: kind }) => ({ id: kind, count: stopsIn(stops, kind).length }))
+        .map(({ id: kind }) => {
+          const those = stopsIn(stops, kind);
+          return { id: kind, count: those.length, types: those.flatMap((stop) => stop.kinds) };
+        })
         .filter(({ count }) => count > 0),
     [stops],
   );
@@ -268,16 +271,18 @@ function OneDrive({ id }: { id: number | undefined }) {
               onNotice={opensNotice}
               onMoves={film.moves}
               onRests={film.rests}
+              whenDrawn={
+                hasMap ? (
+                  <PlayPill
+                    label={t('driving.film.open')}
+                    onPress={() => {
+                      grows();
+                      plays();
+                    }}
+                  />
+                ) : null
+              }
             >
-              {hasMap ? (
-                <PlayPill
-                  label={t('driving.film.open')}
-                  onPress={() => {
-                    grows();
-                    plays();
-                  }}
-                />
-              ) : null}
               <Credit text={hasMap ? round.roads.credit : t('driving.noMap')} />
             </RoundMap>
           )}
