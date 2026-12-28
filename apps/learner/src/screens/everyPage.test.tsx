@@ -337,6 +337,22 @@ const pages: Record<string, { address?: () => string; meets: Record<Learner, Mee
       button('Kör');
     }),
   },
+  // The sketch of the practice drives, which only a development build has (EP-024).
+  '/driving': {
+    meets: everybody(() => {
+      header('Kör. Se. Kör om.');
+    }),
+  },
+  '/driving/drive': {
+    meets: everybody(() => {
+      header('Nu kör ni');
+    }),
+  },
+  '/driving/replay': {
+    meets: everybody(() => {
+      header('Din högersväng');
+    }),
+  },
   '/soon': {
     address: () => '/soon?part=sim',
     meets: everybody(() => {

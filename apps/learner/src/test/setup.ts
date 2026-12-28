@@ -165,7 +165,7 @@ function mockReanimated() {
     callback?.(true);
     return value;
   };
-  // An entering or exiting animation of a view, whose settings chain and do nothing here.
+  // An entering, exiting or moving animation of a view, whose settings chain and do nothing here.
   const layoutAnimation = () => {
     const builder: Record<string, () => unknown> = {};
     for (const name of ['delay', 'duration', 'easing', 'reduceMotion', 'withCallback']) {
@@ -213,6 +213,8 @@ function mockReanimated() {
     withRepeat: <T>(animation: T) => animation,
     FadeIn: layoutAnimation(),
     FadeOut: layoutAnimation(),
+    LinearTransition: layoutAnimation(),
+    ZoomIn: layoutAnimation(),
     LayoutAnimationConfig: ({ children }: { children: unknown }) => children,
     Easing: {
       linear: curve,
