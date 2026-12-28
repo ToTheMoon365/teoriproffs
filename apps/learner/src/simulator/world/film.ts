@@ -7,6 +7,7 @@ import {
   clamp,
   CrossingFilm,
   isInCrossing,
+  isInRing,
   RingFilm,
   RoadFilm,
   type CrossingDrive,
@@ -67,7 +68,7 @@ function curve(
 type AnyFilm = RoadFilm | RingFilm | CrossingFilm;
 function filmOf(shows: Introduction): AnyFilm {
   if (isInCrossing(shows)) return new CrossingFilm(shows);
-  return shows === 'driveInRing' ? new RingFilm() : new RoadFilm(shows);
+  return isInRing(shows) ? new RingFilm(shows) : new RoadFilm(shows);
 }
 
 export class Film implements Goes {

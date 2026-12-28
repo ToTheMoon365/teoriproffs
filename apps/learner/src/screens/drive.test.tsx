@@ -89,6 +89,7 @@ beforeEach(() => {
   clearStoredChoices();
   // introduction.test.tsx has what comes before the first drive.
   keepSeen('driveInRing');
+  keepSeen('letWalkInRing');
   deleteStore();
   setDeviceLanguage('sv');
   setDrawing('draws');

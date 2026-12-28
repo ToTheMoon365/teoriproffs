@@ -8,6 +8,7 @@ import {
   crossingOf,
   introductions,
   isInCrossing,
+  isInRing,
   placeInFilm,
   RingFilm,
   roads,
@@ -149,10 +150,11 @@ describe('somebody who walks over a road', () => {
 });
 
 const inTown = introductions.filter(isInCrossing);
-const filmOf = (name: (typeof inTown)[number] | 'driveInRing'): CrossingFilm | RingFilm =>
-  name === 'driveInRing' ? new RingFilm() : new CrossingFilm(name);
+const inRing = introductions.filter(isInRing);
+const filmOf = (name: (typeof inTown | typeof inRing)[number]): CrossingFilm | RingFilm =>
+  isInRing(name) ? new RingFilm(name) : new CrossingFilm(name);
 
-describe.each([...inTown, 'driveInRing'] as const)('those who walk in the film of %s', (name) => {
+describe.each([...inTown, ...inRing])('those who walk in the film of %s', (name) => {
   const film = filmOf(name);
   const { drive, seconds, steps } = film;
   const shots = timesIn(seconds).map((at) => drive.shotAt(at));
@@ -185,7 +187,7 @@ describe.each([...inTown, 'driveInRing'] as const)('those who walk in the film o
     }
   });
 
-  if (name === 'turnRight' || name === 'driveInRing' || name === 'letWalk') {
+  if (name === 'turnRight' || isInRing(name) || name === 'letWalk') {
     it('TC-APP-384 pass before the car of the learner, which stands still for them', () => {
       const { from, to } = must(steps.find(({ id }) => id === 'walks'));
       const still = timesIn(seconds).filter(

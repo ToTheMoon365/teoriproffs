@@ -10,7 +10,10 @@ import {
   introductionTo,
   isAboutCountryRoad,
   isInCrossing,
+  isInRing,
+  learnersRoad,
   motorwayEvents,
+  poseOf,
   provisionOfRemark,
   provisionsOfStep,
   provisionsOnRoad,
@@ -23,13 +26,13 @@ import { must } from './must.ts';
 
 /** Those in crossings have tests of their own (crossing-films.test.ts), and so has what those on the country road show (country-films.test.ts). */
 const driven = introductions.filter((one) => !isInCrossing(one));
-const onRoad = driven.filter((one) => one !== 'driveInRing');
+const onRoad = driven.filter((one) => !isInRing(one));
 const onMotorway = onRoad.filter((one) => !isAboutCountryRoad(one));
 /** So far apart are the places in a film that a test looks at, in seconds. */
 const each = 1 / 30;
 
 const filmOf = (introduction: (typeof driven)[number]): RoadFilm | RingFilm =>
-  introduction === 'driveInRing' ? new RingFilm() : new RoadFilm(introduction);
+  isInRing(introduction) ? new RingFilm(introduction) : new RoadFilm(introduction);
 
 /** The places in a film, from its start to its end. */
 const timesOf = ({ steps, seconds }: RoadFilm | RingFilm): readonly number[] => {
@@ -120,8 +123,9 @@ describe.each(driven)('the film of %s', (introduction) => {
     for (const step of stepsOf(introduction)) {
       const provisions = provisionsOfStep(introduction, step);
       expect(provisions.length).toBeGreaterThan(0);
-      // Those of the country road are also about its signs, and the preview has all of them (TC-APP-364).
-      if (isAboutCountryRoad(introduction)) continue;
+      // Those of the country road and of the crossings for those who walk are also about signs, and the
+      // preview has all of them (TC-APP-364).
+      if (isAboutCountryRoad(introduction) || introduction === 'letWalkInRing') continue;
       for (const { name, section } of provisions) {
         expect(inRelease).toContain(`${name} ${section}`);
       }
@@ -264,7 +268,7 @@ describe('what the other films show', () => {
   });
 
   it('TC-APP-358 waits at the roundabout, and shows to the right after the exit before its own', () => {
-    const film = new RingFilm();
+    const film = new RingFilm('driveInRing');
     const { step, speedAt } = lookInto(film);
     const least = Math.min(...timesOf(film).map(speedAt));
     expect(least).toBeLessThan(1);
@@ -276,6 +280,63 @@ describe('what the other films show', () => {
       if (seconds < step('out').from - each) expect(signal).toBe('straight');
       if (seconds > step('out').from + each && seconds < step('out').from + 2) {
         expect(signal).toBe('right');
+      }
+    }
+  });
+});
+
+describe('the film about those who walk at a roundabout', () => {
+  const film = new RingFilm('letWalkInRing');
+  const { step, speedAt } = lookInto(film);
+  const { ring, walkers } = film.drive;
+  /** How far the middle of a lane is from the middle of its road, in metres. */
+  const lane = 2;
+  /** When the car stands still before a crossing, on the way in or on the way out, in seconds of the film. */
+  const standsAt = (way: 'in' | 'out'): readonly number[] =>
+    timesOf(film).filter(
+      (seconds) => speedAt(seconds) < 1 && (way === 'in') === seconds < step('out').from,
+    );
+
+  it('TC-APP-402 stops for those who walk over the road in, and again for who walks over the road out', () => {
+    for (const [way, road] of [
+      ['in', learnersRoad],
+      ['out', 'west'],
+    ] as const) {
+      const stands = standsAt(way);
+      expect(stands.length * each).toBeGreaterThan(1.5);
+      const over = walkers.flatMap((walker, index) =>
+        walker.over?.road === road && walker.over.from === 1 ? [index] : [],
+      );
+      expect(over.length).toBeGreaterThan(0);
+      // Each of them comes over the lane of the car while it stands there.
+      for (const index of over) {
+        // One keeps to the right both on the way in from the south and on the way out to the west.
+        const [x, y] = ring.on(road, ring.walked.out, way === 'in' ? lane : -lane);
+        const off = stands.map((seconds) => {
+          const at = must(film.drive.shotAt(seconds).walkers[index]);
+          return Math.hypot(at.x - x, at.y - y);
+        });
+        expect(Math.min(...off)).toBeLessThan(1.2);
+      }
+    }
+    // They come from the right on the way in, and from the left on the way out.
+    expect(new Set(walkers.map(({ over }) => over?.road))).toEqual(new Set([learnersRoad, 'west']));
+  });
+
+  it('TC-APP-402 stands before each crossing and not on it', () => {
+    const [you] = film.drive.movers;
+    const { crossing } = ring;
+    for (const comes of ['in', 'out'] as const) {
+      for (const seconds of standsAt(comes)) {
+        const { moments, way } = film.drive.shotAt(seconds);
+        const { x, y, angle } = poseOf({ ...must(you), way }, must(moments[0]).at, moments[0]);
+        const nose = Math.hypot(
+          x + Math.cos(angle) * must(you).size.front,
+          y + Math.sin(angle) * must(you).size.front,
+        );
+        // On the way in the nose is farther out than the crossing, and on the way out nearer.
+        if (comes === 'in') expect(nose).toBeGreaterThan(crossing.to);
+        else expect(nose).toBeLessThan(crossing.from);
       }
     }
   });
@@ -304,6 +365,7 @@ describe('the looks before an arrow (D-225)', () => {
       ['mirror', 'back'],
     ],
     driveInRing: [['enter', 'out']],
+    letWalkInRing: [['enter', 'out']],
     turnLeft: [['shoulder', 'place']],
     turnRight: [['mirrors', 'behind']],
   };

@@ -7,6 +7,7 @@
 // lay something on the road (road-film.ts and crossing-film.ts).
 import {
   clamp,
+  learnersRoad,
   poseOf,
   type CrossingDrive,
   type Drive,
@@ -34,8 +35,8 @@ import type { Walks } from './walkers';
 
 /** How high over the ground the name of somebody who walks is, in metres. */
 const overHead = 2;
-/** Whoever walks over the road has gone past the learner's car when they are so far beside its way, in metres. */
-const gonePast = 1.9;
+/** Whoever walks over the road has gone past the learner's car when they are so far beside its way, which one looks for so far ahead, in metres. */
+const gonePast = { beside: 1.9, ahead: 40 };
 /** Who uses the horn flashes its lights for so long, in seconds. */
 const flash = 0.55;
 
@@ -251,14 +252,23 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive | CrossingDrive>
       const road = walkers[index]!.over?.road;
       if (road === undefined || (over !== undefined && over !== road)) return [];
       const to = Math.atan2(one.y - y, one.x - x) - angle;
-      const aside = Math.hypot(one.x - x, one.y - y) * Math.sin(to);
-      return [
-        {
-          to: Math.atan2(Math.sin(to), Math.cos(to)),
-          past: aside * Math.sign(Math.sin(one.angle - angle)) > gonePast,
-        },
-      ];
+      return [{ to: Math.atan2(Math.sin(to), Math.cos(to)), past: this.hasGonePast(one) }];
     });
+  }
+
+  /** Whether somebody has walked over the way of the learner's car. The way bends, so where it passes them says so, and not where the car points now. */
+  private hasGonePast({ x, y, angle }: WalkerNow): boolean {
+    const { course, now } = this;
+    const { at } = now[0]!;
+    let near = course.at(at);
+    let least = Infinity;
+    for (let ahead = 0; ahead <= gonePast.ahead; ahead += 1) {
+      const place = course.at(at + ahead);
+      const far = Math.hypot(place.x - x, place.y - y);
+      if (far < least) [near, least] = [place, far];
+    }
+    const beside = (y - near.y) * Math.cos(near.angle) - (x - near.x) * Math.sin(near.angle);
+    return beside * Math.sign(Math.sin(angle - near.angle)) > gonePast.beside;
   }
 
   /** What has its name in the scene in this step of a film. */
@@ -266,10 +276,13 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive | CrossingDrive>
     return this.shots?.now.names === 'walks' ? this.whoWalks() : [];
   }
 
-  /** The name of those who walk over the road, over the first of them. */
-  protected whoWalks(): readonly Label[] {
+  /** The name of those who walk over a road, or over that road, over the first of them. */
+  protected whoWalks(on?: Road): readonly Label[] {
     const { shots, walked, walkers, props } = this;
-    const first = walked[walkers.findIndex(({ over }) => over !== undefined)];
+    const first =
+      walked[
+        walkers.findIndex(({ over }) => (on === undefined ? over !== undefined : over?.road === on))
+      ];
     if (shots === undefined || first === undefined) return [];
     const { x, y } = first;
     const text = shots.film.marks.walks;
@@ -315,13 +328,51 @@ export class RingAct extends DriveAct<Drive> {
     return toLine > looks.from || toLine < looks.to ? undefined : comes;
   }
 
+  /** The road that somebody walks over, whom the learner lets pass. In a film it is where the nearest one walks. */
+  private get walkedRoad(): Road | undefined {
+    const { cast, course, drive, live, now, shots, walked, walkers } = this;
+    if (shots === undefined) {
+      const who = live ? drive.walksOver : undefined;
+      return walkers.find(({ id }) => id === who)?.over?.road;
+    }
+    const { x, y } = poseOf({ ...cast[0]!, way: course }, now[0]!.at, now[0]);
+    const near = walkers
+      .map(({ over }, index) => {
+        const one = walked[index]!;
+        return { road: over?.road, far: Math.hypot(one.x - x, one.y - y) };
+      })
+      .filter(({ road }) => road !== undefined)
+      .sort((one, other) => one.far - other.far);
+    return near[0]?.road;
+  }
+
   /** The head follows who walks over the road ahead until they have gone past the car, and then the eyes are on the road again. */
   override glance(): number {
-    const { drive, live, shots } = this;
-    const who = live && shots === undefined ? drive.walksOver : undefined;
-    if (who === undefined) return super.glance();
-    const road = drive.walkers.find(({ id }) => id === who)?.over?.road;
-    const first = this.fromSeat(road).find(({ past }) => !past);
+    const { shots, walkedRoad } = this;
+    if (walkedRoad === undefined || (shots !== undefined && shots.eyes !== 'walks')) {
+      return super.glance();
+    }
+    const first = this.fromSeat(walkedRoad).find(({ past }) => !past);
     return clamp(first?.to ?? 0, -follows, follows);
+  }
+
+  protected override names(): readonly Label[] {
+    const names = this.shots?.now.names;
+    if (names === 'walks') return this.whoWalks(this.walkedRoad);
+    return names === 'sign' ? this.crossings() : [];
+  }
+
+  /** The crossings for those who walk that the learner drives over, on the way in and on the way out. */
+  private crossings(): readonly Label[] {
+    const { drive, props } = this;
+    const shots = this.shots!;
+    const { on, walked } = drive.ring;
+    return [learnersRoad, drive.to].map((road) => ({
+      of: [...on(road, walked.out, 0), overHead],
+      look: 'say',
+      sign: 'B3',
+      text: shots.film.marks.B3,
+      strength: shots.strength(props.still),
+    }));
   }
 }

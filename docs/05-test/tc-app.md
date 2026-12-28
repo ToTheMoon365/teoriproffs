@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.117
+version: 1.118
 date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 404 test cases: 105 unit, 177 component, 10 integration, 99 system, 6 review, 7 analysis.
+This file has 405 test cases: 106 unit, 177 component, 10 integration, 99 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -4881,6 +4881,18 @@ level: unit
 status: passed
 ```
 
+### TC-APP-402 Introduction to those who walk at a roundabout
+
+Take the film before the exercise with those who walk at a roundabout, without a picture and in the scene. Expected: from above both crossings have their names. The car stops before the one on the way in for two who come from the right, and before the one on the way out for one who comes from the left, and never stands on them. Before it drives in the head turns to the left and then to the mirrors, and after its arrow it follows who walks at the way out. The introduction comes before the drives in which somebody walks over the road, and the one about the roundabout itself before the others.
+
+```test
+id: TC-APP-402
+title: Introduction to those who walk at a roundabout
+verifies: SWR-APP-517
+level: unit
+status: passed
+```
+
 ### TC-APP-420 In reality
 
 Open the page of a place with accident statistics, press the row "I verkligheten", close its sheet, open it again and press its button. Then open a place whose statistics have a source of their own and no kinds of accidents, and a place without statistics. Expected: the row and the title of the sheet say how many died, where and in which year. The sheet says each kind with how many of all who died it is about and what one practises against it, and nothing to practise where there is nothing. It names every source. Closed, the page of the place stands there again, and the button starts a round of the place. A place without statistics has no row.
@@ -5051,3 +5063,4 @@ status: passed
 | 1.115 | 2026-12-27 | WP-196, D-231: TC-APP-420 is new and passes, for the accident statistics on the page of a place (SWR-APP-530). TC-APP-395 to TC-APP-419 are kept for the introductions. |
 | 1.116 | 2026-12-28 | WP-197, D-228: TC-APP-395 to TC-APP-399 are new and pass, for the introductions to the country road (SWR-APP-472, SWR-APP-509 to SWR-APP-514). TC-APP-352, TC-APP-353 and TC-APP-365 take the films of the country road too, and TC-APP-357 has the limits that its test has had since D-225. TC-APP-400 to TC-APP-419 are kept for the introductions. |
 | 1.117 | 2026-12-28 | WP-195, D-229: TC-APP-400 and TC-APP-401 are new and pass, for the signs of the motorway and the pictures beside the roads (SWR-APP-515, SWR-APP-516). TC-APP-335 leaves the signs to them. WP-197, D-228: TC-APP-353 asks for the pace of the road in every film, TC-APP-352, TC-APP-358 and TC-APP-381 have the new films of the motorway, and TC-APP-358 also sees that the first step has what it is about in the picture of a phone. |
+| 1.118 | 2026-12-28 | WP-197, D-228: TC-APP-402 is new and passes, for the introduction to those who walk at a roundabout (SWR-APP-517). |

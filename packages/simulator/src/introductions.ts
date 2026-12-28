@@ -147,6 +147,14 @@ const steps = {
     out: by('3 kap. 65 §'),
     walks: by('3 kap. 61 §'),
   },
+  /** Through a roundabout where people walk over the road on the way in and on the way out. */
+  letWalkInRing: {
+    sign: bySigns('2 kap. 6 §'),
+    stop: by('3 kap. 5 §', '3 kap. 61 §'),
+    enter: by('3 kap. 22 §', '3 kap. 43 §'),
+    out: by('3 kap. 61 §', '3 kap. 65 §'),
+    walks: by('3 kap. 61 §', '3 kap. 62 §'),
+  },
   /** Over a crossing without signs, where one comes from the right and one from the left. */
   yieldToRight: {
     look: by('3 kap. 18 §'),
@@ -205,9 +213,11 @@ const steps = {
 export type Introduction = keyof typeof steps;
 /** Those in which one comes to a crossing. */
 export type CrossingIntroduction = (typeof inCrossings)[number];
+/** Those in which one drives through a roundabout. */
+export type RingIntroduction = (typeof inRing)[number];
 /** Those in which one drives on a long road: on the country road, or on the motorway. */
 export type CountryIntroduction = (typeof onCountryRoad)[number];
-export type RoadIntroduction = Exclude<Introduction, 'driveInRing' | CrossingIntroduction>;
+export type RoadIntroduction = Exclude<Introduction, RingIntroduction | CrossingIntroduction>;
 export type MotorwayIntroduction = Exclude<RoadIntroduction, CountryIntroduction>;
 /** The steps of an introduction, or of any of them. */
 export type IntroductionStep<Shown extends Introduction = Introduction> = Shown extends Introduction
@@ -228,6 +238,11 @@ const inCrossings = [
 /** Whether an introduction shows how one comes to a crossing. */
 export const isInCrossing = (introduction: Introduction): introduction is CrossingIntroduction =>
   inCrossings.some((one) => one === introduction);
+
+const inRing = ['driveInRing', 'letWalkInRing'] as const;
+/** Whether an introduction shows how one drives through a roundabout. */
+export const isInRing = (introduction: Introduction): introduction is RingIntroduction =>
+  inRing.some((one) => one === introduction);
 
 const onCountryRoad = [
   'keepDistance',

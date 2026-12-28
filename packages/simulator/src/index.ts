@@ -13,6 +13,7 @@ export {
   introductionTo,
   isAboutCountryRoad,
   isInCrossing,
+  isInRing,
   provisionsOfStep,
   stepsOf,
   type CrossingIntroduction,
