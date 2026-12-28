@@ -1,8 +1,9 @@
 // The signs on their poles, and the words on a taxi and on a bus.
-import type { Post } from '@teoriproffs/simulator';
+import type { Point, Post } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { signPictures } from '../signPictures';
+import { ringPictures } from '../townSigns';
 import { Pile, casterOf, type Look } from './solid';
 import { patterned, pieceOf, pictures, type Piece, type Surface } from './surfaces';
 
@@ -68,7 +69,7 @@ type Pictures = Readonly<Record<string, string>>;
 
 async function platesOf(texts: Pictures): Promise<Plates> {
   const all = Object.entries(texts);
-  const turns = texts === signPictures;
+  const turns = texts === ringPictures;
   const columns = Math.ceil(Math.sqrt(all.length));
   const [across, down] = [room * columns, room * Math.ceil(all.length / columns)];
   const [context, picture] = drawing(across, down);
@@ -124,7 +125,7 @@ export interface Signs {
   readonly picture: THREE.Texture | null;
 }
 
-/** Puts up the signs of a place, each towards who comes. A place in a town has the pictures of the town. */
+/** Puts up the signs of a place, each towards who comes, and on both sides of a post that says so. */
 export async function signPosts(
   posts: readonly Post<string>[],
   texts: Pictures = signPictures,
@@ -135,22 +136,23 @@ export async function signPosts(
   plates.set(texts, drawn);
   const { picture, signs: made } = await drawn;
   const [metal, faces]: [Pile, Piece[]] = [new Pile(), []];
-  const place = new THREE.Matrix4();
-  for (const { signs, low, at, angle } of posts) {
-    place.makeRotationZ(angle).setPosition(...at, 0.1);
+  const standing = (at: Point, angle: number): THREE.Matrix4 =>
+    new THREE.Matrix4().makeRotationZ(angle).setPosition(...at, 0.1);
+  for (const { signs, both = false, low, at, angle } of posts) {
     let top = low - between;
-    for (const { code, wide } of [...signs].reverse()) {
+    for (const { code, wide, turned = 0 } of [...signs].reverse()) {
       const { shape, high } = made.get(code)!;
       const from = top + between;
       top = from + wide * high;
-      const [face, reverse] = [forth, behind].map(({ way, out }) =>
-        place
-          .clone()
-          .multiply(way.clone().setPosition(out, 0, from))
-          .scale(new THREE.Vector3(wide, wide, wide)),
-      );
-      faces.push(pieceOf(front, shape.clone().applyMatrix4(face!)));
-      metal.add(shape, back, reverse);
+      for (const side of both ? [0, Math.PI] : [0]) {
+        const [face, reverse] = [forth, behind].map(({ way, out }) =>
+          standing(at, angle + turned + side)
+            .multiply(way.clone().setPosition(out, 0, from))
+            .scale(new THREE.Vector3(wide, wide, wide)),
+        );
+        faces.push(pieceOf(front, shape.clone().applyMatrix4(face!)));
+        metal.add(shape, back, reverse);
+      }
     }
     // A board needs two poles, which it hides the ends of.
     const widest = Math.max(...signs.map(({ wide }) => wide));
@@ -160,7 +162,7 @@ export async function signPosts(
       const stick = new THREE.CylinderGeometry(thick, thick, tall, 10)
         .rotateX(Math.PI / 2)
         .translate(thick - 0.03, foot * widest, tall / 2);
-      metal.add(stick, pole, place);
+      metal.add(stick, pole, standing(at, angle));
     }
   }
   const poles = metal.mesh();

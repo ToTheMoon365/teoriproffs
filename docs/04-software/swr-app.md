@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.121
+version: 1.122
 date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 531 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 525 in force, 484 are for the pilot, 37 for the launch and 4 for later.
+This file has 533 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 527 in force, 486 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -8205,7 +8205,7 @@ rationale: The PO wants the scenes to move as smoothly as those of a game (2026-
 
 ### SWR-APP-483 Pedestrian crossings in the scene
 
-Where the place of a situation has a pedestrian crossing, the scene shall show its stripes over the whole road, and its sign for who drives in and for who drives out.
+Where the place of a situation has a pedestrian crossing, the scene shall show its stripes over the whole road, and its sign on both sides of the road, for who drives in and for who drives out.
 
 ```req
 id: SWR-APP-483
@@ -8215,9 +8215,9 @@ status: verified
 priority: must
 phase: pilot
 parents: SYS-286, SYS-240
-sources: D-227
+sources: D-227, D-236
 verification: test
-rationale: The learner recognises the place from the road. The sign is the one of the road signs in the app, B3.
+rationale: The learner recognises the place from the road. The sign is the one of the road signs in the app, B3, and stands on both sides of the road (TSFS 2019:74, 3 kap. 10 §).
 ```
 
 ### SWR-APP-484 Those who walk in an introduction
@@ -8776,9 +8776,9 @@ status: verified
 priority: must
 phase: pilot
 parents: SYS-279, SYS-290
-sources: D-229
+sources: D-229, D-236
 verification: test
-rationale: A learner meets the same signs behind the door Vägmärken, in the simulator and on the road. The official pictures of the boards name different towns, so a board with the names of this road is laid out of their words, figures, arrows and grounds. What one reaches by a motorway stands on green, and another public road on blue (TSFS 2019:74, 7 kap. 1 §).
+rationale: A learner meets the same signs behind the door Vägmärken, in the simulator and on the road. The official pictures of the boards name different towns, so a board with the names of this road is laid out of their words, letters, figures, arrows and grounds. What one reaches by a motorway stands on green, another public road on blue, and a place inside a town on white (TSFS 2019:74, 7 kap. 1 §).
 ```
 
 ### SWR-APP-517 Introduction to those who walk at a roundabout
@@ -8830,6 +8830,40 @@ parents: SYS-282
 sources: D-228
 verification: test
 rationale: The introduction advises it. If somebody drives into the car from behind, straight wheels do not send it into the lane of those who come towards. No provision asks for it, so the app says that it is advice (D-230).
+```
+
+### SWR-APP-520 Direction signs of a roundabout
+
+At each road out of a roundabout, the scene shall show a direction sign on the refuge that names where the road leads, points out along it and is read by who comes round the ring.
+
+```req
+id: SWR-APP-520
+title: Direction signs of a roundabout
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-180
+sources: D-236
+verification: test
+rationale: On a real road one finds the way out of a ring by its sign. The sign is F5, which names a goal and points along the road to it.
+```
+
+### SWR-APP-521 Names of the streets at a crossing
+
+At a crossing of two streets, the scene shall show the names of both on one post at a corner behind the pavement, each along its own street and for who comes from both sides.
+
+```req
+id: SWR-APP-521
+title: Names of the streets at a crossing
+type: functional
+status: verified
+priority: could
+phase: pilot
+parents: SYS-180
+sources: D-236
+verification: test
+rationale: A crossing in a real town says where one is. The sign is F11, which gives the name of a road.
 ```
 
 ### SWR-APP-530 In reality
@@ -9179,3 +9213,4 @@ rationale: The numbers of the scale are added up, and whoever works up the stati
 | 1.119 | 2026-12-28 | WP-197, D-228: SWR-APP-517 is new, for the introduction to those who walk at a roundabout, and is verified, because TC-APP-402 passes. |
 | 1.120 | 2026-12-28 | WP-197, D-228: SWR-APP-518 and SWR-APP-519 are new, for the introductions to a left turn off a country road and the straight wheels of a car that waits there, and are verified, because TC-APP-403 and TC-APP-404 pass. |
 | 1.121 | 2026-12-28 | WP-194, D-230, D-232, D-233 and D-234: SWR-APP-531 to SWR-APP-540 are new and verified, for overtaking and the left turn on a country road, for the turn signal that comes on at once from outside, for the exercise that begins with its film, and for larger deer. WP-198, D-235: SWR-APP-541 and SWR-APP-542 are new and verified, for the sign of the risk. |
+| 1.122 | 2026-12-28 | WP-195, D-236: SWR-APP-520 and SWR-APP-521 are new, for the direction signs of a roundabout and the names of the streets at a crossing, and are verified, because TC-APP-406 and TC-APP-407 pass. SWR-APP-483 has the sign on both sides of the road, and SWR-APP-516 also holds for the boards of a town. |
