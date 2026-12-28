@@ -4,6 +4,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { imageXml } from '../../content/images';
 import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
 import { Pressable } from '../../design/Pressable';
@@ -14,7 +15,7 @@ import { useMomentWords } from './evaluationWords';
 import { useRoadSigns } from './roadSigns';
 import { landSizes, OnPost, roomOf, SignLand } from './SignLand';
 import { pictureOf } from './signs';
-import { codeOf, pictureOn, type SignOnWay } from './signsOn';
+import { codeOf, keyOf, pictureOn, type SignOnWay } from './signsOn';
 
 const look = partColours.drive;
 /** In dp: the room of a sign, the air at the ends of the row, the largest that a sign is, and its upper edge. */
@@ -43,7 +44,7 @@ export function SignsMet({
       </View>
       <SignLand all={signs.length * sizes.slot * fit} side={sizes.side * fit} testID="signs-met">
         {signs.map((sign, i) => (
-          <OnItsPost key={pictureOn(sign)} sign={sign} lift={lifts[i % lifts.length] ?? 0} />
+          <OnItsPost key={keyOf(sign)} sign={sign} lift={lifts[i % lifts.length] ?? 0} />
         ))}
       </SignLand>
     </>
@@ -56,7 +57,10 @@ function OnItsPost({ sign, lift }: { sign: SignOnWay; lift: number }) {
   const { signOf, opens } = useRoadSigns();
   const { farOf } = useMomentWords();
   const { name, limit, times = 0, metres } = sign;
-  const [known, picture] = [signOf(codeOf(sign)), pictureOf(pictureOn(sign))];
+  const known = signOf(codeOf(sign));
+  // The sign of the package has only one of the limits.
+  const own = limit === undefined && known ? imageXml(known.package, known.image) : undefined;
+  const picture = own ?? pictureOf(pictureOn(sign));
   const called = t(`driving.signsMet.names.${name}`, { limit });
   const often = metres === undefined ? t('driving.moment.times', { count: times }) : farOf(metres);
   const top = sizes.top - lift;
@@ -74,7 +78,7 @@ function OnItsPost({ sign, lift }: { sign: SignOnWay; lift: number }) {
         { width: sizes.slot * fit, minHeight: landSizes.high * fit },
         pressed && styles.pressed,
       ]}
-      testID={`way-sign-${pictureOn(sign)}`}
+      testID={`way-sign-${keyOf(sign)}`}
     >
       <OnPost picture={picture} size={sizes.sign} top={top} middle={sizes.slot / 2} />
       <View

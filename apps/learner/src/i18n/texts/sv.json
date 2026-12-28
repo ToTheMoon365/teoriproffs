@@ -3851,8 +3851,10 @@
         "limit": "Högst {{limit}}",
         "ring": "Rondell",
         "motorway": "Motorväg",
+        "motorwayEnds": "Motorväg upphör",
         "busStop": "Busshållplats",
-        "camera": "Fartkamera"
+        "camera": "Fartkamera",
+        "exit": "Avfart"
       }
     }
   }

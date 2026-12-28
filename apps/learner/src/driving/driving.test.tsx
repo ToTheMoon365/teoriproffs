@@ -263,6 +263,7 @@ describe('the page of a drive', () => {
       'Högst 80, 2,5 km',
       'Rondell, 6 gånger',
       'Busshållplats, 2 gånger',
+      'Avfart, 2 gånger',
     ]);
     expect(labelsOf(/^moment-/u)).toEqual([
       'Rondell med ett körfält, 5 av 5 gick bra',

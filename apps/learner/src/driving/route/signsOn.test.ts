@@ -3,13 +3,13 @@ import { expect, test } from '@jest/globals';
 import { noAnswers } from '../record/answers';
 
 import { follow, judged } from './round';
-import { codeOf, pictureOn, signsOn } from './signsOn';
+import { codeOf, keyOf, signsOn } from './signsOn';
 
 const round = judged(follow(undefined), noAnswers);
 const signs = signsOn(round);
 
 test('The signs of the example stand in the order of their groups, with how often or how far', () => {
-  expect(signs.map(pictureOn)).toEqual([
+  expect(signs.map(keyOf)).toEqual([
     'giveWay',
     'walkers',
     'mainRoad',
@@ -19,6 +19,7 @@ test('The signs of the example stand in the order of their groups, with how ofte
     'limit-80',
     'ring',
     'busStop',
+    'exit',
   ]);
   for (const { times, metres } of signs)
     expect((times === undefined) === (metres !== undefined)).toBe(true);
