@@ -170,11 +170,11 @@ describe('how it went', () => {
     const fixes = tripOf(way, { kmh: slows(38, 22, 280) });
     expect(areasOf(roads, fixes, noSign)).toEqual([
       ['speed', 108, 108],
-      ['crossroads', 1, 2],
+      ['rightHand', 1, 2],
       ['braking', 1, 1],
     ]);
-    const [, crossroads] = readDrive(roads, fixes, noSign).areas;
-    expect(must(crossroads).notices).toEqual([
+    const [, rightHand] = readDrive(roads, fixes, noSign).areas;
+    expect(must(rightHand).notices).toEqual([
       expect.objectContaining({ kind: 'couldNotStop', name: 'Storgatan', speed: 38 }),
     ]);
   });
@@ -200,13 +200,13 @@ describe('how it went', () => {
   });
 
   it('counts the seconds over the limit, and not the time at a red light', () => {
-    const fast = (along: number) => (along > 400 && along < 600 ? 52 : 38);
+    const fast = (along: number) => (along > 400 && along < 700 ? 52 : 38);
     const drive = tripOf(way, { kmh: fast, waits: { 250: 60 } });
     const [speed] = readDrive(roads, drive).areas;
     const { all, well } = must(speed);
     expect(all).toBeLessThan(105);
-    expect(all - well).toBeGreaterThan(11);
-    expect(all - well).toBeLessThan(16);
+    expect(all - well).toBeGreaterThan(17);
+    expect(all - well).toBeLessThan(23);
   });
 
   it('takes a speed that jumps for a second for an error of the phone, and no hard brake', () => {
@@ -215,7 +215,7 @@ describe('how it went', () => {
     );
     const { areas, notices } = readDrive(roads, drive, noSign);
     expect(notices.map(({ kind }) => kind)).toEqual(['couldNotStop', 'couldNotStop']);
-    expect(areas.map(({ area }) => area)).toEqual(['speed', 'crossroads']);
+    expect(areas.map(({ area }) => area)).toEqual(['speed', 'rightHand']);
   });
 
   it('has the speed on to a motorway, and says when it was far under that of the others', () => {
@@ -232,7 +232,8 @@ describe('how it went', () => {
         { name: '', through: ['from', 'joins', 'b'], kind: 'motorway', limit: 110, is: ['oneWay'] },
       ],
     });
-    const joins = (kmh: number) =>
+    /** Joins at a speed, and drives on at another 300 metres later. */
+    const joins = (kmh: number, later = kmh) =>
       readDrive(
         fast,
         tripOf(
@@ -242,17 +243,19 @@ describe('how it went', () => {
             [600, 0],
             [2000, 0],
           ],
-          { kmh: (along) => Math.min(50 + along / 20, kmh) },
+          { kmh: (along) => Math.min(50 + along / 20, along < 900 ? kmh : later) },
         ),
       );
     expect(joins(100).notices).toEqual([]);
     expect(joins(100).areas.map(({ area, well }) => [area, Math.round(well)])).toContainEqual([
-      'joining',
+      'joins',
       1,
     ]);
-    expect(joins(62).notices).toEqual([
+    expect(joins(62, 105).notices).toEqual([
       expect.objectContaining({ kind: 'joinedSlowly', speed: 62, limit: 110 }),
     ]);
+    // Whoever stays so slow may have a slow car ahead, so the app says nothing.
+    expect(joins(62)).toMatchObject({ notices: [] });
   });
 });
 
@@ -269,9 +272,21 @@ describe('a roundabout', () => {
   const way = [[0, -400], ring.south, ring.east, ring.north, [0, 400]] as const;
 
   it('needs a speed from which the car can stop for somebody in it', () => {
-    const { notices } = readDrive(roads, tripOf(way, { kmh: slows(58, 48, 380) }));
-    expect(notices).toEqual([expect.objectContaining({ kind: 'couldNotStop', name: 'Storgatan' })]);
-    expect(readDrive(roads, tripOf(way, { kmh: slows(58, 30, 370) })).notices).toEqual([]);
+    /** Comes to the edge of it, 386 metres away, at a speed, and drives around at 24 km/h. */
+    const comes = (kmh: number) => (along: number) =>
+      along > 392 && along < 460 ? 24 : slows(58, kmh, 370)(along);
+    const { notices } = readDrive(roads, tripOf(way, { kmh: comes(48) }));
+    expect(notices).toContainEqual(
+      expect.objectContaining({ kind: 'couldNotStop', name: 'Storgatan' }),
+    );
+    expect(readDrive(roads, tripOf(way, { kmh: comes(30) })).notices).toEqual([]);
+  });
+
+  it('is not where the car was when nobody can drive around it so fast', () => {
+    // The phone is some metres wrong, and the car went over it or beside it.
+    const { notices, places } = readDrive(roads, tripOf(way, { kmh: 58 }));
+    expect(notices).toEqual([]);
+    expect(places.filter(({ kind }) => kind === 'ring')).toEqual([]);
   });
 
   it('may be a point on the map, with the exits counted from its arms', () => {
