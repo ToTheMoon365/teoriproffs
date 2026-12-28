@@ -1,8 +1,9 @@
 // The country road of the simulator: one lane in each direction, with a line
 // between them that one may drive over where one sees far enough. It is one
 // long road, and every situation has its own stretch of it: soft bends with a
-// side road, a sharp bend, a long straight, a railway with barriers, a forest,
-// a railway without barriers, and at its end a village.
+// side road, a sharp bend, a long straight with a lay-by, a railway with
+// barriers, a forest, a railway without barriers, a village, and the way out of
+// it into the forest.
 import { smooth, type Point } from '../geometry.ts';
 
 import { between, Line, type Bends } from './line.ts';
@@ -22,7 +23,7 @@ import {
 } from './road.ts';
 
 const half = laneWide / 2;
-const long = 3300;
+const long = 3620;
 /** How wide the asphalt is outside the line at each edge, in metres. */
 const shoulder = 0.75;
 const edges = { right: -half - shoulder, left: laneWide + half + shoulder };
@@ -41,8 +42,22 @@ export const railways = {
 const warnedOf = { barriers: 1640, open: 2320 };
 /** Where the forest with the animals begins and ends, and where they come over the road. */
 export const wild = { from: 1980, sign: 1996, at: 2170, to: 2290 } as const;
-/** Where the village begins with its signs, and how far one drives in it. */
-export const village = { from: 2900, to: 3200 } as const;
+/** Where the village begins and ends, with its signs. */
+export const village = { from: 2900, to: 3262 } as const;
+/**
+ * The lay-by to the right of the long straight: from where to where it goes, over
+ * how many metres it opens and closes, and how wide it is. One can come into it
+ * and out of it until so far along the road, and stands in it before `stops`.
+ */
+export const layBy = {
+  from: 1452,
+  to: 1562,
+  softly: 24,
+  wide: 3.1,
+  into: 1492,
+  stops: 1530,
+  out: 1534,
+} as const;
 /** The side roads: to both sides after the soft bends, to a farm, and to the left after the first railway. */
 export const sideRoads = {
   first: { at: 470, side: 'right', half: 2.75, long: 130 },
@@ -78,6 +93,10 @@ const bends: Bends = [
   [2730, -1 / 700],
   [2830, -1 / 700],
   [2880, 0],
+  [3400, 0],
+  [3460, 1 / 450],
+  [3560, 1 / 450],
+  [3620, 0],
 ];
 
 /**
@@ -89,13 +108,22 @@ const whole: readonly Stretch[] = [
   [650, 905],
   [1700, 1935],
   [2390, 2600],
-  [2840, long],
+  [2840, village.to + 8],
 ];
 /** So far before a whole line the broken one has longer pieces, to warn of it (4 kap. 4 § VMF, and TSFS 2010:171, 2 kap. 8 §), in metres. */
 const warns = 156;
 
 /** How far to the right of the middle of the lane one keeps who drives slowly: as near the edge as it can (3 kap. 7 §). */
 const nearTheEdge = -1.25;
+
+/** Where somebody walks who has no pavement: on the shoulder outside the line at the edge, in metres. */
+export const onShoulder = -half - 0.42;
+
+/** How wide the lay-by is at a place, in metres. */
+const layByAt: Along = (s) =>
+  layBy.wide *
+  smooth(layBy.from, layBy.from + layBy.softly, s) *
+  (1 - smooth(layBy.to - layBy.softly, layBy.to, s));
 
 const lanes = {
   right: (): Lane => ({
@@ -118,7 +146,15 @@ const lanes = {
     from: 0,
     to: long,
     middle: () => nearTheEdge,
-    beside: {},
+    beside: { right: { to: 'aside', from: layBy.from, until: layBy.into } },
+  }),
+  /** The lay-by, in which a slow one lets the others drive past (3 kap. 38 §). */
+  aside: (): Lane => ({
+    id: 'aside',
+    from: layBy.from,
+    to: layBy.to,
+    middle: (s) => edges.right - layByAt(s) / 2,
+    beside: { left: { to: 'edge', from: layBy.from, until: layBy.out } },
   }),
   towards: (): Lane => ({
     id: 'towards',
@@ -171,7 +207,7 @@ function paint(): Stripe[] {
 }
 
 const asphalt: readonly Asphalt[] = [
-  { from: 0, to: long, right: () => edges.right, left: () => edges.left },
+  { from: 0, to: long, right: (s) => edges.right - layByAt(s), left: () => edges.left },
 ];
 
 /** The signs for those who drive the learner's way. Each stands beside the road, to its right. */
@@ -212,6 +248,10 @@ function posts(): RoadPost[] {
     ...railway(open, warnedOf.open, 'A36'),
     { s: village.from, d: d - 0.6, code: 'E5', wide: 2, low: 1.6 },
     { ...limit, s: village.from + 0.1, d: d + 0.9, says: countryLimits.village },
+    // Beside the lay-by the sign stands to the right of it.
+    { s: layBy.from + layBy.softly, d: d - layBy.wide, code: 'E19', wide: 0.7, low: 1.8 },
+    { s: village.to, d: d - 0.6, code: 'E6', wide: 2, low: 1.6 },
+    { ...limit, s: village.to + 0.1, d: d + 0.9, says: countryLimits.road },
   ];
 }
 
@@ -240,11 +280,16 @@ function notices(): Notice[] {
       to: village.from,
       signs: [{ code: 'E5' }, { code: 'C31', says: countryLimits.village }],
     },
+    {
+      from: village.to - reads.sign,
+      to: village.to,
+      signs: [{ code: 'E6' }, { code: 'C31', says: countryLimits.road }],
+    },
   ];
 }
 
 const limitAt = (s: number): number =>
-  s >= village.from ? countryLimits.village : countryLimits.road;
+  s >= village.from && s < village.to ? countryLimits.village : countryLimits.road;
 
 /** What those who know the road take in a bend, and how softly they slow down for it, in m/s². */
 const others = { bend: 2.2, brake: 1.4 };
@@ -279,6 +324,7 @@ export function countryRoad(): Road {
       right: [lanes.right()],
       left: [lanes.left()],
       edge: [lanes.edge()],
+      aside: [lanes.aside()],
       towards: [lanes.towards()],
     },
     asphalt,
@@ -302,4 +348,5 @@ export const forestAt = (s: number): number =>
   Math.max(
     smooth(wild.from - 60, wild.from, s) * (1 - smooth(wild.to, wild.to + 60, s)),
     1 - smooth(820, 960, s),
+    smooth(village.to + 40, village.to + 110, s),
   );

@@ -43,7 +43,7 @@ export interface RoadManner {
    * for who comes there so much farther on.
    */
   readonly late?: number;
-  /** Stops in the road for a left turn, although a queue is behind it. */
+  /** Stops in the road for a left turn, or for those behind it, although a queue is there. */
   readonly stops?: boolean;
   /** Holds the speed in the exit, and does not see who stands there. */
   readonly fastOut?: boolean;
@@ -57,7 +57,9 @@ export interface RoadManner {
   readonly holds?: boolean;
   /** Slows down only when it is there: in the bend, or after the sign. */
   readonly slowsThere?: boolean;
-  /** Goes on before it is over: while the barriers rise, when the queue has only begun to move, or before the next deer. */
+  /** Drives faster already so many metres before the sign from which one may. */
+  readonly fasterFrom?: number;
+  /** Goes on before it is over: while the barriers rise, at a red light when no train is seen, when the queue has only begun to move, or before the next deer. */
   readonly goesEarly?: boolean;
   /** Drives after the queue over the rails, although there is no room behind them. */
   readonly noRoom?: boolean;
@@ -166,7 +168,7 @@ export abstract class RoadStandIn {
     const { car, does } = this;
     const { driver } = car;
     const { speed, change, lane } = driver;
-    const most = does.most === undefined ? car.limit : does.most / 3.6;
+    const most = does.most === undefined ? car.fastest : does.most / 3.6;
     let pull = Math.min(this.towards(Math.min(most, this.wants())), this.needs());
     for (const each of change === undefined ? [lane] : [lane, change.from]) {
       const ahead = this.traffic.nearest(each, driver, 'ahead');

@@ -13,10 +13,11 @@ export type Along = (s: number) => number;
 /**
  * The lanes that a road can have: those that the learner drives in, the slip
  * roads on to a motorway and off it with the lanes beside it, the edge of a
- * country road where slow ones keep, and the lanes of the others who come
- * towards the learner. On a country road the left one is also theirs.
+ * country road where slow ones keep and the lay-by beside it, and the lanes of
+ * the others who come towards the learner. On a country road the left one is
+ * also theirs.
  */
-export type LaneId = 'right' | 'left' | 'on' | 'off' | 'edge' | 'towards' | 'towardsLeft';
+export type LaneId = 'right' | 'left' | 'on' | 'off' | 'edge' | 'aside' | 'towards' | 'towardsLeft';
 
 export interface Lane {
   readonly id: LaneId;
@@ -86,6 +87,8 @@ export interface Rail {
 export interface Railway {
   readonly at: number;
   readonly barriers: boolean;
+  /** Whether it has red lights although it has no barriers. */
+  readonly lights?: true;
   readonly train: 'left' | 'right';
 }
 

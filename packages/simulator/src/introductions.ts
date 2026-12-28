@@ -324,6 +324,11 @@ const byEvent: Readonly<Partial<Record<CountryEvent, CountryIntroduction>>> = {
   leftQueue: 'driveOnWithQueue',
   leftHidden: 'turnOffLeft',
   leftPassed: 'turnOffLeft',
+  outOfVillage: 'intoVillage',
+  redLight: 'stopForTrain',
+  barriersRise: 'stopForTrain',
+  walker: 'passCyclist',
+  queueBehind: 'passTractor',
 };
 /** The introduction to what happens in a drive on a long road, when there is one. */
 export const introductionTo = (event: RoadEvent): RoadIntroduction | undefined =>

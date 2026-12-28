@@ -18,6 +18,7 @@ import {
 } from './driver.ts';
 import type { RoadEvent } from './events.ts';
 import type { LevelCrossing } from './level-crossing.ts';
+import type { OnFoot } from './on-foot.ts';
 import type { RoadJudged, RoadRemark, RoadSubject } from './remarks.ts';
 import { laneAt, type Lane, type Road } from './road.ts';
 import { asksForOnRoad, mattersMore, type RoadLine, type RoadSaying } from './sayings.ts';
@@ -30,9 +31,10 @@ export interface Around {
   readonly traffic: RoadTraffic;
   /** Those whom the drive is about: the lorry to drive past, or who comes on the slip road. */
   readonly about: readonly RoadDriver[];
-  /** The railway and the deer of a country road, in the drives that have them. */
+  /** The railway, the deer and who walks along a country road, in the drives that have them. */
   readonly crossing?: LevelCrossing | undefined;
   readonly deer?: Deer | undefined;
+  readonly onFoot?: OnFoot | undefined;
 }
 
 /** How hard somebody has to brake for the learner before it is a tip, and before it is a fault, in m/s². */
@@ -45,7 +47,13 @@ const drivesAway = 2.5;
 /** Less than so many seconds to somebody in the lane that one comes into is a fault. */
 const muchTooClose = 0.25;
 /** The words that ask the learner to show an arrow. */
-const asksForArrow: readonly RoadSaying[] = ['signalLeft', 'signalRight', 'freeLeft', 'freeToPass'];
+const asksForArrow: readonly RoadSaying[] = [
+  'signalLeft',
+  'signalRight',
+  'freeLeft',
+  'freeToPass',
+  'driveAside',
+];
 
 /** How near somebody ahead is too near, and dangerously near, in seconds, and from which speed on one counts it in seconds, in m/s. */
 export interface Near {

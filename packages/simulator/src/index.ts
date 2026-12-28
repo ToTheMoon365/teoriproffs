@@ -53,6 +53,7 @@ export {
   countryLimits,
   countryRoad,
   forestAt,
+  layBy,
   railsPlaces,
   railways,
   sharpBend,
@@ -78,6 +79,7 @@ export {
 } from './road/events.ts';
 export { beginsAt, RoadFilm } from './road/film.ts';
 export type { FilmRoom } from './road/script.ts';
+export type { OnFootNow } from './road/on-foot.ts';
 export { train, type RailsNow } from './road/level-crossing.ts';
 export { exit, exitLimit, median, motorway, motorwayLimit } from './road/motorway.ts';
 export {

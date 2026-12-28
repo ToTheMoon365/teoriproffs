@@ -8,6 +8,7 @@ import type { DeerCome } from './deer.ts';
 import { driverIn, sizeOf, type Form, type RoadDriver } from './driver.ts';
 import { startIn, type RoadEvent, type Start } from './events.ts';
 import type { TrainComes } from './level-crossing.ts';
+import type { OnFootComes } from './on-foot.ts';
 import type { Passes } from './passer.ts';
 import { laneAt, type LaneId, type Railway, type Road, type SideRoad } from './road.ts';
 import type { Shadow } from './traffic.ts';
@@ -24,6 +25,8 @@ export interface Cast {
   /** The railway that the learner drives over, and its train when one comes. */
   readonly rails?: { readonly railway: Railway; readonly train?: TrainComes };
   readonly deer?: DeerCome;
+  /** Who walks along the road. */
+  readonly onFoot?: OnFootComes;
 }
 
 export type Between = readonly [least: number, most: number];

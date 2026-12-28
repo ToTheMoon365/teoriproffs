@@ -8,6 +8,7 @@ import {
   type AnimalNow,
   type CountryEvent,
   type Help,
+  type OnFootNow,
   type RoadChoice,
   type RoadDriver,
   type RoadEvent,
@@ -181,11 +182,26 @@ function cornersOfAnimal({ road }: RoadDrive, { s, d }: AnimalNow): Corner[] {
   });
 }
 
-/** Whoever a train or an animal hits in a drive now, or undefined when nobody is hit. */
+/** Half of how much of the road somebody on foot takes up, in metres. */
+const body = 0.28;
+
+function cornersOnFoot({ road }: RoadDrive, { s, d }: OnFootNow): Corner[] {
+  return [
+    [body, body],
+    [body, -body],
+    [-body, -body],
+    [-body, body],
+  ].map(([along = 0, aside = 0]): Corner => {
+    const { x, y } = road.line.at(s + along, d + aside);
+    return [x, y];
+  });
+}
+
+/** Whoever a train or an animal hits in a drive now, or who hits somebody on foot, or undefined when nobody is hit. */
 export function whoIsHit(drive: RoadDrive): string | undefined {
-  const { rails, animals = [] } = drive.shotAt(drive.seconds);
+  const { rails, animals = [], onFoot } = drive.shotAt(drive.seconds);
   const { barriers, open } = railways;
-  const { at } = drive.event === 'openRails' ? open : barriers;
+  const { at } = drive.event === 'openRails' || drive.event === 'redLight' ? open : barriers;
   const { train: nose } = rails ?? {};
   const isThere = nose !== undefined && nose > -6 && nose - train.long < 8;
   for (const one of drive.movers) {
@@ -196,6 +212,9 @@ export function whoIsHit(drive: RoadDrive): string | undefined {
     const near = animals.filter((animal) => Math.abs(animal.s - s) < 14);
     if (near.some((animal) => touch(cornersOfAnimal(drive, animal), cornersOf(one)))) {
       return `${id} by a deer`;
+    }
+    if (onFoot !== undefined && touch(cornersOnFoot(drive, onFoot), cornersOf(one))) {
+      return `who walks by ${id}`;
     }
   }
   return undefined;

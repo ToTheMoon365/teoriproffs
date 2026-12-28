@@ -43,6 +43,8 @@ const subjects: readonly RoadSubject[] = [
   'turn',
   'rails',
   'animal',
+  'walker',
+  'aside',
   'speed',
   'lane',
   'distance',
@@ -70,6 +72,10 @@ export abstract class CountryTeacher extends RoadTeacher {
   protected mustBrakeHere?(hardest: number): Braking | undefined;
   /** Whether one brakes hard there with a reason. */
   protected mayBrakeHard(): boolean {
+    return false;
+  }
+  /** Whether one is in the left lane there with a reason, although the right one is free. */
+  protected mayStayLeft(): boolean {
     return false;
   }
 
@@ -182,7 +188,7 @@ export abstract class CountryTeacher extends RoadTeacher {
   private staysLeft(seconds: number): void {
     const { car, long } = this;
     const { lane } = car.driver;
-    if (lane.id !== 'left' || this.changes) long.left = 0;
+    if (lane.id !== 'left' || this.changes || this.mayStayLeft()) long.left = 0;
     else if (this.isSoonFreeRight() && car.heads !== 'right') long.left += seconds;
     const since = long.left - car.looksFor;
     if (since > stays.long) this.note({ subject: 'lane', why: 'stayed' }, 'help');
