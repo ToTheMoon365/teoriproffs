@@ -121,6 +121,21 @@ In a left turn the arrow decides the way. While it is on, the car keeps near the
 
 The first deer runs when the car is 92 to 104 metres away (SWR-APP-540). No animal runs before a car that could not stop for it, and the teacher brakes when the learner does not. It stops the car before a railway that is closed, or that has no room behind it, and takes the car back before it meets somebody in their lane (SWR-APP-492 to SWR-APP-494).
 
+## A recorded drive
+
+`@teoriproffs/simulator/route` finds out what a practice drive held, from what a phone says once a second and the roads of the area (EP-024). It runs on the phone, because a route never leaves it. [tools/roads](../../tools/roads/README.md) makes the file of the roads.
+
+| Call | Gives |
+|---|---|
+| `new Roads(pack)` | The roads of an area, ready to search |
+| `wayOf(roads, fixes)` | The way that the car took. A phone is some metres wrong, so the nearest road is often not the right one. This takes the way that fits the whole drive the best (a hidden Markov model) |
+| `placesOf(roads, ways)` | What they met: roundabouts with the exit, crossroads with who gives way, crossings, rails, fast roads and car parks |
+| `noticesOf(roads, ways, places)` | What to practise, the most dangerous first: so fast towards a crossroads with the right-hand rule that the car could not have stopped, faster than the limit of the map, a stop sign without a stop, and a hard brake |
+
+A map can lack a sign. Trafikverket's own check of 2021 found that 15.5 percent of the give-way rules were missing in the national road database. So `sure` says whether the right-hand rule is likely there, the engine says what the map has and never that somebody broke a rule, and the app lets the two in the car say that it is wrong.
+
+A phone does not know the other traffic, the arrow or the place in the lane.
+
 ## How one does it
 
 `introductionTo(event)` names the introduction that shows how one does what a drive asks for, or nothing when there is none yet. `stepsOf(introduction)` has its steps in order, and `provisionsOfStep(introduction, step)` what each one rests on. `new RoadFilm(introduction)` takes a whole drive by the rules, in the same traffic and with the same teacher as the learner's own:

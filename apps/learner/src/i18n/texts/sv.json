@@ -2914,43 +2914,28 @@
     }
   },
   "driving": {
-    "title": "Kör. Se. Kör om.",
-    "subtitle": "Telefonen märker vart du tittar. Efteråt ser du körningen igen, upplyst av dina egna blickar.",
+    "title": "Kör er vanliga runda",
+    "subtitle": "Sedan visar appen vad ni mötte och vad ni kan öva på.",
     "example": "Exempel",
-    "last": {
-      "when": "Igår · 34 min",
-      "title": "Högersvängen",
-      "line": "Hit tittade du aldrig",
-      "play": "Se svängen igen"
+    "road": {
+      "title": "Vägen till uppkörningen",
+      "count": "{{done}} av {{all}}",
+      "alone": "Du kör {{done}} av {{all}} moment själv.",
+      "next": "Nästa körning",
+      "once": "En gång till själv, sen är det klart.",
+      "inStage": "{{stage}}, {{done}} av {{all}}",
+      "end": "Uppkörningen"
     },
-    "eye": {
-      "title": "Din trafikblick",
-      "line": "Så ofta kom blicken innan du svängde eller bytte fil.",
-      "of": "{{times}} av {{all}}",
-      "blindLeft": "Vänster axel",
-      "sideLeft": "Vänster spegel",
-      "mirror": "Backspegel",
-      "sideRight": "Höger spegel",
-      "blindRight": "Höger axel"
-    },
-    "next": {
-      "title": "En sak till nästa gång",
-      "what": "Titta över höger axel innan du blinkar",
-      "supervisor": "Till din handledare",
-      "ask": "Fråga före varje högersväng: ”Vad ser du över axeln?”",
-      "practise": "Öva den i simulatorn"
-    },
-    "private": "Inget filmas. Bara vart du tittar sparas, och det stannar i telefonen.",
-    "start": "Starta en körning",
+    "advice": "Råd",
     "before": {
       "title": "Innan ni rullar",
       "holder": {
         "title": "Telefonen sitter i hållaren",
-        "line": "Den ser ditt ansikte och skymmer inte vägen. Ingen av er håller i den."
+        "line": "Appen är öppen hela vägen, och ingen av er håller i telefonen."
       },
       "beside": {
         "title": "Handledaren sitter bredvid",
-        "line": "När du övar räknas hen som förare."
+        "line": "Hen räknas som förare. Beviset är med."
       },
       "sign": {
         "title": "Skylten sitter bak",
@@ -2962,8 +2947,27 @@
     "now": {
       "title": "Nu kör ni",
       "line": "Telefonen är mörk och tyst tills ni är framme.",
+      "size": "{{minutes}} min · {{km}} km",
       "end": "Vi är framme",
-      "sketch": "Skiss: kameran är inte på."
+      "seeks": "Letar efter GPS …",
+      "seeksLine": "Vänta med att köra. Det går bäst utomhus.",
+      "cancel": "Avbryt",
+      "settings": "Öppna inställningar",
+      "again": "Försök igen",
+      "blocked": {
+        "leave": {
+          "title": "Appen får inte se var ni är",
+          "line": "Tillåt plats för appen i telefonens inställningar."
+        },
+        "roughly": {
+          "title": "Appen behöver exakt plats",
+          "line": "Slå på exakt plats i telefonens inställningar. Annars syns det inte vilken gata ni kör på."
+        },
+        "phone": {
+          "title": "Platsen är avstängd",
+          "line": "Slå på plats i telefonen och försök igen."
+        }
+      }
     },
     "names": {
       "mirror": "Backspegeln",
@@ -2981,6 +2985,107 @@
       "waits": "inte än",
       "done": "i tid",
       "missed": "missad"
+    },
+    "go": "Kör",
+    "again": "Se igen",
+    "driveIt": "Kör om",
+    "done": "Klar",
+    "close": "Stäng",
+    "comes": "Hämtar din körning …",
+    "lost": "Telefonen kan inte visa körningen.",
+    "after": {
+      "title": "Er runda",
+      "line_one": "{{km}} km på {{count}} minut.",
+      "line_other": "{{km}} km på {{count}} minuter."
+    },
+    "none": {
+      "title": "Ingen körning registrerades",
+      "line": "Ni kom kortare än {{metres}} meter. Kör lite längre, så ritas er egen karta."
+    },
+    "size": "{{km}} km · {{count}} min",
+    "reads": "Läser rutten …",
+    "stays": "Rutten stannar i telefonen",
+    "practise": "Öva i simulatorn",
+    "met": {
+      "title": "Det här mötte ni",
+      "spoken": "{{place}}, {{times}} gånger",
+      "never": "{{place}}, inte än",
+      "rightHand": "Högerregel",
+      "giveWay": "Väjning",
+      "stop": "Stopplikt",
+      "signals": "Trafikljus",
+      "ring": "Rondell",
+      "walkers": "Övergång",
+      "park": "Parkering",
+      "fastRoad": "80-väg"
+    },
+    "look": {
+      "title": "Öva på det här",
+      "none": "Inget särskilt från den här rundan.",
+      "number": "Plats {{number}} att öva på",
+      "road": "vägen",
+      "couldNotStop": {
+        "title": "Högerregeln på {{street}}",
+        "line": "Ni kom i {{speed}} km/h. Då behöver bilen ungefär {{needs}} meter för att stanna."
+      },
+      "fast": {
+        "title": "För fort på {{street}}",
+        "line": "Som mest {{speed}} km/h. Kartan säger {{limit}}."
+      },
+      "rolled": {
+        "title": "Stopplikten på {{street}}",
+        "line": "Bilen stod aldrig still. Som lägst höll ni {{speed}} km/h."
+      },
+      "braked": {
+        "title": "Hård inbromsning",
+        "line": "Från {{from}} till {{to}} km/h på ett par sekunder. Vad hände?"
+      }
+    },
+    "place": {
+      "title": "{{place}} på {{street}}",
+      "nowhere": "{{place}}",
+      "passed": "Er väg är den blå linjen.",
+      "never": "Ni har inte mött någon än. Öva i simulatorn så länge.",
+      "metres": "{{metres}} m",
+      "speed": "{{speed}} km/h",
+      "speeds": "{{from}} → {{to}} km/h",
+      "picture": "Platsen uppifrån, med er väg",
+      "exits": {
+        "first": "Ni tog första utfarten.",
+        "second": "Ni tog andra utfarten.",
+        "third": "Ni tog tredje utfarten.",
+        "fourth": "Ni tog fjärde utfarten.",
+        "later": "Ni körde runt i rondellen."
+      },
+      "street": "Se gatan i Google Maps"
+    },
+    "wrong": {
+      "couldNotStop": "Det fanns en skylt",
+      "fast": "Kartan har fel hastighet",
+      "rolled": "Vi stannade",
+      "braked": "Vi bromsade inte hårt"
+    },
+    "reasons": {
+      "ahead": "Bilen framför saktade in",
+      "walker": "Någon skulle gå över",
+      "sign": "Vi såg skylten sent"
+    },
+    "rules": {
+      "rightHand": "Kartan visar ingen skylt här. Då väjer ni för den som kommer från höger.",
+      "waits": "Visa i god tid att ni väjer: sakta ner eller stanna.",
+      "giveWay": "Ni har väjningsplikt. Sakta ner i god tid eller stanna, och kör när ingen hindras.",
+      "stop": "Vid stopplikt stannar ni helt, vid stopplinjen.",
+      "signals": "Vid rött stannar ni vid stopplinjen. Finns ingen linje stannar ni precis före signalen.",
+      "ring": "Den som kör in väjer för alla fordon som redan är i rondellen.",
+      "walkers": "Utan trafikljus väjer ni för den som har gått ut eller just ska gå ut.",
+      "park": "När ni kör ut från en parkering väjer ni för fordonen på vägen.",
+      "fastRoad": "På påfarten anpassar ni farten till bilarna i filen bredvid, och kör in så snart det går utan fara.",
+      "fast": "I tättbebyggt område är gränsen 50, och kommunen får sänka den till 30 eller 40. Skylten på gatan gäller före kartan.",
+      "braked": "Kör aldrig fortare än att ni kan stanna framför varje hinder som går att förutse."
+    },
+    "looks": {
+      "title": "Vart tittade ni?",
+      "line": "Kommer, om mobilen kan se det. Se ett exempel."
     },
     "story": {
       "yours": {
@@ -3032,12 +3137,35 @@
         "line": "Titta en gång till strax innan du svänger."
       }
     },
-    "go": "Kör",
-    "again": "Se igen",
-    "driveIt": "Kör om",
-    "done": "Klar",
-    "close": "Stäng",
-    "comes": "Hämtar din körning …",
-    "lost": "Telefonen kan inte visa körningen."
+    "consent": {
+      "title": "Får appen spela in er runda?",
+      "what": {
+        "title": "Var ni kör och hur fort",
+        "line": "En gång i sekunden, bara medan ni kör."
+      },
+      "where": {
+        "title": "Rundan stannar i telefonen",
+        "line": "Ingen annan får den, inte vi heller."
+      },
+      "gone": {
+        "title": "Ni kan ta bort den",
+        "line": "Varje runda går att ta bort när ni vill."
+      },
+      "yes": "Ja, spela in"
+    },
+    "rounds": {
+      "title": "Era rundor",
+      "open": "Visa era rundor",
+      "lasted": "{{minutes}} min",
+      "exampleLine": "En påhittad runda i Göteborg",
+      "remove": "Ta bort rundan {{round}}",
+      "sure": "Ta bort rundan?",
+      "removes": "Ta bort",
+      "keeps": "Behåll",
+      "today": "I dag {{time}}",
+      "yesterday": "I går {{time}}"
+    },
+    "noMap": "Kartan saknas här. Rutten finns kvar.",
+    "backToDrive": "Tillbaka till körningen"
   }
 }

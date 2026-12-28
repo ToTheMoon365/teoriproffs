@@ -90,11 +90,12 @@ function isFrom(page: 'home' | 'settings', params: object | undefined): boolean 
   return params !== undefined && 'from' in params && params.from === page;
 }
 
-/** Whether a page fades in over the one below, whose bar stands still in it. */
+/** Whether a page fades in over the one below, whose bar stands still in it, or whose light goes out. */
 function fades(name: string, params: object | undefined): boolean {
   return (
     name === 'signs/search' ||
     name === 'open-source' ||
+    name === 'driving/drive' ||
     (name === 'legal' && isFrom('settings', params))
   );
 }
@@ -105,7 +106,8 @@ function fades(name: string, params: object | undefined): boolean {
  * (SWR-APP-060, motion rule 10 in the tools landscape). The search of the
  * road signs fades in, because its field takes the place of the magnifier in
  * the bar of the page below (S18), and so do the texts at the foot of the
- * settings, which have the same slim bar (S26, S27). Framsteg and the settings
+ * settings, which have the same slim bar (S26, S27), and the dark page of a
+ * practice drive (S37), as the light goes out. Framsteg and the settings
  * opened from the head of Home make their own way in, because they grow out of
  * that head (C57). On Android all of these let the page below through, so that
  * it stays drawn under them.

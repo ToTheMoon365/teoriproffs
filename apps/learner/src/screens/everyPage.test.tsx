@@ -340,7 +340,7 @@ const pages: Record<string, { address?: () => string; meets: Record<Learner, Mee
   // The sketch of the practice drives, which only a development build has (EP-024).
   '/driving': {
     meets: everybody(() => {
-      header('Kör. Se. Kör om.');
+      header('Kör er vanliga runda');
     }),
   },
   '/driving/drive': {
