@@ -1,4 +1,5 @@
 // The pages of the sketch of Övningskörning, which only a development build has.
 export { DarkPage } from './DarkPage';
 export { ReplayPage } from './ReplayPage';
-export { RoutePage } from './route/RoutePage';
+export { DrivesPage } from './route/DrivesPage';
+export { RoundPage } from './route/RoundPage';

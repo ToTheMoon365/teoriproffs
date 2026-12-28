@@ -15,9 +15,15 @@ const files =
     ? undefined
     : (require as unknown as Required<Gathers>).context('./areas', false, /\.json$/);
 
+export interface Area {
+  /** The name of its files, without an ending: the roads and the tiles of the map. */
+  readonly file: string;
+  readonly pack: RoadPack;
+}
+
 /** The map that has most of the places of a drive, or nothing when no map has any. */
-export function areaOf(fixes: readonly Fix[]): RoadPack | undefined {
-  let best: RoadPack | undefined;
+export function areaOf(fixes: readonly Fix[]): Area | undefined {
+  let best: Area | undefined;
   let most = 0;
   for (const name of files?.keys() ?? []) {
     const pack = files?.(name);
@@ -26,7 +32,7 @@ export function areaOf(fixes: readonly Fix[]): RoadPack | undefined {
     const inside = fixes.filter(
       (fix) => fix.north > south && fix.north < north && fix.east > west && fix.east < east,
     ).length;
-    if (inside > most) [best, most] = [pack, inside];
+    if (inside > most) [best, most] = [{ file: name.replace(/^\.\/|\.json$/gu, ''), pack }, inside];
   }
   return best;
 }

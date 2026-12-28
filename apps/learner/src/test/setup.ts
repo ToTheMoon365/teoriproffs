@@ -6,6 +6,10 @@ import 'react-native-gesture-handler/jestSetup';
 
 import type { Ride as MockRide, RideState as MockRideState } from '../simulator/ride';
 import type { Film as MockFilm } from '../simulator/world/film';
+import type {
+  AreaMapProps as MockAreaMapProps,
+  Order as MockOrder,
+} from '../driving/route/map/AreaMap';
 import type { WorldProps as MockWorldProps } from '../simulator/world/World';
 
 // Gesture Handler uses Reanimated and Worklets when it finds them. Under Jest
@@ -245,6 +249,8 @@ function mockReanimated() {
     withRepeat: <T>(animation: T) => animation,
     FadeIn: layoutAnimation(),
     FadeOut: layoutAnimation(),
+    FadeInDown: layoutAnimation(),
+    FadeOutDown: layoutAnimation(),
     LinearTransition: layoutAnimation(),
     ZoomIn: layoutAnimation(),
     LayoutAnimationConfig: ({ children }: { children: unknown }) => children,
@@ -391,6 +397,35 @@ jest.mock('../simulator/world/World', () => {
     return null;
   }
   return { __esModule: true, default: World, mockWorld: world };
+});
+
+// The map of a drive draws in a web view too (EP-024). The stand-in keeps what
+// the app tells it. It cannot draw until a test lets it (map.ts), and the page
+// then has the simple map of the app.
+jest.mock('../driving/route/map/AreaMap', () => {
+  const { useEffect, useImperativeHandle } = jest.requireActual<typeof import('react')>('react');
+  const map: { told?: MockAreaMapProps; orders: MockOrder[]; draws: boolean } = {
+    orders: [],
+    draws: false,
+  };
+  function AreaMap(props: MockAreaMapProps) {
+    useEffect(() => {
+      map.told = props;
+    });
+    useImperativeHandle(props.ref, () => ({
+      tell: (...orders: unknown[]) => {
+        map.orders.push(...(orders as MockOrder[]));
+      },
+    }));
+    useEffect(() => {
+      void (map.draws ? map.told?.onReady() : map.told?.onLost());
+      return () => {
+        delete map.told;
+      };
+    }, []);
+    return null;
+  }
+  return { __esModule: true, default: AreaMap, mockMap: map };
 });
 
 // The phone's haptics, which the stand-in device notes by their names in the

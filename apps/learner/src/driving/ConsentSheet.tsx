@@ -1,16 +1,10 @@
-// Innan ni rullar (EP-024): what stands ready before a practice drive. The
-// supervisor sits beside the learner and counts as the driver
-// (körkortsförordningen, chapter 4, sections 6 and 7), and the certificate is in
-// the car (section 9). The car shows that somebody practises in it (section 5),
-// and nobody holds the phone (trafikförordningen, chapter 4, section 10 e).
-// Before the first drive a sheet of the same shape asks for the recording, and
-// after a drive that was too short to keep another says so.
-import CarFront from 'lucide-react-native/icons/car-front';
+// The sheets around a practice drive (EP-024): before the first one the app asks
+// whether it may record where they drive, and after one that was too short to
+// keep it says so.
 import type { LucideIcon } from 'lucide-react-native';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import Smartphone from 'lucide-react-native/icons/smartphone';
 import Trash2 from 'lucide-react-native/icons/trash-2';
-import Users from 'lucide-react-native/icons/users';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -30,35 +24,17 @@ interface Row {
   readonly title: string;
   readonly line: string;
 }
-interface Steps {
-  readonly open: boolean;
-  readonly onClose: () => void;
-  readonly onGo: () => void;
-}
-
-export function BeforeSheet({ open, onClose, onGo }: Steps) {
-  const { t } = useTranslation();
-  const row = (id: 'holder' | 'beside' | 'sign', icon: LucideIcon): Row => ({
-    icon,
-    title: t(`driving.before.${id}.title`),
-    line: t(`driving.before.${id}.line`),
-  });
-  return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      title={t('driving.before.title')}
-      action={{ label: t('driving.before.go'), onPress: onGo, testID: 'go-drive' }}
-      quiet={{ label: t('driving.before.notNow'), onPress: onClose, testID: 'not-now' }}
-      testID="before-drive"
-    >
-      <Rows rows={[row('holder', Smartphone), row('beside', Users), row('sign', CarFront)]} />
-    </Sheet>
-  );
-}
 
 /** Asks once whether the app may record where they drive and how fast, before the phone itself asks. */
-export function ConsentSheet({ open, onClose, onGo }: Steps) {
+export function ConsentSheet({
+  open,
+  onClose,
+  onGo,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onGo: () => void;
+}) {
   const { t } = useTranslation();
   const row = (id: 'what' | 'where' | 'gone', icon: LucideIcon): Row => ({
     icon,
@@ -71,7 +47,7 @@ export function ConsentSheet({ open, onClose, onGo }: Steps) {
       onClose={onClose}
       title={t('driving.consent.title')}
       action={{ label: t('driving.consent.yes'), onPress: onGo, testID: 'consent-yes' }}
-      quiet={{ label: t('driving.before.notNow'), onPress: onClose, testID: 'consent-no' }}
+      quiet={{ label: t('driving.consent.no'), onPress: onClose, testID: 'consent-no' }}
       testID="consent"
     >
       <Rows rows={[row('what', MapPin), row('where', Smartphone), row('gone', Trash2)]} />

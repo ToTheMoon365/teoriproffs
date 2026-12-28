@@ -2914,9 +2914,10 @@
     }
   },
   "driving": {
-    "title": "Kör er vanliga runda",
-    "subtitle": "Sedan visar appen vad ni mötte och vad ni kan öva på.",
-    "example": "Exempel",
+    "example": {
+      "title": "Exempel",
+      "line": "Påhittad körning"
+    },
     "road": {
       "title": "Vägen till uppkörningen",
       "count": "{{done}} av {{all}}",
@@ -2925,24 +2926,6 @@
       "once": "En gång till själv, sen är det klart.",
       "inStage": "{{stage}}, {{done}} av {{all}}",
       "end": "Uppkörningen"
-    },
-    "advice": "Råd",
-    "before": {
-      "title": "Innan ni rullar",
-      "holder": {
-        "title": "Telefonen sitter i hållaren",
-        "line": "Appen är öppen hela vägen, och ingen av er håller i telefonen."
-      },
-      "beside": {
-        "title": "Handledaren sitter bredvid",
-        "line": "Hen räknas som förare. Beviset är med."
-      },
-      "sign": {
-        "title": "Skylten sitter bak",
-        "line": "ÖVNINGSKÖR ska synas tydligt bakifrån."
-      },
-      "go": "Kör",
-      "notNow": "Inte nu"
     },
     "now": {
       "title": "Nu kör ni",
@@ -2967,6 +2950,11 @@
           "title": "Platsen är avstängd",
           "line": "Slå på plats i telefonen och försök igen."
         }
+      },
+      "ready": {
+        "holder": "Telefonen i hållaren",
+        "beside": "Handledaren bredvid, beviset med",
+        "sign": "Skylten bak"
       }
     },
     "names": {
@@ -2993,23 +2981,13 @@
     "close": "Stäng",
     "comes": "Hämtar din körning …",
     "lost": "Telefonen kan inte visa körningen.",
-    "after": {
-      "title": "Er runda",
-      "line_one": "{{km}} km på {{count}} minut.",
-      "line_other": "{{km}} km på {{count}} minuter."
-    },
     "none": {
       "title": "Ingen körning registrerades",
       "line": "Ni kom kortare än {{metres}} meter. Kör lite längre, så ritas er egen karta."
     },
-    "size": "{{km}} km · {{count}} min",
     "reads": "Läser rutten …",
-    "stays": "Rutten stannar i telefonen",
     "practise": "Öva i simulatorn",
     "met": {
-      "title": "Det här mötte ni",
-      "spoken": "{{place}}, {{times}} gånger",
-      "never": "{{place}}, inte än",
       "rightHand": "Högerregel",
       "giveWay": "Väjning",
       "stop": "Stopplikt",
@@ -3017,16 +2995,24 @@
       "ring": "Rondell",
       "walkers": "Övergång",
       "park": "Parkering",
-      "fastRoad": "80-väg"
+      "left": "Vänstersväng",
+      "rail": "Järnväg",
+      "hump": "Farthinder",
+      "busStop": "Hållplats",
+      "camera": "Fartkamera",
+      "spoken_one": "{{place}}, {{count}} gång",
+      "spoken_other": "{{place}}, {{count}} gånger",
+      "crossing": "Korsning",
+      "hint": "Tryck på en skylt, så visar kartan var."
     },
     "look": {
-      "title": "Öva på det här",
-      "none": "Inget särskilt från den här rundan.",
       "number": "Plats {{number}} att öva på",
       "road": "vägen",
       "couldNotStop": {
-        "title": "Högerregeln på {{street}}",
-        "line": "Ni kom i {{speed}} km/h. Då behöver bilen ungefär {{needs}} meter för att stanna."
+        "line": "Ni kom i {{speed}} km/h. Då behöver bilen ungefär {{needs}} meter för att stanna.",
+        "rightHand": "Högerregeln på {{street}}",
+        "giveWay": "Väjningen på {{street}}",
+        "ring": "Rondellen på {{street}}"
       },
       "fast": {
         "title": "För fort på {{street}}",
@@ -3039,13 +3025,16 @@
       "braked": {
         "title": "Hård inbromsning",
         "line": "Från {{from}} till {{to}} km/h på ett par sekunder. Vad hände?"
+      },
+      "joinedSlowly": {
+        "title": "Farten på påfarten",
+        "line": "Ni kom ut i {{speed}} km/h. Gränsen var {{limit}}."
       }
     },
     "place": {
       "title": "{{place}} på {{street}}",
       "nowhere": "{{place}}",
       "passed": "Er väg är den blå linjen.",
-      "never": "Ni har inte mött någon än. Öva i simulatorn så länge.",
       "metres": "{{metres}} m",
       "speed": "{{speed}} km/h",
       "speeds": "{{from}} → {{to}} km/h",
@@ -3057,13 +3046,20 @@
         "fourth": "Ni tog fjärde utfarten.",
         "later": "Ni körde runt i rondellen."
       },
-      "street": "Se gatan i Google Maps"
+      "street": "Se gatan i Google Maps",
+      "signed": "Ni såg en skylt här.",
+      "named": "Se {{street}} i Google Maps"
     },
     "wrong": {
-      "couldNotStop": "Det fanns en skylt",
+      "couldNotStop": {
+        "rightHand": "Det fanns en skylt",
+        "giveWay": "Vi såg att den var tom",
+        "ring": "Vi såg att den var tom"
+      },
       "fast": "Kartan har fel hastighet",
       "rolled": "Vi stannade",
-      "braked": "Vi bromsade inte hårt"
+      "braked": "Vi bromsade inte hårt",
+      "joinedSlowly": "Det var kö"
     },
     "reasons": {
       "ahead": "Bilen framför saktade in",
@@ -3071,8 +3067,7 @@
       "sign": "Vi såg skylten sent"
     },
     "rules": {
-      "rightHand": "Kartan visar ingen skylt här. Då väjer ni för den som kommer från höger.",
-      "waits": "Visa i god tid att ni väjer: sakta ner eller stanna.",
+      "rightHand": "Utan skylt väjer ni för den som kommer från höger. Visa det i god tid: sakta ner eller stanna.",
       "giveWay": "Ni har väjningsplikt. Sakta ner i god tid eller stanna, och kör när ingen hindras.",
       "stop": "Vid stopplikt stannar ni helt, vid stopplinjen.",
       "signals": "Vid rött stannar ni vid stopplinjen. Finns ingen linje stannar ni precis före signalen.",
@@ -3081,11 +3076,15 @@
       "park": "När ni kör ut från en parkering väjer ni för fordonen på vägen.",
       "fastRoad": "På påfarten anpassar ni farten till bilarna i filen bredvid, och kör in så snart det går utan fara.",
       "fast": "I tättbebyggt område är gränsen 50, och kommunen får sänka den till 30 eller 40. Skylten på gatan gäller före kartan.",
-      "braked": "Kör aldrig fortare än att ni kan stanna framför varje hinder som går att förutse."
-    },
-    "looks": {
-      "title": "Vart tittade ni?",
-      "line": "Kommer, om mobilen kan se det. Se ett exempel."
+      "braked": "Kör aldrig fortare än att ni kan stanna framför varje hinder som går att förutse.",
+      "left": "Innan ni svänger ska ni vara säkra på att ni inte hindrar någon som möter er.",
+      "leftPlace": "Håll nära mitten av vägen före svängen.",
+      "rail": "Anpassa farten så att ni kan stanna före korsningen, och kör in först när ni kan köra hela vägen över.",
+      "hump": "Farten ska passa vägen. Sakta ner före guppet.",
+      "busStop": "Blinkar bussen för att köra ut där gränsen är 50 eller lägre saktar ni ner och släpper ut den.",
+      "busStands": "Kör sakta förbi en buss som har stannat för passagerare.",
+      "camera": "Gränsen gäller hela vägen, inte bara vid kameran.",
+      "crossing": "Kartan visar ingen skylt här. Finns det ingen väjer ni för den som kommer från höger."
     },
     "story": {
       "yours": {
@@ -3138,34 +3137,94 @@
       }
     },
     "consent": {
-      "title": "Får appen spela in er runda?",
+      "title": "Får appen spela in era körningar?",
       "what": {
         "title": "Var ni kör och hur fort",
         "line": "En gång i sekunden, bara medan ni kör."
       },
       "where": {
-        "title": "Rundan stannar i telefonen",
+        "title": "Körningen stannar i telefonen",
         "line": "Ingen annan får den, inte vi heller."
       },
       "gone": {
         "title": "Ni kan ta bort den",
-        "line": "Varje runda går att ta bort när ni vill."
+        "line": "Varje körning går att ta bort när ni vill."
       },
-      "yes": "Ja, spela in"
-    },
-    "rounds": {
-      "title": "Era rundor",
-      "open": "Visa era rundor",
-      "lasted": "{{minutes}} min",
-      "exampleLine": "En påhittad runda i Göteborg",
-      "remove": "Ta bort rundan {{round}}",
-      "sure": "Ta bort rundan?",
-      "removes": "Ta bort",
-      "keeps": "Behåll",
-      "today": "I dag {{time}}",
-      "yesterday": "I går {{time}}"
+      "yes": "Ja, spela in",
+      "no": "Inte nu"
     },
     "noMap": "Kartan saknas här. Rutten finns kvar.",
-    "backToDrive": "Tillbaka till körningen"
+    "backToDrive": "Tillbaka till körningen",
+    "pace": {
+      "title": "Farten",
+      "legend": "gränsen",
+      "noLimit": "gränsen okänd",
+      "limit": "gränsen {{limit}}",
+      "at": "{{speed}} km/h",
+      "spoken": "Farten under körningen",
+      "hint": "Dra med fingret här."
+    },
+    "grounds": {
+      "town": "Stad",
+      "country": "Landsväg",
+      "motorway": "Motorväg",
+      "yard": "Parkering"
+    },
+    "film": {
+      "play": "Spela upp körningen",
+      "stop": "Pausa",
+      "tilted": "Visa i 3D"
+    },
+    "map": {
+      "open": "Öppna kartan"
+    },
+    "went": {
+      "speed": "Hastigheten",
+      "crossroads": "Korsningarna",
+      "ring": "Rondellerna",
+      "joining": "Påfarterna",
+      "braking": "Inbromsningarna",
+      "unseen": "Speglar, blinkers och placering ser inte telefonen. Det ser handledaren."
+    },
+    "drives": {
+      "title": "Era körningar",
+      "first": "Er första körning",
+      "firstLine": "Appen ritar vägen, hittar skyltar och rondeller och visar vad ni kan öva på.",
+      "sum_one": "{{count}} körning · {{size}}",
+      "sum_other": "{{count}} körningar · {{size}}",
+      "size": "{{km}} km · {{time}}",
+      "minutes": "{{minutes}} min",
+      "hours": "{{hours}} h {{minutes}} min",
+      "today": "I dag {{time}}",
+      "yesterday": "I går {{time}}",
+      "example": "Se ett exempel",
+      "exampleLine": "En påhittad körning i Göteborg"
+    },
+    "start": "Starta körning",
+    "tabs": {
+      "went": "Så gick det",
+      "pace": "Farten",
+      "met": "Ni mötte"
+    },
+    "edit": {
+      "title": "Er körning",
+      "name": "Namn",
+      "save": "Spara",
+      "remove": "Ta bort körningen",
+      "sure": "Ta bort körningen?",
+      "gone": "Den går inte att få tillbaka.",
+      "removes": "Ta bort",
+      "keeps": "Behåll"
+    },
+    "sign": {
+      "asks": "Fanns det en skylt?",
+      "title": "Fanns det en skylt här?",
+      "line": "På er gata, eller på den andra där ni ser baksidan.",
+      "why": "Kartan visar ingen. Utan skylt gäller högerregeln, och ni kom i {{speed}} km/h.",
+      "yes": "Ja, det fanns en skylt",
+      "no": "Nej, ingen skylt",
+      "left": "{{count}} kvar"
+    },
+    "advice": "Råd"
   }
 }

@@ -2,20 +2,20 @@ import { Redirect } from 'expo-router';
 import type { ComponentType } from 'react';
 
 /** The pages of Övningskörning, in the order that one meets them. */
-type Page = 'door' | 'now' | 'replay';
+type Page = 'door' | 'now' | 'round' | 'replay';
 
 /**
- * The sketch of Övningskörning (S35, S37 and S38, EP-024). Metro drops a
+ * The sketch of Övningskörning (S35, S37, S55 and S38, EP-024). Metro drops a
  * require in a __DEV__ branch from a production build, so no release contains
  * its pages. There the door leads to the page of a part that is still to come.
  */
 let pages: Readonly<Record<Page, ComponentType>> | undefined;
 if (__DEV__) {
   /* eslint-disable @typescript-eslint/no-require-imports -- an import would put the pages into every build */
-  const { DarkPage, ReplayPage, RoutePage } =
+  const { DarkPage, DrivesPage, ReplayPage, RoundPage } =
     require('../driving/pages') as typeof import('../driving/pages');
   /* eslint-enable @typescript-eslint/no-require-imports */
-  pages = { door: RoutePage, now: DarkPage, replay: ReplayPage };
+  pages = { door: DrivesPage, now: DarkPage, round: RoundPage, replay: ReplayPage };
 }
 
 function Sketch({ of }: { of: Page }) {
@@ -28,4 +28,5 @@ function Sketch({ of }: { of: Page }) {
 
 export const DrivingScreen = () => <Sketch of="door" />;
 export const DriveNowScreen = () => <Sketch of="now" />;
+export const DriveRoundScreen = () => <Sketch of="round" />;
 export const DriveReplayScreen = () => <Sketch of="replay" />;

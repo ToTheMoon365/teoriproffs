@@ -3,37 +3,47 @@
 // shows a round that nobody drove, on real streets of Gothenburg with the
 // errors of a phone, which tools/roads/example.ts makes.
 import {
-  noticesOf,
+  followDrive,
+  judgeDrive,
   numbersIn,
-  placesOf,
+  paceOf,
   Roads,
-  wayOf,
+  type Drive,
   type Fix,
+  type Followed,
   type Notice,
-  type Place,
   type RoadPack,
+  type Signs,
+  type Slice,
   type Spot,
-  type Way,
 } from '@teoriproffs/simulator/route';
 
-import { fixesOf } from '../record/drives';
+import { sameCrossroads, type Answers } from '../record/answers';
+import { fixesOf, shapeOf } from '../record/drives';
 
 import { areaOf } from './areas';
 import example from './example.json';
 
-export interface Round {
+/** Where a drive went, on the map of the app. */
+export interface Followable extends Followed {
   readonly roads: Roads;
-  /** The way that the drive took, in parts when the phone lost it in between. */
-  readonly ways: readonly Way[];
+  /** The file with the map of the area: the example's, that of an area, or none for a drive outside them. */
+  readonly map: 'example' | { readonly area: string } | undefined;
   /** Where the phone was, for a drive outside the maps that the app has. */
   readonly trace: readonly Spot[];
-  readonly places: readonly Place[];
-  /** What to look at, the most dangerous first. */
-  readonly notices: readonly Notice[];
-  /** How far they drove in metres, and for how long in seconds. */
+  /** How fast they drove, in slices of the drive that are as long as each other. */
+  readonly pace: readonly (Slice | undefined)[];
+  /** How far they drove in metres, from which second and for how long. */
   readonly length: number;
+  readonly from: number;
   readonly lasted: number;
 }
+
+/** The same drive with what it met and how it went. */
+export type Round = Followable & Drive;
+
+/** In how many slices the page shows the speed. One is some two or three dp wide on a phone. */
+const slices = 120;
 
 /** A map without a road, for a drive outside the maps that the app has. */
 const nothing: RoadPack = {
@@ -47,25 +57,23 @@ const nothing: RoadPack = {
   parks: '',
 };
 
-function roundOf(roads: Roads, fixes: readonly Fix[]): Round {
-  const ways = wayOf(roads, fixes);
-  const places = placesOf(roads, ways);
-  const [first, last] = [fixes[0], fixes.at(-1)];
+function followed(roads: Roads, map: Round['map'], fixes: readonly Fix[]): Followable {
+  const drive = followDrive(roads, fixes);
+  const from = fixes[0]?.at ?? 0;
+  const lasted = (fixes.at(-1)?.at ?? 0) - from;
   const trace = traceOf(roads, fixes);
   return {
+    ...drive,
     roads,
-    ways,
+    map,
     trace,
-    places,
-    notices: noticesOf(roads, ways, places),
+    pace: paceOf(roads, drive.ways, { from, lasted }, slices),
     length:
-      ways.length > 0
-        ? ways.reduce(
-            (sum, { moments }) => sum + (moments.at(-1)?.along ?? 0) - (moments[0]?.along ?? 0),
-            0,
-          )
+      drive.ways.length > 0
+        ? drive.parts.reduce((sum, { length }) => sum + length, 0)
         : lengthOf(trace),
-    lasted: (last?.at ?? 0) - (first?.at ?? 0),
+    from,
+    lasted,
   };
 }
 
@@ -108,17 +116,35 @@ function fixesIn(numbers: readonly number[], accuracy: number): readonly Fix[] {
   return fixes;
 }
 
-/** The rounds that the phone has worked out since the app opened: the example as 0, and the drives by their numbers. */
-const known = new Map<number, Round>();
+/** The drives that the phone has followed since the app opened: the example as 0, and the others by their numbers. */
+const known = new Map<number, Followable>();
 
-/** The round of a drive, or the example that nobody drove. */
-export function roundFor(drive: number | undefined): Round {
+/** Follows a drive over the map, or the example that nobody drove. A long drive takes a phone a while, and only once. */
+export function follow(drive: number | undefined): Followable {
   const key = drive ?? 0;
   const before = known.get(key);
   if (before !== undefined) return before;
-  const round = drive === undefined ? exampleRound() : recordedRound(drive);
-  known.set(key, round);
-  return round;
+  const way = drive === undefined ? exampleWay() : recordedWay(drive);
+  known.set(key, way);
+  return way;
+}
+
+/** The name of a thing to practise, by which its drive remembers it. */
+export const nameOf = ({ kind, at }: Notice): string => `${kind}-${String(Math.round(at))}`;
+
+/** What a drive met and how it went, as the two in the car say that it was. */
+export function judged(way: Followable, { signs, denied }: Answers): Round {
+  const seen = signs.map(({ north, east, stands }) => ({
+    ...way.roads.placeOf(north, east),
+    stands,
+  }));
+  const saw: Signs = ({ x, y }) =>
+    seen.find((sign) => Math.hypot(sign.x - x, sign.y - y) < sameCrossroads)?.stands;
+  const round = { ...way, ...judgeDrive(way.roads, way, saw) };
+  return believed(
+    round,
+    round.notices.filter((notice) => denied.includes(nameOf(notice))),
+  );
 }
 
 /** What a phone would have said on the example, which nobody drove. */
@@ -126,11 +152,40 @@ export function exampleFixes(): readonly Fix[] {
   return fixesIn(numbersIn(example.drive), example.accuracy);
 }
 
-function exampleRound(): Round {
-  return roundOf(new Roads(example.pack), exampleFixes());
+let shape: ReturnType<typeof shapeOf> | undefined;
+
+/** The way of the example as a small picture, as the recorded drives have one. */
+export function exampleShape(): ReturnType<typeof shapeOf> {
+  shape ??= shapeOf(exampleFixes());
+  return shape;
 }
 
-function recordedRound(drive: number): Round {
+function exampleWay(): Followable {
+  return followed(new Roads(example.pack as unknown as RoadPack), 'example', exampleFixes());
+}
+
+function recordedWay(drive: number): Followable {
   const fixes = fixesOf(drive);
-  return roundOf(new Roads(areaOf(fixes) ?? nothing, fixes), fixes);
+  const area = areaOf(fixes);
+  return followed(new Roads(area?.pack ?? nothing, fixes), area && { area: area.file }, fixes);
+}
+
+/** The round as the two in the car say that it was. What they deny went well. */
+function believed(round: Round, denied: readonly Notice[]): Round {
+  const isRight = (notice: Notice) => !denied.includes(notice);
+  return {
+    ...round,
+    notices: round.notices.filter(isRight),
+    areas: round.areas.map((area) => {
+      // The speed counts seconds, and the other areas count times.
+      const more = area.notices
+        .filter((notice) => !isRight(notice))
+        .reduce((sum, notice) => sum + (notice.kind === 'fast' ? notice.lasted : 1), 0);
+      return {
+        ...area,
+        notices: area.notices.filter(isRight),
+        well: Math.min(area.all, area.well + more),
+      };
+    }),
+  };
 }
