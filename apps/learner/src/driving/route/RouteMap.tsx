@@ -2,7 +2,7 @@
 // the way that they took in the blue of Övningskörning, and a number at each
 // thing to practise. The signs of one kind of place take the place of the
 // numbers when the learner asks for them, so that the map says one thing.
-import { pointOn, type Place, type Spot } from '@teoriproffs/simulator/route';
+import type { Place, Spot } from '@teoriproffs/simulator/route';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -22,7 +22,15 @@ import { useFit } from '../../design/fit';
 import { Pressable } from '../../design/Pressable';
 import { meaningColours, minTouchSize } from '../../design/tokens';
 
-import { lineOf, placed, streetsOf, transformOf, viewOf } from './drawing';
+import {
+  lineThrough,
+  placed,
+  spotsOf,
+  streetsOf,
+  transformOf,
+  viewOf,
+  type Street,
+} from './drawing';
 import { mapColours } from './mapColours';
 import type { Round } from './round';
 import { metPictures, type Met } from './signs';
@@ -58,11 +66,14 @@ export function RouteMap({
 }) {
   const { t } = useTranslation();
   const fit = useFit();
-  const { roads, ways, notices } = round;
-  const view = viewOf(roads, ways, room, air);
-  const streets = streetsOf(roads).filter(({ kind }) => kind !== 'service' && kind !== 'aisle');
-  const [first] = ways;
-  const start = first === undefined ? undefined : placed(view, room, pointOn(roads, first, 0));
+  const { roads, notices } = round;
+  // Outside the maps of the app the phone's own places are all that there is.
+  const lines =
+    round.ways.length === 0 ? [round.trace] : round.ways.map((way) => spotsOf(roads, way));
+  const view = viewOf(lines.flat(), room, air);
+  const streets = joined(streetsOf(roads));
+  const begins = lines[0]?.[0];
+  const start = begins === undefined ? undefined : placed(view, room, begins);
   const signs =
     lit === undefined
       ? []
@@ -77,26 +88,24 @@ export function RouteMap({
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          {streets.map(({ kind, path }, i) => (
+          {streets.map(([size, path]) => (
             <Path
-              key={i}
+              key={size}
               d={path}
               stroke={mapColours.street}
-              strokeWidth={
-                (isGreat(kind) ? wide.great : isSmall(kind) ? wide.small : wide.middle) / view.scale
-              }
+              strokeWidth={wide[size] / view.scale}
             />
           ))}
-          {ways.map((way, i) => (
+          {lines.map((spots, i) => (
             <G key={i}>
               <Path
-                d={lineOf(roads, way)}
+                d={lineThrough(spots)}
                 stroke={mapColours.ground}
                 strokeWidth={(wide.way + 3.4) / view.scale}
               />
               <DrawnWay
-                path={lineOf(roads, way)}
-                length={way.starts.at(-1) ?? 0}
+                path={lineThrough(spots)}
+                length={lengthOf(spots)}
                 width={wide.way / view.scale}
                 comes={comes}
               />
@@ -218,9 +227,37 @@ function apart<Sign extends { readonly at: Spot }>(signs: readonly Sign[]): read
   return kept;
 }
 
-const isGreat = (kind: string) => /^(motorway|trunk|primary)/.test(kind);
-const isSmall = (kind: string) =>
-  kind === 'residential' || kind === 'street' || kind === 'walkingSpeed';
+/** How long a line is, in metres. */
+function lengthOf(spots: readonly Spot[]): number {
+  return spots.reduce((sum, { x, y }, i) => {
+    const last = spots[i - 1];
+    return last === undefined ? 0 : sum + Math.hypot(x - last.x, y - last.y);
+  }, 0);
+}
+
+/** The streets as one line of each size, the small ones first, because a phone draws few long lines faster than many short ones. */
+function joined(streets: readonly Street[]): readonly (readonly [Size, string])[] {
+  return sizesOfStreets.map(
+    (size) =>
+      [
+        size,
+        streets
+          .filter(({ kind }) => sizeOf(kind) === size)
+          .map(({ path }) => path)
+          .join(''),
+      ] as const,
+  );
+}
+
+const sizesOfStreets = ['small', 'middle', 'great'] as const;
+type Size = (typeof sizesOfStreets)[number];
+
+/** How a kind of road stands on the map, or nothing for a yard or a car park. */
+function sizeOf(kind: string): Size | undefined {
+  if (kind === 'service' || kind === 'aisle') return undefined;
+  if (/^(motorway|trunk|primary)/.test(kind)) return 'great';
+  return ['residential', 'street', 'walkingSpeed'].includes(kind) ? 'small' : 'middle';
+}
 
 const styles = StyleSheet.create({
   marker: {

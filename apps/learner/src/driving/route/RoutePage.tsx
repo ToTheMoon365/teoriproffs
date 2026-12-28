@@ -1,9 +1,11 @@
 // S35 Övningskörning, a sketch (EP-024): they drive their usual round, and the
 // app finds out by itself what it held. One page: the round on a map, what they
 // met, what to look at, and Kör. Nobody chooses a moment and nobody makes a
-// plan, because a round is never about one thing (the PO, 2026-12-28).
+// plan, because a round is never about one thing (the PO, 2026-12-28). It shows
+// their newest drive, and an example until they have one.
 import type { Notice, Place } from '@teoriproffs/simulator/route';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Eye from 'lucide-react-native/icons/eye';
 import { useEffect, useState } from 'react';
@@ -29,13 +31,18 @@ import {
 } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 import { useLanguage } from '../../i18n/LanguageProvider';
-import { BeforeSheet } from '../BeforeSheet';
+import { BeforeSheet, ConsentSheet } from '../BeforeSheet';
+import { allowRecording, mayRecord } from '../record/consent';
+import { forget, recordedDrives } from '../record/drives';
+import { useRecording } from '../record/recorder';
 
+import { useDriveName } from './driveName';
 import { metOf } from './lessons';
 import { mapColours } from './mapColours';
 import { noticeWords, PlaceSheet, type Shown } from './PlaceSheet';
 import { widest } from './pageWidth';
-import { exampleRound, type Round } from './round';
+import { roundFor, type Round } from './round';
+import { RoundsSheet } from './RoundsSheet';
 import { RouteMap } from './RouteMap';
 import { met as kinds, metPictures, type Met } from './signs';
 
@@ -52,40 +59,60 @@ export function RoutePage() {
 }
 
 function Page() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { direction } = useLanguage();
   const router = useRouter();
   const fit = useFit();
   const { width } = useWindowDimensions();
+  const nameOf = useDriveName();
+  const recording = useRecording();
+  const { after, drive: ended } = useLocalSearchParams<{ after?: string; drive?: string }>();
   // Right after a drive the way draws itself.
-  const comes = useLocalSearchParams<{ after?: string }>().after === 'drive';
+  const comes = after === 'drive';
+  const [drives, setDrives] = useState(recordedDrives);
+  const [drive, setDrive] = useState(drives[0]?.id);
+  const [seen, setSeen] = useState(ended);
+  if (ended !== seen) {
+    // They come back from a drive to this page, which lay under it.
+    setSeen(ended);
+    if (ended !== undefined) {
+      setDrives(recordedDrives());
+      setDrive(Number(ended));
+    }
+  }
   const [scrolled, setScrolled] = useState(false);
-  const [found, setFound] = useState<Round>();
+  const [found, setFound] = useState<{ drive: number | undefined; round: Round }>();
   const [lit, setLit] = useState<Met>();
   const [shown, setShown] = useState<Shown>();
-  const [ready, setReady] = useState(false);
+  const [opens, setOpens] = useState<'before' | 'consent' | 'rounds'>();
   const [denied, setDenied] = useState<readonly Notice[]>([]);
   useEffect(() => {
     // The page stands there before the phone works out the drive.
     const later = setTimeout(() => {
-      setFound(exampleRound());
+      setFound({ drive, round: roundFor(drive) });
     }, 30);
     return () => {
       clearTimeout(later);
     };
-  }, []);
+  }, [drive]);
 
   const round =
-    found === undefined
+    found === undefined || found.drive !== drive
       ? undefined
-      : { ...found, notices: found.notices.filter((notice) => !denied.includes(notice)) };
+      : {
+          ...found.round,
+          notices: found.round.notices.filter((notice) => !denied.includes(notice)),
+        };
+  const isTheirs = drive !== undefined;
   const places = new Map<Met, readonly Place[]>(
     kinds.map((kind) => [kind, (round?.places ?? []).filter((place) => metOf(place) === kind)]),
   );
   const room = [Math.min(width / fit, widest) - 2 * pageMargin, sizes.map] as const;
   const size = {
-    km: Math.round((round?.length ?? 0) / 1000),
-    minutes: Math.round((round?.lasted ?? 0) / 60),
+    km: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(
+      (round?.length ?? 0) / 1000,
+    ),
+    count: Math.max(1, Math.round((round?.lasted ?? 0) / 60)),
   };
   return (
     <View style={[styles.screen, { direction }]} testID="driving">
@@ -114,10 +141,16 @@ function Page() {
       >
         <View style={{ gap: spacing.xs * fit }}>
           <AppText accessibilityRole="header" style={styles.title}>
-            {t(comes ? 'driving.after.title' : 'driving.title')}
+            {t(isTheirs ? 'driving.after.title' : 'driving.title')}
           </AppText>
           <AppText style={styles.muted}>
-            {t(comes ? 'driving.after.line' : 'driving.subtitle', size)}
+            {after === 'short'
+              ? t('driving.after.short')
+              : !isTheirs
+                ? t('driving.subtitle')
+                : round === undefined
+                  ? t('driving.reads')
+                  : t('driving.after.line', size)}
           </AppText>
         </View>
 
@@ -135,7 +168,10 @@ function Page() {
           {round === undefined ? (
             <AppText style={styles.waits}>{t('driving.reads')}</AppText>
           ) : (
-            <Animated.View key={comes ? 'comes' : 'rests'} entering={FadeIn.duration(220)}>
+            <Animated.View
+              key={`${comes ? 'comes' : 'rests'}-${String(drive)}`}
+              entering={FadeIn.duration(220)}
+            >
               <RouteMap
                 round={round}
                 room={room}
@@ -153,11 +189,20 @@ function Page() {
             </Animated.View>
           )}
           <View style={[styles.tags, { top: 12 * fit, start: 12 * fit, gap: 6 * fit }]}>
-            <Tag text={t('driving.example')} />
-            {round === undefined || comes ? null : <Tag text={t('driving.size', size)} />}
+            <RoundTag
+              text={isTheirs ? nameOf(drive) : t('driving.example')}
+              {...(drives.length > 0
+                ? {
+                    onPress: () => {
+                      setOpens('rounds');
+                    },
+                  }
+                : {})}
+            />
+            {round === undefined || isTheirs ? null : <Tag text={t('driving.size', size)} />}
           </View>
           <AppText style={[styles.credit, { bottom: 6 * fit, end: 12 * fit }]}>
-            {round?.roads.credit ?? ''}
+            {round?.ways.length === 0 ? t('driving.noMap') : (round?.roads.credit ?? '')}
           </AppText>
         </View>
 
@@ -242,10 +287,11 @@ function Page() {
         </Pressable>
       </ScrollView>
       <BookFooter
-        label={t('driving.go')}
+        label={t(recording.kind === 'drives' ? 'driving.backToDrive' : 'driving.go')}
         quiet={t('driving.stays')}
         onPress={() => {
-          setReady(true);
+          if (recording.kind === 'drives') router.push('/driving/drive');
+          else setOpens(mayRecord() ? 'before' : 'consent');
         }}
         testID="drive"
       />
@@ -262,14 +308,43 @@ function Page() {
           }}
         />
       )}
-      <BeforeSheet
-        open={ready}
+      <ConsentSheet
+        open={opens === 'consent'}
         onClose={() => {
-          setReady(false);
+          setOpens(undefined);
         }}
         onGo={() => {
-          setReady(false);
+          allowRecording();
+          setOpens('before');
+        }}
+      />
+      <BeforeSheet
+        open={opens === 'before'}
+        onClose={() => {
+          setOpens(undefined);
+        }}
+        onGo={() => {
+          setOpens(undefined);
           router.push('/driving/drive');
+        }}
+      />
+      <RoundsSheet
+        open={opens === 'rounds'}
+        drives={drives}
+        shown={drive}
+        onClose={() => {
+          setOpens(undefined);
+        }}
+        onShow={(chosen) => {
+          setOpens(undefined);
+          setLit(undefined);
+          setDrive(chosen);
+        }}
+        onForget={(gone) => {
+          forget(gone);
+          const left = recordedDrives();
+          setDrives(left);
+          if (gone === drive) setDrive(left[0]?.id);
         }}
       />
     </View>
@@ -364,6 +439,36 @@ function NoticeRow({
         <AppText style={styles.rowLine}>{line}</AppText>
       </View>
       <Icon icon={ChevronRight} colour={look.ink} size={20} />
+    </Pressable>
+  );
+}
+
+/** Which round it is. A press lets them choose another, when they have any. */
+function RoundTag({ text, onPress }: { text: string; onPress?: () => void }) {
+  const { t } = useTranslation();
+  const fit = useFit();
+  if (onPress === undefined) return <Tag text={text} />;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${text}. ${t('driving.rounds.open')}`}
+      hitSlop={12 * fit}
+      onPress={onPress}
+      style={[
+        styles.tag,
+        styles.row,
+        {
+          minHeight: 24 * fit,
+          minWidth: 24 * fit,
+          gap: 4 * fit,
+          borderRadius: 12 * fit,
+          paddingHorizontal: 10 * fit,
+        },
+      ]}
+      testID="round-tag"
+    >
+      <AppText style={styles.tagText}>{text}</AppText>
+      <Icon icon={ChevronDown} colour={look.ink} size={14} strokeWidth={2.6} />
     </Pressable>
   );
 }

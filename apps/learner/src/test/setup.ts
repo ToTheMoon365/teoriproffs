@@ -79,6 +79,38 @@ jest.mock('expo-sqlite', () => {
 });
 
 // The SQLite key-value store keeps its items in memory.
+// The phone's place is what a test lets the phone say (phone.ts).
+jest.mock('expo-location', () => {
+  interface MockPhone {
+    may: 'always' | 'roughly' | 'never';
+    on: boolean;
+    hears?: ((location: unknown) => void) | undefined;
+  }
+  const phone: MockPhone = { may: 'always', on: true };
+  const permission = () =>
+    Promise.resolve({
+      granted: phone.may !== 'never',
+      android: { accuracy: phone.may === 'roughly' ? 'coarse' : 'fine' },
+    });
+  return {
+    __esModule: true,
+    mockPhone: phone,
+    Accuracy: { BestForNavigation: 6 },
+    requestForegroundPermissionsAsync: permission,
+    getForegroundPermissionsAsync: permission,
+    watchPositionAsync(_options: unknown, hears: (location: unknown) => void) {
+      if (!phone.on) return Promise.reject(new Error('The place is off.'));
+      phone.hears = hears;
+      return Promise.resolve({
+        remove() {
+          phone.hears = undefined;
+        },
+      });
+    },
+  };
+});
+jest.mock('expo-keep-awake', () => ({ __esModule: true, useKeepAwake: () => undefined }));
+
 jest.mock('expo-sqlite/kv-store', () => {
   const items = new Map<string, string>();
   return {

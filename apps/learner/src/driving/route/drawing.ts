@@ -54,14 +54,18 @@ export function streetsOf(roads: Roads, middle?: Spot, within = Infinity): reado
   return streets;
 }
 
-/** The way that they drove as a line, or a part of it. */
-export function lineOf(roads: Roads, way: Way, from = 0, to = Infinity): string {
-  const spots = spotsOf(roads, way, from, to);
-  return spots.map((spot, i) => `${i === 0 ? 'M' : 'L'}${written(spot)}`).join('');
+/** A part of the way as a line. */
+export function lineOf(roads: Roads, way: Way, from: number, to: number): string {
+  return lineThrough(spotsOf(roads, way, from, to));
 }
 
-/** The corners of a part of the way, with its two ends. */
-function spotsOf(roads: Roads, way: Way, from: number, to: number): readonly Spot[] {
+/** The corners of the way that they drove, or of a part of it, with its two ends. */
+export function spotsOf(
+  roads: Roads,
+  way: Way,
+  from = way.moments[0]?.along ?? 0,
+  to = way.moments.at(-1)?.along ?? 0,
+): readonly Spot[] {
   const corners = way.steps.filter((_, i) => {
     const along = way.starts[i] ?? 0;
     return along > from && along < to;
@@ -85,16 +89,21 @@ export interface View {
 }
 
 type Room = readonly [width: number, height: number];
+/** The least that a map of a whole drive shows from side to side, in metres. Around a shorter drive it shows more streets. */
+const leastAcross = 700;
 
-/** The view that shows the whole drive in a room of some dp, with air around it and more above it. */
+/** The view that shows a whole drive in a room of some dp, with air around it and more above it. */
 export function viewOf(
-  roads: Roads,
-  ways: readonly Way[],
+  spots: readonly Spot[],
   room: Room,
   air: { readonly top: number; readonly around: number },
 ): View {
-  const corners = ways.flatMap(({ steps }) => steps.map((step) => roads.spot(roads.step(step).to)));
-  return fitted(corners, 0, room, air, Infinity);
+  return fitted(spots, 0, room, air, room[0] / leastAcross);
+}
+
+/** Some spots as one line. */
+export function lineThrough(spots: readonly Spot[]): string {
+  return spots.map((spot, i) => `${i === 0 ? 'M' : 'L'}${written(spot)}`).join('');
 }
 
 /** The view that shows a part of the way, in which they come from below. */

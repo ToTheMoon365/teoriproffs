@@ -2931,7 +2931,7 @@
       "title": "Innan ni rullar",
       "holder": {
         "title": "Telefonen sitter i hållaren",
-        "line": "Den skymmer inte vägen, och ingen av er håller i den."
+        "line": "Appen är öppen hela vägen, och ingen av er håller i telefonen."
       },
       "beside": {
         "title": "Handledaren sitter bredvid",
@@ -2947,8 +2947,27 @@
     "now": {
       "title": "Nu kör ni",
       "line": "Telefonen är mörk och tyst tills ni är framme.",
+      "size": "{{minutes}} min · {{km}} km",
       "end": "Vi är framme",
-      "sketch": "Skiss: ingen rutt spelas in än."
+      "seeks": "Letar efter GPS …",
+      "seeksLine": "Vänta med att köra. Det går bäst utomhus.",
+      "cancel": "Avbryt",
+      "settings": "Öppna inställningar",
+      "again": "Försök igen",
+      "blocked": {
+        "leave": {
+          "title": "Appen får inte se var ni är",
+          "line": "Tillåt plats för appen i telefonens inställningar."
+        },
+        "roughly": {
+          "title": "Appen behöver exakt plats",
+          "line": "Slå på exakt plats i telefonens inställningar. Annars syns det inte vilken gata ni kör på."
+        },
+        "phone": {
+          "title": "Platsen är avstängd",
+          "line": "Slå på plats i telefonen och försök igen."
+        }
+      }
     },
     "names": {
       "mirror": "Backspegeln",
@@ -2976,9 +2995,11 @@
     "lost": "Telefonen kan inte visa körningen.",
     "after": {
       "title": "Er runda",
-      "line": "{{km}} km på {{minutes}} minuter."
+      "line_one": "{{km}} km på {{count}} minut.",
+      "line_other": "{{km}} km på {{count}} minuter.",
+      "short": "Det blev för kort för en runda. Kör minst 200 meter."
     },
-    "size": "{{km}} km · {{minutes}} min",
+    "size": "{{km}} km · {{count}} min",
     "reads": "Läser rutten …",
     "stays": "Rutten stannar i telefonen",
     "practise": "Öva i simulatorn",
@@ -3111,6 +3132,36 @@
         "title": "Du tittade för tidigt",
         "line": "Titta en gång till strax innan du svänger."
       }
-    }
+    },
+    "consent": {
+      "title": "Får appen spela in er runda?",
+      "what": {
+        "title": "Var ni kör och hur fort",
+        "line": "En gång i sekunden, bara medan ni kör."
+      },
+      "where": {
+        "title": "Rundan stannar i telefonen",
+        "line": "Ingen annan får den, inte vi heller."
+      },
+      "gone": {
+        "title": "Ni kan ta bort den",
+        "line": "Varje runda går att ta bort när ni vill."
+      },
+      "yes": "Ja, spela in"
+    },
+    "rounds": {
+      "title": "Era rundor",
+      "open": "Visa era rundor",
+      "lasted": "{{minutes}} min",
+      "exampleLine": "En påhittad runda i Göteborg",
+      "remove": "Ta bort rundan {{round}}",
+      "sure": "Ta bort rundan?",
+      "removes": "Ta bort",
+      "keeps": "Behåll",
+      "today": "I dag {{time}}",
+      "yesterday": "I går {{time}}"
+    },
+    "noMap": "Kartan saknas här. Rutten finns kvar.",
+    "backToDrive": "Tillbaka till körningen"
   }
 }
