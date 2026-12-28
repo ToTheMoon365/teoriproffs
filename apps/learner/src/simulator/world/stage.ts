@@ -644,6 +644,7 @@ export class Stage {
       actors: this.byId,
       words: props.words,
       right: act.right,
+      floor: this.floor,
     });
     // A sheet that rises never catches up with what stands over it.
     const lift = props.floor > this.floor && !props.still ? 1 - Math.exp(-13 * seconds) : softly;
