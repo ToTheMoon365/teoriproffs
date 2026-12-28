@@ -15,7 +15,8 @@ The content decides what there is: the package names the places with their exerc
 | The answers on the device, which never change | [packages/local-store/src/situations.ts](../../../../packages/local-store/src/situations.ts) |
 | What the pages show, from the content and the answers | `situationFacts.ts` |
 | S34: the road through the places and the exercises, the card with the situation that comes, and the learner's car | `WorldsRoad.tsx` with its rows `PlaceSign.tsx`, `WorldStop.tsx`, `NextSituationCard.tsx` and `RoadEnd.tsx`, `RoadStretch.tsx` and `RoadCar.tsx`, `roadOfWorlds.ts` with the way that they follow, `src/screens/SimulatorScreen.tsx` |
-| S53: a place with its exercises | `ExerciseTiles.tsx`, `src/screens/PlaceScreen.tsx` |
+| S53: a place with its exercises | `ExerciseTiles.tsx`, `InReality.tsx` with the accidents and the scale of the risk, `src/screens/PlaceScreen.tsx` |
+| S34 and S53: how dangerous it is what an exercise is about, in one, two or three triangles (D-235) | `RiskMark.tsx`, and `spokenExercise.ts` with what a screen reader says |
 | S36: a round, and one situation of it | `roundScope.ts`, `useSituationRound.ts`, `src/screens/SituationRoundScreen.tsx`, `SituationPlayer.tsx` |
 | S44: the end of a round | `roundEnd.ts`, `EndOfRound.tsx` |
 
