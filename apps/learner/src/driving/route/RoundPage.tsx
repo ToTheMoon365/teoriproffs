@@ -1,7 +1,8 @@
-// S55, one practice drive (EP-024): the way on the map with the signs of what
-// there is to practise, and under it the evaluation, or how fast they drove. A
-// press lets the map grow to the full screen, where the car drives the way
-// again. Without a drive it is an example that nobody drove.
+// S55, one practice drive (EP-024): its way on the map, when it was, what there
+// is to practise, and then down the page every place that it met, each a picture
+// that opens its theory, its film and its exercise. A press lets the map grow to
+// the full screen, where the car drives the way again. Without a drive it is an
+// example that nobody drove.
 import type { Notice } from '@teoriproffs/simulator/route';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import Ellipsis from 'lucide-react-native/icons/ellipsis';
@@ -17,7 +18,6 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { PartBar } from '../../book/PartBar';
 import { AppText } from '../../design/AppText';
-import { Choices } from '../../design/Choices';
 import { Fit, useFit } from '../../design/fit';
 import { Icon } from '../../design/Icon';
 import { RoundTool } from '../../design/RoundTool';
@@ -30,12 +30,12 @@ import { forget, recordedDrives, rename, type Drive } from '../record/drives';
 import { Credit } from './Credit';
 import { useDriveWords } from './driveName';
 import { EditSheet } from './EditSheet';
-import { Evaluation, mostToPractise } from './Evaluation';
 import { groups, type GroupId } from './groups';
+import { Journey } from './Journey';
 import { momentsOf, toPractise, type DriveMoment } from './lessons';
 import { mapColours } from './mapColours';
 import { MapTools } from './MapTools';
-import { Pace } from './Pace';
+import { Mark, MomentRow } from './MomentRow';
 import { PlaceSheet, type Shown } from './PlaceSheet';
 import { Player } from './Player';
 import { PlayPill } from './PlayPill';
@@ -43,15 +43,20 @@ import { RoundMap } from './RoundMap';
 import { RoundMoment } from './RoundMoment';
 import { widest } from './pageWidth';
 import { SignSheet } from './SignSheet';
+import { Speed } from './Speed';
 import { stopsIn, stopsOf, type Stop } from './stops';
-import { tabs, type Tab } from './tabs';
+import { mostToPractise, ToPractise } from './ToPractise';
+import { Trip } from './Trip';
 import { useFilm } from './useFilm';
 import { useFullMap } from './useFullMap';
 import { useRound } from './useRound';
+import { Wave, waveHigh } from './Wave';
 
 const look = partColours.drive;
-/** How high the map is on the page, its corners, and the air in the card of the speed, in dp. */
-const sizes = { map: 300, corner: 26, pad: 16 };
+/** How high the map is on the page in dp, and the most of the screen that it takes. */
+const sizes = { map: 352, share: 0.42 };
+/** The clock of the example, which nobody drove. */
+const exampleBegan = new Date(2026, 11, 28, 16, 1, 30).getTime();
 
 export function RoundPage() {
   const { drive } = useLocalSearchParams<{ drive?: string }>();
@@ -69,22 +74,25 @@ function OneDrive({ id }: { id: number | undefined }) {
   const { direction } = useLanguage();
   const router = useRouter();
   const fit = useFit();
-  const { spanOf, sizeOf, nameOf } = useDriveWords();
+  const { sizeOf, dayOf, clockOf } = useDriveWords();
   const [drive, setDrive] = useState<Drive | undefined>(() =>
     recordedDrives().find((one) => one.id === id),
   );
   const { round, denies, sees } = useRound(id);
   const film = useFilm();
+  /** Whether the page has scrolled past its map, and how far down that is. */
   const [scrolled, setScrolled] = useState(false);
+  const past = useSharedValue(1);
   const down = useSharedValue(0);
   const mapTop = useSharedValue(0);
+  const journeyTop = useSharedValue(1e6);
   const scrolls = useAnimatedScrollHandler({
     onScroll: ({ contentOffset }) => {
-      if (down.get() > 0 !== contentOffset.y > 0) scheduleOnRN(setScrolled, contentOffset.y > 0);
+      const isPast = contentOffset.y > past.get();
+      if (down.get() > past.get() !== isPast) scheduleOnRN(setScrolled, isPast);
       down.set(contentOffset.y);
     },
   });
-  const [tab, setTab] = useState<Tab>('went');
   const [shown, setShown] = useState<Shown>();
   const [moment, setMoment] = useState<DriveMoment>();
   const [opens, setOpens] = useState<'signs' | 'edit'>();
@@ -133,21 +141,12 @@ function OneDrive({ id }: { id: number | undefined }) {
   );
 
   if (id !== undefined && drive === undefined) return <Redirect href="/driving" />;
-  const room = [Math.min(screen.width / fit, widest) - 2 * pageMargin, sizes.map] as const;
-  const size =
-    round === undefined && drive === undefined
-      ? undefined
-      : sizeOf({
-          metres: round?.length ?? drive?.metres ?? 0,
-          lasted: drive?.lasted ?? round?.lasted ?? 0,
-          ...(drive === undefined ? {} : { id: drive.id }),
-        });
-  const before =
-    drive === undefined
-      ? t('driving.example.line')
-      : drive.name === undefined
-        ? undefined
-        : spanOf(drive);
+  const wide = screen.width / fit;
+  const high = Math.min(sizes.map, (sizes.share * screen.height) / fit);
+  const began = drive?.id ?? exampleBegan;
+  const lasted = drive?.lasted ?? round?.lasted;
+  const day = drive === undefined ? t('driving.example.line') : dayOf(drive.id);
+  const name = drive === undefined ? t('driving.example.title') : drive.name;
   const hasMap = round !== undefined && round.ways.length > 0;
   // One sheet goes as the next one comes.
   const opensNotice = (notice: Notice) => {
@@ -170,6 +169,10 @@ function OneDrive({ id }: { id: number | undefined }) {
     if (!film.plays) setTilted(true);
     film.toggles();
   };
+  const column = [
+    styles.column,
+    { maxWidth: widest * fit, paddingHorizontal: pageMargin * fit },
+  ] as const;
   return (
     <View style={[styles.screen, { direction }]} onLayout={onLayout} testID="round">
       <View
@@ -177,13 +180,14 @@ function OneDrive({ id }: { id: number | undefined }) {
         pointerEvents="box-none"
         onLayout={({ nativeEvent }) => {
           const bar = nativeEvent.layout.height;
+          past.set(high * fit - bar - (waveHigh / 2) * fit);
           setHeights((now) => ({ ...now, bar }));
         }}
       >
         <PartBar
           part="drive"
           scrolled={scrolled && !full}
-          clear={full}
+          clear={full || !scrolled}
           onBack={() => {
             if (full) closes();
             else if (router.canGoBack()) router.back();
@@ -209,6 +213,7 @@ function OneDrive({ id }: { id: number | undefined }) {
             ) : drive === undefined ? undefined : (
               <RoundTool
                 label={t('driving.edit.title')}
+                overPicture={!scrolled}
                 onPress={() => {
                   setOpens('edit');
                 }}
@@ -224,47 +229,27 @@ function OneDrive({ id }: { id: number | undefined }) {
         scrollEnabled={!full}
         {...hides}
         style={StyleSheet.absoluteFill}
-        contentContainerStyle={[
-          styles.page,
-          {
-            maxWidth: widest * fit,
-            paddingTop: heights.bar + 14 * fit,
-            paddingHorizontal: pageMargin * fit,
-            paddingBottom: spacing.xl * fit,
-          },
-        ]}
+        contentContainerStyle={{ paddingBottom: spacing.xl * fit }}
         onScroll={scrolls}
         scrollEventThrottle={16}
       >
-        <AppText accessibilityRole="header" style={styles.title} numberOfLines={1}>
-          {drive === undefined ? t('driving.example.title') : nameOf(drive)}
-        </AppText>
-        <AppText style={[styles.muted, { marginTop: spacing.xs * fit }]} numberOfLines={1}>
-          {[before, size].filter(Boolean).join(', ')}
-        </AppText>
-
-        <View
-          style={[styles.over, { marginTop: 14 * fit }]}
-          onLayout={({ nativeEvent }) => {
-            mapTop.set(nativeEvent.layout.y);
-          }}
-        >
+        <View style={styles.over}>
           {round === undefined ? (
-            <View
-              style={[styles.map, { height: sizes.map * fit, borderRadius: sizes.corner * fit }]}
-            >
+            <View style={[styles.map, { height: high * fit }]}>
               <AppText style={styles.waits}>{t('driving.reads')}</AppText>
+              <Wave fit={fit} />
             </View>
           ) : (
             <RoundMap
               round={round}
               name={String(id)}
-              room={room}
+              room={[wide, high]}
+              over={{ top: heights.bar / fit + 16, bottom: 104 }}
               screen={screen}
-              corner={sizes.corner * fit}
+              corner={0}
               full={full}
               tilted={tilted}
-              pinned={tab === 'went' ? pinned : none}
+              pinned={pinned}
               stops={looked}
               few={chosen !== undefined}
               top={mapTop}
@@ -289,50 +274,85 @@ function OneDrive({ id }: { id: number | undefined }) {
                 ) : null
               }
             >
-              <Credit text={hasMap ? round.roads.credit : t('driving.noMap')} />
+              <Wave fit={fit} />
+              <Credit text={hasMap ? round.roads.credit : t('driving.noMap')} over={waveHigh} />
             </RoundMap>
           )}
         </View>
 
-        {hasMap ? (
-          <>
-            <View style={{ marginTop: 14 * fit }}>
-              <Choices
-                options={tabs.map((key) => ({ key, label: t(`driving.tabs.${key}`) }))}
-                chosen={tab}
-                onChoose={(chosen) => {
-                  setTab(tabs.find((one) => one === chosen) ?? 'went');
-                  film.looks(undefined);
-                }}
-                look={look}
-                testID="tabs"
-              />
-            </View>
-            <Animated.View key={tab} entering={FadeIn.duration(180)}>
-              {tab === 'went' ? (
-                <Evaluation
-                  round={round}
-                  practise={practise}
-                  moments={moments}
-                  onNotice={opensNotice}
-                  onAsk={() => {
-                    setOpens('signs');
-                  }}
-                  onMoment={setMoment}
-                />
-              ) : (
-                <WhiteCard padded>
-                  <View style={{ paddingTop: 9 * fit, paddingBottom: 6 * fit }}>
-                    <Pace
-                      round={round}
-                      width={room[0] - 2 * sizes.pad}
-                      clock={film.clock}
-                      onAt={film.looks}
-                    />
-                  </View>
+        <View style={column}>
+          <AppText accessibilityRole="header" style={styles.title}>
+            {name ?? day}
+          </AppText>
+          {name === undefined ? null : <AppText style={styles.muted}>{day}</AppText>}
+          {lasted === undefined ? null : (
+            <>
+              <View style={{ marginTop: 6 * fit }}>
+                <Trip began={began} lasted={lasted} />
+              </View>
+              <AppText style={[styles.muted, { marginTop: 4 * fit }]}>
+                {sizeOf({ metres: round?.length ?? drive?.metres ?? 0, lasted, id: began })}
+              </AppText>
+            </>
+          )}
+          {hasMap ? (
+            <Animated.View entering={FadeIn.duration(220)}>
+              <AppText accessibilityRole="header" style={[styles.head, { marginTop: 26 * fit }]}>
+                {t('driving.toPractise')}
+              </AppText>
+              <ToPractise practise={practise} held={round.held} onNotice={opensNotice} />
+              {round.asks.length === 0 ? null : (
+                <WhiteCard>
+                  <MomentRow
+                    mark={<Mark of="asks" />}
+                    name={t('driving.sign.asks')}
+                    line={t('driving.sign.where', { count: round.asks.length })}
+                    onPress={() => {
+                      setOpens('signs');
+                    }}
+                    testID="ask-signs"
+                  />
                 </WhiteCard>
               )}
+              <AppText accessibilityRole="header" style={[styles.head, { marginTop: 36 * fit }]}>
+                {t('driving.moments')}
+              </AppText>
+              <AppText style={[styles.muted, { marginBottom: 10 * fit }]}>
+                {t('driving.momentsLine')}
+              </AppText>
             </Animated.View>
+          ) : null}
+        </View>
+        {hasMap && lasted !== undefined ? (
+          <>
+            <View
+              onLayout={({ nativeEvent }) => {
+                journeyTop.set(nativeEvent.layout.y);
+              }}
+            >
+              <Journey
+                moments={moments}
+                times={{ from: clockOf(began), to: clockOf(began + lasted * 1000) }}
+                top={journeyTop}
+                scrolled={down}
+                onMoment={setMoment}
+              />
+            </View>
+            <View style={column}>
+              <AppText accessibilityRole="header" style={[styles.head, { marginTop: 24 * fit }]}>
+                {t('driving.pace.title')}
+              </AppText>
+              <Speed
+                round={round}
+                moments={moments}
+                clock={film.clock}
+                onAt={film.looks}
+                onMoment={setMoment}
+              />
+              <AppText style={[styles.unseen, { marginTop: 24 * fit }]}>
+                {t('driving.unseen')}
+              </AppText>
+            </View>
           </>
         ) : null}
       </Animated.ScrollView>
@@ -402,8 +422,8 @@ function OneDrive({ id }: { id: number | undefined }) {
           onClose={() => {
             setOpens(undefined);
           }}
-          onName={(name) => {
-            rename(drive.id, name);
+          onName={(given) => {
+            rename(drive.id, given);
             setDrive(recordedDrives().find((one) => one.id === drive.id));
             setOpens(undefined);
           }}
@@ -418,7 +438,7 @@ function OneDrive({ id }: { id: number | undefined }) {
   );
 }
 
-/** The pins on the map belong to the evaluation. One and the same list keeps the web part still. */
+/** One and the same list keeps the web part still. */
 const none: readonly Notice[] = [];
 const noStops: readonly Stop[] = [];
 
@@ -427,7 +447,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colours.background,
   },
-  page: {
+  column: {
     width: '100%',
     alignSelf: 'center',
   },
@@ -455,6 +475,11 @@ const styles = StyleSheet.create({
     fontSize: partSizes.page,
     fontWeight: '600',
   },
+  head: {
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '600',
+  },
   muted: {
     color: colours.mutedText,
   },
@@ -465,6 +490,12 @@ const styles = StyleSheet.create({
   },
   waits: {
     color: look.ink,
+    textAlign: 'center',
+  },
+  unseen: {
+    color: colours.mutedText,
+    fontSize: 14,
+    lineHeight: 20,
     textAlign: 'center',
   },
 });

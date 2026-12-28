@@ -22,17 +22,16 @@ import ringSmall from '../../../assets/places/ringSmall.webp';
 import ringTwo from '../../../assets/places/ringTwo.webp';
 import signals from '../../../assets/places/signals.webp';
 import stop from '../../../assets/places/stop.webp';
+import tRight from '../../../assets/places/tRight.webp';
 import walkers from '../../../assets/places/walkers.webp';
 import type { Met } from './signs';
 
-/** Where the map does not know the sign it has no picture, because one would teach the wrong rule. */
-export type Pictured = Exclude<Met, 'crossing'>;
-
-export const placePictures: Readonly<Record<Pictured, ImageSourcePropType>> = {
+export const placePictures: Readonly<Record<Met, ImageSourcePropType>> = {
   signals,
   giveWay,
   stop,
   rightHand,
+  tRight,
   mainRoad,
   right,
   left,

@@ -12,8 +12,8 @@ export const met = [
   'giveWay',
   'stop',
   'rightHand',
+  'tRight',
   'mainRoad',
-  'crossing',
   'right',
   'left',
   'ring',
@@ -33,7 +33,9 @@ export const met = [
 export type Met = (typeof met)[number];
 
 export const metPictures: Readonly<Record<Met, string>> = {
-  rightHand: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456.3 405"><path d="M196.2 18.4l-191.3 331.4c-6.5 11.4-6.5 25.4 0 36.8c6.6 11.4 18.8 18.4 32 18.4h382.5c13.2 0 25.4-7 31.9-18.4c6.6-11.4 6.6-25.4 0-36.8l-191.2-331.4c-6.6-11.4-18.8-18.4-32-18.4c-13.1 0-25.3 7-31.9 18.4z" fill="#ee3a42"/><path d="M46.7 362.5l181.4-314.3l181.5 314.3h-362.9z" fill="#ffd204"/><path d="M146 223l36-36.1l46.1 46.1l46.1-46.1l36.1 36.1l-46.1 46.1l46.1 46.1l-36.1 36.1l-46.1-46.1l-46.1 46.1l-36-36.1l46.1-46.1l-46.1-46.1z" fill="#000000"/></svg>`,
+  // No sign tells that the right-hand rule holds, so these are the streets that meet, with whoever comes from the right.
+  rightHand: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><path d="M36 10h28v80h-28v-26h-26v-28h26z" fill="#ffffff"/><path d="M93 43h-9v-9L67 50l17 16v-9h9z" fill="#ffc53d"/></svg>`,
+  tRight: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><path d="M30 10h28v80h-28z" fill="#ffffff"/><path d="M93 43h-9v-9L67 50l17 16v-9h9z" fill="#ffc53d"/></svg>`,
   giveWay: B1,
   stop: B2,
   // No sign, but the light itself. The law gives it a black screen with a white edge (Vägmärkesförordningen 3 kap. 3 §).
@@ -41,8 +43,6 @@ export const metPictures: Readonly<Record<Met, string>> = {
   ring: D3,
   ringTwo: D3,
   ringSmall: D3,
-  // Where the map knows no sign the app shows none, only the streets that cross, white on the road.
-  crossing: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><path d="M36 12h28v24h24v28h-24v24h-28v-24h-24v-28h24z" fill="#ffffff"/><path d="M48 14h4v10h-4zM48 28h4v8h-4zM48 64h4v8h-4zM48 76h4v10h-4zM14 48h10v4h-10zM28 48h8v4h-8zM64 48h8v4h-8zM76 48h10v4h-10z" fill="#4d5866"/></svg>`,
   // No sign tells of a turn or of a slip road, so these are arrows as on the lanes.
   left: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><path d="M57 86v-37a7 7 0 0 0-7-7h-12v13l-24-20 24-20v13h14a19 19 0 0 1 19 19v39z" fill="#ffffff"/></svg>`,
   right: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><g transform="translate(100) scale(-1 1)"><path d="M57 86v-37a7 7 0 0 0-7-7h-12v13l-24-20 24-20v13h14a19 19 0 0 1 19 19v39z" fill="#ffffff"/></g></svg>`,
@@ -76,28 +76,4 @@ export function pictureOf(picture: Picture): string {
   if (picture === 'turns') return turns;
   const [, limit] = /^limit-(\d+)$/u.exec(picture) ?? [];
   return limit === undefined ? metPictures[picture as Met] : limitPicture(Number(limit));
-}
-
-const onRoad = (lines: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><g fill="none" stroke="#ffffff">${lines}</g></svg>`;
-const arms = 'M50 0v24M50 76v24M0 50h24M76 50h24';
-/** The roundabouts from above, because their sign is one and the same: one lane, two lanes, and a small one that one can drive over. */
-const rings: Readonly<Partial<Record<Met, string>>> = {
-  ring: onRoad(
-    `<path d="${arms}" stroke-width="15"/><circle cx="50" cy="50" r="24" stroke-width="15"/>`,
-  ),
-  ringTwo: onRoad(
-    `<path d="${arms}" stroke-width="27"/><circle cx="50" cy="50" r="26" stroke-width="27"/><g stroke="#4d5866" stroke-width="2.6" stroke-dasharray="7 5"><circle cx="50" cy="50" r="26"/><path d="M50 0v9M50 91v9M0 50h9M91 50h9"/></g>`,
-  ),
-  ringSmall: onRoad(
-    `<path d="${arms}" stroke-width="15"/><circle cx="50" cy="50" r="13" stroke-width="26"/><circle cx="50" cy="50" r="8" fill="#4d5866" stroke="none"/>`,
-  ),
-};
-
-/** The picture of a type under its main kind. */
-export function typePictureOf(kind: Met | 'speed' | 'braking'): string {
-  if (kind === 'speed' || kind === 'braking') {
-    return pictureOf(kind === 'speed' ? 'limit-50' : kind);
-  }
-  return rings[kind] ?? metPictures[kind];
 }

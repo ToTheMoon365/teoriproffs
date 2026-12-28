@@ -160,7 +160,9 @@ const sees = { rightHand: 19, giveWay: 19, ring: 24 } as const;
 /** How far the way of whoever could come goes back from the crossroads, in metres. */
 const theirRoad = 42;
 /** What is no sign that one passes, but a kind of place. */
-const noSigns: readonly Met[] = ['right', 'left', 'crossing', 'cyclists', 'joins', 'leaves'];
+const noSigns: readonly Met[] = [
+  ...(['right', 'left', 'rightHand', 'tRight', 'cyclists', 'joins', 'leaves'] as const),
+];
 /** A second before the foot brakes, and how much slower the car gets in a second then, as in `stoppingDistance`. */
 const brakes = { after: 1, by: 2 * 0.6 * 9.81 };
 

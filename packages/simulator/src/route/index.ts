@@ -47,4 +47,4 @@ export {
   type Spot,
 } from './pack.ts';
 export { partsOf, type Ground, type Part } from './parts.ts';
-export { placesOf, type Place, type Signs } from './places.ts';
+export { placesOf, type Form, type Place, type Signs } from './places.ts';

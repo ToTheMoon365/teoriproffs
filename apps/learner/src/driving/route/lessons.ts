@@ -3,7 +3,13 @@
 // it, and the exercise of the simulator, whose film shows how one does it. To
 // know and to do go hand in hand (the PO, 2026-12-28). A line without a
 // provision is advice.
-import type { Area, Assessed, Notice, Place } from '@teoriproffs/simulator/route';
+import {
+  wasJudged,
+  type Area,
+  type Assessed,
+  type Notice,
+  type Place,
+} from '@teoriproffs/simulator/route';
 import type { ParseKeys } from 'i18next';
 
 import type { Round } from './round';
@@ -35,7 +41,7 @@ const rule = ruleIn('traffic');
 /** The rule at each kind of place. */
 export const rulesAt = {
   rightHand: [rule('driving.rules.rightHand', '3 kap. 18 §', '3 kap. 5 §')],
-  crossing: [rule('driving.rules.crossing', '3 kap. 18 §')],
+  tRight: [rule('driving.rules.tRight', '3 kap. 18 §', '3 kap. 5 §')],
   giveWay: [rule('driving.rules.giveWay', '3 kap. 5 §')],
   stop: [rule('driving.rules.stop', '3 kap. 19 §')],
   signals: [
@@ -91,8 +97,11 @@ export function rulesOf(kind: MomentKind): readonly Rule[] {
 /** Which moment a thing to practise belongs to. */
 export function momentOf(notice: Notice): MomentKind {
   switch (notice.kind) {
-    case 'couldNotStop':
-      return notice.place.kind === 'ring' ? ringOf(notice.place) : waitsAt(notice);
+    case 'couldNotStop': {
+      const { place } = notice;
+      if (place.kind === 'ring') return ringOf(place);
+      return (place.kind === 'crossroads' ? ruleOf(place) : undefined) ?? waitsAt(notice);
+    }
     case 'fast':
       return 'speed';
     case 'rolled':
@@ -135,7 +144,7 @@ function ringOf({ size }: Extract<Place, { kind: 'ring' }>) {
 /** The exercise about each moment. The simulator has none yet about traffic lights, humps, buses and car parks. */
 export const exerciseAt: Readonly<Partial<Record<MomentKind, string>>> = {
   rightHand: 'no-signs',
-  crossing: 'no-signs',
+  tRight: 'no-signs',
   giveWay: 'give-way',
   stop: 'stop',
   mainRoad: 'main-road',
@@ -158,7 +167,7 @@ export const exerciseAt: Readonly<Partial<Record<MomentKind, string>>> = {
 /** The moment of the theory about each moment of a drive, by its ID in the package. */
 export const theoryAt: Readonly<Record<MomentKind, string>> = {
   rightHand: 'give-way',
-  crossing: 'give-way',
+  tRight: 'give-way',
   giveWay: 'give-way',
   stop: 'give-way',
   mainRoad: 'priority-signs',
@@ -208,31 +217,29 @@ export function metsOf(place: Place): readonly Met[] {
     case 'lights':
       return ['signals'];
     case 'crossroads': {
-      const { rule: waits, turn } = place;
-      return [...ruleOf(waits), ...(turn === 'left' || turn === 'right' ? [turn] : [])];
+      const { turn } = place;
+      return [ruleOf(place), turn === 'left' || turn === 'right' ? turn : undefined].filter(
+        (kind) => kind !== undefined,
+      );
     }
     case 'fastRoad':
       return place.isMotorway ? ['motorway'] : [];
   }
 }
 
-/** The sign of a crossroads. Where the map knows none that is theirs, and nobody has said one, it is only a crossroads. */
-function ruleOf(waits: Extract<Place, { kind: 'crossroads' }>['rule']): readonly Met[] {
+/** Which kind a crossroads is by who waits there. Where the map does not know that, the app does not count it as one. */
+function ruleOf({ rule: waits, form }: Extract<Place, { kind: 'crossroads' }>): Met | undefined {
   switch (waits) {
-    case 'rightHand':
     case 'giveWay':
     case 'stop':
-      return [waits];
+      return waits;
+    // The map knows no sign there, and without one the right-hand rule holds.
+    case 'rightHand':
     case 'noSign':
-    case 'signed':
-    case 'unknown':
-      return ['crossing'];
-    // Its lights are a place of their own.
-    case 'signals':
-    case 'mainRoad':
-    case 'othersWait':
-    case 'comesOut':
-      return [];
+      return form === 'tee' ? 'tRight' : 'rightHand';
+    // The lights are a place of their own, and so is the main road.
+    default:
+      return undefined;
   }
 }
 
@@ -265,22 +272,25 @@ const judgedBy: Readonly<Partial<Record<MomentKind, Area>>> = {
   giveWay: 'giveWay',
   stop: 'stop',
   rightHand: 'rightHand',
+  tRight: 'rightHand',
+  ring: 'ring',
+  ringTwo: 'ring',
+  ringSmall: 'ring',
   joins: 'joins',
 };
 
 /** Every moment that a drive had something of. */
-export const momentsOf = (round: Pick<Round, 'areas' | 'places'>): readonly DriveMoment[] =>
+export const momentsOf = (round: Round): readonly DriveMoment[] =>
   inOrder.flatMap((kind) => metOn(round, kind) ?? []);
 
 /** A moment as a drive had it, or nothing where it had nothing of it. */
-function metOn(
-  { areas, places }: Pick<Round, 'areas' | 'places'>,
-  kind: MomentKind,
-): DriveMoment | undefined {
-  const here = places.filter((place) => metsOf(place).some((one) => one === kind));
-  const area = areas.find((one) => one.area === judgedBy[kind]);
-  if (here.length === 0 && (area === undefined || area.all === 0)) return undefined;
-  const judged = kind.startsWith('ring') ? ringsOf(areas, here) : area;
+function metOn(round: Round, kind: MomentKind): DriveMoment | undefined {
+  const here = round.places.filter((place) => metsOf(place).some((one) => one === kind));
+  const area = round.areas.find((one) => one.area === judgedBy[kind]);
+  if (here.length === 0 && (area === undefined || area.all === 0 || !isAlong(kind))) {
+    return undefined;
+  }
+  const judged = area === undefined || isAlong(kind) ? area : wentAt(round, area, here);
   const isLong = kind === 'motorway' || kind === 'mainRoad';
   return {
     kind,
@@ -294,15 +304,23 @@ function metOn(
   };
 }
 
+/** Whether a moment goes on all along the drive and is at no place. */
+export const isAlong = (kind: MomentKind): kind is 'speed' | 'braking' =>
+  kind === 'speed' || kind === 'braking';
+
 /** The moments that a drive can have, in the order of the page. */
 export const allMoments = inOrder;
 
-/** How it went in the roundabouts of one kind. */
-function ringsOf(areas: readonly Assessed[], here: readonly Place[]): Assessed | undefined {
-  const area = areas.find((one) => one.area === 'ring');
-  if (area === undefined) return undefined;
-  const notices = area.notices.filter((notice) => 'place' in notice && here.includes(notice.place));
-  return { area: 'ring', all: here.length, well: here.length - notices.length, notices };
+/** How it went at the places of one kind. The app judges those of several kinds as one, such as all the roundabouts. */
+function wentAt(
+  round: Round,
+  { area, notices: all }: Assessed,
+  here: readonly Place[],
+): Assessed | undefined {
+  const known = here.filter((place) => wasJudged(round, place)).length;
+  if (known === 0) return undefined;
+  const notices = all.filter((notice) => 'place' in notice && here.includes(notice.place));
+  return { area, all: known, well: Math.max(known - notices.length, 0), notices };
 }
 
 /** What there is to practise, the most dangerous first: the worst of each moment, and how many more it has. */

@@ -17,8 +17,8 @@ import type { Drive } from '../record/drives';
 import { Lens } from './Lens';
 import AreaMap, { type AreaMapProps } from './map/AreaMap';
 import type { Track } from './map/track';
-import type { Pictured } from './placePictures';
 import { exampleArea, type Result } from './results';
+import type { Met } from './signs';
 import { WayOf } from './SmallRoute';
 
 /** How wide the map is, in dp, and its white edge. */
@@ -34,9 +34,9 @@ const around = [
   { x: 4, y: 84, size: 58 },
 ] as const;
 /** Which places stand there, those that say most of a drive first. */
-const telling: readonly Pictured[] = [
+const telling: readonly Met[] = [
   ...(['ring', 'ringTwo', 'joins', 'signals', 'rightHand', 'walkers', 'left', 'giveWay'] as const),
-  ...(['stop', 'rail', 'leaves', 'right', 'ringSmall', 'cyclists', 'mainRoad'] as const),
+  ...(['tRight', 'stop', 'rail', 'leaves', 'right', 'ringSmall', 'cyclists', 'mainRoad'] as const),
   ...(['motorway', 'hump', 'busStop', 'park', 'camera'] as const),
 ];
 

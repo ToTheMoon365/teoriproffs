@@ -59,7 +59,14 @@ export function useDriveWords() {
     }).format(began);
     return month.charAt(0).toLocaleUpperCase(i18n.language) + month.slice(1);
   };
-  return { spanOf, sizeOf, sumOf, nameOf, monthOf };
+  /** The day of a drive, such as "28 december 2026". */
+  const dayOf = (drive: number): string =>
+    new Intl.DateTimeFormat(i18n.language, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(drive);
+  return { spanOf, sizeOf, sumOf, nameOf, monthOf, dayOf, clockOf };
 }
 
 function midnight(moment: Date): number {

@@ -3044,8 +3044,8 @@
       "giveWay": "Väjningsplikt",
       "stop": "Stopplikt",
       "rightHand": "Högerregeln",
+      "tRight": "T-korsning med högerregeln",
       "mainRoad": "Huvudled",
-      "crossing": "Korsning",
       "right": "Högersväng",
       "left": "Vänstersväng",
       "ring": "Rondell",
@@ -3095,7 +3095,6 @@
     },
     "place": {
       "title": "{{place}} på {{street}}",
-      "nowhere": "{{place}}",
       "passed": "Er väg är den blå linjen.",
       "metres": "{{metres}} m",
       "speed": "{{speed}} km/h",
@@ -3110,6 +3109,7 @@
       },
       "street": "Se gatan i Google Maps",
       "signed": "Ni såg en skylt här.",
+      "noSign": "Kartan visar ingen skylt här.",
       "through": "Ni körde igenom utan att stanna.",
       "waited_one": "Ni stod still i {{count}} sekund.",
       "waited_other": "Ni stod still i {{count}} sekunder.",
@@ -3136,6 +3136,7 @@
     },
     "rules": {
       "rightHand": "Utan skylt väjer ni för den som kommer från höger. Visa det i god tid: sakta ner eller stanna.",
+      "tRight": "Utan skylt väjer ni för den som kommer från höger, också där en väg tar slut. Visa det i god tid: sakta ner eller stanna.",
       "giveWay": "Ni har väjningsplikt. Sakta ner i god tid eller stanna, och kör när ingen hindras.",
       "stop": "Vid stopplikt stannar ni helt, vid stopplinjen.",
       "signals": "Vid rött stannar ni vid stopplinjen. Finns ingen linje stannar ni precis före signalen.",
@@ -3154,7 +3155,6 @@
       "busStop": "Blinkar bussen för att köra ut där gränsen är 50 eller lägre saktar ni ner och släpper ut den.",
       "busStands": "Kör sakta förbi en buss som har stannat för passagerare.",
       "camera": "Gränsen gäller hela vägen, inte bara vid kameran.",
-      "crossing": "Kartan visar ingen skylt här. Finns det ingen väjer ni för den som kommer från höger.",
       "mainRoad": "Den som kör in på huvudleden väjer för er som redan är på den.",
       "ringLanes": "Ska ni byta fil i rondellen ger ni tecken med blinkers innan.",
       "rightPlace": "Håll nära högra kanten före svängen.",
@@ -3285,10 +3285,6 @@
       "short": "{{minutes}} min"
     },
     "start": "Starta körning",
-    "tabs": {
-      "went": "Utvärdering",
-      "pace": "Farten"
-    },
     "edit": {
       "title": "Er körning",
       "name": "Namn",
@@ -3458,7 +3454,6 @@
       "goodLine": "Appen hittade inget att öva på den här gången.",
       "practise_one": "En sak att öva på",
       "practise_other": "{{count}} saker att öva på",
-      "line": "Resten som appen kan bedöma gick bra.",
       "lights_one": "{{count}} stopp vid trafikljus",
       "lights_other": "{{count}} stopp vid trafikljus",
       "queue_one": "{{count}} minut i kö",
@@ -3466,7 +3461,15 @@
       "held": "{{waited}} räknas inte."
     },
     "toPractise": "Att öva på",
-    "moments": "Momenten på vägen",
+    "moments": "Det här mötte ni",
+    "momentsLine": "Tryck på en plats och utforska den.",
+    "journey": {
+      "start": "Start {{time}}",
+      "end": "Framme {{time}}"
+    },
+    "trip": {
+      "spoken": "Start {{from}}, framme {{to}}"
+    },
     "onTheRound": "På er runda",
     "unseen": "Speglar, blinkers och placering ser inte telefonen. Det ser handledaren.",
     "moment": {
@@ -3486,9 +3489,7 @@
       "braking_other": "{{well}} av {{count}} inbromsningar var mjuka.",
       "spoken": "{{name}}, {{figure}} gick bra",
       "margin": "Gränsen är gränsen. Men appen säger till först när ni låg mer än 5 km/h över den i minst 15 sekunder.",
-      "all": "Visa alla {{count}}",
-      "sum_one": "{{well}} av {{count}} gick bra",
-      "sum_other": "{{well}} av {{count}} gick bra"
+      "all": "Visa alla {{count}}"
     },
     "doors": {
       "theory": "Teori",
@@ -3517,11 +3518,11 @@
       "ringTwo": "Två körfält",
       "ringSmall": "Liten",
       "rightHand": "Högerregeln",
+      "tRight": "T-korsning",
       "giveWay": "Väjningsplikt",
       "stop": "Stopplikt",
       "signals": "Trafikljus",
       "mainRoad": "Huvudled",
-      "crossing": "Okänd skylt",
       "right": "Höger",
       "left": "Vänster",
       "joins": "Påfart",
@@ -3534,6 +3535,17 @@
       "hump": "Farthinder",
       "camera": "Fartkamera",
       "park": "Parkering"
+    },
+    "form": {
+      "tee": "T-korsning",
+      "three": "Trevägskorsning",
+      "four": "Fyrvägskorsning",
+      "other": "Korsning"
+    },
+    "crossing": {
+      "rightHand": "{{form}} med högerregeln",
+      "giveWay": "{{form}} med väjningsplikt",
+      "stop": "{{form}} med stopplikt"
     }
   }
 }

@@ -22,11 +22,11 @@ import { colours, meaningColours, minTouchSize } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 
 import { Credit } from './Credit';
+import { nameOfPlace, useGroupName } from './evaluationWords';
 import { isIn, type GroupId } from './groups';
 import type { MomentKind } from './lessons';
 import { mapColours } from './mapColours';
 import { momentAt } from './momentAt';
-import { useGroupName } from './MomentGroups';
 import { noticeWords } from './noticeWords';
 import { widest } from './pageWidth';
 import type { Round } from './round';
@@ -295,8 +295,9 @@ function Told({
       const also = others.map((kind) => t(`driving.met.${kind}`));
       // A roundabout is that first, and then it has one lane or two.
       const isRing = isIn('rings', most);
+      const there = stop.places.find(({ kind }) => kind === most)?.place;
       return {
-        title: isRing ? t('driving.groups.rings') : t(`driving.met.${most}`),
+        title: isRing ? t('driving.groups.rings') : nameOfPlace(most, there, t),
         line: [...(isRing ? [t(`driving.types.${most}`)] : []), stop.name, ...also]
           .filter((one) => one !== '')
           .join(' · '),

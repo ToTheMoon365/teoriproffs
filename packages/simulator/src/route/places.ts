@@ -29,6 +29,9 @@ type Rule =
 
 type Turn = 'right' | 'left' | 'straight' | 'back';
 
+/** How the roads of a crossroads lie: where one ends at another that goes on, where three meet in another way, where two cross, or nothing that one can say, such as where a road has a roadway for each way. */
+export type Form = 'tee' | 'three' | 'four' | 'other';
+
 /** What the two in the car say of a crossroads: whether a sign stands there, or nothing while they have not said it. */
 export type Signs = (crossroads: Spot) => boolean | undefined;
 
@@ -54,6 +57,7 @@ export type Place =
   | (At & {
       readonly kind: 'crossroads';
       readonly rule: Rule;
+      readonly form: Form;
       readonly turn: Turn;
       /** The roads that lead there, as angles from the learner's own, for the simulator. */
       readonly arms: readonly number[];
@@ -290,9 +294,11 @@ class Reader {
     if (enters && turn === 'straight') return undefined;
     const place = this.at(first.along, last.along);
     const angles = arms.map((arm) => arm.turn);
+    const form = formOf([Math.PI, turnBetween(inwards, outwards), ...angles]);
     const of = (rule: Rule): Place => ({
       kind: 'crossroads',
       rule,
+      form,
       turn,
       arms: angles,
       ...place,
@@ -317,7 +323,13 @@ class Reader {
     if (others.some((arm) => this.armWaits(arm.point, arm))) return of('othersWait');
     // A road that leads on to a great road has a lane of its own to speed up in, or a sign.
     if (isGreat(next) || isLink(here.kind) || isLink(next.kind)) return undefined;
-    const fromRight = others.filter((arm) => arm.turn < -0.4 && arm.turn > -2.7);
+    const fromRight = others.filter(
+      (arm) =>
+        arm.turn < -0.4 &&
+        arm.turn > -2.7 &&
+        // Whoever comes out of a walking-speed street gives way to everybody (3 kap. 21 §).
+        (roads.roads[arm.road]!.kind !== 'walkingSpeed' || here.kind === 'walkingSpeed'),
+    );
     if (fromRight.length === 0 && turn === 'straight') return undefined;
     const areSmall = [here, next, ...others.map(({ road }) => roads.roads[road]!)].every(
       ({ kind }) => small.has(kind),
@@ -613,6 +625,22 @@ class Reader {
 
 function whenAt(moments: readonly Moment[], along: number): number {
   return (moments.find((moment) => moment.along >= along) ?? moments.at(-1))?.at ?? 0;
+}
+
+/** Roads closer to each other than this, in radians, are the two roadways of one. */
+const oneRoad = 0.5;
+/** A road goes on where the others leave so much room on one side of it, and it meets the one that ends as squarely as this, in radians. */
+const tee = { room: 2.6, square: 0.95 };
+
+/** What a crossroads looks like from the directions of its roads, as angles from the learner's own. */
+function formOf(directions: readonly number[]): Form {
+  const whole = 2 * Math.PI;
+  const all = directions.map((angle) => ((angle % whole) + whole) % whole).sort((a, b) => a - b);
+  const gaps = all.map((angle, i) => (all[i + 1] ?? all[0]! + whole) - angle);
+  const apart = gaps.filter((gap) => gap > oneRoad);
+  if (apart.length === 4) return Math.min(...apart) > tee.square ? 'four' : 'other';
+  if (apart.length !== 3) return 'other';
+  return Math.max(...apart) > tee.room && Math.min(...apart) > tee.square ? 'tee' : 'three';
 }
 
 function turnOf(angle: number): Turn {

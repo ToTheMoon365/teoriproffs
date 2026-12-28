@@ -21,6 +21,7 @@ export function RoundMap({
   round,
   name,
   room,
+  over,
   pinned,
   stops,
   onStop,
@@ -35,6 +36,8 @@ export function RoundMap({
   name: string;
   /** How large the map is on the page, in dp at a fit of 1. */
   room: readonly [width: number, height: number];
+  /** How much of it the way leaves free above and below, in dp at a fit of 1. */
+  over: { readonly top: number; readonly bottom: number };
   /** What there is to practise, whose signs are pins on the map. */
   pinned: readonly Notice[];
   /** The places whose signs stand along the way. */
@@ -62,7 +65,11 @@ export function RoundMap({
     [pinned, round],
   );
   const [wide, high] = [room[0] * fit, room[1] * fit];
-  const card = useMemo(() => ({ width: wide, height: high }), [wide, high]);
+  const [above, below] = [over.top * fit, over.bottom * fit];
+  const card = useMemo(
+    () => ({ width: wide, height: high, free: { top: above, bottom: below } }),
+    [wide, high, above, below],
+  );
   return (
     <DriveMap
       {...rest}

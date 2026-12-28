@@ -34,6 +34,8 @@ export interface ChartProps {
     readonly height: number;
     /** Whether it is a round one, which shows the drive from straight above. */
     readonly isRound?: boolean;
+    /** How much the drive leaves free above and below, where the page has things on the map. */
+    readonly free?: { readonly top: number; readonly bottom: number };
   };
   readonly covered: { readonly top: number; readonly bottom: number };
   readonly open: boolean;
@@ -357,7 +359,7 @@ export class Chart {
       : [card.width, card.height];
     const top = open ? covered.top : 0;
     const isRound = !open && card.isRound === true;
-    const over = isRound ? { side: 0, top: 0, bottom: 0 } : air;
+    const over = isRound ? { side: 0, top: 0, bottom: 0 } : { ...air, ...(open ? {} : card.free) };
     const [middleX, middleY] = [right / 2, (top + over.top + bottom - over.bottom) / 2];
     const [wide, high] = [right - 2 * over.side, bottom - top - over.top - over.bottom];
     const [west, south, east, north] = boundsOf(this.props);

@@ -43,8 +43,8 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 /** The sizes on the map in dp: a sign, a pin with the sign in it and its point, and the least between two signs. */
 const sizes = { sign: 27, pin: 38, inside: 21, point: 8, apart: 21 };
-/** The air around the way in dp: above it the page has its tags, and in a sheet only its signs need room. */
-const air = { page: { top: 60, around: 34 }, bare: { top: 26, around: 24 } };
+/** The air around the way in dp: over the map of the page lie its bar and the button of the film, and in a sheet only its signs need room. */
+const air = { page: { top: 112, around: 50 }, bare: { top: 26, around: 24 } };
 /** When the way begins to draw itself, and for how long, in milliseconds. */
 const draws = { after: 260, for: 1_500 };
 /** How wide the way and the streets are in dp: the small ones, those between, and the great ones. */

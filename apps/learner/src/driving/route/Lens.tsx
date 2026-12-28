@@ -5,9 +5,10 @@ import { Image, StyleSheet, View } from 'react-native';
 import { useFit } from '../../design/fit';
 import { colours } from '../../design/tokens';
 
-import { placePictures, type Pictured } from './placePictures';
+import { placePictures } from './placePictures';
+import type { Met } from './signs';
 
-export function Lens({ met, size, edge = 3 }: { met: Pictured; size: number; edge?: number }) {
+export function Lens({ met, size, edge = 3 }: { met: Met; size: number; edge?: number }) {
   const fit = useFit();
   const side = size * fit;
   return (

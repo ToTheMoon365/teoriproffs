@@ -37,7 +37,7 @@ interface DriveMapProps {
   stops?: AreaMapProps['stops'];
   few?: boolean;
   /** How large the map is on the page and how large the screen is, in dp. */
-  card: { readonly width: number; readonly height: number };
+  card: AreaMapProps['card'];
   screen: { readonly width: number; readonly height: number };
   /** The corners of its card, in dp. */
   corner: number;
@@ -59,7 +59,7 @@ interface DriveMapProps {
   under?: (now: 'waits' | 'lost') => ReactNode;
   /** What stands on the map of the page only when the phone has drawn it, such as the button of its film. */
   whenDrawn?: ReactNode;
-  /** What always stands there, such as who made the map. */
+  /** What always stands on the map of the page, such as who made it. */
   children: ReactNode;
 }
 
@@ -128,6 +128,8 @@ export function DriveMap({
       borderRadius: corner * (1 - open),
     };
   });
+  // What lies over the map of the page goes as the map grows.
+  const rests = useAnimatedStyle(() => ({ opacity: Math.max(1 - 3 * share.get(), 0) }));
   // The map comes softly over what stood there before it.
   const seen = useSharedValue(0);
   const comes = useAnimatedStyle(() => ({ opacity: seen.get() }));
@@ -206,7 +208,9 @@ export function DriveMap({
           {whenDrawn}
         </Animated.View>
       )}
-      {full ? null : children}
+      <Animated.View style={[StyleSheet.absoluteFill, rests]} pointerEvents="none">
+        {children}
+      </Animated.View>
     </View>
   );
 }

@@ -1,5 +1,5 @@
-// The button on a map that lets the car drive the way again, or that opens the
-// example before the first drive (EP-024).
+// The button on the map of a drive that lets the car drive the way again (EP-024).
+// It stands over the wave at the foot of the map.
 import { StyleSheet } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -7,7 +7,7 @@ import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
 import { Pressable } from '../../design/Pressable';
 import { overPictureShadow } from '../../design/RoundTool';
-import { colours, minTouchSize } from '../../design/tokens';
+import { colours, minTouchSize, pageMargin } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 
 export function PlayPill({ label, onPress }: { label: string; onPress: () => void }) {
@@ -16,17 +16,16 @@ export function PlayPill({ label, onPress }: { label: string; onPress: () => voi
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      hitSlop={((minTouchSize - 40) / 2) * fit}
       style={({ pressed }) => [
         styles.pill,
         {
-          bottom: 12 * fit,
-          start: 12 * fit,
-          height: 40 * fit,
-          borderRadius: 20 * fit,
-          paddingStart: 14 * fit,
-          paddingEnd: 16 * fit,
-          gap: 8 * fit,
+          bottom: 44 * fit,
+          start: pageMargin * fit,
+          minHeight: minTouchSize * fit,
+          borderRadius: (minTouchSize / 2) * fit,
+          paddingStart: 17 * fit,
+          paddingEnd: 20 * fit,
+          gap: 10 * fit,
         },
         pressed && styles.pressed,
       ]}
@@ -59,6 +58,6 @@ const styles = StyleSheet.create({
   },
   words: {
     color: colours.surface,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 });

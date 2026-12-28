@@ -38,9 +38,7 @@ export function Pace({
   const at = useSecond(clock);
   const seen = at === undefined ? undefined : momentAt(round, at);
   const said =
-    seen === undefined
-      ? t('driving.pace.title')
-      : t('driving.pace.at', { speed: Math.round(seen.speed) });
+    seen === undefined ? undefined : t('driving.pace.at', { speed: Math.round(seen.speed) });
   const where = seen === undefined ? t('driving.pace.hint') : seen.name;
   const limit =
     seen === undefined
@@ -53,7 +51,7 @@ export function Pace({
     <View style={{ gap: 10 * fit }}>
       <View style={[styles.head, { gap: 12 * fit, minHeight: 42 * fit }]}>
         <View style={styles.grows}>
-          <AppText style={styles.title}>{said}</AppText>
+          {said === undefined ? null : <AppText style={styles.title}>{said}</AppText>}
           <AppText style={styles.small} numberOfLines={1}>
             {where}
           </AppText>
@@ -76,7 +74,7 @@ export function Pace({
         width={width}
         high={high}
         at={at}
-        said={seen === undefined ? '' : `${said}. ${where}. ${limit}`}
+        said={said === undefined ? '' : `${said}. ${where}. ${limit}`}
         onAt={onAt}
         testID="pace"
       />

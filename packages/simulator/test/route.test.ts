@@ -193,6 +193,36 @@ describe('the rule at a crossroads', () => {
     ]);
   });
 
+  it('is that of everybody else where somebody comes out of a walking-speed street', () => {
+    const roads = townOf({
+      spots,
+      streets: [
+        { name: 'Storgatan', through: ['below', 'cross', 'above'] },
+        { name: 'Skolgatan', through: ['cross', 'right'], kind: 'walkingSpeed' },
+      ],
+    });
+    expect(only(read(roads, tripOf(straight)).places, 'crossroads')).toEqual([]);
+  });
+
+  it.each([
+    ['four', ['left', 'cross', 'right'], straight],
+    ['tee', ['cross', 'right'], straight],
+    // Their own street ends, and the other goes on.
+    ['tee', ['left', 'cross', 'right'], [spots.below, spots.cross, spots.left]],
+  ] as const)('says that %s roads meet', (form, through, trip) => {
+    const own =
+      trip === straight ? (['below', 'cross', 'above'] as const) : (['below', 'cross'] as const);
+    const roads = townOf({
+      spots,
+      streets: [
+        { name: 'Storgatan', through: [...own] },
+        { name: 'Skolgatan', through: [...through] },
+      ],
+    });
+    const { places } = read(roads, tripOf(trip, { kmh: 18 }));
+    expect(only(places, 'crossroads')).toEqual([expect.objectContaining({ form })]);
+  });
+
   it('is to wait for everybody on the way out of a car park', () => {
     const roads = townOf({
       spots,

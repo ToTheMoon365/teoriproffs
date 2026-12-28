@@ -8,7 +8,7 @@ export const groups = [
   { id: 'speed', types: ['speed'] },
   { id: 'braking', types: ['braking'] },
   { id: 'rings', types: ['ring', 'ringTwo', 'ringSmall'] },
-  { id: 'crossings', types: ['rightHand', 'giveWay', 'stop', 'signals', 'mainRoad', 'crossing'] },
+  { id: 'crossings', types: ['rightHand', 'tRight', 'giveWay', 'stop', 'signals', 'mainRoad'] },
   { id: 'turns', types: ['right', 'left'] },
   { id: 'great', types: ['joins', 'motorway', 'leaves'] },
   { id: 'people', types: ['walkers', 'cyclists'] },

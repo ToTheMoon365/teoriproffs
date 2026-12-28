@@ -33,12 +33,12 @@ const telling: readonly (readonly [MomentKind, number])[] = [
   ['giveWay', 7],
   ['signals', 5],
   ['rightHand', 6],
+  ['tRight', 6],
   ['left', 6],
   ['right', 6],
   ['motorway', 4],
   ['walkers', 2],
   ['cyclists', 2],
-  ['crossing', 0],
   ['mainRoad', 0],
   ['hump', 0],
   ['camera', 0],
@@ -108,18 +108,21 @@ export function stopsOf(round: Round): readonly Stop[] {
     });
   }
   const all = [
-    ...found.map(({ way, along, place, places, notice }) => {
+    ...found.flatMap(({ way, along, place, places, notice }) => {
       const first = notice === undefined ? [] : [momentOf(notice)];
       const kinds = [...new Set(places.map(({ kind }) => kind))].sort(
         (one, other) => rankOf(one) - rankOf(other),
       );
-      const [most = 'crossing', ...others] = [...new Set([...first, ...kinds])];
+      const [most, ...others] = [...new Set([...first, ...kinds])];
+      if (most === undefined) return [];
       const told = places.find(({ kind }) => kind === most)?.place ?? place;
-      return {
-        ...{ kinds: [most, ...others] as const, places, notice, name: told.name },
-        ...{ picture: pictureOf(most, notice), rank: rankOf(most), second: told.at },
-        ...{ practise: notice !== undefined, way, along, at: at(told) },
-      };
+      return [
+        {
+          ...{ kinds: [most, ...others] as const, places, notice, name: told.name },
+          ...{ picture: pictureOf(most, notice), rank: rankOf(most), second: told.at },
+          ...{ practise: notice !== undefined, way, along, at: at(told) },
+        },
+      ];
     }),
     ...alone,
   ].sort((one, other) => one.second - other.second);

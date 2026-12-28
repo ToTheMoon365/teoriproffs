@@ -4,7 +4,8 @@ import { joinedAt, slowestAt, type Notice, type Place } from '@teoriproffs/simul
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
-import type { Tally } from './lessons';
+import type { GroupId } from './groups';
+import type { MomentKind, Tally } from './lessons';
 import type { Round } from './round';
 
 export function useMomentWords() {
@@ -37,8 +38,8 @@ export function useMomentWords() {
     if (all < count) return [...here, t('driving.moment.judged', { count: all, well })].join(' ');
     return [...here, t('driving.moment.well', { count: all, well })].join(' ');
   };
-  /** The types of a main kind together: how often, how far, and how it went. */
-  const sumOf = (moments: readonly Tally[]): string => {
+  /** How often they met the types of a main kind, or how far they drove there. */
+  const timesOf = (moments: readonly Tally[]): string => {
     const count = moments.reduce(
       (sum, { times, metres }) => sum + (metres === undefined ? times : 0),
       0,
@@ -48,16 +49,10 @@ export function useMomentWords() {
       (sum, moment) => sum + (moment.kind === 'motorway' || count === 0 ? (moment.metres ?? 0) : 0),
       0,
     );
-    const judged = moments.flatMap((moment) => moment.judged ?? []);
-    const [all, well] = [
-      judged.reduce((sum, one) => sum + one.all, 0),
-      judged.reduce((sum, one) => sum + one.well, 0),
-    ];
     return [
       ...(count === 0 ? [] : [t('driving.moment.times', { count })]),
       ...(metres === 0 ? [] : [farOf(metres)]),
-      ...(all === 0 ? [] : [t('driving.moment.sum', { count: all, well })]),
-    ].join(' · ');
+    ].join(', ');
   };
   const spokenOf = (moment: Tally): string => {
     const name = t(`driving.met.${moment.kind}`);
@@ -66,7 +61,27 @@ export function useMomentWords() {
     }
     return t('driving.moment.spoken', { name, figure: figureOf(moment) });
   };
-  return { figureOf, lineOf, spokenOf, sumOf };
+  return { lineOf, spokenOf, timesOf };
+}
+
+/** The name of a main kind. Without a motorway on the drive it is only a road that one joins and leaves. */
+export function useGroupName(): (id: GroupId, kinds: readonly MomentKind[]) => string {
+  const { t } = useTranslation();
+  return (id, kinds) =>
+    id === 'great' && !kinds.includes('motorway')
+      ? t('driving.groups.slips')
+      : t(`driving.groups.${id}`);
+}
+
+/** What a place is called. A crossroads says its form and its rule, such as "T-korsning med högerregeln". */
+export function nameOfPlace(kind: MomentKind, place: Place | undefined, t: TFunction): string {
+  if (place?.kind === 'crossroads') {
+    const rule = kind === 'tRight' ? 'rightHand' : kind;
+    if (rule === 'rightHand' || rule === 'giveWay' || rule === 'stop') {
+      return t(`driving.crossing.${rule}`, { form: t(`driving.form.${place.form}`) });
+    }
+  }
+  return t(`driving.met.${kind}`);
 }
 
 /** Slower than this, in km/h, a car stood still for a phone. */
@@ -109,6 +124,9 @@ export function factOf(round: Round, place: Place, t: TFunction): string {
       return [
         ...(place.kind === 'crossroads' && place.rule === 'signed'
           ? [t('driving.place.signed')]
+          : []),
+        ...(place.kind === 'crossroads' && place.rule === 'noSign'
+          ? [t('driving.place.noSign')]
           : []),
         ...speed,
       ].join(' ');

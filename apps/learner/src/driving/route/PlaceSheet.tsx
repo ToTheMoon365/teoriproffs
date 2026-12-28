@@ -26,7 +26,7 @@ import { useWatch } from '../film/useWatch';
 import { LawTag } from '../LawTag';
 
 import { Doors } from './Doors';
-import { factOf } from './evaluationWords';
+import { factOf, nameOfPlace } from './evaluationWords';
 import {
   laws,
   momentOf,
@@ -299,13 +299,12 @@ function placeWords(
   { met, place }: Extract<Shown, { kind: 'place' }>,
   t: TFunction,
 ): { title: string; line: string } {
-  return {
-    title: t(place.name === '' ? 'driving.place.nowhere' : 'driving.place.title', {
-      place: t(`driving.met.${met}`),
-      street: place.name,
-    }),
-    line: factOf(round, place, t),
-  };
+  const [name, fact] = [nameOfPlace(met, place, t), factOf(round, place, t)];
+  // The name of a crossroads says its form and its rule, and has no room for the street.
+  if (place.name === '' || (place.kind === 'crossroads' && name !== t(`driving.met.${met}`))) {
+    return { title: name, line: [place.name, fact].filter((one) => one !== '').join('. ') };
+  }
+  return { title: t('driving.place.title', { place: name, street: place.name }), line: fact };
 }
 
 /** What the two in the car can answer when a thing to look at is not right. */
