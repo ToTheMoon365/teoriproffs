@@ -84,7 +84,7 @@ function Dark() {
     const ended = endRecording();
     router.dismissTo({
       pathname: '/driving',
-      params: { after: ended === undefined ? 'short' : 'drive', drive: ended },
+      params: { after: ended?.kept === true ? 'drive' : 'short', drive: ended?.id },
     });
   };
   // Back does not end a drive by mistake. It lights the page, which has its own button for that.

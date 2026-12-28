@@ -31,7 +31,7 @@ import {
 } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 import { useLanguage } from '../../i18n/LanguageProvider';
-import { BeforeSheet, ConsentSheet } from '../BeforeSheet';
+import { BeforeSheet, ConsentSheet, NoDriveSheet } from '../BeforeSheet';
 import { allowRecording, mayRecord } from '../record/consent';
 import { forget, recordedDrives } from '../record/drives';
 import { useRecording } from '../record/recorder';
@@ -71,11 +71,15 @@ function Page() {
   const comes = after === 'drive';
   const [drives, setDrives] = useState(recordedDrives);
   const [drive, setDrive] = useState(drives[0]?.id);
+  const [opens, setOpens] = useState<'before' | 'consent' | 'rounds' | 'none' | undefined>(
+    after === 'short' ? 'none' : undefined,
+  );
   const [seen, setSeen] = useState(ended);
   if (ended !== seen) {
     // They come back from a drive to this page, which lay under it.
     setSeen(ended);
-    if (ended !== undefined) {
+    if (after === 'short') setOpens('none');
+    else if (ended !== undefined) {
       setDrives(recordedDrives());
       setDrive(Number(ended));
     }
@@ -84,7 +88,6 @@ function Page() {
   const [found, setFound] = useState<{ drive: number | undefined; round: Round }>();
   const [lit, setLit] = useState<Met>();
   const [shown, setShown] = useState<Shown>();
-  const [opens, setOpens] = useState<'before' | 'consent' | 'rounds'>();
   const [denied, setDenied] = useState<readonly Notice[]>([]);
   useEffect(() => {
     // The page stands there before the phone works out the drive.
@@ -144,13 +147,11 @@ function Page() {
             {t(isTheirs ? 'driving.after.title' : 'driving.title')}
           </AppText>
           <AppText style={styles.muted}>
-            {after === 'short'
-              ? t('driving.after.short')
-              : !isTheirs
-                ? t('driving.subtitle')
-                : round === undefined
-                  ? t('driving.reads')
-                  : t('driving.after.line', size)}
+            {!isTheirs
+              ? t('driving.subtitle')
+              : round === undefined
+                ? t('driving.reads')
+                : t('driving.after.line', size)}
           </AppText>
         </View>
 
@@ -316,6 +317,12 @@ function Page() {
         onGo={() => {
           allowRecording();
           setOpens('before');
+        }}
+      />
+      <NoDriveSheet
+        open={opens === 'none'}
+        onClose={() => {
+          setOpens(undefined);
         }}
       />
       <BeforeSheet

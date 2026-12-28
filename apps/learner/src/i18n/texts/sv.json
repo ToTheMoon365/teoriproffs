@@ -2996,8 +2996,11 @@
     "after": {
       "title": "Er runda",
       "line_one": "{{km}} km på {{count}} minut.",
-      "line_other": "{{km}} km på {{count}} minuter.",
-      "short": "Det blev för kort för en runda. Kör minst 200 meter."
+      "line_other": "{{km}} km på {{count}} minuter."
+    },
+    "none": {
+      "title": "Ingen körning registrerades",
+      "line": "Ni kom kortare än {{metres}} meter. Kör lite längre, så ritas er egen karta."
     },
     "size": "{{km}} km · {{count}} min",
     "reads": "Läser rutten …",

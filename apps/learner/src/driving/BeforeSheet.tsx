@@ -3,7 +3,8 @@
 // (körkortsförordningen, chapter 4, sections 6 and 7), and the certificate is in
 // the car (section 9). The car shows that somebody practises in it (section 5),
 // and nobody holds the phone (trafikförordningen, chapter 4, section 10 e).
-// Before the first drive a sheet of the same shape asks for the recording.
+// Before the first drive a sheet of the same shape asks for the recording, and
+// after a drive that was too short to keep another says so.
 import CarFront from 'lucide-react-native/icons/car-front';
 import type { LucideIcon } from 'lucide-react-native';
 import MapPin from 'lucide-react-native/icons/map-pin';
@@ -19,6 +20,8 @@ import { Icon } from '../design/Icon';
 import { Sheet } from '../design/Sheet';
 import { colours, fontSizes } from '../design/tokens';
 import { partColours } from '../home/parts';
+
+import { shortestDrive } from './record/recorder';
 
 const look = partColours.drive;
 
@@ -73,6 +76,21 @@ export function ConsentSheet({ open, onClose, onGo }: Steps) {
     >
       <Rows rows={[row('what', MapPin), row('where', Smartphone), row('gone', Trash2)]} />
     </Sheet>
+  );
+}
+
+/** Says that they drove too short a way to keep, and how far they need to go. */
+export function NoDriveSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={t('driving.none.title')}
+      line={t('driving.none.line', { metres: shortestDrive })}
+      action={{ label: t('sync.ok'), onPress: onClose, testID: 'no-drive-ok' }}
+      testID="no-drive"
+    />
   );
 }
 

@@ -204,7 +204,7 @@ describe('a drive', () => {
     header('Letar efter GPS …');
     await takePhoneAlong(began, fixes);
     header('Nu kör ni');
-    expect(screen.getByText('19 min · 10,6 km')).toBeOnTheScreen();
+    expect(screen.getByText('19 min · 10,5 km')).toBeOnTheScreen();
     expectAccessible();
 
     await press('end-drive');
@@ -218,16 +218,43 @@ describe('a drive', () => {
     expect(fixesOf(began)).toHaveLength(fixes.length);
   });
 
-  it('keeps nothing of a drive that never became one', async () => {
+  it('says in a popup that a short drive was not kept, each time', async () => {
+    await open('/driving');
+    for (const later of [0, 60_000]) {
+      await setOff();
+      await takePhoneAlong(began + later, exampleFixes().slice(0, 12));
+      header('Nu kör ni');
+      await press('end-drive');
+      await wait(600);
+      header('Ingen körning registrerades');
+      expect(screen.getByText(/^Ni kom kortare än 150 meter/u)).toBeOnTheScreen();
+      expectAccessible();
+      await press('no-drive-ok');
+      await wait(600);
+      expect(screen.queryByTestId('no-drive')).toBeNull();
+      header('Kör er vanliga runda');
+      expect(recordedDrives()).toEqual([]);
+    }
+  });
+
+  it('takes a phone that lies still for no drive, however long it lies there', async () => {
     await open('/driving');
     await setOff();
-    await takePhoneAlong(began, exampleFixes().slice(0, 12));
+    const [first] = exampleFixes();
+    if (first === undefined) throw new Error('The example has no places.');
+    // Indoors a phone wanders some metres every second, and says no speed.
+    const wanders = Array.from({ length: 900 }, (_, at) => ({
+      ...first,
+      at,
+      accuracy: 14,
+      speed: 0,
+      north: first.north + Math.sin(at * 1.7) * 0.0001,
+      east: first.east + Math.cos(at * 2.3) * 0.0002,
+    }));
+    await takePhoneAlong(began, wanders);
     await press('end-drive');
     await wait(600);
-    header('Kör er vanliga runda');
-    expect(
-      screen.getByText('Det blev för kort för en runda. Kör minst 200 meter.'),
-    ).toBeOnTheScreen();
+    header('Ingen körning registrerades');
     expect(recordedDrives()).toEqual([]);
   });
 

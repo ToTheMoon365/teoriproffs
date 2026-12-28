@@ -34,9 +34,11 @@ const settings = {
   soon: 5_000,
   /** How far the car has to go for the metres to count, so that a car that stands still gets none. */
   counts: 10,
-  /** The shortest drive that is kept, in metres. */
-  shortest: 150,
+  /** Slower than this, in metres a second, the car may stand still, and only a move that the phone is sure of counts. */
+  still: 0.7,
 };
+/** The shortest drive that is kept, in metres. */
+export const shortestDrive = 150;
 
 let now: Recording = { kind: 'none' };
 /** How many times a drive has begun, so that an answer to an earlier one counts no more. */
@@ -121,7 +123,9 @@ function hear({ coords, timestamp }: Location.LocationObject): void {
   if (last !== undefined && heard.ms <= last.ms) return;
   keep(now.id, heard);
   const moved = counted === undefined ? 0 : metresBetween(counted, heard);
-  const counts = counted === undefined || moved > Math.max(settings.counts, accuracy / 2);
+  const moves = (heard.speed ?? 0) > settings.still;
+  const counts =
+    counted === undefined || moved > Math.max(settings.counts, accuracy * (moves ? 0.5 : 2));
   tell({
     kind: 'drives',
     id: now.id,
@@ -164,14 +168,14 @@ export function stopSeeking(): void {
   if (now.kind !== 'drives') endRecording();
 }
 
-/** Ends the drive, and gives its number, or nothing when it was too short to be one. */
-export function endRecording(): number | undefined {
+/** Ends the drive, and says whether it was long enough to keep. */
+export function endRecording(): { readonly id: number; readonly kept: boolean } | undefined {
   const ended = now;
   asked += 1;
   stopListening();
   tell({ kind: 'none' });
   if (ended.kind !== 'drives') return undefined;
-  if (ended.metres >= settings.shortest) return ended.id;
-  forget(ended.id);
-  return undefined;
+  const kept = ended.metres >= shortestDrive;
+  if (!kept) forget(ended.id);
+  return { id: ended.id, kept };
 }
