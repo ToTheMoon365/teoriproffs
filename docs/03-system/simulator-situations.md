@@ -579,7 +579,7 @@ The learner drives everything that the app has here, with the same two pedals as
 | Bend and crest | Kurva | 3 | 3 kap. 14 § and 15 § | Nothing for 1, which the app has. The stopping distance for 2 and 3 (WP-170), with a crest and loose gravel | Now |
 | Into a village | In i samhälle | 2 | 3 kap. 17 §, and VMF 2 kap. 8 § | Nothing. The app has them | Now |
 | Railway crossing | Järnvägskorsning | 5 | 2 kap. 7 § | Nothing. The app has them | Now |
-| Those who cycle and walk | Cyklister | 2 | 3 kap. 33 § and 36 § for 1, and 2 kap. 1 § and 3 kap. 14 § for 2 | Nothing. The app has them | Now |
+| Those who cycle and walk | Gående och cyklister | 2 | 3 kap. 33 § and 36 § for 1, and 2 kap. 1 § and 3 kap. 14 § for 2 | Nothing. The app has them | Now |
 | Slow vehicles | Traktorer | 2 | 3 kap. 2 § and 36 to 38 §§, and 4 kap. 20 § | Nothing. The app has them | Now |
 | Overtaking | Omkörning | 6 | 3 kap. 11 §, 32 §, 33 § and 36 to 38 §§ | Nothing. The app has them | Now |
 | Left turn from a country road | Vänstersväng | 6 | 3 kap. 15 §, 16 §, 24 §, 26 § and 65 § | Nothing. The app has them | Now |
@@ -625,7 +625,7 @@ The learner drives everything that the app has here, with the same two pedals as
 | 4 | A red light blinks, and no train is seen | You stop | Drive |
 | 5 | The barriers are on their way up when you come | You wait until they stand still and the lights are out | Drive |
 
-### Those who cycle and walk: "Cyklister"
+### Those who cycle and walk: "Gående och cyklister"
 
 | # | Situation | What is right | Question |
 |---|---|---|---|
