@@ -34,8 +34,8 @@ export function introductionOf(situation: StoredSituation): Introduction | undef
 }
 
 const inCar = ['mirror', 'side', 'blind'] as const;
-/** The signs that a film on the country road names, by their codes in Vägmärkesförordningen. */
-export type NamedSign = 'A1' | 'A19' | 'A35' | 'A36' | 'E5';
+/** The signs that a film on a long road names, by their codes in Vägmärkesförordningen. */
+export type NamedSign = 'A1' | 'A19' | 'A35' | 'A36' | 'E5' | 'F4';
 /** The mirror, the mirror on the side, and where no mirror reaches. */
 export type InCar = (typeof inCar)[number];
 /**
@@ -97,14 +97,14 @@ const bothWays = ['toLeft', 'toRight', 'toLeft'] as const;
 const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionStep<Shown>, Shot>> } =
   {
     joinMotorway: {
-      look: { view: 'above', wide: 0.5, names: 'gap' },
+      look: { view: 'above', wide: 0.8, names: 'gap' },
       speed: { view: 'behind', wide: 0, swing: 0.3 },
       shoulder: { view: 'seat', eyes: around, side: 'left' },
       signal: { view: 'behind', swing: 0.12 },
       gap: { view: 'above' },
     },
     leaveMotorway: {
-      look: { view: 'above', wide: 0.6 },
+      look: { view: 'above', wide: 0.6, names: 'sign' },
       shoulder: { view: 'seat', wide: 0, eyes: around, side: 'right' },
       signal: { view: 'behind', swing: -0.3, names: 'exit' },
       over: { view: 'above', swing: 0 },
@@ -113,13 +113,13 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
     passSlower: {
       look: { view: 'above', wide: 0.8, names: 'slower' },
       shoulder: { view: 'seat', wide: 0, eyes: around, side: 'left' },
-      pass: { view: 'behind', swing: 0.34 },
+      pass: { view: 'behind', swing: 0.3 },
       mirror: { view: 'seat', eyes: around, side: 'right' },
       back: { view: 'above' },
     },
     changeLanes: {
       look: { view: 'above', wide: 0.8, names: 'faster' },
-      wait: { view: 'behind', wide: 0, swing: -0.34 },
+      wait: { view: 'behind', wide: 0, swing: -0.3 },
       shoulder: { view: 'seat', eyes: around, side: 'left' },
       over: { view: 'above' },
     },

@@ -47,9 +47,9 @@ export const stepsAt = (
 
 /** Where the car is when a film begins, in metres along the road, so that the app can draw the lines of the road there first. */
 export function beginsAt(introduction: RoadIntroduction): number {
-  const { event, begins, before = 0 } = scriptOf(introduction);
+  const { event, begins, starts, before = 0 } = scriptOf(introduction);
   const { s, kmh } = startIn(event);
-  return begins ?? s - (kmh / 3.6) * before;
+  return begins ?? starts?.s ?? s - (kmh / 3.6) * before;
 }
 
 export class RoadFilm {
@@ -67,12 +67,14 @@ export class RoadFilm {
   constructor(introduction: RoadIntroduction) {
     this.introduction = introduction;
     const { goesOn = 0, times, rooms, keepsRight, ...script } = scriptOf(introduction);
-    const { event, seed, looks, looksBack, eases, follows, comesFrom, before, deerAt } = script;
+    const { event, seed, comesFrom, before, starts, deerAt } = script;
+    const { looks, looksBack, eases, follows, late } = script;
     const drive = new RoadDrive(event, {
       seed,
       help: 0,
       ...(comesFrom !== undefined && { comesFrom }),
       ...(before !== undefined && { before }),
+      ...(starts !== undefined && { starts }),
       ...(deerAt !== undefined && { deerAt }),
     });
     drive.letDrive({
@@ -81,6 +83,7 @@ export class RoadFilm {
       ...(looks !== undefined && { looks }),
       ...(looksBack !== undefined && { looksBack }),
       ...(eases !== undefined && { eases }),
+      ...(late !== undefined && { late }),
     });
     const when = drivenBy(drive, goesOn);
     this.drive = drive;

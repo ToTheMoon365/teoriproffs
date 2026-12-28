@@ -1,4 +1,5 @@
 // Somebody who drives in the learner's place on a motorway.
+import { rolls } from '../../rolling.ts';
 import type { RoadCar, Side } from '../car.ts';
 import { gapTo, noseOf, tailOf, type RoadDriver } from '../driver.ts';
 import { asksIn, type Asks, type MotorwayEvent } from '../events.ts';
@@ -15,6 +16,10 @@ interface Gap {
   readonly speed: number;
 }
 
+/** So long it takes from the arrow until the car comes over, and so much earlier a long look round begins, in seconds. */
+const comesOver = 1.3;
+const looksSooner = 1.0;
+
 export class MotorwayStandIn extends RoadStandIn {
   private readonly asks: Asks;
   /** The gap that it wants into. */
@@ -27,7 +32,9 @@ export class MotorwayStandIn extends RoadStandIn {
 
   // --------------------------------------------------------------------- the foot
 
-  protected readonly follows = 2.5;
+  protected get follows(): number {
+    return this.does.follows ?? 2.5;
+  }
 
   protected needs(): number {
     return Infinity;
@@ -38,7 +45,11 @@ export class MotorwayStandIn extends RoadStandIn {
     const { asks, car, does } = this;
     const { driver } = car;
     if (does.fastOut === true && driver.lane.id === 'off') return false;
-    if (asks !== 'pass' || driver.lane.id !== 'right') return true;
+    if (asks !== 'pass') return true;
+    // On its way out it holds the speed too, while there is a distance left.
+    const goesOut = driver.change?.from.id === 'right' && ahead.lane.id === 'right';
+    if (goesOut && gapTo(driver, ahead) > driver.speed * 1.4) return false;
+    if (driver.lane.id !== 'right') return true;
     if (this.goesLeft) return false;
     const from = does.closeFirst === true ? 1.5 : 2.9;
     return gapTo(driver, ahead) < driver.speed * from || !this.fits('left');
@@ -51,25 +62,26 @@ export class MotorwayStandIn extends RoadStandIn {
     if (driver.lane.id === 'off') {
       if (does.fastOut === true) return limit;
       // So fast that it can come down to the lower speed with a soft brake.
-      const left = Math.max(exitLimit.from - 12 - driver.s, 0);
+      const left = Math.max(exitLimit.from - (does.glides === true ? 34 : 12) - driver.s, 0);
       return Math.min(limit, Math.sqrt((exitLimit.most / 3.6 - 0.4) ** 2 + 2 * 1.9 * left));
     }
     if (asks === 'off' && does.brakesEarly === true && driver.s > exit.opens - 150) return 18;
     if (asks === 'along' && does.blocks !== true && this.isBeside()) {
       const [who] = this.about;
-      const room = tailOf(who!) - noseOf(driver) - who!.speed * 1.05;
-      // To let somebody in, it is enough to lift the foot.
-      return Math.max(room > 0 ? who!.speed : who!.speed - 3.2, driver.speed - 1.6);
+      const room = tailOf(who!) - noseOf(driver) - who!.speed * (does.follows ?? 1.05);
+      // To let somebody in, it is enough to lift the foot. Who glides only rolls, so that no brake light shines.
+      const eases = does.glides === true ? -rolls(driver.speed) : 1.6;
+      return Math.max(room > 0 ? who!.speed : who!.speed - 3.2, driver.speed - eases);
     }
     return limit;
   }
 
   /** Whether the one on the slip road comes beside the learner now. */
   private isBeside(): boolean {
-    const { car, about, asks } = this;
+    const { car, about, asks, does } = this;
     const [who] = about;
     if (asks !== 'along' || who?.lane.id !== 'on' || car.driver.lane.id !== 'right') return false;
-    if (who.s < who.lane.beside.left!.from - 150) return false;
+    if (who.s < who.lane.beside.left!.from - 150 + (does.late ?? 0)) return false;
     return who.s > car.driver.s - 30 && who.s < car.driver.s + 70;
   }
 
@@ -114,7 +126,8 @@ export class MotorwayStandIn extends RoadStandIn {
     this.chosen = gap;
     const there = s + time * (Math.min(limit, speed + 4) - gap.speed);
     if (there < gap.from) return Math.min(limit, gap.speed + 3);
-    return there > gap.to ? gap.speed - 2.6 : gap.speed;
+    // Who glides waits for the gap with nearly the speed that the others have.
+    return there > gap.to ? gap.speed - (this.does.glides === true ? 0.9 : 2.6) : gap.speed;
   }
 
   // --------------------------------------------------------------------- the hand
@@ -130,7 +143,7 @@ export class MotorwayStandIn extends RoadStandIn {
       case 'pass':
         return this.arrowPass();
       case 'over':
-        return lane.id === 'right' && (does.blind === true || this.fits('left'))
+        return lane.id === 'right' && (does.blind === true || this.fits('left', this.soon))
           ? 'left'
           : undefined;
       default:
@@ -138,11 +151,17 @@ export class MotorwayStandIn extends RoadStandIn {
     }
   }
 
+  /** After how long there has to be room, in seconds: in a film the look round begins while the last one still drives by. */
+  private get soon(): number | undefined {
+    return this.does.looks === undefined ? undefined : comesOver + looksSooner;
+  }
+
   private arrowOn(): Side | undefined {
     const { car, does } = this;
     const { s, speed, lane } = car.driver;
     const passage = lane.beside.left!;
-    if (s + speed * (1.1 + car.looksFor) < passage.from) return undefined;
+    const from = passage.from + (does.late ?? 0);
+    if (s + speed * (1.1 + this.looksFor) < from) return undefined;
     if (does.blind === true || (does.most !== undefined && s > passage.from)) return 'left';
     return this.fits('right') ? 'left' : undefined;
   }
@@ -168,8 +187,10 @@ export class MotorwayStandIn extends RoadStandIn {
     const next = about.find((one) => one.s > driver.s);
     if (driver.lane.id === 'right') {
       if (next === undefined) return undefined;
-      const near = gapTo(driver, next) < driver.speed * (does.closeFirst === true ? 0.95 : 3.1);
-      return near && this.fits('left') ? 'left' : undefined;
+      // Who looks round first comes nearer meanwhile, and shows the arrow where anybody else does.
+      const nearer = (driver.speed - next.speed) * (does.looks ?? 0);
+      const near = driver.speed * (does.closeFirst === true ? 0.95 : 3.1);
+      return gapTo(driver, next) - nearer < near && this.fits('left') ? 'left' : undefined;
     }
     if (next !== undefined || does.staysLeft === true) return undefined;
     return this.fits('right') ? 'right' : undefined;

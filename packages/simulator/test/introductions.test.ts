@@ -181,16 +181,19 @@ describe('the film of the slip road', () => {
       const { from, to } = must(film.rooms[0]).at(seconds);
       const { at } = youAt(film, seconds);
       expect(at - rear - from).toBeGreaterThan(20);
-      expect(to - at - front).toBeGreaterThan(20);
+      // The last car before the gap drives by just when the film begins.
+      expect(to - at - front).toBeGreaterThan(seconds < 1.5 ? -8 : 15);
     }
     expect(asideAt(film.seconds)).toBeCloseTo(0, 1);
   });
 
   it('TC-APP-352 speeds up before the arrow, and has the speed of the others when it comes over', () => {
-    expect(speedAt(0)).toBeCloseTo(70, 0);
+    // It comes from the crossing where the slip road begins.
+    expect(speedAt(0)).toBeCloseTo(40, 0);
     expect(speedAt(step('speed').to)).toBeGreaterThan(speedAt(step('speed').from) + 10);
-    const behind = must(film.drive.shotAt(step('gap').from).moments.slice(1).at(0));
-    expect(Math.abs(behind.speed * 3.6 - speedAt(step('gap').from))).toBeLessThan(15);
+    const theirs = must(film.drive.shotAt(step('gap').from).moments[1]).speed * 3.6;
+    expect(theirs - speedAt(step('speed').to)).toBeLessThan(8);
+    expect(theirs - speedAt(step('gap').to)).toBeLessThan(3);
   });
 
   it('TC-APP-352 shows the arrow from its step on, and comes over only in the last one', () => {
@@ -234,7 +237,8 @@ describe('what the other films show', () => {
     const { step, asideAt, aheadAt } = lookInto(film);
     const { id } = must(film.drive.about[0]);
     expect(aheadAt(id, step('look').from)).toBeLessThan(-20);
-    expect(aheadAt(id, step('wait').to)).toBeGreaterThan(8);
+    // Its tail is past the nose of the car.
+    expect(aheadAt(id, step('wait').to)).toBeGreaterThan(4.5);
     expect(asideAt(step('shoulder').to)).toBeLessThan(0.3);
     expect(asideAt(step('over').to)).toBeGreaterThan(3.4);
   });
@@ -248,9 +252,15 @@ describe('what the other films show', () => {
     expect(speedAt(step('look').from)).toBeGreaterThan(speedAt(step('room').to) + 8);
     expect(whoIsAt(step('comes').from)).toBeLessThan(-3.4);
     expect(whoIsAt(step('distance').from)).toBeCloseTo(0, 0);
-    expect(aheadAt(who.id, step('distance').to)).toBeGreaterThan(
-      aheadAt(who.id, step('distance').from),
-    );
+    // The foot is off the gas from the step on that says so, and the distance grows from then on.
+    expect(speedAt(step('room').from)).toBeGreaterThan(105);
+    expect(speedAt(step('room').from + 2)).toBeLessThan(speedAt(step('room').from) - 5);
+    for (const [first, last] of [
+      ['room', 'comes'],
+      ['comes', 'distance'],
+    ] as const) {
+      expect(aheadAt(who.id, step(last).to)).toBeGreaterThan(aheadAt(who.id, step(first).to) + 5);
+    }
   });
 
   it('TC-APP-358 waits at the roundabout, and shows to the right after the exit before its own', () => {

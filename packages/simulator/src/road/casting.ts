@@ -82,7 +82,8 @@ export class Casting {
     const colour = kind === 'car' ? colours[(others.length + seed) % colours.length] : undefined;
     const towards = laneAt(road, lane, there)!.towards === true;
     const s = there + (towards ? 1 : -1) * (kmh / 3.6) * before;
-    const own = laneAt(road, lane, s)!;
+    // In a film that begins early somebody may still be on the way to where the road begins.
+    const own = laneAt(road, lane, Math.max(s, 0))!;
     // Where a bend or a village slows everybody down, one is that slow from the start.
     const pace = towards ? road.pace?.towards : road.pace?.along;
     const { turnsOff, keeps, pulls } = more;

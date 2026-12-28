@@ -21,7 +21,7 @@ import type { DriveOrders, StageProps } from './stage';
 
 /** How far from the cars before it and behind it the band of a gap ends, in metres, and how fast it comes and goes. */
 const gap = { room: 7, comes: 2.4 };
-/** The words over the road stand so far ahead of the learner's car, in metres. They fade away when the car comes this near. */
+/** The words over the road stand so far ahead of the learner's car, in metres. They fade away when the car comes this near, unless they are that far beside it. */
 const wordsAhead = 21;
 const fades = { from: 13, gone: 6 };
 /** The sign that a film begins with. Its name stands so high over the ground, over all of the sign, in metres. */
@@ -31,8 +31,9 @@ const signs: Readonly<Partial<Record<RoadIntroduction, NamedSign>>> = {
   stopForTrain: 'A35',
   lookForTrain: 'A36',
   brakeForDeer: 'A19',
+  leaveMotorway: 'F4',
 };
-const overSign = 3.1;
+const overSign = { most: 3.1, F4: 5 };
 /** That of a deer stands so high over it, as long as it is so near the middle of the road or on its way there, in metres. */
 const overDeer = 1.9;
 const isNearRoad = 13;
@@ -138,10 +139,11 @@ export class RoadFilmAct extends RoadAct {
     const room = this.made.rooms.find(({ from, until }) => film.at >= from && film.at < until);
     if (room === undefined) return [];
     const { from, to } = room.at(film.at);
-    const { at } = this.now[0]!;
+    const { at, aside = 0 } = this.now[0]!;
     const isBetween = names === 'distance';
     const s = isBetween ? (from + to) / 2 : clamp(at + wordsAhead, from + gap.room, to - gap.room);
-    const seen = isBetween ? 1 : smooth(fades.gone, fades.from, s - at);
+    const away = Math.max(s - at, Math.abs(room.aside(s) - aside));
+    const seen = isBetween ? 1 : smooth(fades.gone, fades.from, away);
     if (seen === 0) return [];
     const { x, y } = this.drive.road.line.at(s, room.aside(s));
     return [{ of: [x, y], ...label, strength: strength * seen }];
@@ -156,6 +158,7 @@ export class RoadFilmAct extends RoadAct {
     if (sign === undefined || post === undefined) return [];
     const { x, y } = road.line.at(post.s, post.d);
     const text = this.shots!.film.marks[sign];
-    return [{ of: [x, y, overSign], look: 'say', text, strength }];
+    const high = sign === 'F4' ? overSign.F4 : overSign.most;
+    return [{ of: [x, y, high], look: 'say', text, strength }];
   }
 }

@@ -1849,6 +1849,7 @@
         "A35": "Järnväg med bommar",
         "A36": "Järnväg utan bommar",
         "E5": "Samhälle",
+        "F4": "Avfart om 500 m",
         "passes": "Kör om dig",
         "deer": "Rådjur"
       },
@@ -1857,11 +1858,11 @@
         "steps": {
           "look": {
             "title": "Leta efter en lucka",
-            "text": "Titta ut på vägen redan på påfarten."
+            "text": "Titta ut på vägen i god tid."
           },
           "speed": {
             "title": "Öka farten",
-            "text": "Kom upp i samma fart som de andra."
+            "text": "Kör lika fort som de andra."
           },
           "shoulder": {
             "title": "Titta först",
@@ -1869,7 +1870,7 @@
           },
           "signal": {
             "title": "Blinka sedan",
-            "text": "Nu har du kollat allt. Visa att du vill ut."
+            "text": "Visa att du vill ut."
           },
           "gap": {
             "title": "Kör ut i luckan",
@@ -1890,11 +1891,11 @@
           },
           "signal": {
             "title": "Blinka sedan",
-            "text": "Nu har du kollat allt. Visa att du ska av."
+            "text": "Visa att du ska av."
           },
           "over": {
             "title": "Kör av med farten kvar",
-            "text": "Byt så fort avfarten börjar, och bromsa inte än."
+            "text": "Byt genast, men bromsa inte än."
           },
           "brake": {
             "title": "Bromsa i avfarten",
@@ -1907,7 +1908,7 @@
         "steps": {
           "look": {
             "title": "Se den i tid",
-            "text": "Lastbilen kör långsamt. Bestäm dig innan du är nära."
+            "text": "Den kör långsamt. Råd: bestäm dig tidigt."
           },
           "shoulder": {
             "title": "Titta först",
@@ -1919,7 +1920,7 @@
           },
           "mirror": {
             "title": "Vänta på hela lastbilen",
-            "text": "Se den i backspegeln, och kolla sedan åt höger."
+            "text": "Se den i spegeln. Kolla sedan åt höger."
           },
           "back": {
             "title": "Blinka och byt tillbaka",
@@ -1965,7 +1966,7 @@
           },
           "distance": {
             "title": "Håll avstånd igen",
-            "text": "Tumregel: minst tre sekunder."
+            "text": "Låt avståndet växa. Tumregel: tre sekunder."
           }
         }
       },

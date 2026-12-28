@@ -108,12 +108,11 @@ export class RoadAct extends DriveAct<RoadDrive> {
   }
 
   /**
-   * How far the view from above leans forward on the country road: by the speed, and as long as one waits
-   * for something ahead. It goes over softly.
+   * How far the view from above leans forward: by the speed, and as long as one waits for something
+   * ahead. It goes over softly.
    */
   protected lean(): number {
-    const { now, beside, drive, time = 0 } = this;
-    if (drive.road.kind !== 'countryRoad') return 0;
+    const { now, beside, time = 0 } = this;
     const { at, speed } = now[0]!;
     const to = leanFor(speed, waitedFor(beside) - at);
     const leans = (this.leans ??= { spring: new Spring(leaning.beat), time: -Infinity });

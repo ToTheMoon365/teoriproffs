@@ -28,10 +28,10 @@ const quiet = jest.mocked(Speech.stop);
 /** The drives on the motorway in the test package, by their numbers: one goes on to it, and one off it. */
 const drives = { on: 1, off: 2 };
 const steps = [
-  ['Leta efter en lucka', 'Titta ut på vägen redan på påfarten.', '3 kap. 23 §', 'above'],
-  ['Öka farten', 'Kom upp i samma fart som de andra.', '3 kap. 23 §', 'behind'],
+  ['Leta efter en lucka', 'Titta ut på vägen i god tid.', '3 kap. 23 §', 'above'],
+  ['Öka farten', 'Kör lika fort som de andra.', '3 kap. 23 §', 'behind'],
   ['Titta först', 'Backspegel, sidospegel och döda vinkeln.', '3 kap. 43 §', 'seat'],
-  ['Blinka sedan', 'Nu har du kollat allt. Visa att du vill ut.', '3 kap. 65 §', 'behind'],
+  ['Blinka sedan', 'Visa att du vill ut.', '3 kap. 65 §', 'behind'],
   ['Kör ut i luckan', 'Glid över mjukt och håll avstånd.', '3 kap. 2 § och 23 §', 'above'],
 ] as const;
 const yourTurn = 'Nu är det din tur';
@@ -349,10 +349,10 @@ describe('its steps (SWR-APP-458 to SWR-APP-463, SWR-APP-466, SWR-APP-470)', () 
   it('TC-APP-350 says each step aloud, until the learner turns the sound off or stops the time', async () => {
     await openDrive(drives.on);
     const said = () => speak.mock.calls.map(([text]) => text);
-    expect(said()).toEqual(['Leta efter en lucka. Titta ut på vägen redan på påfarten.']);
+    expect(said()).toEqual(['Leta efter en lucka. Titta ut på vägen i god tid.']);
     await press('Nästa steg');
     await wait(100);
-    expect(said().at(-1)).toBe('Öka farten. Kom upp i samma fart som de andra.');
+    expect(said().at(-1)).toBe('Öka farten. Kör lika fort som de andra.');
     quiet.mockClear();
     await press('Stanna tiden');
     expect(quiet).toHaveBeenCalled();

@@ -1,5 +1,5 @@
-// The film of an introduction in the scene: its clock, which goes as slowly as
-// one reads and jumps to a step, what the picture shows in each step, and the
+// The film of an introduction in the scene: its clock, which goes as fast as
+// one drives and jumps to a step, what the picture shows in each step, and the
 // camera, for which the whole film is one soft take (SWR-APP-462, SWR-APP-465,
 // SWR-APP-469, SWR-APP-471, SWR-APP-472).
 import { describe, expect, it, jest } from '@jest/globals';
@@ -20,7 +20,7 @@ import {
 import { Quaternion } from 'three';
 
 import { createI18n } from '../../i18n/i18n';
-import { partInFilm } from '../fromAbove';
+import { partInFilm, projectionAbove } from '../fromAbove';
 import { lastsOf, marksOf, shotOf, wordsOf } from '../introduction';
 import type { FilmRun, RideState, RideTask } from '../ride';
 
@@ -404,11 +404,7 @@ describe('the camera of a film', () => {
 });
 
 describe('the pace of a film', () => {
-  const real = introductions.filter(
-    (one) => isInCrossing(one) || one === 'driveInRing' || isAboutCountryRoad(one),
-  );
-
-  it.each(real)('TC-APP-353 shows %s as fast as one drives', (one) => {
+  it.each(introductions)('TC-APP-353 shows %s as fast as one drives', (one) => {
     const film = new Film(
       { ...orders, film: { ...shows, shows: one, lasts: lastsOf(one, wordsOf(t, one), 1) } },
       jest.fn(),
@@ -430,6 +426,7 @@ describe('the other films in the scene', () => {
   }
 
   it('TC-APP-358 names what each film is about', () => {
+    expect(namesIn('leaveMotorway', 'look')).toEqual(['Avfart om 500 m']);
     expect(namesIn('leaveMotorway', 'signal')).toEqual(['Avfarten']);
     expect(namesIn('passSlower', 'look')).toEqual(['Kör långsamt']);
     expect(namesIn('passSlower', 'mirror', 1.9)).toEqual(['Backspegeln']);
@@ -438,6 +435,29 @@ describe('the other films in the scene', () => {
     expect(namesIn('letIn', 'distance')).toEqual(['Avståndet']);
     expect(namesIn('driveInRing', 'wait')).toEqual([]);
   });
+
+  it.each(introductions.filter((one) => taskOf(one) !== undefined && one !== 'driveInRing'))(
+    'TC-APP-358 has what the first step of %s is about in the picture of a phone',
+    (introduction) => {
+      const { act, goOn } = scene(introduction);
+      goOn(1);
+      const project = projectionAbove(393, 852, 0.18, act.part);
+      for (const { of } of act.labels()) {
+        const index = act.cast.findIndex(({ id }) => id === of);
+        const [who, there] = [act.cast[index], act.now[index]];
+        const { x, y } =
+          typeof of === 'object' || who === undefined || there === undefined
+            ? { x: Number(of[0]), y: Number(of[1]) }
+            : poseOf(who, there.at, there);
+        const [across, down] = project([x, y, 1.5]);
+        // Beside the buttons to the right, under the line of steps and over the sheet.
+        expect(across).toBeGreaterThan(20);
+        expect(across).toBeLessThan(325);
+        expect(down).toBeGreaterThan(60);
+        expect(down).toBeLessThan(680);
+      }
+    },
+  );
 
   it('TC-APP-398 names the sign, the distance, the deer and whom it is about on a country road', () => {
     expect(namesIn('keepDistance', 'gap')).toEqual(['Avståndet']);

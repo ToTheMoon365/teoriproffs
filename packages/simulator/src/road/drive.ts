@@ -12,7 +12,7 @@ import { castOf } from './cast.ts';
 import { decidesIn } from './decides.ts';
 import { Deer, type AnimalNow, type Comes } from './deer.ts';
 import { asideAhead, momentOf, noseOf, type RoadDriver } from './driver.ts';
-import { startIn, type RoadEvent } from './events.ts';
+import { startIn, type RoadEvent, type Start } from './events.ts';
 import { LevelCrossing, looksAt, train, type RailsNow } from './level-crossing.ts';
 import { noseOfTowards } from './passing.ts';
 import type { RoadJudged } from './remarks.ts';
@@ -58,6 +58,7 @@ export class RoadDrive {
    * @param comesFrom In a film the car comes over to another lane from this place on, and not before, in metres along the road.
    * @param looksFor For how long the learner looks round between their tap and the arrow, in seconds (D-225).
    * @param before For how long everyone in a film has driven already where the drive of a learner begins, in seconds.
+   * @param starts Where the learner's car begins in a film and how fast it goes there, in km/h, when that is not where a learner does.
    * @param deerAt In a film the first deer runs when the car is this near, in metres, so that one sees it well.
    */
   constructor(
@@ -68,6 +69,7 @@ export class RoadDrive {
       comesFrom,
       looksFor,
       before = 0,
+      starts = {},
       deerAt,
     }: {
       seed: number;
@@ -75,13 +77,15 @@ export class RoadDrive {
       comesFrom?: number;
       looksFor?: number;
       before?: number;
+      starts?: Partial<Pick<Start, 's' | 'kmh'>>;
       deerAt?: number;
     },
   ) {
     const road = longRoadOf(event);
     const { lane, s, kmh } = startIn(event);
-    const speed = kmh / 3.6;
-    const car = new RoadCar(road, { lane, s: s - speed * before, speed, comesFrom, looksFor });
+    const speed = (starts.kmh ?? kmh) / 3.6;
+    const from = starts.s ?? s - speed * before;
+    const car = new RoadCar(road, { lane, s: from, speed, comesFrom, looksFor });
     const { others, about, shadow, passer, rails, deer: herd } = castOf(road, event, seed, before);
     const crossing = rails && new LevelCrossing(rails.railway, rails.train);
     const deer = herd && new Deer({ ...herd, begins: deerAt ?? herd.begins });

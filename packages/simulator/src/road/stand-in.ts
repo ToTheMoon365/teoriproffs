@@ -37,7 +37,10 @@ export interface RoadManner {
   readonly closeFirst?: boolean;
   /** Brakes on the motorway itself, before the lane of the exit. */
   readonly brakesEarly?: boolean;
-  /** Goes over to the lane of the exit only so far from where it begins, in metres. */
+  /**
+   * Shows the arrow for the lane on to the motorway, or for that of the exit, only so far from where one
+   * can come over, in metres. Beside a slip road it makes room for who comes there so much farther on.
+   */
   readonly late?: number;
   /** Holds the speed in the exit, and does not see who stands there. */
   readonly fastOut?: boolean;

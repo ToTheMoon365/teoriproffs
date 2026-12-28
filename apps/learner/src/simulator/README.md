@@ -68,6 +68,7 @@ The page tells the world everything through the properties `StageProps` in `worl
 | `lower-edge.ts`, `upper-edge.ts`, `rear-mirror.ts` | On a road: the speed beside its limit with the signs that warn, and who comes from behind outside the picture; who and what comes ahead, on the country road; and the mirror over the road from the seat |
 | `labels.ts`, `over.ts`, `marks.ts`, `band.ts` | The signs, numbers and names over the scene, and what lies on the road: the marks of a mistake and the way of the learner's car |
 | `sound.ts` | The horn and the relay of the turn signal, which are made and not recorded |
+| `countrySigns.ts`, `motorwaySigns.ts` and `signPictures.ts` in the folder above | The pictures of the signs beside each road and of those that every place shares, copied from the content. `tools/content/boards.ts` lays the boards of the motorway out of pieces of these pictures, and a test compares them (D-229) |
 | `solid.ts`, `surfaces.ts` | The two materials that nearly everything is made of: what has a colour of its own, and what has a pattern or shows a picture |
 | `noise.ts`, `samples.ts`, `models.ts`, `shared.ts` | The noise that makes nothing quite even, one of everything so that its shaders are ready in time, the models, and what every material reads |
 

@@ -43,6 +43,8 @@ export interface Script {
   readonly begins?: number;
   /** For how long everyone has driven already where the drive of a learner begins, in seconds, so that one sees what comes in time. */
   readonly before?: number;
+  /** Where the car begins and how fast it goes there, in km/h, when that is not where a learner does. */
+  readonly starts?: { readonly s: number; readonly kmh?: number };
   /** The first deer runs when the car is this near, in metres, when that is nearer than in a drive. */
   readonly deerAt?: number;
   /** For how long somebody looks round before each arrow, in seconds, and before the one with which the car comes back, when that is not as long. */
@@ -52,6 +54,8 @@ export interface Script {
   readonly eases?: number;
   /** How far behind who is ahead the car stays, in seconds, where the film speaks of the distance. */
   readonly follows?: number;
+  /** The arrow comes on so much farther on, in metres, and so does the room for who comes on a slip road (RoadManner). */
+  readonly late?: number;
   /** The car comes over from this place on and not before, so that the arrow shows in good time, in metres along the road. */
   readonly comesFrom?: number;
   /** For how long everyone drives on after the end of the drive, in seconds. */
