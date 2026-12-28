@@ -9,6 +9,7 @@ import {
   introductions,
   isAboutCountryRoad,
   isInCrossing,
+  isInRing,
   motorway,
   motorwayEvents,
   introductionTo,
@@ -174,7 +175,7 @@ function taskOf(introduction: Introduction): RideTask | undefined {
 /** What stages a film: in a crossing and on a long road something lies on the road too. */
 const actOf = (introduction: Introduction) => {
   if (isInCrossing(introduction)) return CrossingFilmAct;
-  return introduction === 'driveInRing' ? RingAct : RoadFilmAct;
+  return isInRing(introduction) ? RingAct : RoadFilmAct;
 };
 
 /** The film in the scene. */
@@ -368,7 +369,7 @@ describe('the looks before an arrow (D-225)', () => {
         // roundabout with one lane nobody can be beside the car, and on a country road that is only
         // whom it has just driven past, whom the mirrors show.
         const comesBack = isAboutCountryRoad(one) && signal === 'right';
-        const isAlone = one === 'driveInRing' || comesBack;
+        const isAlone = isInRing(one) || comesBack;
         const places = ['mirror', 'side', ...(isAlone ? [] : ['blind'])];
         const all = places.map((place) => `${place} ${signal}`);
         expect(looks.slice(-all.length)).toEqual(all);
@@ -399,7 +400,7 @@ describe('the camera of a film', () => {
     // straight road where nobody looks round there is the least to turn for.
     expect(speed).toBeGreaterThan(10);
     expect(speed).toBeLessThan(90);
-    expect(change).toBeLessThan(introduction === 'driveInRing' ? 300 : 190);
+    expect(change).toBeLessThan(isInRing(introduction) ? 300 : 190);
   });
 });
 
@@ -436,7 +437,7 @@ describe('the other films in the scene', () => {
     expect(namesIn('driveInRing', 'wait')).toEqual([]);
   });
 
-  it.each(introductions.filter((one) => taskOf(one) !== undefined && one !== 'driveInRing'))(
+  it.each(introductions.filter((one) => taskOf(one) !== undefined && !isInRing(one)))(
     'TC-APP-358 has what the first step of %s is about in the picture of a phone',
     (introduction) => {
       const { act, goOn } = scene(introduction);
@@ -532,6 +533,29 @@ describe('the other films in the scene', () => {
     expect(turnsIn('passSlower', 'shoulder', 6)).toBeGreaterThan(1);
     expect(turnsIn('driveInRing', 'enter', 3)).toBeLessThan(-0.8);
     expect(turnsIn('driveInRing', 'wait', 3)).toBeGreaterThan(0.5);
+  });
+
+  it('TC-APP-402 names both crossings of a roundabout, and follows who walks there with the eyes', () => {
+    expect(namesIn('letWalkInRing', 'sign')).toEqual(['Övergångsställe', 'Övergångsställe']);
+    expect(namesIn('letWalkInRing', 'walks')).toEqual(['Går över']);
+    /** Where the head is turned in a step, picture by picture, to the left above zero. */
+    const headIn = (step: IntroductionStep, seconds: number): readonly number[] => {
+      const { act, to, goOn } = scene('letWalkInRing');
+      to(step, { view: 'seat' });
+      const turned: number[] = [];
+      goOn(seconds, () => turned.push(act.glance()));
+      return turned;
+    };
+    // On the way in they walk over the road ahead from the right, and the head follows them to the left. On
+    // the way out it turns to the man on the left, and comes back to the road with him.
+    expect(Math.max(...headIn('stop', 4))).toBeGreaterThan(0.2);
+    const out = headIn('out', 4);
+    expect(Math.max(...out)).toBeGreaterThan(0.4);
+    expect(Math.abs(out.at(-1) ?? 1)).toBeLessThan(0.3);
+    // First to the left where those in the ring come, and then in the mirrors.
+    const enters = headIn('enter', 6);
+    expect(enters[Math.round(2 / picture)]).toBeGreaterThan(0.6);
+    expect(Math.min(...enters)).toBeLessThan(-0.6);
   });
 
   it('TC-APP-363 names the sign, who drives first, who waits and the cyclist at a crossing', () => {

@@ -2229,6 +2229,31 @@
           }
         }
       },
+      "letWalkInRing": {
+        "yourTurn": "Håll in Gas, och släpp för den som går över.",
+        "steps": {
+          "sign": {
+            "title": "Två övergångsställen",
+            "text": "Ett på vägen in och ett på vägen ut."
+          },
+          "stop": {
+            "title": "Släpp fram gående",
+            "text": "Sakta in i tid, och stanna för dem."
+          },
+          "enter": {
+            "title": "Kör in",
+            "text": "Titta åt vänster, och sedan i speglarna."
+          },
+          "out": {
+            "title": "Blinka höger",
+            "text": "Titta sedan mot övergångsstället."
+          },
+          "walks": {
+            "title": "Släpp fram igen",
+            "text": "Stanna före övergångsstället, inte på det."
+          }
+        }
+      },
       "yieldToRight": {
         "yourTurn": "Tryck i den ordning de får köra.",
         "steps": {

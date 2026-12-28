@@ -30,7 +30,8 @@ const inCrossings: ReadonlyMap<string, Introduction> = new Map([
 /** The introduction to a situation, when what happens in it has one. */
 export function introductionOf(situation: StoredSituation): Introduction | undefined {
   if (situation.task === 'road') return introductionTo(situation.event);
-  return situation.task === 'drive' ? 'driveInRing' : inCrossings.get(situation.exercise);
+  if (situation.task === 'order') return inCrossings.get(situation.exercise);
+  return situation.walks === undefined ? 'driveInRing' : 'letWalkInRing';
 }
 
 const inCar = ['mirror', 'side', 'blind'] as const;
@@ -48,7 +49,7 @@ export type EyesOn =
 export const isInCar = (eyes: EyesOn): eyes is InCar => inCar.some((one) => one === eyes);
 /**
  * What has its name in the scene: a gap, an exit, a distance or the place to brake on the road, the
- * learner's sign, or that of the crossing for those who walk, those who drive first at a crossing or wait
+ * learner's sign, or that of each crossing for those who walk, those who drive first at a crossing or wait
  * for the learner, or whoever else the step is about.
  */
 type Named =
@@ -205,6 +206,14 @@ const shots: { readonly [Shown in Introduction]: Readonly<Record<IntroductionSte
       out: { view: 'behind', swing: 0.24 },
       walks: { view: 'behind', swing: -0.3, names: 'walks' },
     },
+    letWalkInRing: {
+      sign: { view: 'above', wide: 0.9, names: 'sign' },
+      stop: { view: 'seat', wide: 0, eyes: ['walks'], after: 0.4 },
+      // The eyes go to those in the ring as the car comes to the line, and to the mirrors once it is there itself.
+      enter: { view: 'seat', eyes: ['toLeft', ...mirrors], side: 'right', after: 0.6 },
+      out: { view: 'seat', eyes: ['walks'], after: 0.4 },
+      walks: { view: 'behind', swing: 0.24, names: 'walks' },
+    },
     yieldToRight: {
       look: { view: 'above', wide: 0.5 },
       slow: { view: 'behind', wide: 0, swing: 0.24 },
@@ -325,7 +334,7 @@ const backFrom: Readonly<Record<EyesOn, number>> = {
   leftEdge: 0.9,
   rightEdge: 0.9,
 };
-/** How long the camera needs until one sees the mirror, on its way into the car, and how much longer that is from above than from behind it, in seconds. */
+/** How long the camera needs until one sees the mirror, on its way into the car, and how much longer that is from above than from behind it, in seconds. In the car the head comes back to it from what it was turned to. */
 const comesIn = { car: 1.1, fromAbove: 1 };
 
 /** What the eyes go to, and from when until when, in seconds of a step. */
@@ -344,9 +353,13 @@ export function looksIn({ eyes = [], after = 0 }: Shot, before: Shot | undefined
   // Every film begins from above.
   const { view } = before ?? { view: 'above' };
   let until = after + (view === 'above' ? comesIn.fromAbove : 0);
-  return eyes.map((at) => {
+  return eyes.map((at, index) => {
     const from = until;
-    until += restsAt[at] + (at === 'mirror' && view !== 'seat' ? comesIn.car : 0);
+    const last = eyes[index - 1];
+    until += restsAt[at];
+    if (at === 'mirror') {
+      until += last === undefined ? (view === 'seat' ? 0 : comesIn.car) : backFrom[last];
+    }
     return { at, from, until };
   });
 }
