@@ -118,8 +118,14 @@ export function kerbs(ground: Ground): THREE.Mesh {
   return patterned([{ surface: stone, places, ways, spots, corners }]);
 }
 
+/**
+ * What every ground knows. `gravelled` says how much of a point is the gravel beside a road, by how far it is
+ * from the asphalt. A pavement ends within 0.08 of a half, and the gravel takes half a metre for that, so it
+ * goes over into the grass as softly as on a real road.
+ */
 const COMMON = `uniform sampler2D noiseTex; uniform float wet, snow, rainy, clock; varying vec3 vWorld;
 vec4 nz(vec2 p) { return texture2D(noiseTex, p); }
+float gravelled(float off, vec4 n) { return 0.5 + 0.15 * (0.8 + 0.25 * (n.r - 0.5) + 0.2 * (n.a - 0.5) - off); }
 float ripple(vec2 p, float t) { vec2 c = floor(p), f = fract(p) - 0.5; vec4 r = nz(c * 0.0371 + 0.013); float k = fract(t * 1.3 + r.r * 7.0 + r.a * 3.0), d = length(f - (r.gb - 0.5) * 0.5); return sin((d - k * 0.45) * 60.0) * smoothstep(0.06, 0.0, abs(d - k * 0.45)) * (1.0 - k); }`;
 /** The maps that tell the ground what it is. The paint changes from one crossing to the next. */
 export interface GroundMaps {
