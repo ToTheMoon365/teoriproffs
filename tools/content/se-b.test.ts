@@ -2,6 +2,7 @@
 import path from 'node:path';
 
 import { formatProblem, formatSourceReference } from '@teoriproffs/content-schema';
+import { riskGrade, type RiskGrade } from '@teoriproffs/core';
 import { ordersOf, playOrder, RightOfWay } from '@teoriproffs/simulator';
 import { describe, expect, it } from 'vitest';
 
@@ -25,6 +26,18 @@ describe('the car B package', () => {
       timeLimitMinutes: 50,
       extendedTimeLimitsMinutes: [75, 90],
     });
+  });
+
+  it('TC-APP-426 grades the risk of a bend and of overtaking highest, and that of the roundabouts lowest', () => {
+    const { risks, simulatorPlaces = [] } = content?.definition ?? {};
+    const graded = (grade: RiskGrade) =>
+      risks?.exercises
+        .filter(({ killed }) => riskGrade(killed) === grade)
+        .map(({ exercise }) => exercise);
+    const exercises = simulatorPlaces.flatMap((place) => place.exercises);
+    expect(graded(3)).toEqual(['bend', 'overtaking']);
+    expect(graded(1)).toEqual(['one-lane', 'ring-walkers']);
+    expect(graded(2)).toHaveLength(exercises.length - 4);
   });
 
   it("records the check of the exam format against Trafikverket's pages (SWR-CMS-007)", () => {

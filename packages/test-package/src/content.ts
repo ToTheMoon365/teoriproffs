@@ -224,6 +224,7 @@ function definition(): Input<'package'> {
       simulatorPlace(index + 1, count),
     ),
     accidents,
+    risks,
     examFormat: {
       questions: 12,
       scored: 10,
@@ -676,6 +677,17 @@ const accidents = {
     },
   ],
 } satisfies NonNullable<Input<'package'>['accidents']>;
+
+/** Made-up numbers for the risks of the exercises (SWR-CMS-094). At each place the first exercise has the lowest grade, the second the one after it, the third the highest, and then they begin again. */
+const risks = {
+  checkedOn: '2026-11-30',
+  exercises: shape.exercisesPerPlace.flatMap((count, place) =>
+    range(count).map((exercise) => ({
+      exercise: exerciseId(place + 1, exercise),
+      killed: [4, 40, 400][(exercise - 1) % 3] ?? 0,
+    })),
+  ),
+} satisfies NonNullable<Input<'package'>['risks']>;
 
 /** A place of the simulator with its exercises, or one that is still to come (SWR-CMS-076). */
 function simulatorPlace(

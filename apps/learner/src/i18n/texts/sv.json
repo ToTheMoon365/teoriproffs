@@ -1525,6 +1525,15 @@
       "start": "Öva {{place}}",
       "exerciseSpoken": "{{exercise}}, {{state}}, du har klarat {{solved}} av {{total}}"
     },
+    "risk": {
+      "name": "Risk",
+      "spoken": "risk {{grade}} av {{of}}",
+      "title": "Risken på övningarna",
+      "first": "Färre än 10 dog på fem år",
+      "second": "10 till 99 dog på fem år",
+      "third": "100 eller fler dog på fem år",
+      "ours": "Det gäller den olycka som övningen handlar om. Skalan är vår egen."
+    },
     "inReality": {
       "title": "I verkligheten",
       "died": "{{killed}} dog {{where}} {{year}}",

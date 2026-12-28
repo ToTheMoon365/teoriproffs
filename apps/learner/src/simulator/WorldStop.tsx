@@ -20,8 +20,10 @@ import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 
 import { FilmTool } from './FilmTool';
+import { RiskMark } from './RiskMark';
 import { SituationDots } from './SituationDots';
 import type { ExerciseGroup } from './situationFacts';
+import { useSpokenExercise } from './spokenExercise';
 import { pictureShape, SituationPicture, worldIn } from './SituationPicture';
 import { stateSymbols } from './situationTally';
 
@@ -44,7 +46,8 @@ export function WorldStop({ group, side, off, onPress, onFilm }: WorldStopProps)
   const { t } = useTranslation();
   const { language } = useLanguage();
   const fit = useFit();
-  const { exercise, situations, face, open, film, counts, state } = group;
+  const { exercise, situations, face, open, film, counts, state, risk } = group;
+  const spoken = useSpokenExercise();
   const name = textIn(exercise.name, language);
   const total = situations.length;
   const count = t('simulator.count', { count: total });
@@ -56,16 +59,7 @@ export function WorldStop({ group, side, off, onPress, onFilm }: WorldStopProps)
     <View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={
-          open
-            ? t('simulator.place.exerciseSpoken', {
-                exercise: name.text,
-                state: t(`simulator.states.${state}`),
-                solved: counts.solved,
-                total,
-              })
-            : t('access.lockedWholeWay', { name: `${name.text}, ${count}` })
-        }
+        accessibilityLabel={spoken(group)}
         onPress={onPress}
         style={[
           styles.stop,
@@ -87,6 +81,9 @@ export function WorldStop({ group, side, off, onPress, onFilm }: WorldStopProps)
                 locked={!open}
                 style={[{ width: wide }, pressed && styles.pressed]}
               />
+              {risk === undefined ? null : (
+                <RiskMark grade={risk} testID={`exercise-${exercise.id}-risk`} />
+              )}
               <View
                 style={[
                   styles.corner,

@@ -46,6 +46,7 @@ export const waitingForTranslation: readonly string[] = [
   'simulator.reasons.walksOver',
   'simulator.ringClues',
   'simulator.ringWays',
+  'simulator.risk',
   'simulator.round',
   'simulator.signs.B3',
   'simulator.states',

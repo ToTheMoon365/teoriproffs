@@ -68,6 +68,13 @@ const definition = {
       },
     ],
   },
+  risks: {
+    checkedOn: '2026-12-28',
+    exercises: [
+      { exercise: 'no-signs', killed: 43 },
+      { exercise: 'left-turn', killed: 25 },
+    ],
+  },
   examFormat: {
     questions: 8,
     scored: 6,
@@ -166,7 +173,7 @@ describe('package definitions', () => {
 
   it('TC-CMS-045 has the places of the simulator in order, each once, with a description when it has exercises', () => {
     // The statistics name places too, and have a test of their own.
-    const plain = removed(definition, 'accidents');
+    const plain = removed(removed(definition, 'accidents'), 'risks');
     const read = validateContent(plain).content;
     const places = read?.kind === 'package' ? read.simulatorPlaces : [];
     expect(
@@ -225,6 +232,33 @@ describe('package definitions', () => {
     // Whoever reads the number has to be able to find it at its source.
     expect(problems(removed(definition, 'accidents', 'source', 'address'))).toEqual([
       'se-b: accidents.source.address: is required (SWR-CMS-089)',
+    ]);
+  });
+
+  it('TC-CMS-058 have a number for the risk of every exercise of the simulator, and of nothing else', () => {
+    const read = validateContent(definition).content;
+    expect(read?.kind === 'package' ? read.risks?.exercises : undefined).toHaveLength(2);
+    // A country without such numbers has no risks.
+    expect(problems(removed(definition, 'risks'))).toEqual([]);
+
+    const of = (value: unknown) => problems(changed(definition, ['risks', 'exercises'], value));
+    const [first, second] = [
+      { exercise: 'no-signs', killed: 43 },
+      { exercise: 'left-turn', killed: 25 },
+    ];
+    const wrong: [exercises: unknown, problem: string][] = [
+      [[first], 'has no number for exercise left-turn'],
+      [[first, second, second], 'lists left-turn twice'],
+      [
+        [first, second, { exercise: 'crossings', killed: 1 }],
+        'names crossings, which is no exercise',
+      ],
+    ];
+    for (const [exercises, problem] of wrong) {
+      expect(of(exercises)).toEqual([`se-b: risks.exercises: ${problem} (SWR-CMS-094)`]);
+    }
+    expect(of([first, { exercise: 'left-turn', killed: 2.5 }])).toEqual([
+      'se-b: risks.exercises[1].killed: must be a whole number (SWR-CMS-094)',
     ]);
   });
 

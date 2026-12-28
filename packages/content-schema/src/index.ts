@@ -46,6 +46,7 @@ export {
   type Question,
   type QuestionMedia,
   type RightOfWaySituation,
+  type Risks,
   type RoadSign,
   type RoadSituation,
   type Situation,

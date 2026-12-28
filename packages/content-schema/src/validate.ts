@@ -106,6 +106,7 @@ function packageRequirement(path: readonly PropertyKey[]): string {
   }
   if (field === 'simulatorPlaces') return 'SWR-CMS-076';
   if (field === 'accidents') return 'SWR-CMS-089';
+  if (field === 'risks') return 'SWR-CMS-094';
   if (field === 'freeTier') return child === 'examFormat' ? 'SWR-CMS-053' : 'SWR-CMS-038';
   return 'SWR-CMS-036';
 }
