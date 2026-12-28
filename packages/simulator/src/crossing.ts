@@ -36,6 +36,23 @@ const kerb = { waits: 0.45, begins: 2.3 };
 /** How far out each way starts and ends. */
 export const wayStart = 70;
 
+/** The names of the two streets, as their signs have them. */
+export type StreetSign = 'F11 Solgatan' | 'F11 Hemvägen';
+/** How far from both streets the names stand: at a corner, behind the pavement. */
+const atCorner = half + corner - (corner - 2.75) / Math.SQRT2;
+/** The names of the streets on one post, each along its own street and for who comes from both sides. */
+const streetPost: Post<StreetSign> = {
+  signs: [
+    { code: 'F11 Solgatan', wide: 1.07, turned: Math.PI / 2 },
+    { code: 'F11 Hemvägen', wide: 1.26 },
+  ],
+  both: true,
+  low: 2.2,
+  // The far corner on the right, which stays in the picture of a phone all the way to the line.
+  at: [atCorner, atCorner],
+  angle: Math.PI / 2,
+};
+
 /** A crossing of two roads, worked out from its signs: the asphalt, the paint, the pavements and the ways through it. */
 export interface Crossing {
   readonly signs: Signs;
@@ -76,8 +93,9 @@ export interface Crossing {
   };
   /** Where the sign of a road stands, and the angle that it faces. */
   readonly post: (road: Road) => { readonly at: Point; readonly angle: number };
-  /** The signs at the crossings for those who walk: one for who comes in, and one for who drives out. */
+  /** The signs on both sides of the crossings for those who walk, each for who comes in and for who drives out. */
   readonly walkPosts: readonly Post<'B3'>[];
+  readonly streetPost: Post<StreetSign>;
   /** How far from the middle one stops for those who walk over a road, on the way in and on the way out. */
   readonly stopsAt: { readonly in: number; readonly out: number };
   /** A point on a road: `out` metres from the middle, and `aside` metres to the right of who drives in. */
@@ -149,9 +167,13 @@ function paintOf(
   return paint;
 }
 
-/** The signs at the crossing for those who walk over a road, each to the right of who comes there. */
+/**
+ * The signs at the crossing for those who walk over a road. Each stands right
+ * before the stripes to the right of who comes there, and has the left sign of
+ * who comes the other way on its back (TSFS 2019:74, 3 kap. 10 §).
+ */
 function walkPostsOf(road: Road, { from, to }: Across): Post<'B3'>[] {
-  const sign = { signs: [{ code: 'B3', wide: 0.6 }], low: 2.1 } as const;
+  const sign = { signs: [{ code: 'B3', wide: 0.6 }], both: true, low: 2.1 } as const;
   const aside = half + 0.75;
   return [
     { ...sign, at: on(road, to + 0.35, aside), angle: outwards[road] + Math.PI },
@@ -246,5 +268,6 @@ export function crossingOf({ signs, turned, walks = [], cycles = [] }: Place): C
     },
     post: (road) => ({ at: on(road, half + 4.9, half + 1.25), angle: outwards[road] + Math.PI }),
     walkPosts: walks.flatMap((road) => walkPostsOf(road, walked)),
+    streetPost,
   };
 }

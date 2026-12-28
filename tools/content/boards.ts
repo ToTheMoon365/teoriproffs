@@ -1,11 +1,11 @@
-// The boards beside the simulator's motorway. Their names fit the place: the
-// exit goes to Ornäs and the motorway on to Falun, as the official picture of
-// the board before an exit has it. What such a board says is up to where it
-// stands (Vägmärkesförordningen 2 kap. 17 §), so they are laid out of pieces
-// of the official pictures: the board and the arrow of their own sign, and
-// whole words and figures of others. What one reaches by the motorway stands
-// on green, and what one reaches by another road on blue (TSFS 2019:74, 7 kap.
-// 2 §). A ground with the outline of the sign comes first, by which the world
+// The boards beside the simulator's roads. Their names fit the place: the
+// motorway goes on to Falun with an exit to Ornäs, as the official picture of
+// the board before an exit has it, and the roundabout has the way to Falun
+// too. What such a board says is up to where it stands (Vägmärkesförordningen
+// 2 kap. 17 §), so they are laid out of pieces of the official pictures: the
+// board and the arrow of their own sign, and words, letters and figures of
+// others. What one reaches by the motorway stands on green, and what one
+// reaches by another road on blue (TSFS 2019:74, 7 kap. 2 §). A ground with the outline of the sign comes first, by which the world
 // cuts it out. `sign-pictures.test.ts` holds the pictures in the app equal to
 // these.
 import { readFileSync } from 'node:fs';
@@ -107,4 +107,142 @@ export const boards = {
     ]),
   ),
   X4: picture(362.8, 578.3, ground('M0 0v578.3h362.8v-578.3h-362.8z'), pieces('x4', 0, 6)),
+} as const;
+
+/** The colours of what is written on a board, and of what is behind it. */
+interface Colours {
+  readonly ink: string;
+  readonly ground: string;
+}
+const [white, black] = ['#ffffff', '#000000'];
+/** Along a public road and to it, and to places in the town (Vägmärkesförordningen 2 kap. 14 §). */
+const publicRoad: Colours = { ink: white, ground: blue };
+const inTown: Colours = { ink: black, ground: white };
+/** Paints pieces anew: what is written in their own ink, and all else as the ground. */
+const painted = (all: readonly string[], ink: string, colours: Colours): string[] =>
+  all.map((piece) =>
+    piece.replace(
+      /fill="([^"]+)"/,
+      (_, fill) => `fill="${fill === ink ? colours.ink : colours.ground}"`,
+    ),
+  );
+
+/** How high the capital letters are in the pictures that lend their letters, and what they are written in. */
+const writing = {
+  f1: { high: 48.2, ink: white },
+  f6: { high: 48.2, ink: white },
+  f11: { high: 46.9, ink: black },
+  f13: { high: 48.2, ink: white },
+  j3: { high: 45.3, ink: black },
+  t13: { high: 45.4, ink: black },
+  t14: { high: 96.4, ink: white },
+  t3: { high: 93.8, ink: black },
+} as const;
+/** Where a letter is in an official picture: the sign, the line that it stands on, and its pieces. */
+type Letter = readonly [sign: keyof typeof writing, foot: number, ...pieces: readonly number[]];
+const capitals: Readonly<Record<string, Letter>> = {
+  A: ['f1', 97.4, 4, 5],
+  B: ['f6', 242.4, 29, 30, 31],
+  C: ['f13', 81.5, 7],
+  E: ['f1', 290.1, 14],
+  F: ['f1', 97.4, 3],
+  G: ['f1', 290.1, 22],
+  H: ['f13', 81.5, 9],
+  L: ['f1', 97.4, 6],
+  M: ['f13', 81.5, 13],
+  N: ['f1', 97.4, 8],
+  O: ['f13', 81.5, 5, 6],
+  R: ['f6', 387.6, 45, 46],
+  T: ['f13', 81.5, 4],
+  U: ['f1', 97.4, 7],
+  Ä: ['f6', 96.9, 19, 20, 21, 22],
+};
+const ofStreets: Readonly<Record<string, Letter>> = {
+  S: ['t3', 137.9, 3],
+  a: ['j3', 103.7, 17, 24],
+  g: ['f11', 69.4, 10, 15],
+  l: ['t13', 66.7, 4],
+  n: ['f11', 69.4, 12],
+  o: ['t14', 292.5, 5, 22],
+  t: ['t14', 292.5, 4],
+};
+
+/** How far a piece reaches to the left and to the right. */
+function edgesOf(piece: string): number[] {
+  let x = 0;
+  const edges: number[] = [];
+  const [, outline = ''] = piece.split('"');
+  for (const [, step, numbers = ''] of outline.matchAll(/([Mlhvc])([^Mlhvcz]+)/g)) {
+    const by = Array.from(numbers.matchAll(/-?\d*\.?\d+/g), Number);
+    const [a = 0, , , , e = 0] = by;
+    // A bend of a letter reaches at most a hair farther than its ends.
+    if (step === 'M') x = a;
+    else if (step === 'c') x += e;
+    else if (step !== 'v') x += a;
+    edges.push(x);
+  }
+  return edges;
+}
+
+/** How a word stands on its board: where it begins, its line, how high its capitals are and how far apart its letters. */
+interface Line {
+  readonly left: number;
+  readonly foot: number;
+  readonly high: number;
+  readonly apart: number;
+}
+/** Sets a word in official letters, and tells where it ends. */
+function word(
+  text: string,
+  letters: Readonly<Record<string, Letter>>,
+  { left, foot, high, apart }: Line,
+  colours: Colours,
+): { readonly written: string[]; readonly right: number } {
+  let at = left;
+  const written: string[] = [];
+  for (const letter of text) {
+    const found = letters[letter];
+    if (found === undefined) throw new Error(`No official picture has the letter ${letter}`);
+    const [sign, own, ...numbers] = found;
+    const { high: tall, ink } = writing[sign];
+    const shape = numbers.flatMap((number) => pieces(sign, number));
+    const edges = shape.flatMap(edgesOf);
+    const [from, to] = [Math.min(...edges), Math.max(...edges)];
+    const by = high / tall;
+    const set = moved(sized(moved(shape, -from, -own), by), at, foot);
+    written.push(...painted(set, ink, colours));
+    at += (to - from) * by + apart;
+  }
+  return { written, right: at - apart };
+}
+
+/** A direction sign: the official one, as much shorter as its name asks for. */
+function pointer(name: string, colours: Colours): string {
+  const line = { left: 34.2, foot: 92.3, high: 48.2, apart: 19.5 };
+  const { written, right } = word(name, capitals, line, colours);
+  const shorter = 591.4 - right;
+  const board = painted(moved(narrower(pieces('f5', 0, 2), shorter), -shorter, 0), white, colours);
+  return picture(693.2 - shorter, 125.1, board, written);
+}
+
+/** The sign with the name of a street, as much shorter as its name asks for. */
+function street(name: string): string {
+  const line = { left: 30.8, foot: 69.4, high: 46.9, apart: 9.1 };
+  const { written, right } = word(name, ofStreets, line, inTown);
+  const shorter = 364.2 - right;
+  return picture(394.57 - shorter, 102.99, narrower(pieces('f11', 0, 2), shorter), written);
+}
+
+/**
+ * The direction signs of the roundabout and the names of the streets. In a town
+ * the ground is white, and blue along the public road through it (TSFS 2019:74,
+ * 7 kap. 1 §).
+ */
+export const townBoards = {
+  'F5 Centrum': pointer('CENTRUM', inTown),
+  'F5 Falun': pointer('FALUN', publicRoad),
+  'F5 Hamnen': pointer('HAMNEN', inTown),
+  'F5 Borlänge': pointer('BORLÄNGE', publicRoad),
+  'F11 Solgatan': street('Solgatan'),
+  'F11 Hemvägen': picture(394.57, 102.99, pieces('f11', 0, 16)),
 } as const;

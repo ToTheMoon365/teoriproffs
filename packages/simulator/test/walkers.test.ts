@@ -43,6 +43,8 @@ describe('where one walks over the roads of a crossing', () => {
         ({ at: [x, y] }) => Math.hypot(x - on(road, middle, 0)[0], y - on(road, middle, 0)[1]) < 6,
       );
       expect(posts.flatMap(({ signs }) => signs.map(({ code }) => code))).toEqual(['B3', 'B3']);
+      // Each has the sign on its back too, so that it stands on both sides of the road for everyone.
+      expect(posts.every(({ both }) => both === true)).toBe(true);
       // The posts stand beside the asphalt.
       for (const { at } of posts) expect(crossing.road(...at)).toBeGreaterThan(0.3);
     }

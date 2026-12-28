@@ -6,7 +6,7 @@ import path from 'node:path';
 
 import { describe, expect, test } from 'vitest';
 
-import { boards } from './boards.ts';
+import { boards, townBoards } from './boards.ts';
 
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string): string => readFileSync(path.join(root, file), 'utf8');
@@ -28,6 +28,28 @@ describe('TC-APP-299 the signs of the simulator', () => {
     ['C31', 'c31-3'],
   ])('%s is the picture of the content', (sign, file) => {
     expect(hasPicture('signPictures', sign, file)).toBe(true);
+  });
+});
+
+describe('TC-APP-405 the names in the town of the simulator', () => {
+  test.each(Object.entries(townBoards))(
+    '%s is made of the pictures of the content',
+    (sign, board) => {
+      const signs = read('apps/learner/src/simulator/townSigns.ts');
+      expect(signs.includes(`  '${sign}': \`${board}\`,\n`)).toBe(true);
+    },
+  );
+
+  test('are in the letters and the size of their official pictures', () => {
+    const shapeOf = (picture: string): string =>
+      /viewBox="0 0 [\d.]+ ([\d.]+)"/.exec(picture)?.[1] ?? '';
+    const official = (sign: string): string => read(`content/se-b/media/sign-${sign}-1.svg`);
+    for (const [sign, board] of Object.entries(townBoards)) {
+      const own = official(sign.startsWith('F5') ? 'f5' : 'f11');
+      expect(shapeOf(board)).toBe(shapeOf(own));
+    }
+    // The one name that is the same is the official picture as it is.
+    expect(townBoards['F11 Hemvägen']).toBe(official('f11').trim());
   });
 });
 

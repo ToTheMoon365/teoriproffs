@@ -1,10 +1,10 @@
 // The official pictures of the signs in the scenes, as text, so that the 3D
 // picture, the labels over it and the list can all draw them. They are files of
 // content/se-b/media, such as sign-b1-1, and a test holds them equal.
-import type { PrioritySign, RingSign } from '@teoriproffs/simulator';
+import type { PrioritySign } from '@teoriproffs/simulator';
 
-/** The signs that the places in a town have, by their codes in Vägmärkesförordningen. */
-export type SceneSign = PrioritySign | RingSign;
+/** The signs without a name that the places in a town have, by their codes in Vägmärkesförordningen (townSigns.ts has the others). */
+export type SceneSign = PrioritySign | 'B3' | 'D3' | 'X1';
 
 export const signPictures: Readonly<Record<SceneSign, string>> = {
   B1: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456.3 405"><path d="M4.9 55.3l191.3 331.3c6.6 11.4 18.8 18.4 31.9 18.4c13.2 0 25.4-7 32-18.4l191.2-331.3c6.6-11.4 6.6-25.5 0-36.9c-6.5-11.4-18.7-18.4-31.9-18.4h-382.5c-13.2 0-25.4 7-32 18.4c-6.5 11.4-6.5 25.5 0 36.9z" fill="#ee3a42"/><path d="M46.7 42.5l181.4 314.3l181.5-314.3h-362.9z" fill="#ffd204"/></svg>`,
