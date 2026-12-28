@@ -242,9 +242,9 @@ describe('the road of the simulator (S34)', () => {
     ]);
     expect(rows().at(-1)).toBe('places-coming');
     for (const name of [
-      'Testövning 1.1, på väg, du har klarat 1 av 3',
-      'Testövning 1.3, klarad, du har klarat 1 av 1',
-      'Testövning 1.4, ny, du har klarat 0 av 1',
+      'Testövning 1.1, på väg, du har klarat 1 av 3, risk 1 av 3',
+      'Testövning 1.3, klarad, du har klarat 1 av 1, risk 3 av 3',
+      'Testövning 1.4, ny, du har klarat 0 av 1, risk 1 av 3',
     ]) {
       expect(screen.getByRole('button', { name })).toBeOnTheScreen();
     }
@@ -326,6 +326,51 @@ describe('the road of the simulator (S34)', () => {
     expect(screen.getByTestId('pedal')).toBeOnTheScreen();
     expect(numberNow()).toBe(10);
   });
+
+  it('TC-APP-423 begins an exercise with its film, also when it is seen, and goes on where the learner is', async () => {
+    keepSeen('driveInRing');
+    answered(10);
+    for (const page of ['/simulator', '/simulator/place?id=test-place-3']) {
+      await open(page);
+      await tap('exercise-test-exercise-3-1');
+      await wait(600);
+      await layOutSheets();
+      expect(screen).toHavePathname('/simulator/practice');
+      expect(told().drive?.film).toMatchObject({ shows: 'driveInRing', step: 0, plays: true });
+      await press('Hoppa över');
+      await nextScene();
+      expect(told().drive?.film).toBeUndefined();
+      expect(screen.getByTestId('pedal')).toBeOnTheScreen();
+      // The first drive is solved. The two after it ask for an order, which the film does not show, so the next drive comes.
+      expect(numberNow()).toBe(13);
+    }
+  });
+
+  it('TC-APP-423 begins what the learner starts beside the car with its film too', async () => {
+    keepSeen('driveInRing');
+    for (let number = 1; number <= 9; number += 1) answered(number);
+    for (const start of ['next-situation-card', 'simulator-start']) {
+      await open('/simulator');
+      await tap(start);
+      await wait(600);
+      await layOutSheets();
+      expect(told().drive?.film).toMatchObject({ shows: 'driveInRing', step: 0, plays: true });
+      await press('Hoppa över');
+      await nextScene();
+      expect(numberNow()).toBe(10);
+    }
+  });
+
+  it('TC-APP-423 asks at once where an exercise has no film', async () => {
+    for (const page of ['/simulator', '/simulator/place?id=test-place-1']) {
+      await open(page);
+      await tap('exercise-test-exercise-1-2');
+      await wait(600);
+      await layOutSheets();
+      expect(told().drive).toBeUndefined();
+      expect(numberNow()).toBe(3);
+    }
+  });
 });
 
 describe('the page of a place (S53)', () => {
@@ -341,10 +386,10 @@ describe('the page of a place (S53)', () => {
     expect(screen.getByText('2 av 7 situationer')).toBeOnTheScreen();
     expect(screen.getByTestId('place-tally')).toHaveTextContent('2 klarade1 öva igen4 nya');
     for (const name of [
-      'Testövning 1.1, på väg, du har klarat 1 av 3',
-      'Testövning 1.2, öva igen, du har klarat 0 av 2',
-      'Testövning 1.3, klarad, du har klarat 1 av 1',
-      'Testövning 1.4, ny, du har klarat 0 av 1',
+      'Testövning 1.1, på väg, du har klarat 1 av 3, risk 1 av 3',
+      'Testövning 1.2, öva igen, du har klarat 0 av 2, risk 2 av 3',
+      'Testövning 1.3, klarad, du har klarat 1 av 1, risk 3 av 3',
+      'Testövning 1.4, ny, du har klarat 0 av 1, risk 1 av 3',
     ]) {
       expect(screen.getByRole('button', { name })).toBeOnTheScreen();
     }
@@ -368,6 +413,81 @@ describe('the page of a place (S53)', () => {
     answered(4);
     await open('/simulator/place?id=test-place-2');
     expect(screen.getByTestId('place-tally')).toHaveTextContent('1 klarad0 öva igen1 ny');
+  });
+
+  it('TC-APP-420 says how many died at such places, in which accidents, and what one practises against them', async () => {
+    await open('/simulator/place?id=test-place-1');
+    const row = () => screen.getByRole('button', { name: /^I verkligheten/u });
+    expect(row()).toHaveTextContent('I verkligheten20 dog på testplats 1 2020');
+    expect(screen.queryByTestId('in-reality-kinds')).toBeNull();
+    await fireEvent.press(row());
+    await wait(600);
+    title('20 dog på testplats 1 2020');
+    expect(screen.getByText('Flest dog i en mötesolycka.')).toBeOnTheScreen();
+    for (const spoken of [
+      'Mötesolycka, 10 av 20. Öva testövning 1.1 och testövning 1.3',
+      'Singelolycka, 5 av 20. Öva testplats 2',
+      'Viltolycka, 1 av 20',
+    ]) {
+      expect(screen.getByLabelText(spoken)).toBeOnTheScreen();
+    }
+    expect(screen.getByTestId('in-reality-sources')).toHaveTextContent(
+      'Källa: Testmyndigheten, Testskador 2020, tabell 1.',
+    );
+    expectAccessible();
+    await tap('in-reality-close');
+    await wait(600);
+    expect(screen.queryByTestId('in-reality-kinds')).toBeNull();
+    expect(screen).toHavePathname('/simulator/place');
+
+    await fireEvent.press(row());
+    await wait(600);
+    await tap('in-reality-practise');
+    await wait(600);
+    expect(screen).toHavePathname('/simulator/practice');
+    expect(place()).toHaveTextContent('1 av 5');
+  });
+
+  it('TC-APP-420 names the source of what the numbers do not say, and says nothing where there are none', async () => {
+    await open('/simulator/place?id=test-place-2');
+    await tap('in-reality');
+    await wait(600);
+    title('1 dog på testplats 2 2020');
+    expect(screen.queryByTestId('in-reality-kinds')).toBeNull();
+    expect(screen.getByTestId('in-reality-sources')).toHaveTextContent(
+      'Källa: Testmyndigheten, Testskador 2020, tabell 1.Källa: Testverket, Säkra testplatser, sidan 7.',
+    );
+
+    await open('/simulator/place?id=test-place-3');
+    expect(screen.getByRole('header', { name: 'Testplats 3' })).toBeOnTheScreen();
+    expect(screen.queryByTestId('in-reality')).toBeNull();
+  });
+
+  it('TC-APP-427 marks how dangerous each exercise is, and says what one, two and three triangles mean', async () => {
+    const hidden = { includeHiddenElements: true };
+    await open('/simulator/place?id=test-place-1');
+    for (const exercise of ['1-1', '1-2', '1-3', '1-4'])
+      expect(
+        screen.getByTestId(`exercise-test-exercise-${exercise}-risk`, hidden),
+      ).toHaveTextContent('Risk');
+    await tap('in-reality');
+    await wait(600);
+    expect(screen.getByTestId('risk-scale')).toHaveTextContent(
+      'Risken på övningarnaFärre än 10 dog på fem år10 till 99 dog på fem år100 eller fler dog på fem årDet gäller den olycka som övningen handlar om. Skalan är vår egen.',
+    );
+    for (const spoken of [
+      'risk 1 av 3: Färre än 10 dog på fem år',
+      'risk 2 av 3: 10 till 99 dog på fem år',
+      'risk 3 av 3: 100 eller fler dog på fem år',
+    ]) {
+      expect(screen.getByLabelText(spoken)).toBeOnTheScreen();
+    }
+    expectAccessible();
+
+    await open('/simulator');
+    expect(screen.getByTestId('next-situation-risk', hidden)).toHaveTextContent('Risk');
+    expect(screen.getByTestId('next-situation-card')).toHaveAccessibleName(/\. Risk 1 av 3\.$/u);
+    expect(screen.getByTestId('exercise-test-exercise-1-3')).toHaveAccessibleName(/risk 3 av 3$/u);
   });
 
   it('TC-APP-306 says so when the package has no such place', async () => {
@@ -547,7 +667,7 @@ describe('TC-APP-314 the free version of the simulator (SWR-APP-401)', () => {
 
     await tap('place-test-place-1');
     await wait(500);
-    await press('Testövning 1.3, 1 situation. Låst, ingår i Hela vägen.');
+    await press('Testövning 1.3, 1 situation, risk 3 av 3. Låst, ingår i Hela vägen.');
     await wait(500);
     title('Alla 25 situationer');
     await tap('lock-not-now');

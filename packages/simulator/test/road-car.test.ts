@@ -8,7 +8,12 @@ import { must } from './must.ts';
 const road = motorway();
 const right = must(road.lanes.right?.[0]);
 const left = must(road.lanes.left?.[0]);
-const nobody = { isClose: () => undefined, endangers: () => undefined, meets: () => undefined };
+const nobody = {
+  isClose: () => undefined,
+  endangers: () => undefined,
+  bars: () => undefined,
+  meets: () => undefined,
+};
 
 /** A car in the right lane, at a speed in km/h. */
 const carAt = (kmh: number, s = 1000): RoadCar =>

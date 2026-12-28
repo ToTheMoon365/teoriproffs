@@ -3,7 +3,14 @@ import seBSituationAnimals1 from '../../assets/situations/se-b-situation-animals
 import seBSituationBend1 from '../../assets/situations/se-b-situation-bend-1.webp';
 import seBSituationChangingLanes1 from '../../assets/situations/se-b-situation-changing-lanes-1.webp';
 import seBSituationChangingLanes2 from '../../assets/situations/se-b-situation-changing-lanes-2.webp';
+import seBSituationCountryLeftTurn1 from '../../assets/situations/se-b-situation-country-left-turn-1.webp';
+import seBSituationCountryLeftTurn2 from '../../assets/situations/se-b-situation-country-left-turn-2.webp';
+import seBSituationCountryLeftTurn3 from '../../assets/situations/se-b-situation-country-left-turn-3.webp';
+import seBSituationCountryLeftTurn4 from '../../assets/situations/se-b-situation-country-left-turn-4.webp';
+import seBSituationCountryLeftTurn5 from '../../assets/situations/se-b-situation-country-left-turn-5.webp';
+import seBSituationCountryLeftTurn6 from '../../assets/situations/se-b-situation-country-left-turn-6.webp';
 import seBSituationCyclists1 from '../../assets/situations/se-b-situation-cyclists-1.webp';
+import seBSituationCyclists2 from '../../assets/situations/se-b-situation-cyclists-2.webp';
 import seBSituationDistance1 from '../../assets/situations/se-b-situation-distance-1.webp';
 import seBSituationDistance2 from '../../assets/situations/se-b-situation-distance-2.webp';
 import seBSituationGiveWay1 from '../../assets/situations/se-b-situation-give-way-1.webp';
@@ -58,21 +65,36 @@ import seBSituationOneLane6 from '../../assets/situations/se-b-situation-one-lan
 import seBSituationOneLane7 from '../../assets/situations/se-b-situation-one-lane-7.webp';
 import seBSituationOneLane8 from '../../assets/situations/se-b-situation-one-lane-8.webp';
 import seBSituationOneLane9 from '../../assets/situations/se-b-situation-one-lane-9.webp';
+import seBSituationOvertaking1 from '../../assets/situations/se-b-situation-overtaking-1.webp';
+import seBSituationOvertaking2 from '../../assets/situations/se-b-situation-overtaking-2.webp';
+import seBSituationOvertaking3 from '../../assets/situations/se-b-situation-overtaking-3.webp';
+import seBSituationOvertaking4 from '../../assets/situations/se-b-situation-overtaking-4.webp';
+import seBSituationOvertaking5 from '../../assets/situations/se-b-situation-overtaking-5.webp';
+import seBSituationOvertaking6 from '../../assets/situations/se-b-situation-overtaking-6.webp';
 import seBSituationRailway1 from '../../assets/situations/se-b-situation-railway-1.webp';
 import seBSituationRailway2 from '../../assets/situations/se-b-situation-railway-2.webp';
 import seBSituationRailway3 from '../../assets/situations/se-b-situation-railway-3.webp';
+import seBSituationRailway4 from '../../assets/situations/se-b-situation-railway-4.webp';
+import seBSituationRailway5 from '../../assets/situations/se-b-situation-railway-5.webp';
 import seBSituationRightTurn1 from '../../assets/situations/se-b-situation-right-turn-1.webp';
 import seBSituationRightTurn2 from '../../assets/situations/se-b-situation-right-turn-2.webp';
 import seBSituationRightTurn3 from '../../assets/situations/se-b-situation-right-turn-3.webp';
 import seBSituationRightTurn4 from '../../assets/situations/se-b-situation-right-turn-4.webp';
 import seBSituationRightTurn5 from '../../assets/situations/se-b-situation-right-turn-5.webp';
+import seBSituationRingWalkers1 from '../../assets/situations/se-b-situation-ring-walkers-1.webp';
+import seBSituationRingWalkers2 from '../../assets/situations/se-b-situation-ring-walkers-2.webp';
+import seBSituationRingWalkers3 from '../../assets/situations/se-b-situation-ring-walkers-3.webp';
+import seBSituationRingWalkers4 from '../../assets/situations/se-b-situation-ring-walkers-4.webp';
+import seBSituationRingWalkers5 from '../../assets/situations/se-b-situation-ring-walkers-5.webp';
 import seBSituationSlowVehicles1 from '../../assets/situations/se-b-situation-slow-vehicles-1.webp';
+import seBSituationSlowVehicles2 from '../../assets/situations/se-b-situation-slow-vehicles-2.webp';
 import seBSituationStop1 from '../../assets/situations/se-b-situation-stop-1.webp';
 import seBSituationStop2 from '../../assets/situations/se-b-situation-stop-2.webp';
 import seBSituationStop3 from '../../assets/situations/se-b-situation-stop-3.webp';
 import seBSituationStop4 from '../../assets/situations/se-b-situation-stop-4.webp';
 import seBSituationStop5 from '../../assets/situations/se-b-situation-stop-5.webp';
 import seBSituationVillage1 from '../../assets/situations/se-b-situation-village-1.webp';
+import seBSituationVillage2 from '../../assets/situations/se-b-situation-village-2.webp';
 import seBSituationWalkers1 from '../../assets/situations/se-b-situation-walkers-1.webp';
 import seBSituationWalkers2 from '../../assets/situations/se-b-situation-walkers-2.webp';
 import seBSituationWalkers3 from '../../assets/situations/se-b-situation-walkers-3.webp';
@@ -88,7 +110,14 @@ export const situationPictures: Readonly<Partial<Record<string, number>>> = {
   'se-b-situation-bend-1': seBSituationBend1,
   'se-b-situation-changing-lanes-1': seBSituationChangingLanes1,
   'se-b-situation-changing-lanes-2': seBSituationChangingLanes2,
+  'se-b-situation-country-left-turn-1': seBSituationCountryLeftTurn1,
+  'se-b-situation-country-left-turn-2': seBSituationCountryLeftTurn2,
+  'se-b-situation-country-left-turn-3': seBSituationCountryLeftTurn3,
+  'se-b-situation-country-left-turn-4': seBSituationCountryLeftTurn4,
+  'se-b-situation-country-left-turn-5': seBSituationCountryLeftTurn5,
+  'se-b-situation-country-left-turn-6': seBSituationCountryLeftTurn6,
   'se-b-situation-cyclists-1': seBSituationCyclists1,
+  'se-b-situation-cyclists-2': seBSituationCyclists2,
   'se-b-situation-distance-1': seBSituationDistance1,
   'se-b-situation-distance-2': seBSituationDistance2,
   'se-b-situation-give-way-1': seBSituationGiveWay1,
@@ -143,21 +172,36 @@ export const situationPictures: Readonly<Partial<Record<string, number>>> = {
   'se-b-situation-one-lane-7': seBSituationOneLane7,
   'se-b-situation-one-lane-8': seBSituationOneLane8,
   'se-b-situation-one-lane-9': seBSituationOneLane9,
+  'se-b-situation-overtaking-1': seBSituationOvertaking1,
+  'se-b-situation-overtaking-2': seBSituationOvertaking2,
+  'se-b-situation-overtaking-3': seBSituationOvertaking3,
+  'se-b-situation-overtaking-4': seBSituationOvertaking4,
+  'se-b-situation-overtaking-5': seBSituationOvertaking5,
+  'se-b-situation-overtaking-6': seBSituationOvertaking6,
   'se-b-situation-railway-1': seBSituationRailway1,
   'se-b-situation-railway-2': seBSituationRailway2,
   'se-b-situation-railway-3': seBSituationRailway3,
+  'se-b-situation-railway-4': seBSituationRailway4,
+  'se-b-situation-railway-5': seBSituationRailway5,
   'se-b-situation-right-turn-1': seBSituationRightTurn1,
   'se-b-situation-right-turn-2': seBSituationRightTurn2,
   'se-b-situation-right-turn-3': seBSituationRightTurn3,
   'se-b-situation-right-turn-4': seBSituationRightTurn4,
   'se-b-situation-right-turn-5': seBSituationRightTurn5,
+  'se-b-situation-ring-walkers-1': seBSituationRingWalkers1,
+  'se-b-situation-ring-walkers-2': seBSituationRingWalkers2,
+  'se-b-situation-ring-walkers-3': seBSituationRingWalkers3,
+  'se-b-situation-ring-walkers-4': seBSituationRingWalkers4,
+  'se-b-situation-ring-walkers-5': seBSituationRingWalkers5,
   'se-b-situation-slow-vehicles-1': seBSituationSlowVehicles1,
+  'se-b-situation-slow-vehicles-2': seBSituationSlowVehicles2,
   'se-b-situation-stop-1': seBSituationStop1,
   'se-b-situation-stop-2': seBSituationStop2,
   'se-b-situation-stop-3': seBSituationStop3,
   'se-b-situation-stop-4': seBSituationStop4,
   'se-b-situation-stop-5': seBSituationStop5,
   'se-b-situation-village-1': seBSituationVillage1,
+  'se-b-situation-village-2': seBSituationVillage2,
   'se-b-situation-walkers-1': seBSituationWalkers1,
   'se-b-situation-walkers-2': seBSituationWalkers2,
   'se-b-situation-walkers-3': seBSituationWalkers3,

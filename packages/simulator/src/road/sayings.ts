@@ -15,9 +15,13 @@ export type RoadSaying =
   /** What it asks for on a country road. */
   | 'followRoad'
   | 'intoVillage'
+  | 'outOfVillage'
+  | 'slowTractor'
   | 'overRails'
   | 'passTractor'
   | 'passCyclist'
+  | 'passCar'
+  | 'turnLeftThere'
   /** A word in time. */
   | 'gas'
   | 'pickGap'
@@ -39,6 +43,19 @@ export type RoadSaying =
   | 'waitForMeeting'
   | 'freeToPass'
   | 'wholeLine'
+  /** Behind somebody slow: the line is whole soon, it is whole now, somebody behind drives past already, and who is ahead turns left. */
+  | 'waitForLine'
+  | 'waitOnLine'
+  | 'waitForPasser'
+  | 'waitForTurn'
+  /** Before a left turn: slow down for it, look behind the lorry that comes, turn when it is free, or drive on with a queue behind. */
+  | 'slowForTurn'
+  | 'lookBehindLorry'
+  | 'freeToTurn'
+  | 'driveOnWithQueue'
+  /** While somebody drives past the learner, and when they are past. */
+  | 'letPast'
+  | 'speedAgain'
   | 'stopForLights'
   | 'lookForTrain'
   | 'stopForTrain'
@@ -49,6 +66,16 @@ export type RoadSaying =
   | 'freeToGo'
   | 'brakeForDeer'
   | 'moreDeer'
+  /** Out of a village: faster only from the sign on. */
+  | 'waitForSign'
+  | 'fasterNow'
+  /** Past somebody who walks: slow down, and drive past slowly when there is no time to go out. */
+  | 'slowForWalker'
+  | 'slowPast'
+  /** With a queue behind: into the lay-by, stop there, and wait until all of them are past. */
+  | 'driveAside'
+  | 'stopAside'
+  | 'waitForQueue'
   /** A good word. */
   | 'goodGap'
   | 'goodBack'
@@ -59,6 +86,12 @@ export type RoadSaying =
   | 'goodStop'
   | 'goodLook'
   | 'goodBrake'
+  | 'goodLet'
+  | 'goodWait'
+  | 'goodTurn'
+  | 'goodFlow'
+  | 'goodUntilSign'
+  | 'goodAside'
   /** What it says at once. */
   | 'driveOn'
   | 'passOn'
@@ -70,8 +103,17 @@ export type RoadSaying =
   | 'hadToBrake'
   | 'heldBack'
   | 'heldForMeeting'
+  | 'heldForLine'
+  | 'heldForPasser'
+  | 'heldForTurn'
+  | 'spedUp'
   | 'tightMeeting'
   | 'tookYouBack'
+  | 'tooFastToTurn'
+  | 'closeToWalker'
+  | 'stopsQueue'
+  | 'holdsUpQueue'
+  | 'layByEnds'
   | 'brakesHard'
   | 'brakesInBend'
   | 'tooFastInBend'
@@ -100,10 +142,17 @@ const tasks: Readonly<Record<Asks, RoadSaying>> = {
   village: 'intoVillage',
   rails: 'overRails',
   overtake: 'passTractor',
+  turn: 'turnLeftThere',
 };
 const own: Readonly<Partial<Record<RoadEvent, RoadSaying>>> = {
   passTwo: 'passLorries',
   cyclist: 'passCyclist',
+  slowCar: 'passCar',
+  shortGap: 'passCar',
+  wholeLine: 'passCar',
+  passedFirst: 'passCar',
+  outOfVillage: 'outOfVillage',
+  queueBehind: 'slowTractor',
 };
 
 /** What the teacher asks for when a drive begins. */

@@ -1,8 +1,9 @@
 // The signs on their poles, and the words on a taxi and on a bus.
-import type { Post } from '@teoriproffs/simulator';
+import type { Point, Post } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import { signPictures } from '../signPictures';
+import { ringPictures } from '../townSigns';
 import { Pile, casterOf, type Look } from './solid';
 import { patterned, pieceOf, pictures, type Piece, type Surface } from './surfaces';
 
@@ -37,7 +38,7 @@ interface Plate {
   readonly shape: THREE.BufferGeometry;
   readonly high: number;
 }
-/** The signs of a place in one picture, so that they are drawn at once. */
+/** The signs of a place in one picture, in rows of a few, so that they are drawn at once and no phone has to make the picture smaller. */
 interface Plates {
   readonly picture: THREE.Texture;
   readonly signs: ReadonlyMap<string, Plate>;
@@ -68,8 +69,10 @@ type Pictures = Readonly<Record<string, string>>;
 
 async function platesOf(texts: Pictures): Promise<Plates> {
   const all = Object.entries(texts);
-  const turns = texts === signPictures;
-  const [context, picture] = drawing(room * all.length, room);
+  const turns = texts === ringPictures;
+  const columns = Math.ceil(Math.sqrt(all.length));
+  const [across, down] = [room * columns, room * Math.ceil(all.length / columns)];
+  const [context, picture] = drawing(across, down);
   const signs = await Promise.all(
     all.map(async ([sign, text], index) => {
       // Its size, and the steps and the colour of its outline, which its picture begins with.
@@ -77,23 +80,24 @@ async function platesOf(texts: Pictures): Promise<Plates> {
         /viewBox="0 0 ([\d.]+) ([\d.]+)"><path d="([^"]+)" fill="([^"]+)"/.exec(text)!;
       const [w, h] = [Number(wide), Number(high)];
       const scale = size / Math.max(w, h);
-      const left = index * room + edge;
+      const [x0, y0] = [(index % columns) * room, Math.floor(index / columns) * room];
+      const left = x0 + edge;
       // Its outer colour goes on round it, so that nothing else shows in its edge.
       context.fillStyle = colour!;
-      context.fillRect(index * room, 0, room, room);
+      context.fillRect(x0, y0, room, room);
       const image = new Image(Math.round(w * scale), Math.round(h * scale));
       // An address that holds the picture itself, so that the canvas may be read in a release too.
       const sized = `<svg width="${String(image.width)}" height="${String(image.height)}" `;
       image.src = `data:image/svg+xml,${encodeURIComponent(text.replace('<svg ', sized))}`;
       await image.decode();
-      context.drawImage(image, left, edge, image.width, image.height);
+      context.drawImage(image, left, y0 + edge, image.width, image.height);
 
       const shape = new THREE.ShapeGeometry(outlineOf(steps!), 6);
       const [at, spots] = [shape.getAttribute('position'), shape.getAttribute('uv')];
       for (let point = 0; point < at.count; point += 1) {
         const [x, y] = [at.getX(point), at.getY(point)];
         const right = left + (turns && mirrored.has(sign) ? w - x : x) * scale;
-        spots.setXY(point, right / (room * all.length), 1 - (edge - y * scale) / room);
+        spots.setXY(point, right / across, 1 - (y0 + edge - y * scale) / down);
         at.setXY(point, x / w - 0.5, (y + h) / w);
       }
       return [sign, { shape, high: h / w }] as const;
@@ -121,7 +125,7 @@ export interface Signs {
   readonly picture: THREE.Texture | null;
 }
 
-/** Puts up the signs of a place, each towards who comes. A place in a town has the pictures of the town. */
+/** Puts up the signs of a place, each towards who comes, and on both sides of a post that says so. */
 export async function signPosts(
   posts: readonly Post<string>[],
   texts: Pictures = signPictures,
@@ -132,22 +136,23 @@ export async function signPosts(
   plates.set(texts, drawn);
   const { picture, signs: made } = await drawn;
   const [metal, faces]: [Pile, Piece[]] = [new Pile(), []];
-  const place = new THREE.Matrix4();
-  for (const { signs, low, at, angle } of posts) {
-    place.makeRotationZ(angle).setPosition(...at, 0.1);
+  const standing = (at: Point, angle: number): THREE.Matrix4 =>
+    new THREE.Matrix4().makeRotationZ(angle).setPosition(...at, 0.1);
+  for (const { signs, both = false, low, at, angle } of posts) {
     let top = low - between;
-    for (const { code, wide } of [...signs].reverse()) {
+    for (const { code, wide, turned = 0 } of [...signs].reverse()) {
       const { shape, high } = made.get(code)!;
       const from = top + between;
       top = from + wide * high;
-      const [face, reverse] = [forth, behind].map(({ way, out }) =>
-        place
-          .clone()
-          .multiply(way.clone().setPosition(out, 0, from))
-          .scale(new THREE.Vector3(wide, wide, wide)),
-      );
-      faces.push(pieceOf(front, shape.clone().applyMatrix4(face!)));
-      metal.add(shape, back, reverse);
+      for (const side of both ? [0, Math.PI] : [0]) {
+        const [face, reverse] = [forth, behind].map(({ way, out }) =>
+          standing(at, angle + turned + side)
+            .multiply(way.clone().setPosition(out, 0, from))
+            .scale(new THREE.Vector3(wide, wide, wide)),
+        );
+        faces.push(pieceOf(front, shape.clone().applyMatrix4(face!)));
+        metal.add(shape, back, reverse);
+      }
     }
     // A board needs two poles, which it hides the ends of.
     const widest = Math.max(...signs.map(({ wide }) => wide));
@@ -157,7 +162,7 @@ export async function signPosts(
       const stick = new THREE.CylinderGeometry(thick, thick, tall, 10)
         .rotateX(Math.PI / 2)
         .translate(thick - 0.03, foot * widest, tall / 2);
-      metal.add(stick, pole, place);
+      metal.add(stick, pole, standing(at, angle));
     }
   }
   const poles = metal.mesh();

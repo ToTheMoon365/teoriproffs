@@ -26,7 +26,7 @@ import { partColours } from '../home/parts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { filmParams, roundParams, type RoundScope } from '../simulator/roundScope';
-import { nextSituationOf, readSituationFacts } from '../simulator/situationFacts';
+import { nextSituationOf, readSituationFacts, withFilm } from '../simulator/situationFacts';
 import { WorldsRoad } from '../simulator/WorldsRoad';
 import { useStore } from '../store/StoreProvider';
 import { useSyncRevision } from '../sync/SyncProvider';
@@ -87,13 +87,15 @@ function Simulator({ release }: { release: InstalledRelease }) {
     explainLock({ what: 'situations', target: { pathname: '/simulator' } });
   }
 
-  function practise(scope: RoundScope) {
-    router.push({ pathname: '/simulator/practice', params: roundParams(scope) });
+  /** Opens a round, which begins with the film of the exercise when it has one (SWR-APP-536). */
+  function practise(scope: RoundScope, film: boolean) {
+    const params = film ? filmParams(scope) : roundParams(scope);
+    router.push({ pathname: '/simulator/practice', params });
   }
 
   function start() {
-    if (locked) explain();
-    else practise({ kind: 'all' });
+    if (next === undefined || locked) explain();
+    else practise({ kind: 'all' }, withFilm([next.situation]) !== undefined);
   }
 
   return (
@@ -153,12 +155,12 @@ function Simulator({ release }: { release: InstalledRelease }) {
           onPlace={({ place }) => {
             router.push({ pathname: '/simulator/place', params: { id: place.id } });
           }}
-          onExercise={({ exercise, open: free }) => {
-            if (free) practise({ kind: 'exercise', exercise: exercise.id });
+          onExercise={({ exercise, open: free, film }) => {
+            if (free) practise({ kind: 'exercise', exercise: exercise.id }, film);
             else explain();
           }}
           onFilm={({ exercise }) => {
-            router.push({ pathname: '/simulator/practice', params: filmParams(exercise.id) });
+            practise({ kind: 'exercise', exercise: exercise.id }, true);
           }}
         />
       </Animated.ScrollView>

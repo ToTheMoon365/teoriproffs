@@ -14,6 +14,7 @@ import { Buildings } from './buildings';
 import { pieceAt } from './fields';
 import { layPath, layYard } from './ground';
 import type { LoneTree } from './landscape';
+import { endsBefore, paths } from './villagers';
 
 const houses = {
   red: { colour: '#8c2b20', roof: '#3b3735' },
@@ -75,6 +76,8 @@ const lampEvery = 33;
 const front = { right: -6.4, left: 10, lamps: -4.4 };
 /** The driveway of a house: how wide it is, and how far beside the middle of the house. */
 const drive = { wide: 3.4, beside: 9.6 };
+/** The paths for those who walk are laid in pieces that are so long and reach over each other a little, in metres. */
+const walked = { each: 40, over: 0.5 };
 
 /** The trees in the gardens, round the church, at the farm and at the station. */
 export function plantedTrees(): LoneTree[] {
@@ -174,6 +177,14 @@ export async function buildPlaces(road: LongRoad, yardAt: (s: number) => Part): 
   });
   await rest();
 
+  const ends = village.to - endsBefore;
+  for (let s = village.from + paths.begins; s < ends - 2; s += walked.each) {
+    const to = Math.min(s + walked.each + walked.over, ends);
+    for (const d of [paths.right, paths.left]) {
+      layPath(yardAt(s), at(s, d), at(to, d), paths.wide, false);
+    }
+  }
+
   // The church in its yard, with an opening in the wall before its path.
   const { s, d, from, to, near, far } = church;
   townAt(s).church(...at(s, d), angleAt(s));
@@ -191,7 +202,7 @@ export async function buildPlaces(road: LongRoad, yardAt: (s: number) => Part): 
   const pole = at(2977, 27);
   townAt(2977).pole(...pole, 9.5);
   const flies = flag(...pole, 9.5);
-  for (let along = village.from + 14; along < line.length - 20; along += lampEvery) {
+  for (let along = village.from + 14; along < village.to - 20; along += lampEvery) {
     lamps.push(townAt(along).lamp(...at(along, front.lamps), angleAt(along) + Math.PI / 2));
   }
   await rest();

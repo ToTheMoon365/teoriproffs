@@ -21,6 +21,7 @@ The PO approved the pilot's rules and its ten drives with the design of S36 on 2
 | Give way before a main road, 3 kap. 21 § | A side road that meets a main road | Drives out on the main road in both directions | Yields to both directions, and shows it in time (3 kap. 5 §) | Now as an order, pilot as a drive |
 | Stop, 3 kap. 19 § | The same crossing with a stop sign and a stop line | Stops, looks and drives out | The wheels stand still at the line, also when nobody comes | Now as an order, pilot as a drive |
 | A left turn, 3 kap. 24 § | A crossing with traffic towards the learner | Turns left | Waits for those who come towards the car, and does not cut the corner (3 kap. 26 §) | Now as an order, pilot as a drive |
+| A left turn off a country road, 3 kap. 24 § and 26 § | A side road, with others who come towards the learner, somebody close behind, a queue behind, or somebody who overtakes | Shows it, slows down and turns, or drives on | Waits for those who come towards the car, shows it and slows down in time for those behind, and does not stop a queue without need | Now |
 | A roundabout, 3 kap. 22 § | A roundabout with one lane and with two | Takes the exit that the teacher asks for, or turns back | Yields to everyone in the ring, and drives in when there is room | Now |
 | Out from a car park, a petrol station or a property, 3 kap. 21 § | An exit over a pavement | Drives out on the street | Yields to those who walk, then to those who cycle, and then to the cars in both directions | Pilot |
 | Traffic signals, 2 kap. 2 § and 3 kap. 19 § | A crossing with signals | Drives when it is green, and stops when it turns yellow | Stops before the line, and yields to those who walk when the car turns on green (3 kap. 60 §) | Pilot as an order, launch as a drive |
@@ -49,8 +50,9 @@ The PO approved the pilot's rules and its ten drives with the design of S36 on 2
 
 | Rule | Place | What the learner does | What the teacher watches | When |
 |---|---|---|---|---|
-| When one may overtake, 3 kap. 32 §, 36 § and 39 § | A country road with a slow vehicle, a curve, a crest and a crossing | Chooses when to pass, or stays behind | The road is free far enough, nobody behind has begun, and there is a gap to go back to | Now with a tractor and somebody who cycles, launch by a crest and a crossing |
+| When one may overtake, 3 kap. 11 §, 32 §, 36 § and 39 § | A country road with a slow vehicle, a curve, a crest and a crossing | Chooses when to pass, or stays behind | The road is free far enough, the line is broken, nobody behind has begun, who is ahead does not turn left, and there is a gap to go back to | Now with a slow car, a tractor and somebody who cycles, launch by a crest and a crossing |
 | How one overtakes, 3 kap. 31 §, 33 § and 37 § | The same road, and a motorway | Passes on the left, and goes back in time | The distance beside, and nobody has to brake | Now |
+| To be overtaken, 3 kap. 38 § | A country road with somebody in a hurry behind | Keeps to the right, and does not drive faster until they are past | The speed while they are beside | Now |
 | Make room for who drives on, 3 kap. 43 § | A motorway with a slip road | Eases off, or moves to the left lane | Who comes on the slip road gets in without a brake | Now |
 | Not before a pedestrian crossing, 3 kap. 40 § | A street with two lanes and a car that has stopped before the crossing | Stops beside it | The learner never drives past the car that stands there | Launch |
 
@@ -136,11 +138,14 @@ A scene counts the metres as our own questions do: the way during the reaction, 
 | The whole line | Two lines, 15 centimetres wide and as far from each other, by the sharp bend, at both railways and in the village | The same, 2 kap. 14 §, 16 § and 18 §, and 3 kap. 39 § of trafikförordningen |
 | The line at the edges | 1 metre of line and 2 between them | The same, 2 kap. 6 §, and vägmärkesförordningen 4 kap. 4 § |
 | The line where one stops at a railway | 40 centimetres wide, more than 4 metres from the nearest rail | The same, 3 kap. 2 § and 4 § |
-| The speed | 80 km/h, and 50 in the village from its sign on | The signs, vägmärkesförordningen 2 kap. 8 § |
+| The speed | 80 km/h, and 50 in the village from its sign on. A side road has no sign, so 70 is allowed there | The signs, vägmärkesförordningen 2 kap. 8 §, and trafikförordningen 3 kap. 17 § |
+| The left turn | The arrow is late when it comes on nearer than 60 metres to the corner. It is free when 1.8 seconds are left before the next one comes, and the teacher brakes when less than 0.7 is left | Our own. The rule says in good time (3 kap. 65 §) and without hindrance (24 §), and has no numbers |
+| The deer | 1.8 times as large as real ones, and up to 2.3 times from high above. The first one runs when the car is 92 to 104 metres away | Our own, so that one sees them on a phone (D-234) |
 | The sharp bend | A radius of 95 metres, with the sign A1, 50 km/h on the sign that advises a speed (E11), and arrows (X1). At 50 km/h it presses the car outwards with 2 m/s² | The signs are those of Transportstyrelsen. The radius is our own |
 | The railways | The sign that warns (A35 or A36), three boards that count down (A38) and the cross (A39), and at the first one red lights and barriers | Vägmärkesförordningen 2 kap. 5 § and 6 kap. |
 | The time at the barriers | The lights blink for 2.5 seconds before the barriers fall, and the train comes 11 to 14 seconds after the first blink | Our own, so that nobody waits long in a scene. A source for the real times is still to be found |
-| How the others drive | 75 to 79 km/h, a tractor 30 and somebody who cycles 20 | Our own |
+| How the others drive | 75 to 79 km/h, a slow car 50, a tractor 30 and somebody who cycles 20. Whoever overtakes the learner is in a hurry and goes up to 99 km/h, which is too fast, as it often is on the road | Our own |
+| Room to overtake | Whoever overtakes the learner begins only when nobody comes towards them within 15 seconds | Our own. The rule says far enough (3 kap. 36 §) and has no number |
 
 ## What the simulator leaves to the lessons and the questions
 

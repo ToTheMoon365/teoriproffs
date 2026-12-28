@@ -15,8 +15,16 @@ import type { RoadTraffic } from './traffic.ts';
 export interface RoadManner {
   /** Presses the pedals just as far as it takes, so that the car glides, as in a film. */
   readonly glides?: boolean;
-  /** Looks round for so long before it shows an arrow, in seconds: in both mirrors and where they do not reach, as in a film. */
+  /**
+   * Looks round for so long before it shows an arrow, in seconds: in both mirrors and where they do not
+   * reach, as in a film. Before it comes back to its lane it can take another time.
+   */
   readonly looks?: number;
+  readonly looksBack?: number;
+  /** Brakes as softly as this before a bend, a sign or a railway, in m/s², so that it begins early, as in a film. */
+  readonly eases?: number;
+  /** Stays at least so many seconds behind who is ahead, and does not speed up before who has driven past is that far ahead, as in a film. */
+  readonly follows?: number;
   /** Comes over as soon as there is a lane, without a look at who comes. */
   readonly blind?: boolean;
   /** Never drives faster than so many km/h. */
@@ -29,8 +37,14 @@ export interface RoadManner {
   readonly closeFirst?: boolean;
   /** Brakes on the motorway itself, before the lane of the exit. */
   readonly brakesEarly?: boolean;
-  /** Goes over to the lane of the exit only so far from where it begins, in metres. */
+  /**
+   * Shows the arrow for the lane on to the motorway, or for that of the exit, only so far from where one
+   * can come over, and before a corner only so far from it, in metres. Beside a slip road it makes room
+   * for who comes there so much farther on.
+   */
   readonly late?: number;
+  /** Stops in the road for a left turn, or for those behind it, although a queue is there. */
+  readonly stops?: boolean;
   /** Holds the speed in the exit, and does not see who stands there. */
   readonly fastOut?: boolean;
   /** Drives past the lorry before the exit. */
@@ -43,7 +57,9 @@ export interface RoadManner {
   readonly holds?: boolean;
   /** Slows down only when it is there: in the bend, or after the sign. */
   readonly slowsThere?: boolean;
-  /** Goes on before it is over: while the barriers rise, when the queue has only begun to move, or before the next deer. */
+  /** Drives faster already so many metres before the sign from which one may. */
+  readonly fasterFrom?: number;
+  /** Goes on before it is over: while the barriers rise, at a red light when no train is seen, when the queue has only begun to move, or before the next deer. */
   readonly goesEarly?: boolean;
   /** Drives after the queue over the rails, although there is no room behind them. */
   readonly noRoom?: boolean;
@@ -52,6 +68,8 @@ export interface RoadManner {
 /** One looks round and moves the foot at every third step, of which there are 60 in a second. That is as often as anybody can. */
 const everySteps = 3;
 const perSecond = 60;
+/** Whoever looks round for longer than this keeps the distance meanwhile, and gets away only when the arrow shows, in seconds. */
+const shortLook = 2.5;
 
 export abstract class RoadStandIn {
   protected readonly road: Road;
@@ -101,7 +119,7 @@ export abstract class RoadStandIn {
 
   /** The arrow that it wants to show, once it has looked round. */
   private hasLooked(side: Side | undefined): Side | undefined {
-    const { looks = 0 } = this.manner;
+    const looks = this.looksTo(side);
     if (side !== this.turnsTo?.side) {
       this.turnsTo = side === undefined ? undefined : { side, from: this.count };
     }
@@ -111,31 +129,46 @@ export abstract class RoadStandIn {
     return side;
   }
 
-  /** Whether it goes to the left lane next: it looks round for that, or shows it. */
-  protected get goesLeft(): boolean {
-    return this.car.heads === 'left' || this.turnsTo?.side === 'left';
+  /** For how long it looks round before it goes to a side, in seconds. From the left lane it comes back. */
+  private looksTo(side: Side | undefined): number {
+    const { looks = 0, looksBack = looks } = this.manner;
+    return side === 'right' && this.car.driver.lane.id === 'left' ? looksBack : looks;
   }
 
-  /** How long it looks round before an arrow comes on, in seconds. */
-  protected get looksFor(): number {
-    return this.manner.looks ?? this.car.looksFor;
+  /** Whether it goes to the left lane next: it shows that, or has looked round for it and is about to. */
+  protected get goesLeft(): boolean {
+    const { car, manner, turnsTo } = this;
+    return car.heads === 'left' || (turnsTo?.side === 'left' && (manner.looks ?? 0) < shortLook);
+  }
+
+  /** How long it takes to look round before the arrow to a side, in seconds: as this one does, or as the learner does. */
+  protected looksBefore(side: Side): number {
+    const { car, manner } = this;
+    const { looks, looksBack = looks } = manner;
+    return side === 'left' ? (looks ?? car.looksFor) : (looksBack ?? car.looksBack);
   }
 
   /** What is left before the car can come over, and what it takes before it can go back, with its own look round. */
   protected get before(): Before {
-    const { car, count, manner, turnsTo } = this;
-    const { looks = 0 } = manner;
+    const { car, manner } = this;
+    const { looks = 0, looksBack = looks } = manner;
     const { out, back } = car.before;
+    const left = car.heads === 'straight' ? this.leftToLook : 0;
+    return { out: out + left, back: back + looksBack };
+  }
+
+  /** For how long it still looks round before it goes to the left, in seconds. */
+  protected get leftToLook(): number {
+    const { count, manner, turnsTo } = this;
     const looked = turnsTo === undefined ? 0 : (count - turnsTo.from) / perSecond;
-    const left = car.heads === 'straight' ? Math.max(0, looks - looked) : 0;
-    return { out: out + left, back: back + looks };
+    return Math.max(0, (manner.looks ?? 0) - looked);
   }
 
   private pedals(): void {
     const { car, does } = this;
     const { driver } = car;
     const { speed, change, lane } = driver;
-    const most = does.most === undefined ? car.limit : does.most / 3.6;
+    const most = does.most === undefined ? car.fastest : does.most / 3.6;
     let pull = Math.min(this.towards(Math.min(most, this.wants())), this.needs());
     for (const each of change === undefined ? [lane] : [lane, change.from]) {
       const ahead = this.traffic.nearest(each, driver, 'ahead');
@@ -176,9 +209,9 @@ export abstract class RoadStandIn {
     return Math.min(eases, gap < wanted * 0.6 ? roll : 1.1);
   }
 
-  /** Whether there is room in a lane when the car comes over, which is a little later. */
-  protected fits(id: 'left' | 'right'): boolean {
+  /** Whether there is room in a lane when the car comes over, which is a little later, or so many seconds later. */
+  protected fits(id: 'left' | 'right', later?: number): boolean {
     const { driver } = this.car;
-    return this.traffic.hasRoom(driver, laneAt(this.road, id, driver.s)!);
+    return this.traffic.hasRoom(driver, laneAt(this.road, id, driver.s)!, later);
   }
 }

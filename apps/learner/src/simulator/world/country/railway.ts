@@ -304,23 +304,26 @@ export class RailwayCrossing {
   private readonly railway: Railway;
   private readonly glow = new Glow(24);
   private readonly booms: readonly { readonly object: THREE.Group; readonly lit: THREE.Object3D }[];
-  private readonly lit: Readonly<Record<keyof Lit, THREE.Object3D>> | undefined;
+  private readonly lit: Readonly<Record<keyof Lit, THREE.Object3D>>;
+  /** The posts with the lights where there are no barriers, which only stand there in the drives that have them. */
+  private readonly signals: THREE.Object3D | undefined;
   /** Where its lights are: for each side the two red ones and the white one. */
   private readonly lamps: readonly (readonly Spot[])[];
   private readonly train = buildTrain();
-  private last = { down: Number.NaN, train: undefined as number | undefined };
+  private last = { down: Number.NaN, train: undefined as number | undefined, hasLights: true };
 
   constructor({ line, asphalt }: LongRoad, railway: Railway) {
     this.railway = railway;
     const { at, barriers } = railway;
     const [right, left] = [asphalt[0]!.right(at), asphalt[0]!.left(at)];
     const stands = new Pile();
+    const signals = barriers ? stands : new Pile();
     const lit: Lit = { one: new Pile(), other: new Pile(), white: new Pile() };
     const lamps: Spot[][] = [];
     const booms: THREE.Group[] = [];
-    if (barriers) {
-      for (const { frame, edge } of frames(right, left)) {
-        lamps.push(putLights(stands, lit, frame, edge));
+    for (const { frame, edge } of frames(right, left)) {
+      lamps.push(putLights(signals, lit, frame, edge));
+      if (barriers) {
         const y = edge - beside.barrier;
         const x = -railsPlaces.barrier;
         stands
@@ -331,6 +334,8 @@ export class RailwayCrossing {
         boom.rotation.set(0, 0, edge === right ? 0 : Math.PI);
         booms.push(boom);
       }
+    }
+    if (barriers) {
       // The house for its machines.
       stands
         .add(box([7.4, right - 8.4, 0], [9.8, right - 6.4, 2.35]), look.wall)
@@ -352,13 +357,13 @@ export class RailwayCrossing {
       object.add(turns);
       return { object: turns, lit: shines };
     });
-    this.lit = barriers
-      ? { one: lit.one.mesh(), other: lit.other.mesh(), white: lit.white.mesh() }
-      : undefined;
+    this.lit = { one: lit.one.mesh(), other: lit.other.mesh(), white: lit.white.mesh() };
+    this.signals = barriers ? undefined : throwsShadow(signals.mesh());
 
     const { x, y, angle } = line.at(at);
     const moving = new THREE.Group();
-    moving.add(...booms, ...Object.values(this.lit ?? {}), this.train.body, this.train.lit);
+    moving.add(...booms, ...Object.values(this.lit), this.train.body, this.train.lit);
+    if (this.signals !== undefined) moving.add(this.signals);
     moving.add(this.glow.points);
     throwsShadow(this.train.body);
     this.train.body.frustumCulled = this.train.lit.frustumCulled = false;
@@ -374,17 +379,17 @@ export class RailwayCrossing {
 
   /** Shows it at a moment of a drive over it, or at rest. Gives whether it throws another shadow than before. */
   show(now: RailsNow | undefined, clock: number): boolean {
-    const { last, glow, lit } = this;
-    const { red = false, down = 0, train } = now ?? {};
+    const { last, glow, lit, railway, signals } = this;
+    const { red = false, down = 0, train, lights } = now ?? {};
+    const hasLights = railway.barriers || lights === true;
+    if (signals !== undefined) signals.visible = hasLights;
     const turn = Math.floor(clock * pace.red) % 2 === 0;
     const isOn = {
       one: red && turn,
       other: red && !turn,
-      white: !red && (clock * pace.white) % 1 < 0.5,
+      white: hasLights && !red && (clock * pace.white) % 1 < 0.5,
     };
-    if (lit !== undefined) {
-      for (const [name, on] of Object.entries(isOn)) lit[name as keyof Lit].visible = on;
-    }
+    for (const [name, on] of Object.entries(isOn)) lit[name as keyof Lit].visible = on;
     for (const [one, other, white] of this.lamps) {
       if (isOn.one) glow.put(...one!, 0.62, tones.red, 0.95);
       if (isOn.other) glow.put(...other!, 0.62, tones.red, 0.95);
@@ -398,8 +403,11 @@ export class RailwayCrossing {
     glow.done();
     const near = (at: number | undefined): boolean =>
       at !== undefined && at > -throwsFrom && at < throwsFrom + 74;
-    const moved = down !== last.down || (train !== last.train && (near(train) || near(last.train)));
-    this.last = { down, train };
+    const moved =
+      down !== last.down ||
+      hasLights !== last.hasLights ||
+      (train !== last.train && (near(train) || near(last.train)));
+    this.last = { down, train, hasLights };
     return moved;
   }
 

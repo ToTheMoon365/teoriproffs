@@ -1,6 +1,7 @@
-// The way over a railway: one waits for the lights and the barriers, looks for
-// a train where there are none, and does not drive on to the rails before there
-// is room behind them (2 kap. 7 §).
+// The way over a railway: one waits for the lights and the barriers, also where
+// one sees no train and until the barriers stand still, looks for a train where
+// there are none, and does not drive on to the rails before there is room
+// behind them (2 kap. 7 §).
 import type { Help } from '../../teacher.ts';
 
 import { railsPlaces } from '../country-road.ts';
@@ -15,9 +16,12 @@ import type { Around, Braking } from '../teacher.ts';
 /** So far over the line, in metres, one has driven on, and so far over it the car is on its way over the rails. */
 const beyond = { line: 0.5, on: 3 };
 /** Whoever stands so near the line, in metres, has stopped at it. Farther away one rolls on to it. */
-const atLine = 14;
-/** The teacher says that one has to stop when it takes such a brake, in m/s². */
-const soon = 0.8;
+const atLine = 30;
+/**
+ * The teacher says that one has to stop when it takes such a brake, in m/s². The brake of the app takes harder
+ * than that, so whoever presses it when they hear it stands a bit before the line, and not far from it.
+ */
+const soon = 1.9;
 /** So fast it is a fault not to have slowed down where there are no lights, in km/h, and nobody has to be slower than so to look for a train, in m/s. */
 const tooFast = 60;
 const slowest = 4;
@@ -26,6 +30,8 @@ export class RailsTeacher extends CountryTeacher {
   private readonly crossing: LevelCrossing;
   /** For how long, in seconds: with the gas on although one has to stop, and with the way free again. */
   private readonly lasting = { goes: 0, free: 0 };
+  /** Whether the learner knows that the road is closed: they slow down for it, or have heard it. */
+  private knows = false;
   /** Whether the learner has waited at the line, and whether it was for a train. */
   private waited: 'train' | 'room' | undefined;
   private overAt: number | undefined;
@@ -56,7 +62,7 @@ export class RailsTeacher extends CountryTeacher {
     const { driver } = car;
     const { speed } = driver;
     const nose = noseOf(driver);
-    const { line, railway, isClosed } = crossing;
+    const { line, isClosed } = crossing;
     const mayGo = this.mayGo;
     const stands = speed < 0.3 && nose > line - atLine && nose < line + 1;
     if (stands && !mayGo && this.waited === undefined) {
@@ -67,7 +73,8 @@ export class RailsTeacher extends CountryTeacher {
     const needs = speed ** 2 / (2 * Math.max(line - nose, 1));
     const goes = !mayGo && !this.slowsDown && speed > 2 && needs > soon;
     lasting.goes = goes ? lasting.goes + seconds : 0;
-    if (!railway.barriers && !isClosed) this.looksForTrain(nose);
+    this.knows ||= isClosed && (this.slowsDown || this.line.about === 'brake');
+    if (!crossing.hasLights && !isClosed) this.looksForTrain(nose);
     this.wasAt = nose;
     if (this.overAt === undefined && tailOf(driver) > this.safe) this.overAt = this.time;
   }
@@ -92,14 +99,14 @@ export class RailsTeacher extends CountryTeacher {
     const { car, crossing } = this;
     const { driver } = car;
     const { speed } = driver;
-    const { line, isClosed, railway } = crossing;
+    const { line, isClosed, hasLights } = crossing;
     const over = noseOf(driver) - line;
     if (this.mayGo || over > beyond.on) return undefined;
     const isOver = over > beyond.line && speed > 0.2;
     const room = Math.max(-0.3 - over, 0.4);
     if (!isOver && (over > 0 || speed ** 2 / (2 * room) <= hardest)) return undefined;
-    // Whoever has waited and starts again has not come too fast.
-    const isEarly = isOver || this.waited !== undefined;
+    // Whoever has waited and starts again has not come too fast, and neither has who does not wait when the train is gone.
+    const isEarly = isOver || this.waited !== undefined || crossing.comesIn === undefined;
     const lights: RoadSaying = isEarly ? 'stillRed' : 'stopForLights';
     const why: (RoadRemark & { subject: 'rails' })['why'] = !isClosed
       ? 'noRoom'
@@ -107,7 +114,7 @@ export class RailsTeacher extends CountryTeacher {
         ? 'early'
         : 'braked';
     this.note({ subject: 'rails', why }, 'miss');
-    const says = !isClosed ? 'noRoomThere' : railway.barriers ? lights : 'stopForTrain';
+    const says = !isClosed ? 'noRoomThere' : hasLights ? lights : 'stopForTrain';
     this.says({ says, tone: 'stop', about: 'brake' });
     // Whoever holds the gas does not drive on before it is free.
     return { until: () => driver.speed === 0 && (this.mayGo || !car.gas) };
@@ -124,7 +131,7 @@ export class RailsTeacher extends CountryTeacher {
     const nose = noseOf(car.driver);
     if (!this.mayGo && nose < crossing.line + beyond.on) return true;
     // Before the rails without lights one drives slowly, and looks, but does not stop.
-    const looks = !crossing.railway.barriers && car.driver.speed > slowest;
+    const looks = !crossing.hasLights && car.driver.speed > slowest;
     return looks && nose > crossing.line - 170 && nose < crossing.line - 8;
   }
 
@@ -132,43 +139,61 @@ export class RailsTeacher extends CountryTeacher {
     return this.isLongAgo(this.overAt, 2.2) || this.time > 85;
   }
 
+  /** Until the road is open again the learner has to stop at the line, and not to drive over the railway. */
+  protected override get goal(): RoadLine {
+    const { line, isClosed, hasLights } = this.crossing;
+    if (!isClosed || !this.knows || noseOf(this.car.driver) > line + beyond.on) return super.goal;
+    return { says: hasLights ? 'stopForLights' : 'stopForTrain', tone: 'task' };
+  }
+
   protected hint(): RoadLine | undefined {
     const { car, crossing, help, lasting } = this;
     const { driver } = car;
-    const { railway, line, isClosed } = crossing;
+    const { line, isClosed, hasLights } = crossing;
     const nose = noseOf(driver);
     if (nose > line + beyond.on) return undefined;
-    const { barriers } = railway;
     if (lasting.free > ([2.4, 1.2, 0.3] as const)[help]) {
       return { says: 'freeToGo', tone: 'tip', about: 'pedal' };
     }
     const stands = driver.speed < 0.3;
-    if (stands && !this.mayGo && nose < line - atLine) {
+    // What was said once stands there until the car is at the line.
+    const rolls = stands || this.line.says === 'rollToLine';
+    if (rolls && !this.mayGo && nose < line - atLine) {
       return { says: 'rollToLine', tone: 'tip', about: 'pedal' };
     }
     if (isClosed) {
-      if (stands) return { says: barriers ? 'waitForLights' : 'waitForTrain', tone: 'tip' };
+      if (stands) return { says: hasLights ? 'waitForLights' : 'waitForTrain', tone: 'tip' };
       return lasting.goes > ([1.8, 0.9, 0.15] as const)[help]
-        ? { says: barriers ? 'stopForLights' : 'stopForTrain', tone: 'warn', about: 'brake' }
+        ? { says: hasLights ? 'stopForLights' : 'stopForTrain', tone: 'warn', about: 'brake' }
         : undefined;
     }
     if (!this.hasRoom) {
       const near = nose > line - ([45, 80, 120] as const)[help];
-      return near && (stands || !this.slowsDown)
+      return near && (stands || this.hears('waitForRoom'))
         ? { says: 'waitForRoom', tone: 'tip', about: 'brake' }
         : undefined;
     }
-    const from = line - ([60, 95, 135] as const)[help];
+    const from = line - ([85, 105, 135] as const)[help];
     const fast = driver.speed * 3.6 > looksAt.kmh - 2;
-    return !barriers && nose > from && nose < line && fast && !this.slowsDown
+    return !hasLights && nose > from && nose < line && fast && this.hears('lookForTrain')
       ? { says: 'lookForTrain', tone: 'tip', about: 'brake' }
       : undefined;
   }
 
   protected saw(): RoadJudged[] {
-    const { event } = this;
-    const waits = this.waited === 'train' || event === 'barriers';
-    const why = event === 'queueAtRails' ? 'room' : waits ? 'waited' : 'slowed';
-    return [this.good({ subject: 'rails', why })];
+    return [this.good({ subject: 'rails', why: this.wentWell })];
+  }
+
+  private get wentWell(): (RoadRemark & { subject: 'rails' })['why'] {
+    switch (this.event) {
+      case 'queueAtRails':
+        return 'room';
+      case 'redLight':
+        return 'forLight';
+      case 'barriersRise':
+        return 'untilUp';
+      default:
+        return this.waited === 'train' || this.crossing.hasLights ? 'waited' : 'slowed';
+    }
   }
 }

@@ -2,7 +2,13 @@
 // signs that warn beside the speed, who is ahead outside the picture, and the
 // look to both sides before the rails.
 import { describe, expect, it, jest } from '@jest/globals';
-import { countryRoad, triedOnRoad, type CountryEvent } from '@teoriproffs/simulator';
+import {
+  countryRoad,
+  railsPlaces,
+  railways,
+  triedOnRoad,
+  type CountryEvent,
+} from '@teoriproffs/simulator';
 
 import type { RideOrders } from '../../ride';
 import type { DriveParts } from '../drive';
@@ -158,8 +164,18 @@ describe('what the scene shows of a drive on the country road', () => {
     // Only the nearest one of those who come towards is told of, where they come into the picture.
     expect(other).toMatchObject({ lane: 'towards', isIn: false, metres: Math.hypot(3, 150) });
     expect(other?.at[1]).toBeCloseTo(frame.top, -1);
+    // A car that is as high in the picture as the pills has its own until one sees it under them.
+    const [behindIt] = toldIn([one(car, 'towards', -3, 96), all[3]!], project, frame);
+    expect(behindIt).toMatchObject({ isIn: false, metres: Math.hypot(3, 96) });
+    expect(behindIt?.at).toEqual(project({ x: -3, y: 96 }));
+    const [behindNobody] = toldIn([one(car, 'towards', -3, 90), all[3]!], project, frame);
+    expect(behindNobody).toMatchObject({ isIn: false, metres: Math.hypot(3, 200) });
     // Close to the car one sees the animal itself.
     expect(toldIn([one('animal', 'animal', 2, 30)], project, frame)).toEqual([]);
+    // Somebody who walks is as small as an animal (TC-APP-410).
+    const [walker] = toldIn([one('walker', 'walker', 2, 60)], project, frame);
+    expect(walker).toMatchObject({ lane: 'walker', isIn: true, at: project({ x: 2, y: 60 }) });
+    expect(toldIn([one('walker', 'walker', 2, 30)], project, frame)).toEqual([]);
     expect(toldIn([one('train', 'train', -90, 30)], project, frame)[0]?.at[0]).toBe(frame.left);
   });
 
@@ -191,6 +207,32 @@ describe('what the scene shows of a drive on the country road', () => {
     });
     // First to the left, then to the right, and then at the road again.
     expect(turns.map(Math.sign)).toEqual([0, 1, -1, 0]);
+  });
+
+  it('TC-APP-410 tells of somebody who walks along the road in good time, until the car is past them', () => {
+    const { says, goOn, told } = drive('walker', seedOf('walker'));
+    says({ pressed: true });
+    expect(told('walker')).toBeUndefined();
+    expect(goOn(12, () => told('walker') !== undefined)).toBe(true);
+    expect(told('walker')).toBeGreaterThan(190);
+    expect(goOn(20, () => told('walker') === undefined)).toBe(true);
+  });
+
+  it('TC-APP-410 looks at the red lights that have no barriers while it waits at the line', () => {
+    const { act, says, goOn } = drive('redLight', seedOf('redLight'));
+    const line = railways.open.at - railsPlaces.line;
+    const turns: number[] = [];
+    goOn(45, () => {
+      const { at, speed } = act.now[0]!;
+      const left = line - at - 3;
+      const brakes = act.speed?.red !== false && speed ** 2 > 2 * 2.5 * Math.max(left, 0);
+      says({ brakes, pressed: !brakes }, 'seat');
+      const glance = act.glance();
+      if (glance !== turns.at(-1)) turns.push(glance);
+      return at > railways.open.at;
+    });
+    // To both sides on the way there, as before any rails, and at the line to the lights on the right until they go out.
+    expect(turns.map(Math.sign)).toEqual([0, 1, -1, 0, -1, 0]);
   });
 
   it('TC-APP-381 does not look when the car comes too fast', () => {

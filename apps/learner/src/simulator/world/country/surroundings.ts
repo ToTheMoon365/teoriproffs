@@ -97,6 +97,8 @@ export function otherPosts({ line, sideRoads = [] }: LongRoad): Post<string>[] {
     ...comesOut,
     towards(village.from, 'E6', 2, 1.6, 2.1),
     towards(village.from - 0.1, 'C31 80', 0.8, 1.8, 0.6),
+    towards(village.to, 'E5', 2, 1.6, 2.1),
+    towards(village.to - 0.1, 'C31 50', 0.8, 1.8, 0.6),
   ];
 }
 
@@ -144,17 +146,18 @@ export async function countrySurroundings(road: LongRoad): Promise<Surroundings>
   return {
     land: countryLand(road),
     woods: woodsAlong(road),
-    hasPost: (s, d) => s < village.from && offRoad(road, s, d) > free.road && !isByRails(s),
+    hasPost: (s, d) =>
+      (s < village.from || s > village.to) && offRoad(road, s, d) > free.road && !isByRails(s),
     pictures: countryPictures,
     posts: otherPosts(road),
     things,
     above,
     lamps: places.lamps,
-    show: ({ rails, animals }, clock) => {
+    show: ({ rails, animals }, clock, high) => {
       const moves = crossings.map(({ at, crossing }) =>
         crossing.show(rails?.at === at ? rails : undefined, clock),
       );
-      return [herd.show(animals), ...moves].some(Boolean);
+      return [herd.show(animals, high), ...moves].some(Boolean);
     },
   };
 }

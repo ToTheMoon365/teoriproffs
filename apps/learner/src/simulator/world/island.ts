@@ -45,12 +45,20 @@ export interface IslandLook {
   readonly ahead?: number | undefined;
   /** Who is on the piece although they are farther away in the drive. */
   readonly nearer?: Nearer | undefined;
+  /** Where in a roundabout the piece has its middle, and how large it is, when it is about a crossing for those who walk there. */
+  readonly round?: Round | undefined;
+}
+interface Round {
+  readonly middle: readonly [number, number];
+  readonly radius: number;
 }
 
 /** From where one looks at a small world: a little from the side, and rather low, in radians. */
 const [aside, tilt] = [-Math.PI / 6, (38 * Math.PI) / 180];
 /** The picture, in points, and how much wider it is than its world. */
 const picture = { wide: 720, high: 640, room: 1.06 } as const;
+/** A picture with more letters than so in its data, which is about 56 kB, is drawn once more with less detail. */
+const mostLetters = 75_000;
 /** How far the world stands over the middle of its picture, in shares of the width. */
 const raised = 0.03;
 /** How large each piece is, from its middle, and how much larger its road users are than they really are, in metres. */
@@ -132,7 +140,7 @@ function freeOf(place: AnyPlace, [x0, y0]: readonly [number, number], at: number
   if (!isLongRoad(place)) {
     const { road } = isRoundabout(place) ? roundaboutOf(place) : crossingOf(place);
     // The pavement belongs to it.
-    return (x: number, y: number): number => road(x, y) - 3.4;
+    return (x: number, y: number): number => road(x + x0, y + y0) - 3.4;
   }
   const long = roadAt(place);
   return (x: number, y: number): number => {
@@ -160,7 +168,7 @@ export class Islands {
   }
 
   /** The situation that the stage shows, as a small world. Gives a picture as WebP, in the text of its address. */
-  async island({ look, to, ahead = 0, nearer }: IslandLook): Promise<string> {
+  async island({ look, to, ahead = 0, nearer, round }: IslandLook): Promise<string> {
     const { stage } = this;
     // A drive works out what it shows, and then the scene has to be drawn once.
     while (stage['act']?.works() === true) await rest(0);
@@ -169,13 +177,14 @@ export class Islands {
     if (nearer !== undefined) bring(stage, nearer, you.moment.at);
     const { place } = stage['props']!.scene;
     const long = isLongRoad(place);
-    const { radius, cars } = pieces[place.kind ?? 'crossing'];
+    const { cars, ...piece } = pieces[place.kind ?? 'crossing'];
+    const { radius } = round ?? piece;
     const { x, y, angle } = you.pose;
     // A crossing lies round its middle, and a road round the learner's car.
     const facing = long ? angle : Math.PI / 2;
-    const middle: [number, number] = long
+    const middle: readonly [number, number] = long
       ? [x + ahead * Math.cos(angle), y + ahead * Math.sin(angle)]
-      : [0, 0];
+      : (round?.middle ?? [0, 0]);
     const turn = aside + facing - Math.PI / 2;
 
     const all = new THREE.Group();
@@ -186,6 +195,7 @@ export class Islands {
       free: freeOf(place, middle, you.moment.at),
       // What stands before the road, as one looks at it, is low.
       before: (east, north) => north * Math.cos(turn) - east * Math.sin(turn) < -radius * 0.12,
+      ring: [-middle[0], -middle[1]],
     });
     const earth = bowl(radius * 0.998, radius * 0.55);
     for (const part of [garden, earth]) part.position.set(...middle, part === earth ? 0.02 : 0);
@@ -299,7 +309,9 @@ export class Islands {
     const { colour, strong, metres, over } = way;
     const band = new Band(colour, strong);
     const { place } = this.stage['props']!.scene;
-    if (!isLongRoad(place)) {
+    // Round a corner, too, the way is that of the car itself.
+    const turns = 'turnsOff' in mover && mover.turnsOff !== undefined;
+    if (!isLongRoad(place) || turns) {
       const { course = mover.way } = this.stage['act']!;
       return band.lay(course, nose, Math.min(metres, course.length - nose)).object;
     }
@@ -327,8 +339,9 @@ export class Islands {
     const place = stage['place']!.object;
     const { kind = 'crossing' } = stage['props']!.scene.place;
     const leaves = (part: THREE.Object3D): boolean => {
-      // The trunks of a forest. What stands beside a country road belongs to it, and has one place.
-      let some = part instanceof THREE.InstancedMesh && (kind !== 'countryRoad' || part.count > 1);
+      // The trunks of a forest. What stands beside a long road belongs to it, and has one place.
+      const isAlone = kind === 'countryRoad' || kind === 'motorway';
+      let some = part instanceof THREE.InstancedMesh && !(isAlone && part.count === 1);
       part.traverse((each) => {
         const { material, geometry } = each as Partial<THREE.Mesh>;
         some ||= material instanceof THREE.MeshLambertMaterial;
@@ -348,6 +361,10 @@ export class Islands {
       figure.object.scale.setScalar(size);
       const out = Math.hypot(pose.x - x, pose.y - y) + (mover.size.front * size) / 2;
       figure.object.visible &&= out < radius + 1;
+    }
+    for (const one of stage['walkers'].object.children) {
+      one.scale.setScalar(cars);
+      one.visible &&= Math.hypot(one.position.x - x, one.position.y - y) < radius - 0.6;
     }
   }
 
@@ -464,6 +481,8 @@ export class Islands {
     page.fill();
     page.filter = 'none';
     page.drawImage(cut.canvas, 0, 0);
-    return page.canvas.toDataURL('image/webp', 0.84);
+    // The leaves of many trees take much more room than a street, and look the same with less.
+    const drawn = page.canvas.toDataURL('image/webp', 0.84);
+    return drawn.length < mostLetters ? drawn : page.canvas.toDataURL('image/webp', 0.72);
   }
 }

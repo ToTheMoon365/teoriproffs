@@ -1,8 +1,18 @@
-// What the scene shows of a drive on a motorway besides the cars: the speed and
-// its limit, who comes from behind outside the picture, and where the learner
-// looks from the driver's seat (SWR-APP-448, SWR-APP-450 to SWR-APP-452).
+// What the scene shows of a drive on a long road besides the cars: the speed and
+// its limit, who comes from behind outside the picture, where the learner looks
+// from the driver's seat (SWR-APP-448, SWR-APP-450 to SWR-APP-452), and how the
+// picture goes with a car that turns off to a side road (SWR-APP-538).
 import { describe, expect, it, jest } from '@jest/globals';
-import { triedOnRoad, type MotorwayEvent } from '@teoriproffs/simulator';
+import {
+  leftTurns,
+  poseOf,
+  roadAt,
+  sideRoads,
+  triedOnRoad,
+  type MotorwayEvent,
+  type RoadDrive,
+  type RoadEvent,
+} from '@teoriproffs/simulator';
 
 import type { RideOrders } from '../ride';
 
@@ -28,8 +38,13 @@ const words = {
 };
 
 /** A drive in the scene, and what the test does with it. */
-function drive(event: MotorwayEvent, seed: number, says: Partial<RideOrders> = {}) {
-  const place = { kind: 'motorway' } as const;
+function drive(
+  event: RoadEvent,
+  seed: number,
+  says: Partial<RideOrders> = {},
+  kind: 'motorway' | 'countryRoad' = 'motorway',
+) {
+  const place = { kind };
   let orders: DriveOrders = {
     run: 1,
     task: { place, event },
@@ -177,6 +192,33 @@ describe('what the scene shows of a drive on a motorway', () => {
     expect(act.now[0]?.signal).toBe('straight');
   });
 
+  it.each(['above', 'behind'] as const)(
+    'TC-APP-422 has the arrow at once %s, and the blind spot has its name only while somebody is there',
+    (view) => {
+      const named = (event: MotorwayEvent) => {
+        const { act, says, goOn } = drive(event, triedOnRoad(event)[0] ?? 0);
+        const over: string[] = [];
+        let signals = '';
+        says({}, view);
+        goOn(0.5);
+        says({ taps: ['left'] }, view);
+        goOn(6, () => {
+          expect(act.glance()).toBe(0);
+          signals ||= act.now[0]?.signal === 'left' ? 'left' : 'late';
+          for (const { of, text } of act.labels()) {
+            if (text === 'Döda vinkeln') over.push(String(of));
+          }
+        });
+        expect(signals).toBe('left');
+        return new Set(over);
+      };
+      // Nobody is beside the slip road, and in the other drive somebody is.
+      expect(named('on')).toEqual(new Set());
+      expect(named('blindSpot').size).toBe(1);
+      expect(named('blindSpot')).not.toContain('you');
+    },
+  );
+
   it('TC-APP-342 has the arrow in the list at once, where nobody waits for a look', () => {
     const { act, says } = drive('on', triedOnRoad('on')[0] ?? 0, { list: true });
     while (act.works()) act.play(0);
@@ -185,5 +227,150 @@ describe('what the scene shows of a drive on a motorway', () => {
       act.play(0);
       expect(act.glance()).toBe(0);
     }
+  });
+});
+
+/** A drive on the country road that goes by the rules, picture by picture, with what the driver by the rules does. */
+function onCountryRoad(event: RoadEvent, seed: number, view: StageProps['view'] = 'above') {
+  const { act, says } = drive(event, seed, {}, 'countryRoad');
+  says({}, view);
+  const own = (act as unknown as { readonly drive: RoadDrive }).drive;
+  own.letDrive({});
+  /** Goes on for so long at most, or until something is so. */
+  const goOn = (each: () => unknown, seconds = 60): void => {
+    for (let left = seconds; left > 0 && own.ended === undefined; left -= 1 / 60) {
+      act.play(1 / 60);
+      if (each() === true) return;
+    }
+  };
+  return { act, own, says, goOn };
+}
+
+describe('TC-APP-424 a left turn off the country road in the scene (SWR-APP-538)', () => {
+  const [across] = [sideRoads.across];
+
+  it('has the car in the middle of the picture from above when it is out on the side road', () => {
+    const { act, own, goOn } = onCountryRoad('leftFree', 1);
+    const road = roadAt({ kind: 'countryRoad' });
+    let far = 0;
+    let last: readonly [number, number] | undefined;
+    goOn(() => {
+      const { middle } = act.part;
+      const [car, moment] = [own.movers[0]!, act.now[0]!];
+      const { x, y } = poseOf(car, moment.at, moment);
+      far = Math.max(far, Math.hypot(x - middle[0], y - middle[1]));
+      // The picture never jumps on its way there.
+      if (last !== undefined) {
+        const [dx, dy] = [middle[0] - last[0], middle[1] - last[1]];
+        expect(Math.hypot(dx, dy)).toBeLessThan(0.9);
+      }
+      last = middle;
+    });
+    expect(far).toBeLessThan(22);
+    const [car, moment] = [own.movers[0]!, act.now[0]!];
+    const { x, y } = poseOf(car, moment.at, moment);
+    const crossing = road.line.at(across.at);
+    // It has driven out on the side road, and the picture with it.
+    expect(Math.hypot(x - crossing.x, y - crossing.y)).toBeGreaterThan(15);
+    expect(Math.hypot(x - act.part.middle[0], y - act.part.middle[1])).toBeLessThan(7);
+  });
+
+  it('turns the front wheels as the way of the car does round the corner, and as the road does before it', () => {
+    const { act, own, goOn } = onCountryRoad('leftFree', 1);
+    const ways = new Set<string>();
+    goOn(() => {
+      const { turnsOff, s, size } = own.movers[0]!;
+      const isInCorner = turnsOff !== undefined && s + size.axles[0] > turnsOff.from + 0.5;
+      const says = act.steer();
+      if (isInCorner) expect(says).toBeUndefined();
+      ways.add(typeof says);
+    });
+    expect(ways).toEqual(new Set(['number', 'undefined']));
+  });
+
+  it('tells of nobody on the road that the car has left, where the base speed holds', () => {
+    const { act, goOn } = onCountryRoad('leftHidden', 3);
+    const told = { behind: 0, ahead: 0 };
+    const limits: number[] = [];
+    let turned = false;
+    goOn(() => {
+      const { most = 0 } = act.speed ?? {};
+      if (limits.at(-1) !== most) limits.push(most);
+      turned ||= most === 70;
+      if (turned) {
+        expect(act.comes).toEqual([]);
+        expect(act.farAhead).toEqual([]);
+        return;
+      }
+      told.behind += act.comes.length;
+      told.ahead += act.farAhead.length;
+    });
+    expect(turned).toBe(true);
+    expect(limits).toEqual([80, 70]);
+    expect(told.behind).toBeGreaterThan(0);
+    expect(told.ahead).toBeGreaterThan(0);
+  });
+
+  it('keeps the view forward while the car waits for those who come towards', () => {
+    const { act, goOn } = onCountryRoad('leftMeets', 4);
+    let waits = 0;
+    goOn(() => {
+      const { speed, signal } = act.now[0]!;
+      if (speed > 3 || signal !== 'left') return;
+      waits += 1;
+      expect(act.part.road?.lean ?? 0).toBeGreaterThan(0.8);
+    });
+    expect(waits).toBeGreaterThan(60);
+  });
+
+  it.each(leftTurns)('looks round to the left before the arrow from the seat: %s', (event) => {
+    const { act, says, goOn } = drive(event, triedOnRoad(event)[0] ?? 0, {}, 'countryRoad');
+    says({ taps: ['left'] }, 'seat');
+    const turns: number[] = [];
+    goOn(4, () => {
+      const glance = act.glance();
+      if (glance !== turns.at(-1)) turns.push(glance);
+    });
+    const [mirror, side, blind, road, ...more] = turns;
+    expect([mirror, road, ...more]).toEqual([0, 0]);
+    expect(side).toBeGreaterThan(0.6);
+    expect(blind).toBeGreaterThan(Math.PI / 2 + 0.6);
+  });
+});
+
+describe('TC-APP-425 the way back past somebody on a country road (SWR-APP-539)', () => {
+  it('has the learner look in the two mirrors only, and over the shoulder on the way out', () => {
+    const { act, says, goOn } = drive('slowCar', 1, {}, 'countryRoad');
+    const own = (act as unknown as { readonly drive: RoadDrive }).drive;
+    /** Taps an arrow as the learner does, and gives where the eyes go before it comes on, and for how long. */
+    const looks = (taps: RideOrders['taps']) => {
+      const sides: number[] = [];
+      const named = new Set<string>();
+      let lasts = 0;
+      says({ taps }, 'seat');
+      while (own.looks !== undefined) {
+        goOn(1 / 60, () => {
+          const glance = act.glance();
+          if (glance !== 0 && glance !== sides.at(-1)) sides.push(glance);
+          for (const { text } of act.labels()) if (text !== undefined) named.add(text);
+          lasts += 1 / 60;
+        });
+      }
+      return { sides, named: [...named], lasts };
+    };
+    const out = looks(['left']);
+    expect(out.sides).toHaveLength(2);
+    expect(out.named).toEqual(['Döda vinkeln']);
+    goOn(12);
+    expect(own.movers[0]?.lane.id).toBe('left');
+    const back = looks(['left', 'right']);
+    // The side mirror on the right, and nothing behind the shoulder.
+    expect(back.sides).toHaveLength(1);
+    expect(back.sides[0]).toBeLessThan(0);
+    expect(Math.abs(back.sides[0] ?? 9)).toBeLessThan(Math.PI / 2);
+    expect(back.named).toEqual([]);
+    expect(back.lasts).toBeLessThan(out.lasts * 0.6);
+    goOn(0.2);
+    expect(act.now[0]?.signal).toBe('right');
   });
 });

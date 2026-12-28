@@ -18,8 +18,8 @@ export interface Nearer {
   readonly who?: string | undefined;
 }
 
-/** How much larger than they really are the signs and the animals of a picture are. */
-const larger = { signs: 1.6, animals: 1.7 } as const;
+/** How much larger the signs and the animals of a picture are than in a drive. */
+const larger = { signs: 1.6, animals: 1.4 } as const;
 
 /** How far to the left of the line of a road somebody is, in metres. */
 export function asideOf(line: LongRoad['line'], s: number, { x, y }: Pose): number {

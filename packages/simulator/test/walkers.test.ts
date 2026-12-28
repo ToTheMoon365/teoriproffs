@@ -8,37 +8,21 @@ import {
   crossingOf,
   introductions,
   isInCrossing,
+  isInRing,
   placeInFilm,
-  poseOf,
   RingFilm,
   roads,
-  type Moment,
   type Mover,
-  type WalkerNow,
 } from '../src/index.ts';
 import { speedsAlong, sizes } from '../src/traffic.ts';
 import { stopsForWalkers, Walker, type Crosses, type Spot } from '../src/walkers.ts';
 import { Way } from '../src/way.ts';
 import { must } from './must.ts';
+import { roomTo, type Drives } from './room-to.ts';
 
 const each = 1 / 30;
 const timesIn = (seconds: number): readonly number[] =>
   Array.from({ length: Math.floor(seconds / each) }, (_, index) => index * each);
-
-/** What one has to know of a car to say where its body is. */
-type Drives = Parameters<typeof poseOf>[0];
-
-/** How far somebody who walks is from the body of a car, in metres. Below zero they touch. */
-function roomTo({ x, y }: WalkerNow, mover: Drives, moment: Moment): number {
-  const { x: east, y: north, angle } = poseOf(mover, moment.at, moment);
-  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-  const on = (x - east) * cos + (y - north) * sin;
-  const off = Math.abs((y - north) * cos - (x - east) * sin) - mover.size.half;
-  const along = Math.max(on - mover.size.front, -on - mover.size.rear);
-  return Math.max(along, off) < 0
-    ? Math.max(along, off)
-    : Math.hypot(Math.max(along, 0), Math.max(off, 0));
-}
 
 describe('where one walks over the roads of a crossing', () => {
   const crossing = crossingOf({ signs: {}, turned: 0, walks: roads });
@@ -59,6 +43,8 @@ describe('where one walks over the roads of a crossing', () => {
         ({ at: [x, y] }) => Math.hypot(x - on(road, middle, 0)[0], y - on(road, middle, 0)[1]) < 6,
       );
       expect(posts.flatMap(({ signs }) => signs.map(({ code }) => code))).toEqual(['B3', 'B3']);
+      // Each has the sign on its back too, so that it stands on both sides of the road for everyone.
+      expect(posts.every(({ both }) => both === true)).toBe(true);
       // The posts stand beside the asphalt.
       for (const { at } of posts) expect(crossing.road(...at)).toBeGreaterThan(0.3);
     }
@@ -166,10 +152,11 @@ describe('somebody who walks over a road', () => {
 });
 
 const inTown = introductions.filter(isInCrossing);
-const filmOf = (name: (typeof inTown)[number] | 'driveInRing'): CrossingFilm | RingFilm =>
-  name === 'driveInRing' ? new RingFilm() : new CrossingFilm(name);
+const inRing = introductions.filter(isInRing);
+const filmOf = (name: (typeof inTown | typeof inRing)[number]): CrossingFilm | RingFilm =>
+  isInRing(name) ? new RingFilm(name) : new CrossingFilm(name);
 
-describe.each([...inTown, 'driveInRing'] as const)('those who walk in the film of %s', (name) => {
+describe.each([...inTown, ...inRing])('those who walk in the film of %s', (name) => {
   const film = filmOf(name);
   const { drive, seconds, steps } = film;
   const shots = timesIn(seconds).map((at) => drive.shotAt(at));
@@ -202,7 +189,7 @@ describe.each([...inTown, 'driveInRing'] as const)('those who walk in the film o
     }
   });
 
-  if (name === 'turnRight' || name === 'driveInRing' || name === 'letWalk') {
+  if (name === 'turnRight' || isInRing(name) || name === 'letWalk') {
     it('TC-APP-384 pass before the car of the learner, which stands still for them', () => {
       const { from, to } = must(steps.find(({ id }) => id === 'walks'));
       const still = timesIn(seconds).filter(

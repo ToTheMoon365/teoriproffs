@@ -1,5 +1,6 @@
 // The speed on a country road where one has to slow down in time: before a
-// sharp bend, and at the sign of a village (3 kap. 15 and 17 §§).
+// sharp bend, and at the sign of a village (3 kap. 15 and 17 §§). Out of the
+// village one waits with the speed for its next sign.
 import { bendAt, countryLimits, sharpBend, village } from '../country-road.ts';
 import { CountryTeacher } from './teacher.ts';
 import type { RoadJudged } from '../remarks.ts';
@@ -74,7 +75,7 @@ export class BendTeacher extends CountryTeacher {
     const { car, help } = this;
     const { speed, s } = car.driver;
     const from = sharpBend.from - ([75, 112, 148] as const)[help];
-    return speed > most - 0.8 && s > from && s < sharpBend.from && !this.slowsDown
+    return speed > most - 0.8 && s > from && s < sharpBend.from && this.hears('slowForBend')
       ? { says: 'slowForBend', tone: 'tip', about: 'brake' }
       : undefined;
   }
@@ -86,6 +87,8 @@ export class BendTeacher extends CountryTeacher {
 
 /** How much faster than the sign says one may be at it, before it is a tip and before it is a fault, in km/h. */
 const over = { much: 5, tooMuch: 15 };
+/** So much faster than that the car may get before the sign that ends a village, while the learner hears that they have to wait for it, in km/h. */
+const whileHeard = 10;
 
 /** The new speed holds from the sign on. */
 export class VillageTeacher extends CountryTeacher {
@@ -117,12 +120,68 @@ export class VillageTeacher extends CountryTeacher {
     const { car, help } = this;
     const { speed, s } = car.driver;
     const from = village.from - ([62, 98, 135] as const)[help];
-    return speed * 3.6 > countryLimits.village + over.much && s > from && !this.slowsDown
+    return speed * 3.6 > countryLimits.village + over.much &&
+      s > from &&
+      this.hears('slowForVillage')
       ? { says: 'slowForVillage', tone: 'tip', about: 'brake' }
       : undefined;
   }
 
   protected saw(): RoadJudged[] {
     return [this.good({ subject: 'speed', why: 'atSign' })];
+  }
+}
+
+/** Out of the village the lower speed holds until its sign, however few houses are left. */
+export class OutOfVillageTeacher extends CountryTeacher {
+  /** When the car came past the sign. */
+  private outAt: number | undefined;
+  /** Whether the learner has heard that the speed of the village holds until the sign. */
+  private knows = false;
+
+  /** How much faster the car goes than one may in the village, in km/h. */
+  private get faster(): number {
+    return this.car.driver.speed * 3.6 - countryLimits.village;
+  }
+
+  protected looks(): void {
+    const { faster, seen } = this;
+    if (this.outAt !== undefined) return;
+    if (this.car.driver.s >= village.to) {
+      this.outAt = this.time;
+      if (!seen.has('speed') && !seen.has('flow')) this.praises('goodUntilSign');
+      return;
+    }
+    if (faster <= whileHeard) return;
+    const grade = faster > over.tooMuch ? 'miss' : 'help';
+    if (!this.note({ subject: 'speed', why: 'beforeSign' }, grade)) return;
+    this.says({ says: 'waitForSign', tone: grade === 'miss' ? 'stop' : 'warn', about: 'pedal' });
+  }
+
+  protected isDone(): boolean {
+    return this.isLongAgo(this.outAt, 5) || this.time > 75;
+  }
+
+  /** What was said once holds until the sign. */
+  protected override get goal(): RoadLine {
+    return this.knows && this.outAt === undefined
+      ? { says: 'waitForSign', tone: 'task' }
+      : super.goal;
+  }
+
+  protected hint(): RoadLine | undefined {
+    const { car, help, outAt } = this;
+    if (outAt === undefined) {
+      if (!car.gas || this.faster < ([4, 3, -1.2] as const)[help]) return undefined;
+      this.knows = true;
+      return { says: 'waitForSign', tone: 'tip', about: 'pedal' };
+    }
+    return this.isLongAgo(outAt, ([2.5, 1.5, 0.3] as const)[help]) && !this.speedsUp() && !car.gas
+      ? { says: 'fasterNow', tone: 'tip', about: 'pedal' }
+      : undefined;
+  }
+
+  protected saw(): RoadJudged[] {
+    return [this.good({ subject: 'speed', why: 'fromSign' })];
   }
 }

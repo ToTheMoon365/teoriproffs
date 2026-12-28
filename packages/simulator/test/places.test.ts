@@ -164,7 +164,7 @@ describe('the roundabout', () => {
   });
 
   it('has its signs beside the road, and turned to who has to see them', () => {
-    expect(ring.posts).toHaveLength(4 * 4);
+    expect(ring.posts).toHaveLength(4 * 6);
     for (const { signs, at, angle } of ring.posts) {
       expect(ring.road(...at)).toBeGreaterThan(0.4);
       if (signs[0]?.code !== 'B1') continue;
@@ -175,6 +175,93 @@ describe('the roundabout', () => {
       const right = at[1] * Math.cos(out) - at[0] * Math.sin(out);
       expect(right).toBeGreaterThan(3);
       expect(Math.hypot(...at)).toBeGreaterThan(ring.outer);
+    }
+  });
+});
+
+describe('the signs of a town', () => {
+  const ring = roundaboutOf({ turned: 0 });
+  /** How far apart two ways are, in radians. */
+  const apart = (one: number, other: number): number => Math.acos(Math.cos(one - other));
+  const wayTo = ([x0, y0]: Point, [x, y]: Point): number => Math.atan2(y - y0, x - x0);
+
+  it('TC-APP-406 says at each road out of a roundabout where it leads, to who comes round', () => {
+    const goals = ring.posts.flatMap((post) =>
+      post.signs.flatMap(({ code, wide }) =>
+        code.startsWith('F5') ? [{ post, code, wide, way: wayTo([0, 0], post.at) }] : [],
+      ),
+    );
+    expect(new Set(goals.map(({ code }) => code)).size).toBe(roads.length);
+    // One for each road.
+    expect(
+      goals.map(({ way }) => roads.find((road) => apart(way, outwards[road]) < 0.01)).sort(),
+    ).toEqual([...roads].sort());
+    for (const { post, wide, way: out } of goals) {
+      // It stands between the two ways of its road, and nobody drives under any part of it.
+      expect(ring.road(...post.at)).toBeGreaterThan(0.6);
+      const along = post.angle - Math.PI / 2;
+      for (const part of [-wide / 2, 0, wide / 2]) {
+        const [x, y] = [post.at[0] + Math.cos(along) * part, post.at[1] + Math.sin(along) * part];
+        expect(ring.road(x, y)).toBeGreaterThan(0);
+      }
+      // Its arrow points out along the road.
+      expect(apart(along, out)).toBeLessThan(0.5);
+      // Who comes round sees its front from 14 to 6 metres before it, and no other sign hides it.
+      for (const before of [1.3, 1, 0.7]) {
+        const eye: Point = [
+          Math.cos(out - before) * ring.driven,
+          Math.sin(out - before) * ring.driven,
+        ];
+        expect(apart(wayTo(eye, post.at), post.angle)).toBeLessThan(0.8);
+        for (const other of ring.posts) {
+          if (
+            other === post ||
+            Math.hypot(other.at[0] - eye[0], other.at[1] - eye[1]) >
+              Math.hypot(post.at[0] - eye[0], post.at[1] - eye[1])
+          )
+            continue;
+          for (const { code, wide: size } of other.signs) {
+            // The arrows of the island are lower than a direction sign.
+            if (code === 'X1') continue;
+            const half = size / 2 / Math.hypot(other.at[0] - eye[0], other.at[1] - eye[1]);
+            expect(apart(wayTo(eye, other.at), wayTo(eye, post.at))).toBeGreaterThan(half);
+          }
+        }
+      }
+    }
+  });
+
+  it('TC-APP-407 names both streets at a corner, each along its own street and for both ways', () => {
+    const crossing = crossingOf({ signs: {}, turned: 0, walks: roads, cycles: roads });
+    const { signs, both, low, at, angle } = crossing.streetPost;
+    expect(both).toBe(true);
+    expect(
+      signs.map(({ code, turned = 0 }) => [code, apart(angle + turned, Math.PI / 2) < 0.01]),
+    ).toEqual([
+      // Along the street from the south to the north, so that who drives on the other one reads it.
+      ['F11 Solgatan', false],
+      ['F11 Hemvägen', true],
+    ]);
+    // Behind the pavement, over the heads, and beside the way of those who walk and cycle round the corner.
+    expect(low).toBeGreaterThan(2.1);
+    expect(crossing.pavement(crossing.road(...at))).toBeLessThan(0);
+    expect(crossing.road(...at)).toBeLessThan(6);
+    const corners = [
+      ['south', 'east', 'west'],
+      ['east', 'north', 'south'],
+      ['north', 'west', 'east'],
+      ['west', 'south', 'north'],
+    ] as const;
+    for (const [over, from, to] of corners) {
+      for (const cycles of [false, true]) {
+        for (const [one, other] of [
+          [from, to],
+          [to, from],
+        ] as const) {
+          const { way } = crossing.wayOver({ over, from: one, to: other, cycles });
+          expect(Math.abs(way.near(...at).off)).toBeGreaterThan(0.6);
+        }
+      }
     }
   });
 });

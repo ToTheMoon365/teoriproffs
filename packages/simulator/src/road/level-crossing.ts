@@ -11,6 +11,8 @@ import type { Railway } from './road.ts';
 export interface RailsNow {
   /** Which railway it is, by the middle of its rails in metres along the road. */
   readonly at: number;
+  /** Whether it has red lights although it has no barriers. */
+  readonly lights?: true;
   /** Whether its two red lights blink. */
   readonly red: boolean;
   /** How far down the barriers are, from 0 to 1. */
@@ -32,10 +34,15 @@ const near = 9.5;
 /** So much room there has to be between who is ahead and a car that has left the rails behind it, in metres. */
 const between = 1;
 
-/** What comes in a drive: how far the learner is from the line when it begins, in metres, and when the train is at the road after that, in seconds. */
+/**
+ * What comes in a drive: how far the learner is from the line when it begins, in
+ * metres, and when the train is at the road after that, in seconds. Where the
+ * lights blink already when the learner comes, it has gone on for some seconds.
+ */
 export interface TrainComes {
   readonly begins: number;
   readonly comes: number;
+  readonly since?: number;
 }
 
 export class LevelCrossing {
@@ -45,9 +52,12 @@ export class LevelCrossing {
   readonly lineTowards: number;
   /** From where on the learner drives so slowly that they can stop, where they have to look for a train themselves. */
   readonly looksFrom: number;
+  /** Whether red lights show there that one has to stop, with barriers or without. */
+  readonly hasLights: boolean;
   private readonly plan: TrainComes | undefined;
-  /** For how long it has gone on, in seconds, or undefined until it begins. */
+  /** For how long it has gone on, in seconds, or undefined until it begins, and whether the learner is so near that it goes on. */
   private time: number | undefined;
+  private goesOn = false;
 
   /** @param plan When no train comes in the drive, there is none. */
   constructor(railway: Railway, plan?: TrainComes) {
@@ -55,7 +65,9 @@ export class LevelCrossing {
     this.line = railway.at - railsPlaces.line;
     this.lineTowards = railway.at + railsPlaces.line;
     this.looksFrom = this.line - looksAt.before;
+    this.hasLights = railway.barriers || railway.lights === true;
     this.plan = plan;
+    this.time = plan?.since;
   }
 
   /** When the last of the train has left the road, in seconds after it began. */
@@ -67,18 +79,19 @@ export class LevelCrossing {
   step(seconds: number, nose: number): void {
     const { plan, line } = this;
     if (plan === undefined) return;
-    if (this.time === undefined) {
-      if (line - nose <= plan.begins && nose < line) this.time = 0;
+    if (!this.goesOn) {
+      this.goesOn = line - nose <= plan.begins && nose < line;
+      if (this.goesOn) this.time ??= 0;
       return;
     }
-    this.time += seconds;
+    this.time = (this.time ?? 0) + seconds;
   }
 
   /** Whether one has to stop at the line now: for the lights and the barriers, or for a train where there are none (2 kap. 7 §, second paragraph). */
   get isClosed(): boolean {
-    const { time, plan, railway } = this;
+    const { time, plan } = this;
     if (time === undefined || plan === undefined) return false;
-    if (railway.barriers) return this.now.red;
+    if (this.hasLights) return this.now.red;
     return time > plan.comes - near && time < this.gone;
   }
 
@@ -97,18 +110,21 @@ export class LevelCrossing {
 
   get now(): RailsNow {
     const { time, plan, railway, gone } = this;
-    const { at } = railway;
+    const { at, lights } = railway;
+    const which = { at, ...(lights === true && { lights }) };
     if (time === undefined || plan === undefined) {
-      return { at, red: false, down: 0, train: undefined };
+      return { ...which, red: false, down: 0, train: undefined };
     }
     const position = (time - plan.comes) * train.speed;
     const seen = position < train.long + 260 ? position : undefined;
-    if (!railway.barriers) return { at, red: false, down: 0, train: seen };
     const rises = gone + times.rises;
+    if (!railway.barriers) {
+      return { ...which, red: lights === true && time < rises, down: 0, train: seen };
+    }
     const falls = clamp((time - times.falls) / (times.down - times.falls), 0, 1);
     const up = clamp((time - rises) / (times.up - times.rises), 0, 1);
     return {
-      at,
+      ...which,
       red: time < rises + (times.up - times.rises) + times.dark,
       down: Math.min(falls, 1 - up),
       train: seen,

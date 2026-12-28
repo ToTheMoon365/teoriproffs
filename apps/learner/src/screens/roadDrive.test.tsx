@@ -4,7 +4,7 @@
 // drives.
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { situationAnswers } from '@teoriproffs/local-store';
-import { introductions, type RoadLine } from '@teoriproffs/simulator';
+import { introductions, type RoadLine, type Turn } from '@teoriproffs/simulator';
 import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import * as Speech from 'expo-speech';
 import { AccessibilityInfo } from 'react-native';
@@ -416,6 +416,63 @@ describe('a drive on a country road (SWR-APP-490, SWR-APP-491)', () => {
       const rings = screen.queryAllByTestId(/^ring-/u).map(({ props }) => String(props.testID));
       expect(rings).toEqual(ring === undefined ? [] : [ring]);
     }
+  });
+});
+
+describe('the words of a left turn off the country road (SWR-APP-537)', () => {
+  it('TC-APP-424 has a ring round the left arrow only when the learner is to tap it', async () => {
+    await open(drives.barriers);
+    const queue = 'Kö bakom och tät trafik emot, kör vidare';
+    const lines: [line: RoadLine, signal: Turn, says: string, ring?: string][] = [
+      [
+        { says: 'signalLeft', tone: 'tip', about: 'signal' },
+        'straight',
+        'Blinka vänster',
+        'ring-left',
+      ],
+      [
+        { says: 'slowForTurn', tone: 'tip', about: 'brake' },
+        'left',
+        'Sakta in mjukt före svängen',
+        'ring-brake',
+      ],
+      [
+        { says: 'lookBehindLorry', tone: 'tip', about: 'brake' },
+        'left',
+        'Vänta tills du ser bakom lastbilen',
+        'ring-brake',
+      ],
+      [
+        { says: 'freeToTurn', tone: 'tip', about: 'pedal' },
+        'left',
+        'Nu är det fritt, sväng',
+        'ring-pedal',
+      ],
+      // Whoever drives on takes the arrow off again.
+      [{ says: 'driveOnWithQueue', tone: 'tip', about: 'signal' }, 'straight', queue],
+      [{ says: 'driveOnWithQueue', tone: 'tip', about: 'signal' }, 'left', queue, 'ring-left'],
+      [
+        { says: 'stopsQueue', tone: 'warn', about: 'signal' },
+        'left',
+        'Kör vidare, du stoppar kön bakom dig',
+        'ring-left',
+      ],
+      [
+        { says: 'tooFastToTurn', tone: 'stop', about: 'signal' },
+        'straight',
+        'För fort för att svänga, kör vidare',
+      ],
+    ];
+    for (const [line, signal, says, ring] of lines) {
+      await sceneSays({ line, signal });
+      expect(teacher()).toEqual({ says, tone: line.tone });
+      const rings = screen.queryAllByTestId(/^ring-/u).map(({ props }) => String(props.testID));
+      expect(rings).toEqual(ring === undefined ? [] : [ring]);
+    }
+    // Past the crossing there is only the road.
+    await sceneSays({ line: { says: 'followRoad', tone: 'task' }, signal: 'straight' });
+    expect(teacher()).toEqual({ says: 'Följ vägen', tone: 'task' });
+    expect(screen.getByTestId('way-follow')).toBeOnTheScreen();
   });
 });
 

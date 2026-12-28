@@ -35,3 +35,15 @@ export function areaNameIn(
 export function inSentence({ text, language }: ShownText): string {
   return text.charAt(0).toLocaleLowerCase(language) + text.slice(1);
 }
+
+/**
+ * Names in a sentence, with the word for and before the last one: omkörning,
+ * kurva och avstånd. A last name that has the word in it needs no other one:
+ * stadskörning, parkera och vända.
+ */
+export function listed(names: readonly string[], and: string): string {
+  const last = names.at(-1) ?? '';
+  if (names.length < 2) return last;
+  const joint = last.includes(` ${and} `) ? ', ' : ` ${and} `;
+  return `${names.slice(0, -1).join(', ')}${joint}${last}`;
+}

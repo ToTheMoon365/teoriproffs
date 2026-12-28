@@ -2,7 +2,7 @@
 // how everyone drives. It draws nothing (ADR-013).
 export { choicesIn, decidesIn, type Choice, type Choosable, type Decides } from './choices.ts';
 export { calledOf, seedOf, tried, type Called } from './comers.ts';
-export { crossingOf, wayStart, type Crossing } from './crossing.ts';
+export { crossingOf, wayStart, type Crossing, type StreetSign } from './crossing.ts';
 export { CrossingFilm, placeInFilm, type CrossingDrive } from './crossing-film.ts';
 export { Drive, type Decision, type DriveTask, type Shot } from './drive.ts';
 export { edgesOf } from './edges.ts';
@@ -11,7 +11,9 @@ export type { Ground } from './ground.ts';
 export {
   introductions,
   introductionTo,
+  isAboutCountryRoad,
   isInCrossing,
+  isInRing,
   provisionsOfStep,
   stepsOf,
   type CrossingIntroduction,
@@ -44,12 +46,14 @@ export {
   type YieldRule,
 } from './right-of-way.ts';
 export { RingFilm } from './ring-film.ts';
+export { walkedWays, type WalkedWay } from './ring-walkers.ts';
 export { seedOnRoad, triedOnRoad } from './road/cast.ts';
 export { roadChoicesIn, type RoadChoice, type RoadChoosable } from './road/choices.ts';
 export {
   countryLimits,
   countryRoad,
   forestAt,
+  layBy,
   railsPlaces,
   railways,
   sharpBend,
@@ -64,14 +68,18 @@ export {
   asksIn,
   countryEvents,
   isOnCountryRoad,
+  leftTurns,
   motorwayEvents,
   startIn,
   type Asks,
   type CountryEvent,
+  type LeftTurn,
   type MotorwayEvent,
   type RoadEvent,
 } from './road/events.ts';
-export { beginsAt, RoadFilm, type FilmRoom, type FilmStep } from './road/film.ts';
+export { beginsAt, RoadFilm } from './road/film.ts';
+export type { FilmRoom } from './road/script.ts';
+export type { OnFootNow } from './road/on-foot.ts';
 export { train, type RailsNow } from './road/level-crossing.ts';
 export { exit, exitLimit, median, motorway, motorwayLimit } from './road/motorway.ts';
 export {

@@ -38,9 +38,14 @@ export interface WalkerPlan {
   readonly goes: readonly Spot[];
   /** The road that they walk over, and from which of its sides: 1 is to the right of who drives in there. */
   readonly over?: { readonly road: Road; readonly from: 1 | -1 };
-  /** When they step out on that road, in seconds from the start, or how far they have come on their way at the start, in metres. */
+  /** When they step out on that road, in seconds from the start and below zero before it, or how far they have come on their way at the start, in metres. */
   readonly steps?: number;
   readonly at?: number;
+  /**
+   * In a drive of the learner: they stand so far before the kerb, in metres, until the learner's car has
+   * so many metres left to where it stops for them on its way in or out.
+   */
+  readonly comes?: { readonly way: 'in' | 'out'; readonly from: number; readonly when: number };
   /** How fast they walk, in m/s, and how far to the left of the way, in metres, when they go beside somebody. */
   readonly pace?: number;
   readonly beside?: number;
@@ -97,8 +102,11 @@ export class Walker {
   readonly id: string;
   readonly looks: WalkerLooks;
   readonly over: WalkerPlan['over'];
+  readonly comes: WalkerPlan['comes'];
   at: number;
   speed: number;
+  /** Whether they still stand and wait for the learner's car to come. */
+  private stands: boolean;
   private readonly way: Way;
   private readonly pace: number;
   private readonly beside: number;
@@ -107,12 +115,13 @@ export class Walker {
   private readonly road: WalkedRoad;
 
   constructor(
-    { id, looks: like, goes, over, steps, at = 0, pace = usual, beside = 0 }: WalkerPlan,
+    { id, looks: like, goes, over, steps, at = 0, comes, pace = usual, beside = 0 }: WalkerPlan,
     { on, walked }: { readonly on: (...spot: Spot) => Point; readonly walked: WalkedRoad },
   ) {
     this.id = id;
     this.looks = like;
     this.over = over;
+    this.comes = comes;
     this.pace = pace;
     this.beside = beside;
     this.way = wayOf(goes, on);
@@ -124,9 +133,38 @@ export class Walker {
     this.at = at;
     if (steps !== undefined) {
       this.at = this.kerb;
-      for (let left = steps; left > 0; left -= 1 / 60) this.at -= this.wants(this.at) / 60;
+      const back = Math.sign(steps) / 60;
+      for (let left = Math.abs(steps); left > 0; left -= 1 / 60) {
+        this.at -= this.wants(this.at) * back;
+      }
     }
-    this.speed = this.wants(this.at);
+    this.stands = comes !== undefined;
+    if (comes !== undefined) this.at = this.kerb - comes.from;
+    this.speed = this.stands ? 0 : this.wants(this.at);
+  }
+
+  /** The learner's car has so many metres left to where it stops for them. When it is near enough they go on. */
+  sees(metres: number): void {
+    if (this.comes !== undefined && metres < this.comes.when) this.stands = false;
+  }
+
+  /** Whether they have not walked out of the way of somebody who drives there yet, and no longer wait for the learner's car. */
+  isOnTheWayOver(crosses: Crosses): boolean {
+    return !this.stands && this.over?.road === crosses.road && this.out() < this.endsFor(crosses);
+  }
+
+  /** Whether they are on the road where somebody drives, and not on the pavement or the island beside it. */
+  isOnRoadOf(crosses: Crosses): boolean {
+    const { half, island } = this.road;
+    const first = crosses.side === this.over?.from;
+    const edge = first || island === 0 ? 0 : half + island;
+    return this.isInWayOf(crosses) && this.out() > edge - waitsAt / 2;
+  }
+
+  /** So far past the kerb they are out of the way of somebody who drives there, in metres. */
+  private endsFor({ side }: Crosses): number {
+    const { half, island } = this.road;
+    return side === this.over?.from ? half - island + past : 2 * half + past / 3;
   }
 
   /** How far past the kerb somebody is, in metres. Below zero they are still on the pavement. */
@@ -142,16 +180,14 @@ export class Walker {
   }
 
   /** Whether they are on the way of somebody who drives there, or about to step out on it. */
-  isInWayOf({ road, side }: Crosses): boolean {
+  isInWayOf(crosses: Crosses): boolean {
     const { over } = this;
-    if (over?.road !== road) return false;
+    if (over?.road !== crosses.road || this.stands) return false;
     const { half, island } = this.road;
     const out = this.out();
-    const first = side === over.from;
     // An island cuts the road in two, and then each of its ways is walked over by itself.
-    const begins = first || island === 0 ? -about : half + island - comes;
-    const ends = first ? half - island + past : 2 * half + past / 3;
-    return out > begins && out < ends;
+    const begins = crosses.side === over.from || island === 0 ? -about : half + island - comes;
+    return out > begins && out < this.endsFor(crosses);
   }
 
   /**
@@ -178,7 +214,8 @@ export class Walker {
       (one) => out > one - about && out < one - waitsAt / 2,
     );
     const stops = edge !== undefined && this.mustWait(drivers, edge === 0);
-    const most = stops ? Math.max(0, edge - out - waitsAt) * 1.6 : this.wants(this.at);
+    const goes = this.stands ? 0 : this.wants(this.at);
+    const most = stops ? Math.max(0, edge - out - waitsAt) * 1.6 : goes;
     const change = quick * seconds;
     this.speed = Math.max(this.speed - 2 * change, Math.min(this.speed + change, most));
     this.at += this.speed * seconds;

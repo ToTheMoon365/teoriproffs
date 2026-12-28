@@ -57,6 +57,11 @@ const looks: Readonly<Record<Asks, Look>> = {
     tip: tip(24.6, 5.4, -8),
   },
   overtake: past,
+  turn: {
+    roads: [...lanes, 'M15.5 18H1.5'],
+    way: 'M27.5 41V28C27.5 21 24 18 17.5 18H11',
+    tip: tip(5.4, 18, -90),
+  },
   village: { roads: lanes, way: 'M28.5 41V11', tip: tip(right, 5.4), houses: true },
   rails: { roads: lanes, way: 'M28.5 41V11', tip: tip(right, 5.4), rails: true },
 };

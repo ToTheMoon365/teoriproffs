@@ -76,10 +76,16 @@ export class RoadWords implements TeachersWords {
         return t(`simulator.driving.road.saw.exit.${seen.why}`);
       case 'passing':
         return t(`simulator.driving.road.saw.passing.${seen.why}`, named);
+      case 'turn':
+        return t(`simulator.driving.road.saw.turn.${seen.why}`, named);
       case 'rails':
         return t(`simulator.driving.road.saw.rails.${seen.why}`);
       case 'animal':
         return t(`simulator.driving.road.saw.animal.${seen.why}`);
+      case 'walker':
+        return t(`simulator.driving.road.saw.walker.${seen.why}`);
+      case 'aside':
+        return t(`simulator.driving.road.saw.aside.${seen.why}`);
     }
   }
 

@@ -5,20 +5,22 @@
 import { hardBrake, softBrake, type Milestone, type OwnCar } from './own-car.ts';
 import { trafikforordningen, type CitedProvision } from './provisions.ts';
 import type { RingTraffic } from './ring-traffic.ts';
-import type { Roundabout } from './roundabout.ts';
+import { crossesOn, type Roundabout } from './roundabout.ts';
 import { outwards, type Road } from './scene.ts';
 import { cornersAt, cornersOf, overlap, poseNow, touch } from './traffic.ts';
+import type { Crosses, Walker } from './walkers.ts';
 import { noseOf, type Driver } from './yielding.ts';
 
 /** How much the teacher says: only what is needed, what the learner forgets, or everything before it comes (SYS-269). */
 export type Help = 0 | 1 | 2;
 
-/** What the teacher judges: to give way, the turn signals, to keep the traffic going, and the road out. */
-export type Subject = 'yielding' | 'signals' | 'flow' | 'exit';
+/** What the teacher judges: to give way, to let those who walk pass, the turn signals, to keep the traffic going, and the road out. */
+export type Subject = 'yielding' | 'walkers' | 'signals' | 'flow' | 'exit';
 
 /** The provision behind the remarks on each subject. To take another road out breaks none. */
 export const provisionOfRemark: Readonly<Record<Exclude<Subject, 'exit'>, CitedProvision>> = {
   yielding: trafikforordningen('3 kap. 22 §'),
+  walkers: trafikforordningen('3 kap. 61 §'),
   signals: trafikforordningen('3 kap. 65 §'),
   flow: trafikforordningen('3 kap. 16 §'),
 };
@@ -32,6 +34,8 @@ export type Remark =
       readonly subject: 'yielding';
       readonly why: 'waited' | 'free' | 'touched' | 'stopped' | 'braked';
     }
+  /** The learner let them pass by themselves, or when the teacher said it, drove on before them, or did not stop. */
+  | { readonly subject: 'walkers'; readonly why: 'let' | 'told' | 'first' | 'stopped' }
   | { readonly subject: 'signals'; readonly why: 'inTime' | 'late' | 'told' | 'forgot' }
   | { readonly subject: 'flow'; readonly why: 'kept' | 'stood' | 'room' | 'braked' }
   | { readonly subject: 'exit'; readonly why: 'asked' | 'lap' | 'other' };
@@ -62,7 +66,9 @@ export type Saying =
   | 'upToTheLine'
   | 'driveIn'
   | 'missedExit'
+  | 'letWalk'
   | 'waitedWell'
+  | 'letWell'
   /** What it says at once (SYS-267). */
   | 'driveOn'
   | 'stopsTraffic'
@@ -103,6 +109,23 @@ const brakes = 2.7;
 const patience = [3.4, 2.2, 0.7] as const;
 /** The teacher looks round so many times a second. */
 const looks = 10;
+/**
+ * How far ahead the learner minds those who walk, and how far past where one stops for them the car has
+ * driven on before them, in metres.
+ */
+const seesWalkers = 24;
+const drivesOn = -0.6;
+/** Whoever could still have stopped when they let go of the pedal so long after they came, in seconds, had time for them. */
+const inTime = 0.7;
+/** Whoever has slowed down to this for them has let them pass, in m/s. */
+const slowedTo = 4;
+/**
+ * So long before the last moment to brake for them the teacher reminds whoever still holds the pedal, in
+ * seconds, by how much help the learner has. With most help the word comes at once. Whoever has let go of the
+ * pedal has seen them, and hears it again only when they would have to brake as hard as this, in m/s².
+ */
+const reminds = [0.45, 0.8, Infinity] as const;
+const lastly = 3.4;
 
 export class Teacher {
   /** What it says now. */
@@ -133,7 +156,26 @@ export class Teacher {
   private idle = 0;
   private stood = 0;
   private hornAt = -Infinity;
-  private brakedAt: { readonly time: number; readonly who: Driver } | undefined;
+  private brakedAt: { readonly time: number; readonly who: Driver | Walker } | undefined;
+  /**
+   * Who walks over the road ahead or is about to, and the first of them, whom the words are about. Then
+   * whether there was time to stop when they came, whether the learner has let go of the pedal since, and
+   * the slowest that the car has been.
+   */
+  private walks:
+    | {
+        readonly who: Walker;
+        readonly first: Walker;
+        readonly over: Crosses;
+        readonly inTime: boolean;
+        readonly minds: boolean;
+        readonly slowest: number;
+      }
+    | undefined;
+  /** When the learner last let somebody walk over, how many times, and whether the teacher had to say it. */
+  private letAt: number | undefined;
+  private lets = 0;
+  private toldWalks = false;
   private just:
     | {
         readonly at: number;
@@ -184,6 +226,11 @@ export class Teacher {
     return this.just !== undefined && this.since(this.just.at) < 2.8 ? this.just.who.id : undefined;
   }
 
+  /** Who walks over the road ahead now or is about to, so that the learner has to let them pass. */
+  get letsPass(): string | undefined {
+    return this.walks?.who.id;
+  }
+
   /** The IDs of those who have used their horn since the last time, and forgets them. */
   heard(): string[] {
     const { horns } = this;
@@ -214,6 +261,7 @@ export class Teacher {
           : undefined;
     }
     this.whoWasThere();
+    this.whoWalks();
     this.whoBrakes();
     this.standing(seconds);
     this.save();
@@ -240,7 +288,7 @@ export class Teacher {
   }
 
   /** Remembers the worst of each subject, with its moment. */
-  private note(remark: Remark, grade: 'help' | 'miss', who?: Driver): boolean {
+  private note(remark: Remark, grade: 'help' | 'miss', who?: Driver | Walker): boolean {
     const before = this.seen.get(remark.subject);
     if (before !== undefined && (before.grade === 'miss' || grade === 'help')) return false;
     this.seen.set(remark.subject, {
@@ -266,6 +314,47 @@ export class Teacher {
     }
   }
 
+  /** How far it is to where the car stops for those who walk, in metres, or undefined when it no longer drives there. */
+  private toWalkers({ road, side }: Crosses): number | undefined {
+    const { driver } = this.car;
+    const here = crossesOn(driver.route).find((one) => one.road === road && one.side === side);
+    return here && here.stops - noseOf(driver);
+  }
+
+  /** Who walks over the road ahead or is about to, and whether the learner lets them pass (3 kap. 61 §). */
+  private whoWalks(): void {
+    const { walkers } = this.traffic;
+    const { driver } = this.car;
+    const { speed } = driver;
+    for (const over of walkers.length === 0 ? [] : crossesOn(driver.route)) {
+      const gap = over.stops - noseOf(driver);
+      if (gap < drivesOn || gap > seesWalkers) continue;
+      const who = walkers.find((walker) => walker.isInWayOf(over));
+      if (who === undefined) continue;
+      const before = this.walks;
+      this.walks = {
+        who,
+        first: before?.first ?? who,
+        over,
+        inTime: before?.inTime ?? gap - inTime * speed > (speed * speed) / (2 * softBrake),
+        minds: before?.minds === true || !this.car.pressed,
+        slowest: Math.min(before?.slowest ?? speed, speed),
+      };
+      return;
+    }
+    const { walks } = this;
+    if (walks === undefined) return;
+    this.walks = undefined;
+    const gap = this.toWalkers(walks.over);
+    if (gap === undefined) return;
+    if (gap < drivesOn && walks.who.isInWayOf(walks.over)) {
+      if (walks.inTime) this.note({ subject: 'walkers', why: 'first' }, 'miss', walks.who);
+    } else if (walks.slowest < slowedTo) {
+      this.letAt = this.time;
+      this.lets += 1;
+    }
+  }
+
   /** Who has to brake because of the learner, and what the learner did then (SYS-266). */
   private whoBrakes(): void {
     const { where, driver } = this.car;
@@ -276,8 +365,10 @@ export class Teacher {
       const droveIn = this.joinedAt === undefined || this.since(this.joinedAt) < 3.5;
       // Whoever drives in with room enough and then stops hinders by the stop, and not by driving in.
       const subject = this.inside.has(who) && droveIn && !stopped ? 'yielding' : 'flow';
-      // To follow a car takes some braking too, so whoever comes later counts only when the learner stands.
-      if (subject === 'flow' && !(hard && stopped)) continue;
+      // To follow a car takes some braking too, so whoever comes later counts only when the learner stands
+      // without somebody to let pass.
+      const lets = this.walks !== undefined || this.since(this.letAt) < 2;
+      if (subject === 'flow' && (lets || !(hard && stopped))) continue;
       const grade = subject === 'yielding' && hard ? 'miss' : 'help';
       if (this.note({ subject, why: 'braked' }, grade, who)) {
         this.just = { at: this.time, who, hard, grade };
@@ -289,8 +380,9 @@ export class Teacher {
   private standing(seconds: number): void {
     const { car } = this;
     const still = car.driver.speed < 0.3;
-    const waits = this.inTheWay !== undefined && car.toLine() < 9;
-    if (still && waits) this.waited += seconds;
+    const walks = this.walks !== undefined;
+    const waits = walks || (this.inTheWay !== undefined && car.toLine() < 9);
+    if (still && waits && !walks) this.waited += seconds;
     const reason = waits || car.braked || (still && this.someoneAhead());
     this.idle = still && !reason ? this.idle + seconds : 0;
     if (this.idle === 0) return;
@@ -349,6 +441,13 @@ export class Teacher {
         this.brakedAt = { time: this.time, who };
         car.braked = true;
         this.note({ subject: 'yielding', why: 'stopped' }, 'miss', who);
+      } else if (this.walks !== undefined && this.comesToThem(this.walks)) {
+        const { who: walker } = this.walks;
+        this.brakedAt = { time: this.time, who: walker };
+        car.braked = true;
+        // This is what ended the drive, whatever came before it.
+        this.seen.delete('walkers');
+        this.note({ subject: 'walkers', why: 'stopped' }, 'miss', walker);
       }
     }
     const touched = this.traffic.others.find(
@@ -358,6 +457,20 @@ export class Teacher {
     this.note({ subject: 'yielding', why: 'touched' }, 'miss', touched);
     this.brakedAt ??= { time: this.time, who: touched };
     this.ended = 'stopped';
+  }
+
+  /** Whether it is the last moment to stop before somebody who walks on the road. Whoever stands beside it waits. */
+  private comesToThem({ who, over }: { readonly who: Walker; readonly over: Crosses }): boolean {
+    const { driver, pressed } = this.car;
+    const gap = this.toWalkers(over);
+    if (gap === undefined || !who.isOnRoadOf(over)) return false;
+    const { speed } = driver;
+    // The stripes begin half a metre behind where one stops for them.
+    const left = gap + 0.5;
+    const soft = (speed * speed) / (2 * softBrake);
+    return (
+      left < (speed * speed) / (2 * hardBrake) + speed * 0.16 + 0.35 && (pressed || soft > left)
+    );
   }
 
   /** Whether it is the last moment to brake for someone who comes in the ring. */
@@ -399,6 +512,9 @@ export class Teacher {
       const tone = grade === 'miss' ? 'stop' : 'warn';
       return { says: hard ? 'hadToBrake' : 'hadToSlow', tone, who: who.id };
     }
+    const walks = this.asksToLetWalk();
+    if (walks !== undefined) return walks;
+    if (this.since(this.letAt) < 1.9) return { says: 'letWell', tone: 'good' };
     if (where !== 'in' && idle > 1.6) {
       return { says: where === 'ring' ? 'stopsTraffic' : 'driveOn', tone: 'warn', about: 'pedal' };
     }
@@ -431,6 +547,22 @@ export class Teacher {
     return this.task;
   }
 
+  /** Whether it is time to say that somebody walks over the road ahead. */
+  private asksToLetWalk(): Line | undefined {
+    const { walks, car, help } = this;
+    if (walks === undefined) return undefined;
+    const { speed } = car.driver;
+    const gap = Math.max(this.toWalkers(walks.over) ?? Infinity, 0.3);
+    const needs = (speed * speed) / (2 * gap);
+    // They wait themselves for whoever can no longer stop.
+    if (needs > hardBrake) return undefined;
+    const left = gap - (speed * speed) / (2 * softBrake);
+    const forgets = !walks.minds && left < speed * reminds[help];
+    if (help < 2 && !(car.pressed && (forgets || needs > lastly))) return undefined;
+    if (help < 2) this.toldWalks = true;
+    return { says: 'letWalk', tone: 'tip', about: 'pedal', who: walks.first.id };
+  }
+
   /** Whether it is time to say that the learner has to show to the right. */
   private asksForSignal(): Saying | undefined {
     const { car, help, to } = this;
@@ -460,6 +592,9 @@ export class Teacher {
   /** What the learner did, one for each subject that the drive came to. */
   judge(): Judged[] {
     const { took, car, shown, seen, help } = this;
+    if (this.toldWalks && this.letAt !== undefined && !seen.has('walkers')) {
+      seen.set('walkers', { subject: 'walkers', why: 'told', grade: 'help', at: this.letAt });
+    }
     if (took !== undefined) {
       const { at } = took;
       const put = (remark: Remark, when: number): void => {
@@ -484,6 +619,9 @@ export class Teacher {
       seen.get(remark.subject) ?? { ...remark, grade: 'good' };
     return [
       good({ subject: 'yielding', why: this.waited > 1 ? 'waited' : 'free' }),
+      ...(this.lets === 0 && !seen.has('walkers')
+        ? []
+        : [good({ subject: 'walkers', why: 'let' })]),
       ...(took === undefined ? [] : [good({ subject: 'signals', why: 'inTime' })]),
       good({ subject: 'flow', why: 'kept' }),
       ...(took === undefined

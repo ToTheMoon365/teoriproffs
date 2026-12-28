@@ -3,11 +3,14 @@ import { describe, expect, it } from 'vitest';
 import {
   asksIn,
   countryEvents,
+  layBy,
+  leftTurns,
   offRoad,
   railways,
   seedOnRoad,
   sharpBend,
   sideRoads,
+  train,
   triedOnRoad,
   village,
   wild,
@@ -26,6 +29,24 @@ const secondsTo = (you: RoadDriver, ahead: RoadDriver): number =>
 /** Whether somebody comes towards the learner, and has not met them yet. */
 const isMet = ({ movers, others }: RoadDrive): boolean =>
   others.some(({ lane, s }) => lane.towards === true && s > must(movers[0]).s);
+/** How far it is to the next one who comes towards the learner, in metres. */
+const toNext = ({ movers, others }: RoadDrive): number =>
+  Math.min(
+    ...others
+      .filter(({ lane, s }) => lane.towards === true && s > must(movers[0]).s)
+      .map(({ s }) => s - must(movers[0]).s),
+  );
+
+/** The drives in which one drives past somebody slow, and what went well in it then. */
+const passing = ['tractor', 'cyclist', 'slowCar', 'shortGap', 'wholeLine', 'passedFirst'] as const;
+const wentWell: Readonly<Record<(typeof passing)[number], string>> = {
+  tractor: 'free',
+  cyclist: 'free',
+  slowCar: 'free',
+  shortGap: 'free',
+  wholeLine: 'afterLine',
+  passedFirst: 'letFirst',
+};
 
 describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
   it.each(countryEvents)('gets no remark in any traffic: %s', (event) => {
@@ -49,17 +70,33 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
     ['the learner', { looksFor: looksRound }],
     ['somebody in a film', { manner: { looks: 3 } }],
   ])('drives past somebody when %s looks round before each arrow (D-225)', (_, looks) => {
-    for (const event of ['tractor', 'cyclist'] as const) {
+    for (const event of passing) {
       for (const seed of triedOnRoad(event)) {
         let hit: string | undefined;
         const taken = takeRoad(event, { seed, help: 0, ...looks }, (drive) => {
           hit ??= whoTouch(drive);
         });
-        const [passing] = taken.remarks;
+        const [first] = taken.remarks;
         expect([event, seed, hit, remarksOnRoad(taken)]).toEqual([event, seed, undefined, []]);
-        expect([event, seed, passing?.why]).toEqual([event, seed, 'free']);
+        expect([event, seed, first?.why]).toEqual([event, seed, wentWell[event]]);
         expect(taken.drive.seconds).toBeLessThan(45);
       }
+    }
+  });
+
+  // With a look round before each arrow there is less time, and one can slow down instead of driving out.
+  it.each<[CountryEvent, readonly string[]]>([
+    ['walker', ['room', 'slowly']],
+    ['queueBehind', ['letBy']],
+  ])('has time for the looks before each arrow too: %s (D-225)', (event, right) => {
+    for (const seed of triedOnRoad(event)) {
+      let hit: string | undefined;
+      const taken = takeRoad(event, { seed, help: 0, looksFor: looksRound }, (drive) => {
+        hit ??= whoTouch(drive) ?? whoIsHit(drive);
+      });
+      expect([seed, hit, remarksOnRoad(taken)]).toEqual([seed, undefined, []]);
+      expect(right).toContain(must(taken.remarks[0]).why);
+      expect(taken.drive.seconds).toBeLessThan(42);
     }
   });
 
@@ -104,6 +141,72 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
       (drive, { s }) =>
         s < wild.at && drive.shotAt(drive.seconds).animals?.some(({ speed }) => speed > 0) === true,
     ],
+    ['slowCar', (drive, you) => by(drive).speed * 3.6 < 51 && by(drive).s > you.s],
+    ['shortGap', (drive, you) => by(drive).s > you.s && toNext(drive) > 160 && toNext(drive) < 280],
+    [
+      'wholeLine',
+      (drive, { s }) => by(drive).s > s && by(drive).s < sharpBend.from && s > sharpBend.sign - 5,
+    ],
+    [
+      'overtaken',
+      (drive, you) =>
+        by(drive).signal === 'left' && by(drive).s < you.s && secondsTo(by(drive), you) < 1.2,
+    ],
+    [
+      'passedFirst',
+      ({ about }, you) =>
+        about.some((one) => one.s > you.s) &&
+        about.some((one) => one.s < you.s && one.lane.id === 'left' && one.speed > you.speed),
+    ],
+    ['turnsLeft', (drive, you) => by(drive).signal === 'left' && by(drive).s > you.s],
+    ['leftFree', (drive) => !isMet(drive)],
+    ['leftClose', (drive, you) => by(drive).s < you.s && secondsTo(by(drive), you) < 1],
+    ['leftMeets', (drive) => by(drive).lane.towards === true && isMet(drive)],
+    [
+      'leftQueue',
+      (drive, you) =>
+        drive.about.length > 3 && drive.about.every(({ s }) => s < you.s) && isMet(drive),
+    ],
+    [
+      'leftHidden',
+      ({ about: [lorry, hidden] }) =>
+        lorry?.kind === 'truck' && must(hidden).s > lorry.s && must(hidden).s < lorry.s + 40,
+    ],
+    [
+      'leftPassed',
+      (drive, you) => by(drive).lane.id === 'left' && by(drive).s < you.s && !isMet(drive),
+    ],
+    ['outOfVillage', (_, { s, speed }) => s < village.to - 60 && speed * 3.6 < 51],
+    // It blinks, and no train is to be seen.
+    [
+      'redLight',
+      (drive) => {
+        const { rails } = drive.shotAt(drive.seconds);
+        const far = rails?.train === undefined || rails.train < -300;
+        return rails?.red === true && rails.at === railways.open.at && far;
+      },
+    ],
+    // The train is past, and the barriers are not all the way up.
+    [
+      'barriersRise',
+      (drive) => {
+        const { rails } = drive.shotAt(drive.seconds);
+        return rails?.red === true && rails.down > 0 && (rails.train ?? Infinity) > train.long;
+      },
+    ],
+    // They walk towards the learner, on the shoulder beside the learner's lane.
+    [
+      'walker',
+      (drive, { s, d }) => {
+        const { onFoot } = drive.shotAt(drive.seconds);
+        return must(onFoot).s > s + 60 && must(onFoot).d < d;
+      },
+    ],
+    [
+      'queueBehind',
+      ({ about }, { s, speed }) =>
+        s < layBy.into && speed * 3.6 < 31 && about.length === 4 && about.every((one) => one.s < s),
+    ],
   ])('is as the list says where the learner has to decide: %s', (event, isTrue) => {
     for (const seed of triedOnRoad(event)) {
       let decides: number | undefined;
@@ -131,10 +234,29 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
       queueAtRails: railways.barriers.at,
       openRails: railways.open.at,
       deer: wild.at,
+      slowCar: 915,
+      shortGap: 915,
+      wholeLine: sharpBend.to,
+      overtaken: 912,
+      passedFirst: 915,
+      turnsLeft: sideRoads.across.at,
+      leftFree: sideRoads.across.at,
+      leftClose: sideRoads.across.at,
+      leftMeets: sideRoads.across.at,
+      leftQueue: sideRoads.across.at,
+      leftHidden: sideRoads.across.at,
+      leftPassed: sideRoads.across.at,
+      outOfVillage: village.to,
+      redLight: railways.open.at,
+      barriersRise: railways.barriers.at,
+      walker: 985 + 220,
+      queueBehind: layBy.out,
     };
     for (const event of countryEvents) {
       const { drive } = takeRoad(event, { seed: must(triedOnRoad(event)[0]) });
-      expect([event, mine(drive).lane.id]).toEqual([event, 'right']);
+      // Whoever drives slowly keeps at the edge of the road (3 kap. 7 §).
+      const lane = event === 'queueBehind' ? 'edge' : 'right';
+      expect([event, mine(drive).lane.id]).toEqual([event, lane]);
       expect(mine(drive).s).toBeGreaterThan(past[event]);
     }
   });
@@ -157,6 +279,23 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
       queueAtRails: ['rails'],
       openRails: ['rails'],
       deer: ['animal'],
+      slowCar: ['passing', 'distance', 'lane', 'signals'],
+      shortGap: ['passing', 'distance', 'lane', 'signals'],
+      wholeLine: ['passing', 'distance', 'lane', 'signals'],
+      overtaken: ['passing'],
+      passedFirst: ['passing', 'distance', 'lane', 'signals'],
+      turnsLeft: ['passing', 'distance', 'flow'],
+      leftFree: ['turn', 'signals', 'flow'],
+      leftClose: ['turn', 'signals', 'flow'],
+      leftMeets: ['turn', 'signals', 'flow'],
+      leftQueue: ['turn'],
+      leftHidden: ['turn', 'signals', 'flow'],
+      leftPassed: ['turn', 'signals', 'flow'],
+      outOfVillage: ['speed'],
+      redLight: ['rails'],
+      barriersRise: ['rails'],
+      walker: ['walker'],
+      queueBehind: ['aside'],
     });
   });
 
@@ -165,6 +304,9 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
       ...['follow', 'follow', 'follow'],
       ...['overtake', 'overtake', 'village'],
       ...['rails', 'rails', 'rails', 'follow'],
+      ...['overtake', 'overtake', 'follow', 'overtake', 'overtake', 'follow'],
+      ...leftTurns.map(() => 'turn'),
+      ...['village', 'rails', 'rails', 'follow', 'follow'],
     ]);
   });
 

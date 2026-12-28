@@ -72,6 +72,15 @@ export function takesToPass(
   return { seconds: seconds + goesBack, metres: s + speed * goesBack - car.s, speed };
 }
 
+/**
+ * Why nobody may drive past somebody now, besides for those who come towards:
+ * one would not be back before the line is whole, somebody behind has begun to
+ * drive past already, or who is ahead turns left (3 kap. 11 and 32 §§).
+ */
+export type Bars =
+  | { readonly why: 'line'; readonly who?: undefined }
+  | { readonly why: 'behind' | 'turns'; readonly who: RoadDriver };
+
 /** How it goes to drive past now, with somebody who comes towards. */
 export interface Meets {
   readonly who: RoadDriver;
@@ -81,20 +90,24 @@ export interface Meets {
   readonly spare: number;
 }
 
+/** How long it is until the car and somebody who comes towards are beside each other when nobody changes the speed, in seconds. */
+export const besideIn = (car: RoadDriver, who: RoadDriver): number =>
+  (noseOfTowards(who) - noseOf(car)) / Math.max(car.speed + who.speed, 1);
+
 /** What is left before somebody who comes towards, when the car drives past now. */
 export function meets(car: RoadDriver, who: RoadDriver, takes: Takes): Meets {
   const gap = noseOfTowards(who) - noseOf(car);
   const left = gap - takes.metres - who.speed * takes.seconds;
   return {
     who,
-    beside: gap / Math.max(car.speed + who.speed, 1),
+    beside: besideIn(car, who),
     spare: left / Math.max(takes.speed + who.speed, 1),
   };
 }
 
 /** Where the front of somebody is who comes towards, in metres along the road, and where its back is. */
 export const noseOfTowards = ({ s, size }: RoadDriver): number => s - size.front;
-const tailOfTowards = ({ s, size }: RoadDriver): number => s + size.rear;
+export const tailOfTowards = ({ s, size }: RoadDriver): number => s + size.rear;
 
 /** Whether somebody who comes towards has driven past the car. */
 export const hasPassed = (who: RoadDriver, car: RoadDriver): boolean =>

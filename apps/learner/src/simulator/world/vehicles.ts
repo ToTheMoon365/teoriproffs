@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { Lean } from './camera';
 import type { Model, Part, VehicleMeta } from './models';
 import { busBoard } from './signs';
+import { slowSign } from './slow-sign';
 import { Pile, casterOf, looks, paint, solidMesh, type Look } from './solid';
 
 /** From how far away the simpler shape is enough, in metres. */
@@ -48,6 +49,8 @@ export interface VehicleParts {
   readonly roof?: { readonly box: THREE.BufferGeometry; readonly text: THREE.Mesh } | undefined;
   /** What the mirrors on the doors show, in the car that one can sit in. */
   readonly mirrors?: THREE.Material | undefined;
+  /** Whether a car has the triangle of a slow vehicle on its back, as an A-tractor has. */
+  readonly isSlow?: true;
 }
 
 /** What one does not see of the car that one sits in, because the cabin takes its place. */
@@ -169,6 +172,7 @@ export class Vehicle {
       body.add(roof.box, white);
       this.near.add(roof.text);
     }
+    if (parts.isSlow) for (const [shape, look] of slowSign(near)) body.add(shape, look);
     this.near.add(body.mesh());
     if (!panes.empty) {
       const windows = clear(panes.shape());
@@ -210,6 +214,7 @@ export class Vehicle {
       body.add(geometry, looks[material]!, this.place);
     }
     if (roof) body.add(roof.box, white);
+    if (parts.isSlow) for (const [shape, look] of slowSign(parts.near)) body.add(shape, look);
     this.simple.add(body.mesh(), clear(panes.shape()));
   }
 

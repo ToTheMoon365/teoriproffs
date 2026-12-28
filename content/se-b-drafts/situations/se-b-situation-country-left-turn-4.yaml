@@ -1,0 +1,36 @@
+kind: situation
+id: se-b-situation-country-left-turn-4
+package: se-b
+version: 1
+state: draft
+exercise: country-left-turn
+number: 4
+knowledgePoint: left-turn-placement
+task: road
+summary:
+  sv: 'Kö bakom dig och tät trafik emot.'
+place:
+  kind: countryRoad
+event: leftQueue
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 2 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 15 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 24 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 26 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+origin:
+  work: original
+  ai: true

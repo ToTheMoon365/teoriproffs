@@ -9,7 +9,7 @@ import cloud from '../../assets/simulator/cloud.webp';
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
 import { colours, pageMargin } from '../design/tokens';
-import { inSentence, textIn } from '../i18n/contentText';
+import { inSentence, listed, textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 
 import type { SituationFacts } from './situationFacts';
@@ -74,12 +74,6 @@ function Cloud({
       <Image source={cloud} resizeMode="contain" fadeDuration={0} style={styles.picture} />
     </Animated.View>
   );
-}
-
-/** Names in a row, such as rondeller, stadskörning och landsväg. */
-function listed(names: readonly string[], and: string): string {
-  const last = names.at(-1) ?? '';
-  return names.length < 2 ? last : `${names.slice(0, -1).join(', ')} ${and} ${last}`;
 }
 
 const styles = StyleSheet.create({

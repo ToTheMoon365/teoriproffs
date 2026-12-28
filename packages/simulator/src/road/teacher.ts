@@ -5,7 +5,7 @@
 // motorway and on a country road is in files of their own.
 import type { Help } from '../teacher.ts';
 
-import type { Outcome, RoadCar } from './car.ts';
+import type { Held, Outcome, RoadCar } from './car.ts';
 import type { Deer } from './deer.ts';
 import {
   gapTo,
@@ -18,6 +18,7 @@ import {
 } from './driver.ts';
 import type { RoadEvent } from './events.ts';
 import type { LevelCrossing } from './level-crossing.ts';
+import type { OnFoot } from './on-foot.ts';
 import type { RoadJudged, RoadRemark, RoadSubject } from './remarks.ts';
 import { laneAt, type Lane, type Road } from './road.ts';
 import { asksForOnRoad, mattersMore, type RoadLine, type RoadSaying } from './sayings.ts';
@@ -30,9 +31,10 @@ export interface Around {
   readonly traffic: RoadTraffic;
   /** Those whom the drive is about: the lorry to drive past, or who comes on the slip road. */
   readonly about: readonly RoadDriver[];
-  /** The railway and the deer of a country road, in the drives that have them. */
+  /** The railway, the deer and who walks along a country road, in the drives that have them. */
   readonly crossing?: LevelCrossing | undefined;
   readonly deer?: Deer | undefined;
+  readonly onFoot?: OnFoot | undefined;
 }
 
 /** How hard somebody has to brake for the learner before it is a tip, and before it is a fault, in m/s². */
@@ -40,10 +42,18 @@ const slows = 1.5;
 const brakes = 2.7;
 /** How hard the car would have to brake before the teacher does it, when the learner does not brake and when it does, in m/s². */
 const teacherBrakes = { rolling: 4.8, braking: 6.4 };
+/** Whoever is so much faster ahead, in m/s, drives away from the learner. */
+const drivesAway = 2.5;
 /** Less than so many seconds to somebody in the lane that one comes into is a fault. */
 const muchTooClose = 0.25;
 /** The words that ask the learner to show an arrow. */
-const asksForArrow: readonly RoadSaying[] = ['signalLeft', 'signalRight', 'freeLeft', 'freeToPass'];
+const asksForArrow: readonly RoadSaying[] = [
+  'signalLeft',
+  'signalRight',
+  'freeLeft',
+  'freeToPass',
+  'driveAside',
+];
 
 /** How near somebody ahead is too near, and dangerously near, in seconds, and from which speed on one counts it in seconds, in m/s. */
 export interface Near {
@@ -135,7 +145,7 @@ export abstract class RoadTeacher {
   watch(seconds: number, outcome: Outcome | undefined): void {
     this.time += seconds;
     if (outcome?.kind === 'over') this.comesOver(outcome.change);
-    else if (outcome?.kind === 'held') this.holds(outcome.who);
+    else if (outcome?.kind === 'held') this.holds(outcome);
     const { came } = this;
     if (came !== undefined && came.done === undefined && !this.changes) {
       came.done = this.time;
@@ -251,9 +261,10 @@ export abstract class RoadTeacher {
     this.horns.push(who.id);
   }
 
-  /** What was seen of a subject, or else that it went well. */
-  protected good(remark: RoadRemark): RoadJudged {
-    return this.seen.get(remark.subject) ?? { ...remark, grade: 'good' };
+  /** What was seen of a subject, or else that it went well, and with whom when it is about somebody. */
+  protected good(remark: RoadRemark, who?: RoadDriver): RoadJudged {
+    const went = { ...remark, grade: 'good', ...(who !== undefined && { who: who.id }) } as const;
+    return this.seen.get(remark.subject) ?? went;
   }
 
   /** What was seen of a subject that is only worth a word when it did not go well. */
@@ -268,12 +279,17 @@ export abstract class RoadTeacher {
   private comesOver({ from, to }: { from: Lane; to: Lane }): void {
     const came: Came = { at: this.time, from, to };
     this.came = came;
-    if (this.isLate?.(came) === true) this.note({ subject: 'signals', why: 'late' }, 'help');
+    this.showed(this.isLate?.(came) === true);
+    this.comesInto?.(came);
+    this.comesClose(to);
+  }
+
+  /** Remembers whether the learner showed late where the car goes, or only when the teacher had said it. */
+  protected showed(isLate: boolean): void {
+    if (isLate) this.note({ subject: 'signals', why: 'late' }, 'help');
     else if (this.tapped?.told === true && this.help < 2) {
       this.note({ subject: 'signals', why: 'told' }, 'help');
     }
-    this.comesInto?.(came);
-    this.comesClose(to);
   }
 
   /** Whether the car comes in so close to somebody that there is no distance left, before them or behind them. */
@@ -291,7 +307,8 @@ export abstract class RoadTeacher {
   }
 
   /** The teacher held the car in its lane, because somebody could not have braked in time. */
-  protected holds(who: RoadDriver): void {
+  protected holds({ who }: Held): void {
+    if (who === undefined) return;
     this.note({ subject: 'lane', why: 'held' }, 'miss', who);
     this.says({ says: 'heldBack', tone: 'stop', about: 'signal' }, who);
   }
@@ -340,7 +357,8 @@ export abstract class RoadTeacher {
     const time = ahead === undefined ? Infinity : gapTo(driver, ahead) / driver.speed;
     // Whoever has just come over, or has let somebody in, does what one should when the distance grows.
     const opens = ahead !== undefined && driver.speed < ahead.speed + 0.3;
-    const grows = !car.gas && (opens || this.since(came?.at) < 6);
+    const leaves = ahead !== undefined && driver.speed < ahead.speed - drivesAway;
+    const grows = leaves || (!car.gas && (opens || this.since(came?.at) < 6));
     const counts = driver.speed > near.from && !grows;
     lasts.near = counts && time < near.much ? lasts.near + seconds : 0;
     lasts.very = counts && time < near.very ? lasts.very + seconds : 0;
@@ -452,13 +470,18 @@ export abstract class RoadTeacher {
     }
     if (praise !== undefined && this.since(praise.at) < 2) return praise.line;
     const tip = this.hint(seconds);
-    if (tip === undefined) return this.task;
+    if (tip === undefined) return this.goal;
     if (asksForArrow.includes(tip.says)) {
       const { told, time } = this;
       if (told !== undefined && time - told.until < 0.2) told.until = time;
       else this.told = { from: time, until: time };
     }
     return tip;
+  }
+
+  /** What the learner has to do now, which stands there while there is nothing else to say. */
+  protected get goal(): RoadLine {
+    return this.task;
   }
 
   /** How far the car comes while the learner looks round before an arrow, in metres. The teacher says it so much earlier. */
@@ -470,8 +493,9 @@ export abstract class RoadTeacher {
   private speak(seconds: number): void {
     const { line } = this;
     const wanted = this.wants(seconds);
-    if (wanted.says === line.says && wanted.who === line.who) return;
-    const least = line.says === this.task.says ? 0.4 : 1.5;
+    const isSame = wanted.says === line.says && wanted.who === line.who;
+    if (isSame && wanted.tone === line.tone) return;
+    const least = line.tone === 'task' ? 0.4 : 1.5;
     if (!mattersMore(wanted, line) && this.since(this.spokeAt) < least) return;
     this.line = wanted;
     this.spokeAt = this.time;

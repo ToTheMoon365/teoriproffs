@@ -198,6 +198,8 @@ origin: { work: original, ai: true }
 - `sources` lists every source that a paragraph or a check question cites, so that the verification records cover each one (SWR-CMS-026).
 - From the state `verified` on, every text needs every content language of the package (SWR-CMS-013).
 
+The package definition can also have numbers from the official statistics (D-231, D-235). `accidents` has how many people died in one year at the places of the simulator, in the kinds of accidents there, with their sources. `risks` has one number for each exercise, `killed`: how many people died in five years in the kind of accident that the exercise is about, and `checkedOn` says when they were compared with the statistics. Either every exercise of the package has one or none has (SWR-CMS-094). The app shows only the grade of it, which `riskGrade` of `packages/core` works out.
+
 A situation is a scene of the traffic simulator as a description, with what the learner does in it (SWR-CMS-067, ADR-013). It has the item fields of a question and this shape:
 
 ```yaml
@@ -291,8 +293,18 @@ And these happen on a country road:
 | `queueAtRails` | A queue stands just behind the rails. | 2 kap. 7 § |
 | `openRails` | A railway has no lights and no barriers. | 2 kap. 7 § |
 | `deer` | A deer runs over the road, and there may be more of them. | 3 kap. 14 § |
+| `slowCar`, `wholeLine`, `shortGap` | A slow car is ahead: on a free road, before a whole line, and with a gap that is too short between those who come. | |
+| `passedFirst`, `turnsLeft` | A slow car is ahead, and somebody behind has begun to overtake, or the slow car turns left. | 3 kap. 32 § |
+| `overtaken` | Somebody behind overtakes the learner. | 3 kap. 32 § and 38 § |
+| `leftFree`, `leftClose`, `leftMeets` | The learner turns left off the road: with nobody near, with somebody close behind, and with others who come towards them. | |
+| `leftQueue` | The learner wants to turn left with a queue behind, and no gap comes ahead. | |
+| `leftHidden`, `leftPassed` | The learner turns left: a lorry hides who comes behind it, and somebody behind has begun to overtake. | |
+| `outOfVillage` | The houses of a village end, and its sign is still ahead. | 2 kap. 8 § of Vägmärkesförordningen |
+| `redLight`, `barriersRise` | The red lights at a railway blink already: without barriers and with no train in sight, or with the train past and the barriers on their way up. | 2 kap. 7 § |
+| `walker` | Somebody walks along the road, on the learner's side of it. | 2 kap. 1 § and 3 kap. 14 § |
+| `queueBehind` | The learner drives an A-tractor, and a queue grows behind it. | 3 kap. 14 §, 38 § and 47 § |
 
-- `sources` cites 3 kap. 2, 16, 36, 37, 43 and 65 § of Trafikförordningen for each of them, and what the table says.
+- `sources` cites 3 kap. 2, 11, 16, 36, 37, 43 and 65 § of Trafikförordningen for each of them, and what the table says. The left turns, whose names begin with `left`, cite 3 kap. 2, 15, 16, 24, 26 and 65 § in place of those.
 
 The course plan holds the goals of the authority's course plan for the package's licence (SWR-CMS-056). A package folder has at most one:
 

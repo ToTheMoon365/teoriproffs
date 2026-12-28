@@ -7,6 +7,7 @@ import {
   provisionOf,
   provisionOfRemark,
   provisionsOnRoad,
+  walkedWays,
   type CitedProvision,
   type RoadEvent,
   type YieldRule,
@@ -330,19 +331,24 @@ describe('traffic situations', () => {
     ]);
   });
 
+  /** What the teacher cites in every drive through a roundabout, and what it cites about those who walk. */
+  const { walkers: aboutWalkers, ...always } = provisionOfRemark;
+  const drive = (
+    changes: object = {},
+    sources: readonly CitedProvision[] = Object.values(always),
+  ): object =>
+    drivenSituation(
+      {
+        task: 'drive',
+        place: { kind: 'roundabout', turned: 1 },
+        to: 'west',
+        traffic: 'busy',
+        ...changes,
+      },
+      sources,
+    );
+
   it('TC-CMS-050 takes a drive with its road out, its traffic and what the teacher cites', () => {
-    const cited = Object.values(provisionOfRemark);
-    const drive = (changes: object = {}, sources = cited): object =>
-      drivenSituation(
-        {
-          task: 'drive',
-          place: { kind: 'roundabout', turned: 1 },
-          to: 'west',
-          traffic: 'busy',
-          ...changes,
-        },
-        sources,
-      );
     const { content, problems } = validateContent(drive());
     expect(problems).toEqual([]);
     expect(content).toMatchObject({ task: 'drive', to: 'west', traffic: 'busy' });
@@ -361,6 +367,22 @@ describe('traffic situations', () => {
     expect(problemsOf(drive({}, [yielding, signals]))).toEqual([
       'situation-1: sources: lacks Trafikförordningen (1998:1276) 3 kap. 16 §, which the teacher names (SWR-CMS-086)',
     ]);
+  });
+
+  it('TC-CMS-056 takes a drive in which somebody walks over the road, with the provision on them', () => {
+    for (const walks of walkedWays) {
+      const { content, problems } = validateContent(
+        drive({ walks }, [...Object.values(always), aboutWalkers]),
+      );
+      expect(problems).toEqual([]);
+      expect(content).toMatchObject({ task: 'drive', walks });
+      expect(problemsOf(drive({ walks }))).toEqual([
+        'situation-1: sources: lacks Trafikförordningen (1998:1276) 3 kap. 61 §, which the teacher names (SWR-CMS-086)',
+      ]);
+    }
+    expect(problemsOf(drive({ walks: 'beside' }))[0]).toMatch(
+      /^situation-1: walks: .* \(SWR-CMS-091\)$/,
+    );
   });
 
   it('TC-CMS-051 rejects two who wait to drive into a roundabout where their ways meet', () => {

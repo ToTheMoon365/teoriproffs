@@ -3,7 +3,9 @@
 // the tests drive every situation with it.
 import type { OwnCar } from './own-car.ts';
 import type { RingTraffic } from './ring-traffic.ts';
+import { crossesOn } from './roundabout.ts';
 import type { Road } from './scene.ts';
+import { stopsForWalkers } from './walkers.ts';
 
 /** What somebody does in another way than the rules say. */
 export interface Manner {
@@ -11,6 +13,8 @@ export interface Manner {
   readonly glides?: boolean;
   /** Drives in without a look at who comes. */
   readonly blind?: boolean;
+  /** Drives on before those who walk over the road. */
+  readonly hurries?: boolean;
   /** Stands still in the ring without a reason, for so many seconds. */
   readonly stops?: number;
   /** Waits at the line for so many seconds although there is room. */
@@ -28,6 +32,9 @@ export interface Manner {
 /** How far before the line or the road out one shows the turn signal, in metres. */
 const signalsIn = 19;
 const signalsOut = 12;
+/** Before those who walk one brakes as softly as this, in m/s², and stops so far before where one has to, in metres. */
+const softly = 1.7;
+const spare = 0.4;
 /** For how long one looks before one drives in, in seconds. */
 const looks = 0.35;
 /** One looks who comes at every third step, which is as often as anybody can. */
@@ -79,6 +86,12 @@ export class StandIn {
     const { car, traffic, manner } = this;
     const { driver, where } = car;
     const { speed } = driver;
+    // The foot lets go in good time to stop before those who walk over the road.
+    if (manner.hurries !== true && manner.blind !== true) {
+      const crosses = crossesOn(driver.route);
+      const [stop] = stopsForWalkers({ mover: driver, crosses }, traffic.walkers);
+      if (stop !== undefined && stop.gap < (speed * speed) / (2 * softly) + spare) return false;
+    }
     if (manner.stops !== undefined && where === 'ring' && this.stood < manner.stops) {
       if (speed < 0.1) this.stood += seconds;
       return false;

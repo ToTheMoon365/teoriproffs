@@ -130,8 +130,18 @@ const asksForNone: readonly SaidLine['says'][] = [
   'heldBack',
   'waitForMeeting',
   'heldForMeeting',
+  'waitForLine',
+  'waitOnLine',
   'wholeLine',
+  'heldForLine',
+  'waitForPasser',
+  'heldForPasser',
+  'waitForTurn',
+  'heldForTurn',
+  'tooFastToTurn',
 ];
+/** Whoever drives on before a queue takes the left arrow off again. */
+const takesOff: readonly SaidLine['says'][] = ['driveOnWithQueue', 'stopsQueue'];
 
 /**
  * The arrow that the teacher speaks of. One that is on already needs no ring,
@@ -141,6 +151,7 @@ function arrowOf({ about, says }: SaidLine, signal: Turn): Side | undefined {
   if (about !== 'signal') return undefined;
   if (says === 'notThisExit') return 'right';
   if (asksForNone.includes(says)) return undefined;
+  if (takesOff.includes(says)) return signal === 'left' ? 'left' : undefined;
   const side: Side = asksLeft.includes(says) ? 'left' : 'right';
   return signal === side ? undefined : side;
 }

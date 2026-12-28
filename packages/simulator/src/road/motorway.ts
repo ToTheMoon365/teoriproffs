@@ -27,6 +27,8 @@ const laneLineWide = 0.15;
 const pieces = [3, 12] as const;
 /** The shoulders to the right, to the left and beside a slip road, in metres. */
 const shoulders = { right: 2.75, left: 1, slip: 1 };
+/** How far the asphalt of a slip road goes on to the left of its lane, in metres. */
+const slipEdge = 0.7;
 /** Where the middle between the two directions is. What is on one side of it is on the other too. */
 export const median = 8.4;
 const mirrored = (d: number): number => 2 * median - d;
@@ -111,7 +113,7 @@ function slipAsphalt(from: number, to: number, middle: Along, wideness: Along): 
     from,
     to,
     right: (s) => middle(s) - wideness(s) * (half + shoulders.slip) + (1 - wideness(s)) * 0.9,
-    left: (s) => middle(s) + half + 0.7,
+    left: (s) => middle(s) + half + slipEdge,
   };
 }
 
@@ -212,25 +214,93 @@ function asphalt(): Asphalt[] {
   ];
 }
 
-/** Where the sign stands that shows the exit. */
-const signAtNose = 1990;
+/**
+ * Where the signs stand, as TSFS 2019:74 has it. The board before the exit
+ * stands 500 metres before it and at the double distance (8 kap. 12 §), and
+ * names how far it is. The screen stands where the two roads part (16 kap. 4 §),
+ * the sign with the name behind it, where the exit begins (8 kap. 17 §), and
+ * then the motorway ends (6 kap. 4 §).
+ */
+const exitSigns = { parts: 1961, name: 1992, ends: 2036 };
+/**
+ * The same at a slip road: the motorway begins where that does (6 kap. 3 §), and
+ * the sign that tells of it stands 200 metres before it joins (8 kap. 31 §). After
+ * it the speed and the motorway stand again, within 100 metres (1 kap. 18 §), and
+ * then the board with the distances. In metres from where it begins, joins and ends.
+ */
+const slipSigns = { begins: 16, tells: 200, speed: 45, again: 90, distances: 160 };
+/** How far from the edge of the asphalt a sign stands, and a board with a way (1 kap. 13 § and 17 §), in metres. */
+const [besideSign, besideBoard] = [0.8, 3];
+/** The boards have letters of 0.4 metres, and a motorway asks for 0.3 at least (7 kap. 12 §). */
+const boards = {
+  F4: { wide: { 1000: 4.19, 500: 3.82 }, low: 1.7 },
+  // One reads it over the screen that stands before it.
+  F7: { wide: 3.97, low: 2 },
+  F13: { wide: 4.21, low: 1.7 },
+} as const;
 
-/** The signs. A sign stands to the right of the road that it is for. */
+/** The signs. A sign stands to the right of the road that it is for, and the speed of the motorway on both sides of it (4 kap. 25 §). */
 function posts(): RoadPost[] {
-  const beside = (middle: Along, s: number): number => middle(s) - half - 2.7;
-  const right: Along = () => 0;
   const speed = { code: 'C31', wide: 0.9, low: 1.9 };
-  const signs = (slip: SlipOn): RoadPost[] => [
-    // Where the motorway begins for whoever comes on the slip road.
-    { s: slip.nose - 118, d: beside(onAt(slip), slip.nose - 118), code: 'E1', wide: 1.2, low: 1.9 },
-    { ...speed, s: slip.ends + 45, d: right(0) - half - 4, says: motorwayLimit },
-  ];
+  const motorwaySign = { wide: 1.2, low: 1.9 };
+  /** To the right of the motorway, for a sign that is so wide. */
+  const aside = (wide: number, beside = besideSign): number =>
+    -half - shoulders.right - beside - wide / 2;
+  /** To the right of a slip road or of the exit. */
+  const asideSlip = (middle: Along, s: number, wide: number): number =>
+    middle(s) - half - shoulders.slip - besideSign - wide / 2;
+  /** In the middle of the ground between the motorway and the exit. */
+  const between = (s: number): number => (offAt(s) + slipEdge - shoulders.right) / 2;
+  const signs = (slip: SlipOn): RoadPost[] => {
+    const [begins, after] = [slip.from + slipSigns.begins, slip.ends + slipSigns.speed];
+    const { wide } = motorwaySign;
+    return [
+      { ...motorwaySign, s: begins, d: asideSlip(onAt(slip), begins, wide), code: 'E1' },
+      {
+        s: slip.nose - slipSigns.tells,
+        d: aside(1.27, besideBoard),
+        code: 'F19',
+        wide: 1.27,
+        low: 1.7,
+      },
+      ...[aside(speed.wide), median].map((d) => ({ ...speed, s: after, d, says: motorwayLimit })),
+      { ...motorwaySign, s: slip.ends + slipSigns.again, d: aside(wide), code: 'E1' },
+    ];
+  };
   return [
     ...signs(slipOn),
     ...signs(shortSlipOn),
-    { ...speed, s: exitLimit.from, d: beside(offAt, exitLimit.from), says: exitLimit.most },
-    // Between the motorway and the exit, where there is room for it.
-    { s: signAtNose, d: (offAt(signAtNose) - laneWide) / 2, code: 'F7', wide: 4.6, low: 1.5 },
+    {
+      ...boards.F13,
+      s: slipOn.ends + slipSigns.distances,
+      d: aside(boards.F13.wide, besideBoard),
+      code: 'F13',
+    },
+    ...([1000, 500] as const).map((says) => {
+      const { low, wide } = boards.F4;
+      return {
+        s: exit.leaves - says,
+        d: aside(wide[says], besideBoard),
+        code: 'F4',
+        says,
+        wide: wide[says],
+        low,
+      };
+    }),
+    { s: exitSigns.parts, d: between(exitSigns.parts), code: 'X4', wide: 1.2, low: 0.1 },
+    {
+      ...speed,
+      s: exitLimit.from,
+      d: asideSlip(offAt, exitLimit.from, speed.wide),
+      says: exitLimit.most,
+    },
+    { ...boards.F7, s: exitSigns.name, d: between(exitSigns.name), code: 'F7' },
+    {
+      ...motorwaySign,
+      s: exitSigns.ends,
+      d: asideSlip(offAt, exitSigns.ends, motorwaySign.wide),
+      code: 'E2',
+    },
   ];
 }
 

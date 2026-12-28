@@ -23,7 +23,7 @@ import {
   situationsOf,
   type RoundScope,
 } from '../simulator/roundScope';
-import { readSituationFacts, withFilm, type SituationFacts } from '../simulator/situationFacts';
+import { readSituationFacts, type SituationFacts } from '../simulator/situationFacts';
 import { SituationPlayer } from '../simulator/SituationPlayer';
 import { useSituationRound } from '../simulator/useSituationRound';
 import { useStore } from '../store/StoreProvider';
@@ -51,7 +51,7 @@ export function SituationRoundScreen() {
 interface RoundOfPackageProps {
   release: InstalledRelease;
   scope: RoundScope;
-  /** Whether the learner asked to see how one does the first situation (SWR-APP-476). */
+  /** Whether it begins with how one does the first situation, because the learner opened an exercise (SWR-APP-476, SWR-APP-536). */
   film: boolean;
 }
 
@@ -77,8 +77,7 @@ function RoundOfPackage({ release, scope, film }: RoundOfPackageProps) {
 function Round({ release, scope, film, facts }: RoundOfPackageProps & { facts: SituationFacts }) {
   const router = useRouter();
   const { situations } = situationsOf(scope, facts);
-  const begins = film ? withFilm(situations) : undefined;
-  const round = useSituationRound(release.package, facts, situations, begins);
+  const round = useSituationRound(release.package, facts, situations, film);
   const [ended, setEnded] = useState(false);
   /** The end comes over the scene, so the screen is never empty, and then the scene goes. */
   const [covered, setCovered] = useState(false);

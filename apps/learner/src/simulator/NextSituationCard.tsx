@@ -29,10 +29,12 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { HeroGround, heroShape } from '../practice/HeroCard';
 
 import { FilmTool } from './FilmTool';
+import { RiskMark } from './RiskMark';
 import { SituationDots } from './SituationDots';
 import type { ExerciseGroup, NextSituation } from './situationFacts';
 import { asks } from './situationWords';
 import { pictureShape, SituationPicture, worldIn } from './SituationPicture';
+import { useSpokenRisk } from './spokenExercise';
 
 const look = partColours.sim;
 
@@ -44,7 +46,7 @@ const breath = 5_200;
 
 export function NextSituationCard({
   next: { kind, situation },
-  group: { exercise, film, counts },
+  group: { exercise, film, counts, risk },
   onPress,
   onFilm,
 }: {
@@ -69,7 +71,9 @@ export function NextSituationCard({
     situation.task === 'order' ? asks(t, situation).question : t('simulator.driving.question');
   const summary = textIn(situation.summary, language);
   const name = textIn(exercise.name, language);
-  const spoken = `${labels[kind]}: ${question} ${summary.text}`;
+  const spokenRisk = useSpokenRisk();
+  const danger = risk === undefined ? '' : ` ${spokenRisk(risk, true)}.`;
+  const spoken = `${labels[kind]}: ${question} ${summary.text}${danger}`;
 
   // The world floats: it rises and sinks a few times as the page opens, and then rests.
   const rises = useSharedValue(0);
@@ -117,6 +121,7 @@ export function NextSituationCard({
                 style={{ width: wide }}
                 testID={`next-situation-${situation.id}`}
               />
+              {risk === undefined ? null : <RiskMark grade={risk} testID="next-situation-risk" />}
             </Animated.View>
             {locked ? (
               <View
