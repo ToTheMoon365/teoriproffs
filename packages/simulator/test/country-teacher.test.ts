@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   countryEvents,
+  leftTurns,
   railsPlaces,
   railways,
   RoadDrive,
@@ -43,6 +44,7 @@ describe(
         ...['passTractor', 'passCyclist', 'intoVillage'],
         ...['overRails', 'overRails', 'overRails', 'followRoad'],
         ...['passCar', 'passCar', 'followRoad', 'passCar', 'passCar', 'followRoad'],
+        ...leftTurns.map(() => 'turnLeftThere'),
       ]);
     });
 
@@ -72,6 +74,8 @@ describe(
         slowCar: 'goodBack',
         overtaken: 'goodLet',
         turnsLeft: 'goodWait',
+        leftMeets: 'goodTurn',
+        leftQueue: 'goodFlow',
       };
       for (const [event, word] of Object.entries(says)) {
         const taken = takeRoad(event as CountryEvent, { seed: 1 });

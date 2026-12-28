@@ -67,10 +67,12 @@ export {
   asksIn,
   countryEvents,
   isOnCountryRoad,
+  leftTurns,
   motorwayEvents,
   startIn,
   type Asks,
   type CountryEvent,
+  type LeftTurn,
   type MotorwayEvent,
   type RoadEvent,
 } from './road/events.ts';

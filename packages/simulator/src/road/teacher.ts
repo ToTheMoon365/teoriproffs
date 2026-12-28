@@ -271,12 +271,17 @@ export abstract class RoadTeacher {
   private comesOver({ from, to }: { from: Lane; to: Lane }): void {
     const came: Came = { at: this.time, from, to };
     this.came = came;
-    if (this.isLate?.(came) === true) this.note({ subject: 'signals', why: 'late' }, 'help');
+    this.showed(this.isLate?.(came) === true);
+    this.comesInto?.(came);
+    this.comesClose(to);
+  }
+
+  /** Remembers whether the learner showed late where the car goes, or only when the teacher had said it. */
+  protected showed(isLate: boolean): void {
+    if (isLate) this.note({ subject: 'signals', why: 'late' }, 'help');
     else if (this.tapped?.told === true && this.help < 2) {
       this.note({ subject: 'signals', why: 'told' }, 'help');
     }
-    this.comesInto?.(came);
-    this.comesClose(to);
   }
 
   /** Whether the car comes in so close to somebody that there is no distance left, before them or behind them. */

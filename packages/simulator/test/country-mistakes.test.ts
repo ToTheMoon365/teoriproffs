@@ -103,6 +103,26 @@ describe('TC-APP-371 mistakes on the country road', { timeout }, () => {
     expect(seen('overtaken', 'brakeHard')).toEqual(['flow: hard, miss']);
   });
 
+  it('sees who turns left before somebody who comes, or comes too fast to the corner (3 kap. 24 § and 15 §)', () => {
+    expect(seen('leftMeets', 'turnBefore')).toEqual(['turn: braked, miss']);
+    expect(seen('leftHidden', 'turnBefore')).toEqual(['turn: braked, miss']);
+    expect(seen('leftHidden', 'turnBehindLorry')).toEqual(['turn: braked, miss']);
+    for (const event of ['leftFree', 'leftPassed'] as const) {
+      expect(seen(event, 'holdSpeed')).toEqual(['speed: corner, miss']);
+      expect(saysOnRoad(taken(event, 'holdSpeed'), 'tooFastToTurn')).toBe(true);
+    }
+  });
+
+  it('sees who turns left without a thought for those behind, or shows it late (3 kap. 26 § and 65 §)', () => {
+    expect(seen('leftPassed', 'turnNow')).toEqual(['turn: behind, miss']);
+    expect(seen('leftQueue', 'stopAndWait')).toEqual(['turn: queue, miss']);
+    expect(saysOnRoad(taken('leftQueue', 'stopAndWait'), 'stopsQueue')).toBe(true);
+    expect(seen('leftClose', 'brakeHard')).toEqual(['flow: hard, miss']);
+    for (const event of ['leftFree', 'leftClose', 'leftMeets'] as const) {
+      expect(seen(event, 'signalLate')).toEqual(['signals: late, help']);
+    }
+  });
+
   it('sees who does not wait for the lights, for the train or for room (2 kap. 7 §)', () => {
     expect(seen('barriers', 'hurryOver')).toEqual(['rails: braked, miss']);
     expect(seen('barriers', 'goWhileRising')).toEqual(['rails: early, miss']);

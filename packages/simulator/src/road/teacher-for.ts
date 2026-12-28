@@ -4,7 +4,7 @@ import type { Help } from '../teacher.ts';
 import { CountryStandIn } from './country/stand-in.ts';
 import type { CountryTeacher } from './country/teacher.ts';
 import { DeerTeacher } from './country/animals.ts';
-import { isOnCountryRoad, type CountryEvent, type RoadEvent } from './events.ts';
+import { isLeftTurn, isOnCountryRoad, type CountryEvent, type RoadEvent } from './events.ts';
 import { FollowingTeacher } from './country/following.ts';
 import { MotorwayStandIn } from './motorway/stand-in.ts';
 import { MotorwayTeacher } from './motorway/teacher.ts';
@@ -12,6 +12,8 @@ import { OvertakenTeacher } from './country/overtaken.ts';
 import { OvertakingTeacher } from './country/overtaking.ts';
 import { RailsTeacher } from './country/rails.ts';
 import { BendTeacher, VillageTeacher } from './country/slowing.ts';
+import { TurningStandIn } from './country/turning-stand-in.ts';
+import { TurningTeacher } from './country/turning.ts';
 import type { RoadManner, RoadStandIn } from './stand-in.ts';
 import type { Around, RoadTeacher } from './teacher.ts';
 
@@ -40,6 +42,13 @@ function onCountryRoad(around: Around, event: CountryEvent, help: Help): Country
       return new RailsTeacher(around, event, help);
     case 'deer':
       return new DeerTeacher(around, help);
+    case 'leftFree':
+    case 'leftClose':
+    case 'leftMeets':
+    case 'leftQueue':
+    case 'leftHidden':
+    case 'leftPassed':
+      return new TurningTeacher(around, event, help);
   }
 }
 
@@ -50,7 +59,9 @@ export const teacherFor = (around: Around, event: RoadEvent, help: Help): RoadTe
     : new MotorwayTeacher(around, event, help);
 
 /** Somebody who drives there in the learner's place, by the rules or with a mistake. */
-export const standInFor = (around: Around, event: RoadEvent, manner: RoadManner): RoadStandIn =>
-  isOnCountryRoad(event)
+export function standInFor(around: Around, event: RoadEvent, manner: RoadManner): RoadStandIn {
+  if (isLeftTurn(event)) return new TurningStandIn(around, event, manner);
+  return isOnCountryRoad(event)
     ? new CountryStandIn(around, event, manner)
     : new MotorwayStandIn(around, event, manner);
+}

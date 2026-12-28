@@ -8,6 +8,7 @@ import {
   introductions,
   introductionTo,
   isAboutCountryRoad,
+  leftTurns,
   RoadFilm,
   type RoadIntroduction,
   type RoadShot,
@@ -71,8 +72,9 @@ function look(introduction: RoadIntroduction) {
 }
 
 describe('which drives on the country road have a film', () => {
-  it('TC-APP-395 has one for everything that can happen there', () => {
-    const shows = Object.fromEntries(countryEvents.map((event) => [event, introductionTo(event)]));
+  it('TC-APP-395 has one for everything that can happen there but the left turn, which comes next', () => {
+    const filmed = countryEvents.filter((event) => !leftTurns.some((one) => one === event));
+    const shows = Object.fromEntries(filmed.map((event) => [event, introductionTo(event)]));
     expect(shows).toEqual({
       ahead: 'keepDistance',
       closeBehind: 'keepDistance',

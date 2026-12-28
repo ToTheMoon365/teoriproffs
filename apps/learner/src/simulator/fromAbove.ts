@@ -137,6 +137,12 @@ const onRoad = { ahead: 13, left: 2.2 };
  * where it is in it, in metres.
  */
 const leaning = { tilt: 0.5, ahead: 17.6 };
+/**
+ * Where the middle of the picture is when the car has turned off to a side road:
+ * so far ahead along the road and so far beyond the car, in metres. It goes over
+ * there while the car is between so many metres to the left of its lane.
+ */
+const offRoad = { ahead: 3, beyond: 5, from: [4.6, 14] } as const;
 /** Between which speeds it leans forward, in metres a second, and how far ahead one sees when it does not and when it does, in metres. */
 const leansBy = { speeds: [3, 12], sees: [54, 106] } as const;
 
@@ -151,7 +157,8 @@ export const leanFor = (speed: number, ahead = 0): number =>
  * What it shows in a drive along a road (SWR-APP-449): the road goes up in the
  * picture, with the car low in it, so that one sees far ahead and also who is
  * just behind. The picture follows the road and not the car, so that one sees
- * the car itself go from one lane to the other.
+ * the car itself go from one lane to the other. Only when the car turns off to a
+ * side road the picture goes with it.
  *
  * @param s Where the car is along the line of the road, in metres.
  * @param d How far to the left of it the car is. On a slip road the picture is there, and comes softly to the motorway.
@@ -159,12 +166,13 @@ export const leanFor = (speed: number, ahead = 0): number =>
  */
 export function partOnRoad({ line }: Pick<LongRoad, 'line'>, s: number, d: number, lean = 0): Part {
   const out = Math.min(0, d + onRoad.ahead * 0.02 + 3.65);
-  const middle = s + mix(onRoad.ahead, leaning.ahead, lean);
-  const { x, y, angle } = line.at(middle, onRoad.left + out);
+  const off = smooth(...offRoad.from, d);
+  const middle = s + mix(mix(onRoad.ahead, leaning.ahead, lean), offRoad.ahead, off);
+  const { x, y, angle } = line.at(middle, mix(onRoad.left + out, d + offRoad.beyond, off));
   return {
     middle: [x, y],
     reach: reaches.road,
-    road: { s: middle, turn: angle - Math.PI / 2, lean },
+    road: { s: middle, turn: angle - Math.PI / 2, lean: lean * (1 - off) },
   };
 }
 

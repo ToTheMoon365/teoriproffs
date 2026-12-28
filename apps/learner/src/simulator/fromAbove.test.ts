@@ -214,6 +214,35 @@ describe('TC-APP-381 the view from above on a country road (SWR-APP-503)', () =>
   });
 });
 
+describe('TC-APP-424 the view from above of a car that turns off to a side road (SWR-APP-538)', () => {
+  const road = roadAt({ kind: 'countryRoad' });
+  const { at } = sideRoads.across;
+
+  it('has the car and the side road ahead of it in the picture all the way', () => {
+    for (const [wide, high] of screens) {
+      for (const lean of [0, 1]) {
+        for (let d = 0; d <= 60; d += 0.5) {
+          const project = projectionAbove(wide, high, underControls, partOnRoad(road, at, d, lean));
+          for (const ahead of [0, 6]) {
+            const { x, y } = road.line.at(at, d + ahead);
+            const [left, down] = project([x, y, 0]);
+            expect(left).toBeGreaterThan(0);
+            expect(left).toBeLessThan(wide);
+            expect(down).toBeGreaterThan(0);
+            expect(down).toBeLessThan(high * (1 - underControls));
+          }
+        }
+      }
+    }
+  });
+
+  it('stays where it is for a car that only drives past somebody', () => {
+    const beside = partOnRoad(road, at, 3.65, 1);
+    const own = partOnRoad(road, at, 0, 1);
+    expect(beside).toEqual(own);
+  });
+});
+
 describe('the view from above along a motorway (SWR-APP-449)', () => {
   const road = motorway();
   /** Where a place along the road is in the picture of a car that is `s` metres along it and `d` metres to the left of the right lane. */

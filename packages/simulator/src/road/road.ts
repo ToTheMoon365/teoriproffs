@@ -137,6 +137,8 @@ export const noticeAt = ({ notices = [] }: Pick<Road, 'notices'>, s: number): No
 
 /** How wide a lane is, in metres. */
 export const laneWide = 3.65;
+/** The highest speed outside built-up areas where no sign says another one, in km/h (3 kap. 17 §). */
+export const baseSpeed = 70;
 
 /** A lane of a road at a place along it, or undefined where there is none. */
 export function laneAt(road: Road, id: LaneId, s: number): Lane | undefined {

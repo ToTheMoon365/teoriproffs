@@ -2506,6 +2506,7 @@
         "lane": "Körfält",
         "distance": "Avstånd",
         "passing": "Omkörning",
+        "turn": "Vänstersväng",
         "rails": "Järnväg",
         "animal": "Djur"
       },
@@ -2558,6 +2559,7 @@
           "passTractor": "Kör om traktorn när det är fritt",
           "passCyclist": "Kör om cyklisten när det är fritt",
           "passCar": "Kör om den långsamma bilen när det är fritt",
+          "turnLeftThere": "Sväng vänster i korsningen, om det går",
           "gas": "Gasa upp i motorvägens fart",
           "pickGap": "Välj en lucka och anpassa farten",
           "signalLeft": "Blinka vänster",
@@ -2584,6 +2586,10 @@
           "waitForTurn": "Vänta, {{who}} ska svänga vänster",
           "letPast": "Öka inte farten, {{who}} kör om",
           "speedAgain": "Nu kan du öka farten igen",
+          "slowForTurn": "Sakta in mjukt före svängen",
+          "lookBehindLorry": "Vänta tills du ser bakom lastbilen",
+          "freeToTurn": "Nu är det fritt, sväng",
+          "driveOnWithQueue": "Kö bakom och tät trafik emot, kör vidare",
           "stopForLights": "Rött ljus, stanna vid linjen",
           "lookForTrain": "Sakta in och titta efter tåg",
           "stopForTrain": "Ett tåg kommer, stanna vid linjen",
@@ -2605,6 +2611,8 @@
           "goodBrake": "Bra, du var beredd på fler",
           "goodLet": "Bra, du gjorde det lätt att köra om",
           "goodWait": "Bra, du väntade bakom",
+          "goodTurn": "Bra, du svängde när det var fritt",
+          "goodFlow": "Bra, du höll trafiken igång",
           "passOn": "Kör förbi, ligg inte kvar bredvid",
           "tooSlow": "För långsamt, gasa på",
           "tooClose": "Håll avstånd till {{who}}",
@@ -2623,6 +2631,8 @@
           "tooFastInBend": "För fort i kurvan",
           "tooFastToStop": "För fort, du hinner inte stanna",
           "tooFastForDeer": "För fort, det kan komma fler",
+          "tooFastToTurn": "För fort för att svänga, kör vidare",
+          "stopsQueue": "Kör vidare, du stoppar kön bakom dig",
           "stillRed": "Vänta, det är fortfarande rött",
           "noRoomThere": "Vänta, det finns ingen plats efter spåret"
         },
@@ -2655,7 +2665,13 @@
           "wholeLine": "En långsam bil kör före dig, och linjen blir snart heldragen.",
           "overtaken": "Bilen bakom dig blinkar vänster för att köra om.",
           "passedFirst": "En långsam bil kör före dig, och någon bakom dig kör redan om.",
-          "turnsLeft": "Bilen före dig blinkar vänster och saktar in."
+          "turnsLeft": "Bilen före dig blinkar vänster och saktar in.",
+          "leftFree": "Du ska svänga vänster, och ingen kommer emot.",
+          "leftClose": "Du ska svänga vänster, och en bil ligger nära bakom dig.",
+          "leftMeets": "Du ska svänga vänster, och det kommer trafik emot.",
+          "leftQueue": "Du vill svänga vänster. Bakom dig är det kö, och emot kommer bilarna tätt.",
+          "leftHidden": "Du ska svänga vänster, och en lastbil kommer emot.",
+          "leftPassed": "Du ska svänga vänster, och någon bakom dig kör redan om."
         },
         "choices": {
           "withSpeed": "Du gasar upp i motorvägens fart",
@@ -2705,7 +2721,18 @@
           "slowAndLook": "Du saktar in och tittar åt båda hållen",
           "slowLate": "Du bromsar när du är nära spåret",
           "brakeAndWait": "Du bromsar och är beredd på fler",
-          "brakeAndGo": "Du bromsar och kör vidare direkt"
+          "brakeAndGo": "Du bromsar och kör vidare direkt",
+          "signalAndTurn": "Du blinkar, saktar in och svänger",
+          "signalEarly": "Du blinkar tidigt och bromsar mjukt",
+          "signalLate": "Du blinkar precis före svängen",
+          "turnBefore": "Du svänger före den som kommer emot",
+          "waitInMiddle": "Du väntar vid mitten tills det är fritt",
+          "turnBehindLorry": "Du svänger direkt efter lastbilen",
+          "waitToSee": "Du väntar tills du ser bakom lastbilen",
+          "stopAndWait": "Du stannar och väntar på en lucka",
+          "driveOnPast": "Du kör vidare och svänger av längre fram",
+          "turnNow": "Du svänger direkt",
+          "letThemBy": "Du låter bilen köra förbi först"
         },
         "saw": {
           "speed": {
@@ -2718,7 +2745,8 @@
             "bend": "Du körde för fort i kurvan. Sakta in före den.",
             "inBend": "Du bromsade i kurvan. Bromsa klart före den.",
             "atSign": "Du hade rätt fart redan vid skylten.",
-            "pastSign": "Du körde för fort förbi skylten. Farten gäller från den."
+            "pastSign": "Du körde för fort förbi skylten. Farten gäller från den.",
+            "corner": "Du kom för fort till svängen. Sakta in i god tid."
           },
           "lane": {
             "room": "Du bytte körfält där det fanns plats.",
@@ -2773,6 +2801,18 @@
             "turns": "{{who}} blinkade vänster. Då kör man inte om till vänster.",
             "letPast": "Du ökade inte farten när {{inside}} körde om.",
             "spedUp": "Du ökade farten när {{inside}} körde om."
+          },
+          "turn": {
+            "free": "Du svängde när det var fritt.",
+            "waited": "Du väntade på {{inside}} och svängde när det var fritt.",
+            "looked": "Du väntade tills du såg att det var fritt bakom lastbilen.",
+            "letPast": "Du lät {{inside}} köra förbi innan du svängde.",
+            "droveOn": "Du körde vidare i stället för att stoppa kön bakom dig. Råd: sväng av längre fram och kom tillbaka.",
+            "tight": "{{who}} fick bromsa när du svängde.",
+            "braked": "{{who}} kom emot, så jag bromsade.",
+            "behind": "{{who}} körde redan om, så jag bromsade.",
+            "queue": "Du stoppade kön bakom dig. Råd: kör vidare och sväng av längre fram.",
+            "missed": "Du svängde inte. Det är inget trafikfel."
           },
           "rails": {
             "waited": "Du stannade och väntade tills det var fritt.",

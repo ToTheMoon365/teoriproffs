@@ -249,16 +249,16 @@ export class CountryStandIn extends RoadStandIn {
     if (!this.passes || slow === undefined) return undefined;
     const past = tailOf(driver) - noseOf(slow);
     if (driver.lane.id === 'left') {
-      // Whoever looks round first does it while the car drives past.
-      const then = past + Math.max(0, driver.speed - slow.speed) * this.looksFor;
+      // Whoever looks first does it while the car drives past.
+      const looks = this.looksBefore('right');
+      const then = past + Math.max(0, driver.speed - slow.speed) * looks;
       if (then <= Math.max(7, slow.speed * 1.05)) return undefined;
       // Whoever takes the time to look sees all of them in the mirror.
       if (does.looksBack !== undefined && past < seesAll) return undefined;
-      if (!this.fits('right', comesOver + this.looksFor)) return undefined;
+      if (!this.fits('right', comesOver + looks)) return undefined;
       this.couldGoBack ??= driver.s;
       const stays =
-        does.staysLeft === true &&
-        driver.s - this.couldGoBack < driver.speed * (staysOut + this.looksFor);
+        does.staysLeft === true && driver.s - this.couldGoBack < driver.speed * (staysOut + looks);
       return stays ? undefined : 'right';
     }
     if (hasLeft(slow) || past > 0) return undefined;

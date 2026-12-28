@@ -107,7 +107,7 @@ export function meets(car: RoadDriver, who: RoadDriver, takes: Takes): Meets {
 
 /** Where the front of somebody is who comes towards, in metres along the road, and where its back is. */
 export const noseOfTowards = ({ s, size }: RoadDriver): number => s - size.front;
-const tailOfTowards = ({ s, size }: RoadDriver): number => s + size.rear;
+export const tailOfTowards = ({ s, size }: RoadDriver): number => s + size.rear;
 
 /** Whether somebody who comes towards has driven past the car. */
 export const hasPassed = (who: RoadDriver, car: RoadDriver): boolean =>
