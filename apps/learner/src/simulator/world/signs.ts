@@ -37,7 +37,7 @@ interface Plate {
   readonly shape: THREE.BufferGeometry;
   readonly high: number;
 }
-/** The signs of a place in one picture, so that they are drawn at once. */
+/** The signs of a place in one picture, in rows of a few, so that they are drawn at once and no phone has to make the picture smaller. */
 interface Plates {
   readonly picture: THREE.Texture;
   readonly signs: ReadonlyMap<string, Plate>;
@@ -69,7 +69,9 @@ type Pictures = Readonly<Record<string, string>>;
 async function platesOf(texts: Pictures): Promise<Plates> {
   const all = Object.entries(texts);
   const turns = texts === signPictures;
-  const [context, picture] = drawing(room * all.length, room);
+  const columns = Math.ceil(Math.sqrt(all.length));
+  const [across, down] = [room * columns, room * Math.ceil(all.length / columns)];
+  const [context, picture] = drawing(across, down);
   const signs = await Promise.all(
     all.map(async ([sign, text], index) => {
       // Its size, and the steps and the colour of its outline, which its picture begins with.
@@ -77,23 +79,24 @@ async function platesOf(texts: Pictures): Promise<Plates> {
         /viewBox="0 0 ([\d.]+) ([\d.]+)"><path d="([^"]+)" fill="([^"]+)"/.exec(text)!;
       const [w, h] = [Number(wide), Number(high)];
       const scale = size / Math.max(w, h);
-      const left = index * room + edge;
+      const [x0, y0] = [(index % columns) * room, Math.floor(index / columns) * room];
+      const left = x0 + edge;
       // Its outer colour goes on round it, so that nothing else shows in its edge.
       context.fillStyle = colour!;
-      context.fillRect(index * room, 0, room, room);
+      context.fillRect(x0, y0, room, room);
       const image = new Image(Math.round(w * scale), Math.round(h * scale));
       // An address that holds the picture itself, so that the canvas may be read in a release too.
       const sized = `<svg width="${String(image.width)}" height="${String(image.height)}" `;
       image.src = `data:image/svg+xml,${encodeURIComponent(text.replace('<svg ', sized))}`;
       await image.decode();
-      context.drawImage(image, left, edge, image.width, image.height);
+      context.drawImage(image, left, y0 + edge, image.width, image.height);
 
       const shape = new THREE.ShapeGeometry(outlineOf(steps!), 6);
       const [at, spots] = [shape.getAttribute('position'), shape.getAttribute('uv')];
       for (let point = 0; point < at.count; point += 1) {
         const [x, y] = [at.getX(point), at.getY(point)];
         const right = left + (turns && mirrored.has(sign) ? w - x : x) * scale;
-        spots.setXY(point, right / (room * all.length), 1 - (edge - y * scale) / room);
+        spots.setXY(point, right / across, 1 - (y0 + edge - y * scale) / down);
         at.setXY(point, x / w - 0.5, (y + h) / w);
       }
       return [sign, { shape, high: h / w }] as const;

@@ -335,8 +335,9 @@ export class Islands {
     const place = stage['place']!.object;
     const { kind = 'crossing' } = stage['props']!.scene.place;
     const leaves = (part: THREE.Object3D): boolean => {
-      // The trunks of a forest. What stands beside a country road belongs to it, and has one place.
-      let some = part instanceof THREE.InstancedMesh && (kind !== 'countryRoad' || part.count > 1);
+      // The trunks of a forest. What stands beside a long road belongs to it, and has one place.
+      const isAlone = kind === 'countryRoad' || kind === 'motorway';
+      let some = part instanceof THREE.InstancedMesh && !(isAlone && part.count === 1);
       part.traverse((each) => {
         const { material, geometry } = each as Partial<THREE.Mesh>;
         some ||= material instanceof THREE.MeshLambertMaterial;
