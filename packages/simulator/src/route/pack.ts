@@ -1,5 +1,6 @@
 // The roads of an area in a file that a phone can hold. The phone gets the map
 // and keeps the route, so that nobody else learns where a learner drove.
+import type { LandPack } from './land.ts';
 
 /** The kinds of road, the greatest first. A link leads on to or off its road. */
 export const roadKinds = [
@@ -72,6 +73,8 @@ export interface RoadPack {
   readonly parks: string;
   /** What stands beside the roads: its kind, and then its place as a step like those of the points. */
   readonly beside?: string;
+  /** The houses, the trees and the green land around the roads, for the film of a drive. */
+  readonly land?: LandPack;
 }
 
 /** The numbers of a list. */

@@ -9,6 +9,7 @@ import {
   Roads,
   wayOf,
   type Fix,
+  type LandPack,
   type Notice,
   type Place,
   type RoadPack,
@@ -33,6 +34,8 @@ export interface Round {
   /** How far they drove in metres, and for how long in seconds. */
   readonly length: number;
   readonly lasted: number;
+  /** The houses, the trees and the green land of the map, for the film. */
+  readonly land: LandPack | undefined;
 }
 
 /** A map without a road, for a drive outside the maps that the app has. */
@@ -47,7 +50,7 @@ const nothing: RoadPack = {
   parks: '',
 };
 
-function roundOf(roads: Roads, fixes: readonly Fix[]): Round {
+function roundOf(pack: RoadPack, roads: Roads, fixes: readonly Fix[]): Round {
   const ways = wayOf(roads, fixes);
   const places = placesOf(roads, ways);
   const [first, last] = [fixes[0], fixes.at(-1)];
@@ -66,6 +69,7 @@ function roundOf(roads: Roads, fixes: readonly Fix[]): Round {
           )
         : lengthOf(trace),
     lasted: (last?.at ?? 0) - (first?.at ?? 0),
+    land: pack.land,
   };
 }
 
@@ -127,10 +131,11 @@ export function exampleFixes(): readonly Fix[] {
 }
 
 function exampleRound(): Round {
-  return roundOf(new Roads(example.pack), exampleFixes());
+  return roundOf(example.pack, new Roads(example.pack), exampleFixes());
 }
 
 function recordedRound(drive: number): Round {
   const fixes = fixesOf(drive);
-  return roundOf(new Roads(areaOf(fixes) ?? nothing, fixes), fixes);
+  const pack = areaOf(fixes) ?? nothing;
+  return roundOf(pack, new Roads(pack, fixes), fixes);
 }

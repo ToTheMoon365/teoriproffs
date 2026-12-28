@@ -1,18 +1,25 @@
 // Makes the round that the sketch of Övningskörning shows (EP-024): a drive
 // that nobody made, on real streets of Gothenburg, with the errors of a phone.
-//   node tools/roads/example.ts <the open map of the area as JSON>
-// The map is what the Overpass API gives for the query in README.md. It stays
-// outside the repository, and the example holds only the streets of its round.
+//   node tools/roads/example.ts <the roads> <the houses> <the trees> <the green land>
+// These four are what the Overpass API gives for the queries in README.md. They
+// stay outside the repository, and the example holds only what is near its round.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-import { pointOn, Roads } from '@teoriproffs/simulator/route';
+import { pointOn, Roads, type RoadPack } from '@teoriproffs/simulator/route';
 
 import { driven, type Slip, type Stop } from './drive.ts';
+import { landOf, type LandMap } from './land.ts';
 import { packOf, type OpenMap } from './pack.ts';
 
-const [file] = process.argv.slice(2);
-if (file === undefined) throw new Error('usage: node tools/roads/example.ts <map.json>');
-const map = JSON.parse(readFileSync(file, 'utf8')) as OpenMap;
+const files = process.argv.slice(2);
+if (files.length !== 4) {
+  throw new Error(
+    'usage: node tools/roads/example.ts <roads.json> <houses.json> <trees.json> <green.json>',
+  );
+}
+const [map, houses, trees, green] = files.map(
+  (file) => JSON.parse(readFileSync(file, 'utf8')) as unknown,
+) as [OpenMap, LandMap, LandMap, LandMap];
 
 /** From a car park through small streets, to another car park, and home by the fast road. */
 const stops: readonly Stop[] = [
@@ -37,11 +44,16 @@ const { way, fixes } = round;
 const spots = Array.from({ length: Math.ceil((way.starts.at(-1) ?? 0) / 40) }, (_, i) =>
   pointOn(all, way, i * 40),
 );
-const isNear = (north: number, east: number) => {
+const within = (metres: number) => (north: number, east: number) => {
   const { x, y } = all.placeOf(north, east);
-  return spots.some((spot) => Math.hypot(spot.x - x, spot.y - y) < 230);
+  return spots.some((spot) => Math.hypot(spot.x - x, spot.y - y) < metres);
 };
-const pack = packOf(map, 'Göteborg', { keeps: isNear });
+const pack: RoadPack = {
+  ...packOf(map, 'Göteborg', { keeps: within(230) }),
+  // The app knows where its example is, and looks for no other map there.
+  bounds: undefined,
+  land: landOf({ houses, trees, green }, within(170)),
+};
 
 let [north, east] = [0, 0];
 const drive = fixes.flatMap((fix) => {
