@@ -39,7 +39,7 @@ export interface Asked extends Span {
   /** Whether the head was to stay still. */
   readonly still: boolean;
 }
-/** Where a look went: to the right and up from the road, in degrees, and how much of it the face was gone, from 0 to 1. */
+/** Where a look went: to the right and up from the road, in degrees, and how gone the face was in it, from 0 to 1. */
 export interface Look {
   readonly aside: number;
   readonly up: number;
@@ -134,14 +134,28 @@ function calm(ways: readonly Way[], road: { aside: number; up: number }): readon
   });
 }
 
+/** A face that is gone for so long is gone, however well one saw it before and after, in milliseconds. */
+const lost = 700;
+/** The longest time in which the face was gone, in milliseconds. */
+function goneIn(ways: readonly Way[], span: Span): number {
+  let longest = 0;
+  let since: number | undefined;
+  for (const { at, gone } of between(ways, span)) {
+    if (!gone) since = undefined;
+    else longest = Math.max(longest, at - (since ??= at));
+  }
+  return longest;
+}
+
 /** The farthest that somebody looked from the road in a time. What is left of the look before it does not count. */
 export function lookIn(ways: readonly Way[], span: Span): Look {
   const looks = calm(between(ways, span), roadAt(ways, span.from));
   const first = looks.findIndex(({ at, aside, up }) => at > span.from + reacts && Math.hypot(aside, up) < onRoad * 2);
-  return looks.slice(Math.max(0, first)).reduce<Look>(
+  const { aside, up } = looks.slice(Math.max(0, first)).reduce<Pick<Look, 'aside' | 'up'>>(
     (far, look) => (Math.hypot(look.aside, look.up) > Math.hypot(far.aside, far.up) ? look : far),
-    { aside: 0, up: 0, gone: 0 },
+    { aside: 0, up: 0 },
   );
+  return { aside, up, gone: Math.min(1, goneIn(ways, span) / lost) };
 }
 
 /**
@@ -196,6 +210,17 @@ export function placeOf(look: Look, known: Known): Place {
     if (far < best.far) best = { place, far };
   }
   return best.place;
+}
+
+/** Whoever turns the head so far from the road, in degrees, or whose face is gone so long, in milliseconds, looks over a shoulder. */
+const shoulder = { turned: 50, gone: 900 };
+/**
+ * Whether somebody looked over a shoulder, by one simple rule that learns
+ * nothing about the driver: the head, or a face that is gone.
+ */
+export function isOverShoulder(rows: readonly Row[], span: Span): boolean {
+  const ways = between(waysOf(rows, 'head'), { from: span.from - before, until: span.until });
+  return Math.abs(lookIn(ways, span).aside) > shoulder.turned || goneIn(ways, span) > shoulder.gone;
 }
 
 /** How often each place was seen when each was asked for. */

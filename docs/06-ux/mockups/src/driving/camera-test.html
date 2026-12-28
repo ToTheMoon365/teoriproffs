@@ -118,16 +118,15 @@
         min-height: 3em;
         text-align: center;
       }
-      /* While the test runs nothing on the screen may draw the eyes. */
+      /* While the test runs nothing on the screen may draw the eyes. What to do between two words stands there, and never moves. */
       #runs {
-        justify-content: end;
-        align-items: center;
-      }
-      #runs span {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #1c2a3d;
+        justify-content: center;
+        color: #7d8da6;
+        font-size: 34px;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+        text-wrap: balance;
       }
       #rest {
         max-width: none;
@@ -181,8 +180,8 @@
       <section id="first">
         <h1>Ser mobilen vart du tittar?</h1>
         <p>
-          Testet tar ungefär tio minuter, med pauser. Rösten säger vart du ska titta. Titta dit som
-          när du kör, och sedan på vägen igen.
+          Testet tar ungefär <span id="long">fem minuter</span>. Rösten säger vart du ska titta.
+          Titta dit som när du kör, och sedan på vägen igen.
         </p>
         <ol>
           <li>Starta kameran här hemma. Sedan klarar sidan sig utan nätet.</li>
@@ -210,7 +209,7 @@
         </div>
       </section>
 
-      <section id="runs" hidden><span></span></section>
+      <section id="runs" hidden><p>Titta på vägen tills du hör ett ställe</p></section>
 
       <section id="rest" hidden>
         <button id="go-on" type="button">
@@ -227,8 +226,8 @@
           <thead>
             <tr>
               <th scope="col">Du tittade</th>
-              <th scope="col">som när<br />du kör</th>
-              <th scope="col">bara med<br />ögonen</th>
+              <th scope="col">rätt<br />ställe</th>
+              <th scope="col">axel eller<br />spegel</th>
             </tr>
           </thead>
           <tbody id="table"></tbody>

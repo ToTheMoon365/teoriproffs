@@ -72,16 +72,17 @@ Every library goes through section 12 of the process handbook before anybody add
 
 The PO asked for it on 2026-12-28. It answers one question: does a phone in its holder see where a driver looks?
 
-One sits in the driver's seat of a parked car with the engine off, and the phone is in its holder. A voice says a place, one looks there as when one drives, and then at the road again. The screen is black, because words on it would draw the eyes to the phone. It takes about ten minutes:
+One sits in the driver's seat of a parked car with the engine off, and the phone is in its holder. A voice says a place, one looks there as when one drives, and then at the road again until the next word. The practice says so aloud. In the test it stands on the screen in quiet letters that never move, so that nothing draws the eyes to the phone. It takes about five minutes:
 
 | Part | Looks | What it shows |
 |---|---|---|
-| Practice | 13 | The phone learns where the places are for this driver and this holder. |
-| As one drives | 84: the road 14 times, each of the three mirrors 10 times and each shoulder 20 times, mixed | How often the phone sees the right place. |
-| Only with the eyes | 36: the road 6 times and each mirror 10 times, mixed | Whether it also sees a look for which the head stays still. |
-| Only the road | Two minutes | How often it believes in a look that never came. |
+| Practice | 10 | The phone learns where the places are for this driver and this holder. |
+| As one drives | 38: each of the three mirrors 6 times and each shoulder 10 times, mixed | How often the phone sees the right place. |
+| Only the road | One minute | How often it believes in a look that never came. |
 
-The phone works out each look in two ways: from the head alone, as the page "Kör om med ditt huvud" does, and from the head with the eyes in it. Every picture is gone at once. What is left is numbers: how the head and the eyes were turned in each picture. They go to the computer that shows the page, and nowhere else.
+The address with `?whole` at its end gives the whole test of about ten minutes. It also asks for the road itself, asks for 36 looks with the eyes alone, and has two minutes of only the road. One driver has done it on a chair before a computer's camera, and #364 has the counts: the looks over a shoulder were found nearly every time, and the rear mirror is not decided. A chair has no rear mirror and no road, and a phone in a holder stands to the right of the road, so only a car can say more.
+
+The phone works out each look in three ways: from the head alone, as the page "Kör om med ditt huvud" does, from the head with the eyes in it, and by one simple rule that only tells a shoulder from a mirror. By that rule somebody looks over a shoulder when the head is turned more than 50 degrees from the road, or when the face is gone for more than 0.9 seconds. Every picture is gone at once. What is left is numbers: how the head and the eyes were turned in each picture. They go to the computer that shows the page, and nowhere else.
 
 To do it, the phone and the computer have to be on the same network:
 

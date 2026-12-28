@@ -8,6 +8,7 @@ import {
   type By,
   columns,
   gainOf,
+  isOverShoulder,
   type Known,
   knownFrom,
   looksIn,
@@ -58,18 +59,33 @@ const time: Readonly<Record<Place, number>> = {
   blindRight: 2100,
 };
 
-/** How often each place comes: as one looks when one drives, and with the head still. */
-const whole = {
+/** How often each place comes: as one looks when one drives, and with the head still when the test has that. */
+interface Plan {
+  readonly learns: number;
+  readonly natural: Readonly<Record<Place, number>>;
+  readonly still?: Readonly<Record<Place, number>>;
+  readonly parts: number;
+  /** For how long one only looks at the road, in seconds. */
+  readonly road: number;
+}
+/** The test in a parked car: only the shoulders and the mirrors, in five minutes. */
+const inCar: Plan = {
+  learns: 2,
+  natural: { ahead: 0, mirror: 6, sideLeft: 6, sideRight: 6, blindLeft: 10, blindRight: 10 },
+  parts: 1,
+  road: 60,
+};
+/** The whole test, for whoever opens the page with ?whole. */
+const whole: Plan = {
   learns: 2,
   natural: { ahead: 14, mirror: 10, sideLeft: 10, sideRight: 10, blindLeft: 20, blindRight: 20 },
   still: { ahead: 6, mirror: 10, sideLeft: 10, sideRight: 10, blindLeft: 0, blindRight: 0 },
   parts: 3,
   road: 120,
 };
-const short: typeof whole = {
+const short: Plan = {
   learns: 1,
-  natural: { ahead: 1, mirror: 1, sideLeft: 1, sideRight: 1, blindLeft: 1, blindRight: 1 },
-  still: { ahead: 1, mirror: 1, sideLeft: 1, sideRight: 1, blindLeft: 0, blindRight: 0 },
+  natural: { ahead: 0, mirror: 1, sideLeft: 1, sideRight: 1, blindLeft: 1, blindRight: 1 },
   parts: 1,
   road: 15,
 };
@@ -87,22 +103,22 @@ function mixed(counts: Readonly<Record<Place, number>>): readonly Place[] {
   return all;
 }
 
-function partsOf(plan: typeof whole): readonly Part[] {
-  const natural = mixed(plan.natural);
-  const size = Math.ceil(natural.length / plan.parts);
+function partsOf({ learns, natural, still, parts }: Plan): readonly Part[] {
+  const asks = mixed(natural);
+  const size = Math.ceil(asks.length / parts);
   return [
     {
       kind: 'natural',
       learns: true,
-      asks: Array.from({ length: plan.learns }, () => places.filter((place) => place !== 'ahead')).flat(),
+      asks: Array.from({ length: learns }, () => places.filter((place) => place !== 'ahead')).flat(),
     },
-    { kind: 'still', learns: true, asks: ['mirror', 'sideLeft', 'sideRight'] },
-    ...Array.from({ length: plan.parts }, (_, index) => ({
+    ...(still ? [{ kind: 'still', learns: true, asks: ['mirror', 'sideLeft', 'sideRight'] } as const] : []),
+    ...Array.from({ length: parts }, (_, index) => ({
       kind: 'natural' as const,
       learns: false,
-      asks: natural.slice(index * size, (index + 1) * size),
+      asks: asks.slice(index * size, (index + 1) * size),
     })),
-    { kind: 'still', learns: false, asks: mixed(plan.still) },
+    ...(still ? [{ kind: 'still', learns: false, asks: mixed(still) } as const] : []),
   ];
 }
 
@@ -299,6 +315,8 @@ async function ask(place: Place, { kind, learns }: Part): Promise<void> {
     const pictures = rows.filter(([at = 0]) => at > from && at < until).length;
     if (!away && isOpen() && pictures > 12) {
       (learns ? learned : asked).push({ place, still, from: Math.round(from), until: Math.round(until) });
+      // The practice says where one looks between two words. In the test it stands on the screen.
+      if (learns && !still) await say('Och på vägen igen.');
       return;
     }
     await rest('Kameran var borta en stund. Fortsätt när du är redo.');
@@ -332,6 +350,10 @@ function sums() {
   return { head: by('head'), eyes: by('eyes') };
 }
 
+/** How many looks to a place one simple rule had right: over a shoulder, or not. */
+const simple = (place: Place): number =>
+  asked.filter((one) => one.place === place && !one.still && isOverShoulder(rows, one) === place.startsWith('blind')).length;
+
 const made = new Date().toISOString();
 let isShort = false;
 const numbers = (sum?: ReturnType<typeof sums>) =>
@@ -355,7 +377,7 @@ const send = async (text: string): Promise<boolean> =>
     .then(({ ok }) => ok)
     .catch(() => false);
 
-async function run(plan: typeof whole): Promise<void> {
+async function run(plan: Plan): Promise<void> {
   isShort = plan === short;
   shows = false;
   rows = [];
@@ -366,10 +388,13 @@ async function run(plan: typeof whole): Promise<void> {
   const parts = partsOf(plan);
   await say('Vi övar först. Jag säger ett ställe. Titta dit som när du kör, och sedan på vägen igen.');
   const still = 'Nu ska du bara titta med ögonen. Håll huvudet så stilla du kan.';
+  const first = parts.findIndex(({ learns }) => !learns);
   for (const [index, part] of parts.entries()) {
-    if (index === 1) await say(still);
-    if (index === 2) await say('Bra. Nu börjar testet. Titta som när du kör igen.');
-    if (index > 2) {
+    if (index > 0 && index < first) await say(still);
+    if (index === first) {
+      await say('Bra. Nu börjar testet. Titta som när du kör, och alltid på vägen tills jag säger ett nytt ställe.');
+    }
+    if (index > first) {
       const next = part.kind === 'still' ? still : '';
       void say(`Paus. Tryck på skärmen när du vill fortsätta. ${next}`);
       await rest(next === '' ? 'Nästa del är likadan.' : next);
@@ -379,11 +404,8 @@ async function run(plan: typeof whole): Promise<void> {
     for (const place of part.asks) await ask(place, part);
     void send(numbers());
   }
-  await say(
-    plan === short
-      ? 'Titta nu bara på vägen en stund, som när du kör rakt fram.'
-      : 'Sista delen. Titta nu bara på vägen i två minuter, som när du kör rakt fram.',
-  );
+  const long = plan === short ? 'en stund' : plan === whole ? 'i två minuter' : 'i en minut';
+  await say(`Sista delen. Titta nu bara på vägen ${long}, som när du kör rakt fram.`);
   await pause(1000);
   const from = Math.round(clock());
   document.dispatchEvent(new CustomEvent('asked', { detail: { place: 'ahead', still: false } }));
@@ -398,20 +420,18 @@ async function run(plan: typeof whole): Promise<void> {
 
 async function finish(): Promise<void> {
   const sum = sums();
-  const { natural, still, never } = sum.eyes;
+  const { natural, never } = sum.eyes;
   const cell = (words: string, kind = 'td') => {
     const made = document.createElement(kind);
     made.textContent = words;
     return made;
   };
+  const all = (place: Place) => Object.values(natural[place]).reduce((total, count) => total + count, 0);
   id('table').replaceChildren(
-    ...places.map((place) => {
+    ...places.filter((place) => all(place) > 0).map((place) => {
       const line = document.createElement('tr');
-      const right = (table: typeof natural) => {
-        const all = Object.values(table[place]).reduce((total, count) => total + count, 0);
-        return all === 0 ? '–' : `${String(table[place][place])} av ${String(all)}`;
-      };
-      line.append(cell(names[place], 'th'), cell(right(natural)), cell(right(still)));
+      const right = (count: number) => `${String(count)} av ${String(all(place))}`;
+      line.append(cell(names[place], 'th'), cell(right(natural[place][place])), cell(right(simple(place))));
       return line;
     }),
   );
@@ -465,7 +485,9 @@ id('hear').addEventListener('click', () => {
   void say('Så här låter jag. Höj ljudet om du hör mig dåligt.');
 });
 id('try').addEventListener('click', () => { void run(short); });
-id('start').addEventListener('click', () => { void run(whole); });
+const plan = new URLSearchParams(location.search).has('whole') ? whole : inCar;
+if (plan === whole) id('long').textContent = 'tio minuter, med pauser';
+id('start').addEventListener('click', () => { void run(plan); });
 id('again').addEventListener('click', () => { location.reload(); });
 if (!window.isSecureContext) id('trouble').textContent = 'Öppna sidan med https, annars får den inte använda kameran.';
 show('first');
