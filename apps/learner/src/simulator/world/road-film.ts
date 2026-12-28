@@ -35,7 +35,7 @@ const signs: Readonly<Partial<Record<RoadIntroduction, NamedSign>>> = {
 };
 const overSign = { most: 3.1, F4: 5 };
 /** That of a deer stands so high over it, as long as it is so near the middle of the road or on its way there, in metres. */
-const overDeer = 1.9;
+const overDeer = 2.8;
 const isNearRoad = 13;
 /** Names that stand over whom the drive is about. */
 const ofThem: readonly unknown[] = ['slower', 'faster', 'passes', 'joins', 'turns'];

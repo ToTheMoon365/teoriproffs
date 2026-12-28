@@ -1,7 +1,7 @@
 // The roe deer: they stand at the edge of the forest and look at the road, and
 // they leap over it. The engine says where they are and how fast they run, and
 // how far they have come says where their legs are.
-import { clamp, type AnimalNow, type LongRoad } from '@teoriproffs/simulator';
+import { clamp, mix, smooth, type AnimalNow, type LongRoad } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import file from '../../../../assets/simulator/deer.bin';
@@ -27,8 +27,13 @@ const fur: Readonly<Record<string, Look>> = {
   eye: { colour: '#0d0907', rough: 0.12 },
 };
 
-/** The mother and the young one that follows her: how large each is. */
-const sizes = [1, 0.8];
+/**
+ * The mother and the young one that follows her: how much larger each is than a
+ * real one, so that one sees them in time on the small picture of a phone. High
+ * above the road, between so many metres, they grow by so much more.
+ */
+const sizes = [1.8, 1.45];
+const fromAbove = { between: [12, 40], grows: 1.3 } as const;
 /** How long a leap is, in metres, and from which speed on they leap with all their strength, in m/s. */
 const leap = { long: 2.9, full: 5 };
 const [turn, half] = [2 * Math.PI, Math.PI / 2];
@@ -102,14 +107,23 @@ export class Herd {
   private readonly step = new THREE.Matrix4();
   private readonly foot = new THREE.Vector3();
 
-  /** Sets everyone where the drive has them, and says whether anyone moves. In a picture of the situation they are larger than they really are. */
-  show(animals: readonly (AnimalNow & { readonly large?: number })[] | undefined): boolean {
+  /**
+   * Sets everyone where the drive has them, and says whether anyone moves. In a
+   * picture of the situation they are larger still.
+   *
+   * @param high How high over the road one looks from, in metres.
+   */
+  show(
+    animals: readonly (AnimalNow & { readonly large?: number })[] | undefined,
+    high = 0,
+  ): boolean {
     this.all.visible = animals !== undefined && animals.length > 0;
     if (!animals || animals.length === 0) return false;
+    const grows = mix(1, fromAbove.grows, smooth(...fromAbove.between, high));
     // The first one of the drive is the mother. Those that have gone take no place.
     sizes.forEach((size, index) => {
       const animal = animals[index];
-      if (animal) this.pose(animal, size * (animal.large ?? 1), index);
+      if (animal) this.pose(animal, size * grows * (animal.large ?? 1), index);
       else this.hide(index);
     });
     for (const mesh of [this.body, ...Object.values(this.upper), ...Object.values(this.lower)]) {

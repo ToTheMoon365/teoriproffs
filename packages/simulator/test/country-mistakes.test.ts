@@ -11,10 +11,12 @@ import {
 import { helpOf, timeout } from './drives.ts';
 import { must } from './must.ts';
 import {
+  keeps,
   mannerOf,
   remarksOnRoad,
   saysOnRoad,
   takeRoad,
+  watching,
   whoIsHit,
   whoTouch,
 } from './road-drives.ts';
@@ -132,7 +134,17 @@ describe('TC-APP-371 mistakes on the country road', { timeout }, () => {
   });
 
   it('sees who does not slow down for a deer, or drives on before the next one (3 kap. 14 §)', () => {
-    expect(seen('deer', 'holdSpeed')).toEqual(['animal: fast, miss']);
+    // The first one runs so near the car that the teacher has to brake.
+    expect(seen('deer', 'holdSpeed')).toEqual(['animal: braked, miss']);
     expect(seen('deer', 'brakeAndGo')).toEqual(['animal: early, help']);
+    // Somebody slows down for the first one, and is fast again before the next one.
+    let began = Infinity;
+    const brakesOnce = watching('deer', (you, drive) => {
+      const { seconds } = drive;
+      const runs = (drive.now().animals ?? []).some(({ speed }) => speed > 0);
+      if (runs) began = Math.min(began, seconds);
+      return keeps(you, seconds > began && seconds < began + 2.4 ? 45 : 80);
+    });
+    expect(remarksOnRoad(brakesOnce)).toEqual(['animal: fast, miss']);
   });
 });
