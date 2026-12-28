@@ -12,7 +12,10 @@ import { Chart, type ChartProps } from './chart';
 export type Order =
   /** Shows the car where it was at a second of the drive, or takes it away. */
   | { readonly kind: 'seek'; readonly second: number | null }
-  | { readonly kind: 'play'; readonly on: boolean; readonly from: number }
+  /** Lets the car drive the way again from a second, or from the start, or lets it stop. */
+  | { readonly kind: 'play'; readonly on: boolean; readonly from: number | null }
+  /** Flies to where the car was at a second. */
+  | { readonly kind: 'go'; readonly second: number }
   /** A finger on the map of the page, which stands still. */
   | { readonly kind: 'tap'; readonly x: number; readonly y: number };
 
@@ -48,6 +51,8 @@ html, body, #root { height: 100%; margin: 0; background: #f3f0e9; overflow: hidd
 .maplibregl-marker { position: absolute; left: 0; top: 0; will-change: transform; }
 .maplibregl-marker svg { display: block; filter: drop-shadow(0 2px 3px rgba(15, 42, 82, .35)); }
 .maplibregl-control-container { display: none; }
+.comes { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.far { position: absolute; left: 0; top: 0; height: 96px; background: linear-gradient(rgba(245, 242, 234, .88), rgba(245, 242, 234, 0)); transition: opacity .42s; pointer-events: none; }
 `;
 
 export default function AreaMap({ ref = null, ...props }: AreaMapProps) {
@@ -60,8 +65,9 @@ export default function AreaMap({ ref = null, ...props }: AreaMapProps) {
     () => ({
       tell: (said) => {
         const order = said as Order;
-        if (order.kind === 'seek') chart.current?.seek(order.second ?? undefined);
+        if (order.kind === 'seek') chart.current?.seek(order.second);
         else if (order.kind === 'play') chart.current?.play(order.on, order.from);
+        else if (order.kind === 'go') chart.current?.go(order.second);
         else if (chart.current?.hit(order.x, order.y) !== true) void latest.current.onOpen();
       },
     }),
@@ -96,6 +102,7 @@ export default function AreaMap({ ref = null, ...props }: AreaMapProps) {
         if (__DEV__) Object.assign(window, { chart: made });
         made.update(latest.current);
         void latest.current.onReady();
+        made.comes();
       })
       .catch((error: unknown) => {
         console.warn('The map cannot show:', error);
@@ -112,6 +119,7 @@ export default function AreaMap({ ref = null, ...props }: AreaMapProps) {
     <div aria-hidden>
       <style>{page}</style>
       <div ref={box} className="map" />
+      <div className="far" style={{ width: props.card.width, opacity: props.open ? 0 : 1 }} />
     </div>
   );
 }

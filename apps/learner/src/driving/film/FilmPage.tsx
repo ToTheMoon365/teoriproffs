@@ -38,7 +38,7 @@ import { useScene } from '../../simulator/useScene';
 import { useTeacherVoice } from '../../simulator/useTeacherVoice';
 import RoundWorld from '../../simulator/world/round/RoundWorld';
 import { LawTag } from '../LawTag';
-import { Credit } from '../route/FullMap';
+import { Credit } from '../route/Credit';
 import { mapColours } from '../route/mapColours';
 import type { Round } from '../route/round';
 import { met as kinds, metPictures } from '../route/signs';

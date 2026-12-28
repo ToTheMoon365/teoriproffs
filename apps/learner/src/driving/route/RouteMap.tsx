@@ -45,8 +45,8 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const sizes = { sign: 27, pin: 38, inside: 21, point: 8, apart: 21 };
 /** The air around the way in dp: above it the page has its tags, and in a sheet only its signs need room. */
 const air = { page: { top: 60, around: 34 }, bare: { top: 26, around: 24 } };
-/** When the way begins to draw itself after a drive, and for how long, in milliseconds. */
-const draws = { after: 350, for: 1_900 };
+/** When the way begins to draw itself, and for how long, in milliseconds. */
+const draws = { after: 260, for: 1_500 };
 /** How wide the way and the streets are in dp: the small ones, those between, and the great ones. */
 const wide = { way: 4.6, small: 1.6, middle: 2.8, great: 4.2 };
 /** Where the small streets of a long drive would lie on each other, the map leaves them out. A kilometre is so many dp there. */
@@ -66,7 +66,7 @@ export function RouteMap({
   signs = none,
   pinned,
   bare = false,
-  comes = false,
+  way = 'stands',
   onPlace,
   onNotice,
 }: {
@@ -78,8 +78,8 @@ export function RouteMap({
   pinned: readonly Notice[];
   /** Whether it has only the way, and no streets. */
   bare?: boolean;
-  /** Whether the way draws itself, right after a drive. */
-  comes?: boolean;
+  /** Whether the way stands there at once, draws itself, or waits for the map that comes over it. */
+  way?: 'stands' | 'draws' | 'waits';
   onPlace?: (place: Place) => void;
   onNotice: (notice: Notice) => void;
 }) {
@@ -88,7 +88,7 @@ export function RouteMap({
   const { roads } = round;
   // Outside the maps of the app the phone's own places are all that there is.
   const lines = linesOf(round);
-  const drawn = useDrawing(comes);
+  const drawn = useDrawing(way);
   const view = viewOf(
     lines.flatMap(({ spots }) => spots),
     room,
@@ -119,7 +119,7 @@ export function RouteMap({
               />
             ),
           )}
-          {lines.map(({ spots }, i) => (
+          {(way === 'waits' ? [] : lines).map(({ spots }, i) => (
             <Path
               key={i}
               d={lineThrough(spots)}
@@ -131,7 +131,7 @@ export function RouteMap({
             <DrawnLine key={i} line={line} width={wide.way / view.scale} drawn={drawn} />
           ))}
         </G>
-        {start === undefined ? null : (
+        {start === undefined || way === 'waits' ? null : (
           <Circle
             cx={start.x}
             cy={start.y}
@@ -168,12 +168,12 @@ export function RouteMap({
           </Pressable>
         </Animated.View>
       ))}
-      {pinned.map((notice, index) => (
+      {(way === 'waits' ? [] : pinned).map((notice, index) => (
         <Pin
           key={`${notice.kind}-${String(notice.at)}`}
           notice={notice}
           at={placed(view, room, notice)}
-          comesAfter={comes ? draws.after + draws.for : 0}
+          comesAfter={way === 'draws' ? draws.after + draws.for : 0}
           onPress={() => {
             onNotice(notice);
           }}
@@ -274,15 +274,18 @@ function linesOf({ roads, ways, parts, trace }: Round): readonly Line[] {
   }));
 }
 
-/** How much of the way is on the map, from 0 to 1. A new drive draws itself from its start. */
-function useDrawing(comes: boolean): SharedValue<number> {
+/** How much of the way is on the map, from 0 to 1. It draws itself from its start. */
+function useDrawing(way: 'stands' | 'draws' | 'waits'): SharedValue<number> {
   const still = useReducedMotion();
-  const drawn = useSharedValue(comes && !still ? 0 : 1);
+  const drawn = useSharedValue(way === 'stands' ? 1 : 0);
   useEffect(() => {
-    if (!comes) return;
-    const line = withTiming(1, { duration: draws.for, easing: Easing.inOut(Easing.cubic) });
-    drawn.set(withDelay(draws.after, line));
-  }, [comes, drawn]);
+    if (way === 'waits') return;
+    const line = withTiming(1, {
+      duration: still ? 0 : draws.for,
+      easing: Easing.inOut(Easing.cubic),
+    });
+    drawn.set(way === 'stands' ? 1 : withDelay(still ? 0 : draws.after, line));
+  }, [way, still, drawn]);
   return drawn;
 }
 

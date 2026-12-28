@@ -1,43 +1,67 @@
-// Where the car stands on the map (EP-024): at the moment that a finger points
-// at on the picture of the speed, or driving the way again. The map itself
-// moves the car, and says now and then how far it has come.
-import { useCallback, useRef, useState } from 'react';
+// The drive once more on its map (EP-024): where the car stands, whether it
+// drives, and how it gets to another place. The map itself moves the car, and
+// says ten times a second how far it has come. Only what shows that hears it.
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 
 import type { DriveMapHandle } from './DriveMap';
-import type { Round } from './round';
 
-/** So near its end, in seconds, a drive begins from its start again. */
-const end = 4;
+/** The second of the drive that they look at. */
+export interface Clock {
+  readonly now: () => number | undefined;
+  readonly hears: (listener: () => void) => () => void;
+}
 
-export function useFilm(round: Pick<Round, 'from' | 'lasted'> | undefined) {
+function clockOf(): Clock & { readonly set: (second: number | undefined) => void } {
+  let second: number | undefined;
+  const listeners = new Set<() => void>();
+  return {
+    now: () => second,
+    set: (next) => {
+      second = next;
+      for (const hears of listeners) hears();
+    },
+    hears: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
+
+export const useSecond = ({ hears, now }: Clock): number | undefined =>
+  useSyncExternalStore(hears, now, now);
+
+export function useFilm() {
   const map = useRef<DriveMapHandle>(null);
-  /** The second of the drive that they look at. */
-  const [at, setAt] = useState<number>();
+  const [clock] = useState(clockOf);
   const [plays, setPlays] = useState(false);
+  /** The car is home, and the map rises to the whole drive. */
   const rests = useCallback(() => {
     setPlays(false);
-  }, []);
-  /** Takes the car away. The map itself does so when it closes. */
-  const stops = useCallback(() => {
-    setPlays(false);
-    setAt(undefined);
-  }, []);
+    clock.set(undefined);
+  }, [clock]);
+  const moves = useCallback(
+    (second: number) => {
+      clock.set(second);
+    },
+    [clock],
+  );
   /** Puts the car at a second, where the finger is, or takes it away. */
   const looks = (second: number | undefined) => {
-    if (plays) {
-      setPlays(false);
-      map.current?.tell({ kind: 'play', on: false, from: 0 });
-    }
-    setAt(second);
+    setPlays(false);
+    clock.set(second);
     map.current?.tell({ kind: 'seek', second: second ?? null });
   };
   /** Lets the car drive on from where it stands, or lets it stop. */
   const toggles = () => {
-    if (round === undefined) return;
-    const last = round.from + round.lasted;
-    const from = at === undefined || at > last - end ? round.from : at;
     setPlays(!plays);
-    map.current?.tell({ kind: 'play', on: !plays, from });
+    map.current?.tell({ kind: 'play', on: !plays, from: clock.now() ?? null });
   };
-  return { map, at, plays, moves: setAt, rests, stops, looks, toggles };
+  /** Flies to a second of the drive. A car that drives goes on from there. */
+  const goes = (second: number) => {
+    clock.set(second);
+    map.current?.tell({ kind: 'go', second });
+  };
+  return { map, clock, plays, moves, rests, looks, toggles, goes };
 }

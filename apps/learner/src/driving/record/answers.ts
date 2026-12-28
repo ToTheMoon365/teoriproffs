@@ -56,4 +56,6 @@ export function keepSign(sign: SeenSign): void {
     east,
     stands ? 1 : 0,
   ]);
+  // Other drives went through the same crossroads, so the app looks at each of them again.
+  drives().runSync('DELETE FROM results', []);
 }

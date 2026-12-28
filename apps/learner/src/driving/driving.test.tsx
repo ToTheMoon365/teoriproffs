@@ -432,7 +432,7 @@ describe('the map of a drive', () => {
   it('opens in full screen, and the way back closes it first', async () => {
     await open('/driving/round');
     expect(mapTold()).toMatchObject({ open: false, tilted: false });
-    expect(mapTold().track.places.length).toBeGreaterThan(40);
+    expect(mapTold().stops.length).toBeGreaterThan(30);
     expect(mapTold().pins.map(({ picture }) => picture)).toEqual(['limit-30', 'braking']);
     // The finger on the map of the page goes to the map, which says what it met.
     await fireEvent.press(screen.getByRole('button', { name: 'Öppna kartan' }), {
@@ -489,7 +489,7 @@ describe('the map of a drive', () => {
 
   it('opens the place of a sign and of a pin', async () => {
     await open('/driving/round');
-    const ring = mapTold().track.places.find(({ mets }) => mets.includes('ring'));
+    const ring = mapTold().stops.find(({ picture }) => picture === 'ring');
     if (ring === undefined) throw new Error('The example has no roundabout.');
     await mapSays(({ onPlace }) => onPlace(ring.id));
     await wait(400);

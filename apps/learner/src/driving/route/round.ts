@@ -30,6 +30,8 @@ export interface Followable extends Followed {
   readonly roads: Roads;
   /** The file with the map of the area: the example's, that of an area, or none for a drive outside them. */
   readonly map: 'example' | { readonly area: string } | undefined;
+  /** The day of that map. */
+  readonly day: string;
   /** Where the phone was, for a drive outside the maps that the app has. */
   readonly trace: readonly Spot[];
   /** How fast they drove, in slices of the drive that are as long as each other. */
@@ -74,6 +76,7 @@ function followed(
     ...drive,
     roads,
     map,
+    day: pack.day,
     trace,
     pace: paceOf(roads, drive.ways, { from, lasted }, slices),
     length:
@@ -155,6 +158,9 @@ export function judged(way: Followable, { signs, denied }: Answers): Round {
     round.notices.filter((notice) => denied.includes(nameOf(notice))),
   );
 }
+
+/** The day of the example's map. */
+export const exampleDay = example.pack.day;
 
 /** What a phone would have said on the example, which nobody drove. */
 export function exampleFixes(): readonly Fix[] {

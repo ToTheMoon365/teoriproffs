@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { answersOf, keepDenied, keepSign, noAnswers } from '../record/answers';
 import { measured } from '../record/drives';
 
+import { keepResult } from './results';
 import { follow, judged, nameOf, type Followable } from './round';
 
 /** A drive by its number, or the example, whose answers nobody keeps. */
@@ -29,6 +30,11 @@ export function useRound(drive: number | undefined) {
     () => (way === undefined ? undefined : judged(way, answers)),
     [way, answers],
   );
+
+  // The page of all drives has what the app found here.
+  useEffect(() => {
+    if (drive !== undefined && round !== undefined) keepResult(drive, round);
+  }, [drive, round]);
 
   /** They say whether a sign stands at the crossroads of a thing to look at. */
   const sees = (notice: Notice, stands: boolean) => {

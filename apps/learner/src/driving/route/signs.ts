@@ -64,11 +64,40 @@ export const metPictures: Readonly<Record<Met, string>> = {
 const braking =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><path d="M22 76h13v7a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5zM65 76h13v7a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5z" fill="#222b38"/><path d="M34 20h32a7 7 0 0 1 6.6 4.7L79 43a13 13 0 0 1 7 11.5V72a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V54.5A13 13 0 0 1 21 43l6.4-18.3A7 7 0 0 1 34 20z" fill="#ffffff"/><path d="M36.5 27h27a2.5 2.5 0 0 1 2.4 1.7L70.5 42h-41l4.6-13.3A2.5 2.5 0 0 1 36.5 27z" fill="#4d5866"/><rect x="18" y="51" width="19" height="13" rx="4" fill="#e4002b"/><rect x="63" y="51" width="19" height="13" rx="4" fill="#e4002b"/><rect x="42" y="59" width="16" height="8" rx="2" fill="#aab4c2"/></svg>';
 
-/** What a picture shows: a kind of place, a limit, or a hard brake. */
-export type Picture = Met | 'braking' | `limit-${string}`;
+/** Both turns, for what the two have in common. */
+const turns =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><path d="M50 88v-28a14 14 0 0 0-14-14h-6M50 60a14 14 0 0 1 14-14h6" fill="none" stroke="#ffffff" stroke-width="10.5"/><path d="M33 28v36l-23-18zM67 28v36l23-18z" fill="#ffffff"/></svg>';
+
+/** What a picture shows: a kind of place, a limit, a hard brake, or both turns. */
+export type Picture = Met | 'braking' | 'turns' | `limit-${string}`;
 
 export function pictureOf(picture: Picture): string {
   if (picture === 'braking') return braking;
+  if (picture === 'turns') return turns;
   const [, limit] = /^limit-(\d+)$/u.exec(picture) ?? [];
   return limit === undefined ? metPictures[picture as Met] : limitPicture(Number(limit));
+}
+
+const onRoad = (lines: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><g fill="none" stroke="#ffffff">${lines}</g></svg>`;
+const arms = 'M50 0v24M50 76v24M0 50h24M76 50h24';
+/** The roundabouts from above, because their sign is one and the same: one lane, two lanes, and a small one that one can drive over. */
+const rings: Readonly<Partial<Record<Met, string>>> = {
+  ring: onRoad(
+    `<path d="${arms}" stroke-width="15"/><circle cx="50" cy="50" r="24" stroke-width="15"/>`,
+  ),
+  ringTwo: onRoad(
+    `<path d="${arms}" stroke-width="27"/><circle cx="50" cy="50" r="26" stroke-width="27"/><g stroke="#4d5866" stroke-width="2.6" stroke-dasharray="7 5"><circle cx="50" cy="50" r="26"/><path d="M50 0v9M50 91v9M0 50h9M91 50h9"/></g>`,
+  ),
+  ringSmall: onRoad(
+    `<path d="${arms}" stroke-width="15"/><circle cx="50" cy="50" r="13" stroke-width="26"/><circle cx="50" cy="50" r="8" fill="#4d5866" stroke="none"/>`,
+  ),
+};
+
+/** The picture of a type under its main kind. */
+export function typePictureOf(kind: Met | 'speed' | 'braking'): string {
+  if (kind === 'speed' || kind === 'braking') {
+    return pictureOf(kind === 'speed' ? 'limit-50' : kind);
+  }
+  return rings[kind] ?? metPictures[kind];
 }

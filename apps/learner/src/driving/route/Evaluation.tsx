@@ -13,23 +13,22 @@ import { SvgXml } from 'react-native-svg';
 import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
 import { Icon } from '../../design/Icon';
-import { Pressable } from '../../design/Pressable';
-import { colours, meaningColours, minTouchSize } from '../../design/tokens';
+import { colours, meaningColours } from '../../design/tokens';
 import { cardGap, Hairline, WhiteCard } from '../../design/WhiteCard';
 import { partColours } from '../../home/parts';
 import { heroShape, HeroGround } from '../../practice/HeroCard';
 
 import { useMomentWords } from './evaluationWords';
 import { Mark, MomentRow, rowMark } from './MomentRow';
-import { pictureOfMoment, pictureOfNotice, type DriveMoment } from './lessons';
+import { grouped, type GroupId } from './groups';
+import { pictureOfMoment, pictureOfNotice, type DriveMoment, type Tally } from './lessons';
+import { GroupCard, pictureOfGroup, TypeCell, useGroupName } from './MomentGroups';
 import { noticeWords } from './noticeWords';
 import type { Round } from './round';
 import { metPictures, pictureOf } from './signs';
 
 const look = partColours.drive;
 const { good, gap } = meaningColours;
-/** How large a sign is on a tile, in dp, and how many tiles stand beside each other. */
-const sizes = { tile: 44, across: 3, between: 10 };
 
 export function Evaluation({
   round,
@@ -97,7 +96,9 @@ export function Evaluation({
       >
         {t('driving.moments')}
       </AppText>
-      <Tiles moments={moments} onMoment={onMoment} />
+      <View testID="moments">
+        <Moments moments={moments} onMoment={onMoment} />
+      </View>
       <AppText style={[styles.unseen, { marginTop: 16 * fit }]}>{t('driving.unseen')}</AppText>
     </View>
   );
@@ -143,75 +144,118 @@ function Verdict({ round: { held }, count }: { round: Pick<Round, 'held'>; count
   );
 }
 
-/** Every moment with its sign, and how it went or how often they met it. */
-function Tiles({
+/** What went on all along stands in rows, and the places under their main kinds. */
+function Moments({
   moments,
   onMoment,
 }: {
   moments: readonly DriveMoment[];
   onMoment: (moment: DriveMoment) => void;
 }) {
-  const fit = useFit();
-  const { across, between } = sizes;
-  const rows = Array.from({ length: Math.ceil(moments.length / across) }, (_, row) =>
-    moments.slice(row * across, (row + 1) * across),
-  );
+  const nameOf = useGroupName();
+  const { lineOf, sumOf } = useMomentWords();
+  const all = grouped(moments);
+  const isAlone = (id: GroupId) => id === 'speed' || id === 'braking';
+  const alone = all.filter(({ id }) => isAlone(id)).flatMap(({ moments: [one] }) => one);
   return (
-    <View style={{ gap: between * fit }} testID="moments">
-      {rows.map((row) => (
-        <View key={row[0]?.kind} style={[styles.tiles, { gap: between * fit }]}>
-          {row.map((moment) => (
-            <Tile
-              key={moment.kind}
-              moment={moment}
-              onPress={() => {
-                onMoment(moment);
-              }}
-            />
+    <>
+      {alone.length === 0 ? null : (
+        <WhiteCard>
+          {alone.map((moment, i) => (
+            <Fragment key={moment.kind}>
+              {i === 0 ? null : <Hairline start={rowMark.text} />}
+              <Along
+                moment={moment}
+                line={lineOf(moment)}
+                onPress={() => {
+                  onMoment(moment);
+                }}
+              />
+            </Fragment>
           ))}
-          {Array.from({ length: across - row.length }, (_, place) => (
-            <View key={place} style={styles.place} />
-          ))}
-        </View>
-      ))}
-    </View>
+        </WhiteCard>
+      )}
+      {all
+        .filter(({ id }) => !isAlone(id))
+        .map(({ id, moments: here }) => {
+          const kinds = here.map(({ kind }) => kind);
+          return (
+            <GroupCard
+              key={id}
+              id={id}
+              name={nameOf(id, kinds)}
+              picture={pictureOfGroup(id, [here[0].kind, ...kinds])}
+              line={sumOf(here)}
+              went={wentIn(here)}
+            >
+              {here.map((moment) => (
+                <Type
+                  key={moment.kind}
+                  moment={moment}
+                  onPress={() => {
+                    onMoment(moment);
+                  }}
+                />
+              ))}
+            </GroupCard>
+          );
+        })}
+    </>
   );
 }
 
-function Tile({ moment, onPress }: { moment: DriveMoment; onPress: () => void }) {
+/** How the types of a main kind went together, where the app can say it. */
+function wentIn(moments: readonly Tally[]): 'well' | 'practise' | undefined {
+  const judged = moments.flatMap((moment) => moment.judged ?? []).filter(({ all }) => all > 0);
+  if (judged.some(({ practise }) => practise > 0)) return 'practise';
+  // One of many that it could judge says nothing of the others.
+  const known = judged.reduce((sum, { all }) => sum + all, 0);
+  const met = moments.reduce((sum, { times }) => sum + times, 0);
+  return known > 0 && 2 * known >= met ? 'well' : undefined;
+}
+
+/** The speed or the brakes, which are no place but go on all along. */
+function Along({
+  moment,
+  line,
+  onPress,
+}: {
+  moment: DriveMoment;
+  line: string;
+  onPress: () => void;
+}) {
   const { t } = useTranslation();
+  const fit = useFit();
+  return (
+    <MomentRow
+      mark={
+        <SvgXml
+          xml={pictureOf(pictureOfMoment(moment))}
+          width={rowMark.size * fit}
+          height={rowMark.size * fit}
+        />
+      }
+      name={t(`driving.met.${moment.kind}`)}
+      line={line}
+      onPress={onPress}
+      testID={`moment-${moment.kind}`}
+    />
+  );
+}
+
+/** A type with how it went, or how often they met it. */
+function Type({ moment, onPress }: { moment: DriveMoment; onPress: () => void }) {
   const fit = useFit();
   const { figureOf, spokenOf } = useMomentWords();
   const { kind, judged } = moment;
-  const asks = (judged?.notices.length ?? 0) > 0;
+  const asks = (judged?.practise ?? 0) > 0;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={spokenOf(moment)}
+    <TypeCell
+      kind={kind}
+      spoken={spokenOf(moment)}
+      tone={asks ? 'practise' : 'plain'}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.place,
-        styles.tile,
-        {
-          minHeight: minTouchSize * fit,
-          borderRadius: 20 * fit,
-          paddingTop: 14 * fit,
-          paddingBottom: 11 * fit,
-          paddingHorizontal: 5 * fit,
-        },
-        asks && styles.gap,
-        pressed && styles.pressed,
-      ]}
-      testID={`moment-${kind}`}
     >
-      <SvgXml
-        xml={pictureOf(pictureOfMoment(moment))}
-        width={sizes.tile * fit}
-        height={sizes.tile * fit}
-      />
-      <AppText style={[styles.tileName, { marginTop: 8 * fit }]}>
-        {t(`driving.met.${kind}`)}
-      </AppText>
       <View style={[styles.figure, { gap: 4 * fit }]}>
         {judged === undefined || asks ? null : (
           <Icon icon={Check} colour={good.ink} size={14} strokeWidth={3} />
@@ -226,7 +270,7 @@ function Tile({ moment, onPress }: { moment: DriveMoment; onPress: () => void })
           {figureOf(moment)}
         </AppText>
       </View>
-    </Pressable>
+    </TypeCell>
   );
 }
 
@@ -256,33 +300,6 @@ const styles = StyleSheet.create({
     fontSize: 19,
     lineHeight: 26,
     fontWeight: '600',
-  },
-  tiles: {
-    flexDirection: 'row',
-  },
-  place: {
-    flex: 1,
-    minWidth: 0,
-  },
-  tile: {
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-    backgroundColor: colours.surface,
-    boxShadow: '0 1px 2px rgba(30, 42, 59, 0.05), 0 6px 16px rgba(30, 42, 59, 0.07)',
-  },
-  gap: {
-    borderColor: gap.mark,
-    backgroundColor: gap.head,
-  },
-  pressed: {
-    backgroundColor: colours.pressed,
-  },
-  tileName: {
-    fontSize: 14,
-    lineHeight: 19,
-    fontWeight: '600',
-    textAlign: 'center',
   },
   figure: {
     flexDirection: 'row',

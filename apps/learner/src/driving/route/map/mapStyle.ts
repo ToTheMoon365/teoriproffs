@@ -1,19 +1,21 @@
 // How the map looks (EP-024): soft land, blue water, white streets with their
 // names, the great roads in yellow with their numbers, and houses. The way that
-// they drove is the only strong colour, so that one sees it at once.
+// they drove is the only strong colour, so that one sees it at once. It lies a
+// little over the ground, with a glow around it and a soft shadow under it.
 import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
 
 import { groundColours } from '../grounds';
 
-const mapInks = {
-  land: '#f3f0e9',
-  homes: '#ebe7de',
-  work: '#e8e4e2',
-  wood: '#d9e6cd',
-  field: '#eef0dc',
-  park: '#d3e7c3',
-  pitch: '#c6dfb4',
-  water: '#b4d6ec',
+export const mapInks = {
+  land: '#f5f2ea',
+  homes: '#eee9df',
+  work: '#e9e6e6',
+  wood: '#cfe6c0',
+  field: '#eef2d8',
+  park: '#c9e8b6',
+  pitch: '#b8dfa3',
+  water: '#a3d3f1',
+  shore: '#cfeafa',
   street: '#ffffff',
   edge: '#d9d3c7',
   great: '#fbe3a2',
@@ -28,6 +30,7 @@ const mapInks = {
   quiet: '#6c7482',
   lake: '#3f7ba6',
   over: '#e0730f',
+  before: '#8fbdec',
 } as const;
 
 type Zooms = readonly (readonly [zoom: number, size: number])[];
@@ -136,6 +139,17 @@ const wayWide: Zooms = [
   [19, 18],
 ];
 
+/** How wide the way is at a zoom, in dp, as grows has it. */
+export function wayWideAt(zoom: number): number {
+  const next = Math.max(
+    wayWide.findIndex(([at]) => at > zoom),
+    1,
+  );
+  const [[from, wide] = [0, 0], [to, wider] = [1, 0]] = [wayWide[next - 1], wayWide[next]];
+  const part = (1.7 ** (zoom - from) - 1) / (1.7 ** (to - from) - 1);
+  return wide + part * (wider - wide);
+}
+
 const fonts = { strong: ['Map Strong', 'sans-serif'], plain: ['Map Plain', 'sans-serif'] };
 const halo = { 'text-halo-color': 'rgba(255, 255, 255, 0.94)', 'text-halo-width': 1.7 };
 
@@ -184,6 +198,14 @@ export function styleOf(
       ...area,
       'source-layer': 'water',
       paint: { 'fill-color': mapInks.water },
+    },
+    {
+      // The water is lighter near the land, as where it is shallow.
+      id: 'shore',
+      type: 'line',
+      ...area,
+      'source-layer': 'water',
+      paint: { 'line-color': mapInks.shore, 'line-width': 5, 'line-blur': 5 },
     },
     {
       id: 'river',
@@ -241,6 +263,25 @@ export function styleOf(
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': colour, 'line-width': grows(wayWide, more) },
     }) as LayerSpecification;
+  /** What lies under the way and around it. */
+  const soft = (
+    id: string,
+    colour: string,
+    { more, blur, down, opacity }: Record<'more' | 'blur' | 'down' | 'opacity', number>,
+  ): LayerSpecification => ({
+    id,
+    type: 'line',
+    source: 'way',
+    filter: ['!=', ['get', 'ground'], 'over'],
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': colour,
+      'line-width': grows(wayWide, more),
+      'line-blur': blur,
+      'line-opacity': opacity,
+      'line-translate': [0, down],
+    },
+  });
   return {
     version: 8,
     sources: {
@@ -297,6 +338,8 @@ export function styleOf(
           'fill-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.2, 1],
         },
       },
+      soft('way-glow', groundColours.town, { more: 17, blur: 15, down: 0, opacity: 0.34 }),
+      soft('way-shadow', groundColours.motorway, { more: 5, blur: 6, down: 3, opacity: 0.34 }),
       way('way-edge', '#ffffff', 3.6, false),
       way(
         'way',
@@ -309,6 +352,8 @@ export function styleOf(
           groundColours.country,
           'motorway',
           groundColours.motorway,
+          'before',
+          mapInks.before,
           groundColours.yard,
         ],
         0,

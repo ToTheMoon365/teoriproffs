@@ -1,16 +1,10 @@
 // What the app says of a moment of a drive (EP-024): how it went where it can
 // judge that, and otherwise how often they met it or how far they drove there.
-import {
-  joinedAt,
-  slowestAt,
-  type Assessed,
-  type Notice,
-  type Place,
-} from '@teoriproffs/simulator/route';
+import { joinedAt, slowestAt, type Notice, type Place } from '@teoriproffs/simulator/route';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
-import type { DriveMoment } from './lessons';
+import type { Tally } from './lessons';
 import type { Round } from './round';
 
 export function useMomentWords() {
@@ -21,23 +15,20 @@ export function useMomentWords() {
       km: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(metres / 1000),
     });
   /** The speed counts seconds, and the others count times. */
-  const shareOf = ({ all, well }: Assessed) =>
+  const shareOf = ({ all, well }: NonNullable<Tally['judged']>) =>
     t('practice.page.percent', { percent: Math.floor((100 * well) / all) });
   /** The short figure on the tile. */
-  const figureOf = ({ kind, places, judged, metres }: DriveMoment): string => {
+  const figureOf = ({ kind, times, judged, metres }: Tally): string => {
     if (judged !== undefined) {
       return kind === 'speed'
         ? shareOf(judged)
         : t('practice.page.ofCount', { done: judged.well, total: judged.all });
     }
-    return metres === undefined
-      ? t('driving.moment.times', { count: places.length })
-      : farOf(metres);
+    return metres === undefined ? t('driving.moment.times', { count: times }) : farOf(metres);
   };
   /** The sentence over its rule. */
-  const lineOf = ({ kind, places, judged, metres }: DriveMoment): string => {
+  const lineOf = ({ kind, times: count, judged, metres }: Tally): string => {
     if (metres !== undefined) return t('driving.moment.drove', { far: farOf(metres) });
-    const count = places.length;
     const here = count === 0 ? [] : [t('driving.moment.here', { count })];
     if (judged === undefined) return [...here, t('driving.moment.onlyYou')].join(' ');
     if (kind === 'speed') return t('driving.moment.speed', { share: shareOf(judged) });
@@ -46,14 +37,36 @@ export function useMomentWords() {
     if (all < count) return [...here, t('driving.moment.judged', { count: all, well })].join(' ');
     return [...here, t('driving.moment.well', { count: all, well })].join(' ');
   };
-  const spokenOf = (moment: DriveMoment): string => {
+  /** The types of a main kind together: how often, how far, and how it went. */
+  const sumOf = (moments: readonly Tally[]): string => {
+    const count = moments.reduce(
+      (sum, { times, metres }) => sum + (metres === undefined ? times : 0),
+      0,
+    );
+    // How far they drove on a main road says nothing of the crossroads.
+    const metres = moments.reduce(
+      (sum, moment) => sum + (moment.kind === 'motorway' || count === 0 ? (moment.metres ?? 0) : 0),
+      0,
+    );
+    const judged = moments.flatMap((moment) => moment.judged ?? []);
+    const [all, well] = [
+      judged.reduce((sum, one) => sum + one.all, 0),
+      judged.reduce((sum, one) => sum + one.well, 0),
+    ];
+    return [
+      ...(count === 0 ? [] : [t('driving.moment.times', { count })]),
+      ...(metres === 0 ? [] : [farOf(metres)]),
+      ...(all === 0 ? [] : [t('driving.moment.sum', { count: all, well })]),
+    ].join(' · ');
+  };
+  const spokenOf = (moment: Tally): string => {
     const name = t(`driving.met.${moment.kind}`);
     if (moment.judged === undefined || moment.kind === 'speed') {
       return `${name}, ${figureOf(moment)}`;
     }
     return t('driving.moment.spoken', { name, figure: figureOf(moment) });
   };
-  return { figureOf, lineOf, spokenOf };
+  return { figureOf, lineOf, spokenOf, sumOf };
 }
 
 const exits = ['first', 'second', 'third', 'fourth'] as const;

@@ -25,23 +25,27 @@ import { colours, pageMargin, partSizes, spacing } from '../../design/tokens';
 import { WhiteCard } from '../../design/WhiteCard';
 import { partColours } from '../../home/parts';
 import { useLanguage } from '../../i18n/LanguageProvider';
-import { WatchPill } from '../film/WatchPill';
 import { forget, recordedDrives, rename, type Drive } from '../record/drives';
 
-import { DriveMap } from './DriveMap';
+import { Credit } from './Credit';
 import { useDriveWords } from './driveName';
 import { EditSheet } from './EditSheet';
 import { Evaluation, mostToPractise } from './Evaluation';
-import { Credit, FullMap } from './FullMap';
-import { metsOf, momentsOf, toPractise, type DriveMoment } from './lessons';
+import { groups, type GroupId } from './groups';
+import { momentsOf, toPractise, type DriveMoment } from './lessons';
 import { mapColours } from './mapColours';
-import { MomentSheet } from './MomentSheet';
 import { Pace } from './Pace';
 import { PlaceSheet, type Shown } from './PlaceSheet';
+import { Player } from './Player';
+import { PlayPill } from './PlayPill';
+import { RoundMap } from './RoundMap';
+import { RoundMoment } from './RoundMoment';
 import { widest } from './pageWidth';
 import { SignSheet } from './SignSheet';
+import { stopsIn, stopsOf, type Stop } from './stops';
 import { tabs, type Tab } from './tabs';
 import { useFilm } from './useFilm';
+import { useFullMap } from './useFullMap';
 import { useRound } from './useRound';
 
 const look = partColours.drive;
@@ -49,37 +53,27 @@ const look = partColours.drive;
 const sizes = { map: 300, corner: 26, pad: 16 };
 
 export function RoundPage() {
-  const { drive, after } = useLocalSearchParams<{ drive?: string; after?: string }>();
+  const { drive } = useLocalSearchParams<{ drive?: string }>();
   const id = drive === undefined ? undefined : Number(drive);
   return (
     <Fit>
-      <OneDrive key={drive ?? 'example'} id={id} comes={after === 'drive'} />
+      <OneDrive key={drive ?? 'example'} id={id} />
     </Fit>
   );
 }
 
-function OneDrive({
-  id,
-  comes,
-}: {
-  /** The number of the drive, or nothing for the example. */
-  id: number | undefined;
-  /** Whether they have just arrived. Then the way draws itself. */
-  comes: boolean;
-}) {
+/** One drive by its number, or the example. */
+function OneDrive({ id }: { id: number | undefined }) {
   const { t } = useTranslation();
   const { direction } = useLanguage();
   const router = useRouter();
   const fit = useFit();
   const { timeOf, sizeOf, nameOf } = useDriveWords();
-  const window = useWindowDimensions();
-  // The map fills the whole screen, which can be larger than what the phone calls its window.
-  const [screen, setScreen] = useState({ width: window.width, height: window.height });
   const [drive, setDrive] = useState<Drive | undefined>(() =>
     recordedDrives().find((one) => one.id === id),
   );
   const { round, denies, sees } = useRound(id);
-  const film = useFilm(round);
+  const film = useFilm();
   const [scrolled, setScrolled] = useState(false);
   const down = useSharedValue(0);
   const mapTop = useSharedValue(0);
@@ -93,10 +87,22 @@ function OneDrive({
   const [shown, setShown] = useState<Shown>();
   const [moment, setMoment] = useState<DriveMoment>();
   const [opens, setOpens] = useState<'signs' | 'edit'>();
-  /** The map in full screen, and whether one sees it from the side. */
-  const [full, setFull] = useState(false);
+  /** The map in full screen, whether one sees it from the side, and which main kind one looks for on it. */
   const [tilted, setTilted] = useState(false);
-  const [heights, setHeights] = useState({ bar: 0, card: 210 });
+  const [chosen, setChosen] = useState<GroupId>();
+  const {
+    full,
+    screen,
+    opens: grows,
+    closes,
+    onLayout,
+    hides,
+  } = useFullMap(() => {
+    setTilted(false);
+    setChosen(undefined);
+    film.looks(undefined);
+  });
+  const [heights, setHeights] = useState({ bar: 0, card: 300 });
 
   const practise = useMemo(() => toPractise(round?.notices ?? none), [round]);
   const pinned = useMemo(
@@ -104,28 +110,23 @@ function OneDrive({
     [practise],
   );
   const moments = useMemo(() => (round === undefined ? [] : momentsOf(round)), [round]);
+  const stops = useMemo(() => (round === undefined ? noStops : stopsOf(round)), [round]);
+  const kinds = useMemo(
+    () =>
+      groups
+        .map(({ id: kind }) => ({ id: kind, count: stopsIn(stops, kind).length }))
+        .filter(({ count }) => count > 0),
+    [stops],
+  );
+  const looked = useMemo(
+    () => (chosen === undefined ? stops : stopsIn(stops, chosen)),
+    [stops, chosen],
+  );
+  const told = useMemo(() => looked.filter((stop) => stop.tells), [looked]);
   const covered = useMemo(
     () => ({ top: heights.bar, bottom: heights.card }),
     [heights.bar, heights.card],
   );
-  const { stops } = film;
-  const closes = () => {
-    setFull(false);
-    setTilted(false);
-    stops();
-  };
-  useEffect(() => {
-    if (!full) return undefined;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      setFull(false);
-      setTilted(false);
-      stops();
-      return true;
-    });
-    return () => {
-      back.remove();
-    };
-  }, [full, stops]);
 
   if (id !== undefined && drive === undefined) return <Redirect href="/driving" />;
   const room = [Math.min(screen.width / fit, widest) - 2 * pageMargin, sizes.map] as const;
@@ -139,25 +140,30 @@ function OneDrive({
       : drive.name === undefined
         ? undefined
         : timeOf(drive.id);
-  // Under the map in full screen a screen reader finds nothing of the page.
-  const hides = {
-    accessibilityElementsHidden: full,
-    importantForAccessibility: full ? 'no-hide-descendants' : 'auto',
-  } as const;
   const hasMap = round !== undefined && round.ways.length > 0;
   // One sheet goes as the next one comes.
   const opensNotice = (notice: Notice) => {
     setMoment(undefined);
     setShown({ kind: 'notice', notice });
   };
+  const opensStop = ({ notice, kinds: [kind], places }: Stop) => {
+    if (film.plays) film.toggles();
+    if (notice !== undefined) {
+      opensNotice(notice);
+      return;
+    }
+    const place = places.find((one) => one.kind === kind)?.place;
+    if (place !== undefined && kind !== 'speed' && kind !== 'braking') {
+      setShown({ kind: 'place', met: kind, place });
+    }
+  };
+  /** Lets the car drive the way again, from the side, which shows it best. */
+  const plays = () => {
+    if (!film.plays) setTilted(true);
+    film.toggles();
+  };
   return (
-    <View
-      style={[styles.screen, { direction }]}
-      onLayout={({ nativeEvent: { layout } }) => {
-        setScreen({ width: layout.width, height: layout.height });
-      }}
-      testID="round"
-    >
+    <View style={[styles.screen, { direction }]} onLayout={onLayout} testID="round">
       <View
         style={styles.bar}
         pointerEvents="box-none"
@@ -242,7 +248,7 @@ function OneDrive({
               <AppText style={styles.waits}>{t('driving.reads')}</AppText>
             </View>
           ) : (
-            <DriveMap
+            <RoundMap
               round={round}
               name={String(id)}
               room={room}
@@ -251,25 +257,29 @@ function OneDrive({
               full={full}
               tilted={tilted}
               pinned={tab === 'went' ? pinned : none}
-              comes={comes}
+              stops={looked}
+              few={chosen !== undefined}
               top={mapTop}
               scrolled={down}
               covered={covered}
               handle={film.map}
-              onOpen={() => {
-                setFull(true);
-              }}
-              onPlace={(place) => {
-                const [kind] = metsOf(place);
-                if (kind !== undefined) setShown({ kind: 'place', met: kind, place });
-              }}
+              onOpen={grows}
+              onStop={opensStop}
               onNotice={opensNotice}
               onMoves={film.moves}
               onRests={film.rests}
             >
-              {hasMap ? <WatchPill round={round} /> : null}
+              {hasMap ? (
+                <PlayPill
+                  label={t('driving.film.open')}
+                  onPress={() => {
+                    grows();
+                    plays();
+                  }}
+                />
+              ) : null}
               <Credit text={hasMap ? round.roads.credit : t('driving.noMap')} />
-            </DriveMap>
+            </RoundMap>
           )}
         </View>
 
@@ -305,7 +315,7 @@ function OneDrive({
                     <Pace
                       round={round}
                       width={room[0] - 2 * sizes.pad}
-                      at={film.at}
+                      clock={film.clock}
                       onAt={film.looks}
                     />
                   </View>
@@ -315,17 +325,22 @@ function OneDrive({
           </>
         ) : null}
       </Animated.ScrollView>
-      {full && round !== undefined ? (
-        <FullMap
+      {full && round !== undefined && hasMap ? (
+        <Player
           round={round}
-          at={film.at}
+          clock={film.clock}
           plays={film.plays}
+          stops={told}
+          kinds={kinds}
+          chosen={chosen}
+          onChoose={setChosen}
           onAt={film.looks}
-          onPlay={() => {
-            // The car drives from the side the first time, which shows the way best.
-            if (!film.plays) setTilted(true);
-            film.toggles();
+          onPlay={plays}
+          onGo={(second) => {
+            setTilted(true);
+            film.goes(second);
           }}
+          onOpen={opensStop}
           onHeight={(card) => {
             setHeights((now) => ({ ...now, card }));
           }}
@@ -333,7 +348,7 @@ function OneDrive({
       ) : null}
       {round === undefined ? null : (
         <>
-          <MomentSheet
+          <RoundMoment
             round={round}
             moment={moment}
             onClose={() => {
@@ -391,6 +406,7 @@ function OneDrive({
 
 /** The pins on the map belong to the evaluation. One and the same list keeps the web part still. */
 const none: readonly Notice[] = [];
+const noStops: readonly Stop[] = [];
 
 const styles = StyleSheet.create({
   screen: {

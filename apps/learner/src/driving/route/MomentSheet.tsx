@@ -1,125 +1,56 @@
-// One moment of a drive in its sheet (EP-024), such as its roundabouts: where on
-// the round they were, how it went, the rule with its provision, the theory, the
-// film and the exercise about it, and each of its places. So what happened on the
-// road leads to what one learns from it.
-import type { Notice, Place } from '@teoriproffs/simulator/route';
-import { wasJudged } from '@teoriproffs/simulator/route';
-import { Fragment, useState } from 'react';
+// One moment in its sheet (EP-024), such as the roundabouts: how it went, the
+// rule with its provision, the theory, the film and the exercise about it, and
+// where they met it. So what happened on the road leads to what one learns from
+// it. The page of a drive shows its places there, and that of all drives the
+// drives.
+import { Fragment, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { SvgXml } from 'react-native-svg';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
 import { Pressable } from '../../design/Pressable';
 import { Sheet } from '../../design/Sheet';
-import { colours, minTouchSize, pageMargin } from '../../design/tokens';
+import { colours, minTouchSize } from '../../design/tokens';
 import { Hairline, WhiteCard } from '../../design/WhiteCard';
 import { partColours } from '../../home/parts';
 
 import { Doors } from './Doors';
-import { factOf, isAbout, useMomentWords } from './evaluationWords';
-import { pictureOfMoment, rulesOf, type DriveMoment } from './lessons';
-import { Mark, MomentRow, rowMark } from './MomentRow';
-import { noticeWords } from './noticeWords';
-import { widest } from './pageWidth';
+import { rulesOf, type MomentKind } from './lessons';
+import { rowMark } from './MomentRow';
 import { RuleLine } from './PlaceSheet';
-import type { Round } from './round';
-import { RouteMap } from './RouteMap';
-import { pictureOf, type Met } from './signs';
-
-/** How high the round is in the sheet, in dp. */
-const high = 176;
-/** So many of its places stand there at first. */
-const few = 4;
 
 export function MomentSheet({
-  round,
-  moment,
+  open,
+  kind,
+  line,
+  art,
+  title,
+  rows,
+  more,
   onClose,
-  onPlace,
-  onNotice,
 }: {
-  round: Round;
-  /** What the sheet is about, or nothing while it is closed. */
-  moment: DriveMoment | undefined;
+  open: boolean;
+  kind: MomentKind;
+  /** How it went, in a sentence or two. */
+  line: string;
+  art: ReactNode;
+  /** The name of the card with the rows, and the rows, each with a key. */
+  title: string;
+  rows: readonly ReactElement[];
+  /** The button under the rows that brings all of them, or nothing when they stand there. */
+  more?: { readonly label: string; readonly onPress: () => void } | undefined;
   onClose: () => void;
-  onPlace: (met: Met, place: Place) => void;
-  onNotice: (notice: Notice) => void;
 }) {
   const { t } = useTranslation();
   const fit = useFit();
-  const { width } = useWindowDimensions();
-  const { lineOf } = useMomentWords();
-  // The sheet keeps what it is about while it goes out.
-  const [kept, setKept] = useState(moment);
-  const [all, setAll] = useState(false);
-  if (moment !== undefined && moment !== kept) {
-    setKept(moment);
-    setAll(false);
-  }
-  if (kept === undefined) return null;
-  const { kind, places, judged } = kept;
-  const notices = judged?.notices ?? [];
-  const others = places.filter((place) => !notices.some((notice) => isAbout(notice, place)));
-  const shown = all ? others : others.slice(0, Math.max(few - notices.length, 1));
-  const isPlace = kind !== 'speed' && kind !== 'braking';
-  const room = [Math.min(width / fit, widest) - 2 * pageMargin, high] as const;
-  const rows = [
-    ...notices.map((notice, i) => {
-      const { title, line } = noticeWords(notice, t);
-      return (
-        <MomentRow
-          key={`notice-${String(notice.at)}`}
-          mark={<Mark of="practise" />}
-          name={title}
-          line={line}
-          onPress={() => {
-            onNotice(notice);
-          }}
-          testID={`notice-${String(i + 1)}`}
-        />
-      );
-    }),
-    ...(isPlace
-      ? shown.map((place, i) => (
-          <MomentRow
-            key={`place-${String(place.at)}`}
-            mark={<Mark of={wasJudged(round, place) ? 'well' : 'place'} />}
-            name={place.name === '' ? t('driving.place.unnamed') : place.name}
-            line={factOf(round, place, t)}
-            onPress={() => {
-              onPlace(kind, place);
-            }}
-            testID={`place-${String(i + 1)}`}
-          />
-        ))
-      : []),
-  ];
   return (
     <Sheet
-      open={moment !== undefined}
+      open={open}
       onClose={onClose}
       title={t(`driving.met.${kind}`)}
-      line={lineOf(kept)}
-      art={
-        <View style={[styles.map, { borderRadius: 20 * fit }]}>
-          <RouteMap
-            round={round}
-            room={room}
-            signs={isPlace ? others.map((place) => ({ met: kind, place })) : []}
-            pinned={notices}
-            bare
-            onPlace={(place) => {
-              if (isPlace) onPlace(kind, place);
-            }}
-            onNotice={onNotice}
-          />
-          <View style={[styles.sign, { top: 12 * fit, start: 12 * fit }]} pointerEvents="none">
-            <SvgXml xml={pictureOf(pictureOfMoment(kept))} width={46 * fit} height={46 * fit} />
-          </View>
-        </View>
-      }
+      line={line}
+      art={art}
       action={{ label: t('driving.close'), onPress: onClose, testID: 'moment-close' }}
       testID="moment-sheet"
     >
@@ -133,29 +64,25 @@ export function MomentSheet({
         <Doors key={kind} kind={kind} onLeave={onClose} />
       </View>
       {rows.length === 0 ? null : (
-        <WhiteCard title={t('driving.onTheRound')} testID="moment-places">
+        <WhiteCard title={title} testID="moment-places">
           {rows.map((row, i) => (
             <Fragment key={row.key}>
               {i === 0 ? null : <Hairline start={rowMark.text} />}
               {row}
             </Fragment>
           ))}
-          {!isPlace || shown.length === others.length ? null : (
+          {more === undefined ? null : (
             <Pressable
               accessibilityRole="button"
-              onPress={() => {
-                setAll(true);
-              }}
+              onPress={more.onPress}
               style={({ pressed }) => [
-                styles.all,
+                styles.more,
                 { minHeight: minTouchSize * fit },
                 pressed && styles.pressed,
               ]}
               testID="moment-all"
             >
-              <AppText style={styles.allText}>
-                {t('driving.moment.all', { count: others.length + notices.length })}
-              </AppText>
+              <AppText style={styles.moreText}>{more.label}</AppText>
             </Pressable>
           )}
         </WhiteCard>
@@ -165,23 +92,16 @@ export function MomentSheet({
 }
 
 const styles = StyleSheet.create({
-  map: {
-    overflow: 'hidden',
-    backgroundColor: partColours.drive.tint,
-  },
-  sign: {
-    position: 'absolute',
-  },
   quiet: {
     color: colours.mutedText,
     fontSize: 14,
     lineHeight: 20,
   },
-  all: {
+  more: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  allText: {
+  moreText: {
     color: partColours.drive.ink,
     fontWeight: '600',
   },

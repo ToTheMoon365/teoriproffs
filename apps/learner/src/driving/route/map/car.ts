@@ -15,6 +15,7 @@ import { SkyLight, skies } from '../../../simulator/world/sky';
 import { setSeams } from '../../../simulator/world/solid';
 import { Vehicle } from '../../../simulator/world/vehicles';
 
+import { Posts } from './posts';
 import type { Seat } from './track';
 
 /** How long and wide the car is, in metres. */
@@ -34,6 +35,8 @@ export class MapCar implements CustomLayerInterface {
   readonly id = 'car';
   readonly type = 'custom';
   readonly renderingMode = '3d';
+  /** The signs along the way, which the same picture has. */
+  readonly posts = new Posts();
   private readonly map: MapView;
   private readonly vehicle: Vehicle;
   private readonly scene = new THREE.Scene();
@@ -101,12 +104,16 @@ export class MapCar implements CustomLayerInterface {
   }
 
   render(_gl: WebGL2RenderingContext, { defaultProjectionData }: CustomRenderMethodInput): void {
-    const { renderer, seat, scene, camera, map } = this;
-    if (renderer === undefined || seat === undefined) return;
-    this.looks(seat, defaultProjectionData.mainMatrix);
+    const { renderer, seat, scene, camera, map, posts } = this;
+    if (renderer === undefined) return;
+    const hasPosts = posts.looks(map, defaultProjectionData.mainMatrix);
+    if (!hasPosts && seat === undefined) return;
     const { width, height } = map.getCanvas();
     renderer.resetState();
     renderer.setViewport(0, 0, width, height);
+    if (hasPosts) renderer.render(posts.scene, posts.camera);
+    if (seat === undefined) return;
+    this.looks(seat, defaultProjectionData.mainMatrix);
     // The car is never behind a house: it is what the map is about.
     renderer.clearDepth();
     renderer.render(scene, camera);

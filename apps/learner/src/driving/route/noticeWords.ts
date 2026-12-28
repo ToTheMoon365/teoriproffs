@@ -3,6 +3,12 @@ import type { TFunction } from 'i18next';
 
 import { waitsAt } from './lessons';
 
+/** For how long, such as "22 sekunder" or "1 min 10 s". */
+export function lastedWords(seconds: number, t: TFunction): string {
+  if (seconds < 60) return t('driving.look.seconds', { count: seconds });
+  return t('driving.look.minutes', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 });
+}
+
 /** The words of a thing to look at, on its row and in its sheet. */
 export function noticeWords(notice: Notice, t: TFunction): { title: string; line: string } {
   const street = notice.name === '' ? t('driving.look.road') : notice.name;
@@ -19,8 +25,13 @@ export function noticeWords(notice: Notice, t: TFunction): { title: string; line
       };
     case 'fast':
       return {
-        title: t('driving.look.fast.title', { street }),
-        line: t('driving.look.fast.line', { speed: notice.speed, limit: notice.limit }),
+        title: t('driving.look.fast.title'),
+        line: t(notice.name === '' ? 'driving.look.fast.nameless' : 'driving.look.fast.line', {
+          street,
+          time: lastedWords(notice.lasted, t),
+          speed: notice.speed,
+          limit: notice.limit,
+        }),
       };
     case 'rolled':
       return {

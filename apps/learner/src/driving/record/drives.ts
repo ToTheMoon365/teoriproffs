@@ -65,6 +65,11 @@ export function drives(): SQLiteDatabase {
       north REAL NOT NULL,
       east REAL NOT NULL,
       stands INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS results (
+      drive INTEGER PRIMARY KEY,
+      by INTEGER NOT NULL,
+      found TEXT NOT NULL
     )`);
   }
   return open;
@@ -86,7 +91,7 @@ export function keep(drive: number, heard: Heard): void {
 
 /** Deletes a drive with all its places. */
 export function forget(drive: number): void {
-  for (const table of ['places', 'rounds', 'denied']) {
+  for (const table of ['places', 'rounds', 'denied', 'results']) {
     drives().runSync(`DELETE FROM ${table} WHERE drive = ?`, [drive]);
   }
 }

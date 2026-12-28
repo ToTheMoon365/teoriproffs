@@ -3048,7 +3048,7 @@
       "right": "Högersväng",
       "left": "Vänstersväng",
       "ring": "Rondell",
-      "ringTwo": "Rondell med två filer",
+      "ringTwo": "Rondell med två körfält",
       "ringSmall": "Liten rondell",
       "walkers": "Övergång",
       "cyclists": "Cyklister",
@@ -3065,6 +3065,9 @@
       "road": "vägen",
       "more_one": "Och {{count}} ställe till.",
       "more_other": "Och {{count}} ställen till.",
+      "seconds_one": "{{count}} sekund",
+      "seconds_other": "{{count}} sekunder",
+      "minutes": "{{minutes}} min {{seconds}} s",
       "couldNotStop": {
         "line": "Ni kom i {{speed}} km/h. Då behöver bilen ungefär {{needs}} meter för att stanna.",
         "rightHand": "Högerregeln på {{street}}",
@@ -3072,8 +3075,9 @@
         "ring": "Rondellen på {{street}}"
       },
       "fast": {
-        "title": "För fort på {{street}}",
-        "line": "Som mest {{speed}}, kartan säger {{limit}}."
+        "title": "Över hastighetsgränsen",
+        "line": "{{street}}, {{time}}. Som mest {{speed}} km/h där gränsen är {{limit}}.",
+        "nameless": "{{time}}. Som mest {{speed}} km/h där gränsen är {{limit}}."
       },
       "rolled": {
         "title": "Stopplikten på {{street}}",
@@ -3244,8 +3248,16 @@
       "yard": "Parkering"
     },
     "film": {
+      "open": "Se rundan",
+      "line_one": "{{count}} moment på vägen.",
+      "line_other": "{{count}} moment på vägen.",
       "play": "Spela upp körningen",
       "stop": "Pausa",
+      "before": "Förra momentet",
+      "next": "Nästa moment",
+      "all": "Alla",
+      "count": "{{count}} av {{all}}",
+      "kmh": "km/h",
       "tilted": "Visa i 3D"
     },
     "map": {
@@ -3254,7 +3266,7 @@
     "drives": {
       "title": "Era körningar",
       "first": "Er första körning",
-      "firstLine": "Appen ritar vägen, hittar skyltar och rondeller och visar vad ni kan öva på.",
+      "firstLine": "Appen ritar er väg och visar momenten ni mötte, vad som gick bra och vad ni kan öva på.",
       "sum_one": "{{count}} körning · {{size}}",
       "sum_other": "{{count}} körningar · {{size}}",
       "size": "{{km}} km · {{time}}",
@@ -3263,7 +3275,8 @@
       "today": "I dag {{time}}",
       "yesterday": "I går {{time}}",
       "example": "Se ett exempel",
-      "exampleLine": "En påhittad körning i Göteborg"
+      "here": "Här har ni kört",
+      "well": "Gick bra"
     },
     "start": "Starta körning",
     "tabs": {
@@ -3466,8 +3479,10 @@
       "braking_one": "{{well}} av {{count}} inbromsning var mjuk.",
       "braking_other": "{{well}} av {{count}} inbromsningar var mjuka.",
       "spoken": "{{name}}, {{figure}} gick bra",
-      "margin": "Gränsen är gränsen. Appen säger till först när ni låg mer än 5 km/h över i flera sekunder, för telefonen och kartan kan ha lite fel.",
-      "all": "Visa alla {{count}}"
+      "margin": "Gränsen är gränsen. Men appen säger till först när ni låg mer än 5 km/h över den i minst 15 sekunder.",
+      "all": "Visa alla {{count}}",
+      "sum_one": "{{well}} av {{count}} gick bra",
+      "sum_other": "{{well}} av {{count}} gick bra"
     },
     "doors": {
       "theory": "Teori",
@@ -3476,6 +3491,69 @@
       "film": "Film",
       "how": "Så gör man",
       "practice": "Öva"
+    },
+    "groups": {
+      "speed": "Hastighet",
+      "braking": "Inbromsning",
+      "rings": "Rondell",
+      "crossings": "Korsning",
+      "turns": "Sväng",
+      "great": "Motorväg",
+      "people": "Gående och cyklister",
+      "rail": "Järnväg",
+      "along": "Längs vägen",
+      "slips": "Påfart och avfart"
+    },
+    "types": {
+      "speed": "Hastighet",
+      "braking": "Inbromsning",
+      "ring": "Ett körfält",
+      "ringTwo": "Två körfält",
+      "ringSmall": "Liten",
+      "rightHand": "Högerregeln",
+      "giveWay": "Väjningsplikt",
+      "stop": "Stopplikt",
+      "signals": "Trafikljus",
+      "mainRoad": "Huvudled",
+      "crossing": "Okänd skylt",
+      "right": "Höger",
+      "left": "Vänster",
+      "joins": "Påfart",
+      "motorway": "Motorväg",
+      "leaves": "Avfart",
+      "walkers": "Övergång",
+      "cyclists": "Cykelpassage",
+      "rail": "Järnväg",
+      "busStop": "Hållplats",
+      "hump": "Farthinder",
+      "camera": "Fartkamera",
+      "park": "Parkering"
+    },
+    "steps": {
+      "start": {
+        "title": "Starta och lägg undan telefonen",
+        "line": "Appen är mörk och tyst medan ni kör."
+      },
+      "drive": {
+        "title": "Kör som vanligt",
+        "line": "Telefonen minns vägen och farten. Inget lämnar den."
+      },
+      "see": {
+        "title": "Se hur det gick",
+        "line": "Varje moment får sin regel, sin teori och sin övning."
+      }
+    },
+    "progress": {
+      "title": "Så går det",
+      "line": "Varje prick är en körning. Den senaste står sist.",
+      "well_one": "gick bra på {{well}} av {{count}} körning",
+      "well_other": "gick bra på {{well}} av {{count}} körningar",
+      "drives_one": "På {{count}} körning.",
+      "drives_other": "På {{count}} körningar.",
+      "unmet": "Inte mött än",
+      "unmetLine": "Något att leta efter på nästa körning.",
+      "not": "{{name}}, inte mött än",
+      "notYet": "Ni har inte mött det här än."
     }
   }
 }

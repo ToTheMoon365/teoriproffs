@@ -329,7 +329,7 @@ function marksOf(roads: Roads, isNear: IsNear): readonly FilmMark[] {
 }
 
 /** A way with every corner of its roads, and how far to the right of the middle the car drives there. */
-function wayIn(roads: Roads, way: Way): FilmWay {
+export function wayIn(roads: Roads, way: Way): FilmWay {
   const [first, last] = [way.moments[0]?.along ?? 0, way.moments.at(-1)?.along ?? 0];
   const line: Spot[] = [];
   const aside: number[] = [];

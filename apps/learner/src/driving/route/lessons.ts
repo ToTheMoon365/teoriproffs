@@ -112,9 +112,12 @@ export function pictureOfNotice(notice: Notice): Picture {
 }
 
 /** The picture of a moment. That of the speed is the limit of the worst time, or the one of a town. */
-export function pictureOfMoment({ kind, judged }: DriveMoment): Picture {
+export function pictureOfMoment({
+  kind,
+  notices = [],
+}: Pick<Tally, 'kind'> & Partial<Pick<DriveMoment, 'notices'>>): Picture {
   if (kind !== 'speed') return kind;
-  const [worst] = judged?.notices ?? [];
+  const [worst] = notices;
   return worst === undefined ? 'limit-50' : pictureOfNotice(worst);
 }
 
@@ -236,14 +239,20 @@ function ruleOf(waits: Extract<Place, { kind: 'crossroads' }>['rule']): readonly
 /** A moment of the driving test that a drive can have something of: what it met, and its speed and its brakes all along. */
 export type MomentKind = Met | 'speed' | 'braking';
 
-/** A moment of a drive: where it met it, and how that went where the app can say it. */
-export interface DriveMoment {
+/** How often they met a moment, and how it went where the app can say it. */
+export interface Tally {
   readonly kind: MomentKind;
-  readonly places: readonly Place[];
-  /** How many of them the app could judge, how many went well, and what did not. */
-  readonly judged: Assessed | undefined;
+  readonly times: number;
+  /** How many of them the app could judge, how many went well, and how many things there are to practise. The speed counts seconds. */
+  readonly judged?: Pick<Assessed, 'all' | 'well'> & { readonly practise: number };
   /** How far they drove on a motorway or a main road, in metres. */
-  readonly metres: number | undefined;
+  readonly metres?: number;
+}
+
+/** A moment of a drive, with where they met it and what did not go well. */
+export interface DriveMoment extends Tally {
+  readonly places: readonly Place[];
+  readonly notices: readonly Notice[];
 }
 
 /** The moments in the order of the page: the speed, the crossroads and the turns, the roundabouts, the people, the great roads and the rest. */
@@ -271,14 +280,22 @@ function metOn(
   const here = places.filter((place) => metsOf(place).some((one) => one === kind));
   const area = areas.find((one) => one.area === judgedBy[kind]);
   if (here.length === 0 && (area === undefined || area.all === 0)) return undefined;
+  const judged = kind.startsWith('ring') ? ringsOf(areas, here) : area;
   const isLong = kind === 'motorway' || kind === 'mainRoad';
   return {
     kind,
+    times: here.length,
     places: here,
-    judged: kind.startsWith('ring') ? ringsOf(areas, here) : area,
-    metres: isLong ? here.reduce((sum, { from, to }) => sum + to - from, 0) : undefined,
+    notices: judged?.notices ?? [],
+    ...(judged === undefined
+      ? {}
+      : { judged: { all: judged.all, well: judged.well, practise: judged.notices.length } }),
+    ...(isLong ? { metres: here.reduce((sum, { from, to }) => sum + to - from, 0) } : {}),
   };
 }
+
+/** The moments that a drive can have, in the order of the page. */
+export const allMoments = inOrder;
 
 /** How it went in the roundabouts of one kind. */
 function ringsOf(areas: readonly Assessed[], here: readonly Place[]): Assessed | undefined {

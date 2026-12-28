@@ -1,30 +1,31 @@
 // The map of a drive in the web part (EP-024). It draws the area from the app's
 // own file, the way that they drove, the signs that they met and the car. On
-// the page it shows the whole drive and stands still. In full screen fingers
-// move, turn and tilt it, and the car drives the way again.
+// the page it leans back and stands still, and the way draws itself when the
+// page opens. In full screen fingers move, turn and tilt it, and the car drives
+// the way again (ride.ts).
 import { ReadexPro_400Regular } from '@expo-google-fonts/readex-pro/400Regular';
 import { ReadexPro_600SemiBold } from '@expo-google-fonts/readex-pro/600SemiBold';
 import type { Feature } from 'geojson';
-import {
-  addProtocol,
-  Map as MapView,
-  setWorkerUrl,
-  type GeoJSONSource,
-  type LngLatBoundsLike,
-} from 'maplibre-gl';
+import { addProtocol, Map as MapView, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
 
 import { bytesOf } from '../../../simulator/world/files';
-import { met, type Picture } from '../signs';
+import type { Picture } from '../signs';
+
+import { groundColours } from '../grounds';
 
 import { MapCar } from './car';
-import { styleOf } from './mapStyle';
+import { styleOf, wayWideAt } from './mapStyle';
 import { bringPictures } from './pictures';
+import { Ride } from './ride';
 import { TileFile } from './tiles';
-import { seatAt, type Degrees, type Seat, type Track } from './track';
+import type { Degrees, Track, TrackStop } from './track';
 
 /** What the app says to the map. All lengths are in dp. */
 export interface ChartProps {
   readonly track: Track;
+  /** The signs of what they met: all of them, or those of one kind, which then show from any height. */
+  readonly stops: readonly TrackStop[];
+  readonly few: boolean;
   /** The things to practise: where they are, and the sign on the pin of each. */
   readonly pins: readonly { readonly at: Degrees; readonly picture: Picture }[];
   /** The part of the map that the page shows, and how much of the full screen lies under the app's own things. */
@@ -36,6 +37,7 @@ export interface ChartProps {
 }
 
 export interface ChartEvents {
+  /** A finger on a sign, by its number, or on a pin. */
   readonly place: (id: number) => void;
   readonly notice: (index: number) => void;
   /** Where the car is while it drives the way again, in seconds of the drive. */
@@ -45,38 +47,47 @@ export interface ChartEvents {
 
 /** How long the map takes from the page to the full screen, in milliseconds. The app's frame takes as long. */
 const opens = 420;
-/** How many seconds of the drive go in a second. */
-const pace = 8;
-/** How near the ground the map is while it follows the car. */
-const follows = { zoom: 16.9, flat: 16, pitch: 58 };
+/** How far the map leans back, so that its pins stand on it, and how far from the side, in degrees. */
+const leans = { back: 42, side: 58 };
+/** The least air around the drive, in dp. On the page a pin has room above, and the button of the film below. */
+const air = { side: 34, top: 62, bottom: 68 };
+/** How long the way takes to draw itself, and how long it waits for the page to show the map, in milliseconds. */
+const comes = { after: 260, for: 1_500 };
+/** From which zoom the signs of the road show. From farther up they would only lie on each other. */
+const signsFrom = 14;
+/** What the film draws itself while it goes on. */
+const own = ['way-shadow', 'way-glow', 'way-edge', 'way', 'way-over', 'places', 'pins', 'ends'];
 const softly = (t: number) => 1 - (1 - t) ** 3;
 
 export class Chart {
   private readonly map: MapView;
   private readonly events: ChartEvents;
-  /** The car, once the phone has read it. */
-  private car: MapCar | undefined;
+  private readonly ride: Ride;
   private props: ChartProps;
-  private second: number | undefined;
-  private runs: number | undefined;
-  private bearing: number | undefined;
 
   private constructor(map: MapView, props: ChartProps, events: ChartEvents) {
     this.map = map;
     this.props = props;
     this.events = events;
+    this.ride = new Ride(map, props, {
+      moves: events.moves,
+      rests: events.rests,
+      finds: () => {
+        this.finds();
+      },
+      takes: (over) => {
+        for (const id of own) {
+          map.setLayoutProperty(id, 'visibility', over ? 'none' : 'visible');
+        }
+        this.houses();
+      },
+    });
+    // The way lies under the houses and the names of the streets.
+    map.addLayer(this.ride.trail, 'towers');
     map.on('click', ({ point }) => {
       this.hit(point.x, point.y);
     });
-    // A finger takes the map away from the car.
-    for (const event of ['dragstart', 'pitchstart', 'rotatestart', 'zoomstart'] as const) {
-      map.on(event, (moved) => {
-        if (moved.originalEvent !== undefined) this.follows = false;
-      });
-    }
   }
-
-  private follows = true;
 
   static async create(
     container: HTMLElement,
@@ -95,7 +106,6 @@ export class Chart {
       container,
       style: styleOf(tiles.head.bounds, tiles.head.zooms),
       bounds: boundsOf(props),
-      fitBoundsOptions: { padding: airOf(props), maxZoom: 16 },
       attributionControl: false,
       minZoom: 7,
       maxZoom: 19.4,
@@ -107,8 +117,8 @@ export class Chart {
     bringPictures(map);
     await new Promise((loaded) => map.once('load', loaded));
     const chart = new Chart(map, props, events);
-    chart.draws();
-    if (props.open) chart.looks(0);
+    chart.ride.draws(props.track, props.stops);
+    chart.looks(0);
     await new Promise((idle) => map.once('idle', idle));
     void chart.fetchesCar();
     return chart;
@@ -117,76 +127,62 @@ export class Chart {
   /** The map can be read before the car is there. */
   private async fetchesCar(): Promise<void> {
     try {
-      this.car = await MapCar.on(this.map);
-      this.places();
+      this.ride.gets(await MapCar.on(this.map));
     } catch (error) {
       console.warn('The map has no car:', error);
     }
   }
 
-  /** Puts the car where it is in the drive. Gives where that is. */
-  private places(): Seat | undefined {
-    const seat = this.second === undefined ? undefined : seatAt(this.props.track.ways, this.second);
-    this.car?.stands(seat);
-    return seat;
-  }
-
   update(props: ChartProps): void {
     const before = this.props;
     this.props = props;
+    if (props.open || props.track.of !== before.track.of) this.drawing?.();
     if (props.track.of !== before.track.of) {
-      this.halts();
+      this.ride.draws(props.track, props.stops);
       this.draws();
       this.looks(0);
       return;
     }
+    const wasOn = this.ride.isOn;
+    if (JSON.stringify(props.stops) !== JSON.stringify(before.stops)) {
+      this.ride.shows(props.stops);
+      this.signs();
+      // One kind of sign is looked for on the whole drive.
+      if (props.few && props.open && before.open && !wasOn) this.looks(opens);
+    }
     if (JSON.stringify(props.pins) !== JSON.stringify(before.pins)) this.puts();
+    this.ride.update(props);
     if (props.open !== before.open) {
-      if (!props.open) this.halts();
-      if (props.open && props.tilted) this.tilts(3 * opens);
-      else this.looks(opens);
-    } else if (props.tilted !== before.tilted) this.tilts(2 * opens);
+      if (!this.ride.isOn) this.looks(opens);
+    } else if (props.tilted !== before.tilted) {
+      this.houses();
+      if (!this.ride.isOn) this.tilts();
+    }
   }
 
   /** Shows the car where it was at a second of the drive, or takes it away. */
-  seek(second: number | undefined): void {
-    this.second = second;
-    const seat = this.places();
-    if (seat !== undefined && this.props.open && this.follows) this.goesWith(seat, 1);
+  seek(second: number | null): void {
+    this.ride.seek(second);
   }
 
-  /** Lets the car drive the way again from where it stands, or lets it stop. */
-  play(on: boolean, from: number): void {
-    if (this.runs !== undefined) cancelAnimationFrame(this.runs);
-    this.runs = undefined;
-    if (!on) return;
-    this.follows = true;
-    this.second = from;
-    const last = this.props.track.ways.at(-1)?.at.at(-1) ?? 0;
-    let [before, said] = [performance.now(), 0];
-    const drives = (now: number) => {
-      const passed = Math.min(now - before, 80) / 1000;
-      before = now;
-      const second = Math.min((this.second ?? from) + passed * this.speed(), last);
-      this.second = second;
-      const seat = this.places();
-      if (seat !== undefined && this.follows) this.goesWith(seat, passed);
-      if (now - said > 120) {
-        said = now;
-        this.events.moves(second);
-      }
-      if (second >= last) {
-        this.runs = undefined;
-        this.events.rests();
-        return;
-      }
-      this.runs = requestAnimationFrame(drives);
-    };
-    this.runs = requestAnimationFrame(drives);
+  /** Lets the car drive the way again, from a second of the drive or from its start, or lets it stop. */
+  play(on: boolean, from: number | null): void {
+    this.drawing?.();
+    this.ride.play(on, from);
+  }
+
+  /** Flies to where the car was at a second. */
+  go(second: number): void {
+    this.ride.go(second);
   }
 
   /** What a finger on the page met, or nothing. */
   hit(x: number, y: number): boolean {
+    const post = this.ride.hit(x, y);
+    if (post !== undefined) {
+      this.events.place(post);
+      return true;
+    }
     const near = 18;
     const found = this.map.queryRenderedFeatures(
       [
@@ -210,88 +206,152 @@ export class Chart {
   }
 
   stop(): void {
-    this.halts();
+    this.ride.halts();
     this.map.remove();
   }
 
-  /** A car that stands still in the drive does not hold up the film. */
-  private speed(): number {
-    const { ways } = this.props.track;
-    const [here, soon] = [seatAt(ways, this.second ?? 0), seatAt(ways, (this.second ?? 0) + 4)];
-    if (here === undefined || soon === undefined) return pace;
-    const moved = Math.hypot(soon.at[0] - here.at[0], soon.at[1] - here.at[1]) * 90_000;
-    return moved < 4 ? pace * 5 : pace;
-  }
-
-  private halts(): void {
-    if (this.runs !== undefined) cancelAnimationFrame(this.runs);
-    this.runs = undefined;
-    this.bearing = undefined;
-    this.follows = true;
-    this.seek(undefined);
-  }
-
-  /** The map goes with the car, and turns softly after it. */
-  private goesWith({ at, bearing }: Seat, passed: number): void {
-    const { tilted } = this.props;
-    const turn = ((bearing - (this.bearing ?? bearing) + 540) % 360) - 180;
-    this.bearing = (this.bearing ?? bearing) + turn * Math.min(1, passed * 1.6);
-    const near = Math.min(1, passed * 2.5);
-    const zoom = tilted ? follows.zoom : follows.flat;
-    const pitch = tilted ? follows.pitch : 0;
-    this.map.jumpTo({
-      center: [...at],
-      bearing: tilted ? this.bearing : 0,
-      zoom: this.map.getZoom() + (zoom - this.map.getZoom()) * near,
-      pitch: this.map.getPitch() + (pitch - this.map.getPitch()) * near,
-      padding: this.ahead(),
+  /** The way draws itself over the map, which stands still, and then the map's own way and its pins take over. */
+  comes(): void {
+    const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const { track, open } = this.props;
+    const driven = ownOf(track);
+    const start = driven[0]?.points[0];
+    if (isStill || open || start === undefined) {
+      this.draws();
+      return;
+    }
+    this.fills(
+      'way',
+      track.lines.filter(({ ground }) => ground === 'before').map((line) => lineOf(line)),
+    );
+    const paper = document.createElementNS(vectors, 'svg');
+    paper.setAttribute('class', 'comes');
+    const wide = wayWideAt(this.map.getZoom());
+    let whole = 0;
+    const lines = driven.map(({ ground, points }) => {
+      const spots = points.map((point) => this.map.project([...point]));
+      const length = spots.reduce((sum, { x, y }, i) => {
+        const last = spots[i - 1];
+        return last === undefined ? 0 : sum + Math.hypot(x - last.x, y - last.y);
+      }, 0);
+      const line = `M${spots.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`;
+      const before = whole;
+      whole += length;
+      return { ground, line, length, before };
     });
+    // The white edge of every part lies under the colours of all of them.
+    const drawn = ([true, false] as const).flatMap((isEdge) =>
+      lines.map(({ ground, line, length, before }) => {
+        const path = document.createElementNS(vectors, 'path');
+        path.setAttribute('d', line);
+        path.setAttribute('stroke', isEdge ? '#ffffff' : groundColours[ground]);
+        path.setAttribute('stroke-width', String(wide + (isEdge ? 3.6 : 0)));
+        path.setAttribute('stroke-dasharray', `${String(length)} ${String(length + 40)}`);
+        paper.append(path);
+        return { path, length, before };
+      }),
+    );
+    const shows = (share: number) => {
+      const far = share * whole;
+      for (const { path, length, before } of drawn) {
+        const part = Math.min(Math.max(far - before, 0), length);
+        path.setAttribute('stroke-dashoffset', String(length - part));
+        path.setAttribute('visibility', part === 0 ? 'hidden' : 'visible');
+      }
+    };
+    shows(0);
+    const begins = this.map.project([...start]);
+    for (const [radius, colour] of [
+      [9.4, '#ffffff'],
+      [7.4, '#2560a8'],
+      [3.8, '#ffffff'],
+    ] as const) {
+      const ring = document.createElementNS(vectors, 'circle');
+      ring.setAttribute('cx', String(begins.x));
+      ring.setAttribute('cy', String(begins.y));
+      ring.setAttribute('r', String(radius));
+      ring.setAttribute('fill', colour);
+      paper.append(ring);
+    }
+    this.map.getContainer().append(paper);
+    let next = 0;
+    const ends = () => {
+      cancelAnimationFrame(next);
+      this.drawing = undefined;
+      this.draws();
+      this.map.once('idle', () => {
+        paper.remove();
+      });
+    };
+    this.drawing = ends;
+    const from = performance.now() + comes.after;
+    const draws = (now: number) => {
+      const part = Math.min(Math.max((now - from) / comes.for, 0), 1);
+      shows(part < 0.5 ? 4 * part ** 3 : 1 - (2 - 2 * part) ** 3 / 2);
+      if (part < 1) next = requestAnimationFrame(draws);
+      else ends();
+    };
+    next = requestAnimationFrame(draws);
   }
-
-  /** From the side the car stands low in the picture, so that one sees far ahead of it. */
-  private ahead() {
-    const { covered, tilted } = this.props;
-    return { top: covered.top + (tilted ? 160 : 0), bottom: covered.bottom, left: 0, right: 0 };
-  }
+  /** Ends the drawing of the way at once, while it goes on. */
+  private drawing: (() => void) | undefined;
 
   /** The whole drive, in the part of the map that one sees. */
   private looks(during: number): void {
-    const { open, tilted } = this.props;
     this.houses();
-    this.map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
-    this.map.fitBounds(boundsOf(this.props), {
-      padding: airOf(this.props),
-      maxZoom: 16,
-      bearing: 0,
-      pitch: open && tilted ? 48 : 0,
-      duration: during,
-      easing: softly,
-      linear: true,
-    });
+    const from = this.camera();
+    this.finds();
+    if (during === 0) return;
+    const to = this.camera();
+    this.map.jumpTo(from);
+    this.map.easeTo({ ...to, duration: during, easing: softly });
   }
 
-  /** From the side one sees the car in its street, at the start before it has driven. From above the north is up again. */
-  private tilts(during: number): void {
-    this.houses();
-    if (this.runs !== undefined) return;
-    const move = { duration: during, easing: softly };
-    if (!this.props.tilted) {
-      this.map.easeTo({ pitch: 0, bearing: 0, ...move });
-      return;
-    }
-    this.second ??= this.props.track.ways[0]?.at[0];
-    const seat = this.places();
-    if (seat === undefined) return;
-    this.follows = true;
-    this.bearing = seat.bearing;
-    this.map.easeTo({
-      center: [...seat.at],
-      bearing: seat.bearing,
-      zoom: follows.zoom,
-      pitch: follows.pitch,
-      padding: this.ahead(),
-      ...move,
+  private camera() {
+    const [map, center] = [this.map, this.map.getCenter()];
+    const [zoom, bearing, pitch] = [map.getZoom(), map.getBearing(), map.getPitch()];
+    return { center, zoom, bearing, pitch, padding: map.getPadding() };
+  }
+
+  /** Puts the map so that the drive just has room. The library can say that only for a map that lies flat. */
+  private finds(): void {
+    const { track, open, tilted, card, covered } = this.props;
+    const { innerWidth, innerHeight } = window;
+    const [right, bottom] = open
+      ? [innerWidth, innerHeight - covered.bottom]
+      : [card.width, card.height];
+    const top = open ? covered.top : 0;
+    const [middleX, middleY] = [right / 2, (top + air.top + bottom - air.bottom) / 2];
+    const [wide, high] = [right - 2 * air.side, bottom - top - air.top - air.bottom];
+    const [west, south, east, north] = boundsOf(this.props);
+    this.map.jumpTo({
+      center: [(west + east) / 2, (south + north) / 2],
+      bearing: 0,
+      pitch: open && tilted ? leans.side : leans.back,
+      padding: { top, left: 0, right: innerWidth - right, bottom: innerHeight - bottom },
     });
+    const points = track.lines.flatMap((line) => line.points);
+    for (let i = 0; i < 8; i += 1) {
+      const spots = points.map((point) => this.map.project([...point]));
+      const [across, down] = [spots.map(({ x }) => x), spots.map(({ y }) => y)];
+      const [left, most] = [Math.min(...across), Math.max(...across)];
+      const [least, low] = [Math.min(...down), Math.max(...down)];
+      const larger = Math.min(wide / Math.max(most - left, 1), high / Math.max(low - least, 1));
+      const { x, y } = this.map.project(this.map.getCenter());
+      this.map.jumpTo({
+        center: this.map.unproject([
+          x + (left + most) / 2 - middleX,
+          y + (least + low) / 2 - middleY,
+        ]),
+      });
+      this.map.jumpTo({ zoom: Math.min(this.map.getZoom() + Math.log2(larger), 16) });
+    }
+  }
+
+  /** From the side one sees the houses stand up. */
+  private tilts(): void {
+    const pitch = this.props.tilted ? leans.side : leans.back;
+    this.map.easeTo({ pitch, duration: 2 * opens, easing: softly });
   }
 
   private houses(): void {
@@ -303,13 +363,10 @@ export class Chart {
     const { track } = this.props;
     this.fills(
       'way',
-      track.lines.map(({ ground, points }) => ({
-        type: 'Feature',
-        properties: { ground },
-        geometry: { type: 'LineString', coordinates: points.map((point) => [...point]) },
-      })),
+      track.lines.map((line) => lineOf(line)),
     );
-    const [first, last] = [track.ways[0]?.points[0], track.ways.at(-1)?.points.at(-1)];
+    const driven = ownOf(track);
+    const [first, last] = [driven[0]?.points[0], driven.at(-1)?.points.at(-1)];
     this.fills('ends', [
       ...(last === undefined ? [] : [pointOf(last, { picture: 'ends' })]),
       ...(first === undefined ? [] : [pointOf(first, { picture: 'begins' })]),
@@ -326,15 +383,15 @@ export class Chart {
     );
   }
 
-  /** The signs of what they met. Where two have no room, the first kind of the page stays. */
+  /** The signs of what they met. Where two have no room, the one that tells most stays. */
   private signs(): void {
+    const { stops, few } = this.props;
+    this.map.setLayerZoomRange('places', few ? 0 : signsFrom, 24);
     this.fills(
       'places',
-      this.props.track.places.flatMap(({ id, mets, at }) => {
-        const [picture] = mets;
-        if (picture === undefined) return [];
-        return [pointOf(at, { id, picture, rank: met.indexOf(picture) * 1000 + id })];
-      }),
+      stops.map(({ id, picture, rank, at }) =>
+        pointOf(at, { id, picture, rank: rank * 1000 + id }),
+      ),
     );
   }
 
@@ -345,38 +402,33 @@ export class Chart {
   }
 }
 
+const vectors = 'http://www.w3.org/2000/svg';
+
+type Line = Track['lines'][number];
+
+/** The way of the drive itself, without where it was too fast and the drives before it. */
+const ownOf = ({ lines }: Track) =>
+  lines.flatMap(({ ground, points }) =>
+    ground === 'over' || ground === 'before' ? [] : [{ ground, points }],
+  );
+
+const lineOf = ({ ground, points }: Line): Feature => ({
+  type: 'Feature',
+  properties: { ground },
+  geometry: { type: 'LineString', coordinates: points.map((point) => [...point]) },
+});
+
 const pointOf = (at: Degrees, properties: Record<string, string | number>): Feature => ({
   type: 'Feature',
   properties,
   geometry: { type: 'Point', coordinates: [...at] },
 });
 
-function boundsOf({ track }: ChartProps): LngLatBoundsLike {
+/** Where the drive ends: west, south, east and north, in degrees. */
+function boundsOf({ track }: ChartProps): [number, number, number, number] {
   const points = track.lines.flatMap((line) => line.points);
   const [east, north] = [points.map(([one]) => one), points.map(([, one]) => one)];
-  return [
-    [Math.min(...east), Math.min(...north)],
-    [Math.max(...east), Math.max(...north)],
-  ];
-}
-
-/** The air around the drive, so that it stands in the part of the map that one sees. */
-function airOf({ card, covered, open }: ChartProps) {
-  const around = 34;
-  if (open) {
-    return {
-      top: covered.top + around,
-      bottom: covered.bottom + around,
-      left: around,
-      right: around,
-    };
-  }
-  return {
-    top: around,
-    left: around,
-    right: Math.max(window.innerWidth - card.width, 0) + around,
-    bottom: Math.max(window.innerHeight - card.height, 0) + around,
-  };
+  return [Math.min(...east), Math.min(...north), Math.max(...east), Math.max(...north)];
 }
 
 /** The app's own typeface for the names on the map. Without it they show in the system font. */

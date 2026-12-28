@@ -106,7 +106,7 @@ function Dark() {
     setLeft(drive);
     const ended = endRecording();
     if (ended?.kept === true) {
-      const params = { drive: String(ended.id), after: 'drive' };
+      const params = { drive: String(ended.id) };
       router.replace({ pathname: '/driving/round', params });
     } else {
       router.dismissTo({ pathname: '/driving', params: { short: String(ended?.id) } });

@@ -1,17 +1,7 @@
-// The map of the page (EP-024). It stands in its card and shows the whole
-// drive. A press lets it grow to the full screen, where fingers move it and the
-// car drives the way again. It is the same map all the time, so that nothing
-// loads and nothing jumps on the way. Until the web part has drawn it, and
-// where it cannot, the simple map of the app stands there.
-import {
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-  type Ref,
-} from 'react';
+// The map of a page (EP-024). It stands in its card and shows where they drove.
+// A press lets it grow to the full screen, where fingers move it. It is the same
+// map all the time, so that nothing loads and nothing jumps on the way.
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -24,16 +14,12 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import type { Notice, Place } from '@teoriproffs/simulator/route';
-import { useFit } from '../../design/fit';
 import { Pressable } from '../../design/Pressable';
 
-import { pictureOfNotice } from './lessons';
-import AreaMap, { type AreaMapHandle, type Order } from './map/AreaMap';
-import { degreesIn, trackOf } from './map/trackOf';
+import AreaMap, { type AreaMapHandle, type AreaMapProps, type Order } from './map/AreaMap';
+import type { Track } from './map/track';
 import { mapColours } from './mapColours';
 import type { Round } from './round';
-import { RouteMap } from './RouteMap';
 
 /** How long the map takes to grow, as the web part's own move (chart.ts), in milliseconds. */
 const grows = 420;
@@ -43,29 +29,33 @@ export interface DriveMapHandle {
 }
 
 interface DriveMapProps {
-  round: Round;
-  /** Which drive it is. */
-  name: string;
-  /** How large the map is on the page, in dp at a fit of 1, and how large the screen is, in dp. */
-  room: readonly [width: number, height: number];
+  /** Whose map it is: the example's, that of an area, or none outside the maps that the app has. */
+  map: Round['map'];
+  track: Track;
+  pins: AreaMapProps['pins'];
+  /** The signs along the way, all of them or those of one kind. */
+  stops?: AreaMapProps['stops'];
+  few?: boolean;
+  /** How large the map is on the page and how large the screen is, in dp. */
+  card: { readonly width: number; readonly height: number };
   screen: { readonly width: number; readonly height: number };
   /** The corners of its card, in dp. */
   corner: number;
   full: boolean;
-  tilted: boolean;
-  /** What there is to practise, whose signs are pins on the map. */
-  pinned: readonly Notice[];
-  comes: boolean;
+  tilted?: boolean;
   /** How far down the page the map stands, how far the page has scrolled, and what lies over the full screen above and below, in dp. */
   top: SharedValue<number>;
   scrolled: SharedValue<number>;
-  covered: { readonly top: number; readonly bottom: number };
-  handle: Ref<DriveMapHandle>;
+  covered: AreaMapProps['covered'];
+  handle?: Ref<DriveMapHandle>;
   onOpen: () => void;
-  onPlace: (place: Place) => void;
-  onNotice: (notice: Notice) => void;
-  onMoves: (second: number) => void;
-  onRests: () => void;
+  /** A finger on a sign, by its number, and on a pin. */
+  onPlace?: (id: number) => void;
+  onNotice?: (index: number) => void;
+  onMoves?: (second: number) => void;
+  onRests?: () => void;
+  /** What stands there before the web part has drawn the map, and where it cannot. */
+  under?: (now: 'waits' | 'lost') => ReactNode;
   /** What stands on the map of the page, such as its tags. */
   children: ReactNode;
 }
@@ -78,44 +68,36 @@ const says =
     return Promise.resolve();
   };
 
+const nothing = () => undefined;
+const none: AreaMapProps['stops'] = [];
+
 export function DriveMap({
-  round,
-  name,
-  room: [across, high],
+  map,
+  track,
+  pins,
+  stops = none,
+  few = false,
+  card,
   screen: { width, height },
   corner,
   full,
-  tilted,
-  pinned,
-  comes,
+  tilted = false,
   top,
   scrolled,
   covered,
   handle,
   onOpen,
-  onPlace,
-  onNotice,
-  onMoves,
-  onRests,
+  onPlace = nothing,
+  onNotice = nothing,
+  onMoves = nothing,
+  onRests = nothing,
+  under,
   children,
 }: DriveMapProps) {
   const { t } = useTranslation();
-  const fit = useFit();
   const web = useRef<AreaMapHandle>(null);
   const [drawn, setDrawn] = useState<'waits' | 'stands' | 'lost'>('waits');
-  // Which signs the drive has can change with what the two in the car say.
-  const of = `${name}-${String(round.notices.length)}-${String(round.asks.length)}`;
-  const track = useMemo(() => trackOf(round, of), [round, of]);
-  const pins = useMemo(
-    () =>
-      pinned.map((notice) => ({
-        at: degreesIn(round.roads)(notice),
-        picture: pictureOfNotice(notice),
-      })),
-    [pinned, round],
-  );
-  const [wide, tall] = [across * fit, high * fit];
-  const card = useMemo(() => ({ width: wide, height: tall }), [wide, tall]);
+  const { width: wide, height: tall } = card;
   useImperativeHandle(
     handle,
     () => ({
@@ -141,20 +123,18 @@ export function DriveMap({
       borderRadius: corner * (1 - open),
     };
   });
-  const area = round.map === 'example' ? undefined : round.map?.area;
+  // The map comes softly over what stood there before it.
+  const seen = useSharedValue(0);
+  const comes = useAnimatedStyle(() => ({ opacity: seen.get() }));
+  const isLost = map === undefined || drawn === 'lost';
+  const area = map === 'example' ? undefined : map?.area;
   return (
     <View style={[styles.place, { height: tall }]} testID="route-map">
       <Animated.View style={[styles.frame, frame]}>
-        <RouteMap
-          round={round}
-          room={[across, high]}
-          comes={comes}
-          pinned={pinned}
-          onNotice={onNotice}
-        />
-        {round.map === undefined || drawn === 'lost' ? null : (
+        {under?.(isLost ? 'lost' : 'waits')}
+        {isLost ? null : (
           <Animated.View
-            style={[styles.web, { width, height }, drawn === 'waits' && styles.hidden]}
+            style={[styles.web, { width, height }, comes]}
             pointerEvents={full ? 'auto' : 'none'}
           >
             <AreaMap
@@ -163,21 +143,18 @@ export function DriveMap({
               area={area}
               track={track}
               pins={pins}
+              stops={stops}
+              few={few}
               card={card}
               covered={covered}
               open={full}
               tilted={tilted}
               onReady={says(() => {
                 setDrawn('stands');
+                seen.set(withTiming(1, { duration: 240 }));
               })}
-              onPlace={says((id: number) => {
-                const place = round.places[id];
-                if (place !== undefined) onPlace(place);
-              })}
-              onNotice={says((index: number) => {
-                const notice = pinned[index];
-                if (notice !== undefined) onNotice(notice);
-              })}
+              onPlace={says(onPlace)}
+              onNotice={says(onNotice)}
               onOpen={says(onOpen)}
               onMoves={says(onMoves)}
               onRests={says(onRests)}
@@ -236,9 +213,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     top: 0,
-  },
-  hidden: {
-    opacity: 0,
   },
   fills: {
     flex: 1,

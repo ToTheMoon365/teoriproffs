@@ -21,6 +21,9 @@ export interface Area {
   readonly pack: RoadPack;
 }
 
+/** The roads of an area by the name of its files. */
+export const packOf = (file: string): RoadPack | undefined => files?.(`./${file}.json`);
+
 /** The map that has most of the places of a drive, or nothing when no map has any. */
 export function areaOf(fixes: readonly Fix[]): Area | undefined {
   let best: Area | undefined;

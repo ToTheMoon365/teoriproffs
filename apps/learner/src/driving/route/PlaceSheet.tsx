@@ -22,7 +22,7 @@ import { provisionsOf } from '../../practice/legalBasis';
 import { ProvisionWording } from '../../practice/ProvisionWording';
 import { useStudyPackage } from '../../practice/useStudyPackage';
 import { isFilmed } from '../film/scene';
-import { useWatch } from '../film/WatchPill';
+import { useWatch } from '../film/useWatch';
 import { LawTag } from '../LawTag';
 
 import { Doors } from './Doors';
@@ -39,6 +39,7 @@ import {
   type MomentKind,
 } from './lessons';
 import { noticeWords } from './noticeWords';
+import { OverLimit } from './OverLimit';
 import { widest } from './pageWidth';
 import { PlaceMap, type Marked } from './PlaceMap';
 import type { Round } from './round';
@@ -138,6 +139,9 @@ export function PlaceSheet({
       testID="place-sheet"
     >
       <View style={{ gap: 14 * fit, marginTop: 16 * fit, marginBottom: 6 * fit }}>
+        {notice?.kind === 'fast' ? (
+          <OverLimit round={round} notice={notice} width={room[0]} />
+        ) : null}
         {braked ? <Reasons chosen={why} onChoose={setWhy} /> : null}
         {rules.map(({ words, law, sections }) => (
           <RuleLine key={words} words={t(words)} law={law} sections={sections} />

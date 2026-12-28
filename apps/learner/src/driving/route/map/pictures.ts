@@ -17,18 +17,23 @@ const shade = 4;
 
 type Draws = (pen: CanvasRenderingContext2D) => void;
 
-function drawn(width: number, height: number, draws: Draws): ImageData {
+function drawnOn(width: number, height: number, draws: Draws, fine: number) {
   const paper = document.createElement('canvas');
-  [paper.width, paper.height] = [width * sharp, height * sharp];
+  [paper.width, paper.height] = [width * fine, height * fine];
   const pen = paper.getContext('2d');
   if (pen === null) throw new Error('No paper to draw on.');
-  pen.scale(sharp, sharp);
+  pen.scale(fine, fine);
   draws(pen);
+  return { paper, pen };
+}
+
+function drawn(width: number, height: number, draws: Draws): ImageData {
+  const { paper, pen } = drawnOn(width, height, draws, sharp);
   return pen.getImageData(0, 0, paper.width, paper.height);
 }
 
 /** A sign from its file as a picture of a size, and how wide and high it is in dp. It has its own proportions. */
-async function loaded(xml: string, size: number) {
+async function loaded(xml: string, size: number, fine = sharp) {
   const [, , wide = 1, high = 1] = (/viewBox="([^"]+)"/u.exec(xml)?.[1] ?? '')
     .split(' ')
     .map(Number);
@@ -37,7 +42,7 @@ async function loaded(xml: string, size: number) {
   // Without a size of its own a browser draws the picture small and then makes it larger.
   const sized = xml.replace(
     '<svg ',
-    `<svg width="${String(width * sharp)}" height="${String(height * sharp)}" `,
+    `<svg width="${String(width * fine)}" height="${String(height * fine)}" `,
   );
   const picture = new Image();
   picture.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sized)}`;
@@ -50,6 +55,36 @@ async function signOf(xml: string, size: number): Promise<ImageData> {
   return drawn(size, size, (pen) => {
     pen.drawImage(picture, (size - width) / 2, (size - height) / 2, width, height);
   });
+}
+
+/** How large the plate on a post is, in points for its picture, and the edge of one that tells what to practise. */
+const plate = { size: 46, fine: 6, edge: 3.4, corner: 11 };
+
+/** The sign of a post. What there is to practise has an orange edge. */
+export async function plateOf(name: Picture, practise: boolean): Promise<HTMLCanvasElement> {
+  const { size, fine, edge, corner } = plate;
+  const inside = practise ? size - 4 * edge : size - 2;
+  const { picture, width, height } = await loaded(pictureOf(name), inside, fine);
+  const { paper } = drawnOn(
+    size,
+    size,
+    (pen) => {
+      if (practise) {
+        for (const [by, colour] of [
+          [1, meaningColours.gap.mark],
+          [1 + edge, '#ffffff'],
+        ] as const) {
+          pen.beginPath();
+          pen.roundRect(by, by, size - 2 * by, size - 2 * by, corner - by);
+          pen.fillStyle = colour;
+          pen.fill();
+        }
+      }
+      pen.drawImage(picture, (size - width) / 2, (size - height) / 2, width, height);
+    },
+    fine,
+  );
+  return paper;
 }
 
 /** A sign on a white pin with an orange edge. Its point is at the lower edge of the picture. */
