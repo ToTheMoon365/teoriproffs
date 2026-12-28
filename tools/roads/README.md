@@ -28,6 +28,8 @@ pnpm roads:example <roads.json> <houses.json> <trees.json> <green.json>
 )->.r;
 .r out body qt;
 node(w.r); out body qt;
+// The cycle ways, which say where one crosses a road.
+(way(57.6300,11.8950,57.6780,11.9750)["highway"="cycleway"];way(57.6300,11.8950,57.6780,11.9750)["highway"~"^(path|footway)$"]["bicycle"="designated"];); out body qt;
 way(57.6300,11.8950,57.6780,11.9750)["amenity"="parking"]; out tags center qt;
 ```
 
@@ -48,6 +50,8 @@ Four queries give the four files. The numbers are the south, the west, the north
 way["highway"~"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|service)$"]->.r;
 .r out body qt;
 node(w.r); out body qt;
+// The cycle ways, which say where one crosses a road.
+(way["highway"="cycleway"];way["highway"~"^(path|footway)$"]["bicycle"="designated"];); out body qt;
 way["amenity"="parking"]; out tags center qt;
 node["highway"="speed_camera"]; out body qt;
 ```

@@ -1,19 +1,19 @@
-// How a drive went, area by area (EP-024). The areas are those that a phone can
-// say something of among the ones of the driving test (TSFS 2012:43, 19 §): the
-// speed, how one comes to a crossroads and to a roundabout, how one joins a
-// motorway, and how smoothly one drives. It never sees the mirrors, the
-// indicators, the place in the lane or the others on the road, so it says
-// nothing of them, and the supervisor does.
+// How a drive went, moment by moment (EP-024). These are the ones that a phone
+// can say something of: the speed, how one comes to a place where one gives way,
+// how one joins a motorway, and how smoothly one brakes. It never sees the
+// mirrors, the indicators, the place in the lane or the others on the road, so
+// it says nothing of them, and the supervisor does.
+import type { Held } from './held.ts';
 import { stepAt, type Moment, type Way } from './match.ts';
-import { givesWay, isTooFast, timesSlower, type Notice } from './notices.ts';
+import { isJudged, isTooFast, joinedAt, timesSlower, type Notice } from './notices.ts';
 import type { Roads } from './pack.ts';
 import type { Place } from './places.ts';
 
-export type Area = 'speed' | 'crossroads' | 'ring' | 'joining' | 'braking';
+export type Area = 'speed' | 'rightHand' | 'giveWay' | 'stop' | 'ring' | 'joins' | 'braking';
 
 export interface Assessed {
   readonly area: Area;
-  /** How many there were, and how many of them went well: seconds of the speed, and times of the others. */
+  /** How many the app could judge, and how many of them went well: seconds of the speed, and times of the others. */
   readonly all: number;
   readonly well: number;
   /** What went less well, the most dangerous first. */
@@ -25,12 +25,13 @@ const drives = 1.5;
 /** Between two places of the phone at most so many seconds count, so that a silence is no driving. */
 const silent = 3;
 
-/** The areas that the drive had something of, in the order of the driving test. */
+/** The areas that the drive had something of. */
 export function assess(
   roads: Roads,
   ways: readonly Way[],
   places: readonly Place[],
   notices: readonly Notice[],
+  held: readonly Held[] = [],
 ): readonly Assessed[] {
   const of = (area: Area, all: number, well: number): Assessed => ({
     area,
@@ -42,15 +43,13 @@ export function assess(
     const less = notices.filter((notice) => areaOf(notice) === area).length;
     return of(area, count, Math.max(count - less, 0));
   };
-  const gives = places.filter(givesWay);
+  const judged = places.filter((place) => wasJudged({ roads, ways, held }, place));
+  const count = (area: Area) => judged.filter((place) => areaAt(place) === area).length;
   const [known, over] = speeds(roads, ways);
   return [
     of('speed', known, known - over),
-    times('crossroads', gives.filter(({ kind }) => kind === 'crossroads').length),
-    times('ring', gives.filter(({ kind }) => kind === 'ring').length),
-    times(
-      'joining',
-      places.filter((place) => place.kind === 'fastRoad' && place.joined !== undefined).length,
+    ...(['rightHand', 'giveWay', 'stop', 'ring', 'joins'] as const).map((area) =>
+      times(area, count(area)),
     ),
     times(
       'braking',
@@ -59,16 +58,45 @@ export function assess(
   ].filter(({ all }) => all > 0);
 }
 
+/** Whether the app could say how it went at a place: they gave way there, or joined a fast road, and nothing held them back. */
+export function wasJudged(
+  {
+    roads,
+    ways,
+    held,
+  }: { readonly roads: Roads; readonly ways: readonly Way[]; readonly held: readonly Held[] },
+  place: Place,
+): boolean {
+  const way = ways[place.way];
+  if (way === undefined) return false;
+  if (place.kind === 'joins') return joinedAt(roads, way, place, held) !== undefined;
+  return isJudged(way, place);
+}
+
+/** What the learner shows at a place that the app can judge. */
+function areaAt(place: Place): Area | undefined {
+  switch (place.kind) {
+    case 'ring':
+    case 'joins':
+      return place.kind;
+    case 'crossroads': {
+      const { rule } = place;
+      return rule === 'rightHand' || rule === 'giveWay' || rule === 'stop' ? rule : undefined;
+    }
+    default:
+      return undefined;
+  }
+}
+
 export function areaOf(notice: Notice): Area {
   switch (notice.kind) {
     case 'fast':
       return 'speed';
     case 'couldNotStop':
-      return notice.place.kind === 'ring' ? 'ring' : 'crossroads';
     case 'rolled':
-      return 'crossroads';
+      return areaAt(notice.place) ?? 'rightHand';
     case 'joinedSlowly':
-      return 'joining';
+      return 'joins';
     case 'braked':
       return 'braking';
   }

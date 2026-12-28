@@ -2,7 +2,7 @@
 // road is often not the right one. This finds the way that fits the whole drive
 // the best: near the places of the phone, in the way that the car went, and with
 // no jumps between roads (a hidden Markov model, Newson and Krumm 2009).
-import { turnBetween, type Roads } from './pack.ts';
+import { turnBetween, type Roads, type Spot } from './pack.ts';
 
 /** What a phone says once a second. */
 export interface Fix {
@@ -26,6 +26,8 @@ export interface Moment {
   /** In metres a second, and whether the phone did not say it, so that it is only worked out from the places. */
   readonly speed: number;
   readonly guessed: boolean;
+  /** Where the phone said that it was, in metres, which is some metres beside the way. */
+  readonly heard?: Spot;
 }
 
 /** A way that the drive took without a gap: its steps, and where the car was when. */
@@ -55,16 +57,37 @@ export function stepAt({ steps, starts }: Way, along: number): number {
   return steps[i]!;
 }
 
+/** Where a place on the way is, in metres. */
+export function pointOn(roads: Roads, way: Way, along: number): Spot {
+  const far = Math.min(Math.max(along, 0), way.starts.at(-1)!);
+  let i = way.steps.length - 1;
+  while (i > 0 && way.starts[i]! > far) i -= 1;
+  const { from, to, length } = roads.steps[way.steps[i]!]!;
+  const part = length === 0 ? 0 : Math.min((far - way.starts[i]!) / length, 1);
+  return {
+    x: roads.x[from]! + part * (roads.x[to]! - roads.x[from]!),
+    y: roads.y[from]! + part * (roads.y[to]! - roads.y[from]!),
+  };
+}
+
 const settings = {
-  /** How far from the phone's place a road may be, in metres, and how many of them count. */
+  /**
+   * How far from the phone's place a road may be, in metres, and how many of its
+   * pieces count. A crossroads of great roads has many of them, so no road may
+   * take more than its share.
+   */
   reach: 45,
-  most: 9,
-  /** How wrong a place usually is, in metres, and a heading, in radians. */
+  most: 16,
+  each: 3,
+  /** How wrong a place usually is, in metres, and a heading, in radians: less when the car is quick. */
   place: 6,
-  heading: 0.45,
-  /** Under these speeds a phone does not know its heading, and the car stands still, in metres a second. */
+  heading: { slow: 0.45, quick: 0.3 },
+  /** Under these speeds a phone does not know its heading, and the car stands still, in metres a second. Over the last it knows it well. */
   slow: 3,
   stands: 0.6,
+  quick: 6,
+  /** Nobody drives faster than this round a roundabout, in km/h. */
+  ring: 50,
   /** How much longer or shorter the way may be than the phone's own, in metres. */
   detour: 5,
   /** What it costs to turn back on the road, and to be on a yard or in a car park. */
@@ -214,19 +237,31 @@ function isJump(one: Placed, other: Placed): boolean {
 interface Placed extends Fix {
   readonly x: number;
   readonly y: number;
+  /** How far the car had come by its speed alone, in metres, and how many seconds of it the phone did not say. */
+  readonly driven: number;
+  readonly unsaid: number;
 }
 
 /** The places that say something new. The place of a car that stands still wanders on the map. */
 function thinned(roads: Roads, fixes: readonly Fix[]): readonly Placed[] {
   const kept: Placed[] = [];
+  let [driven, unsaid] = [0, 0];
+  let before: Fix | undefined;
   for (const fix of fixes) {
     const { x, y } = roads.placeOf(fix.north, fix.east);
     const last = kept.at(-1);
+    if (before !== undefined) {
+      const seconds = fix.at - before.at;
+      if (before.speed === undefined || fix.speed === undefined || seconds > settings.silent) {
+        unsaid += seconds;
+      } else driven += ((before.speed + fix.speed) / 2) * seconds;
+    }
+    before = fix;
     if (last !== undefined) {
       if ((fix.speed ?? Infinity) < settings.stands) continue;
       if (Math.hypot(x - last.x, y - last.y) < settings.moved) continue;
     }
-    kept.push({ ...fix, x, y });
+    kept.push({ ...fix, x, y, driven, unsaid });
   }
   return kept;
 }
@@ -234,24 +269,47 @@ function thinned(roads: Roads, fixes: readonly Fix[]): readonly Placed[] {
 function candidatesOf(roads: Roads, fix: Placed): readonly Candidate[] {
   const wrong = Math.max(settings.place, fix.accuracy);
   const moving = (fix.speed ?? 0) >= settings.slow && fix.heading !== undefined;
+  const { slow, quick } = settings.heading;
   // A phone counts degrees with the clock from the north.
-  const heading = Math.PI / 2 - ((fix.heading ?? 0) * Math.PI) / 180;
+  const goes = Math.PI / 2 - ((fix.heading ?? 0) * Math.PI) / 180;
   const found: Candidate[] = [];
   for (const { step, along, away } of roads.near(fix.x, fix.y, settings.reach + fix.accuracy)) {
-    const turn = moving ? Math.abs(turnBetween(heading, roads.steps[step]!.bearing)) : 0;
+    const turn = moving ? Math.abs(turnBetween(goes, roads.steps[step]!.bearing)) : 0;
     if (turn > 1.9) continue;
-    const { kind, limit } = roads.roadOf(step);
+    const { kind, limit, ring } = roads.roadOf(step);
     const isYard = kind === 'service' || kind === 'aisle';
     // Nobody drives 80 on a road of 30, but there may be a road of 80 beside it.
-    const over = Math.max(0, (fix.speed ?? 0) * 3.6 - (limit ?? 50) * 1.35 - 5);
+    const most = ring ? settings.ring : (limit ?? 50) * 1.35 + 5;
+    const over = Math.max(0, (fix.speed ?? 0) * 3.6 - most);
+    const heading = (fix.speed ?? 0) >= settings.quick ? quick : slow;
     const cost =
       0.5 * (away / wrong) ** 2 +
-      0.5 * (turn / settings.heading) ** 2 +
+      0.5 * (turn / heading) ** 2 +
       (isYard ? settings.yard : 0) +
-      over / 8;
+      over / (ring ? 1.5 : 8);
     found.push({ step, along, cost });
   }
-  return found.sort((one, other) => one.cost - other.cost).slice(0, settings.most);
+  const pieces = new Map<number, number>();
+  return found
+    .sort((one, other) => one.cost - other.cost)
+    .filter(({ step }) => {
+      const { road } = roads.step(step);
+      const before = pieces.get(road) ?? 0;
+      pieces.set(road, before + 1);
+      return before < settings.each;
+    })
+    .slice(0, settings.most);
+}
+
+/**
+ * How far the car drove between two places, and the longest way there that the
+ * app looks for. The speed of a phone is much better than its places, so it
+ * says how far the car came, where the phone has said it all the time.
+ */
+function farBetween(from: Placed, to: Placed): { readonly driven: number; readonly most: number } {
+  const straight = Math.hypot(to.x - from.x, to.y - from.y);
+  const driven = to.unsaid === from.unsaid ? to.driven - from.driven : straight;
+  return { driven, most: Math.max(straight, driven) * 1.6 + 70 };
 }
 
 /** The best way on to each candidate, or nothing when no road leads to any of them. */
@@ -262,8 +320,7 @@ function after(
   to: Placed,
   candidates: readonly Candidate[],
 ): Chosen[] | undefined {
-  const straight = Math.hypot(to.x - from.x, to.y - from.y);
-  const most = straight * 1.6 + 70;
+  const { driven, most } = farBetween(from, to);
   const reached = last.map(({ candidate }) => reach(roads, candidate, most));
   const next: Chosen[] = [];
   for (const candidate of candidates) {
@@ -274,7 +331,7 @@ function after(
       const total =
         one.total +
         candidate.cost +
-        Math.abs(way.length - straight) / settings.detour +
+        Math.abs(way.length - driven) / settings.detour +
         (way.turnsBack ? settings.back : 0);
       if (best === undefined || total < best.total) best = { candidate, total, before };
     });
@@ -371,8 +428,8 @@ function joined(
     const [last, next] = [chosen[i - 1]!, chosen[i]!];
     const stays = last.step === next.step && next.along >= last.along - 12;
     if (!stays) {
-      const straight = Math.hypot(used[i]!.x - used[i - 1]!.x, used[i]!.y - used[i - 1]!.y);
-      const reached = reach(roads, last, straight * 1.6 + 70);
+      const { most } = farBetween(used[i - 1]!, used[i]!);
+      const reached = reach(roads, last, most);
       for (const step of stepsTo(roads, reached, roads.steps[next.step]!.from)) add(step);
       add(next.step);
     }
@@ -382,7 +439,7 @@ function joined(
     });
   }
   starts.push(starts.at(-1)! + roads.steps[steps.at(-1)!]!.length);
-  return { steps, starts, moments: momentsOf(places, fixes) };
+  return { steps, starts, moments: momentsOf(roads, places, fixes) };
 }
 
 /**
@@ -390,6 +447,7 @@ function joined(
  * from. It moves on as its speed says, so that it stays put while it waits.
  */
 function momentsOf(
+  roads: Roads,
   places: readonly { readonly at: number; readonly along: number }[],
   fixes: readonly Fix[],
 ): readonly Moment[] {
@@ -404,7 +462,7 @@ function momentsOf(
   const indexOf = new Map(within.map(({ at }, i) => [at, i]));
   const moments: Moment[] = [];
   let k = 0;
-  within.forEach(({ at, speed }, i) => {
+  within.forEach(({ at, speed, north, east }, i) => {
     while (k < places.length - 2 && places[k + 1]!.at <= at) k += 1;
     const [one, other] = [places[k]!, places[k + 1] ?? end];
     const [from, to] = [driven[indexOf.get(one.at)!]!, driven[indexOf.get(other.at)!]!];
@@ -419,6 +477,7 @@ function momentsOf(
       along,
       speed: speed ?? (last === undefined ? 0 : (along - last.along) / Math.max(at - last.at, 1)),
       guessed: speed === undefined,
+      heard: roads.placeOf(north, east),
     });
   });
   return moments;

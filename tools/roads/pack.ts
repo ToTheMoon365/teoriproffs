@@ -26,6 +26,8 @@ interface Node {
   readonly lat: number;
   readonly lon: number;
   readonly tags: Tags;
+  /** Whether a cycle way crosses the road there. */
+  readonly cyclists: boolean;
 }
 export interface OpenMap {
   readonly osm3s: { readonly timestamp_osm_base: string };
@@ -62,9 +64,10 @@ export function packOf(
   { keeps = () => true, isTown = () => false }: Options = {},
 ): RoadPack {
   const nodes = new Map<number, Node>();
+  const crossed = crossedByCycles(map);
   for (const { type, id, lat, lon, tags = {} } of map.elements) {
     if (type === 'node' && lat !== undefined && lon !== undefined)
-      nodes.set(id, { lat, lon, tags });
+      nodes.set(id, { lat, lon, tags, cyclists: crossed.has(id) });
   }
   const names = new Map<string, number>([['', 0]]);
   const index = new Map<Node, number>();
@@ -77,7 +80,7 @@ export function packOf(
     points.add(node);
     const point = index.size;
     index.set(node, point);
-    for (const mark of marksOf(node.tags)) marked.push(point, marks.indexOf(mark));
+    for (const mark of marksOf(node)) marked.push(point, marks.indexOf(mark));
     return point;
   };
 
@@ -103,7 +106,8 @@ export function packOf(
       (oneWay ? roadFlags.oneWay : 0) +
         (ring ? roadFlags.ring : 0) +
         (mainRoad ? roadFlags.mainRoad : 0) +
-        (town ? roadFlags.town : 0),
+        (town ? roadFlags.town : 0) +
+        (hasTwoLanes(tags, oneWay) ? roadFlags.twoLanes : 0),
       /^\d+$/.test(tags.maxspeed ?? '') ? Number(tags.maxspeed) : 0,
       named,
       along.length,
@@ -175,8 +179,30 @@ function kindOf(tags: Tags): RoadKind | undefined {
   return kinds[tags.highway ?? ''];
 }
 
-function marksOf(tags: Tags): readonly Mark[] {
-  const found: Mark[] = [];
+/** Whether a road has two lanes or more for each way. */
+function hasTwoLanes(tags: Tags, oneWay: boolean): boolean {
+  const lanes = Number(tags.lanes ?? 0);
+  return oneWay ? lanes >= 2 : lanes >= 4 || Number(tags['lanes:forward'] ?? 0) >= 2;
+}
+
+/** Every point that a cycle way runs through. One that only ends at a road does not cross it. */
+function crossedByCycles({ elements }: OpenMap): ReadonlySet<number> {
+  const arms = new Map<number, number>();
+  for (const { type, nodes = [], tags = {} } of elements) {
+    const isCycleWay =
+      tags.highway === 'cycleway' ||
+      (['path', 'footway'].includes(tags.highway ?? '') && tags.bicycle === 'designated');
+    if (type !== 'way' || !isCycleWay) continue;
+    nodes.forEach((id, i) => {
+      const isEnd = i === 0 || i === nodes.length - 1;
+      arms.set(id, (arms.get(id) ?? 0) + (isEnd ? 1 : 2));
+    });
+  }
+  return new Set([...arms].flatMap(([id, count]) => (count > 1 ? [id] : [])));
+}
+
+function marksOf({ tags, cyclists }: Node): readonly Mark[] {
+  const found: Mark[] = cyclists ? ['cyclists'] : [];
   const way = tags.direction;
   switch (tags.highway) {
     case 'traffic_signals': {

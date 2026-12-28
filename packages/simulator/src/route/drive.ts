@@ -3,6 +3,7 @@
 // takes the longest and is done once. What the two in the car say later of a
 // sign changes only what the drive met and how it went.
 import { assess, type Assessed } from './assessment.ts';
+import { heldOf, type Held } from './held.ts';
 import { staysOf, wayOf, type Fix, type Stay, type Way } from './match.ts';
 import { asksForSign, noticesOf, type Notice } from './notices.ts';
 import type { Roads } from './pack.ts';
@@ -21,6 +22,8 @@ export interface Followed {
 export interface Drive extends Followed {
   /** What it met. */
   readonly places: readonly Place[];
+  /** What held the car back: red lights, somebody to wait for and queues. */
+  readonly held: readonly Held[];
   /** What to look at, the most dangerous first. */
   readonly notices: readonly Notice[];
   /** Where they came too fast for the right-hand rule, and the map does not say whether a sign stands there. */
@@ -38,16 +41,22 @@ export function followDrive(roads: Roads, fixes: readonly Fix[]): Followed {
 export function judgeDrive(roads: Roads, followed: Followed, signs?: Signs): Drive {
   const { ways, stays } = followed;
   const places = placesOf(roads, ways, stays, signs);
-  const all = noticesOf(roads, ways, places);
+  const held = heldOf(roads, ways, places);
+  const all = noticesOf(roads, ways, places, held);
   const notices = all.filter((notice) => !asksForSign(notice));
   return {
     ...followed,
     places,
+    held,
     notices,
-    asks: all.filter(asksForSign),
-    areas: assess(roads, ways, places, notices),
+    asks: onceAStreet(all.filter(asksForSign)),
+    areas: assess(roads, ways, places, notices, held),
   };
 }
+
+/** One question for each street is enough. */
+const onceAStreet = (asks: readonly Notice[]): readonly Notice[] =>
+  asks.filter(({ name }, i) => asks.findIndex((ask) => ask.name === name) === i);
 
 export const readDrive = (roads: Roads, fixes: readonly Fix[], signs?: Signs): Drive =>
   judgeDrive(roads, followDrive(roads, fixes), signs);

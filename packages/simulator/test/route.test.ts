@@ -487,9 +487,9 @@ describe('what to look at', () => {
 
   it('is a stop sign at which the car never stood still', () => {
     const roads = crossing({ marks: { sign: ['stopWith'] } });
-    const rolls = slows(35, 9, 275);
+    const rolls = slows(35, 14, 275);
     expect(read(roads, tripOf(straight, { kmh: rolls })).notices).toEqual([
-      expect.objectContaining({ kind: 'rolled', speed: 9 }),
+      expect.objectContaining({ kind: 'rolled', speed: 14 }),
     ]);
     expect(read(roads, tripOf(straight, { kmh: rolls, waits: { 292: 3 } })).notices).toEqual([]);
   });
