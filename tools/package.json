@@ -19,7 +19,10 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@maplibre/geojson-vt": "^7.1.1",
+    "@maplibre/vt-pbf": "^4.3.5",
     "@teoriproffs/api": "workspace:*",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
