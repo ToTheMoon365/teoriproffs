@@ -7,7 +7,7 @@ import { labelStyle } from '../../../../../apps/learner/src/simulator/world/labe
 import { placeOfCyclist, type Directed, type Director } from '../../../../../apps/learner/src/simulator/world/replay';
 import { Stage, type StageProps } from '../../../../../apps/learner/src/simulator/world/stage';
 
-const props = (replay: ReplayOrders | Director): StageProps => ({
+const props = (replay: ReplayOrders | Director, covered: number): StageProps => ({
   scene: {
     place: replayPlace,
     light: 'day',
@@ -20,8 +20,8 @@ const props = (replay: ReplayOrders | Director): StageProps => ({
   phase: 'ask',
   order: [],
   run: 1,
-  covered: 0,
-  floor: 0,
+  covered,
+  floor: covered,
   bar: { side: 'right', from: 0, to: 0, wide: 0 },
   words: { you: 'Du', names: {}, first: {} as never, youWait: '', waits: '' },
   holds: false,
@@ -35,7 +35,7 @@ export async function scene(
   over: HTMLElement,
   replay: ReplayOrders | Director,
   tell: (state: ReplayState) => void = () => {},
-): Promise<{ readonly stage: Stage; readonly update: (replay: ReplayOrders | Director) => Promise<void> }> {
+): Promise<{ readonly stage: Stage; readonly update: (replay: ReplayOrders | Director, covered?: number) => Promise<void> }> {
   const style = document.createElement('style');
   style.textContent = labelStyle;
   document.head.append(style);
@@ -48,8 +48,8 @@ export async function scene(
     turned: () => {},
     replay: tell,
   });
-  await stage.update(props(replay));
-  return { stage, update: (now) => stage.update(props(now)) };
+  await stage.update(props(replay, 0));
+  return { stage, update: (now, covered = 0) => stage.update(props(now, Math.max(0, covered))) };
 }
 
 /** A drive from its start, or one second of it. */
