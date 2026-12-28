@@ -3262,7 +3262,9 @@
       "tilted": "Visa i 3D"
     },
     "map": {
-      "open": "Öppna kartan"
+      "open": "Öppna kartan",
+      "whole": "Visa hela kartan",
+      "follow": "Följ bilen"
     },
     "drives": {
       "title": "Era körningar",

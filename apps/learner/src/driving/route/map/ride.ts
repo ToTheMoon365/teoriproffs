@@ -1,15 +1,18 @@
 // The drive once more on the map (EP-024): the car goes the way that they went,
 // the map glides after it, the way lights up behind it, and the signs stand up
 // beside it. It is there so that one sees where everything was. A finger can
-// take the map away from the car, and the car to another place.
+// take the map away from the car (hands.ts), and the car to another place
+// (chase.ts).
 import { LngLat, MercatorCoordinate, type Map as MapView } from 'maplibre-gl';
 
 import { Track as Way } from '../../../simulator/world/round/track';
 
 import type { MapCar } from './car';
+import { Chase } from './chase';
 import { Flight, type Look } from './flight';
 import { Ground, metresOfDp } from './ground';
-import { shortest, Tour, type Shot } from './tour';
+import { handsOn } from './hands';
+import { shortest, Tour, wideBends, type Shot } from './tour';
 import { Trail } from './trail';
 import type { Degrees, Seat, Track, TrackStop } from './track';
 
@@ -22,6 +25,8 @@ interface RideEvents {
   readonly takes: (over: boolean) => void;
   /** Puts the map so that one sees the whole drive. */
   readonly finds: () => void;
+  /** The map has left the car, or is with it again. */
+  readonly frees: (isFree: boolean) => void;
 }
 
 export interface RideProps {
@@ -36,6 +41,10 @@ const side = { pitch: 60, out: 0.7 };
 const low = 150;
 /** How long each flight lasts, in milliseconds: into the film, to another place, and up to the whole drive. */
 const flies = { in: 2100, to: 1050, up: 2600 };
+/** How fast the car runs to where a finger wants it, and how much of the film is left where it is as good as home, in seconds. */
+const runs = { pull: 17, home: 3 };
+/** How far a finger can bring the film nearer and farther away, in steps of the zoom, and how near and far one is at most. */
+const nears = { out: -4.5, in: 2.2, far: 10.5, near: 18.8 };
 /** Before the car is at a place that one asks for, so many seconds of the film are left. */
 const comes = 1.1;
 /** How long the app waits between two words of where the car is, in milliseconds. */
@@ -65,7 +74,17 @@ export class Ride {
   private rises: Look | undefined;
   /** How much one sees it from the side, from 0 to 1. */
   private leans = 0;
+  /** Whether the map goes with the car, and whether a finger lies on it now. */
   private follows = true;
+  private isHeld = false;
+  private isFree = false;
+  /** How much nearer than the film itself the fingers want it, and how much it is. */
+  private near = { shall: 0, is: 0 };
+  /** Where in the film a finger wants the car, how fast the car runs there, and how one sees that. */
+  private aims: number | undefined;
+  private runs = 0;
+  private chase: Chase | undefined;
+  private along = 0;
   private frame: number | undefined;
   private before = 0;
   private said = 0;
@@ -78,12 +97,22 @@ export class Ride {
 
   constructor(map: MapView, props: RideProps, events: RideEvents) {
     [this.map, this.props, this.events] = [map, props, events];
+    const isPinched = handsOn(map, {
+      moves: () => this.isFilm && this.follows && this.frame !== undefined,
+      holds: (on) => {
+        if (this.isHeld === on) return;
+        this.isHeld = on;
+        // Whoever only touched it sees the film go on, softly.
+        if (!on && this.isFilm && this.follows) this.softens();
+      },
+      nears: (by) => {
+        this.nears(by);
+      },
+    });
     // A finger takes the map away from the car.
     for (const event of ['dragstart', 'pitchstart', 'rotatestart', 'zoomstart'] as const) {
       map.on(event, (moved) => {
-        if (moved.originalEvent === undefined) return;
-        this.follows = false;
-        this.flight = undefined;
+        if (moved.originalEvent !== undefined && !isPinched()) this.lets();
       });
     }
   }
@@ -92,7 +121,7 @@ export class Ride {
   draws(track: Track, stops: readonly TrackStop[]): void {
     this.halts();
     this.earth = track.earth;
-    this.way = new Way(track.ways);
+    this.way = new Way(track.ways, wideBends);
     this.stops = [];
     // The map of all drives, and that of one outside the maps of the app, have no film.
     if (this.way.long === 0) return;
@@ -140,32 +169,94 @@ export class Ride {
 
   /** Whether the film has the map now. */
   get isOn(): boolean {
-    return this.isFilm;
+    return this.isFilm && this.follows;
   }
 
-  /** Lets the car drive on from where it stands, or lets it roll out and stop. */
+  /** The map stays where it is, and the car drives on alone. */
+  lets(): void {
+    if (!this.isFilm || !this.follows) return;
+    // On the way up to the whole drive there is nothing left to follow.
+    if (this.rises !== undefined) {
+      this.halts();
+      return;
+    }
+    this.follows = false;
+    this.flight = undefined;
+    this.tellsFree();
+  }
+
+  /** The map flies back to the car. */
+  goesAlong(): void {
+    if (!this.isFilm || this.follows) return;
+    this.begins(flies.to);
+    this.wakes();
+  }
+
+  /** Brings the film nearer by so many steps of the zoom. Without a film to bring nearer it says no. */
+  nears(by: number): boolean {
+    if (!this.isFilm || !this.follows || this.rises !== undefined) return false;
+    const { near } = this;
+    near.shall = Math.min(Math.max(near.shall + by, nears.out), nears.in);
+    this.wakes();
+    return true;
+  }
+
+  private tellsFree(): void {
+    const isFree = this.isFilm && !this.follows;
+    if (isFree === this.isFree) return;
+    this.isFree = isFree;
+    this.events.frees(isFree);
+  }
+
+  /** Lets the car drive on from where it stands, or lets it roll out and stop. A car that is home begins again. */
   play(on: boolean, from: number | null): void {
     if (this.way.long === 0) return;
     this.plays = on;
     if (!on) return;
     const isNew = !this.isOut || this.rises !== undefined;
-    this.time = isNew && from === null ? 0 : this.tour.time(from ?? 0);
+    const time = from === null ? 0 : this.tour.time(from);
+    this.time = time > this.tour.lasts - runs.home ? 0 : time;
+    this.stopsRunning();
     this.isOut = true;
     if (this.props.open) this.begins(this.isFilm && !isNew ? flies.to : flies.in);
     this.wakes();
   }
 
-  /** Puts the car where it was at a second of the drive, or takes it away. */
+  /** Lets the car run to where it was at a second of the drive, as a finger wants it, or takes it away. */
   seek(second: number | null): void {
     if (this.way.long === 0) return;
     if (second === null) {
       this.halts();
       return;
     }
+    const isNew = !this.isOut;
     [this.plays, this.goes, this.isOut] = [false, 0, true];
-    this.time = this.tour.time(second);
-    if (this.props.open) this.begins();
+    const begins = this.aims === undefined;
+    this.aims = this.tour.time(second);
+    if (isNew) this.time = this.aims;
+    if (begins) {
+      this.runs = 0;
+      this.along = this.tour.at(this.time).along;
+      if (this.props.open) this.chases();
+    }
     this.wakes();
+  }
+
+  /** From what one sees now, the map begins to go with the finger. */
+  private chases(): void {
+    const from = this.now();
+    const isNear = this.isFilm && this.follows && this.rises === undefined;
+    this.events.finds();
+    const whole = this.now();
+    this.puts(from);
+    this.begins();
+    this.chase = new Chase(whole, { part: isNear ? 1 : 0, bearing: isNear ? from.bearing : 0 });
+    this.flight = new Flight(from, this.picture(0), performance.now());
+  }
+
+  private stopsRunning(): void {
+    this.aims = this.chase = undefined;
+    this.runs = 0;
   }
 
   /** Flies to a second of the drive. A car that drives comes up to the place, and one that stands is there. */
@@ -173,6 +264,7 @@ export class Ride {
     if (this.way.long === 0) return;
     this.isOut = true;
     this.goes = 0;
+    this.stopsRunning();
     this.time = Math.max(this.tour.time(second) - (this.plays ? comes : 0), 0);
     if (this.props.open) this.begins(this.isFilm ? flies.to : flies.in);
     this.wakes();
@@ -188,7 +280,10 @@ export class Ride {
     if (this.frame !== undefined) cancelAnimationFrame(this.frame);
     this.frame = this.flight = this.rises = undefined;
     [this.plays, this.goes, this.isOut, this.follows] = [false, 0, false, true];
+    this.near = { shall: 0, is: 0 };
+    this.stopsRunning();
     this.leaves();
+    this.tellsFree();
     this.car?.stands(undefined);
   }
 
@@ -210,12 +305,14 @@ export class Ride {
       this.trail.shows = 1;
       this.events.takes(true);
     }
-    this.flight = new Flight(
-      this.now(),
-      this.look(this.tour.at(this.time)),
-      performance.now(),
-      lasts,
-    );
+    this.flight = new Flight(this.now(), this.picture(0), performance.now(), lasts);
+    this.tellsFree();
+  }
+
+  /** From where the map was held it goes to the car again, as fast as a finger is followed. */
+  private softens(): void {
+    this.flight = new Flight(this.now(), this.picture(0), performance.now());
+    this.wakes();
   }
 
   private wakes(): void {
@@ -235,9 +332,11 @@ export class Ride {
     this.goes += ((shall ? 1 : 0) - this.goes) * (1 - Math.exp(-passed * (shall ? 3.4 : 9)));
     if (this.goes < 0.004 && !shall) this.goes = 0;
     this.time = Math.min(this.time + passed * this.goes, tour.lasts);
+    this.runsTo(passed);
     const goal = props.tilted ? 1 : 0;
-    this.leans += (goal - this.leans) * (1 - Math.exp(-passed * 5));
-    if (Math.abs(goal - this.leans) < 0.002) this.leans = goal;
+    this.leans = towards(this.leans, goal, passed * 5);
+    const { near } = this;
+    near.is = towards(near.is, near.shall, passed * 13);
 
     const shot = tour.at(this.time);
     this.car?.stands(this.seat(shot));
@@ -249,7 +348,7 @@ export class Ride {
       if (this.rises === undefined) posts.shows = Math.min(posts.shows + passed * 1.6, 1);
       moves = posts.moves(shot.along, passed, dp) || posts.shows < 1;
     }
-    if (this.isFilm && this.follows) this.sees(this.rises ?? this.look(shot), now);
+    if (this.isFilm && this.follows && !this.isHeld) this.sees(this.picture(passed), now);
     if (this.plays && now - this.said > says) {
       this.said = now;
       this.events.moves(shot.second);
@@ -262,9 +361,43 @@ export class Ride {
       }
     }
     if (this.plays && this.time >= tour.lasts) this.ends();
-    const isStill = !this.plays && this.goes === 0 && this.flight === undefined && !moves;
-    this.frame = isStill && this.leans === goal ? undefined : requestAnimationFrame(this.steps);
+    const isStill =
+      !this.plays && this.goes === 0 && this.flight === undefined && this.aims === undefined;
+    const stays = isStill && !moves && this.leans === goal && near.is === near.shall;
+    this.frame = stays ? undefined : requestAnimationFrame(this.steps);
   };
+
+  /** The car runs to where the finger is, without a jerk when the finger moves on. */
+  private runsTo(passed: number): void {
+    const { aims, time } = this;
+    if (aims === undefined) return;
+    const away = time - aims;
+    const push = this.runs + runs.pull * away;
+    const rest = Math.exp(-runs.pull * passed);
+    this.time = aims + (away + push * passed) * rest;
+    this.runs = (this.runs - runs.pull * push * passed) * rest;
+    const isThere = Math.abs(this.time - aims) < 0.003 && Math.abs(this.runs) < 0.02;
+    if (isThere) this.time = aims;
+    const isSeen = this.chase === undefined || this.chase.isAt(this.look(this.tour.at(aims)));
+    if (isThere && isSeen && !this.isHeld) this.stopsRunning();
+  }
+
+  /** What one shall see now, so much after the picture before. */
+  private picture(passed: number): Look {
+    if (this.rises !== undefined) return this.rises;
+    const shot = this.tour.at(this.time);
+    const film = this.look(shot);
+    const { chase, along } = this;
+    this.along = shot.along;
+    if (chase === undefined) return film;
+    const speed = passed > 0 ? Math.abs(shot.along - along) / passed : 0;
+    return chase.look(
+      film,
+      speed,
+      metresOfDp(this.map, this.ground.at[1]) * 2 ** this.map.getZoom(),
+      passed,
+    );
+  }
 
   /** The car is home. The map rises until one sees the whole drive. */
   private ends(): void {
@@ -323,7 +456,10 @@ export class Ride {
     return {
       x,
       y,
-      zoom: zoom - side.out * (1 - this.leans),
+      zoom: Math.min(
+        Math.max(zoom - side.out * (1 - this.leans) + this.near.is, nears.far),
+        nears.near,
+      ),
       bearing: shortest(bearing) * this.leans,
       pitch: side.pitch * this.leans,
       top: covered.top + low * this.leans,
@@ -336,19 +472,25 @@ export class Ride {
     return [at[0] + x * metre[0], at[1] + y * metre[1]];
   };
 
-  private seat({ along, second }: Shot): Seat {
+  private seat({ along, second, heading }: Shot): Seat {
     const { way } = this;
-    const { x, y, angle } = way.pose(along);
+    const { x, y } = way.spot(along);
     const turns = way.angle(along + 3.5, 3.5) - way.angle(along - 3.5, 3.5);
     const bends = Math.atan2(Math.sin(turns), Math.cos(turns));
     const steer = Math.atan((bends * wheels.axles) / 7);
     const [was, is, becomes] = [second - 1, second, second + 1].map((at) => way.at(at));
     return {
       at: this.placeOf(x, y),
-      bearing: 90 - (angle * 180) / Math.PI,
+      bearing: heading,
       along,
       steer: Math.min(Math.max(steer, -wheels.most), wheels.most),
       brakes: 2 * is! - was! - becomes! > braking,
     };
   }
+}
+
+/** A number on its way to another, a part of what is left each time, until it is there. */
+function towards(from: number, to: number, part: number): number {
+  const next = from + (to - from) * (1 - Math.exp(-part));
+  return Math.abs(to - next) < 0.002 ? to : next;
 }

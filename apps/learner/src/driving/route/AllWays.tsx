@@ -16,7 +16,7 @@ export function AllWays({
   ...rest
 }: Pick<
   ComponentProps<typeof DriveMap>,
-  'card' | 'screen' | 'corner' | 'full' | 'top' | 'scrolled' | 'covered' | 'onOpen'
+  'card' | 'screen' | 'corner' | 'full' | 'top' | 'scrolled' | 'covered' | 'handle' | 'onOpen'
 > & {
   /** What the app found on the drives of one area, the newest first. */
   results: readonly [Result, ...Result[]];

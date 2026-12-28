@@ -3,13 +3,14 @@
 // took. It glides on between the places that the drive met, and goes calmly past
 // each of them, so that one sees where they were. All of it is worked out before
 // the car leaves, and so nothing jerks.
-import type { Track } from '../../../simulator/world/round/track';
+import type { Softness, Track } from '../../../simulator/world/round/track';
 
 export interface Shot {
   /** The second of the drive, and how far the car has come, in metres. */
   readonly second: number;
   readonly along: number;
-  /** Which way one looks, in degrees with the clock from the north. It goes on past 360, so it never leaps. */
+  /** Which way the car points and which way one looks, in degrees with the clock from the north. They go on past 360, so they never leap. */
+  readonly heading: number;
   readonly bearing: number;
   /** How near the ground one is, as the zoom of the map. */
   readonly zoom: number;
@@ -20,21 +21,27 @@ const steps = { metres: 4, second: 60 };
 /** How fast the film goes, in metres of the way a second: past a place, in between, and at both ends. */
 const speeds = { place: 40, least: 90, most: 300, ends: 16 };
 /** How far around a place it is calm, in metres, and by how much of itself the speed changes in a second. */
-const calm = { before: 42, after: 14, changes: 1.15 };
-/** How many degrees one turns in a second at most where the way bends, as it is over so many metres to each side, and how slowly the car goes there at least. */
-const bends = { degrees: 80, reach: 40, least: 18 };
+const calm = { before: 42, after: 14, changes: 1.4 };
+/** The car is many times larger on the map than on the road, and takes the bends of the road as softly as a car of that size. */
+export const wideBends: Softness = { reach: 4, times: 4 };
+/** How many degrees a second one turns at most where the way bends, and the car itself, as the way is over so many metres to each side, and how slowly the car goes there at least. */
+const bends = [
+  { degrees: 80, reach: 40, chord: 6, least: 18 },
+  { degrees: 125, reach: 7, chord: 5, least: 12 },
+] as const;
 /** How long the way between the places takes in all, in seconds, by its metres. */
-const between = { metres: 165, least: 12, most: 75 };
+const between = { metres: 215, least: 10, most: 56 };
 /** How many dp of the ground go by in a second, how near and how far one is, and how many metres a dp is at zoom 0. */
 const sees = { dp: 235, near: 16.9, far: 15.2, whole: 78_271.5 };
 /** Over how many seconds of the film each thing is made soft. */
-const soft = { way: 0.22, bearing: 0.9, zoom: 1.25 };
+const soft = { way: 0.22, heading: 0.12, bearing: 0.9, zoom: 1.25 };
 
 export class Tour {
   /** How long the film is, in seconds. */
   readonly lasts: number;
   private readonly along: Float32Array;
   private readonly second: Float32Array;
+  private readonly heading: Float32Array;
   private readonly bearing: Float32Array;
   private readonly zoom: Float32Array;
 
@@ -54,15 +61,8 @@ export class Tour {
     }
     this.along = blurred(along, soft.way, true);
     this.second = this.along.map((at) => way.second(at));
-    let turned = 0;
-    let last: number | undefined;
-    const bearing = this.along.map((at) => {
-      const next = 90 - (way.angle(at, 9) * 180) / Math.PI;
-      turned += last === undefined ? next : shortest(next - last);
-      last = next;
-      return turned;
-    });
-    this.bearing = blurred(bearing, soft.bearing);
+    this.heading = blurred(this.points(way, 5), soft.heading);
+    this.bearing = blurred(this.points(way, 9), soft.bearing);
     const metres = sees.whole * Math.cos((north * Math.PI) / 180);
     const zoom = this.along.map((at, i) => {
       const [one, other] = [this.along[i - 1] ?? at, this.along[i + 1] ?? at];
@@ -70,6 +70,18 @@ export class Tour {
       return Math.min(Math.max(Math.log2((metres * sees.dp) / speed), sees.far), sees.near);
     });
     this.zoom = blurred(zoom, soft.zoom);
+  }
+
+  /** Which way the road goes at each moment, by what lies so many metres before and after it, in degrees that never leap. */
+  private points(way: Track, reach: number): Float32Array {
+    let turned = 0;
+    let last: number | undefined;
+    return this.along.map((at) => {
+      const next = 90 - (way.angle(at, reach) * 180) / Math.PI;
+      turned += last === undefined ? next : shortest(next - last);
+      last = next;
+      return turned;
+    });
   }
 
   /** What one sees so many seconds into the film. */
@@ -81,6 +93,7 @@ export class Tour {
     return {
       second: mix(this.second),
       along: mix(this.along),
+      heading: mix(this.heading),
       bearing: mix(this.bearing),
       zoom: mix(this.zoom),
     };
@@ -124,9 +137,11 @@ function timesOn(way: Track, places: readonly number[]): Float32Array {
   }
   for (let i = 0; i < count; i += 1) {
     const at = i * steps.metres;
-    const [before, after] = [at - bends.reach, at + bends.reach].map((one) => way.angle(one, 6));
-    const bend = Math.abs(shortest(((after! - before!) * 180) / Math.PI)) / (2 * bends.reach);
-    speed[i] = Math.min(speed[i]!, Math.max(bends.degrees / Math.max(bend, 1e-6), bends.least));
+    for (const { degrees, reach, chord, least } of bends) {
+      const [before, after] = [at - reach, at + reach].map((one) => way.angle(one, chord));
+      const bend = Math.abs(shortest(((after! - before!) * 180) / Math.PI)) / (2 * reach);
+      speed[i] = Math.min(speed[i]!, Math.max(degrees / Math.max(bend, 1e-6), least));
+    }
   }
   [speed[0], speed[count - 1]] = [speeds.ends, speeds.ends];
   const more = steps.metres * calm.changes;

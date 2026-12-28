@@ -4,7 +4,7 @@
 // page of its own (RoundPage.tsx). Before the first drive there is one that
 // nobody drove, and how it all goes.
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
@@ -26,9 +26,11 @@ import { useRecording } from '../record/recorder';
 
 import { AllWays } from './AllWays';
 import { ComingOn } from './ComingOn';
+import type { DriveMapHandle } from './DriveMap';
 import { useDriveWords } from './driveName';
 import { DriveRow, driveText } from './DriveRow';
 import { mapColours } from './mapColours';
+import { MapTools } from './MapTools';
 import { widest } from './pageWidth';
 import { PlayPill } from './PlayPill';
 import { progressOf } from './progress';
@@ -79,6 +81,7 @@ function Drives() {
     },
   });
   const { full, screen, opens: grows, closes, onLayout, hides } = useFullMap();
+  const map = useRef<DriveMapHandle>(null);
   const [bar, setBar] = useState(0);
   const covered = useMemo(() => ({ top: bar, bottom: 24 }), [bar]);
 
@@ -162,6 +165,7 @@ function Drives() {
               top={mapTop}
               scrolled={down}
               covered={covered}
+              handle={map}
               onOpen={isFirst ? opensExample : grows}
             >
               {isFirst ? (
@@ -189,7 +193,17 @@ function Drives() {
           </>
         )}
       </Animated.ScrollView>
-      {full ? null : (
+      {full ? (
+        <MapTools
+          top={bar}
+          onZoom={(by) => {
+            map.current?.tell({ kind: 'zoom', by });
+          }}
+          onSees={(what) => {
+            map.current?.tell({ kind: 'sees', what });
+          }}
+        />
+      ) : (
         <BookFooter
           label={t(now === undefined ? 'driving.start' : 'driving.backToDrive')}
           onPress={() => {

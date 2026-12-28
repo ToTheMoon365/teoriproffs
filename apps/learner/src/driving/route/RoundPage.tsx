@@ -34,6 +34,7 @@ import { Evaluation, mostToPractise } from './Evaluation';
 import { groups, type GroupId } from './groups';
 import { momentsOf, toPractise, type DriveMoment } from './lessons';
 import { mapColours } from './mapColours';
+import { MapTools } from './MapTools';
 import { Pace } from './Pace';
 import { PlaceSheet, type Shown } from './PlaceSheet';
 import { Player } from './Player';
@@ -271,6 +272,7 @@ function OneDrive({ id }: { id: number | undefined }) {
               onNotice={opensNotice}
               onMoves={film.moves}
               onRests={film.rests}
+              onFree={film.frees}
               whenDrawn={
                 hasMap ? (
                   <PlayPill
@@ -330,6 +332,9 @@ function OneDrive({ id }: { id: number | undefined }) {
           </>
         ) : null}
       </Animated.ScrollView>
+      {full && hasMap ? (
+        <MapTools top={heights.bar} free={film.free} onZoom={film.zooms} onSees={film.sees} />
+      ) : null}
       {full && round !== undefined && hasMap ? (
         <Player
           round={round}

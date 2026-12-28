@@ -43,6 +43,8 @@ export interface ChartEvents {
   /** Where the car is while it drives the way again, in seconds of the drive. */
   readonly moves: (second: number) => void;
   readonly rests: () => void;
+  /** The map has left the car that drives on, or is with it again. */
+  readonly frees: (isFree: boolean) => void;
 }
 
 /** How long the map takes from the page to the full screen, in milliseconds. The app's frame takes as long. */
@@ -55,6 +57,8 @@ const air = { side: 34, top: 62, bottom: 68 };
 const comes = { after: 260, for: 1_500 };
 /** From which zoom the signs of the road show. From farther up they would only lie on each other. */
 const signsFrom = 14;
+/** How long one step of the zoom takes, in milliseconds, and how much of it the film takes, which follows a finger too. */
+const steps = { during: 320, film: 0.8 };
 /** What the film draws itself while it goes on. */
 const own = ['way-shadow', 'way-glow', 'way-edge', 'way', 'way-over', 'places', 'pins', 'ends'];
 const softly = (t: number) => 1 - (1 - t) ** 3;
@@ -64,6 +68,8 @@ export class Chart {
   private readonly events: ChartEvents;
   private readonly ride: Ride;
   private props: ChartProps;
+  /** The zoom that the map is on its way to since a button was pressed. */
+  private zooms: number | undefined;
 
   private constructor(map: MapView, props: ChartProps, events: ChartEvents) {
     this.map = map;
@@ -72,6 +78,7 @@ export class Chart {
     this.ride = new Ride(map, props, {
       moves: events.moves,
       rests: events.rests,
+      frees: events.frees,
       finds: () => {
         this.finds();
       },
@@ -86,6 +93,9 @@ export class Chart {
     map.addLayer(this.ride.trail, 'towers');
     map.on('click', ({ point }) => {
       this.hit(point.x, point.y);
+    });
+    map.on('zoomend', () => {
+      this.zooms = undefined;
     });
   }
 
@@ -174,6 +184,26 @@ export class Chart {
   /** Flies to where the car was at a second. */
   go(second: number): void {
     this.ride.go(second);
+  }
+
+  /** Comes so many steps nearer, or goes farther away. The next press counts from where this one ends. */
+  zoom(by: number): void {
+    if (this.ride.nears(by * steps.film)) return;
+    const { map } = this;
+    const [least, most] = [map.getMinZoom(), map.getMaxZoom()];
+    const zoom = Math.min(Math.max((this.zooms ?? map.getZoom()) + by, least), most);
+    map.easeTo({ zoom, duration: steps.during, easing: softly });
+    this.zooms = zoom;
+  }
+
+  /** Shows the whole drive while the car drives on, or goes with the car again. */
+  sees(what: 'drive' | 'car'): void {
+    if (what === 'car') {
+      this.ride.goesAlong();
+      return;
+    }
+    this.ride.lets();
+    this.looks(2 * opens);
   }
 
   /** What a finger on the page met, or nothing. */

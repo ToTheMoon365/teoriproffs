@@ -16,6 +16,10 @@ export type Order =
   | { readonly kind: 'play'; readonly on: boolean; readonly from: number | null }
   /** Flies to where the car was at a second. */
   | { readonly kind: 'go'; readonly second: number }
+  /** Comes nearer by so many steps, or goes farther away. */
+  | { readonly kind: 'zoom'; readonly by: number }
+  /** Shows the whole drive, or goes with the car again. */
+  | { readonly kind: 'sees'; readonly what: 'drive' | 'car' }
   /** A finger on the map of the page, which stands still. */
   | { readonly kind: 'tap'; readonly x: number; readonly y: number };
 
@@ -36,6 +40,8 @@ export interface AreaMapProps extends ChartProps {
   readonly onOpen: () => Promise<void>;
   readonly onMoves: (second: number) => Promise<void>;
   readonly onRests: () => Promise<void>;
+  /** The map has left the car that drives on, or is with it again. */
+  readonly onFree: (isFree: boolean) => Promise<void>;
   /** The phone cannot draw the map, or the app has none of the area. */
   readonly onLost: () => Promise<void>;
   readonly ref?: Ref<AreaMapHandle>;
@@ -68,6 +74,8 @@ export default function AreaMap({ ref = null, ...props }: AreaMapProps) {
         if (order.kind === 'seek') chart.current?.seek(order.second);
         else if (order.kind === 'play') chart.current?.play(order.on, order.from);
         else if (order.kind === 'go') chart.current?.go(order.second);
+        else if (order.kind === 'zoom') chart.current?.zoom(order.by);
+        else if (order.kind === 'sees') chart.current?.sees(order.what);
         else if (chart.current?.hit(order.x, order.y) !== true) void latest.current.onOpen();
       },
     }),
@@ -92,6 +100,7 @@ export default function AreaMap({ ref = null, ...props }: AreaMapProps) {
       notice: (index) => void latest.current.onNotice(index),
       moves: (second) => void latest.current.onMoves(second),
       rests: () => void latest.current.onRests(),
+      frees: (isFree) => void latest.current.onFree(isFree),
     })
       .then((made) => {
         if (left) {

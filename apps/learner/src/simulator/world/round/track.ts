@@ -10,7 +10,12 @@ export interface Pose {
 }
 
 /** How far around a place its bend is spread, in metres, and how often that is done over again. */
-const soft = { reach: 3, times: 3 };
+export interface Softness {
+  readonly reach: number;
+  readonly times: number;
+}
+/** As a car drives on the road itself. */
+const asOnTheRoad: Softness = { reach: 3, times: 3 };
 /** Three numbers for each moment: when, where and how fast. */
 const each = 3;
 
@@ -27,7 +32,7 @@ export class Track {
   private readonly where: Float32Array;
   private readonly fast: Float32Array;
 
-  constructor(ways: readonly FilmWay[]) {
+  constructor(ways: readonly FilmWay[], soft = asOnTheRoad) {
     const [xs, ys, asides]: [number[], number[], number[]] = [[], [], []];
     const begins: { at: number; from: number }[] = [];
     for (const { line, aside, from } of ways) {
@@ -44,7 +49,11 @@ export class Track {
     let y: Float32Array = Float32Array.from(ys);
     let right: Float32Array = Float32Array.from(asides);
     for (let time = 0; time < soft.times; time += 1) {
-      [x, y, right] = [spread(x), spread(y), spread(spread(right))];
+      [x, y, right] = [
+        spread(x, soft.reach),
+        spread(y, soft.reach),
+        spread(spread(right, soft.reach), soft.reach),
+      ];
     }
     // The car drives on the right half of its road.
     this.x = new Float32Array(x.length);
@@ -165,10 +174,10 @@ function walk(
 }
 
 /** Each number as the mean of those around it. The two ends stay where they are. */
-function spread(list: Float32Array): Float32Array {
+function spread(list: Float32Array, most: number): Float32Array {
   const next = new Float32Array(list.length);
   for (let i = 0; i < list.length; i += 1) {
-    const reach = Math.min(soft.reach, i, list.length - 1 - i);
+    const reach = Math.min(most, i, list.length - 1 - i);
     let sum = 0;
     for (let k = i - reach; k <= i + reach; k += 1) sum += list[k]!;
     next[i] = sum / (2 * reach + 1);

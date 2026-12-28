@@ -36,6 +36,8 @@ export function useFilm() {
   const map = useRef<DriveMapHandle>(null);
   const [clock] = useState(clockOf);
   const [plays, setPlays] = useState(false);
+  /** Whether a finger has taken the map away from the car. */
+  const [free, setFree] = useState(false);
   /** The car is home, and the map rises to the whole drive. */
   const rests = useCallback(() => {
     setPlays(false);
@@ -63,5 +65,26 @@ export function useFilm() {
     clock.set(second);
     map.current?.tell({ kind: 'go', second });
   };
-  return { map, clock, plays, moves, rests, looks, toggles, goes };
+  /** Comes nearer by so many steps, or goes farther away. */
+  const zooms = (by: number) => {
+    map.current?.tell({ kind: 'zoom', by });
+  };
+  /** Shows the whole drive, or goes with the car again. */
+  const sees = (what: 'drive' | 'car') => {
+    map.current?.tell({ kind: 'sees', what });
+  };
+  return {
+    map,
+    clock,
+    plays,
+    free,
+    moves,
+    rests,
+    frees: setFree,
+    looks,
+    toggles,
+    goes,
+    zooms,
+    sees,
+  };
 }

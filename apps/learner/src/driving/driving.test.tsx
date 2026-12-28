@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import { BackHandler, Linking } from 'react-native';
+import { createGestureController } from 'react-native-gesture-handler/jest-utils';
 
 import * as releases from '../content/releases';
 import { deleteStoresFromDevice } from '../store/StoreProvider';
@@ -494,9 +495,15 @@ describe('the map of a drive', () => {
     });
     await wait(500);
   };
-  /** A finger on the picture of the speed, so many dp from its start. */
-  const looksAt = async (locationX: number) => {
-    await fireEvent(screen.getByTestId('pace'), 'responderGrant', { nativeEvent: { locationX } });
+  /** A finger on the picture of the speed, so many dp from its start, and the places that it moves on to. */
+  const looksAt = async (x: number, ...on: readonly number[]) => {
+    const finger = createGestureController('pace-gesture');
+    await act(() => {
+      finger.begin({ x });
+      finger.activate({ x });
+      for (const next of on) finger.update({ x: next });
+      finger.end({ x: on.at(-1) ?? x });
+    });
   };
 
   it('opens in full screen, and the way back closes it first', async () => {
@@ -532,6 +539,42 @@ describe('the map of a drive', () => {
       accessibilityValue: { text: string };
     };
     expect(accessibilityValue.text).toMatch(/^\d+ km\/h\. .+\. gränsen \d+$/u);
+  });
+
+  it('lets the car follow a finger that hurries, and stand where the finger lets go', async () => {
+    await open('/driving/round');
+    await press('tabs-pace');
+    takeOrders();
+    // The finger says where it is some twenty times a second, however often the phone feels it.
+    await looksAt(10, ...Array.from({ length: 60 }, (_, i) => 11 + i), 10_000);
+    const asked = takeOrders();
+    expect(asked.length).toBeLessThan(6);
+    expect(asked[0]).toMatchObject({ kind: 'seek' });
+    expect(asked.at(-1)).toEqual({ kind: 'seek', second: 1126 });
+  });
+
+  it('comes nearer and goes farther away with a button, shows everything, and finds the car again', async () => {
+    await open('/driving/round');
+    // On the page itself the map is small, and a press on it opens it.
+    expect(screen.queryByTestId('map-tools')).toBeNull();
+    await press('play-pill');
+    await wait(500);
+    takeOrders();
+    await press('zoom-in');
+    await press('zoom-out');
+    await fireEvent.press(screen.getByRole('button', { name: 'Visa hela kartan' }));
+    expect(takeOrders()).toEqual([
+      { kind: 'zoom', by: 1 },
+      { kind: 'zoom', by: -1 },
+      { kind: 'sees', what: 'drive' },
+    ]);
+    // A finger has taken the map away from the car, which drives on.
+    await mapSays(({ onFree }) => onFree(true));
+    expectAccessible();
+    await fireEvent.press(screen.getByRole('button', { name: 'Följ bilen' }));
+    expect(takeOrders()).toEqual([{ kind: 'sees', what: 'car' }]);
+    await mapSays(({ onFree }) => onFree(false));
+    expect(screen.getByRole('button', { name: 'Visa hela kartan' })).toBeOnTheScreen();
   });
 
   it('lets the car drive the way again from the side, and stops for a finger', async () => {

@@ -54,6 +54,7 @@ interface DriveMapProps {
   onNotice?: (index: number) => void;
   onMoves?: (second: number) => void;
   onRests?: () => void;
+  onFree?: (isFree: boolean) => void;
   /** What stands there before the web part has drawn the map, and where it cannot. */
   under?: (now: 'waits' | 'lost') => ReactNode;
   /** What stands on the map of the page only when the phone has drawn it, such as the button of its film. */
@@ -93,6 +94,7 @@ export function DriveMap({
   onNotice = nothing,
   onMoves = nothing,
   onRests = nothing,
+  onFree = nothing,
   under,
   whenDrawn,
   children,
@@ -161,6 +163,7 @@ export function DriveMap({
               onOpen={says(onOpen)}
               onMoves={says(onMoves)}
               onRests={says(onRests)}
+              onFree={says(onFree)}
               onLost={says(() => {
                 setDrawn('lost');
               })}

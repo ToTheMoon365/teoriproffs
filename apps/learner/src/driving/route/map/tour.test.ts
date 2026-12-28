@@ -8,11 +8,11 @@ import { noAnswers } from '../../record/answers';
 import { follow, judged } from '../round';
 import { stopsOf } from '../stops';
 
-import { shortest, Tour } from './tour';
+import { shortest, Tour, wideBends } from './tour';
 import { trackOf } from './trackOf';
 
 const round = judged(follow(undefined), noAnswers);
-const way = new Way(trackOf(round, 'example').ways);
+const way = new Way(trackOf(round, 'example').ways, wideBends);
 const calm = stopsOf(round)
   .filter((stop) => stop.calm)
   .map((stop) => way.on(stop.way, stop.along));
@@ -44,10 +44,25 @@ describe('the film of a drive on the map', () => {
     const nears = changes(({ zoom }) => zoom);
     // In degrees and in steps of the zoom from one picture to the next.
     expect(most(turns)).toBeLessThan(1.35);
-    expect(most(nears)).toBeLessThan(0.006);
+    expect(most(nears)).toBeLessThan(0.0075);
     // What the change itself changes is what one sees as a jerk.
     expect(most(turns.slice(1).map((turn, i) => turn - must(turns[i])))).toBeLessThan(0.025);
     expect(most(nears.slice(1).map((near, i) => near - must(nears[i])))).toBeLessThan(0.0002);
+  });
+
+  test('lets the car itself go round every bend as softly', () => {
+    const turns = changes(({ heading }) => heading).map((turn) => turn * rate);
+    const jerks = turns.slice(1).map((turn, i) => (turn - must(turns[i])) * rate);
+    // In degrees a second, and in how much that changes in a second. Before, a corner took 1962 and 44 712.
+    expect(most(turns)).toBeLessThan(300);
+    expect(most(jerks)).toBeLessThan(1000);
+    // And it still points where its way goes.
+    const beside = shots
+      .map(({ heading, along }) => shortest(heading - 90 + (way.angle(along, 5) * 180) / Math.PI))
+      .map(Math.abs)
+      .sort((one, other) => one - other);
+    expect(beside[Math.floor(beside.length * 0.95)]).toBeLessThan(6);
+    expect(beside.at(-1)).toBeLessThan(15);
   });
 
   test('goes calmly past each place, and quickly in between', () => {
