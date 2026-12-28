@@ -3,8 +3,8 @@ id: TOOLS
 title: Tools Landscape
 type: register
 status: living document
-version: 1.31
-date: 2026-12-26
+version: 1.32
+date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
 sources: D-004, D-007, D-023, D-026, D-039, D-042, D-103, D-104, D-105, D-110, D-128, ADR-001 to ADR-013
@@ -162,8 +162,8 @@ ADR-013 decides how the simulator is drawn. The first kind of situation is in th
 | meshoptimizer | Adopt | – | Makes the simple models of what stands far away, in `pnpm world models` | MIT License. A tool on a developer computer, and nothing of it ships. |
 | react-native-webview | Hold | built in | A web view of its own | Expo's own web view does it without another dependency. |
 | expo-gl | Hold | built in | The other way to draw with three | MIT License. three would share the app's own thread. The way back if a web view is too slow or too heavy. |
-| NVDB, Trafikverket's road database | Assess | – | The roads, signs and speed limits of a real place | CC0. Checked on a real drive in WP-114. |
-| OpenStreetMap | Assess | – | The exact shape of a real place, with its crossings, trees and houses | Open Database License, with a credit line. The playable page has one place from it. |
+| NVDB, Trafikverket's road database | Adopt | – | The main roads, the signs and the rules of real roads, for "Övningskörning" (D-239) | CC0. Its open map service (WMS) needs no account and has no fee. `tools/roads/official.ts` reads it for a whole area on a developer computer, and the app never calls it. |
+| OpenStreetMap | Adopt | – | The shapes of real roads, with their houses and trees, for "Övningskörning" | Open Database License, with a credit line on every map. `tools/roads/README.md` has the queries. |
 | osm2streets | Assess | – | Lanes and junctions from OpenStreetMap | Apache License 2.0. Its interface is not stable yet. |
 | CARLA, MetaDrive, SUMO, esmini, Scenic | Hold | no | Simulators for self-driving cars | Open source, but made for computers and not for phones (ADR-013). |
 | Unity, Godot | Hold | no | Game engines | Make the app large, and cannot be updated over the air (D-113, D-147). |
@@ -392,3 +392,4 @@ None at the moment. A requirement that needs a new technology decision adds a ro
 | 1.29 | 2026-12-25 | ADR-013, proposed: section 4.6 lists what the simulator could be drawn with, the open data of the roads, and what was looked at and left out (WP-102). No dependency in the app. |
 | 1.30 | 2026-12-26 | WP-102, ADR-013: three 0.187.0 and react-native-web 0.21.4 come to the learner app, and meshoptimizer 1.3.0 to the tools, all under the MIT License. The scene is drawn in the web view that Expo brings itself. react-native-webview and expo-gl move to Hold. |
 | 1.31 | 2026-12-26 | WP-102: Expo 58.1.0 gets a patch of three lines, the first of the project, for the web view of a DOM component. `pnpm-workspace.yaml` says why it is there and when it goes. |
+| 1.32 | 2026-12-29 | WP-128: Trafikverket's road database and OpenStreetMap are in use for the roads of a practice drive (D-239). |

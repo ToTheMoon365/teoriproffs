@@ -6,6 +6,8 @@ The phone finds out by itself what a practice drive held: the roundabouts, the c
 |---|---|
 | `pack.ts` | `packOf(map, area, { keeps, isTown })` turns the open map of an area into the file for the phone |
 | `area.ts` | Makes the map of a whole area, with which a development build reads real drives |
+| `official.ts` | Puts the main roads and the signs of Trafikverket's register into the open map of an area, before the two above read it |
+| `picture.ts` | Reads the pictures of that register |
 | `land.ts` | `landOf({ houses, trees, green })` turns the houses, the trees and the green land of the open map into what the film of a drive shows around the streets |
 | `town.ts` | `townOf(map)` says where a town is, from the houses of the open map. Sweden's open map has no borders of the built-up areas |
 | `drive.ts` | `driven(roads, stops, …)` drives through real streets as a learner does, with the mistakes that one asks for, and says what a phone would say of it, some metres wrong |
@@ -81,6 +83,23 @@ node["natural"="tree"]; out skel qt;
 );
 out geom qt;
 ```
+
+## The signs come from Trafikverket
+
+Trafikverket's register of the roads (NVDB) is the source of truth for the signs and the rules of a road (D-239). The open map lacks most main roads, for example. So put the register into the open map first, and make the files for the phone from what comes out:
+
+```sh
+node tools/roads/official.ts <roads.json> <roads-nvdb.json> <a folder for the pictures>
+```
+
+The [open map service](https://nvdbpakarta.trafikverket.se/) of the register answers without an account and without a fee, and its data is CC0. The tool asks it for pictures of a whole area (WMS 1.1.1, `GetMap`), which takes a few hundred questions for 80 by 80 kilometres, and keeps them in the folder, so that the next run asks for nothing:
+
+| Service, under `https://geo-netinfo.trafikverket.se/MapService/wms.axd/` | Layers |
+|---|---|
+| `NetInfoRoad_1_3` | `Huvudled`, `Stopplikt` and `Vajningsplikt`, which the tool reads. Also `AntalKorfalt2`, the lanes |
+| `NetInfo_1_10` | Not read yet: `Cirkulationsplats`, `Hastighetsgrans`, `Motorvag`, `Motortrafikled`, `PlankorsningVagJarnvag`, `Farthinder`, `TattbebyggtOmrade`, `GangfartsOmrade`, `ATK_Matplats` and more |
+
+`GetFeatureInfo` on a point with a colour gives the line or the sign itself with the day from which it holds. The register does not hold every sign of a municipality, so no page may say that a road lacks a sign.
 
 ## A real drive never comes here
 
