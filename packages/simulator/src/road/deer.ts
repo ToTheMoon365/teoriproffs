@@ -28,7 +28,7 @@ export interface DeerCome {
 /** How fast a deer runs over a road, in m/s, how quickly it gets there, in m/s², and how far beside the middle of the road each of them stands at first, in metres. */
 const runs = { speed: 8.6, pull: 11, first: 12, second: 9.5 };
 /** The two edges between which an animal is in somebody's way, and how much room there is beside it, in metres. */
-const inWay = { right: -4.2, left: 7.8, aside: 0.8 };
+const inWay = { right: -4.8, left: 8.4, aside: 1.1 };
 /**
  * How hard the learner can have to brake for an animal that runs, and the
  * others, in m/s², and how near a car is when none runs any more, in metres.

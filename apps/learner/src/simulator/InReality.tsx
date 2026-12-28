@@ -2,7 +2,8 @@
 // places like the one that a page is about, from the official statistics in the
 // package (SWR-CMS-089). A row says it, with the most common kinds of accidents
 // as small bars, and opens a sheet with each kind, what one practises against it,
-// and the source.
+// and the source. Under it stands what the signs of risk on the worlds mean
+// (SWR-APP-542).
 import type { LocalizedText } from '@teoriproffs/content-schema';
 import type { InstalledRelease } from '@teoriproffs/local-store';
 import { useState } from 'react';
@@ -18,7 +19,9 @@ import { partColours } from '../home/parts';
 import { inSentence, listed, textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 
+import { riskGrades, RiskTriangles } from './RiskMark';
 import type { PlaceGroup } from './situationFacts';
+import { useSpokenRisk } from './spokenExercise';
 
 const look = partColours.sim;
 
@@ -166,8 +169,41 @@ export function InReality({
             </AppText>
           ))}
         </View>
+        {places.some(({ exercises }) => exercises.some(({ risk }) => risk !== undefined)) ? (
+          <WhatRiskMeans />
+        ) : null}
       </Sheet>
     </>
+  );
+}
+
+/** What one, two and three triangles stand for. The scale is ours, so it stands apart from the source of the numbers and names none (D-235). */
+function WhatRiskMeans() {
+  const { t } = useTranslation();
+  const spokenRisk = useSpokenRisk();
+  const fit = useFit();
+  const means = {
+    1: t('simulator.risk.first'),
+    2: t('simulator.risk.second'),
+    3: t('simulator.risk.third'),
+  };
+  return (
+    <WhiteCard title={t('simulator.risk.title')} padded testID="risk-scale">
+      {riskGrades.map((grade) => (
+        <View
+          key={grade}
+          accessible
+          accessibilityLabel={`${spokenRisk(grade)}: ${means[grade]}`}
+          style={[styles.grade, { minHeight: 34 * fit, gap: 14 * fit }]}
+        >
+          <RiskTriangles grade={grade} size={15} />
+          <AppText style={styles.means}>{means[grade]}</AppText>
+        </View>
+      ))}
+      <AppText style={[styles.source, { marginVertical: 6 * fit }]}>
+        {t('simulator.risk.ours')}
+      </AppText>
+    </WhiteCard>
   );
 }
 
@@ -215,6 +251,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
+  },
+  grade: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  means: {
+    flex: 1,
+    fontSize: partSizes.moment,
   },
   kind: {
     fontSize: partSizes.moment,

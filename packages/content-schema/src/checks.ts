@@ -43,6 +43,7 @@ import {
   type SourceReference,
   type Question,
   type RightOfWaySituation,
+  type Risks,
   type RoadSign,
   type Situation,
   type TheorySection,
@@ -708,6 +709,9 @@ export function checkPackage(definition: ContentPackage): ContentProblem[] {
   if (definition.accidents !== undefined) {
     problems.push(...checkAccidents(definition, definition.accidents));
   }
+  if (definition.risks !== undefined) {
+    problems.push(...checkRisks(definition, definition.risks));
+  }
   problems.push(...checkExamFormat(definition.id, examFormat, 'examFormat'));
   if (definition.freeTier !== undefined) {
     problems.push(...checkFreeTier(definition, definition.freeTier));
@@ -748,6 +752,27 @@ function checkAccidents({ id, simulatorPlaces }: ContentPackage, { places }: Acc
       report(`${at}.kinds`, `add up to ${String(sum)}, but only ${String(killed)} died there`);
   });
   return problems;
+}
+
+/** The risks (SWR-CMS-094): one number for each exercise of the simulator, and none for something else. */
+function checkRisks({ id, simulatorPlaces }: ContentPackage, { exercises }: Risks) {
+  const own = simulatorPlaces.flatMap((place) => place.exercises.map((one) => one.id));
+  const named = exercises.map(({ exercise }) => exercise);
+  const report = (message: string): ContentProblem => ({
+    item: id,
+    path: 'risks.exercises',
+    message,
+    requirement: 'SWR-CMS-094',
+  });
+  return [
+    ...duplicates(named).map((one) => report(`lists ${one} twice`)),
+    ...named
+      .filter((one) => !own.includes(one))
+      .map((one) => report(`names ${one}, which is no exercise`)),
+    ...own
+      .filter((one) => !named.includes(one))
+      .map((one) => report(`has no number for exercise ${one}`)),
+  ];
 }
 
 /**

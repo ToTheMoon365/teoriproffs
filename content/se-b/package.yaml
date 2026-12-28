@@ -343,6 +343,56 @@ accidents:
         - { kind: rear-end, killed: 3, practise: [joining, changing-lanes] }
         - { kind: walker, killed: 3 }
         - { kind: single, killed: 2 }
+# How many people died in five years in the kind of accident that each exercise is
+# about, at such a place (SWR-CMS-094, D-235). The app never shows a number of these,
+# only the grade of the risk that they give, because we have added them up ourselves:
+# whoever does that may not name Trafikanalys as the source (D-231). The scale is ours.
+#
+# They are added up from table 2.3 of "Vägtrafikskador" for 2021, 2022, 2023, 2024
+# and 2025, and the one of the railway from table 1 of "Bantrafikskador 2024", for 2020 to
+# 2024. A comment names the row and the kind of accident. Add the numbers up again
+# every spring, when those of a new year have come.
+risks:
+  checkedOn: 2026-12-28
+  exercises:
+    # Korsning, korsväg
+    - { exercise: no-signs, killed: 43 }
+    - { exercise: give-way, killed: 43 }
+    - { exercise: stop, killed: 43 }
+    - { exercise: main-road, killed: 43 }
+    # Korsning, avsväng
+    - { exercise: right-turn, killed: 25 }
+    - { exercise: left-turn, killed: 25 }
+    # Korsning, cykel and gående, which are 24 and 22: the larger one
+    - { exercise: walkers, killed: 24 }
+    # Rondell, singel
+    - { exercise: one-lane, killed: 7 }
+    # Rondell, gående
+    - { exercise: ring-walkers, killed: 2 }
+    # Ej tättbebyggt område, upphinnande
+    - { exercise: distance, killed: 32 }
+    - { exercise: slow-vehicles, killed: 32 }
+    # Ej tättbebyggt område, singel
+    - { exercise: bend, killed: 216 }
+    # Tättbebyggt område, gående
+    - { exercise: village, killed: 75 }
+    # Bantrafikskador, vägkorsning i plan
+    - { exercise: railway, killed: 26 }
+    # Ej tättbebyggt område, cykel
+    - { exercise: cyclists, killed: 20 }
+    # Ej tättbebyggt område, möte
+    - { exercise: overtaking, killed: 236 }
+    # Ej tättbebyggt område, avsväng
+    - { exercise: country-left-turn, killed: 27 }
+    # Ej tättbebyggt område, vilt
+    - { exercise: animals, killed: 23 }
+    # Motorväg, upphinnande
+    - { exercise: joining, killed: 15 }
+    - { exercise: keeping-right, killed: 15 }
+    - { exercise: changing-lanes, killed: 15 }
+    - { exercise: letting-in, killed: 15 }
+    # Motorväg, singel
+    - { exercise: leaving, killed: 22 }
 examFormat:
   questions: 70
   scored: 65

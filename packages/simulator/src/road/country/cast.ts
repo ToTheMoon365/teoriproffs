@@ -156,7 +156,7 @@ const events: Readonly<Record<CountryEvent, (casting: Casting) => Comes>> = {
     // One drives by before the deer come, and nobody is near them until they are gone.
     casting.add({ lane: 'towards', ahead: casting.between([50, 110]), kmh: 77 });
     const from = casting.between([0, 1]) < 0.5 ? 1 : -1;
-    const begins = casting.between([120, 138]);
+    const begins = casting.between([92, 104]);
     return {
       deer: { at: wild.at, from, begins, next: casting.between([4.2, 5.2]) },
       towards: casting.between([640, 760]),

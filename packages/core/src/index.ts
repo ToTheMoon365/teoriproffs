@@ -111,6 +111,7 @@ export {
   type SignRoundRequest,
   type SignState,
 } from './signs.ts';
+export { riskGrade, type RiskGrade } from './risk.ts';
 export {
   exerciseState,
   freeSituations,

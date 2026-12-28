@@ -9,6 +9,7 @@ import {
   sharpBend,
   triedOnRoad,
   village,
+  wild,
   type CountryEvent,
   type RoadDriver,
 } from '../src/index.ts';
@@ -178,6 +179,26 @@ describe(
       expect(when(taken, 'waitForLights')).toBeGreaterThan(when(taken, 'rollToLine'));
       expect(remarksOnRoad(taken)).toEqual([]);
       expect(taken.drive.ended).toBe('out');
+    });
+
+    it('TC-APP-428 lets the first deer run when the car is 92 to 104 metres away', () => {
+      for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+        const drive = new RoadDrive('deer', { seed, help: 1 });
+        let away: number | undefined;
+        finish(
+          drive,
+          () => {
+            does(drive, away === undefined ? 'gas' : 'brake');
+          },
+          (now) => {
+            const { s, size } = mine(now);
+            const runs = (now.now().animals ?? []).some(({ speed }) => speed > 0);
+            if (runs) away ??= wild.at - s - size.front;
+          },
+        );
+        expect(away).toBeGreaterThan(90);
+        expect(away).toBeLessThan(105);
+      }
     });
 
     it('brakes for a deer when the learner does not, and nobody is hit (3 kap. 14 §)', () => {

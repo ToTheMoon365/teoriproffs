@@ -17,9 +17,11 @@ import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 
+import { RiskMark } from './RiskMark';
 import type { ExerciseGroup } from './situationFacts';
 import { SituationPicture } from './SituationPicture';
 import { stateSymbols } from './situationTally';
+import { useSpokenExercise } from './spokenExercise';
 
 /** How many exercises stand beside each other. */
 const columns = 2;
@@ -63,7 +65,8 @@ function ExerciseTile({ group, onPress }: { group: ExerciseGroup; onPress: () =>
   const { t } = useTranslation();
   const { language } = useLanguage();
   const fit = useFit();
-  const { exercise, situations, face, open, counts, state } = group;
+  const { exercise, situations, face, open, counts, state, risk } = group;
+  const spoken = useSpokenExercise();
   const name = textIn(exercise.name, language);
   const total = situations.length;
   const count = t('simulator.count', { count: total });
@@ -71,16 +74,7 @@ function ExerciseTile({ group, onPress }: { group: ExerciseGroup; onPress: () =>
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={
-        open
-          ? t('simulator.place.exerciseSpoken', {
-              exercise: name.text,
-              state: t(`simulator.states.${state}`),
-              solved: counts.solved,
-              total,
-            })
-          : t('access.lockedWholeWay', { name: `${name.text}, ${count}` })
-      }
+      accessibilityLabel={spoken(group)}
       onPress={onPress}
       style={({ pressed }) => [
         styles.place,
@@ -90,7 +84,12 @@ function ExerciseTile({ group, onPress }: { group: ExerciseGroup; onPress: () =>
       ]}
       testID={`exercise-${exercise.id}`}
     >
-      <SituationPicture situation={face} locked={!open} style={styles.world} />
+      <View style={styles.world}>
+        <SituationPicture situation={face} locked={!open} />
+        {risk === undefined ? null : (
+          <RiskMark grade={risk} testID={`exercise-${exercise.id}-risk`} />
+        )}
+      </View>
       <View style={{ paddingHorizontal: 14 * fit, paddingBottom: 12 * fit }}>
         <ContentText language={name.language} style={[styles.name, !open && styles.muted]}>
           {name.text}

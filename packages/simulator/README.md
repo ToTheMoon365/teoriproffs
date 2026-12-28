@@ -104,7 +104,7 @@ Nobody is ever hit, whatever the learner does (SWR-APP-445). The teacher keeps t
 
 One drives past somebody in the lane of those who come towards the car. They have a lane of their own there, `towards`, and count their `s` from the other end of the road. `shotAt(seconds)` also has `rails`, with the lights, the barriers and the train, and `animals`, with where each deer is. `notices` of the road are the signs that warn, with from where to where each of them holds.
 
-In a left turn the arrow decides the way. While it is on, the car keeps near the middle of the road, and `path` goes round the corner. Whoever drives on turns the arrow off, and the car goes on along the road. At the corner the gas gives no more speed than one can turn with, and whoever comes too fast drives on past it.
+In a left turn the arrow decides the way. While it is on, the car keeps near the middle of the road, and `path` goes round the corner. Whoever drives on turns the arrow off, and the car goes on along the road. On the way back to the right past somebody, `looks.inMirrors` says that the two mirrors are enough before the arrow, because the road has one lane in each direction (SWR-APP-539). At the corner the gas gives no more speed than one can turn with, and whoever comes too fast drives on past it.
 
 | File in `road/` | Has |
 |---|---|
@@ -119,7 +119,7 @@ In a left turn the arrow decides the way. While it is on, the car keeps near the
 | `country/turning.ts` | The teacher of a left turn off the road |
 | `country/stand-in.ts`, `turning-stand-in.ts` | Who drives in the learner's place there, and who turns left |
 
-No animal runs before a car that could not stop for it, and the teacher brakes when the learner does not. It stops the car before a railway that is closed, or that has no room behind it, and takes the car back before it meets somebody in their lane (SWR-APP-492 to SWR-APP-494).
+The first deer runs when the car is 92 to 104 metres away (SWR-APP-540). No animal runs before a car that could not stop for it, and the teacher brakes when the learner does not. It stops the car before a railway that is closed, or that has no room behind it, and takes the car back before it meets somebody in their lane (SWR-APP-492 to SWR-APP-494).
 
 ## How one does it
 

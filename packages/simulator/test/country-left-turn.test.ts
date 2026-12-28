@@ -66,6 +66,21 @@ describe('TC-APP-424 a left turn off the country road (3 kap. 24 and 26 §§)', 
     }
   });
 
+  it('has only the road to follow for whoever has turned, or has driven past the crossing', () => {
+    for (const [event, turns] of [
+      ['leftFree', true],
+      ['leftQueue', false],
+    ] as const) {
+      const said: string[] = [];
+      takeRoad(event, { seed: 1 }, (now) => {
+        const { line, speed } = now;
+        const isPast = turns ? speed.most === 70 : mine(now).s > at;
+        if (isPast && line.tone === 'task') said.push(line.says);
+      });
+      expect(new Set(said)).toEqual(new Set(['followRoad']));
+    }
+  });
+
   it('has 80 on the road, and the base speed on a side road without a sign (3 kap. 17 §)', () => {
     const limits: number[] = [];
     takeRoad('leftFree', { seed: 1 }, ({ speed: { most } }) => {

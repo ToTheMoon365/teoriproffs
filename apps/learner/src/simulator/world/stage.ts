@@ -144,8 +144,8 @@ interface Built {
   readonly look?: (eye: THREE.Vector3, haze: number) => void;
   /** Gives the graphics chip all of it, also what is out of sight, some of it for each time that `draw` is called. */
   readonly upload?: (draw: () => void) => Promise<void>;
-  /** Shows what moves beside a road at a time, and gives whether its shadows are others than before. */
-  readonly show?: (beside: Beside, clock: number) => boolean;
+  /** Shows what moves beside a road at a time, to somebody who looks from so high above it, in metres, and gives whether its shadows are others than before. */
+  readonly show?: (beside: Beside, clock: number, high?: number) => boolean;
 }
 
 /** A finger on the scene: where it began, how far the head was turned then, and how fast it turns it now, in a second. */
@@ -615,7 +615,8 @@ export class Stage {
     glass.object.visible = inside && falls;
     if (glass.object.visible) glass.move(this.clock);
     if (inside) this.showCabin(you);
-    const passes = this.place!.show?.(act.beside ?? {}, this.clock) === true;
+    const high = camera.lens.position.z;
+    const passes = this.place!.show?.(act.beside ?? {}, this.clock, high) === true;
     if (drives || passes) renderer.shadowMap.needsUpdate = true;
     this.moves = drives || this.drag !== null || this.camera.travels || this.cameraMoved();
     daylight.follow(camera.lens, camera.middle);

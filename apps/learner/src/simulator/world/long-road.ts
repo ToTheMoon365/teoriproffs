@@ -95,7 +95,7 @@ export interface Surroundings {
   readonly above: readonly (readonly THREE.Object3D[])[];
   readonly lamps: readonly Lamp[];
   /** Shows what moves beside the road, at a time in seconds. Gives whether it threw another shadow before. */
-  readonly show: (beside: Beside, clock: number) => boolean;
+  readonly show: (beside: Beside, clock: number, high?: number) => boolean;
 }
 
 /** The rails with their posts, and the white posts along the edges, piece after piece. */

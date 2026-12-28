@@ -4,8 +4,8 @@ title: Test Cases - Content System (CMS)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.23
-date: 2026-12-27
+version: 1.24
+date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the content schema, the content checks and the content build. Unit tests run with Vitest on the test package and on fixtures that each contain one deliberate fault. The [test plan](test-plan.md) describes the test package and the environments.
 
-This file has 56 test cases: 40 unit, 9 integration, 1 system, 6 review.
+This file has 57 test cases: 41 unit, 9 integration, 1 system, 6 review.
 
 ## 1. Questions, explanations and sources
 
@@ -418,6 +418,18 @@ level: unit
 status: passed
 ```
 
+### TC-CMS-058 Risks of the exercises
+
+Validate a package that has a number for each exercise of the simulator, and one without such numbers. Then leave out one exercise, name one twice, name a place, and give a number that is not whole. Expected: the first two are accepted. The content build rejects each of the others, and the message names the exercise or the field and SWR-CMS-094.
+
+```test
+id: TC-CMS-058
+title: Risks of the exercises
+verifies: SWR-CMS-094
+level: unit
+status: passed
+```
+
 ## 4. Languages and translations
 
 ### TC-CMS-008 All content languages
@@ -732,3 +744,4 @@ status: approved
 | 1.21 | 2026-12-27 | WP-185, D-227: TC-CMS-055 is new, for somebody who walks or cycles over a road (SWR-CMS-090). It passes in the Vitest tests of packages/content-schema. |
 | 1.22 | 2026-12-27 | WP-185, D-227: TC-CMS-056 is new, for a drive through a roundabout in which somebody walks over the road (SWR-CMS-091). It passes in the Vitest tests of packages/content-schema. |
 | 1.23 | 2026-12-27 | WP-196, D-231: TC-CMS-054 is new, for the accident statistics of a place (SWR-CMS-089). It passes in the Vitest tests of packages/content-schema. |
+| 1.24 | 2026-12-28 | WP-198, D-235: TC-CMS-058 is new, for the risks of the exercises (SWR-CMS-094). It passes in the Vitest tests of packages/content-schema. TC-CMS-057 is kept for the films. |

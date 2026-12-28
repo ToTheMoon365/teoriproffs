@@ -165,7 +165,7 @@ export function whoTouch({ movers }: RoadDrive): string | undefined {
 }
 
 /** How much of a road an animal takes up that runs over it, in metres. */
-const beast = { long: 0.9, half: 0.3 };
+const beast = { long: 1.6, half: 0.5 };
 
 function cornersOfAnimal({ road }: RoadDrive, { s, d }: AnimalNow): Corner[] {
   const { line } = road;

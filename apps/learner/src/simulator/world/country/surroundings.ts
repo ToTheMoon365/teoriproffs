@@ -150,11 +150,11 @@ export async function countrySurroundings(road: LongRoad): Promise<Surroundings>
     things,
     above,
     lamps: places.lamps,
-    show: ({ rails, animals }, clock) => {
+    show: ({ rails, animals }, clock, high) => {
       const moves = crossings.map(({ at, crossing }) =>
         crossing.show(rails?.at === at ? rails : undefined, clock),
       );
-      return [herd.show(animals), ...moves].some(Boolean);
+      return [herd.show(animals, high), ...moves].some(Boolean);
     },
   };
 }

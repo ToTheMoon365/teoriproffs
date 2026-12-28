@@ -552,6 +552,21 @@ const accidentsSchema = z.strictObject({
     .min(1, { error: 'needs at least one place' }),
 });
 
+/**
+ * How many people died in five years in the kind of accident that each exercise
+ * of the simulator is about, at such a place (SWR-CMS-094). The app never shows
+ * the number: it is added up from the official statistics, and whoever does that
+ * may not name their source (D-231). It gives the grade of the risk, whose scale
+ * is our own.
+ */
+const risksSchema = z.strictObject({
+  /** The day the numbers were compared with the statistics, for example 2026-12-28. */
+  checkedOn: z.iso.date({ error: 'must be a date such as 2026-12-28' }),
+  exercises: z
+    .array(z.strictObject({ exercise: slug, killed: count.min(0) }))
+    .min(1, { error: 'needs at least one exercise' }),
+});
+
 /** A package as SWR-CMS-036 defines it. */
 export const packageSchema = z.strictObject({
   kind: z.literal('package'),
@@ -607,6 +622,7 @@ export const packageSchema = z.strictObject({
     )
     .default([]),
   accidents: accidentsSchema.optional(),
+  risks: risksSchema.optional(),
   examFormat: examFormatSchema,
   examFormatCheck: examFormatCheckSchema.optional(),
   /**
@@ -662,6 +678,7 @@ export type CoursePlan = z.output<typeof coursePlanSchema>;
 export type CoursePlanGoal = z.output<typeof coursePlanGoalSchema>;
 export type ExamFormat = z.output<typeof examFormatSchema>;
 export type Accidents = z.output<typeof accidentsSchema>;
+export type Risks = z.output<typeof risksSchema>;
 export type AccidentKind = (typeof accidentKinds)[number];
 export type FreeTier = z.output<typeof freeTierSchema>;
 export type ContentPackage = z.output<typeof packageSchema>;

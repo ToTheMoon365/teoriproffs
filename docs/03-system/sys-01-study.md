@@ -4,8 +4,8 @@ title: System Requirements - Study and Practice
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.23
-date: 2026-12-27
+version: 1.24
+date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -2226,6 +2226,40 @@ verification: test
 rationale: The PO has met overtaking as one of the most dangerous moments of a country road, and head-on collisions are the accidents in which most people die there (SYS-291). Whoever learns it has to know when one may (trafikförordningen 3 kap. 36 §), when nobody may (11 § and 32 §), and what to do when somebody else overtakes (38 §).
 ```
 
+### SYS-293 Left turn off a country road
+
+When the learner drives along a country road, the system shall let the learner practise the left turn off it, both when one may turn and when one drives on because of those behind.
+
+```req
+id: SYS-293
+title: Left turn off a country road
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065, STK-070
+sources: D-230, D-234
+verification: test
+rationale: The PO has met the left turn as one of the most dangerous moments of a country road, and asked for both cases: when one may turn, and when so many are behind that one would stop them. A turn may hinder nobody who comes towards the car (trafikförordningen 3 kap. 24 §), and none of those behind without need (26 §). In the country the left turn off the larger road is the most dangerous one in a crossing (Trafikverket, Normalvärden och förbättringsåtgärder trafiksäkerhet 2026, page 70).
+```
+
+### SYS-294 Risk of an exercise
+
+For each exercise of the simulator that the official statistics have a kind of accident for, the system shall show how dangerous it is what the exercise is about, in three grades.
+
+```req
+id: SYS-294
+title: Risk of an exercise
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-065
+sources: D-235
+verification: test
+rationale: The PO asked for it on 2026-12-27. Whoever sees at once which exercises are about what kills most people knows where care matters most. None of the grades says that there is no risk.
+```
+
 ## 9. Moments, checks and the plan
 
 The theory of a package is divided into moments. Each moment has a lesson in the book (SYS-043) and a check, and the plan leads the learner through the moments to provklar (D-151, D-152, D-154, D-155). The plan follower tells the learner every day whether the plan holds (D-165).
@@ -2632,3 +2666,4 @@ rationale: Din plan said "Provklar runt 20 januari", and the learner booked the 
 | 1.21 | 2026-12-27 | Change request for D-226: SYS-290 is new, for what the learner has to see in time on a country road. SYS-285 to SYS-289 are kept for the introductions. The PO's merge baselines it (WP-190). |
 | 1.22 | 2026-12-27 | Change request for D-225 and D-227: SYS-285 and SYS-286 are new, for the look before the turn signal, and for those who walk and cycle over the road. SYS-287 to SYS-289 are kept for the introductions. The PO's merge baselines them (WP-185, WP-192). |
 | 1.23 | 2026-12-27 | Change request for D-231: SYS-291 is new, for how many died at a place in one year, and in which accidents (WP-196). |
+| 1.24 | 2026-12-28 | Change request for D-230, D-234 and D-235: SYS-292, SYS-293 and SYS-294 are new, for overtaking and the left turn on a country road, and for how dangerous it is what an exercise is about. The PO's merge baselines them (WP-194, WP-198). |
