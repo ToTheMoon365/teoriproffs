@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.116
+version: 1.117
 date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 402 test cases: 103 unit, 177 component, 10 integration, 99 system, 6 review, 7 analysis.
+This file has 404 test cases: 105 unit, 177 component, 10 integration, 99 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -4064,7 +4064,7 @@ status: passed
 
 ### TC-APP-335 Motorway
 
-Take the measures of the motorway from the engine and of the strips that the app draws of it. Expected: its lanes, the lane of its slip roads and of its exit, its lines and its signs are as TSFS 2010:171 and vägmärkesförordningen say, with 110 km/h on it and 60 in the exit. One can change lanes only where both lanes are. The strips cover the asphalt and nothing else, without a gap and without two over each other.
+Take the measures of the motorway from the engine and of the strips that the app draws of it. Expected: its lanes, the lane of its slip roads and of its exit and its lines are as TSFS 2010:171 and vägmärkesförordningen say, with 110 km/h on it and 60 in the exit. One can change lanes only where both lanes are. The strips cover the asphalt and nothing else, without a gap and without two over each other.
 
 ```test
 id: TC-APP-335
@@ -4268,7 +4268,7 @@ status: passed
 
 ### TC-APP-352 Introduction driven by the rules
 
-Take the whole film of each introduction without a picture. Expected: the drive comes to its end, the teacher has no remark and nobody uses the horn. The steps follow each other without a gap, and each rests on a provision. On a motorway and in a roundabout every release with such a drive has it. In the film of the way on to a motorway the gap is free before the car and behind it all the way. The car speeds up before the arrow, the arrow shows for more than 5 seconds before the car comes over, and it comes over only in the last step, at the speed of the others.
+Take the whole film of each introduction without a picture. Expected: the drive comes to its end, the teacher has no remark and nobody uses the horn. The steps follow each other without a gap, and each rests on a provision. On a motorway and in a roundabout every release with such a drive has it. In the film of the way on to a motorway the gap is free before the car and behind it all the way. The car comes slowly on to the slip road and speeds up before the arrow, the arrow shows for more than 5 seconds before the car comes over, and it comes over only in the last step, at the speed of the others.
 
 ```test
 id: TC-APP-352
@@ -4280,7 +4280,7 @@ status: passed
 
 ### TC-APP-353 Time of a step
 
-Work out how long each step of an introduction lasts at every speed of the voice. Then let the film go with such times, and with none. Expected: each step lasts at least 3.4 seconds and as long as its words take to say, and longer when the voice speaks more slowly. No step goes faster than somebody drives it, and those in a crossing, in a roundabout and on a country road go just as fast. The drive never goes back, and its pace never jumps. While the time is stopped it stands still.
+Work out how long each step of an introduction lasts at every speed of the voice. Then let the film go with such times, and with none. Expected: each step lasts at least 3.4 seconds and as long as its words take to say, and longer when the voice speaks more slowly. No step goes faster than somebody drives it, and none is slower than nine tenths of that. The drive never goes back, and its pace never jumps. While the time is stopped it stands still.
 
 ```test
 id: TC-APP-353
@@ -4340,9 +4340,9 @@ status: passed
 
 ### TC-APP-358 What each introduction shows
 
-Look up the introduction to each kind of drive on a motorway and in a roundabout, and take their films without a picture. Expected: every kind of drive has one, with three to five steps that each have a title and one short sentence or two. The film begins where the app draws the lines of the place, and names what each step is about. A marked gap has nobody in it but who comes into it.
+Look up the introduction to each kind of drive on a motorway and in a roundabout, and take their films without a picture. Expected: every kind of drive has one, with three to five steps that each have a title and one short sentence or two. The film begins where the app draws the lines of the place, and names what each step is about. What the first step on a long road is about stands in the picture of a phone. A marked gap has nobody in it but who comes into it.
 
-- The way off: the car keeps its speed on the motorway, turns the head to the right, and brakes in the lane of the exit.
+- The way off: the board 500 metres before the exit has its name in the first step. The car keeps its speed on the motorway, turns the head to the right, brakes in the lane of the exit, and has the speed of the sign when it comes to it.
 - Past a slow lorry: the car comes back to the right only when all of the lorry is behind it.
 - A change of lanes: the fast car from behind goes by first.
 - Letting someone in: the car slows down, the other one comes over, and the distance grows again.
@@ -4624,7 +4624,7 @@ status: passed
 
 ### TC-APP-381 What the scene shows of what comes ahead
 
-Drive the bend, the tractor, the deer, both railways and the village in the scene, in each view, and work out the view from above at several speeds on two phones and on a tablet. Expected: the signs that warn stand beside the speed until what they warn of is past, and the red lights while they blink. From above, the nearest one ahead in each lane has a label with its distance until one sees it under the labels, so that nobody comes behind the label of the next one, and so have a deer that runs, also in the picture when it is far away, and a train. From behind the car only the train has one, and from the seat nobody. From the seat the head turns to the left and then to the right before the rails without lights when the car is slow enough, and not when it is too fast. At 80 km/h the camera leans forward and 100 metres of road ahead are in the picture, with the car in the same place, and the forest goes on beside all of it without a gap.
+Drive the bend, the tractor, the deer, both railways and the village in the scene, in each view, and work out the view from above at several speeds on two phones and on a tablet. Expected: the signs that warn stand beside the speed until what they warn of is past, and the red lights while they blink. From above, the nearest one ahead in each lane has a label with its distance until one sees it under the labels, so that nobody comes behind the label of the next one, and so have a deer that runs, also in the picture when it is far away, and a train. From behind the car only the train has one, and from the seat nobody. From the seat the head turns to the left and then to the right before the rails without lights when the car is slow enough, and not when it is too fast. At 80 km/h the camera leans forward and 100 metres of road ahead are in the picture, with the car in the same place, on the motorway too, and the forest goes on beside all of it without a gap.
 
 ```test
 id: TC-APP-381
@@ -4857,6 +4857,30 @@ level: unit
 status: passed
 ```
 
+### TC-APP-400 Signs of the motorway
+
+Take the signs of the motorway from the engine. Expected: they come in the order of a real road, first the start of the motorway on the slip road and last the start after the second one. The board before the exit stands 1 000 and 500 metres before it, the sign with its name where it begins, and the one that tells of the motorway at least 200 metres before the slip road joins. The speed and the start of the motorway come again within 100 metres after the slip road. Each sign stands as far from the asphalt and as high over it as TSFS 2019:74 says, none stands on the asphalt, and from the driver's seat none hides another one.
+
+```test
+id: TC-APP-400
+title: Signs of the motorway
+verifies: SWR-APP-515
+level: unit
+status: passed
+```
+
+### TC-APP-401 Pictures of the signs beside the roads
+
+Compare the pictures of the signs beside the country road and the motorway with those of the content, and lay the boards out again. Expected: each one is the picture of the content, or the board that comes out of its pieces.
+
+```test
+id: TC-APP-401
+title: Pictures of the signs beside the roads
+verifies: SWR-APP-516
+level: unit
+status: passed
+```
+
 ### TC-APP-420 In reality
 
 Open the page of a place with accident statistics, press the row "I verkligheten", close its sheet, open it again and press its button. Then open a place whose statistics have a source of their own and no kinds of accidents, and a place without statistics. Expected: the row and the title of the sheet say how many died, where and in which year. The sheet says each kind with how many of all who died it is about and what one practises against it, and nothing to practise where there is nothing. It names every source. Closed, the page of the place stands there again, and the button starts a round of the place. A place without statistics has no row.
@@ -5026,3 +5050,4 @@ status: passed
 | 1.114 | 2026-12-27 | WP-185, D-227: TC-APP-389 to TC-APP-394 are new and pass, for the people whom the learner lets pass in the drives through a roundabout (SWR-APP-487 to SWR-APP-489, SWR-APP-507, SWR-APP-508). TC-APP-366 has a drive with them. |
 | 1.115 | 2026-12-27 | WP-196, D-231: TC-APP-420 is new and passes, for the accident statistics on the page of a place (SWR-APP-530). TC-APP-395 to TC-APP-419 are kept for the introductions. |
 | 1.116 | 2026-12-28 | WP-197, D-228: TC-APP-395 to TC-APP-399 are new and pass, for the introductions to the country road (SWR-APP-472, SWR-APP-509 to SWR-APP-514). TC-APP-352, TC-APP-353 and TC-APP-365 take the films of the country road too, and TC-APP-357 has the limits that its test has had since D-225. TC-APP-400 to TC-APP-419 are kept for the introductions. |
+| 1.117 | 2026-12-28 | WP-195, D-229: TC-APP-400 and TC-APP-401 are new and pass, for the signs of the motorway and the pictures beside the roads (SWR-APP-515, SWR-APP-516). TC-APP-335 leaves the signs to them. WP-197, D-228: TC-APP-353 asks for the pace of the road in every film, TC-APP-352, TC-APP-358 and TC-APP-381 have the new films of the motorway, and TC-APP-358 also sees that the first step has what it is about in the picture of a phone. |

@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.117
+version: 1.118
 date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 520 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 514 in force, 473 are for the pilot, 37 for the launch and 4 for later.
+This file has 522 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 516 in force, 475 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -7695,7 +7695,7 @@ rationale: The PO wants to see more to the side, as when one turns the head (D-2
 
 ### SWR-APP-453 Motorway as it is on the road
 
-The motorway of the simulator shall have the lanes, the road markings and the signs that vägmärkesförordningen and TSFS 2010:171 give for a motorway, with 110 km/h on it and 60 km/h in its exit.
+The motorway of the simulator shall have the lanes and the road markings that vägmärkesförordningen and TSFS 2010:171 give for a motorway, with 110 km/h on it and 60 km/h in its exit.
 
 ```req
 id: SWR-APP-453
@@ -7707,7 +7707,7 @@ phase: pilot
 parents: SYS-279
 sources: D-218, D-220
 verification: test
-rationale: What the learner sees in the scene has to be what they meet on the road: 3 metres of line and 9 between them, a line twice as wide beside a slip road, and the signs that show the exit and its speed.
+rationale: What the learner sees in the scene has to be what they meet on the road: 3 metres of line and 9 between them, and a line twice as wide beside a slip road. SWR-APP-515 has the signs.
 ```
 
 ### SWR-APP-454 Lines of the lanes in every weather
@@ -7967,7 +7967,7 @@ rationale: The learner does as it does. The engine drives it and judges it as it
 
 ### SWR-APP-469 Time of a step
 
-Each step of an introduction shall last at least 3.4 s, and at least as long as the voice needs for its words at the speed that the learner has chosen. In a crossing, in a roundabout and on a country road the film shall show the drive as fast as one drives it.
+Each step of an introduction shall last at least 3.4 s, and at least as long as the voice needs for its words at the speed that the learner has chosen. The film shall show the drive as fast as one drives it.
 
 ```req
 id: SWR-APP-469
@@ -7979,7 +7979,7 @@ phase: pilot
 parents: SYS-241
 sources: D-222
 verification: test
-rationale: Two seconds of a real drive are too short to read a sentence and to see what it is about. The step over the shoulder has three places to look at and lasts longer. The PO took the slow films in town for a slow phone on 2026-12-27, so there and on the country road every step has as much to drive as its words and its looks need (D-228).
+rationale: Two seconds of a real drive are too short to read a sentence and to see what it is about. The step over the shoulder has three places to look at and lasts longer. The PO took the slow films in town for a slow phone on 2026-12-27, so every step has as much to drive as its words and its looks need (D-228).
 ```
 
 ### SWR-APP-470 From step to step
@@ -8545,7 +8545,7 @@ rationale: On a phone a sign beside the road is small, and gone in a second. Bes
 
 ### SWR-APP-503 View that leans forward
 
-In a drive on a country road, the view from above shall lean forward so that 100 metres of road ahead of the car are in the picture at 45 km/h and faster, and while the learner waits for somebody or something that far away.
+In a drive on a motorway or a country road, the view from above shall lean forward so that 100 metres of road ahead of the car are in the picture at 45 km/h and faster, and on a country road also while the learner waits for somebody or something that far away.
 
 ```req
 id: SWR-APP-503
@@ -8745,6 +8745,40 @@ parents: SYS-290
 sources: D-228
 verification: test
 rationale: A driver keeps a low speed in a built-up area, and near children who are on the road or beside it (trafikförordningen 3 kap. 15 §). An empty village shows nobody to look for.
+```
+
+### SWR-APP-515 Signs of the motorway
+
+The motorway of the simulator shall have the signs E1, E2, F4, F7, F13, F19, X4 and C31 in the order, at the distances, beside the road and at the height that TSFS 2019:74 gives for a motorway, with none of them in front of another one.
+
+```req
+id: SWR-APP-515
+title: Signs of the motorway
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-279
+sources: D-229
+verification: test
+rationale: The learner is to recognise a real junction (D-229). A driver plans the way off by the signs, which come 1 000 and 500 metres before it (TSFS 2019:74, 8 kap. 12 §), and moves over in good time (trafikförordningen 3 kap. 23 §).
+```
+
+### SWR-APP-516 Pictures of the signs beside a road
+
+Each sign beside a road of the simulator shall show the picture of that sign in the content, or a board that is laid out of pieces of those pictures.
+
+```req
+id: SWR-APP-516
+title: Pictures of the signs beside a road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-279, SYS-290
+sources: D-229
+verification: test
+rationale: A learner meets the same signs behind the door Vägmärken, in the simulator and on the road. The official pictures of the boards name different towns, so a board with the names of this road is laid out of their words, figures, arrows and grounds. What one reaches by a motorway stands on green, and another public road on blue (TSFS 2019:74, 7 kap. 1 §).
 ```
 
 ### SWR-APP-530 In reality
@@ -8988,3 +9022,4 @@ rationale: The PO asked for it: a tap on an exercise always begins with the film
 | 1.115 | 2026-12-27 | WP-185, D-227: SWR-APP-487 to SWR-APP-489, SWR-APP-507 and SWR-APP-508 are new. The learner lets people pass in the drives through a roundabout, the teacher says it in time and remarks on it, people walk along the pavements, and the eyes follow who walks over the road. SWR-APP-420, SWR-APP-425, SWR-APP-428 and SWR-APP-435 name those who walk. They are verified, because TC-APP-366 and TC-APP-389 to TC-APP-394 pass. |
 | 1.116 | 2026-12-27 | WP-196, D-231: SWR-APP-530 is new, for what the accident statistics say on the page of a place. It is verified, because TC-APP-420 passes. SWR-APP-509 to SWR-APP-529 are kept for the introductions. |
 | 1.117 | 2026-12-28 | WP-197, D-228: SWR-APP-509 to SWR-APP-514 are new, for the introductions to the country road, and are verified. Every exercise has an introduction now (SWR-APP-472). The films of the country road go as fast as one drives (SWR-APP-469), and names also stand at a sign, a distance, the place to brake and an animal (SWR-APP-473). SWR-APP-471 has the limits that its test has had since D-225. SWR-APP-515 to SWR-APP-529 are kept for the introductions. |
+| 1.118 | 2026-12-28 | WP-195, D-229: SWR-APP-515 and SWR-APP-516 are new, for the signs of the motorway and their pictures, and are verified. SWR-APP-453 leaves the signs to them. WP-197, D-228: the films of the motorway go as fast as one drives too (SWR-APP-469), and the view from above leans forward there as on a country road (SWR-APP-503). |

@@ -7,7 +7,7 @@ This list has 19 exercises for crossings, 17 for roundabouts, 11 for the motorwa
 ## How it works
 
 - **The exercises come in the order in which one learns them.** The basics come first, then the advanced, and the dangerous situations last, and so do the situations inside an exercise (D-230). The app shows them in the order of this list.
-- **An exercise begins with its film** (D-222, D-233): an introduction of three to five steps in the same scene. Every exercise of the motorway and of the crossings has one (WP-191, #380, and WP-192, #381), and so have the drives in a roundabout. The country road gets its own in the same form.
+- **An exercise begins with its film** (D-222, D-233): an introduction of three to five steps in the same scene. Every exercise has one, in the crossings, in the roundabouts, on the motorway and on the country road (WP-191, #380, WP-192, #381, and WP-197, #388).
 - **A real place comes last**, because everything before it meets there.
 - **No exercise is about the light or the weather.** The learner chooses them, and the choice stays until the learner changes it. The same crossing in snow is the same situation. Only "Hinner du stanna?" has them as facts, because the way to a stop depends on them.
 - **Each situation has something to learn.** The engine can put together more than 1,200 scenes of an ordinary crossing where the learner meets somebody. This list takes those that a teacher would choose, and the others give a missed situation new clothes when it comes back (SYS-187).

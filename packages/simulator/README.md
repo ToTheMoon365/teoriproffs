@@ -88,7 +88,7 @@ Everyone on a long road has a place `s` metres along its line and `d` metres to 
 | File in `road/` | Has |
 |---|---|
 | `line.ts`, `road.ts` | The line that a road follows, and what a road is made of: lanes, asphalt, paint, rails and signs |
-| `motorway.ts` | The motorway, 3200 metres long. Each event has its own stretch of it, so the picture of it is built once. |
+| `motorway.ts` | The motorway, 3200 metres long. Each event has its own stretch of it, so the picture of it is built once. Its signs stand where TSFS 2019:74 has them (D-229). |
 | `events.ts`, `casting.ts`, `motorway/cast.ts` | What happens, where the drive begins, and who else is there |
 | `driver.ts`, `traffic.ts` | How anybody keeps a distance and changes lanes, and how the others mind the learner |
 | `car.ts` | The learner's car: the pedals and the arrows |
