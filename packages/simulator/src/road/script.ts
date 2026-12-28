@@ -73,7 +73,7 @@ export const sees = 1;
 const open = { ahead: 60, behind: 30 };
 
 /** Where the nose and the tail of somebody are at a time, in metres along the road. */
-export function ends(
+function ends(
   drive: RoadDrive,
   who: number,
   seconds: number,
