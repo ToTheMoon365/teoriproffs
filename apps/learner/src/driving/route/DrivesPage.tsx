@@ -6,7 +6,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { PartBar } from '../../book/PartBar';
 import { AppText } from '../../design/AppText';
@@ -23,6 +23,7 @@ import { useRecording } from '../record/recorder';
 
 import { useDriveWords } from './driveName';
 import { DriveRow, driveText } from './DriveRow';
+import { Glow } from './Glow';
 import { LastDrive } from './LastDrive';
 import { widest } from './pageWidth';
 import { exampleDrive, type Result } from './results';
@@ -62,6 +63,9 @@ function Drives() {
   }
   const [scrolled, setScrolled] = useState(false);
   const [bar, setBar] = useState(0);
+  /** Where the middle of the map of the last drive is on the page. */
+  const [middle, setMiddle] = useState<number>();
+  const { width } = useWindowDimensions();
   const room = useStartRoom();
 
   const [last, ...before] = drives;
@@ -80,6 +84,7 @@ function Drives() {
         <PartBar
           part="drive"
           scrolled={scrolled}
+          clear={!scrolled}
           onBack={() => {
             if (router.canGoBack()) router.back();
             else router.replace('/');
@@ -102,6 +107,7 @@ function Drives() {
         }}
         scrollEventThrottle={64}
       >
+        {middle === undefined ? null : <Glow width={width} height={middle + 330 * fit} />}
         <AppText accessibilityRole="header" style={styles.title}>
           {t(last === undefined ? 'driving.drives.first' : 'driving.drives.title')}
         </AppText>
@@ -118,6 +124,7 @@ function Drives() {
             onPress={() => {
               router.push('/driving/round');
             }}
+            onMiddle={setMiddle}
             testID="example"
           />
         ) : (
@@ -131,6 +138,7 @@ function Drives() {
             onPress={() => {
               opensDrive(last.id);
             }}
+            onMiddle={setMiddle}
             testID={`drive-${String(last.id)}`}
           />
         )}

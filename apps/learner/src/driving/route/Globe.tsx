@@ -22,7 +22,7 @@ import type { Met } from './signs';
 import { WayOf } from './SmallRoute';
 
 /** How wide the map is, in dp, and its white edge. */
-const wide = 244;
+export const mapWide = 244;
 const edge = 7;
 /** Where the pictures stand, by their middle in hundredths of the map, and how wide each is, in dp. */
 const around = [
@@ -60,7 +60,7 @@ export function Globe({
   scale: number;
 }) {
   const fit = useFit() * scale;
-  const side = wide * fit;
+  const side = mapWide * fit;
   const kinds = new Set(result?.moments.map(({ kind }) => kind));
   const met = telling.filter((kind) => kinds.has(kind));
   return (

@@ -12,17 +12,14 @@ import { useFit } from '../../design/fit';
 import { Icon } from '../../design/Icon';
 import { Pressable } from '../../design/Pressable';
 import { colours, meaningColours, minTouchSize, pageMargin } from '../../design/tokens';
-import { partColours } from '../../home/parts';
-import { HeroGround, heroShape } from '../../practice/HeroCard';
 import type { Drive } from '../record/drives';
 
-import { Globe } from './Globe';
+import { Globe, mapWide } from './Globe';
 import type { Result } from './results';
 
-const look = partColours.drive;
 const { good, gap } = meaningColours;
-/** How much room the map wants with the pictures around it, in dp. On a narrow phone it becomes smaller. */
-const wants = 321;
+/** In dp: how wide the map is, how much room it wants with the pictures around it, and the room above it. On a narrow phone it becomes smaller. */
+const sizes = { map: mapWide, wants: 321, above: 58 };
 
 export function LastDrive({
   title,
@@ -31,6 +28,7 @@ export function LastDrive({
   result,
   reads,
   onPress,
+  onMiddle,
   testID,
 }: {
   title: string;
@@ -40,12 +38,14 @@ export function LastDrive({
   /** The phone still reads the drive over the map. */
   reads: boolean;
   onPress: () => void;
+  /** Where the middle of its map is on the page, in dp, for the light behind it. */
+  onMiddle: (y: number) => void;
   testID: string;
 }) {
   const { t } = useTranslation();
   const fit = useFit();
   const { width } = useWindowDimensions();
-  const scale = Math.min(1, (width / fit - 2 * (pageMargin + 16)) / wants);
+  const scale = Math.min(1, (width / fit - 2 * (pageMargin + 16)) / sizes.wants);
   const count = result?.practise.length;
   const went =
     count === undefined
@@ -58,13 +58,14 @@ export function LastDrive({
       accessibilityRole="button"
       accessibilityLabel={[title, line, went].filter(Boolean).join('. ')}
       onPress={onPress}
+      onLayout={({ nativeEvent }) => {
+        onMiddle(nativeEvent.layout.y + (sizes.above + (sizes.map * scale) / 2) * fit);
+      }}
       style={({ pressed }) => [
         styles.card,
-        heroShape(look, fit),
         {
           minHeight: minTouchSize * fit,
-          borderRadius: 28 * fit,
-          paddingTop: 50 * fit,
+          paddingTop: sizes.above * fit,
           paddingHorizontal: 16 * fit,
           paddingBottom: 14 * fit,
         },
@@ -72,7 +73,6 @@ export function LastDrive({
       ]}
       testID={testID}
     >
-      <HeroGround look={look} />
       <Globe shape={shape} result={result} scale={scale} />
       <AppText style={[styles.title, { marginTop: 30 * fit }]}>{title}</AppText>
       <AppText style={styles.line}>{line}</AppText>
@@ -113,7 +113,6 @@ export function LastDrive({
 const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
-    overflow: 'hidden',
   },
   pressed: {
     transform: [{ scale: 0.985 }],
