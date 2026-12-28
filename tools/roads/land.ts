@@ -3,10 +3,10 @@
 // of a drive shows them, so that the two in the car know their own street
 // again (EP-024). README.md has the queries for the Overpass API.
 import {
-  areaKinds,
+  patchKinds,
   houseNumber,
   landSquare,
-  type AreaKind,
+  type PatchKind,
   type HouseUse,
   type LandPack,
   type Roof,
@@ -31,7 +31,7 @@ export interface LandMap {
 }
 
 /** The smallest of each that a film shows, in square metres, and how straight a line may be bent, in metres. */
-const least = { house: 7, area: 250, bend: 0.35, areaBend: 2.5 };
+const least = { house: 7, patch: 250, bend: 0.35, patchBend: 2.5 };
 type Keeps = (north: number, east: number) => boolean;
 
 /** The land of an area, or of the places of it that `keeps` says. */
@@ -94,8 +94,8 @@ export function landOf(
     square.last = [...at];
   }
 
-  const areas = green.elements.flatMap(({ geometry, members, tags = {} }) => {
-    const kind = areaKindOf(tags);
+  const patches = green.elements.flatMap(({ geometry, members, tags = {} }) => {
+    const kind = patchKindOf(tags);
     if (kind === undefined) return [];
     const lines = geometry === undefined ? ringsOf(members ?? []) : [geometry];
     return lines.flatMap((line) => {
@@ -109,16 +109,16 @@ export function landOf(
           (lon - first.lon) * metres.east,
           (lat - first.lat) * metres.north,
         ]);
-      const corners = straightened(flat, least.areaBend);
+      const corners = straightened(flat, least.patchBend);
       const size = Math.abs(areaOf(corners));
-      if (corners.length < 3 || size < least.area) return [];
+      if (corners.length < 3 || size < least.patch) return [];
       const steps = stepsOf(
         corners.map(([x, y]) => [
           Math.round((first.lat + y / metres.north) * 1e6),
           Math.round((first.lon + x / metres.east) * 1e6),
         ]),
       );
-      return [{ size, numbers: [areaKinds.indexOf(kind), corners.length, ...steps] }];
+      return [{ size, numbers: [patchKinds.indexOf(kind), corners.length, ...steps] }];
     });
   });
   return {
@@ -129,7 +129,7 @@ export function landOf(
       ]),
     ),
     // The largest first, so that a small one lies on a large one.
-    areas: areas
+    patches: patches
       .sort((one, other) => other.size - one.size)
       .flatMap(({ numbers }) => numbers)
       .join(' '),
@@ -228,7 +228,7 @@ function roofOf({ 'roof:shape': shape = '' }: Tags): Roof {
   return /gabled|gambrel|saltbox|skillion/.test(shape) ? 'gabled' : 'unknown';
 }
 
-function areaKindOf(tags: Tags): AreaKind | undefined {
+function patchKindOf(tags: Tags): PatchKind | undefined {
   if (tags.natural === 'water') return 'water';
   if (tags.amenity === 'parking')
     return ['underground', 'multi-storey', 'rooftop'].includes(tags.parking ?? '')

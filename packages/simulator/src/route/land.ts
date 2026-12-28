@@ -8,8 +8,8 @@ export const houseUses = ['home', 'flats', 'other', 'shed'] as const;
 export type HouseUse = (typeof houseUses)[number];
 export const roofs = ['unknown', 'flat', 'gabled', 'hipped'] as const;
 export type Roof = (typeof roofs)[number];
-export const areaKinds = ['grass', 'forest', 'water', 'pitch', 'parking', 'rock'] as const;
-export type AreaKind = (typeof areaKinds)[number];
+export const patchKinds = ['grass', 'forest', 'water', 'pitch', 'parking', 'rock'] as const;
+export type PatchKind = (typeof patchKinds)[number];
 
 /** The sides of a square, in millionths of a degree north and east: some 330 by 360 metres. */
 export const landSquare = { north: 3000, east: 6000 } as const;
@@ -23,8 +23,8 @@ export interface LandPack {
    * square, each as a step from the one before. So are the trees, in half metres.
    */
   readonly squares: Readonly<Record<string, string>>;
-  /** Each area: its kind, the number of its corners, and its corners in millionths of a degree, each as a step from the one before. */
-  readonly areas: string;
+  /** Each patch of land: its kind, the number of its corners, and its corners in millionths of a degree, each as a step from the one before. */
+  readonly patches: string;
 }
 
 export interface House {
@@ -35,14 +35,14 @@ export interface House {
   /** Its corners against the clock, in metres as the roads have them. */
   readonly corners: readonly Spot[];
 }
-export interface Area {
-  readonly kind: AreaKind;
+export interface Patch {
+  readonly kind: PatchKind;
   readonly corners: readonly Spot[];
 }
 export interface Land {
   readonly houses: readonly House[];
   readonly trees: readonly Spot[];
-  readonly areas: readonly Area[];
+  readonly patches: readonly Patch[];
 }
 
 /** The number that holds the use, the roof and the storeys of a house. */
@@ -95,17 +95,17 @@ export function landNear(
     }));
     for (const tree of all) if (isNear(tree)) trees.push(tree);
   }
-  const areas: Area[] = [];
-  const lines = numbersIn(pack.areas);
+  const patches: Patch[] = [];
+  const lines = numbersIn(pack.patches);
   for (let i = 0; i < lines.length;) {
-    const [kind, count] = [areaKinds[lines[i]!]!, lines[i + 1]!];
+    const [kind, count] = [patchKinds[lines[i]!]!, lines[i + 1]!];
     const corners = cornersIn(lines, i + 2, count, (north, east) =>
       roads.placeOf(north / 1e6, east / 1e6),
     );
     i += 2 + 2 * count;
-    if (reaches(corners, isNear)) areas.push({ kind, corners });
+    if (reaches(corners, isNear)) patches.push({ kind, corners });
   }
-  return { houses, trees, areas };
+  return { houses, trees, patches };
 }
 
 /** So many corners of a list, where each is a step from the one before. */
@@ -125,7 +125,7 @@ function cornersIn(
   return corners;
 }
 
-/** Whether an area comes near, also when only the middle of a long side does. */
+/** Whether a patch comes near, also when only the middle of a long side does. */
 function reaches(corners: readonly Spot[], isNear: (spot: Spot, more?: number) => boolean) {
   const [xs, ys] = [corners.map(({ x }) => x), corners.map(({ y }) => y)];
   const [left, right] = [Math.min(...xs), Math.max(...xs)];

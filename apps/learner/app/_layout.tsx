@@ -96,6 +96,7 @@ function fades(name: string, params: object | undefined): boolean {
     name === 'signs/search' ||
     name === 'open-source' ||
     name === 'driving/drive' ||
+    name === 'driving/film' ||
     (name === 'legal' && isFrom('settings', params))
   );
 }

@@ -53,7 +53,7 @@ export interface FilmHouse extends Pick<House, 'use' | 'roof'> {
   readonly storeys: number;
   readonly line: Line;
 }
-export interface FilmArea {
+export interface FilmPatch {
   readonly kind: 'grass' | 'forest' | 'water' | 'pitch' | 'parking' | 'rock';
   readonly line: Line;
 }
@@ -117,7 +117,7 @@ export interface FilmScene {
   readonly marks: readonly FilmMark[];
   readonly houses: readonly FilmHouse[];
   readonly trees: Line;
-  readonly areas: readonly FilmArea[];
+  readonly patches: readonly FilmPatch[];
   readonly ways: readonly FilmWay[];
   readonly met: readonly FilmMet[];
   readonly stops: readonly FilmStop[];
@@ -141,7 +141,7 @@ export function filmSceneOf(round: Round): FilmScene {
     spots.some(({ x, y }) => Math.hypot(x - spot.x, y - spot.y) < near.streets);
   const land =
     round.land === undefined
-      ? { houses: [], trees: [], areas: [] }
+      ? { houses: [], trees: [], patches: [] }
       : landNear(round.land, roads, spots, near.land);
   return {
     streets: streetsOf(roads, isNear),
@@ -153,7 +153,7 @@ export function filmSceneOf(round: Round): FilmScene {
       line: lineOf(corners),
     })),
     trees: lineOf(land.trees),
-    areas: land.areas.map(({ kind, corners }) => ({ kind, line: lineOf(corners) })),
+    patches: land.patches.map(({ kind, corners }) => ({ kind, line: lineOf(corners) })),
     ways: ways.map((way) => wayIn(roads, way)),
     met: places.flatMap((place) => {
       const kind = metOf(place);
@@ -344,10 +344,13 @@ function stopOf(roads: Roads, ways: readonly Way[], notice: Notice): FilmStop {
   }
 }
 
-/** Where the car was the fastest between the two ends of a notice, in metres along its way. */
+/** Where the car was as fast as a notice says, in metres along its way: in the middle of those places. */
 function topOf(way: Way | undefined, { along, until }: Notice): number {
-  const there = way?.moments.filter((moment) => moment.along >= along && moment.along <= until);
-  return there?.reduce((best, one) => (one.speed > best.speed ? one : best)).along ?? along;
+  const there =
+    way?.moments.filter((moment) => moment.along >= along && moment.along <= until) ?? [];
+  const top = Math.max(...there.map(({ speed }) => speed));
+  const fast = there.filter(({ speed }) => speed > top - 0.5);
+  return fast[Math.floor(fast.length / 2)]?.along ?? along;
 }
 
 /** How fast a car still is so many metres after somebody comes out on the road, in km/h. */
@@ -418,6 +421,3 @@ function lineFrom(roads: Roads, point: number, next: number): Spot[] {
   }
   return line;
 }
-
-/** How many of each kind they had met at a place of the film, for the row under it. */
-export const metKinds = met;

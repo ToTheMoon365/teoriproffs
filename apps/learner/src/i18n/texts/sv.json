@@ -3132,6 +3132,68 @@
       "fast": "I tättbebyggt område är gränsen 50, och kommunen får sänka den till 30 eller 40. Skylten på gatan gäller före kartan.",
       "braked": "Kör aldrig fortare än att ni kan stanna framför varje hinder som går att förutse."
     },
+    "film": {
+      "open": "Se er runda i 3D",
+      "comes": "Bygger upp er runda …",
+      "lost": "Telefonen kan inte visa filmen.",
+      "done": "Klar",
+      "counted": "Räknat på torr väg och en sekund att reagera.",
+      "madeUp": "Bilen är påhittad. Appen vet inte vem som var där.",
+      "thumb": "Tumregel. Bilen framför är påhittad.",
+      "onTheWay": "Det här mötte ni",
+      "whole": {
+        "title": "Er runda",
+        "line": "{{km}} km på {{count}} minuter. Häng med en gång till!"
+      },
+      "couldNotStop": {
+        "comes": {
+          "title": "Ni kom i {{speed}} km/h",
+          "line": "Korsningen på {{street}} är precis framför er."
+        },
+        "needs": {
+          "title": "Bilen behöver {{needs}} meter",
+          "line": "Så långt rullar den innan den står still, rakt genom korsningen."
+        },
+        "someone": {
+          "title": "Tänk om någon kom från höger",
+          "line": "Utan skylt väjer ni för den. I {{speed}} km/h räcker {{needs}} meter, och då hinner ni stanna."
+        }
+      },
+      "fast": {
+        "comes": {
+          "title": "Här körde ni {{speed}} km/h",
+          "line": "Kartan säger {{limit}} på {{street}}."
+        },
+        "ball": {
+          "title": "Tänk om en boll rullar ut",
+          "line": "I {{limit}} står bilen still efter {{needs}} meter. I {{speed}} kör den ännu {{still}} km/h där."
+        }
+      },
+      "rolled": {
+        "comes": {
+          "title": "Ni rullade i {{speed}} km/h",
+          "line": "Här på {{street}} är det stopplikt."
+        },
+        "stops": {
+          "title": "Hjulen ska stå still",
+          "line": "Stanna helt vid linjen, och kör först när ni inte hindrar någon."
+        }
+      },
+      "braked": {
+        "comes": {
+          "title": "Här bromsade ni hårt",
+          "line": "Från {{from}} till {{to}} km/h på ett par sekunder."
+        },
+        "three": {
+          "title": "Vad hände framför er?",
+          "line": "Håll så långt avstånd att ni hinner stanna. Tre sekunder är {{three}} meter i {{from}} km/h."
+        }
+      },
+      "home": {
+        "title": "Hemma igen",
+        "line": "Skyltarna är allt ni mötte på vägen."
+      }
+    },
     "looks": {
       "title": "Vart tittade ni?",
       "line": "Kommer, om mobilen kan se det. Se ett exempel."

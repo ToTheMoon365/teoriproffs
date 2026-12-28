@@ -2,18 +2,18 @@
 // places it met and what the driving was like there. It runs on the phone,
 // because a route never leaves it.
 export {
-  areaKinds,
+  patchKinds,
   houseNumber,
   houseUses,
   landNear,
   landSquare,
   roofs,
-  type Area,
-  type AreaKind,
   type House,
   type HouseUse,
   type Land,
   type LandPack,
+  type Patch,
+  type PatchKind,
   type Roof,
 } from './land.ts';
 export { stepAt, wayOf, type Fix, type Moment, type Way } from './match.ts';
