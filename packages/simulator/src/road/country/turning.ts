@@ -186,6 +186,12 @@ export class TurningTeacher extends CountryTeacher {
 
   // ------------------------------------------------------------------ what it says
 
+  /** Past the crossing, or round the corner, there is only the road to follow. */
+  protected override get goal(): RoadLine {
+    const isOver = this.overAt !== undefined || this.pastAt !== undefined;
+    return isOver ? { says: 'followRoad', tone: 'task' } : super.goal;
+  }
+
   protected override urges(): RoadLine | undefined {
     return this.lasting.slow > queue.tip && this.left > 0
       ? { says: 'stopsQueue', tone: 'warn', about: 'signal' }
@@ -225,9 +231,9 @@ export class TurningTeacher extends CountryTeacher {
 
   private waitsFor(who: RoadDriver): RoadLine {
     const [, hidden] = this.event === 'leftHidden' ? this.about : [];
-    if (who === hidden) return { says: 'lookBehindLorry', tone: 'tip', about: 'pedal' };
+    if (who === hidden) return { says: 'lookBehindLorry', tone: 'tip', about: 'brake' };
     const says = who.lane.towards === true ? 'waitForMeeting' : 'waitForPasser';
-    return { says, tone: 'tip', about: 'pedal', who: who.id };
+    return { says, tone: 'tip', about: 'brake', who: who.id };
   }
 
   // ------------------------------------------------------------------ the end

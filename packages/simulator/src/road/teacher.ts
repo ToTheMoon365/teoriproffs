@@ -462,13 +462,18 @@ export abstract class RoadTeacher {
     }
     if (praise !== undefined && this.since(praise.at) < 2) return praise.line;
     const tip = this.hint(seconds);
-    if (tip === undefined) return this.task;
+    if (tip === undefined) return this.goal;
     if (asksForArrow.includes(tip.says)) {
       const { told, time } = this;
       if (told !== undefined && time - told.until < 0.2) told.until = time;
       else this.told = { from: time, until: time };
     }
     return tip;
+  }
+
+  /** What the learner has to do now, which stands there while there is nothing else to say. */
+  protected get goal(): RoadLine {
+    return this.task;
   }
 
   /** How far the car comes while the learner looks round before an arrow, in metres. The teacher says it so much earlier. */
@@ -481,7 +486,7 @@ export abstract class RoadTeacher {
     const { line } = this;
     const wanted = this.wants(seconds);
     if (wanted.says === line.says && wanted.who === line.who) return;
-    const least = line.says === this.task.says ? 0.4 : 1.5;
+    const least = line.tone === 'task' ? 0.4 : 1.5;
     if (!mattersMore(wanted, line) && this.since(this.spokeAt) < least) return;
     this.line = wanted;
     this.spokeAt = this.time;
