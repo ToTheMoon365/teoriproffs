@@ -15,6 +15,8 @@ export type RoadSaying =
   /** What it asks for on a country road. */
   | 'followRoad'
   | 'intoVillage'
+  | 'outOfVillage'
+  | 'slowTractor'
   | 'overRails'
   | 'passTractor'
   | 'passCyclist'
@@ -64,6 +66,16 @@ export type RoadSaying =
   | 'freeToGo'
   | 'brakeForDeer'
   | 'moreDeer'
+  /** Out of a village: faster only from the sign on. */
+  | 'waitForSign'
+  | 'fasterNow'
+  /** Past somebody who walks: slow down, and drive past slowly when there is no time to go out. */
+  | 'slowForWalker'
+  | 'slowPast'
+  /** With a queue behind: into the lay-by, stop there, and wait until all of them are past. */
+  | 'driveAside'
+  | 'stopAside'
+  | 'waitForQueue'
   /** A good word. */
   | 'goodGap'
   | 'goodBack'
@@ -78,6 +90,8 @@ export type RoadSaying =
   | 'goodWait'
   | 'goodTurn'
   | 'goodFlow'
+  | 'goodUntilSign'
+  | 'goodAside'
   /** What it says at once. */
   | 'driveOn'
   | 'passOn'
@@ -96,7 +110,10 @@ export type RoadSaying =
   | 'tightMeeting'
   | 'tookYouBack'
   | 'tooFastToTurn'
+  | 'closeToWalker'
   | 'stopsQueue'
+  | 'holdsUpQueue'
+  | 'layByEnds'
   | 'brakesHard'
   | 'brakesInBend'
   | 'tooFastInBend'
@@ -134,6 +151,8 @@ const own: Readonly<Partial<Record<RoadEvent, RoadSaying>>> = {
   shortGap: 'passCar',
   wholeLine: 'passCar',
   passedFirst: 'passCar',
+  outOfVillage: 'outOfVillage',
+  queueBehind: 'slowTractor',
 };
 
 /** What the teacher asks for when a drive begins. */

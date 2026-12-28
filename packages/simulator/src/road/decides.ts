@@ -1,5 +1,5 @@
 // Where a driver has to decide something in each drive, for the list (SYS-182).
-import { sharpBend, sideRoads, village } from './country-road.ts';
+import { layBy, sharpBend, sideRoads, village } from './country-road.ts';
 import { gapTo, noseOf } from './driver.ts';
 import { startIn, type RoadEvent } from './events.ts';
 import { exit } from './motorway.ts';
@@ -11,7 +11,7 @@ const turnsIn = 176;
 
 /** Whether a drive has come so far that its driver has to decide something, after so many seconds. */
 export function decidesIn(event: RoadEvent, around: Around, seconds: number): boolean {
-  const { car, about, crossing, deer, traffic } = around;
+  const { car, about, crossing, deer, onFoot, traffic } = around;
   const { driver } = car;
   const { s } = driver;
   const [first] = about;
@@ -67,9 +67,18 @@ export function decidesIn(event: RoadEvent, around: Around, seconds: number): bo
     case 'queueAtRails':
       return crossing !== undefined && noseOf(driver) > crossing.line - 88;
     case 'openRails':
+    case 'redLight':
       return crossing !== undefined && noseOf(driver) > crossing.line - 128;
+    case 'barriersRise':
+      return crossing !== undefined && crossing.comesIn === undefined && crossing.now.down < 0.99;
     case 'deer':
       return deer?.began !== undefined;
+    case 'outOfVillage':
+      return s > village.to - 112;
+    case 'walker':
+      return onFoot !== undefined && onFoot.s - noseOf(driver) < 168;
+    case 'queueBehind':
+      return s > layBy.from - 78;
     case 'leftFree':
     case 'leftClose':
     case 'leftMeets':

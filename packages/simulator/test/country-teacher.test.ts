@@ -46,6 +46,7 @@ describe(
         ...['overRails', 'overRails', 'overRails', 'followRoad'],
         ...['passCar', 'passCar', 'followRoad', 'passCar', 'passCar', 'followRoad'],
         ...leftTurns.map(() => 'turnLeftThere'),
+        ...['outOfVillage', 'overRails', 'overRails', 'followRoad', 'slowTractor'],
       ]);
     });
 
@@ -57,6 +58,9 @@ describe(
       ['queueAtRails', 'waitForRoom'],
       ['openRails', 'lookForTrain'],
       ['deer', 'brakeForDeer'],
+      ['redLight', 'stopForLights'],
+      ['walker', 'slowForWalker'],
+      ['queueBehind', 'driveAside'],
     ])('says it earlier the more help it gives: %s, %s', (event, word) => {
       const times = ([0, 1, 2] as const).map((help) => when(by(event, help, gas), word));
       expect(times).toEqual([...times].sort((one, other) => other - one));
@@ -77,6 +81,11 @@ describe(
         turnsLeft: 'goodWait',
         leftMeets: 'goodTurn',
         leftQueue: 'goodFlow',
+        outOfVillage: 'goodUntilSign',
+        redLight: 'goodStop',
+        barriersRise: 'goodStop',
+        walker: 'goodRoom',
+        queueBehind: 'goodAside',
       };
       for (const [event, word] of Object.entries(says)) {
         const taken = takeRoad(event as CountryEvent, { seed: 1 });

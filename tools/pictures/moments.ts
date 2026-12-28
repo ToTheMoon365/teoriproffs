@@ -9,21 +9,21 @@ import {
   sharpBend,
   sideRoads,
   village,
-  type AnimalNow,
   type LaneId,
   type Point,
   type RoadDriver,
   type RoadEvent,
+  type RoadShot,
 } from '@teoriproffs/simulator';
 
 import type { Situation } from '../world/world.ts';
 
 interface Happens {
-  /** Whether it is what the picture shows. `you` is the learner, `who` are those whom it is about, and `all` is everybody. */
+  /** Whether it is what the picture shows. `you` is the learner, `who` are those whom it is about, `shot` is everything beside the cars, and `all` is everybody. */
   readonly now: (
     you: RoadDriver,
     who: readonly RoadDriver[],
-    animals: readonly AnimalNow[],
+    shot: Pick<RoadShot, 'animals' | 'rails' | 'onFoot'>,
     all: readonly RoadDriver[],
   ) => boolean;
   /** Whether it may show what comes before the learner has to decide anything. */
@@ -89,14 +89,18 @@ const happens: Readonly<Record<RoadEvent, Happens>> = {
   queueAtRails: { now: stands, ahead: 5 },
   openRails: { now: ({ speed }) => speed < 4, ahead: 6 },
   // One of them is on the road, and another one still waits beside it.
-  deer: { now: (_you, _who, animals) => animals.some(({ d }) => d < 0), ahead: 8, nearer: 14 },
+  deer: {
+    now: (_you, _who, { animals = [] }) => animals.some(({ d }) => d < 0),
+    ahead: 8,
+    nearer: 14,
+  },
   slowCar: { now: (you, [slow]) => ahead(you, slow) < 4, ahead: 3 },
   wholeLine: { now: ({ s }) => s > sharpBend.from + 14, ahead: 5, nearer: 14 },
   overtaken: { now: (you, [who]) => ahead(you, who) > 1.5 },
   // Somebody comes towards just then.
   shortGap: {
     early: true,
-    now: (you, _who, _animals, all) =>
+    now: (you, _who, _shot, all) =>
       all.some((one) => one.lane.towards === true && ahead(you, one) > 0 && ahead(you, one) < 10),
     ahead: 6,
     nearer: 14,
@@ -111,6 +115,12 @@ const happens: Readonly<Record<RoadEvent, Happens>> = {
   leftQueue: { now: ({ s }) => s > sideRoads.across.at - 10, ahead: -4 },
   leftHidden: { now: (you, [lorry]) => ahead(you, lorry) < 9, ahead: 7 },
   leftPassed: { now: (you, [who]) => ahead(you, who) > -3, ahead: 3 },
+  outOfVillage: { now: ({ s }) => s > village.to - 12, ahead: 5 },
+  redLight: { now: stands, ahead: 5 },
+  barriersRise: { now: (_you, _who, { rails }) => (rails?.down ?? 1) < 0.6, ahead: 5 },
+  walker: { now: ({ s }, _who, { onFoot }) => (onFoot?.s ?? Infinity) - s < 7, ahead: 4 },
+  // The queue drives past, and the learner stands in the lay-by.
+  queueBehind: { now: (you, who) => stands(you) && who.some((one) => ahead(you, one) > 0) },
 };
 
 type InRing = ConstructorParameters<typeof Drive>[0];
@@ -149,7 +159,7 @@ export function pictured({ task, seed }: NonNullable<Situation['drive']>): Shows
   if (you === undefined) throw new Error('Nobody drives here.');
   drive.letDrive({});
   const comes = (): boolean =>
-    (early === true || drive.decides) && now(you, about, drive.now().animals ?? [], drive.movers);
+    (early === true || drive.decides) && now(you, about, drive.now(), drive.movers);
   while (drive.ended === undefined && !comes()) drive.step(1 / 60);
   if (drive.ended !== undefined) throw new Error(`The picture of ${task.event} never comes.`);
   return {

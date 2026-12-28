@@ -1591,6 +1591,7 @@
       "truck": "Lastbilen",
       "bike": "Cyklisten",
       "walker": "Fotgängaren",
+      "aTractor": "A-traktorn",
       "tractor": "Traktorn"
     },
     "inside": {
@@ -1599,6 +1600,7 @@
       "truck": "lastbilen",
       "bike": "cyklisten",
       "walker": "fotgängaren",
+      "aTractor": "A-traktorn",
       "tractor": "traktorn"
     },
     "signs": {
@@ -2564,7 +2566,9 @@
         "passing": "Omkörning",
         "turn": "Vänstersväng",
         "rails": "Järnväg",
-        "animal": "Djur"
+        "animal": "Djur",
+        "walker": "Gående",
+        "aside": "Kön bakom"
       },
       "saw": {
         "yielding": {
@@ -2690,7 +2694,21 @@
           "tooFastToTurn": "För fort för att svänga, kör vidare",
           "stopsQueue": "Kör vidare, du stoppar kön bakom dig",
           "stillRed": "Vänta, det är fortfarande rött",
-          "noRoomThere": "Vänta, det finns ingen plats efter spåret"
+          "noRoomThere": "Vänta, det finns ingen plats efter spåret",
+          "outOfVillage": "Kör ut ur samhället",
+          "slowTractor": "Du kör en A-traktor, högst 30",
+          "waitForSign": "Det är {{limit}} ända fram till skylten",
+          "fasterNow": "Nu får du köra fortare",
+          "slowForWalker": "Någon går på vägrenen, sakta in",
+          "slowPast": "Råd: kör förbi sakta, högst 30",
+          "driveAside": "Blinka höger och kör in i fickan",
+          "stopAside": "Stanna i fickan",
+          "waitForQueue": "Vänta tills alla har kört förbi",
+          "goodUntilSign": "Bra, du väntade till skylten",
+          "goodAside": "Bra, du släppte förbi alla",
+          "closeToWalker": "För nära och för fort förbi",
+          "holdsUpQueue": "Kön växer bakom dig, släpp förbi den så snart det går",
+          "layByEnds": "Fickan tar slut, bromsa"
         },
         "decides": {
           "on": "Du är på påfarten, och det är fritt bredvid dig.",
@@ -2727,7 +2745,12 @@
           "leftMeets": "Du ska svänga vänster, och det kommer trafik emot.",
           "leftQueue": "Du vill svänga vänster. Bakom dig är det kö, och emot kommer bilarna tätt.",
           "leftHidden": "Du ska svänga vänster, och en lastbil kommer emot.",
-          "leftPassed": "Du ska svänga vänster, och någon bakom dig kör redan om."
+          "leftPassed": "Du ska svänga vänster, och någon bakom dig kör redan om.",
+          "outOfVillage": "Husen tar snart slut, men skylten har inte kommit än.",
+          "redLight": "Det blinkar rött vid järnvägen, men du ser inget tåg.",
+          "barriersRise": "Tåget har passerat, och bommarna är på väg upp.",
+          "walker": "Någon går på vägrenen, mot dig.",
+          "queueBehind": "Du kör en A-traktor i 30, och bakom dig växer kön."
         },
         "choices": {
           "withSpeed": "Du gasar upp i motorvägens fart",
@@ -2788,7 +2811,18 @@
           "stopAndWait": "Du stannar och väntar på en lucka",
           "driveOnPast": "Du kör vidare och svänger av längre fram",
           "turnNow": "Du svänger direkt",
-          "letThemBy": "Du låter bilen köra förbi först"
+          "letThemBy": "Du låter bilen köra förbi först",
+          "fasterInSight": "Du gasar när du ser skylten",
+          "waitForSign": "Du väntar till skylten",
+          "fasterAfterHouses": "Du gasar när husen tar slut",
+          "waitForDark": "Du stannar och väntar tills ljuset slocknar",
+          "goWithoutTrain": "Du stannar och kör om du inte ser något tåg",
+          "goNearlyUp": "Du kör när bommarna nästan är uppe",
+          "waitUntilUp": "Du väntar tills bommarna är uppe och ljuset har slocknat",
+          "slowAndRoom": "Du saktar in och ger plats",
+          "driveAside": "Du kör åt sidan och släpper förbi kön",
+          "stayAhead": "Du kör vidare som förut",
+          "stopOnRoad": "Du stannar på vägen"
         },
         "saw": {
           "speed": {
@@ -2802,7 +2836,9 @@
             "inBend": "Du bromsade i kurvan. Bromsa klart före den.",
             "atSign": "Du hade rätt fart redan vid skylten.",
             "pastSign": "Du körde för fort förbi skylten. Farten gäller från den.",
-            "corner": "Du kom för fort till svängen. Sakta in i god tid."
+            "corner": "Du kom för fort till svängen. Sakta in i god tid.",
+            "fromSign": "Du väntade med att öka farten till skylten.",
+            "beforeSign": "Du ökade farten före skylten. 50 gäller ända fram till den."
           },
           "lane": {
             "room": "Du bytte körfält där det fanns plats.",
@@ -2877,13 +2913,26 @@
             "fast": "Du körde för fort för att hinna stanna för ett tåg.",
             "braked": "Du bromsade inte före spåret, så jag bromsade.",
             "early": "Du körde innan det var fritt över spåret.",
-            "noRoom": "Du ville köra över fast det inte fanns plats efter spåret."
+            "noRoom": "Du ville köra över fast det inte fanns plats efter spåret.",
+            "forLight": "Du stannade för det röda ljuset, fast du inte såg något tåg.",
+            "untilUp": "Du väntade tills bommarna var uppe och ljuset hade slocknat."
           },
           "animal": {
             "waited": "Du bromsade och var beredd på fler.",
             "fast": "Du höll farten fast det kunde komma fler.",
             "early": "Du gasade för tidigt. Det kommer ofta fler.",
             "braked": "Du bromsade inte för rådjuret, så jag bromsade."
+          },
+          "walker": {
+            "room": "Du gav den som gick gott om plats.",
+            "slowly": "Du körde sakta förbi den som gick.",
+            "close": "Du körde för nära den som gick, och för fort."
+          },
+          "aside": {
+            "letBy": "Du körde åt sidan och släppte förbi kön.",
+            "stayed": "Du låg kvar framför kön. Släpp förbi den så snart det går.",
+            "stopped": "Du stannade på vägen och stoppade kön.",
+            "late": "Du bromsade inte i fickan, så jag bromsade."
           }
         }
       },

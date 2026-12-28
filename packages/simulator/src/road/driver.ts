@@ -26,10 +26,14 @@ const habits: Readonly<Record<RoadUserKind, Habit>> = {
   walker: { pull: 1.6, brake: 2, behind: 1 },
 };
 
-/** What somebody is who has the habits of its kind, but looks like something of its own: a tractor is a heavy one. */
-export type Form = 'tractor';
+/**
+ * What somebody is who has the habits of its kind, but looks like something of its own: a tractor is a heavy
+ * one, and an A-tractor is a car that was rebuilt to one, which may go no faster than 30 (4 kap. 20 § TF).
+ */
+export type Form = 'tractor' | 'aTractor';
 const forms: Readonly<Record<Form, Size>> = {
   tractor: { front: 2, rear: 1.95, half: 1.2, axles: [1.35, -1.1] },
+  aTractor: sizes.car,
 };
 
 /** On the way from one lane to another. */

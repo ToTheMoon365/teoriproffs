@@ -96,6 +96,11 @@ describe('which drives on the country road have a film', () => {
       leftQueue: 'driveOnWithQueue',
       leftHidden: 'turnOffLeft',
       leftPassed: 'turnOffLeft',
+      outOfVillage: 'intoVillage',
+      redLight: 'stopForTrain',
+      barriersRise: 'stopForTrain',
+      walker: 'passCyclist',
+      queueBehind: 'passTractor',
     });
     expect(new Set(Object.values(shows))).toEqual(
       new Set(introductions.filter(isAboutCountryRoad)),

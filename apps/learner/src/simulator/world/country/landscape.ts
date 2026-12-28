@@ -231,7 +231,7 @@ const cleared: readonly { side?: Side; along: Stretch; out?: Stretch }[] = [
   ...Object.values(railways).map(({ at }) => ({ along: [at - 11, at + 11] as const })),
   { side: 'right', along: [1355, 1482] },
   { side: 'left', along: [1866, 1945], out: [0, 110] },
-  { along: [village.from - 30, 3300], out: [0, 92] },
+  { along: [village.from - 30, village.to + 30], out: [0, 92] },
 ];
 
 /** Whether a tree may stand at a place by itself. */

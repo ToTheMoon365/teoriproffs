@@ -8,7 +8,8 @@ import { isLeftTurn, isOnCountryRoad, type CountryEvent, type RoadEvent } from '
 /**
  * What the teacher judges: the speed, the lane, the distance, the turn signals,
  * the traffic and the exit, and on a country road also how one drives past
- * somebody, turns left, drives over a railway and where there are animals.
+ * somebody, turns left, drives over a railway and where there are animals, how
+ * one passes somebody on foot, and whether one lets a queue past.
  */
 export type RoadSubject = RoadRemark['subject'];
 
@@ -29,6 +30,9 @@ export type RoadRemark =
         /** The new speed at the sign of the village, or too fast past it. */
         | 'atSign'
         | 'pastSign'
+        /** Out of the village: faster from the sign on, or already before it. */
+        | 'fromSign'
+        | 'beforeSign'
         /** Too fast to turn off at a corner. */
         | 'corner';
     }
@@ -108,15 +112,35 @@ export type RoadRemark =
       readonly subject: 'rails';
       /**
        * Waited for the lights, slowed down to look, or waited for room behind
-       * the rails; came too fast to stop, so that the teacher had to brake or
-       * would have had to; and drove before it was over, or without room.
+       * the rails; stopped for a red light although no train was seen, or until
+       * the barriers stood still; came too fast to stop, so that the teacher had
+       * to brake or would have had to; and drove before it was over, or without room.
        */
-      readonly why: 'waited' | 'slowed' | 'room' | 'fast' | 'braked' | 'early' | 'noRoom';
+      readonly why:
+        | 'waited'
+        | 'slowed'
+        | 'room'
+        | 'forLight'
+        | 'untilUp'
+        | 'fast'
+        | 'braked'
+        | 'early'
+        | 'noRoom';
     }
   | {
       readonly subject: 'animal';
       /** Slowed down and waited for more of them; held the speed; went on too soon; and the teacher braked. */
       readonly why: 'waited' | 'fast' | 'early' | 'braked';
+    }
+  | {
+      readonly subject: 'walker';
+      /** Gave somebody on foot room, or drove past them slowly; and was near them and too fast. */
+      readonly why: 'room' | 'slowly' | 'close';
+    }
+  | {
+      readonly subject: 'aside';
+      /** Let a queue past; stayed ahead of it, or stopped in its way; and came too fast to the end of the lay-by. */
+      readonly why: 'letBy' | 'stayed' | 'stopped' | 'late';
     };
 
 /** A remark with its grade, and the moment and the road user that it is about. */
@@ -167,27 +191,35 @@ const onLeftTurn: readonly CitedProvision[] = [
 const overRails = trafikforordningen('2 kap. 7 §');
 /** Nobody drives past when somebody behind has begun to, or to the left of somebody who goes there. */
 const notNow = trafikforordningen('3 kap. 32 §');
+/** One can stop before all that one can expect, takes care with whoever is on foot, makes it easy to drive past, and stops where it hinders nobody. */
+const canStop = trafikforordningen('3 kap. 14 §');
+const care = trafikforordningen('2 kap. 1 §');
+const letPast = trafikforordningen('3 kap. 38 §');
+const notInTheWay = trafikforordningen('3 kap. 47 §');
 /** What it is about besides, by what happens there. */
-const own: Readonly<Partial<Record<CountryEvent, CitedProvision>>> = {
-  bend: inTime,
-  village: signs,
-  barriers: overRails,
-  queueAtRails: overRails,
-  openRails: overRails,
-  deer: trafikforordningen('3 kap. 14 §'),
-  passedFirst: notNow,
-  turnsLeft: notNow,
-  overtaken: trafikforordningen('3 kap. 38 §'),
+const own: Readonly<Partial<Record<CountryEvent, readonly CitedProvision[]>>> = {
+  bend: [inTime],
+  village: [signs],
+  barriers: [overRails],
+  queueAtRails: [overRails],
+  openRails: [overRails],
+  deer: [canStop],
+  passedFirst: [notNow],
+  turnsLeft: [notNow],
+  // Whoever is driven past can want out themselves then.
+  overtaken: [notNow, letPast],
+  outOfVillage: [signs],
+  redLight: [overRails],
+  barriersRise: [overRails],
+  walker: [care, canStop],
+  queueBehind: [canStop, letPast, notInTheWay],
 };
 
 /** Every provision that the teacher can name in a drive on a road. */
 export function provisionsOnRoad(event: RoadEvent): readonly CitedProvision[] {
   if (!isOnCountryRoad(event)) return onMotorway;
   if (isLeftTurn(event)) return onLeftTurn;
-  const { [event]: one } = own;
-  // Whoever is driven past can want out themselves then.
-  const more = one === undefined ? [] : event === 'overtaken' ? [notNow, one] : [one];
-  return [...onCountryRoad, ...more];
+  return [...onCountryRoad, ...(own[event] ?? [])];
 }
 
 /**
@@ -226,7 +258,12 @@ export function provisionOfRoadRemark(remark: RoadRemark): CitedProvision | unde
     case 'rails':
       return trafikforordningen('2 kap. 7 §');
     case 'animal':
-      return trafikforordningen('3 kap. 14 §');
+      return canStop;
+    case 'walker':
+      return remark.why === 'room' ? care : canStop;
+    case 'aside':
+      if (remark.why === 'late') return canStop;
+      return remark.why === 'stopped' ? notInTheWay : letPast;
   }
 }
 
@@ -246,7 +283,7 @@ function ofPassing(
       return notNow;
     case 'letPast':
     case 'spedUp':
-      return trafikforordningen('3 kap. 38 §');
+      return letPast;
     case 'free':
     case 'waited':
     case 'tight':
@@ -281,6 +318,8 @@ function ofSpeed(why: (RoadRemark & { readonly subject: 'speed' })['why']): Cite
     case 'sign':
     case 'atSign':
     case 'pastSign':
+    case 'fromSign':
+    case 'beforeSign':
       return signs;
     // Whoever brakes on the motorway itself hinders those behind.
     case 'early':
