@@ -8,6 +8,7 @@ export {
   houseUses,
   landNear,
   landSquare,
+  nearTo,
   patchKinds,
   roofs,
   type House,

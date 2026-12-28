@@ -6,10 +6,12 @@
 // the drive.
 import {
   landNear,
+  nearTo,
   pointOn,
   stoppingDistance,
   turnBetween,
   type House,
+  type Land,
   type Notice,
   type Place,
   type Road,
@@ -118,12 +120,28 @@ export type FilmStop =
       readonly three: number;
     });
 
-export interface FilmScene {
-  readonly streets: readonly FilmStreet[];
-  readonly marks: readonly FilmMark[];
+/** What stands around the streets. */
+export interface FilmLand {
   readonly houses: readonly FilmHouse[];
   readonly trees: Line;
   readonly patches: readonly FilmPatch[];
+}
+/** Where a film finds its land when it lies in the file of a whole area, which the web view reads. */
+export interface LandOrder {
+  /** The name of the area's files. */
+  readonly area: string;
+  /** Where the places of zero and of one degree north and east are, in metres. */
+  readonly zero: Spot;
+  readonly degree: Spot;
+  /** The places of the drive, and how far from them the film has houses and trees, in metres. */
+  readonly places: Line;
+  readonly within: number;
+}
+
+export interface FilmScene {
+  readonly streets: readonly FilmStreet[];
+  readonly marks: readonly FilmMark[];
+  readonly land: FilmLand | LandOrder;
   readonly ways: readonly FilmWay[];
   readonly met: readonly FilmMet[];
   readonly stops: readonly FilmStop[];
@@ -153,23 +171,11 @@ export const isFilmed = ({ kind }: Notice): boolean => kind !== 'joinedSlowly';
 export function filmSceneOf(round: Round, only?: Notice): FilmScene {
   const { roads, ways, places, notices } = round;
   const spots = ways.flatMap((way) => everyFew(roads, way, 40));
-  const isNear = (spot: Spot) =>
-    spots.some(({ x, y }) => Math.hypot(x - spot.x, y - spot.y) < near.streets);
-  const land =
-    round.land === undefined
-      ? { houses: [], trees: [], patches: [] }
-      : landNear(round.land, roads, spots, near.land);
+  const isNear = nearTo(spots, near.streets);
   return {
     streets: streetsOf(roads, isNear),
     marks: marksOf(roads, isNear),
-    houses: land.houses.map(({ use, roof, storeys, corners }) => ({
-      use,
-      roof,
-      storeys: storeys ?? { home: 1, flats: 3, other: 2, shed: 1 }[use],
-      line: lineOf(corners),
-    })),
-    trees: lineOf(land.trees),
-    patches: land.patches.map(({ kind, corners }) => ({ kind, line: lineOf(corners) })),
+    land: landFor(round, spots),
     ways: ways.map((way) => wayIn(roads, way)),
     met:
       only === undefined
@@ -185,6 +191,32 @@ export function filmSceneOf(round: Round, only?: Notice): FilmScene {
     whole: only === undefined,
   };
 }
+
+/** The land of a map that brings it, or where the web view finds that of a whole area. */
+function landFor({ land, map, roads }: Round, spots: readonly Spot[]): FilmLand | LandOrder {
+  if (land !== undefined) return filmLandOf(landNear(land, roads, spots, near.land));
+  if (typeof map !== 'object') return noLand;
+  return {
+    area: map.area,
+    zero: roads.placeOf(0, 0),
+    degree: roads.placeOf(1, 1),
+    places: lineOf(spots),
+    within: near.land,
+  };
+}
+export const noLand: FilmLand = { houses: [], trees: [], patches: [] };
+
+/** What stands near a drive, as the film draws it. */
+export const filmLandOf = ({ houses, trees, patches }: Land): FilmLand => ({
+  houses: houses.map(({ use, roof, storeys, corners }) => ({
+    use,
+    roof,
+    storeys: storeys ?? { home: 1, flats: 3, other: 2, shed: 1 }[use],
+    line: lineOf(corners),
+  })),
+  trees: lineOf(trees),
+  patches: patches.map(({ kind, corners }) => ({ kind, line: lineOf(corners) })),
+});
 
 const tenth = (metres: number) => Math.round(metres * 10) / 10;
 const lineOf = (spots: readonly Spot[]): Line => spots.flatMap(({ x, y }) => [tenth(x), tenth(y)]);
@@ -218,7 +250,8 @@ function isYard({ kind }: Road): boolean {
   return kind === 'service' || kind === 'aisle';
 }
 
-function streetsOf(roads: Roads, isNear: (spot: Spot) => boolean): readonly FilmStreet[] {
+type IsNear = ReturnType<typeof nearTo>;
+function streetsOf(roads: Roads, isNear: IsNear): readonly FilmStreet[] {
   const lines = new Map<number, number[]>();
   for (const { from, to, road, with: along } of roads.steps) {
     // A road for both ways has its steps twice.
@@ -230,7 +263,7 @@ function streetsOf(roads: Roads, isNear: (spot: Spot) => boolean): readonly Film
   return [...lines].flatMap(([id, points]) => {
     const road = roads.roads[id];
     const line = points.map((point) => roads.spot(point));
-    if (road === undefined || !line.some(isNear)) return [];
+    if (road === undefined || !line.some((spot) => isNear(spot))) return [];
     return [
       {
         size: sizeOf(road),
@@ -255,7 +288,7 @@ function isCrossroads(roads: Roads, point: number): boolean {
 }
 
 /** The crossings, and the signs and the lines where somebody gives way or stops. */
-function marksOf(roads: Roads, isNear: (spot: Spot) => boolean): readonly FilmMark[] {
+function marksOf(roads: Roads, isNear: IsNear): readonly FilmMark[] {
   const marks: FilmMark[] = [];
   const seen = new Set<string>();
   for (const { to, road: id, with: along, bearing } of roads.steps) {

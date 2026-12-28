@@ -3,11 +3,12 @@
 // place is.
 import { describe, expect, test } from '@jest/globals';
 
+import { landAround } from '../../simulator/world/round/area-land';
 import { must } from '../../test/must';
 import { noAnswers } from '../record/answers';
 import { follow, judged } from '../route/round';
 
-import { filmSceneOf, type FilmStop } from './scene';
+import { filmSceneOf, noLand, type FilmStop } from './scene';
 
 const way = follow(undefined);
 const round = judged(way, noAnswers);
@@ -21,13 +22,25 @@ const crossing = (stops: readonly FilmStop[]) =>
 describe('the scene of a film', () => {
   test('has the streets, the houses, the trees and the green land around the way', () => {
     const scene = filmSceneOf(round);
+    const { land } = scene;
+    if ('area' in land) throw new Error('The example brings its own land.');
     expect(scene.whole).toBe(true);
     expect(scene.streets.length).toBeGreaterThan(100);
-    expect(scene.houses.length).toBeGreaterThan(200);
-    expect(scene.trees.length).toBeGreaterThan(200);
-    expect(scene.patches.length).toBeGreaterThan(50);
+    expect(land.houses.length).toBeGreaterThan(200);
+    expect(land.trees.length).toBeGreaterThan(200);
+    expect(land.patches.length).toBeGreaterThan(50);
     // It goes to the web view as text, and stays small enough for a phone.
     expect(JSON.stringify(scene).length).toBeLessThan(900_000);
+  });
+
+  test('has the same land around a real drive, from the file of its whole area', () => {
+    // The app hands over only where the land is, for the web view reads the file itself.
+    const real = filmSceneOf({ ...round, land: undefined, map: { area: 'test' } }).land;
+    if (!('area' in real)) throw new Error('The land of an area lies in its own file.');
+    expect(real.area).toBe('test');
+    expect(landAround(must(round.land), real)).toEqual(filmSceneOf(round).land);
+    // A drive outside the maps has a way and no land.
+    expect(filmSceneOf({ ...round, land: undefined, map: undefined }).land).toBe(noLand);
   });
 
   test('stands still only at what the map is sure of', () => {

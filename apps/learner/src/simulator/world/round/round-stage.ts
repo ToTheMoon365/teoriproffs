@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import type { AgainOrders, FilmContent, FilmOrders, FilmState } from '../../../driving/film/film';
-import type { FilmScene, FilmStop } from '../../../driving/film/scene';
+import type { FilmLand, FilmScene, FilmStop } from '../../../driving/film/scene';
 import { loadTypeface } from '../files';
 import { Melt, screenLayer } from '../melt';
 import { loadModels, type Models } from '../models';
@@ -18,6 +18,7 @@ import { Vehicle } from '../vehicles';
 
 import { Again, needs } from './again';
 import { Band, land, marks, patches, streets, WayLine } from './flat';
+import { landIn } from './area-land';
 import { Houses } from './houses';
 import { awayFrom, Parked } from './parked';
 import { Film, type FilmNow, type Shot } from './plan';
@@ -115,12 +116,16 @@ export class RoundStage {
     load: () => Promise<FilmContent>,
     events: RoundEvents,
   ): Promise<RoundStage> {
-    const files = Promise.all([loadModels(), load(), loadTypeface()]);
+    const loads = async () => {
+      const content = await load();
+      return { content, land: await landIn(content.scene.land) };
+    };
+    const files = Promise.all([loadModels(), loads(), loadTypeface()]);
     const wishes = { alpha: false, antialias: true, powerPreference: 'high-performance' } as const;
     const context = canvas.getContext('webgl2', wishes) as WebGL2RenderingContext | null;
     const renderer = new THREE.WebGLRenderer({ canvas, ...wishes, ...(context && { context }) });
     renderer.debug.checkShaderErrors = __DEV__;
-    const [{ models, seams }, content] = await files;
+    const [{ models, seams }, { content, land }] = await files;
     setSeams(seams);
     const stage = new RoundStage(
       canvas,
@@ -129,6 +134,7 @@ export class RoundStage {
       new Pace(devicePixelRatio, kept),
       models,
       content,
+      land,
       events,
     );
     await renderer.compileAsync(stage.scene, stage.camera);
@@ -142,6 +148,7 @@ export class RoundStage {
     pace: Pace,
     models: Models,
     content: FilmContent,
+    around: FilmLand,
     events: RoundEvents,
   ) {
     this.canvas = canvas;
@@ -183,15 +190,15 @@ export class RoundStage {
     const { track } = this.film;
     this.way = new WayLine(track);
     this.band = new Band(track);
-    this.houses = new Houses(film.houses);
+    this.houses = new Houses(around.houses);
     const along = Array.from({ length: Math.ceil(track.long / 60) }, (_, i) => track.spot(i * 60));
     this.trees = new Trees(
-      film.trees,
-      film.patches,
-      freeOf(film),
+      around.trees,
+      around.patches,
+      freeOf(film, around),
       along.flatMap(({ x, y }) => [x, y]),
     );
-    this.parked = new Parked(models.carFar, film.patches, film.streets);
+    this.parked = new Parked(models.carFar, around.patches, film.streets);
     const vehicle = (colour: string) =>
       new Vehicle({
         near: models.car,
@@ -210,7 +217,7 @@ export class RoundStage {
       sun,
       sun.target,
       land(),
-      patches(film.patches),
+      patches(around.patches),
       ...streets(film.streets),
       marks(film.marks),
       this.way.object,
@@ -775,7 +782,10 @@ void main() {
 }
 
 /** Says how far a place is from the nearest road, or from the wall of a house when one is nearer. */
-function freeOf({ streets: roads, houses }: FilmScene): (x: number, y: number) => number {
+function freeOf(
+  { streets: roads }: FilmScene,
+  { houses }: FilmLand,
+): (x: number, y: number) => number {
   return awayFrom([
     ...roads,
     // A wall is in the way as a street without any width is.

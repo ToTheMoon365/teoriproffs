@@ -52,7 +52,7 @@ export const houseNumber = (use: HouseUse, roof: Roof, storeys: number): number 
 /** What stands within so many metres of some places, each house and tree once. */
 export function landNear(
   pack: LandPack,
-  roads: Roads,
+  roads: Pick<Roads, 'placeOf'>,
   places: readonly Spot[],
   within: number,
 ): Land {

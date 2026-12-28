@@ -6,17 +6,19 @@ The phone finds out by itself what a practice drive held: the roundabouts, the c
 |---|---|
 | `pack.ts` | `packOf(map, area, { keeps, isTown })` turns the open map of an area into the file for the phone |
 | `area.ts` | Makes the map of a whole area, with which a development build reads real drives |
+| `land.ts` | `landOf({ houses, trees, green })` turns the houses, the trees and the green land of the open map into what the film of a drive shows around the streets |
 | `town.ts` | `townOf(map)` says where a town is, from the houses of the open map. Sweden's open map has no borders of the built-up areas |
 | `drive.ts` | `driven(roads, stops, …)` drives through real streets as a learner does, with the mistakes that one asks for, and says what a phone would say of it, some metres wrong |
 | `example.ts` | Makes the round that the sketch of the page shows, `apps/learner/src/driving/route/example.json` |
 | `roads.test.ts` | Tests the file, and that at least 97 of 100 places of 16 made-up rounds are found |
+| `land.test.ts` | Tests what stands around the roads, and that the phone finds what is near a drive |
 
 ## The map
 
-The map is OpenStreetMap under the [ODbL](https://opendatacommons.org/licenses/odbl/), so every map that the app draws from it says "© OpenStreetMap contributors". The [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) gives the area of the example for this query, which costs nothing. Save the answer outside the repository and make the example with it:
+The map is OpenStreetMap under the [ODbL](https://opendatacommons.org/licenses/odbl/), so every map that the app draws from it says "© OpenStreetMap contributors". The [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) gives the area of the example, which costs nothing. The example needs four files: the roads from this query, and the houses, the trees and the green land from the queries of [a whole area](#the-map-of-a-whole-area) below. Save the answers outside the repository and make the example with them:
 
 ```sh
-pnpm roads:example <map.json>
+pnpm roads:example <roads.json> <houses.json> <trees.json> <green.json>
 ```
 
 ```text
@@ -31,13 +33,15 @@ way(57.6300,11.8950,57.6780,11.9750)["amenity"="parking"]; out tags center qt;
 
 ## The map of a whole area
 
-A real drive needs the map of the whole area around it. The file goes to `apps/learner/src/driving/route/areas/`, which git ignores, and Metro takes it into the app:
+A real drive needs the map of the whole area around it. The files go to `apps/learner/src/driving/route/areas/`, which git ignores, and Metro takes them into the app:
 
 ```sh
-pnpm roads:area <the area's name> <roads.json> <houses.json>
+pnpm roads:area <the area's name> <roads.json> <houses.json> <trees.json> <green.json>
 ```
 
-Two queries give the two files. The numbers are the south, the west, the north and the east of the area, here those of the example. An area of 60 by 60 kilometres is about 70 MB from the Overpass API and 3 MB for the phone. The houses only say where a town is, so the tool works without them, and then no road has a town around it.
+It makes `<area>.json` with the roads, and `<area>-land.bin` with what the film of a drive shows around them. The film reads the second file itself, and only when somebody opens it. Without the trees and the green land the tool makes only the roads, and the film then shows the streets alone.
+
+Four queries give the four files. The numbers are the south, the west, the north and the east of the area, here those of the example. An area of 60 by 60 kilometres is about 70 MB from the Overpass API and 3 MB for the phone. The houses only say where a town is, so the tool works without them, and then no road has a town around it.
 
 ```text
 [out:json][timeout:170][maxsize:900000000][bbox:57.6300,11.8950,57.6780,11.9750];
@@ -53,6 +57,25 @@ node["highway"="speed_camera"]; out body qt;
 way["building"]->.b;
 .b out body qt;
 node(w.b); out skel qt;
+```
+
+```text
+[out:json][timeout:170][bbox:57.6300,11.8950,57.6780,11.9750];
+node["natural"="tree"]; out skel qt;
+```
+
+```text
+[out:json][timeout:170][maxsize:900000000][bbox:57.6300,11.8950,57.6780,11.9750];
+(
+  way["natural"~"^(wood|water|scrub|heath|bare_rock)$"];
+  way["landuse"~"^(forest|grass|meadow|recreation_ground|cemetery|allotments)$"];
+  way["leisure"~"^(park|pitch|garden|golf_course)$"];
+  way["amenity"="parking"];
+  relation["natural"~"^(wood|water|scrub)$"];
+  relation["landuse"~"^(forest|grass|meadow)$"];
+  relation["leisure"="park"];
+);
+out geom qt;
 ```
 
 ## A real drive never comes here
