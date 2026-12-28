@@ -51,7 +51,7 @@ const other = (one: Sector): Sector => ({
  * the car without turning the head lies the part where no mirror reaches.
  */
 export const sectors: Readonly<Record<LookTarget, Sector>> = {
-  ahead: { from: [0.4, 0.2], turn: 0, half: 36 * degrees, reach: 46 },
+  ahead: { from: [0.4, 0.2], turn: 0, half: 36 * degrees, reach: 78 },
   mirror: { from: [-1.6, 0], turn: Math.PI, half: 11 * degrees, reach: 38 },
   sideRight: side,
   sideLeft: other(side),

@@ -34,7 +34,7 @@ const starts = 58;
 /** When the car comes to the turn the cyclist is so far behind it, in metres: beside it, where no mirror reaches. */
 const behind = 6.6;
 /** How long somebody whom the eyes have found is known to be there, in seconds. */
-const known = 8;
+const known = 12;
 /** So near each other the picture stops, in metres. */
 const near = 0.75;
 /** How far to the side of the road one rides, how far from the middle of its corner, and how far before the crossing the way of the cyclist begins, in metres. */
@@ -84,9 +84,14 @@ export interface ReplayShot {
 export type ReplayEnd = 'turned' | 'stopped';
 
 interface RightTurnOptions {
+  /** Whether the app has put a cyclist there. */
   readonly there: boolean;
+  /** How far before the turn the drive begins, in metres. */
   readonly before?: number;
+  /** In a drive that was blind the car goes on as it did, because nobody was there then. */
   readonly blind?: boolean;
+  /** Whether the driver shows the turn with a word (`signal`), and not by themselves when they have looked. */
+  readonly asks?: boolean;
 }
 
 export class RightTurn {
@@ -112,12 +117,9 @@ export class RightTurn {
   private readonly over: number;
   private readonly there: boolean;
   private readonly blind: boolean;
+  private readonly asks: boolean;
 
-  /**
-   * `there` is whether the app has put a cyclist there, and `before` how far before the turn the drive begins, in
-   * metres. In a drive that was `blind` the car went on as it did, because nobody was there then.
-   */
-  constructor({ there, before = starts, blind = false }: RightTurnOptions) {
+  constructor({ there, before = starts, blind = false, asks = false }: RightTurnOptions) {
     const crossing = crossingOf(replayPlace);
     const own = crossing.way('south', 'east');
     const bikes = wayOfCyclist(crossing);
@@ -125,6 +127,7 @@ export class RightTurn {
     const { from, to } = crossing.passage;
     this.there = there;
     this.blind = blind;
+    this.asks = asks;
     this.begins = own.near(crossing.lane, -turn.begins).at;
     this.stops = own.near(from - 0.7, -crossing.lane).at - front;
     this.past = own.near(to, -crossing.lane).at + rear;
@@ -165,9 +168,19 @@ export class RightTurn {
     );
   }
 
-  /** How far the nose of the car is from where the turn begins, in metres. */
+  /** How far the car is from where the turn begins, in metres. */
   get before(): number {
     return this.begins - this.you.at;
+  }
+
+  /** How far the car has come past the place where one cycles over the road, in metres. */
+  get beyond(): number {
+    return this.you.at - this.past;
+  }
+
+  /** Puts the turn signal on, once. */
+  signal(): void {
+    this.signals ??= this.time;
   }
 
   shot(): ReplayShot {
@@ -208,7 +221,7 @@ export class RightTurn {
       looks.some(({ at, until, from }) => at === one && until - from > 0.2),
     );
     // The arrow comes when one has looked at everything, or at the last moment.
-    if (this.before < turn.shows || (looked && look === 'ahead')) this.signals ??= time;
+    if (!this.asks && (this.before < turn.shows || (looked && look === 'ahead'))) this.signal();
     if (this.before < 0) this.moves ??= time;
 
     this.drive(you, this.wanted(), seconds);
