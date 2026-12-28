@@ -1,5 +1,5 @@
-// Those whom the learner meets in a drive on the country road, and the trains
-// and the deer that come there.
+// Those whom the learner meets in a drive on the country road, and the trains,
+// the deer and those on foot that come there.
 import type { Between, Cast, Casting } from '../casting.ts';
 import { railways, sharpBend, sideRoads, wild } from '../country-road.ts';
 import { sizeOf, type RoadDriver } from '../driver.ts';
@@ -32,6 +32,11 @@ const queue = { wants: 90, keeps: 0.55, apart: [15, 19], comes: 20, near: [54, 6
 const inMiddle = { after: [13.9, 14.5], kmh: 68 } as const;
 /** Somebody slow drives so fast, in km/h: slower than anybody has to on this road, and with nothing wrong in it. */
 const slowly = 50;
+/** Those behind the learner who drives slowly: how far apart they are, how fast the last ones come nearer, in km/h, and how near each other others come towards, in metres. */
+const slowQueue = { wants: 79, keeps: 0.9, apart: [13, 16], comes: 52, near: [84, 150] } as const;
+/** The barriers have been down for so many seconds when the learner sees them, and whoever sees a light from the start is as far away as this, in metres. */
+const down = 9;
+const fromStart = 400;
 /** Who wants past the learner is in a hurry. */
 const inAHurry = { wants: 112, pulls: 3.2 } as const;
 /** So far ahead there is always somebody who comes towards, in metres. */
@@ -292,6 +297,46 @@ const events: Readonly<Record<CountryEvent, (casting: Casting) => Comes>> = {
     });
     follows(casting, [-76, -62]);
     return { about: [who], passer: { who, from: 0 }, towards: nobodyElse };
+  },
+  outOfVillage: (casting) => {
+    follows(casting, [-52, -40]);
+    return {};
+  },
+  redLight: (casting) => {
+    follows(casting, [-82, -66]);
+    // It blinks when one sees it first, and one has stood at the line for a while before a train is there.
+    const since = casting.between([1, 3]);
+    const train = { begins: fromStart, since, comes: since + casting.between([19.5, 22.5]) };
+    return { rails: { railway: { ...railways.open, lights: true }, train } };
+  },
+  barriersRise: (casting) => {
+    follows(casting, [-82, -66]);
+    // The train drives by while the learner comes, and the barriers rise when the car is nearly at the line.
+    const train = { begins: fromStart, since: down, comes: down + casting.between([8.6, 9.8]) };
+    return { rails: { railway: railways.barriers, train } };
+  },
+  walker: (casting) => {
+    const from = casting.start.s + casting.between([266, 288]);
+    // Every other time somebody comes when one is about to go out, and then nobody for long.
+    if (casting.between([0, 1]) < 0.5) {
+      casting.add({ lane: 'towards', ahead: casting.between([245, 295]), kmh: 77 });
+    }
+    return {
+      onFoot: { from, speed: casting.between([1.25, 1.45]) },
+      towards: casting.between(seldom),
+      apart: seldom,
+    };
+  },
+  queueBehind: (casting) => {
+    const { apart, comes, wants, keeps, near } = slowQueue;
+    // Two are behind already, and two more come up to them.
+    let behind = 0;
+    const waits = [0, 0, 34, 62].map((farther) => {
+      behind += casting.between(apart);
+      const kmh = farther === 0 ? casting.start.kmh : comes;
+      return casting.add({ lane: 'right', ahead: -behind - farther, kmh, wants, keeps });
+    });
+    return { about: waits, towards: casting.between([50, 120]), apart: near };
   },
 };
 

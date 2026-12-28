@@ -211,7 +211,7 @@ export class TurningTeacher extends CountryTeacher {
     const { speed } = car.driver;
     if (this.waits && left < ([18, 45, 80] as const)[help]) return this.waitsFor(comes!.who);
     const needs = (speed ** 2 - calm ** 2) / (2 * Math.max(left, 0.4));
-    if (needs > ([2.8, 2.1, 1.5] as const)[help] && !this.slowsDown) {
+    if (needs > ([2.8, 2.1, 1.5] as const)[help] && this.hears('slowForTurn')) {
       return { says: 'slowForTurn', tone: 'tip', about: 'brake' };
     }
     return speed < 2 && lasting.free > ([3, 1.6, 0.4] as const)[help]

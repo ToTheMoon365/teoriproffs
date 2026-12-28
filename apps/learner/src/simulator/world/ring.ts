@@ -4,6 +4,7 @@
 import { roads, type Point, type Roundabout } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
+import { ringPictures } from '../townSigns';
 import { Gardens } from './gardens';
 import { Greenery, type TreeKind } from './green';
 import { paintMap, type GroundMaps } from './ground';
@@ -65,7 +66,7 @@ export class RingPlace {
     const place = new RingPlace();
     const maps: GroundMaps = { field: { value: null }, paint: { value: await paintMap(ring) } };
     const land = await layLand(ring, maps);
-    const { object, picture } = await signPosts(ring.posts);
+    const { object, picture } = await signPosts(ring.posts, ringPictures);
     place.picture = picture;
     place.object.add(...land, object, place.gardens.object);
     await place.plant(ring);

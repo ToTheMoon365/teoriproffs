@@ -43,6 +43,8 @@ const subjects: readonly RoadSubject[] = [
   'turn',
   'rails',
   'animal',
+  'walker',
+  'aside',
   'speed',
   'lane',
   'distance',
@@ -72,12 +74,24 @@ export abstract class CountryTeacher extends RoadTeacher {
   protected mayBrakeHard(): boolean {
     return false;
   }
+  /** Whether one is in the left lane there with a reason, although the right one is free. */
+  protected mayStayLeft(): boolean {
+    return false;
+  }
 
   // ------------------------------------------------------------------ what it sees
 
   /** Whoever brakes softly lets go of the brake now and then. */
   protected override get slowsDown(): boolean {
     return this.car.brake || this.car.driver.pull < -1.1;
+  }
+
+  /**
+   * Whether the learner has to hear what to slow down for. Whoever slows down does not, but what was said once
+   * stands there until the car is slow enough, and does not come and go with the brake.
+   */
+  protected hears(says: RoadSaying): boolean {
+    return !this.slowsDown || this.line.says === says;
   }
 
   protected sees(seconds: number): void {
@@ -182,7 +196,7 @@ export abstract class CountryTeacher extends RoadTeacher {
   private staysLeft(seconds: number): void {
     const { car, long } = this;
     const { lane } = car.driver;
-    if (lane.id !== 'left' || this.changes) long.left = 0;
+    if (lane.id !== 'left' || this.changes || this.mayStayLeft()) long.left = 0;
     else if (this.isSoonFreeRight() && car.heads !== 'right') long.left += seconds;
     const since = long.left - car.looksFor;
     if (since > stays.long) this.note({ subject: 'lane', why: 'stayed' }, 'help');

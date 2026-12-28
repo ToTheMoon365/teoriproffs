@@ -79,13 +79,26 @@ export function turnsOutAt(
   return { from: first ? line - 26 : Math.max(leaves - 10.5, enters), to: crossingOut + 1 };
 }
 
-/** The signs that stand at a roundabout, by their codes in Vägmärkesförordningen. */
-export type RingSign = 'B1' | 'B3' | 'D3' | 'X1';
+/** Where each road out of a roundabout leads: two of them to towns, and two to places in this one. */
+const goals = {
+  east: 'Centrum',
+  north: 'Falun',
+  west: 'Hamnen',
+  south: 'Borlänge',
+} as const satisfies Readonly<Record<Road, string>>;
+/** The signs that stand at a roundabout, by their codes in Vägmärkesförordningen, and what the direction signs say. */
+export type RingSign = 'B1' | 'B3' | 'D3' | 'X1' | `F5 ${(typeof goals)[Road]}`;
 
 /** A post with its signs. */
 export interface Post<Sign extends string = RingSign> {
-  /** From the top: their codes, and how wide they are in metres. */
-  readonly signs: readonly { readonly code: Sign; readonly wide: number }[];
+  /** From the top: their codes, how wide they are in metres, and how a sign is turned from its post, in radians. */
+  readonly signs: readonly {
+    readonly code: Sign;
+    readonly wide: number;
+    readonly turned?: number;
+  }[];
+  /** Whether it has the same signs on its back, for who comes the other way. */
+  readonly both?: boolean;
   /** How high the lowest sign hangs, in metres. */
   readonly low: number;
   readonly at: Point;
@@ -183,10 +196,21 @@ function paintOf(road: Road): Shape[] {
   return paint;
 }
 
-/** What a road has of signs: two for who comes in, one for who turns out, and one on the island ahead. */
+/**
+ * How wide the direction signs are, in metres. Their letters are 0.2 metres high, one size larger than the
+ * least one in a town (TSFS 2019:74, 7 kap. 11 and 12 §§), so that they are read on a phone.
+ */
+const goalsWide = { Centrum: 2.05, Falun: 1.58, Hamnen: 1.89, Borlänge: 2.3 } as const;
+
+/**
+ * What a road has of signs: at its line, on both sides of each crossing for
+ * those who walk (TSFS 2019:74, 3 kap. 10 §), on the island ahead, and between
+ * its two ways the one that says where it leads.
+ */
 function postsOf(road: Road): Post[] {
   const [out, seen] = [outwards[road], outwards[road] + 0.42];
   const walk = { signs: [{ code: 'B3', wide: 0.6 }], low: 2.1 } as const;
+  const goal = goals[road];
   return [
     {
       signs: [
@@ -203,6 +227,15 @@ function postsOf(road: Road): Post[] {
       angle: out + Math.PI,
     },
     { ...walk, at: on(road, crossing.from - 0.35, -halfOf(outer + 5) - 0.85), angle: out },
+    { ...walk, both: true, at: on(road, crossing.to + 0.7, 0), angle: out + Math.PI },
+    {
+      signs: [{ code: `F5 ${goal}`, wide: goalsWide[goal] }],
+      low: 2.1,
+      // Beside who waits at the line, so that it does not stand in their look to the left.
+      at: on(road, outer + 3.9, 0),
+      // Its arrow points out along the road, and it faces those who come round the ring.
+      angle: out + 1.25,
+    },
     {
       signs: [{ code: 'X1', wide: 1.5 }],
       low: 0.55,

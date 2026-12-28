@@ -2,7 +2,7 @@
 // how everyone drives. It draws nothing (ADR-013).
 export { choicesIn, decidesIn, type Choice, type Choosable, type Decides } from './choices.ts';
 export { calledOf, seedOf, tried, type Called } from './comers.ts';
-export { crossingOf, wayStart, type Crossing } from './crossing.ts';
+export { crossingOf, wayStart, type Crossing, type StreetSign } from './crossing.ts';
 export { CrossingFilm, placeInFilm, type CrossingDrive } from './crossing-film.ts';
 export { Drive, type Decision, type DriveTask, type Shot } from './drive.ts';
 export { edgesOf } from './edges.ts';
@@ -53,6 +53,7 @@ export {
   countryLimits,
   countryRoad,
   forestAt,
+  layBy,
   railsPlaces,
   railways,
   sharpBend,
@@ -78,6 +79,7 @@ export {
 } from './road/events.ts';
 export { beginsAt, RoadFilm } from './road/film.ts';
 export type { FilmRoom } from './road/script.ts';
+export type { OnFootNow } from './road/on-foot.ts';
 export { train, type RailsNow } from './road/level-crossing.ts';
 export { exit, exitLimit, median, motorway, motorwayLimit } from './road/motorway.ts';
 export {

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { railsPlaces, railways, train } from '../src/index.ts';
-import { LevelCrossing } from '../src/road/level-crossing.ts';
+import { railsPlaces, railways, train, type Railway } from '../src/index.ts';
+import { LevelCrossing, type TrainComes } from '../src/road/level-crossing.ts';
 
 const step = 1 / 60;
 const plan = { begins: 100, comes: 12 };
 
 /** Lets a train come from when the learner is near enough, and gives what one sees each tenth of a second. */
-function plays(railway: (typeof railways)[keyof typeof railways]) {
-  const crossing = new LevelCrossing(railway, plan);
+function plays(railway: Railway, comes: TrainComes = plan) {
+  const crossing = new LevelCrossing(railway, comes);
   const seen: { at: number; isClosed: boolean; now: LevelCrossing['now'] }[] = [];
   for (let at = 0; at < 60; at += step) {
     crossing.step(step, crossing.line - 40);
@@ -51,6 +51,26 @@ describe('TC-APP-375 the railway (2 kap. 7 §)', () => {
     expect(order).toEqual([...order].sort((one, other) => one - other));
     // One stops for the lights, also before the barriers fall and while they rise.
     for (const { isClosed, now } of seen) expect(isClosed).toBe(now.red);
+  });
+
+  it('blinks red without barriers too, long before a train is to be seen and until it has gone', () => {
+    const { crossing, seen } = plays(
+      { ...railways.open, lights: true },
+      { begins: 100, since: 2, comes: 22 },
+    );
+    expect([crossing.hasLights, plays(railways.open).crossing.hasLights]).toEqual([true, false]);
+    const red = seen.filter(({ now }) => now.red).map(({ at }) => at);
+    const passes = seen.filter(isThere).map(({ at }) => at);
+    // It had blinked for two seconds when the drive began.
+    expect(red[0]).toBeCloseTo(0, 1);
+    expect(Math.min(...passes)).toBeCloseTo(20, 0);
+    const over = Math.max(...red) - Math.max(...passes);
+    expect(over).toBeGreaterThan(0);
+    expect(over).toBeLessThan(3);
+    for (const { isClosed, now } of seen) {
+      expect(now).toMatchObject({ lights: true, down: 0 });
+      expect(isClosed).toBe(now.red);
+    }
   });
 
   it('is closed without lights from when a train is near until it has gone', () => {

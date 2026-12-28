@@ -2,7 +2,7 @@
 
 The simulator is organised by place, and inside a place by exercise (D-218). A place is a kind of place in traffic, such as crossings. An exercise is one thing to practise there, such as a left turn. A situation is one scene of an exercise. The PO asked on 2026-12-26 for every kind of crossing and roundabout, with as many situations as possible, seen with the eyes of a senior traffic teacher.
 
-This list has 19 exercises for crossings, 17 for roundabouts, 11 for the motorway and 15 for the country road, with 267 situations. The first 99 are written as content in `content/se-b-drafts`, with the same numbers as here: the 49 orders in the crossings of step 1, the 10 situations of the roundabouts with one lane and 5 drives with those who walk there, 13 drives on the motorway and 22 on the country road. The [rules of the simulator](simulator-rules.md) are the same traffic seen by rule. The lists of the other places, driving in town, and to park and turn round, wait in WP-173 (#358) until their turn. Overtaking is no place of its own, because it is a part of the country road and of the motorway (D-230).
+This list has 19 exercises for crossings, 17 for roundabouts, 11 for the motorway and 15 for the country road, with 267 situations. The first 104 are written as content in `content/se-b-drafts`, with the same numbers as here: the 49 orders in the crossings of step 1, the 10 situations of the roundabouts with one lane and 5 drives with those who walk there, 13 drives on the motorway and 27 on the country road. The [rules of the simulator](simulator-rules.md) are the same traffic seen by rule. The lists of the other places, driving in town, and to park and turn round, wait in WP-173 (#358) until their turn. Overtaking is no place of its own, because it is a part of the country road and of the motorway (D-230).
 
 ## How it works
 
@@ -37,7 +37,7 @@ The text of a rule follows the brochures of Transportstyrelsen, which the PO lik
 
 The PO asked on 2026-12-27 for the fast roads too, before the steps 4 to 8: the motorway (WP-189, #377) and the country road (WP-190, #378). The app has both.
 
-Everything else of this list has a work package of its own in the backlog, from WP-199 (#392) to WP-242 (#435), with the label `simulator` as the PO asked. Each card has its situations, their provisions and what the engine and the world have to learn. WP-199 comes first, because the engine has nearly all that its five situations on the country road need.
+Everything else of this list has a work package of its own in the backlog, from WP-199 (#392) to WP-242 (#435), with the label `simulator` as the PO asked. Each card has its situations, their provisions and what the engine and the world have to learn. WP-199 was the first of them, and its five situations on the country road are in the app (D-237).
 
 A drive of an exercise comes with step 3 or later, also when its orders come in step 1.
 
@@ -577,10 +577,10 @@ The learner drives everything that the app has here, with the same two pedals as
 |---|---|---|---|---|---|
 | Distance | Avstånd | 3 | 3 kap. 2 § and 16 § | Nothing for 1 and 2, which the app has. The stopping distance for 3 (WP-170) | Now |
 | Bend and crest | Kurva | 3 | 3 kap. 14 § and 15 § | Nothing for 1, which the app has. The stopping distance for 2 and 3 (WP-170), with a crest and loose gravel | Now |
-| Into a village | In i samhälle | 2 | 3 kap. 17 §, and VMF 2 kap. 8 § | Nothing for 1, which the app has. The way out of the village for 2 | Now |
-| Railway crossing | Järnvägskorsning | 5 | 2 kap. 7 § | Nothing for 1 to 3, which the app has. A drive for 4 and 5, where the lights blink already when the learner comes | Now |
-| Those who cycle and walk | Cyklister | 2 | 3 kap. 15 §, 33 § and 36 § | Nothing for 1, which the app has. Somebody who walks along the road for 2 | Now |
-| Slow vehicles | Traktorer | 2 | 3 kap. 2 § and 36 to 38 §§ | Nothing for 1, which the app has. A slow car for the learner in 2 | Now |
+| Into a village | In i samhälle | 2 | 3 kap. 17 §, and VMF 2 kap. 8 § | Nothing. The app has them | Now |
+| Railway crossing | Järnvägskorsning | 5 | 2 kap. 7 § | Nothing. The app has them | Now |
+| Those who cycle and walk | Gående och cyklister | 2 | 3 kap. 33 § and 36 § for 1, and 2 kap. 1 § and 3 kap. 14 § for 2 | Nothing. The app has them | Now |
+| Slow vehicles | Traktorer | 2 | 3 kap. 2 § and 36 to 38 §§, and 4 kap. 20 § | Nothing. The app has them | Now |
 | Overtaking | Omkörning | 6 | 3 kap. 11 §, 32 §, 33 § and 36 to 38 §§ | Nothing. The app has them | Now |
 | Left turn from a country road | Vänstersväng | 6 | 3 kap. 15 §, 16 §, 24 §, 26 § and 65 § | Nothing. The app has them | Now |
 | Animals on the road | Djur på vägen | 4 | 2 kap. 1 §, and 3 kap. 14 § and 15 § | Nothing for 1, which the app has. A moose and the stopping distance for 2 (WP-170), a rider for 3, and cattle for 4 | Now |
@@ -625,7 +625,7 @@ The learner drives everything that the app has here, with the same two pedals as
 | 4 | A red light blinks, and no train is seen | You stop | Drive |
 | 5 | The barriers are on their way up when you come | You wait until they stand still and the lights are out | Drive |
 
-### Those who cycle and walk: "Cyklister"
+### Those who cycle and walk: "Gående och cyklister"
 
 | # | Situation | What is right | Question |
 |---|---|---|---|

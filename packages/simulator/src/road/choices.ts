@@ -61,6 +61,11 @@ export type RoadChoice =
   | 'stopAtLine'
   | 'hurryOver'
   | 'goWhileRising'
+  /** Where a red light blinks: wait until it is dark, or stop and go when no train is seen. While the barriers rise: wait until they stand still, or go when they are nearly up. */
+  | 'waitForDark'
+  | 'goWithoutTrain'
+  | 'waitUntilUp'
+  | 'goNearlyUp'
   /** With a queue behind the rails: wait before them, follow over, or go when the queue moves. */
   | 'waitBeforeRails'
   | 'followOver'
@@ -84,7 +89,17 @@ export type RoadChoice =
   | 'stopAndWait'
   | 'driveOnPast'
   | 'turnNow'
-  | 'letThemBy';
+  | 'letThemBy'
+  /** Out of a village: drive faster from the sign on, when one sees it, or when the houses end. */
+  | 'waitForSign'
+  | 'fasterInSight'
+  | 'fasterAfterHouses'
+  /** Past somebody who walks along the road: slow down and give them room. */
+  | 'slowAndRoom'
+  /** As the slow one: drive aside for the queue, stay ahead of it, or stop on the road. */
+  | 'driveAside'
+  | 'stayAhead'
+  | 'stopOnRoad';
 
 /** How somebody drives who does it. */
 export interface RoadChoosable {
@@ -223,6 +238,27 @@ const choices: Readonly<Record<RoadEvent, readonly RoadChoosable[]>> = {
     { choice: 'turnNow', manner: { blind: true } },
     holdSpeed,
     { choice: 'letThemBy', manner: right },
+  ],
+  outOfVillage: [
+    { choice: 'fasterInSight', manner: { fasterFrom: 92 } },
+    { choice: 'waitForSign', manner: right },
+    { choice: 'fasterAfterHouses', manner: { fasterFrom: 34 } },
+  ],
+  redLight: [
+    { choice: 'waitForDark', manner: right },
+    { choice: 'goWithoutTrain', manner: { goesEarly: true } },
+    { choice: 'hurryOver', manner: { holds: true } },
+  ],
+  barriersRise: [
+    { choice: 'hurryOver', manner: { holds: true } },
+    { choice: 'goNearlyUp', manner: { goesEarly: true } },
+    { choice: 'waitUntilUp', manner: right },
+  ],
+  walker: [holdSpeed, { choice: 'slowAndRoom', manner: right }, brakeHard],
+  queueBehind: [
+    { choice: 'driveAside', manner: right },
+    { choice: 'stayAhead', manner: { keepsLane: true } },
+    { choice: 'stopOnRoad', manner: { stops: true } },
   ],
 };
 

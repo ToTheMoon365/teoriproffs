@@ -2,7 +2,7 @@
 import { rolls } from '../../rolling.ts';
 
 import type { Side } from '../car.ts';
-import { sharpBend, village } from '../country-road.ts';
+import { countryLimits, sharpBend, village } from '../country-road.ts';
 import type { Deer } from '../deer.ts';
 import { gapTo, hasLeft, needToBrake, noseOf, tailOf, type RoadDriver } from '../driver.ts';
 import type { CountryEvent } from '../events.ts';
@@ -27,6 +27,10 @@ const hasGoneBy = 0.6;
 const comesOver = 1.3;
 /** The look in the mirror takes a while, so it can begin when somebody is still so far beside the car, in metres. */
 const seesAll = -1.5;
+/** Whoever sees no train at a red light drives on after so many seconds. */
+const thinksItIsFree = 2.5;
+/** The barriers are so far down when whoever does not wait for them drives on: they have only begun to rise, or are nearly up. */
+const rising = { first: 0.97, last: 0.35 };
 /** Whoever stays in the other lane does it for so many seconds more than it takes, until the teacher has said it. */
 const staysOut = 8.8;
 /** The drives in which one comes past somebody slow. */
@@ -49,6 +53,8 @@ export class CountryStandIn extends RoadStandIn {
   private couldGoBack: number | undefined;
   /** The lowest speed that it has had since somebody began to drive past it, in m/s. */
   private held = Infinity;
+  /** For how long it has stood, in seconds. */
+  private stood = 0;
 
   constructor(around: Around, event: CountryEvent, manner: RoadManner) {
     super(around, { ...manner, ...byTheRules });
@@ -59,6 +65,7 @@ export class CountryStandIn extends RoadStandIn {
 
   override act(): Side | undefined {
     if (this.car.braked) this.taught = true;
+    if (this.car.driver.speed < 0.1) this.stood += 1 / 60;
     return super.act();
   }
 
@@ -139,6 +146,9 @@ export class CountryStandIn extends RoadStandIn {
       case 'village':
         if (does.slowsThere === true || does.brakesHard === true) return limit;
         return this.softly(calm.village, village.from - 6 - before, eases ?? 1.6);
+      case 'outOfVillage':
+        // The gas gives more than one may there, so whoever waits for the sign holds the speed.
+        return s > village.to - (does.fasterFrom ?? 0) ? countryLimits.road / 3.6 : limit;
       case 'openRails':
         return this.overOpenRails();
       case 'deer':
@@ -212,13 +222,19 @@ export class CountryStandIn extends RoadStandIn {
     const { does, car, traffic, about } = this;
     const { driver } = car;
     if (crossing.isClosed) {
-      const rises = crossing.comesIn === undefined && crossing.now.down < 0.97;
       if (does.holds === true || does.slowsThere === true) return false;
-      return !(does.goesEarly === true && rises);
+      return !(does.goesEarly === true && this.thinksItIsFree(crossing));
     }
     if (crossing.hasRoomFor(driver, traffic.nearest(driver.lane, driver, 'ahead'))) return false;
     const moves = does.goesEarly === true && about.some(({ speed }) => speed > 0.5);
     return does.noRoom !== true && !moves;
+  }
+
+  /** Whoever does not wait for the lights drives on when the barriers rise, or when they have stood and see no train. */
+  private thinksItIsFree({ comesIn, now, railway }: LevelCrossing): boolean {
+    if (!railway.barriers) return this.stood > thinksItIsFree;
+    const { first, last } = rising;
+    return comesIn === undefined && now.down < (this.event === 'barriersRise' ? last : first);
   }
 
   /** Whoever brakes hard does it once. */

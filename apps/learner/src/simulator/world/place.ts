@@ -8,9 +8,11 @@ import {
   type Point,
   type Post,
   type PrioritySign,
+  type StreetSign,
 } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
+import { crossingPictures } from '../townSigns';
 import { Gardens } from './gardens';
 import { Greenery, type TreeKind } from './green';
 import { paintMap, type GroundMaps } from './ground';
@@ -108,8 +110,13 @@ const shadowsFrom = 34;
 /** How wide each sign is, in metres. */
 const widths: Readonly<Record<PrioritySign, number>> = { B1: 0.9, B2: 0.9, B4: 0.75 };
 
-/** The sign of each road that has one, on its pole towards who comes, and those where one walks over the roads. */
-const postsOf = ({ signs, post, walkPosts }: Crossing): Post<PrioritySign | 'B3'>[] => [
+/** The sign of each road that has one, on its pole towards who comes, those where one walks over the roads, and the names of the streets. */
+const postsOf = ({
+  signs,
+  post,
+  walkPosts,
+  streetPost,
+}: Crossing): Post<PrioritySign | 'B3' | StreetSign>[] => [
   ...roads.flatMap((road) => {
     const code = signs[road];
     return code === undefined
@@ -117,6 +124,7 @@ const postsOf = ({ signs, post, walkPosts }: Crossing): Post<PrioritySign | 'B3'
       : [{ signs: [{ code, wide: widths[code] }], low: 2.1, ...post(road) }];
   }),
   ...walkPosts,
+  streetPost,
 ];
 
 export class CrossingPlace {
@@ -141,7 +149,7 @@ export class CrossingPlace {
   /** The paint and the signs of a crossing, with the gardens turned as it says. */
   async become(crossing: Crossing): Promise<void> {
     const paint = await paintMap(crossing);
-    const { object, picture } = await signPosts(postsOf(crossing));
+    const { object, picture } = await signPosts(postsOf(crossing), crossingPictures);
     // Everything changes in the same picture.
     this.maps.paint.value?.dispose();
     this.maps.paint.value = paint;

@@ -53,7 +53,12 @@ export type MotorwayEvent = (typeof motorwayEvents)[number];
  *   `leftPassed`: the learner turns left off the road, with nobody near, with
  *   somebody close behind, with others who come towards, with a queue behind
  *   and no gap between those who come towards, with a car behind a lorry that
- *   comes towards, and with somebody from behind who drives past already.
+ *   comes towards, and with somebody from behind who drives past already;
+ * - `outOfVillage`: out of a village, where one waits with the speed for a sign;
+ * - `redLight` and `barriersRise`: over a railway where a red light blinks and
+ *   no train is seen, and over one whose barriers are on their way up;
+ * - `walker`: somebody walks along the road, towards the learner;
+ * - `queueBehind`: the learner is the slow one, and a queue grows behind.
  */
 export const countryEvents = [
   'ahead',
@@ -78,6 +83,11 @@ export const countryEvents = [
   'leftQueue',
   'leftHidden',
   'leftPassed',
+  'outOfVillage',
+  'redLight',
+  'barriersRise',
+  'walker',
+  'queueBehind',
 ] as const;
 export type CountryEvent = (typeof countryEvents)[number];
 
@@ -101,8 +111,8 @@ export const isOnCountryRoad = (event: RoadEvent): event is CountryEvent =>
 /**
  * What the teacher asks for: on to the motorway, off it, past somebody, over to
  * the left lane, or only to drive on; and on a country road to follow it, into
- * the village, over the railway, past somebody slow when it is free, and off it
- * to the left when one can.
+ * the village or out of it, over the railway, past somebody slow when it is
+ * free, and off it to the left when one can.
  */
 export type Asks =
   'on' | 'off' | 'pass' | 'over' | 'along' | 'follow' | 'village' | 'rails' | 'overtake' | 'turn';
@@ -143,6 +153,11 @@ const asked: Readonly<Record<RoadEvent, Asks>> = {
   leftQueue: 'turn',
   leftHidden: 'turn',
   leftPassed: 'turn',
+  outOfVillage: 'village',
+  redLight: 'rails',
+  barriersRise: 'rails',
+  walker: 'follow',
+  queueBehind: 'follow',
 };
 export const asksIn = (event: RoadEvent): Asks => asked[event];
 
@@ -151,6 +166,10 @@ export interface Start {
   readonly lane: LaneId;
   readonly s: number;
   readonly kmh: number;
+  /** How fast the car may go at most, whatever the road allows, in km/h. */
+  readonly most?: number;
+  /** How fast the gas makes the car although less is allowed, in km/h. Everywhere else the pedal keeps to the limit by itself. */
+  readonly gasTo?: number;
 }
 
 const onMotorway: Readonly<Record<'on' | 'off' | 'pass' | 'over' | 'along', Start>> = {
@@ -201,5 +220,12 @@ const starts: Readonly<Record<RoadEvent, Start>> = {
   leftQueue: at(215),
   leftHidden: at(215),
   leftPassed: at(215),
+  // In the village, where one sees its last houses and the sign behind them.
+  outOfVillage: { ...at(3092, 48), gasTo: 80 },
+  redLight: at(2300),
+  barriersRise: at(1590),
+  walker: at(985),
+  // A car that is made into a tractor goes at most 30 km/h (4 kap. 20 § TF), and keeps to the edge (3 kap. 7 §).
+  queueBehind: { lane: 'edge', s: 1384, kmh: 29, most: 30 },
 };
 export const startIn = (event: RoadEvent): Start => starts[event];

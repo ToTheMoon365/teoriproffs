@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.120
+version: 1.122
 date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 412 test cases: 112 unit, 178 component, 10 integration, 99 system, 6 review, 7 analysis.
+This file has 418 test cases: 118 unit, 178 component, 10 integration, 99 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -4490,24 +4490,24 @@ status: passed
 
 ### TC-APP-370 Country road by the book
 
-Let a driver who follows the rules take the traffic of every drive on the country road that the app can choose, with each amount of help. Expected: the teacher has no remark and holds nobody, nobody touches anybody, everyone has asphalt under them all the way, and the drive ends past what it was about, in the right lane, in under 40 seconds. A driver who looks round before each arrow, as the learner does and as a film shows it, drives past the tractor and the cyclist in all of that traffic too. Where the learner has to decide, everything that the list says is true: the car ahead shows that it turns off, somebody is close behind, the tractor or the cyclist is there and somebody comes towards the car, the lights blink, the queue stands behind the rails, or a deer runs.
+Let a driver who follows the rules take the traffic of every drive on the country road that the app can choose, with each amount of help. Expected: the teacher has no remark and holds nobody, nobody touches anybody, everyone has asphalt under them all the way, and the drive ends past what it was about, in the right lane, in under 40 seconds. A driver who looks round before each arrow, as the learner does and as a film shows it, drives past the tractor and the cyclist in all of that traffic too. Where the learner has to decide, everything that the list says is true: the car ahead shows that it turns off, somebody is close behind, the tractor or the cyclist is there and somebody comes towards the car, the lights blink, the queue stands behind the rails, a deer runs, the sign that ends the village is still ahead, the barriers go up, somebody walks on the shoulder, or a queue is behind the car.
 
 ```test
 id: TC-APP-370
 title: Country road by the book
-verifies: SWR-APP-491, SWR-APP-495, SWR-APP-498, SWR-APP-505, SYS-279
+verifies: SWR-APP-491, SWR-APP-495, SWR-APP-498, SWR-APP-505, SYS-279, SWR-APP-522, SWR-APP-523, SWR-APP-524, SWR-APP-525
 level: unit
 status: passed
 ```
 
 ### TC-APP-371 Mistakes on the country road
 
-Let a driver take the same traffic with each of the choices of the list. Expected: exactly one of the three leads to no remark, and each other one to a remark on what was wrong with it, with its moment and who it is about: too near, a hard brake for what one saw in time, too fast into the bend or past the sign of the village, out in front of who comes towards the car, over the railway while the lights blink, before a train or without room, and on before the next deer. Nobody touches anybody. Every remark that breaks a rule has its provision.
+Let a driver take the same traffic with each of the choices of the list. Expected: exactly one of the three leads to no remark, and each other one to a remark on what was wrong with it, with its moment and who it is about: too near, a hard brake for what one saw in time, too fast into the bend or past the sign of the village, out in front of who comes towards the car, over the railway while the lights blink or the barriers go up, before a train or without room, on before the next deer, faster before the sign that ends the village, close and fast past somebody who walks, on past the lay-by with a queue behind, and to a stop on the road before them. Nobody touches anybody. Every remark that breaks a rule has its provision.
 
 ```test
 id: TC-APP-371
 title: Mistakes on the country road
-verifies: SWR-APP-495, SWR-APP-496, SYS-268
+verifies: SWR-APP-495, SWR-APP-496, SYS-268, SWR-APP-522, SWR-APP-523, SWR-APP-524, SWR-APP-525
 level: unit
 status: passed
 ```
@@ -4543,19 +4543,19 @@ Drive each situation with the gas held, with each amount of help, and by the rul
 ```test
 id: TC-APP-374
 title: What the teacher says on the country road
-verifies: SWR-APP-490, SWR-APP-491, SWR-APP-493, SWR-APP-494, SWR-APP-501, SYS-267, SYS-268, SYS-269
+verifies: SWR-APP-490, SWR-APP-491, SWR-APP-493, SWR-APP-494, SWR-APP-501, SYS-267, SYS-268, SYS-269, SWR-APP-522, SWR-APP-523, SWR-APP-524, SWR-APP-525
 level: unit
 status: passed
 ```
 
 ### TC-APP-375 Railway on the country road
 
-Let the learner's car come to the railway with barriers and to the one without lights, with a train and without. Expected: nothing happens until the car is near. The lights blink before the barriers fall and until they are up again, and the train drives by while they are down. Without lights the way is closed from when the train is near until it has gone. A railway without a train in the drive never closes, and its line comes before its signal.
+Let the learner's car come to the railway with barriers and to the one without lights, with a train and without. Expected: nothing happens until the car is near. The lights blink before the barriers fall and until they are up again, and the train drives by while they are down. Where they blink already when the car comes, with barriers or without, they go on until the train is gone and the barriers are up. Without lights the way is closed from when the train is near until it has gone. A railway without a train in the drive never closes, and its line comes before its signal.
 
 ```test
 id: TC-APP-375
 title: Railway on the country road
-verifies: SWR-APP-493, SWR-APP-497
+verifies: SWR-APP-493, SWR-APP-497, SWR-APP-523
 level: unit
 status: passed
 ```
@@ -4648,7 +4648,7 @@ status: approved
 
 ### TC-APP-383 Pedestrian crossings and their signs
 
-Build a crossing in which one can walk over some of the roads, and one in which one cannot. Expected: the stripes lie over the whole road, behind the line where cars wait. The sign stands for who drives in and for who drives out, and nothing is there where the place has no crossing.
+Build a crossing in which one can walk over some of the roads, and one in which one cannot. Expected: the stripes lie over the whole road, behind the line where cars wait. The sign stands on both sides of the road, for who drives in and for who drives out, and nothing is there where the place has no crossing.
 
 ```test
 id: TC-APP-383
@@ -4847,7 +4847,7 @@ status: passed
 
 ### TC-APP-399 People in the village
 
-Follow the people in the village for five minutes, and let its film go. Expected: they walk beside the road, never on it and never through each other, and go as far as their feet take them. They turn the head to a car that is near. When the eyes go along the left edge and the right edge of the road in the film, somebody walks there. No other film has them.
+Follow the people in the village for five minutes, on the way in and on the way out, and let its film go. Expected: they walk beside the road, never on it and never through each other, and go as far as their feet take them. They turn the head to a car that is near. When the eyes go along the left edge and the right edge of the road in the film, somebody walks there. No other film has them.
 
 ```test
 id: TC-APP-399
@@ -4916,6 +4916,78 @@ Let the two films of the left turn go in their views. Expected: the names say wh
 id: TC-APP-404
 title: The left turn of an introduction in the scene
 verifies: SWR-APP-473, SWR-APP-518, SWR-APP-519
+level: unit
+status: passed
+```
+
+### TC-APP-405 Pictures of the signs of a town
+
+Lay the boards of the town out again from the pictures of the signs in the content, and compare the pictures at the crossings and in the roundabout with them. Expected: each one is the picture of the content, or the board that comes out of its pieces.
+
+```test
+id: TC-APP-405
+title: Pictures of the signs of a town
+verifies: SWR-APP-516
+level: unit
+status: passed
+```
+
+### TC-APP-406 Direction signs of a roundabout
+
+Take the signs of the roundabout from the engine. Expected: each of its four roads has one direction sign with a name of its own. It stands on the refuge with its whole board, points out along the road and faces who comes round the ring, and no other sign hides it from there.
+
+```test
+id: TC-APP-406
+title: Direction signs of a roundabout
+verifies: SWR-APP-520
+level: unit
+status: passed
+```
+
+### TC-APP-407 Names of the streets at a crossing
+
+Take the names of the streets at a crossing from the engine. Expected: both stand on one post at a corner, each along its own street, with the same names on the back. The post stands behind the pavement, over the heads, and more than 0.6 metres from the way of everyone who walks or cycles round the corner.
+
+```test
+id: TC-APP-407
+title: Names of the streets at a crossing
+verifies: SWR-APP-521
+level: unit
+status: passed
+```
+
+### TC-APP-408 Only what the teacher says
+
+Drive fifteen situations on the country road as a learner who does only what the teacher says, 0.6 seconds after it is said, who looks round before each turn signal as in the app, and who drives on with the gas when nothing is said. Take the way out of the village, the red lights, the barriers that go up, somebody who walks and a queue behind with each amount of help, and two more railways, three of the overtakings and five of the left turns with the most help. Expected: no remark at the end, nobody touches anybody, and the drive comes to its end.
+
+```test
+id: TC-APP-408
+title: Only what the teacher says
+verifies: SWR-APP-526, SWR-APP-527
+level: unit
+status: passed
+```
+
+### TC-APP-409 Sign of a slow vehicle
+
+Hang the sign on the back of a car. Expected: it is just behind the car and not inside it, in its middle, upright and turned to those behind. Its point is up, and its lower edge is more than 0.6 and less than 1.8 metres above the road.
+
+```test
+id: TC-APP-409
+title: Sign of a slow vehicle
+verifies: SWR-APP-529
+level: unit
+status: passed
+```
+
+### TC-APP-410 Somebody who walks ahead, and the lights of a railway
+
+Drive past somebody who walks along the road in the view from above, and wait in the driver’s seat at the railway that has lights and no barriers. Expected: the one who walks has a label from more than 190 metres away until the car is past, also in the picture while they are more than 38 metres ahead. The eyes look to both sides on the way to the rails, and at the line to the lights on the right until they go out.
+
+```test
+id: TC-APP-410
+title: Somebody who walks ahead, and the lights of a railway
+verifies: SWR-APP-500, SWR-APP-504, SWR-APP-528
 level: unit
 status: passed
 ```
@@ -5153,3 +5225,5 @@ status: passed
 | 1.118 | 2026-12-28 | WP-197, D-228: TC-APP-402 is new and passes, for the introduction to those who walk at a roundabout (SWR-APP-517). |
 | 1.119 | 2026-12-28 | WP-197, D-228: TC-APP-403 and TC-APP-404 are new and pass, for the introductions to a left turn off a country road (SWR-APP-518, SWR-APP-519). |
 | 1.120 | 2026-12-28 | WP-194, D-230 and D-232 to D-234: TC-APP-421 to TC-APP-425 are new and pass, for overtaking and the left turn on a country road, the turn signal from outside, the exercise that begins with its film, and the two mirrors on the way back. WP-198, D-235: TC-APP-426 and TC-APP-427 are new and pass, for the sign of the risk, and TC-APP-428 for larger deer. |
+| 1.121 | 2026-12-28 | WP-195, D-236: TC-APP-405 to TC-APP-407 are new and pass, for the signs of a town and their pictures (SWR-APP-516, SWR-APP-520, SWR-APP-521). TC-APP-383 has the sign of a pedestrian crossing on both sides of the road. |
+| 1.122 | 2026-12-28 | WP-199, D-237: TC-APP-408 to TC-APP-410 are new and pass, for a learner who does only what the teacher says, the sign of a slow vehicle, and somebody who walks ahead. TC-APP-370, 371, 374, 375 and 399 have the five new drives on the country road. |

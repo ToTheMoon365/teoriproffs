@@ -116,6 +116,9 @@ export class RoadCar {
   tappedAt: number | undefined;
   /** Where the learner wants to go while they look round before the arrow comes on (D-225). */
   looks: Looks | undefined;
+  /** How fast the car itself may go, and how fast the gas makes it although less is allowed, in m/s. */
+  private readonly most: number;
+  private readonly gasTo: number;
   /** For how long they look round before each arrow, and before the one with which the car comes back to the right, in seconds. */
   readonly looksFor: number;
   readonly looksBack: number;
@@ -137,28 +140,42 @@ export class RoadCar {
   constructor(
     road: Road,
     start: { lane: LaneId; s: number; speed: number; turns?: SideRoad | undefined } & Partial<
-      Record<'comesFrom' | 'looksFor', number | undefined>
+      Record<'comesFrom' | 'looksFor' | 'most' | 'gasTo', number | undefined>
     >,
   ) {
     const { lane, s, speed, turns, comesFrom = 0, looksFor = 0 } = start;
+    const { most = Infinity, gasTo = 0 } = start;
     this.road = road;
+    this.most = most;
+    this.gasTo = gasTo;
     this.looksFor = looksFor;
     this.looksBack = road.kind === 'countryRoad' ? Math.min(looksFor, lookInMirrors) : looksFor;
     this.comesFrom = comesFrom;
     this.driver = driverIn({ line: road.line, back: road.line }, laneAt(road, lane, s)!, {
       id: learner,
       kind: 'car',
+      form: most === Infinity ? undefined : 'aTractor',
       s,
       speed,
     });
     this.corner = turns && turningOff(road.line, turns, this.driver.size);
   }
 
-  /** The highest speed that is allowed where the car is, in m/s. The signs of the road hold no more on a side road. */
-  get limit(): number {
+  /** The highest speed that is allowed where the car is, in km/h. The signs of the road hold no more on a side road. */
+  get allowed(): number {
     const { lane, s, turnsOff } = this.driver;
     const [, off = Infinity] = turnsOff?.across ?? [];
-    return (s > off ? baseSpeed : this.road.limit(lane.id, s)) / 3.6;
+    return s > off ? baseSpeed : this.road.limit(lane.id, s);
+  }
+
+  /** The highest speed there for the car itself, in m/s. */
+  get limit(): number {
+    return Math.min(this.most, this.allowed / 3.6);
+  }
+
+  /** How fast the gas makes the car, in m/s: as fast as one may, and faster where one has to keep to the limit oneself. */
+  get fastest(): number {
+    return Math.max(this.limit, this.gasTo);
   }
 
   /** Where the arrow shows that the car goes, or will show it when the learner has looked round. */
@@ -260,6 +277,12 @@ export class RoadCar {
     });
   }
 
+  /** Whether the car stands in a lay-by and the learner looks round before they drive out of it: until then it stays there. */
+  private get looksOut(): boolean {
+    const { lane, change, speed } = this.driver;
+    return lane.id === 'aside' && change === undefined && speed < 0.5 && this.heads === 'left';
+  }
+
   /** The pull of the learner's foot, or of the teacher's. */
   private foot(seconds: number): number {
     const { speed } = this.driver;
@@ -274,9 +297,9 @@ export class RoadCar {
       return this.presses;
     }
     if (this.brake) return -this.takes();
-    if (!this.gas) return rolls(speed);
+    if (!this.gas || this.looksOut) return rolls(speed);
     // At the limit the learner holds the speed.
-    const room = Math.min(this.limit, this.fastestOut) - speed;
+    const room = Math.min(this.fastest, this.fastestOut) - speed;
     return room < -0.3 ? rolls(speed) : most * clamp(room / 1.2, 0, 1);
   }
 

@@ -243,7 +243,7 @@ simulatorPlaces:
           sv: Järnvägskorsning
       - id: cyclists
         name:
-          sv: Cyklister
+          sv: Gående och cyklister
       - id: slow-vehicles
         name:
           sv: Traktorer
@@ -378,8 +378,8 @@ risks:
     - { exercise: village, killed: 75 }
     # Bantrafikskador, vägkorsning i plan
     - { exercise: railway, killed: 26 }
-    # Ej tättbebyggt område, cykel
-    - { exercise: cyclists, killed: 20 }
+    # Ej tättbebyggt område, cykel and gående, which are 20 and 48: the larger one
+    - { exercise: cyclists, killed: 48 }
     # Ej tättbebyggt område, möte
     - { exercise: overtaking, killed: 236 }
     # Ej tättbebyggt område, avsväng

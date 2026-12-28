@@ -78,7 +78,7 @@ function rail(
 }
 
 /** What moves beside a road, in the drives that have it. */
-export type Beside = Pick<RoadShot, 'rails' | 'animals'>;
+export type Beside = Pick<RoadShot, 'rails' | 'animals' | 'onFoot'>;
 
 /** What a road has of its own, when it is no motorway: its land, its forest and what stands there. */
 export interface Surroundings {
