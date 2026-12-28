@@ -1,0 +1,73 @@
+--- tools/world/world.ts
++++ world2.ts
+@@ -18,13 +18,13 @@
+   type RoadEvent,
+   type RoadPlace,
+   type Scene,
+-} from '@teoriproffs/simulator';
+-import { loadTestPackage } from '@teoriproffs/test-package';
++} from '../../../../../../packages/simulator/src/index.ts';
++import { loadTestPackage } from '../../../../../../packages/test-package/src/index.ts';
+ 
+-import { Page } from './chrome.ts';
+-import { meterScript, type Picture } from './meter.ts';
++import { Page } from '../../../../../../tools/world/chrome.ts';
++import { meterScript, type Picture } from '../../../../../../tools/world/meter.ts';
+ 
+-const file = path.join(import.meta.dirname, '../../apps/learner/src/simulator/world/World.tsx');
++const file = path.join(import.meta.dirname, '../../../../../../apps/learner/src/simulator/world/World.tsx');
+ 
+ export const views = ['above', 'behind', 'seat'] as const;
+ type View = (typeof views)[number];
+@@ -131,13 +131,13 @@
+ }
+ 
+ /** The screen of a phone, in dp. */
+-const phone = { width: 393, height: 852 };
++const phone = { width: Number(process.env.W ?? 393), height: Number(process.env.H ?? 852) };
+ 
+ /** The words over the scene, and where the app's sheet and buttons lie on that phone, or on one so many times as large. */
+ const around = (larger: number) => ({
+-  covered: 196 * larger,
+-  floor: 220 * larger,
+-  bar: { side: 'right', from: 90 * larger, to: 319 * larger, wide: 66 * larger },
++  covered: Number(process.env.COVERED ?? 196) * larger,
++  floor: Number(process.env.FLOOR ?? 220) * larger,
++  bar: { side: 'right', from: 0, to: 0, wide: 0 },
+   words: {
+     you: 'Du',
+     names: { taxi: 'Taxin', bus: 'Bussen', truck: 'Lastbilen', bike: 'Cyklisten' },
+@@ -171,6 +171,16 @@
+   readonly soft?: boolean;
+ }
+ 
++const clockScript = `(() => {
++  const real = performance.now.bind(performance);
++  const next = window.requestAnimationFrame.bind(window);
++  let held; let queue = [];
++  performance.now = () => held ?? real();
++  window.requestAnimationFrame = (draw) => held === undefined ? next(draw) : (queue.push(draw), queue.length);
++  window.hold = () => { held = real(); };
++  window.step = (ms) => { held += ms; const now = queue; queue = []; for (const draw of now) draw(held); return now.length; };
++})();`;
++
+ /** What the world calls in the app. */
+ const names = [
+   'onReady',
+@@ -213,14 +223,14 @@
+       EXPO_DOM_HOST_OS: 'android',
+       initialProps: { names, props: { ...told, ...beside } },
+     };
+-    const before = `${meterScript}
++    const before = `${process.env.CLOCK === undefined ? '' : clockScript}${meterScript}
+       meter.waits = ${String(soft)};
+       window.heard = [];
+       window.ReactNativeWebView = {
+         injectedObjectJson: () => ${JSON.stringify(JSON.stringify(initial))},
+         postMessage: (text) => {
+           const { type, data } = JSON.parse(text);
+-          if (type === '$$native_action') window.heard.push(data.actionId);
++          if (type === '$$native_action') { window.heard.push(data.actionId); (window.states ??= []).push(data); }
+         },
+       };`;
+     const address = `http://127.0.0.1:${String(port)}/_expo/@dom/World.tsx?file=${pathToFileURL(file).href}`;
