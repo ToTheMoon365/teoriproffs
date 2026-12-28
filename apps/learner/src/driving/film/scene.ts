@@ -18,9 +18,10 @@ import {
   type Way,
 } from '@teoriproffs/simulator/route';
 
+import { limitPicture } from '../../simulator/signPictures';
 import { metsOf, waitsAt } from '../route/lessons';
 import type { Round } from '../route/round';
-import type { Met } from '../route/signs';
+import { metPictures, type Met } from '../route/signs';
 
 /** A line or a list of places: the metres east and north of one after the other. */
 type Line = readonly number[];
@@ -74,6 +75,8 @@ export interface FilmMet {
   readonly y: number;
 }
 interface StopAt {
+  /** The sign that stands there, as the text of its picture. A crossroads with the right-hand rule has none. */
+  readonly sign?: string;
   /** The name of the street, or nothing when the map has none. */
   readonly name: string;
   readonly way: number;
@@ -85,8 +88,9 @@ interface StopAt {
 export type FilmStop =
   | (StopAt & {
       readonly kind: 'couldNotStop';
-      /** By which rule they give way there. */
+      /** By which rule they give way there, and how far before it one sees who comes, in metres. */
       readonly waits: ReturnType<typeof waitsAt>;
+      readonly sees: number;
       /** Where the crossroads begins and ends on the way. */
       readonly from: number;
       readonly to: number;
@@ -337,11 +341,13 @@ function stopOf(roads: Roads, ways: readonly Way[], notice: Notice): readonly Fi
         {
           kind: 'couldNotStop',
           ...at,
-          // Time stands still where one sees whoever comes, so that what the car needs reaches the crossroads.
-          along: Math.min(Math.max(along, place.from - sees[waits]), place.from - 6),
+          // Time stands still where one sees whoever comes, and from there the right speed is enough.
+          along: place.from - sees[waits],
           speed,
           needs,
           waits,
+          sees: sees[waits],
+          ...(waits !== 'rightHand' && { sign: metPictures[waits] }),
           from: place.from,
           to: place.to,
           calm: { speed: calm, needs: Math.round(stoppingDistance(calm)) },
@@ -361,6 +367,7 @@ function stopOf(roads: Roads, ways: readonly Way[], notice: Notice): readonly Fi
           along: top,
           speed,
           limit,
+          sign: limitPicture(limit),
           needs: Math.round(stoppingDistance(speed)),
           calm: { speed: limit, needs: calm },
           still: speedAfter(speed, calm + 1),
@@ -368,7 +375,15 @@ function stopOf(roads: Roads, ways: readonly Way[], notice: Notice): readonly Fi
       ];
     }
     case 'rolled':
-      return [{ kind: 'rolled', ...at, speed: notice.speed, line: notice.place.from }];
+      return [
+        {
+          kind: 'rolled',
+          ...at,
+          speed: notice.speed,
+          line: notice.place.from,
+          sign: metPictures.stop,
+        },
+      ];
     case 'braked':
       return [
         {

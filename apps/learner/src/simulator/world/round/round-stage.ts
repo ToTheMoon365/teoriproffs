@@ -2,8 +2,9 @@
 // stand up around the car, and shows at each thing to look at what the car
 // needed to stop and who could have come. The film itself is in plan.ts.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-import type { FilmContent, FilmOrders, FilmState } from '../../../driving/film/film';
+import type { AgainOrders, FilmContent, FilmOrders, FilmState } from '../../../driving/film/film';
 import type { FilmScene, FilmStop } from '../../../driving/film/scene';
 import { loadTypeface } from '../files';
 import { Melt, screenLayer } from '../melt';
@@ -15,13 +16,14 @@ import { setSeams } from '../solid';
 import { Spring } from '../springs';
 import { Vehicle } from '../vehicles';
 
+import { Again, needs } from './again';
 import { Band, land, marks, patches, streets, WayLine } from './flat';
 import { Houses } from './houses';
 import { awayFrom, Parked } from './parked';
 import { Film, type FilmNow, type Shot } from './plan';
 import { paper, seen } from './seen';
 import { Tags, type Tag } from './tags';
-import { Track } from './track';
+import { Track, type Pose } from './track';
 import { Trees } from './trees';
 
 /** Half the angle of the picture from its lower to its upper edge, where nothing covers it. */
@@ -33,6 +35,10 @@ const shadows = 78;
 /** The car grows with the height of the camera, so that one sees it on the map too: its true size is seen from so far away. */
 const trueSize = 80;
 const seat = [-0.13, 0.36, 0.43] as const;
+/** The camera behind who drives the place again: how far away it is, how steeply it looks down, how far ahead of the car, and for how long it comes there, in seconds. */
+const behind = { far: 42, down: 0.46, ahead: 11.5, from: 74, comes: 1.7 };
+/** Where the sign of the place stands: how far to the right of the way of the car, and how high it hangs, in metres. */
+const post = { aside: 3.6, high: 2.3 };
 
 export interface RoundEvents {
   readonly ready: () => void;
@@ -46,6 +52,20 @@ interface Shown {
   readonly tags: Readonly<Record<'needs' | 'calm', Tag>>;
   /** The way of somebody who could come. */
   readonly other?: Track;
+  /** The sign that stands there. */
+  readonly sign?: Tag;
+}
+
+/** The learner drives a place again. */
+interface Drives {
+  readonly tries: number;
+  readonly drive: Again;
+  readonly shown: Shown;
+  /** For how long they have, in seconds, and which way the camera looks. */
+  seconds: number;
+  turn: number;
+  /** When somebody else came up, in the same seconds. */
+  came?: number;
 }
 
 export class RoundStage {
@@ -70,13 +90,17 @@ export class RoundStage {
   private readonly car: Vehicle;
   private readonly other: Vehicle;
   private readonly ball: THREE.Mesh;
+  private readonly lamps: THREE.Mesh;
+  private readonly post: THREE.Mesh;
   private readonly shown: readonly Shown[];
+  private again: Drives | undefined;
   private orders: FilmOrders | null = null;
   private readonly size: [wide: number, high: number, covered: number] = [1, 1, 0];
   private time = 0;
   private last = 0;
   private frame = 0;
-  private told = '';
+  /** What the app knows of the film. */
+  private told: FilmState = { run: 1, chapter: 0, words: 0, lasts: 0, passed: -1, over: false };
   /** The part of the film that shows, and for how long it did when it began. */
   private entered = { chapter: -1, lasts: 0 };
   /** How far the one who could come has rolled, and which stop the band lies at. */
@@ -179,6 +203,9 @@ export class RoundStage {
     this.car = vehicle('#d8372f');
     this.other = vehicle('#f1f3f5');
     this.ball = ballOf();
+    this.lamps = lampsOf();
+    this.car.body.add(this.lamps);
+    this.post = postOf();
     scene.add(
       sun,
       sun.target,
@@ -194,9 +221,11 @@ export class RoundStage {
       this.car.object,
       this.other.object,
       this.ball,
+      this.post,
       this.melt.object,
     );
-    this.other.object.visible = this.ball.visible = false;
+    this.other.object.visible = this.ball.visible = this.lamps.visible = false;
+    this.post.visible = false;
 
     this.tags = new Tags(over);
     this.signs = this.film.met.map(({ met, x, y }, index) => {
@@ -207,6 +236,7 @@ export class RoundStage {
     this.speed = this.tags.add('pill');
     this.shown = film.stops.map((stop) => ({
       stop,
+      ...(stop.sign !== undefined && { sign: this.tags.add('sign', stop.sign) }),
       tags: { needs: this.tags.add('pill far'), calm: this.tags.add('pill calm') },
       ...(stop.kind === 'couldNotStop' &&
         stop.comes.length >= 4 && {
@@ -229,9 +259,12 @@ export class RoundStage {
     const before = this.orders;
     this.orders = orders;
     const jumps = before !== null && orders.jumps !== before.jumps;
-    const again = before !== null && orders.run !== before.run;
-    if (again) this.goTo(0);
+    const afresh = before !== null && orders.run !== before.run;
+    if (afresh) this.goTo(0);
     else if (jumps) this.goTo(this.film.chapters[orders.chapter]?.lands ?? 0);
+    if (orders.again !== undefined && orders.again.tries !== this.again?.tries) {
+      this.begins(orders.again);
+    }
     if (before !== null) return;
     this.resize();
     this.draw(0);
@@ -255,10 +288,42 @@ export class RoundStage {
 
   /** Goes to a place in the film. The last picture melts into the new one. */
   private goTo(second: number): void {
-    this.show(0);
-    this.melt.take(this.renderer, 0.45);
+    this.melts();
+    this.again = undefined;
+    this.post.visible = false;
+    for (const { sign } of this.shown) sign?.show(false);
     this.time = second;
     this.fresh = true;
+  }
+
+  /** Keeps the picture that one sees now, which melts into the next one. */
+  private melts(): void {
+    if (this.again === undefined) this.show(0);
+    else this.follow(this.again, 0);
+    this.melt.take(this.renderer, 0.45);
+  }
+
+  /** The learner drives the place of the film again. */
+  private begins(orders: AgainOrders): void {
+    const { track } = this.film;
+    const [shown] = this.shown;
+    if (shown === undefined || shown.stop.kind === 'braked') return;
+    this.melts();
+    const { stop, other } = shown;
+    const at = track.on(stop.way, stop.along) + 2.1;
+    const drive = new Again(
+      stop,
+      track,
+      orders,
+      stop.kind === 'couldNotStop' && other !== undefined
+        ? { meets: meetsAt(other, track, at, stop.needs), long: other.long }
+        : undefined,
+    );
+    const turn = track.angle(drive.car + behind.ahead, 16);
+    this.again = { tries: orders.tries, drive, shown, seconds: 0, turn };
+    this.other.object.visible = this.ball.visible = false;
+    for (const tag of Object.values(shown.tags)) tag.show(false);
+    this.plants(shown, drive.sign);
   }
 
   /** The tangents of half the angles of the part of the picture that nothing covers. */
@@ -293,6 +358,12 @@ export class RoundStage {
     const { orders } = this;
     if (orders === null) return;
     this.resize();
+    if (this.again !== undefined) {
+      this.melt.step(seconds);
+      this.follow(this.again, orders.plays ? seconds : 0);
+      this.tells({ ...this.told, again: this.again.drive.state() });
+      return;
+    }
     const { long } = this.film;
     if (orders.plays) this.time = Math.min(this.time + seconds, long);
     const rest = orders.still ? this.restAt(this.time) : undefined;
@@ -327,11 +398,92 @@ export class RoundStage {
     }
     const over = this.time >= this.film.long - 0.001;
     const passed = this.film.met.filter(({ at }) => at <= this.time).length;
-    const state: FilmState = { run, chapter, words, lasts: this.entered.lasts, passed, over };
-    const told = JSON.stringify(state);
-    if (told === this.told) return;
-    this.told = told;
+    this.tells({ run, chapter, words, lasts: this.entered.lasts, passed, over });
+  }
+
+  /** Tells the app where the film is, when it is somewhere else than before. */
+  private tells(state: FilmState): void {
+    if (JSON.stringify(state) === JSON.stringify(this.told)) return;
+    this.told = state;
     this.events.state(state);
+  }
+
+  /** Shows the learner's own drive, some seconds later. */
+  private follow(again: Drives, seconds: number): void {
+    const { film, camera, renderer, scene, other, ball } = this;
+    const { track } = film;
+    const { drive, shown } = again;
+    const { stop } = shown;
+    drive.step(Math.min(seconds, 0.05), this.orders?.again?.brakes === true);
+    again.seconds += seconds;
+    // The camera comes down behind the car, and then looks where the road goes on.
+    const comes = 1 - soft(part(again.seconds, 0, behind.comes));
+    const { car, speed } = drive;
+    const to = track.angle(car + behind.ahead, 16);
+    const off = Math.atan2(Math.sin(to - again.turn), Math.cos(to - again.turn));
+    again.turn += off * (1 - Math.exp(-seconds * 3.4));
+    const shot: Shot = {
+      ...track.spot(car + behind.ahead),
+      far: behind.far + (behind.from - behind.far) * comes,
+      down: behind.down + 0.24 * comes,
+      turn: again.turn,
+    };
+    this.look(shot);
+    this.puts(car, speed * 3.6, shot, seconds);
+    this.lamps.visible = drive.brakes && !drive.still;
+
+    // What the car needs to stop now, and how much of it is free.
+    const long = drive.isOver && !drive.still ? 0 : needs(speed);
+    this.band.put(drive.front, long + 1);
+    this.band.show(long, drive.free, 1);
+    const left = beside(track, car);
+    this.speed.at.set(left.x, left.y, 0.6);
+    this.speed.write(`${String(Math.round(speed * 3.6))} km/h`);
+    this.speed.look(long <= drive.free + 0.5 ? 'pill calm' : 'pill far');
+    this.speed.show(comes < 0.5);
+
+    other.object.visible = drive.other !== undefined && shown.other !== undefined;
+    if (drive.other !== undefined && shown.other !== undefined) {
+      again.came ??= again.seconds;
+      const { x, y, angle } = shown.other.pose(drive.other);
+      const goes = part(drive.other, shown.other.long - 7, 6);
+      other.object.position.set(x, y, 0);
+      other.object.rotation.z = angle;
+      other.object.scale.setScalar(
+        Math.max(soft(part(again.seconds, again.came, 0.35)) * (1 - soft(goes)), 0.001),
+      );
+      other.detail(40, false);
+      other.roll(drive.other, 0);
+    }
+    ball.visible = drive.ball !== undefined && stop.kind === 'fast';
+    if (drive.ball !== undefined) {
+      this.rolls(track.pose(drive.ball.at), soft(part(drive.ball.seconds, 0, 0.9)), 1);
+    }
+    camera.updateMatrixWorld();
+    this.tags.place(camera, this.size[0], this.size[1]);
+    renderer.render(scene, camera);
+  }
+
+  /** Puts the sign of a place up beside the road, so many metres along the track. */
+  private plants({ sign }: Shown, at: number): void {
+    this.post.visible = sign !== undefined;
+    if (sign === undefined) return;
+    const { x, y, angle } = this.film.track.pose(at);
+    const spot = [x + Math.sin(angle) * post.aside, y - Math.cos(angle) * post.aside] as const;
+    this.post.position.set(...spot, 0);
+    sign.at.set(...spot, post.high);
+    sign.show(true, 0.9);
+  }
+
+  /** The ball on its way out on the road. `gone` is how much of the way it has rolled. */
+  private rolls({ x, y, angle }: Pose, gone: number, size: number): void {
+    const { ball } = this;
+    const aside = 5.2 * (1 - gone) + 0.2;
+    const high = radius + 0.5 * Math.abs(Math.sin(gone * Math.PI * 2.5)) * (1 - gone);
+    ball.position.set(x + Math.sin(angle) * aside, y - Math.cos(angle) * aside, high);
+    ball.rotation.set(0, 0, angle);
+    ball.rotateX((aside / radius) * -1);
+    ball.scale.setScalar(Math.max(size, 0.001));
   }
 
   /** Puts the camera, and lets the real world stand up where it is near. */
@@ -363,7 +515,8 @@ export class RoundStage {
     renderer.shadowMap.needsUpdate = true;
   }
 
-  private drive({ shot, car, speed, chapter }: FilmNow, seconds: number): void {
+  /** Puts the car where it is, as large as one can see it from so far away. */
+  private puts(car: number, speed: number, shot: Shot, seconds: number): void {
     const { track } = this.film;
     const { x, y, angle } = track.pose(car);
     const size = Math.max(1, shot.far / trueSize);
@@ -377,6 +530,12 @@ export class RoundStage {
     this.way.follow(car);
     // Nothing stands between the car and the camera.
     seen.sight.value.set(x, y, -Math.cos(shot.turn), -Math.sin(shot.turn));
+  }
+
+  private drive({ shot, car, speed, chapter }: FilmNow, seconds: number): void {
+    const { track } = this.film;
+    this.puts(car, speed, shot, seconds);
+    this.lamps.visible = false;
     // At a thing to look at one reads the speed, and while time stands still the one that the words say.
     const { stop: times } = this.film.chapters[chapter]!;
     const stop = times && this.content.scene.stops[times.number];
@@ -384,6 +543,7 @@ export class RoundStage {
     this.speed.at.set(left.x, left.y, 0.6);
     const { comes = 0, stands: still = 0 } = times ?? {};
     this.speed.write(`${String(Math.round(this.time < still ? speed : (stop?.speed ?? 0)))} km/h`);
+    this.speed.look('pill');
     this.speed.show(stop !== undefined && this.time > comes - 0.3 && shot.far < 130);
   }
 
@@ -496,18 +656,11 @@ export class RoundStage {
       other.detail(40, false);
     }
     if (ball.visible && stop.kind === 'fast') {
-      const there = track.pose(at + stop.calm.needs + 1.2);
-      const gone = soft(part(second, comes - 0.2, 1.5));
-      const aside = 5.2 * (1 - gone) + 0.2;
-      const high = radius + 0.5 * Math.abs(Math.sin(gone * Math.PI * 2.5)) * (1 - gone);
-      ball.position.set(
-        there.x + Math.sin(there.angle) * aside,
-        there.y - Math.cos(there.angle) * aside,
-        high,
+      this.rolls(
+        track.pose(at + stop.calm.needs + 1.2),
+        soft(part(second, comes - 0.2, 1.5)),
+        1 - soft(leaves),
       );
-      ball.rotation.set(0, 0, there.angle);
-      ball.rotateX((aside / radius) * -1);
-      ball.scale.setScalar(Math.max(1 - soft(leaves), 0.001));
     }
   }
 
@@ -580,6 +733,44 @@ function ballOf(): THREE.Mesh {
   );
   mesh.castShadow = true;
   mesh.layers.enable(shadowLayer);
+  return mesh;
+}
+
+/** The pole of a sign. The sign itself is written over the picture. */
+function postOf(): THREE.Mesh {
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.05, 0.05, post.high, 8)
+      .rotateX(Math.PI / 2)
+      .translate(0, 0, post.high / 2),
+    new THREE.MeshStandardMaterial({ color: '#9aa3ab', roughness: 0.5 }),
+  );
+  mesh.castShadow = true;
+  mesh.layers.enable(shadowLayer);
+  return mesh;
+}
+
+/** The brake lights of the car, which one sees from behind and above. */
+function lampsOf(): THREE.Mesh {
+  const shape = mergeGeometries(
+    [0.66, -0.66].map((y) =>
+      new THREE.PlaneGeometry(1.1, 0.8).rotateY(-Math.PI / 2 + 0.5).translate(-2.3, y, 0.95),
+    ),
+  );
+  const look = new THREE.ShaderMaterial({
+    vertexShader: `varying vec2 on;
+void main() { on = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec2 on;
+void main() {
+  float away = length(on), core = 1.0 - smoothstep(0.24, 0.4, length(on * vec2(0.7, 1.3)));
+  gl_FragColor = vec4(mix(vec3(1.0, 0.12, 0.06), vec3(1.0, 0.62, 0.5), core), max(core, 0.55 * pow(max(1.0 - away, 0.0), 1.6)));
+}`,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    toneMapped: false,
+  });
+  const mesh = new THREE.Mesh(shape, look);
+  mesh.renderOrder = 8;
   return mesh;
 }
 

@@ -156,6 +156,25 @@ function arrowOf({ about, says }: SaidLine, signal: Turn): Side | undefined {
   return signal === side ? undefined : side;
 }
 
+/** The brake on its own, for a car that rolls by itself (EP-024). */
+export function BrakePedal({ down, onHold }: { down: boolean; onHold: (down: boolean) => void }) {
+  const { t } = useTranslation();
+  const fit = useFit();
+  return (
+    <GestureHandlerRootView style={[styles.controls, { height: controlsHeight * fit }]}>
+      <Pedal
+        name="brake"
+        title={t('simulator.driving.brake')}
+        below={t('simulator.driving.hold')}
+        down={down}
+        about={false}
+        alone
+        onHold={onHold}
+      />
+    </GestureHandlerRootView>
+  );
+}
+
 /** A pedal, which holds as long as a finger is on it. */
 function Pedal({
   name,
@@ -163,6 +182,7 @@ function Pedal({
   below,
   down,
   about,
+  alone = false,
   onHold,
 }: {
   name: 'pedal' | 'brake';
@@ -171,6 +191,8 @@ function Pedal({
   down: boolean;
   /** Whether the teacher speaks of it. */
   about: boolean;
+  /** Whether it has the whole row. */
+  alone?: boolean;
   onHold: (down: boolean) => void;
 }) {
   const fit = useFit();
@@ -201,7 +223,8 @@ function Pedal({
         style={[
           styles.pedal,
           { minHeight: controlsHeight * fit, borderRadius: corner * fit },
-          brake ? [styles.brake, { width: 88 * fit }] : styles.wide,
+          brake && [styles.brake, !alone && { width: 88 * fit }],
+          (!brake || alone) && styles.wide,
           down && (brake ? styles.brakeDown : styles.down),
           {
             transitionProperty: ['transform', 'backgroundColor'],

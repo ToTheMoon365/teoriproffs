@@ -10,6 +10,8 @@ import type {
   AreaMapProps as MockAreaMapProps,
   Order as MockOrder,
 } from '../driving/route/map/AreaMap';
+import type { FilmContent as MockFilmContent } from '../driving/film/film';
+import type { RoundWorldProps as MockRoundWorldProps } from '../simulator/world/round/RoundWorld';
 import type { WorldProps as MockWorldProps } from '../simulator/world/World';
 
 // Gesture Handler uses Reanimated and Worklets when it finds them. Under Jest
@@ -426,6 +428,30 @@ jest.mock('../driving/route/map/AreaMap', () => {
     return null;
   }
   return { __esModule: true, default: AreaMap, mockMap: map };
+});
+
+// The film of a drive draws in a web view too (EP-024). The stand-in asks for
+// all that it shows, as the web view does, and a test plays it (round.ts).
+jest.mock('../simulator/world/round/RoundWorld', () => {
+  const { useEffect } = jest.requireActual<typeof import('react')>('react');
+  const round: { told?: MockRoundWorldProps; content?: MockFilmContent } = {};
+  function RoundWorld(props: MockRoundWorldProps) {
+    useEffect(() => {
+      round.told = props;
+    });
+    useEffect(() => {
+      void round.told?.onLoad().then((content) => {
+        round.content = content;
+        return round.told?.onReady();
+      });
+      return () => {
+        delete round.told;
+        delete round.content;
+      };
+    }, []);
+    return null;
+  }
+  return { __esModule: true, default: RoundWorld, mockRound: round };
 });
 
 // The phone's haptics, which the stand-in device notes by their names in the

@@ -186,9 +186,11 @@ function inFixedPart(element: TestInstance): boolean {
  * session and of an exam, the clock of an exam under it, the bar with the main
  * action at the bottom, the coach's field for the question above the keyboard, the head of Home,
  * which shrinks into a bar as Home scrolls (C36), the words of the teacher and the pedals over
- * the scene of a drive, and the card over the map of a practice drive. They must stay short.
+ * the scene of a drive, the card over the map of a practice drive, and who made the map of its
+ * film. They must stay short.
  */
 const fixedParts = [
+  'film-credit',
   'standing',
   'back-button',
   'book-bar',

@@ -24,11 +24,13 @@ import { Fit, useFit } from '../../design/fit';
 import { Icon } from '../../design/Icon';
 import { Pressable } from '../../design/Pressable';
 import { RoundTool } from '../../design/RoundTool';
+import { answerHaptic } from '../../design/haptics';
 import { colours, fontSizes, minTouchSize, pageMargin } from '../../design/tokens';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { stopSpeaking } from '../../readAloud/speech';
 import { keepSharpness, keepSound, readSharpness, readSound } from '../../simulator/choices';
 import { FilmCover } from '../../simulator/FilmCover';
+import { BrakePedal, controlsHeight } from '../../simulator/DriveControls';
 import { answers } from '../../simulator/play';
 import { SceneIcon } from '../../simulator/SceneIcon';
 import { StepLine } from '../../simulator/StepLine';
@@ -42,8 +44,8 @@ import type { Round } from '../route/round';
 import { met as kinds, metPictures } from '../route/signs';
 import { useRound } from '../route/useRound';
 
-import type { FilmState } from './film';
-import { filmWords } from './filmWords';
+import type { AgainOrders, FilmState } from './film';
+import { againWords, filmWords, isDriven, wentWell } from './filmWords';
 import { handed } from './hands';
 import { filmSceneOf, type FilmMet } from './scene';
 
@@ -87,14 +89,27 @@ function Film({ round, notice }: { round: Round; notice: Notice | undefined }) {
   const [paused, setPaused] = useState(false);
   const [jump, setJump] = useState({ chapter: 0, jumps: 0 });
   const [state, setState] = useState<FilmState>();
+  /** The learner drives the place again. */
+  const [again, setAgain] = useState<AgainOrders>();
   const [high, setHigh] = useState(0);
   useEffect(() => stopSpeaking, []);
 
   const parts = filmWords(round, scene, t, i18n.language);
   const chapter = state?.chapter ?? 0;
-  const words = parts[chapter]?.[state?.words ?? 0] ?? parts[0]?.[0];
+  const [place] = scene.stops;
+  // Until the world has heard of a new drive, its last word is of the one before.
+  const drive =
+    again === undefined
+      ? undefined
+      : state?.again?.tries === again.tries
+        ? state.again
+        : { tries: again.tries, now: 'comes' as const };
+  const words =
+    drive === undefined || place === undefined
+      ? (parts[chapter]?.[state?.words ?? 0] ?? parts[0]?.[0])
+      : againWords(place, drive, t);
   const open = world.stands;
-  const over = state?.over === true;
+  const over = drive === undefined ? state?.over === true : drive.end !== undefined;
   useTeacherVoice(
     open && sound && words !== undefined ? `${words.title}. ${words.line ?? ''}` : undefined,
     run,
@@ -105,6 +120,10 @@ function Film({ round, notice }: { round: Round; notice: Notice | undefined }) {
   function leave() {
     if (router.canGoBack()) router.back();
     else router.replace('/driving');
+  }
+  function drives() {
+    stopSpeaking();
+    setAgain({ tries: (again?.tries ?? 0) + 1, luck: Math.random(), brakes: false });
   }
   function goTo(next: number) {
     stopSpeaking();
@@ -118,13 +137,26 @@ function Film({ round, notice }: { round: Round; notice: Notice | undefined }) {
       {world.world === undefined || high === 0 ? null : (
         <RoundWorld
           key={world.world}
-          orders={{ run, plays: open && focused && !paused, ...jump, covered, still }}
+          orders={{
+            run,
+            plays: open && focused && !paused,
+            ...jump,
+            covered,
+            still,
+            ...(again !== undefined && { again }),
+          }}
           sharpness={sharpness}
           onLoad={() => Promise.resolve({ scene, signs: metPictures })}
           onReady={answers(() => {
             world.onBuilt(world.asked);
           })}
-          onState={answers(setState)}
+          onState={answers((next: FilmState) => {
+            setState(next);
+            // One feels once for each drive how it went.
+            const [before, now] = [state?.again, next.again];
+            const isTold = before?.end !== undefined && before.tries === now?.tries;
+            if (now?.end !== undefined && !isTold) answerHaptic(wentWell(now));
+          })}
           onSharpness={answers(keepSharpness)}
           onLost={() => {
             world.onLoss();
@@ -152,10 +184,14 @@ function Film({ round, notice }: { round: Round; notice: Notice | undefined }) {
           </AppText>
         </Animated.View>
       )}
-      <View style={[StyleSheet.absoluteFill, { bottom: high }]} pointerEvents="none">
+      <View
+        style={[StyleSheet.absoluteFill, { bottom: high }]}
+        pointerEvents="none"
+        testID="film-credit"
+      >
         <Credit text={round.roads.credit} />
       </View>
-      {open && !over ? (
+      {open && !over && drive === undefined ? (
         <FilmCover
           paused={paused}
           bottom={covered}
@@ -176,29 +212,33 @@ function Film({ round, notice }: { round: Round; notice: Notice | undefined }) {
           <Icon icon={X} colour={colours.text} size={22} />
         </RoundTool>
         <View style={styles.grows}>
-          <StepLine
-            count={parts.length}
-            step={chapter}
-            over={over}
-            lasts={state?.lasts}
-            plays={open && !paused && !over}
-            jumps={jump.jumps + run * 1000}
-            still={still}
-          />
-          <View style={[StyleSheet.absoluteFill, styles.steps]}>
-            {parts.map((each, i) => (
-              <Pressable
-                key={i}
-                accessibilityRole="button"
-                accessibilityLabel={each.at(-1)?.title}
-                onPress={() => {
-                  goTo(i);
-                }}
-                style={[styles.grows, { height: minTouchSize * fit }]}
-                testID={`film-part-${String(i + 1)}`}
+          {drive === undefined ? (
+            <>
+              <StepLine
+                count={parts.length}
+                step={chapter}
+                over={over}
+                lasts={state?.lasts}
+                plays={open && !paused && !over}
+                jumps={jump.jumps + run * 1000}
+                still={still}
               />
-            ))}
-          </View>
+              <View style={[StyleSheet.absoluteFill, styles.steps]}>
+                {parts.map((each, i) => (
+                  <Pressable
+                    key={i}
+                    accessibilityRole="button"
+                    accessibilityLabel={each.at(-1)?.title}
+                    onPress={() => {
+                      goTo(i);
+                    }}
+                    style={[styles.grows, { height: minTouchSize * fit }]}
+                    testID={`film-part-${String(i + 1)}`}
+                  />
+                ))}
+              </View>
+            </>
+          ) : null}
         </View>
         <RoundTool
           label={t(sound ? 'simulator.driving.soundOff' : 'simulator.driving.soundOn')}
@@ -236,9 +276,14 @@ function Film({ round, notice }: { round: Round; notice: Notice | undefined }) {
         <ScrollView style={[styles.words, { maxHeight: height * sizes.most }]} bounces={false}>
           {words === undefined ? null : (
             <Animated.View
-              key={`${String(chapter)}-${words.title}`}
+              key={`${String(drive?.tries ?? chapter)}-${words.title}`}
               entering={FadeIn.duration(260)}
-              style={{ minHeight: (over ? 0 : sizes.words) * fit, gap: 5 * fit }}
+              style={{
+                // With the pedal under them the words leave the panel as high as it was.
+                minHeight:
+                  (over ? 0 : sizes.words - (drive === undefined ? 0 : controlsHeight + 14)) * fit,
+                gap: 5 * fit,
+              }}
               accessibilityLiveRegion="polite"
             >
               <AppText accessibilityRole="header" style={styles.title}>
@@ -269,19 +314,52 @@ function Film({ round, notice }: { round: Round; notice: Notice | undefined }) {
             style={[styles.row, { gap: 12 * fit }]}
             testID="action-bar"
           >
-            <Button
-              half
-              variant="soft"
-              label={t('driving.again')}
-              onPress={() => {
-                stopSpeaking();
-                setPaused(false);
-                setRun(run + 1);
-              }}
-              testID="film-again"
-            />
-            <Button half label={t('driving.scene.done')} onPress={leave} testID="film-done" />
+            {drive === undefined ? (
+              <Button
+                half
+                variant="soft"
+                label={t('driving.again')}
+                onPress={() => {
+                  stopSpeaking();
+                  setPaused(false);
+                  setRun(run + 1);
+                }}
+                testID="film-again"
+              />
+            ) : (
+              <Button
+                half
+                variant={wentWell(drive) ? 'soft' : 'primary'}
+                label={t('driving.scene.once')}
+                onPress={drives}
+                testID="film-once-more"
+              />
+            )}
+            {drive === undefined && !scene.whole && isDriven(place) ? (
+              <Button
+                half
+                label={t('driving.scene.driveIt')}
+                onPress={drives}
+                testID="film-drive"
+              />
+            ) : (
+              <Button
+                half
+                variant={drive === undefined || wentWell(drive) ? 'primary' : 'soft'}
+                label={t('driving.scene.done')}
+                onPress={leave}
+                testID="film-done"
+              />
+            )}
           </Animated.View>
+        ) : null}
+        {again !== undefined && !over ? (
+          <BrakePedal
+            down={again.brakes}
+            onHold={(brakes) => {
+              setAgain((now) => now && { ...now, brakes });
+            }}
+          />
         ) : null}
       </Animated.View>
     </View>

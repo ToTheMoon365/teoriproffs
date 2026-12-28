@@ -3350,6 +3350,76 @@
       "home": {
         "title": "Hemma igen",
         "line": "Skyltarna är allt ni mötte på vägen."
+      },
+      "driveIt": "Kör om här",
+      "once": "En gång till",
+      "again": {
+        "band": "Blir det orange kör du för fort. Bromsa!",
+        "ready": "Var beredd att stanna.",
+        "waits": "Vänta, den kör först",
+        "letGoThen": "Släpp bromsen när vägen är fri.",
+        "free": "Fritt!",
+        "letGo": "Släpp bromsen och kör.",
+        "seconds": "{{seconds}} sekunder",
+        "rightHand": {
+          "goal": "Håll bandet före korsningen",
+          "sees": "Kommer någon från höger?",
+          "place": "korsningen"
+        },
+        "giveWay": {
+          "goal": "Håll bandet före väjningslinjen",
+          "sees": "Kommer någon på vägen?",
+          "place": "väjningslinjen"
+        },
+        "ring": {
+          "goal": "Håll bandet före rondellen",
+          "sees": "Kommer någon i rondellen?",
+          "place": "rondellen"
+        },
+        "waited": {
+          "title": "Nu hann du!",
+          "line_one": "Du kom i {{speed}} km/h och stod still {{count}} meter före {{place}}.",
+          "line_other": "Du kom i {{speed}} km/h och stod still {{count}} meter före {{place}}.",
+          "slow": "Du kom i {{speed}} km/h och lät den köra först."
+        },
+        "calm": {
+          "title": "Så ska det kännas",
+          "line": "Du kom i {{speed}} km/h. Om någon hade kommit hade du hunnit stanna."
+        },
+        "lucky": {
+          "title": "Det gick för att ingen kom",
+          "line": "I {{speed}} km/h behöver bilen {{needs}} meter, men det var bara {{room}} meter kvar."
+        },
+        "late": {
+          "title": "Här hann du inte stanna",
+          "line": "I {{speed}} km/h behöver bilen {{needs}} meter, men det var bara {{room}} meter kvar."
+        },
+        "limit": {
+          "title": "Håll {{limit}} här",
+          "line": "Håll in bromsen för att sakta ner. Var beredd!"
+        },
+        "stopped": {
+          "title": "Du hann stanna!",
+          "line_one": "Bilen stod {{count}} meter före bollen.",
+          "line_other": "Bilen stod {{count}} meter före bollen.",
+          "reacted": "Foten kom efter {{seconds}}."
+        },
+        "hit": {
+          "title": "Bollen var där före dig",
+          "line": "Du körde {{speed}} km/h när den rullade ut. I {{limit}} räcker {{needs}} meter."
+        },
+        "line": {
+          "title": "Stanna vid linjen",
+          "line": "Håll in bromsen tills hjulen står still."
+        },
+        "stood": {
+          "title": "Så stannar man",
+          "line": "Hjulen stod helt still vid linjen."
+        },
+        "rolled": {
+          "title": "Du rullade i {{speed}} km/h",
+          "line": "Vid stopplikt ska hjulen stå still vid linjen."
+        }
       }
     }
   }

@@ -16,7 +16,7 @@ export interface Shot {
   readonly turn: number;
 }
 /** When what happens at a thing to look at, in seconds of the film. */
-export interface StopTimes {
+interface StopTimes {
   /** Which thing to look at it is. */
   readonly number: number;
   /** When the camera has come down to the car, and when time stands still. */
@@ -77,7 +77,9 @@ const beside = { far: 43, down: 0.5, round: 0.24, ahead: 10 };
 /** The place from above, where the film of one place begins. */
 const above = { far: 520, down: 1.3 };
 /** While the car flies along its way: how high the camera goes for each metre of a second, and how steeply it looks down up there. */
-const flight = { high: 1.25, down: 1.12, most: 2400 };
+const flight = { high: 1.25, down: 1.12, most: 2400, far: 500 };
+/** For how long the camera takes to turn by a radian at the least, in seconds, so that nobody gets dizzy. */
+const calmly = 1.9;
 /** How far in time each part of the way of the camera is spread, in seconds. */
 const spreads = { place: 0.42, far: 0.5, down: 0.6, turn: 0.75 };
 
@@ -169,11 +171,13 @@ export class Film {
       const start = { ...follow(12), turn: near(track.angle(12, 60), whole.turn) };
       const dive = flightOf(whole, start);
       const sets = 26;
-      for (let i = 1; i <= lasts.down * rate; i += 1) {
-        const part = i / (lasts.down * rate);
+      const long = Math.max(lasts.down, Math.abs(start.turn - whole.turn) * calmly);
+      const count = Math.round(long * rate);
+      for (let i = 1; i <= count; i += 1) {
+        const part = i / count;
         const gone = Math.max(0, (part - 0.45) / 0.55);
         car = sets * gone * gone;
-        pace = (2 * sets * gone) / (0.55 * lasts.down);
+        pace = (2 * sets * gone) / (0.55 * long);
         add(car, pace * 3.6, dive(eased(part)));
       }
       chapters.push({ from: 0, lands: 0, until: 0, words: [0] });
@@ -308,10 +312,11 @@ export class Film {
     }
     const from = now();
     const back = { ...whole, turn: near(whole.turn, raw.turn.at(-1)!) };
-    const rise = flightOf(follow(track.long), back);
-    for (let i = 1; i <= lasts.up * rate; i += 1) {
-      add(track.long, 0, rise(eased(i / (lasts.up * rate))));
-    }
+    const last = follow(track.long);
+    const rise = flightOf({ ...last, turn: near(last.turn, back.turn) }, back);
+    const long = Math.max(lasts.up, Math.abs(near(last.turn, back.turn) - back.turn) * calmly);
+    const count = Math.round(long * rate);
+    for (let i = 1; i <= count; i += 1) add(track.long, 0, rise(eased(i / count)));
     for (let i = 0; i < lasts.home * rate; i += 1) add(track.long, 0, back);
     chapters.push({ from: leaves, lands: from, until: now(), words: [leaves, from] });
   }
@@ -324,7 +329,14 @@ export class Film {
   ): { car: number; pace: number } {
     const { track } = this;
     const long = to - from;
-    const seconds = Math.min(Math.max(1.9 + long / 760, 2.4), 6.2);
+    // On a long way the camera turns once, softly, and not with every bend of the road.
+    const starts = track.angle(from, 30);
+    const turns = near(track.angle(to, 30), starts) - starts;
+    const isFar = long > flight.far;
+    const seconds = Math.max(
+      Math.min(Math.max(1.9 + long / 760, 2.4), 6.2),
+      isFar ? Math.abs(turns) * calmly : 0,
+    );
     const count = Math.round(seconds * rate);
     const at = (part: number): number => {
       const [two, three] = [part * part, part * part * part];
@@ -348,8 +360,7 @@ export class Film {
         ...follow(car),
         far,
         down: beside.down + (flight.down - beside.down) * high,
-        // High up it looks along all that lies ahead, so that no bend turns the picture.
-        turn: track.angle(car, 30 + flies * 0.9),
+        turn: isFar ? starts + turns * eased(part) : track.angle(car, 30 + flies * 0.9),
       });
     }
     return { car, pace: speed };

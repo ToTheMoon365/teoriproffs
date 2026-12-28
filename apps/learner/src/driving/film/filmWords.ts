@@ -5,6 +5,7 @@ import type { TFunction } from 'i18next';
 
 import type { Round } from '../route/round';
 
+import type { AgainState } from './film';
 import type { FilmScene, FilmStop } from './scene';
 
 export interface FilmWords {
@@ -117,3 +118,113 @@ function wordsAt(stop: FilmStop, t: TFunction): readonly FilmWords[] {
     }
   }
 }
+
+/** Whether the learner can drive the place again. Nobody knows why they braked hard. */
+export const isDriven = (stop: FilmStop | undefined): boolean =>
+  stop !== undefined && stop.kind !== 'braked';
+
+/** Whether it went as it should, once the drive is over. */
+export function wentWell({ end }: AgainState): boolean {
+  return end !== undefined && ['waited', 'calm', 'stopped', 'stood'].includes(end.kind);
+}
+
+/** What the learner reads who drives a place again. Each of its rules has its provision, and what the app made up says so. */
+export function againWords(stop: FilmStop, { now, end }: AgainState, t: TFunction): FilmWords {
+  if (stop.kind === 'braked') return { title: '' };
+  if (stop.kind === 'fast') {
+    const { limit, calm } = stop;
+    if (end?.kind === 'stopped') {
+      const { room, reacted } = end;
+      return {
+        title: t('driving.scene.again.stopped.title'),
+        line: [
+          t('driving.scene.again.stopped.line', { count: room }),
+          ...(reacted === undefined
+            ? []
+            : [t('driving.scene.again.stopped.reacted', { seconds: said(reacted, t) })]),
+        ].join(' '),
+        sections: [inTime],
+      };
+    }
+    if (end?.kind === 'hit') {
+      return {
+        title: t('driving.scene.again.hit.title'),
+        line: t('driving.scene.again.hit.line', { speed: end.speed, limit, needs: calm.needs }),
+        sections: [inTime],
+        note: t('driving.scene.counted'),
+      };
+    }
+    // The ball itself says that one has to brake, as in the street.
+    return {
+      title: t('driving.scene.again.limit.title', { limit }),
+      line: t('driving.scene.again.limit.line'),
+    };
+  }
+  if (stop.kind === 'rolled') {
+    if (end?.kind === 'rolled' || end?.kind === 'stood') {
+      return {
+        title: t(`driving.scene.again.${end.kind}.title`, end),
+        line: t(`driving.scene.again.${end.kind}.line`),
+        sections: ['3 kap. 19 §'],
+      };
+    }
+    return now === 'free'
+      ? { title: t('driving.scene.again.free'), line: t('driving.scene.again.letGo') }
+      : {
+          title: t('driving.scene.again.line.title'),
+          line: t('driving.scene.again.line.line'),
+        };
+  }
+  const { waits } = stop;
+  const sections = [givesWay[waits]];
+  const note = t('driving.scene.madeUp');
+  switch (end?.kind) {
+    case 'waited':
+      return {
+        title: t('driving.scene.again.waited.title'),
+        line:
+          end.room === undefined || end.room < 1
+            ? t('driving.scene.again.waited.slow', end)
+            : t('driving.scene.again.waited.line', {
+                speed: end.speed,
+                count: end.room,
+                place: t(`driving.scene.again.${waits}.place`),
+              }),
+        sections,
+        note,
+      };
+    case 'calm':
+    case 'lucky':
+    case 'late':
+      return {
+        title: t(`driving.scene.again.${end.kind}.title`),
+        line: t(`driving.scene.again.${end.kind}.line`, end),
+        sections: end.kind === 'late' ? [inTime, givesWay[waits]] : [inTime],
+        note: end.kind === 'late' ? note : t('driving.scene.counted'),
+      };
+    default:
+  }
+  switch (now) {
+    case 'sees':
+      return {
+        title: t(`driving.scene.again.${waits}.sees`),
+        line: t('driving.scene.again.ready'),
+      };
+    case 'waits':
+      return {
+        title: t('driving.scene.again.waits'),
+        line: t('driving.scene.again.letGoThen'),
+      };
+    case 'free':
+      return { title: t('driving.scene.again.free'), line: t('driving.scene.again.letGo') };
+    default:
+      return {
+        title: t(`driving.scene.again.${waits}.goal`),
+        line: t('driving.scene.again.band'),
+      };
+  }
+}
+
+/** A number of seconds as one writes it, such as 0,8. */
+const said = (seconds: number, t: TFunction): string =>
+  t('driving.scene.again.seconds', { seconds: seconds.toFixed(1).split('.').join(',') });

@@ -23,7 +23,10 @@ export interface Tag {
   /** Says whether one sees it, and how large it is. */
   show: (shows: boolean, size?: number) => void;
   write: (words: string) => void;
+  /** Changes what it is, which gives a pill another colour. */
+  look: (kind: TagKind) => void;
 }
+export type TagKind = 'sign' | 'pill' | 'pill far' | 'pill calm';
 
 export class Tags {
   private readonly root: HTMLElement;
@@ -37,7 +40,7 @@ export class Tags {
   }
 
   /** Adds a sign, as the text of its picture, or a pill with words. */
-  add(kind: 'sign' | 'pill' | 'pill far' | 'pill calm', content = ''): Tag {
+  add(kind: TagKind, content = ''): Tag {
     const element = document.createElement('div');
     element.className = 'tag';
     const inner = document.createElement('div');
@@ -60,6 +63,9 @@ export class Tags {
         },
         write: (words) => {
           if (words !== wrote) inner.textContent = wrote = words;
+        },
+        look: (next) => {
+          if (inner.className !== next) inner.className = next;
         },
       },
     };

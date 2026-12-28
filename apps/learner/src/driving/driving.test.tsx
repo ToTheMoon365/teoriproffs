@@ -11,8 +11,11 @@ import * as releases from '../content/releases';
 import { deleteStoresFromDevice } from '../store/StoreProvider';
 import { expectAccessible } from '../test/accessibility';
 import { clearStoredChoices, deleteStore, setDeviceLanguage } from '../test/device';
+import { holdPedal, letGoOfPedal } from '../test/drives';
+import { takeHaptics } from '../test/haptics';
 import { letMapDraw, mapSays, mapTold, takeOrders } from '../test/map';
 import { isHeard, letPhone, takePhoneAlong } from '../test/phone';
+import { filmContent, filmSays, filmTold } from '../test/round';
 import { releaseOfTestPackage, wait } from '../test/situations';
 import { told } from '../test/world';
 
@@ -48,6 +51,14 @@ async function sceneTells(state: ReplayState) {
 const press = async (id: string) => {
   await fireEvent.press(screen.getByTestId(id));
 };
+/** Gives the page of the film its size, as the phone does, and waits until the film stands there. */
+async function layOutFilm() {
+  await wait(400);
+  await fireEvent(screen.getByTestId('film-panel'), 'layout', {
+    nativeEvent: { layout: { x: 0, y: 0, width: 393, height: 214 } },
+  });
+  await wait(400);
+}
 const chain = (...states: LinkState[]): readonly LinkState[] => states;
 const whole = chain('done', 'done', 'done', 'done');
 
@@ -481,6 +492,124 @@ describe('the map of a drive', () => {
     expect(screen.queryByTestId('open-map')).toBeNull();
     await press('tabs-met');
     expect(screen.getAllByTestId(/^sign-\d/u).length).toBeGreaterThan(3);
+  });
+});
+
+describe('the film of a drive', () => {
+  it('shows the whole drive from its map, and stands still only at what the map is sure of', async () => {
+    await open('/driving/round');
+    await press('watch-drive');
+    await layOutFilm();
+    pageIs('/driving/film');
+    header('Er runda');
+    const { scene } = filmContent();
+    expect(scene.whole).toBe(true);
+    expect(scene.stops.map(({ kind }) => kind).sort()).toEqual(['braked', 'fast']);
+    expect(screen.getByText('© OpenStreetMap contributors')).toBeOnTheScreen();
+    await filmSays({ chapter: 1, passed: 6 });
+    header('Det här mötte ni');
+    await filmSays({ chapter: 1, words: 1, passed: 6 });
+    header('Här körde ni 40 km/h');
+    expect(screen.getByText('3 kap. 17 §')).toBeOnTheScreen();
+    expectAccessible();
+    // One goes to a part of it, and stops it with a finger on the picture.
+    await press('film-part-3');
+    expect(filmTold().orders).toMatchObject({ chapter: 2, plays: true });
+    await press('film');
+    expect(filmTold().orders.plays).toBe(false);
+    // The whole drive has nothing to drive again.
+    await filmSays({ chapter: 3, words: 1, over: true });
+    expect(screen.queryByTestId('film-drive')).toBeNull();
+    await press('film-done');
+    pageIs('/driving/round');
+  });
+
+  it('shows one place, and lets the learner drive it again with the brake', async () => {
+    await open('/driving/round');
+    await press('went-speed');
+    await wait(400);
+    await press('watch-place');
+    await layOutFilm();
+    const { scene } = filmContent();
+    expect(scene).toMatchObject({ whole: false, stops: [{ kind: 'fast', limit: 30 }] });
+    header('Här körde ni 40 km/h');
+    await filmSays({ chapter: 1, over: true });
+    header('Tänk om en boll rullar ut');
+    expect(screen.getByText('Räknat på torr väg och en sekund att reagera.')).toBeOnTheScreen();
+
+    await press('film-drive');
+    header('Håll 30 här');
+    expect(filmTold().orders.again).toMatchObject({ tries: 1, brakes: false });
+    expectAccessible();
+    await holdPedal('brake');
+    expect(filmTold().orders.again?.brakes).toBe(true);
+    await letGoOfPedal('brake');
+    expect(filmTold().orders.again?.brakes).toBe(false);
+
+    // The words never say that the ball comes. The learner has to see it.
+    await filmSays({ again: { tries: 1, now: 'sees' } });
+    header('Håll 30 här');
+    takeHaptics();
+    const hit = { kind: 'hit', speed: 40, still: 32 } as const;
+    await filmSays({ again: { tries: 1, now: 'over', end: hit } });
+    header('Bollen var där före dig');
+    expect(takeHaptics()).toEqual(['warning']);
+    expect(screen.queryByTestId('brake')).toBeNull();
+
+    await press('film-once-more');
+    expect(filmTold().orders.again).toMatchObject({ tries: 2, brakes: false });
+    // What the film said of the drive before is no longer true.
+    header('Håll 30 här');
+    takeHaptics();
+    const stopped = { kind: 'stopped', speed: 29, room: 5, reacted: 0.6 } as const;
+    await filmSays({ again: { tries: 2, now: 'over', end: stopped } });
+    header('Du hann stanna!');
+    expect(
+      screen.getByText('Bilen stod 5 meter före bollen. Foten kom efter 0,6 sekunder.'),
+    ).toBeOnTheScreen();
+    expect(takeHaptics()).toEqual(['success']);
+    expectAccessible();
+    await press('film-done');
+    pageIs('/driving/round');
+  });
+
+  it('has somebody from the right only when they have said that no sign stands there', async () => {
+    await open('/driving/round');
+    await press('ask-signs');
+    await wait(400);
+    // The question itself has no film.
+    expect(screen.queryByTestId('watch-place')).toBeNull();
+    await press('sign-no');
+    await wait(400);
+    await press('went-crossroads');
+    await wait(400);
+    await press('watch-place');
+    await layOutFilm();
+    expect(filmContent().scene.stops).toMatchObject([
+      { kind: 'couldNotStop', waits: 'rightHand', name: 'Musikvägen' },
+    ]);
+    header('Ni kom i 46 km/h');
+    await filmSays({ chapter: 2, over: true });
+    header('Tänk om någon kom från höger');
+    expect(screen.getByText('3 kap. 18 §')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Bilen är påhittad. Appen vet inte vem som var där.'),
+    ).toBeOnTheScreen();
+    await press('film-drive');
+    header('Håll bandet före korsningen');
+    await filmSays({ again: { tries: 1, now: 'sees' } });
+    header('Kommer någon från höger?');
+    await filmSays({ again: { tries: 1, now: 'waits' } });
+    header('Vänta, den kör först');
+    await filmSays({ again: { tries: 1, now: 'free' } });
+    header('Fritt!');
+    const waited = { kind: 'waited', speed: 24, room: 3 } as const;
+    await filmSays({ again: { tries: 1, now: 'over', end: waited } });
+    header('Nu hann du!');
+    expect(
+      screen.getByText('Du kom i 24 km/h och stod still 3 meter före korsningen.'),
+    ).toBeOnTheScreen();
+    expectAccessible();
   });
 });
 
