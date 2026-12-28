@@ -1,7 +1,8 @@
 // Innan ni rullar (EP-024): what stands ready before a practice drive. The
-// supervisor counts as the driver (körkortsförordningen, chapter 4, section 7),
-// a car that somebody practises in has a sign (section 4), and nobody holds the
-// phone (trafikförordningen, chapter 4, section 10 e).
+// supervisor sits beside the learner and counts as the driver
+// (körkortsförordningen, chapter 4, sections 6 and 7), and the certificate is in
+// the car (section 9). The car shows that somebody practises in it (section 5),
+// and nobody holds the phone (trafikförordningen, chapter 4, section 10 e).
 import CarFront from 'lucide-react-native/icons/car-front';
 import type { LucideIcon } from 'lucide-react-native';
 import Smartphone from 'lucide-react-native/icons/smartphone';

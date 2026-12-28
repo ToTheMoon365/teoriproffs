@@ -1,6 +1,6 @@
 # The door Övningskörning, a proposal
 
-A clickable sketch of the door Övningskörning (WP-128, #281) with the page around it: the purpose, the flow, the 30 moments, the law, the order to build in and five questions to the PO. It was drawn on 2026-12-28. The PO has decided nothing about it yet, so it has no requirement, no decision and no image in `docs/06-ux/mockups`.
+A clickable sketch of the door Övningskörning (WP-128, #281) with the page around it: the purpose, the flow, the 30 moments, the law, the order to build in and five questions to the PO. It was drawn on 2026-12-28. The same day the PO chose to put its order of the moments under the PC's replay of the learner's own looks. The app's development build has a sketch of both, which [NOTE-FOR-THE-PC.md](NOTE-FOR-THE-PC.md) describes. This page stays as it was first drawn, and has no requirement, no decision and no image in `docs/06-ux/mockups`.
 
 Open `index.html` in a browser. The people and the figures in the phone are made up. The route is a drawing and no real place.
 
