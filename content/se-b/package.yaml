@@ -227,7 +227,7 @@ simulatorPlaces:
     name:
       sv: Landsväg
     about:
-      sv: Du övar kurvor, tåg, djur och omkörning, med en lärare bredvid.
+      sv: Du övar kurvor, omkörning och vänstersväng, med en lärare bredvid.
     exercises:
       - id: distance
         name:
@@ -250,6 +250,9 @@ simulatorPlaces:
       - id: overtaking
         name:
           sv: Omkörning
+      - id: country-left-turn
+        name:
+          sv: Vänstersväng
       - id: animals
         name:
           sv: Djur på vägen
@@ -323,7 +326,7 @@ accidents:
         - { kind: head-on, killed: 20, practise: [overtaking, bend] }
         - { kind: single, killed: 13, practise: [bend] }
         - { kind: crossing, killed: 4, practise: [crossings] }
-        - { kind: turning, killed: 2 }
+        - { kind: turning, killed: 2, practise: [country-left-turn] }
     - place: motorway
       where:
         sv: på motorvägar

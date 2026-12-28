@@ -7,6 +7,7 @@ import {
   exit,
   RoadDrive,
   sharpBend,
+  sideRoads,
   village,
   type AnimalNow,
   type LaneId,
@@ -55,6 +56,8 @@ const isOver = ({ change, lane, s, d }: RoadDriver): boolean =>
 /** How far ahead of the learner somebody is, in metres. */
 const ahead = (you: RoadDriver, who: RoadDriver | undefined): number =>
   who === undefined ? Infinity : who.s - you.s;
+/** How far it is to where the learner's car begins to turn off, in metres. */
+const toCorner = ({ turnsOff, s }: RoadDriver): number => (turnsOff?.from ?? Infinity) - s;
 /** Whether the learner has stopped. */
 const stands = ({ speed }: RoadDriver): boolean => speed < 0.2;
 /** Whether the lane of a slip road runs beside the motorway where somebody is. */
@@ -101,6 +104,13 @@ const happens: Readonly<Record<RoadEvent, Happens>> = {
   // Somebody comes past from behind.
   passedFirst: { now: (you, [, who]) => ahead(you, who) > -5, ahead: 4, nearer: 14 },
   turnsLeft: { now: (you, [turns]) => ahead(you, turns) < 14, ahead: 6 },
+  leftFree: { now: (you) => toCorner(you) < 1, ahead: 5 },
+  leftClose: { now: (you) => toCorner(you) < 9, ahead: -1 },
+  // Somebody drives by just then, and the learner waits at the middle of the road.
+  leftMeets: { now: (you, [comes]) => ahead(you, comes) < 12, ahead: 5 },
+  leftQueue: { now: ({ s }) => s > sideRoads.across.at - 10, ahead: -4 },
+  leftHidden: { now: (you, [lorry]) => ahead(you, lorry) < 9, ahead: 7 },
+  leftPassed: { now: (you, [who]) => ahead(you, who) > -3, ahead: 3 },
 };
 
 type InRing = ConstructorParameters<typeof Drive>[0];
