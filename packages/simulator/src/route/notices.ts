@@ -54,6 +54,8 @@ const limits = {
   /** How much of its speed a car loses in a second when it brakes hard, in metres a second, and from which speed it counts, in km/h. */
   hard: 3.4,
   brakesFrom: 25,
+  /** Over a longer time than this, in seconds, two speeds say nothing of how hard the car braked. */
+  silent: 3,
 } as const;
 
 /** A second before the foot brakes, and the grip of a dry road (docs/03-system/simulator-rules.md). */
@@ -139,7 +141,7 @@ function tooFast(roads: Roads, way: Way, seenAt: SeenAt): readonly Notice[] {
   }
   end();
   return runs.flatMap((all): Notice[] => {
-    const lasted = all.length;
+    const lasted = Math.round(all.at(-1)!.at - all[0]!.at) + 1;
     if (lasted < limits.lasts) return [];
     const top = all.reduce((best, one) => (one.speed > best.speed ? one : best));
     const { limit } = roads.roadOf(stepAt(way, top.along));
@@ -199,10 +201,16 @@ function atPlaces(way: Way, places: readonly Place[], seenAt: SeenAt): readonly 
 
 function hardBrakes({ moments }: Way, seenAt: SeenAt): readonly Notice[] {
   const found: Notice[] = [];
+  /** How much slower the car got in a second before a moment. */
+  const lost = (i: number) => {
+    const [one, other] = [moments[i - 1]!, moments[i]!];
+    const lasted = other.at - one.at;
+    return lasted > limits.silent ? 0 : (one.speed - other.speed) / Math.max(lasted, 0.5);
+  };
   for (let i = 1; i < moments.length; i += 1) {
-    if (moments[i - 1]!.speed - moments[i]!.speed < limits.hard) continue;
+    if (lost(i) < limits.hard) continue;
     const from = i - 1;
-    while (i + 1 < moments.length && moments[i]!.speed - moments[i + 1]!.speed > 1) i += 1;
+    while (i + 1 < moments.length && lost(i + 1) > 1) i += 1;
     if (moments[from]!.speed * 3.6 < limits.brakesFrom) continue;
     found.push({
       kind: 'braked',

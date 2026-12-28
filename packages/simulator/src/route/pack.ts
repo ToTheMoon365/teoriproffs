@@ -34,11 +34,22 @@ export const marks = [
   'walkersWithSignals',
   'rail',
   'hump',
+  /** A road that people walk over, and the map does not say how it is marked. */
+  'walkersMaybe',
+  /** A roundabout so small that the map draws it as a point. */
+  'smallRing',
+  'busStopWith',
+  'busStopAgainst',
+  'busStop',
 ] as const;
 export type Mark = (typeof marks)[number];
 
-/** What a road is, as bits of one number. */
-export const roadFlags = { oneWay: 1, ring: 2, mainRoad: 4 } as const;
+/** What a road is, as bits of one number. `town` is a road with houses along it. */
+export const roadFlags = { oneWay: 1, ring: 2, mainRoad: 4, town: 8 } as const;
+
+/** What stands beside a road, and not on it. */
+export const besides = ['camera'] as const;
+export type Beside = (typeof besides)[number];
 
 /** The file. Its lists are whole numbers with a space between them, so that it stays small. */
 export interface RoadPack {
@@ -47,6 +58,8 @@ export interface RoadPack {
   readonly day: string;
   /** Who made the map. The app shows it where it shows the map. */
   readonly credit: string;
+  /** Where the area ends: south, west, north and east, in degrees. */
+  readonly bounds?: readonly [number, number, number, number];
   /** The names of the streets. The first is no name. */
   readonly names: readonly string[];
   /** Each point as steps north and east from the point before, in millionths of a degree. */
@@ -57,6 +70,8 @@ export interface RoadPack {
   readonly roads: string;
   /** The middle of each car park, as steps like those of the points. */
   readonly parks: string;
+  /** What stands beside the roads: its kind, and then its place as a step like those of the points. */
+  readonly beside?: string;
 }
 
 /** The numbers of a list. */
@@ -81,6 +96,7 @@ export interface Road {
   readonly oneWay: boolean;
   readonly ring: boolean;
   readonly mainRoad: boolean;
+  readonly town: boolean;
   /** In km/h, or nothing where the map does not say. */
   readonly limit: number | undefined;
   readonly name: string;
@@ -102,6 +118,12 @@ export interface Spot {
   readonly y: number;
 }
 
+/** A place on the earth, in degrees. */
+interface Place {
+  readonly north: number;
+  readonly east: number;
+}
+
 /** The sides of a square in which one looks for the roads near a place, in metres. */
 const square = 64;
 
@@ -114,65 +136,93 @@ export class Roads {
   readonly roads: readonly Road[];
   readonly steps: readonly Step[];
   readonly parks: readonly Spot[];
+  readonly beside: readonly (Spot & { readonly kind: Beside })[];
   private readonly origin: readonly [north: number, east: number];
   private readonly metres: readonly [north: number, east: number];
   private readonly out: (number[] | undefined)[] = [];
   private readonly marked = new Map<number, Mark[]>();
   private readonly squares = new Map<number, number[]>();
 
-  constructor(pack: RoadPack) {
+  /**
+   * The roads of an area, or only those near some places of it. A phone reads
+   * the roads near a drive, and not those of a whole town.
+   */
+  constructor(pack: RoadPack, places?: readonly Place[]) {
+    const within = places === undefined ? undefined : squaresOf(places);
     this.area = pack.area;
     this.credit = pack.credit;
     const points = numbersIn(pack.points);
     const count = points.length / 2;
-    const north = new Float64Array(count);
-    const east = new Float64Array(count);
-    let [n, e] = [0, 0];
+    const north = new Int32Array(count);
+    const east = new Int32Array(count);
     for (let i = 0; i < count; i += 1) {
-      n += points[2 * i]!;
-      e += points[2 * i + 1]!;
-      north[i] = n / 1e6;
-      east[i] = e / 1e6;
+      north[i] = (north[i - 1] ?? 0) + points[2 * i]!;
+      east[i] = (east[i - 1] ?? 0) + points[2 * i + 1]!;
     }
-    this.origin = [north[0] ?? 0, east[0] ?? 0];
+    // A degree east is shorter further north, so the middle of the places is the truest.
+    const middle = places?.[places.length >> 1];
+    this.origin =
+      middle === undefined
+        ? [(north[0] ?? 0) / 1e6, (east[0] ?? 0) / 1e6]
+        : [middle.north, middle.east];
     this.metres = metresPerDegree(this.origin[0]);
     this.x = new Float64Array(count);
     this.y = new Float64Array(count);
     for (let i = 0; i < count; i += 1) {
-      const at = this.placeOf(north[i]!, east[i]!);
-      this.x[i] = at.x;
-      this.y[i] = at.y;
+      this.x[i] = (east[i]! / 1e6 - this.origin[1]) * this.metres[1];
+      this.y[i] = (north[i]! / 1e6 - this.origin[0]) * this.metres[0];
     }
-    const stands = numbersIn(pack.marks);
-    for (let i = 0; i < stands.length; i += 2) {
-      const at = this.marked.get(stands[i]!) ?? [];
-      at.push(marks[stands[i + 1]!]!);
-      this.marked.set(stands[i]!, at);
-    }
+    const passes = (from: number, to: number) => {
+      // A long piece may run through a square without a point in it.
+      const [dn, de] = [north[to]! - north[from]!, east[to]! - east[from]!];
+      const parts = Math.ceil(Math.max(Math.abs(dn), Math.abs(de)) / (areaSquare / 2));
+      for (let i = 1; i <= parts; i += 1) {
+        const part = i / parts;
+        if (within!.has(areaKey(north[from]! + dn * part, east[from]! + de * part))) return true;
+      }
+      return false;
+    };
     const lines = numbersIn(pack.roads);
     const roads: Road[] = [];
     const steps: Step[] = [];
+    const used = within === undefined ? undefined : new Uint8Array(count);
     for (let i = 0; i < lines.length;) {
-      const [kind, flags, limit, name, length] = lines.slice(i, i + 5) as [
-        number,
-        number,
-        number,
-        number,
-        number,
+      const [kind, flags, limit, name, length] = [
+        lines[i]!,
+        lines[i + 1]!,
+        lines[i + 2]!,
+        lines[i + 3]!,
+        lines[i + 4]!,
       ];
       i += 5;
+      if (within !== undefined) {
+        let point = lines[i]!;
+        let passed = within.has(areaKey(north[point]!, east[point]!));
+        for (let k = 1; k < length && !passed; k += 1) {
+          const next = point + lines[i + k]!;
+          passed = passes(point, next);
+          point = next;
+        }
+        if (!passed) {
+          i += length;
+          continue;
+        }
+      }
       const road = roads.length;
       roads.push({
         kind: roadKinds[kind]!,
         oneWay: (flags & roadFlags.oneWay) > 0,
         ring: (flags & roadFlags.ring) > 0,
         mainRoad: (flags & roadFlags.mainRoad) > 0,
+        town: (flags & roadFlags.town) > 0,
         limit: limit === 0 ? undefined : limit,
         name: pack.names[name] ?? '',
       });
       let point = lines[i]!;
+      if (used !== undefined) used[point] = 1;
       for (let k = 1; k < length; k += 1) {
         const next = point + lines[i + k]!;
+        if (used !== undefined) used[next] = 1;
         this.addStep(steps, point, next, road, true);
         if ((flags & roadFlags.oneWay) === 0) this.addStep(steps, next, point, road, false);
         point = next;
@@ -181,15 +231,35 @@ export class Roads {
     }
     this.roads = roads;
     this.steps = steps;
-    const parks: Spot[] = [];
-    [n, e] = [0, 0];
-    const middles = numbersIn(pack.parks);
-    for (let i = 0; i < middles.length; i += 2) {
-      n += middles[i]!;
-      e += middles[i + 1]!;
-      parks.push(this.placeOf(n / 1e6, e / 1e6));
+    const stands = numbersIn(pack.marks);
+    for (let i = 0; i < stands.length; i += 2) {
+      const point = stands[i]!;
+      if (used?.[point] === 0) continue;
+      const at = this.marked.get(point) ?? [];
+      at.push(marks[stands[i + 1]!]!);
+      this.marked.set(point, at);
     }
-    this.parks = parks;
+    this.parks = this.placesIn(numbersIn(pack.parks), within);
+    const all = numbersIn(pack.beside ?? '');
+    const kinds = all.filter((_, i) => i % 3 === 0);
+    const where = this.placesIn(
+      all.filter((_, i) => i % 3 !== 0),
+      undefined,
+    );
+    this.beside = where.map((spot, i) => ({ ...spot, kind: besides[kinds[i]!]! }));
+  }
+
+  /** Places that are written as steps from the one before. */
+  private placesIn(list: readonly number[], within: ReadonlySet<number> | undefined): Spot[] {
+    const places: Spot[] = [];
+    let [north, east] = [0, 0];
+    for (let i = 0; i < list.length; i += 2) {
+      north += list[i]!;
+      east += list[i + 1]!;
+      if (within?.has(areaKey(north, east)) === false) continue;
+      places.push(this.placeOf(north / 1e6, east / 1e6));
+    }
+    return places;
   }
 
   /** Where a place on the earth is, in metres from the first point of the area. */
@@ -291,6 +361,26 @@ export class Roads {
       else if (there.at(-1) !== step) there.push(step);
     }
   }
+}
+
+/** The sides of a square of an area, in millionths of a degree: some 330 metres north, and half of that east. */
+const areaSquare = 3000;
+
+function areaKey(north: number, east: number): number {
+  return Math.floor(north / areaSquare) * 0x20000 + Math.floor(east / areaSquare);
+}
+
+/** The squares of an area that some places are in, with those around them. */
+function squaresOf(places: readonly Place[]): ReadonlySet<number> {
+  const squares = new Set<number>();
+  for (const { north, east } of places) {
+    for (let up = -1; up <= 1; up += 1) {
+      for (let right = -2; right <= 2; right += 1) {
+        squares.add(areaKey(north * 1e6 + up * areaSquare, east * 1e6 + right * areaSquare));
+      }
+    }
+  }
+  return squares;
 }
 
 /** One number for a square, for areas up to a few hundred kilometres. */

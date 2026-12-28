@@ -134,6 +134,25 @@ describe('the way of a drive', () => {
     expect(ways.map((way) => streetsOf(roads, way))).toEqual([['Storgatan'], ['Skolgatan']]);
   });
 
+  it('has two parts when the app was away for a while, and guesses nothing in between', () => {
+    const roads = townOf({
+      spots: { below: [0, -2000], above: [0, 2000] },
+      streets: [{ name: 'Storgatan', through: ['below', 'above'], limit: 70 }],
+    });
+    const whole = tripOf(
+      [
+        [0, -1900],
+        [0, 1900],
+      ],
+      { kmh: 65 },
+    );
+    const away = whole.filter(({ at }) => at < 40 || at > 140);
+    const ways = wayOf(roads, away);
+    expect(ways).toHaveLength(2);
+    // The car stands nowhere, and brakes nowhere, only because the phone was silent.
+    expect(noticesOf(roads, ways, placesOf(roads, ways))).toEqual([]);
+  });
+
   it('is empty when the phone knew nothing', () => {
     const roads = crossing();
     expect(wayOf(roads, [])).toEqual([]);

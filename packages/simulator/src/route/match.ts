@@ -61,6 +61,8 @@ const settings = {
   moved: 9,
   /** How many places in a row may be wrong before the way is broken. */
   skips: 4,
+  /** How far apart two places may be, in metres, before the way between them would be a guess. */
+  gap: 900,
 };
 
 interface Candidate {
@@ -93,7 +95,11 @@ export function wayOf(roads: Roads, fixes: readonly Fix[]): readonly Way[] {
     const candidates = candidatesOf(roads, fix);
     if (candidates.length === 0) continue;
     const [last, from] = [run.at(-1), used.at(-1)];
-    if (last === undefined || from === undefined) {
+    if (
+      last === undefined ||
+      from === undefined ||
+      Math.hypot(fix.x - from.x, fix.y - from.y) > settings.gap
+    ) {
       begin(fix, candidates);
       continue;
     }

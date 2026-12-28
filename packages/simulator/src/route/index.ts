@@ -4,6 +4,7 @@
 export { stepAt, wayOf, type Fix, type Moment, type Way } from './match.ts';
 export { noticesOf, stoppingDistance, type Notice } from './notices.ts';
 export {
+  besides,
   marks,
   numbersIn,
   roadFlags,
