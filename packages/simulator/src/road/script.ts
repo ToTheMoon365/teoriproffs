@@ -73,11 +73,7 @@ export const sees = 1;
 const open = { ahead: 60, behind: 30 };
 
 /** Where the nose and the tail of somebody are at a time, in metres along the road. */
-function ends(
-  drive: RoadDrive,
-  who: number,
-  seconds: number,
-): { nose: number; tail: number } {
+function ends(drive: RoadDrive, who: number, seconds: number): { nose: number; tail: number } {
   const { front, rear } = drive.movers[who]!.size;
   const { at } = drive.shotAt(seconds).moments[who]!;
   return { nose: at + front, tail: at - rear };
