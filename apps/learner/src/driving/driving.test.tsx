@@ -3,6 +3,7 @@
 // 3D world is a stand-in, which says what the test lets it say (world.ts).
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { Linking } from 'react-native';
 
 import * as releases from '../content/releases';
 import { deleteStoresFromDevice } from '../store/StoreProvider';
@@ -105,6 +106,14 @@ describe('the door of the practice drives', () => {
     expect(screen.getByText('Ni tog andra utfarten.')).toBeOnTheScreen();
     expect(screen.getByText('3 kap. 22 §')).toBeOnTheScreen();
     expectAccessible();
+    // The street itself, as they came to it, shows a sign that the map lacks.
+    const opens = jest.spyOn(Linking, 'openURL').mockResolvedValue();
+    await press('place-street');
+    expect(opens).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /^https:\/\/www\.google\.com\/maps\/@\?api=1&map_action=pano&viewpoint=57\.6\d{5},11\.9\d{5}&heading=\d{1,3}$/u,
+      ),
+    );
     await press('place-practise');
     await wait(600);
     pageIs('/simulator/practice');

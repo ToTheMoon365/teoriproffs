@@ -8,7 +8,7 @@ import type { TFunction } from 'i18next';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Linking, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
 
@@ -31,6 +31,7 @@ import { widest } from './pageWidth';
 import { PlaceMap, type Marked } from './PlaceMap';
 import type { Round } from './round';
 import { metPictures, type Met } from './signs';
+import { streetViewOf } from './streetView';
 
 /** What the sheet is about: a thing to look at, a place, or a kind of place that they have never met. */
 export type Shown =
@@ -131,12 +132,31 @@ export function PlaceSheet({
       <View style={{ gap: 14 * fit, marginTop: 16 * fit, marginBottom: 6 * fit }}>
         {kept.kind === 'notice' && kept.notice.kind === 'braked' ? (
           <Reasons onChoose={practise} />
-        ) : null}
+        ) : kept.kind === 'never' ? null : (
+          <Street round={round} {...whereOf(kept)} />
+        )}
         {rules.map(({ words, sections }) => (
           <RuleLine key={words} words={t(words)} sections={sections} />
         ))}
       </View>
     </Sheet>
+  );
+}
+
+/** The way to the street itself in Google Maps, where one sees whether a sign stands there. */
+function Street({ round, way: index, along }: { round: Round; way: number; along: number }) {
+  const { t } = useTranslation();
+  const way = round.ways[index];
+  if (way === undefined) return null;
+  return (
+    <Choice
+      text={t('driving.place.street')}
+      role="link"
+      onPress={() => {
+        void Linking.openURL(streetViewOf(round.roads, way, along));
+      }}
+      testID="place-street"
+    />
   );
 }
 
@@ -147,28 +167,51 @@ function Reasons({ onChoose }: { onChoose: (exercise: string) => void }) {
   return (
     <View style={{ gap: 8 * fit }}>
       {reasons.map(({ id, exercise }) => (
-        <Pressable
+        <Choice
           key={id}
-          accessibilityRole="button"
+          text={t(`driving.reasons.${id}`)}
+          role="button"
           onPress={() => {
             onChoose(exercise);
           }}
-          style={({ pressed }) => [
-            styles.reason,
-            {
-              minHeight: (minTouchSize + 4) * fit,
-              borderRadius: 16 * fit,
-              paddingHorizontal: 16 * fit,
-            },
-            pressed && styles.pressed,
-          ]}
           testID={`reason-${id}`}
-        >
-          <AppText style={styles.grows}>{t(`driving.reasons.${id}`)}</AppText>
-          <Icon icon={ChevronRight} colour={look.ink} size={20} />
-        </Pressable>
+        />
       ))}
     </View>
+  );
+}
+
+/** A white row that leads on. */
+function Choice({
+  text,
+  role,
+  onPress,
+  testID,
+}: {
+  text: string;
+  role: 'button' | 'link';
+  onPress: () => void;
+  testID: string;
+}) {
+  const fit = useFit();
+  return (
+    <Pressable
+      accessibilityRole={role}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.reason,
+        {
+          minHeight: (minTouchSize + 4) * fit,
+          borderRadius: 16 * fit,
+          paddingHorizontal: 16 * fit,
+        },
+        pressed && styles.pressed,
+      ]}
+      testID={testID}
+    >
+      <AppText style={styles.grows}>{text}</AppText>
+      <Icon icon={ChevronRight} colour={look.ink} size={20} />
+    </Pressable>
   );
 }
 
@@ -284,6 +327,13 @@ function markedOf(notice: Notice, t: TFunction): Marked {
 /** What the picture has to show of a place. Of a fast road it is where they join it, which its rule is about. */
 function spanOf({ kind, way, from, to }: Place): { way: number; from: number; to: number } {
   return kind === 'fastRoad' ? { way, from: from - 100, to: from + 80 } : { way, from, to };
+}
+
+/** Where on the way the place of the sheet begins. */
+function whereOf(shown: Exclude<Shown, { kind: 'never' }>): { way: number; along: number } {
+  if (shown.kind === 'place') return { way: shown.place.way, along: shown.place.from };
+  const { notice } = shown;
+  return { way: notice.way, along: 'place' in notice ? notice.place.from : notice.along };
 }
 
 function spanOfNotice(notice: Notice): { way: number; from: number; to: number } {

@@ -3056,7 +3056,8 @@
         "third": "Ni tog tredje utfarten.",
         "fourth": "Ni tog fjärde utfarten.",
         "later": "Ni körde runt i rondellen."
-      }
+      },
+      "street": "Se gatan i Google Maps"
     },
     "wrong": {
       "couldNotStop": "Det fanns en skylt",
