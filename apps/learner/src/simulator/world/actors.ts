@@ -44,6 +44,7 @@ const lamps: Readonly<Record<Shape, Readonly<Record<'front' | 'back' | 'side', S
     bus: { front: [5.9, 1.05, 0.74], back: [-6.02, 1.1, 1.1], side: [4, 1.33, 1] },
     truck: { front: [4.32, 1.02, 0.74], back: [-4.38, 1.02, 0.62], side: [3.9, 1.32, 1] },
     tractor: { front: [2, 0.22, 1.42], back: [-1.97, 1.02, 1.36], side: [0.44, 1.05, 2.04] },
+    aTractor: car,
   };
 })();
 /** How far a cyclist has come from the line when the arm that shows the way is back, in metres. */
@@ -55,6 +56,7 @@ const seats: Readonly<Record<Shape, readonly [x: number, y: number, z: number]>>
   bus: [4.62, 0.6, 1.02],
   truck: [2.98, 0.62, 1.42],
   tractor: [-0.7, 0, 1.57],
+  aTractor: [-0.13, 0.36, 0.43],
 };
 /** The springs under a body: how fast they swing, and how far they give way for each m/s², ahead and to the side, in radians. */
 const soft = { beat: 8.5, ahead: 0.011, aside: 0.012 };
@@ -78,6 +80,7 @@ const coats = {
   bus: '#f1efe8',
   truck: '#c4502f',
   tractor: '#b5301f',
+  aTractor: own,
 };
 /** The cars that the texts call by their colours. Where they do not, a car is white. */
 const cars: Readonly<Record<Colour, string>> = {
@@ -262,7 +265,7 @@ export class Actors {
     const met = new Map<string, number>();
     this.list = movers.map((mover) => {
       const looks = [mover.form ?? mover.kind, mover.colour, mover.looks].join(' ');
-      const kind = mover.id === learner ? learner : looks;
+      const kind = mover.id === learner ? `${learner} ${mover.form ?? ''}` : looks;
       const count = (met.get(kind) ?? 0) + 1;
       met.set(kind, count);
       const key = `${kind} ${String(count)}`;
@@ -291,7 +294,7 @@ export class Actors {
     }
     const isOwn = id === learner;
     const looks = shapeOf(one);
-    const shape = looks === 'taxi' ? 'car' : looks;
+    const shape = looks === 'taxi' || looks === 'aTractor' ? 'car' : looks;
     const vehicle = new Vehicle({
       near: models[shape],
       far: models[`${shape}Far`],
@@ -300,6 +303,7 @@ export class Actors {
       colour: paintOf(one),
       ...(kind === 'bus' && { second: '#2f7f79' }),
       ...(kind === 'taxi' && { roof: taxiSign() }),
+      ...(looks === 'aTractor' && { isSlow: true }),
       ...(isOwn && { mirrors: this.mirrors }),
     });
     return { object: vehicle.object, vehicle, cyclist: null };

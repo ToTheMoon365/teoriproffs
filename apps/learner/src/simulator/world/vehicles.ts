@@ -48,6 +48,59 @@ export interface VehicleParts {
   readonly roof?: { readonly box: THREE.BufferGeometry; readonly text: THREE.Mesh } | undefined;
   /** What the mirrors on the doors show, in the car that one can sit in. */
   readonly mirrors?: THREE.Material | undefined;
+  /** Whether a car has the triangle of a slow vehicle on its back, as an A-tractor has. */
+  readonly isSlow?: true;
+}
+
+/** The triangle of a slow vehicle: how wide and high it is with its rim, how much of its corners is cut off, and how high it hangs, in metres. */
+const triangle = { wide: 0.41, high: 0.36, cut: 0.045, rim: 0.045, at: 0.8 };
+
+/** A triangle whose corners are cut off, so much smaller than the whole one all round. */
+function cutTriangle(less: number): THREE.ShapeGeometry {
+  const { wide, high, cut } = triangle;
+  const [half, low, top] = [wide / 2 - less * 1.75, less, high - less * 2];
+  const slope = (wide / 2 - cut) / high;
+  return new THREE.ShapeGeometry(
+    new THREE.Shape([
+      new THREE.Vector2(-half + cut * 0.5, low),
+      new THREE.Vector2(half - cut * 0.5, low),
+      new THREE.Vector2(half, low + cut * 0.6),
+      new THREE.Vector2(cut * 0.6, low + top * (0.9 + slope * 0.1)),
+      new THREE.Vector2(-cut * 0.6, low + top * (0.9 + slope * 0.1)),
+      new THREE.Vector2(-half, low + cut * 0.6),
+    ]),
+  );
+}
+
+/** How far back a model goes at the height of the triangle, in metres. */
+function rearOf({ parts }: Model<VehicleMeta>): number {
+  let rear = 0;
+  for (const { geometry, material } of parts) {
+    if (material !== 'paint') continue;
+    const at = geometry.getAttribute('position');
+    for (let point = 0; point < at.count; point += 1) {
+      const high = at.getZ(point) - triangle.at;
+      if (Math.abs(at.getY(point)) > 0.3 || high < -0.05 || high > triangle.high) continue;
+      rear = Math.min(rear, at.getX(point));
+    }
+  }
+  return rear;
+}
+
+/** Hangs the triangle of a slow vehicle on the back of a car. */
+function hangTriangle(pile: Pile, car: Model<VehicleMeta>): void {
+  const rear = rearOf(car) - 0.02;
+  // What is to the right of it is to the right of whoever drives behind.
+  const faces = (out: number): THREE.Matrix4 =>
+    new THREE.Matrix4()
+      .makeBasis(
+        new THREE.Vector3(0, -1, 0),
+        new THREE.Vector3(0, 0, 1),
+        new THREE.Vector3(-1, 0, 0),
+      )
+      .setPosition(rear - out, 0, triangle.at);
+  pile.add(cutTriangle(0), looks.slowrim!, faces(0));
+  pile.add(cutTriangle(triangle.rim), looks.slow!, faces(0.004));
 }
 
 /** What one does not see of the car that one sits in, because the cabin takes its place. */
@@ -169,6 +222,7 @@ export class Vehicle {
       body.add(roof.box, white);
       this.near.add(roof.text);
     }
+    if (parts.isSlow) hangTriangle(body, near);
     this.near.add(body.mesh());
     if (!panes.empty) {
       const windows = clear(panes.shape());
@@ -210,6 +264,7 @@ export class Vehicle {
       body.add(geometry, looks[material]!, this.place);
     }
     if (roof) body.add(roof.box, white);
+    if (parts.isSlow) hangTriangle(body, parts.near);
     this.simple.add(body.mesh(), clear(panes.shape()));
   }
 

@@ -1,0 +1,45 @@
+kind: situation
+id: se-b-situation-cyclists-2
+package: se-b
+version: 1
+state: draft
+exercise: cyclists
+number: 2
+knowledgePoint: vulnerable-road-users
+task: road
+summary:
+  sv: 'Någon går längs vägen, där det inte finns någon trottoar.'
+place:
+  kind: countryRoad
+event: walker
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 2 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 11 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 36 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 37 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 43 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 2 kap. 1 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 14 §
+origin:
+  work: original
+  ai: true

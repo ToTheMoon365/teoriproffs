@@ -5,16 +5,19 @@ import {
   noticeAt,
   poseOf,
   smooth,
+  type OnFootNow,
   type RoadDrive,
   type RoadDriver,
+  type RoadEvent,
+  type WalkerNow,
 } from '@teoriproffs/simulator';
 
 import { nameOfSign } from '../countrySigns';
 import { leanFor, partOnRoad, type Part } from '../fromAbove';
 
 import { paintOf } from './actors';
-import { LookForTrain, whoIsAhead } from './country/ahead';
-import { villagers, villagersAt } from './country/villagers';
+import { glanceAtLight, LookForTrain, whoIsAhead } from './country/ahead';
+import { headFor, villagers, villagersAt, type InVillage } from './country/villagers';
 import { DriveAct, type Seen, type Shown } from './drive';
 import { nameOf, turnTo } from './film-shots';
 import { haveJumped } from './jumps';
@@ -57,6 +60,12 @@ const crossed = 9;
 /** Before a left turn one looks for those who come towards, so far ahead, in metres. */
 const beforeTurn = 120;
 
+/** Whether one is in the village in a drive, where people walk beside the road. */
+const isInVillage = (event: RoadEvent): event is InVillage =>
+  event === 'village' || event === 'outOfVillage';
+/** Who walks along the road where it has no pavement. */
+const onShoulder: readonly Walks[] = [{ id: 'onFoot', looks: 'woman' }];
+
 /** How far along the road the last thing is that one waits for there: a train or red lights, and the animals that are still to cross. */
 function waitedFor({ rails, animals = [] }: Beside): number {
   const closed = rails !== undefined && (rails.red || rails.train !== undefined);
@@ -79,9 +88,21 @@ export class RoadAct extends DriveAct<RoadDrive> {
   private time?: number;
   private leans?: { readonly spring: Spring; time: number };
 
-  /** People walk beside the road through the village. */
+  /** People walk beside the road through the village, and somebody on its shoulder in the drive that is about them. */
   override get walkers(): readonly Walks[] {
-    return this.drive.event === 'village' ? villagers : [];
+    const { event } = this.drive;
+    return isInVillage(event) ? villagers[event] : event === 'walker' ? onShoulder : [];
+  }
+
+  /** Where they are. Whoever walks on the shoulder comes towards the learner, with the road to their right (7 kap. 1 § TF). */
+  private walk(time: number, own: number, onFoot: OnFootNow | undefined): readonly WalkerNow[] {
+    const { event, road } = this.drive;
+    if (isInVillage(event)) return villagersAt(event, road, time, own);
+    if (onFoot === undefined) return [];
+    const { s, d, speed } = onFoot;
+    const { x, y, angle } = road.line.at(s, d);
+    const at = road.line.length - s;
+    return [{ at, speed, x, y, angle: angle + Math.PI, head: -headFor(s - own) }];
   }
 
   protected shot(at: number | undefined): Seen {
@@ -99,7 +120,7 @@ export class RoadAct extends DriveAct<RoadDrive> {
         return Math.abs(away) < most ? moment : { ...moment, gone: true };
       }),
       course: drive.path,
-      ...(drive.event === 'village' && { walkers: villagersAt(drive.road, time, own) }),
+      walkers: this.walk(time, own, beside.onFoot),
     };
   }
 
@@ -173,8 +194,11 @@ export class RoadAct extends DriveAct<RoadDrive> {
     if (this.shots !== undefined) return super.glance();
     const { looks, road, seconds } = this.drive;
     const { speed } = this.now[0]!;
-    const train = this.live ? this.tracks.glance(road, { nose: this.nose, speed, seconds }) : 0;
+    const riding = { nose: this.nose, speed, seconds };
+    const train = this.live ? this.tracks.glance(road, riding) : 0;
     if (train !== 0) return train;
+    const light = this.live ? glanceAtLight(this.beside, riding) : 0;
+    if (light !== 0) return light;
     if (!this.live || looks === undefined || looks.part < looksAt.side) return 0;
     const isInMirror = looks.inMirrors || looks.part < looksAt.blind;
     return turnTo(isInMirror ? 'side' : 'blind', looks.side);

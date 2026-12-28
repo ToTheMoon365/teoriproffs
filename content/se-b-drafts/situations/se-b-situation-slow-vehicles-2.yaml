@@ -1,0 +1,48 @@
+kind: situation
+id: se-b-situation-slow-vehicles-2
+package: se-b
+version: 1
+state: draft
+exercise: slow-vehicles
+number: 2
+knowledgePoint: being-overtaken
+task: road
+summary:
+  sv: 'Du kör en A-traktor i 30 km/h och har kö bakom dig.'
+place:
+  kind: countryRoad
+event: queueBehind
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 2 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 11 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 36 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 37 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 43 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 14 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 38 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 47 §
+origin:
+  work: original
+  ai: true

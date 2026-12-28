@@ -177,7 +177,7 @@ export async function buildPlaces(road: LongRoad, yardAt: (s: number) => Part): 
   });
   await rest();
 
-  const ends = line.length - endsBefore;
+  const ends = village.to - endsBefore;
   for (let s = village.from + paths.begins; s < ends - 2; s += walked.each) {
     const to = Math.min(s + walked.each + walked.over, ends);
     for (const d of [paths.right, paths.left]) {
@@ -202,7 +202,7 @@ export async function buildPlaces(road: LongRoad, yardAt: (s: number) => Part): 
   const pole = at(2977, 27);
   townAt(2977).pole(...pole, 9.5);
   const flies = flag(...pole, 9.5);
-  for (let along = village.from + 14; along < line.length - 20; along += lampEvery) {
+  for (let along = village.from + 14; along < village.to - 20; along += lampEvery) {
     lamps.push(townAt(along).lamp(...at(along, front.lamps), angleAt(along) + Math.PI / 2));
   }
   await rest();

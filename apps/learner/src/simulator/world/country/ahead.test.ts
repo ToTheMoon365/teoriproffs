@@ -2,7 +2,13 @@
 // signs that warn beside the speed, who is ahead outside the picture, and the
 // look to both sides before the rails.
 import { describe, expect, it, jest } from '@jest/globals';
-import { countryRoad, triedOnRoad, type CountryEvent } from '@teoriproffs/simulator';
+import {
+  countryRoad,
+  railsPlaces,
+  railways,
+  triedOnRoad,
+  type CountryEvent,
+} from '@teoriproffs/simulator';
 
 import type { RideOrders } from '../../ride';
 import type { DriveParts } from '../drive';
@@ -197,6 +203,32 @@ describe('what the scene shows of a drive on the country road', () => {
     });
     // First to the left, then to the right, and then at the road again.
     expect(turns.map(Math.sign)).toEqual([0, 1, -1, 0]);
+  });
+
+  it('TC-APP-410 tells of somebody who walks along the road in good time, until the car is past them', () => {
+    const { says, goOn, told } = drive('walker', seedOf('walker'));
+    says({ pressed: true });
+    expect(told('walker')).toBeUndefined();
+    expect(goOn(12, () => told('walker') !== undefined)).toBe(true);
+    expect(told('walker')).toBeGreaterThan(190);
+    expect(goOn(20, () => told('walker') === undefined)).toBe(true);
+  });
+
+  it('TC-APP-410 looks at the red lights that have no barriers while it waits at the line', () => {
+    const { act, says, goOn } = drive('redLight', seedOf('redLight'));
+    const line = railways.open.at - railsPlaces.line;
+    const turns: number[] = [];
+    goOn(45, () => {
+      const { at, speed } = act.now[0]!;
+      const left = line - at - 3;
+      const brakes = act.speed?.red !== false && speed ** 2 > 2 * 2.5 * Math.max(left, 0);
+      says({ brakes, pressed: !brakes }, 'seat');
+      const glance = act.glance();
+      if (glance !== turns.at(-1)) turns.push(glance);
+      return at > railways.open.at;
+    });
+    // To both sides on the way there, as before any rails, and at the line to the lights on the right until they go out.
+    expect(turns.map(Math.sign)).toEqual([0, 1, -1, 0, -1, 0]);
   });
 
   it('TC-APP-381 does not look when the car comes too fast', () => {
