@@ -171,6 +171,7 @@ export {
   sectorAt,
   sectors,
   shows,
+  targetOf,
   type Link,
   type Look,
   type LookTarget,
