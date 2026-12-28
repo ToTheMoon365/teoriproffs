@@ -9,7 +9,7 @@ import {
   type LookTarget,
   type Scene,
 } from '@teoriproffs/simulator';
-import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import X from 'lucide-react-native/icons/x';
 import { useEffect, useRef, useState } from 'react';
@@ -112,8 +112,6 @@ function Replay() {
   const { t } = useTranslation();
   const { direction } = useLanguage();
   const router = useRouter();
-  /** Whether the two of them have just come back from the drive, whose end follows. */
-  const { after } = useLocalSearchParams<{ after?: string }>();
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
   const fit = useFit();
@@ -209,8 +207,7 @@ function Replay() {
   }
 
   function leave() {
-    if (after === 'drive') router.replace('/driving/result');
-    else if (router.canGoBack()) router.back();
+    if (router.canGoBack()) router.back();
     else router.replace('/driving');
   }
 

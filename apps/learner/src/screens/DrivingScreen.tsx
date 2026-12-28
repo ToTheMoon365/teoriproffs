@@ -2,7 +2,7 @@ import { Redirect } from 'expo-router';
 import type { ComponentType } from 'react';
 
 /** The pages of Övningskörning, in the order that one meets them. */
-type Page = 'door' | 'stage' | 'before' | 'now' | 'answers' | 'replay' | 'result';
+type Page = 'door' | 'now' | 'replay';
 
 /**
  * The sketch of Övningskörning (S35, S37 and S38, EP-024). Metro drops a
@@ -12,18 +12,10 @@ type Page = 'door' | 'stage' | 'before' | 'now' | 'answers' | 'replay' | 'result
 let pages: Readonly<Record<Page, ComponentType>> | undefined;
 if (__DEV__) {
   /* eslint-disable @typescript-eslint/no-require-imports -- an import would put the pages into every build */
-  const { AnswersPage, BeforePage, DarkPage, DrivingPage, ReplayPage, ResultPage, StagePage } =
+  const { DarkPage, ReplayPage, RoutePage } =
     require('../driving/pages') as typeof import('../driving/pages');
   /* eslint-enable @typescript-eslint/no-require-imports */
-  pages = {
-    door: DrivingPage,
-    stage: StagePage,
-    before: BeforePage,
-    now: DarkPage,
-    answers: AnswersPage,
-    replay: ReplayPage,
-    result: ResultPage,
-  };
+  pages = { door: RoutePage, now: DarkPage, replay: ReplayPage };
 }
 
 function Sketch({ of }: { of: Page }) {
@@ -35,9 +27,5 @@ function Sketch({ of }: { of: Page }) {
 }
 
 export const DrivingScreen = () => <Sketch of="door" />;
-export const DriveStageScreen = () => <Sketch of="stage" />;
-export const BeforeDriveScreen = () => <Sketch of="before" />;
 export const DriveNowScreen = () => <Sketch of="now" />;
-export const DriveAnswersScreen = () => <Sketch of="answers" />;
 export const DriveReplayScreen = () => <Sketch of="replay" />;
-export const DriveResultScreen = () => <Sketch of="result" />;

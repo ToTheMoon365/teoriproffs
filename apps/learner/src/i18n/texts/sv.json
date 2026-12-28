@@ -2914,33 +2914,9 @@
     }
   },
   "driving": {
-    "title": "Kör. Se. Kör om.",
-    "subtitle": "Telefonen märker vart du tittar. Efteråt ser du körningen igen, upplyst av dina egna blickar.",
+    "title": "Kör er vanliga runda",
+    "subtitle": "Sedan visar appen vad ni mötte och vad ni kan öva på.",
     "example": "Exempel",
-    "last": {
-      "when": "Igår · 34 min",
-      "now": "Nyss · 34 min",
-      "title": "Högersvängen",
-      "line": "Hit tittade du aldrig",
-      "denied": "Telefonen missade två blickar",
-      "play": "Se svängen igen"
-    },
-    "eye": {
-      "title": "Din trafikblick",
-      "line": "Så ofta kom blicken innan du svängde eller bytte fil.",
-      "of": "{{times}} av {{all}}",
-      "blindLeft": "Vänster axel",
-      "sideLeft": "Vänster spegel",
-      "mirror": "Backspegel",
-      "sideRight": "Höger spegel",
-      "blindRight": "Höger axel"
-    },
-    "private": "Inget filmas. Bara vart du tittar sparas, och det stannar i telefonen.",
-    "first": {
-      "title": "Så blir er repris",
-      "line": "Exempel på en högersväng",
-      "play": "Se ett exempel"
-    },
     "road": {
       "title": "Vägen till uppkörningen",
       "count": "{{done}} av {{all}}",
@@ -2950,228 +2926,12 @@
       "inStage": "{{stage}}, {{done}} av {{all}}",
       "end": "Uppkörningen"
     },
-    "prepare": "Förbered körningen",
-    "nextIs": "Nästa körning: {{moment}}",
-    "film": {
-      "watch": "Se hur man gör",
-      "spoken": "Se hur man gör: {{moment}}"
-    },
     "advice": "Råd",
-    "stages": {
-      "manoeuvre": {
-        "name": "Manövrering",
-        "about": "Lär känna bilen där det är tomt."
-      },
-      "town": {
-        "name": "Stad",
-        "about": "Från lugna gator till mycket trafik."
-      },
-      "country": {
-        "name": "Landsväg",
-        "about": "Högre fart. Omkörning kommer sist."
-      },
-      "motorway": {
-        "name": "Motorväg",
-        "about": "På, av och förbi."
-      },
-      "dark": {
-        "name": "Mörker",
-        "about": "Först när du klarar allt i dagsljus."
-      },
-      "ice": {
-        "name": "Halka",
-        "about": "Riskutbildningen först, vintervägen sen."
-      }
-    },
-    "moments": {
-      "seat": "Sitta rätt och kolla bilen",
-      "start": "Starta och stanna",
-      "crawl": "Krypköra och styra",
-      "brake": "Bromsa mjukt och hårt",
-      "hill": "Växla och starta i backe",
-      "park": "Backa och parkera",
-      "place": "Placering och avstånd",
-      "fromRight": "Högerregeln",
-      "yield": "Väjning och stopp",
-      "mainRoad": "Huvudled",
-      "turn": "Svänga i korsning",
-      "people": "Gående och cyklister",
-      "ring": "Rondell",
-      "lights": "Trafikljus",
-      "lanes": "Byta körfält",
-      "speed": "Fart och kurvor",
-      "slow": "Långsamma fordon",
-      "rail": "Järnväg",
-      "left": "Vänstersväng",
-      "overtake": "Omkörning",
-      "on": "Köra på",
-      "off": "Köra av",
-      "apart": "Avstånd och körfält",
-      "overtakeFast": "Köra om",
-      "beams": "Rätt ljus",
-      "meet": "Möte i mörker",
-      "wild": "Vilt",
-      "course": "Riskutbildning del 2",
-      "stop": "Bromsa på vinterväg",
-      "bends": "Kurvor på vinterväg"
-    },
-    "stands": {
-      "new": "Inte än",
-      "helped": "Med hjälp",
-      "reminded": "Med påminnelse",
-      "once": "Själv en gång",
-      "done": "Själv"
-    },
-    "seats": {
-      "label": "Var du sitter",
-      "you": "Du som kör",
-      "them": "Du bredvid"
-    },
-    "ready": "Vi är redo",
-    "passes": {
-      "seat": {
-        "goal": "Samma runda varje gång, innan ni rullar.",
-        "talk": "Vad kollar du först nästa gång?",
-        "round": {
-          "title": "Gå ett varv runt bilen",
-          "you": "Däck, lampor och rutor.",
-          "them": "Låt eleven leta. Fråga vad hen ser."
-        },
-        "chair": {
-          "title": "Ställ in stolen",
-          "you": "Stol, ratt och nackstöd.",
-          "them": "Vänta tills allt sitter rätt."
-        },
-        "mirrors": {
-          "title": "Ställ in speglarna",
-          "you": "Backspegel, vänster och höger.",
-          "them": "Fråga vad som syns i varje spegel."
-        },
-        "belt": {
-          "title": "Ta på bältet",
-          "you": "Det gäller alla i bilen.",
-          "them": "Titta att ni båda har det på."
-        }
-      },
-      "turn": {
-        "goal": "Titta över höger axel innan du blinkar.",
-        "talk": "Vad såg du i höger spegel innan du blinkade?",
-        "look": {
-          "title": "Titta först",
-          "you": "Backspegel, höger spegel, döda vinkeln.",
-          "them": "Säg till i god tid. Fråga vad eleven ser över axeln."
-        },
-        "signal": {
-          "title": "Blinka höger",
-          "you": "Håll dig bakom cyklisten.",
-          "them": "Kommer blinkersen i god tid, efter blickarna?"
-        },
-        "walks": {
-          "title": "Släpp fram gående",
-          "you": "Du har väjningsplikt vid övergångsstället.",
-          "them": "Titta du också. Säg stopp om eleven inte ser dem."
-        },
-        "go": {
-          "title": "Kör när de är över",
-          "you": "Håll till höger på vägen du kör in på.",
-          "them": "Kommer ni ut till höger på den nya vägen?"
-        }
-      },
-      "ring": {
-        "goal": "Se luckan innan du kör in.",
-        "talk": "Hur såg du att luckan var stor nog?",
-        "slow": {
-          "title": "Sakta in",
-          "you": "Titta åt vänster i god tid.",
-          "them": "Säg i god tid vilken avfart ni tar."
-        },
-        "wait": {
-          "title": "Vänta på en lucka",
-          "you": "De i rondellen kör först.",
-          "them": "Låt eleven välja. Säg stopp om luckan är för liten."
-        },
-        "in": {
-          "title": "Kör in",
-          "you": "Titta i backspegeln och höger spegel.",
-          "them": "Tittar eleven i båda speglarna?"
-        },
-        "signal": {
-          "title": "Blinka höger",
-          "you": "Direkt efter avfarten före din.",
-          "them": "Kommer blinkersen efter avfarten före er?"
-        },
-        "walks": {
-          "title": "Släpp fram gående",
-          "you": "Du har väjningsplikt vid övergångsstället.",
-          "them": "Ser eleven dem i tid? Titta du också."
-        }
-      }
-    },
-    "answers": {
-      "mine": {
-        "title": "Hur gick det?",
-        "line": "Svara först, innan ni pratar om det.",
-        "next": "Räck över till din handledare",
-        "alone": "Du såg, valde och körde.",
-        "reminded": "Din handledare påminde i god tid.",
-        "helped": "Hen sa hur, eller tog över."
-      },
-      "theirs": {
-        "title": "Vad såg du?",
-        "line": "Elevens svar visas när du har svarat.",
-        "turn": "Se svängen",
-        "next": "Se era svar",
-        "alone": "Du behövde inte säga något.",
-        "reminded": "Du påminde i god tid.",
-        "helped": "Du sa hur, eller tog över."
-      },
-      "who": {
-        "mine": "Du som kör",
-        "theirs": "Till din handledare"
-      },
-      "alone": "Själv",
-      "reminded": "Med påminnelse",
-      "helped": "Med hjälp"
-    },
-    "result": {
-      "same": "Ni ser lika på det",
-      "differ": "Ni ser olika på det",
-      "you": "Du",
-      "them": "Din handledare",
-      "phone": {
-        "title": "Telefonen såg {{seen}} av {{all}} blickar",
-        "line": "Den bestämmer inget. Det gör ni.",
-        "ask": "Stämmer det?",
-        "yes": "Ja",
-        "no": "Nej, jag tittade",
-        "right": "Bra, då vet ni vad ni ska öva på.",
-        "wrong": "Då räknas de inte. Telefonen kan missa en blick när huvudet är stilla."
-      },
-      "talk": "Prata om",
-      "apart": "Vad fick er att svara olika?",
-      "once": {
-        "title": "Själv en gång",
-        "line": "En gång till, sen är momentet klart."
-      },
-      "done": {
-        "title": "Momentet är klart",
-        "line": "Nu kör bilen vidare på vägen."
-      },
-      "again": {
-        "title": "Samma mål nästa gång",
-        "line": "Välj en plats med lite trafik."
-      },
-      "end": "Klart"
-    },
-    "sketch": {
-      "new": "Skiss: visa sidan för en ny elev",
-      "onTheWay": "Skiss: visa sidan för en elev på väg"
-    },
     "before": {
       "title": "Innan ni rullar",
       "holder": {
         "title": "Telefonen sitter i hållaren",
-        "line": "Den ser ditt ansikte och skymmer inte vägen. Ingen av er håller i den."
+        "line": "Den skymmer inte vägen, och ingen av er håller i den."
       },
       "beside": {
         "title": "Handledaren sitter bredvid",
@@ -3188,7 +2948,7 @@
       "title": "Nu kör ni",
       "line": "Telefonen är mörk och tyst tills ni är framme.",
       "end": "Vi är framme",
-      "sketch": "Skiss: kameran är inte på."
+      "sketch": "Skiss: ingen rutt spelas in än."
     },
     "names": {
       "mirror": "Backspegeln",
@@ -3206,6 +2966,101 @@
       "waits": "inte än",
       "done": "i tid",
       "missed": "missad"
+    },
+    "go": "Kör",
+    "again": "Se igen",
+    "driveIt": "Kör om",
+    "done": "Klar",
+    "close": "Stäng",
+    "comes": "Hämtar din körning …",
+    "lost": "Telefonen kan inte visa körningen.",
+    "after": {
+      "title": "Er runda",
+      "line": "{{km}} km på {{minutes}} minuter."
+    },
+    "size": "{{km}} km · {{minutes}} min",
+    "reads": "Läser rutten …",
+    "stays": "Rutten stannar i telefonen",
+    "practise": "Öva i simulatorn",
+    "met": {
+      "title": "Det här mötte ni",
+      "spoken": "{{place}}, {{times}} gånger",
+      "never": "{{place}}, inte än",
+      "rightHand": "Högerregel",
+      "giveWay": "Väjning",
+      "stop": "Stopplikt",
+      "signals": "Trafikljus",
+      "ring": "Rondell",
+      "walkers": "Övergång",
+      "park": "Parkering",
+      "fastRoad": "80-väg"
+    },
+    "look": {
+      "title": "Öva på det här",
+      "none": "Inget särskilt från den här rundan.",
+      "number": "Plats {{number}} att öva på",
+      "road": "vägen",
+      "couldNotStop": {
+        "title": "Högerregeln på {{street}}",
+        "line": "Ni kom i {{speed}} km/h. Då behöver bilen ungefär {{needs}} meter för att stanna."
+      },
+      "fast": {
+        "title": "För fort på {{street}}",
+        "line": "Som mest {{speed}} km/h. Kartan säger {{limit}}."
+      },
+      "rolled": {
+        "title": "Stopplikten på {{street}}",
+        "line": "Bilen stod aldrig still. Som lägst höll ni {{speed}} km/h."
+      },
+      "braked": {
+        "title": "Hård inbromsning",
+        "line": "Från {{from}} till {{to}} km/h på ett par sekunder. Vad hände?"
+      }
+    },
+    "place": {
+      "title": "{{place}} på {{street}}",
+      "nowhere": "{{place}}",
+      "passed": "Er väg är den blå linjen.",
+      "never": "Ni har inte mött någon än. Öva i simulatorn så länge.",
+      "metres": "{{metres}} m",
+      "speed": "{{speed}} km/h",
+      "speeds": "{{from}} → {{to}} km/h",
+      "picture": "Platsen uppifrån, med er väg",
+      "exits": {
+        "first": "Ni tog första utfarten.",
+        "second": "Ni tog andra utfarten.",
+        "third": "Ni tog tredje utfarten.",
+        "fourth": "Ni tog fjärde utfarten.",
+        "later": "Ni körde runt i rondellen."
+      }
+    },
+    "wrong": {
+      "couldNotStop": "Det fanns en skylt",
+      "fast": "Kartan har fel hastighet",
+      "rolled": "Vi stannade",
+      "braked": "Vi bromsade inte hårt"
+    },
+    "reasons": {
+      "ahead": "Bilen framför saktade in",
+      "walker": "Någon skulle gå över",
+      "sign": "Vi såg skylten sent"
+    },
+    "rules": {
+      "rightHand": "Kartan visar ingen skylt här. Då väjer ni för den som kommer från höger.",
+      "waits": "Visa i god tid att ni väjer: sakta ner eller stanna.",
+      "giveWay": "Ni har väjningsplikt. Sakta ner i god tid eller stanna, och kör när ingen hindras.",
+      "stop": "Vid stopplikt stannar ni helt, vid stopplinjen.",
+      "signals": "Vid rött stannar ni vid stopplinjen. Finns ingen linje stannar ni precis före signalen.",
+      "ring": "Den som kör in väjer för alla fordon som redan är i rondellen.",
+      "walkers": "Utan trafikljus väjer ni för den som har gått ut eller just ska gå ut.",
+      "park": "När ni kör ut från en parkering väjer ni för fordonen på vägen.",
+      "fastRoad": "På påfarten anpassar ni farten till bilarna i filen bredvid, och kör in så snart det går utan fara.",
+      "fast": "I tättbebyggt område är gränsen 50, och kommunen får sänka den till 30 eller 40. Skylten på gatan gäller före kartan.",
+      "braked": "Kör aldrig fortare än att ni kan stanna framför varje hinder som går att förutse."
+    },
+    "looks": {
+      "title": "Vart tittade ni?",
+      "line": "Kommer, om mobilen kan se det. Se ett exempel."
     },
     "story": {
       "yours": {
@@ -3256,13 +3111,6 @@
         "title": "Du tittade för tidigt",
         "line": "Titta en gång till strax innan du svänger."
       }
-    },
-    "go": "Kör",
-    "again": "Se igen",
-    "driveIt": "Kör om",
-    "done": "Klar",
-    "close": "Stäng",
-    "comes": "Hämtar din körning …",
-    "lost": "Telefonen kan inte visa körningen."
+    }
   }
 }

@@ -1,0 +1,195 @@
+// One place of the drive from above (EP-024): the streets that meet, the way
+// that they took through it from below, and in orange what there is to look at,
+// such as how far the car would have rolled before it stood still.
+import { pointOn, type Spot, type Way } from '@teoriproffs/simulator/route';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+import Svg, { G, Path, Rect, SvgXml } from 'react-native-svg';
+
+import { AppText } from '../../design/AppText';
+import { useFit } from '../../design/fit';
+import { meaningColours } from '../../design/tokens';
+
+import { lineOf, placed, streetsOf, transformOf, viewOfPart } from './drawing';
+import { mapColours } from './mapColours';
+import type { Round } from './round';
+
+/** How far one sees on it at a place, in metres across, and how long a step of a street may be. */
+const metres = { across: 86, step: 130 };
+/** The least that a street, its edge and the way are wide, in dp, where a long part of the drive is on the map. */
+const least = { street: 3.4, edge: 1.2, way: 4.2 };
+/** The air around what the picture has to show, in dp. */
+const air = 34;
+
+/** A part of the drive that the map marks in orange, with what it says there. */
+export interface Marked {
+  readonly from: number;
+  readonly to: number;
+  readonly words: string;
+}
+
+export function PlaceMap({
+  round,
+  way: index,
+  from,
+  to,
+  marked,
+  picture,
+  room,
+}: {
+  round: Round;
+  /** Which of the ways the place is on, and where it begins and ends there, in metres. */
+  way: number;
+  from: number;
+  to: number;
+  marked?: Marked | undefined;
+  /** The sign of the place, in the corner. */
+  picture?: string | undefined;
+  room: readonly [width: number, height: number];
+}) {
+  const { t } = useTranslation();
+  const fit = useFit();
+  const { roads } = round;
+  const way = round.ways[index];
+  if (way === undefined) return null;
+  const [width, height] = room;
+  const isLong = to - from > 60;
+  const car = marked?.from ?? (isLong ? from : from - 14);
+  const ends = Math.max(marked?.to ?? to, isLong ? to : to + 14);
+  const view = viewOfPart(roads, way, [car, ends], room, air, width / metres.across);
+  const { scale } = view;
+  const streets = streetsOf(roads, view.middle, height / scale + metres.step);
+  const at = placed(view, room, pointOn(roads, way, car));
+  // The words stand beside the end of what it marks, and beside the middle of a long part.
+  const spoken = marked === undefined ? to : isLong ? (from + to) / 2 : marked.to;
+  const beside = placed(view, room, pointOn(roads, way, spoken));
+  const wide = (metresWide: number, dp: number) => Math.max(metresWide, dp / scale);
+  return (
+    <View
+      style={[styles.map, { width: width * fit, height: height * fit, borderRadius: 20 * fit }]}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={t('driving.place.picture')}
+    >
+      <Svg width="100%" height="100%" viewBox={`0 0 ${String(width)} ${String(height)}`}>
+        <G
+          transform={transformOf(view, room)}
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {streets.map((street, i) => (
+            <Path
+              key={i}
+              d={street.path}
+              stroke={mapColours.edge}
+              strokeWidth={wide(street.wide, least.street) + wide(1.5, least.edge)}
+            />
+          ))}
+          {streets.map((street, i) => (
+            <Path
+              key={i}
+              d={street.path}
+              stroke={mapColours.street}
+              strokeWidth={wide(street.wide, least.street)}
+            />
+          ))}
+          {streets.map(({ path, twoWays, kind }, i) =>
+            twoWays && !isLong && kind !== 'service' && kind !== 'aisle' ? (
+              <Path
+                key={i}
+                d={path}
+                stroke={mapColours.middle}
+                strokeWidth={0.35}
+                strokeDasharray={[2.4, 2.8]}
+                strokeLinecap="butt"
+              />
+            ) : null,
+          )}
+          <Path
+            d={lineOf(roads, way, from - height / scale, to + height / scale)}
+            stroke={mapColours.way}
+            strokeWidth={wide(1.7, least.way)}
+          />
+          {marked === undefined ? null : (
+            <Path
+              d={lineOf(roads, way, marked.from, marked.to)}
+              stroke={meaningColours.gap.mark}
+              strokeWidth={wide(2.2, least.way + 1.4)}
+            />
+          )}
+        </G>
+        <Car at={at} heading={headingAt(roads, way, car) + view.turn} />
+      </Svg>
+      {marked === undefined ? null : (
+        <View
+          style={[
+            styles.label,
+            {
+              left: Math.min(beside.x + 14, width - 120) * fit,
+              top: Math.max(beside.y - 15, 12) * fit,
+              borderRadius: 10 * fit,
+              paddingHorizontal: 9 * fit,
+            },
+          ]}
+        >
+          <AppText style={styles.labelText}>{marked.words}</AppText>
+        </View>
+      )}
+      {picture === undefined ? null : (
+        <View style={[styles.sign, { top: 12 * fit, left: 12 * fit }]}>
+          <SvgXml xml={picture} width={46 * fit} height={46 * fit} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** The car, larger than it is on the ground, so that one sees which way it goes. */
+function Car({ at, heading }: { at: Spot; heading: number }) {
+  const [long, broad] = [27, 13];
+  return (
+    <G
+      transform={`translate(${String(at.x)} ${String(at.y)}) rotate(${String((-heading * 180) / Math.PI)}) translate(${String(-long / 2)} ${String(-broad / 2)})`}
+    >
+      <Rect
+        width={long}
+        height={broad}
+        rx={4.5}
+        fill="#ffffff"
+        stroke={mapColours.way}
+        strokeWidth={2.2}
+      />
+      <Path
+        d={`M${String(long * 0.62)} 2.6L${String(long * 0.76)} 3.2V${String(broad - 3.2)}L${String(long * 0.62)} ${String(broad - 2.6)}Z`}
+        fill={mapColours.way}
+      />
+    </G>
+  );
+}
+
+function headingAt(roads: Round['roads'], way: Way, along: number): number {
+  const [one, other] = [pointOn(roads, way, along - 3), pointOn(roads, way, along + 3)];
+  return Math.atan2(other.y - one.y, other.x - one.x);
+}
+
+const styles = StyleSheet.create({
+  map: {
+    overflow: 'hidden',
+    backgroundColor: mapColours.ground,
+  },
+  sign: {
+    position: 'absolute',
+  },
+  label: {
+    position: 'absolute',
+    backgroundColor: meaningColours.gap.mark,
+    paddingVertical: 4,
+  },
+  labelText: {
+    color: '#ffffff',
+    fontSize: 14,
+    lineHeight: 19,
+    fontWeight: '700',
+  },
+});

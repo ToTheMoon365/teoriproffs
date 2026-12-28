@@ -105,7 +105,7 @@ function Dark() {
             accessibilityRole="button"
             accessibilityLabel={t('driving.now.end')}
             onPress={() => {
-              router.replace('/driving/answers');
+              router.dismissTo({ pathname: '/driving', params: { after: 'drive' } });
             }}
             style={({ pressed }) => [
               styles.end,
