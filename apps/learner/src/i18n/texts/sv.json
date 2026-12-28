@@ -3839,9 +3839,6 @@
     },
     "signsMet": {
       "title": "Skyltar ni mötte",
-      "today": "Skyltar i dag",
-      "yesterday": "Skyltar i går",
-      "day": "Skyltar {{day}}",
       "line": "Efter kartan. Tryck på en skylt och läs om den.",
       "names": {
         "rail": "Järnväg",

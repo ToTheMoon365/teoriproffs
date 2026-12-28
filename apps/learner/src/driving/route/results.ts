@@ -1,5 +1,5 @@
 // What the app found on each drive in short (EP-024): how often they met each
-// moment and how it went, the signs and the way for the map of all drives. The phone keeps
+// moment and how it went, and the way for the map of all drives. The phone keeps
 // it, because to read a drive over the map takes it a second or two. It reads a
 // drive again when the rules of the judging or the map of the area have changed.
 import { answersOf, noAnswers } from '../record/answers';
@@ -11,7 +11,6 @@ import type { Degrees, Track } from './map/track';
 import { trackOf } from './map/trackOf';
 import { exampleDay, follow, judged, type Round } from './round';
 import type { Picture } from './signs';
-import { signsOn, type SignOnWay } from './signsOn';
 
 /** One more each time that the rules of the judging change what it can say. */
 const judging = 3;
@@ -22,7 +21,6 @@ export interface Result {
   readonly moments: readonly Tally[];
   /** The signs of what there is to practise, the most dangerous first. */
   readonly practise: readonly Picture[];
-  readonly signs: readonly SignOnWay[];
   readonly lines: Track['lines'];
   /** The files with the map of the area, or the example's, with the day of the map and who made it. */
   readonly area: string;
@@ -45,7 +43,6 @@ function resultOf(round: Round): Result | undefined {
       ...(metres === undefined ? {} : { metres: Math.round(metres) }),
     })),
     practise: toPractise(round.notices).map(({ notice }) => pictureOfNotice(notice)),
-    signs: signsOn(round),
     lines: trackOf(round, '').lines.flatMap(({ ground, points }) =>
       ground === 'over' ? [] : [{ ground, points: thinned(points) }],
     ),

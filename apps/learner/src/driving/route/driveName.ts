@@ -16,19 +16,12 @@ export function useDriveWords() {
     `${clockOf(id)}–${clockOf(id + lasted * 1000)}`;
   const spanOf = (drive: Pick<Drive, 'id' | 'lasted'>): string => {
     const time = timesOf(drive);
-    const days = daysSince(drive.id);
+    const began = new Date(drive.id);
+    const days = Math.round((midnight(new Date()) - midnight(began)) / 86_400_000);
     if (days === 0) return t('driving.drives.today', { time });
     if (days === 1) return t('driving.drives.yesterday', { time });
     const day = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short' });
-    return `${day.format(drive.id)} ${time}`;
-  };
-  /** What the signs of the day of a drive are called, such as "Skyltar i dag" or "Skyltar 27 december". */
-  const signsOfDay = (drive: number): string => {
-    const days = daysSince(drive);
-    if (days === 0) return t('driving.signsMet.today');
-    if (days === 1) return t('driving.signsMet.yesterday');
-    const day = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long' });
-    return t('driving.signsMet.day', { day: day.format(drive) });
+    return `${day.format(began)} ${time}`;
   };
   const farOf = (metres: number): string =>
     new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(metres / 1000);
@@ -73,15 +66,9 @@ export function useDriveWords() {
       month: 'long',
       year: 'numeric',
     }).format(drive);
-  return { spanOf, signsOfDay, sizeOf, sumOf, nameOf, monthOf, dayOf, clockOf };
+  return { spanOf, sizeOf, sumOf, nameOf, monthOf, dayOf, clockOf };
 }
 
-/** How many days ago a drive began, by the calendar. */
-const daysSince = (drive: number): number =>
-  Math.round((midnight(Date.now()) - midnight(drive)) / 86_400_000);
-
-/** When the day of a moment began. Drives of one day have the same. */
-export function midnight(moment: number): number {
-  const day = new Date(moment);
-  return new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+function midnight(moment: Date): number {
+  return new Date(moment.getFullYear(), moment.getMonth(), moment.getDate()).getTime();
 }

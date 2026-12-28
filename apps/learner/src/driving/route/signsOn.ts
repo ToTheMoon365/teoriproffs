@@ -78,21 +78,3 @@ function limitsOn({ ways, roads }: Round): readonly SignOnWay[] {
 }
 /** A limit that holds for less than this on all of the drive is only a corner of the map, in metres. */
 const least = 100;
-
-/** The signs of several drives as one row. */
-export function together(all: readonly (readonly SignOnWay[])[]): readonly SignOnWay[] {
-  const sums = new Map<string, SignOnWay>();
-  for (const sign of all.flat()) {
-    const key = pictureOn(sign);
-    const sum = sums.get(key);
-    sums.set(key, {
-      ...sign,
-      ...(sign.times === undefined ? {} : { times: sign.times + (sum?.times ?? 0) }),
-      ...(sign.metres === undefined ? {} : { metres: sign.metres + (sum?.metres ?? 0) }),
-    });
-  }
-  return [...sums.values()].sort((a, b) => orderOf(a) - orderOf(b));
-}
-
-/** The groups of signs come one after the other, and in one of them the lowest limit first. */
-const orderOf = ({ name, limit = 0 }: SignOnWay): number => 1000 * names.indexOf(name) + limit;

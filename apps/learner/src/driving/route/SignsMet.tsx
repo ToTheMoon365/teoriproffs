@@ -1,7 +1,7 @@
-// All the signs that a drive met, or the drives of a day (EP-024), on their posts
-// in a land that one draws past with a finger: large, in the order of their
-// groups, each with its name and how often they met it. A press opens the sign in
-// Vägmärken. The land melts into the page above and below.
+// All the signs that a drive met (EP-024), on their posts in a land that one draws
+// past with a finger: large, in the order of their groups, each with its name and
+// how often they met it. A press opens the sign in Vägmärken. The land melts into
+// the page above and below.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -36,11 +36,9 @@ const farAway = 0.4;
 const lifts = [0, 10, 3, 14, 6];
 
 export function SignsMet({
-  title,
   signs,
   inPage,
 }: {
-  title: string;
   signs: readonly SignOnWay[];
   /** How the words stand in the column of the page. The land goes over all of its width. */
   inPage: StyleProp<ViewStyle>;
@@ -61,7 +59,7 @@ export function SignsMet({
     <>
       <View style={inPage}>
         <AppText accessibilityRole="header" style={styles.head}>
-          {title}
+          {t('driving.signsMet.title')}
         </AppText>
         <AppText style={styles.muted}>{t('driving.signsMet.line')}</AppText>
       </View>

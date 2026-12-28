@@ -357,11 +357,7 @@ function OneDrive({ id }: { id: number | undefined }) {
                 }}
               />
             </View>
-            <SignsMet
-              title={t('driving.signsMet.title')}
-              signs={signs}
-              inPage={[column, { marginTop: 30 * fit }]}
-            />
+            <SignsMet signs={signs} inPage={[column, { marginTop: 30 * fit }]} />
             <View style={column}>
               <AppText accessibilityRole="header" style={[styles.head, { marginTop: 24 * fit }]}>
                 {t('driving.pace.title')}
