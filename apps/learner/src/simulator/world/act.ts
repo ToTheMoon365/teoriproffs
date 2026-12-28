@@ -64,8 +64,8 @@ export interface Act {
   facing: () => string | undefined;
   /** How far the head turns by itself when it looks at nobody in particular, in radians and to the left. */
   glance?: () => number;
-  /** How much the front wheels of the learner's car turn, when its way does not say it. */
-  steer?: () => number;
+  /** How much the front wheels of the learner's car turn, or nothing when its way says it. */
+  steer?: () => number | undefined;
   /** The highest speed that is allowed where the learner is, in km/h, when it is not that of the streets. */
   readonly most?: number;
   /** Whether the learner needs to know who is behind, so that the mirror hangs over the road from the seat. */

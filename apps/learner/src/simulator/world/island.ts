@@ -307,7 +307,9 @@ export class Islands {
     const { colour, strong, metres, over } = way;
     const band = new Band(colour, strong);
     const { place } = this.stage['props']!.scene;
-    if (!isLongRoad(place)) {
+    // Round a corner, too, the way is that of the car itself.
+    const turns = 'turnsOff' in mover && mover.turnsOff !== undefined;
+    if (!isLongRoad(place) || turns) {
       const { course = mover.way } = this.stage['act']!;
       return band.lay(course, nose, Math.min(metres, course.length - nose)).object;
     }
