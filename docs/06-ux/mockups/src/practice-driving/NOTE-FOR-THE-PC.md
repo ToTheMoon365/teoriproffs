@@ -1,78 +1,52 @@
-# Note for the PC: the two sketches of Övningskörning as one
+# Note for the PC: the door Övningskörning is about the route
 
-From the Mac's session, 2026-12-28. The PO asked for this note, so that the PC can see what the Mac did with both sketches.
+From the Mac's session, 2026-12-28. It takes the place of the note about the two sketches as one, which is in the history of this file.
 
 ## What the PO decided
 
-On 2026-12-28 the PO compared the PC's sketch with the Mac's and chose: the PC's replay of the learner's own looks is the big thing of the door, and the Mac's order of the moments goes under it.
+The PO tried the joined sketch and found it messy. Those who practise privately are no teachers, and most of them have no plan. They drive a round: out of the car park, through the town, right and left, a car park again, perhaps a fast road, and home. Many things go wrong at once, and never one moment at a time.
 
-It holds on one condition: that the camera sees the looks in the mirrors. So the PC builds a camera test first. What it has to show stands in [the comment in #364](https://github.com/ToTheMoon365/teoriproffs/issues/364#issuecomment-8144865025).
+So the door is about the route. The phone records the round, and the app finds out by itself what it held: the roundabouts, the crossroads with the right-hand rule, the signs, the lights, the car parks and the speeds. What went less well becomes something to practise, also in the simulator. This is the PO's own idea from EP-024 (#271).
 
-Nothing else is decided. There are no numbers of requirements, decisions or screens for this yet, and no pull request.
+The road with 30 moments, the page before a drive, the two answers and the end of a drive are gone. They are in the history of the branch, at `282892e8`.
+
+## The camera test
+
+One driver did the whole test on a chair. The counts are in [the comment in #364](https://github.com/ToTheMoon365/teoriproffs/issues/364#issuecomment-8146959306). Looks over the shoulder are seen, the mirrors are not certain, and the eyes alone do not work. So the replay of the looks is a part of the page and not what it rests on.
 
 ## How to look at it
 
 Check out `feat/WP-128-practice-driving-mac`, run `pnpm demo` and open Övningskörning on Home. Only a development build has it.
 
-1. The door: the last replay and Din trafikblick at the top, then the road to the driving test.
-2. Förbered körningen: the goal, the film and the steps, for Du som kör and for Du bredvid.
-3. Vi är redo, then Kör: the dark phone.
-4. Vi är framme: the learner answers, then the supervisor.
-5. Se svängen: the replay. Close it, or drive the turn yourself and press Klar.
-6. The end: both answers, what the phone saw, and what to talk about.
-
-A dashed button at the foot of the door shows the page of a learner who has never driven.
-
-## What comes from whom
-
-| Part | From | What changed |
-|---|---|---|
-| The top of the door | PC | Nothing in the replay card, Din trafikblick or the words on privacy. The card En sak till nästa gång is gone. Its goal and its way to the simulator stand on the card of the next drive, and its words for the supervisor on the page before the drive |
-| The road with six stages and 30 moments | Mac | It has the form of the simulator's road (S34) and uses its parts |
-| The page of a stage | Mac | New |
-| The page before a drive | Mac | New. The steps are those of the simulator's film |
-| Innan ni rullar | PC | One line: the certificate is in the car (körkortsförordningen 4 kap. 9 §). The sign rests on 4 kap. 5 §, and the comment in the file now says so. 4 kap. 4 § is for driving schools |
-| The dark phone | PC | It leads to the answers and no longer straight to the replay |
-| The answers | Mac | New |
-| The replay and the learner's own turn | PC | Nothing, except that it leads to the end when it follows a drive |
-| The end of a drive | both | New |
+1. The door: the round on a map, what they met, and what to practise. It is an example that nobody drove, on real streets of Gothenburg with the errors of a phone, and the phone works out the rest of it.
+2. Press a kind, such as Rondell: its signs take the place of the numbers on the map. Press a sign: the place from above, with its rule.
+3. Press a row under Öva på det här: what the phone measured, the rule with its provision, and the way to the simulator. The two in the car can say that the map is wrong.
+4. Press Kör: what the law asks for before a drive, the dark phone, and then the round that draws itself.
+5. Vart tittade ni? opens your replay, which has not changed.
 
 ## Why it works as it does
 
-- **The learner answers before the replay.** After it they would only repeat what the phone said.
-- **The supervisor answers without seeing the learner's answer.** Where the two differ, they have something to talk about.
-- **The two of them decide, and never the phone.** A moment is done when both have said Själv after two drives. When they differ, the lower answer counts.
-- **The phone asks: Stämmer det?** If the learner says that they looked, the red marks go away, and the door says that the phone missed two looks. A camera can miss a look when the head is still, and nobody should be told off for a look that they made.
-- **Every step names its provision or says Råd** (D-230). A press on the provision opens its wording when the release on the device has it.
-- **The words are körning and never körpass**, because a competing app is called Körpasset.
+- **It never says that somebody broke a rule.** It says what the map has, because a map can lack a sign and the sign on the street rules over it.
+- **The route stays on the phone.** A place with a speed can be data about an offence, and it shows where somebody lives. So the map comes to the phone, the phone works out the drive, and the app draws the map itself. No service for maps learns anything.
+- **Every rule names its provision** (D-230), and a press opens the wording.
+- **At most three things to practise**, the most dangerous first.
 
-## What is made up or missing
+## What is still to come
 
-- All numbers and both learners are made up. The state lives in `sketch.ts` and is gone when the app starts again.
-- Only the right turn has a replay. Three of the 30 moments have steps: the first one in the car park, the turn and the roundabout.
-- The log of the drives, the route and Får ni övningsköra? are still only in the first sketch (`index.html` in this folder).
-
-## Open questions
-
-1. **What if the camera does not see the mirrors?** Then the top of the door has to change. The road, the page before a drive and the answers work without a camera.
-2. **What does the phone show after the first drives, when nobody turns yet?** An idea: in the first moment the learner looks in each mirror and over each shoulder while the car stands still. The phone then learns how this learner looks. The camera test can tell whether it needs that.
-3. **Which provision does Titta först rest on?** The replay says 3 kap. 26 §, on the traffic behind in a turn. The simulator's film says 3 kap. 43 §, on moving sideways. The Mac used 26 § here and proposes both in the film (`turnRight.mirrors` in `packages/simulator/src/introductions.ts`).
+- A real drive. The analysis finds 99 of 100 places on made-up drives, but no phone has been in a car yet.
+- The data inventory, an ADR on where the analysis runs and which map it uses, the flowchart and the requirements, when the PO has agreed to the page.
+- A place of the drive as an exercise. `placesOf` gives the roads of a crossroads as angles, and who gives way there.
 
 ## The files
 
-All are in `apps/learner/src/driving/`, and the PC's own files keep their names.
-
-| File | What it has |
+| Where | What it has |
 |---|---|
-| `stages.ts` | The six stages, the 30 moments, how a moment stands, and which exercise shows it |
-| `passes.ts` | The three drives with steps, and the provision of each step |
-| `sketch.ts` | What the two have done, and the switch between the two learners |
-| `StagesRoad.tsx`, `DriveCard.tsx`, `StandSymbol.tsx`, `FilmButton.tsx` | The road and its parts |
-| `BeforePage.tsx`, `AnswersPage.tsx`, `ResultPage.tsx`, `StagePage.tsx` | The new pages, on the frame in `DrivePage.tsx` |
-| `driving.test.tsx` | The whole way through the app, for both learners |
+| `packages/simulator/src/route/` | The analysis, without a user interface |
+| `tools/roads/` | The file of the roads, and the drive that nobody made |
+| `apps/learner/src/driving/route/` | The page, its maps and its sheet |
+| `apps/learner/src/driving/ReplayPage.tsx` and what it uses | Your replay, as it was |
 
 ## Who does what
 
-- The PC's ten commits up to `e034cb71` are on this branch as copies with new hashes. Only one of the two branches can become the pull request, so bring later changes over one by one.
-- The PC builds the camera test on its own branch, in `docs/06-ux/mockups/src/driving/`.
-- The Mac works on `apps/learner/src/driving/` until it writes in #364 that the folder is free. Write there before you change `packages/simulator/src/looks.ts` or `replay.ts`, so that nobody does the same work twice.
+- The Mac works on `apps/learner/src/driving/` until it writes in #364 that the folder is free. Write there before you change `packages/simulator/src/looks.ts` or `replay.ts`.
+- The PC has the camera test, in `docs/06-ux/mockups/src/driving/`: the same test for a phone in its holder in a parked car, which says what to do between two looks.
