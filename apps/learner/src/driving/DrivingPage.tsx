@@ -1,8 +1,8 @@
 // S35 Övningskörning, a sketch of the page behind its door on Home (D-149,
-// WP-128): drive, see the drive again lit by one's own looks, and drive that
-// turn once more. It holds the last drive as a picture to play, how often each
-// look came, one thing for the next drive with words for the supervisor, and
-// the way to begin. Its numbers are an example (example.ts).
+// WP-128). At the top is what only this app has: the last drive as a picture to
+// play, lit by the learner's own looks, and how often each look came. Under it
+// goes the road to the driving test, with the next drive and its one goal. Its
+// numbers are an example (example.ts, sketch.ts).
 import { useRouter } from 'expo-router';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import { useState } from 'react';
@@ -14,24 +14,20 @@ import replay from '../../assets/driving/replay.webp';
 import { BookFooter } from '../book/BookFooter';
 import { PartBar } from '../book/PartBar';
 import { AppText } from '../design/AppText';
-import { Button } from '../design/Button';
 import { Fit, useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
-import { colours, fontSizes, pageMargin, partSizes, spacing } from '../design/tokens';
+import { colours, fontSizes, minTouchSize, pageMargin, partSizes, spacing } from '../design/tokens';
 import { partColours } from '../home/parts';
 import { useLanguage } from '../i18n/LanguageProvider';
-import { filmParams } from '../simulator/roundScope';
 
-import { BeforeSheet } from './BeforeSheet';
-import { trains } from './example';
-import { LookIcon } from './LookIcon';
+import { widest } from './DrivePage';
 import { night } from './night';
+import { nextPass, showLearner, useSketch } from './sketch';
+import { StagesRoad } from './StagesRoad';
 import { TrafficEye } from './TrafficEye';
 
 const look = partColours.drive;
-/** The widest that the page is, in dp, so that its cards stay cards on a tablet. */
-const widest = 520;
 /** The corner of a card, and the round play button on the picture, in dp. */
 const sizes = { corner: 26, play: 58 };
 
@@ -49,8 +45,22 @@ function Driving() {
   const router = useRouter();
   const fit = useFit();
   const [scrolled, setScrolled] = useState(false);
-  const [before, setBefore] = useState(false);
+  const now = useSketch();
+  const isNew = now.learner === 'new';
+  const { moment } = nextPass(now);
+  const { last } = now;
+  // Whoever has never driven has no replay of their own yet, and sees an example.
+  const words = isNew ? 'first' : 'last';
+  const denied = last?.phoneRight === false;
+  const [title, line, play] = [
+    t(`driving.${words}.title`),
+    denied ? t('driving.last.denied') : t(`driving.${words}.line`),
+    t(`driving.${words}.play`),
+  ];
   const corner = { borderRadius: sizes.corner * fit };
+  const prepare = () => {
+    router.push('/driving/before');
+  };
   return (
     <View style={[styles.screen, { direction }]} testID="driving">
       <PartBar
@@ -66,10 +76,8 @@ function Driving() {
           styles.page,
           {
             maxWidth: widest * fit,
-            paddingHorizontal: pageMargin * fit,
             paddingTop: 14 * fit,
             paddingBottom: spacing.xl * fit,
-            gap: spacing.m * fit,
           },
         ]}
         onScroll={({ nativeEvent }) => {
@@ -77,131 +85,133 @@ function Driving() {
         }}
         scrollEventThrottle={32}
       >
-        <View style={{ gap: spacing.xs * fit }}>
-          <AppText accessibilityRole="header" style={styles.title}>
-            {t('driving.title')}
-          </AppText>
-          <AppText style={styles.muted}>{t('driving.subtitle')}</AppText>
-        </View>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${t('driving.last.play')}. ${t('driving.last.title')}. ${t('driving.last.line')}.`}
-          onPress={() => {
-            router.push('/driving/replay');
-          }}
-          style={[styles.dark, corner]}
-          testID="open-replay"
-        >
-          <View style={styles.picture}>
-            <Image
-              source={replay}
-              style={styles.filled}
-              resizeMode="cover"
-              fadeDuration={0}
-              accessibilityIgnoresInvertColors
-            />
-          </View>
-          <Shade />
-          <View style={[styles.tags, { top: 14 * fit, start: 14 * fit, gap: 6 * fit }]}>
-            <Tag text={t('driving.last.when')} />
-            <Tag text={t('driving.example')} />
-          </View>
-          <View style={[styles.foot, { padding: 18 * fit, gap: 12 * fit }]}>
-            <View style={styles.grows}>
-              <AppText style={styles.wordsTitle}>{t('driving.last.title')}</AppText>
-              <AppText style={styles.wordsLine}>{t('driving.last.line')}</AppText>
-            </View>
-            <View
-              style={[
-                styles.play,
-                {
-                  width: sizes.play * fit,
-                  height: sizes.play * fit,
-                  borderRadius: (sizes.play / 2) * fit,
-                },
-              ]}
-            >
-              <Svg width={26 * fit} height={26 * fit} viewBox="0 0 30 30">
-                <Path
-                  d="M9 5.600a1.600 1.600 0 0 1 2.400-1.400l14 8.900a1.900 1.900 0 0 1 0 3.300l-14 8.900a1.600 1.600 0 0 1-2.400-1.400z"
-                  fill={night.ground}
-                />
-              </Svg>
-            </View>
-          </View>
-        </Pressable>
-
-        <View
-          style={[styles.dark, corner, { paddingTop: 18 * fit, paddingBottom: 14 * fit }]}
-          testID="traffic-eye-card"
-        >
-          <View style={{ paddingHorizontal: 18 * fit, gap: 2 * fit }}>
-            <AppText accessibilityRole="header" style={styles.darkTitle}>
-              {t('driving.eye.title')}
+        <View style={{ paddingHorizontal: pageMargin * fit, gap: spacing.m * fit }}>
+          <View style={{ gap: spacing.xs * fit }}>
+            <AppText accessibilityRole="header" style={styles.title}>
+              {t('driving.title')}
             </AppText>
-            <AppText style={styles.darkLine}>{t('driving.eye.line')}</AppText>
+            <AppText style={styles.muted}>{t('driving.subtitle')}</AppText>
           </View>
-          <TrafficEye />
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${play}. ${title}. ${line}.`}
+            onPress={() => {
+              router.push('/driving/replay');
+            }}
+            style={[styles.dark, corner]}
+            testID="open-replay"
+          >
+            <View style={styles.picture}>
+              <Image
+                source={replay}
+                style={styles.filled}
+                resizeMode="cover"
+                fadeDuration={0}
+                accessibilityIgnoresInvertColors
+              />
+            </View>
+            <Shade />
+            <View style={[styles.tags, { top: 14 * fit, start: 14 * fit, gap: 6 * fit }]}>
+              {isNew ? null : (
+                <Tag text={t(last?.moment === 'turn' ? 'driving.last.now' : 'driving.last.when')} />
+              )}
+              <Tag text={t('driving.example')} />
+            </View>
+            <View style={[styles.foot, { padding: 18 * fit, gap: 12 * fit }]}>
+              <View style={styles.grows}>
+                <AppText style={styles.wordsTitle}>{title}</AppText>
+                <AppText style={[styles.wordsLine, (isNew || denied) && styles.example]}>
+                  {line}
+                </AppText>
+              </View>
+              <View
+                style={[
+                  styles.play,
+                  {
+                    width: sizes.play * fit,
+                    height: sizes.play * fit,
+                    borderRadius: (sizes.play / 2) * fit,
+                  },
+                ]}
+              >
+                <Svg width={26 * fit} height={26 * fit} viewBox="0 0 30 30">
+                  <Path
+                    d="M9 5.600a1.600 1.600 0 0 1 2.400-1.400l14 8.900a1.900 1.900 0 0 1 0 3.300l-14 8.900a1.600 1.600 0 0 1-2.400-1.400z"
+                    fill={night.ground}
+                  />
+                </Svg>
+              </View>
+            </View>
+          </Pressable>
+
+          {isNew ? null : (
+            <View
+              style={[styles.dark, corner, { paddingTop: 18 * fit, paddingBottom: 14 * fit }]}
+              testID="traffic-eye-card"
+            >
+              <View style={{ paddingHorizontal: 18 * fit, gap: 2 * fit }}>
+                <AppText accessibilityRole="header" style={styles.darkTitle}>
+                  {t('driving.eye.title')}
+                </AppText>
+                <AppText style={styles.darkLine}>{t('driving.eye.line')}</AppText>
+              </View>
+              <TrafficEye />
+            </View>
+          )}
+
+          <View style={[styles.next, { gap: 10 * fit, paddingHorizontal: 4 * fit }]}>
+            <Icon icon={ShieldCheck} colour={look.ink} size={22} />
+            <AppText style={[styles.quiet, styles.grows]}>{t('driving.private')}</AppText>
+          </View>
         </View>
 
-        <View
-          style={[styles.white, corner, { padding: 18 * fit, gap: 14 * fit }]}
-          testID="next-thing"
-        >
-          <View style={[styles.next, { gap: 14 * fit }]}>
-            <View
-              style={[styles.sign, { width: 52 * fit, height: 52 * fit, borderRadius: 26 * fit }]}
-            >
-              <LookIcon of="blind" colour="#a8391f" size={28} />
-            </View>
-            <View style={styles.grows}>
-              <AppText style={styles.quiet}>{t('driving.next.title')}</AppText>
-              <AppText accessibilityRole="header" style={styles.what}>
-                {t('driving.next.what')}
-              </AppText>
-            </View>
-          </View>
-          <View style={[styles.ask, { borderRadius: 18 * fit, padding: 14 * fit, gap: 2 * fit }]}>
-            <AppText style={styles.askTitle}>{t('driving.next.supervisor')}</AppText>
-            <AppText style={styles.askLine}>{t('driving.next.ask')}</AppText>
-          </View>
-          <Button
-            variant="soft"
-            label={t('driving.next.practise')}
-            onPress={() => {
-              router.push({
-                pathname: '/simulator/practice',
-                params: filmParams({ kind: 'exercise', exercise: trains }),
-              });
+        <View style={{ marginTop: 28 * fit }}>
+          <StagesRoad
+            onDrive={prepare}
+            onStage={({ id }) => {
+              router.push({ pathname: '/driving/stage', params: { id } });
             }}
-            testID="practise-next"
           />
         </View>
-
-        <View style={[styles.next, { gap: 10 * fit, paddingHorizontal: 4 * fit }]}>
-          <Icon icon={ShieldCheck} colour={look.ink} size={22} />
-          <AppText style={[styles.quiet, styles.grows]}>{t('driving.private')}</AppText>
-        </View>
+        <SketchSwitch isNew={isNew} />
       </ScrollView>
       <BookFooter
-        label={t('driving.start')}
-        onPress={() => {
-          setBefore(true);
-        }}
-        testID="start-drive"
-      />
-      <BeforeSheet
-        open={before}
-        onClose={() => {
-          setBefore(false);
-        }}
-        onGo={() => {
-          setBefore(false);
-          router.push('/driving/drive');
-        }}
+        label={t('driving.prepare')}
+        quiet={t('driving.nextIs', { moment: t(`driving.moments.${moment}`) })}
+        onPress={prepare}
+        testID="prepare-drive"
       />
     </View>
+  );
+}
+
+/** Only in the sketch: the page of a learner who has never driven, and back. */
+function SketchSwitch({ isNew }: { isNew: boolean }) {
+  const { t } = useTranslation();
+  const fit = useFit();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => {
+        showLearner(isNew ? 'onTheWay' : 'new');
+      }}
+      style={({ pressed }) => [
+        styles.switch,
+        {
+          minHeight: minTouchSize * fit,
+          borderRadius: 16 * fit,
+          marginTop: 34 * fit,
+          marginHorizontal: pageMargin * fit,
+        },
+        pressed && styles.pressed,
+      ]}
+      testID="sketch-switch"
+    >
+      <AppText style={styles.quiet}>
+        {t(isNew ? 'driving.sketch.onTheWay' : 'driving.sketch.new')}
+      </AppText>
+    </Pressable>
   );
 }
 
@@ -296,6 +306,9 @@ const styles = StyleSheet.create({
     color: night.missed,
     fontSize: fontSizes.body,
   },
+  example: {
+    color: night.muted,
+  },
   darkTitle: {
     color: night.text,
     fontSize: fontSizes.question,
@@ -305,10 +318,6 @@ const styles = StyleSheet.create({
     color: night.muted,
     fontSize: fontSizes.small,
   },
-  white: {
-    backgroundColor: colours.surface,
-    boxShadow: '0 1px 2px rgba(30, 42, 59, 0.06), 0 6px 18px rgba(30, 42, 59, 0.07)',
-  },
   next: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -316,30 +325,18 @@ const styles = StyleSheet.create({
   grows: {
     flex: 1,
   },
-  sign: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#ffe3da',
-  },
   quiet: {
     color: colours.mutedText,
     fontSize: fontSizes.small,
   },
-  what: {
-    fontSize: 18,
-    lineHeight: 25,
-    fontWeight: '600',
+  switch: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colours.divider,
   },
-  ask: {
-    backgroundColor: look.tint,
-  },
-  askTitle: {
-    color: look.ink,
-    fontSize: fontSizes.small,
-    fontWeight: '600',
-  },
-  askLine: {
-    color: colours.text,
-    fontSize: fontSizes.body,
+  pressed: {
+    backgroundColor: colours.pressed,
   },
 });

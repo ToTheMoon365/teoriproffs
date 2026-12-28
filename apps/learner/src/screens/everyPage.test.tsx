@@ -343,14 +343,36 @@ const pages: Record<string, { address?: () => string; meets: Record<Learner, Mee
       header('Kör. Se. Kör om.');
     }),
   },
+  '/driving/stage': {
+    address: () => '/driving/stage?id=town',
+    meets: everybody(() => {
+      header('Stad');
+    }),
+  },
+  '/driving/before': {
+    meets: everybody(() => {
+      header('Svänga i korsning');
+      button('Vi är redo');
+    }),
+  },
   '/driving/drive': {
     meets: everybody(() => {
       header('Nu kör ni');
     }),
   },
+  '/driving/answers': {
+    meets: everybody(() => {
+      header('Hur gick det?');
+    }),
+  },
   '/driving/replay': {
     meets: everybody(() => {
       header('Din högersväng');
+    }),
+  },
+  '/driving/result': {
+    meets: everybody(() => {
+      header('Ni ser olika på det');
     }),
   },
   '/soon': {

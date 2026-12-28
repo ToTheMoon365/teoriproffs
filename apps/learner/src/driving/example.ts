@@ -22,6 +22,3 @@ export const lookShares: readonly LookShare[] = [
 export const weakest = lookShares.reduce((least, one) =>
   one.times / one.all < least.times / least.all ? one : least,
 );
-
-/** The exercise in the simulator that trains it. */
-export const trains = 'right-turn';

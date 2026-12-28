@@ -105,7 +105,7 @@ function Dark() {
             accessibilityRole="button"
             accessibilityLabel={t('driving.now.end')}
             onPress={() => {
-              router.replace('/driving/replay');
+              router.replace('/driving/answers');
             }}
             style={({ pressed }) => [
               styles.end,
