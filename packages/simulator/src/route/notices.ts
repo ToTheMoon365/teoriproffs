@@ -58,11 +58,13 @@ const limits = {
    * whoever drives so much over it has seen that.
    */
   speed: 5,
-  /** For how long, in seconds, and how much in all: the seconds times the km/h over the limit. */
-  lasts: 4,
-  sum: 60,
-  /** How long it may be slower in between and still be one time, in seconds. */
-  pause: 30,
+  /**
+   * For how long, in seconds. A shorter time says nothing: one overtakes, comes
+   * down a hill or sees a new sign (the PO, 2026-12-28). It is one time also when
+   * the phone says a lower speed for a moment in between.
+   */
+  lasts: 15,
+  pause: 4,
   /** How far before and after a new limit both of them hold, in metres. The map puts its sign some metres wrong, and it takes a while to slow down. */
   sign: 80,
   /** Another road beside it so near, in metres, and in the same way, in radians, may be the one that the car is on. */
@@ -178,55 +180,36 @@ function besides(roads: Roads, way: Way, along: number): number {
 }
 
 /** Whether the car goes so much too fast there that it may count. */
-export const isTooFast = (roads: Roads, way: Way, moment: Moment): boolean =>
+const isTooFast = (roads: Roads, way: Way, moment: Moment): boolean =>
   (overAt(roads, way, moment) ?? 0) > limits.speed;
 
-function tooFast(roads: Roads, way: Way, seenAt: SeenAt): readonly Notice[] {
-  const runs: Moment[][] = [];
-  let run: Moment[] = [];
-  const nameAt = ({ along }: Moment) => roads.roadOf(stepAt(way, along)).name;
-  const end = () => {
-    const before = runs.at(-1);
-    const [first, last] = [run[0], before?.at(-1)];
-    // Whoever slows down for a moment on the same street is still too fast there.
-    if (
-      first !== undefined &&
-      last !== undefined &&
-      first.at - last.at < limits.pause &&
-      nameAt(first) === nameAt(last)
-    ) {
-      before!.push(...run);
-    } else if (run.length > 1) runs.push(run);
-    run = [];
-  };
+/** The times that the car went too fast for so long that it counts. */
+export function timesTooFast(roads: Roads, way: Way): readonly (readonly Moment[])[] {
+  const times: Moment[][] = [];
   for (const moment of steady(way)) {
-    if (isTooFast(roads, way, moment)) run.push(moment);
-    else end();
+    if (!isTooFast(roads, way, moment)) continue;
+    const time = times.at(-1);
+    if (time !== undefined && moment.at - time.at(-1)!.at <= limits.pause) time.push(moment);
+    else times.push([moment]);
   }
-  end();
-  return runs.flatMap((all): Notice[] => {
-    const seconds = all.map(({ at }, i) =>
-      Math.min(i === 0 ? 1 : at - all[i - 1]!.at, limits.silent),
-    );
-    const lasted = Math.round(seconds.reduce((sum, one) => sum + one, 0));
-    const much = all.reduce(
-      (sum, moment, i) => sum + (overAt(roads, way, moment) ?? 0) * seconds[i]!,
-      0,
-    );
-    if (lasted < limits.lasts || much < limits.sum) return [];
-    const top = all.reduce((best, one) => (one.speed > best.speed ? one : best));
-    const { limit } = roads.roadOf(stepAt(way, top.along));
-    return [
-      {
-        kind: 'fast',
-        limit: limit!,
-        speed: Math.round(top.speed * 3.6),
-        lasted,
-        ...seenAt(top, all[0]!.along, all.at(-1)!.along),
-      },
-    ];
-  });
+  return times.filter((time) => lastedOf(time) >= limits.lasts);
 }
+
+/** For how long a time went on, in seconds. The phone says a place once a second. */
+const lastedOf = (time: readonly Moment[]): number => Math.round(time.at(-1)!.at - time[0]!.at) + 1;
+
+const tooFast = (roads: Roads, way: Way, seenAt: SeenAt): readonly Notice[] =>
+  timesTooFast(roads, way).map((time) => {
+    const top = time.reduce((best, one) => (one.speed > best.speed ? one : best));
+    const { limit } = roads.roadOf(stepAt(way, top.along));
+    return {
+      kind: 'fast',
+      limit: limit!,
+      speed: Math.round(top.speed * 3.6),
+      lasted: lastedOf(time),
+      ...seenAt(top, time[0]!.along, time.at(-1)!.along),
+    };
+  });
 
 function atPlace(
   roads: Roads,

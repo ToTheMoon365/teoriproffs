@@ -5,7 +5,7 @@
 // it says nothing of them, and the supervisor does.
 import type { Held } from './held.ts';
 import { stepAt, type Moment, type Way } from './match.ts';
-import { isJudged, isTooFast, joinedAt, timesSlower, type Notice } from './notices.ts';
+import { isJudged, joinedAt, timesSlower, type Notice } from './notices.ts';
 import type { Roads } from './pack.ts';
 import type { Place } from './places.ts';
 
@@ -45,9 +45,10 @@ export function assess(
   };
   const judged = places.filter((place) => wasJudged({ roads, ways, held }, place));
   const count = (area: Area) => judged.filter((place) => areaAt(place) === area).length;
-  const [known, over] = speeds(roads, ways);
+  const known = secondsKnown(roads, ways);
+  const over = notices.reduce((sum, one) => sum + (one.kind === 'fast' ? one.lasted : 0), 0);
   return [
-    of('speed', known, known - over),
+    of('speed', known, Math.max(known - over, 0)),
     ...(['rightHand', 'giveWay', 'stop', 'ring', 'joins'] as const).map((area) =>
       times(area, count(area)),
     ),
@@ -102,19 +103,17 @@ export function areaOf(notice: Notice): Area {
   }
 }
 
-/** For how many seconds the map knew the limit while they drove, and for how many of them the car was over it. */
-function speeds(roads: Roads, ways: readonly Way[]): readonly [known: number, over: number] {
-  let [known, over] = [0, 0];
+/** For how many seconds the map knew the limit while they drove. */
+function secondsKnown(roads: Roads, ways: readonly Way[]): number {
+  let known = 0;
   for (const way of ways) {
     let last: Moment | undefined;
     for (const moment of way.moments) {
       const lasted = last === undefined ? 0 : Math.min(moment.at - last.at, silent);
       last = moment;
       if (moment.guessed || moment.speed < drives) continue;
-      if (roads.roadOf(stepAt(way, moment.along)).limit === undefined) continue;
-      known += lasted;
-      if (isTooFast(roads, way, moment)) over += lasted;
+      if (roads.roadOf(stepAt(way, moment.along)).limit !== undefined) known += lasted;
     }
   }
-  return [known, over];
+  return known;
 }

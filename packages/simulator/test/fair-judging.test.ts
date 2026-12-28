@@ -35,14 +35,28 @@ const only = <Kind extends Place['kind']>(places: readonly Place[], kind: Kind) 
   places.filter((place): place is Extract<Place, { kind: Kind }> => place.kind === kind);
 
 describe('the speed', () => {
-  it('may be over the limit for a second, and a little over it for longer', () => {
+  it('may be over the limit for less than 15 seconds, and a little over it for longer', () => {
     const roads = street();
     const forMetres = (metres: number, kmh: number) => (along: number) =>
-      along > 400 && along < 400 + metres ? kmh : 48;
-    expect(drive(roads, ahead, forMetres(18, 62)).notices).toEqual([]);
-    expect(drive(roads, ahead, forMetres(400, 54)).notices).toEqual([]);
-    const [notice] = drive(roads, ahead, forMetres(200, 63)).notices;
+      along > 300 && along < 300 + metres ? kmh : 48;
+    const drives = (metres: number, kmh: number) => drive(roads, ahead, forMetres(metres, kmh));
+    for (const { notices, areas } of [drives(18, 62), drives(210, 63), drives(400, 54)]) {
+      expect(notices).toEqual([]);
+      // What the app leaves alone does not count in the figure either.
+      const speed = must(areas.find(({ area }) => area === 'speed'));
+      expect(speed.well).toBe(speed.all);
+    }
+    const [notice] = drives(400, 63).notices;
     expect(notice).toMatchObject({ kind: 'fast', speed: 63, limit: 50 });
+    expect(notice?.kind === 'fast' && notice.lasted).toBeGreaterThan(20);
+    expect(notice?.kind === 'fast' && notice.lasted).toBeLessThan(26);
+  });
+
+  it('is judged one time after another, and two short ones are not a long one', () => {
+    const roads = street();
+    const twice = (along: number) =>
+      (along > 150 && along < 330) || (along > 450 && along < 630) ? 62 : 47;
+    expect(drive(roads, ahead, twice).notices).toEqual([]);
   });
 
   it('is not judged near a new limit, because nobody slows down in a second', () => {
