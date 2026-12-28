@@ -107,7 +107,7 @@ function Drives() {
         }}
         scrollEventThrottle={64}
       >
-        {middle === undefined ? null : <Glow at="top" width={width} height={middle + 330 * fit} />}
+        {middle === undefined ? null : <Glow width={width} height={middle + 330 * fit} />}
         <AppText accessibilityRole="header" style={styles.title}>
           {t(last === undefined ? 'driving.drives.first' : 'driving.drives.title')}
         </AppText>

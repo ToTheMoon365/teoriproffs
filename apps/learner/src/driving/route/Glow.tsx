@@ -1,5 +1,4 @@
-// The light blue of the door over the top of a page and at its foot (EP-024). It
-// goes from a deeper tone where the line begins to a light one where it ends,
+// The light blue of the door over the top of a page (EP-024). It goes from a deeper tone where the line begins to a light one where it ends,
 // and it melts into the page without an edge or a frame (the PO, 2026-12-28).
 import { useId } from 'react';
 import { StyleSheet } from 'react-native';
@@ -17,7 +16,7 @@ const tones = [
   [0.7, mixColours(pill, tint, 0.5)],
   [1, mixColours(tint, '#ffffff', 0.2)],
 ] as const;
-/** How strong it is from the side of the page that it stands at. The steps are so soft that one sees none of them. */
+/** How strong it is from the top of the page downwards. The steps are so soft that one sees none of them. */
 const falls = [
   [0, 1],
   [0.34, 1],
@@ -28,14 +27,13 @@ const falls = [
   [1, 0],
 ] as const;
 
-export function Glow({ at, width, height }: { at: 'top' | 'foot'; width: number; height: number }) {
+export function Glow({ width, height }: { width: number; height: number }) {
   const id = `glow${useId().replace(/[^a-zA-Z0-9]/gu, '')}`;
   const [begins, ends] = useLanguage().direction === 'rtl' ? [1, 0] : [0, 1];
-  const [strong, gone] = at === 'top' ? [0, 1] : [1, 0];
   return (
     <Animated.View
       entering={FadeIn.duration(420)}
-      style={[styles.glow, styles[at], { width, height }]}
+      style={[styles.glow, { width, height }]}
       pointerEvents="none"
     >
       <Svg width={width} height={height}>
@@ -45,7 +43,7 @@ export function Glow({ at, width, height }: { at: 'top' | 'foot'; width: number;
               <Stop key={where} offset={where} stopColor={tone} />
             ))}
           </LinearGradient>
-          <LinearGradient id={`${id}f`} x1={0} y1={strong} x2={0} y2={gone}>
+          <LinearGradient id={`${id}f`} x1={0} y1={0} x2={0} y2={1}>
             {falls.map(([where, much]) => (
               <Stop key={where} offset={where} stopColor="#ffffff" stopOpacity={much} />
             ))}
@@ -63,12 +61,7 @@ export function Glow({ at, width, height }: { at: 'top' | 'foot'; width: number;
 const styles = StyleSheet.create({
   glow: {
     position: 'absolute',
-    alignSelf: 'center',
-  },
-  top: {
     top: 0,
-  },
-  foot: {
-    bottom: 0,
+    alignSelf: 'center',
   },
 });
