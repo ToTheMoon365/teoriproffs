@@ -6,6 +6,7 @@ import {
   roadChoicesIn,
   train,
   type AnimalNow,
+  type CountryEvent,
   type Help,
   type RoadChoice,
   type RoadDriver,
@@ -164,7 +165,7 @@ export function whoTouch({ movers }: RoadDrive): string | undefined {
 }
 
 /** How much of a road an animal takes up that runs over it, in metres. */
-const beast = { long: 0.9, half: 0.3 };
+const beast = { long: 1.6, half: 0.5 };
 
 function cornersOfAnimal({ road }: RoadDrive, { s, d }: AnimalNow): Corner[] {
   const { line } = road;
@@ -212,3 +213,37 @@ export function wild(seed: number): Acts {
   }
   return acts;
 }
+
+// ------------------------------------------------- with a foot that looks at the road
+
+/** The learner drives on the country road with their own hands. */
+export const by = (event: CountryEvent, help: Help, acts: Acts, seed = 1): OnRoad =>
+  handle(event, { seed, help, acts });
+/** When the teacher first said something, in seconds. */
+export const when = ({ said }: OnRoad, line: string): number =>
+  said.find(({ says }) => says === line)?.at ?? Infinity;
+/** Drives with a foot that looks at the road: what one does is worked out before each step. */
+export const watching = (
+  event: CountryEvent,
+  foot: (you: RoadDriver, drive: RoadDrive) => Act | undefined,
+  { seed = 1, help = 1 }: { seed?: number; help?: Help } = {},
+): OnRoad => {
+  const drive = new RoadDrive(event, { seed, help });
+  return finish(drive, () => {
+    const act = foot(mine(drive), drive);
+    if (act !== undefined) does(drive, act);
+  });
+};
+/** Whoever holds the gas and does nothing else. */
+export const gas: Acts = [[0.1, 'gas']];
+/** The foot of somebody who wants to drive so fast, in km/h. */
+export const keeps = ({ speed }: RoadDriver, kmh: number): Act => {
+  if (speed * 3.6 > kmh + 2) return 'brake';
+  return speed * 3.6 < kmh - 0.5 ? 'gas' : 'roll';
+};
+/** How far it is to somebody ahead, in metres. */
+export const gapTo = (you: RoadDriver, ahead: RoadDriver): number =>
+  ahead.s - ahead.size.rear - you.s - you.size.front;
+/** The speed with which one stays so many seconds behind somebody, in km/h. */
+export const stays = (you: RoadDriver, ahead: RoadDriver, seconds: number): number =>
+  (ahead.speed + (gapTo(you, ahead) - 3 - you.speed * seconds) * 0.3) * 3.6;

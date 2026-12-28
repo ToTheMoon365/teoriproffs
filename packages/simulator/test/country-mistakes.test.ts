@@ -11,10 +11,12 @@ import {
 import { helpOf, timeout } from './drives.ts';
 import { must } from './must.ts';
 import {
+  keeps,
   mannerOf,
   remarksOnRoad,
   saysOnRoad,
   takeRoad,
+  watching,
   whoIsHit,
   whoTouch,
 } from './road-drives.ts';
@@ -82,6 +84,47 @@ describe('TC-APP-371 mistakes on the country road', { timeout }, () => {
     }
   });
 
+  it('sees who wants past somebody where the line is whole, or stays in the other lane (3 kap. 11 § and 37 §)', () => {
+    expect(seen('wholeLine', 'passNow')).toEqual(['passing: line, miss']);
+    expect(saysOnRoad(taken('wholeLine', 'passNow'), 'heldForLine')).toBe(true);
+    expect(seen('slowCar', 'passAndStay')).toContain('lane: stayed, miss');
+    expect(seen('shortGap', 'passNow')).toEqual(['passing: held, miss']);
+  });
+
+  it('sees who wants out when somebody behind has begun, or past somebody who turns left (3 kap. 32 §)', () => {
+    expect(seen('passedFirst', 'passNow')).toEqual(['passing: behind, miss']);
+    expect(saysOnRoad(taken('passedFirst', 'passNow'), 'heldForPasser')).toBe(true);
+    expect(seen('turnsLeft', 'passNow')).toEqual(['passing: turns, miss']);
+    expect(saysOnRoad(taken('turnsLeft', 'passNow'), 'heldForTurn')).toBe(true);
+    expect(seen('turnsLeft', 'holdSpeed')).toEqual(['distance: braked, miss']);
+  });
+
+  it('sees who speeds up while somebody drives past, or brakes hard for them (3 kap. 38 § and 16 §)', () => {
+    expect(seen('overtaken', 'speedUp')).toEqual(['passing: spedUp, miss']);
+    expect(saysOnRoad(taken('overtaken', 'speedUp'), 'spedUp')).toBe(true);
+    expect(seen('overtaken', 'brakeHard')).toEqual(['flow: hard, miss']);
+  });
+
+  it('sees who turns left before somebody who comes, or comes too fast to the corner (3 kap. 24 § and 15 §)', () => {
+    expect(seen('leftMeets', 'turnBefore')).toEqual(['turn: braked, miss']);
+    expect(seen('leftHidden', 'turnBefore')).toEqual(['turn: braked, miss']);
+    expect(seen('leftHidden', 'turnBehindLorry')).toEqual(['turn: braked, miss']);
+    for (const event of ['leftFree', 'leftPassed'] as const) {
+      expect(seen(event, 'holdSpeed')).toEqual(['speed: corner, miss']);
+      expect(saysOnRoad(taken(event, 'holdSpeed'), 'tooFastToTurn')).toBe(true);
+    }
+  });
+
+  it('sees who turns left without a thought for those behind, or shows it late (3 kap. 26 § and 65 §)', () => {
+    expect(seen('leftPassed', 'turnNow')).toEqual(['turn: behind, miss']);
+    expect(seen('leftQueue', 'stopAndWait')).toEqual(['turn: queue, miss']);
+    expect(saysOnRoad(taken('leftQueue', 'stopAndWait'), 'stopsQueue')).toBe(true);
+    expect(seen('leftClose', 'brakeHard')).toEqual(['flow: hard, miss']);
+    for (const event of ['leftFree', 'leftClose', 'leftMeets'] as const) {
+      expect(seen(event, 'signalLate')).toEqual(['signals: late, help']);
+    }
+  });
+
   it('sees who does not wait for the lights, for the train or for room (2 kap. 7 §)', () => {
     expect(seen('barriers', 'hurryOver')).toEqual(['rails: braked, miss']);
     expect(seen('barriers', 'goWhileRising')).toEqual(['rails: early, miss']);
@@ -91,7 +134,17 @@ describe('TC-APP-371 mistakes on the country road', { timeout }, () => {
   });
 
   it('sees who does not slow down for a deer, or drives on before the next one (3 kap. 14 §)', () => {
-    expect(seen('deer', 'holdSpeed')).toEqual(['animal: fast, miss']);
+    // The first one runs so near the car that the teacher has to brake.
+    expect(seen('deer', 'holdSpeed')).toEqual(['animal: braked, miss']);
     expect(seen('deer', 'brakeAndGo')).toEqual(['animal: early, help']);
+    // Somebody slows down for the first one, and is fast again before the next one.
+    let began = Infinity;
+    const brakesOnce = watching('deer', (you, drive) => {
+      const { seconds } = drive;
+      const runs = (drive.now().animals ?? []).some(({ speed }) => speed > 0);
+      if (runs) began = Math.min(began, seconds);
+      return keeps(you, seconds > began && seconds < began + 2.4 ? 45 : 80);
+    });
+    expect(remarksOnRoad(brakesOnce)).toEqual(['animal: fast, miss']);
   });
 });

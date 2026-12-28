@@ -40,6 +40,12 @@ const patterns: readonly (readonly [long: number, every: number])[] = [
 
 /** How far out from the road the land is drawn, and where on the way there it has points, in metres. */
 const outwards = [0, 16, 90] as const;
+/**
+ * Between two roads there is a meadow and no forest: the land counts no more
+ * metres out from the asphalt there. Where the other road begins, the forest
+ * ends softly before it: so many metres more for each metre along the road.
+ */
+const meadow = { out: 8, softly: 0.12 };
 
 const reads: GroundReads = {
   name: 'long ',
@@ -79,7 +85,7 @@ const landReads: GroundReads = {
     hands: 'vWorld = position; vOut = out_;',
   },
   fragment: `varying vec2 vOut;
-vec4 gmap(vec2 p) { float off = min(vOut.x, vOut.y); vec4 n = texture2D(noiseTex, p * 0.13); float gravel = 0.55 + 0.35 * n.r; return vec4(off + 0.14, 0.0, 1.0 - smoothstep(gravel, gravel + 0.25, off), smoothstep(10.5, 15.0, off + 4.0 * (n.r - 0.5))); }
+vec4 gmap(vec2 p) { float off = min(vOut.x, vOut.y); vec4 n = texture2D(noiseTex, p * 0.13); return vec4(off + 0.14, 0.0, gravelled(off, n), smoothstep(10.5, 15.0, off + 4.0 * (n.r - 0.5))); }
 float painted(vec2 p) { return 0.0; }
 float pooled(float soft, float worn) { return 0.0; }
 float ploughed() { return 0.0; }`,
@@ -196,6 +202,8 @@ interface Plan {
   readonly lines: readonly Painted[];
   readonly lanes: readonly Lane[];
   readonly chevrons: readonly Chevrons[];
+  /** Where a meadow to the right of the road begins or ends with all of its width, in metres along it. */
+  readonly open: readonly number[];
 }
 
 const has = ({ from, to }: { from: number; to: number }, s: number): boolean =>
@@ -262,7 +270,7 @@ function layStrip(
 /** The land between two strips of asphalt, or outside the outermost one. */
 function layLand(
   part: Part,
-  { road: { line } }: Plan,
+  { road: { line }, open }: Plan,
   strips: readonly Strip[],
   rows: readonly [number, number],
 ): void {
@@ -281,27 +289,52 @@ function layLand(
     );
     part.give('out_', rows.flatMap(out));
   };
+  /** Where there is no asphalt on the other side. */
+  const none = 999;
   strips.slice(1).forEach((strip, index) => {
     const beside = strips[index]!;
-    const wide = (s: number): number => strip.right(s) - beside.left(s);
+    /** How far out from either road the meadow begins, or the middle between them where they are near. */
+    const out = (s: number): number => Math.min(meadow.out, (strip.right(s) - beside.left(s)) / 2);
+    const [right, left] = [
+      (s: number, metres: number): number => beside.left(s) + metres,
+      (s: number, metres: number): number => strip.right(s) - metres,
+    ];
     quad(
-      (s) => [beside.left(s), strip.right(s)],
+      (s) => [right(s, 0), right(s, out(s))],
       (s) => [
-        [0, wide(s)],
-        [wide(s), 0],
+        [0, none],
+        [out(s), none],
+      ],
+    );
+    quad(
+      (s) => [right(s, out(s)), left(s, out(s))],
+      (s) => [
+        [out(s), none],
+        [out(s), none],
+      ],
+    );
+    quad(
+      (s) => [left(s, out(s)), left(s, 0)],
+      (s) => [
+        [out(s), none],
+        [0, none],
       ],
     );
   });
   const [first, last] = [strips[0]!, strips.at(-1)!];
-  /** Where there is no asphalt on the other side. */
-  const none = 999;
+  /** How far out from the asphalt the land to the right of the road counts to be. */
+  const outAt = (metres: number, s: number): number => {
+    if (strips.length > 2) return metres;
+    const along = Math.min(...open.map((end) => Math.abs(s - end)));
+    return Math.min(metres, meadow.out + meadow.softly * along);
+  };
   for (const [index, far] of outwards.slice(1).entries()) {
     const near = outwards[index]!;
     quad(
       (s) => [first.right(s) - far, first.right(s) - near],
-      () => [
-        [far, none],
-        [near, none],
+      (s) => [
+        [outAt(far, s), none],
+        [outAt(near, s), none],
       ],
     );
     quad(
@@ -312,6 +345,21 @@ function layLand(
       ],
     );
   }
+}
+
+/** Where a meadow begins or ends with all of its width: beside such a stretch of the road is one without another road. */
+function openMeadows(stretches: readonly (readonly Strip[])[]): number[] {
+  const wideAt = (strips: readonly Strip[] | undefined, s: number): number =>
+    strips === undefined || strips.length < 3 ? 0 : strips[1]!.right(s) - strips[0]!.left(s);
+  return stretches.flatMap((strips, index) => {
+    const ends = [
+      [strips[0]!.from, stretches[index - 1]],
+      [strips[0]!.to, stretches[index + 1]],
+    ] as const;
+    return ends.flatMap(([s, next]) =>
+      wideAt(strips, s) > 2 * meadow.out && wideAt(next, s) === 0 ? [s] : [],
+    );
+  });
 }
 
 /** Where the rows of points are: every few metres, and wherever something on the road begins or ends. */
@@ -388,13 +436,14 @@ export const unpainted = {
 
 /** Lays the ground of a road, piece after piece: the asphalt, and the land beside it. */
 export async function layRoad(road: LongRoad, own?: OwnLand): Promise<THREE.Mesh[][]> {
+  const stretches = stretchesOf(road);
   const plan: Plan = {
     road,
     lines: linesOf(road.stripes),
     lanes: Object.values(road.lanes).flat(),
     chevrons: chevronsOf(road),
+    open: openMeadows(stretches),
   };
-  const stretches = stretchesOf(road);
   const rows = rowsOf(plan, stretches, own?.rows);
   const pieces: { asphalt: Part; land: Part }[] = [];
   for (const [index, to] of rows.slice(1).entries()) {

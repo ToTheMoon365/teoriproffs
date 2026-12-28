@@ -98,19 +98,25 @@ export function simplified(
   return less;
 }
 
-/** The stretches of land beside the strips of asphalt that are there, from the right: outside them, and between two with room for trees. */
-function fieldsOf(strips: readonly Strip[], s: number): (readonly [from: number, to: number])[] {
+/** A stretch of land beside the asphalt, from the right to the left of the road's line, and whether it is a meadow between two roads. */
+type Field = readonly [from: number, to: number, isMeadow: boolean];
+
+/** The fields beside the strips of asphalt that are there, from the right: outside them, and between two with room for trees. */
+function fieldsOf(strips: readonly Strip[], s: number): Field[] {
   const [first, last] = [strips[0]!, strips.at(-1)!];
-  const gaps = strips.slice(1).flatMap((strip, index) => {
-    const gap = [strips[index]!.left(s), strip.right(s)] as const;
-    return gap[1] - gap[0] > 2 * nearest + 2 ? [gap] : [];
+  const gaps = strips.slice(1).flatMap((strip, index): Field[] => {
+    const [from, to] = [strips[index]!.left(s), strip.right(s)];
+    return to - from > 2 * nearest + 2 ? [[from, to, true]] : [];
   });
   return [
-    [first.right(s) - deepest, first.right(s)],
+    [first.right(s) - deepest, first.right(s), false],
     ...gaps,
-    [last.left(s), last.left(s) + deepest],
+    [last.left(s), last.left(s) + deepest, false],
   ];
 }
+
+/** In a meadow between two roads some small groves stand, so that one sees from the one road to the other. */
+const isGrove = (s: number, d: number): boolean => Math.sin(s / 9 + 2) + Math.cos(d / 7) > 1.25;
 
 /** A tree at a place: its kind, how far along the road it stands and how far to the left of its line, and how large it is. */
 interface Tree {
@@ -158,16 +164,18 @@ function plantAlong(
       const strips = stretches.find(([strip]) => s >= strip!.from && s <= strip!.to);
       if (strips === undefined) continue;
       const fields = fieldsOf(strips, s);
-      const [from, to] = fields[Math.floor(chance() * fields.length)]!;
+      const [from, to, isMeadow] = fields[Math.floor(chance() * fields.length)]!;
       const d = from + chance() * (to - from);
       const off = offRoad(road, s, d);
       // The edge of the forest is thick, and one sees fewer of the trees behind it.
-      if (off < nearest || off > deepest || (off > 19 && chance() < 0.45)) continue;
+      const isDeep = !isMeadow && (off > deepest || (off > 19 && chance() < 0.45));
+      if (off < nearest || isDeep || (isMeadow && !isGrove(s, d))) continue;
       if (woods?.grows(s, d, chance()) === false) continue;
       const { x, y } = road.line.at(s, d);
       if (taken.some(([x1, y1]) => Math.hypot(x - x1, y - y1) < apart)) continue;
       taken.push([x, y]);
-      let share = chance() * 100;
+      // The spruces come first in the list, and none of them stands in a meadow.
+      let share = isMeadow ? 55 + chance() * 45 : chance() * 100;
       const kind = Math.max(
         0,
         trees.findIndex(([, , each]) => (share -= each) < 0),

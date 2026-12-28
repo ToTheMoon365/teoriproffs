@@ -261,7 +261,7 @@ export function useDrivePlay(situation: MetDrive | undefined, page: PlayPage): P
     tone,
     sheet,
     spoken,
-    top: list || own.told ? null : <DrivePill text={text} tone={line.tone} task={task} />,
+    top: list || own.told ? null : <DrivePill text={text} line={line} task={task} />,
     foot: controls ? (
       <Animated.View entering={FadeIn.duration(300)} exiting={FadeOut.duration(160)}>
         <DriveControls

@@ -123,7 +123,7 @@ describe('the test package', () => {
       'signs' in place ? Object.values(place.signs) : [],
     );
     expect(new Set(signs)).toEqual(new Set(prioritySigns));
-    expect(provisions.filter(({ name }) => name === 'Trafikförordningen')).toHaveLength(16);
+    expect(provisions.filter(({ name }) => name === 'Trafikförordningen')).toHaveLength(17);
   });
 
   it('TC-CMS-045 has its situations in the exercises of five places, and one place that is still to come', () => {

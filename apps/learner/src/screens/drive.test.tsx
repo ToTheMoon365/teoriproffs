@@ -3,6 +3,7 @@
 // (src/test/setup.ts) in which the app's own engine drives, so these tests take
 // a drive from the pedal to what the teacher saw.
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { parseRelease } from '@teoriproffs/content-schema';
 import { situationAnswers } from '@teoriproffs/local-store';
 import type { Line } from '@teoriproffs/simulator';
 import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
@@ -46,9 +47,11 @@ const speak = jest.mocked(Speech.speak);
 const drives = { empty: 1, someoneLeaves: 4, row: 5, busy: 6 };
 
 /** Opens a round with one of the roundabouts of the test package, or with all of them. */
-async function open(number?: number) {
-  const scope =
-    number === undefined ? 'place=test-place-3' : `situation=test-situation-ring-${String(number)}`;
+const open = (number?: number) =>
+  openRound(
+    number === undefined ? 'place=test-place-3' : `situation=test-situation-ring-${String(number)}`,
+  );
+async function openRound(scope: string) {
   await renderRouter(appDirectory, { initialUrl: `/simulator/practice?${scope}` });
   await wait(600);
   await layOutSheets();
@@ -86,6 +89,7 @@ beforeEach(() => {
   clearStoredChoices();
   // introduction.test.tsx has what comes before the first drive.
   keepSeen('driveInRing');
+  keepSeen('letWalkInRing');
   deleteStore();
   setDeviceLanguage('sv');
   setDrawing('draws');
@@ -361,6 +365,88 @@ describe('what the teacher saw (SWR-APP-428 to SWR-APP-431)', () => {
     await wait(400);
     title('3 kap. 16 §');
     expect(screen.getByTestId('provision-wording')).toHaveTextContent(/utan giltigt skäl/u);
+  });
+});
+
+describe('somebody who walks over the road (SWR-APP-487 to SWR-APP-489)', () => {
+  /** The first drive of the exercise in the preview, in which somebody walks over the road on the way in. */
+  const openWalk = async () => {
+    const preview = releases
+      .bundledReleases()
+      .map(parseRelease)
+      .find((one) => one.package.id === 'se-b-preview');
+    if (preview === undefined) throw new Error('The development build has no preview.');
+    jest.spyOn(releases, 'bundledReleases').mockReturnValue([preview]);
+    await openRound('situation=se-b-situation-ring-walkers-1');
+  };
+  const kept = () => situationAnswers(openStore(), 'se-b-preview');
+  const chosen = async (choice: string) => {
+    await fireEvent.press(screen.getByTestId(`choice-${choice}`));
+    await result();
+  };
+
+  beforeEach(() => {
+    jest.mocked(releases.bundledReleases).mockRestore();
+  });
+
+  it('TC-APP-390 is told of in time, with a ring round the pedal, and praised for', async () => {
+    await openWalk();
+    await sceneSays({
+      line: { says: 'letWalk', tone: 'tip', about: 'pedal', who: 'woman-0' },
+      signal: 'straight',
+    });
+    expect(teacher()).toEqual({ says: 'Släpp fram gående', tone: 'tip' });
+    expect(screen.getByTestId('ring-pedal')).toBeOnTheScreen();
+    await sceneSays({ line: { says: 'letWell', tone: 'good' }, signal: 'straight' });
+    expect(teacher()).toEqual({ says: 'Bra, du släppte fram gående', tone: 'good' });
+
+    await holdPedal();
+    await takeDrive();
+    await result();
+    title('Bra kört');
+    expect(well()).toBe('Det här gick bra: Väjning, Gående, Blinkers, Flyt');
+    expect(kept()).toMatchObject([{ given: [], right: true }]);
+  });
+
+  it('TC-APP-391 is a fault to drive on before, with the provision that says so', async () => {
+    await openWalk();
+    await holdPedal();
+    await takeDrive({ hurries: true });
+    const { ended } = ride().drive;
+    await result();
+    title(ended === 'stopped' ? 'Jag bromsade' : 'Inte riktigt');
+    const says =
+      ended === 'stopped'
+        ? 'Någon gick över vägen, så jag bromsade.'
+        : 'Någon skulle just gå över.';
+    expect(remarks()).toEqual([
+      `${says} Vid övergångsstället väjer du. Trafikförordningen 3 kap. 61 §`,
+    ]);
+    expect(kept()).toMatchObject([
+      { given: [ended === 'stopped' ? 'walkers:stopped' : 'walkers:first'], right: false },
+    ]);
+  });
+
+  it('TC-APP-393 is what one decides about in the list', async () => {
+    jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
+    await openWalk();
+    title('Vad gör du?');
+    expect(screen.getByTestId('who-comes')).toHaveTextContent(
+      'Någon ska gå över vägen framför dig.',
+    );
+    const rows = within(screen.getByTestId('drive-choices')).getAllByRole('button');
+    expect(rows.map((row) => within(row).getByText(/./u).props.children as string)).toEqual([
+      'Du kör före den som går',
+      'Du saktar in och släpper fram den som går',
+      'Du tutar så att den som går väntar',
+    ]);
+    await chosen('horn');
+    expect(remarks()[0]).toMatch(/3 kap\. 61 §$/u);
+
+    await press('Försök igen');
+    await wait(600);
+    await chosen('letWalk');
+    title('Bra kört');
   });
 });
 

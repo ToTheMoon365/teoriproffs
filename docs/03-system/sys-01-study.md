@@ -4,8 +4,8 @@ title: System Requirements - Study and Practice
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.22
-date: 2026-12-27
+version: 1.24
+date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -2092,7 +2092,7 @@ rationale: Before a change of lanes one has to see that nobody is in the way (tr
 
 ### SYS-282 Introduction before the first try
 
-Before the learner's first situation of a kind that has an introduction, the system shall show the introduction.
+Before the learner's first situation of a kind that has an introduction, and each time the learner opens an exercise that has one, the system shall show the introduction.
 
 ```req
 id: SYS-282
@@ -2102,9 +2102,9 @@ status: approved
 priority: must
 phase: pilot
 parents: STK-065, STK-070
-sources: D-222
+sources: D-222, D-233
 verification: test
-rationale: An introduction is an explaining situation (SYS-241) that belongs to an exercise. The PO wants the learner to see how one drives on to a motorway or into a roundabout before they do it, as a teacher shows it first.
+rationale: An introduction is an explaining situation (SYS-241) that belongs to an exercise. The PO wants the learner to see how one drives on to a motorway or into a roundabout before they do it, as a teacher shows it first, and always when they open an exercise (D-233).
 ```
 
 ### SYS-283 Past an introduction
@@ -2143,7 +2143,7 @@ rationale: After a try that went wrong, the learner knows better what to look at
 
 ### SYS-285 Look before the signal
 
-Wherever it shows or lets the learner try a turn or a change of lanes, the system shall show that one looks first, and signals after that.
+Wherever it shows a turn or a change of lanes, or lets the learner try one from the driver's seat, the system shall show that one looks first, and signals after that.
 
 ```req
 id: SYS-285
@@ -2153,9 +2153,9 @@ status: approved
 priority: must
 phase: pilot
 parents: STK-065, STK-070
-sources: D-225
+sources: D-225, D-232
 verification: test
-rationale: The PO said it on 2026-12-27: the mirror, the side mirror, the blind spot, and only then the turn signal. Whoever signals first tells others of something that they have not checked.
+rationale: The PO said it on 2026-12-27: the mirror, the side mirror, the blind spot, and only then the turn signal. Whoever signals first tells others of something that they have not checked. From outside one sees all that is round the car, so there is no look to show (D-232).
 ```
 
 ### SYS-286 Those who walk and cycle over the road
@@ -2190,6 +2190,74 @@ parents: STK-065
 sources: D-226
 verification: test
 rationale: At 80 km/h a car goes 22 metres in a second. From a car one sees far ahead who comes towards it, a train or a deer, and has to be able to stop for them (trafikförordningen 3 kap. 14 § and 36 §). A phone shows only what is near.
+```
+
+### SYS-291 What the accidents say
+
+For each place of the simulator that the official statistics of road accidents name, the system shall show how many people died at such places in one year and in which kinds of accidents, with the source.
+
+```req
+id: SYS-291
+title: What the accidents say
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-065
+sources: D-231
+verification: test
+rationale: The PO asked for it on 2026-12-27. Who sees in which accidents people die knows why an exercise is there, and takes it seriously. The numbers are those of an authority, so that nobody has to take our word for them.
+```
+
+### SYS-292 Overtaking
+
+When the learner drives along a country road, the system shall let the learner practise to overtake and to be overtaken, where the rules allow it and where they do not.
+
+```req
+id: SYS-292
+title: Overtaking
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065, STK-070
+sources: D-230
+verification: test
+rationale: The PO has met overtaking as one of the most dangerous moments of a country road, and head-on collisions are the accidents in which most people die there (SYS-291). Whoever learns it has to know when one may (trafikförordningen 3 kap. 36 §), when nobody may (11 § and 32 §), and what to do when somebody else overtakes (38 §).
+```
+
+### SYS-293 Left turn off a country road
+
+When the learner drives along a country road, the system shall let the learner practise the left turn off it, both when one may turn and when one drives on because of those behind.
+
+```req
+id: SYS-293
+title: Left turn off a country road
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-065, STK-070
+sources: D-230, D-234
+verification: test
+rationale: The PO has met the left turn as one of the most dangerous moments of a country road, and asked for both cases: when one may turn, and when so many are behind that one would stop them. A turn may hinder nobody who comes towards the car (trafikförordningen 3 kap. 24 §), and none of those behind without need (26 §). In the country the left turn off the larger road is the most dangerous one in a crossing (Trafikverket, Normalvärden och förbättringsåtgärder trafiksäkerhet 2026, page 70).
+```
+
+### SYS-294 Risk of an exercise
+
+For each exercise of the simulator that the official statistics have a kind of accident for, the system shall show how dangerous it is what the exercise is about, in three grades.
+
+```req
+id: SYS-294
+title: Risk of an exercise
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-065
+sources: D-235
+verification: test
+rationale: The PO asked for it on 2026-12-27. Whoever sees at once which exercises are about what kills most people knows where care matters most. None of the grades says that there is no risk.
 ```
 
 ## 9. Moments, checks and the plan
@@ -2597,3 +2665,5 @@ rationale: Din plan said "Provklar runt 20 januari", and the learner booked the 
 | 1.20 | 2026-12-27 | Change request for D-222: SYS-282 to SYS-284 are new, for the introduction that shows how one does it before the first try: when it comes, the way past it and the way back to it (WP-191). |
 | 1.21 | 2026-12-27 | Change request for D-226: SYS-290 is new, for what the learner has to see in time on a country road. SYS-285 to SYS-289 are kept for the introductions. The PO's merge baselines it (WP-190). |
 | 1.22 | 2026-12-27 | Change request for D-225 and D-227: SYS-285 and SYS-286 are new, for the look before the turn signal, and for those who walk and cycle over the road. SYS-287 to SYS-289 are kept for the introductions. The PO's merge baselines them (WP-185, WP-192). |
+| 1.23 | 2026-12-27 | Change request for D-231: SYS-291 is new, for how many died at a place in one year, and in which accidents (WP-196). |
+| 1.24 | 2026-12-28 | Change request for D-230, D-234 and D-235: SYS-292, SYS-293 and SYS-294 are new, for overtaking and the left turn on a country road, and for how dangerous it is what an exercise is about. The PO's merge baselines them (WP-194, WP-198). |

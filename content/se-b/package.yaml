@@ -177,7 +177,8 @@ roadSignCategories:
     moment: se-b-moment-traffic-signals
     sign: se-b-sign-sig5
 # The places of the simulator, and the exercises of each in the order in which one
-# learns them (SWR-CMS-076, D-218). A place without exercises is still to come. The
+# learns them: the basics first, then the advanced, and the dangerous last
+# (SWR-CMS-076, D-218, D-230). A place without exercises is still to come. The
 # names are only in Swedish so far (D-219).
 simulatorPlaces:
   - id: crossings
@@ -216,6 +217,9 @@ simulatorPlaces:
       - id: one-lane
         name:
           sv: Ett körfält
+      - id: ring-walkers
+        name:
+          sv: Gående och cyklister
   - id: town
     name:
       sv: Stadskörning
@@ -223,7 +227,7 @@ simulatorPlaces:
     name:
       sv: Landsväg
     about:
-      sv: Du möter kurvor, tåg, djur och traktorer, med en lärare bredvid.
+      sv: Du övar kurvor, omkörning och vänstersväng, med en lärare bredvid.
     exercises:
       - id: distance
         name:
@@ -237,18 +241,21 @@ simulatorPlaces:
       - id: railway
         name:
           sv: Järnvägskorsning
-      - id: animals
-        name:
-          sv: Djur på vägen
-      - id: slow-vehicles
-        name:
-          sv: Traktorer
       - id: cyclists
         name:
           sv: Cyklister
-  - id: overtaking
-    name:
-      sv: Omkörning
+      - id: slow-vehicles
+        name:
+          sv: Traktorer
+      - id: overtaking
+        name:
+          sv: Omkörning
+      - id: country-left-turn
+        name:
+          sv: Vänstersväng
+      - id: animals
+        name:
+          sv: Djur på vägen
   - id: motorway
     name:
       sv: Motorväg
@@ -273,6 +280,119 @@ simulatorPlaces:
   - id: parking
     name:
       sv: Parkera och vända
+# How many died on the roads in one year, for the places of the simulator
+# (SWR-CMS-089, D-231). Every number stands in the table: whoever works the
+# statistics up may not name Trafikanalys as the source, so nothing here is a sum
+# or a share of ours. The new year comes in April. Compare each number again then.
+accidents:
+  year: 2025
+  source:
+    name: Trafikanalys
+    work: Vägtrafikskador 2025
+    part: tabell 2.3
+    address: https://www.trafa.se/globalassets/statistik/vagtrafik/vagtrafikskador/2025/vagtrafikskador-2025.xlsx
+    checkedOn: 2026-12-27
+  places:
+    - place: crossings
+      where:
+        sv: i korsningar
+      says:
+        sv: Flest dog när två fordons vägar korsades.
+      killed: 32
+      kinds:
+        - { kind: crossing, killed: 9, practise: [give-way, stop] }
+        - { kind: turning, killed: 7, practise: [left-turn, right-turn] }
+        - { kind: cyclist, killed: 6, practise: [walkers] }
+        - { kind: walker, killed: 6, practise: [walkers] }
+    - place: roundabouts
+      where:
+        sv: i en rondell
+      says:
+        sv: En rondell är säkrare än en vanlig korsning.
+      source:
+        name: Trafikverket
+        work: Normalvärden och förbättringsåtgärder trafiksäkerhet
+        part: sidorna 74–76
+        address: https://bransch.trafikverket.se/contentassets/6172806b6959485d895374173243047f/2026/normalvarden-och-forbattringsatgarder-trafiksakerhet.pdf
+        checkedOn: 2026-12-27
+      killed: 1
+    - place: country-road
+      where:
+        sv: på 80-vägar
+      says:
+        sv: Nästan hälften dog i en mötesolycka.
+      killed: 44
+      kinds:
+        - { kind: head-on, killed: 20, practise: [overtaking, bend] }
+        - { kind: single, killed: 13, practise: [bend] }
+        - { kind: crossing, killed: 4, practise: [crossings] }
+        - { kind: turning, killed: 2, practise: [country-left-turn] }
+    - place: motorway
+      where:
+        sv: på motorvägar
+      says:
+        sv: Den som får stopp är till fots. Varna, lämna vägen och larma.
+      source:
+        name: Trafikverket
+        work: Om du får stopp på bilen – varna, lämna och larma
+        part: uppdaterad 2022-11-24
+        address: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/om-du-far-stopp-pa-bilen--varna-lamna-och-larma
+        checkedOn: 2026-12-27
+      killed: 9
+      kinds:
+        - { kind: rear-end, killed: 3, practise: [joining, changing-lanes] }
+        - { kind: walker, killed: 3 }
+        - { kind: single, killed: 2 }
+# How many people died in five years in the kind of accident that each exercise is
+# about, at such a place (SWR-CMS-094, D-235). The app never shows a number of these,
+# only the grade of the risk that they give, because we have added them up ourselves:
+# whoever does that may not name Trafikanalys as the source (D-231). The scale is ours.
+#
+# They are added up from table 2.3 of "Vägtrafikskador" for 2021, 2022, 2023, 2024
+# and 2025, and the one of the railway from table 1 of "Bantrafikskador 2024", for 2020 to
+# 2024. A comment names the row and the kind of accident. Add the numbers up again
+# every spring, when those of a new year have come.
+risks:
+  checkedOn: 2026-12-28
+  exercises:
+    # Korsning, korsväg
+    - { exercise: no-signs, killed: 43 }
+    - { exercise: give-way, killed: 43 }
+    - { exercise: stop, killed: 43 }
+    - { exercise: main-road, killed: 43 }
+    # Korsning, avsväng
+    - { exercise: right-turn, killed: 25 }
+    - { exercise: left-turn, killed: 25 }
+    # Korsning, cykel and gående, which are 24 and 22: the larger one
+    - { exercise: walkers, killed: 24 }
+    # Rondell, singel
+    - { exercise: one-lane, killed: 7 }
+    # Rondell, gående
+    - { exercise: ring-walkers, killed: 2 }
+    # Ej tättbebyggt område, upphinnande
+    - { exercise: distance, killed: 32 }
+    - { exercise: slow-vehicles, killed: 32 }
+    # Ej tättbebyggt område, singel
+    - { exercise: bend, killed: 216 }
+    # Tättbebyggt område, gående
+    - { exercise: village, killed: 75 }
+    # Bantrafikskador, vägkorsning i plan
+    - { exercise: railway, killed: 26 }
+    # Ej tättbebyggt område, cykel
+    - { exercise: cyclists, killed: 20 }
+    # Ej tättbebyggt område, möte
+    - { exercise: overtaking, killed: 236 }
+    # Ej tättbebyggt område, avsväng
+    - { exercise: country-left-turn, killed: 27 }
+    # Ej tättbebyggt område, vilt
+    - { exercise: animals, killed: 23 }
+    # Motorväg, upphinnande
+    - { exercise: joining, killed: 15 }
+    - { exercise: keeping-right, killed: 15 }
+    - { exercise: changing-lanes, killed: 15 }
+    - { exercise: letting-in, killed: 15 }
+    # Motorväg, singel
+    - { exercise: leaving, killed: 22 }
 examFormat:
   questions: 70
   scored: 65

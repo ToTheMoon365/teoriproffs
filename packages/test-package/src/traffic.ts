@@ -17,7 +17,10 @@ type RoadDrive = Extract<Input, { task: 'road' }>;
 /** The fields that content.ts gives every situation. */
 type Given =
   'kind' | 'id' | 'package' | 'version' | 'state' | 'knowledgePoint' | 'origin' | 'verifications';
-type Scene = Omit<Situation, Given> | Omit<Drive, Given> | Omit<RoadDrive, Given>;
+type Scene = (Omit<Situation, Given> | Omit<Drive, Given> | Omit<RoadDrive, Given>) & {
+  /** 1 when it is left out. A scene that has changed since a release needs the next one (SWR-CMS-033). */
+  version?: number;
+};
 type RoadUser = Situation['roadUsers'][number];
 type Road = RoadUser['from'];
 type Sign = 'B1' | 'B2' | 'B4';
@@ -41,9 +44,26 @@ const rails = '2 kap. 7 §';
 const farEnough = '3 kap. 14 §';
 const slowEnough = '3 kap. 15 §';
 const free = '3 kap. 36 §';
+const wholeLine = '3 kap. 11 §';
 
 /** The wording of the provisions of Trafikförordningen that the situations cite, by their section. */
 export const trafficWordings: ReadonlyMap<string, string> = new Map([
+  [
+    wholeLine,
+    `Ett fordon får inte med något hjul föras på ett spärrområde eller över en heldragen linje.
+
+Om särskild försiktighet iakttas får dock undantag göras från detta om
+
+1. det behövs för att fordonet skall kunna passera ett hinder på vägen,
+
+2. utrymmet i en vägkorsning annars inte är tillräckligt för fordonet,
+
+3. en heldragen linje behöver korsas för färd till eller från en fastighet eller motsvarande, eller
+
+4. det i fordonets färdriktning löper en streckad linje omedelbart till höger om den heldragna linjen.
+
+Trots vad som anges i första stycket får ett fordon föras över en heldragen kantlinje om det behövs för att fordonet skall kunna framföras på vägrenen enligt vad som anges i 12 § första stycket.`,
+  ],
   [
     flow,
     'En förare får inte utan giltigt skäl köra med överdrivet låg hastighet, plötsligt bromsa eller på något annat sätt hindra andra förares körning.',
@@ -483,7 +503,7 @@ export const countryScenes = along(
   },
   ['bend', 'tractor', 'barriers', 'deer', 'village'],
   (event) => [
-    ...cites(distance, flow, free, backRight, changeLanes, signals),
+    ...cites(distance, wholeLine, flow, free, backRight, changeLanes, signals),
     ...(places[event] ?? []),
   ],
-);
+).map((scene) => ({ ...scene, version: 2 }));

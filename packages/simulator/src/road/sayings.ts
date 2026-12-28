@@ -18,6 +18,8 @@ export type RoadSaying =
   | 'overRails'
   | 'passTractor'
   | 'passCyclist'
+  | 'passCar'
+  | 'turnLeftThere'
   /** A word in time. */
   | 'gas'
   | 'pickGap'
@@ -39,6 +41,19 @@ export type RoadSaying =
   | 'waitForMeeting'
   | 'freeToPass'
   | 'wholeLine'
+  /** Behind somebody slow: the line is whole soon, it is whole now, somebody behind drives past already, and who is ahead turns left. */
+  | 'waitForLine'
+  | 'waitOnLine'
+  | 'waitForPasser'
+  | 'waitForTurn'
+  /** Before a left turn: slow down for it, look behind the lorry that comes, turn when it is free, or drive on with a queue behind. */
+  | 'slowForTurn'
+  | 'lookBehindLorry'
+  | 'freeToTurn'
+  | 'driveOnWithQueue'
+  /** While somebody drives past the learner, and when they are past. */
+  | 'letPast'
+  | 'speedAgain'
   | 'stopForLights'
   | 'lookForTrain'
   | 'stopForTrain'
@@ -59,6 +74,10 @@ export type RoadSaying =
   | 'goodStop'
   | 'goodLook'
   | 'goodBrake'
+  | 'goodLet'
+  | 'goodWait'
+  | 'goodTurn'
+  | 'goodFlow'
   /** What it says at once. */
   | 'driveOn'
   | 'passOn'
@@ -70,8 +89,14 @@ export type RoadSaying =
   | 'hadToBrake'
   | 'heldBack'
   | 'heldForMeeting'
+  | 'heldForLine'
+  | 'heldForPasser'
+  | 'heldForTurn'
+  | 'spedUp'
   | 'tightMeeting'
   | 'tookYouBack'
+  | 'tooFastToTurn'
+  | 'stopsQueue'
   | 'brakesHard'
   | 'brakesInBend'
   | 'tooFastInBend'
@@ -100,10 +125,15 @@ const tasks: Readonly<Record<Asks, RoadSaying>> = {
   village: 'intoVillage',
   rails: 'overRails',
   overtake: 'passTractor',
+  turn: 'turnLeftThere',
 };
 const own: Readonly<Partial<Record<RoadEvent, RoadSaying>>> = {
   passTwo: 'passLorries',
   cyclist: 'passCyclist',
+  slowCar: 'passCar',
+  shortGap: 'passCar',
+  wholeLine: 'passCar',
+  passedFirst: 'passCar',
 };
 
 /** What the teacher asks for when a drive begins. */

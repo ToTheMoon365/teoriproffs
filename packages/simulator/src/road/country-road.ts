@@ -43,9 +43,10 @@ const warnedOf = { barriers: 1640, open: 2320 };
 export const wild = { from: 1980, sign: 1996, at: 2170, to: 2290 } as const;
 /** Where the village begins with its signs, and how far one drives in it. */
 export const village = { from: 2900, to: 3200 } as const;
-/** The side roads: to the right after the soft bends, to a farm, and to the left after the first railway. */
+/** The side roads: to both sides after the soft bends, to a farm, and to the left after the first railway. */
 export const sideRoads = {
   first: { at: 470, side: 'right', half: 2.75, long: 130 },
+  across: { at: 470, side: 'left', half: 2.75, long: 130 },
   farm: { at: 1400, side: 'right', half: 2.4, long: 90 },
   station: { at: 1925, side: 'left', half: 2.75, long: 130 },
 } as const satisfies Readonly<Record<string, SideRoad>>;

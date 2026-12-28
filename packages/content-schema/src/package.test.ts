@@ -40,6 +40,41 @@ const definition = {
     },
     { id: 'roundabouts', name: inAllLanguages('Roundabouts') },
   ],
+  accidents: {
+    year: 2025,
+    source: {
+      name: 'The authority',
+      work: 'Road traffic injuries 2025',
+      part: 'table 2.3',
+      address: 'https://example.com/injuries',
+      checkedOn: '2026-12-27',
+    },
+    places: [
+      {
+        place: 'crossings',
+        where: inAllLanguages('at junctions'),
+        says: inAllLanguages('Most died when somebody turned'),
+        killed: 12,
+        kinds: [
+          { kind: 'turning', killed: 7, practise: ['left-turn', 'roundabouts'] },
+          { kind: 'cyclist', killed: 5 },
+        ],
+      },
+      {
+        place: 'roundabouts',
+        where: inAllLanguages('at roundabouts'),
+        says: inAllLanguages('A roundabout is safer'),
+        killed: 1,
+      },
+    ],
+  },
+  risks: {
+    checkedOn: '2026-12-28',
+    exercises: [
+      { exercise: 'no-signs', killed: 43 },
+      { exercise: 'left-turn', killed: 25 },
+    ],
+  },
   examFormat: {
     questions: 8,
     scored: 6,
@@ -137,7 +172,9 @@ describe('package definitions', () => {
   });
 
   it('TC-CMS-045 has the places of the simulator in order, each once, with a description when it has exercises', () => {
-    const read = validateContent(definition).content;
+    // The statistics name places too, and have a test of their own.
+    const plain = removed(removed(definition, 'accidents'), 'risks');
+    const read = validateContent(plain).content;
     const places = read?.kind === 'package' ? read.simulatorPlaces : [];
     expect(
       places.map(({ id, exercises }) => [id, exercises.map((exercise) => exercise.id)]),
@@ -145,24 +182,84 @@ describe('package definitions', () => {
       ['crossings', ['no-signs', 'left-turn']],
       ['roundabouts', []],
     ]);
-    expect(problems(changed(definition, ['simulatorPlaces', 1, 'id'], 'crossings'))).toEqual([
+    expect(problems(changed(plain, ['simulatorPlaces', 1, 'id'], 'crossings'))).toEqual([
       'se-b: simulatorPlaces: lists crossings twice (SWR-CMS-076)',
     ]);
     const twice = [{ id: 'left-turn', name: inAllLanguages('Left turn') }];
     const about = inAllLanguages('One lane and two');
     const other = { id: 'roundabouts', name: inAllLanguages('Roundabouts'), exercises: twice };
-    expect(problems(changed(definition, ['simulatorPlaces', 1], { ...other, about }))).toEqual([
+    expect(problems(changed(plain, ['simulatorPlaces', 1], { ...other, about }))).toEqual([
       'se-b: simulatorPlaces: lists exercise left-turn twice (SWR-CMS-076)',
     ]);
-    expect(problems(removed(definition, 'simulatorPlaces', 0, 'about'))).toEqual([
+    expect(problems(removed(plain, 'simulatorPlaces', 0, 'about'))).toEqual([
       'se-b: simulatorPlaces[0].about: place crossings has exercises, but no description (SWR-CMS-076)',
     ]);
-    expect(problems(removed(definition, 'simulatorPlaces', 0, 'exercises', 1, 'name'))).toEqual([
+    expect(problems(removed(plain, 'simulatorPlaces', 0, 'exercises', 1, 'name'))).toEqual([
       'se-b: simulatorPlaces[0].exercises[1].name: is required (SWR-CMS-076)',
     ]);
-    expect(problems(removed(definition, 'simulatorPlaces'))).toEqual([]);
+    expect(problems(removed(plain, 'simulatorPlaces'))).toEqual([]);
     // The names may wait for their translation until a release holds a situation there.
-    expect(problems(removed(definition, 'simulatorPlaces', 0, 'name', 'so'))).toEqual([]);
+    expect(problems(removed(plain, 'simulatorPlaces', 0, 'name', 'so'))).toEqual([]);
+  });
+
+  it('TC-CMS-054 have accident statistics that add up, for places and exercises of the simulator', () => {
+    const read = validateContent(definition).content;
+    const places = read?.kind === 'package' ? read.accidents?.places : undefined;
+    expect(places?.map(({ place, killed, kinds }) => [place, killed, kinds.length])).toEqual([
+      ['crossings', 12, 2],
+      ['roundabouts', 1, 0],
+    ]);
+    expect(problems(removed(definition, 'accidents'))).toEqual([]);
+
+    const at = ['accidents', 'places', 0];
+    const wrong: [path: (string | number)[], value: unknown, problem: string][] = [
+      [[...at, 'place'], 'town', 'places[0].place: names town, which is no place'],
+      [[...at, 'place'], 'roundabouts', 'places: lists roundabouts twice'],
+      [
+        [...at, 'kinds', 0, 'practise'],
+        ['u-turn'],
+        'places[0].kinds: names u-turn, which is no exercise and no place',
+      ],
+      [[...at, 'kinds', 1, 'kind'], 'turning', 'places[0].kinds: lists turning twice'],
+      [[...at, 'kinds', 0, 'killed'], 4, 'places[0].kinds: must have the most common kind first'],
+      [[...at, 'killed'], 11, 'places[0].kinds: add up to 12, but only 11 died there'],
+    ];
+    for (const [path, value, problem] of wrong) {
+      expect(problems(changed(definition, path, value))).toEqual([
+        `se-b: accidents.${problem} (SWR-CMS-089)`,
+      ]);
+    }
+    // Whoever reads the number has to be able to find it at its source.
+    expect(problems(removed(definition, 'accidents', 'source', 'address'))).toEqual([
+      'se-b: accidents.source.address: is required (SWR-CMS-089)',
+    ]);
+  });
+
+  it('TC-CMS-058 have a number for the risk of every exercise of the simulator, and of nothing else', () => {
+    const read = validateContent(definition).content;
+    expect(read?.kind === 'package' ? read.risks?.exercises : undefined).toHaveLength(2);
+    // A country without such numbers has no risks.
+    expect(problems(removed(definition, 'risks'))).toEqual([]);
+
+    const of = (value: unknown) => problems(changed(definition, ['risks', 'exercises'], value));
+    const [first, second] = [
+      { exercise: 'no-signs', killed: 43 },
+      { exercise: 'left-turn', killed: 25 },
+    ];
+    const wrong: [exercises: unknown, problem: string][] = [
+      [[first], 'has no number for exercise left-turn'],
+      [[first, second, second], 'lists left-turn twice'],
+      [
+        [first, second, { exercise: 'crossings', killed: 1 }],
+        'names crossings, which is no exercise',
+      ],
+    ];
+    for (const [exercises, problem] of wrong) {
+      expect(of(exercises)).toEqual([`se-b: risks.exercises: ${problem} (SWR-CMS-094)`]);
+    }
+    expect(of([first, { exercise: 'left-turn', killed: 2.5 }])).toEqual([
+      'se-b: risks.exercises[1].killed: must be a whole number (SWR-CMS-094)',
+    ]);
   });
 
   it('require the exam format to name exactly the test areas of the package', () => {

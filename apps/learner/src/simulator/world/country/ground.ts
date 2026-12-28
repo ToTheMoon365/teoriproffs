@@ -36,7 +36,7 @@ const landReads: GroundReads = {
   },
   fragment: `varying vec4 vSpot; varying float vWoods;
 float offSide(vec2 q) { const float r = ${cornerRadius.toFixed(1)}; return max(q.x, q.y) < r ? r - length(r - q) : min(q.x, q.y); }
-vec4 gmap(vec2 p) { float beside = abs(vSpot.y); vec4 n = texture2D(noiseTex, p * 0.13); float off = min(vSpot.x, offSide(vec2(beside - vSpot.z, vSpot.x))), edge = 0.55 + 0.35 * n.r, gravel = 1.0 - smoothstep(edge, edge + 0.25, off);
+vec4 gmap(vec2 p) { float beside = abs(vSpot.y); vec4 n = texture2D(noiseTex, p * 0.13); float off = min(vSpot.x, offSide(vec2(beside - vSpot.z, vSpot.x))), gravel = gravelled(off, n);
 if (vSpot.x > vSpot.w && beside < vSpot.z + 1.5) { float wheel = abs(beside - 0.95) + 0.5 * (n.g - 0.5); gravel = smoothstep(0.62, 0.42, wheel); off = 1.0; }
 return vec4(off + 0.3, 0.0, gravel, vWoods * smoothstep(10.5, 15.0, off + 4.0 * (n.r - 0.5))); }
 float painted(vec2 p) { return 0.0; }

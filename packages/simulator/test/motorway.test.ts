@@ -56,7 +56,8 @@ describe('TC-APP-335 the motorway (SWR-APP-453)', () => {
     expect(road.limit('off', exit.leaves)).toBe(110);
     expect(road.limit('off', exit.to)).toBe(60);
     const speeds = road.posts.filter(({ code }) => code === 'C31');
-    expect(speeds.map(({ says }) => says)).toEqual([110, 110, 60]);
+    // On the motorway it stands on both sides.
+    expect(speeds.map(({ says }) => says)).toEqual([110, 110, 110, 110, 60]);
     for (const { s, d } of road.posts) expect(offRoad(road, s, d)).toBeGreaterThan(0.3);
   });
 
@@ -80,5 +81,75 @@ describe('TC-APP-335 the motorway (SWR-APP-453)', () => {
 
   it('is the same road each time, so that its picture is built once', () => {
     expect(motorway()).toBe(road);
+  });
+});
+
+describe('TC-APP-400 the signs of the motorway (SWR-APP-515)', () => {
+  const posts = [...road.posts].sort((one, other) => one.s - other.s);
+  const named = ({ code, says }: (typeof posts)[number]): string =>
+    says === undefined ? code : `${code} ${String(says)}`;
+  /** How far beside the asphalt the nearest edge of a sign is, and the other one. */
+  const edgesOf = ({ s, d, wide }: (typeof posts)[number]): number[] =>
+    [d - wide / 2, d + wide / 2].map((edge) => offRoad(road, s, edge)).sort((a, b) => a - b);
+  const [slip, shortSlip] = [must(lanes.find(({ id }) => id === 'on')), must(road.lanes.on?.[1])];
+
+  it('stand in the order in which one meets them', () => {
+    expect(posts.map(named)).toEqual([
+      // Where the slip road begins, before it joins, and after it.
+      ...['E1', 'F19', 'F4 1000', 'C31 110', 'C31 110', 'E1', 'F13'],
+      // The way off, and the slip road after it.
+      ...['F4 500', 'X4', 'C31 60', 'F7', 'E2'],
+      ...['E1', 'F19', 'C31 110', 'C31 110', 'E1'],
+    ]);
+  });
+
+  it('stand as far from what they tell of as the regulation says (TSFS 2019:74)', () => {
+    for (const { s, says } of posts.filter(({ code }) => code === 'F4')) {
+      expect(exit.leaves - s).toBe(says);
+    }
+    for (const lane of [slip, shortSlip]) {
+      const { s: tells } = must(posts.find(({ code, s }) => code === 'F19' && s > lane.from - 10));
+      expect(must(lane.beside.left).from - tells).toBeGreaterThanOrEqual(200);
+      const after = posts.filter(({ s }) => s > lane.to && s <= lane.to + 100).map(named);
+      expect(after).toEqual(expect.arrayContaining(['C31 110', 'C31 110', 'E1']));
+    }
+  });
+
+  it('stand beside the road and as high as it says', () => {
+    for (const post of posts) {
+      const [near = 0, far = 0] = edgesOf(post);
+      expect(near).toBeGreaterThanOrEqual(post.code.startsWith('F') ? 2.99 : 0.3);
+      expect(near).toBeLessThanOrEqual(post.code.startsWith('F') ? 6 : 4);
+      expect(far).toBeGreaterThan(near - 0.01);
+      const [least, most] = post.code === 'X4' ? [0, 1] : [1, 2];
+      expect(post.low).toBeGreaterThanOrEqual(least);
+      expect(post.low).toBeLessThanOrEqual(most);
+    }
+  });
+
+  it('hide none of the others from somebody in the right lane', () => {
+    /** How high the eyes are, in metres, how high the tallest sign is for its width, and how high the lowest one is. */
+    const [eyes, tallest, lowest] = [1.2, 1.6, 0.36];
+    /** From where to where one sees a sign, to the left and in radians. */
+    const seen = (from: number, { s, d, wide }: (typeof posts)[number]): number[] => {
+      const eye = road.line.at(from, 0);
+      return [d - wide / 2, d + wide / 2].map((edge) => {
+        const { x, y } = road.line.at(s, edge);
+        return Math.atan2(y - eye.y, x - eye.x) - eye.angle;
+      });
+    };
+    for (const post of posts) {
+      const from = post.s - 80;
+      const [right = 0, left = 0] = seen(from, post);
+      for (const other of posts.filter(({ s }) => s > from + 5 && s < post.s)) {
+        const [first = 0, last = 0] = seen(from, other);
+        const hidden = Math.max(0, Math.min(left, last) - Math.max(right, first)) / (left - right);
+        const farther = (post.s - from) / (other.s - from);
+        const upTo = eyes + (other.low + tallest * other.wide - eyes) * farther;
+        // One reads a board over a sign that stands low.
+        const high = Math.min(1, Math.max(0, upTo - post.low) / (lowest * post.wide));
+        expect(hidden * high).toBeLessThan(0.2);
+      }
+    }
   });
 });

@@ -1,11 +1,20 @@
 // The learner drives on a long road in the scene (SWR-APP-441 to SWR-APP-454).
-import { clamp, learner, noticeAt, smooth, type RoadDrive } from '@teoriproffs/simulator';
+import {
+  clamp,
+  learner,
+  noticeAt,
+  poseOf,
+  smooth,
+  type RoadDrive,
+  type RoadDriver,
+} from '@teoriproffs/simulator';
 
 import { nameOfSign } from '../countrySigns';
 import { leanFor, partOnRoad, type Part } from '../fromAbove';
 
 import { paintOf } from './actors';
 import { LookForTrain, whoIsAhead } from './country/ahead';
+import { villagers, villagersAt } from './country/villagers';
 import { DriveAct, type Seen, type Shown } from './drive';
 import { nameOf, turnTo } from './film-shots';
 import { haveJumped } from './jumps';
@@ -14,6 +23,7 @@ import type { Beside } from './long-road';
 import type { Comes, Speed } from './lower-edge';
 import { Spring } from './springs';
 import type { Ahead } from './upper-edge';
+import type { Walks } from './walkers';
 
 /** How much of its way the learner sees before the car: three seconds of it, which is also the distance to keep. */
 const seen = { from: 0.6, least: 14, seconds: 2.7 };
@@ -27,17 +37,25 @@ const farthest = { motorway: 420, countryRoad: 640 };
 const behind = 120;
 /** How long it is between the axles of the learner's car, in metres, and how much more the wheel turns than on a real road, where one hardly sees it. A car on its way to the other lane bends by `most` at most. */
 const steers = { axles: 2.7, more: 4, most: 0.01 };
+/** Whoever waits before a left turn has the wheels straight, and turns them while the car gets away, between these speeds in m/s. */
+const getsAway = [0.1, 1.3] as const;
 /**
  * What the learner looks at between the tap and the arrow, and from which part
  * of that time on: the mirror over the road, the one on that side, and where
- * neither reaches (SWR-APP-452, D-225).
+ * neither reaches (SWR-APP-452, D-225). Where the two mirrors are enough, it
+ * stays at the second one (D-228).
  */
 const looksAt = { side: 0.1, blind: 0.34 };
+
+/** How much of the name over who is in the blind spot lies away from the learner's car, so that it does not cover it. */
+const besideCar = 0.8;
 
 /** How fast the view from above leans forward, and after how long it does so at once, in seconds, as when one looks at another moment. */
 const leaning = { beat: 1.9, jumps: 0.4 };
 /** An animal has crossed the road when it is so far from its middle, in metres. */
 const crossed = 9;
+/** Before a left turn one looks for those who come towards, so far ahead, in metres. */
+const beforeTurn = 120;
 
 /** How far along the road the last thing is that one waits for there: a train or red lights, and the animals that are still to cross. */
 function waitedFor({ rails, animals = [] }: Beside): number {
@@ -61,10 +79,16 @@ export class RoadAct extends DriveAct<RoadDrive> {
   private time?: number;
   private leans?: { readonly spring: Spring; time: number };
 
+  /** People walk beside the road through the village. */
+  override get walkers(): readonly Walks[] {
+    return this.drive.event === 'village' ? villagers : [];
+  }
+
   protected shot(at: number | undefined): Seen {
     const { drive } = this;
     const { moments, most, ...beside } = at === undefined ? drive.now() : drive.shotAt(at);
-    this.time = at ?? drive.seconds;
+    const time = at ?? drive.seconds;
+    this.time = time;
     this.most = most;
     this.beside = beside;
     const own = moments[0]!.at;
@@ -75,31 +99,59 @@ export class RoadAct extends DriveAct<RoadDrive> {
         return Math.abs(away) < most ? moment : { ...moment, gone: true };
       }),
       course: drive.path,
+      ...(drive.event === 'village' && { walkers: villagersAt(drive.road, time, own) }),
     };
   }
 
   /** How far along the line of the road somebody is. Those who come towards the learner count their metres from its other end. */
-  private along(index: number, at: number): number {
+  protected along(index: number, at: number): number {
     const { road, movers } = this.drive;
     return movers[index]!.lane.towards === true ? road.line.length - at : at;
   }
 
+  /** The learner's car. Its way is the road, or goes round the corner to a side road when it turns off there. */
+  private get car(): RoadDriver {
+    return this.drive.movers[0]!;
+  }
+
   /** Where the front of the learner's car is, in metres along the road. */
   private get nose(): number {
-    return this.now[0]!.at + this.drive.movers[0]!.size.front;
+    return this.now[0]!.at + this.car.size.front;
+  }
+
+  /** Whether the learner's car is round the corner so far that it is in the lane of those who come towards, or past it. */
+  private get hasTurned(): boolean {
+    const { across } = this.car.turnsOff ?? {};
+    return across !== undefined && this.now[0]!.at > across[0];
   }
 
   protected around(): Part {
     const { road } = this.drive;
-    const { at, aside = 0 } = this.now[0]!;
-    return partOnRoad(road, at, aside, road.kind === 'countryRoad' ? this.lean() : 0);
+    return partOnRoad(road, ...this.place(), this.lean());
   }
 
-  /** How far the view from above leans forward: by the speed, and as long as one waits for something ahead. It goes over softly. */
-  private lean(): number {
-    const { now, beside, time = 0 } = this;
+  /** Where the learner's car is, along the road and to the left of its line. */
+  protected place(): readonly [s: number, d: number] {
+    const { car, drive } = this;
+    const moment = this.now[0]!;
+    const { at, aside = 0 } = moment;
+    const { from } = car.turnsOff ?? {};
+    if (from === undefined || at < from) return [at, aside];
+    const [here, { x, y }] = [drive.road.line.at(from), poseOf(car, at, moment)];
+    const [cos, sin] = [Math.cos(here.angle), Math.sin(here.angle)];
+    const [east, north] = [x - here.x, y - here.y];
+    return [from + east * cos + north * sin, north * cos - east * sin];
+  }
+
+  /**
+   * How far the view from above leans forward: by the speed, and as long as one waits for something
+   * ahead. It goes over softly.
+   */
+  protected lean(): number {
+    const { now, beside, car, time = 0 } = this;
     const { at, speed } = now[0]!;
-    const to = leanFor(speed, waitedFor(beside) - at);
+    const isBefore = car.turnsOff !== undefined && !this.hasTurned;
+    const to = leanFor(speed, isBefore ? beforeTurn : waitedFor(beside) - at);
     const leans = (this.leans ??= { spring: new Spring(leaning.beat), time: -Infinity });
     const passed = time - leans.time;
     leans.time = time;
@@ -124,16 +176,31 @@ export class RoadAct extends DriveAct<RoadDrive> {
     const train = this.live ? this.tracks.glance(road, { nose: this.nose, speed, seconds }) : 0;
     if (train !== 0) return train;
     if (!this.live || looks === undefined || looks.part < looksAt.side) return 0;
-    return turnTo(looks.part < looksAt.blind ? 'side' : 'blind', looks.side);
+    const isInMirror = looks.inMirrors || looks.part < looksAt.blind;
+    return turnTo(isInMirror ? 'side' : 'blind', looks.side);
   }
 
-  /** Where no mirror reaches has its name while the learner looks there, from every view. */
+  /**
+   * Where no mirror reaches has its name while the learner looks there from the
+   * seat. From outside one sees all that is round the car, so only somebody who
+   * is there gets the name, when the arrow points at them.
+   */
   override labels(): readonly Label[] {
-    const { looks } = this.drive;
-    const { blind } = this.props.words;
-    if (!this.live || looks === undefined || blind === undefined) return super.labels();
+    const { drive, props, ride } = this;
+    const { looks } = drive;
+    const { blind } = props.words;
+    if (!this.live || blind === undefined) return super.labels();
+    if (props.view !== 'seat') {
+      const who = drive.unseen;
+      if (who === undefined) return super.labels();
+      const others = ride.marked === who ? [] : super.labels();
+      const before = drive.signal === 'left' ? besideCar : 1 - besideCar;
+      return [...others, { of: who, look: 'say', text: blind, before }];
+    }
+    if (looks === undefined || looks.inMirrors || looks.part < looksAt.blind) {
+      return super.labels();
+    }
     const { side, part } = looks;
-    if (part < looksAt.blind) return super.labels();
     const strength =
       smooth(looksAt.blind, looksAt.blind + 0.15, part) * (1 - smooth(0.88, 1, part));
     return [...super.labels(), nameOf('blind', side, { text: blind, strength })];
@@ -148,8 +215,15 @@ export class RoadAct extends DriveAct<RoadDrive> {
     return moved;
   }
 
-  steer(): number {
-    const { at, speed } = this.now[0]!;
+  steer(): number | undefined {
+    const moment = this.now[0]!;
+    const { at, speed } = moment;
+    const { turnsOff, size } = this.car;
+    if (turnsOff !== undefined && at + size.axles[0] > turnsOff.from) {
+      const turned = at > turnsOff.from ? 1 : smooth(...getsAway, speed);
+      if (turned === 1) return undefined;
+      return turned * poseOf({ way: this.course, size }, at, moment).steer;
+    }
     const { bend } = this.drive.road.line.at(at);
     const over = clamp(this.aside.speed / Math.max(speed, 5), -steers.most, steers.most);
     return steers.axles * (bend + over) * steers.more;
@@ -173,15 +247,16 @@ export class RoadAct extends DriveAct<RoadDrive> {
 
   /** Who is ahead outside the picture on a country road. From the driver's seat one sees them. */
   get farAhead(): readonly Ahead[] {
-    const { drive, props, now, beside, nose } = this;
-    if (drive.road.kind !== 'countryRoad' || props.view === 'seat') return [];
+    const { drive, props, now, beside, nose, hasTurned } = this;
+    if (drive.road.kind !== 'countryRoad' || props.view === 'seat' || hasTurned) return [];
     return whoIsAhead({ drive, now, beside, nose }, props.view);
   }
 
   /** The nearest one in each lane who comes from behind outside the picture, from the left. */
   get comes(): readonly Comes[] {
-    const { now, drive, props } = this;
-    if (props.view === 'seat') return [];
+    const { now, drive, props, hasTurned } = this;
+    // Whoever has turned off has nobody behind on the road any more.
+    if (props.view === 'seat' || hasTurned) return [];
     const { road, movers } = drive;
     const { at } = now[0]!;
     const tail = at - movers[0]!.size.rear;

@@ -16,6 +16,7 @@ import {
   village,
   wild,
   type Point,
+  type SideRoad,
   type Stretch,
 } from '@teoriproffs/simulator';
 
@@ -54,6 +55,19 @@ function forestEdge(side: Side, s: number): number {
   return mix(forest.close, mix(behind + sways + more, forest.open, isOpen), 1 - forestAt(s));
 }
 
+/**
+ * Beside a side road through the forest: how far from its asphalt the edge of the
+ * deeper forest is, and its trees before that edge, which one drives past after a
+ * turn. They stand from so far out to so far out from the road, so far from each
+ * other and so far from the asphalt, in metres.
+ */
+const besideSideRoad: {
+  readonly edge: number;
+  readonly out: Stretch;
+  readonly every: number;
+  readonly off: Stretch;
+} = { edge: 14.5, out: [13, 92], every: 3.6, off: [7.6, 12.2] };
+
 /** Where a road or a railway goes out through the forest: from how far before its middle to how far after it, and how far out one sees along it, in metres. */
 interface Opening {
   readonly at: number;
@@ -61,13 +75,21 @@ interface Opening {
   readonly to: number;
 }
 
+/** The side roads through the forest on a side. */
+const throughForest = (side: Side): readonly SideRoad[] =>
+  Object.values(sideRoads).filter(
+    (one) => one.side === side && one.long + 14 > forestEdge(side, one.at),
+  );
+
 /** The openings in the forest on a side, in order along the road. */
 export function openingsOn(side: Side): readonly Opening[] {
   return [
     ...Object.values(railways).map(({ at }): Opening => ({ at, half: 14, to: 335 })),
-    ...Object.values(sideRoads)
-      .filter((one) => one.side === side && one.long + 14 > forestEdge(side, one.at))
-      .map(({ at, half, long }): Opening => ({ at, half: half + 6, to: long + 14 })),
+    ...throughForest(side).map(({ at, half, long }): Opening => ({
+      at,
+      half: half + besideSideRoad.edge,
+      to: long + 14,
+    })),
   ].sort((one, other) => one.at - other.at);
 }
 
@@ -242,6 +264,21 @@ export function loneTrees(): LoneTree[] {
   };
   const { length } = countryRoad().line;
   for (const side of sides) {
+    for (const { at, half } of throughForest(side)) {
+      const { out: stands, every: next, off } = besideSideRoad;
+      for (const way of [-1, 1]) {
+        for (let out = stands[0]; out < stands[1]; out += next * (0.7 + 0.6 * chance())) {
+          const kind = chance();
+          plant(
+            side,
+            kind < 0.5 ? 'spruce' : kind < 0.72 ? 'birch' : kind < 0.9 ? 'broad' : 'bush',
+            at + way * (half + mix(off[0], off[1], chance())),
+            out,
+            0.85 + chance() * 0.45,
+          );
+        }
+      }
+    }
     // The forest does not begin with a wall: some of its trees stand before it.
     for (let s = 830; s < length; s += 2.2) {
       if (forestAt(s) > 0.8) continue;

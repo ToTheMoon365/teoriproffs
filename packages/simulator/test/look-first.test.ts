@@ -67,6 +67,43 @@ describe('the look before the arrow', () => {
     expect(must(drive.looks)).toMatchObject({ side: 'right', part: 0 });
   });
 
+  it('TC-APP-422 does not come when the learner sees the car from outside', () => {
+    const { drive, arrow } = drivesOn();
+    drive.tap('left', true);
+    expect(drive.looks).toBeUndefined();
+    drive.step(step);
+    drive.step(step);
+    expect(arrow()).toBe('left');
+    // The same arrow once more turns it off there too.
+    drive.tap('left', true);
+    drive.step(step);
+    drive.step(step);
+    expect(arrow()).toBe('straight');
+    expect(drive.signal).toBe('straight');
+  });
+
+  it('TC-APP-422 knows who is in the blind spot on the side of the arrow, and of nobody else', () => {
+    let [there, elsewhere] = [0, 0];
+    for (const event of motorwayEvents) {
+      for (const seed of triedOnRoad(event).slice(0, 4)) {
+        const drive = new RoadDrive(event, { seed, help: 0 });
+        const [own, ...others] = drive.movers;
+        const { s, d, size } = must(own);
+        expect(drive.unseen).toBeUndefined();
+        drive.tap('left', true);
+        const near = others.filter((other) => {
+          const nose = other.s + other.size.front;
+          return other.d - d > 2 && other.d - d < 5.2 && nose < s && nose > s - size.rear - 4;
+        });
+        expect(drive.unseen).toBe(near[0]?.id);
+        if (near.length > 0) there += 1;
+        else elsewhere += 1;
+      }
+    }
+    expect(there).toBeGreaterThan(0);
+    expect(elsewhere).toBeGreaterThan(0);
+  });
+
   it('TC-APP-368 is not there where nobody looks round, as in the list', () => {
     const { drive, arrow } = drivesOn(0);
     drive.tap('left');

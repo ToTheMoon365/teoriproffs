@@ -112,7 +112,9 @@ describe('TC-APP-345 the lines of the roads (SWR-APP-375)', () => {
         const points = linesOfRoads(wide, high, underControls, place, part).map(({ path }) =>
           pointsOf(path).map(([, y]) => y),
         );
-        expect(points.filter((downs) => Math.max(...downs) > high).length).toBeGreaterThan(0);
+        // The slip road comes at an angle, so its edges go out at the side of the picture, low in it.
+        const low = event === 'on' ? high * 0.85 : high;
+        expect(points.filter((downs) => Math.max(...downs) > low).length).toBeGreaterThan(0);
         expect(points.filter((downs) => Math.min(...downs) < high * 0.1).length).toBeGreaterThan(1);
       }
     }
@@ -187,7 +189,7 @@ describe('TC-APP-381 the view from above on a country road (SWR-APP-503)', () =>
     expect(leanFor(0, 40)).toBe(0);
     expect(leanFor(0, 110)).toBe(1);
     expect(partAtStart({ place, event: 'deer' }).road?.lean).toBe(1);
-    expect(partAtStart({ place: { kind: 'motorway' }, event: 'pass' }).road?.lean).toBe(0);
+    expect(partAtStart({ place: { kind: 'motorway' }, event: 'pass' }).road?.lean).toBe(1);
   });
 
   it('shows the road 100 metres ahead then, with the car about as large and in the same place', () => {
@@ -209,6 +211,35 @@ describe('TC-APP-381 the view from above on a country road (SWR-APP-503)', () =>
       expect(leaning(1500)[1]).toBeGreaterThan(0);
       expect(leaning(1480)[1]).toBeGreaterThan(upright(1450)[1]);
     }
+  });
+});
+
+describe('TC-APP-424 the view from above of a car that turns off to a side road (SWR-APP-538)', () => {
+  const road = roadAt({ kind: 'countryRoad' });
+  const { at } = sideRoads.across;
+
+  it('has the car and the side road ahead of it in the picture all the way', () => {
+    for (const [wide, high] of screens) {
+      for (const lean of [0, 1]) {
+        for (let d = 0; d <= 60; d += 0.5) {
+          const project = projectionAbove(wide, high, underControls, partOnRoad(road, at, d, lean));
+          for (const ahead of [0, 6]) {
+            const { x, y } = road.line.at(at, d + ahead);
+            const [left, down] = project([x, y, 0]);
+            expect(left).toBeGreaterThan(0);
+            expect(left).toBeLessThan(wide);
+            expect(down).toBeGreaterThan(0);
+            expect(down).toBeLessThan(high * (1 - underControls));
+          }
+        }
+      }
+    }
+  });
+
+  it('stays where it is for a car that only drives past somebody', () => {
+    const beside = partOnRoad(road, at, 3.65, 1);
+    const own = partOnRoad(road, at, 0, 1);
+    expect(beside).toEqual(own);
   });
 });
 

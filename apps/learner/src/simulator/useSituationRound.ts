@@ -20,7 +20,7 @@ import { useWithoutAccount } from '../access/useAccess';
 import { useStore } from '../store/StoreProvider';
 
 import type { RideTask } from './ride';
-import type { SituationFacts } from './situationFacts';
+import { withFilm, type SituationFacts } from './situationFacts';
 
 /** The random bytes that a UUID version 7 needs. */
 const idBytes = 10;
@@ -39,7 +39,12 @@ export type MetDrive = (StoredDrive & MetNow) | (StoredRoadDrive & MetNow);
 export const taskOf = (situation: MetDrive): RideTask =>
   situation.task === 'road'
     ? { place: situation.place, event: situation.event }
-    : { place: situation.place, to: situation.to, traffic: situation.traffic };
+    : {
+        place: situation.place,
+        to: situation.to,
+        traffic: situation.traffic,
+        walks: situation.walks,
+      };
 
 /** A situation as the learner meets it now, with others in it than the last time. */
 export type MetSituation = StoredOrder | MetDrive;
@@ -94,19 +99,20 @@ function metAs(situation: StoredSituation, times: number, help: TeacherHelp): Me
 /**
  * @param facts What the learner had solved when the round began.
  * @param scope The situations that the round may take, in the order of the package. It has at least one.
- * @param begins The one that it begins with, when it is not the app that chooses it.
+ * @param film Whether it begins with a situation that has an introduction: the next one that has, or else the first.
  */
 export function useSituationRound(
   packageId: string,
   { all, answers, records }: Pick<SituationFacts, 'all' | 'answers' | 'records'>,
   scope: readonly StoredSituation[],
-  begins?: StoredSituation,
+  film: boolean,
 ): SituationRound {
   const db = useStore();
   const withoutAccount = useWithoutAccount();
   const [start] = useState(() => {
     const now = Date.now();
     const chosen = nextSituations(scope, records, now);
+    const begins = film ? (withFilm(chosen) ?? withFilm(scope)) : undefined;
     const inOrder = begins === undefined ? chosen : [...new Set([begins, ...chosen])];
     return {
       roundId: uuidV7(now, getRandomBytes(idBytes)),

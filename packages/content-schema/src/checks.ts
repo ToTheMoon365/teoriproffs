@@ -28,10 +28,12 @@ import {
 import type { ContentProblem } from './problems.ts';
 import {
   againstOriginal,
+  type Accidents,
   type ContentItem,
   type ContentPackage,
   type ContentState,
   type CoursePlan,
+  type DriveSituation,
   type ExamFormat,
   type FreeTier,
   type Lesson,
@@ -41,6 +43,7 @@ import {
   type SourceReference,
   type Question,
   type RightOfWaySituation,
+  type Risks,
   type RoadSign,
   type Situation,
   type TheorySection,
@@ -328,9 +331,7 @@ function checkSituation(situation: Situation, report: Report): void {
   else {
     // The learner opens the wording of a provision from the teacher's remark.
     const named =
-      situation.task === 'drive'
-        ? Object.values(provisionOfRemark)
-        : provisionsOnRoad(situation.event);
+      situation.task === 'drive' ? provisionsInRing(situation) : provisionsOnRoad(situation.event);
     requireSources(situation, named, (provision) => {
       report('sources', `lacks ${provision}, which the teacher names`, 'SWR-CMS-086');
     });
@@ -343,6 +344,12 @@ function checkSituation(situation: Situation, report: Report): void {
     'SWR-CMS-013',
     report,
   );
+}
+
+/** The provisions that the teacher can name in a drive through a roundabout. That on those who walk belongs to a drive in which somebody does. */
+function provisionsInRing({ walks }: DriveSituation): CitedProvision[] {
+  const { walkers, ...always } = provisionOfRemark;
+  return [...Object.values(always), ...(walks === undefined ? [] : [walkers])];
 }
 
 /** Calls back with each provision that the item does not cite. */
@@ -699,11 +706,73 @@ export function checkPackage(definition: ContentPackage): ContentProblem[] {
     const message = `place ${id} has exercises, but no description`;
     report(`simulatorPlaces[${String(index)}].about`, message, 'SWR-CMS-076');
   });
+  if (definition.accidents !== undefined) {
+    problems.push(...checkAccidents(definition, definition.accidents));
+  }
+  if (definition.risks !== undefined) {
+    problems.push(...checkRisks(definition, definition.risks));
+  }
   problems.push(...checkExamFormat(definition.id, examFormat, 'examFormat'));
   if (definition.freeTier !== undefined) {
     problems.push(...checkFreeTier(definition, definition.freeTier));
   }
   return problems;
+}
+
+/**
+ * The accident statistics (SWR-CMS-089): each place and all that one practises is
+ * in the simulator, no place and no kind of accident is there twice, the most
+ * common kind comes first, and the kinds are no more than all who died there.
+ */
+function checkAccidents({ id, simulatorPlaces }: ContentPackage, { places }: Accidents) {
+  const problems: ContentProblem[] = [];
+  const known = new Set(simulatorPlaces.map((place) => place.id));
+  const practised = new Set([
+    ...known,
+    ...simulatorPlaces.flatMap(({ exercises }) => exercises.map((one) => one.id)),
+  ]);
+  const report = (path: string, message: string): void => {
+    problems.push({ item: id, path, message, requirement: 'SWR-CMS-089' });
+  };
+  for (const place of duplicates(places.map((one) => one.place)))
+    report('accidents.places', `lists ${place} twice`);
+  places.forEach(({ place, killed, kinds }, index) => {
+    const at = `accidents.places[${String(index)}]`;
+    if (!known.has(place)) report(`${at}.place`, `names ${place}, which is no place`);
+    for (const kind of duplicates(kinds.map((one) => one.kind)))
+      report(`${at}.kinds`, `lists ${kind} twice`);
+    for (const what of kinds.flatMap(({ practise }) => practise)) {
+      if (!practised.has(what))
+        report(`${at}.kinds`, `names ${what}, which is no exercise and no place`);
+    }
+    if (kinds.some((one, which) => one.killed > (kinds[which - 1]?.killed ?? Infinity)))
+      report(`${at}.kinds`, 'must have the most common kind first');
+    const sum = kinds.reduce((all, one) => all + one.killed, 0);
+    if (sum > killed)
+      report(`${at}.kinds`, `add up to ${String(sum)}, but only ${String(killed)} died there`);
+  });
+  return problems;
+}
+
+/** The risks (SWR-CMS-094): one number for each exercise of the simulator, and none for something else. */
+function checkRisks({ id, simulatorPlaces }: ContentPackage, { exercises }: Risks) {
+  const own = simulatorPlaces.flatMap((place) => place.exercises.map((one) => one.id));
+  const named = exercises.map(({ exercise }) => exercise);
+  const report = (message: string): ContentProblem => ({
+    item: id,
+    path: 'risks.exercises',
+    message,
+    requirement: 'SWR-CMS-094',
+  });
+  return [
+    ...duplicates(named).map((one) => report(`lists ${one} twice`)),
+    ...named
+      .filter((one) => !own.includes(one))
+      .map((one) => report(`names ${one}, which is no exercise`)),
+    ...own
+      .filter((one) => !named.includes(one))
+      .map((one) => report(`has no number for exercise ${one}`)),
+  ];
 }
 
 /**

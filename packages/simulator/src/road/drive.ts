@@ -5,14 +5,15 @@ import { mix } from '../geometry.ts';
 import { between, type Moment } from '../playback.ts';
 import type { Turn } from '../scene.ts';
 import type { Help } from '../teacher.ts';
-import type { Place, Track } from '../way.ts';
+import { leftOf, type Place, type Track } from '../way.ts';
 
-import { RoadCar, type Side } from './car.ts';
+import { RoadCar, type Looks, type Side } from './car.ts';
 import { castOf } from './cast.ts';
+import { sideRoads } from './country-road.ts';
 import { decidesIn } from './decides.ts';
 import { Deer, type AnimalNow, type Comes } from './deer.ts';
 import { asideAhead, momentOf, noseOf, type RoadDriver } from './driver.ts';
-import { startIn, type RoadEvent } from './events.ts';
+import { isLeftTurn, startIn, type RoadEvent, type Start } from './events.ts';
 import { LevelCrossing, looksAt, train, type RailsNow } from './level-crossing.ts';
 import { noseOfTowards } from './passing.ts';
 import type { RoadJudged } from './remarks.ts';
@@ -57,6 +58,9 @@ export class RoadDrive {
   /**
    * @param comesFrom In a film the car comes over to another lane from this place on, and not before, in metres along the road.
    * @param looksFor For how long the learner looks round between their tap and the arrow, in seconds (D-225).
+   * @param before For how long everyone in a film has driven already where the drive of a learner begins, in seconds.
+   * @param starts Where the learner's car begins in a film and how fast it goes there, in km/h, when that is not where a learner does.
+   * @param deerAt In a film the first deer runs when the car is this near, in metres, so that one sees it well.
    */
   constructor(
     event: RoadEvent,
@@ -65,16 +69,31 @@ export class RoadDrive {
       help,
       comesFrom,
       looksFor,
-    }: { seed: number; help: Help; comesFrom?: number; looksFor?: number },
+      before = 0,
+      starts = {},
+      deerAt,
+    }: {
+      seed: number;
+      help: Help;
+      comesFrom?: number;
+      looksFor?: number;
+      before?: number;
+      starts?: Partial<Pick<Start, 's' | 'kmh'>>;
+      deerAt?: number;
+    },
   ) {
     const road = longRoadOf(event);
     const { lane, s, kmh } = startIn(event);
-    const car = new RoadCar(road, { lane, s, speed: kmh / 3.6, comesFrom, looksFor });
-    const { others, about, shadow, rails, deer: herd } = castOf(road, event, seed);
+    const speed = (starts.kmh ?? kmh) / 3.6;
+    const from = starts.s ?? s - speed * before;
+    const turns = isLeftTurn(event) ? sideRoads.across : undefined;
+    const car = new RoadCar(road, { lane, s: from, speed, turns, comesFrom, looksFor });
+    const { others, about, shadow, passer, rails, deer: herd } = castOf(road, event, seed, before);
     const crossing = rails && new LevelCrossing(rails.railway, rails.train);
-    const deer = herd && new Deer(herd);
+    const deer = herd && new Deer({ ...herd, begins: deerAt ?? herd.begins });
     const traffic = new RoadTraffic(road, car, others, {
       shadow,
+      passer,
       stops: (ahead) => stopsFor(crossing, deer, crossing?.hasRoomFor(car.driver, ahead) !== false),
     });
     this.road = road;
@@ -124,17 +143,23 @@ export class RoadDrive {
     return this.car.heads;
   }
 
-  /** To which side the learner looks round before the arrow comes on, and for how much of that time they have, from 0 to 1. */
-  get looks(): { readonly side: Side; readonly part: number } | undefined {
-    const { looks, looksFor } = this.car;
-    return looks && { side: looks.side, part: 1 - looks.left / looksFor };
+  /** To which side the learner looks round before the arrow comes on, for how much of that time they have, from 0 to 1, and whether they only look in the two mirrors. */
+  get looks(): (Pick<Looks, 'side' | 'inMirrors'> & { readonly part: number }) | undefined {
+    const { looks } = this.car;
+    if (looks === undefined) return undefined;
+    const { side, left, lasts, inMirrors } = looks;
+    return { side, part: 1 - left / lasts, inMirrors };
+  }
+
+  /** The ID of who is in the blind spot on the side of the arrow, or undefined when nobody is. */
+  get unseen(): string | undefined {
+    return this.car.unseen(this.others)?.id;
   }
 
   /** The speed of the learner's car, and the highest that is allowed where it is, in km/h. */
   get speed(): { readonly now: number; readonly most: number } {
-    const { car, road } = this;
-    const { speed, lane, s } = car.driver;
-    return { now: speed * 3.6, most: road.limit(lane.id, s) };
+    const { driver, limit } = this.car;
+    return { now: driver.speed * 3.6, most: Math.round(limit * 3.6) };
   }
 
   /** Whether the drive has come to where a driver has to decide something, for the list (SYS-182). */
@@ -144,11 +169,11 @@ export class RoadDrive {
 
   /** The way that the learner's car takes from here when it goes on as now, for the line in front of it. */
   get path(): Track {
-    const { road, car } = this;
-    const { driver } = car;
+    const { driver } = this.car;
+    const { way } = driver;
     return {
-      length: road.line.length,
-      at: (s): Place => road.line.at(s, asideAhead(driver, s - driver.s)),
+      length: way.length,
+      at: (s): Place => leftOf(way.at(s), asideAhead(driver, s - driver.s)),
     };
   }
 
@@ -162,10 +187,10 @@ export class RoadDrive {
     this.car.brake = down;
   }
 
-  /** The learner taps an arrow. */
-  tap(side: Side): void {
+  /** The learner taps an arrow, from the driver's seat or while they see the car from `outside`. */
+  tap(side: Side, outside = false): void {
     if (this.ended !== undefined) return;
-    this.car.tap(side, this.others);
+    this.car.tap(side, this.others, outside);
     this.teacher.signalled();
   }
 

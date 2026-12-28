@@ -3,7 +3,7 @@
 kind: situation
 id: test-situation-country-1
 package: test
-version: 1
+version: 2
 state: approved
 knowledgePoint: kp-2-06
 task: road
@@ -21,6 +21,9 @@ sources:
   - name: Trafikförordningen
     number: 1998:1276
     section: 3 kap. 2 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 11 §
   - name: Trafikförordningen
     number: 1998:1276
     section: 3 kap. 16 §
@@ -43,187 +46,211 @@ origin:
   work: original
   ai: false
 verifications:
-  - version: 1
+  - version: 2
     language: sv
     against: Trafikförordningen (1998:1276) 3 kap. 2 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
+    language: sv
+    against: Trafikförordningen (1998:1276) 3 kap. 11 §
+    result: passed
+    verifier: { kind: agent, name: test-verifier, model: test-model }
+    at: 2026-12-01T12:00:00Z
+  - version: 2
     language: sv
     against: Trafikförordningen (1998:1276) 3 kap. 16 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: sv
     against: Trafikförordningen (1998:1276) 3 kap. 36 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: sv
     against: Trafikförordningen (1998:1276) 3 kap. 37 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: sv
     against: Trafikförordningen (1998:1276) 3 kap. 43 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: sv
     against: Trafikförordningen (1998:1276) 3 kap. 65 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: sv
     against: Trafikförordningen (1998:1276) 3 kap. 15 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: en
     against: original
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: en
     against: Trafikförordningen (1998:1276) 3 kap. 2 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
+    language: en
+    against: Trafikförordningen (1998:1276) 3 kap. 11 §
+    result: passed
+    verifier: { kind: agent, name: test-verifier, model: test-model }
+    at: 2026-12-01T12:00:00Z
+  - version: 2
     language: en
     against: Trafikförordningen (1998:1276) 3 kap. 16 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: en
     against: Trafikförordningen (1998:1276) 3 kap. 36 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: en
     against: Trafikförordningen (1998:1276) 3 kap. 37 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: en
     against: Trafikförordningen (1998:1276) 3 kap. 43 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: en
     against: Trafikförordningen (1998:1276) 3 kap. 65 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: en
     against: Trafikförordningen (1998:1276) 3 kap. 15 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: ar
     against: original
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: ar
     against: Trafikförordningen (1998:1276) 3 kap. 2 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
+    language: ar
+    against: Trafikförordningen (1998:1276) 3 kap. 11 §
+    result: passed
+    verifier: { kind: agent, name: test-verifier, model: test-model }
+    at: 2026-12-01T12:00:00Z
+  - version: 2
     language: ar
     against: Trafikförordningen (1998:1276) 3 kap. 16 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: ar
     against: Trafikförordningen (1998:1276) 3 kap. 36 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: ar
     against: Trafikförordningen (1998:1276) 3 kap. 37 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: ar
     against: Trafikförordningen (1998:1276) 3 kap. 43 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: ar
     against: Trafikförordningen (1998:1276) 3 kap. 65 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: ar
     against: Trafikförordningen (1998:1276) 3 kap. 15 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: so
     against: original
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: so
     against: Trafikförordningen (1998:1276) 3 kap. 2 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
+    language: so
+    against: Trafikförordningen (1998:1276) 3 kap. 11 §
+    result: passed
+    verifier: { kind: agent, name: test-verifier, model: test-model }
+    at: 2026-12-01T12:00:00Z
+  - version: 2
     language: so
     against: Trafikförordningen (1998:1276) 3 kap. 16 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: so
     against: Trafikförordningen (1998:1276) 3 kap. 36 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: so
     against: Trafikförordningen (1998:1276) 3 kap. 37 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: so
     against: Trafikförordningen (1998:1276) 3 kap. 43 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: so
     against: Trafikförordningen (1998:1276) 3 kap. 65 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 2
     language: so
     against: Trafikförordningen (1998:1276) 3 kap. 15 §
     result: passed

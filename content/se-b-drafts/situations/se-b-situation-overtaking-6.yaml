@@ -1,0 +1,42 @@
+kind: situation
+id: se-b-situation-overtaking-6
+package: se-b
+version: 1
+state: draft
+exercise: overtaking
+number: 6
+knowledgePoint: overtaking-on-the-right
+task: road
+summary:
+  sv: 'Bilen före dig ska svänga vänster.'
+place:
+  kind: countryRoad
+event: turnsLeft
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 2 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 11 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 36 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 37 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 43 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 32 §
+origin:
+  work: original
+  ai: true

@@ -4,8 +4,8 @@ title: Test Cases - Content System (CMS)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.21
-date: 2026-12-27
+version: 1.24
+date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the content schema, the content checks and the content build. Unit tests run with Vitest on the test package and on fixtures that each contain one deliberate fault. The [test plan](test-plan.md) describes the test package and the environments.
 
-This file has 54 test cases: 38 unit, 9 integration, 1 system, 6 review.
+This file has 57 test cases: 41 unit, 9 integration, 1 system, 6 review.
 
 ## 1. Questions, explanations and sources
 
@@ -382,6 +382,18 @@ level: unit
 status: passed
 ```
 
+### TC-CMS-054 Accident statistics of a place
+
+Validate a package with accident statistics, and one without them. Then give them a place and an exercise that the simulator does not have, a place and a kind of accident twice, a less common kind first, kinds that add up to more than all who died, and a source without its address. Expected: the first two are valid, and each of the others is rejected with what is wrong.
+
+```test
+id: TC-CMS-054
+title: Accident statistics of a place
+verifies: SWR-CMS-089
+level: unit
+status: passed
+```
+
 ### TC-CMS-055 Who goes over a road
 
 Validate a situation in which somebody walks over a road that has a crossing for that, and one in which somebody cycles over it. Then change one thing at a time. Expected: both are accepted. The content build rejects a road without such a crossing, a way that does not go from one side to the other, somebody who walks over no road, a car that goes over it, a truck that waits on the stripes, a roundabout, and a driver who meets who cycles there without a turn. Each message names the field and SWR-CMS-090.
@@ -390,6 +402,30 @@ Validate a situation in which somebody walks over a road that has a crossing for
 id: TC-CMS-055
 title: Who goes over a road
 verifies: SWR-CMS-090
+level: unit
+status: passed
+```
+
+### TC-CMS-056 Drive with those who walk
+
+Validate a drive through a roundabout in which somebody walks over the road on the way in, one on the way out and one with both. Then take away the provision on those who walk, and name a place that is none of the three. Expected: the three are accepted with trafikförordningen 3 kap. 61 § among their sources. Without it, the content build names the provision and SWR-CMS-086, and for a place that it does not know the field and SWR-CMS-091. A drive in which nobody walks over the road needs no such provision.
+
+```test
+id: TC-CMS-056
+title: Drive with those who walk
+verifies: SWR-CMS-091, SWR-CMS-086
+level: unit
+status: passed
+```
+
+### TC-CMS-058 Risks of the exercises
+
+Validate a package that has a number for each exercise of the simulator, and one without such numbers. Then leave out one exercise, name one twice, name a place, and give a number that is not whole. Expected: the first two are accepted. The content build rejects each of the others, and the message names the exercise or the field and SWR-CMS-094.
+
+```test
+id: TC-CMS-058
+title: Risks of the exercises
+verifies: SWR-CMS-094
 level: unit
 status: passed
 ```
@@ -706,3 +742,6 @@ status: approved
 | 1.19 | 2026-12-27 | WP-189, D-220: TC-CMS-052 is new, for a drive on a motorway (SWR-CMS-087). It passes in the Vitest tests of packages/content-schema. |
 | 1.20 | 2026-12-27 | WP-190, D-226: TC-CMS-053 is new, for a drive on a country road and for one that does not happen on the road of its place (SWR-CMS-088). It passes in the Vitest tests of packages/content-schema. The introduction counts the test cases again. |
 | 1.21 | 2026-12-27 | WP-185, D-227: TC-CMS-055 is new, for somebody who walks or cycles over a road (SWR-CMS-090). It passes in the Vitest tests of packages/content-schema. |
+| 1.22 | 2026-12-27 | WP-185, D-227: TC-CMS-056 is new, for a drive through a roundabout in which somebody walks over the road (SWR-CMS-091). It passes in the Vitest tests of packages/content-schema. |
+| 1.23 | 2026-12-27 | WP-196, D-231: TC-CMS-054 is new, for the accident statistics of a place (SWR-CMS-089). It passes in the Vitest tests of packages/content-schema. |
+| 1.24 | 2026-12-28 | WP-198, D-235: TC-CMS-058 is new, for the risks of the exercises (SWR-CMS-094). It passes in the Vitest tests of packages/content-schema. TC-CMS-057 is kept for the films. |

@@ -2,6 +2,7 @@
 import path from 'node:path';
 
 import { formatProblem, formatSourceReference } from '@teoriproffs/content-schema';
+import { riskGrade, type RiskGrade } from '@teoriproffs/core';
 import { ordersOf, playOrder, RightOfWay } from '@teoriproffs/simulator';
 import { describe, expect, it } from 'vitest';
 
@@ -25,6 +26,18 @@ describe('the car B package', () => {
       timeLimitMinutes: 50,
       extendedTimeLimitsMinutes: [75, 90],
     });
+  });
+
+  it('TC-APP-426 grades the risk of a bend and of overtaking highest, and that of the roundabouts lowest', () => {
+    const { risks, simulatorPlaces = [] } = content?.definition ?? {};
+    const graded = (grade: RiskGrade) =>
+      risks?.exercises
+        .filter(({ killed }) => riskGrade(killed) === grade)
+        .map(({ exercise }) => exercise);
+    const exercises = simulatorPlaces.flatMap((place) => place.exercises);
+    expect(graded(3)).toEqual(['bend', 'overtaking']);
+    expect(graded(1)).toEqual(['one-lane', 'ring-walkers']);
+    expect(graded(2)).toHaveLength(exercises.length - 4);
   });
 
   it("records the check of the exam format against Trafikverket's pages (SWR-CMS-007)", () => {
@@ -234,10 +247,11 @@ describe('the traffic situations that wait for their check (WP-127, WP-106)', ()
     const oneTo = (count: number): number[] => Array.from({ length: count }, (_, i) => i + 1);
     const [crossings, countryRoad, motorway] = [
       [9, 8, 5, 6, 8, 5, 8],
-      [2, 1, 1, 3, 1, 1, 1],
+      [2, 1, 1, 3, 1, 1, 6, 6, 1],
       [4, 3, 2, 2, 2],
     ].map((counts) => counts.map(oneTo));
-    expect(numbers).toEqual([crossings, [oneTo(10)], [], countryRoad, [], motorway, []]);
+    const roundabouts = [oneTo(10), oneTo(5)];
+    expect(numbers).toEqual([crossings, roundabouts, [], countryRoad, motorway, []]);
     const misnamed = situations.filter(
       ({ id, exercise, number }) => id !== `se-b-situation-${exercise}-${String(number)}`,
     );

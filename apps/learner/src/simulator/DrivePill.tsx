@@ -9,7 +9,7 @@ import { overPictureShadow } from '../design/RoundTool';
 import { colours } from '../design/tokens';
 import { coachAvatar } from '../welcome/art';
 
-import { isOnRoad, type RideTask } from './ride';
+import { isOnRoad, type RideTask, type SaidLine } from './ride';
 import { RoadDrawing } from './RoadDrawing';
 import { WayDrawing } from './WayDrawing';
 
@@ -44,7 +44,15 @@ const looks: Readonly<Record<Tone, Look>> = {
  * its words on the colour of how much they matter, and the way that it asks
  * for (SWR-APP-407, SWR-APP-408, SWR-APP-421, SWR-APP-443).
  */
-export function DrivePill({ text, tone, task }: { text: string; tone: Tone; task: RideTask }) {
+export function DrivePill({
+  text,
+  line: { says, tone },
+  task,
+}: {
+  text: string;
+  line: SaidLine;
+  task: RideTask;
+}) {
   const fit = useFit();
   const { ground, ink, way, roads } = looks[tone];
   return (
@@ -75,7 +83,11 @@ export function DrivePill({ text, tone, task }: { text: string; tone: Tone; task
         </Animated.View>
       </View>
       {isOnRoad(task) ? (
-        <RoadDrawing asks={asksIn(task.event)} ink={way} ground={roads} />
+        <RoadDrawing
+          asks={says === 'followRoad' ? 'follow' : asksIn(task.event)}
+          ink={way}
+          ground={roads}
+        />
       ) : (
         <WayDrawing to={task.to} ink={way} ground={roads} />
       )}

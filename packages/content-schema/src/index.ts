@@ -9,6 +9,7 @@ export {
 } from './languages.ts';
 export { formatProblem, type ContentProblem } from './problems.ts';
 export {
+  accidentKinds,
   againstOriginal,
   contentFileSchema,
   contentItemSchema,
@@ -22,6 +23,8 @@ export {
   roadSignSchema,
   situationSchema,
   theorySectionSchema,
+  type AccidentKind,
+  type Accidents,
   type AnswerOption,
   type ContentFile,
   type ContentFileInput,
@@ -43,6 +46,7 @@ export {
   type Question,
   type QuestionMedia,
   type RightOfWaySituation,
+  type Risks,
   type RoadSign,
   type RoadSituation,
   type Situation,

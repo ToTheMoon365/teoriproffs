@@ -7,9 +7,11 @@ import {
   freeSituations,
   inPlaceOrder,
   nextSituations,
+  riskGrade,
   situationCounts,
   situationRecords,
   type ExerciseState,
+  type RiskGrade,
   type SituationRecord,
   type SituationState,
 } from '@teoriproffs/core';
@@ -44,6 +46,8 @@ export interface ExerciseGroup {
   counts: Readonly<Record<SituationState, number>>;
   /** Where the learner is with the exercise (SWR-APP-393). */
   state: ExerciseState;
+  /** How dangerous it is what the exercise is about (SWR-APP-541), when the package says so. */
+  risk: RiskGrade | undefined;
 }
 
 export interface PlaceGroup {
@@ -89,7 +93,8 @@ export function readSituationFacts(
   release: InstalledRelease,
   offer: Offer,
 ): SituationFacts {
-  const { simulatorPlaces } = release.definition;
+  const { simulatorPlaces, risks } = release.definition;
+  const killedIn = new Map(risks?.exercises.map(({ exercise, killed }) => [exercise, killed]));
   const all = inPlaceOrder(publishedSituations(db, release.package), simulatorPlaces);
   const open =
     offer === 'everything'
@@ -106,6 +111,7 @@ export function readSituationFacts(
       const face = faceOf(situations);
       if (face === undefined) return [];
       const free = situations.filter((situation) => open.includes(situation));
+      const killed = killedIn.get(exercise.id);
       return [
         {
           exercise,
@@ -115,6 +121,7 @@ export function readSituationFacts(
           film: withFilm(free) !== undefined,
           counts: situationCounts(situations, records),
           state: exerciseState(situations, records),
+          risk: killed === undefined ? undefined : riskGrade(killed),
         },
       ];
     });

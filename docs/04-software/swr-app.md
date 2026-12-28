@@ -4,8 +4,8 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.114
-date: 2026-12-27
+version: 1.121
+date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 502 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 496 in force, 455 are for the pilot, 37 for the launch and 4 for later.
+This file has 531 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 525 in force, 484 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -7134,7 +7134,7 @@ rationale: The learner has heard what the teacher asks for, and has looked at th
 
 ### SWR-APP-420 Word in time
 
-In a drive through a roundabout, the app shall tell the learner what is left to do before the car comes to where it has to be done: to show to the right before the road out, to give way at the line, to drive on when there is room, or not to turn out by a road that the teacher did not ask for.
+In a drive through a roundabout, the app shall tell the learner what is left to do before the car comes to where it has to be done: to show to the right before the road out, to give way at the line, to let somebody who walks over the road pass, to drive on when there is room, or not to turn out by a road that the teacher did not ask for.
 
 ```req
 id: SWR-APP-420
@@ -7219,7 +7219,7 @@ rationale: The learner connects what they did with who it touched.
 
 ### SWR-APP-425 Brake of the teacher
 
-When the learner's car is about to touch somebody who cannot stop softly in time, the app shall brake the car and end the drive before the two touch.
+When the learner's car is about to touch somebody who cannot stop softly in time, or somebody who walks over the road, the app shall brake the car and end the drive before the two touch.
 
 ```req
 id: SWR-APP-425
@@ -7270,7 +7270,7 @@ rationale: The learner hears who waits, as on the road. It takes 3 seconds in th
 
 ### SWR-APP-428 What the teacher saw
 
-After a drive through a roundabout, the app shall show one sentence with its provision for each of the duty to give way, the turn signals, the flow and the road out that needed help or was a fault, and name those that went well.
+After a drive through a roundabout, the app shall show one sentence with its provision for each of the duty to give way, those who walk over the road, the turn signals, the flow and the road out that needed help or was a fault, and name those that went well.
 
 ```req
 id: SWR-APP-428
@@ -7389,7 +7389,7 @@ rationale: Many learners practise where others hear them.
 
 ### SWR-APP-435 List of a drive
 
-When a screen reader is on, or when the device asks for reduced motion or cannot draw the scene, the app shall stop a drive where the learner has to decide, say in one sentence who comes and list three things that a driver could do there.
+When a screen reader is on, or when the device asks for reduced motion or cannot draw the scene, the app shall stop a drive where the learner has to decide, say in one sentence who comes or walks over the road, and list three things that a driver could do there.
 
 ```req
 id: SWR-APP-435
@@ -7695,7 +7695,7 @@ rationale: The PO wants to see more to the side, as when one turns the head (D-2
 
 ### SWR-APP-453 Motorway as it is on the road
 
-The motorway of the simulator shall have the lanes, the road markings and the signs that vägmärkesförordningen and TSFS 2010:171 give for a motorway, with 110 km/h on it and 60 km/h in its exit.
+The motorway of the simulator shall have the lanes and the road markings that vägmärkesförordningen and TSFS 2010:171 give for a motorway, with 110 km/h on it and 60 km/h in its exit.
 
 ```req
 id: SWR-APP-453
@@ -7707,7 +7707,7 @@ phase: pilot
 parents: SYS-279
 sources: D-218, D-220
 verification: test
-rationale: What the learner sees in the scene has to be what they meet on the road: 3 metres of line and 9 between them, a line twice as wide beside a slip road, and the signs that show the exit and its speed.
+rationale: What the learner sees in the scene has to be what they meet on the road: 3 metres of line and 9 between them, and a line twice as wide beside a slip road. SWR-APP-515 has the signs.
 ```
 
 ### SWR-APP-454 Lines of the lanes in every weather
@@ -7899,7 +7899,7 @@ rationale: The PO wants the learner to be able to go back to it.
 
 ### SWR-APP-465 Eyes before a change of lanes
 
-Before the turn signal shows a change of lanes in an introduction, the scene shall show from the driver's seat first the mirror, then the side mirror of the lane that the car goes to, and then the blind spot.
+Before the turn signal shows a change of lanes in an introduction, other than the way back on a country road (SWR-APP-512), the scene shall show from the driver's seat first the mirror, then the side mirror of the lane that the car goes to, and then the blind spot.
 
 ```req
 id: SWR-APP-465
@@ -7967,7 +7967,7 @@ rationale: The learner does as it does. The engine drives it and judges it as it
 
 ### SWR-APP-469 Time of a step
 
-Each step of an introduction shall last at least 3.4 s, and at least as long as the voice needs for its words at the speed that the learner has chosen. In a crossing and in a roundabout the film shall show the drive as fast as one drives it.
+Each step of an introduction shall last at least 3.4 s, and at least as long as the voice needs for its words at the speed that the learner has chosen. The film shall show the drive as fast as one drives it.
 
 ```req
 id: SWR-APP-469
@@ -7979,7 +7979,7 @@ phase: pilot
 parents: SYS-241
 sources: D-222
 verification: test
-rationale: Two seconds of a real drive are too short to read a sentence and to see what it is about. The step over the shoulder has three places to look at and lasts longer. The PO took the slow films in town for a slow phone on 2026-12-27, so there every step has as much to drive as its words need.
+rationale: Two seconds of a real drive are too short to read a sentence and to see what it is about. The step over the shoulder has three places to look at and lasts longer. The PO took the slow films in town for a slow phone on 2026-12-27, so every step has as much to drive as its words and its looks need (D-228).
 ```
 
 ### SWR-APP-470 From step to step
@@ -8001,7 +8001,7 @@ rationale: One can see a step once more without the whole introduction. The step
 
 ### SWR-APP-471 One soft take
 
-While an introduction plays, the scene shall turn its picture by at most 60 degrees a second, and change how fast it turns by at most 120 degrees a second in each second.
+While an introduction plays, the scene shall turn its picture by at most 90 degrees a second, and change how fast it turns by at most 190 degrees a second in each second, or by at most 300 in a roundabout.
 
 ```req
 id: SWR-APP-471
@@ -8013,12 +8013,12 @@ phase: pilot
 parents: SYS-195, SYS-241
 sources: D-223
 verification: test
-rationale: The PO said on 2026-12-27 that the films must not be stiff or have sharp movements of the camera, and that it must not hurt to look at them. Before that the picture turned by up to 182 degrees a second. Where the camera goes through the body of the car, one picture melts into the next.
+rationale: The PO said on 2026-12-27 that the films must not be stiff or have sharp movements of the camera, and that it must not hurt to look at them. Before that the picture turned by up to 182 degrees a second. The head goes past the pillar of the door to the blind spot (D-225), and in a roundabout the car itself turns, so the limits are higher than the first ones of D-223. Where the camera goes through the body of the car, one picture melts into the next.
 ```
 
 ### SWR-APP-472 Exercises with an introduction
 
-The app shall have an introduction to each exercise on a motorway and in a crossing, and to the drives in a roundabout.
+The app shall have an introduction to each exercise of the simulator.
 
 ```req
 id: SWR-APP-472
@@ -8030,12 +8030,12 @@ phase: pilot
 parents: SYS-282
 sources: D-222
 verification: test
-rationale: The PO named the way off a motorway and into a roundabout when they ordered the introductions, and liked the first one. What the teacher asks for in a drive decides which one belongs to it, so a new situation of the same kind has it too. In a crossing, the introduction shows how one drives there before the learner gives the first order.
+rationale: The PO named the way off a motorway and into a roundabout when they ordered the introductions, liked the first one, and asked for a film of every exercise on 2026-12-27 (D-228). What happens in a drive decides which one belongs to it, so a new situation of the same kind has it too. In a crossing, the introduction shows how one drives there before the learner gives the first order.
 ```
 
 ### SWR-APP-473 Names in an introduction
 
-While a step of an introduction is about a gap, an exit or another road user, the scene shall mark it and show its name beside it.
+While a step of an introduction is about a gap, an exit, a distance, the place to brake, a sign, an animal or another road user, the scene shall show its name beside it.
 
 ```req
 id: SWR-APP-473
@@ -8047,7 +8047,7 @@ phase: pilot
 parents: SYS-241
 sources: D-222, D-223
 verification: test
-rationale: The learner understands with the eyes, without searching for what the sentence is about. A gap and an exit have a green ground, also in the mirrors, and a road user has only the name.
+rationale: The learner understands with the eyes, without searching for what the sentence is about. What is a piece of the road has a green ground too, also in the mirrors. A name fades away when the car comes to it.
 ```
 
 ### SWR-APP-474 Exercises on the page of the simulator
@@ -8171,7 +8171,7 @@ rationale: Somebody who cycles can be beside the car before a turn in a crossing
 
 ### SWR-APP-481 Look between the tap and the arrow
 
-When the learner taps an arrow in a drive along a road, the turn signal shall come on when the look over the shoulder is over, and the car shall come over only after that. In the list, the turn signal shall come on at once.
+When the learner taps an arrow from the driver's seat in a drive along a road, the turn signal shall come on when the look over the shoulder is over, and the car shall come over only after that. From above, from behind the car and in the list, the turn signal shall come on at once.
 
 ```req
 id: SWR-APP-481
@@ -8181,9 +8181,9 @@ status: verified
 priority: must
 phase: pilot
 parents: SYS-285
-sources: D-225
+sources: D-225, D-232
 verification: test
-rationale: The learner's own drives teach the same order as the introductions. In the list there is nothing to look at.
+rationale: The learner's own drives teach the same order as the introductions. From outside one sees all that is round the car already, and in the list there is nothing to look at.
 ```
 
 ### SWR-APP-482 Slow end before a touch
@@ -8269,6 +8269,57 @@ parents: SYS-236, SYS-286
 sources: D-227
 verification: test
 rationale: The PO found on 2026-12-27 that those who walked looked square and did not feel like people. The bodies are our own, from the kit of the mockups.
+```
+
+### SWR-APP-487 Somebody walks over the road in a drive
+
+In a drive through a roundabout that is about those who walk, one or two people shall walk over the road where the learner drives in, where the learner drives out, or both, just as the learner's car comes. They shall come so early that the learner can stop softly also when it takes a second to see them, and no other car shall drive out there before the learner.
+
+```req
+id: SWR-APP-487
+title: Somebody walks over the road in a drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-286, SYS-257
+sources: D-227
+verification: test
+rationale: The PO asked for it on 2026-12-27: people whom the learner lets pass in the roundabouts. Whoever drives has to yield to those who have walked out on a crossing without signals, or are just about to (trafikförordningen 3 kap. 61 §). When a car ahead stops for them first, the learner has nothing to do.
+```
+
+### SWR-APP-488 Word about those who walk
+
+When somebody walks over the road ahead or is just about to, the teacher shall say so: at once to a learner who needs most help, and to the others only while they still hold the pedal and there is just time enough to hear it and stop. When the learner has let them pass, the teacher shall say that it was right.
+
+```req
+id: SWR-APP-488
+title: Word about those who walk
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-268, SYS-286
+sources: D-227
+verification: test
+rationale: A word that comes when it is too late to brake helps nobody. A learner who has let go of the pedal has seen them, and needs no word (SWR-APP-432).
+```
+
+### SWR-APP-489 Remark on those who walk
+
+When the learner drives on before somebody who walks over the road or is just about to, although there was time to stop, the app shall remark on it as a fault, with trafikförordningen 3 kap. 61 §. When the learner stopped after the word of the teacher, the app shall say so as a help and not as a fault.
+
+```req
+id: SWR-APP-489
+title: Remark on those who walk
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-186, SYS-286
+sources: D-227
+verification: test
+rationale: Those who walk are the ones who get hurt. They wait themselves for a car that can no longer stop, and that is no fault of the learner.
 ```
 
 ### SWR-APP-490 What the teacher asks for on a country road
@@ -8494,7 +8545,7 @@ rationale: On a phone a sign beside the road is small, and gone in a second. Bes
 
 ### SWR-APP-503 View that leans forward
 
-In a drive on a country road, the view from above shall lean forward so that 100 metres of road ahead of the car are in the picture at 45 km/h and faster, and while the learner waits for somebody or something that far away.
+In a drive on a motorway or a country road, the view from above shall lean forward so that 100 metres of road ahead of the car are in the picture at 45 km/h and faster, and on a country road also while the learner waits for somebody or something that far away.
 
 ```req
 id: SWR-APP-503
@@ -8558,6 +8609,448 @@ parents: SYS-185, SYS-265
 sources: D-212, D-226
 verification: test
 rationale: A pedal on a phone is held or not, and most learners press it when they tap the arrow. While they look round and the arrow shows, the car would come so near that the teacher has to brake, although the learner does as the teacher says.
+```
+
+### SWR-APP-507 People on the pavements
+
+In every drive of the learner through a roundabout, people shall walk along the pavements whom no driver has to let pass.
+
+```req
+id: SWR-APP-507
+title: People on the pavements
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-286, SYS-236
+sources: D-227
+verification: test
+rationale: A town has people in it. The learner has to see who is about to walk out, and who only walks by.
+```
+
+### SWR-APP-508 Eyes on those who walk
+
+From the driver's seat, the view shall follow somebody who walks over the road ahead until they have gone past the car, and then turn back to the road.
+
+```req
+id: SWR-APP-508
+title: Eyes on those who walk
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-255, SYS-286
+sources: D-227
+verification: test
+rationale: So does whoever drives. The view turns softly, as in the introductions (SWR-APP-479).
+```
+
+### SWR-APP-509 Introduction to a country road
+
+An introduction to a distance, a bend, a village, a railway or an animal on a country road shall show by what one knows of it in time, where one slows down for it, and when one drives on.
+
+```req
+id: SWR-APP-509
+title: Introduction to a country road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-282, SYS-290
+sources: D-222, D-228
+verification: test
+rationale: The learner's own drive after it has the same parts. The sign, the lights or the animal comes first, because a car goes 22 metres in a second at 80 km/h.
+```
+
+### SWR-APP-510 Introduction to driving past somebody
+
+An introduction to driving past somebody on a country road shall show the learner's car behind them until nobody comes in the other lane, then past them, and back in its lane when all of them is behind it.
+
+```req
+id: SWR-APP-510
+title: Introduction to driving past somebody
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-282, SYS-290
+sources: D-228
+verification: test
+rationale: To wait is a part of it. One may drive past only where the other lane is free for long enough, and only when one can come back without danger (trafikförordningen 3 kap. 36 and 37 §§).
+```
+
+### SWR-APP-511 Introduction to being driven past
+
+An introduction to being driven past on a country road shall show the learner's car at the right of its lane and no faster until the other one is ahead, and then until it has its distance back.
+
+```req
+id: SWR-APP-511
+title: Introduction to being driven past
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-282, SYS-290
+sources: D-228
+verification: test
+rationale: Whoever sees that somebody wants past to the left keeps as far to the right as possible and does not speed up (trafikförordningen 3 kap. 38 §). The car moves in its lane, so that the learner sees what the words mean.
+```
+
+### SWR-APP-512 Eyes before the way back
+
+Before the turn signal shows the way back past somebody on a country road in an introduction, the scene shall show from the driver's seat first the mirror and then the right side mirror.
+
+```req
+id: SWR-APP-512
+title: Eyes before the way back
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-285, SYS-282
+sources: D-225, D-228
+verification: test
+rationale: The road has one lane in each direction, so nobody can be beside the car there but the one that it has just driven past, and the mirrors show when all of them is behind it. No provision says how one looks, so the film says that it is advice (D-230).
+```
+
+### SWR-APP-513 Eyes along a country road
+
+In an introduction to a country road, the scene shall turn the eyes from the driver's seat through a sharp bend, along both edges of the road in a village, and to both sides before a railway.
+
+```req
+id: SWR-APP-513
+title: Eyes along a country road
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-282, SYS-290
+sources: D-223, D-228
+verification: test
+rationale: The learner sees where a driver looks, and does not only read it: where the car will be, and from where somebody can come.
+```
+
+### SWR-APP-514 People beside the road through a village
+
+In the drives and in the introduction through the village of the country road, the scene shall show people who walk beside the road and turn the head to the learner's car when it is near.
+
+```req
+id: SWR-APP-514
+title: People beside the road through a village
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-290
+sources: D-228
+verification: test
+rationale: A driver keeps a low speed in a built-up area, and near children who are on the road or beside it (trafikförordningen 3 kap. 15 §). An empty village shows nobody to look for.
+```
+
+### SWR-APP-515 Signs of the motorway
+
+The motorway of the simulator shall have the signs E1, E2, F4, F7, F13, F19, X4 and C31 in the order, at the distances, beside the road and at the height that TSFS 2019:74 gives for a motorway, with none of them in front of another one.
+
+```req
+id: SWR-APP-515
+title: Signs of the motorway
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-279
+sources: D-229
+verification: test
+rationale: The learner is to recognise a real junction (D-229). A driver plans the way off by the signs, which come 1 000 and 500 metres before it (TSFS 2019:74, 8 kap. 12 §), and moves over in good time (trafikförordningen 3 kap. 23 §).
+```
+
+### SWR-APP-516 Pictures of the signs beside a road
+
+Each sign beside a road of the simulator shall show the picture of that sign in the content, or a board that is laid out of pieces of those pictures.
+
+```req
+id: SWR-APP-516
+title: Pictures of the signs beside a road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-279, SYS-290
+sources: D-229
+verification: test
+rationale: A learner meets the same signs behind the door Vägmärken, in the simulator and on the road. The official pictures of the boards name different towns, so a board with the names of this road is laid out of their words, figures, arrows and grounds. What one reaches by a motorway stands on green, and another public road on blue (TSFS 2019:74, 7 kap. 1 §).
+```
+
+### SWR-APP-517 Introduction to those who walk at a roundabout
+
+The introduction to a drive through a roundabout in which somebody walks over the road shall name the crossings for those who walk on the way in and on the way out, and shall show the car stop before each of them until they have passed.
+
+```req
+id: SWR-APP-517
+title: Introduction to those who walk at a roundabout
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-282
+sources: D-227, D-228
+verification: test
+rationale: A roundabout has one crossing before it and one after it, and the second comes just when the learner has signalled and looks for the way out. One gives way at both of them (trafikförordningen 3 kap. 61 §) and drives so that one does not have to stop on them (3 kap. 62 §).
+```
+
+### SWR-APP-518 Introduction to a left turn off a country road
+
+The introduction to a left turn off a country road shall show the car wait near the middle of the road until everyone who comes towards it is past, look back once more and turn in on the right half of the side road. The one to a left turn with a queue behind and no gap ahead shall show the car drive on past the side road at the same speed, without a turn signal.
+
+```req
+id: SWR-APP-518
+title: Introduction to a left turn off a country road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-282, SYS-290
+sources: D-228, D-230
+verification: test
+rationale: A left turn crosses the lane of those who come towards, who must not be hindered (trafikförordningen 3 kap. 24 §), and it may be made only without danger or needless hindrance to those behind (3 kap. 26 §). A learner has to see both: when one can turn, and when one drives on.
+```
+
+### SWR-APP-519 Straight wheels before a left turn
+
+While the learner's car waits before a left turn off a country road, the scene shall show its front wheels straight, and shall turn them as the car pulls away.
+
+```req
+id: SWR-APP-519
+title: Straight wheels before a left turn
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-282
+sources: D-228
+verification: test
+rationale: The introduction advises it. If somebody drives into the car from behind, straight wheels do not send it into the lane of those who come towards. No provision asks for it, so the app says that it is advice (D-230).
+```
+
+### SWR-APP-530 In reality
+
+On the page of a place for which the package has accident statistics (SWR-CMS-089), the app shall show how many people died at such places in the year of the statistics. A press on it shall open a sheet with what the teacher says of them, each kind of accident with how many died in it and the names of the exercises and places in which one practises against it, the sources, and a button that starts a round of the place.
+
+```req
+id: SWR-APP-530
+title: In reality
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-291
+sources: D-231
+verification: test
+rationale: The number stands beside the exercises that are about it, and the button leads from the number to the practice. The bars show how one kind of accident compares with all who died, and the app has no pictures of accidents.
+```
+
+### SWR-APP-531 Blind spot from outside
+
+From above and from behind the car, in a drive along a road, the app shall show the name of the blind spot over who is in it on the side that the arrow points to, and over nobody else.
+
+```req
+id: SWR-APP-531
+title: Blind spot from outside
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-285
+sources: D-232
+verification: test
+rationale: The PO drove from above and was told of the blind spot at each change of lanes, although nobody was there. From outside one sees who is there, so the name is for them and not for the learner's own car.
+```
+
+### SWR-APP-532 Where nobody may overtake
+
+On a country road, the app shall keep the learner's car in its lane and say why while the line beside it is whole or would be whole before the car was back, while somebody behind has begun to overtake, and while the one ahead turns left.
+
+```req
+id: SWR-APP-532
+title: Where nobody may overtake
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-185, SYS-265, SYS-292
+sources: D-230
+verification: test
+rationale: Nobody may take a wheel over a whole line (trafikförordningen 3 kap. 11 §), overtake when somebody behind has begun to, or overtake on the left of somebody who has shown that they go there (32 §).
+```
+
+### SWR-APP-533 What one waits for behind somebody slow
+
+While the learner is behind somebody slow on a country road and may not overtake them, the app shall say what to wait for: who comes towards the car, the line to be broken again, who overtakes already, or the one ahead to turn left.
+
+```req
+id: SWR-APP-533
+title: What one waits for behind somebody slow
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-268, SYS-292
+sources: D-230
+verification: test
+rationale: Who knows what they wait for learns to see it on their own. How early the app says it follows the help that the learner needs (SWR-APP-432), and whoever needs none has to see it.
+```
+
+### SWR-APP-534 While somebody overtakes the learner
+
+While somebody overtakes the learner on a country road, the app shall ask the learner not to drive faster, remark on it when they do, and say when they may drive faster again.
+
+```req
+id: SWR-APP-534
+title: While somebody overtakes the learner
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-268, SYS-292
+sources: D-230
+verification: test
+rationale: Whoever is overtaken may not speed up or make it harder in any other way (trafikförordningen 3 kap. 38 §). The remark comes only for what the learner did when there had been time to see the other car.
+```
+
+### SWR-APP-535 How others overtake
+
+On the country road, whoever overtakes the learner shall show it with the turn signal first, begin only where the line is broken and nobody comes towards them within 15 seconds, and go back to the right when there is room.
+
+```req
+id: SWR-APP-535
+title: How others overtake
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-187, SYS-292
+sources: D-230
+verification: test
+rationale: What others do in the scene is an example, so they do it by the rules (trafikförordningen 3 kap. 11, 32, 36 and 37 §§), except that they are in a hurry, as many are who overtake. When somebody comes towards them after all, they go back behind the learner, and nobody is hit.
+```
+
+### SWR-APP-536 Exercise begins with its introduction
+
+When the learner opens an exercise that has an introduction, on the page of the simulator, on the page of its place, or with the card or the button of the next situation, the app shall begin the round with that introduction, also when the learner has seen it.
+
+```req
+id: SWR-APP-536
+title: Exercise begins with its introduction
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-282
+sources: D-233
+verification: test
+rationale: The PO asked for it: a tap on an exercise always begins with the film when there is one. The learner can go past it at once (SWR-APP-460). After it comes the next situation of the exercise that the introduction shows.
+```
+
+### SWR-APP-537 Left turn off a country road
+
+In a left turn off a country road, the teacher shall say in time when to show it, when to slow down, whom to wait for and when it is free. The teacher shall tell the learner who has so many behind that a stop would hinder them, and no gap ahead, to drive on, and shall say that this is advice. The app shall stop the learner's car near the middle of the road when somebody comes who could not brake in time.
+
+```req
+id: SWR-APP-537
+title: Left turn off a country road
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-293, SYS-267, SYS-268
+sources: D-230, D-234
+verification: test
+rationale: The learner crosses the lane of those who come towards the car (trafikförordningen 3 kap. 24 §) and slows down before those behind (26 §). Six situations have both: with nobody near, with somebody close behind, with others who come, with a queue behind, with a car behind a lorry that comes, and with somebody who drives past already. Whoever comes too fast to the corner drives on, because a hard brake there is worse than another way (15 § and 16 §).
+```
+
+### SWR-APP-538 Picture that goes with a left turn
+
+When the learner's car turns off a country road, the scene shall go with it to the side road in every view, with the road that it turns into in the picture before the car begins to turn.
+
+```req
+id: SWR-APP-538
+title: Picture that goes with a left turn
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-293
+sources: D-234
+verification: test
+rationale: Whoever turns has to see where to. The picture turns no faster than one can follow with the eyes.
+```
+
+### SWR-APP-539 Two mirrors on the way back
+
+When the learner taps the right arrow on the way back past somebody on a country road, the app shall show the look in the mirror and in the side mirror before the turn signal, without the look over the shoulder.
+
+```req
+id: SWR-APP-539
+title: Two mirrors on the way back
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-285, SYS-292
+sources: D-228, D-234
+verification: test
+rationale: The road has one lane in each direction, so nobody can be beside the car there but the one that it has just driven past. The car comes back when the mirror shows that one. A look over the shoulder takes the eyes away from those who come towards the car.
+```
+
+### SWR-APP-540 Deer that one sees in time
+
+The scene shall draw a deer 1.8 times as large as it is, and larger still from high above, up to 2.3 times. The first one shall begin to run when the learner's car is 92 to 104 metres away.
+
+```req
+id: SWR-APP-540
+title: Deer that one sees in time
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-292, SYS-185
+sources: D-234
+verification: test
+rationale: The PO asked for larger deer. On a phone a deer of its own size is a few points high from above. At 80 km/h a car goes 22 metres in a second, so whoever sees the deer at 100 metres has time to brake.
+```
+
+### SWR-APP-541 Sign of the risk
+
+On the world of each exercise that has a number for its risk, on the road of the simulator, on the card of the next situation and on the page of its place, the app shall show the word "Risk" and one, two or three filled triangles of three: one when fewer than 10 people died in five years in the kind of accident that the exercise is about, two for 10 to 99, and three for 100 or more. A screen reader shall hear the grade with the name of the exercise.
+
+```req
+id: SWR-APP-541
+title: Sign of the risk
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-294
+sources: D-235
+verification: test
+rationale: The number of triangles says it, and never the colour alone. The limits lie where few numbers are near them, so that a new year does not move an exercise by chance.
+```
+
+### SWR-APP-542 What the sign of the risk means
+
+The sheet "I verkligheten" of a place shall say what one, two and three triangles stand for, that they are about the kind of accident that the exercise is about, and that the scale is our own.
+
+```req
+id: SWR-APP-542
+title: What the sign of the risk means
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-294, SYS-291
+sources: D-235, D-231
+verification: test
+rationale: The numbers of the scale are added up, and whoever works up the statistics may not name Trafikanalys as the source of the result. So the scale stands apart from the numbers of the year, which have their source.
 ```
 
 ## Change log
@@ -8679,3 +9172,10 @@ rationale: A pedal on a phone is held or not, and most learners press it when th
 | 1.112 | 2026-12-27 | WP-190, D-226: SWR-APP-490 to SWR-APP-504 are new, for the drives on a country road. They are verified, because TC-APP-370 to TC-APP-381 pass. SWR-APP-477 to SWR-APP-489 are kept for the introductions. |
 | 1.113 | 2026-12-27 | WP-192, D-225: SWR-APP-477 to SWR-APP-481 are new, for the introductions to the crossings, the even picture of a drive, and the look before every turn signal. SWR-APP-452, SWR-APP-465, SWR-APP-469 and SWR-APP-472 change for that. WP-185, D-227: SWR-APP-483 to SWR-APP-486 are new, for the pedestrian crossings, for those who walk and cycle over a road, and for people who move as people do. They are verified, because TC-APP-342, TC-APP-352 to TC-APP-354, TC-APP-358, TC-APP-362 to TC-APP-368 and TC-APP-383 to TC-APP-388 pass. SWR-APP-487 to SWR-APP-489 are kept for the introductions. |
 | 1.114 | 2026-12-27 | WP-190: SWR-APP-505 and SWR-APP-506 are new, because the teacher said that the lane was free without the time for the look round, the arrows and the way back. SWR-APP-491 also has the word to go back. They are verified, because TC-APP-370 and TC-APP-377 pass. |
+| 1.115 | 2026-12-27 | WP-185, D-227: SWR-APP-487 to SWR-APP-489, SWR-APP-507 and SWR-APP-508 are new. The learner lets people pass in the drives through a roundabout, the teacher says it in time and remarks on it, people walk along the pavements, and the eyes follow who walks over the road. SWR-APP-420, SWR-APP-425, SWR-APP-428 and SWR-APP-435 name those who walk. They are verified, because TC-APP-366 and TC-APP-389 to TC-APP-394 pass. |
+| 1.116 | 2026-12-27 | WP-196, D-231: SWR-APP-530 is new, for what the accident statistics say on the page of a place. It is verified, because TC-APP-420 passes. SWR-APP-509 to SWR-APP-529 are kept for the introductions. |
+| 1.117 | 2026-12-28 | WP-197, D-228: SWR-APP-509 to SWR-APP-514 are new, for the introductions to the country road, and are verified. Every exercise has an introduction now (SWR-APP-472). The films of the country road go as fast as one drives (SWR-APP-469), and names also stand at a sign, a distance, the place to brake and an animal (SWR-APP-473). SWR-APP-471 has the limits that its test has had since D-225. SWR-APP-515 to SWR-APP-529 are kept for the introductions. |
+| 1.118 | 2026-12-28 | WP-195, D-229: SWR-APP-515 and SWR-APP-516 are new, for the signs of the motorway and their pictures, and are verified. SWR-APP-453 leaves the signs to them. WP-197, D-228: the films of the motorway go as fast as one drives too (SWR-APP-469), and the view from above leans forward there as on a country road (SWR-APP-503). |
+| 1.119 | 2026-12-28 | WP-197, D-228: SWR-APP-517 is new, for the introduction to those who walk at a roundabout, and is verified, because TC-APP-402 passes. |
+| 1.120 | 2026-12-28 | WP-197, D-228: SWR-APP-518 and SWR-APP-519 are new, for the introductions to a left turn off a country road and the straight wheels of a car that waits there, and are verified, because TC-APP-403 and TC-APP-404 pass. |
+| 1.121 | 2026-12-28 | WP-194, D-230, D-232, D-233 and D-234: SWR-APP-531 to SWR-APP-540 are new and verified, for overtaking and the left turn on a country road, for the turn signal that comes on at once from outside, for the exercise that begins with its film, and for larger deer. WP-198, D-235: SWR-APP-541 and SWR-APP-542 are new and verified, for the sign of the risk. |

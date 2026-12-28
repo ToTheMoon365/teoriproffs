@@ -94,7 +94,7 @@ function enters(along: readonly Point[], project: Project, frame: Frame): Place 
     Math.min(Math.max(y, top), bottom),
   ];
   const last = along.findIndex((at) => !isInside(project(at), frame));
-  if (last <= 0) return held(project(along[Math.max(last, 0)]!));
+  if (last <= 0) return held(project(along.at(last)!));
   let [from, to] = [along[last - 1]!, along[last]!];
   for (let halves = 0; halves < 6; halves += 1) {
     const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
@@ -104,14 +104,19 @@ function enters(along: readonly Point[], project: Project, frame: Frame): Place 
   return held(project(from));
 }
 
-/** Who of those ahead has a pill in a picture, the nearest first: whoever is outside it, and an animal that one hardly sees in it. */
+/**
+ * Who of those ahead has a pill in a picture, the nearest first: whoever is
+ * outside it, and an animal that one hardly sees in it. A vehicle comes into the
+ * picture under the pills, so that nobody is behind the pill of the next one.
+ */
 export function toldIn(ahead: readonly Ahead[], project: Project, frame: Frame): Told[] {
   const told = new Set<string>();
+  const under = { ...frame, top: frame.top + pill.high };
   return ahead
     .flatMap((one): Told[] => {
       const { lane, who, metres, along } = one;
       const there = project(along.at(-1)!);
-      const isIn = isInside(there, frame);
+      const isIn = isInside(there, typeof who === 'string' ? frame : under);
       if (told.has(lane) || (isIn && (who !== 'animal' || metres < small))) return [];
       told.add(lane);
       return [{ ...one, at: isIn ? there : enters(along, project, frame), isIn }];

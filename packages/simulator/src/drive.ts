@@ -6,7 +6,8 @@ import { comersOf } from './comers.ts';
 import { OwnCar } from './own-car.ts';
 import { between, type Moment } from './playback.ts';
 import { RingTraffic, signalOf, type Other } from './ring-traffic.ts';
-import { roundaboutOf, type Roundabout } from './roundabout.ts';
+import { ringWalkers, type WalkedWay } from './ring-walkers.ts';
+import { crossesOn, roundaboutOf, type Roundabout } from './roundabout.ts';
 import { learnersRoad as own, type Road, type TrafficKind, type Turn } from './scene.ts';
 import { StandIn, type Manner } from './stand-in.ts';
 import { Teacher, type Help, type Judged, type Line } from './teacher.ts';
@@ -14,12 +15,18 @@ import type { Mover } from './traffic.ts';
 import { walkedBetween, Walker, type Walked, type WalkerNow, type WalkerPlan } from './walkers.ts';
 import type { Way } from './way.ts';
 
-/** What a drive asks for: the place, the road out and the traffic there. */
+/** What a drive asks for: the place, the road out, the traffic there, and where somebody walks over the learner's road, if anybody does. */
 export interface DriveTask {
   readonly place: { readonly turned: number };
   readonly to: Road;
   readonly traffic: TrafficKind;
+  readonly walks?: WalkedWay | undefined;
 }
+
+/** How far before the line a drive begins in which somebody walks over the road there, in metres, so that there is time to see them. */
+const seesThem = 46;
+/** In the list the drive stops so far before those who walk, in metres. */
+const decidesBefore = 20;
 
 /** The steps in which a drive is worked out, in seconds. Every second one is written down. */
 const step = 1 / 60;
@@ -65,25 +72,27 @@ export class Drive {
 
   /**
    * @param before In a film: how far before the line it begins, in metres, when that is farther than a drive of the learner does.
-   * @param walkers Those who walk there.
+   * @param walkers In a film: those who walk there.
    */
   constructor(
-    { place, to, traffic }: DriveTask,
+    { place, to, traffic, walks }: DriveTask,
     {
       seed,
       help,
-      before,
-      walkers = [],
-    }: { seed: number; help: Help; before?: number; walkers?: readonly WalkerPlan[] },
+      before = walks === 'in' || walks === 'both' ? seesThem : undefined,
+      walkers = ringWalkers({ to, walks }, seed),
+    }: { seed: number; help: Help; before?: number | undefined; walkers?: readonly WalkerPlan[] },
   ) {
     const ring = roundaboutOf(place);
     this.walkers = walkers.map((plan) => new Walker(plan, ring));
     const car = new OwnCar(ring, own, before);
     this.ring = ring;
     this.to = to;
-    this.decides = decidesIn({ to, traffic });
+    this.decides = decidesIn({ to, traffic, walks });
     this.car = car;
-    this.traffic = new RingTraffic(ring, car.driver, comersOf(ring, { traffic, own, seed }), {
+    const walked = walks === undefined || walks === 'in' ? undefined : to;
+    const comers = comersOf(ring, { traffic, own, seed, walked });
+    this.traffic = new RingTraffic(ring, car.driver, comers, {
       foot: (pull) => car.foot(pull),
       behindLine: () => car.behindLine(),
       glides: () => car.glides,
@@ -156,13 +165,32 @@ export class Drive {
     return this.traffic.inTheWay(this.car.driver)?.id;
   }
 
+  /** The ID of who walks over the road ahead now, or is about to, so that the learner has to let them pass. */
+  get walksOver(): string | undefined {
+    return this.teacher.letsPass;
+  }
+
   /** What a driver has to decide where the car is now, for the list (SYS-182), or undefined before that. */
   get decision(): Decision | undefined {
     const { decides, toLine, traffic } = this;
     if (decides === 'signal') return toLine < 24 ? { decides } : undefined;
     if (decides === 'none') return toLine < 6 ? { decides } : undefined;
+    if (decides === 'walks') {
+      const who = this.walksAhead();
+      return who === undefined ? undefined : { decides, who: who.id };
+    }
     const who = decides === 'leaving' ? traffic.leaves(own) : traffic.isNear(this.car.driver);
     return who === undefined ? undefined : { decides, who: who.id };
+  }
+
+  /** Who is on the way over the road that the learner's car comes to, or undefined before it is near. */
+  private walksAhead(): Walker | undefined {
+    const { driver } = this.car;
+    const near = crossesOn(driver.route).find(({ stops }) => {
+      const gap = stops - driver.at - driver.size.front;
+      return gap > 0 && gap < decidesBefore;
+    });
+    return near && this.walkers.find((walker) => walker.isOnTheWayOver(near));
   }
 
   /** The way that the learner's car takes now. */
@@ -201,6 +229,12 @@ export class Drive {
   private once(): void {
     const { car, traffic, teacher } = this;
     if (this.standIn?.act(step) === true) this.tap('right');
+    for (const walker of this.walkers) {
+      const { over, comes } = walker;
+      if (over !== undefined && comes !== undefined) {
+        walker.sees(car.toWalked(over.road, comes.way));
+      }
+    }
     traffic.step(step);
     const before = car.driver.way;
     const milestone = car.follow();

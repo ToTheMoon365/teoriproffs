@@ -248,7 +248,7 @@ function leaving(way: Way, at: number, to: Road): Pick<Route, 'leaves' | 'crossi
   return { leaves: past(way, ringPoint(at)), crossingOut: past(way, on(to, stop, -aside(stop))) };
 }
 
-function route(from: Road, to: Road): Route {
+function through(from: Road, to: Road): Route {
   const [own, out] = [outwards[from], outwards[to]];
   let enters = own + mouth;
   let leaves = enters + round(enters, out - mouth);
@@ -279,6 +279,16 @@ function route(from: Road, to: Road): Route {
     enters: past(way, ringPoint(enters)),
     ...leaving(way, leaves, to),
   };
+}
+
+/** The ways through that somebody has asked for. Nobody changes a way, so each is worked out only once. */
+const routes = new Map<string, Route>();
+
+function route(from: Road, to: Road): Route {
+  const name = `${from} ${to}`;
+  const known = routes.get(name) ?? through(from, to);
+  routes.set(name, known);
+  return known;
 }
 
 const ahead = (at: number, to: Road): number => round(at, outwards[to] - mouth);

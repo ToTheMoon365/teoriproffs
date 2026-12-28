@@ -50,6 +50,13 @@ export type RoadChoice =
   | 'passWhenFree'
   | 'passNow'
   | 'closeUpFirst'
+  /** With a bend ahead: past them when it is over. With somebody behind who has begun: after them. Behind who turns left: stay there. */
+  | 'passAfterBend'
+  | 'letThemFirst'
+  | 'stayBehind'
+  /** While somebody drives past: let them, or speed up. */
+  | 'letThemPast'
+  | 'speedUp'
   /** Over a railway: stop at the line, hurry over, or go while the barriers rise. */
   | 'stopAtLine'
   | 'hurryOver'
@@ -63,7 +70,21 @@ export type RoadChoice =
   | 'slowLate'
   /** For a deer: brake and wait for more of them, or brake and drive on at once. */
   | 'brakeAndWait'
-  | 'brakeAndGo';
+  | 'brakeAndGo'
+  /** Before a left turn: signal, slow down and turn; signal early and brake softly; or signal late. */
+  | 'signalAndTurn'
+  | 'signalEarly'
+  | 'signalLate'
+  /** With others who come towards: turn before them, or wait at the middle of the road; and with a car behind a lorry turn right after the lorry, or wait until one sees. */
+  | 'turnBefore'
+  | 'waitInMiddle'
+  | 'turnBehindLorry'
+  | 'waitToSee'
+  /** With a queue behind: stop and wait for a gap, or drive on. With somebody who drives past: turn at once, or let them go first. */
+  | 'stopAndWait'
+  | 'driveOnPast'
+  | 'turnNow'
+  | 'letThemBy';
 
 /** How somebody drives who does it. */
 export interface RoadChoosable {
@@ -90,6 +111,10 @@ const brakeHard: RoadChoosable = { choice: 'brakeHard', manner: { brakesHard: tr
 const passWhenFree: RoadChoosable = { choice: 'passWhenFree', manner: right };
 const passNow: RoadChoosable = { choice: 'passNow', manner: { blind: true } };
 const closeUpFirst: RoadChoosable = { choice: 'closeUpFirst', manner: { closeFirst: true } };
+const passAndStay: RoadChoosable = { choice: 'passAndStay', manner: { staysLeft: true } };
+
+const signalLate: RoadChoosable = { choice: 'signalLate', manner: { late: 42 } };
+const turnBefore: RoadChoosable = { choice: 'turnBefore', manner: { blind: true } };
 
 const choices: Readonly<Record<RoadEvent, readonly RoadChoosable[]>> = {
   on: [slowly, withSpeed, toTheEnd],
@@ -113,13 +138,13 @@ const choices: Readonly<Record<RoadEvent, readonly RoadChoosable[]>> = {
   ],
   pass: [
     { choice: 'closeFirst', manner: { closeFirst: true } },
-    { choice: 'passAndStay', manner: { staysLeft: true } },
+    passAndStay,
     { choice: 'passAndBack', manner: right },
   ],
   passTwo: [
     { choice: 'passAndBack', manner: right },
     { choice: 'passSlowly', manner: { most: 86 } },
-    { choice: 'passAndStay', manner: { staysLeft: true } },
+    passAndStay,
   ],
   fastBehind: [
     atOnce,
@@ -170,6 +195,34 @@ const choices: Readonly<Record<RoadEvent, readonly RoadChoosable[]>> = {
     { choice: 'brakeAndGo', manner: { goesEarly: true } },
     holdSpeed,
     { choice: 'brakeAndWait', manner: right },
+  ],
+  slowCar: [closeUpFirst, passAndStay, { choice: 'passAndBack', manner: right }],
+  shortGap: [passWhenFree, passNow, closeUpFirst],
+  wholeLine: [passNow, { choice: 'passAfterBend', manner: right }, closeUpFirst],
+  overtaken: [
+    { choice: 'speedUp', manner: { goesEarly: true } },
+    { choice: 'letThemPast', manner: right },
+    brakeHard,
+  ],
+  passedFirst: [closeUpFirst, passNow, { choice: 'letThemFirst', manner: right }],
+  turnsLeft: [{ choice: 'stayBehind', manner: right }, passNow, holdSpeed],
+  leftFree: [signalLate, { choice: 'signalAndTurn', manner: right }, holdSpeed],
+  leftClose: [{ choice: 'signalEarly', manner: right }, brakeHard, signalLate],
+  leftMeets: [turnBefore, signalLate, { choice: 'waitInMiddle', manner: right }],
+  leftQueue: [
+    { choice: 'stopAndWait', manner: { stops: true } },
+    { choice: 'driveOnPast', manner: right },
+    { choice: 'turnNow', manner: { blind: true } },
+  ],
+  leftHidden: [
+    { choice: 'waitToSee', manner: right },
+    { choice: 'turnBehindLorry', manner: { goesEarly: true } },
+    turnBefore,
+  ],
+  leftPassed: [
+    { choice: 'turnNow', manner: { blind: true } },
+    holdSpeed,
+    { choice: 'letThemBy', manner: right },
   ],
 };
 

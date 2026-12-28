@@ -71,7 +71,8 @@ export class DriveWords implements TeachersWords {
     const { t } = this;
     if (says === 'takeExit')
       return t('simulator.driving.says.takeExit', { exit: exitName(t, this.exit) });
-    if (who === undefined) return t(`simulator.driving.says.${says}`);
+    // Those who walk have no name in the words, because there can be more than one.
+    if (who === undefined || says === 'letWalk') return t(`simulator.driving.says.${says}`);
     return t(`simulator.driving.says.${says}`, {
       who: nameOf(t, who, says === 'giveWay' ? 'inside' : 'names'),
     });
@@ -85,6 +86,7 @@ export class DriveWords implements TeachersWords {
         ? t('simulator.driving.decides.back')
         : t('simulator.driving.decides.exit', { exit: exitName(t, exit) });
     }
+    if (decides === 'walks') return t('simulator.driving.decides.walks');
     return t(
       `simulator.driving.decides.${decides}`,
       who === undefined ? {} : { who: nameOf(t, who) },
@@ -111,6 +113,7 @@ export class DriveWords implements TeachersWords {
         ? t('simulator.driving.saw.exit.back')
         : t('simulator.driving.saw.exit.other', { exit: exitName(t, took) });
     }
+    if (subject === 'walkers') return t(`simulator.driving.saw.walkers.${why}`);
     const named = who === undefined ? {} : { who: nameOf(t, who) };
     switch (subject) {
       case 'yielding':

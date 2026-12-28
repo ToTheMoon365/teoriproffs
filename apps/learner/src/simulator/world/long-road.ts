@@ -10,7 +10,8 @@ import {
 } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { limitPicture, longRoadPictures } from '../signPictures';
+import { nameOfSign } from '../countrySigns';
+import { motorwayPictures } from '../motorwaySigns';
 
 import { forestAlong, type Woods } from './forest';
 import type { Lamp } from './lamps';
@@ -94,7 +95,7 @@ export interface Surroundings {
   readonly above: readonly (readonly THREE.Object3D[])[];
   readonly lamps: readonly Lamp[];
   /** Shows what moves beside the road, at a time in seconds. Gives whether it threw another shadow before. */
-  readonly show: (beside: Beside, clock: number) => boolean;
+  readonly show: (beside: Beside, clock: number, high?: number) => boolean;
 }
 
 /** The rails with their posts, and the white posts along the edges, piece after piece. */
@@ -150,26 +151,11 @@ async function furniture(
 
 /** The signs beside the road, each towards whoever comes along it. */
 function postsOf({ line, posts }: LongRoad): Post<string>[] {
-  return posts.map(({ s, d, code, says, wide, low }) => {
+  return posts.map(({ s, d, wide, low, ...post }) => {
     const { x, y, angle } = line.at(s, d);
-    return {
-      signs: [{ code: says === undefined ? code : `${code} ${String(says)}`, wide }],
-      low,
-      at: [x, y],
-      angle,
-    };
+    return { signs: [{ code: nameOfSign(post), wide }], low, at: [x, y], angle };
   });
 }
-
-/** The pictures of the signs that a road has, by the names that its posts know them by. */
-const picturesOf = ({ posts }: LongRoad): Readonly<Record<string, string>> =>
-  Object.fromEntries(
-    posts.map(({ code, says }) =>
-      says === undefined
-        ? [code, longRoadPictures[code as keyof typeof longRoadPictures]]
-        : [`${code} ${String(says)}`, limitPicture(says)],
-    ),
-  );
 
 export class LongRoadPlace {
   readonly object = new THREE.Group();
@@ -212,7 +198,7 @@ export class LongRoadPlace {
     });
     const signs = await signPosts(
       [...postsOf(road), ...(round?.posts ?? [])],
-      round?.pictures ?? picturesOf(road),
+      round?.pictures ?? motorwayPictures,
     );
     return new LongRoadPlace(pieces, signs, round ?? {});
   }

@@ -9,6 +9,8 @@ import { modelOf } from '../models';
 import { thing } from '../people';
 import { Pile, looks, type Look } from '../solid';
 
+import { deerInAll, largeFrom } from './deer-size';
+
 type Spot = readonly [x: number, y: number, z: number];
 /** Where the legs hang on the body, and where they bend, in metres. */
 interface DeerMeta {
@@ -27,8 +29,6 @@ const fur: Readonly<Record<string, Look>> = {
   eye: { colour: '#0d0907', rough: 0.12 },
 };
 
-/** The mother and the young one that follows her: how large each is. */
-const sizes = [1, 0.8];
 /** How long a leap is, in metres, and from which speed on they leap with all their strength, in m/s. */
 const leap = { long: 2.9, full: 5 };
 const [turn, half] = [2 * Math.PI, Math.PI / 2];
@@ -85,8 +85,8 @@ export class Herd {
       this.all.add(mesh);
       return mesh;
     };
-    const pairs = 2 * sizes.length;
-    this.body = piece('body', sizes.length);
+    const pairs = 2 * deerInAll;
+    this.body = piece('body', deerInAll);
     this.upper = { shoulder: piece('arm', pairs), hip: piece('thigh', pairs) };
     this.lower = { shoulder: piece('fore', pairs), hip: piece('hind', pairs) };
     this.all.visible = false;
@@ -102,12 +102,20 @@ export class Herd {
   private readonly step = new THREE.Matrix4();
   private readonly foot = new THREE.Vector3();
 
-  /** Sets everyone where the drive has them, and says whether anyone moves. In a picture of the situation they are larger than they really are. */
-  show(animals: readonly (AnimalNow & { readonly large?: number })[] | undefined): boolean {
+  /**
+   * Sets everyone where the drive has them, and says whether anyone moves. In a
+   * picture of the situation they are larger still.
+   *
+   * @param high How high over the road one looks from, in metres.
+   */
+  show(
+    animals: readonly (AnimalNow & { readonly large?: number })[] | undefined,
+    high = 0,
+  ): boolean {
     this.all.visible = animals !== undefined && animals.length > 0;
     if (!animals || animals.length === 0) return false;
     // The first one of the drive is the mother. Those that have gone take no place.
-    sizes.forEach((size, index) => {
+    largeFrom(high).forEach((size, index) => {
       const animal = animals[index];
       if (animal) this.pose(animal, size * (animal.large ?? 1), index);
       else this.hide(index);

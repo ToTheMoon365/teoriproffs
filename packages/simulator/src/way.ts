@@ -16,6 +16,13 @@ export interface Track {
   at: (metres: number) => Place;
 }
 
+/** The place so far to the left of another one, in metres. */
+export const leftOf = (place: Place, metres: number): Place => ({
+  ...place,
+  x: place.x - Math.sin(place.angle) * metres,
+  y: place.y + Math.cos(place.angle) * metres,
+});
+
 /** Where a way passes a point. */
 export interface Passing {
   /** How far along the way, in metres. */

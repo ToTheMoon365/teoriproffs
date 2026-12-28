@@ -35,9 +35,9 @@ export function roundParams(scope: RoundScope): Record<string, string> {
   }
 }
 
-/** The address of a round of an exercise that begins with how one does it, also when the learner has seen that. */
-export const filmParams = (exercise: string): Record<string, string> => ({
-  ...roundParams({ kind: 'exercise', exercise }),
+/** The address of a round that begins with how one does it when there is a film of that, also when the learner has seen it. */
+export const filmParams = (scope: RoundScope): Record<string, string> => ({
+  ...roundParams(scope),
   film: 'yes',
 });
 
