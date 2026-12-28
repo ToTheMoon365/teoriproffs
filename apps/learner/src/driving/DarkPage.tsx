@@ -47,12 +47,13 @@ const dims = { after: 6_000, to: 0.14, for: 1_400 };
 const wheelSize = 316;
 /** So far has a car gone, in metres, that no longer stands, although the phone may be some metres wrong. */
 const rolls = 30;
-/** What has to be ready before they roll. */
+/** What has to be ready before they roll, and how high its three lines are, in dp. */
 const ready = [
   ['holder', Smartphone],
   ['beside', Users],
   ['sign', CarFront],
 ] as const;
+const readyHeight = 90;
 
 export function DarkPage() {
   return (
@@ -177,15 +178,20 @@ function Dark() {
             </AppText>
             <AppText style={styles.line}>{words.line}</AppText>
           </View>
-          {drive.kind === 'blocked' || (drives && drive.metres > rolls) ? null : (
-            <Animated.View exiting={FadeOut.duration(400)} style={{ gap: 12 * fit }}>
-              {ready.map(([id, icon]) => (
-                <View key={id} style={[styles.ready, { gap: 12 * fit }]}>
-                  <Icon icon={icon} colour={night.muted} size={20} />
-                  <AppText style={styles.readyText}>{t(`driving.now.ready.${id}`)}</AppText>
-                </View>
-              ))}
-            </Animated.View>
+          {drive.kind === 'blocked' ? null : (
+            // Its room stays when the words go, so that the wheel stands still.
+            <View style={{ minHeight: readyHeight * fit }}>
+              {drives && drive.metres > rolls ? null : (
+                <Animated.View exiting={FadeOut.duration(400)} style={{ gap: 12 * fit }}>
+                  {ready.map(([id, icon]) => (
+                    <View key={id} style={[styles.ready, { gap: 12 * fit }]}>
+                      <Icon icon={icon} colour={night.muted} size={20} />
+                      <AppText style={styles.readyText}>{t(`driving.now.ready.${id}`)}</AppText>
+                    </View>
+                  ))}
+                </Animated.View>
+              )}
+            </View>
           )}
         </Animated.View>
         <Animated.View style={[styles.words, light]}>

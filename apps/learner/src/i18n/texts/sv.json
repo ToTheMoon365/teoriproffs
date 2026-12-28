@@ -3048,6 +3048,9 @@
       },
       "street": "Se gatan i Google Maps",
       "signed": "Ni såg en skylt här.",
+      "through": "Ni körde igenom utan att stanna.",
+      "waited_one": "Ni stod still i {{count}} sekund.",
+      "waited_other": "Ni stod still i {{count}} sekunder.",
       "named": "Se {{street}} i Google Maps"
     },
     "wrong": {
@@ -3071,6 +3074,8 @@
       "giveWay": "Ni har väjningsplikt. Sakta ner i god tid eller stanna, och kör när ingen hindras.",
       "stop": "Vid stopplikt stannar ni helt, vid stopplinjen.",
       "signals": "Vid rött stannar ni vid stopplinjen. Finns ingen linje stannar ni precis före signalen.",
+      "yellow": "Gult betyder stanna, utom när ni är så nära att ni inte kan stanna utan fara.",
+      "green": "Också vid grönt låter ni den som har gått ut på övergångsstället gå över.",
       "ring": "Den som kör in väjer för alla fordon som redan är i rondellen.",
       "walkers": "Utan trafikljus väjer ni för den som har gått ut eller just ska gå ut.",
       "park": "När ni kör ut från en parkering väjer ni för fordonen på vägen.",

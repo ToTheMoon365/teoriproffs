@@ -6,16 +6,28 @@ import type { Assessed, Notice, Place } from '@teoriproffs/simulator/route';
 import type { Round } from './round';
 import type { Met } from './signs';
 
-/** The provisions that a line rests on, by their sections in Trafikförordningen. */
+/** The provisions that a line rests on, by their law and their sections in it. */
 export interface Rule {
   readonly words: string;
+  readonly law: Law;
   readonly sections: readonly string[];
 }
+export type Law = keyof typeof laws;
 
-const rule = <const Words extends string>(words: Words, ...sections: readonly string[]) => ({
-  words,
-  sections,
-});
+/** The laws that the lines rest on, as the app's provisions name them. */
+export const laws = {
+  traffic: { name: 'Trafikförordningen', number: '1998:1276' },
+  signs: { name: 'Vägmärkesförordningen', number: '2007:90' },
+} as const;
+
+const ruleIn =
+  (law: Law) =>
+  <const Words extends string>(words: Words, ...sections: readonly string[]) => ({
+    words,
+    law,
+    sections,
+  });
+const rule = ruleIn('traffic');
 
 /** The rule at each kind of place. */
 export const rulesAt = {
@@ -23,7 +35,10 @@ export const rulesAt = {
   crossing: [rule('driving.rules.crossing', '3 kap. 18 §')],
   giveWay: [rule('driving.rules.giveWay', '3 kap. 5 §')],
   stop: [rule('driving.rules.stop', '3 kap. 19 §')],
-  signals: [rule('driving.rules.signals', '3 kap. 19 §')],
+  signals: [
+    rule('driving.rules.signals', '3 kap. 19 §'),
+    ruleIn('signs')('driving.rules.yellow', '3 kap. 6 §'),
+  ],
   ring: [rule('driving.rules.ring', '3 kap. 22 §')],
   left: [rule('driving.rules.left', '3 kap. 24 §'), rule('driving.rules.leftPlace', '3 kap. 26 §')],
   walkers: [rule('driving.rules.walkers', '3 kap. 61 §')],
@@ -36,6 +51,12 @@ export const rulesAt = {
   camera: [rule('driving.rules.camera', '3 kap. 17 §')],
   park: [rule('driving.rules.park', '3 kap. 21 §')],
 } as const satisfies Readonly<Record<Met, readonly Rule[]>>;
+
+/** The rules at a place that they met, two at most. Where people walk over the road at the lights, green is not all. */
+export function rulesOfPlace(met: Met, place: Place) {
+  if (met !== 'signals' || place.kind !== 'lights' || !place.walkers) return rulesAt[met];
+  return [rulesAt.signals[0], rule('driving.rules.green', '3 kap. 60 §')];
+}
 
 /** The rule behind each thing to look at. */
 export function rulesOf(notice: Notice) {
@@ -106,6 +127,8 @@ export function metsOf(place: Place): readonly Met[] {
     case 'camera':
     case 'park':
       return [place.kind];
+    case 'lights':
+      return ['signals'];
     case 'crossroads': {
       const { rule: waits, turn } = place;
       return [...ruleOf(waits), ...(turn === 'left' ? (['left'] as const) : [])];
@@ -121,12 +144,13 @@ function ruleOf(waits: Extract<Place, { kind: 'crossroads' }>['rule']): readonly
     case 'rightHand':
     case 'giveWay':
     case 'stop':
-    case 'signals':
       return [waits];
     case 'noSign':
     case 'signed':
     case 'unknown':
       return ['crossing'];
+    // Its lights are a place of their own.
+    case 'signals':
     case 'mainRoad':
     case 'othersWait':
     case 'comesOut':

@@ -88,7 +88,11 @@ export function SignSheet({
     >
       <View style={{ gap: 14 * fit, marginTop: 16 * fit, marginBottom: 6 * fit }}>
         <Street round={round} way={place.way} along={place.from} name={name} />
-        <RuleLine words={t('driving.sign.why', { speed })} sections={['3 kap. 18 §']} />
+        <RuleLine
+          words={t('driving.sign.why', { speed })}
+          law="traffic"
+          sections={['3 kap. 18 §']}
+        />
       </View>
     </Sheet>
   );

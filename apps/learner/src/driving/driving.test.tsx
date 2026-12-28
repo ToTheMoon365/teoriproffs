@@ -180,11 +180,11 @@ describe('the page of a drive', () => {
     expect(screen.getAllByTestId(/^number-\d/u)).toHaveLength(2);
     await press('tabs-met');
     expect(labelsOf(/^met-(?!signs)/u)).toEqual([
-      'Trafikljus, 7 gånger',
+      'Trafikljus, 6 gånger',
       'Rondell, 6 gånger',
       'Väjning, 4 gånger',
       'Vänstersväng, 6 gånger',
-      'Övergång, 20 gånger',
+      'Övergång, 18 gånger',
       'Farthinder, 5 gånger',
       'Hållplats, 2 gånger',
       'Parkering, 2 gånger',
@@ -227,6 +227,26 @@ describe('the page of a drive', () => {
     await press('place-practise');
     await wait(600);
     pageIs('/simulator/practice');
+  });
+
+  it('shows the traffic lights, whether they had to wait, and what red and yellow mean', async () => {
+    await open('/driving/round');
+    await press('tabs-met');
+    await press('met-signals');
+    const lights = screen.getAllByRole('button', { name: /^Trafikljus, [^\d]/u });
+    expect(lights.length).toBeGreaterThan(2);
+    const [first] = lights;
+    if (first === undefined) throw new Error('No light.');
+    await fireEvent.press(first);
+    await wait(400);
+    header('Trafikljus på Dag Hammarskjöldsleden');
+    expect(
+      screen.getByText(/^Ni (stod still i \d+ sekunder|körde igenom utan att stanna)\.$/u),
+    ).toBeOnTheScreen();
+    // The meaning of the lights is in another law than the rest, so its tag says which.
+    expect(screen.getByText('3 kap. 19 §')).toBeOnTheScreen();
+    expect(screen.getByText('Vägmärkesförordningen 3 kap. 6 §')).toBeOnTheScreen();
+    expectAccessible();
   });
 
   it('says how much was in a town, on country roads and in car parks', async () => {

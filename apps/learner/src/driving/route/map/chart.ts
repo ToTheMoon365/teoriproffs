@@ -47,6 +47,10 @@ export interface ChartEvents {
 
 /** How long the map takes from the page to the full screen, in milliseconds. The app's frame takes as long. */
 const opens = 420;
+/** How long it takes to the places of one kind, and back to the whole drive, in milliseconds. */
+const goes = 700;
+/** Up to so many signs of one kind all show, also where they stand close. */
+const few = 12;
 /** How many seconds of the drive go in a second. */
 const pace = 8;
 /** How near the ground the map is while it follows the car. */
@@ -96,7 +100,7 @@ export class Chart {
     const map = new MapView({
       container,
       style: styleOf(tiles.head.bounds, tiles.head.zooms),
-      bounds: boundsOf(props.track),
+      bounds: boundsOf(props),
       fitBoundsOptions: { padding: airOf(props), maxZoom: 16 },
       attributionControl: false,
       minZoom: 7,
@@ -142,7 +146,10 @@ export class Chart {
       this.looks(0);
       return;
     }
-    if (props.lit !== before.lit) this.signs();
+    if (props.lit !== before.lit) {
+      this.signs();
+      if (!props.open && kindOf(props) !== kindOf(before)) this.looks(goes);
+    }
     if (String(props.numbers) !== String(before.numbers)) this.counts();
     if (props.open !== before.open) {
       if (!props.open) this.halts();
@@ -167,7 +174,7 @@ export class Chart {
     this.second = from;
     const last = this.props.track.ways.at(-1)?.at.at(-1) ?? 0;
     let [before, said] = [performance.now(), 0];
-    const goes = (now: number) => {
+    const drives = (now: number) => {
       const passed = Math.min(now - before, 80) / 1000;
       before = now;
       const second = Math.min((this.second ?? from) + passed * this.speed(), last);
@@ -183,9 +190,9 @@ export class Chart {
         this.events.rests();
         return;
       }
-      this.runs = requestAnimationFrame(goes);
+      this.runs = requestAnimationFrame(drives);
     };
-    this.runs = requestAnimationFrame(goes);
+    this.runs = requestAnimationFrame(drives);
   }
 
   /** What a finger on the page met, or nothing. */
@@ -257,12 +264,12 @@ export class Chart {
     return { top: covered.top + (tilted ? 160 : 0), bottom: covered.bottom, left: 0, right: 0 };
   }
 
-  /** The whole drive, in the part of the map that one sees. */
+  /** The whole drive, or the places of the one kind that shows, in the part of the map that one sees. */
   private looks(during: number): void {
-    const { track, open, tilted } = this.props;
+    const { open, tilted } = this.props;
     this.houses();
     this.map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
-    this.map.fitBounds(boundsOf(track), {
+    this.map.fitBounds(boundsOf(this.props), {
       padding: airOf(this.props),
       maxZoom: 16,
       bearing: 0,
@@ -332,14 +339,17 @@ export class Chart {
   /** The signs of one kind of place, or every sign. Where two have no room, the first kind of the page stays. */
   private signs(): void {
     const { track, lit } = this.props;
-    const only = lit === 'all' ? undefined : lit;
-    this.fills(
+    const only = kindOf(this.props);
+    const signs = track.places.flatMap(({ id, mets, at }) => {
+      const picture = only ?? mets[0];
+      if (picture === undefined || !mets.includes(picture)) return [];
+      return [pointOf(at, { id, picture, rank: met.indexOf(picture) * 1000 + id })];
+    });
+    this.fills('places', signs);
+    this.map.setLayoutProperty(
       'places',
-      track.places.flatMap(({ id, mets, at }) => {
-        const picture = only ?? mets[0];
-        if (picture === undefined || !mets.includes(picture)) return [];
-        return [pointOf(at, { id, picture, rank: met.indexOf(picture) * 1000 + id })];
-      }),
+      'icon-allow-overlap',
+      only !== undefined && signs.length <= few,
     );
     this.map.setLayerZoomRange('places', lit === undefined ? 14 : 0, 24);
   }
@@ -357,8 +367,16 @@ const pointOf = (at: Degrees, properties: Record<string, string | number>): Feat
   geometry: { type: 'Point', coordinates: [...at] },
 });
 
-function boundsOf({ lines }: Track): LngLatBoundsLike {
-  const points = lines.flatMap((line) => line.points);
+/** The only kind of place whose signs stand on the map. */
+const kindOf = ({ lit }: ChartProps): Met | undefined => (lit === 'all' ? undefined : lit);
+
+function boundsOf(props: ChartProps): LngLatBoundsLike {
+  const { lines, places } = props.track;
+  const kind = kindOf(props);
+  const theirs = places.flatMap(({ mets, at }) =>
+    kind !== undefined && mets.includes(kind) ? [at] : [],
+  );
+  const points = theirs.length > 0 ? theirs : lines.flatMap((line) => line.points);
   const [east, north] = [points.map(([one]) => one), points.map(([, one]) => one)];
   return [
     [Math.min(...east), Math.min(...north)],

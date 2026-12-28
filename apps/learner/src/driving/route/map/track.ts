@@ -106,7 +106,7 @@ function between(keys: readonly number[], values: readonly number[], key: number
   return one + ((other - one) * (key - from)) / Math.max(to - from, 1e-9);
 }
 
-export function bearingOf([east, north]: Degrees, [toEast, toNorth]: Degrees): number {
+function bearingOf([east, north]: Degrees, [toEast, toNorth]: Degrees): number {
   const wide = Math.cos((north * Math.PI) / 180);
   return (Math.atan2((toEast - east) * wide, toNorth - north) * 180) / Math.PI;
 }

@@ -5,7 +5,7 @@ import type { ExpressionSpecification, LayerSpecification, StyleSpecification } 
 
 import { groundColours } from '../grounds';
 
-export const mapInks = {
+const mapInks = {
   land: '#f3f0e9',
   homes: '#ebe7de',
   work: '#e8e4e2',

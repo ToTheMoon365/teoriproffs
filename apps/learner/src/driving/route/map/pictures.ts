@@ -7,8 +7,8 @@ import { met, metPictures } from '../signs';
 
 /** How many points a dp of a picture has. */
 const sharp = 3;
-/** How large a sign and a number are, in dp. */
-const sizes = { sign: 30, number: 30, end: 20 };
+/** How large a sign, a traffic light and a number are, in dp. A light is narrow, so it is higher than a sign. */
+const sizes = { sign: 30, light: 36, number: 30, end: 20 };
 
 type Draws = (pen: CanvasRenderingContext2D) => void;
 
@@ -23,11 +23,11 @@ function drawn(width: number, height: number, draws: Draws): ImageData {
 }
 
 /** A sign from its file. It has its own proportions, in a square. */
-async function signOf(xml: string): Promise<ImageData> {
+async function signOf(xml: string, size: number): Promise<ImageData> {
   const [, , wide = 1, high = 1] = (/viewBox="([^"]+)"/u.exec(xml)?.[1] ?? '')
     .split(' ')
     .map(Number);
-  const larger = sizes.sign / Math.max(wide, high);
+  const larger = size / Math.max(wide, high);
   const [width, height] = [wide * larger, high * larger];
   // Without a size of its own a browser draws the picture small and then makes it larger.
   const sized = xml.replace(
@@ -37,8 +37,8 @@ async function signOf(xml: string): Promise<ImageData> {
   const picture = new Image();
   picture.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sized)}`;
   await picture.decode();
-  return drawn(sizes.sign, sizes.sign, (pen) => {
-    pen.drawImage(picture, (sizes.sign - width) / 2, (sizes.sign - height) / 2, width, height);
+  return drawn(size, size, (pen) => {
+    pen.drawImage(picture, (size - width) / 2, (size - height) / 2, width, height);
   });
 }
 
@@ -115,7 +115,9 @@ const stretches: Partial<StyleImageMetadata> = {
 
 async function pictureOf(name: string): Promise<ImageData | undefined> {
   const sign = met.find((one) => one === name);
-  if (sign !== undefined) return signOf(metPictures[sign]);
+  if (sign !== undefined) {
+    return signOf(metPictures[sign], sign === 'signals' ? sizes.light : sizes.sign);
+  }
   const [, number] = /^number-(\d+)$/u.exec(name) ?? [];
   return number === undefined ? others[name]?.() : numberOf(number);
 }

@@ -25,7 +25,16 @@ import { filmParams } from '../../simulator/roundScope';
 import { limitPicture } from '../../simulator/signPictures';
 import { LawTag } from '../LawTag';
 
-import { exerciseAt, exerciseOf, reasons, rulesAt, rulesOf, waitsAt } from './lessons';
+import {
+  exerciseAt,
+  exerciseOf,
+  laws,
+  reasons,
+  rulesOf,
+  rulesOfPlace,
+  waitsAt,
+  type Law,
+} from './lessons';
 import { widest } from './pageWidth';
 import { PlaceMap, type Marked } from './PlaceMap';
 import type { Round } from './round';
@@ -72,7 +81,7 @@ export function PlaceSheet({
       params: filmParams({ kind: 'exercise', exercise: id }),
     });
   };
-  const rules = kept.kind === 'notice' ? rulesOf(kept.notice) : rulesAt[kept.met];
+  const rules = kept.kind === 'notice' ? rulesOf(kept.notice) : rulesOfPlace(kept.met, kept.place);
   const room = [
     Math.min(width / fit, widest) - 2 * pageMargin,
     kept.kind === 'notice' && kept.notice.kind === 'braked' ? high.braked : high.place,
@@ -122,8 +131,8 @@ export function PlaceSheet({
         ) : (
           <Street round={round} {...whereOf(kept)} />
         )}
-        {rules.map(({ words, sections }) => (
-          <RuleLine key={words} words={t(words)} sections={sections} />
+        {rules.map(({ words, law, sections }) => (
+          <RuleLine key={words} words={t(words)} law={law} sections={sections} />
         ))}
       </View>
     </Sheet>
@@ -214,12 +223,20 @@ function Choice({
 }
 
 /** A rule in one sentence, with its section, which opens the wording under it. */
-export function RuleLine({ words, sections }: { words: string; sections: readonly string[] }) {
+export function RuleLine({
+  words,
+  law,
+  sections,
+}: {
+  words: string;
+  law: Law;
+  sections: readonly string[];
+}) {
   const fit = useFit();
   const [open, setOpen] = useState(false);
   const all = useStudyPackage()?.provisions ?? [];
   const provisions = provisionsOf(
-    sections.map((section) => ({ name: 'Trafikförordningen', number: '1998:1276', section })),
+    sections.map((section) => ({ ...laws[law], section })),
     all,
   );
   return (
@@ -227,6 +244,8 @@ export function RuleLine({ words, sections }: { words: string; sections: readonl
       <AppText>{words}</AppText>
       <LawTag
         sections={sections}
+        // Most rules are in Trafikförordningen, so only another law says its name.
+        law={law === 'traffic' ? undefined : laws[law].name}
         open={open}
         onPress={
           provisions.length === 0
@@ -255,11 +274,15 @@ function wordsOf(shown: Shown, t: TFunction): { title: string; line: string } {
         street: place.name,
       }),
       line:
-        place.kind === 'ring'
-          ? t(`driving.place.exits.${exits[place.exit - 1] ?? 'later'}`)
-          : place.kind === 'crossroads' && place.rule === 'signed'
-            ? t('driving.place.signed')
-            : t('driving.place.passed'),
+        place.kind === 'lights'
+          ? place.waited < 2
+            ? t('driving.place.through')
+            : t('driving.place.waited', { count: place.waited })
+          : place.kind === 'ring'
+            ? t(`driving.place.exits.${exits[place.exit - 1] ?? 'later'}`)
+            : place.kind === 'crossroads' && place.rule === 'signed'
+              ? t('driving.place.signed')
+              : t('driving.place.passed'),
     };
   }
   return noticeWords(shown.notice, t);
