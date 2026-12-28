@@ -1,107 +1,120 @@
-// The signs that stand at a kind of place (EP-024), each with its name and what
-// it means, in the words of Vägmärken. A press opens the sign there.
-import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import { Fragment } from 'react';
+// The signs that stand at a kind of place (EP-024), large on their posts in the
+// land of the door, each with its name and what it means in the sky beside it, in
+// the words of Vägmärken. A press opens the sign there.
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import {
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
+import { imageXml } from '../../content/images';
 import { AppText } from '../../design/AppText';
 import { ContentText } from '../../design/ContentText';
 import { useFit } from '../../design/fit';
-import { Icon } from '../../design/Icon';
 import { Pressable } from '../../design/Pressable';
 import { colours } from '../../design/tokens';
-import { Hairline, RowGround, WhiteCard } from '../../design/WhiteCard';
-import { partColours } from '../../home/parts';
 import { textIn } from '../../i18n/contentText';
 import { useLanguage } from '../../i18n/LanguageProvider';
-import { SignTile } from '../../signs/SignPicture';
 
-import { useRoadSigns } from './roadSigns';
-import type { Met } from './signs';
 import { signsAt } from './knowHow';
+import { useRoadSigns } from './roadSigns';
+import { landSizes, OnPost, SignLand } from './SignLand';
+import type { Met } from './signs';
 
-const look = partColours.drive;
-/** How large the tile of a sign is, in dp. */
-const tile = 92;
+/** In dp: the largest that a sign is, its upper edge, the middle of its post, where its words begin and how wide a sign with its words is where there are more. The words stand in the sky, over the woods. */
+const sizes = { sign: 96, top: 38, middle: 68, words: 132, slot: 356 };
 
-export function SignsHere({ of, headStyle }: { of: Met; headStyle: object }) {
+export function SignsHere({ of, inPage }: { of: Met; inPage: StyleProp<ViewStyle> }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const fit = useFit();
+  const { width } = useWindowDimensions();
   const { signOf, opens } = useRoadSigns();
   const signs = signsAt[of].flatMap((code) => signOf(code) ?? []);
   if (signs.length === 0) return null;
+  // One sign has all of the land. Of more, one sees the edge of the next.
+  const slot = signs.length === 1 ? Math.min(width, 420 * fit) : sizes.slot * fit;
   return (
     <>
-      <AppText accessibilityRole="header" style={headStyle}>
-        {t('driving.about.signs', { count: signs.length })}
-      </AppText>
-      <View style={{ marginTop: 12 * fit }}>
-        <WhiteCard testID="signs-here">
-          {signs.map((sign, i) => {
-            const [name, meaning] = [textIn(sign.name, language), textIn(sign.meaning, language)];
-            return (
-              <Fragment key={sign.id}>
-                {i === 0 ? null : <Hairline start={tile + 28} />}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${name.text}. ${meaning.text}`}
-                  accessibilityHint={t('driving.about.openSign')}
-                  onPress={() => {
-                    opens(sign);
-                  }}
-                  style={[styles.row, { minHeight: 120 * fit, gap: 14 * fit, padding: 14 * fit }]}
-                  testID={`sign-${sign.id}`}
-                >
-                  {({ pressed }) => (
-                    <>
-                      <RowGround pressed={pressed} lines />
-                      <SignTile
-                        sign={sign}
-                        room={[64, 64]}
-                        height={tile}
-                        width={tile}
-                        radius={24}
-                        ground={look.tint}
-                      />
-                      <View style={styles.grows}>
-                        <ContentText language={name.language} style={styles.name}>
-                          {name.text}
-                        </ContentText>
-                        <ContentText language={meaning.language} style={styles.meaning}>
-                          {meaning.text}
-                        </ContentText>
-                      </View>
-                      <Icon icon={ChevronRight} directional colour={look.ink} size={20} />
-                    </>
-                  )}
-                </Pressable>
-              </Fragment>
-            );
-          })}
-        </WhiteCard>
+      <View style={inPage}>
+        <AppText accessibilityRole="header" style={styles.head}>
+          {t('driving.about.signs', { count: signs.length })}
+        </AppText>
       </View>
+      <SignLand
+        all={signs.length * slot}
+        {...(signs.length === 1 ? {} : { snap: slot })}
+        testID="signs-here"
+      >
+        {signs.map((sign) => {
+          const [name, meaning] = [textIn(sign.name, language), textIn(sign.meaning, language)];
+          return (
+            <Pressable
+              key={sign.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${name.text}. ${meaning.text}`}
+              accessibilityHint={t('driving.about.openSign')}
+              onPress={() => {
+                opens(sign);
+              }}
+              style={({ pressed }) => [
+                { width: slot, minHeight: landSizes.high * fit },
+                pressed && styles.pressed,
+              ]}
+              testID={`sign-${sign.id}`}
+            >
+              <OnPost
+                picture={imageXml(sign.package, sign.image) ?? ''}
+                size={sizes.sign}
+                top={sizes.top}
+                middle={sizes.middle}
+              />
+              <View
+                style={[styles.words, { top: 24 * fit, left: sizes.words * fit, right: 12 * fit }]}
+              >
+                <ContentText language={name.language} style={styles.name}>
+                  {name.text}
+                </ContentText>
+                <ContentText
+                  language={meaning.language}
+                  numberOfLines={5}
+                  style={[styles.meaning, { marginTop: 2 * fit }]}
+                >
+                  {meaning.text}
+                </ContentText>
+              </View>
+            </Pressable>
+          );
+        })}
+      </SignLand>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  head: {
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '600',
   },
-  grows: {
-    flex: 1,
-    minWidth: 0,
+  pressed: {
+    opacity: 0.8,
+  },
+  words: {
+    position: 'absolute',
   },
   name: {
+    color: colours.text,
+    fontSize: 18,
+    lineHeight: 24,
     fontWeight: '600',
   },
   meaning: {
-    color: colours.mutedText,
-    fontSize: 14,
-    lineHeight: 20,
-    marginTop: 2,
+    color: '#3d5270',
+    fontSize: 15,
+    lineHeight: 21,
   },
 });

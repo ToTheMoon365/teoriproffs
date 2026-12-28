@@ -143,9 +143,10 @@ export const stepsAt: Readonly<Record<Met, readonly Step[]>> = {
 
 /** The signs that stand at a place or before it, by their codes, the most important first. */
 export const signsAt: Readonly<Record<Met, readonly string[]>> = {
-  ring: ['d3'],
-  ringTwo: ['d3'],
-  ringSmall: ['d3'],
+  // The sign of giving way stands under the one of the roundabout (TSFS 2019:74, 5 kap. 8 §).
+  ring: ['d3', 'b1'],
+  ringTwo: ['d3', 'b1'],
+  ringSmall: ['d3', 'b1'],
   // No sign tells that the right-hand rule holds, but this one warns of such a crossroads.
   rightHand: ['a28'],
   tRight: ['a28'],

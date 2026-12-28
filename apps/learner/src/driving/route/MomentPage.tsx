@@ -99,7 +99,6 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
         <PartBar
           part="drive"
           scrolled={scrolled}
-          clear={!scrolled}
           onBack={() => {
             if (router.canGoBack()) router.back();
             else router.replace('/driving');
@@ -115,7 +114,7 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
         }}
         scrollEventThrottle={32}
       >
-        <Glow width={width} height={(bar + 560) * fit} />
+        {bar === 0 ? null : <Glow bar={bar} width={width} height={bar + 560 * fit} />}
         <View style={[column, { paddingTop: bar + 10 * fit }]}>
           <AppText accessibilityRole="header" style={styles.title}>
             {t(`driving.met.${kind}`)}
@@ -143,8 +142,8 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
             onKind={setKind}
           />
         </View>
+        <SignsHere of={kind} inPage={[column, { marginTop: 36 * fit }]} />
         <View style={column}>
-          <SignsHere of={kind} headStyle={head} />
           {others.length === 0 ? null : (
             <>
               <AppText accessibilityRole="header" style={head}>

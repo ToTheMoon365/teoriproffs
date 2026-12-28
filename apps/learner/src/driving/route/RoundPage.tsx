@@ -198,7 +198,7 @@ function OneDrive({ id }: { id: number | undefined }) {
         <PartBar
           part="drive"
           scrolled={scrolled && !full}
-          clear={full || !scrolled}
+          clear={full}
           onBack={() => {
             if (full) closes();
             else if (router.canGoBack()) router.back();
