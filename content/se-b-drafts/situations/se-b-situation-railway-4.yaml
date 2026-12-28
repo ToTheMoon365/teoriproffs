@@ -8,7 +8,7 @@ number: 4
 knowledgePoint: railway-crossings
 task: road
 summary:
-  sv: 'Det blinkar rött vid en järnväg utan bommar.'
+  sv: 'Det blinkar rött, men inget tåg syns.'
 place:
   kind: countryRoad
 event: redLight

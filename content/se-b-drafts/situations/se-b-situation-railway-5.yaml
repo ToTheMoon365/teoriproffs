@@ -8,7 +8,7 @@ number: 5
 knowledgePoint: railway-crossings
 task: road
 summary:
-  sv: 'Tåget har kört förbi, och bommarna går upp.'
+  sv: 'Tåget har kört, och bommarna går upp.'
 place:
   kind: countryRoad
 event: barriersRise

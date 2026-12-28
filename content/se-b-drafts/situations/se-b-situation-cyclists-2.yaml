@@ -8,7 +8,7 @@ number: 2
 knowledgePoint: vulnerable-road-users
 task: road
 summary:
-  sv: 'Någon går längs vägen, där det inte finns någon trottoar.'
+  sv: 'Någon går längs vägen, på din sida.'
 place:
   kind: countryRoad
 event: walker

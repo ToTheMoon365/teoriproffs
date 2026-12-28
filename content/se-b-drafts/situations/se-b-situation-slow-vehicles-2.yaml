@@ -8,7 +8,7 @@ number: 2
 knowledgePoint: being-overtaken
 task: road
 summary:
-  sv: 'Du kör en A-traktor i 30 km/h och har kö bakom dig.'
+  sv: 'Du kör en A-traktor med kö bakom dig.'
 place:
   kind: countryRoad
 event: queueBehind

@@ -172,6 +172,10 @@ describe('what the scene shows of a drive on the country road', () => {
     expect(behindNobody).toMatchObject({ isIn: false, metres: Math.hypot(3, 200) });
     // Close to the car one sees the animal itself.
     expect(toldIn([one('animal', 'animal', 2, 30)], project, frame)).toEqual([]);
+    // Somebody who walks is as small as an animal (TC-APP-410).
+    const [walker] = toldIn([one('walker', 'walker', 2, 60)], project, frame);
+    expect(walker).toMatchObject({ lane: 'walker', isIn: true, at: project({ x: 2, y: 60 }) });
+    expect(toldIn([one('walker', 'walker', 2, 30)], project, frame)).toEqual([]);
     expect(toldIn([one('train', 'train', -90, 30)], project, frame)[0]?.at[0]).toBe(frame.left);
   });
 

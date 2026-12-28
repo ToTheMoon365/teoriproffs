@@ -57,6 +57,8 @@ interface Round {
 const [aside, tilt] = [-Math.PI / 6, (38 * Math.PI) / 180];
 /** The picture, in points, and how much wider it is than its world. */
 const picture = { wide: 720, high: 640, room: 1.06 } as const;
+/** A picture with more letters than so in its data, which is about 56 kB, is drawn once more with less detail. */
+const mostLetters = 75_000;
 /** How far the world stands over the middle of its picture, in shares of the width. */
 const raised = 0.03;
 /** How large each piece is, from its middle, and how much larger its road users are than they really are, in metres. */
@@ -479,6 +481,8 @@ export class Islands {
     page.fill();
     page.filter = 'none';
     page.drawImage(cut.canvas, 0, 0);
-    return page.canvas.toDataURL('image/webp', 0.84);
+    // The leaves of many trees take much more room than a street, and look the same with less.
+    const drawn = page.canvas.toDataURL('image/webp', 0.84);
+    return drawn.length < mostLetters ? drawn : page.canvas.toDataURL('image/webp', 0.72);
   }
 }

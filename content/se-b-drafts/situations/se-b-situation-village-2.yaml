@@ -8,7 +8,7 @@ number: 2
 knowledgePoint: speed-limit-signs
 task: road
 summary:
-  sv: 'Samhället tar slut, och du vill öka farten.'
+  sv: 'Husen tar slut, och du vill öka farten.'
 place:
   kind: countryRoad
 event: outOfVillage
