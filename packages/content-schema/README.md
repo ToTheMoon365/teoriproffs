@@ -299,6 +299,10 @@ And these happen on a country road:
 | `leftFree`, `leftClose`, `leftMeets` | The learner turns left off the road: with nobody near, with somebody close behind, and with others who come towards them. | |
 | `leftQueue` | The learner wants to turn left with a queue behind, and no gap comes ahead. | |
 | `leftHidden`, `leftPassed` | The learner turns left: a lorry hides who comes behind it, and somebody behind has begun to overtake. | |
+| `outOfVillage` | The houses of a village end, and its sign is still ahead. | 2 kap. 8 § of Vägmärkesförordningen |
+| `redLight`, `barriersRise` | The red lights at a railway blink already: without barriers and with no train in sight, or with the train past and the barriers on their way up. | 2 kap. 7 § |
+| `walker` | Somebody walks along the road, on the learner's side of it. | 2 kap. 1 § and 3 kap. 14 § |
+| `queueBehind` | The learner drives an A-tractor, and a queue grows behind it. | 3 kap. 14 §, 38 § and 47 § |
 
 - `sources` cites 3 kap. 2, 11, 16, 36, 37, 43 and 65 § of Trafikförordningen for each of them, and what the table says. The left turns, whose names begin with `left`, cite 3 kap. 2, 15, 16, 24, 26 and 65 § in place of those.
 
