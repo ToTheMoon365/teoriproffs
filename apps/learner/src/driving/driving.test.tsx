@@ -305,9 +305,9 @@ describe('the page of a drive', () => {
     // The knowledge stands on the page itself, step by step, each with its provision.
     const steps = within(screen.getByTestId('steps'));
     expect(steps.getByText('Släpp fram dem i rondellen')).toBeOnTheScreen();
-    expect(
-      steps.getAllByTestId('law-of-rule').map(({ props }) => String(props.accessibilityLabel)),
-    ).toEqual(['15', '22', '65', '61'].map((section) => `Trafikförordningen 3 kap. ${section} §`));
+    expect(steps.getAllByText(/ kap\. /u).map(({ props }) => String(props.children))).toEqual(
+      ['15', '22', '65', '61'].map((section) => `3 kap. ${section} §`),
+    );
     expect(labelsOf(/^place-1$/u)).toEqual(['Musikvägen. Andra utfarten. Som lägst 17 km/h.']);
     expectAccessible();
     await press('place-1');
@@ -324,6 +324,31 @@ describe('the page of a drive', () => {
         /^https:\/\/www\.google\.com\/maps\/@\?api=1&map_action=pano&viewpoint=57\.6\d{5},11\.9\d{5}&heading=\d{1,3}$/u,
       ),
     );
+  });
+
+  it('drives through the place by itself, and on from the step that one presses', async () => {
+    await open('/driving/moment?kind=ring');
+    expect(labelsOf(/^step-\d/u)).toEqual([
+      'Steg 1 av 4: Sakta ner',
+      'Steg 2 av 4: Släpp fram dem i rondellen',
+      'Steg 3 av 4: Titta, sedan blinka',
+      'Steg 4 av 4: Kör ut sakta',
+    ]);
+    expect(screen.getByTestId('step-1')).toBeSelected();
+    await wait(4_000);
+    expect(screen.getByTestId('step-2')).toBeSelected();
+    await press('step-4');
+    expect(screen.getByTestId('step-4')).toBeSelected();
+    // It rests while one looks at it, and goes on from there.
+    await press('lens');
+    expect(screen.getByTestId('lens')).toHaveAccessibleName('Spela filmen');
+    await wait(20_000);
+    expect(screen.getByTestId('step-4')).toBeSelected();
+    await press('lens');
+    expect(screen.getByTestId('lens')).toHaveAccessibleName('Pausa filmen');
+    // After the last step it begins again.
+    await wait(9_000);
+    expect(screen.getByTestId('step-1')).toBeSelected();
   });
 
   it.each([
@@ -373,9 +398,9 @@ describe('the page of a drive', () => {
     await wait(400);
     // How that went the phone cannot know, because it sees no colour. So it says only how often.
     expect(screen.getByText('6 gånger på rundan.')).toBeOnTheScreen();
-    // The meaning of the lights is in another law than the rest, so its tag says which.
-    expect(screen.getByText('3 kap. 19 §')).toBeOnTheScreen();
-    expect(screen.getByText('Vägmärkesförordningen 3 kap. 6 §')).toBeOnTheScreen();
+    // The meaning of the lights is in another law than the rest, and each step names its own.
+    expect(screen.getByLabelText('Trafikförordningen (1998:1276) 3 kap. 19 §')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Vägmärkesförordningen (2007:90) 3 kap. 6 §')).toBeOnTheScreen();
     await press('place-1');
     await wait(400);
     expect(screen.getByRole('header', { name: /^Trafikljus på /u })).toBeOnTheScreen();

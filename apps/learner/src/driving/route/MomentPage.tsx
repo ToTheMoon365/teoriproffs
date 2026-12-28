@@ -1,47 +1,38 @@
-// One kind of place that a drive met, to explore (EP-024): a large picture of it
-// from above, what one does there step by step with the provision behind each
-// step, the sign that stands there, the film and the exercise about it, and
-// where they met it. So what happened on the road leads to what one learns from
-// it. The types of the same main kind are a press away.
+// One kind of place that a drive met, to explore (EP-024): a large lens in which
+// the learner drives through it and sees what one does there step by step, with
+// the provision behind each step, the sign that stands there, the film and the
+// exercise about it, and where they met it. So what happened on the road leads to
+// what one learns from it. The types of the same main kind are a press away.
 import { wasJudged, type Notice, type Place } from '@teoriproffs/simulator/route';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { PartBar } from '../../book/PartBar';
 import { AppText } from '../../design/AppText';
 import { Fit, useFit } from '../../design/fit';
 import { Pressable } from '../../design/Pressable';
 import { colours, meaningColours, pageMargin, partSizes, spacing } from '../../design/tokens';
-import { partColours } from '../../home/parts';
 import { useLanguage } from '../../i18n/LanguageProvider';
+
+import { PlaceLens } from '../places/PlaceLens';
 
 import { DoorRow, useWaysOn } from './Doors';
 import { factOf, isAbout, useMomentWords } from './evaluationWords';
+import { Glow } from './Glow';
 import { groups } from './groups';
-import { Lens } from './Lens';
 import { momentsOf, type DriveMoment } from './lessons';
 import { Mark } from './MomentRow';
 import { noticeWords } from './noticeWords';
 import { widest } from './pageWidth';
 import { PlaceMap } from './PlaceMap';
 import { PlaceSheet, type Shown } from './PlaceSheet';
-import { largePictures } from './placePictures';
-import { PlayPill } from './PlayPill';
 import type { Round } from './round';
 import { met, metPictures, type Met } from './signs';
 import { SignsHere } from './SignsHere';
-import { StepList } from './StepList';
 import { useRound } from './useRound';
-import { Wave, waveHigh } from './Wave';
 
-const look = partColours.drive;
-/** In dp: how high the picture is where it is as wide as the phone, and how large the picture of a type is, and how far it stands over the foot of the large one. */
-const sizes = { picture: 396 / 393, type: 72, over: 44 };
-/** The most of the screen that the picture takes. */
-const share = 0.46;
 /** The picture of a place where they met it, in dp. */
 const card = { width: 262, height: 164 };
 
@@ -70,11 +61,14 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
   const { direction } = useLanguage();
   const router = useRouter();
   const fit = useFit();
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  /** Where the lens ends on the page, in dp. */
+  const [foot, setFoot] = useState(0);
+  const [isPast, setPast] = useState(false);
   const { lineOf } = useMomentWords();
   const { round, denies } = useRound(drive);
-  /** The type that the page is about, and the one before it, which lies under its picture while it comes. */
-  const [[kind, before], setKind] = useState<readonly [Met, Met | undefined]>([first, undefined]);
+  /** The type that the page is about. */
+  const [kind, setKind] = useState(first);
   const [scrolled, setScrolled] = useState(false);
   const [bar, setBar] = useState(0);
   const [shown, setShown] = useState<Shown>();
@@ -88,13 +82,11 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
   }, [round, first]);
 
   const moment = types.find((one) => one.kind === kind);
-  const high = Math.min(width * sizes.picture, share * height);
   const column = [
     styles.column,
     { maxWidth: widest * fit, paddingHorizontal: pageMargin * fit },
   ] as const;
   const head = [styles.head, { marginTop: 32 * fit }];
-  const hasTypes = types.length > 1;
   return (
     <View style={[styles.screen, { direction }]} testID="moment">
       <View
@@ -118,63 +110,40 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
         style={StyleSheet.absoluteFill}
         contentContainerStyle={{ paddingBottom: spacing.xl * fit }}
         onScroll={({ nativeEvent }) => {
-          setScrolled(nativeEvent.contentOffset.y > high - bar - (waveHigh / 2) * fit);
+          setScrolled(nativeEvent.contentOffset.y > 0);
+          setPast(foot > 0 && nativeEvent.contentOffset.y > foot - bar);
         }}
         scrollEventThrottle={32}
       >
-        <View style={[styles.picture, { height: high }]}>
-          {before === undefined ? null : <Picture of={before} />}
-          <Animated.View
-            key={kind}
-            entering={before === undefined ? undefined : FadeIn.duration(260)}
-            style={StyleSheet.absoluteFill}
-          >
-            <Picture of={kind} />
-          </Animated.View>
-          <Wave fit={fit} />
-          {film === undefined ? null : (
-            <PlayPill
-              label={t('driving.about.film')}
-              onPress={film.onPress}
-              over={hasTypes ? sizes.over + 14 : undefined}
-            />
-          )}
-        </View>
-        {hasTypes ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={{ marginTop: -sizes.over * fit }}
-            contentContainerStyle={{ paddingHorizontal: (pageMargin - 8) * fit }}
-            accessibilityRole="radiogroup"
-          >
-            {types.map((one) => (
-              <Type
-                key={one.kind}
-                kind={one.kind}
-                chosen={one.kind === kind}
-                onPress={() => {
-                  if (one.kind !== kind) setKind([one.kind, kind]);
-                }}
-              />
-            ))}
-          </ScrollView>
-        ) : null}
-        <View style={column}>
-          <AppText accessibilityRole="header" style={[styles.title, { marginTop: 10 * fit }]}>
+        <Glow width={width} height={(bar + 560) * fit} />
+        <View style={[column, { paddingTop: bar + 10 * fit }]}>
+          <AppText accessibilityRole="header" style={styles.title}>
             {t(`driving.met.${kind}`)}
           </AppText>
           {moment === undefined ? null : (
-            <AppText style={[styles.muted, { marginTop: 2 * fit }]}>
+            <AppText style={[styles.count, { marginTop: 1 * fit }]}>
               {moment.judged === undefined && moment.metres === undefined
                 ? t('driving.moment.here', { count: moment.times })
                 : lineOf(moment)}
             </AppText>
           )}
-          <AppText accessibilityRole="header" style={[head, { marginTop: 24 * fit }]}>
-            {t('driving.steps.title')}
-          </AppText>
-          <StepList key={kind} of={kind} />
+        </View>
+        <View
+          style={{ marginTop: 24 * fit }}
+          onLayout={({ nativeEvent: { layout } }) => {
+            setFoot(layout.y + layout.height);
+          }}
+        >
+          <PlaceLens
+            key={kind}
+            kind={kind}
+            types={types.map((one) => one.kind)}
+            isFirst={kind === first}
+            isSeen={!isPast}
+            onKind={setKind}
+          />
+        </View>
+        <View style={column}>
           <SignsHere of={kind} headStyle={head} />
           {others.length === 0 ? null : (
             <>
@@ -209,48 +178,6 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
 }
 /** The page stays where it is when a door opens. */
 const stays = () => undefined;
-
-function Picture({ of }: { of: Met }) {
-  return (
-    <Animated.Image
-      source={largePictures[of]}
-      style={styles.fills}
-      resizeMode="cover"
-      fadeDuration={0}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    />
-  );
-}
-
-/** A type of the main kind, such as the roundabout with two lanes. */
-function Type({ kind, chosen, onPress }: { kind: Met; chosen: boolean; onPress: () => void }) {
-  const { t } = useTranslation();
-  const fit = useFit();
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ checked: chosen }}
-      accessibilityLabel={t(`driving.met.${kind}`)}
-      onPress={onPress}
-      style={[styles.type, { width: 94 * fit, minHeight: 112 * fit }]}
-      testID={`type-${kind}`}
-    >
-      <View
-        style={[
-          styles.ring,
-          { padding: 4 * fit, borderRadius: 60 * fit },
-          chosen && { backgroundColor: look.line },
-        ]}
-      >
-        <Lens met={kind} size={sizes.type} edge={4} />
-      </View>
-      <AppText style={[styles.typeName, chosen && styles.chosenName]}>
-        {t(`driving.types.${kind}`)}
-      </AppText>
-    </Pressable>
-  );
-}
 
 /** Where they met it on the drive, each as a cut of the map that one can press. What there is to practise comes first. */
 function Places({
@@ -364,36 +291,13 @@ const styles = StyleSheet.create({
     maxWidth: widest * 1.2,
     alignSelf: 'center',
   },
-  picture: {
-    overflow: 'hidden',
-    backgroundColor: look.tint,
-  },
-  fills: {
-    width: '100%',
-    height: '100%',
-  },
-  type: {
-    alignItems: 'center',
-  },
-  ring: {
-    backgroundColor: 'transparent',
-  },
-  typeName: {
-    color: '#3d5270',
-    fontSize: 14,
-    lineHeight: 19,
-    textAlign: 'center',
-  },
-  chosenName: {
-    color: look.ink,
-    fontWeight: '600',
-  },
   title: {
     fontSize: partSizes.page,
     fontWeight: '600',
   },
-  muted: {
-    color: colours.mutedText,
+  // The muted ink of the app is too light on the light of the door.
+  count: {
+    color: '#3d5270',
   },
   head: {
     fontSize: 20,

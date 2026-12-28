@@ -3550,10 +3550,12 @@
       "stop": "{{form}} med stopplikt"
     },
     "steps": {
-      "title": "Så gör du",
+      "step": "Steg {{step}} av {{of}}: {{name}}",
+      "rest": "Pausa filmen",
+      "play": "Spela filmen",
       "ringSlow": {
         "title": "Sakta ner",
-        "line": "Håll låg fart där andra kan korsa din väg. Den runda blå skylten visar att det är en rondell."
+        "line": "Håll låg fart där andra kan korsa din väg."
       },
       "ringWait": {
         "title": "Släpp fram dem i rondellen",
@@ -3561,7 +3563,7 @@
       },
       "ringOut": {
         "title": "Titta, sedan blinka",
-        "line": "Backspegel, höger sidospegel och sedan höger blinkers, i god tid före din utfart."
+        "line": "Backspegel, höger sidospegel, sedan höger blinkers."
       },
       "ringLeave": {
         "title": "Kör ut sakta",
