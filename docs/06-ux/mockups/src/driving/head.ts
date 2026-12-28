@@ -10,11 +10,14 @@ export interface Point {
   readonly x: number;
   readonly y: number;
 }
-interface Found {
+export interface Found {
   readonly faceLandmarks: readonly (readonly Point[])[];
   readonly facialTransformationMatrixes?: readonly { readonly data: ArrayLike<number> }[];
+  readonly faceBlendshapes?: readonly {
+    readonly categories: readonly { readonly categoryName: string; readonly score: number }[];
+  }[];
 }
-interface Finder {
+export interface Finder {
   detectForVideo(video: HTMLVideoElement, now: number): Found;
 }
 interface Library {
@@ -45,7 +48,10 @@ function lookAt(yaw: number): LookTarget {
 }
 
 /** Fetches a file and tells how much of it has come. */
-async function fetched(name: string, tell: (bytes: number) => void): Promise<Uint8Array> {
+async function fetched(
+  name: string,
+  tell: (bytes: number) => void,
+): Promise<Uint8Array<ArrayBuffer>> {
   const answer = await fetch(name);
   if (!answer.ok || answer.body === null) throw new Error(`${name}: ${String(answer.status)}`);
   const parts: Uint8Array[] = [];
@@ -66,6 +72,52 @@ async function fetched(name: string, tell: (bytes: number) => void): Promise<Uin
   return whole;
 }
 
+/** The pairs of points between which a face is drawn. */
+export type Lines = readonly (readonly [number, number])[];
+
+/** Fetches what finds a face in the pictures of a camera. With the eyes it also tells how they are turned. */
+export async function finderOf(
+  folder: string,
+  tell: (share: number) => void,
+  withEyes = false,
+): Promise<{ readonly finder: Finder; readonly lines: Lines }> {
+  let bytes = 0;
+  const come = (more: number) => {
+    bytes += more;
+    tell(Math.min(1, bytes / 18_500_000));
+  };
+  const [library, engine, model] = await Promise.all([
+    import(new URL(`${folder}/vision_bundle.mjs`, document.baseURI).href) as Promise<Library>,
+    fetched(`${folder}/vision_wasm_internal.wasm`, come),
+    fetched(`${folder}/face_landmarker.task`, come),
+  ]);
+  const { FaceLandmarker } = library;
+  const from = (wasmBinaryPath: string, delegate = 'GPU') =>
+    FaceLandmarker.createFromOptions(
+      { wasmLoaderPath: `${folder}/vision_wasm_internal.js`, wasmBinaryPath },
+      {
+        baseOptions: { modelAssetBuffer: model.slice(), delegate },
+        runningMode: 'VIDEO',
+        numFaces: 1,
+        outputFacialTransformationMatrixes: true,
+        outputFaceBlendshapes: withEyes,
+      },
+    );
+  const kept = URL.createObjectURL(new Blob([engine], { type: 'application/wasm' }));
+  const finder = await from(kept)
+    .catch(() => from(`${folder}/vision_wasm_internal.wasm`))
+    .catch(() => from(`${folder}/vision_wasm_internal.wasm`, 'CPU'));
+  URL.revokeObjectURL(kept);
+  const seen = new Set<number>();
+  const lines = FaceLandmarker.FACE_LANDMARKS_TESSELATION.flatMap(({ start, end }) => {
+    const key = Math.min(start, end) * 1000 + Math.max(start, end);
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [[start, end] as const];
+  });
+  return { finder, lines };
+}
+
 export class Head {
   /** How far the head is turned, in degrees from straight ahead, to the learner's own right above nought. */
   yaw = 0;
@@ -74,8 +126,7 @@ export class Head {
   points: readonly Point[] = [];
   /** For how long nobody has been there, in seconds. */
   gone = 0;
-  /** The pairs of points between which the face is drawn. */
-  readonly lines: readonly (readonly [number, number])[];
+  readonly lines: Lines;
   private readonly finder: Finder;
   private readonly video = document.createElement('video');
   private zero = 0;
@@ -84,7 +135,7 @@ export class Head {
   private next: { look: LookTarget; for: number } = { look: 'ahead', for: 0 };
   private last = 0;
 
-  private constructor(finder: Finder, lines: Head['lines'], stream: MediaStream) {
+  private constructor(finder: Finder, lines: Lines, stream: MediaStream) {
     this.finder = finder;
     this.lines = lines;
     this.video.muted = true;
@@ -98,37 +149,7 @@ export class Head {
       video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
     });
     try {
-      let bytes = 0;
-      const come = (more: number) => {
-        bytes += more;
-        tell(Math.min(1, bytes / 18_500_000));
-      };
-      const [library, engine, model] = await Promise.all([
-        import(new URL(`${folder}/vision_bundle.mjs`, document.baseURI).href) as Promise<Library>,
-        fetched(`${folder}/vision_wasm_internal.wasm`, come),
-        fetched(`${folder}/face_landmarker.task`, come),
-      ]);
-      const { FaceLandmarker } = library;
-      const from = (wasmBinaryPath: string) =>
-        FaceLandmarker.createFromOptions(
-          { wasmLoaderPath: `${folder}/vision_wasm_internal.js`, wasmBinaryPath },
-          {
-            baseOptions: { modelAssetBuffer: model.slice(), delegate: 'GPU' },
-            runningMode: 'VIDEO',
-            numFaces: 1,
-            outputFacialTransformationMatrixes: true,
-          },
-        );
-      const kept = URL.createObjectURL(new Blob([engine], { type: 'application/wasm' }));
-      const finder = await from(kept).catch(() => from(`${folder}/vision_wasm_internal.wasm`));
-      URL.revokeObjectURL(kept);
-      const seen = new Set<number>();
-      const lines = FaceLandmarker.FACE_LANDMARKS_TESSELATION.flatMap(({ start, end }) => {
-        const key = Math.min(start, end) * 1000 + Math.max(start, end);
-        if (seen.has(key)) return [];
-        seen.add(key);
-        return [[start, end] as const];
-      });
+      const { finder, lines } = await finderOf(folder, tell);
       const head = new Head(finder, lines, stream);
       await head.video.play();
       return head;

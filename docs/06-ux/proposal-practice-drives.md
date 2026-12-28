@@ -66,7 +66,36 @@ Every library goes through section 12 of the process handbook before anybody add
 3. What the data protection rules ask of a camera in the car when the learner is 16 years old. The data inventory needs the answer before the first test with anybody else than us.
 4. What an hour of the camera costs in battery and heat.
 
-**The next step is a test in a real car**, as a part of WP-114: a development build, three drives, and a count of the looks that the phone got right and wrong. The door is built only if it holds.
+**The next step is the camera test** below, in a car that stands still. If it holds, a test on real drives follows, as a part of WP-114: a development build, three drives, and a count of the looks that the phone got right and wrong. The door gets its replay only if both hold.
+
+## The camera test
+
+The PO asked for it on 2026-12-28. It answers one question: does a phone in its holder see where a driver looks?
+
+One sits in the driver's seat of a parked car with the engine off, and the phone is in its holder. A voice says a place, one looks there as when one drives, and then at the road again. The screen is black, because words on it would draw the eyes to the phone. It takes about ten minutes:
+
+| Part | Looks | What it shows |
+|---|---|---|
+| Practice | 13 | The phone learns where the places are for this driver and this holder. |
+| As one drives | 84: the road 14 times, each of the three mirrors 10 times and each shoulder 20 times, mixed | How often the phone sees the right place. |
+| Only with the eyes | 36: the road 6 times and each mirror 10 times, mixed | Whether it also sees a look for which the head stays still. |
+| Only the road | Two minutes | How often it believes in a look that never came. |
+
+The phone works out each look in two ways: from the head alone, as the page "Kör om med ditt huvud" does, and from the head with the eyes in it. Every picture is gone at once. What is left is numbers: how the head and the eyes were turned in each picture. They go to the computer that shows the page, and nowhere else.
+
+To do it, the phone and the computer have to be on the same network:
+
+```text
+node docs/06-ux/mockups/src/driving/build.mjs <an empty folder> --face --phone 8443
+```
+
+1. Open the address that it prints in the phone's browser. The browser warns once, because the computer made the certificate of the page itself. A browser gives a page the camera only over https.
+2. Press "Starta kameran" while the phone is on the network. After that the page needs no network until the end.
+3. Go to the car and press "Börja testet". Afterwards the page sends its numbers when the phone is on the network again, to the folder `<an empty folder>-phone`.
+
+`camera-test-sums.ts` holds the sums. It has no camera and no page in it, so that the same numbers can be worked out again in a better way without another test.
+
+The proposed limit is 19 of 20 right at each place. At 9 of 10 about one turn in four would have one of its three looks wrong, which is too much for the words "Hit tittade du aldrig" about one single turn. Between them the app could speak of a habit over many drives. The PO decides when the numbers are there.
 
 ## What one can try today
 
