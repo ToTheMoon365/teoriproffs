@@ -8,6 +8,7 @@ import {
   countryRoad,
   laneAt,
   laneWide,
+  layBy,
   offRoad,
   railsPlaces,
   railways,
@@ -32,10 +33,28 @@ describe('TC-APP-373 the country road', () => {
   it('has asphalt under every lane, also for a lorry and for those who drive at the edge', () => {
     for (const { id, middle } of lanes) {
       const half = id === 'edge' ? 1 : 1.25;
-      for (const s of along(1, road.line.length - 1)) {
+      // The lay-by is only there where it is as wide as a car.
+      const [from, to] = id === 'aside' ? [layBy.into, layBy.stops] : [1, road.line.length - 1];
+      for (const s of along(from, to)) {
         expect(offRoad(road, s, middle(s) - half)).toBeLessThan(0);
         expect(offRoad(road, s, middle(s) + half)).toBeLessThan(0);
       }
+    }
+  });
+
+  it('has a lay-by with its sign, where one can drive aside and let a queue past', () => {
+    const lane = (id: 'edge' | 'aside', s: number) => must(laneAt(road, id, s));
+    const [edge, aside] = [lane('edge', layBy.stops), lane('aside', layBy.stops)];
+    expect(edge.beside.right?.to).toBe('aside');
+    expect(aside.beside.left?.to).toBe('edge');
+    // Whoever stands there leaves the whole lane of the road free.
+    expect(aside.middle(layBy.stops) + 1).toBeLessThan(-2.575 + 0.05);
+    const { s, d } = must(signs('E19')[0]);
+    expect(s).toBeGreaterThan(layBy.from);
+    expect(s).toBeLessThan(layBy.into);
+    expect(offRoad(road, s, d)).toBeGreaterThan(0.3);
+    for (const out of [layBy.from - 1, layBy.to + 1]) {
+      expect(offRoad(road, out, -2.575 - 0.1)).toBeGreaterThan(0);
     }
   });
 
@@ -64,12 +83,15 @@ describe('TC-APP-373 the country road', () => {
     expect(countryLimits).toEqual({ road: 80, village: 50 });
     expect(road.limit('right', village.from - 1)).toBe(80);
     expect(road.limit('right', village.from)).toBe(50);
+    expect(road.limit('right', village.to - 1)).toBe(50);
+    expect(road.limit('right', village.to + 1)).toBe(80);
     expect(signs('C31').map(({ s, says }) => [Math.round(s), says])).toEqual([
       [60, 80],
       [village.from, 50],
+      [village.to, 80],
     ]);
-    // The sign of the village itself stands where the new speed begins.
-    expect(at('E5')).toBe(village.from);
+    // The signs of the village itself stand where the new speed begins.
+    expect([at('E5'), at('E6')]).toEqual([village.from, village.to]);
   });
 
   it('warns of the bend, of each railway and of the animals long before them', () => {

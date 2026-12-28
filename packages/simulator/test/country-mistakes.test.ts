@@ -133,6 +133,44 @@ describe('TC-APP-371 mistakes on the country road', { timeout }, () => {
     expect(must(seen('openRails', 'holdSpeed')[0])).toMatch(/^rails: (fast|braked), miss$/u);
   });
 
+  it('sees who does not wait until red lights are out, with barriers or without (2 kap. 7 §)', () => {
+    expect(seen('redLight', 'goWithoutTrain')).toEqual(['rails: early, miss']);
+    expect(seen('redLight', 'hurryOver')).toEqual(['rails: braked, miss']);
+    expect(seen('barriersRise', 'hurryOver')).toEqual(['rails: early, miss']);
+    expect(seen('barriersRise', 'goNearlyUp')).toEqual(['rails: early, miss']);
+  });
+
+  it('sees who drives faster before the sign that lets them (2 kap. 8 § VMF)', () => {
+    for (const choice of ['fasterInSight', 'fasterAfterHouses'] as const) {
+      expect(seen('outOfVillage', choice)).toEqual(['speed: beforeSign, miss']);
+      expect(saysOnRoad(taken('outOfVillage', choice), 'waitForSign')).toBe(true);
+    }
+  });
+
+  it('sees who drives close and fast past somebody on foot, or brakes hard for them (3 kap. 14 § and 2 kap. 1 §)', () => {
+    expect(seen('walker', 'holdSpeed')).toEqual(['walker: close, miss']);
+    expect(saysOnRoad(taken('walker', 'holdSpeed'), 'closeToWalker')).toBe(true);
+    expect(seen('walker', 'brakeHard')).toEqual(['flow: hard, help']);
+    // Without room one drives past slowly.
+    const slowly = (kmh: number): string[] => {
+      const past = watching('walker', (you, drive) => {
+        const { onFoot } = drive.shotAt(drive.seconds);
+        const isNear = onFoot !== undefined && onFoot.s > you.s - 5 && onFoot.s < you.s + 130;
+        return keeps(you, isNear ? kmh : 78);
+      });
+      return past.remarks.map(({ why, grade }) => `${why}, ${grade}`);
+    };
+    expect(slowly(28)).toEqual(['slowly, good']);
+    expect(slowly(50)[0]).toBe('close, help');
+  });
+
+  it('sees who keeps a queue behind, or stops it on the road (3 kap. 38 § and 47 §)', () => {
+    expect(seen('queueBehind', 'stayAhead')).toEqual(['aside: stayed, miss']);
+    expect(saysOnRoad(taken('queueBehind', 'stayAhead'), 'holdsUpQueue')).toBe(true);
+    expect(must(seen('queueBehind', 'stopOnRoad')[0])).toBe('aside: stopped, miss');
+    expect(saysOnRoad(taken('queueBehind', 'stopOnRoad'), 'stopsQueue')).toBe(true);
+  });
+
   it('sees who does not slow down for a deer, or drives on before the next one (3 kap. 14 §)', () => {
     // The first one runs so near the car that the teacher has to brake.
     expect(seen('deer', 'holdSpeed')).toEqual(['animal: braked, miss']);

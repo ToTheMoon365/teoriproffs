@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 import {
   asksIn,
   countryEvents,
+  layBy,
   leftTurns,
   offRoad,
   railways,
   seedOnRoad,
   sharpBend,
   sideRoads,
+  train,
   triedOnRoad,
   village,
   wild,
@@ -79,6 +81,22 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
         expect([event, seed, first?.why]).toEqual([event, seed, wentWell[event]]);
         expect(taken.drive.seconds).toBeLessThan(45);
       }
+    }
+  });
+
+  // With a look round before each arrow there is less time, and one can slow down instead of driving out.
+  it.each<[CountryEvent, readonly string[]]>([
+    ['walker', ['room', 'slowly']],
+    ['queueBehind', ['letBy']],
+  ])('has time for the looks before each arrow too: %s (D-225)', (event, right) => {
+    for (const seed of triedOnRoad(event)) {
+      let hit: string | undefined;
+      const taken = takeRoad(event, { seed, help: 0, looksFor: looksRound }, (drive) => {
+        hit ??= whoTouch(drive) ?? whoIsHit(drive);
+      });
+      expect([seed, hit, remarksOnRoad(taken)]).toEqual([seed, undefined, []]);
+      expect(right).toContain(must(taken.remarks[0]).why);
+      expect(taken.drive.seconds).toBeLessThan(42);
     }
   });
 
@@ -158,6 +176,37 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
       'leftPassed',
       (drive, you) => by(drive).lane.id === 'left' && by(drive).s < you.s && !isMet(drive),
     ],
+    ['outOfVillage', (_, { s, speed }) => s < village.to - 60 && speed * 3.6 < 51],
+    // It blinks, and no train is to be seen.
+    [
+      'redLight',
+      (drive) => {
+        const { rails } = drive.shotAt(drive.seconds);
+        const far = rails?.train === undefined || rails.train < -300;
+        return rails?.red === true && rails.at === railways.open.at && far;
+      },
+    ],
+    // The train is past, and the barriers are not all the way up.
+    [
+      'barriersRise',
+      (drive) => {
+        const { rails } = drive.shotAt(drive.seconds);
+        return rails?.red === true && rails.down > 0 && (rails.train ?? Infinity) > train.long;
+      },
+    ],
+    // They walk towards the learner, on the shoulder beside the learner's lane.
+    [
+      'walker',
+      (drive, { s, d }) => {
+        const { onFoot } = drive.shotAt(drive.seconds);
+        return must(onFoot).s > s + 60 && must(onFoot).d < d;
+      },
+    ],
+    [
+      'queueBehind',
+      ({ about }, { s, speed }) =>
+        s < layBy.into && speed * 3.6 < 31 && about.length === 4 && about.every((one) => one.s < s),
+    ],
   ])('is as the list says where the learner has to decide: %s', (event, isTrue) => {
     for (const seed of triedOnRoad(event)) {
       let decides: number | undefined;
@@ -197,10 +246,17 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
       leftQueue: sideRoads.across.at,
       leftHidden: sideRoads.across.at,
       leftPassed: sideRoads.across.at,
+      outOfVillage: village.to,
+      redLight: railways.open.at,
+      barriersRise: railways.barriers.at,
+      walker: 985 + 220,
+      queueBehind: layBy.out,
     };
     for (const event of countryEvents) {
       const { drive } = takeRoad(event, { seed: must(triedOnRoad(event)[0]) });
-      expect([event, mine(drive).lane.id]).toEqual([event, 'right']);
+      // Whoever drives slowly keeps at the edge of the road (3 kap. 7 §).
+      const lane = event === 'queueBehind' ? 'edge' : 'right';
+      expect([event, mine(drive).lane.id]).toEqual([event, lane]);
       expect(mine(drive).s).toBeGreaterThan(past[event]);
     }
   });
@@ -235,6 +291,11 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
       leftQueue: ['turn'],
       leftHidden: ['turn', 'signals', 'flow'],
       leftPassed: ['turn', 'signals', 'flow'],
+      outOfVillage: ['speed'],
+      redLight: ['rails'],
+      barriersRise: ['rails'],
+      walker: ['walker'],
+      queueBehind: ['aside'],
     });
   });
 
@@ -245,6 +306,7 @@ describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
       ...['rails', 'rails', 'rails', 'follow'],
       ...['overtake', 'overtake', 'follow', 'overtake', 'overtake', 'follow'],
       ...leftTurns.map(() => 'turn'),
+      ...['village', 'rails', 'rails', 'follow', 'follow'],
     ]);
   });
 
