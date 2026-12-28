@@ -1,11 +1,13 @@
-// The film of an introduction in the scene: its clock, which goes as slowly as
-// one reads and jumps to a step, what the picture shows in each step, and the
+// The film of an introduction in the scene: its clock, which goes as fast as
+// one drives and jumps to a step, what the picture shows in each step, and the
 // camera, for which the whole film is one soft take (SWR-APP-462, SWR-APP-465,
 // SWR-APP-469, SWR-APP-471, SWR-APP-472).
 import { describe, expect, it, jest } from '@jest/globals';
 import {
+  countryEvents,
   CrossingFilm,
   introductions,
+  isAboutCountryRoad,
   isInCrossing,
   motorway,
   motorwayEvents,
@@ -18,7 +20,7 @@ import {
 import { Quaternion } from 'three';
 
 import { createI18n } from '../../i18n/i18n';
-import { partInFilm } from '../fromAbove';
+import { partInFilm, projectionAbove } from '../fromAbove';
 import { lastsOf, marksOf, shotOf, wordsOf } from '../introduction';
 import type { FilmRun, RideState, RideTask } from '../ride';
 
@@ -162,9 +164,11 @@ describe('the clock of a film', () => {
 function taskOf(introduction: Introduction): RideTask | undefined {
   if (isInCrossing(introduction)) return undefined;
   const event = motorwayEvents.find((one) => introductionTo(one) === introduction);
-  return event === undefined
+  if (event !== undefined) return { place: { kind: 'motorway' }, event };
+  const there = countryEvents.find((one) => introductionTo(one) === introduction);
+  return there === undefined
     ? { place: { kind: 'roundabout', turned: 0 }, to: 'north', traffic: 'busy' }
-    : { place: { kind: 'motorway' }, event };
+    : { place: { kind: 'countryRoad' }, event: there };
 }
 
 /** What stages a film: in a crossing and on a long road something lies on the road too. */
@@ -361,8 +365,11 @@ describe('the looks before an arrow (D-225)', () => {
       const signal = film.drive.shotAt(film.at).moments[0]?.signal ?? 'straight';
       if (signal !== last && signal !== 'straight') {
         // The mirror, the one on that side, where neither reaches, and the road again. In a
-        // roundabout with one lane nobody can be beside the car.
-        const places = ['mirror', 'side', ...(one === 'driveInRing' ? [] : ['blind'])];
+        // roundabout with one lane nobody can be beside the car, and on a country road that is only
+        // whom it has just driven past, whom the mirrors show.
+        const comesBack = isAboutCountryRoad(one) && signal === 'right';
+        const isAlone = one === 'driveInRing' || comesBack;
+        const places = ['mirror', 'side', ...(isAlone ? [] : ['blind'])];
         const all = places.map((place) => `${place} ${signal}`);
         expect(looks.slice(-all.length)).toEqual(all);
         expect(at).toBeUndefined();
@@ -371,7 +378,9 @@ describe('the looks before an arrow (D-225)', () => {
       }
       last = signal;
     }
+    const past: readonly Introduction[] = ['passSlower', 'passTractor', 'passCyclist', 'passCar'];
     const without: readonly Introduction[] = [
+      ...introductions.filter((each) => isAboutCountryRoad(each) && !past.includes(each)),
       'letIn',
       'yieldToRight',
       'giveWay',
@@ -379,24 +388,23 @@ describe('the looks before an arrow (D-225)', () => {
       'letWalk',
     ];
     if (one === 'onMainRoad' || without.includes(one)) expect(arrows).toBe(0);
-    else expect(arrows).toBe(one === 'passSlower' ? 2 : 1);
+    else expect(arrows).toBe(past.includes(one) ? 2 : 1);
   });
 });
 
 describe('the camera of a film', () => {
   it.each(introductions)('TC-APP-357 turns the picture of %s softly to its end', (introduction) => {
     const { speed, change } = turnsOfFilm(introduction);
-    // It does turn, and nobody gets dizzy. In a roundabout the car itself turns too.
-    expect(speed).toBeGreaterThan(20);
+    // It does turn, and nobody gets dizzy. In a roundabout the car itself turns too, and on a
+    // straight road where nobody looks round there is the least to turn for.
+    expect(speed).toBeGreaterThan(10);
     expect(speed).toBeLessThan(90);
     expect(change).toBeLessThan(introduction === 'driveInRing' ? 300 : 190);
   });
 });
 
 describe('the pace of a film', () => {
-  const inTown = introductions.filter((one) => isInCrossing(one) || one === 'driveInRing');
-
-  it.each(inTown)('TC-APP-353 shows %s as fast as one drives', (one) => {
+  it.each(introductions)('TC-APP-353 shows %s as fast as one drives', (one) => {
     const film = new Film(
       { ...orders, film: { ...shows, shows: one, lasts: lastsOf(one, wordsOf(t, one), 1) } },
       jest.fn(),
@@ -418,6 +426,7 @@ describe('the other films in the scene', () => {
   }
 
   it('TC-APP-358 names what each film is about', () => {
+    expect(namesIn('leaveMotorway', 'look')).toEqual(['Avfart om 500 m']);
     expect(namesIn('leaveMotorway', 'signal')).toEqual(['Avfarten']);
     expect(namesIn('passSlower', 'look')).toEqual(['Kör långsamt']);
     expect(namesIn('passSlower', 'mirror', 1.9)).toEqual(['Backspegeln']);
@@ -425,6 +434,91 @@ describe('the other films in the scene', () => {
     expect(namesIn('letIn', 'look')).toEqual(['Vill ut på vägen']);
     expect(namesIn('letIn', 'distance')).toEqual(['Avståndet']);
     expect(namesIn('driveInRing', 'wait')).toEqual([]);
+  });
+
+  it.each(introductions.filter((one) => taskOf(one) !== undefined && one !== 'driveInRing'))(
+    'TC-APP-358 has what the first step of %s is about in the picture of a phone',
+    (introduction) => {
+      const { act, goOn } = scene(introduction);
+      goOn(1);
+      const project = projectionAbove(393, 852, 0.18, act.part);
+      for (const { of } of act.labels()) {
+        const index = act.cast.findIndex(({ id }) => id === of);
+        const [who, there] = [act.cast[index], act.now[index]];
+        const { x, y } =
+          typeof of === 'object' || who === undefined || there === undefined
+            ? { x: Number(of[0]), y: Number(of[1]) }
+            : poseOf(who, there.at, there);
+        const [across, down] = project([x, y, 1.5]);
+        // Beside the buttons to the right, under the line of steps and over the sheet.
+        expect(across).toBeGreaterThan(20);
+        expect(across).toBeLessThan(325);
+        expect(down).toBeGreaterThan(60);
+        expect(down).toBeLessThan(680);
+      }
+    },
+  );
+
+  it('TC-APP-398 names the sign, the distance, the deer and whom it is about on a country road', () => {
+    expect(namesIn('keepDistance', 'gap')).toEqual(['Avståndet']);
+    expect(namesIn('keepDistance', 'far')).toEqual(['Svänger av']);
+    expect(namesIn('slowForBend', 'sign', 0.8)).toEqual(['Skarp kurva']);
+    expect(namesIn('intoVillage', 'sign')).toEqual(['Samhälle']);
+    for (const one of ['slowForBend', 'intoVillage', 'lookForTrain'] as const) {
+      expect(namesIn(one, 'slow')).toEqual(['Bromsa här']);
+    }
+    expect(namesIn('stopForTrain', 'sign', 1)).toEqual(['Järnväg med bommar']);
+    expect(namesIn('lookForTrain', 'sign')).toEqual(['Järnväg utan bommar']);
+    expect(namesIn('brakeForDeer', 'sign', 1)).toEqual(['Djur på vägen']);
+    expect(namesIn('brakeForDeer', 'brake', 1.2)).toEqual(['Rådjur']);
+    for (const one of ['passTractor', 'passCyclist', 'passCar'] as const) {
+      expect(namesIn(one, 'behind')).toEqual(['Kör långsamt']);
+      expect(namesIn(one, 'mirror', 1.9)).toEqual(['Backspegeln']);
+    }
+    expect(namesIn('letPast', 'keep')).toEqual(['Kör om dig']);
+    expect(namesIn('letPast', 'gap')).toEqual(['Avståndet']);
+  });
+
+  it('TC-APP-399 has somebody who walks on each side of the village when the eyes go there', () => {
+    const { act, to, goOn, lasts: all } = scene('intoVillage');
+    to('watch', { view: 'seat' });
+    const seen = new Set<string>();
+    goOn((all[2] ?? 0) - picture, () => {
+      const turns = act.glance();
+      if (Math.abs(turns) < 0.35) return;
+      const [you, moment] = [act.cast[0], act.now[0]];
+      if (you === undefined || moment === undefined) throw new Error('Nobody drives in the film.');
+      const car = poseOf({ ...you, way: act.course }, moment.at, moment);
+      for (const { x, y } of act.walked) {
+        const way = Math.atan2(y - car.y, x - car.x) - car.angle;
+        const looks = Math.abs(Math.atan2(Math.sin(way - turns), Math.cos(way - turns))) < 0.3;
+        const isNear = Math.hypot(x - car.x, y - car.y) < 45;
+        if (looks && isNear) seen.add(turns > 0 ? 'left' : 'right');
+      }
+    });
+    expect([...seen].sort()).toEqual(['left', 'right']);
+    // Nobody walks beside the road in the other films.
+    expect(scene('slowForBend').act.walkers).toEqual([]);
+    expect(scene('brakeForDeer').act.walkers).toEqual([]);
+  });
+
+  it('TC-APP-398 looks into the bend, along both edges in the village, and to both sides at the rails', () => {
+    /** Which way the head is turned in a step, one after the other, without the road. */
+    const waysIn = (introduction: Introduction, step: IntroductionStep): readonly number[] => {
+      const { act, to, goOn, lasts: all } = scene(introduction);
+      to(step, { view: 'seat' });
+      const ways: number[] = [];
+      goOn((all[(stepsOf(introduction) as readonly string[]).indexOf(step)] ?? 0) - picture, () => {
+        const way = Math.sign(act.glance());
+        if (ways.at(-1) !== way) ways.push(way);
+      });
+      expect(ways.at(-1)).toBe(0);
+      return ways.filter((way) => way !== 0);
+    };
+    expect(waysIn('slowForBend', 'look')).toEqual([1]);
+    expect(waysIn('intoVillage', 'watch')).toEqual([1, -1]);
+    expect(waysIn('stopForTrain', 'clear')).toEqual([1, -1]);
+    expect(waysIn('lookForTrain', 'look')).toEqual([1, -1, 1]);
   });
 
   it('TC-APP-358 turns the head to the right before the exit, and to the left before the roundabout', () => {

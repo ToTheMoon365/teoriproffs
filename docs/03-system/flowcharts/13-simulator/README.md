@@ -31,7 +31,7 @@ A motorway has lanes and speed where a roundabout has exits, so the learner has 
 
 ### How one does it, before the first try
 
-Before the first try of an exercise a short film in the same scene shows how one does it, in three to five steps with one sentence and its provision each. The learner can go past it and come back to it. The PO ordered it on 2026-12-27 (D-222). "Köra på" is the first (WP-191), and the others follow it (WP-192).
+Before the first try of an exercise a short film in the same scene shows how one does it, in three to five steps with one sentence and its provision each. The learner can go past it and come back to it. The PO ordered it on 2026-12-27 (D-222). "Köra på" is the first (WP-191), and now every exercise has one (WP-192, WP-197).
 
 [![How one does it, before the first try](introduction.drawio.svg)](introduction.drawio.svg)
 

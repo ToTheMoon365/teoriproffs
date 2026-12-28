@@ -52,10 +52,13 @@ export class Casting {
   private readonly road: Road;
   private readonly seed: number;
   private readonly chance: () => number;
+  /** For how long everyone has driven already where the drive of a learner begins, in seconds. */
+  readonly before: number;
 
-  constructor(road: Road, event: RoadEvent, seed: number) {
+  constructor(road: Road, event: RoadEvent, seed: number, before: number) {
     this.road = road;
     this.seed = seed;
+    this.before = before;
     this.chance = random(seed * 7919);
     this.start = startIn(event);
   }
@@ -74,12 +77,15 @@ export class Casting {
     form,
     ...more
   }: Comer): RoadDriver {
-    const { road, others, seed } = this;
-    const s = this.start.s + ahead;
+    const { road, others, seed, before } = this;
+    const there = this.start.s + ahead;
     const colour = kind === 'car' ? colours[(others.length + seed) % colours.length] : undefined;
-    const own = laneAt(road, lane, s)!;
+    const towards = laneAt(road, lane, there)!.towards === true;
+    const s = there + (towards ? 1 : -1) * (kmh / 3.6) * before;
+    // In a film that begins early somebody may still be on the way to where the road begins.
+    const own = laneAt(road, lane, Math.max(s, 0))!;
     // Where a bend or a village slows everybody down, one is that slow from the start.
-    const pace = own.towards === true ? road.pace?.towards : road.pace?.along;
+    const pace = towards ? road.pace?.towards : road.pace?.along;
     const { turnsOff, keeps, pulls } = more;
     const driver = driverIn({ line: road.line, back: road.line.back() }, own, {
       id: `${colour ?? form ?? kind}-${String(others.length)}`,

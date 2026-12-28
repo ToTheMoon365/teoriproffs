@@ -16,7 +16,7 @@ The content system holds the content schema, the content pipeline with its check
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 90 software requirements: 77 for the pilot, 11 for the launch and 2 for later.
+This file has 91 software requirements: 78 for the pilot, 11 for the launch and 2 for later.
 
 ## 1. Questions, explanations and sources
 

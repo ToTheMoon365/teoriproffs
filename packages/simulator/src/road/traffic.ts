@@ -34,6 +34,7 @@ import {
 } from './left-turn.ts';
 import { Passer, type Passes } from './passer.ts';
 import {
+  besideIn,
   hasPassed,
   meets,
   noseOfTowards,
@@ -347,10 +348,16 @@ export class RoadTraffic {
     return left !== undefined && isInWay(who, left);
   }
 
-  /** The next one who comes towards the learner. */
-  nextTowards(): RoadDriver | undefined {
+  /**
+   * The next one who comes towards the learner.
+   *
+   * @param soon Those who drive by within so many seconds do not count.
+   */
+  nextTowards(soon = 0): RoadDriver | undefined {
     const { driver } = this.car;
-    return this.towards.find((one) => !hasPassed(one, driver));
+    return this.towards.find(
+      (one) => !hasPassed(one, driver) && (soon <= 0 || besideIn(driver, one) > soon),
+    );
   }
 
   /** Whom the learner drives past when it comes over to the left: the next one ahead, when that one is slow. */
@@ -382,10 +389,14 @@ export class RoadTraffic {
     return Math.min(limit, ahead.speed + Math.max(0, gap - room) / left);
   }
 
-  /** How it goes to drive past now, with the next one who comes towards. It is undefined when nobody comes. */
-  meetsNow(before: Before = this.car.before): Meets | undefined {
+  /**
+   * How it goes to drive past now, with the next one who comes towards. It is undefined when nobody comes.
+   *
+   * @param soon Those who drive by within so many seconds are gone before the car comes over, and do not count.
+   */
+  meetsNow(before: Before = this.car.before, soon = 0): Meets | undefined {
     const { driver, limit } = this.car;
-    const next = this.nextTowards();
+    const next = this.nextTowards(soon);
     return next === undefined
       ? undefined
       : meets(driver, next, takesToPass(driver, this.toPass(), limit, before));

@@ -11,6 +11,7 @@ export type { Ground } from './ground.ts';
 export {
   introductions,
   introductionTo,
+  isAboutCountryRoad,
   isInCrossing,
   provisionsOfStep,
   stepsOf,
@@ -74,7 +75,8 @@ export {
   type MotorwayEvent,
   type RoadEvent,
 } from './road/events.ts';
-export { beginsAt, RoadFilm, type FilmRoom, type FilmStep } from './road/film.ts';
+export { beginsAt, RoadFilm } from './road/film.ts';
+export type { FilmRoom } from './road/script.ts';
 export { train, type RailsNow } from './road/level-crossing.ts';
 export { exit, exitLimit, median, motorway, motorwayLimit } from './road/motorway.ts';
 export {

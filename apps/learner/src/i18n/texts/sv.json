@@ -1841,18 +1841,28 @@
         "side": "Sidospegeln",
         "blind": "Döda vinkeln",
         "waits": "Väntar på dig",
-        "walks": "Går över"
+        "walks": "Går över",
+        "turns": "Svänger av",
+        "brakes": "Bromsa här",
+        "A1": "Skarp kurva",
+        "A19": "Djur på vägen",
+        "A35": "Järnväg med bommar",
+        "A36": "Järnväg utan bommar",
+        "E5": "Samhälle",
+        "F4": "Avfart om 500 m",
+        "passes": "Kör om dig",
+        "deer": "Rådjur"
       },
       "joinMotorway": {
         "yourTurn": "Håll in Gas. Titta först, och blinka sedan.",
         "steps": {
           "look": {
             "title": "Leta efter en lucka",
-            "text": "Titta ut på vägen redan på påfarten."
+            "text": "Titta ut på vägen i god tid."
           },
           "speed": {
             "title": "Öka farten",
-            "text": "Kom upp i samma fart som de andra."
+            "text": "Kör lika fort som de andra."
           },
           "shoulder": {
             "title": "Titta först",
@@ -1860,7 +1870,7 @@
           },
           "signal": {
             "title": "Blinka sedan",
-            "text": "Nu har du kollat allt. Visa att du vill ut."
+            "text": "Visa att du vill ut."
           },
           "gap": {
             "title": "Kör ut i luckan",
@@ -1881,11 +1891,11 @@
           },
           "signal": {
             "title": "Blinka sedan",
-            "text": "Nu har du kollat allt. Visa att du ska av."
+            "text": "Visa att du ska av."
           },
           "over": {
             "title": "Kör av med farten kvar",
-            "text": "Byt så fort avfarten börjar, och bromsa inte än."
+            "text": "Byt genast, men bromsa inte än."
           },
           "brake": {
             "title": "Bromsa i avfarten",
@@ -1898,7 +1908,7 @@
         "steps": {
           "look": {
             "title": "Se den i tid",
-            "text": "Lastbilen kör långsamt. Bestäm dig innan du är nära."
+            "text": "Den kör långsamt. Råd: bestäm dig tidigt."
           },
           "shoulder": {
             "title": "Titta först",
@@ -1910,7 +1920,7 @@
           },
           "mirror": {
             "title": "Vänta på hela lastbilen",
-            "text": "Se den i backspegeln, och kolla sedan åt höger."
+            "text": "Se den i spegeln. Kolla sedan åt höger."
           },
           "back": {
             "title": "Blinka och byt tillbaka",
@@ -1956,7 +1966,241 @@
           },
           "distance": {
             "title": "Håll avstånd igen",
-            "text": "Låt avståndet växa till tre sekunder."
+            "text": "Låt avståndet växa. Tumregel: tre sekunder."
+          }
+        }
+      },
+      "keepDistance": {
+        "yourTurn": "Håll avstånd, och sakta in mjukt.",
+        "steps": {
+          "gap": {
+            "title": "Håll avstånd",
+            "text": "Tumregel: minst tre sekunder till den framför."
+          },
+          "far": {
+            "title": "Titta långt fram",
+            "text": "Den blinkar höger."
+          },
+          "mirror": {
+            "title": "Titta bakåt",
+            "text": "Ligger någon nära?"
+          },
+          "slow": {
+            "title": "Sakta in mjukt",
+            "text": "Då hinner alla med."
+          },
+          "drive": {
+            "title": "Kör vidare",
+            "text": "Gasa när den har svängt av."
+          }
+        }
+      },
+      "slowForBend": {
+        "yourTurn": "Sakta in före kurvan, och håll jämn fart.",
+        "steps": {
+          "sign": {
+            "title": "Se skylten",
+            "text": "Skarp kurva. Rekommenderad fart: 50."
+          },
+          "slow": {
+            "title": "Bromsa före kurvan",
+            "text": "Råd: bli klar medan vägen är rak."
+          },
+          "look": {
+            "title": "Titta genom kurvan",
+            "text": "Du ska kunna stanna på den väg du ser."
+          },
+          "through": {
+            "title": "Håll jämn fart",
+            "text": "Råd: bromsa inte. Bilen kan glida."
+          },
+          "out": {
+            "title": "Gasa ut ur kurvan",
+            "text": "Råd: öka mjukt när vägen blir rak."
+          }
+        }
+      },
+      "intoVillage": {
+        "yourTurn": "Ha rätt fart redan vid skylten.",
+        "steps": {
+          "sign": {
+            "title": "Se skyltarna",
+            "text": "Här börjar ett samhälle. Högst 50 gäller."
+          },
+          "slow": {
+            "title": "Sakta in i tid",
+            "text": "Farten gäller redan från skylten."
+          },
+          "watch": {
+            "title": "Titta efter gående",
+            "text": "Var extra försiktig när barn är nära."
+          },
+          "hold": {
+            "title": "Håll högst 50",
+            "text": "Sänk farten mer när det behövs."
+          }
+        }
+      },
+      "stopForTrain": {
+        "yourTurn": "Stanna vid linjen när det blinkar rött.",
+        "steps": {
+          "sign": {
+            "title": "Se skyltarna",
+            "text": "Järnväg med bommar. Strecken räknar ner."
+          },
+          "lights": {
+            "title": "Rött ljus? Stanna",
+            "text": "Stå vid linjen, före signalen och bommen."
+          },
+          "train": {
+            "title": "Vänta på tåget",
+            "text": "Det kan komma ett till."
+          },
+          "clear": {
+            "title": "Vänta tills det är fritt",
+            "text": "Bommarna är uppe, och ljuset har slocknat."
+          },
+          "over": {
+            "title": "Kör över",
+            "text": "Bara när det finns plats efter spåret."
+          }
+        }
+      },
+      "lookForTrain": {
+        "yourTurn": "Sakta in, titta åt båda hållen, och kör sedan över.",
+        "steps": {
+          "sign": {
+            "title": "Se skylten",
+            "text": "Järnväg utan bommar. Du måste titta själv."
+          },
+          "slow": {
+            "title": "Sakta in",
+            "text": "Så att du kan stanna före spåret."
+          },
+          "look": {
+            "title": "Titta åt båda hållen",
+            "text": "Kommer det något tåg? Lyssna också."
+          },
+          "over": {
+            "title": "Kör över utan att dröja",
+            "text": "Stanna aldrig på spåret."
+          }
+        }
+      },
+      "brakeForDeer": {
+        "yourTurn": "Bromsa för rådjuret, och vänta på nästa.",
+        "steps": {
+          "sign": {
+            "title": "Se skylten",
+            "text": "Djur på vägen. Titta längs skogskanten."
+          },
+          "brake": {
+            "title": "Bromsa direkt",
+            "text": "Råd: håll dig i ditt körfält."
+          },
+          "more": {
+            "title": "Det kan komma fler",
+            "text": "Råd: vänta lite. Djur är sällan ensamma."
+          },
+          "drive": {
+            "title": "Kör sakta vidare",
+            "text": "Fortsätt titta åt båda sidor."
+          }
+        }
+      },
+      "passTractor": {
+        "yourTurn": "Vänta tills det är fritt, titta, blinka och kör om.",
+        "steps": {
+          "behind": {
+            "title": "Vänta bakom traktorn",
+            "text": "Någon kommer emot. Håll avstånd så länge."
+          },
+          "shoulder": {
+            "title": "Titta först",
+            "text": "Backspegel, sidospegel och döda vinkeln."
+          },
+          "pass": {
+            "title": "Blinka och kör om",
+            "text": "Vägen är fri långt fram."
+          },
+          "mirror": {
+            "title": "Se den i backspegeln",
+            "text": "Råd: vänta tills hela syns."
+          },
+          "back": {
+            "title": "Blinka och kör in",
+            "text": "Håll till höger igen så snart du kan."
+          }
+        }
+      },
+      "passCyclist": {
+        "yourTurn": "Vänta tills det är fritt, titta, blinka och kör om.",
+        "steps": {
+          "behind": {
+            "title": "Vänta bakom cyklisten",
+            "text": "Någon kommer emot. Kläm dig inte förbi."
+          },
+          "shoulder": {
+            "title": "Titta först",
+            "text": "Backspegel, sidospegel och döda vinkeln."
+          },
+          "pass": {
+            "title": "Blinka och kör om",
+            "text": "Lämna gott om plats."
+          },
+          "mirror": {
+            "title": "Titta bakåt igen",
+            "text": "Råd: vänta tills cyklisten syns."
+          },
+          "back": {
+            "title": "Blinka och kör in",
+            "text": "Håll till höger igen så snart du kan."
+          }
+        }
+      },
+      "passCar": {
+        "yourTurn": "Vänta tills det är fritt, titta, blinka och kör om.",
+        "steps": {
+          "behind": {
+            "title": "Får du köra om här?",
+            "text": "Linjen är streckad. Vänta på den du möter."
+          },
+          "shoulder": {
+            "title": "Titta först",
+            "text": "Backspegel, sidospegel och döda vinkeln."
+          },
+          "pass": {
+            "title": "Blinka och kör om",
+            "text": "Högst 80 gäller även nu."
+          },
+          "mirror": {
+            "title": "Se den i backspegeln",
+            "text": "Råd: vänta tills hela syns."
+          },
+          "back": {
+            "title": "Blinka och kör in",
+            "text": "Håll till höger igen så snart du kan."
+          }
+        }
+      },
+      "letPast": {
+        "yourTurn": "Håll till höger, och öka inte farten.",
+        "steps": {
+          "mirror": {
+            "title": "Titta bakåt",
+            "text": "Någon vill köra om dig."
+          },
+          "keep": {
+            "title": "Håll till höger",
+            "text": "Öka inte farten."
+          },
+          "comes": {
+            "title": "Låt den komma in",
+            "text": "Lätta på gasen om det behövs."
+          },
+          "gap": {
+            "title": "Få tillbaka avståndet",
+            "text": "Tumregel: minst tre sekunder."
           }
         }
       },

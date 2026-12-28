@@ -54,8 +54,12 @@ const film = { pace: 0.66 };
 const turns = { film: 4, drive: 5.2 };
 /** How fast the eyes go into a bend with the wheel. */
 const intoBend = 9;
-/** On its way up in a film it goes back first, so that the car stays in the picture. */
+/**
+ * On its way up in a film it goes back first, so that the car stays in the picture. Where the view from
+ * above leans forward it has farther back to go, and keeps so much of its pace.
+ */
 const rises: Shot = [8.5, 8.5, 6.4, 7, 7, 7, 7, 7, 7];
+const leaning = 0.82;
 
 const far = (one: Shot, other: Shot): number =>
   Math.hypot(one[0] - other[0], one[1] - other[1], one[2] - other[2]);
@@ -154,8 +158,10 @@ export class Camera {
     } else if (this.turns) {
       this.turns = false;
       const long = mix(1, calm.pace, smooth(calm.from, calm.to, far(now, to)));
-      const pace = this.calm ? long * film.pace : long;
-      const each = this.calm && to[2] > now[2] + 3 ? rises : paces;
+      const isRise = this.calm && to[2] > now[2] + 3;
+      const each = isRise ? rises : paces;
+      const back = isRise ? mix(1, leaning, this.shows.road?.lean ?? 0) : 1;
+      const pace = this.calm ? long * film.pace * back : long;
       ways.forEach((way, part) => {
         // The view moves with the car, unless no time has passed.
         const moves = seconds > 0 ? (to[part]! - last[part]!) / seconds : 0;

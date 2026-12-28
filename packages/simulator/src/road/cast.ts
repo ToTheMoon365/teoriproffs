@@ -25,9 +25,13 @@ export function seedOnRoad(event: RoadEvent, number: number): number {
   return seeds[number % seeds.length]!;
 }
 
-/** Everyone in a drive but the learner, and what else comes there. */
-export function castOf(road: Road, event: RoadEvent, seed: number): Cast {
-  const casting = new Casting(road, event, seed);
+/**
+ * Everyone in a drive but the learner, and what else comes there.
+ *
+ * @param before For how long everyone has driven already where the drive of a learner begins, in seconds.
+ */
+export function castOf(road: Road, event: RoadEvent, seed: number, before = 0): Cast {
+  const casting = new Casting(road, event, seed, before);
   return isOnCountryRoad(event)
     ? castOnCountryRoad(casting, road, event)
     : castOnMotorway(casting, road, event);

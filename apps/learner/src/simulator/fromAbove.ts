@@ -6,9 +6,11 @@ import {
   clamp,
   cornerOf,
   cornerRadius,
+  countryRoad,
   crossingOf,
   edgesOf,
   introductionTo,
+  isAboutCountryRoad,
   isInCrossing,
   isLongRoad,
   isRoundabout,
@@ -129,10 +131,10 @@ export function partOfDrive(way: Track, at: number, speed: number): Part {
 /** How far ahead of the car the middle of the picture is on a long road, and how far to the left of the right lane, in metres. */
 const onRoad = { ahead: 13, left: 2.2 };
 /**
- * On a country road the camera leans forward, so that one sees in time what one
- * has to slow down for. Then it looks down so steeply, in radians, and the
- * middle of the picture is so far ahead that the car stays where it is in it,
- * in metres.
+ * The faster the car goes, the more the camera leans forward, so that one sees
+ * in time what one has to slow down for. Then it looks down so steeply, in
+ * radians, and the middle of the picture is so far ahead that the car stays
+ * where it is in it, in metres.
  */
 const leaning = { tilt: 0.5, ahead: 17.6 };
 /** Between which speeds it leans forward, in metres a second, and how far ahead one sees when it does not and when it does, in metres. */
@@ -173,28 +175,47 @@ function placeOnRoad({ event }: RoadTask, from?: number): readonly [s: number, d
   return [s, laneAt(longRoadOf(event), lane, s)?.middle(s) ?? 0];
 }
 
+/** How far the camera leans forward when a drive on a road begins. */
+const leansAtStart = ({ event }: RoadTask): number => leanFor(startIn(event).kmh / 3.6);
+
 /** What it shows when a drive begins there. */
 export function partAtStart(where: RideTask): Part {
   if (isOnRoad(where)) {
-    const road = longRoadOf(where.event);
-    const lean = road.kind === 'countryRoad' ? leanFor(startIn(where.event).kmh / 3.6) : 0;
-    return partOnRoad(road, ...placeOnRoad(where), lean);
+    return partOnRoad(longRoadOf(where.event), ...placeOnRoad(where), leansAtStart(where));
   }
   const { route, at, speed } = startOf(roundaboutOf({ turned: 0 }), learnersRoad);
   return partOfDrive(route.way, at, speed);
 }
 
-/** The film of an introduction begins with more of the place: how much farther it reaches, and on a road how far back its middle is, in metres. */
-const wide: Readonly<Record<RoadIntroduction, { readonly reach: number; readonly back: number }>> =
-  {
-    joinMotorway: { reach: 1.45, back: 16 },
-    leaveMotorway: { reach: 1.6, back: -10 },
-    // The lorry is far ahead, and has to be in the picture with its name.
-    passSlower: { reach: 1.95, back: -32 },
-    // Who comes fast from behind is in the picture from the start.
-    changeLanes: { reach: 1.75, back: 46 },
-    letIn: { reach: 1.6, back: 4 },
-  };
+/** The film of an introduction begins with more of the place: how much farther it reaches, and on a road how far back its middle is, and to the right, in metres. */
+const wide: Readonly<
+  Record<
+    RoadIntroduction,
+    { readonly reach: number; readonly back: number; readonly right?: number }
+  >
+> = {
+  // The gap is on the motorway, far to the left of the slip road at first.
+  joinMotorway: { reach: 2.6, back: 10, right: -33 },
+  leaveMotorway: { reach: 1.6, back: -10 },
+  // The lorry is far ahead, and has to be in the picture with its name.
+  passSlower: { reach: 1.95, back: -32 },
+  // Who comes fast from behind is in the picture from the start.
+  changeLanes: { reach: 1.75, back: 46 },
+  // Who comes on the slip road is far to the right at first.
+  letIn: { reach: 2, back: 0, right: 20 },
+  keepDistance: { reach: 1.3, back: -6 },
+  // The sign that the film begins with is ahead.
+  slowForBend: { reach: 1.4, back: -14 },
+  intoVillage: { reach: 1.4, back: -30 },
+  stopForTrain: { reach: 1.4, back: -14 },
+  lookForTrain: { reach: 1.4, back: -14 },
+  brakeForDeer: { reach: 1.4, back: -30 },
+  passTractor: { reach: 1.4, back: -20 },
+  passCyclist: { reach: 1.4, back: -20 },
+  passCar: { reach: 1.4, back: -20 },
+  // Whoever wants past is behind the car.
+  letPast: { reach: 1.4, back: 24 },
+};
 /**
  * In a roundabout and in a crossing it reaches so much farther, and has its middle so far towards the
  * learner's road, in metres. All through a film it can be so far towards the road to the left.
@@ -221,14 +242,17 @@ const wideCrossing: Readonly<
  * What it shows in the film of an introduction on a road (SWR-APP-462).
  *
  * @param share How much of the wide picture is left, from 1 when it begins to 0 when it shows what a drive does.
+ * @param lean How far the camera leans forward, from 0 to 1 (leanFor).
  */
 export function partOfFilm(
   shows: RoadIntroduction,
   [s, d]: readonly [s: number, d: number],
   share: number,
+  lean = 0,
 ): Part {
-  const { reach, back } = wide[shows];
-  const part = partOnRoad(motorway(), s - back * share, d);
+  const { reach, back, right = 0 } = wide[shows];
+  const road = isAboutCountryRoad(shows) ? countryRoad() : motorway();
+  const part = partOnRoad(road, s - back * share, d - right * share, lean);
   return { ...part, reach: part.reach * mix(1, reach, share) };
 }
 
@@ -261,7 +285,7 @@ export function partInFilm(introduction: Introduction, where: RideTask | undefin
   const shows = introductionTo(where.event);
   if (shows === undefined) return partAtStart(where);
   const [s, d] = placeOnRoad(where, beginsAt(shows));
-  return partOfFilm(shows, [s, d], 1);
+  return partOfFilm(shows, [s, d], 1, leansAtStart(where));
 }
 
 /** Where the camera stands from the middle of what it shows, for a picture of a shape (its width by its height) of which a sheet covers a share. */

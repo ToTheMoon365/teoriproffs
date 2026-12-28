@@ -88,13 +88,13 @@ Everyone on a long road has a place `s` metres along its line and `d` metres to 
 | File in `road/` | Has |
 |---|---|
 | `line.ts`, `road.ts` | The line that a road follows, and what a road is made of: lanes, asphalt, paint, rails and signs |
-| `motorway.ts` | The motorway, 3200 metres long. Each event has its own stretch of it, so the picture of it is built once. |
+| `motorway.ts` | The motorway, 3200 metres long. Each event has its own stretch of it, so the picture of it is built once. Its signs stand where TSFS 2019:74 has them (D-229). |
 | `events.ts`, `casting.ts`, `motorway/cast.ts` | What happens, where the drive begins, and who else is there |
 | `driver.ts`, `traffic.ts` | How anybody keeps a distance and changes lanes, and how the others mind the learner |
 | `car.ts` | The learner's car: the pedals and the arrows |
 | `teacher.ts`, `motorway/teacher.ts` | What the teacher sees and says on every road, and on a motorway, and what it remarks on afterwards |
 | `stand-in.ts`, `motorway/stand-in.ts`, `choices.ts` | Who drives in the learner's place, and the choices of the list |
-| `film.ts` | The drive of an introduction, from its first step to its last |
+| `film.ts`, `script.ts`, `motorway/film.ts`, `country/film.ts` | The drive of an introduction, from its first step to its last, what its script says, and the scripts of each road |
 
 Nobody is ever hit, whatever the learner does (SWR-APP-445). The teacher keeps the car in its lane when somebody could not brake in time, and brakes when the learner comes too near somebody or the end of a lane.
 
@@ -130,9 +130,10 @@ No animal runs before a car that could not stop for it, and the teacher brakes w
 | `steps` | Each step with where it begins and ends in the drive |
 | `drive` | The drive, whose `shotAt(seconds)` is where everyone is |
 | `course` | The way of the learner's car, for the line in front of it |
-| `gapAt(seconds)` | From where to where the lane is free, for the ground that shows the gap |
+| `rooms` | The pieces of the road that it shows, such as a gap, a distance or the place to brake, and from when until when each is there |
+| `youAt(seconds)` | Where the learner's car is: as in the drive, and at the right of its lane while somebody drives past it |
 
-A test sees to it that the teacher has no remark on it (SWR-APP-468).
+A test sees to it that the teacher has no remark on it (SWR-APP-468). A script says which drive it is, how long the looks take, and when each step begins: when something happens in the drive, and never at a time of its own. So a step is as long as it is on a real road, and the app's test says when its words need more time than that (SWR-APP-469).
 
 ## The place
 

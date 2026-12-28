@@ -42,6 +42,10 @@ const turns: Readonly<
   toRight: { left: -0.82, right: 0.82 },
   // The film knows where they are, and the eyes follow them there.
   walks: { left: 0, right: 0 },
+  // The sharp bend goes to the left.
+  bend: { left: 0.34, right: 0.34 },
+  leftEdge: { left: 0.44, right: -0.44 },
+  rightEdge: { left: -0.44, right: 0.44 },
 };
 /** The turn of the head to something, to the left above zero. */
 export const turnTo = (at: EyesOn, side: 'left' | 'right'): number =>

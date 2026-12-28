@@ -6,6 +6,7 @@ import { leanFor, partOnRoad, type Part } from '../fromAbove';
 
 import { paintOf } from './actors';
 import { LookForTrain, whoIsAhead } from './country/ahead';
+import { villagers, villagersAt } from './country/villagers';
 import { DriveAct, type Seen, type Shown } from './drive';
 import { nameOf, turnTo } from './film-shots';
 import { haveJumped } from './jumps';
@@ -14,6 +15,7 @@ import type { Beside } from './long-road';
 import type { Comes, Speed } from './lower-edge';
 import { Spring } from './springs';
 import type { Ahead } from './upper-edge';
+import type { Walks } from './walkers';
 
 /** How much of its way the learner sees before the car: three seconds of it, which is also the distance to keep. */
 const seen = { from: 0.6, least: 14, seconds: 2.7 };
@@ -64,10 +66,16 @@ export class RoadAct extends DriveAct<RoadDrive> {
   private time?: number;
   private leans?: { readonly spring: Spring; time: number };
 
+  /** People walk beside the road through the village. */
+  override get walkers(): readonly Walks[] {
+    return this.drive.event === 'village' ? villagers : [];
+  }
+
   protected shot(at: number | undefined): Seen {
     const { drive } = this;
     const { moments, most, ...beside } = at === undefined ? drive.now() : drive.shotAt(at);
-    this.time = at ?? drive.seconds;
+    const time = at ?? drive.seconds;
+    this.time = time;
     this.most = most;
     this.beside = beside;
     const own = moments[0]!.at;
@@ -78,6 +86,7 @@ export class RoadAct extends DriveAct<RoadDrive> {
         return Math.abs(away) < most ? moment : { ...moment, gone: true };
       }),
       course: drive.path,
+      ...(drive.event === 'village' && { walkers: villagersAt(drive.road, time, own) }),
     };
   }
 
@@ -95,11 +104,14 @@ export class RoadAct extends DriveAct<RoadDrive> {
   protected around(): Part {
     const { road } = this.drive;
     const { at, aside = 0 } = this.now[0]!;
-    return partOnRoad(road, at, aside, road.kind === 'countryRoad' ? this.lean() : 0);
+    return partOnRoad(road, at, aside, this.lean());
   }
 
-  /** How far the view from above leans forward: by the speed, and as long as one waits for something ahead. It goes over softly. */
-  private lean(): number {
+  /**
+   * How far the view from above leans forward: by the speed, and as long as one waits for something
+   * ahead. It goes over softly.
+   */
+  protected lean(): number {
     const { now, beside, time = 0 } = this;
     const { at, speed } = now[0]!;
     const to = leanFor(speed, waitedFor(beside) - at);
