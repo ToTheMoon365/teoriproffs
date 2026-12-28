@@ -1,13 +1,15 @@
 // The roe deer: they stand at the edge of the forest and look at the road, and
 // they leap over it. The engine says where they are and how fast they run, and
 // how far they have come says where their legs are.
-import { clamp, mix, smooth, type AnimalNow, type LongRoad } from '@teoriproffs/simulator';
+import { clamp, type AnimalNow, type LongRoad } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
 import file from '../../../../assets/simulator/deer.bin';
 import { modelOf } from '../models';
 import { thing } from '../people';
 import { Pile, looks, type Look } from '../solid';
+
+import { deerInAll, largeFrom } from './deer-size';
 
 type Spot = readonly [x: number, y: number, z: number];
 /** Where the legs hang on the body, and where they bend, in metres. */
@@ -27,13 +29,6 @@ const fur: Readonly<Record<string, Look>> = {
   eye: { colour: '#0d0907', rough: 0.12 },
 };
 
-/**
- * The mother and the young one that follows her: how much larger each is than a
- * real one, so that one sees them in time on the small picture of a phone. High
- * above the road, between so many metres, they grow by so much more.
- */
-const sizes = [1.8, 1.45];
-const fromAbove = { between: [12, 40], grows: 1.3 } as const;
 /** How long a leap is, in metres, and from which speed on they leap with all their strength, in m/s. */
 const leap = { long: 2.9, full: 5 };
 const [turn, half] = [2 * Math.PI, Math.PI / 2];
@@ -90,8 +85,8 @@ export class Herd {
       this.all.add(mesh);
       return mesh;
     };
-    const pairs = 2 * sizes.length;
-    this.body = piece('body', sizes.length);
+    const pairs = 2 * deerInAll;
+    this.body = piece('body', deerInAll);
     this.upper = { shoulder: piece('arm', pairs), hip: piece('thigh', pairs) };
     this.lower = { shoulder: piece('fore', pairs), hip: piece('hind', pairs) };
     this.all.visible = false;
@@ -119,11 +114,10 @@ export class Herd {
   ): boolean {
     this.all.visible = animals !== undefined && animals.length > 0;
     if (!animals || animals.length === 0) return false;
-    const grows = mix(1, fromAbove.grows, smooth(...fromAbove.between, high));
     // The first one of the drive is the mother. Those that have gone take no place.
-    sizes.forEach((size, index) => {
+    largeFrom(high).forEach((size, index) => {
       const animal = animals[index];
-      if (animal) this.pose(animal, size * grows * (animal.large ?? 1), index);
+      if (animal) this.pose(animal, size * (animal.large ?? 1), index);
       else this.hide(index);
     });
     for (const mesh of [this.body, ...Object.values(this.upper), ...Object.values(this.lower)]) {
