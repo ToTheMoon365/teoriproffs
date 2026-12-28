@@ -74,7 +74,7 @@ export function material(
   isFlat: boolean,
 ): THREE.ShaderMaterial {
   const made = new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.clone(THREE.UniformsLib.lights) as Record<string, THREE.IUniform>,
+    uniforms: THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
     vertexShader: `#include <common>
 #include <shadowmap_pars_vertex>
 ${standing}

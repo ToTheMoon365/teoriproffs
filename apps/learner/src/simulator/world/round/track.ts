@@ -52,7 +52,7 @@ export class Track {
     for (let i = 0; i < x.length; i += 1) {
       const [before, after] = [Math.max(i - 2, 0), Math.min(i + 2, x.length - 1)];
       const [dx, dy] = [x[after]! - x[before]!, y[after]! - y[before]!];
-      const long = Math.hypot(dx, dy) || 1;
+      const long = Math.max(Math.hypot(dx, dy), 1e-6);
       this.x[i] = x[i]! + (dy / long) * right[i]!;
       this.y[i] = y[i]! - (dx / long) * right[i]!;
     }

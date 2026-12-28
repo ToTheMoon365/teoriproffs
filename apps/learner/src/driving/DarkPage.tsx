@@ -1,18 +1,32 @@
-// S37, the phone while they drive (EP-024): a steering wheel in the dark. It
-// says how the drive goes for a moment and then goes dark, and it asks for
-// nothing until they have arrived, because the driver looks at the road and
-// not at the phone. The recorder keeps the drive, also if this page goes away.
+// S37, the phone while they drive (EP-024): a steering wheel in the dark. While
+// the car still stands it says what has to be ready. The supervisor sits beside
+// the learner and counts as the driver (körkortsförordningen, chapter 4,
+// sections 6 and 7), and the certificate is in the car (section 9). The car
+// shows that somebody practises in it (section 5), and nobody holds the phone
+// (trafikförordningen, chapter 4, section 10 e). Then the page says how the
+// drive goes for a moment and goes dark, and it asks for nothing until they
+// have arrived, because the driver looks at the road and not at the phone. The
+// recorder keeps the drive, also if this page goes away.
 import { useKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import CarFront from 'lucide-react-native/icons/car-front';
+import Smartphone from 'lucide-react-native/icons/smartphone';
+import Users from 'lucide-react-native/icons/users';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, BackHandler, Linking, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, {
+  FadeOut,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '../design/AppText';
 import { Fit, useFit } from '../design/fit';
+import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
 import { minTouchSize, pageMargin } from '../design/tokens';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -31,6 +45,15 @@ import { Wheel } from './record/Wheel';
 /** For how long the page is lit after a touch, how dark it gets, and how long that takes. */
 const dims = { after: 6_000, to: 0.14, for: 1_400 };
 const wheelSize = 316;
+/** So far has a car gone, in metres, that no longer stands, although the phone may be some metres wrong. */
+const rolls = 30;
+/** What has to be ready before they roll, and how high its three lines are, in dp. */
+const ready = [
+  ['holder', Smartphone],
+  ['beside', Users],
+  ['sign', CarFront],
+] as const;
+const readyHeight = 90;
 
 export function DarkPage() {
   return (
@@ -82,10 +105,12 @@ function Dark() {
   const leaves = () => {
     setLeft(drive);
     const ended = endRecording();
-    router.dismissTo({
-      pathname: '/driving',
-      params: { after: ended?.kept === true ? 'drive' : 'short', drive: ended?.id },
-    });
+    if (ended?.kept === true) {
+      const params = { drive: String(ended.id), after: 'drive' };
+      router.replace({ pathname: '/driving/round', params });
+    } else {
+      router.dismissTo({ pathname: '/driving', params: { short: String(ended?.id) } });
+    }
   };
   // Back does not end a drive by mistake. It lights the page, which has its own button for that.
   useEffect(() => {
@@ -153,6 +178,21 @@ function Dark() {
             </AppText>
             <AppText style={styles.line}>{words.line}</AppText>
           </View>
+          {drive.kind === 'blocked' ? null : (
+            // Its room stays when the words go, so that the wheel stands still.
+            <View style={{ minHeight: readyHeight * fit }}>
+              {drives && drive.metres > rolls ? null : (
+                <Animated.View exiting={FadeOut.duration(400)} style={{ gap: 12 * fit }}>
+                  {ready.map(([id, icon]) => (
+                    <View key={id} style={[styles.ready, { gap: 12 * fit }]}>
+                      <Icon icon={icon} colour={night.muted} size={20} />
+                      <AppText style={styles.readyText}>{t(`driving.now.ready.${id}`)}</AppText>
+                    </View>
+                  ))}
+                </Animated.View>
+              )}
+            </View>
+          )}
         </Animated.View>
         <Animated.View style={[styles.words, light]}>
           <Pressable
@@ -219,6 +259,15 @@ const styles = StyleSheet.create({
   line: {
     color: night.muted,
     textAlign: 'center',
+  },
+  ready: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  readyText: {
+    color: night.text,
+    fontSize: 16,
+    lineHeight: 22,
   },
   end: {
     minWidth: 180,

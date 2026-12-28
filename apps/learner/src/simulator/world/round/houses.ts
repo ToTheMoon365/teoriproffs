@@ -54,7 +54,7 @@ class Sides {
     const [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     const [vx, vy, vz] = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const face = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
-    const long = Math.hypot(...face) || 1;
+    const long = Math.max(Math.hypot(...face), 1e-6);
     const { r, g, b: blue } = this.colour.setStyle(colour, THREE.LinearSRGBColorSpace);
     const four: readonly (readonly [number, number])[] = [
       [0, 0],
@@ -129,8 +129,8 @@ function inside(line: Flat, metres: number): Flat | undefined {
     const [beforeX, beforeY] = line[(i + line.length - 1) % line.length]!;
     const [nextX, nextY] = line[(i + 1) % line.length]!;
     const [one, other] = [
-      Math.hypot(x - beforeX, y - beforeY) || 1,
-      Math.hypot(nextX - x, nextY - y) || 1,
+      Math.max(Math.hypot(x - beforeX, y - beforeY), 1e-6),
+      Math.max(Math.hypot(nextX - x, nextY - y), 1e-6),
     ];
     const [ax, ay] = [(x - beforeX) / one, (y - beforeY) / one];
     const [bx, by] = [(nextX - x) / other, (nextY - y) / other];

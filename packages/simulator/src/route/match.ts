@@ -23,8 +23,9 @@ export interface Moment {
   readonly at: number;
   /** In metres from the start of the way. */
   readonly along: number;
-  /** In metres a second. */
+  /** In metres a second, and whether the phone did not say it, so that it is only worked out from the places. */
   readonly speed: number;
+  readonly guessed: boolean;
 }
 
 /** A way that the drive took without a gap: its steps, and where the car was when. */
@@ -33,6 +34,18 @@ export interface Way {
   /** How far from the start each step begins, and one more for the end. */
   readonly starts: readonly number[];
   readonly moments: readonly Moment[];
+}
+
+/** A time when the car drove about in a small place, as when one practises to park. */
+export interface Stay {
+  /** In seconds from the start of the drive. */
+  readonly at: number;
+  readonly until: number;
+  /** How far the car drove there, in metres. */
+  readonly length: number;
+  /** The middle of the place. */
+  readonly x: number;
+  readonly y: number;
 }
 
 /** Which step of the way a place on it is on, in metres from its start. */
@@ -61,8 +74,19 @@ const settings = {
   moved: 9,
   /** How many places in a row may be wrong before the way is broken. */
   skips: 4,
+  /** How much further than its speed says a car may seem to have come, in metres, and the most that it drives, in metres a second. */
+  jump: 40,
+  fastest: 45,
   /** How far apart two places may be, in metres, before the way between them would be a guess. */
   gap: 900,
+  /**
+   * A car drives about when, in so many seconds, it drives so much further than
+   * the place is long, and the place is small, in metres. A queue, a turn in a
+   * street and a lap in a roundabout do not.
+   */
+  about: { lasts: 60, times: 2.3, across: 110, least: 40 },
+  /** Over a longer time than this, in seconds, the speed before it says nothing of how far the car came. */
+  silent: 3,
 };
 
 interface Candidate {
@@ -77,8 +101,71 @@ interface Chosen {
   readonly before: number | undefined;
 }
 
-export function wayOf(roads: Roads, fixes: readonly Fix[]): readonly Way[] {
-  const good = fixes.filter(({ accuracy }) => accuracy <= 60);
+const isGood = ({ accuracy }: Fix) => accuracy <= 60;
+
+/**
+ * The ways that the drive took, in parts where the phone lost it. The map has
+ * no road for a car that drives about in a car park, so a way ends before each
+ * such stay, and the next one begins after it.
+ */
+export function wayOf(
+  roads: Roads,
+  fixes: readonly Fix[],
+  stays: readonly Stay[] = [],
+): readonly Way[] {
+  const good = fixes.filter(isGood);
+  return [undefined, ...stays].flatMap((stay, i) => {
+    const [from, until] = [stay?.until ?? -Infinity, stays[i]?.at ?? Infinity];
+    return waysIn(
+      roads,
+      good.filter(({ at }) => at >= from && at <= until),
+    );
+  });
+}
+
+/** The times when the car drove about in a small place, in their order. */
+export function staysOf(roads: Roads, fixes: readonly Fix[]): readonly Stay[] {
+  const { lasts, times, across, least } = settings.about;
+  const good = fixes
+    .filter(isGood)
+    .map((fix) => ({ ...fix, ...roads.placeOf(fix.north, fix.east) }));
+  // How far the car had come at each place of the phone, by its speed alone.
+  const driven = [0];
+  for (let i = 1; i < good.length; i += 1) {
+    const [last, now] = [good[i - 1]!, good[i]!];
+    const seconds = Math.min(now.at - last.at, settings.silent);
+    driven.push(driven[i - 1]! + (((last.speed ?? 0) + (now.speed ?? 0)) / 2) * seconds);
+  }
+  const found: { from: number; to: number }[] = [];
+  let to = 0;
+  for (let from = 0; from < good.length; from += 1) {
+    while (to + 1 < good.length && good[to + 1]!.at <= good[from]!.at + lasts) to += 1;
+    if (good[to]!.at - good[from]!.at < lasts * 0.8) continue;
+    const length = driven[to]! - driven[from]!;
+    if (length < least) continue;
+    const { wide, high } = extentOf(good.slice(from, to + 1));
+    const long = Math.hypot(wide, high);
+    if (long > across || length < times * long) continue;
+    const last = found.at(-1);
+    if (last !== undefined && from <= last.to) last.to = to;
+    else found.push({ from, to });
+  }
+  return found.map(({ from, to }) => {
+    const { x, y } = extentOf(good.slice(from, to + 1));
+    const [at, until] = [good[from]!.at, good[to]!.at];
+    return { at, until, length: driven[to]! - driven[from]!, x, y };
+  });
+}
+
+/** How large the place is that some spots lie in, and its middle. */
+function extentOf(spots: readonly { readonly x: number; readonly y: number }[]) {
+  const [xs, ys] = [spots.map(({ x }) => x), spots.map(({ y }) => y)];
+  const [left, right] = [Math.min(...xs), Math.max(...xs)];
+  const [low, top] = [Math.min(...ys), Math.max(...ys)];
+  return { wide: right - left, high: top - low, x: (left + right) / 2, y: (low + top) / 2 };
+}
+
+function waysIn(roads: Roads, good: readonly Fix[]): readonly Way[] {
   const ways: Way[] = [];
   let run: Chosen[][] = [];
   let used: Placed[] = [];
@@ -103,7 +190,7 @@ export function wayOf(roads: Roads, fixes: readonly Fix[]): readonly Way[] {
       begin(fix, candidates);
       continue;
     }
-    const next = after(roads, last, from, fix, candidates);
+    const next = isJump(from, fix) ? undefined : after(roads, last, from, fix, candidates);
     if (next !== undefined) {
       run.push(next);
       used.push(fix);
@@ -115,6 +202,13 @@ export function wayOf(roads: Roads, fixes: readonly Fix[]): readonly Way[] {
   }
   if (run.length > 1) ways.push(joined(roads, run, used, good));
   return ways;
+}
+
+/** Whether no car could have come from the one place to the other in that time. */
+function isJump(one: Placed, other: Placed): boolean {
+  const fastest = Math.max(one.speed ?? settings.fastest, other.speed ?? settings.fastest);
+  const most = fastest * (other.at - one.at) + settings.jump + one.accuracy + other.accuracy;
+  return Math.hypot(other.x - one.x, other.y - one.y) > most;
 }
 
 interface Placed extends Fix {
@@ -324,6 +418,7 @@ function momentsOf(
       at,
       along,
       speed: speed ?? (last === undefined ? 0 : (along - last.along) / Math.max(at - last.at, 1)),
+      guessed: speed === undefined,
     });
   });
   return moments;

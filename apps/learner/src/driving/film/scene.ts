@@ -18,9 +18,9 @@ import {
   type Way,
 } from '@teoriproffs/simulator/route';
 
-import { metOf } from '../route/lessons';
+import { metsOf, waitsAt } from '../route/lessons';
 import type { Round } from '../route/round';
-import { met, type Met } from '../route/signs';
+import type { Met } from '../route/signs';
 
 /** A line or a list of places: the metres east and north of one after the other. */
 type Line = readonly number[];
@@ -39,15 +39,13 @@ export interface FilmStreet {
 }
 /** Something that lies across a road or stands beside it, for those who come at an angle, in radians against the clock from the east. */
 export interface FilmMark {
-  readonly kind: 'walkers' | 'giveWay' | 'stop' | 'ring' | 'limit';
+  readonly kind: 'walkers' | 'giveWay' | 'stop' | 'ring';
   readonly x: number;
   readonly y: number;
   readonly angle: number;
   /** How wide the road is there, in metres, and whether it is for both ways. */
   readonly wide: number;
   readonly twoWays: boolean;
-  /** The number on the sign of a limit, in km/h. */
-  readonly limit?: number;
 }
 export interface FilmHouse extends Pick<House, 'use' | 'roof'> {
   readonly storeys: number;
@@ -76,6 +74,8 @@ export interface FilmMet {
   readonly y: number;
 }
 interface StopAt {
+  /** The name of the street, or nothing when the map has none. */
+  readonly name: string;
   readonly way: number;
   /** Where the car was when it counts, and the place that it is about ends there too. */
   readonly along: number;
@@ -85,14 +85,16 @@ interface StopAt {
 export type FilmStop =
   | (StopAt & {
       readonly kind: 'couldNotStop';
+      /** By which rule they give way there. */
+      readonly waits: ReturnType<typeof waitsAt>;
       /** Where the crossroads begins and ends on the way. */
       readonly from: number;
       readonly to: number;
       /** How far the car goes before it stands, in metres, from its own speed and from one that is right there. */
       readonly needs: number;
       readonly calm: { readonly speed: number; readonly needs: number };
-      /** The road from the right, from far away to the crossroads, and the one that they go on to. */
-      readonly right: Line;
+      /** The way of somebody who could come: from far away to the crossroads, and on from there. */
+      readonly comes: Line;
       readonly on: Line;
     })
   | (StopAt & {
@@ -121,20 +123,30 @@ export interface FilmScene {
   readonly ways: readonly FilmWay[];
   readonly met: readonly FilmMet[];
   readonly stops: readonly FilmStop[];
+  /** Whether it is the film of the whole round, or of one place. */
+  readonly whole: boolean;
 }
 
 /** How far from the way the film has houses and trees, and how far off the streets go on, in metres. */
 const near = { land: 170, streets: 420 };
 /** How many things the film comes down to, as many as the page shows. */
 const mostStops = 3;
-/** How fast one comes to a crossroads where somebody may come from the right, in km/h, so that the car can stop before it. It is advice. */
-export const calmSpeed = 20;
-/** How far the road from the right goes back from the crossroads, in metres. */
-const rightRoad = 42;
+/** How fast one comes to a crossroads and to a roundabout, in km/h, so that the car can stop before it. It is advice. */
+const calmSpeeds = { rightHand: 20, giveWay: 20, ring: 30 } as const;
+/** How far before a crossroads one usually sees who comes, in metres, as the rules of the notices have it. */
+const sees = { rightHand: 16, giveWay: 16, ring: 23 } as const;
+/** How far the way of whoever could come goes back from the crossroads, in metres. */
+const theirRoad = 42;
+/** What is no sign that one passes, but a kind of place. */
+const noSigns: readonly Met[] = ['left', 'crossing'];
 /** A second before the foot brakes, and how much slower the car gets in a second then, as in `stoppingDistance`. */
 const brakes = { after: 1, by: 2 * 0.6 * 9.81 };
 
-export function filmSceneOf(round: Round): FilmScene {
+/** Whether the film can show a thing to look at. How one joins a fast road is not one place in a street. */
+export const isFilmed = ({ kind }: Notice): boolean => kind !== 'joinedSlowly';
+
+/** The film of a round, or of only one of the things to look at on it. */
+export function filmSceneOf(round: Round, only?: Notice): FilmScene {
   const { roads, ways, places, notices } = round;
   const spots = ways.flatMap((way) => everyFew(roads, way, 40));
   const isNear = (spot: Spot) =>
@@ -155,11 +167,18 @@ export function filmSceneOf(round: Round): FilmScene {
     trees: lineOf(land.trees),
     patches: land.patches.map(({ kind, corners }) => ({ kind, line: lineOf(corners) })),
     ways: ways.map((way) => wayIn(roads, way)),
-    met: places.flatMap((place) => {
-      const kind = metOf(place);
-      return kind === undefined ? [] : [metIn(kind, place)];
-    }),
-    stops: notices.slice(0, mostStops).map((notice) => stopOf(roads, ways, notice)),
+    met:
+      only === undefined
+        ? places.flatMap((place) =>
+            metsOf(place)
+              .filter((kind) => !noSigns.includes(kind))
+              .map((kind) => metIn(kind, place)),
+          )
+        : [],
+    stops: (only === undefined ? notices.filter(isFilmed).slice(0, mostStops) : [only]).flatMap(
+      (notice) => stopOf(roads, ways, notice),
+    ),
+    whole: only === undefined,
   };
 }
 
@@ -259,7 +278,17 @@ function marksOf(roads: Roads, isNear: (spot: Spot) => boolean): readonly FilmMa
     if (!road.ring && roads.arms(to).some(({ road: other }) => roads.roads[other]?.ring === true))
       add('ring');
   }
-  return marks;
+  // The map may have the line before a roundabout as a sign of its own, and one line is enough.
+  return marks.filter(
+    (mark) =>
+      mark.kind !== 'ring' ||
+      !marks.some(
+        ({ kind, x, y, angle }) =>
+          kind === 'giveWay' &&
+          Math.hypot(x - mark.x, y - mark.y) < 22 &&
+          Math.abs(turnBetween(angle, mark.angle)) < 0.8,
+      ),
+  );
 }
 
 /** A way with every corner of its roads, and how far to the right of the middle the car drives there. */
@@ -295,52 +324,64 @@ function metIn(kind: Met, { way, from, x, y }: Place): FilmMet {
   return { met: kind, way, along: tenth(from), x: tenth(x), y: tenth(y) };
 }
 
-function stopOf(roads: Roads, ways: readonly Way[], notice: Notice): FilmStop {
-  const { way, along } = notice;
+function stopOf(roads: Roads, ways: readonly Way[], notice: Notice): readonly FilmStop[] {
+  const { way, along, name } = notice;
+  const at = { way, along, name };
   switch (notice.kind) {
     case 'couldNotStop': {
       const { place, speed, needs } = notice;
+      const waits = waitsAt(notice);
+      const calm = calmSpeeds[waits];
       const on = ways[way];
-      return {
-        kind: 'couldNotStop',
-        way,
-        along,
-        speed,
-        needs,
-        from: place.from,
-        to: place.to,
-        calm: { speed: calmSpeed, needs: Math.round(stoppingDistance(calmSpeed)) },
-        ...(on === undefined ? { right: [], on: [] } : besideOf(roads, on, place)),
-      };
+      return [
+        {
+          kind: 'couldNotStop',
+          ...at,
+          // Time stands still where one sees whoever comes, so that what the car needs reaches the crossroads.
+          along: Math.min(Math.max(along, place.from - sees[waits]), place.from - 6),
+          speed,
+          needs,
+          waits,
+          from: place.from,
+          to: place.to,
+          calm: { speed: calm, needs: Math.round(stoppingDistance(calm)) },
+          ...(on === undefined ? { comes: [], on: [] } : besideOf(roads, on, place, waits)),
+        },
+      ];
     }
     case 'fast': {
       // The fastest moment is the one that counts, and the sheet says the same speed.
       const { limit, speed } = notice;
       const top = topOf(ways[way], notice);
       const calm = Math.round(stoppingDistance(limit));
-      return {
-        kind: 'fast',
-        way,
-        along: top,
-        speed,
-        limit,
-        needs: Math.round(stoppingDistance(speed)),
-        calm: { speed: limit, needs: calm },
-        still: speedAfter(speed, calm + 1),
-      };
+      return [
+        {
+          kind: 'fast',
+          ...at,
+          along: top,
+          speed,
+          limit,
+          needs: Math.round(stoppingDistance(speed)),
+          calm: { speed: limit, needs: calm },
+          still: speedAfter(speed, calm + 1),
+        },
+      ];
     }
     case 'rolled':
-      return { kind: 'rolled', way, along, speed: notice.speed, line: notice.place.from };
+      return [{ kind: 'rolled', ...at, speed: notice.speed, line: notice.place.from }];
     case 'braked':
-      return {
-        kind: 'braked',
-        way,
-        along,
-        speed: notice.from,
-        to: notice.to,
-        until: notice.until,
-        three: Math.round((notice.from / 3.6) * 3),
-      };
+      return [
+        {
+          kind: 'braked',
+          ...at,
+          speed: notice.from,
+          to: notice.to,
+          until: notice.until,
+          three: Math.round((notice.from / 3.6) * 3),
+        },
+      ];
+    case 'joinedSlowly':
+      return [];
   }
 }
 
@@ -354,7 +395,7 @@ function topOf(way: Way | undefined, { along, until }: Notice): number {
 }
 
 /** How fast a car still is so many metres after somebody comes out on the road, in km/h. */
-export function speedAfter(kmh: number, metres: number): number {
+function speedAfter(kmh: number, metres: number): number {
   const speed = kmh / 3.6;
   const braked = metres - speed * brakes.after;
   return braked <= 0
@@ -362,14 +403,21 @@ export function speedAfter(kmh: number, metres: number): number {
     : Math.round(Math.sqrt(Math.max(0, speed ** 2 - brakes.by * braked)) * 3.6);
 }
 
-/** The road from the right at a crossroads, from far away to its middle, and the road that whoever comes there goes on to. */
+/**
+ * The way of somebody who could come at a crossroads: from the right where the
+ * right-hand rule holds, on the road that one crosses at a give-way sign, and
+ * from the left around a roundabout.
+ */
 function besideOf(
   roads: Roads,
   way: Way,
   { from, to }: Place,
-): { readonly right: Line; readonly on: Line } {
+  waits: ReturnType<typeof waitsAt>,
+): { readonly comes: Line; readonly on: Line } {
   const [before, there] = [pointOn(roads, way, from - 20), pointOn(roads, way, from - 2)];
   const inwards = Math.atan2(there.y - before.y, there.x - before.x);
+  const turnOf = (bearing: number) => turnBetween(inwards, bearing);
+  const isRing = (road: number) => roads.roads[road]?.ring === true;
   for (let i = 0; i < way.steps.length; i += 1) {
     const at = way.starts[i + 1] ?? 0;
     if (at < from - 1 || at > to + 1) continue;
@@ -379,28 +427,43 @@ function besideOf(
       const other = roads.roads[road];
       return other !== undefined && !isYard(other);
     });
-    const turnOf = (bearing: number) => turnBetween(inwards, bearing);
+    if (waits === 'ring') {
+      const [comes, on] = [
+        arms.find(({ road, in: leads, out }) => isRing(road) && leads && !out),
+        arms.find(({ road, in: leads, out }) => isRing(road) && out && !leads),
+      ];
+      if (comes === undefined || on === undefined) continue;
+      return {
+        comes: lineOf(lineFrom(roads, point, comes.to, isRing).reverse()),
+        on: lineOf(lineFrom(roads, point, on.to, isRing)),
+      };
+    }
     const right = arms.find(
       (arm) => arm.in && turnOf(arm.bearing) < -0.4 && turnOf(arm.bearing) > -2.7,
     );
-    if (right === undefined) continue;
     const left = arms.find(
       (arm) => arm.out && turnOf(arm.bearing) > 0.6 && turnOf(arm.bearing) < 2.5,
     );
+    if (right === undefined) continue;
     const back = Array.from({ length: 9 }, (_, k) => pointOn(roads, way, at - k * 4));
     return {
-      right: lineOf(lineFrom(roads, point, right.to).reverse()),
+      comes: lineOf(lineFrom(roads, point, right.to).reverse()),
       // Straight over when a road goes on there, or else to the left, towards who drives.
       on: lineOf(left === undefined ? back : lineFrom(roads, point, left.to)),
     };
   }
-  return { right: [], on: [] };
+  return { comes: [], on: [] };
 }
 
-/** A road from one of its points on, as far as the film needs it. */
-function lineFrom(roads: Roads, point: number, next: number): Spot[] {
+/** A road from one of its points on, as far as the film needs it, and only on roads of a kind when one says so. */
+function lineFrom(
+  roads: Roads,
+  point: number,
+  next: number,
+  isOf: (road: number) => boolean = () => true,
+): Spot[] {
   const line = [roads.spot(point)];
-  let [from, to, left] = [point, next, rightRoad];
+  let [from, to, left] = [point, next, theirRoad];
   for (let i = 0; i < 20 && left > 0; i += 1) {
     const [here, there] = [roads.spot(from), roads.spot(to)];
     const long = Math.hypot(there.x - here.x, there.y - here.y);
@@ -410,7 +473,10 @@ function lineFrom(roads: Roads, point: number, next: number): Spot[] {
     const bearing = Math.atan2(there.y - here.y, there.x - here.x);
     const on = roads
       .arms(to)
-      .filter((arm) => arm.to !== from && Math.abs(turnBetween(bearing, arm.bearing)) < 1)
+      .filter(
+        (arm) =>
+          arm.to !== from && isOf(arm.road) && Math.abs(turnBetween(bearing, arm.bearing)) < 1,
+      )
       .sort(
         (one, other) =>
           Math.abs(turnBetween(bearing, one.bearing)) -

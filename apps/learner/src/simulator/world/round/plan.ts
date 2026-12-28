@@ -15,19 +15,26 @@ export interface Shot {
   readonly down: number;
   readonly turn: number;
 }
-export type ChapterKind = 'whole' | FilmStop['kind'] | 'home';
+/** When what happens at a thing to look at, in seconds of the film. */
+export interface StopTimes {
+  /** Which thing to look at it is. */
+  readonly number: number;
+  /** When the camera has come down to the car, and when time stands still. */
+  readonly comes: number;
+  readonly stands: number;
+  /** When its later words come, while time stands still. */
+  readonly later: readonly number[];
+  /** When time goes on. In the film of one place it stands still to the end. */
+  readonly goes?: number;
+}
 export interface Chapter {
-  readonly kind: ChapterKind;
-  /** Which thing to look at it is, for the stops. */
-  readonly stop?: number;
+  readonly stop?: StopTimes;
   readonly from: number;
   readonly until: number;
   /** Where one lands who goes to it: after the way there. */
   readonly lands: number;
   /** When each of its words comes, in seconds of the film. The first come with the chapter, while the car is on its way there. */
   readonly words: readonly number[];
-  /** When time stands still, in seconds of the film. */
-  readonly stands?: number;
 }
 export interface FilmNow {
   readonly shot: Shot;
@@ -52,6 +59,9 @@ export const lasts = {
   goesOn: 0.9,
   up: 3,
   home: 2.4,
+  /** In the film of one place: the street from above, and the way down to the car. */
+  above: 0.4,
+  into: 2.5,
 } as const;
 /** For how long time stands still at each thing to look at, and when its later words come, in seconds after that. */
 const stands: Readonly<
@@ -64,6 +74,8 @@ const stands: Readonly<
 };
 /** The camera beside a thing to look at: how far away it is, how steeply it looks down, and how far it goes round while time stands still. */
 const beside = { far: 43, down: 0.5, round: 0.24, ahead: 10 };
+/** The place from above, where the film of one place begins. */
+const above = { far: 520, down: 1.3 };
 /** While the car flies along its way: how high the camera goes for each metre of a second, and how steeply it looks down up there. */
 const flight = { high: 1.25, down: 1.12, most: 2400 };
 /** How far in time each part of the way of the camera is spread, in seconds. */
@@ -74,6 +86,8 @@ export class Film {
   readonly chapters: readonly Chapter[];
   /** How long it is, in seconds. */
   readonly long: number;
+  /** The parts of the film in which neither the car nor the camera is on its way, in seconds of the film. */
+  readonly rests: readonly { readonly from: number; readonly until: number }[];
   /** When the car passes each place that they met, in seconds of the film. */
   readonly met: readonly (FilmMet & { readonly at: number })[];
   private readonly cars: Float32Array;
@@ -89,6 +103,12 @@ export class Film {
     this.speeds = made.speeds;
     this.shots = made.shots;
     this.long = (made.cars.length - 1) / rate;
+    const stops = new Map(this.chapters.flatMap(({ stop }) => (stop ? [[stop.number, stop]] : [])));
+    this.rests = [
+      ...(scene.whole ? [{ from: 0, until: lasts.whole }] : []),
+      ...[...stops.values()].map(({ stands: from, goes: until = this.long }) => ({ from, until })),
+      ...(scene.whole ? [{ from: this.long - lasts.home, until: this.long }] : []),
+    ];
     this.met = scene.met.map((one) => {
       const there = this.track.on(one.way, one.along);
       const picture = made.cars.findIndex((car) => car >= there);
@@ -113,7 +133,7 @@ export class Film {
   }
 
   private film(
-    { stops }: FilmScene,
+    { stops, whole: all }: FilmScene,
     lens: { readonly across: number; readonly up: number },
   ): {
     chapters: Chapter[];
@@ -122,7 +142,6 @@ export class Film {
     shots: Record<keyof Shot, Float32Array>;
   } {
     const { track } = this;
-    const whole = wholeOf(track, lens);
     const cars: number[] = [];
     const speeds: number[] = [];
     const raw: Record<keyof Shot, number[]> = { x: [], y: [], far: [], down: [], turn: [] };
@@ -141,24 +160,44 @@ export class Film {
       turn: track.angle(car, 30),
     });
 
-    for (let i = 0; i < lasts.whole * rate; i += 1) add(0, 0, whole);
-    // Down to the car, which sets off on the way.
     const first = sorted(track, stops);
+    const whole = wholeOf(track, lens);
     let [car, pace] = [0, 0];
-    const start = { ...follow(12), turn: near(track.angle(12, 60), whole.turn) };
-    const dive = flightOf(whole, start);
-    const sets = 26;
-    for (let i = 1; i <= lasts.down * rate; i += 1) {
-      const part = i / (lasts.down * rate);
-      const gone = Math.max(0, (part - 0.45) / 0.55);
-      car = sets * gone * gone;
-      pace = (2 * sets * gone) / (0.55 * lasts.down);
-      add(car, pace * 3.6, dive(eased(part)));
+    if (all) {
+      for (let i = 0; i < lasts.whole * rate; i += 1) add(0, 0, whole);
+      // Down to the car, which sets off on the way.
+      const start = { ...follow(12), turn: near(track.angle(12, 60), whole.turn) };
+      const dive = flightOf(whole, start);
+      const sets = 26;
+      for (let i = 1; i <= lasts.down * rate; i += 1) {
+        const part = i / (lasts.down * rate);
+        const gone = Math.max(0, (part - 0.45) / 0.55);
+        car = sets * gone * gone;
+        pace = (2 * sets * gone) / (0.55 * lasts.down);
+        add(car, pace * 3.6, dive(eased(part)));
+      }
+      chapters.push({ from: 0, lands: 0, until: 0, words: [0] });
+    } else {
+      // Down to the place, while the car comes there as it did.
+      const { there } = first[0]!;
+      const comes = track.second(there) - lasts.comes;
+      const way = track.angle(there, 14);
+      const long = lasts.above + lasts.into;
+      const land = track.at(comes);
+      const dive = flightOf(
+        { ...track.spot(there), ...above, turn: way },
+        { ...follow(land), ...track.spot(land + beside.ahead), turn: way },
+      );
+      for (let i = 0; i <= long * rate; i += 1) {
+        const second = comes - long + i / rate;
+        car = track.at(second);
+        const part = Math.max(0, (i / rate - lasts.above) / lasts.into);
+        add(car, speedAt(track, second), dive(eased(part)));
+      }
     }
 
-    chapters.push({ kind: 'whole', from: 0, lands: 0, until: 0, words: [0] });
     for (const { stop, number, there } of first) {
-      const leaves = now();
+      const leaves = all ? now() : 0;
       closes(chapters, leaves);
       // On to a few seconds before it, and then as fast as the car really came.
       const moment = track.second(there);
@@ -197,7 +236,23 @@ export class Film {
           turn: way + beside.round * eased(part),
         });
       }
+      const times = { number, comes: from, stands: still, later: words.map((on) => still + on) };
+      if (!all) {
+        // Each of its words is a part of its own.
+        const parts = [leaves, ...times.later];
+        parts.forEach((begins, i) => {
+          chapters.push({
+            stop: times,
+            from: begins,
+            lands: begins,
+            until: parts[i + 1] ?? now(),
+            words: [begins],
+          });
+        });
+        break;
+      }
       // And then it goes on.
+      const goes = now();
       const on = Math.round(lasts.goesOn * rate);
       for (let i = 1; i <= on; i += 1) {
         const film = i / rate;
@@ -207,31 +262,14 @@ export class Film {
       }
       pace = Math.max(track.at(moment + 1) - track.at(moment + 0.5), 0) / 0.5;
       chapters.push({
-        kind: stop.kind,
-        stop: number,
+        stop: { ...times, goes },
         from: leaves,
         lands: from,
         until: 0,
-        stands: still,
-        words: [leaves, from, ...words.map((after) => still + after)],
+        words: [leaves, from, ...times.later],
       });
     }
-
-    // Home, and up until one sees all of it again.
-    const leaves = now();
-    closes(chapters, leaves);
-    if (track.long > car + 25) {
-      ({ car, pace } = this.flies(add, follow, { from: car, to: track.long, pace, speed: 0 }));
-    }
-    const from = now();
-    const last = follow(track.long);
-    const back = { ...whole, turn: near(whole.turn, raw.turn.at(-1)!) };
-    const rise = flightOf(last, back);
-    for (let i = 1; i <= lasts.up * rate; i += 1) {
-      add(track.long, 0, rise(eased(i / (lasts.up * rate))));
-    }
-    for (let i = 0; i < lasts.home * rate; i += 1) add(track.long, 0, back);
-    chapters.push({ kind: 'home', from: leaves, lands: from, until: now(), words: [leaves, from] });
+    if (all) this.goesHome(add, follow, { chapters, whole, car, pace, now, raw });
 
     const spread = (list: readonly number[], seconds: number) => softened(list, seconds * rate);
     return {
@@ -246,6 +284,36 @@ export class Film {
         turn: spread(unwound(raw.turn), spreads.turn),
       },
     };
+  }
+
+  /** Home, and up until one sees all of the round again. */
+  private goesHome(
+    add: (car: number, speed: number, shot: Shot) => void,
+    follow: (car: number) => Shot,
+    film: {
+      readonly chapters: Chapter[];
+      readonly whole: Shot;
+      readonly car: number;
+      readonly pace: number;
+      readonly now: () => number;
+      readonly raw: Readonly<Record<keyof Shot, readonly number[]>>;
+    },
+  ): void {
+    const { track } = this;
+    const { chapters, whole, car, pace, now, raw } = film;
+    const leaves = now();
+    closes(chapters, leaves);
+    if (track.long > car + 25) {
+      this.flies(add, follow, { from: car, to: track.long, pace, speed: 0 });
+    }
+    const from = now();
+    const back = { ...whole, turn: near(whole.turn, raw.turn.at(-1)!) };
+    const rise = flightOf(follow(track.long), back);
+    for (let i = 1; i <= lasts.up * rate; i += 1) {
+      add(track.long, 0, rise(eased(i / (lasts.up * rate))));
+    }
+    for (let i = 0; i < lasts.home * rate; i += 1) add(track.long, 0, back);
+    chapters.push({ from: leaves, lands: from, until: now(), words: [leaves, from] });
   }
 
   /** The car flies along its way, faster than anybody drives, and the camera goes as high as it needs to follow. */

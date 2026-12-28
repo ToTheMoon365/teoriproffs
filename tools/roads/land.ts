@@ -78,7 +78,8 @@ export function landOf(
       ([x, y]) => [Math.round(x * 10), Math.round(y * 10)] as const,
     );
     const use = useOf(tags, Math.abs(size));
-    const storeys = Math.min(Number.parseInt(tags['building:levels'] ?? '0', 10) || 0, 40);
+    const said = Number.parseInt(tags['building:levels'] ?? '', 10);
+    const storeys = Number.isNaN(said) ? 0 : Math.min(said, 40);
     square.houses.push(
       houseNumber(use, roofOf(tags), storeys),
       corners.length,

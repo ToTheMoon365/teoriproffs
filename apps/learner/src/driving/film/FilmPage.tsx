@@ -2,13 +2,19 @@
 // map of the page. Then the camera comes down, their own streets stand up with
 // their houses and trees, and the car drives the round again. At each thing to
 // look at time stands still, and one sees how far the car would have gone.
+import type { Notice } from '@teoriproffs/simulator/route';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import X from 'lucide-react-native/icons/x';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+  useReducedMotion,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 
@@ -30,36 +36,50 @@ import { useScene } from '../../simulator/useScene';
 import { useTeacherVoice } from '../../simulator/useTeacherVoice';
 import RoundWorld from '../../simulator/world/round/RoundWorld';
 import { LawTag } from '../LawTag';
+import { Credit } from '../route/FullMap';
 import { mapColours } from '../route/mapColours';
-import { roundFor } from '../route/round';
+import type { Round } from '../route/round';
 import { met as kinds, metPictures } from '../route/signs';
+import { useRound } from '../route/useRound';
 
 import type { FilmState } from './film';
 import { filmWords } from './filmWords';
+import { handed } from './hands';
 import { filmSceneOf, type FilmMet } from './scene';
 
 /** The corner of the panel, and how high its words are at least, in dp, so that the picture keeps its place. */
 const sizes = { corner: 28, words: 138, most: 0.4 };
 
+/** The film of a whole drive, or of one place of it. */
 export function FilmPage() {
+  const [given] = useState(handed);
   return (
     <Fit>
-      <Film />
+      {given === undefined ? <Worked /> : <Film round={given.round} notice={given.notice} />}
     </Fit>
   );
 }
 
-function Film() {
+/** The film of a drive that no page has handed over: `drive` is its number, and `at` the second of a thing to look at. */
+function Worked() {
+  const { drive, at } = useLocalSearchParams<{ drive?: string; at?: string }>();
+  const { round } = useRound(drive === undefined ? undefined : Number(drive));
+  if (round === undefined) return <View style={styles.screen} />;
+  return (
+    <Film round={round} notice={round.notices.find((one) => Math.round(one.at) === Number(at))} />
+  );
+}
+
+function Film({ round, notice }: { round: Round; notice: Notice | undefined }) {
   const { t, i18n } = useTranslation();
   const { direction } = useLanguage();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
+  const still = useReducedMotion();
   const fit = useFit();
   const { height } = useWindowDimensions();
-  const { drive } = useLocalSearchParams<{ drive?: string }>();
-  const [round] = useState(() => roundFor(drive === undefined ? undefined : Number(drive)));
-  const [scene] = useState(() => filmSceneOf(round));
+  const scene = useMemo(() => filmSceneOf(round, notice), [round, notice]);
   const world = useScene(() => undefined);
   const [sharpness] = useState(readSharpness);
   const [sound, setSound] = useState(readSound);
@@ -98,7 +118,7 @@ function Film() {
       {world.world === undefined || high === 0 ? null : (
         <RoundWorld
           key={world.world}
-          orders={{ run, plays: open && focused && !paused, ...jump, covered }}
+          orders={{ run, plays: open && focused && !paused, ...jump, covered, still }}
           sharpness={sharpness}
           onLoad={() => Promise.resolve({ scene, signs: metPictures })}
           onReady={answers(() => {
@@ -128,10 +148,13 @@ function Film() {
           style={[StyleSheet.absoluteFill, styles.comes]}
         >
           <AppText style={styles.muted}>
-            {t(world.lost ? 'driving.film.lost' : 'driving.film.comes')}
+            {t(world.lost ? 'driving.scene.lost' : 'driving.scene.comes')}
           </AppText>
         </Animated.View>
       )}
+      <View style={[StyleSheet.absoluteFill, { bottom: high }]} pointerEvents="none">
+        <Credit text={round.roads.credit} />
+      </View>
       {open && !over ? (
         <FilmCover
           paused={paused}
@@ -160,7 +183,7 @@ function Film() {
             lasts={state?.lasts}
             plays={open && !paused && !over}
             jumps={jump.jumps + run * 1000}
-            still={false}
+            still={still}
           />
           <View style={[StyleSheet.absoluteFill, styles.steps]}>
             {parts.map((each, i) => (
@@ -257,7 +280,7 @@ function Film() {
               }}
               testID="film-again"
             />
-            <Button half label={t('driving.film.done')} onPress={leave} testID="film-done" />
+            <Button half label={t('driving.scene.done')} onPress={leave} testID="film-done" />
           </Animated.View>
         ) : null}
       </Animated.View>

@@ -11,6 +11,8 @@ export interface FilmOrders {
   readonly jumps: number;
   /** How much of the page lies over the picture from below, in dp. */
   readonly covered: number;
+  /** The phone asks for no motion. Then the film goes from one place where time stands still to the next. */
+  readonly still: boolean;
 }
 /** Where the film is. */
 export interface FilmState {

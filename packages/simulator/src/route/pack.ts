@@ -42,6 +42,8 @@ export const marks = [
   'busStopWith',
   'busStopAgainst',
   'busStop',
+  'signalsWith',
+  'signalsAgainst',
 ] as const;
 export type Mark = (typeof marks)[number];
 
@@ -291,6 +293,14 @@ export class Roads {
     return this.roads[this.steps[step]!.road]!;
   }
 
+  /** Where on the earth a place of the area is, in degrees. */
+  earthOf({ x, y }: Spot): Place {
+    return {
+      north: this.origin[0] + y / this.metres[0],
+      east: this.origin[1] + x / this.metres[1],
+    };
+  }
+
   /** Where a point is, in metres from the first point of the area. */
   spot(point: number): Spot {
     return { x: this.x[point]!, y: this.y[point]! };
@@ -329,7 +339,7 @@ export class Roads {
   }
 
   /** Where on a step a place is the nearest, and how far away it is. */
-  private nearest(step: number, x: number, y: number): { along: number; away: number } {
+  nearest(step: number, x: number, y: number): { along: number; away: number } {
     const { from, to, length } = this.steps[step]!;
     const [ax, ay] = [this.x[from]!, this.y[from]!];
     const [dx, dy] = [this.x[to]! - ax, this.y[to]! - ay];

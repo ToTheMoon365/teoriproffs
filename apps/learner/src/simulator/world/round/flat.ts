@@ -226,13 +226,12 @@ export function bays(
   return flat(shape, look, order.marks);
 }
 
-const markKinds: readonly FilmMark['kind'][] = ['walkers', 'giveWay', 'stop', 'ring', 'limit'];
+const markKinds: readonly FilmMark['kind'][] = ['walkers', 'giveWay', 'stop', 'ring'];
 
 /** The paint across the roads: the crossings, and the lines where somebody gives way or stops. */
 export function marks(all: readonly FilmMark[]): THREE.Mesh {
   const [spots, own]: [number[], number[]] = [[], []];
   for (const { kind, x, y, angle, wide, twoWays } of all) {
-    if (kind === 'limit') continue;
     // The line before a roundabout lies outside of it, and the map has its point on it.
     const back = kind === 'ring' ? 4.9 : 0;
     // Only the half of the road on which they come has the line.

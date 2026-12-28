@@ -75,7 +75,12 @@ export class Tags {
       const isSeen = z < 1 && Math.abs(x) < 1.25 && Math.abs(y) < 1.25;
       element.style.visibility = isSeen ? 'visible' : 'hidden';
       if (!isSeen || (!shows && element.style.transform === '')) continue;
-      const [left, top] = [((x + 1) / 2) * wide, ((1 - y) / 2) * high];
+      // Words stay whole inside the picture, also when their place comes close to its edge.
+      const least = element.firstElementChild!.className === 'sign' ? -Infinity : 48;
+      const [left, top] = [
+        Math.min(Math.max(((x + 1) / 2) * wide, least), wide - least),
+        ((1 - y) / 2) * high,
+      ];
       element.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
     }
   }

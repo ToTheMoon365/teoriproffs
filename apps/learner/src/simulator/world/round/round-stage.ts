@@ -209,11 +209,14 @@ export class RoundStage {
       stop,
       tags: { needs: this.tags.add('pill far'), calm: this.tags.add('pill calm') },
       ...(stop.kind === 'couldNotStop' &&
-        stop.right.length >= 4 && {
+        stop.comes.length >= 4 && {
           other: new Track([
             {
-              line: [...stop.right, ...stop.on.slice(2)],
-              aside: Array.from({ length: (stop.right.length + stop.on.length) / 2 }, () => 1.5),
+              line: [...stop.comes, ...stop.on.slice(2)],
+              // In a roundabout with one lane it drives in the middle of it.
+              aside: Array.from({ length: (stop.comes.length + stop.on.length) / 2 }, () =>
+                stop.waits === 'ring' ? 0 : 1.5,
+              ),
               from: 0,
               moments: [0, 0, 0],
             },
@@ -252,7 +255,7 @@ export class RoundStage {
 
   /** Goes to a place in the film. The last picture melts into the new one. */
   private goTo(second: number): void {
-    this.draw(0);
+    this.show(0);
     this.melt.take(this.renderer, 0.45);
     this.time = second;
     this.fresh = true;
@@ -287,14 +290,29 @@ export class RoundStage {
   }
 
   private draw(seconds: number): void {
-    const { orders, film, camera, scene, renderer } = this;
+    const { orders } = this;
     if (orders === null) return;
     this.resize();
-    if (orders.plays) this.time = Math.min(this.time + seconds, film.long);
+    const { long } = this.film;
+    if (orders.plays) this.time = Math.min(this.time + seconds, long);
+    const rest = orders.still ? this.restAt(this.time) : undefined;
+    if (rest !== undefined && this.time < rest.from) this.goTo(rest.from);
     this.melt.step(seconds);
+    this.tell(this.film.at(this.time), orders);
+    this.show(seconds);
+  }
+
+  /** Where the film rests, or rests next. */
+  private restAt(second: number): Film['rests'][number] | undefined {
+    const { rests } = this.film;
+    return rests.find(({ until }) => second < until) ?? rests.at(-1);
+  }
+
+  private show(seconds: number): void {
+    const { film, camera, scene, renderer } = this;
     const now = film.at(this.time);
-    this.tell(now, orders);
-    this.look(now.shot);
+    const rest = this.orders?.still === true ? this.restAt(this.time) : undefined;
+    this.look(rest === undefined ? now.shot : film.at(rest.from).shot);
     this.drive(now, seconds);
     this.explain(now);
     this.count(now);
@@ -360,12 +378,13 @@ export class RoundStage {
     // Nothing stands between the car and the camera.
     seen.sight.value.set(x, y, -Math.cos(shot.turn), -Math.sin(shot.turn));
     // At a thing to look at one reads the speed, and while time stands still the one that the words say.
-    const { stop: number, stands: still = Infinity, lands } = this.film.chapters[chapter]!;
-    const stop = number === undefined ? undefined : this.content.scene.stops[number];
+    const { stop: times } = this.film.chapters[chapter]!;
+    const stop = times && this.content.scene.stops[times.number];
     const left = beside(track, car);
     this.speed.at.set(left.x, left.y, 0.6);
+    const { comes = 0, stands: still = 0 } = times ?? {};
     this.speed.write(`${String(Math.round(this.time < still ? speed : (stop?.speed ?? 0)))} km/h`);
-    this.speed.show(stop !== undefined && this.time > lands - 0.3 && shot.far < 130);
+    this.speed.show(stop !== undefined && this.time > comes - 0.3 && shot.far < 130);
   }
 
   /** The car leans on its springs in a bend, and dips its nose when it brakes. */
@@ -387,15 +406,15 @@ export class RoundStage {
 
   /** Shows at a thing to look at what the car needed to stop, and who could have come. */
   private explain({ chapter }: FilmNow): void {
-    const { stop: number, stands: still, until, words } = this.film.chapters[chapter]!;
+    const { stop: times } = this.film.chapters[chapter]!;
     const { track } = this.film;
     this.shown.forEach(({ tags }, i) => {
-      if (i === number) return;
+      if (i === times?.number) return;
       tags.needs.show(false);
       tags.calm.show(false);
     });
-    const shown = number === undefined ? undefined : this.shown[number];
-    if (shown === undefined || still === undefined || shown.stop.kind === 'rolled') {
+    const shown = times && this.shown[times.number];
+    if (times === undefined || shown === undefined || shown.stop.kind === 'rolled') {
       this.band.show(0, 0, 0);
       this.other.object.visible = this.ball.visible = false;
       return;
@@ -404,28 +423,28 @@ export class RoundStage {
     const at = track.on(stop.way, stop.along) + 2.1;
     // As far as the car needs to stop, or as far as three seconds are.
     const far = stop.kind === 'braked' ? stop.three : stop.needs;
-    if (this.laid !== number || this.fresh) {
-      this.laid = number ?? -1;
+    if (this.laid !== times.number || this.fresh) {
+      this.laid = times.number;
       this.fresh = false;
       this.band.put(at, far + 1);
     }
+    const { stands: still, later, goes = Infinity } = times;
     const second = this.time - still;
-    const goes = until - 0.9 - 0.45;
-    const leaves = part(this.time, goes, 0.45);
+    const leaves = part(this.time, goes - 0.45, 0.45);
     if (stop.kind === 'braked') {
-      const grows = soft(part(second, (words[2] ?? 0) - still - 0.2, 1.6));
+      const grows = soft(part(this.time, later[0]! - 0.2, 1.6));
       this.band.show(far * grows, far, 1 - leaves);
       const end = beside(track, at + far);
       tags.calm.at.set(end.x, end.y, 0.2);
       tags.calm.write(`${String(far)} m`);
       tags.calm.show(grows > 0.93 && leaves === 0);
-      this.surprise(shown, second, leaves, (words[2] ?? 0) - still, undefined, at);
+      this.surprise(shown, second, leaves, later[0]! - still, undefined, at);
       return;
     }
     // First as far as the car needs, and then what it would have needed.
     const [grows, turns] = [
       soft(part(second, 0.5, 1.7)),
-      soft(part(this.time, (words[3] ?? words[2] ?? 0) + (stop.kind === 'fast' ? 0 : 1.6), 0.9)),
+      soft(part(this.time, later.at(-1)! + (stop.kind === 'fast' ? 0 : 1.6), 0.9)),
     ];
     const long = stop.needs * grows;
     this.band.show(long, stop.calm.needs * turns, 1 - leaves);
@@ -437,7 +456,7 @@ export class RoundStage {
     tags.calm.at.set(calm.x, calm.y, 0.2);
     tags.calm.write(`${String(stop.calm.needs)} m`);
     tags.calm.show(turns > 0.9 && leaves === 0);
-    this.surprise(shown, second, leaves, (words[3] ?? words[2] ?? 0) - still, other, at);
+    this.surprise(shown, second, leaves, later.at(-1)! - still, other, at);
   }
 
   /** Somebody comes from the right, or a ball rolls out on the road. The app made them up, and says so. */

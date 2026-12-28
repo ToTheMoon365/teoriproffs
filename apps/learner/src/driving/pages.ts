@@ -2,4 +2,5 @@
 export { DarkPage } from './DarkPage';
 export { FilmPage } from './film/FilmPage';
 export { ReplayPage } from './ReplayPage';
-export { RoutePage } from './route/RoutePage';
+export { DrivesPage } from './route/DrivesPage';
+export { RoundPage } from './route/RoundPage';

@@ -207,7 +207,7 @@ export function awayFrom(
     let nearest = cell;
     for (const [ax, ay, bx, by, half] of near.get(keyOf(x, y)) ?? []) {
       const [dx, dy] = [bx - ax, by - ay];
-      const long = dx * dx + dy * dy || 1;
+      const long = Math.max(dx * dx + dy * dy, 1e-6);
       const part = Math.min(Math.max(((x - ax) * dx + (y - ay) * dy) / long, 0), 1);
       nearest = Math.min(nearest, Math.hypot(x - ax - dx * part, y - ay - dy * part) - half);
     }

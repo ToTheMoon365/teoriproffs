@@ -50,8 +50,6 @@ const within = (metres: number) => (north: number, east: number) => {
 };
 const pack: RoadPack = {
   ...packOf(map, 'Göteborg', { keeps: within(230) }),
-  // The app knows where its example is, and looks for no other map there.
-  bounds: undefined,
   land: landOf({ houses, trees, green }, within(170)),
 };
 

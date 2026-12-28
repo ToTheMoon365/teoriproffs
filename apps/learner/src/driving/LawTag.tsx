@@ -14,11 +14,14 @@ const { tint, pill, ink } = partColours.drive;
 
 export function LawTag({
   sections,
+  law,
   open,
   onPress,
   testID,
 }: {
   sections: readonly string[];
+  /** The law, where it is another than Trafikförordningen. */
+  law?: string | undefined;
   /** Whether its wording is on the page. */
   open: boolean;
   /** Shows or hides the wording, or nothing when the release on the device lacks it. */
@@ -38,13 +41,14 @@ export function LawTag({
       </View>
     );
   }
-  const text = sectionsText(sections, t('simulator.and'));
+  const cited = sectionsText(sections, t('simulator.and'));
+  const text = law === undefined ? cited : `${law} ${cited}`;
   return (
     <Pressable
       disabled={onPress === undefined}
       accessibilityRole={onPress === undefined ? 'text' : 'button'}
       accessibilityState={{ expanded: open }}
-      accessibilityLabel={`Trafikförordningen ${text}`}
+      accessibilityLabel={law === undefined ? `Trafikförordningen ${text}` : text}
       hitSlop={((minTouchSize - 26) / 2) * fit}
       onPress={onPress}
       style={({ pressed }) => [

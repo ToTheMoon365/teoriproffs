@@ -70,6 +70,30 @@ describe('the file of an area', () => {
     expect(all.parks).toHaveLength(1);
   });
 
+  it('knows for which way a light is, also of one that lets the buses go first', () => {
+    const lights: readonly (readonly [Record<string, string>, readonly string[]])[] = [
+      [{}, ['signals']],
+      [{ 'traffic_signals:direction': 'forward' }, ['signalsWith']],
+      [{ 'traffic_signals:direction': 'backward' }, ['signalsAgainst']],
+      [{ direction: 'backward' }, ['signalsAgainst']],
+      [{ crossing: 'traffic_signals' }, ['signals', 'walkersWithSignals']],
+      [
+        { traffic_signals: 'bus_priority', 'traffic_signals:direction': 'forward' },
+        ['signalsWith'],
+      ],
+    ];
+    for (const [tags, marks] of lights) {
+      const elements = [
+        node(1, 57.66, 11.91),
+        node(2, 57.6605, 11.91, { highway: 'traffic_signals', ...tags }),
+        node(3, 57.661, 11.91),
+        way(4, [1, 2, 3], { highway: 'residential' }),
+      ];
+      const roads = new Roads(packOf({ osm3s: day, elements }, 'Test'));
+      expect(roads.marksAt(1)).toEqual(marks);
+    }
+  });
+
   it('has the cameras beside the roads, and where the area ends', () => {
     const pack = packOf(map, 'Test');
     const all = new Roads(pack);

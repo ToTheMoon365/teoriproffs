@@ -10,7 +10,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { SvgXml } from 'react-native-svg';
 
 import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
@@ -24,20 +23,30 @@ import { ProvisionWording } from '../../practice/ProvisionWording';
 import { useStudyPackage } from '../../practice/useStudyPackage';
 import { filmParams } from '../../simulator/roundScope';
 import { limitPicture } from '../../simulator/signPictures';
+import { isFilmed } from '../film/scene';
+import { WatchPill } from '../film/WatchPill';
 import { LawTag } from '../LawTag';
 
-import { exerciseAt, exerciseOf, reasons, rulesAt, rulesOf } from './lessons';
+import {
+  exerciseAt,
+  exerciseOf,
+  laws,
+  reasons,
+  rulesOf,
+  rulesOfPlace,
+  waitsAt,
+  type Law,
+} from './lessons';
 import { widest } from './pageWidth';
 import { PlaceMap, type Marked } from './PlaceMap';
 import type { Round } from './round';
 import { metPictures, type Met } from './signs';
 import { streetViewOf } from './streetView';
 
-/** What the sheet is about: a thing to look at, a place, or a kind of place that they have never met. */
+/** What the sheet is about: a thing to look at, or a place. */
 export type Shown =
   | { readonly kind: 'notice'; readonly notice: Notice }
-  | { readonly kind: 'place'; readonly met: Met; readonly place: Place }
-  | { readonly kind: 'never'; readonly met: Met };
+  | { readonly kind: 'place'; readonly met: Met; readonly place: Place };
 
 const look = partColours.drive;
 const exits = ['first', 'second', 'third', 'fourth'] as const;
@@ -66,12 +75,7 @@ export function PlaceSheet({
   if (kept === undefined) return null;
 
   const { title, line } = wordsOf(kept, t);
-  const exercise =
-    kept.kind === 'notice'
-      ? kept.notice.kind === 'braked'
-        ? undefined
-        : exerciseOf[kept.notice.kind]
-      : exerciseAt[kept.met];
+  const exercise = kept.kind === 'notice' ? exerciseOf(kept.notice) : exerciseAt[kept.met];
   const practise = (id: string) => {
     onClose();
     router.push({
@@ -79,7 +83,7 @@ export function PlaceSheet({
       params: filmParams({ kind: 'exercise', exercise: id }),
     });
   };
-  const rules = kept.kind === 'notice' ? rulesOf[kept.notice.kind] : rulesAt[kept.met];
+  const rules = kept.kind === 'notice' ? rulesOf(kept.notice) : rulesOfPlace(kept.met, kept.place);
   const room = [
     Math.min(width / fit, widest) - 2 * pageMargin,
     kept.kind === 'notice' && kept.notice.kind === 'braked' ? high.braked : high.place,
@@ -91,11 +95,7 @@ export function PlaceSheet({
       title={title}
       line={line}
       art={
-        kept.kind === 'never' ? (
-          <View style={styles.never}>
-            <SvgXml xml={metPictures[kept.met]} width={96 * fit} height={96 * fit} />
-          </View>
-        ) : (
+        <View>
           <PlaceMap
             round={round}
             {...(kept.kind === 'place' ? spanOf(kept.place) : spanOfNotice(kept.notice))}
@@ -103,7 +103,10 @@ export function PlaceSheet({
             picture={pictureOf(kept)}
             room={room}
           />
-        )
+          {kept.kind === 'notice' && isFilmed(kept.notice) ? (
+            <WatchPill round={round} notice={kept.notice} onOpen={onClose} />
+          ) : null}
+        </View>
       }
       action={
         exercise === undefined
@@ -119,7 +122,7 @@ export function PlaceSheet({
       {...(kept.kind === 'notice'
         ? {
             quiet: {
-              label: t(`driving.wrong.${kept.notice.kind}`),
+              label: t(wrongOf(kept.notice)),
               onPress: () => {
                 onWrong(kept.notice);
               },
@@ -132,11 +135,11 @@ export function PlaceSheet({
       <View style={{ gap: 14 * fit, marginTop: 16 * fit, marginBottom: 6 * fit }}>
         {kept.kind === 'notice' && kept.notice.kind === 'braked' ? (
           <Reasons onChoose={practise} />
-        ) : kept.kind === 'never' ? null : (
+        ) : (
           <Street round={round} {...whereOf(kept)} />
         )}
-        {rules.map(({ words, sections }) => (
-          <RuleLine key={words} words={t(words)} sections={sections} />
+        {rules.map(({ words, law, sections }) => (
+          <RuleLine key={words} words={t(words)} law={law} sections={sections} />
         ))}
       </View>
     </Sheet>
@@ -144,13 +147,24 @@ export function PlaceSheet({
 }
 
 /** The way to the street itself in Google Maps, where one sees whether a sign stands there. */
-function Street({ round, way: index, along }: { round: Round; way: number; along: number }) {
+export function Street({
+  round,
+  way: index,
+  along,
+  name = '',
+}: {
+  round: Round;
+  way: number;
+  along: number;
+  /** The name of the street, where nothing else says it. */
+  name?: string;
+}) {
   const { t } = useTranslation();
   const way = round.ways[index];
   if (way === undefined) return null;
   return (
     <Choice
-      text={t('driving.place.street')}
+      text={name === '' ? t('driving.place.street') : t('driving.place.named', { street: name })}
       role="link"
       onPress={() => {
         void Linking.openURL(streetViewOf(round.roads, way, along));
@@ -216,12 +230,20 @@ function Choice({
 }
 
 /** A rule in one sentence, with its section, which opens the wording under it. */
-function RuleLine({ words, sections }: { words: string; sections: readonly string[] }) {
+export function RuleLine({
+  words,
+  law,
+  sections,
+}: {
+  words: string;
+  law: Law;
+  sections: readonly string[];
+}) {
   const fit = useFit();
   const [open, setOpen] = useState(false);
   const all = useStudyPackage()?.provisions ?? [];
   const provisions = provisionsOf(
-    sections.map((section) => ({ name: 'Trafikförordningen', number: '1998:1276', section })),
+    sections.map((section) => ({ ...laws[law], section })),
     all,
   );
   return (
@@ -229,6 +251,8 @@ function RuleLine({ words, sections }: { words: string; sections: readonly strin
       <AppText>{words}</AppText>
       <LawTag
         sections={sections}
+        // Most rules are in Trafikförordningen, so only another law says its name.
+        law={law === 'traffic' ? undefined : laws[law].name}
         open={open}
         onPress={
           provisions.length === 0
@@ -249,9 +273,6 @@ function RuleLine({ words, sections }: { words: string; sections: readonly strin
 }
 
 function wordsOf(shown: Shown, t: TFunction): { title: string; line: string } {
-  if (shown.kind === 'never') {
-    return { title: t(`driving.met.${shown.met}`), line: t('driving.place.never') };
-  }
   if (shown.kind === 'place') {
     const { met, place } = shown;
     return {
@@ -260,9 +281,15 @@ function wordsOf(shown: Shown, t: TFunction): { title: string; line: string } {
         street: place.name,
       }),
       line:
-        place.kind === 'ring'
-          ? t(`driving.place.exits.${exits[place.exit - 1] ?? 'later'}`)
-          : t('driving.place.passed'),
+        place.kind === 'lights'
+          ? place.waited < 2
+            ? t('driving.place.through')
+            : t('driving.place.waited', { count: place.waited })
+          : place.kind === 'ring'
+            ? t(`driving.place.exits.${exits[place.exit - 1] ?? 'later'}`)
+            : place.kind === 'crossroads' && place.rule === 'signed'
+              ? t('driving.place.signed')
+              : t('driving.place.passed'),
     };
   }
   return noticeWords(shown.notice, t);
@@ -274,8 +301,13 @@ export function noticeWords(notice: Notice, t: TFunction): { title: string; line
   switch (notice.kind) {
     case 'couldNotStop':
       return {
-        title: t('driving.look.couldNotStop.title', { street }),
+        title: t(`driving.look.couldNotStop.${waitsAt(notice)}`, { street }),
         line: t('driving.look.couldNotStop.line', { speed: notice.speed, needs: notice.needs }),
+      };
+    case 'joinedSlowly':
+      return {
+        title: t('driving.look.joinedSlowly.title'),
+        line: t('driving.look.joinedSlowly.line', { speed: notice.speed, limit: notice.limit }),
       };
     case 'fast':
       return {
@@ -295,15 +327,22 @@ export function noticeWords(notice: Notice, t: TFunction): { title: string; line
   }
 }
 
+/** What the two in the car can answer when a thing to look at is not right. */
+function wrongOf(notice: Notice) {
+  if (notice.kind !== 'couldNotStop') return `driving.wrong.${notice.kind}` as const;
+  return `driving.wrong.couldNotStop.${waitsAt(notice)}` as const;
+}
+
 /** The sign of the place. For a speed it is the limit that the map has. */
-function pictureOf(shown: Exclude<Shown, { kind: 'never' }>): string | undefined {
+function pictureOf(shown: Shown): string | undefined {
   if (shown.kind === 'place') return metPictures[shown.met];
   switch (shown.notice.kind) {
     case 'couldNotStop':
-      return metPictures.rightHand;
+      return metPictures[waitsAt(shown.notice)];
     case 'rolled':
       return metPictures.stop;
     case 'fast':
+    case 'joinedSlowly':
       return limitPicture(shown.notice.limit);
     case 'braked':
       return undefined;
@@ -318,6 +357,7 @@ function markedOf(notice: Notice, t: TFunction): Marked {
       return { from, to, words: t('driving.place.metres', { metres: notice.needs }) };
     case 'fast':
     case 'rolled':
+    case 'joinedSlowly':
       return { from, to, words: t('driving.place.speed', { speed: notice.speed }) };
     case 'braked':
       return { from, to, words: t('driving.place.speeds', { from: notice.from, to: notice.to }) };
@@ -330,7 +370,7 @@ function spanOf({ kind, way, from, to }: Place): { way: number; from: number; to
 }
 
 /** Where on the way the place of the sheet begins. */
-function whereOf(shown: Exclude<Shown, { kind: 'never' }>): { way: number; along: number } {
+function whereOf(shown: Shown): { way: number; along: number } {
   if (shown.kind === 'place') return { way: shown.place.way, along: shown.place.from };
   const { notice } = shown;
   return { way: notice.way, along: 'place' in notice ? notice.place.from : notice.along };
@@ -342,9 +382,6 @@ function spanOfNotice(notice: Notice): { way: number; from: number; to: number }
 }
 
 const styles = StyleSheet.create({
-  never: {
-    alignItems: 'center',
-  },
   reason: {
     flexDirection: 'row',
     alignItems: 'center',

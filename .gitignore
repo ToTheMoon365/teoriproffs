@@ -28,6 +28,7 @@ expo-env.d.ts
 # The map of a whole area for the practice drives (tools/roads). It is large,
 # and it tells where somebody drives.
 /apps/learner/src/driving/route/areas/*.json
+/apps/learner/src/driving/route/areas/*.bin
 
 # Secrets
 .env

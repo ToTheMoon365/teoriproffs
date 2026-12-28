@@ -1,0 +1,480 @@
+// How the map looks (EP-024): soft land, blue water, white streets with their
+// names, the great roads in yellow with their numbers, and houses. The way that
+// they drove is the only strong colour, so that one sees it at once.
+import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
+
+import { groundColours } from '../grounds';
+
+const mapInks = {
+  land: '#f3f0e9',
+  homes: '#ebe7de',
+  work: '#e8e4e2',
+  wood: '#d9e6cd',
+  field: '#eef0dc',
+  park: '#d3e7c3',
+  pitch: '#c6dfb4',
+  water: '#b4d6ec',
+  street: '#ffffff',
+  edge: '#d9d3c7',
+  great: '#fbe3a2',
+  greatEdge: '#e2be66',
+  motorway: '#f8c977',
+  motorwayEdge: '#d99b3f',
+  rail: '#bdb8ae',
+  house: '#ddd6c9',
+  houseEdge: '#cbc3b4',
+  tower: '#e6dfd2',
+  text: '#3a4250',
+  quiet: '#6c7482',
+  lake: '#3f7ba6',
+  over: '#e0730f',
+} as const;
+
+type Zooms = readonly (readonly [zoom: number, size: number])[];
+/** A size that grows with the zoom. From zoom 15 it doubles with each step, as the ground does. */
+function grows(sizes: Zooms, more = 0): ExpressionSpecification {
+  return [
+    'interpolate',
+    ['exponential', 1.7],
+    ['zoom'],
+    ...sizes.flatMap(([zoom, size]) => [zoom, size + more]),
+  ] as unknown as ExpressionSpecification;
+}
+
+interface RoadLook {
+  readonly id: string;
+  readonly kinds: readonly string[];
+  readonly from: number;
+  readonly fill: string;
+  readonly edge: string;
+  readonly wide: Zooms;
+}
+/** The roads, the smallest first, so that a great one lies over a small one. */
+const roads: readonly RoadLook[] = [
+  {
+    id: 'service',
+    kinds: ['service'],
+    from: 14.5,
+    fill: mapInks.street,
+    edge: mapInks.edge,
+    wide: [
+      [14.5, 0.8],
+      [16, 4],
+      [18, 14],
+      [20, 46],
+    ],
+  },
+  {
+    id: 'small',
+    kinds: ['residential', 'unclassified', 'living_street'],
+    from: 12,
+    fill: mapInks.street,
+    edge: mapInks.edge,
+    wide: [
+      [12, 0.6],
+      [13, 1.5],
+      [14, 3.2],
+      [16, 9],
+      [18, 28],
+      [20, 92],
+    ],
+  },
+  {
+    id: 'middle',
+    kinds: ['tertiary'],
+    from: 11,
+    fill: mapInks.street,
+    edge: mapInks.edge,
+    wide: [
+      [11, 1.1],
+      [13, 3],
+      [14, 4.6],
+      [16, 11],
+      [18, 32],
+      [20, 104],
+    ],
+  },
+  {
+    id: 'great',
+    kinds: ['secondary', 'primary', 'trunk'],
+    from: 7,
+    fill: mapInks.great,
+    edge: mapInks.greatEdge,
+    wide: [
+      [7, 0.6],
+      [10, 1.8],
+      [12, 3.2],
+      [14, 5.6],
+      [16, 12],
+      [18, 36],
+      [20, 116],
+    ],
+  },
+  {
+    id: 'motorway',
+    kinds: ['motorway'],
+    from: 7,
+    fill: mapInks.motorway,
+    edge: mapInks.motorwayEdge,
+    wide: [
+      [7, 1],
+      [10, 2.4],
+      [12, 3.8],
+      [14, 6.2],
+      [16, 13],
+      [18, 40],
+      [20, 130],
+    ],
+  },
+];
+
+const wayWide: Zooms = [
+  [8, 3.6],
+  [12, 5],
+  [15, 6.5],
+  [17, 9],
+  [19, 18],
+];
+
+const fonts = { strong: ['Map Strong', 'sans-serif'], plain: ['Map Plain', 'sans-serif'] };
+const halo = { 'text-halo-color': 'rgba(255, 255, 255, 0.94)', 'text-halo-width': 1.7 };
+
+/** The layers of the map, from the ground up. */
+export function styleOf(
+  bounds: readonly [south: number, west: number, north: number, east: number],
+  zooms: readonly [least: number, most: number],
+): StyleSpecification {
+  const [south, west, north, east] = bounds;
+  const area = { source: 'area' } as const;
+  const surfaces: LayerSpecification[] = [
+    { id: 'land', type: 'background', paint: { 'background-color': mapInks.land } },
+    {
+      id: 'built',
+      type: 'fill',
+      ...area,
+      'source-layer': 'built',
+      paint: {
+        'fill-color': ['match', ['get', 'kind'], 'work', mapInks.work, mapInks.homes],
+        'fill-antialias': false,
+      },
+    },
+    {
+      id: 'green',
+      type: 'fill',
+      ...area,
+      'source-layer': 'green',
+      paint: {
+        'fill-color': [
+          'match',
+          ['get', 'kind'],
+          'wood',
+          mapInks.wood,
+          'field',
+          mapInks.field,
+          'pitch',
+          mapInks.pitch,
+          mapInks.park,
+        ],
+        'fill-antialias': false,
+      },
+    },
+    {
+      id: 'water',
+      type: 'fill',
+      ...area,
+      'source-layer': 'water',
+      paint: { 'fill-color': mapInks.water },
+    },
+    {
+      id: 'river',
+      type: 'line',
+      ...area,
+      'source-layer': 'lines',
+      filter: ['==', ['get', 'kind'], 'river'],
+      paint: {
+        'line-color': mapInks.water,
+        'line-width': grows([
+          [11, 0.8],
+          [16, 5],
+          [19, 20],
+        ]),
+      },
+    },
+    {
+      id: 'rail',
+      type: 'line',
+      ...area,
+      'source-layer': 'lines',
+      filter: ['==', ['get', 'kind'], 'rail'],
+      paint: {
+        'line-color': mapInks.rail,
+        'line-width': grows([
+          [10, 0.8],
+          [16, 2.6],
+          [19, 6],
+        ]),
+        'line-dasharray': [5, 2.2],
+      },
+    },
+  ];
+  const streets = ['edge', 'fill'].flatMap((side) =>
+    roads.map((road): LayerSpecification => ({
+      id: `${road.id}-${side}`,
+      type: 'line',
+      ...area,
+      'source-layer': 'roads',
+      minzoom: road.from,
+      filter: ['in', ['get', 'kind'], ['literal', [...road.kinds]]],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': side === 'edge' ? road.edge : road.fill,
+        'line-width': grows(road.wide, side === 'edge' ? 1.5 : 0),
+      },
+    })),
+  );
+  const way = (id: string, colour: ExpressionSpecification | string, more: number, over: boolean) =>
+    ({
+      id,
+      type: 'line',
+      source: 'way',
+      filter: [over ? '==' : '!=', ['get', 'ground'], 'over'],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': colour, 'line-width': grows(wayWide, more) },
+    }) as LayerSpecification;
+  return {
+    version: 8,
+    sources: {
+      area: {
+        type: 'vector',
+        tiles: ['area://{z}/{x}/{y}'],
+        minzoom: zooms[0],
+        maxzoom: zooms[1],
+        bounds: [west, south, east, north],
+      },
+      way: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, tolerance: 0.2 },
+      places: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      numbers: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      ends: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+    },
+    sky: {
+      'sky-color': '#cfe5f4',
+      'horizon-color': '#f3f0e9',
+      'fog-color': '#f3f0e9',
+      'sky-horizon-blend': 0.6,
+      'horizon-fog-blend': 0.6,
+      'fog-ground-blend': 0.75,
+    },
+    light: { anchor: 'viewport', color: '#ffffff', intensity: 0.28, position: [1.3, 210, 40] },
+    layers: [
+      ...surfaces,
+      ...streets,
+      {
+        id: 'one-way',
+        type: 'symbol',
+        ...area,
+        'source-layer': 'roads',
+        minzoom: 15.5,
+        filter: ['==', ['get', 'oneway'], 1],
+        layout: {
+          'symbol-placement': 'line',
+          'symbol-spacing': 110,
+          'icon-image': 'one-way',
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 15.5, 0.6, 18, 1.1],
+          'icon-rotation-alignment': 'map',
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+        },
+      },
+      {
+        id: 'houses',
+        type: 'fill',
+        ...area,
+        'source-layer': 'houses',
+        minzoom: 14.5,
+        paint: {
+          'fill-color': mapInks.house,
+          'fill-outline-color': mapInks.houseEdge,
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.2, 1],
+        },
+      },
+      way('way-edge', '#ffffff', 3.6, false),
+      way(
+        'way',
+        [
+          'match',
+          ['get', 'ground'],
+          'town',
+          groundColours.town,
+          'country',
+          groundColours.country,
+          'motorway',
+          groundColours.motorway,
+          groundColours.yard,
+        ],
+        0,
+        false,
+      ),
+      way('way-over', mapInks.over, 0, true),
+      {
+        id: 'towers',
+        type: 'fill-extrusion',
+        ...area,
+        'source-layer': 'houses',
+        minzoom: 14.5,
+        layout: { visibility: 'none' },
+        paint: {
+          'fill-extrusion-color': mapInks.tower,
+          'fill-extrusion-height': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            14.5,
+            0,
+            15.3,
+            ['get', 'height'],
+          ],
+          'fill-extrusion-opacity': 0.92,
+          'fill-extrusion-vertical-gradient': true,
+        },
+      },
+      ...[
+        ['small-name', ['residential', 'unclassified', 'living_street'], 14.6, 11.5],
+        ['middle-name', ['tertiary'], 13.2, 12],
+        ['great-name', ['secondary', 'primary', 'trunk'], 12.6, 12.5],
+      ].map(
+        ([id, kinds, minzoom, size]) =>
+          ({
+            id,
+            type: 'symbol',
+            ...area,
+            'source-layer': 'roads',
+            minzoom,
+            filter: ['all', ['in', ['get', 'kind'], ['literal', kinds]], ['has', 'name']],
+            layout: {
+              'symbol-placement': 'line',
+              'symbol-spacing': 230,
+              'text-field': ['get', 'name'],
+              'text-font': fonts.plain,
+              'text-size': [
+                'interpolate',
+                ['linear'],
+                ['zoom'],
+                14,
+                size,
+                18,
+                (size as number) + 3,
+              ],
+              'text-max-angle': 32,
+              'text-padding': 3,
+            },
+            paint: { 'text-color': mapInks.text, ...halo },
+          }) as LayerSpecification,
+      ),
+      {
+        id: 'road-numbers',
+        type: 'symbol',
+        ...area,
+        'source-layer': 'roads',
+        minzoom: 8,
+        filter: ['has', 'ref'],
+        layout: {
+          'symbol-placement': 'line',
+          'symbol-spacing': 320,
+          'icon-image': [
+            'case',
+            ['==', ['slice', ['get', 'ref'], 0, 1], 'E'],
+            'shield-e',
+            'shield',
+          ],
+          'icon-text-fit': 'both',
+          'icon-text-fit-padding': [2, 5, 1, 5],
+          'icon-rotation-alignment': 'viewport',
+          'text-rotation-alignment': 'viewport',
+          'text-field': ['get', 'ref'],
+          'text-font': fonts.strong,
+          'text-size': 11,
+        },
+        paint: { 'text-color': '#ffffff' },
+      },
+      {
+        id: 'lake-names',
+        type: 'symbol',
+        ...area,
+        'source-layer': 'names',
+        filter: ['==', ['get', 'rank'], 0],
+        layout: {
+          'text-field': ['get', 'name'],
+          'text-font': fonts.plain,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 8, 12, 14, 15],
+          'text-letter-spacing': 0.08,
+          'text-max-width': 7,
+        },
+        paint: {
+          'text-color': mapInks.lake,
+          'text-halo-color': mapInks.water,
+          'text-halo-width': 1,
+        },
+      },
+      {
+        id: 'names',
+        type: 'symbol',
+        ...area,
+        'source-layer': 'names',
+        maxzoom: 16.6,
+        filter: ['>', ['get', 'rank'], 0],
+        layout: {
+          'text-field': ['get', 'name'],
+          'text-font': fonts.strong,
+          'text-size': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            8,
+            ['match', ['get', 'rank'], 1, 15, 2, 13, 11],
+            13,
+            ['match', ['get', 'rank'], 1, 22, 2, 18, 3, 15, 4, 13.5, 11.5],
+          ],
+          'symbol-sort-key': ['get', 'rank'],
+          'text-variable-anchor': ['center', 'bottom', 'top', 'left', 'right'],
+          'text-radial-offset': 1.1,
+          'text-max-width': 8,
+          'text-padding': 4,
+        },
+        paint: {
+          'text-color': ['match', ['get', 'rank'], [1, 2, 3], mapInks.text, mapInks.quiet],
+          ...halo,
+        },
+      },
+      {
+        id: 'ends',
+        type: 'symbol',
+        source: 'ends',
+        layout: {
+          'icon-image': ['get', 'picture'],
+          'icon-allow-overlap': true,
+        },
+      },
+      {
+        id: 'places',
+        type: 'symbol',
+        source: 'places',
+        layout: {
+          'icon-image': ['get', 'picture'],
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.68, 17, 0.72, 19, 1.05],
+          'icon-padding': 1,
+          'symbol-sort-key': ['get', 'rank'],
+        },
+      },
+      {
+        id: 'numbers',
+        type: 'symbol',
+        source: 'numbers',
+        layout: {
+          'icon-image': ['get', 'picture'],
+          'icon-allow-overlap': true,
+          'symbol-sort-key': ['-', 9, ['get', 'id']],
+        },
+      },
+    ],
+  };
+}

@@ -45,7 +45,7 @@ export function driven(
   const { steps, ends } = found;
   const starts = [0];
   for (const step of steps) starts.push((starts.at(-1) ?? 0) + roads.step(step).length);
-  const road: Way = { steps, starts, moments: [{ at: 0, along: 0, speed: 0 }] };
+  const road: Way = { steps, starts, moments: [{ at: 0, along: 0, speed: 0, guessed: false }] };
   const waits = waitsOn(roads, road, random);
   ends.forEach((end, i) => {
     const isLast = i === ends.length - 1;
@@ -135,8 +135,9 @@ function waitsOn(roads: Roads, { steps, starts }: Way, random: () => number): Ma
     const { to, with: along } = roads.step(step);
     const at = Math.floor(starts[i + 1] ?? 0);
     const there = roads.marksAt(to);
-    if (there.includes('signals') && random() < 0.45)
-      waits.set(Math.max(1, at - 4), 8 + random() * 25);
+    const isTheirs =
+      there.includes('signals') || there.includes(along ? 'signalsWith' : 'signalsAgainst');
+    if (isTheirs && random() < 0.45) waits.set(Math.max(1, at - 4), 8 + random() * 25);
     if (there.includes(along ? 'giveWayWith' : 'giveWayAgainst') && random() < 0.4)
       waits.set(Math.max(1, at - 1), 2 + random() * 5);
   });
@@ -174,9 +175,14 @@ function pacesOn(
     if (turn > 0.6) atMost(ends - 3, ends + 5, 18);
   });
   for (const at of waits.keys()) atMost(at, at, 0.54);
-  // A careful driver can stop where somebody may come from the right.
+  // A careful driver can stop where somebody else may have to go first.
   for (const place of placesOf(roads, [way])) {
-    if (place.kind !== 'crossroads' || place.rule !== 'rightHand') continue;
+    if (place.kind !== 'crossroads') continue;
+    const { kind } = roads.roadOf(stepAt(way, place.from - 5));
+    const isSmall = ['street', 'residential', 'walkingSpeed', 'service', 'aisle'].includes(kind);
+    const mayWait =
+      ['noSign', 'giveWay', 'stop'].includes(place.rule) || (place.rule === 'unknown' && isSmall);
+    if (!mayWait) continue;
     const isBlind = slips.some(
       (slip) => slip.kind === 'blind' && place.from >= slip.from && place.from <= slip.to,
     );
@@ -205,11 +211,11 @@ function drive(
   const whole = starts.at(-1) ?? 0;
   const moments: Moment[] = [];
   let [along, at] = [1, 0];
-  for (; at < stands; at += 1) moments.push({ at, along, speed: 0 });
+  for (; at < stands; at += 1) moments.push({ at, along, speed: 0, guessed: false });
   const waited = new Set<number>();
   while (along < whole - 1.5 && at < 20_000) {
     const speed = paceAt(along);
-    moments.push({ at, along, speed });
+    moments.push({ at, along, speed, guessed: false });
     const wait = [...waits].find(
       ([place]) => !waited.has(place) && place >= along && place < along + speed,
     );
@@ -220,7 +226,7 @@ function drive(
       along = place;
       for (let i = 0; i < lasts; i += 1) {
         at += 1;
-        moments.push({ at, along, speed: 0 });
+        moments.push({ at, along, speed: 0, guessed: false });
       }
     }
     at += 1;

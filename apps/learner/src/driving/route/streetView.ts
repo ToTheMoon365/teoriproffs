@@ -13,14 +13,8 @@ export function streetViewOf(roads: Roads, way: Way, along: number): string {
     pointOn(roads, way, Math.max(along, 1)),
   ];
   const heading = 90 - (Math.atan2(ahead.y - here.y, ahead.x - here.x) * 180) / Math.PI;
-  const [north, east] = earthOf(roads, here);
+  const { north, east } = roads.earthOf(here);
   const place = `${north.toFixed(6)},${east.toFixed(6)}`;
   const turned = String(Math.round((heading + 360) % 360));
   return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${place}&heading=${turned}`;
-}
-
-/** The place on the earth in degrees, by two places that the roads know in metres. */
-function earthOf(roads: Roads, { x, y }: { readonly x: number; readonly y: number }) {
-  const [one, other] = [roads.placeOf(57, 14), roads.placeOf(58, 15)];
-  return [57 + (y - one.y) / (other.y - one.y), 14 + (x - one.x) / (other.x - one.x)] as const;
 }

@@ -162,29 +162,30 @@ describe('the way of a drive', () => {
 });
 
 describe('the rule at a crossroads', () => {
-  const cases: readonly [string, Crossing, string, boolean][] = [
-    ['the right-hand rule when the map has no sign', {}, 'rightHand', true],
-    ['their own sign', { marks: { sign: ['giveWayWith'] } }, 'giveWay', true],
-    ['their own stop sign', { marks: { sign: ['stopWith'] } }, 'stop', true],
-    ['the lights', { marks: { cross: ['signals'] } }, 'signals', true],
-    ['the sign of the others', { marks: { signRight: ['giveWayAgainst'] } }, 'othersWait', true],
-    ['a main road', { own: { is: ['mainRoad'] } }, 'mainRoad', true],
+  const cases: readonly [string, Crossing, string][] = [
+    // Many a sign is missing on a map, so it never says the right-hand rule by itself.
+    ['no sign when the map has none', {}, 'noSign'],
+    ['their own sign', { marks: { sign: ['giveWayWith'] } }, 'giveWay'],
+    ['their own stop sign', { marks: { sign: ['stopWith'] } }, 'stop'],
+    ['the lights', { marks: { cross: ['signals'] } }, 'signals'],
+    ['the sign of the others', { marks: { signRight: ['giveWayAgainst'] } }, 'othersWait'],
+    ['a main road', { own: { is: ['mainRoad'] } }, 'mainRoad'],
     // A street with much traffic seldom has the right-hand rule, so the map may lack its sign.
-    ['a greater street without a sign', { own: { kind: 'tertiary' } }, 'rightHand', false],
+    ['unknown on a greater street without a sign', { own: { kind: 'tertiary' } }, 'unknown'],
     // The sign on their own street stands for those who come from above.
-    ['a sign for the other way', { marks: { sign: ['giveWayAgainst'] } }, 'rightHand', true],
+    ['a sign for the other way', { marks: { sign: ['giveWayAgainst'] } }, 'noSign'],
   ];
-  it.each(cases)('is %s', (_, town, rule, sure) => {
+  it.each(cases)('is %s', (_, town, rule) => {
     const { places } = read(crossing(town), tripOf(straight));
     expect(only(places, 'crossroads')).toEqual([
-      expect.objectContaining({ rule, sure, turn: 'straight', name: 'Storgatan' }),
+      expect.objectContaining({ rule, turn: 'straight', name: 'Storgatan' }),
     ]);
   });
 
   it.each([
     // Whoever turns right never crosses the way of somebody from the right.
     ['right', 'othersWait', [spots.below, spots.cross, spots.right]],
-    ['left', 'rightHand', [spots.below, spots.cross, spots.left]],
+    ['left', 'noSign', [spots.below, spots.cross, spots.left]],
   ] as const)('knows that they turned %s', (turn, rule, through) => {
     const { places } = read(crossing(), tripOf(through, { kmh: 18 }));
     expect(only(places, 'crossroads')).toEqual([
@@ -237,6 +238,143 @@ describe('a roundabout', () => {
   ] as const)('is one place, and counts to the %s exit', (_, exit, turn, name, through) => {
     const { places } = read(roads, tripOf([[0, -300], ...through], { kmh: 22 }));
     expect(places).toEqual([expect.objectContaining({ kind: 'ring', exit, turn, name })]);
+  });
+});
+
+describe('the traffic lights', () => {
+  const along = { a: [0, -300], b: [0, 300] } as const;
+  const lightsOn = (
+    {
+      more,
+      through,
+      marks: stand,
+    }: {
+      readonly more: Readonly<Record<string, readonly [number, number]>>;
+      readonly through: readonly string[];
+      readonly marks: Readonly<Record<string, readonly Mark[]>>;
+    },
+    crosses: readonly (readonly string[])[] = [],
+  ) => {
+    const roads = townOf({
+      spots: { ...along, ...more },
+      streets: [
+        { name: 'Storgatan', through: ['a', ...through, 'b'], kind: 'secondary' },
+        ...crosses.map((street) => ({ name: 'Skolgatan', through: street })),
+      ],
+      marks: stand,
+    });
+    return read(roads, tripOf([along.a, along.b])).places;
+  };
+
+  it('are one set at a crossroads, with the lights before it, in it and at its crossings', () => {
+    const places = lightsOn(
+      {
+        more: {
+          line: [0, -24],
+          walk: [0, -18],
+          cross: [0, 0],
+          walkOn: [0, 18],
+          lineOn: [0, 24],
+          left: [-200, 0],
+          right: [200, 0],
+        },
+        through: ['line', 'walk', 'cross', 'walkOn', 'lineOn'],
+        marks: {
+          line: ['signals'],
+          walk: ['walkersWithSignals'],
+          walkOn: ['walkersWithSignals'],
+          lineOn: ['signals'],
+        },
+      },
+      [['left', 'cross', 'right']],
+    );
+    expect(only(places, 'lights')).toEqual([
+      expect.objectContaining({ walkers: true, name: 'Storgatan' }),
+    ]);
+    expect(only(places, 'crossroads')).toEqual([expect.objectContaining({ rule: 'signals' })]);
+    // Its crossings belong to the lights, and the rule of a crossing without lights is another.
+    expect(only(places, 'walkers')).toEqual([]);
+  });
+
+  it('are one set also across a wide crossroads, whose lines are far apart', () => {
+    const wide = { line: [0, -36], cross: [0, 0], lineOn: [0, 36] } as const;
+    const places = lightsOn(
+      {
+        more: { ...wide, left: [-200, 0], right: [200, 0] },
+        through: ['line', 'cross', 'lineOn'],
+        marks: { line: ['signals'], lineOn: ['signals'] },
+      },
+      [['left', 'cross', 'right']],
+    );
+    expect(only(places, 'lights')).toHaveLength(1);
+  });
+
+  it('are a set of their own at a crossing between two crossroads', () => {
+    const places = lightsOn({
+      more: { one: [0, -100], walk: [0, 0], other: [0, 100] },
+      through: ['one', 'walk', 'other'],
+      marks: { one: ['signals'], walk: ['walkersWithSignals'], other: ['signals'] },
+    });
+    expect(only(places, 'lights').map(({ walkers }) => walkers)).toEqual([false, true, false]);
+  });
+
+  it('are theirs only, where the map says for which way a light is', () => {
+    const places = lightsOn({
+      more: { theirs: [0, -100], others: [0, 100] },
+      through: ['theirs', 'others'],
+      marks: { theirs: ['signalsWith'], others: ['signalsAgainst'] },
+    });
+    expect(only(places, 'lights')).toHaveLength(1);
+    expect(must(only(places, 'lights')[0]).from).toBeCloseTo(200, 0);
+  });
+
+  it('know for how long the car stood before them', () => {
+    const roads = townOf({
+      spots: { ...along, light: [0, 0] },
+      streets: [{ name: 'Storgatan', through: ['a', 'light', 'b'] }],
+      marks: { light: ['signals'] },
+    });
+    const waitedAt = (waits: Readonly<Record<number, number>>) =>
+      only(read(roads, tripOf([along.a, along.b], { waits })).places, 'lights').map(
+        ({ waited }) => waited,
+      );
+    expect(waitedAt({})).toEqual([0]);
+    const [waited = 0] = waitedAt({ 292: 24 });
+    expect(waited).toBeGreaterThanOrEqual(23);
+    expect(waited).toBeLessThanOrEqual(26);
+  });
+
+  it('stand before a roundabout too, which stays a roundabout', () => {
+    const roads = townOf({
+      spots: {
+        farSouth: [0, -300],
+        line: [0, -26],
+        south: [0, -14],
+        east: [14, 0],
+        north: [0, 14],
+        west: [-14, 0],
+        farNorth: [0, 300],
+        farEast: [300, 0],
+      },
+      streets: [
+        { name: '', through: ['south', 'east', 'north', 'west', 'south'], is: ['oneWay', 'ring'] },
+        { name: 'Södra vägen', through: ['farSouth', 'line', 'south'] },
+        { name: 'Norra vägen', through: ['north', 'farNorth'] },
+        { name: 'Östra vägen', through: ['east', 'farEast'] },
+      ],
+      marks: { line: ['signals'] },
+    });
+    const trip = tripOf(
+      [
+        [0, -300],
+        [0, -14],
+        [14, 0],
+        [0, 14],
+        [0, 300],
+      ],
+      { kmh: 22 },
+    );
+    expect(read(roads, trip).places.map(({ kind }) => kind)).toEqual(['lights', 'ring']);
   });
 });
 
@@ -309,14 +447,14 @@ describe('the rest of the road', () => {
 });
 
 describe('what to look at', () => {
-  it('is that the car could not have stopped for somebody from the right', () => {
-    const { notices } = read(crossing({ own: { limit: 50 } }), tripOf(straight, { kmh: 46 }));
-    expect(notices).toEqual([
+  it('is that the car could not have stopped for somebody who goes first', () => {
+    const gives = crossing({ own: { limit: 50 }, marks: { sign: ['giveWayWith'] } });
+    expect(read(gives, tripOf(straight, { kmh: 46 })).notices).toEqual([
       expect.objectContaining({ kind: 'couldNotStop', speed: 46, needs: 27, name: 'Storgatan' }),
     ]);
     // Whoever slows down on the way there, and whoever has the sign of the others, is told nothing.
     const calm = tripOf(straight, { kmh: slows(46, 22, 280) });
-    expect(read(crossing({ own: { limit: 50 } }), calm).notices).toEqual([]);
+    expect(read(gives, calm).notices).toEqual([]);
     const signed = crossing({ own: { limit: 50 }, marks: { signRight: ['giveWayAgainst'] } });
     expect(read(signed, tripOf(straight, { kmh: 46 })).notices).toEqual([]);
   });
