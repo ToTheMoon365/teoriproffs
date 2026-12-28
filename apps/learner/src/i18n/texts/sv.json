@@ -3009,7 +3009,7 @@
     "try": {
       "ask": {
         "title": "Nu svänger du höger",
-        "line": "Bilen kör. Tryck dit du tittar, och blinka sist."
+        "line": "Tryck dit du tittar, och blinka sist."
       },
       "whole": {
         "title": "Nu såg du allt",
