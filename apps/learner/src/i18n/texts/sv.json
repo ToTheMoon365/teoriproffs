@@ -3017,6 +3017,10 @@
       "stopped": {
         "title": "Hit tittade du aldrig",
         "line": "Cyklisten var där hela tiden."
+      },
+      "early": {
+        "title": "Du tittade för tidigt",
+        "line": "Titta en gång till strax innan du svänger."
       }
     },
     "go": "Kör",

@@ -31,6 +31,7 @@ export function nameOfLook(
     look: 'say',
     text,
     strength,
+    keeps: true,
   };
 }
 

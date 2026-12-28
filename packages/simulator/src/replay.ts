@@ -34,7 +34,7 @@ const starts = 58;
 /** When the car comes to the turn the cyclist is so far behind it, in metres: beside it, where no mirror reaches. */
 const behind = 6.6;
 /** How long somebody whom the eyes have found is known to be there, in seconds. */
-const known = 12;
+const known = 20;
 /** So near each other the picture stops, in metres. */
 const near = 0.75;
 /** How far to the side of the road one rides, how far from the middle of its corner, and how far before the crossing the way of the cyclist begins, in metres. */

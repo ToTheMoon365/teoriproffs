@@ -108,5 +108,15 @@ export interface TryState {
   /** Whether the scene has shown all that it has to say of the end. */
   readonly over: boolean;
 }
+/** How the learner's own turn went, once it is over. */
+export type TryResult = 'whole' | 'noSignal' | 'almost' | 'stopped' | 'early';
+export function resultOf({ ended, chain }: TryState): TryResult | undefined {
+  if (ended === undefined) return undefined;
+  const looked = chain.slice(0, 3).every((state) => state === 'done');
+  // Who has looked at everything and still came too near looked long before the turn.
+  if (ended === 'stopped') return looked ? 'early' : 'stopped';
+  if (!looked) return 'almost';
+  return chain[3] === 'done' ? 'whole' : 'noSignal';
+}
 /** What a replay has come to. */
 export type ReplayState = StoryState | TryState;

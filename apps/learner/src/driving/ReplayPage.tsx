@@ -39,6 +39,7 @@ import World from '../simulator/world/World';
 import { ChainRow } from './ChainRow';
 import {
   chapters,
+  resultOf,
   type chainLinks,
   type LinkState,
   type ReplayOrders,
@@ -98,18 +99,6 @@ const looksAt: Readonly<Record<Exclude<Link, 'signal'>, LookTarget>> = {
   blind: 'blindRight',
 };
 type Link = (typeof chainLinks)[number];
-
-/** How the learner's own turn went, once it is over. */
-function resultOf({
-  ended,
-  chain,
-}: TryState): 'whole' | 'noSignal' | 'almost' | 'stopped' | undefined {
-  if (ended === undefined) return undefined;
-  if (ended === 'stopped') return 'stopped';
-  const looks = chain.slice(0, 3);
-  if (looks.some((state) => state !== 'done')) return 'almost';
-  return chain[3] === 'done' ? 'whole' : 'noSignal';
-}
 
 export function ReplayPage() {
   return (
