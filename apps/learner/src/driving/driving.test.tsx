@@ -829,7 +829,7 @@ describe('a drive', () => {
   it('waits for a good place, stays silent on the way, and ends with their own round', async () => {
     await open('/driving');
     await setOff();
-    header('Letar efter GPS …');
+    header('Snart kör ni');
     const fixes = exampleFixes();
     // An old place that the phone remembers, and one that may be a street wrong.
     await takePhoneAlong(began - 90_000, fixes.slice(0, 1));
@@ -837,7 +837,7 @@ describe('a drive', () => {
       began - 2_000,
       fixes.slice(0, 2).map((fix) => ({ ...fix, accuracy: 60 })),
     );
-    header('Letar efter GPS …');
+    header('Snart kör ni');
     await takePhoneAlong(began, fixes);
     header('Nu kör ni');
     expect(screen.getByText('19 min · 10,5 km')).toBeOnTheScreen();
@@ -942,7 +942,7 @@ describe('a drive', () => {
     letPhone('always');
     await press('end-drive');
     await wait(100);
-    header('Letar efter GPS …');
+    header('Snart kör ni');
     expect(isHeard()).toBe(true);
   });
 });

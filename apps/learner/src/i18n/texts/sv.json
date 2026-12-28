@@ -2981,8 +2981,9 @@
       "line": "Telefonen är mörk och tyst tills ni är framme.",
       "size": "{{minutes}} min · {{km}} km",
       "end": "Vi är framme",
-      "seeks": "Letar efter GPS …",
-      "seeksLine": "Vänta med att köra. Det går bäst utomhus.",
+      "seeks": "Snart kör ni",
+      "seeksLine": "Telefonen letar efter er plats.",
+      "seeksLong": "Telefonen hittar er bäst utomhus. Vänta med att köra.",
       "cancel": "Avbryt",
       "settings": "Öppna inställningar",
       "again": "Försök igen",
@@ -3001,8 +3002,8 @@
         }
       },
       "ready": {
-        "holder": "Telefonen i hållaren",
-        "beside": "Handledaren bredvid, beviset med",
+        "holder": "Telefonen i hållaren",
+        "beside": "Handledaren bredvid, beviset med",
         "sign": "Skylten bak"
       }
     },
