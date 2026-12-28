@@ -46,8 +46,8 @@ const beside = { out: 11.5, near: 8.3 };
 /** So much time has to be left before somebody who comes towards, in seconds, and they have driven by for so long when the arrow comes on. */
 const freeWith = 4;
 const hasGoneBy = 0.6;
-/** From so far away one goes out for somebody who walks, and is out so far before them, in metres. By then one has slowed down for it, so far before them. */
-const goesOut = { from: 150, before: 12, slow: 84 };
+/** One is out so far before somebody who walks, in metres, and goes out so much earlier than that takes. By then one has slowed down for it, so far before them. */
+const goesOut = { early: 22, before: 12, slow: 84 };
 /** They are so far behind the car when it comes back, in metres. */
 const behindThem = 6;
 /** Whoever brakes hard for them does it so near them, in metres, until the car is so slow, in m/s. */
@@ -79,12 +79,15 @@ export class WalkerStandIn extends TaughtStandIn {
     return goes ? this.softly(beside.out, left - goesOut.slow) : this.softly(beside.near, left - 8);
   }
 
-  /** Whether the car can be out before it comes up to them, when it begins now. */
-  private get hasTime(): boolean {
-    const { onFoot, left } = this;
+  /** How far before them the car has to begin so that it is out in time, in metres. */
+  private get takesOut(): number {
     const { speed } = this.car.driver;
-    const out = (this.before.out + leavesAt * takesToComeOver(speed)) * (speed + onFoot.speed);
-    return left > out + goesOut.before;
+    const out = this.before.out + leavesAt * takesToComeOver(speed);
+    return out * (speed + this.onFoot.speed) + goesOut.before;
+  }
+
+  private get hasTime(): boolean {
+    return this.left > this.takesOut;
   }
 
   /** Whoever brakes hard does it once. */
@@ -106,8 +109,8 @@ export class WalkerStandIn extends TaughtStandIn {
       const isPast = past + (speed + onFoot.speed) * looks > behindThem;
       return isPast && this.fits('right') ? 'right' : undefined;
     }
-    if (does.holds === true || does.brakesHard === true || left > goesOut.from) return undefined;
-    if (!this.hasTime) return undefined;
+    if (does.holds === true || does.brakesHard === true || !this.hasTime) return undefined;
+    if (left > this.takesOut + goesOut.early) return undefined;
     const met = traffic.meetsNow(this.before, this.leftToLook - hasGoneBy);
     return met === undefined || met.spare > freeWith ? 'left' : undefined;
   }

@@ -76,17 +76,18 @@ export class WalkerTeacher extends CountryTeacher {
     if (this.passedAt !== undefined || left < 0 || driver.lane.id === 'left') return undefined;
     if (left > ([95, 135, 175] as const)[help]) return undefined;
     const kmh = speed * 3.6;
-    if (kmh > slowsTo && !this.slowsDown) {
-      return { says: 'slowForWalker', tone: 'tip', about: 'pedal' };
+    if (kmh > slowsTo && this.hears('slowForWalker')) {
+      return { says: 'slowForWalker', tone: 'tip', about: 'brake' };
     }
     if (heads === 'left') return undefined;
     // So far the car comes before it is out of their way.
     const out = (before.out + leavesAt * takesToComeOver(speed)) * (speed + onFoot.speed);
     if (left < out + 4) {
-      return kmh > near.slow - 4 && !this.slowsDown
-        ? { says: 'slowPast', tone: 'tip', about: 'pedal' }
+      return kmh > near.slow - 4 && this.hears('slowPast')
+        ? { says: 'slowPast', tone: 'tip', about: 'brake' }
         : undefined;
     }
+    if (left > out + ([8, 15, 24] as const)[help]) return undefined;
     const met = traffic.meetsNow();
     return met !== undefined && met.spare < spares
       ? { says: 'waitForMeeting', tone: 'tip', about: 'pedal', who: met.who.id }

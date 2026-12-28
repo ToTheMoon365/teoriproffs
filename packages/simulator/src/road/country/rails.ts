@@ -16,9 +16,12 @@ import type { Around, Braking } from '../teacher.ts';
 /** So far over the line, in metres, one has driven on, and so far over it the car is on its way over the rails. */
 const beyond = { line: 0.5, on: 3 };
 /** Whoever stands so near the line, in metres, has stopped at it. Farther away one rolls on to it. */
-const atLine = 14;
-/** The teacher says that one has to stop when it takes such a brake, in m/s². */
-const soon = 0.8;
+const atLine = 30;
+/**
+ * The teacher says that one has to stop when it takes such a brake, in m/s². The brake of the app takes harder
+ * than that, so whoever presses it when they hear it stands a bit before the line, and not far from it.
+ */
+const soon = 1.9;
 /** So fast it is a fault not to have slowed down where there are no lights, in km/h, and nobody has to be slower than so to look for a train, in m/s. */
 const tooFast = 60;
 const slowest = 4;
@@ -27,6 +30,8 @@ export class RailsTeacher extends CountryTeacher {
   private readonly crossing: LevelCrossing;
   /** For how long, in seconds: with the gas on although one has to stop, and with the way free again. */
   private readonly lasting = { goes: 0, free: 0 };
+  /** Whether the learner knows that the road is closed: they slow down for it, or have heard it. */
+  private knows = false;
   /** Whether the learner has waited at the line, and whether it was for a train. */
   private waited: 'train' | 'room' | undefined;
   private overAt: number | undefined;
@@ -68,6 +73,7 @@ export class RailsTeacher extends CountryTeacher {
     const needs = speed ** 2 / (2 * Math.max(line - nose, 1));
     const goes = !mayGo && !this.slowsDown && speed > 2 && needs > soon;
     lasting.goes = goes ? lasting.goes + seconds : 0;
+    this.knows ||= isClosed && (this.slowsDown || this.line.about === 'brake');
     if (!crossing.hasLights && !isClosed) this.looksForTrain(nose);
     this.wasAt = nose;
     if (this.overAt === undefined && tailOf(driver) > this.safe) this.overAt = this.time;
@@ -133,6 +139,13 @@ export class RailsTeacher extends CountryTeacher {
     return this.isLongAgo(this.overAt, 2.2) || this.time > 85;
   }
 
+  /** Until the road is open again the learner has to stop at the line, and not to drive over the railway. */
+  protected override get goal(): RoadLine {
+    const { line, isClosed, hasLights } = this.crossing;
+    if (!isClosed || !this.knows || noseOf(this.car.driver) > line + beyond.on) return super.goal;
+    return { says: hasLights ? 'stopForLights' : 'stopForTrain', tone: 'task' };
+  }
+
   protected hint(): RoadLine | undefined {
     const { car, crossing, help, lasting } = this;
     const { driver } = car;
@@ -143,7 +156,9 @@ export class RailsTeacher extends CountryTeacher {
       return { says: 'freeToGo', tone: 'tip', about: 'pedal' };
     }
     const stands = driver.speed < 0.3;
-    if (stands && !this.mayGo && nose < line - atLine) {
+    // What was said once stands there until the car is at the line.
+    const rolls = stands || this.line.says === 'rollToLine';
+    if (rolls && !this.mayGo && nose < line - atLine) {
       return { says: 'rollToLine', tone: 'tip', about: 'pedal' };
     }
     if (isClosed) {
@@ -154,13 +169,13 @@ export class RailsTeacher extends CountryTeacher {
     }
     if (!this.hasRoom) {
       const near = nose > line - ([45, 80, 120] as const)[help];
-      return near && (stands || !this.slowsDown)
+      return near && (stands || this.hears('waitForRoom'))
         ? { says: 'waitForRoom', tone: 'tip', about: 'brake' }
         : undefined;
     }
-    const from = line - ([60, 95, 135] as const)[help];
+    const from = line - ([85, 105, 135] as const)[help];
     const fast = driver.speed * 3.6 > looksAt.kmh - 2;
-    return !hasLights && nose > from && nose < line && fast && !this.slowsDown
+    return !hasLights && nose > from && nose < line && fast && this.hears('lookForTrain')
       ? { says: 'lookForTrain', tone: 'tip', about: 'brake' }
       : undefined;
   }

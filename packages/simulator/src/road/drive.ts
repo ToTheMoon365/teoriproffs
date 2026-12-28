@@ -178,8 +178,8 @@ export class RoadDrive {
 
   /** The speed of the learner's car, and the highest that is allowed where it is, in km/h. */
   get speed(): { readonly now: number; readonly most: number } {
-    const { driver, limit } = this.car;
-    return { now: driver.speed * 3.6, most: Math.round(limit * 3.6) };
+    const { driver, allowed } = this.car;
+    return { now: driver.speed * 3.6, most: allowed };
   }
 
   /** Whether the drive has come to where a driver has to decide something, for the list (SYS-182). */

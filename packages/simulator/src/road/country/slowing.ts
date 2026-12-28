@@ -75,7 +75,7 @@ export class BendTeacher extends CountryTeacher {
     const { car, help } = this;
     const { speed, s } = car.driver;
     const from = sharpBend.from - ([75, 112, 148] as const)[help];
-    return speed > most - 0.8 && s > from && s < sharpBend.from && !this.slowsDown
+    return speed > most - 0.8 && s > from && s < sharpBend.from && this.hears('slowForBend')
       ? { says: 'slowForBend', tone: 'tip', about: 'brake' }
       : undefined;
   }
@@ -118,7 +118,9 @@ export class VillageTeacher extends CountryTeacher {
     const { car, help } = this;
     const { speed, s } = car.driver;
     const from = village.from - ([62, 98, 135] as const)[help];
-    return speed * 3.6 > countryLimits.village + over.much && s > from && !this.slowsDown
+    return speed * 3.6 > countryLimits.village + over.much &&
+      s > from &&
+      this.hears('slowForVillage')
       ? { says: 'slowForVillage', tone: 'tip', about: 'brake' }
       : undefined;
   }
@@ -132,6 +134,8 @@ export class VillageTeacher extends CountryTeacher {
 export class OutOfVillageTeacher extends CountryTeacher {
   /** When the car came past the sign. */
   private outAt: number | undefined;
+  /** Whether the learner has heard that the speed of the village holds until the sign. */
+  private knows = false;
 
   /** How much faster the car goes than one may in the village, in km/h. */
   private get faster(): number {
@@ -156,12 +160,19 @@ export class OutOfVillageTeacher extends CountryTeacher {
     return this.isLongAgo(this.outAt, 5) || this.time > 75;
   }
 
+  /** What was said once holds until the sign. */
+  protected override get goal(): RoadLine {
+    return this.knows && this.outAt === undefined
+      ? { says: 'waitForSign', tone: 'task' }
+      : super.goal;
+  }
+
   protected hint(): RoadLine | undefined {
     const { car, help, outAt } = this;
     if (outAt === undefined) {
-      return this.faster > ([4, 3, over.little] as const)[help]
-        ? { says: 'waitForSign', tone: 'tip', about: 'pedal' }
-        : undefined;
+      if (!car.gas || this.faster < ([4, 3, -1.2] as const)[help]) return undefined;
+      this.knows = true;
+      return { says: 'waitForSign', tone: 'tip', about: 'pedal' };
     }
     return this.isLongAgo(outAt, ([2.5, 1.5, 0.3] as const)[help]) && !this.speedsUp() && !car.gas
       ? { says: 'fasterNow', tone: 'tip', about: 'pedal' }

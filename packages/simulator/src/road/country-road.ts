@@ -48,15 +48,17 @@ export const village = { from: 2900, to: 3262 } as const;
  * The lay-by to the right of the long straight: from where to where it goes, over
  * how many metres it opens and closes, and how wide it is. One can come into it
  * and out of it until so far along the road, and stands in it before `stops`.
+ * It lies so far after the side road to the farm that an arrow to the right shows
+ * the way to the lay-by, and nothing else.
  */
 export const layBy = {
-  from: 1452,
-  to: 1562,
+  from: 1500,
+  to: 1610,
   softly: 24,
   wide: 3.1,
-  into: 1492,
-  stops: 1530,
-  out: 1534,
+  into: 1540,
+  stops: 1578,
+  out: 1582,
 } as const;
 /** The side roads: to both sides after the soft bends, to a farm, and to the left after the first railway. */
 export const sideRoads = {

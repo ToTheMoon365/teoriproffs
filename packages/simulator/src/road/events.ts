@@ -226,6 +226,6 @@ const starts: Readonly<Record<RoadEvent, Start>> = {
   barriersRise: at(1590),
   walker: at(985),
   // A car that is made into a tractor goes at most 30 km/h (4 kap. 20 § TF), and keeps to the edge (3 kap. 7 §).
-  queueBehind: { lane: 'edge', s: 1338, kmh: 29, most: 30 },
+  queueBehind: { lane: 'edge', s: 1384, kmh: 29, most: 30 },
 };
 export const startIn = (event: RoadEvent): Start => starts[event];

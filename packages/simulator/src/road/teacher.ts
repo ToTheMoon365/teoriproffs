@@ -493,7 +493,8 @@ export abstract class RoadTeacher {
   private speak(seconds: number): void {
     const { line } = this;
     const wanted = this.wants(seconds);
-    if (wanted.says === line.says && wanted.who === line.who) return;
+    const isSame = wanted.says === line.says && wanted.who === line.who;
+    if (isSame && wanted.tone === line.tone) return;
     const least = line.tone === 'task' ? 0.4 : 1.5;
     if (!mattersMore(wanted, line) && this.since(this.spokeAt) < least) return;
     this.line = wanted;

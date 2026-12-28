@@ -85,7 +85,7 @@ export class AsideTeacher extends CountryTeacher {
     const { driver, heads } = car;
     if (this.changes || this.outAt !== undefined) return undefined;
     if (!this.isAside) {
-      const from = layBy.from - ([15, 40, 85] as const)[help] - this.looksOn;
+      const from = layBy.from - ([15, 40, 70] as const)[help] - this.looksOn;
       const isThere = driver.s > from && driver.s < layBy.into;
       return isThere && heads !== 'right'
         ? { says: 'driveAside', tone: 'tip', about: 'signal' }
@@ -94,7 +94,7 @@ export class AsideTeacher extends CountryTeacher {
     if (this.waiting.length > 0) {
       if (driver.speed < 0.3) return { says: 'waitForQueue', tone: 'tip' };
       const nears = noseOf(driver) > layBy.stops - ([15, 24, 38] as const)[help];
-      return nears && !this.slowsDown
+      return nears && this.hears('stopAside')
         ? { says: 'stopAside', tone: 'tip', about: 'brake' }
         : undefined;
     }

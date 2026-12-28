@@ -154,18 +154,23 @@ export class RoadCar {
     this.driver = driverIn({ line: road.line, back: road.line }, laneAt(road, lane, s)!, {
       id: learner,
       kind: 'car',
+      form: most === Infinity ? undefined : 'aTractor',
       s,
       speed,
     });
     this.corner = turns && turningOff(road.line, turns, this.driver.size);
   }
 
-  /** The highest speed that is allowed where the car is, and for the car itself, in m/s. The signs of the road hold no more on a side road. */
-  get limit(): number {
+  /** The highest speed that is allowed where the car is, in km/h. The signs of the road hold no more on a side road. */
+  get allowed(): number {
     const { lane, s, turnsOff } = this.driver;
     const [, off = Infinity] = turnsOff?.across ?? [];
-    const there = s > off ? baseSpeed : this.road.limit(lane.id, s);
-    return Math.min(this.most, there / 3.6);
+    return s > off ? baseSpeed : this.road.limit(lane.id, s);
+  }
+
+  /** The highest speed there for the car itself, in m/s. */
+  get limit(): number {
+    return Math.min(this.most, this.allowed / 3.6);
   }
 
   /** How fast the gas makes the car, in m/s: as fast as one may, and faster where one has to keep to the limit oneself. */
