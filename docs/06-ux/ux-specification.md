@@ -3,7 +3,7 @@ id: UXS-001
 title: UX Specification
 type: specification
 status: draft
-version: 0.88
+version: 0.89
 date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -892,7 +892,7 @@ Each screen lists what it is for, what it shows, what the learner can do, its st
   - The film is one soft take (D-223). The camera sinks slowly from above, comes down behind the car, goes round it to the side of the gap, melts in beside the driver's window and out again, and rises over the road. It never stands still, and never turns fast or with a jerk (SWR-APP-471).
   - Before every turn signal the eyes go to three places, as the PO said (D-225): first the mirror, then the side mirror, and last over the shoulder to the blind spot, past the pillar of the door. They rest at each one, and its name fades in beside it: "Backspegeln", "Sidospegeln" and "Döda vinkeln". Only then does the arrow come on. Before the way out of a roundabout with one lane, and before the way back past somebody on a country road, the eyes go to the two mirrors, because nobody can be in the blind spot there (SWR-APP-512).
   - In a crossing the film shows where one slows down, where one looks, who drives first and when it is one's own turn. A yellow line lies where the car waits, and the way before it ends there until the crossing is free. The names are the sign of the learner, "Kör först", "Väntar på dig" and "Cyklisten".
-  - The crossings and the roundabouts have pedestrian crossings with their signs. After a turn and on the way out of the ring the car stops for people who walk over, with the name "Går över", and drives on when they have passed (D-227). The exercise "Gående och cyklister" has a film of its own: the sign "Övergångsställe" from far away, "Sakta in", "Släpp fram gående" from the driver's seat while two walk over from the right and one from the left, and "Kör när de är över".
+  - The crossings and the roundabouts have pedestrian crossings with their signs. After a turn and on the way out of the ring the car stops for people who walk over, with the name "Går över", and drives on when they have passed (D-227). The exercise "Gående och cyklister" has a film of its own: the sign "Övergångsställe" from far away, "Sakta in", "Släpp fram gående" from the driver's seat while two walk over from the right and one from the left, and "Kör när de är över". So has the one of the roundabouts: "Två övergångsställen" from above, both with their names, a stop for a woman and a child before the ring, the eyes to the left and to the mirrors on the way in, the arrow with the eyes on the crossing at the way out, and a stop for a man there.
   - On a country road the film shows what comes in time, where one brakes for it, and when one drives on. From the driver's seat the eyes go through the sharp bend, along both edges of the road through the village, where people walk, and to both sides before a railway. For a deer the car brakes at once, stays in its lane and waits for the next one.
   - Past a tractor, somebody who cycles or a slow car, the car waits behind them until nobody comes, looks round, drives past, and comes back when the mirror shows all of them. When somebody drives past the learner's car, it keeps to the right of its lane and does not speed up.
   - What a step says rests on the provision under it. What no provision says begins with "Råd:" or "Tumregel:", such as "Råd: vänta tills hela syns." (D-230).
@@ -1311,3 +1311,4 @@ Practical notes:
 | 0.86 | 2026-12-27 | WP-196 (#387), D-231: the page of a place, S53, says how many people died at such places in one year, and in which kinds of accidents. Section 10 has the components C90 and C91. C87 to C89 are kept for the introductions. |
 | 0.87 | 2026-12-28 | WP-197 (#388), D-228: every exercise has an introduction in S36, also those of the country road. Section 7 says what these show, where the eyes go in them, what has its name in the scene, and how a step says that something is advice. |
 | 0.88 | 2026-12-28 | WP-195 (#390), D-229: the motorway of S36 has the signs of a real one, where TSFS 2019:74 has them. WP-197 (#388), D-228: the introductions to the motorway go as fast as one drives, the board before the exit has its name, and the view from above leans forward on the motorway too. |
+| 0.89 | 2026-12-28 | WP-197 (#388), D-228: "Gående och cyklister" of the roundabouts has an introduction of its own in S36. |

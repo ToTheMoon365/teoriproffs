@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.118
+version: 1.119
 date: 2026-12-28
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 522 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 516 in force, 475 are for the pilot, 37 for the launch and 4 for later.
+This file has 523 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 517 in force, 476 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -8781,6 +8781,23 @@ verification: test
 rationale: A learner meets the same signs behind the door Vägmärken, in the simulator and on the road. The official pictures of the boards name different towns, so a board with the names of this road is laid out of their words, figures, arrows and grounds. What one reaches by a motorway stands on green, and another public road on blue (TSFS 2019:74, 7 kap. 1 §).
 ```
 
+### SWR-APP-517 Introduction to those who walk at a roundabout
+
+The introduction to a drive through a roundabout in which somebody walks over the road shall name the crossings for those who walk on the way in and on the way out, and shall show the car stop before each of them until they have passed.
+
+```req
+id: SWR-APP-517
+title: Introduction to those who walk at a roundabout
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-282
+sources: D-227, D-228
+verification: test
+rationale: A roundabout has one crossing before it and one after it, and the second comes just when the learner has signalled and looks for the way out. One gives way at both of them (trafikförordningen 3 kap. 61 §) and drives so that one does not have to stop on them (3 kap. 62 §).
+```
+
 ### SWR-APP-530 In reality
 
 On the page of a place for which the package has accident statistics (SWR-CMS-089), the app shall show how many people died at such places in the year of the statistics. A press on it shall open a sheet with what the teacher says of them, each kind of accident with how many died in it and the names of the exercises and places in which one practises against it, the sources, and a button that starts a round of the place.
@@ -9023,3 +9040,4 @@ rationale: The PO asked for it: a tap on an exercise always begins with the film
 | 1.116 | 2026-12-27 | WP-196, D-231: SWR-APP-530 is new, for what the accident statistics say on the page of a place. It is verified, because TC-APP-420 passes. SWR-APP-509 to SWR-APP-529 are kept for the introductions. |
 | 1.117 | 2026-12-28 | WP-197, D-228: SWR-APP-509 to SWR-APP-514 are new, for the introductions to the country road, and are verified. Every exercise has an introduction now (SWR-APP-472). The films of the country road go as fast as one drives (SWR-APP-469), and names also stand at a sign, a distance, the place to brake and an animal (SWR-APP-473). SWR-APP-471 has the limits that its test has had since D-225. SWR-APP-515 to SWR-APP-529 are kept for the introductions. |
 | 1.118 | 2026-12-28 | WP-195, D-229: SWR-APP-515 and SWR-APP-516 are new, for the signs of the motorway and their pictures, and are verified. SWR-APP-453 leaves the signs to them. WP-197, D-228: the films of the motorway go as fast as one drives too (SWR-APP-469), and the view from above leans forward there as on a country road (SWR-APP-503). |
+| 1.119 | 2026-12-28 | WP-197, D-228: SWR-APP-517 is new, for the introduction to those who walk at a roundabout, and is verified, because TC-APP-402 passes. |
