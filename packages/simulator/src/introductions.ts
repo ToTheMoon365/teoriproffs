@@ -139,6 +139,21 @@ const steps = {
     comes: by('3 kap. 43 §'),
     gap: by('3 kap. 2 §'),
   },
+  /** To the left off the country road, where others come towards the learner. */
+  turnOffLeft: {
+    look: by('3 kap. 26 §', '3 kap. 43 §'),
+    signal: by('3 kap. 16 §', '3 kap. 65 §'),
+    wait: by('3 kap. 24 §', '3 kap. 26 §'),
+    mirror: by('3 kap. 26 §'),
+    turn: by('3 kap. 24 §', '3 kap. 26 §'),
+  },
+  /** On past the side road to the left, with a queue behind and no gap between those who come towards. */
+  driveOnWithQueue: {
+    mirror: by('3 kap. 26 §'),
+    ahead: by('3 kap. 24 §'),
+    on: by('3 kap. 16 §', '3 kap. 26 §'),
+    later: by('3 kap. 26 §'),
+  },
   /** Through a roundabout, straight on. */
   driveInRing: {
     slow: by('3 kap. 22 §'),
@@ -255,6 +270,8 @@ const onCountryRoad = [
   'passCyclist',
   'passCar',
   'letPast',
+  'turnOffLeft',
+  'driveOnWithQueue',
 ] as const;
 /** Whether an introduction shows how one drives on the country road. */
 export const isAboutCountryRoad = (
@@ -301,6 +318,12 @@ const byEvent: Readonly<Partial<Record<CountryEvent, CountryIntroduction>>> = {
   passedFirst: 'passCar',
   turnsLeft: 'passCar',
   overtaken: 'letPast',
+  leftFree: 'turnOffLeft',
+  leftClose: 'turnOffLeft',
+  leftMeets: 'turnOffLeft',
+  leftQueue: 'driveOnWithQueue',
+  leftHidden: 'turnOffLeft',
+  leftPassed: 'turnOffLeft',
 };
 /** The introduction to what happens in a drive on a long road, when there is one. */
 export const introductionTo = (event: RoadEvent): RoadIntroduction | undefined =>

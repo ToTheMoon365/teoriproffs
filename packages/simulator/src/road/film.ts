@@ -10,7 +10,7 @@ import {
   type RoadIntroduction,
 } from '../introductions.ts';
 import type { Moment } from '../playback.ts';
-import type { Track } from '../way.ts';
+import { leftOf, type Track } from '../way.ts';
 
 import { countryScripts } from './country/film.ts';
 import { RoadDrive } from './drive.ts';
@@ -58,7 +58,7 @@ export class RoadFilm {
   readonly steps: readonly FilmStep[];
   /** What it shows on the road, in the order in which it comes. */
   readonly rooms: readonly FilmRoom[];
-  /** The way that the car takes, by the metres along the road. */
+  /** The way that the car takes, by the metres that it has driven along the road, and on along a side road. */
   readonly course: Track;
   readonly introduction: RoadIntroduction;
   /** From when until when the car keeps to the right in its lane, in seconds. */
@@ -156,9 +156,10 @@ function drivenBy(drive: RoadDrive, goesOn: number): Happens {
   return { arrows, comes, over, theirs, beside, past, at, first };
 }
 
-/** The way that the learner's car took in a drive that is over. After its end it goes on as it was. */
+/** The way that the learner's car took in a drive that is over, also off the road when it turned. After its end it goes on as it was. */
 function courseOf(film: RoadFilm): Track {
-  const { road, seconds } = film.drive;
+  const { movers, seconds } = film.drive;
+  const { way } = movers[0]!;
   const places = Array.from({ length: Math.ceil(seconds / each) + 1 }, (_, index) => {
     const { at, aside = 0 } = film.youAt(index * each);
     return { s: at, d: aside };
@@ -169,5 +170,5 @@ function courseOf(film: RoadFilm): Track {
     const [to, from] = [places[next] ?? places.at(-1)!, places.at(next - 1)!];
     return to.s > from.s ? mix(from.d, to.d, (s - from.s) / (to.s - from.s)) : to.d;
   };
-  return { length: road.line.length, at: (s) => road.line.at(s, asideAt(s)) };
+  return { length: way.length, at: (s) => leftOf(way.at(s), asideAt(s)) };
 }

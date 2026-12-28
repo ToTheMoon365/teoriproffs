@@ -37,6 +37,8 @@ const farthest = { motorway: 420, countryRoad: 640 };
 const behind = 120;
 /** How long it is between the axles of the learner's car, in metres, and how much more the wheel turns than on a real road, where one hardly sees it. A car on its way to the other lane bends by `most` at most. */
 const steers = { axles: 2.7, more: 4, most: 0.01 };
+/** Whoever waits before a left turn has the wheels straight, and turns them while the car gets away, between these speeds in m/s. */
+const getsAway = [0.1, 1.3] as const;
 /**
  * What the learner looks at between the tap and the arrow, and from which part
  * of that time on: the mirror over the road, the one on that side, and where
@@ -102,7 +104,7 @@ export class RoadAct extends DriveAct<RoadDrive> {
   }
 
   /** How far along the line of the road somebody is. Those who come towards the learner count their metres from its other end. */
-  private along(index: number, at: number): number {
+  protected along(index: number, at: number): number {
     const { road, movers } = this.drive;
     return movers[index]!.lane.towards === true ? road.line.length - at : at;
   }
@@ -129,7 +131,7 @@ export class RoadAct extends DriveAct<RoadDrive> {
   }
 
   /** Where the learner's car is, along the road and to the left of its line. */
-  private place(): readonly [s: number, d: number] {
+  protected place(): readonly [s: number, d: number] {
     const { car, drive } = this;
     const moment = this.now[0]!;
     const { at, aside = 0 } = moment;
@@ -214,9 +216,14 @@ export class RoadAct extends DriveAct<RoadDrive> {
   }
 
   steer(): number | undefined {
-    const { at, speed } = this.now[0]!;
+    const moment = this.now[0]!;
+    const { at, speed } = moment;
     const { turnsOff, size } = this.car;
-    if (turnsOff !== undefined && at + size.axles[0] > turnsOff.from) return undefined;
+    if (turnsOff !== undefined && at + size.axles[0] > turnsOff.from) {
+      const turned = at > turnsOff.from ? 1 : smooth(...getsAway, speed);
+      if (turned === 1) return undefined;
+      return turned * poseOf({ way: this.course, size }, at, moment).steer;
+    }
     const { bend } = this.drive.road.line.at(at);
     const over = clamp(this.aside.speed / Math.max(speed, 5), -steers.most, steers.most);
     return steers.axles * (bend + over) * steers.more;

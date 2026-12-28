@@ -17,6 +17,8 @@ import {
   stepsOf,
   type Introduction,
   type IntroductionStep,
+  type Moment,
+  type RoadDriver,
 } from '@teoriproffs/simulator';
 import { Quaternion } from 'three';
 
@@ -354,11 +356,11 @@ describe('the looks before an arrow (D-225)', () => {
     const about = { ...shows, shows: one, lasts: lastsOf(one, wordsOf(t, one), 1) };
     const film = new Film({ ...orders, film: about }, jest.fn());
     const eyes = new FilmShots(film);
-    const goes = film.lasts.reduce((sum, seconds) => sum + seconds, 0);
+    const whole = film.lasts.reduce((sum, seconds) => sum + seconds, 0);
     /** What the eyes went to since the last arrow, and on which side. */
     let looks: string[] = [];
     let [last, arrows] = ['straight', 0];
-    for (let time = 0; time < goes; time += picture) {
+    for (let time = 0; time < whole; time += picture) {
       film.advance(picture);
       const { eyes: at, now } = eyes;
       const look = `${String(at)} ${now.side ?? ''}`;
@@ -380,8 +382,9 @@ describe('the looks before an arrow (D-225)', () => {
       last = signal;
     }
     const past: readonly Introduction[] = ['passSlower', 'passTractor', 'passCyclist', 'passCar'];
+    const goes: readonly Introduction[] = [...past, 'turnOffLeft'];
     const without: readonly Introduction[] = [
-      ...introductions.filter((each) => isAboutCountryRoad(each) && !past.includes(each)),
+      ...introductions.filter((each) => isAboutCountryRoad(each) && !goes.includes(each)),
       'letIn',
       'yieldToRight',
       'giveWay',
@@ -478,6 +481,47 @@ describe('the other films in the scene', () => {
     }
     expect(namesIn('letPast', 'keep')).toEqual(['Kör om dig']);
     expect(namesIn('letPast', 'gap')).toEqual(['Avståndet']);
+  });
+
+  it('TC-APP-404 names where one brakes, those who drive first and the queue in the films of the left turn', () => {
+    expect(namesIn('turnOffLeft', 'signal')).toEqual(['Bromsa här']);
+    expect(namesIn('turnOffLeft', 'wait').slice(0, 2)).toEqual(['Kör först', 'Kör först']);
+    expect(namesIn('turnOffLeft', 'mirror', 3)).toEqual(['Sidospegeln']);
+    expect(namesIn('driveOnWithQueue', 'mirror', 1.9)).toEqual(['Backspegeln']);
+    expect(namesIn('driveOnWithQueue', 'ahead')).toEqual(['Kö bakom dig']);
+    // Whoever has a name there is not told of at the edge of the picture too.
+    const { act, to, goOn } = scene('turnOffLeft');
+    if (!(act instanceof RoadFilmAct)) throw new Error('This film is not about a long road.');
+    to('wait');
+    goOn(1, () => {
+      expect(act.farAhead).toEqual([]);
+    });
+  });
+
+  it('TC-APP-404 waits with straight wheels before the left turn, and goes with the car to the side road', () => {
+    const { act, to, goOn, lasts } = scene('turnOffLeft');
+    if (!(act instanceof RoadFilmAct)) throw new Error('This film is not about a long road.');
+    const { turnsOff: { from: corner } = { from: 0 } } = act.cast[0] as RoadDriver;
+    const you = (): Moment => {
+      const [moment] = act.now;
+      if (moment === undefined) throw new Error('Nobody drives in the film.');
+      return moment;
+    };
+    to('mirror');
+    goOn(lasts[3] ?? 0, () => {
+      if (you().speed > 0.1) return;
+      expect(you().at).toBeGreaterThan(corner - 1);
+      expect(Math.abs(act.steer() ?? 1)).toBeLessThan(0.01);
+    });
+    to('turn');
+    goOn(2.4);
+    // Round the corner the wheels go as the car does.
+    expect(you().at).toBeGreaterThan(corner);
+    expect(act.steer()).toBeUndefined();
+    goOn((lasts[4] ?? 0) - 2.6);
+    const { way, size } = { ...(act.cast[0] as RoadDriver), way: act.course };
+    const { x, y } = poseOf({ way, size }, you().at, you());
+    expect(Math.hypot(x - act.part.middle[0], y - act.part.middle[1])).toBeLessThan(9);
   });
 
   it('TC-APP-399 has somebody who walks on each side of the village when the eyes go there', () => {

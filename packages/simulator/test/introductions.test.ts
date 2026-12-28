@@ -133,8 +133,8 @@ describe.each(driven)('the film of %s', (introduction) => {
   });
 });
 
-/** In these two there is nothing to light up on the road: the lights and the train, and the deer, say it. */
-const without: readonly Introduction[] = ['stopForTrain', 'brakeForDeer'];
+/** In these there is nothing to light up on the road: the lights and the train, the deer, and the queue say it. */
+const without: readonly Introduction[] = ['stopForTrain', 'brakeForDeer', 'driveOnWithQueue'];
 
 describe.each(onRoad)('the road in the film of %s', (introduction) => {
   const film = new RoadFilm(introduction);
@@ -148,8 +148,13 @@ describe.each(onRoad)('the road in the film of %s', (introduction) => {
   it('TC-APP-352 follows the way that the car takes', () => {
     for (const seconds of timesOf(film)) {
       const { at, aside = 0 } = youAt(film, seconds);
-      const [there, here] = [film.course.at(at), film.drive.road.line.at(at, aside)];
-      expect(Math.hypot(there.x - here.x, there.y - here.y)).toBeLessThan(0.1);
+      // Round a corner it is that of the car, and on the road it is the line of the road.
+      const { x, y, angle } = must(film.drive.movers[0]).way.at(at);
+      const there = film.course.at(at);
+      const [ahead, left] = [there.x - x, there.y - y];
+      expect(
+        Math.hypot(ahead + Math.sin(angle) * aside, left - Math.cos(angle) * aside),
+      ).toBeLessThan(0.1);
     }
   });
 
@@ -364,6 +369,7 @@ describe('the looks before an arrow (D-225)', () => {
       ['shoulder', 'pass'],
       ['mirror', 'back'],
     ],
+    turnOffLeft: [['look', 'signal']],
     driveInRing: [['enter', 'out']],
     letWalkInRing: [['enter', 'out']],
     turnLeft: [['shoulder', 'place']],

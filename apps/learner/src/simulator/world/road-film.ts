@@ -18,6 +18,7 @@ import type { DriveParts, Seen } from './drive';
 import type { Label } from './labels';
 import { RoadAct } from './road-drive';
 import type { DriveOrders, StageProps } from './stage';
+import type { Ahead } from './upper-edge';
 
 /** How far from the cars before it and behind it the band of a gap ends, in metres, and how fast it comes and goes. */
 const gap = { room: 7, comes: 2.4 };
@@ -37,8 +38,10 @@ const overSign = { most: 3.1, F4: 5 };
 /** That of a deer stands so high over it, as long as it is so near the middle of the road or on its way there, in metres. */
 const overDeer = 2.8;
 const isNearRoad = 13;
-/** Names that stand over whom the drive is about. */
-const ofThem: readonly unknown[] = ['slower', 'faster', 'passes', 'joins', 'turns'];
+/** Names that stand over whom the drive is about, or over the first of them. */
+const ofThem: readonly unknown[] = ['slower', 'faster', 'passes', 'joins', 'turns', 'queue'];
+/** That of who comes towards fades away while they come beside the learner's car, between so many metres ahead. */
+const comesBeside = [2, 9] as const;
 
 /** A piece of the road that the film shows, and how much one sees of it. */
 interface Light {
@@ -83,8 +86,7 @@ export class RoadFilmAct extends RoadAct {
   }
 
   protected override around(): Part {
-    const { at, aside = 0 } = this.now[0]!;
-    return partOfFilm(this.made.introduction, [at, aside], this.shots!.wide, this.lean());
+    return partOfFilm(this.made.introduction, this.place(), this.shots!.wide, this.lean());
   }
 
   override play(seconds: number): boolean {
@@ -111,6 +113,11 @@ export class RoadFilmAct extends RoadAct {
     }
   }
 
+  /** Whoever has a name in the scene is not told of at the edge of the picture too. */
+  override get farAhead(): readonly Ahead[] {
+    return this.shots!.now.names === 'first' ? [] : super.farAhead;
+  }
+
   /** Who comes from behind is not what the film is about. */
   override get comes(): readonly never[] {
     return [];
@@ -130,6 +137,14 @@ export class RoadFilmAct extends RoadAct {
       return runs.map(({ s, d }) => {
         const { x, y } = this.drive.road.line.at(s, d);
         return { of: [x, y, overDeer], ...label };
+      });
+    }
+    if (names === 'first') {
+      const { drive, now } = this;
+      return drive.about.map((who) => {
+        const index = drive.movers.indexOf(who);
+        const ahead = this.along(index, now[index]!.at) - now[0]!.at;
+        return { of: who.id, ...label, strength: strength * smooth(...comesBeside, ahead) };
       });
     }
     if (ofThem.includes(names)) {

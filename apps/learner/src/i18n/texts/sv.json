@@ -1860,6 +1860,7 @@
         "E5": "Samhälle",
         "F4": "Avfart om 500 m",
         "passes": "Kör om dig",
+        "queue": "Kö bakom dig",
         "deer": "Rådjur"
       },
       "joinMotorway": {
@@ -2210,6 +2211,52 @@
           "gap": {
             "title": "Få tillbaka avståndet",
             "text": "Tumregel: minst tre sekunder."
+          }
+        }
+      },
+      "turnOffLeft": {
+        "yourTurn": "Titta, blinka, och vänta tills det är fritt.",
+        "steps": {
+          "look": {
+            "title": "Titta först",
+            "text": "Backspegel, sidospegel och döda vinkeln."
+          },
+          "signal": {
+            "title": "Blinka i god tid",
+            "text": "Sakta sedan in mjukt för dem bakom."
+          },
+          "wait": {
+            "title": "Stanna nära mitten",
+            "text": "Vänta på alla du möter. Råd: håll hjulen raka."
+          },
+          "mirror": {
+            "title": "Titta bakåt igen",
+            "text": "Råd: sidospegeln, någon kan köra om dig."
+          },
+          "turn": {
+            "title": "Sväng när det är fritt",
+            "text": "Kör in på sidovägens högra halva."
+          }
+        }
+      },
+      "driveOnWithQueue": {
+        "yourTurn": "Titta i spegeln, och håll farten.",
+        "steps": {
+          "mirror": {
+            "title": "Titta bakåt först",
+            "text": "Du vill svänga vänster, och har kö bakom."
+          },
+          "ahead": {
+            "title": "Titta framåt",
+            "text": "Många möter dig, och ingen lucka syns."
+          },
+          "on": {
+            "title": "Sväng inte här",
+            "text": "Du får inte hindra dem bakom i onödan."
+          },
+          "later": {
+            "title": "Kör vidare",
+            "text": "Råd: sväng längre fram och kom tillbaka."
           }
         }
       },

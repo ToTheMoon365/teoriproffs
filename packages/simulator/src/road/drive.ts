@@ -5,7 +5,7 @@ import { mix } from '../geometry.ts';
 import { between, type Moment } from '../playback.ts';
 import type { Turn } from '../scene.ts';
 import type { Help } from '../teacher.ts';
-import type { Place, Track } from '../way.ts';
+import { leftOf, type Place, type Track } from '../way.ts';
 
 import { RoadCar, type Looks, type Side } from './car.ts';
 import { castOf } from './cast.ts';
@@ -173,11 +173,7 @@ export class RoadDrive {
     const { way } = driver;
     return {
       length: way.length,
-      at: (s): Place => {
-        const { x, y, angle, bend } = way.at(s);
-        const left = asideAhead(driver, s - driver.s);
-        return { x: x - Math.sin(angle) * left, y: y + Math.cos(angle) * left, angle, bend };
-      },
+      at: (s): Place => leftOf(way.at(s), asideAhead(driver, s - driver.s)),
     };
   }
 
