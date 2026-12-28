@@ -29,7 +29,12 @@ export interface ChartProps {
   /** The things to practise: where they are, and the sign on the pin of each. */
   readonly pins: readonly { readonly at: Degrees; readonly picture: Picture }[];
   /** The part of the map that the page shows, and how much of the full screen lies under the app's own things. */
-  readonly card: { readonly width: number; readonly height: number };
+  readonly card: {
+    readonly width: number;
+    readonly height: number;
+    /** Whether it is a round one, which shows the drive from straight above. */
+    readonly isRound?: boolean;
+  };
   readonly covered: { readonly top: number; readonly bottom: number };
   readonly open: boolean;
   /** Whether one sees it from the side, with houses that stand up. */
@@ -52,7 +57,7 @@ const opens = 420;
 /** How far the map leans back, so that its pins stand on it, and how far from the side, in degrees. */
 const leans = { back: 42, side: 58 };
 /** The least air around the drive, in dp. On the page a pin has room above, and the button of the film below. */
-const air = { side: 34, top: 62, bottom: 68 };
+const air = { side: 34, top: 62, bottom: 68, round: 36 };
 /** How long the way takes to draw itself, and how long it waits for the page to show the map, in milliseconds. */
 const comes = { after: 260, for: 1_500 };
 /** From which zoom the signs of the road show. From farther up they would only lie on each other. */
@@ -346,19 +351,27 @@ export class Chart {
   /** Puts the map so that the drive just has room. The library can say that only for a map that lies flat. */
   private finds(): void {
     const { track, open, tilted, card, covered } = this.props;
-    const { innerWidth, innerHeight } = window;
+    const { clientWidth, clientHeight } = this.map.getContainer();
     const [right, bottom] = open
-      ? [innerWidth, innerHeight - covered.bottom]
+      ? [clientWidth, clientHeight - covered.bottom]
       : [card.width, card.height];
     const top = open ? covered.top : 0;
-    const [middleX, middleY] = [right / 2, (top + air.top + bottom - air.bottom) / 2];
-    const [wide, high] = [right - 2 * air.side, bottom - top - air.top - air.bottom];
+    const isRound = !open && card.isRound === true;
+    const over = isRound ? { side: 0, top: 0, bottom: 0 } : air;
+    const [middleX, middleY] = [right / 2, (top + over.top + bottom - over.bottom) / 2];
+    const [wide, high] = [right - 2 * over.side, bottom - top - over.top - over.bottom];
     const [west, south, east, north] = boundsOf(this.props);
     this.map.jumpTo({
       center: [(west + east) / 2, (south + north) / 2],
       bearing: 0,
-      pitch: open && tilted ? leans.side : leans.back,
-      padding: { top, left: 0, right: innerWidth - right, bottom: innerHeight - bottom },
+      pitch: isRound ? 0 : open && tilted ? leans.side : leans.back,
+      padding: {
+        top,
+        left: 0,
+        // A round map is as wide as its part of the page, which the browser counts in whole dots.
+        right: Math.max(clientWidth - right, 0),
+        bottom: Math.max(clientHeight - bottom, 0),
+      },
     });
     const points = track.lines.flatMap((line) => line.points);
     for (let i = 0; i < 8; i += 1) {
@@ -366,7 +379,11 @@ export class Chart {
       const [across, down] = [spots.map(({ x }) => x), spots.map(({ y }) => y)];
       const [left, most] = [Math.min(...across), Math.max(...across)];
       const [least, low] = [Math.min(...down), Math.max(...down)];
-      const larger = Math.min(wide / Math.max(most - left, 1), high / Math.max(low - least, 1));
+      const middle = [(left + most) / 2, (least + low) / 2] as const;
+      const reach = Math.max(...spots.map(({ x, y }) => Math.hypot(x - middle[0], y - middle[1])));
+      const larger = isRound
+        ? (wide / 2 - air.round) / Math.max(reach, 1)
+        : Math.min(wide / Math.max(most - left, 1), high / Math.max(low - least, 1));
       const { x, y } = this.map.project(this.map.getCenter());
       this.map.jumpTo({
         center: this.map.unproject([

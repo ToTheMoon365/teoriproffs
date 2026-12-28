@@ -29,7 +29,7 @@ export function EditSheet({
 }) {
   const { t } = useTranslation();
   const fit = useFit();
-  const { timeOf } = useDriveWords();
+  const { spanOf } = useDriveWords();
   const [name, setName] = useState(drive.name ?? '');
   const [asks, setAsks] = useState(false);
   const closes = () => {
@@ -76,7 +76,7 @@ export function EditSheet({
           label={t('driving.edit.name')}
           value={name}
           onChangeText={setName}
-          placeholder={timeOf(drive.id)}
+          placeholder={spanOf(drive)}
           maxLength={longest}
           returnKeyType="done"
           onSubmitEditing={() => {

@@ -1,57 +1,67 @@
 // The way of a drive as a small picture (EP-024), by which one knows it again
-// in the list. A blue ring is where they began, and a green one where they
-// arrived, as on the large map.
+// in the list.
 import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { useFit } from '../../design/fit';
+import { mixColours, partColours } from '../../home/parts';
 import type { Drive } from '../record/drives';
 
-import { mapColours } from './mapColours';
-
+const look = partColours.drive;
 /** The side of the picture, in dp, and how much of it is air on each side, in hundredths. */
-const size = 52;
-const air = 20;
+const size = 68;
+const air = 22;
 
 export function SmallRoute({ shape }: { shape: Drive['shape'] }) {
   const fit = useFit();
-  const spots = shape.map(([x, y]) => [inside(x), inside(y)] as const);
-  const line = spots.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${String(x)} ${String(y)}`).join('');
-  const ends = [
-    [spots[0], mapColours.way],
-    [spots.at(-1), mapColours.end],
-  ] as const;
   return (
     <View
-      style={[styles.ground, { width: size * fit, height: size * fit, borderRadius: 15 * fit }]}
+      style={[styles.ground, { width: size * fit, height: size * fit, borderRadius: 20 * fit }]}
     >
-      <Svg width="100%" height="100%" viewBox="0 0 100 100" fill="none">
-        <Path d={line} stroke={mapColours.street} strokeWidth={16} {...round} />
-        <Path d={line} stroke={mapColours.way} strokeWidth={8} {...round} />
-        {ends.map(([spot, colour]) =>
-          spot === undefined ? null : (
-            <Circle
-              key={colour}
-              cx={spot[0]}
-              cy={spot[1]}
-              r={7}
-              fill="#ffffff"
-              stroke={colour}
-              strokeWidth={5}
-            />
-          ),
-        )}
-      </Svg>
+      <WayOf shape={shape} />
     </View>
   );
 }
 
+/** The way on the light blue of the door, as wide as this in hundredths. It fills the view that it lies in. */
+export function WayOf({ shape, wide = 5 }: { shape: Drive['shape']; wide?: number }) {
+  const line = softly(shape.map(([x, y]) => [inside(x), inside(y)] as const));
+  return (
+    <Svg width="100%" height="100%" viewBox="0 0 100 100" fill="none">
+      <Defs>
+        <LinearGradient id="way" x1="0.3" y1="0" x2="0.7" y2="1">
+          <Stop offset="0" stopColor={mixColours(look.tint, '#ffffff', 0.3)} />
+          <Stop offset="1" stopColor={look.pill} />
+        </LinearGradient>
+      </Defs>
+      <Rect width={100} height={100} fill="url(#way)" />
+      <Path d={line} stroke="#ffffff" strokeWidth={2 * wide + 1} {...round} />
+      <Path d={line} stroke={look.ink} strokeWidth={wide} {...round} />
+    </Svg>
+  );
+}
+
 const round = { strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+type Spot = readonly [x: number, y: number];
+const write = ([x, y]: Spot) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+const between = (one: Spot, other: Spot): Spot => [
+  (one[0] + other[0]) / 2,
+  (one[1] + other[1]) / 2,
+];
+/** A line that rounds its corners. */
+function softly(spots: readonly Spot[]): string {
+  const [first, last] = [spots[0], spots.at(-1)];
+  if (first === undefined || last === undefined) return '';
+  const bends = spots.slice(1, -1).map((spot, i) => {
+    const next = spots[i + 2] ?? last;
+    return `Q${write(spot)} ${write(between(spot, next))}`;
+  });
+  return `M${write(first)}${bends.join('')}L${write(last)}`;
+}
 const inside = (part: number) => air + (part * (100 - 2 * air)) / 100;
 
 const styles = StyleSheet.create({
   ground: {
     overflow: 'hidden',
-    backgroundColor: mapColours.ground,
   },
 });

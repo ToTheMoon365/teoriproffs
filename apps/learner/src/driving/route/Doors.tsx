@@ -89,7 +89,7 @@ export function Doors({
           look={partColours.book}
           icon={<Icon icon={BookOpen} colour={partColours.book.ink} />}
           name={t('driving.doors.theory')}
-          line={t('driving.drives.minutes', { minutes: lesson.minutes })}
+          line={t('driving.drives.short', { minutes: lesson.minutes })}
           locked={lesson.locked}
           onPress={() => {
             const target = { pathname: '/book/lesson', params: { moment: lesson.moment } } as const;

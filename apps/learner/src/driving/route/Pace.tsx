@@ -94,7 +94,7 @@ export function Pace({
             <AppText style={styles.small}>
               {t(`driving.grounds.${ground}`)}{' '}
               <AppText style={styles.figure}>
-                {t('driving.drives.minutes', { minutes: Math.max(1, Math.round(lasted / 60)) })}
+                {t('driving.drives.short', { minutes: Math.max(1, Math.round(lasted / 60)) })}
               </AppText>
             </AppText>
           </View>

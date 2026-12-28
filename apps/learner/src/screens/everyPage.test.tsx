@@ -345,7 +345,7 @@ const pages: Record<string, { address?: () => string; meets: Record<Learner, Mee
   },
   '/driving/drive': {
     meets: everybody(() => {
-      header('Letar efter GPS …');
+      header('Snart kör ni');
     }),
   },
   '/driving/round': {

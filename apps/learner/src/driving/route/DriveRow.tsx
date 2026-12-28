@@ -25,7 +25,7 @@ const { good, gap } = meaningColours;
 /** So many signs of what there is to practise stand on a row at most. */
 const most = 3;
 /** How far from the side of its card the text of a row begins, in dp. */
-export const driveText = 86;
+export const driveText = 98;
 
 export function DriveRow({
   drive,
@@ -39,9 +39,8 @@ export function DriveRow({
 }) {
   const { t } = useTranslation();
   const fit = useFit();
-  const { timeOf, sizeOf, nameOf } = useDriveWords();
-  const size = sizeOf(drive.metres, drive.lasted);
-  const line = drive.name === undefined ? size : `${timeOf(drive.id)} · ${size}`;
+  const { spanOf, sizeOf, nameOf } = useDriveWords();
+  const line = [...(drive.name === undefined ? [] : [spanOf(drive)]), sizeOf(drive)].join(', ');
   const signs = result?.practise ?? [];
   const went =
     result === undefined
@@ -57,11 +56,11 @@ export function DriveRow({
       style={[
         styles.row,
         {
-          minHeight: 88 * fit,
+          minHeight: 94 * fit,
           gap: 14 * fit,
-          paddingStart: 14 * fit,
-          paddingEnd: 12 * fit,
-          paddingVertical: 12 * fit,
+          paddingStart: 16 * fit,
+          paddingEnd: 14 * fit,
+          paddingVertical: 13 * fit,
         },
       ]}
       testID={`drive-${String(drive.id)}`}

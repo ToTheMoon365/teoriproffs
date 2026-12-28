@@ -128,7 +128,9 @@ export default function AreaMap({ ref = null, ...props }: AreaMapProps) {
     <div aria-hidden>
       <style>{page}</style>
       <div ref={box} className="map" />
-      <div className="far" style={{ width: props.card.width, opacity: props.open ? 0 : 1 }} />
+      {props.card.isRound === true ? null : (
+        <div className="far" style={{ width: props.card.width, opacity: props.open ? 0 : 1 }} />
+      )}
     </div>
   );
 }

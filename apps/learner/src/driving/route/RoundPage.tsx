@@ -69,7 +69,7 @@ function OneDrive({ id }: { id: number | undefined }) {
   const { direction } = useLanguage();
   const router = useRouter();
   const fit = useFit();
-  const { timeOf, sizeOf, nameOf } = useDriveWords();
+  const { spanOf, sizeOf, nameOf } = useDriveWords();
   const [drive, setDrive] = useState<Drive | undefined>(() =>
     recordedDrives().find((one) => one.id === id),
   );
@@ -137,13 +137,17 @@ function OneDrive({ id }: { id: number | undefined }) {
   const size =
     round === undefined && drive === undefined
       ? undefined
-      : sizeOf(round?.length ?? drive?.metres ?? 0, round?.lasted ?? drive?.lasted ?? 0);
+      : sizeOf({
+          metres: round?.length ?? drive?.metres ?? 0,
+          lasted: drive?.lasted ?? round?.lasted ?? 0,
+          ...(drive === undefined ? {} : { id: drive.id }),
+        });
   const before =
     drive === undefined
       ? t('driving.example.line')
       : drive.name === undefined
         ? undefined
-        : timeOf(drive.id);
+        : spanOf(drive);
   const hasMap = round !== undefined && round.ways.length > 0;
   // One sheet goes as the next one comes.
   const opensNotice = (notice: Notice) => {
@@ -236,7 +240,7 @@ function OneDrive({ id }: { id: number | undefined }) {
           {drive === undefined ? t('driving.example.title') : nameOf(drive)}
         </AppText>
         <AppText style={[styles.muted, { marginTop: spacing.xs * fit }]} numberOfLines={1}>
-          {[before, size].filter(Boolean).join(' · ')}
+          {[before, size].filter(Boolean).join(', ')}
         </AppText>
 
         <View

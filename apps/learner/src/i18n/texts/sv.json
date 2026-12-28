@@ -3270,17 +3270,19 @@
     "drives": {
       "title": "Era körningar",
       "first": "Er första körning",
-      "firstLine": "Appen ritar er väg och visar momenten ni mötte, vad som gick bra och vad ni kan öva på.",
-      "sum_one": "{{count}} körning · {{size}}",
-      "sum_other": "{{count}} körningar · {{size}}",
-      "size": "{{km}} km · {{time}}",
-      "minutes": "{{minutes}} min",
-      "hours": "{{hours}} h {{minutes}} min",
+      "firstLine": "Kör som vanligt, så visar appen er väg, vad ni mötte och vad ni kan öva på.",
       "today": "I dag {{time}}",
       "yesterday": "I går {{time}}",
       "example": "Se ett exempel",
-      "here": "Här har ni kört",
-      "well": "Gick bra"
+      "well": "Gick bra",
+      "sum_one": "{{count}} körning, {{km}} km",
+      "sum_other": "{{count}} körningar, {{km}} km",
+      "size": "{{km}} km på {{time}}",
+      "minutes_one": "{{count}} minut",
+      "minutes_other": "{{count}} minuter",
+      "hours": "{{hours}} h {{minutes}} min",
+      "before": "Tidigare",
+      "short": "{{minutes}} min"
     },
     "start": "Starta körning",
     "tabs": {
@@ -3532,32 +3534,6 @@
       "hump": "Farthinder",
       "camera": "Fartkamera",
       "park": "Parkering"
-    },
-    "steps": {
-      "start": {
-        "title": "Starta och lägg undan telefonen",
-        "line": "Appen är mörk och tyst medan ni kör."
-      },
-      "drive": {
-        "title": "Kör som vanligt",
-        "line": "Telefonen minns vägen och farten. Inget lämnar den."
-      },
-      "see": {
-        "title": "Se hur det gick",
-        "line": "Varje moment får sin regel, sin teori och sin övning."
-      }
-    },
-    "progress": {
-      "title": "Så går det",
-      "line": "Varje prick är en körning. Den senaste står sist.",
-      "well_one": "gick bra på {{well}} av {{count}} körning",
-      "well_other": "gick bra på {{well}} av {{count}} körningar",
-      "drives_one": "På {{count}} körning.",
-      "drives_other": "På {{count}} körningar.",
-      "unmet": "Inte mött än",
-      "unmetLine": "Något att leta efter på nästa körning.",
-      "not": "{{name}}, inte mött än",
-      "notYet": "Ni har inte mött det här än."
     }
   }
 }

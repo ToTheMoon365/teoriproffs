@@ -113,84 +113,66 @@ describe('the door of the practice drives', () => {
     await open('/driving');
     header('Er första körning');
     expect(screen.getByRole('button', { name: 'Starta körning' })).toBeOnTheScreen();
-    // The three steps say what happens, and the map shows the way of the example.
-    for (const step of ['Starta och lägg undan telefonen', 'Kör som vanligt', 'Se hur det gick']) {
-      expect(screen.getByText(step)).toBeOnTheScreen();
-    }
-    expect(screen.getByRole('button', { name: 'Se ett exempel' })).toBeOnTheScreen();
+    // The example stands where their last drive will be.
+    await wait(1000);
+    expect(labelsOf(/^example$/u)).toEqual([
+      'Se ett exempel. Påhittad körning. 2 saker att öva på',
+    ]);
+    expect(screen.getByText('© OpenStreetMap contributors')).toBeOnTheScreen();
     expectAccessible();
-    await press('play-pill');
+    await press('example');
     await wait(600);
     pageIs('/driving/round');
     header('Exempel');
     // Nobody drove it, and the page says so.
-    expect(screen.getByText('Påhittad körning · 10,5 km · 19 min')).toBeOnTheScreen();
+    expect(screen.getByText('Påhittad körning, 10,5 km på 19 minuter')).toBeOnTheScreen();
     // There is nothing to name or to delete.
     expect(screen.queryByTestId('edit')).toBeNull();
   });
 
   it('shows the last drives, and all of them month by month, the newest first', async () => {
     drove(new Date('2026-12-28T08:05:00Z'));
+    drove(new Date('2026-12-29T08:05:00Z'));
     drove(new Date('2026-12-30T08:05:00Z'));
     drove(new Date('2027-03-09T15:20:00Z'));
     drove(new Date('2027-03-10T10:00:00Z'));
     await open('/driving');
     header('Era körningar');
-    expect(screen.getByText('4 körningar · 41,9 km · 1 h 15 min')).toBeOnTheScreen();
+    expect(screen.getByText('5 körningar, 52,3 km')).toBeOnTheScreen();
     const last = [
-      'I dag 11:00. 10,5 km · 19 min',
-      'I går 16:20. 10,5 km · 19 min',
-      '30 dec. 09:05. 10,5 km · 19 min',
+      'I dag 11:00–11:18. 10,5 km på 18 minuter',
+      'I går 16:20–16:38. 10,5 km på 18 minuter',
+      '30 dec. 09:05–09:23. 10,5 km på 18 minuter',
+      '29 dec. 09:05–09:23. 10,5 km på 18 minuter',
     ];
     expect(labelsOf(/^drive-\d/u)).toEqual(last);
     // The example has done its work, and outside the maps of the app nothing is judged.
-    expect(screen.queryByTestId('play-pill')).toBeNull();
-    expect(screen.queryByTestId('coming-on')).toBeNull();
+    expect(screen.queryByTestId('example')).toBeNull();
+    header('Tidigare');
     expectAccessible();
     await fireEvent.press(screen.getByRole('button', { name: 'Visa alla 4' }));
-    expect(labelsOf(/^drive-\d/u)).toEqual([...last, '28 dec. 09:05. 10,5 km · 19 min']);
+    expect(labelsOf(/^drive-\d/u)).toEqual([...last, '28 dec. 09:05–09:23. 10,5 km på 18 minuter']);
     header('Mars');
     header('December 2026');
     expectAccessible();
   });
 
-  it('shows on a map where they have driven, how each drive went and how it comes on', async () => {
+  it('shows the last drive on its map, and in short how each one went', async () => {
     const pack = example.pack as unknown as RoadPack;
     jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
     const first = drove(new Date('2027-03-09T06:00:00Z'));
     drove(new Date('2027-03-10T07:00:00Z'));
     await open('/driving');
     await wait(1000);
-    expect(screen.getByText('Här har ni kört')).toBeOnTheScreen();
     expect(screen.getByText('© OpenStreetMap contributors')).toBeOnTheScreen();
     expect(labelsOf(/^drive-\d/u)).toEqual([
-      'I dag 08:00. 10,5 km · 19 min. 2 saker att öva på',
-      'I går 07:00. 10,5 km · 19 min. 2 saker att öva på',
-    ]);
-    header('Så går det');
-    // A main kind has its types under it, and each type how it went from drive to drive.
-    const rings = within(screen.getByTestId('group-rings'));
-    expect(rings.getByRole('header', { name: /^Rondell/u })).toBeOnTheScreen();
-    expect(
-      rings.getAllByRole('button').map(({ props }) => String(props.accessibilityLabel)),
-    ).toEqual([
-      'Rondell, gick bra på 2 av 2 körningar. 10 gånger · 10 av 10 gick bra. Ett körfält',
-      'Rondell med två körfält, gick bra på 2 av 2 körningar. 2 gånger · 2 av 2 gick bra. Två körfält',
-    ]);
-    expect(labelsOf(/^moment-stop$/u)).toEqual(['Stopplikt, inte mött än']);
-    expectAccessible();
-    await press('moment-ring');
-    await wait(400);
-    header('Rondell');
-    expect(screen.getByText('På 2 körningar. 10 gånger · 10 av 10 gick bra')).toBeOnTheScreen();
-    expect(labelsOf(/^had-/u)).toEqual([
-      'I dag 08:00. 5 gånger · 5 av 5 gick bra',
-      'I går 07:00. 5 gånger · 5 av 5 gick bra',
+      'I dag 08:00–08:18. 10,5 km på 18 minuter. 2 saker att öva på',
+      'I går 07:00–07:18. 10,5 km på 18 minuter. 2 saker att öva på',
     ]);
     expectAccessible();
-    await press(`had-${String(first)}`);
+    await press(`drive-${String(first)}`);
     await wait(600);
-    header('I går 07:00');
+    header('I går 07:00–07:18');
     // The map had the wrong limit. What they say of a drive counts in the list too.
     await press('practise-1');
     await wait(400);
@@ -202,8 +184,8 @@ describe('the door of the practice drives', () => {
     });
     await wait(600);
     expect(labelsOf(/^drive-\d/u)).toEqual([
-      'I dag 08:00. 10,5 km · 19 min. 2 saker att öva på',
-      'I går 07:00. 10,5 km · 19 min. En sak att öva på',
+      'I dag 08:00–08:18. 10,5 km på 18 minuter. 2 saker att öva på',
+      'I går 07:00–07:18. 10,5 km på 18 minuter. En sak att öva på',
     ]);
   });
 
@@ -213,7 +195,7 @@ describe('the door of the practice drives', () => {
     await open('/driving');
     await press(`drive-${String(drive)}`);
     await wait(600);
-    header('I dag 11:00');
+    header('I dag 11:00–11:18');
     await press('edit');
     await wait(400);
     expectAccessible();
@@ -221,13 +203,13 @@ describe('the door of the practice drives', () => {
     await press('save-name');
     await wait(400);
     header('Till mormor');
-    expect(screen.getByText('I dag 11:00 · 10,5 km · 19 min')).toBeOnTheScreen();
+    expect(screen.getByText('I dag 11:00–11:18, 10,5 km på 18 minuter')).toBeOnTheScreen();
     await act(async () => {
       router.back();
       await Promise.resolve();
     });
     await wait(600);
-    expect(labelsOf(/^drive-\d/u)[0]).toBe('Till mormor. I dag 11:00 · 10,5 km · 19 min');
+    expect(labelsOf(/^drive-\d/u)[0]).toBe('Till mormor. I dag 11:00–11:18, 10,5 km på 18 minuter');
 
     await press(`drive-${String(drive)}`);
     await wait(600);
@@ -244,7 +226,7 @@ describe('the door of the practice drives', () => {
     await press('removes');
     await wait(600);
     pageIs('/driving');
-    expect(labelsOf(/^drive-\d/u)).toEqual(['I går 16:20. 10,5 km · 19 min']);
+    expect(labelsOf(/^drive-\d/u)).toEqual(['I går 16:20–16:38. 10,5 km på 18 minuter']);
     expect(fixesOf(drive)).toEqual([]);
   });
 });
@@ -447,18 +429,18 @@ describe('the page of a drive', () => {
       await wait(600);
     };
     await goesTo(second);
-    header('I dag 08:00');
+    header('I dag 08:00–08:18');
     expect(screen.queryByTestId('ask-signs')).toBeNull();
     expect(labelsOf(/^moment-speed/u)).toEqual(['Hastighet. 94 % av tiden höll ni gränsen.']);
     await goesTo(first);
-    header('I går 07:00');
+    header('I går 07:00–07:18');
     expect(labelsOf(/^moment-speed/u)).toEqual(['Hastighet. 100 % av tiden höll ni gränsen.']);
   });
 
   it('shows only the way where the app has no map', async () => {
     const drive = drove(new Date('2027-03-10T10:00:00Z'));
     await open(`/driving/round?drive=${String(drive)}`);
-    header('I dag 11:00');
+    header('I dag 11:00–11:18');
     expect(screen.getByText('Kartan saknas här. Rutten finns kvar.')).toBeOnTheScreen();
     expect(screen.queryByTestId('tabs')).toBeNull();
     expectAccessible();
@@ -846,7 +828,7 @@ describe('a drive', () => {
     await press('end-drive');
     await wait(600);
     pageIs('/driving/round');
-    header('I dag 13:00');
+    expect(screen.getByRole('header', { name: /^I dag 13:00–/u })).toBeOnTheScreen();
     expect(isHeard()).toBe(false);
     expect(recordedDrives()).toEqual([
       expect.objectContaining({ id: began, lasted: 1126, name: undefined }),
