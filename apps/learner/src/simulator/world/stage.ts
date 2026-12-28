@@ -17,6 +17,7 @@ import {
 } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
+import type { ReplayOrders, ReplayState } from '../../driving/chapters';
 import type { FilmRun, RideOrders, RideState } from '../ride';
 import { views, type View } from '../view';
 
@@ -27,6 +28,7 @@ import { Cockpit } from './cockpit';
 import { CrossingFilmAct } from './crossing-film';
 import { RingAct } from './drive';
 import { loadTypeface } from './files';
+import { Gaze } from './gaze';
 import { horizon } from './green';
 import { haveJumped } from './jumps';
 import { Labels, anchorOf, type Bar, type LabelWords } from './labels';
@@ -42,6 +44,9 @@ import { OrderAct } from './order';
 import { drivePace, Pace, type DrivePace, type Sharpness } from './pace';
 import { CrossingPlace } from './place';
 import { RearMirror } from './rear-mirror';
+import { ReplayAct, type Director } from './replay';
+import { Chapters } from './replay-chapters';
+import { Try } from './replay-try';
 import { rest } from './rest';
 import { RingPlace } from './ring';
 import { RoadAct } from './road-drive';
@@ -79,6 +84,8 @@ export interface StageProps {
   readonly run: number;
   /** When the learner drives, and gives no order. */
   readonly drive?: DriveOrders | undefined;
+  /** When the scene shows the replay of a drive (EP-024): what the app says of it, or who directs it. */
+  readonly replay?: ReplayOrders | Director | undefined;
   /** How much of the picture a sheet covers from below, in dp. */
   readonly covered: number;
   /** How far up a sheet or the controls of a drive reach, in dp, also at its round corners. What stands at the lower edge stands over them. */
@@ -104,6 +111,8 @@ export interface StageEvents {
   readonly played: (pace: DrivePace | null) => void;
   /** The learner's drive has come to something new. */
   readonly drive: (state: RideState) => void;
+  /** The replay of a drive has come to something new. */
+  readonly replay: (state: ReplayState) => void;
   /** The phone keeps up with another sharpness than before. */
   readonly sharpness: (kept: Sharpness) => void;
   /** The learner turned the head with a finger. */
@@ -119,6 +128,10 @@ const melts = { car: 0.32, film: 0.8, jump: 0.5, light: 0.9 };
 /** The app sends its scene as text, so the same scene comes as another object each time. */
 const same = (scene: StageProps['scene'], other: StageProps['scene'] | undefined): boolean =>
   other !== undefined && JSON.stringify(scene) === JSON.stringify(other);
+
+/** Which replay the scene shows, if any. */
+const runOf = ({ replay }: StageProps): number | undefined =>
+  replay !== undefined && 'run' in replay ? replay.run : undefined;
 
 /** A place with all that stands still in it. */
 interface Built {
@@ -182,6 +195,7 @@ export class Stage {
   private readonly camera = new Camera();
   private readonly melt = new Melt();
   private readonly glass = new Windscreen();
+  private readonly gaze = new Gaze();
   private readonly rearMirror: RearMirror;
   private readonly sound = new Sound();
   /** What lies on the road. */
@@ -238,7 +252,13 @@ export class Stage {
     this.pace = parts.pace;
     this.events = parts.events;
     this.translated = parts.translated;
-    this.scene.add(this.actors.object, this.walkers.object, this.marks, this.melt.object);
+    this.scene.add(
+      this.actors.object,
+      this.walkers.object,
+      this.marks,
+      this.melt.object,
+      this.gaze.object,
+    );
     this.camera.lens.layers.enable(screenLayer);
     this.listen();
   }
@@ -324,7 +344,7 @@ export class Stage {
     const before = this.props!;
     const relit = props.light !== before.light || props.weather !== before.weather;
     // Another drive begins in the same place, where the camera is at once.
-    const another = props.drive?.run !== before.drive?.run;
+    const another = props.drive?.run !== before.drive?.run || runOf(props) !== runOf(before);
     if (!props.still && (relit || another)) {
       // The scene jumps, so the last picture melts into the next one.
       this.draw(0);
@@ -353,11 +373,17 @@ export class Stage {
     };
     const parts = { sound: this.sound, tell: this.events.drive, onEnd };
     const act: Act =
-      props.drive === undefined
-        ? new OrderAct(props, onEnd)
-        : isLongRoad(place)
-          ? new (props.drive.film === undefined ? RoadAct : RoadFilmAct)(props, props.drive, parts)
-          : new (isRoundabout(place) ? RingAct : CrossingFilmAct)(props, props.drive, parts);
+      props.replay !== undefined
+        ? new ReplayAct(this.directorOf(props.replay))
+        : props.drive === undefined
+          ? new OrderAct(props, onEnd)
+          : isLongRoad(place)
+            ? new (props.drive.film === undefined ? RoadAct : RoadFilmAct)(
+                props,
+                props.drive,
+                parts,
+              )
+            : new (isRoundabout(place) ? RingAct : CrossingFilmAct)(props, props.drive, parts);
     this.act = act;
     this.camera.calm = props.drive?.film !== undefined;
     this.gaps = [];
@@ -369,6 +395,12 @@ export class Stage {
     for (const actor of this.actors.list) this.byId.set(actor.mover.id, actor);
     this.turn = 0;
     this.sitIn();
+  }
+
+  private directorOf(replay: ReplayOrders | Director): Director {
+    if ('next' in replay) return replay;
+    const { replay: tell } = this.events;
+    return replay.kind === 'story' ? new Chapters(replay, tell) : new Try(replay, tell);
   }
 
   /** Draws picture after picture. */
@@ -534,7 +566,7 @@ export class Stage {
     const { now, way } = act;
     const drives = act.play(seconds);
     const first = act.cast.findIndex(({ id }) => id === learner);
-    if (haveJumped(act, { now, way }, first, seconds)) {
+    if (act.leaps ?? haveJumped(act, { now, way }, first, seconds)) {
       // The scene still stands as it was, so that picture melts into the next one.
       if (seconds > 0) {
         this.renderer.render(this.scene, this.camera.lens);
@@ -594,6 +626,7 @@ export class Stage {
       this.mirrored = this.clock;
       cockpit.mirror(renderer, scene, you.figure.vehicle!);
     }
+    this.gaze.show(inside ? undefined : act.gaze, { seconds, car: you.pose, camera: camera.lens });
     const hangs = inside && act.looksBack === true;
     this.rearMirror.show(hangs, camera.head, { size: this.size, bar: props.bar, softly });
     renderer.render(scene, camera.lens);

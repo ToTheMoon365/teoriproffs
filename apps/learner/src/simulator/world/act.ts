@@ -16,6 +16,7 @@ import type * as THREE from 'three';
 
 import type { Part } from '../fromAbove';
 
+import type { GazeNow } from './gaze';
 import type { Label } from './labels';
 import type { Beside } from './long-road';
 import type { Comes, Speed } from './lower-edge';
@@ -80,6 +81,13 @@ export interface Act {
   /** Those who walk there, and where each of them is now, in the same order. */
   readonly walkers?: readonly Walks[];
   readonly walked?: readonly WalkerNow[];
+  /** What the eyes of the driver are on in a replay, in which only that is lit. */
+  readonly gaze?: GazeNow | undefined;
+  /**
+   * Whether the picture goes to another place at once. An act that says it
+   * lets time run back before one's eyes, which is no jump (EP-024).
+   */
+  readonly leaps?: boolean;
   /** What stands over the scene. */
   labels: () => readonly Label[];
   /** Whether someone flashes its head lamps. */
