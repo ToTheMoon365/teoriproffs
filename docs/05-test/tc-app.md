@@ -4958,7 +4958,7 @@ status: passed
 
 ### TC-APP-408 Only what the teacher says
 
-Drive fifteen situations on the country road with the most help, as a learner who does only what the teacher says, 0.6 seconds after it is said, and who drives on with the gas when nothing is said: the railways, the way out of the village, somebody who walks, a queue behind, three of the overtakings, and five of the left turns. Expected: no remark at the end, nobody touches anybody, and the drive comes to its end.
+Drive fifteen situations on the country road as a learner who does only what the teacher says, 0.6 seconds after it is said, who looks round before each turn signal as in the app, and who drives on with the gas when nothing is said. Take the way out of the village, the red lights, the barriers that go up, somebody who walks and a queue behind with each amount of help, and two more railways, three of the overtakings and five of the left turns with the most help. Expected: no remark at the end, nobody touches anybody, and the drive comes to its end.
 
 ```test
 id: TC-APP-408

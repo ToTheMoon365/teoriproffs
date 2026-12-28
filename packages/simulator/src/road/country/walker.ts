@@ -27,6 +27,8 @@ export class WalkerTeacher extends CountryTeacher {
   /** The least room beside them, in metres, and when the car was past them. */
   private room = Infinity;
   private passedAt: number | undefined;
+  /** Whether the learner has heard that they drive past slowly, because there is no time to go out. */
+  private slowly = false;
 
   constructor(around: Around, help: Help) {
     super(around, 'walker', help);
@@ -69,12 +71,21 @@ export class WalkerTeacher extends CountryTeacher {
     return (isBack && this.isLongAgo(this.passedAt, 1.8)) || this.time > 75;
   }
 
+  /** Until the car is past them, the learner drives slowly. */
+  protected override get goal(): RoadLine {
+    const { driver } = this.car;
+    const stays = driver.lane.id === 'right' && !this.changes && this.car.heads !== 'left';
+    return this.slowly && stays && this.passedAt === undefined
+      ? { says: 'slowPast', tone: 'task' }
+      : super.goal;
+  }
+
   protected hint(): RoadLine | undefined {
     const { car, help, left, onFoot, traffic } = this;
     const { driver, heads, before } = car;
     const { speed } = driver;
     if (this.passedAt !== undefined || left < 0 || driver.lane.id === 'left') return undefined;
-    if (left > ([95, 135, 175] as const)[help]) return undefined;
+    if (left > ([125, 145, 175] as const)[help]) return undefined;
     const kmh = speed * 3.6;
     if (kmh > slowsTo && this.hears('slowForWalker')) {
       return { says: 'slowForWalker', tone: 'tip', about: 'brake' };
@@ -83,9 +94,9 @@ export class WalkerTeacher extends CountryTeacher {
     // So far the car comes before it is out of their way.
     const out = (before.out + leavesAt * takesToComeOver(speed)) * (speed + onFoot.speed);
     if (left < out + 4) {
-      return kmh > near.slow - 4 && this.hears('slowPast')
-        ? { says: 'slowPast', tone: 'tip', about: 'brake' }
-        : undefined;
+      if (kmh <= near.slow - 4 || !this.hears('slowPast')) return undefined;
+      this.slowly = true;
+      return { says: 'slowPast', tone: 'tip', about: 'brake' };
     }
     if (left > out + ([8, 15, 24] as const)[help]) return undefined;
     const met = traffic.meetsNow();

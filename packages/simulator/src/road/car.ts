@@ -277,6 +277,12 @@ export class RoadCar {
     });
   }
 
+  /** Whether the car stands in a lay-by and the learner looks round before they drive out of it: until then it stays there. */
+  private get looksOut(): boolean {
+    const { lane, change, speed } = this.driver;
+    return lane.id === 'aside' && change === undefined && speed < 0.5 && this.heads === 'left';
+  }
+
   /** The pull of the learner's foot, or of the teacher's. */
   private foot(seconds: number): number {
     const { speed } = this.driver;
@@ -291,7 +297,7 @@ export class RoadCar {
       return this.presses;
     }
     if (this.brake) return -this.takes();
-    if (!this.gas) return rolls(speed);
+    if (!this.gas || this.looksOut) return rolls(speed);
     // At the limit the learner holds the speed.
     const room = Math.min(this.fastest, this.fastestOut) - speed;
     return room < -0.3 ? rolls(speed) : most * clamp(room / 1.2, 0, 1);

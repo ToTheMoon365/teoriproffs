@@ -65,7 +65,8 @@ export class AsideTeacher extends CountryTeacher {
     if (!this.isAside) return undefined;
     const room = layBy.stops - noseOf(driver);
     if (driver.speed ** 2 / (2 * Math.max(room, 0.4)) <= hardest) return undefined;
-    this.note({ subject: 'aside', why: 'late' }, 'miss');
+    // Whoever has waited there and rolls on has not come too late.
+    if (this.freeAt === undefined) this.note({ subject: 'aside', why: 'late' }, 'miss');
     this.says({ says: 'layByEnds', tone: 'stop', about: 'brake' });
     return { until: () => driver.speed === 0 && (!car.gas || car.heads === 'left') };
   }
@@ -93,7 +94,7 @@ export class AsideTeacher extends CountryTeacher {
     }
     if (this.waiting.length > 0) {
       if (driver.speed < 0.3) return { says: 'waitForQueue', tone: 'tip' };
-      const nears = noseOf(driver) > layBy.stops - ([15, 24, 38] as const)[help];
+      const nears = noseOf(driver) > layBy.stops - ([21, 28, 38] as const)[help];
       return nears && this.hears('stopAside')
         ? { says: 'stopAside', tone: 'tip', about: 'brake' }
         : undefined;

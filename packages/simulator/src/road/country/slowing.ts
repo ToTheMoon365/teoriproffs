@@ -86,7 +86,9 @@ export class BendTeacher extends CountryTeacher {
 }
 
 /** How much faster than the sign says one may be at it, before it is a tip and before it is a fault, in km/h. */
-const over = { little: 2, much: 5, tooMuch: 15 };
+const over = { much: 5, tooMuch: 15 };
+/** So much faster than that the car may get before the sign that ends a village, while the learner hears that they have to wait for it, in km/h. */
+const whileHeard = 10;
 
 /** The new speed holds from the sign on. */
 export class VillageTeacher extends CountryTeacher {
@@ -150,7 +152,7 @@ export class OutOfVillageTeacher extends CountryTeacher {
       if (!seen.has('speed') && !seen.has('flow')) this.praises('goodUntilSign');
       return;
     }
-    if (faster <= over.much) return;
+    if (faster <= whileHeard) return;
     const grade = faster > over.tooMuch ? 'miss' : 'help';
     if (!this.note({ subject: 'speed', why: 'beforeSign' }, grade)) return;
     this.says({ says: 'waitForSign', tone: grade === 'miss' ? 'stop' : 'warn', about: 'pedal' });

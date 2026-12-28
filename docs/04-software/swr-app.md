@@ -8919,7 +8919,7 @@ rationale: One drives with care, and so that one can stop for what one can fores
 
 ### SWR-APP-525 Slow with a queue behind
 
-In a drive in which the learner’s vehicle may go no faster than 30 km/h, the app shall let a queue grow behind it, and the teacher shall tell the learner in time to drive aside at the lay-by, to wait there until everyone is past, and to drive on when it is free.
+In a drive in which the learner’s vehicle may go no faster than 30 km/h, the app shall let a queue grow behind it, and the teacher shall tell the learner in time to drive aside at the lay-by, to wait there until everyone is past, and to drive on when it is free. The car shall stand still in the lay-by while the learner looks round before the turn signal.
 
 ```req
 id: SWR-APP-525
@@ -8953,7 +8953,7 @@ rationale: Words that went away as soon as the learner braked, and came back whe
 
 ### SWR-APP-527 Words that are enough
 
-In the drives of SWR-APP-522 to SWR-APP-525, a learner with the most help who does only what the teacher says, 0.6 seconds after it is said, shall have no remark at the end.
+In the drives of SWR-APP-522 to SWR-APP-525, a learner who does only what the teacher says, 0.6 seconds after it is said, shall have no remark at the end, however much help they have.
 
 ```req
 id: SWR-APP-527

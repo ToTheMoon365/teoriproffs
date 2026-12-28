@@ -1,9 +1,17 @@
 // Whoever does what the teacher says gets through: the words come in time, and stand there until it is done.
 import { describe, expect, it } from 'vitest';
 
-import { RoadDrive, type CountryEvent, type RoadLine } from '../src/index.ts';
+import { RoadDrive, type CountryEvent, type Help, type RoadLine } from '../src/index.ts';
 import { timeout } from './drives.ts';
-import { does, finish, remarksOnRoad, whoIsHit, whoTouch, type Act } from './road-drives.ts';
+import {
+  does,
+  finish,
+  looksRound,
+  remarksOnRoad,
+  whoIsHit,
+  whoTouch,
+  type Act,
+} from './road-drives.ts';
 
 /** So long after the teacher has begun to say something the learner does it, in seconds. */
 const hearsIn = 0.6;
@@ -28,12 +36,13 @@ const arrows: Readonly<Record<string, 'left' | 'right'>> = {
 function foot({ says, about }: RoadLine, { now, most }: RoadDrive['speed']): Act {
   if (about === 'brake' || waits.includes(says)) return 'brake';
   if (says === 'waitForSign' && now < most - 1) return 'gas';
+  if (says === 'slowPast') return now < 28 ? 'gas' : 'roll';
   return lets.includes(says) ? 'roll' : 'gas';
 }
 
-/** A drive of a learner who only listens. */
-function listens(event: CountryEvent, seed: number): string[] {
-  const drive = new RoadDrive(event, { seed, help: 2 });
+/** A drive of a learner who only listens, and who looks round before each arrow as in the app. */
+function listens(event: CountryEvent, seed: number, help: Help): string[] {
+  const drive = new RoadDrive(event, { seed, help, looksFor: looksRound });
   let [says, since, on, shown] = ['', 0, '', ''];
   let hit: string | undefined;
   const taken = finish(
@@ -58,11 +67,19 @@ function listens(event: CountryEvent, seed: number): string[] {
 }
 
 describe('TC-APP-408 whoever does what the teacher says (SYS-267)', { timeout }, () => {
+  it.each<CountryEvent>(['outOfVillage', 'redLight', 'barriersRise', 'walker', 'queueBehind'])(
+    'gets through without a remark, however much help there is: %s',
+    (event) => {
+      for (const help of [0, 1, 2] as const) {
+        for (const seed of [1, 2, 3, 4]) expect(listens(event, seed, help)).toEqual(['out']);
+      }
+    },
+  );
+
   it.each<CountryEvent>([
-    ...(['barriers', 'openRails', 'redLight', 'barriersRise'] as const),
-    ...(['outOfVillage', 'walker', 'queueBehind', 'slowCar', 'shortGap', 'overtaken'] as const),
+    ...(['barriers', 'openRails', 'slowCar', 'shortGap', 'overtaken'] as const),
     ...(['leftClose', 'leftMeets', 'leftQueue', 'leftHidden', 'leftPassed'] as const),
-  ])('gets through without a remark: %s', (event) => {
-    for (const seed of [1, 2, 3, 4]) expect(listens(event, seed)).toEqual(['out']);
+  ])('gets through without a remark with the most help: %s', (event) => {
+    for (const seed of [1, 2, 3, 4]) expect(listens(event, seed, 2)).toEqual(['out']);
   });
 });
