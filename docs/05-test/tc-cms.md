@@ -4,7 +4,7 @@ title: Test Cases - Content System (CMS)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.19
+version: 1.21
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the content schema, the content checks and the content build. Unit tests run with Vitest on the test package and on fixtures that each contain one deliberate fault. The [test plan](test-plan.md) describes the test package and the environments.
 
-This file has 49 test cases: 33 unit, 9 integration, 1 system, 6 review.
+This file has 54 test cases: 38 unit, 9 integration, 1 system, 6 review.
 
 ## 1. Questions, explanations and sources
 
@@ -370,6 +370,30 @@ level: unit
 status: passed
 ```
 
+### TC-CMS-053 Drive on a country road
+
+Validate a drive on a country road for each thing that happens there, with every provision that the teacher can name and without the one that the drive is about. Then put each of these on a motorway, and each of those of the motorway on a country road. Expected: the first are valid, the second are rejected with the provision that they lack, and the last with the message that it happens on another road than its place.
+
+```test
+id: TC-CMS-053
+title: Drive on a country road
+verifies: SWR-CMS-082, SWR-CMS-086, SWR-CMS-087, SWR-CMS-088
+level: unit
+status: passed
+```
+
+### TC-CMS-055 Who goes over a road
+
+Validate a situation in which somebody walks over a road that has a crossing for that, and one in which somebody cycles over it. Then change one thing at a time. Expected: both are accepted. The content build rejects a road without such a crossing, a way that does not go from one side to the other, somebody who walks over no road, a car that goes over it, a truck that waits on the stripes, a roundabout, and a driver who meets who cycles there without a turn. Each message names the field and SWR-CMS-090.
+
+```test
+id: TC-CMS-055
+title: Who goes over a road
+verifies: SWR-CMS-090
+level: unit
+status: passed
+```
+
 ## 4. Languages and translations
 
 ### TC-CMS-008 All content languages
@@ -680,3 +704,5 @@ status: approved
 | 1.17 | 2026-12-26 | WP-127, D-218: TC-CMS-045 to TC-CMS-048 check the places of the simulator with their exercises, an all-way stop, the variants of a situation and the languages of the places. TC-CMS-040 also leaves out the exercise and the number of a situation. They pass in the Vitest tests of packages/content-schema, packages/test-package and tools/content. |
 | 1.18 | 2026-12-26 | WP-103, D-212: TC-CMS-049 to TC-CMS-051 are new, for the place of a situation, the road users in a roundabout and the drives (SWR-CMS-082 to SWR-CMS-086). They pass. |
 | 1.19 | 2026-12-27 | WP-189, D-220: TC-CMS-052 is new, for a drive on a motorway (SWR-CMS-087). It passes in the Vitest tests of packages/content-schema. |
+| 1.20 | 2026-12-27 | WP-190, D-226: TC-CMS-053 is new, for a drive on a country road and for one that does not happen on the road of its place (SWR-CMS-088). It passes in the Vitest tests of packages/content-schema. The introduction counts the test cases again. |
+| 1.21 | 2026-12-27 | WP-185, D-227: TC-CMS-055 is new, for somebody who walks or cycles over a road (SWR-CMS-090). It passes in the Vitest tests of packages/content-schema. |

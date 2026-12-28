@@ -59,6 +59,8 @@ export interface Play {
   /** What stands over the scene: beside the close button, and at its foot. */
   readonly top?: ReactNode;
   readonly foot?: ReactNode;
+  /** Whether the place at its foot is taken: from before the first picture of the scene, which has to know it, until the sheet comes there. */
+  readonly footed?: boolean;
   /** The sound of a drive, whose button takes the place of the voice's while there is no sheet to read. */
   readonly sound?: SceneSound | undefined;
   /** The view in which it shows best, until the learner chooses another one. */
@@ -75,7 +77,15 @@ export const noOrder = {
   words: {
     you: '',
     names: {},
-    first: { rightHand: '', leftTurn: '', giveWay: '', stop: '', roundabout: '' },
+    first: {
+      rightHand: '',
+      leftTurn: '',
+      giveWay: '',
+      stop: '',
+      roundabout: '',
+      walker: '',
+      cyclist: '',
+    },
     youWait: '',
     waits: '',
   },

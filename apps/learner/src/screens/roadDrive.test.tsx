@@ -1,9 +1,10 @@
-// The drives on a motorway with a teacher beside (S36) through the app's router
-// and store, with the motorway of the test package. As in drive.test.tsx the 3D
-// world is a stand-in, in which the app's own engine drives.
+// The drives on a motorway and on a country road with a teacher beside (S36)
+// through the app's router and store, with those of the test package. As in
+// drive.test.tsx the 3D world is a stand-in, in which the app's own engine
+// drives.
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { situationAnswers } from '@teoriproffs/local-store';
-import type { RoadLine } from '@teoriproffs/simulator';
+import { introductions, type RoadLine } from '@teoriproffs/simulator';
 import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import * as Speech from 'expo-speech';
 import { AccessibilityInfo } from 'react-native';
@@ -22,6 +23,7 @@ import {
   hasWorld,
   moments,
   ride,
+  sceneStands,
   setDrawing,
   takeRoadDrive,
   told,
@@ -31,12 +33,23 @@ const appDirectory = './app';
 const testRelease = releaseOfTestPackage();
 const speak = jest.mocked(Speech.speak);
 
-/** The drives on the motorway in the test package, by their numbers. */
-const drives = { on: 1, off: 2, pass: 3, fastBehind: 4, letIn: 5 };
+/** The drives on the motorway and on the country road in the test package. */
+const drives = {
+  on: 'road-1',
+  off: 'road-2',
+  pass: 'road-3',
+  fastBehind: 'road-4',
+  letIn: 'road-5',
+  bend: 'country-1',
+  tractor: 'country-2',
+  barriers: 'country-3',
+  deer: 'country-4',
+  village: 'country-5',
+};
 
-async function open(number: number) {
+async function open(name: string) {
   await renderRouter(appDirectory, {
-    initialUrl: `/simulator/practice?situation=test-situation-road-${String(number)}`,
+    initialUrl: `/simulator/practice?situation=test-situation-${name}`,
   });
   await wait(600);
   await layOutSheets();
@@ -72,8 +85,8 @@ beforeEach(() => {
   jest.useFakeTimers({ now: new Date('2027-03-10T12:00:00Z') });
   jest.spyOn(releases, 'bundledReleases').mockReturnValue([testRelease]);
   clearStoredChoices();
-  // introduction.test.tsx has what comes before the first drive.
-  keepSeen('joinMotorway');
+  // introduction.test.tsx has what comes before the first drive of each exercise.
+  for (const introduction of introductions) keepSeen(introduction);
   deleteStore();
   setDeviceLanguage('sv');
   setDrawing('draws');
@@ -95,7 +108,7 @@ describe('a drive on a motorway (SWR-APP-441 to SWR-APP-444)', () => {
     [drives.fastBehind, 'Byt till vänster körfält', 'over'],
     [drives.letIn, 'Fortsätt i höger körfält', 'along'],
   ])(
-    'TC-APP-337 asks in a few words, with a drawing of the way: %i, %s',
+    'TC-APP-337 asks in a few words, with a drawing of the way: %s, %s',
     async (one, says, way) => {
       await open(one);
       expect(teacher()).toEqual({ says, tone: 'task' });
@@ -217,7 +230,7 @@ describe('what the teacher saw on a motorway (SWR-APP-447)', () => {
     [drives.pass, 'Du körde om och bytte tillbaka till höger.'],
     [drives.fastBehind, 'Du bytte körfält där det fanns plats.'],
     [drives.letIn, 'Du gav plats för den som kom på påfarten.'],
-  ])('TC-APP-338 has no remark on whoever drives by the rules: %i, %s', async (one, says) => {
+  ])('TC-APP-338 has no remark on whoever drives by the rules: %s, %s', async (one, says) => {
     await open(one);
     await holdPedal();
     takeHaptics();
@@ -228,7 +241,7 @@ describe('what the teacher saw on a motorway (SWR-APP-447)', () => {
     expect(screen.getByTestId('drive-summary')).toHaveTextContent(says, { exact: false });
     expect(remarks()).toEqual([]);
     expect(stored()).toMatchObject([
-      { situationId: `test-situation-road-${String(one)}`, given: [], right: true },
+      { situationId: `test-situation-${one}`, given: [], right: true },
     ]);
     expect(told().view).toBe('above');
     expect(screen.queryByTestId('pedal')).toBeNull();
@@ -264,10 +277,32 @@ describe('what the teacher saw on a motorway (SWR-APP-447)', () => {
   });
 });
 
-describe('the list in place of the pedals on a motorway (SWR-APP-446)', () => {
-  const rows = () => within(screen.getByTestId('drive-choices')).getAllByRole('button');
-  const choices = () => rows().map((row) => String(row.props.testID).replace('choice-', ''));
+/** Follows each choice of the list to what the teacher saw: only the right one has no remark. */
+async function followList(one: string, says: string, right: string) {
+  jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
+  await open(one);
+  title('Vad gör du?');
+  expect(screen.getByTestId('who-comes')).toHaveTextContent(says);
+  expect(screen.queryByTestId('pedal')).toBeNull();
+  expect(screen.queryByTestId('brake')).toBeNull();
+  const rows = within(screen.getByTestId('drive-choices')).getAllByRole('button');
+  const listed = rows.map((row) => String(row.props.testID).replace('choice-', ''));
+  expect(listed).toHaveLength(3);
+  expect(listed).toContain(right);
+  for (const [index, choice] of listed.entries()) {
+    if (index > 0) {
+      await press(/^(Kör igen|Försök igen)$/u);
+      await wait(600);
+    }
+    await fireEvent.press(screen.getByTestId(`choice-${choice}`));
+    await result();
+    if (choice === right) title('Bra kört');
+    else expect(remarks()[0]).toMatch(/\d kap\. \d+ §$/u);
+    expect(remarks().length > 0).toBe(choice !== right);
+  }
+}
 
+describe('the list in place of the pedals on a motorway (SWR-APP-446)', () => {
   it.each([
     [drives.on, 'Du är på påfarten, och det är fritt bredvid dig.', 'withSpeed'],
     [drives.off, 'Du ska ta nästa avfart.', 'brakeInExit'],
@@ -275,28 +310,9 @@ describe('the list in place of the pedals on a motorway (SWR-APP-446)', () => {
     [drives.fastBehind, 'En bil kommer fort bakifrån i vänster körfält.', 'whenFree'],
     [drives.letIn, 'Någon kommer på påfarten bredvid dig.', 'makeRoom'],
   ])(
-    'TC-APP-339 leads each choice to the remark that belongs to it: %i, %s',
+    'TC-APP-339 leads each choice to the remark that belongs to it: %s, %s',
     async (one, says, right) => {
-      jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
-      await open(one);
-      title('Vad gör du?');
-      expect(screen.getByTestId('who-comes')).toHaveTextContent(says);
-      expect(screen.queryByTestId('pedal')).toBeNull();
-      expect(screen.queryByTestId('brake')).toBeNull();
-      const listed = choices();
-      expect(listed).toHaveLength(3);
-      expect(listed).toContain(right);
-      for (const [index, choice] of listed.entries()) {
-        if (index > 0) {
-          await press(/^(Kör igen|Försök igen)$/u);
-          await wait(600);
-        }
-        await fireEvent.press(screen.getByTestId(`choice-${choice}`));
-        await result();
-        if (choice === right) title('Bra kört');
-        else expect(remarks()[0]).toMatch(/\d kap\. \d+ §$/u);
-        expect(remarks().length > 0).toBe(choice !== right);
-      }
+      await followList(one, says, right);
     },
   );
 
@@ -311,4 +327,153 @@ describe('the list in place of the pedals on a motorway (SWR-APP-446)', () => {
     title('Bra kört');
     expect(stored()).toMatchObject([{ given: [], right: true }]);
   });
+});
+
+describe('a drive on a country road (SWR-APP-490, SWR-APP-491)', () => {
+  it.each([
+    [drives.bend, 'Följ vägen', 'follow'],
+    [drives.tractor, 'Kör om traktorn när det är fritt', 'overtake'],
+    [drives.barriers, 'Kör över järnvägen', 'rails'],
+    [drives.deer, 'Följ vägen', 'follow'],
+    [drives.village, 'Kör in i samhället', 'village'],
+  ])(
+    'TC-APP-378 asks in a few words, with a drawing of the way: %s, %s',
+    async (one, says, way) => {
+      await open(one);
+      expect(teacher()).toEqual({ says, tone: 'task' });
+      expect(screen.getByTestId(`way-${way}`)).toBeOnTheScreen();
+      expect(screen.getByTestId('pedal')).toHaveTextContent(/^Gas/u);
+      expect(screen.getByTestId('brake')).toHaveTextContent(/^Broms/u);
+      expect(speak.mock.calls.map(([text]) => text)).toEqual([says]);
+      expectAccessible();
+    },
+  );
+
+  it('TC-APP-378 tells the scene how high the controls reach, from before it is there until the sheet comes', async () => {
+    setDrawing('silent');
+    await open(drives.deer);
+    expect(screen.queryByTestId('pedal')).toBeNull();
+    const { floor } = told();
+    expect(floor).toBeGreaterThan(72);
+
+    await sceneStands();
+    expect(screen.getByTestId('pedal')).toBeOnTheScreen();
+    expect(told().floor).toBe(floor);
+    await holdPedal();
+    await takeRoadDrive();
+    expect(screen.queryByTestId('pedal')).toBeNull();
+    expect(told().floor).toBe(floor);
+    await result();
+    expect(told().floor).toBe(210);
+  });
+
+  it('TC-APP-378 says each line in its colour, with a ring round the control that it is about', async () => {
+    await open(drives.barriers);
+    const lines: [line: RoadLine, says: string, ring?: string][] = [
+      [
+        { says: 'slowForBend', tone: 'tip', about: 'brake' },
+        'Skarp kurva, bromsa före den',
+        'ring-brake',
+      ],
+      [
+        { says: 'slowForVillage', tone: 'tip', about: 'brake' },
+        'Från skylten gäller 50, sakta in',
+        'ring-brake',
+      ],
+      [
+        { says: 'waitForMeeting', tone: 'tip', about: 'signal', who: 'red-1' },
+        'Vänta, den röda bilen kommer emot',
+      ],
+      [
+        { says: 'freeToPass', tone: 'tip', about: 'signal' },
+        'Nu är det fritt, blinka vänster',
+        'ring-left',
+      ],
+      [
+        { says: 'stopForLights', tone: 'tip', about: 'brake' },
+        'Rött ljus, stanna vid linjen',
+        'ring-brake',
+      ],
+      [{ says: 'rollToLine', tone: 'tip', about: 'pedal' }, 'Rulla fram till linjen', 'ring-pedal'],
+      [
+        { says: 'waitForLights', tone: 'tip', about: 'brake' },
+        'Vänta tills det röda ljuset slocknar',
+        'ring-brake',
+      ],
+      [{ says: 'freeToGo', tone: 'tip', about: 'pedal' }, 'Nu är det fritt, kör', 'ring-pedal'],
+      [{ says: 'brakeForDeer', tone: 'warn', about: 'brake' }, 'Ett rådjur, bromsa', 'ring-brake'],
+      [{ says: 'wholeLine', tone: 'tip', about: 'signal' }, 'Heldragen linje, här kör man inte om'],
+      // Whoever waits for more deer does not have to press anything.
+      [{ says: 'moreDeer', tone: 'tip' }, 'Vänta, det kommer ofta fler'],
+      [
+        { says: 'tookYouBack', tone: 'stop', who: 'red-1' },
+        'Jag styrde tillbaka, den röda bilen kom emot',
+      ],
+    ];
+    for (const [line, says, ring] of lines) {
+      await sceneSays({ line, signal: 'straight' });
+      expect(teacher()).toEqual({ says, tone: line.tone });
+      const rings = screen.queryAllByTestId(/^ring-/u).map(({ props }) => String(props.testID));
+      expect(rings).toEqual(ring === undefined ? [] : [ring]);
+    }
+  });
+});
+
+describe('what the teacher saw on a country road (SWR-APP-496)', () => {
+  it.each([
+    [drives.bend, 'Du saktade in före kurvan.'],
+    [drives.tractor, 'Du körde om när det var fritt.'],
+    [drives.barriers, 'Du stannade och väntade tills det var fritt.'],
+    [drives.deer, 'Du bromsade och var beredd på fler.'],
+    [drives.village, 'Du hade rätt fart redan vid skylten.'],
+  ])('TC-APP-379 has no remark on whoever drives by the rules: %s, %s', async (one, says) => {
+    await open(one);
+    await holdPedal();
+    takeHaptics();
+    await takeRoadDrive();
+    expect(takeHaptics()).toEqual(['success']);
+    await result();
+    title('Bra kört');
+    expect(screen.getByTestId('drive-summary')).toHaveTextContent(says, { exact: false });
+    expect(remarks()).toEqual([]);
+    expect(stored()).toMatchObject([
+      { situationId: `test-situation-${one}`, given: [], right: true },
+    ]);
+    expectAccessible();
+  });
+
+  it('TC-APP-379 says that the teacher had to brake before the railway, with its provision', async () => {
+    await open(drives.barriers);
+    await holdPedal();
+    await takeRoadDrive({ holds: true });
+    await result();
+    title('Inte riktigt');
+    expect(remarks()[0]).toBe(
+      'Du bromsade inte före spåret, så jag bromsade. Trafikförordningen 2 kap. 7 §',
+    );
+    expect(stored()).toMatchObject([
+      { given: expect.arrayContaining(['rails:braked']), right: false },
+    ]);
+    await fireEvent.press(screen.getByTestId('remark-rails'));
+    expect(ride().moves).toBe(true);
+    await fireEvent.press(screen.getByRole('link', { name: 'Trafikförordningen 2 kap. 7 §' }));
+    await wait(400);
+    title('2 kap. 7 §');
+    expect(screen.getByTestId('provision-wording')).toHaveTextContent(/järnväg/u);
+  });
+});
+
+describe('the list in place of the pedals on a country road (SWR-APP-495)', () => {
+  it.each([
+    [drives.bend, 'Snart kommer en skarp kurva.', 'slowBeforeBend'],
+    [drives.tractor, 'En långsam traktor kör före dig, och bilar kommer emot.', 'passWhenFree'],
+    [drives.barriers, 'Det börjar blinka rött vid järnvägen.', 'stopAtLine'],
+    [drives.deer, 'Ett rådjur springer över vägen.', 'brakeAndWait'],
+    [drives.village, 'Snart börjar ett samhälle, och där gäller 50.', 'slowBeforeSign'],
+  ])(
+    'TC-APP-380 leads each choice to the remark that belongs to it: %s, %s',
+    async (one, says, right) => {
+      await followList(one, says, right);
+    },
+  );
 });

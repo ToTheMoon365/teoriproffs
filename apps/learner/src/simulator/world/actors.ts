@@ -7,6 +7,7 @@ import {
   showsBrakes,
   smooth,
   type Colour,
+  type Form,
   type Moment,
   type Pose,
   type RoadUserKind,
@@ -22,12 +23,16 @@ import { cyclist, type Cyclist } from './people';
 import { taxiSign } from './signs';
 import { Spring } from './springs';
 import { Vehicle } from './vehicles';
+import { OnFoot } from './walkers';
 
-type Driven = Exclude<RoadUserKind, 'bike'>;
+type Driven = Exclude<RoadUserKind, 'bike' | 'walker'>;
+/** What each vehicle looks like: as its kind does, or in a form of its own. */
+type Shape = Driven | Form;
+const shapeOf = ({ kind, form }: Pick<Cast, 'kind' | 'form'>): Shape => form ?? (kind as Driven);
 type Spot = readonly [ahead: number, aside: number, high: number];
 
-/** Where the lamps of each kind are, on one of its sides. */
-const lamps: Readonly<Record<Driven, Readonly<Record<'front' | 'back' | 'side', Spot>>>> = (() => {
+/** Where the lamps of each one are, on one of its sides. */
+const lamps: Readonly<Record<Shape, Readonly<Record<'front' | 'back' | 'side', Spot>>>> = (() => {
   const car = {
     front: [2.12, 0.73, 0.69],
     back: [-2.24, 0.66, 0.93],
@@ -38,16 +43,18 @@ const lamps: Readonly<Record<Driven, Readonly<Record<'front' | 'back' | 'side', 
     taxi: car,
     bus: { front: [5.9, 1.05, 0.74], back: [-6.02, 1.1, 1.1], side: [4, 1.33, 1] },
     truck: { front: [4.32, 1.02, 0.74], back: [-4.38, 1.02, 0.62], side: [3.9, 1.32, 1] },
+    tractor: { front: [2, 0.22, 1.42], back: [-1.97, 1.02, 1.36], side: [0.44, 1.05, 2.04] },
   };
 })();
 /** How far a cyclist has come from the line when the arm that shows the way is back, in metres. */
 const armBack = 3;
-/** Where the driver of each kind sits. */
-const seats: Readonly<Record<Driven, readonly [x: number, y: number, z: number]>> = {
+/** Where the driver of each one sits. */
+const seats: Readonly<Record<Shape, readonly [x: number, y: number, z: number]>> = {
   car: [-0.13, 0.36, 0.43],
   taxi: [-0.13, 0.36, 0.43],
   bus: [4.62, 0.6, 1.02],
   truck: [2.98, 0.62, 1.42],
+  tractor: [-0.7, 0, 1.57],
 };
 /** The springs under a body: how fast they swing, and how far they give way for each m/s², ahead and to the side, in radians. */
 const soft = { beat: 8.5, ahead: 0.011, aside: 0.012 };
@@ -59,7 +66,10 @@ const springs: Readonly<Record<RoadUserKind, typeof soft>> = {
   truck: heavy,
   // A cyclist leans into the bend, as much as holds against it.
   bike: { beat: 7, ahead: 0, aside: 1 / 9.81 },
+  walker: { beat: 7, ahead: 0, aside: 0 },
 };
+/** How far somebody who stands at the kerb turns the head to the side from which the cars come, in radians, and how fast one walks who looks ahead again, in m/s. */
+const lookout = { turn: 0.55, until: 0.9 };
 
 /** The learner's car is blue, and nobody else's is. */
 const own = '#5a97cf';
@@ -67,6 +77,7 @@ const coats = {
   taxi: '#f0b61a',
   bus: '#f1efe8',
   truck: '#c4502f',
+  tractor: '#b5301f',
 };
 /** The cars that the texts call by their colours. Where they do not, a car is white. */
 const cars: Readonly<Record<Colour, string>> = {
@@ -84,8 +95,13 @@ export const paintOf = ({
   id,
   kind,
   colour = 'white',
-}: Pick<Cast, 'id' | 'kind' | 'colour'>): string =>
-  id === learner ? own : kind === 'car' || kind === 'bike' ? cars[colour] : coats[kind];
+  form,
+}: Pick<Cast, 'id' | 'kind' | 'colour' | 'form'>): string =>
+  id === learner
+    ? own
+    : kind === 'car' || kind === 'bike' || kind === 'walker'
+      ? cars[colour]
+      : coats[form ?? kind];
 
 const tone = (colour: string) => new THREE.Color(colour).toArray() as [number, number, number];
 const amber = tone('#ff9a1f');
@@ -95,8 +111,11 @@ const white = tone('#fff3d6');
 /** The least that a turn signal takes up for each metre that it is wide, as a part of the height of the picture: 15 dp on a phone for the one in front. */
 const leastSignal = 0.028;
 
+/** The colours of the lamps that shine. */
+export const tones = { amber, red, white } as const;
+
 /** The lamps that shine: the turn signals, the brake lights and the head lamps of everyone, drawn at once. */
-class Glow {
+export class Glow {
   readonly points: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private readonly at: THREE.BufferAttribute;
   private readonly wide: THREE.BufferAttribute;
@@ -164,9 +183,10 @@ gl_FragColor = vec4(gl_FragColor.rgb, vLamp.y) * a * vTint.a; }`,
 
 /** What someone looks like, which stays from one situation to the next. */
 interface Figure {
-  readonly object: THREE.Group;
+  readonly object: THREE.Object3D;
   readonly vehicle: Vehicle | null;
   readonly cyclist: Cyclist | null;
+  readonly walker?: OnFoot;
 }
 
 /** Someone who takes part, and where they are. */
@@ -241,7 +261,8 @@ export class Actors {
     for (const { figure } of this.list) figure.object.removeFromParent();
     const met = new Map<string, number>();
     this.list = movers.map((mover) => {
-      const kind = mover.id === learner ? learner : [mover.kind, mover.colour].join(' ');
+      const looks = [mover.form ?? mover.kind, mover.colour, mover.looks].join(' ');
+      const kind = mover.id === learner ? learner : looks;
       const count = (met.get(kind) ?? 0) + 1;
       met.set(kind, count);
       const key = `${kind} ${String(count)}`;
@@ -264,13 +285,18 @@ export class Actors {
       const made = cyclist(models.bike, models.rider);
       return { object: made.object, vehicle: null, cyclist: made };
     }
+    if (kind === 'walker') {
+      const walker = new OnFoot(models, one.looks ?? 'woman');
+      return { object: walker.object, vehicle: null, cyclist: null, walker };
+    }
     const isOwn = id === learner;
-    const shape = kind === 'bus' || kind === 'truck' ? kind : 'car';
+    const looks = shapeOf(one);
+    const shape = looks === 'taxi' ? 'car' : looks;
     const vehicle = new Vehicle({
       near: models[shape],
       far: models[`${shape}Far`],
       driver: { near: models.driver, far: models.driverFar },
-      seat: seats[kind],
+      seat: seats[looks],
       colour: paintOf(one),
       ...(kind === 'bus' && { second: '#2f7f79' }),
       ...(kind === 'taxi' && { roof: taxiSign() }),
@@ -317,6 +343,11 @@ export class Actors {
       object.position.set(pose.x, pose.y, 0);
       object.rotation.set(0, 0, pose.angle);
       const { speed, signal, at } = moment;
+      if (figure.walker) {
+        const head = lookout.turn * (1 - smooth(0, lookout.until, speed));
+        figure.walker.show({ ...pose, at, speed, head });
+        return;
+      }
       if (figure.cyclist) {
         figure.cyclist.ride({
           metres: at,
@@ -331,7 +362,7 @@ export class Actors {
       figure.vehicle?.roll(at, pose.steer);
       figure.vehicle?.lean(lean);
       this.light(
-        mover.kind as Driven,
+        shapeOf(mover),
         { ...pose, lean },
         {
           signal: (own ? (act.lit?.() ?? lit) : lit) ? signal : 'straight',
@@ -341,7 +372,7 @@ export class Actors {
         },
       );
       if (dark > 0) {
-        const [ahead] = lamps[mover.kind as Driven].front;
+        const [ahead] = lamps[shapeOf(mover)].front;
         const beam: Beam = [
           pose.x + Math.cos(pose.angle) * ahead,
           pose.y + Math.sin(pose.angle) * ahead,
@@ -359,7 +390,7 @@ export class Actors {
 
   /** Lights the lamps of a vehicle. */
   private light(
-    kind: Driven,
+    shape: Shape,
     { x, y, angle, lean }: Pose & { readonly lean: Lean },
     {
       signal,
@@ -369,7 +400,7 @@ export class Actors {
     }: { signal: Turn; brakes: boolean; dark: number; flashes: boolean },
   ): void {
     const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-    const { front, back, side } = lamps[kind];
+    const { front, back, side } = lamps[shape];
     const put = (
       [ahead, aside, high]: Spot,
       way: number,

@@ -2,6 +2,7 @@ import { arc, bar, clamp, mix, smooth, softly, wedge, type Point, type Shape } f
 import type { Ground } from './ground.ts';
 import { exitsFrom, outwards, roads, type Road } from './scene.ts';
 import type { SlowStretch } from './traffic.ts';
+import type { Crosses, WalkedRoad } from './walkers.ts';
 import { Way, curve } from './way.ts';
 
 /** The island in the middle, the ring of stone round it that a long vehicle may use, and the lane, in metres. */
@@ -20,6 +21,8 @@ const between = 2.4;
 const tail = 15;
 /** The crossing for those who walk over a road: where it begins and ends, from the middle. */
 const crossing = { from: outer + 5.2, to: outer + 8.2 } as const;
+/** How far before it one stops for them: on the way in, where one has more room, and on the way out. */
+const stopsBefore = { in: 0.9, out: 0.6 } as const;
 /** How far out each way starts and ends. */
 const wayStart = 70;
 /** Where the bends into and out of the ring meet the roads. */
@@ -45,6 +48,15 @@ export interface Route {
   readonly leaves: number;
   /** Where one stops for those who walk over the road, on the way out. */
   readonly crossingOut: number;
+}
+
+/** Where somebody on a route passes those who walk, on the way in and on the way out. */
+export function crossesOn({ from, to, crossingIn, crossingOut }: Route): Crosses[] {
+  const over = crossing.to - crossing.from + 0.2;
+  return [
+    { road: from, side: 1, stops: crossingIn, clear: crossingIn + stopsBefore.in + over },
+    { road: to, side: -1, stops: crossingOut, clear: crossingOut + stopsBefore.out + over },
+  ];
 }
 
 /** One slows down before the crossing and the line, to 22 km/h. */
@@ -91,6 +103,7 @@ export interface Roundabout extends Ground {
   readonly driven: number;
   /** Where the crossing over each road begins and ends, from the middle. */
   readonly crossing: { readonly from: number; readonly to: number };
+  readonly walked: WalkedRoad;
   /** The way in from one road, round against the clock and out by another. */
   readonly route: (from: Road, to: Road) => Route;
   /**
@@ -231,7 +244,7 @@ const ringPoint = (at: number): Point => [Math.cos(at) * driven, Math.sin(at) * 
 
 /** What everyone passes on the way out. */
 function leaving(way: Way, at: number, to: Road): Pick<Route, 'leaves' | 'crossingOut'> {
-  const stop = crossing.from - 0.6;
+  const stop = crossing.from - stopsBefore.out;
   return { leaves: past(way, ringPoint(at)), crossingOut: past(way, on(to, stop, -aside(stop))) };
 }
 
@@ -256,7 +269,7 @@ function route(from: Road, to: Road): Route {
   along(points, enters, leaves);
   away(points, leaves, to);
   const way = new Way(points);
-  const stop = crossing.to + 0.9;
+  const stop = crossing.to + stopsBefore.in;
   return {
     way,
     from,
@@ -299,6 +312,11 @@ export function roundaboutOf({ turned }: { readonly turned: number }): Roundabou
     outer,
     driven,
     crossing,
+    walked: {
+      out: (crossing.from + crossing.to) / 2,
+      half: halfOf(crossing.from),
+      island: between / 2,
+    },
     route,
     onwards,
     ahead,

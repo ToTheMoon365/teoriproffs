@@ -33,6 +33,18 @@ const exitNames = {
 export const exitName = (t: TFunction, exit: number): string =>
   t(exitNames[exit as keyof typeof exitNames]);
 
+/** What the app asks of a situation, and what the learner does: who drives first, or who is first where somebody walks. */
+export function asks(
+  t: TFunction,
+  { roadUsers }: { readonly roadUsers: readonly Pick<RoadUser, 'kind'>[] },
+): { readonly question: string; readonly instruction: string } {
+  const context = roadUsers.some(({ kind }) => kind === 'walker') ? 'walker' : undefined;
+  return {
+    question: t('simulator.question', { context }),
+    instruction: t('simulator.instruction', { context }),
+  };
+}
+
 /** Which sentence fits: of a cyclist, whom some languages speak of in another way than of a vehicle, or of a vehicle. */
 const contextOf = (kind: RoadUserKind): 'bike' | undefined => (kind === 'bike' ? kind : undefined);
 
@@ -80,14 +92,23 @@ export class SituationWords {
         ? t(`simulator.ringClues.${where}.exit`, { exit: exitName(t, ring.exit) })
         : t(`simulator.ringClues.${where}.back`);
     }
-    const { sign, turn, allStraight } = task.clues();
+    const { sign, turn, allStraight, over } = task.clues();
+    if (sign === undefined && over) return t(`simulator.clues.over.${turn}`);
     if (sign === undefined && allStraight) return t('simulator.clues.allStraight');
     return t(`simulator.clues.${sign ?? 'none'}.${turn}`);
+  }
+
+  /** What it asks, and what the learner does. */
+  asks(): ReturnType<typeof asks> {
+    return asks(this.t, { roadUsers: this.task.waiting });
   }
 
   /** Where someone comes from and goes, for the list (SWR-APP-370). */
   way(user: RoadUser): string {
     const { t, task } = this;
+    if (user.over !== undefined) {
+      return t(`simulator.waysOver.${user.kind === 'walker' ? 'walker' : 'bike'}.${user.over}`);
+    }
     if (task.ring === undefined) return t(`simulator.ways.${user.from}.${turnOf(user)}`);
     if (user.id === learner)
       return t(`simulator.ringWays.you.${user.inRing === true ? 'inside' : 'waits'}`);
@@ -107,6 +128,11 @@ export class SituationWords {
   /** Why the one who drove too early had to wait: the duty, and who drives first. */
   mistake({ who, to, by }: Duty): string {
     const { t } = this;
+    if (by === 'walker' || by === 'cyclist') {
+      return who === learner
+        ? t(`simulator.mistakes.${by}.you`)
+        : t(`simulator.mistakes.${by}.other`, { who: this.name(who) });
+    }
     if (by === 'giveWay' || by === 'stop') {
       const why = this.onMainRoad(to) ? 'mainRoad' : 'first';
       const first =
@@ -163,6 +189,15 @@ export class SituationWords {
   /** Why someone has its place in the right order, in one short sentence. */
   reason(id: string, order: readonly string[]): string {
     const reason = this.task.reasonFor(id, order);
+    if (reason.kind === 'walksOver' || reason.kind === 'cyclesOver') {
+      return this.t(`simulator.reasons.${reason.kind}`, { who: this.name(id) });
+    }
+    if (reason.kind === 'walker' || reason.kind === 'cyclist') {
+      const to = this.inside(reason.to);
+      return id === learner
+        ? this.t(`simulator.reasons.${reason.kind}.you`, { to })
+        : this.t(`simulator.reasons.${reason.kind}.others`, { who: this.name(id), to });
+    }
     if (reason.kind !== 'rightHand' && reason.kind !== 'roundabout') {
       return this.alone(id, reason.kind);
     }
@@ -186,9 +221,14 @@ export class SituationWords {
     const others = pair.filter((id) => id !== learner);
     const [one, other] = others;
     if (one === undefined) return undefined;
+    const context = others.some((id) => this.kindOf(id) === 'walker') ? 'walker' : undefined;
     return other === undefined
-      ? this.t('simulator.atOnce.you', { other: this.inside(one) })
-      : this.t('simulator.atOnce.others', { one: this.name(one), other: this.inside(other) });
+      ? this.t('simulator.atOnce.you', { context, other: this.inside(one) })
+      : this.t('simulator.atOnce.others', {
+          context,
+          one: this.name(one),
+          other: this.inside(other),
+        });
   }
 
   /** The words that stand over the scene. `mistake` is the one that the order has, if any. */
@@ -206,6 +246,8 @@ export class SituationWords {
       giveWay: first,
       stop: first,
       roundabout: t('simulator.marks.roundabout'),
+      walker: t('simulator.marks.walker'),
+      cyclist: t('simulator.marks.cyclist'),
     };
     return {
       you: t('simulator.names.you'),

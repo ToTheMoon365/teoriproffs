@@ -1,6 +1,6 @@
-// What can happen in a drive on the motorway. Each event is a situation of its
-// own: where the drive begins, what the teacher asks for, and what the learner
-// has to decide there.
+// What can happen in a drive on a road. Each event is a situation of its own:
+// where the drive begins, what the teacher asks for, and what the learner has
+// to decide there.
 import type { LaneId } from './road.ts';
 
 /**
@@ -33,10 +33,44 @@ export const motorwayEvents = [
 ] as const;
 export type MotorwayEvent = (typeof motorwayEvents)[number];
 
-/** What the teacher asks for: on to the motorway, off it, past somebody, over to the left lane, or only to drive on. */
-export type Asks = 'on' | 'off' | 'pass' | 'over' | 'along';
+/**
+ * - `ahead` and `closeBehind`: a car ahead that slows down and turns off, and
+ *   somebody who drives close behind while one ahead slows down;
+ * - `bend`: a sharp bend with a sign before it;
+ * - `tractor` and `cyclist`: somebody slow ahead, while others come towards;
+ * - `village`: into a village with its lower speed;
+ * - `barriers`, `queueAtRails` and `openRails`: over a railway, where the
+ *   lights turn red, where a queue stands just behind the rails, and where
+ *   there are no lights and no barriers;
+ * - `deer`: a deer runs over the road, and there may be more of them.
+ */
+export const countryEvents = [
+  'ahead',
+  'closeBehind',
+  'bend',
+  'tractor',
+  'cyclist',
+  'village',
+  'barriers',
+  'queueAtRails',
+  'openRails',
+  'deer',
+] as const;
+export type CountryEvent = (typeof countryEvents)[number];
 
-const asked: Readonly<Record<MotorwayEvent, Asks>> = {
+export type RoadEvent = MotorwayEvent | CountryEvent;
+export const isOnCountryRoad = (event: RoadEvent): event is CountryEvent =>
+  countryEvents.some((one) => one === event);
+
+/**
+ * What the teacher asks for: on to the motorway, off it, past somebody, over to
+ * the left lane, or only to drive on; and on a country road to follow it, into
+ * the village, over the railway, and past somebody slow when it is free.
+ */
+export type Asks =
+  'on' | 'off' | 'pass' | 'over' | 'along' | 'follow' | 'village' | 'rails' | 'overtake';
+
+const asked: Readonly<Record<RoadEvent, Asks>> = {
   on: 'on',
   onInRow: 'on',
   onByLorry: 'on',
@@ -50,8 +84,18 @@ const asked: Readonly<Record<MotorwayEvent, Asks>> = {
   blindSpot: 'over',
   letIn: 'along',
   letInFull: 'along',
+  ahead: 'follow',
+  closeBehind: 'follow',
+  bend: 'follow',
+  deer: 'follow',
+  tractor: 'overtake',
+  cyclist: 'overtake',
+  village: 'village',
+  barriers: 'rails',
+  queueAtRails: 'rails',
+  openRails: 'rails',
 };
-export const asksIn = (event: MotorwayEvent): Asks => asked[event];
+export const asksIn = (event: RoadEvent): Asks => asked[event];
 
 /** Where the learner's car is when a drive begins, and how fast it goes there, in km/h. */
 export interface Start {
@@ -60,7 +104,7 @@ export interface Start {
   readonly kmh: number;
 }
 
-const starts: Readonly<Record<Asks, Start>> = {
+const onMotorway: Readonly<Record<'on' | 'off' | 'pass' | 'over' | 'along', Start>> = {
   on: { lane: 'on', s: 380, kmh: 70 },
   off: { lane: 'right', s: 1390, kmh: 108 },
   pass: { lane: 'right', s: 600, kmh: 104 },
@@ -68,9 +112,31 @@ const starts: Readonly<Record<Asks, Start>> = {
   along: { lane: 'right', s: 284, kmh: 108 },
 };
 
-export function startIn(event: MotorwayEvent): Start {
-  const start = starts[asksIn(event)];
-  if (event === 'onShort') return { ...start, s: 2204 };
+const at = (s: number, kmh = 78): Start => ({ lane: 'right', s, kmh });
+const starts: Readonly<Record<RoadEvent, Start>> = {
+  on: onMotorway.on,
+  onInRow: onMotorway.on,
+  onByLorry: onMotorway.on,
+  onShort: { ...onMotorway.on, s: 2204 },
+  off: onMotorway.off,
+  offByLorry: onMotorway.off,
+  offQueue: onMotorway.off,
+  pass: onMotorway.pass,
   // Whoever drives past two is beside the first of them already.
-  return event === 'passTwo' ? { lane: 'left', s: 600, kmh: 108 } : start;
-}
+  passTwo: { lane: 'left', s: 600, kmh: 108 },
+  fastBehind: onMotorway.over,
+  blindSpot: onMotorway.over,
+  letIn: onMotorway.along,
+  letInFull: onMotorway.along,
+  ahead: at(110),
+  closeBehind: at(110, 70),
+  bend: at(560),
+  tractor: at(915),
+  cyclist: at(960),
+  barriers: at(1590),
+  queueAtRails: at(1590),
+  deer: at(1975),
+  openRails: at(2300),
+  village: at(2650),
+};
+export const startIn = (event: RoadEvent): Start => starts[event];

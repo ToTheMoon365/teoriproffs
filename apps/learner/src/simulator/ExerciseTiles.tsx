@@ -1,5 +1,5 @@
-// What one practises at a place (S53, SWR-APP-391): each exercise as a picture
-// of one of its situations, with its name, how many of its situations the learner
+// What one practises at a place (S53, SWR-APP-391): each exercise as the small
+// world of one of its situations, with its name, how many of its situations the learner
 // has solved, and the symbol of its state on the corner, as the signs of a
 // group stand on S46. One that comes with Hela vägen has a lock there instead
 // (SWR-APP-401).
@@ -18,7 +18,7 @@ import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 
 import type { ExerciseGroup } from './situationFacts';
-import { pictureShape, SituationPicture } from './SituationPicture';
+import { SituationPicture } from './SituationPicture';
 import { stateSymbols } from './situationTally';
 
 /** How many exercises stand beside each other. */
@@ -90,15 +90,8 @@ function ExerciseTile({ group, onPress }: { group: ExerciseGroup; onPress: () =>
       ]}
       testID={`exercise-${exercise.id}`}
     >
-      <SituationPicture
-        situation={face}
-        style={{
-          aspectRatio: pictureShape,
-          borderTopStartRadius: round,
-          borderTopEndRadius: round,
-        }}
-      />
-      <View style={{ paddingHorizontal: 14 * fit, paddingTop: 9 * fit, paddingBottom: 11 * fit }}>
+      <SituationPicture situation={face} locked={!open} style={styles.world} />
+      <View style={{ paddingHorizontal: 14 * fit, paddingBottom: 12 * fit }}>
         <ContentText language={name.language} style={[styles.name, !open && styles.muted]}>
           {name.text}
         </ContentText>
@@ -130,6 +123,11 @@ const styles = StyleSheet.create({
   },
   pressed: {
     backgroundColor: colours.pressed,
+  },
+  // Under the world is only its shadow, which the name may stand on.
+  world: {
+    marginHorizontal: 6,
+    marginBottom: -8,
   },
   name: {
     fontSize: 15,

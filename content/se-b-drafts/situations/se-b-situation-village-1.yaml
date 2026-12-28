@@ -1,0 +1,39 @@
+kind: situation
+id: se-b-situation-village-1
+package: se-b
+version: 1
+state: draft
+exercise: village
+number: 1
+knowledgePoint: speed-in-built-up-areas
+task: road
+summary:
+  sv: 'Landsvägen går in i ett samhälle.'
+place:
+  kind: countryRoad
+event: village
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 2 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 16 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 36 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 37 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 43 §
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 65 §
+  - name: Vägmärkesförordningen
+    number: 2007:90
+    section: 2 kap. 8 §
+origin:
+  work: original
+  ai: true

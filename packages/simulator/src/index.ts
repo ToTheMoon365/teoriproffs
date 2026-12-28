@@ -3,16 +3,21 @@
 export { choicesIn, decidesIn, type Choice, type Choosable, type Decides } from './choices.ts';
 export { calledOf, seedOf, tried, type Called } from './comers.ts';
 export { crossingOf, wayStart, type Crossing } from './crossing.ts';
+export { CrossingFilm, placeInFilm, type CrossingDrive } from './crossing-film.ts';
 export { Drive, type Decision, type DriveTask, type Shot } from './drive.ts';
 export { edgesOf } from './edges.ts';
 export { clamp, mix, smooth, type Point, type Shape } from './geometry.ts';
 export type { Ground } from './ground.ts';
 export {
+  introductions,
   introductionTo,
+  isInCrossing,
   provisionsOfStep,
   stepsOf,
+  type CrossingIntroduction,
   type Introduction,
   type IntroductionStep,
+  type RoadIntroduction,
 } from './introductions.ts';
 export { startOf } from './own-car.ts';
 export {
@@ -38,38 +43,66 @@ export {
   type Waiting,
   type YieldRule,
 } from './right-of-way.ts';
+export { RingFilm } from './ring-film.ts';
 export { seedOnRoad, triedOnRoad } from './road/cast.ts';
 export { roadChoicesIn, type RoadChoice, type RoadChoosable } from './road/choices.ts';
-export type { RoadDriver } from './road/driver.ts';
+export {
+  countryLimits,
+  countryRoad,
+  forestAt,
+  railsPlaces,
+  railways,
+  sharpBend,
+  sideRoads,
+  village,
+  wild,
+} from './road/country-road.ts';
+export type { AnimalNow } from './road/deer.ts';
+export type { Form, RoadDriver } from './road/driver.ts';
 export { RoadDrive, type RoadShot } from './road/drive.ts';
-export { asksIn, motorwayEvents, startIn, type Asks, type MotorwayEvent } from './road/events.ts';
-export { RoadFilm, type FilmStep } from './road/film.ts';
+export {
+  asksIn,
+  countryEvents,
+  isOnCountryRoad,
+  motorwayEvents,
+  startIn,
+  type Asks,
+  type CountryEvent,
+  type MotorwayEvent,
+  type RoadEvent,
+} from './road/events.ts';
+export { beginsAt, RoadFilm, type FilmRoom, type FilmStep } from './road/film.ts';
+export { train, type RailsNow } from './road/level-crossing.ts';
 export { exit, exitLimit, median, motorway, motorwayLimit } from './road/motorway.ts';
+export {
+  provisionOfRoadRemark,
+  provisionsOnRoad,
+  type RoadJudged,
+  type RoadRemark,
+  type RoadSubject,
+} from './road/remarks.ts';
 export {
   laneAt,
   laneWide,
+  noticeAt,
   offRoad,
   type Along,
   type Asphalt,
   type Lane,
   type LaneId,
   type Rail,
+  type Railway,
   type Road as LongRoad,
   type RoadPost,
+  type SideRoad,
+  type Stretch,
   type Stripe,
 } from './road/road.ts';
+export { longRoadOf, roadAt } from './road/roads.ts';
+export { asksForOnRoad, type RoadLine, type RoadSaying } from './road/sayings.ts';
 export type { RoadManner } from './road/stand-in.ts';
+export { cornerOf, cornerRadius, offSideRoad } from './road/side-road.ts';
 export { stretchesOf, type Strip } from './road/surface.ts';
-export {
-  asksForOnRoad,
-  provisionOfRoadRemark,
-  provisionsOnRoad,
-  type RoadJudged,
-  type RoadLine,
-  type RoadRemark,
-  type RoadSaying,
-  type RoadSubject,
-} from './road/teacher.ts';
 export { showsBrakes } from './rolling.ts';
 export {
   roundaboutOf,
@@ -86,17 +119,20 @@ export {
   learner,
   learnersRoad,
   lights,
+  longRoads,
   outwards,
   prioritySigns,
   roadUserKinds,
   roads,
   traffics,
+  quarters,
   turnOf,
   weathers,
   type AnyPlace,
   type Colour,
   type Light,
   type Place,
+  type OwnSign,
   type PrioritySign,
   type Road,
   type RoadPlace,
@@ -131,5 +167,6 @@ export {
   type Pose,
   type Size,
 } from './traffic.ts';
-export { variantsOf } from './variants.ts';
+export { standsWhereOneWalks, variantsOf } from './variants.ts';
+export { walkerLooks, type Walker, type WalkerLooks, type WalkerNow } from './walkers.ts';
 export { Way, type Passing, type Place as PlaceOnWay, type Track } from './way.ts';

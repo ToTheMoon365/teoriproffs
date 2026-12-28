@@ -1,0 +1,182 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  asksIn,
+  countryEvents,
+  offRoad,
+  railways,
+  seedOnRoad,
+  sharpBend,
+  sideRoads,
+  triedOnRoad,
+  village,
+  wild,
+  type CountryEvent,
+  type RoadDrive,
+  type RoadDriver,
+} from '../src/index.ts';
+import { helpOf, timeout } from './drives.ts';
+import { must } from './must.ts';
+import { looksRound, mine, remarksOnRoad, takeRoad, whoIsHit, whoTouch } from './road-drives.ts';
+
+const by = (drive: RoadDrive): RoadDriver => must(drive.about[0]);
+/** How many seconds behind who is ahead the learner drives. */
+const secondsTo = (you: RoadDriver, ahead: RoadDriver): number =>
+  (ahead.s - ahead.size.rear - you.s - you.size.front) / you.speed;
+/** Whether somebody comes towards the learner, and has not met them yet. */
+const isMet = ({ movers, others }: RoadDrive): boolean =>
+  others.some(({ lane, s }) => lane.towards === true && s > must(movers[0]).s);
+
+describe('TC-APP-370 by the rules on the country road', { timeout }, () => {
+  it.each(countryEvents)('gets no remark in any traffic: %s', (event) => {
+    for (const [index, seed] of triedOnRoad(event).entries()) {
+      let hit: string | undefined;
+      const taken = takeRoad(event, { seed, help: helpOf(index) }, (drive) => {
+        hit ??= whoTouch(drive) ?? whoIsHit(drive);
+      });
+      expect({ seed, remarks: remarksOnRoad(taken) }).toEqual({ seed, remarks: [] });
+      expect(taken.drive.ended).toBe('out');
+      expect(hit).toBeUndefined();
+      expect(taken.horns).toEqual([]);
+      // Nobody has to sit through a long drive, although one waits for a train.
+      expect(taken.drive.seconds).toBeGreaterThan(12);
+      expect(taken.drive.seconds).toBeLessThan(40);
+    }
+  });
+
+  // The teacher is silent, as in a film, so nobody is told when it is free.
+  it.each([
+    ['the learner', { looksFor: looksRound }],
+    ['somebody in a film', { manner: { looks: 3 } }],
+  ])('drives past somebody when %s looks round before each arrow (D-225)', (_, looks) => {
+    for (const event of ['tractor', 'cyclist'] as const) {
+      for (const seed of triedOnRoad(event)) {
+        let hit: string | undefined;
+        const taken = takeRoad(event, { seed, help: 0, ...looks }, (drive) => {
+          hit ??= whoTouch(drive);
+        });
+        const [passing] = taken.remarks;
+        expect([event, seed, hit, remarksOnRoad(taken)]).toEqual([event, seed, undefined, []]);
+        expect([event, seed, passing?.why]).toEqual([event, seed, 'free']);
+        expect(taken.drive.seconds).toBeLessThan(45);
+      }
+    }
+  });
+
+  it('has asphalt under everyone who drives there', () => {
+    let nearest = -Infinity;
+    for (const event of countryEvents) {
+      takeRoad(event, { seed: must(triedOnRoad(event)[1]) }, ({ road, movers }) => {
+        for (const { s, d, size, gone, turnsOff } of movers) {
+          // Whoever turns off comes to the asphalt of the side road.
+          if (gone || turnsOff !== undefined) continue;
+          const aside = [d - size.half, d + size.half].map((edge) => offRoad(road, s, edge));
+          nearest = Math.max(nearest, ...aside);
+        }
+      });
+    }
+    expect(nearest).toBeLessThan(0);
+  });
+
+  it.each<[CountryEvent, (drive: RoadDrive, you: RoadDriver) => boolean]>([
+    ['ahead', (drive, you) => by(drive).signal === 'right' && by(drive).s > you.s],
+    [
+      'closeBehind',
+      ({ about }, you) =>
+        about.some((one) => one.s > you.s) &&
+        about.some((one) => one.s < you.s && secondsTo(one, you) < 1.4),
+    ],
+    ['bend', (_, { s }) => s > sharpBend.sign && s < sharpBend.from - 60],
+    ['village', (_, { s, speed }) => s < village.from - 60 && speed * 3.6 > 70],
+    [
+      'tractor',
+      (drive, you) => by(drive).form === 'tractor' && by(drive).s > you.s && isMet(drive),
+    ],
+    ['cyclist', (drive, you) => by(drive).kind === 'bike' && by(drive).s > you.s && isMet(drive)],
+    ['barriers', (drive) => drive.shotAt(drive.seconds).rails?.red === true],
+    [
+      'queueAtRails',
+      ({ about }) => about.length > 1 && about.every(({ s }) => s > railways.barriers.at),
+    ],
+    ['openRails', (_, { s, speed }) => s < railways.open.at - 90 && speed * 3.6 > 70],
+    [
+      'deer',
+      (drive, { s }) =>
+        s < wild.at && drive.shotAt(drive.seconds).animals?.some(({ speed }) => speed > 0) === true,
+    ],
+  ])('is as the list says where the learner has to decide: %s', (event, isTrue) => {
+    for (const seed of triedOnRoad(event)) {
+      let decides: number | undefined;
+      let decided = false;
+      takeRoad(event, { seed }, (drive) => {
+        if (drive.decides) decides ??= drive.seconds;
+        // The lights and the deer have begun a moment later.
+        if (decided || decides === undefined || drive.seconds < decides + 0.1) return;
+        decided = true;
+        expect([seed, isTrue(drive, mine(drive))]).toEqual([seed, true]);
+      });
+      expect(decided).toBe(true);
+    }
+  });
+
+  it('ends past what the drive was about, in the right lane', () => {
+    const past: Readonly<Record<CountryEvent, number>> = {
+      ahead: sideRoads.first.at,
+      closeBehind: sideRoads.first.at,
+      bend: sharpBend.to,
+      tractor: 915,
+      cyclist: 960,
+      village: village.from,
+      barriers: railways.barriers.at,
+      queueAtRails: railways.barriers.at,
+      openRails: railways.open.at,
+      deer: wild.at,
+    };
+    for (const event of countryEvents) {
+      const { drive } = takeRoad(event, { seed: must(triedOnRoad(event)[0]) });
+      expect([event, mine(drive).lane.id]).toEqual([event, 'right']);
+      expect(mine(drive).s).toBeGreaterThan(past[event]);
+    }
+  });
+
+  it('judges what the drive was about, and first what matters most there', () => {
+    const first = Object.fromEntries(
+      countryEvents.map((event) => {
+        const { remarks } = takeRoad(event, { seed: must(triedOnRoad(event)[0]) });
+        return [event, remarks.map(({ subject }) => subject)];
+      }),
+    );
+    expect(first).toEqual({
+      ahead: ['distance', 'flow'],
+      closeBehind: ['distance', 'flow'],
+      bend: ['speed'],
+      tractor: ['passing', 'distance', 'lane', 'signals'],
+      cyclist: ['passing', 'distance', 'lane', 'signals'],
+      village: ['speed'],
+      barriers: ['rails'],
+      queueAtRails: ['rails'],
+      openRails: ['rails'],
+      deer: ['animal'],
+    });
+  });
+
+  it('asks for a few things, and for more than one situation each', () => {
+    expect(countryEvents.map(asksIn)).toEqual([
+      ...['follow', 'follow', 'follow'],
+      ...['overtake', 'overtake', 'village'],
+      ...['rails', 'rails', 'rails', 'follow'],
+    ]);
+  });
+
+  it('gives the same drive for a seed, and another one for the next', () => {
+    const start = (seed: number): number[] =>
+      takeRoad('tractor', { seed })
+        .drive.shotAt(0)
+        .moments.map(({ at }) => at);
+    expect(start(4)).toEqual(start(4));
+    expect(start(4)).not.toEqual(start(5));
+    const seeds = Array.from({ length: 12 }, (_, number) => seedOnRoad('tractor', number));
+    expect(new Set(seeds).size).toBe(12);
+    expect(seedOnRoad('tractor', 12)).toBe(seeds[0]);
+  });
+});

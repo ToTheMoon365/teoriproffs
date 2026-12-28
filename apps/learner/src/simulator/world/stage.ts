@@ -8,31 +8,33 @@ import {
   isRoundabout,
   learner,
   mix,
-  motorway,
+  roadAt,
   roundaboutOf,
   type AnyPlace,
   type Light,
-  type Moment,
   type Scene,
   type Weather,
 } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import type { RideOrders, RideState } from '../ride';
+import type { FilmRun, RideOrders, RideState } from '../ride';
 import { views, type View } from '../view';
 
 import type { Act } from './act';
 import { Actors, blinks, type Actor } from './actors';
 import { Camera } from './camera';
 import { Cockpit } from './cockpit';
+import { CrossingFilmAct } from './crossing-film';
 import { RingAct } from './drive';
 import { loadTypeface } from './files';
 import { horizon } from './green';
+import { haveJumped } from './jumps';
 import { Labels, anchorOf, type Bar, type LabelWords } from './labels';
 import type { Lamp } from './lamps';
 import { LeafPainting } from './leaves';
 import { Daylight } from './light';
-import { LongRoadPlace } from './long-road';
+import { countrySurroundings } from './country/surroundings';
+import { LongRoadPlace, type Beside } from './long-road';
 import { LowerEdge } from './lower-edge';
 import { Melt, screenLayer } from './melt';
 import { loadModels } from './models';
@@ -49,6 +51,8 @@ import { shared } from './shared';
 import { setSeams } from './solid';
 import { Sound } from './sound';
 import { pictures } from './surfaces';
+import { UpperEdge } from './upper-edge';
+import { Walkers } from './walkers';
 import { Windscreen } from './windscreen';
 
 /**
@@ -59,7 +63,7 @@ import { Windscreen } from './windscreen';
 export type Phase = 'ask' | 'drive' | 'mistake' | 'solved';
 
 /** What the learner does in a drive, and whether it has sound (SWR-APP-434). */
-export type DriveOrders = RideOrders & { readonly sounds: boolean };
+export type DriveOrders = (RideOrders | FilmRun) & { readonly sounds: boolean };
 
 /** All that the app tells the scene. */
 export interface StageProps {
@@ -106,35 +110,15 @@ export interface StageEvents {
   readonly turned: () => void;
 }
 
-/** The most that the head turns to each side: 90 degrees (SWR-APP-355). */
+/** The most that a finger turns the head to each side: 90 degrees (SWR-APP-355). Where no mirror reaches one looks farther back. */
 const headMost = Math.PI / 2;
 
-/** How long the last picture takes to melt away, in seconds: at the car, where everyone jumps to another place, and with another light. */
-const melts = { car: 0.32, jump: 0.5, light: 0.9 };
-/** Nobody drives farther in a second than this, in metres. */
-const fastest = 45;
+/** How long the last picture takes to melt away, in seconds: at the car, there in a film, where everyone jumps to another place, and with another light. */
+const melts = { car: 0.32, film: 0.8, jump: 0.5, light: 0.9 };
 
 /** The app sends its scene as text, so the same scene comes as another object each time. */
 const same = (scene: StageProps['scene'], other: StageProps['scene'] | undefined): boolean =>
   other !== undefined && JSON.stringify(scene) === JSON.stringify(other);
-
-/**
- * Whether somebody has not driven to where they are now: everyone is back at the
- * line, or a film goes on from another step. The learner is `first`. The others
- * count while one sees them.
- */
-function haveJumped(
-  now: readonly Moment[],
-  before: readonly Moment[],
-  first: number,
-  seconds: number,
-): boolean {
-  return now.some(({ at, gone }, index) => {
-    const last = before[index]!;
-    if (index !== first && (gone || last.gone)) return false;
-    return at < last.at - 0.05 || at > last.at + fastest * seconds + 0.5;
-  });
-}
 
 /** A place with all that stands still in it. */
 interface Built {
@@ -147,6 +131,8 @@ interface Built {
   readonly look?: (eye: THREE.Vector3, haze: number) => void;
   /** Gives the graphics chip all of it, also what is out of sight, some of it for each time that `draw` is called. */
   readonly upload?: (draw: () => void) => Promise<void>;
+  /** Shows what moves beside a road at a time, and gives whether its shadows are others than before. */
+  readonly show?: (beside: Beside, clock: number) => boolean;
 }
 
 /** A finger on the scene: where it began, how far the head was turned then, and how fast it turns it now, in a second. */
@@ -166,9 +152,11 @@ interface Parts {
   readonly scene: THREE.Scene;
   readonly daylight: Daylight;
   readonly actors: Actors;
+  readonly walkers: Walkers;
   readonly cockpit: Cockpit;
   readonly labels: Labels;
   readonly lowerEdge: LowerEdge;
+  readonly upperEdge: UpperEdge;
   readonly pace: Pace;
   readonly events: StageEvents;
   /** Comes when the phone has translated the shaders of a picture from above. */
@@ -181,9 +169,11 @@ export class Stage {
   private readonly scene: THREE.Scene;
   private readonly daylight: Daylight;
   private readonly actors: Actors;
+  private readonly walkers: Walkers;
   private readonly cockpit: Cockpit;
   private readonly labels: Labels;
   private readonly lowerEdge: LowerEdge;
+  private readonly upperEdge: UpperEdge;
   private readonly pace: Pace;
   private readonly events: StageEvents;
   private readonly translated: Promise<unknown>;
@@ -206,6 +196,7 @@ export class Stage {
     crossing?: CrossingPlace;
     roundabout?: RingPlace;
     motorway?: LongRoadPlace;
+    countryRoad?: LongRoadPlace;
   } = {};
   /** What happens in the place. */
   private act: Act | null = null;
@@ -237,15 +228,17 @@ export class Stage {
     this.scene = parts.scene;
     this.daylight = parts.daylight;
     this.actors = parts.actors;
+    this.walkers = parts.walkers;
     this.cockpit = parts.cockpit;
     this.rearMirror = new RearMirror(parts.cockpit);
     this.cockpit.object.add(this.rearMirror.object);
     this.labels = parts.labels;
     this.lowerEdge = parts.lowerEdge;
+    this.upperEdge = parts.upperEdge;
     this.pace = parts.pace;
     this.events = parts.events;
     this.translated = parts.translated;
-    this.scene.add(this.actors.object, this.marks, this.melt.object);
+    this.scene.add(this.actors.object, this.walkers.object, this.marks, this.melt.object);
     this.camera.lens.layers.enable(screenLayer);
     this.listen();
   }
@@ -286,9 +279,11 @@ export class Stage {
       scene,
       daylight,
       actors,
+      walkers: new Walkers(models),
       cockpit,
       labels: new Labels(labels),
       lowerEdge: new LowerEdge(labels),
+      upperEdge: new UpperEdge(labels),
       pace,
       events,
       translated,
@@ -357,18 +352,19 @@ export class Stage {
       this.events.played(drivePace(this.gaps, this.pace.ratio));
     };
     const parts = { sound: this.sound, tell: this.events.drive, onEnd };
-    const act =
+    const act: Act =
       props.drive === undefined
         ? new OrderAct(props, onEnd)
         : isLongRoad(place)
           ? new (props.drive.film === undefined ? RoadAct : RoadFilmAct)(props, props.drive, parts)
-          : new RingAct(props, props.drive, parts);
+          : new (isRoundabout(place) ? RingAct : CrossingFilmAct)(props, props.drive, parts);
     this.act = act;
     this.camera.calm = props.drive?.film !== undefined;
     this.gaps = [];
     this.marks.clear();
     this.marks.add(act.marks);
     this.actors.cast(act.cast);
+    this.walkers.cast(act.walkers ?? []);
     this.byId.clear();
     for (const actor of this.actors.list) this.byId.set(actor.mover.id, actor);
     this.turn = 0;
@@ -443,7 +439,11 @@ export class Stage {
     const { places, scene, daylight } = this;
     daylight.sees(isLongRoad(place) ? 'road' : 'place');
     if (isLongRoad(place)) {
-      const built = (places.motorway ??= await LongRoadPlace.build(motorway()));
+      const road = roadAt(place);
+      const built =
+        place.kind === 'motorway'
+          ? (places.motorway ??= await LongRoadPlace.build(road))
+          : (places.countryRoad ??= await LongRoadPlace.build(road, countrySurroundings));
       scene.add(built.object);
       return built;
     }
@@ -480,7 +480,7 @@ export class Stage {
     const { renderer, scene, camera, cockpit, actors } = this;
     const { place } = this.props!.scene;
     await rest(0);
-    if (isLongRoad(place)) cockpit.drivesAlong(motorway());
+    if (isLongRoad(place)) cockpit.drivesAlong(roadAt(place));
     else if (isRoundabout(place)) cockpit.place('roundabout', roundaboutOf(place));
     else cockpit.place('crossing', crossingOf(place));
     await rest();
@@ -531,10 +531,10 @@ export class Stage {
 
   /** Lets time pass for everyone. Gives whether someone has moved since the last picture. */
   private play(act: Act, seconds: number): boolean {
-    const { now } = act;
+    const { now, way } = act;
     const drives = act.play(seconds);
     const first = act.cast.findIndex(({ id }) => id === learner);
-    if (haveJumped(act.now, now, first, seconds)) {
+    if (haveJumped(act, { now, way }, first, seconds)) {
       // The scene still stands as it was, so that picture melts into the next one.
       if (seconds > 0) {
         this.renderer.render(this.scene, this.camera.lens);
@@ -556,10 +556,12 @@ export class Stage {
     const drives = this.play(act, seconds);
     const { clock } = this;
     const beams = this.actors.show(act, { seconds, clock, dark: daylight.dark });
+    this.walkers.show(act.walked ?? []);
 
     const softly = props.still ? 1 : 1 - Math.exp(-7 * seconds);
     camera.covered += (this.coveredIn(props) - camera.covered) * softly;
     camera.shows = act.part;
+    camera.swing = act.swing ?? 0;
     if (this.drag === null && this.clock > this.turnUntil) this.turn *= Math.exp(-3.4 * seconds);
     const facing = this.byId.get(act.facing() ?? '');
     const looks = facing === undefined ? (act.glance?.() ?? 0) : this.towards(facing, you);
@@ -570,7 +572,7 @@ export class Stage {
     const inside = camera.step(
       seconds,
       you.pose,
-      clamp(looks + this.turn, -headMost, headMost),
+      clamp(looks + this.turn, Math.min(looks, -headMost), Math.max(looks, headMost)),
       this.size,
     );
     cockpit.object.visible = inside;
@@ -581,7 +583,8 @@ export class Stage {
     glass.object.visible = inside && falls;
     if (glass.object.visible) glass.move(this.clock);
     if (inside) this.showCabin(you);
-    if (drives) renderer.shadowMap.needsUpdate = true;
+    const passes = this.place!.show?.(act.beside ?? {}, this.clock) === true;
+    if (drives || passes) renderer.shadowMap.needsUpdate = true;
     this.moves = drives || this.drag !== null || this.camera.travels || this.cameraMoved();
     daylight.follow(camera.lens, camera.middle);
     this.place!.look?.(camera.lens.position, daylight.haze);
@@ -595,7 +598,10 @@ export class Stage {
     this.rearMirror.show(hangs, camera.head, { size: this.size, bar: props.bar, softly });
     renderer.render(scene, camera.lens);
     // The camera goes through the body of the car with a picture that melts, and into it with one that grows.
-    if (camera.crosses) this.melt.take(renderer, melts.car, camera.view === 'seat' ? 0.1 : 0);
+    if (camera.crosses) {
+      const grows = camera.view === 'seat' ? 0.1 : 0;
+      this.melt.take(renderer, camera.calm ? melts.film : melts.car, grows);
+    }
     this.labels.show(act.labels(), {
       camera: camera.lens,
       view: camera.view,
@@ -605,12 +611,12 @@ export class Stage {
       words: props.words,
       right: act.right,
     });
-    this.floor += (props.floor - this.floor) * softly;
-    this.lowerEdge.show(act.speed, act.comes ?? [], {
-      camera: camera.lens,
-      size: this.size,
-      up: this.floor,
-    });
+    // A sheet that rises never catches up with what stands over it.
+    const lift = props.floor > this.floor && !props.still ? 1 - Math.exp(-13 * seconds) : softly;
+    this.floor += (props.floor - this.floor) * lift;
+    const place = { camera: camera.lens, size: this.size, up: this.floor };
+    this.lowerEdge.show(act.speed, act.comes ?? [], place);
+    this.upperEdge.show(act.farAhead ?? [], { ...place, bar: props.bar });
   }
 
   /** The screens and the wheel, seen from the seat. */
@@ -717,7 +723,7 @@ export class Stage {
       const places = wheel ? [0] : [-0.7, 0, 0.7];
       const far = Math.min(
         ...places.map((part) => {
-          if (wheel) anchorOf(actor, 'plate', view, point);
+          if (wheel) anchorOf(actor, { look: 'plate' }, view, point);
           else point.set(part * mover.size.front, 0, 0.8).applyMatrix4(figure.object.matrixWorld);
           point.project(lens);
           return point.z < 1

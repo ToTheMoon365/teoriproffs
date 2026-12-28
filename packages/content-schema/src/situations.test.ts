@@ -1,10 +1,14 @@
 import * as simulator from '@teoriproffs/simulator';
 import {
+  countryEvents,
   isRoundabout,
+  motorwayEvents,
   ordersOf,
   provisionOf,
   provisionOfRemark,
   provisionsOnRoad,
+  type CitedProvision,
+  type RoadEvent,
   type YieldRule,
 } from '@teoriproffs/simulator';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -29,10 +33,10 @@ function problemsOf(input: unknown): string[] {
 }
 
 /** A situation in the state approved in which the learner drives, which cites those provisions. */
-function drivenSituation(scene: object, sources: (typeof source)[]): object {
+function drivenSituation(scene: object, sources: readonly CitedProvision[]): object {
   const { order, roadUsers, ...fields } = approvedSituation() as Record<string, unknown>;
   expect([order, roadUsers]).not.toContain(undefined);
-  return { ...fields, sources, verifications: passedRecords(1, sources), ...scene };
+  return { ...fields, sources, verifications: passedRecords(1, [...sources]), ...scene };
 }
 
 /** A situation in the state approved with another scene, which cites the provisions of some rules. */
@@ -272,6 +276,60 @@ describe('traffic situations', () => {
     ]);
   });
 
+  it('TC-CMS-055 lets somebody walk or cycle over a road only where the place has a crossing for it', () => {
+    const you = { id: 'you', kind: 'car', from: 'south', to: 'east' };
+    const walker = { id: 'walker', kind: 'walker', from: 'south', to: 'north', over: 'east' };
+    const bike = { id: 'bike', kind: 'bike', from: 'south', to: 'north', over: 'east' };
+    const place = { signs: {}, turned: 0, walks: ['east'], cycles: ['east'] };
+    const meets = (
+      other: object,
+      changes: object = {},
+      own: object = you,
+      order = [(other as { id: string }).id, 'you'],
+    ): object =>
+      situationWith({ place: { ...place, ...changes }, roadUsers: [own, other], order }, [
+        'walker',
+      ]);
+    expect(problemsOf(meets(walker))).toEqual([]);
+    expect(problemsOf(meets(bike))).toEqual([]);
+
+    const says = (input: object): string[] =>
+      problemsOf(input).filter((problem) => problem.includes('SWR-CMS-090'));
+    expect(says(meets(walker, { walks: [] }))).toEqual([
+      'situation-1: roadUsers: has walker go over the east road, which has no crossing for that (SWR-CMS-090)',
+    ]);
+    expect(says(meets(removed(walker, 'over') as object))).toEqual([
+      'situation-1: roadUsers: has walker walk over no road (SWR-CMS-090)',
+    ]);
+    expect(says(meets({ ...walker, to: 'east' }))).toEqual([
+      'situation-1: roadUsers: has walker go over the east road from the south to the east (SWR-CMS-090)',
+    ]);
+    expect(says(meets({ ...walker, id: 'taxi', kind: 'taxi' }))).toEqual([
+      'situation-1: roadUsers: has taxi of the kind taxi go over the east road, where one walks or cycles (SWR-CMS-090)',
+    ]);
+    // A truck would wait on the stripes.
+    const truck = { id: 'truck', kind: 'truck', from: 'north', to: 'south' };
+    expect(says(meets(truck, { walks: ['north'] }))).toEqual([
+      'situation-1: roadUsers: has truck wait where one goes over the north road (SWR-CMS-090)',
+    ]);
+    // Who drives straight on has not turned, so the paragraph on a cycle passage says something else.
+    const ahead = { id: 'bike', kind: 'bike', from: 'east', to: 'west', over: 'north' };
+    expect(says(meets(ahead, { cycles: ['north'] }, { ...you, to: 'north' }))).toEqual([
+      'situation-1: roadUsers: has you meet bike without a turn, and no provision says who is first (SWR-CMS-090)',
+    ]);
+    const ring = situationWith(
+      {
+        place: { kind: 'roundabout', turned: 0 },
+        roadUsers: [you, walker],
+        order: ['walker', 'you'],
+      },
+      ['walker'],
+    );
+    expect(says(ring)).toEqual([
+      'situation-1: roadUsers: has walker go over a road, but the place is a roundabout (SWR-CMS-090)',
+    ]);
+  });
+
   it('TC-CMS-050 takes a drive with its road out, its traffic and what the teacher cites', () => {
     const cited = Object.values(provisionOfRemark);
     const drive = (changes: object = {}, sources = cited): object =>
@@ -320,7 +378,8 @@ describe('traffic situations', () => {
   });
 
   it('TC-CMS-052 takes a drive on a motorway with what happens there and what the teacher cites', () => {
-    const drive = (changes: object = {}, sources = [...provisionsOnRoad]): object =>
+    const cited = provisionsOnRoad('onInRow');
+    const drive = (changes: object = {}, sources = [...cited]): object =>
       drivenSituation(
         { task: 'road', place: { kind: 'motorway' }, event: 'onInRow', ...changes },
         sources,
@@ -341,12 +400,41 @@ describe('traffic situations', () => {
     expect(problemsOf(drive({ place: { kind: 'roundabout', turned: 0 } }))[0]).toMatch(
       /^situation-1: place\.kind: .* \(SWR-CMS-082\)$/,
     );
-    provisionsOnRoad.forEach((provision) => {
-      const others = provisionsOnRoad.filter((other) => other !== provision);
+    cited.forEach((provision) => {
+      const others = cited.filter((other) => other !== provision);
       expect(problemsOf(drive({}, others))).toEqual([
         `situation-1: sources: lacks ${formatSourceReference(provision)}, which the teacher names (SWR-CMS-086)`,
       ]);
     });
+  });
+
+  it('TC-CMS-053 takes a drive on a country road with what the teacher cites there', () => {
+    for (const event of countryEvents) {
+      const cited = provisionsOnRoad(event);
+      const drive = (sources: readonly CitedProvision[]): object =>
+        drivenSituation({ task: 'road', place: { kind: 'countryRoad' }, event }, sources);
+      expect([event, problemsOf(drive(cited))]).toEqual([event, []]);
+      // What this place is about is the last one.
+      const lacks = cited.slice(-1).map((last) => formatSourceReference(last));
+      expect(problemsOf(drive(cited.slice(0, -1)))).toEqual(
+        lacks.map(
+          (last) => `situation-1: sources: lacks ${last}, which the teacher names (SWR-CMS-086)`,
+        ),
+      );
+      expect(lacks).toHaveLength(1);
+    }
+  });
+
+  it('TC-CMS-053 rejects what does not happen on the road of its place', () => {
+    const drive = (kind: string, event: RoadEvent): string[] =>
+      problemsOf(
+        drivenSituation({ task: 'road', place: { kind }, event }, provisionsOnRoad(event)),
+      );
+    const wrong = ['situation-1: event: happens on another road than its place (SWR-CMS-088)'];
+    for (const event of countryEvents)
+      expect([event, drive('motorway', event)]).toEqual([event, wrong]);
+    for (const event of motorwayEvents)
+      expect([event, drive('countryRoad', event)]).toEqual([event, wrong]);
   });
 
   it('keeps the rule about the source of the fixture in step with the rules', () => {

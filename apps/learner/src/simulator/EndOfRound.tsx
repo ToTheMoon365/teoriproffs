@@ -212,10 +212,7 @@ function PractisedRow({
   const size = rowArt * fit;
   const art = (
     <View>
-      <SituationPicture
-        situation={situation}
-        style={{ width: size, height: size, borderRadius: 12 * fit }}
-      />
+      <SituationPicture situation={situation} style={{ width: size }} />
       <StateCorner symbol={stateSymbols[right ? 'solved' : 'missed']} size={20} out={5} />
     </View>
   );

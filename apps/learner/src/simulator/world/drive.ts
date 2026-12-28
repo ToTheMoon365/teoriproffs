@@ -1,21 +1,36 @@
 // Vad gör du? in the scene: the learner drives with a teacher beside (D-212).
 // The drive goes on here, because the engine runs fast in the web view, and
-// the app hears what it has come to (ride.ts). Here is what every drive has,
-// and what a drive in a roundabout has besides. A drive on a long road has its
-// own (road-drive.ts).
-import type { Drive, Moment, RoadDrive, Track, Turn } from '@teoriproffs/simulator';
+// the app hears what it has come to (ride.ts). The film of an introduction goes
+// on in the same way (film.ts), and its shots move the camera and the head.
+// Here is what every drive has, and what a drive in a roundabout has besides. A
+// drive on a long road has its own (road-drive.ts), and so have the films that
+// lay something on the road (road-film.ts and crossing-film.ts).
+import type {
+  CrossingDrive,
+  Drive,
+  Moment,
+  RoadDrive,
+  Track,
+  Turn,
+  WalkerNow,
+} from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { partOfDrive, underControls, type Part } from '../fromAbove';
+import { partOfDrive, partOfRingFilm, underControls, type Part } from '../fromAbove';
 import { Ride, type Goes, type RideState } from '../ride';
 
 import type { Act, Cast } from './act';
 import { blinks } from './actors';
 import { Band } from './band';
+import { Film } from './film';
+import { FilmShots } from './film-shots';
 import type { Label } from './labels';
 import type { DriveOrders, StageProps } from './stage';
 import type { Sound } from './sound';
+import type { Walks } from './walkers';
 
+/** How high over the ground the name of somebody who walks is, in metres. */
+const overHead = 2;
 /** Who uses the horn flashes its lights for so long, in seconds. */
 const flash = 0.55;
 
@@ -28,10 +43,11 @@ export interface DriveParts {
   readonly onEnd: () => void;
 }
 
-/** What the picture shows of a drive at a moment: where everyone is, the learner first, and the way that the learner's car takes from there. */
+/** What the picture shows of a drive at a moment: where everyone is, the learner first, the way that the learner's car takes from there, and those who walk. */
 export interface Seen {
   readonly moments: readonly Moment[];
   readonly course: Track;
+  readonly walkers?: readonly WalkerNow[];
 }
 /** How much of the way before the car is drawn on the road, from how far along it and for how many metres. */
 export interface Shown {
@@ -39,15 +55,18 @@ export interface Shown {
   readonly metres: number;
 }
 
-export abstract class DriveAct<Engine extends Drive | RoadDrive> implements Act {
+export abstract class DriveAct<Engine extends Drive | RoadDrive | CrossingDrive> implements Act {
   readonly cast: readonly Cast[];
   readonly marks = new THREE.Group();
   readonly right = false;
   now: readonly Moment[];
+  walked: readonly WalkerNow[];
   course: Track;
   part: Part;
   protected readonly drive: Engine;
   protected readonly ride: Goes;
+  /** How the scene shows each step of a film, when it is one. */
+  protected readonly shots: FilmShots | undefined;
   /** The way before the car, on the road as on the map of a car. */
   private readonly band = new Band('#7fd0ff', 0.78);
   private readonly parts: DriveParts;
@@ -60,22 +79,20 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive> implements Act 
   /** The learner's turn signal: which one it is, since when, and whether its lamps are lit now. */
   private readonly blinker = { signal: 'straight' as Turn, since: 0, lit: false };
 
-  /** @param ride What goes on: the learner's own drive, when it is nothing else. */
-  constructor(
-    props: StageProps,
-    orders: DriveOrders,
-    parts: DriveParts,
-    ride: Goes = new Ride(orders, parts.tell),
-  ) {
+  constructor(props: StageProps, orders: DriveOrders, parts: DriveParts) {
     this.props = props;
     this.orders = orders;
     this.parts = parts;
+    const ride =
+      orders.film === undefined ? new Ride(orders, parts.tell) : new Film(orders, parts.tell);
     this.ride = ride;
+    this.shots = ride instanceof Film ? new FilmShots(ride) : undefined;
     // The place of the orders gives the engine, and the stage chose this act by it.
     this.drive = ride.drive as Engine;
     this.cast = this.drive.movers;
-    const { moments, course } = this.shot(ride.at);
+    const { moments, course, walkers = [] } = this.shot(ride.at);
     this.now = moments;
+    this.walked = walkers;
     this.course = course;
     this.part = this.around();
     this.marks.add(this.band.object);
@@ -91,6 +108,11 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive> implements Act 
   /** Whom the learner's head turns to by itself while it drives, if anybody. */
   protected abstract looksAt(): string | undefined;
 
+  /** Those who walk there. On a long road nobody does. */
+  get walkers(): readonly Walks[] {
+    return 'walkers' in this.drive ? this.drive.walkers : [];
+  }
+
   /** Whether the learner still drives, and does not look at a moment of the drive again. */
   protected get live(): boolean {
     return this.ride.live;
@@ -100,8 +122,18 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive> implements Act 
     return this.live && this.ride.moves && !this.props.holds;
   }
 
+  /** Over a film the app has no controls, only its sheet. */
   get under(): number {
-    return this.live ? underControls : 0;
+    return this.live && this.shots === undefined ? underControls : 0;
+  }
+
+  get swing(): number {
+    return this.shots?.swing ?? 0;
+  }
+
+  /** The mirror hangs over the road in the steps of a film in which the eyes go to it. */
+  get looksBack(): boolean {
+    return this.shots?.now.eyes?.includes('mirror') === true;
   }
 
   follow(props: StageProps): void {
@@ -120,11 +152,13 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive> implements Act 
   play(seconds: number): boolean {
     const { ride, props } = this;
     const goes = ride.moves && !props.holds && !props.still;
-    this.clock += seconds;
+    // While a film stands still, so do the lamps and the relay.
+    if (goes || this.shots === undefined) this.clock += seconds;
     if (goes) ride.advance(seconds);
     const before = this.now;
-    const { moments, course } = this.shot(ride.at);
+    const { moments, course, walkers = [] } = this.shot(ride.at);
     this.now = moments;
+    this.walked = walkers;
     this.course = course;
     this.part = this.around();
     this.lay();
@@ -175,14 +209,36 @@ export abstract class DriveAct<Engine extends Drive | RoadDrive> implements Act 
     return (this.horns.get(id) ?? 0) > this.clock;
   }
 
+  /** A film turns the head as its step says, and nobody else does. */
   facing(): string | undefined {
-    return this.live ? this.looksAt() : undefined;
+    return this.live && this.shots === undefined ? this.looksAt() : undefined;
+  }
+  glance(): number {
+    return this.shots?.glance() ?? 0;
   }
 
-  /** The mark of whom the teacher speaks of. */
+  /** The mark of whom the teacher speaks of. In a film it is the names of what the step is about. */
   labels(): readonly Label[] {
-    const { marked } = this.ride;
-    return marked === undefined ? [] : [{ of: marked, look: 'mark' }];
+    const { shots, props, ride } = this;
+    if (shots !== undefined) {
+      return props.view === 'seat' ? shots.nameOfLook(props.still) : this.names();
+    }
+    return ride.marked === undefined ? [] : [{ of: ride.marked, look: 'mark' }];
+  }
+
+  /** What has its name in the scene in this step of a film. */
+  protected names(): readonly Label[] {
+    return this.shots?.now.names === 'walks' ? this.whoWalks() : [];
+  }
+
+  /** The name of those who walk over the road, over the first of them. */
+  protected whoWalks(): readonly Label[] {
+    const { shots, walked, walkers, props } = this;
+    const first = walked[walkers.findIndex(({ over }) => over !== undefined)];
+    if (shots === undefined || first === undefined) return [];
+    const { x, y } = first;
+    const text = shots.film.marks.walks;
+    return [{ of: [x, y, overHead], look: 'say', text, strength: shots.strength(props.still) }];
   }
 }
 
@@ -199,13 +255,16 @@ export class RingAct extends DriveAct<Drive> {
   }
 
   protected shot(at: number | undefined): Seen {
-    const { moments, way } = at === undefined ? this.drive.now() : this.drive.shotAt(at);
-    return { moments, course: way };
+    const { moments, way, walkers } = at === undefined ? this.drive.now() : this.drive.shotAt(at);
+    return { moments, course: way, walkers };
   }
 
   protected around(): Part {
     const { at, speed } = this.now[0]!;
-    return partOfDrive(this.course, at, speed);
+    const { course, shots } = this;
+    return shots === undefined
+      ? partOfDrive(course, at, speed)
+      : partOfRingFilm(course, at, speed, shots.wide);
   }
 
   protected ahead(nose: number, speed: number): Shown {

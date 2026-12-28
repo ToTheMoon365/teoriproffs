@@ -8,6 +8,7 @@ Claude's local memory may be missing or out of date, for example on a new machin
 
 - The Product Owner (PO) sets the goals, decides what ships and approves every pull request by merging it (D-101).
 - Claude is the senior systems engineer, developer and tester. Claude makes the technical decisions and records them as ADRs or decisions with a short reason. Ask the PO only about product scope, priorities, money, the legal entity and the go or no-go of a release.
+- Claude is also the senior traffic teacher of the app, because traffic is about people's lives (D-230). A learner takes the basics first, then the advanced, and the dangerous situations last. The order holds for the exercises of a place and inside each exercise.
 - Claude never merges a pull request and never pushes to `main` or `release/*`.
 
 ## Language
@@ -17,6 +18,7 @@ Claude's local memory may be missing or out of date, for example on a new machin
 
 ## Hard rules
 
+- Teach nothing about traffic without its law or rule. Read the wording of the provision at its source before you write a situation, a lesson, a question, a film or a word of the teacher. What has no provision is advice, and the app says so (D-230).
 - Never copy or paraphrase questions or texts from competitors. Raw competitor material goes only in `.research/`, which git ignores. Laws, regulations and official syllabi may be used.
 - When you look at a competitor's product, only look. Never send messages, change settings, save forms, challenge other users or buy anything, and start a test only when the PO allows it.
 - Never commit secrets, `.env` files or personal data.
@@ -47,9 +49,9 @@ The repository is a pnpm workspace with one app, one service, the shared package
 | The domain rules without a user interface: the exam's assembly, mastery, spaced repetition, readiness, study time and the plan's engine (`plan.ts`: `nextStep`, `sessionPlan` and `dailyGoal`) | `packages/core/src/` |
 | The store on the device in SQLite: the content releases, the answers, the checks, the exams, the study time, the saved questions, the purchases and the outbox of the sync | `packages/local-store/src/` |
 | The content schema and its checks, for the content build, the API and the app | `packages/content-schema/src/` |
-| The engine of the simulator without a picture: the crossing, the roundabout and the motorway (`road/`), who drives first by the rules, how everyone drives, and the teacher beside the learner (ADR-013) | `packages/simulator/src/` |
+| The engine of the simulator without a picture: the crossing, the roundabout, the motorway and the country road (`road/`), who drives first by the rules, how everyone drives, and the teacher beside the learner (ADR-013) | `packages/simulator/src/` |
 | The AI coach's gateway: the question check, the grounded request, the limits and the cost cap | `packages/coach/src/` |
-| The synthetic test package: 90 questions and 9 moments in 3 test areas, and 20 traffic situations | `packages/test-package/`, in the app's development build as `apps/learner/src/dev/test-release.json` |
+| The synthetic test package: 90 questions and 9 moments in 3 test areas, and 25 traffic situations | `packages/test-package/`, in the app's development build as `apps/learner/src/dev/test-release.json` |
 | The API: accounts, entitlements, the sync, the content releases, the payments and the AI gateway | `services/api/src/` |
 | The content of car B in Sweden | `content/se-b/` |
 | The tools behind the `pnpm` scripts: the trace, the git checks, the texts, the licences and trackers, the content build, the admin commands, the AI evaluation, and the simulator's 3D world with the pictures of its situations | `tools/` |

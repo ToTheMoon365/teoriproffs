@@ -1,8 +1,10 @@
-// The cyclist, whose legs follow the pedals and who puts a foot down when the
-// bicycle stands. A bicycle has no turn signals, so an arm shows the way.
+// The people. The legs of the cyclist follow the pedals, and a foot comes down
+// when the bicycle stands. A bicycle has no turn signals, so an arm shows the
+// way. Those who walk set their feet where they have come.
 import type { Turn } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
+import { carrying, poses, Skeleton } from './bones';
 import type { BikeMeta, BodyMeta, Model } from './models';
 import { throwsShadow } from './shared';
 import { drawing } from './signs';
@@ -10,14 +12,21 @@ import { Pile, looks, solidMesh, type Look } from './solid';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
-/** What the bicycle and the clothes are made of, beside what the vehicles have. */
+/** What the bicycle, the clothes and the faces are made of, beside what the vehicles have. */
 const own: Readonly<Record<string, Look>> = {
-  jacket: { colour: '#e2682c', rough: 0.78 },
-  trousers: { colour: '#33415a', rough: 0.85 },
+  jacket: { colour: '#e2682c', rough: 0.82 },
+  scarf: { colour: '#f0d9a8', rough: 0.95 },
+  trousers: { colour: '#33415a', rough: 0.88 },
   skin: { colour: '#e0ac8a', rough: 0.55 },
-  hair: { colour: '#4a3223', rough: 0.7 },
-  eye: { colour: '#17120f', rough: 0.2 },
-  shoe: { colour: '#e9e6df', rough: 0.6 },
+  lips: { colour: '#bb6a5c', rough: 0.5 },
+  hair: { colour: '#4a3223', rough: 0.62 },
+  white: { colour: '#f6f3ee', rough: 0.25 },
+  iris: { colour: '#33241a', rough: 0.12 },
+  lash: { colour: '#241610', rough: 0.7 },
+  hat: { colour: '#d8453b', rough: 0.95 },
+  pompom: { colour: '#fff4e6', rough: 1 },
+  pack: { colour: '#2f8f83', rough: 0.7 },
+  shoe: { colour: '#e9e6df', rough: 0.55 },
   sole: { colour: '#3a3a3a', rough: 0.9 },
   helmet: { colour: '#e9eef2', rough: 0.3 },
   vest: { colour: '#d8f03a', rough: 0.6, glow: 0.11 },
@@ -29,123 +38,260 @@ const own: Readonly<Record<string, Look>> = {
   tyre: { colour: '#1a1a1b', rough: 0.9, bare: true },
   alloy: { colour: '#c7ccd1', rough: 0.3, metal: 0.9, bare: true },
 };
-const lookOf = (material: string): Look => own[material] ?? looks[material]!;
+/** What has the colour of something else, only darker: the cuffs, the seams and the straps. */
+const darker: Readonly<Record<string, readonly [of: string, share: number]>> = {
+  edge: ['jacket', 0.62],
+  dark: ['jacket', 0.24],
+  strap: ['pack', 0.5],
+};
+/** The clothes of somebody, when they are not those of the cyclist. */
+export type Clothes = Readonly<Record<string, string>>;
+function lookOf(material: string, clothes: Clothes = {}): Look {
+  const [of, share] = darker[material] ?? [];
+  if (of !== undefined && clothes[material] === undefined) {
+    const look = lookOf(of, clothes);
+    const colour = new THREE.Color(look.colour).multiplyScalar(share!);
+    return { ...look, colour: `#${colour.getHexString()}` };
+  }
+  const look = own[material] ?? looks[material]!;
+  const colour = clothes[material];
+  return colour === undefined ? look : { ...look, colour };
+}
 /** The shadow of what is drawn at many places at once, for which three has a program of its own. */
 const dark = new THREE.MeshDepthMaterial();
+dark.onBeforeCompile = (shader) => {
+  shader.uniforms.poses = poses;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', `#include <common>\n${carrying.head}`)
+    .replace(
+      '#include <begin_vertex>',
+      `vec3 moved = position;\n${carrying.move()}\nvec3 transformed = moved;`,
+    );
+};
 
 /** Something that throws a shadow, at each place that it has. */
-function thing(pile: Pile, places = 1): THREE.InstancedMesh {
-  const mesh = throwsShadow(solidMesh(pile.shape(), places));
+function drawn(shape: THREE.BufferGeometry, places = 1): THREE.InstancedMesh {
+  const mesh = throwsShadow(solidMesh(shape, places));
   mesh.customDepthMaterial = dark;
   // Its places change with every picture.
   mesh.frustumCulled = false;
   return mesh;
 }
+export const thing = (pile: Pile, places = 1): THREE.InstancedMesh => drawn(pile.shape(), places);
 
 const across = V();
 const aside = V();
 const along = V();
-const turned = new THREE.Matrix4();
-/** Turns a limb that hangs down so that it reaches from one point to another, with its front towards `ahead`. */
-function aim(limb: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3, ahead: THREE.Vector3) {
-  limb.position.copy(from);
+const axes = new THREE.Matrix4();
+/** How a limb is turned that reaches from one joint to the next, with its front towards `ahead`. */
+function reaching(
+  from: THREE.Vector3,
+  to: THREE.Vector3,
+  ahead: THREE.Vector3,
+  into: THREE.Quaternion,
+): THREE.Quaternion {
   along.subVectors(from, to).normalize();
   aside.crossVectors(along, ahead).normalize();
   across.crossVectors(aside, along);
-  limb.quaternion.setFromRotationMatrix(turned.makeBasis(across, aside, along));
+  return into.setFromRotationMatrix(axes.makeBasis(across, aside, along));
 }
 
 const reach = V();
-const outwards = V();
-/** Where the knee or the elbow is between two ends, bent towards `pole`. */
+/** Where the knee or the elbow is between two ends, bent towards `pole`. `out` gets the way that it points. */
 function bend(
   from: THREE.Vector3,
   to: THREE.Vector3,
-  upper: number,
-  lower: number,
+  [upper, lower]: readonly [number, number],
   pole: THREE.Vector3,
   joint: THREE.Vector3,
-): THREE.Vector3 {
+  out: THREE.Vector3,
+): void {
   reach.subVectors(to, from);
   const far = Math.min(reach.length(), (upper + lower) * 0.9995);
   const on = (upper * upper - lower * lower + far * far) / (2 * far);
-  const out = Math.sqrt(Math.max(upper * upper - on * on, 0));
+  const off = Math.sqrt(Math.max(upper * upper - on * on, 0));
   reach.normalize();
-  outwards.copy(pole).addScaledVector(reach, -pole.dot(reach)).normalize();
-  return joint.copy(from).addScaledVector(reach, on).addScaledVector(outwards, out);
+  out.copy(pole).addScaledVector(reach, -pole.dot(reach)).normalize();
+  joint.copy(from).addScaledVector(reach, on).addScaledVector(out, off);
 }
 
-/** Where the body is: the hips, how much the back leans, and the feet and the hands, first the left one. */
-interface Posture {
+/** Two of the same, first the left one. */
+export type Pair<What> = [What, What];
+/** How something is turned, in radians: to the left, ahead, and down on the right side. */
+type Turned = [left: number, ahead: number, down: number];
+/** An arm that hangs from its shoulder: how far ahead it swings, how much its elbow is bent, and how far it is out from the body. */
+interface Hanging {
+  readonly swing: number;
+  readonly bend: number;
+  readonly out: number;
+}
+/** An arm whose hand holds something: where the wrist is, and which way the elbow, the thumb and the fingers point. */
+interface Holding {
+  readonly hand: THREE.Vector3;
+  readonly elbow: THREE.Vector3;
+  readonly thumb: THREE.Vector3;
+  readonly fingers?: THREE.Vector3;
+  /** Whether all that goes along with the chest, where somebody of one shape stands upright. */
+  readonly onChest?: boolean;
+}
+export type Arm = Hanging | Holding;
+
+/** How somebody holds themselves, from the ground under them. */
+export interface Posture {
+  /** The middle between the joints of the hips. */
   readonly hips: THREE.Vector3;
-  readonly lean: number;
-  readonly feet: readonly [THREE.Vector3, THREE.Vector3];
-  readonly pitch: readonly [number, number];
-  readonly hands: readonly [THREE.Vector3, THREE.Vector3];
+  readonly pelvis: Turned;
+  readonly chest: Turned;
+  readonly head: Turned;
+  /** How the hair hangs that is tied behind the head, beside how the head is turned. */
+  readonly tail: Turned;
+  /** The ankles, and how far the heels and the toes point down, in radians. */
+  readonly feet: Pair<THREE.Vector3>;
+  readonly heels: Pair<number>;
+  readonly toes: Pair<number>;
+  readonly arms: Pair<Arm>;
 }
 
-/** The body of the cyclist, and what sets it. */
-function person(model: Model<BodyMeta>): { object: THREE.Group; pose: (to: Posture) => void } {
-  const { meta } = model;
-  const piled = (name: string): Pile => {
-    const pile = new Pile();
-    for (const part of model.parts) {
-      if (part.piece !== name) continue;
-      // The arm that shows the way has to be seen from far away.
-      const bright = name === 'fore' && part.material === 'jacket';
-      pile.add(part.geometry, lookOf(bright ? 'vest' : part.material));
+/** A body, and what sets it. */
+export interface Person {
+  readonly object: THREE.Object3D;
+  readonly pose: (to: Posture) => void;
+}
+
+const angles = new THREE.Euler();
+const turnedBy = ([left, ahead, down]: Turned, into: THREE.Quaternion): THREE.Quaternion =>
+  into.setFromEuler(angles.set(down, ahead, left, 'ZYX'));
+
+/** The one shape of a body, in some clothes, with the bones that carry each of its points. */
+function shapeOf(model: Model<BodyMeta>, line: number, clothes?: Clothes): THREE.BufferGeometry {
+  const pile = new Pile();
+  for (const { geometry, material } of model.parts) pile.add(geometry, lookOf(material, clothes));
+  const shape = pile.shape();
+  for (const name of ['bones', 'holds'] as const) {
+    const all = new Uint8Array(shape.getAttribute('position').count * 4);
+    let first = 0;
+    for (const { geometry } of model.parts) {
+      const { array } = geometry.getAttribute(name);
+      all.set(array, first);
+      first += array.length;
     }
-    return pile;
-  };
-  const object = new THREE.Group();
-  const torso = thing(piled('torso'));
-  const head = thing(piled('head'));
-  head.position.z = meta.neck;
-  torso.add(head);
-  object.add(torso);
-  // A left limb and its right one are the same shape at two places.
-  const limbs = (['thigh', 'shin', 'foot', 'upper', 'fore'] as const).map((name) => {
-    const mesh = thing(piled(name), 2);
-    object.add(mesh);
-    return { name, mesh };
+    shape.setAttribute(name, new THREE.BufferAttribute(all, 4, name === 'holds'));
+  }
+  shape.setAttribute('line', new THREE.InstancedBufferAttribute(Float32Array.of(line), 1));
+  return shape;
+}
+
+const forwards = V(1, 0, 0);
+/** The bones of a side, as the kit of the mockups numbers them: the left ones, and the right ones one farther on. */
+const [upperArm, foreArm, handBone, thigh, shin, footBone, toeBone] = [4, 6, 8, 10, 12, 14, 16];
+
+/** The body of somebody, in some clothes. */
+export function person(model: Model<BodyMeta>, clothes?: Clothes): Person {
+  const { meta } = model;
+  const bones = new Skeleton();
+  const object = drawn(shapeOf(model, bones.line, clothes));
+  const [waist, skull, tie] = [V(...meta.waist), V(...meta.skull), V(...meta.tail)];
+  const middle = V(meta.hip[0], 0, meta.hip[2]);
+  const q = () => new THREE.Quaternion();
+  const sides = ([1, -1] as const).map((side, index) => {
+    const at = ([x, y, z]: BodyMeta['hip']): THREE.Vector3 => V(x, side * y, z);
+    const [hip, knee, ankle, ball] = [meta.hip, meta.knee, meta.ankle, meta.ball].map(at);
+    const [shoulder, elbow, wrist] = [meta.shoulder, meta.elbow, meta.wrist].map(at);
+    const back = (from: THREE.Vector3, to: THREE.Vector3): THREE.Quaternion =>
+      reaching(from, to, forwards, q()).invert();
+    return {
+      side,
+      index: index as 0 | 1,
+      rest: {
+        hip: hip!,
+        knee: knee!,
+        ankle: ankle!,
+        ball: ball!,
+        shoulder: shoulder!,
+        elbow: elbow!,
+        wrist: wrist!,
+      },
+      // What takes each limb out of the way in which it was made.
+      back: {
+        thigh: back(hip!, knee!),
+        shin: back(knee!, ankle!),
+        upper: back(shoulder!, elbow!),
+        fore: back(elbow!, wrist!),
+      },
+      legs: [hip!.distanceTo(knee!), knee!.distanceTo(ankle!)] as const,
+      arms: [shoulder!.distanceTo(elbow!), elbow!.distanceTo(wrist!)] as const,
+      kneesOut: V(1, side * 0.1, 0),
+    };
   });
-  const sides = ([1, -1] as const).map((side) => ({
-    side,
-    thigh: new THREE.Object3D(),
-    shin: new THREE.Object3D(),
-    foot: new THREE.Object3D(),
-    upper: new THREE.Object3D(),
-    fore: new THREE.Object3D(),
-  }));
-  const [hip, knee, shoulder, elbow] = [V(), V(), V(), V()];
-  const ahead = { leg: V(1, 0, 0.001), upper: V(1, 0, 0.2), fore: V(1, 0, 0.4) };
+  const [ofHips, ofChest, ofHead, turned] = [q(), q(), q(), q()];
+  const [waistAt, skullAt, spot, from, joint, end, out, thumb] = Array.from({ length: 8 }, () =>
+    V(),
+  );
+  /** Turns a limb that was made in one way so that it reaches from one joint to the next. */
+  const turn = (a: THREE.Vector3, b: THREE.Vector3, ahead: THREE.Vector3, back: THREE.Quaternion) =>
+    reaching(a, b, ahead, turned).multiply(back);
+  const upper = V();
+  const fore = V();
   return {
     object,
-    pose({ hips, lean, feet, pitch, hands }) {
-      torso.position.copy(hips);
-      torso.rotation.set(0, lean, 0, 'ZYX');
-      head.rotation.set(0, 0.05 - lean * 0.75, 0, 'ZYX');
-      torso.updateMatrix();
-      sides.forEach((limb, index) => {
-        const { side } = limb;
-        const [foot, hand] = [feet[index]!, hands[index]!];
-        hip.set(hips.x, hips.y + side * meta.hip, hips.z);
-        bend(hip, foot, meta.thigh, meta.shin, V(1, side * 0.08, 0.2), knee);
-        aim(limb.thigh, hip, knee, ahead.leg);
-        aim(limb.shin, knee, foot, ahead.leg);
-        limb.foot.position.copy(foot);
-        limb.foot.rotation.set(0, pitch[index]!, 0);
-        const [x, y, z] = meta.shoulder;
-        shoulder.set(x, side * y, z).applyMatrix4(torso.matrix);
-        bend(shoulder, hand, meta.upper, meta.fore, V(-0.3, side * 0.75, -1), elbow);
-        aim(limb.upper, shoulder, elbow, ahead.upper);
-        aim(limb.fore, elbow, hand, ahead.fore);
-        for (const { name, mesh } of limbs) {
-          limb[name].updateMatrix();
-          mesh.setMatrixAt(index, limb[name].matrix);
-          mesh.instanceMatrix.needsUpdate = true;
+    pose({ hips, pelvis, chest, head, tail, feet, heels, toes, arms }) {
+      bones.set(0, turnedBy(pelvis, ofHips), middle, hips);
+      waistAt!.subVectors(waist, middle).applyQuaternion(ofHips).add(hips);
+      bones.set(1, turnedBy(chest, ofChest), waist, waistAt!);
+      skullAt!.subVectors(skull, waist).applyQuaternion(ofChest).add(waistAt!);
+      bones.set(2, turnedBy(head, ofHead), skull, skullAt!);
+      spot!.subVectors(tie, skull).applyQuaternion(ofHead).add(skullAt!);
+      bones.set(3, turnedBy(tail, turned).premultiply(ofHead), tie, spot!);
+      for (const { side, index, rest, back, legs, arms: lengths, kneesOut } of sides) {
+        const foot = feet[index];
+        from!.subVectors(rest.hip, middle).applyQuaternion(ofHips).add(hips);
+        bend(from!, foot, legs, kneesOut, joint!, out!);
+        bones.set(thigh + index, turn(from!, joint!, out!, back.thigh), rest.hip, from!);
+        bones.set(shin + index, turn(joint!, foot, out!, back.shin), rest.knee, joint!);
+        turnedBy([0, heels[index], 0], turned);
+        bones.set(footBone + index, turned, rest.ankle, foot);
+        spot!.subVectors(rest.ball, rest.ankle).applyQuaternion(turned).add(foot);
+        bones.set(toeBone + index, turnedBy([0, toes[index], 0], turned), rest.ball, spot!);
+
+        const arm = arms[index];
+        from!.subVectors(rest.shoulder, waist).applyQuaternion(ofChest).add(waistAt!);
+        if ('swing' in arm) {
+          // It hangs from the shoulder, and the hand comes a little in front of the body.
+          const { swing, bend: bent, out: aside } = arm;
+          const inwards = aside - 0.3 * bent;
+          upper.set(
+            Math.sin(swing) * Math.cos(aside),
+            side * Math.sin(aside),
+            -Math.cos(swing) * Math.cos(aside),
+          );
+          fore.set(
+            Math.sin(swing + bent) * Math.cos(inwards),
+            side * Math.sin(inwards),
+            -Math.cos(swing + bent) * Math.cos(inwards),
+          );
+          joint!.copy(upper.applyQuaternion(ofChest)).multiplyScalar(lengths[0]).add(from!);
+          end!.copy(fore.applyQuaternion(ofChest)).multiplyScalar(lengths[1]).add(joint!);
+          out!.set(-Math.cos(swing), 0, -Math.sin(swing)).applyQuaternion(ofChest);
+          thumb!.copy(out!).negate();
+        } else {
+          end!.copy(arm.hand);
+          spot!.copy(arm.elbow);
+          thumb!.copy(arm.thumb);
+          if (arm.onChest === true) {
+            end!.sub(waist).applyQuaternion(ofChest).add(waistAt!);
+            spot!.applyQuaternion(ofChest);
+            thumb!.applyQuaternion(ofChest);
+          }
+          bend(from!, end!, lengths, spot!, joint!, out!);
         }
-      });
+        // The front of an arm is where its elbow does not point.
+        out!.negate();
+        bones.set(upperArm + index, turn(from!, joint!, out!, back.upper), rest.shoulder, from!);
+        bones.set(foreArm + index, turn(joint!, end!, out!, back.fore), rest.elbow, joint!);
+        const fingers = 'fingers' in arm ? arm.fingers : undefined;
+        if (fingers !== undefined) joint!.copy(end!).sub(fingers);
+        bones.set(handBone + index, turn(joint!, end!, thumb!, back.fore), rest.wrist, end!);
+      }
     },
   };
 }
@@ -222,17 +368,42 @@ export function cyclist(bike: Model<BikeMeta>, rider: Model<BodyMeta>): Cyclist 
   const body = person(rider);
   leans.add(body.object);
 
-  const posture = {
+  const { k } = rider.meta;
+  const holds = ([1, -1] as const).map((side) => ({
+    hand: V(),
+    elbow: V(),
+    thumb: V(),
+    fingers: V(),
+    // On the handlebars, and out to the side when that arm shows the way.
+    bars: {
+      hand: V(0.165, side * 0.262, 1.112),
+      elbow: V(-0.4, side * 0.75, -1),
+      thumb: V(0.1, -side, 0.1),
+      fingers: V(0.88, side * 0.06, -0.47),
+    },
+    shows: {
+      hand: V(-0.02, side * 0.72, 1.53),
+      elbow: V(-0.6, side * 0.1, -1),
+      thumb: V(1, 0, 0.25),
+      fingers: V(0.06, side, -0.02),
+    },
+  }));
+  const posture: Posture = {
     hips: V(),
-    lean: 0.36,
-    feet: [V(), V()] as const,
-    pitch: [0.05, 0.05] as [number, number],
-    hands: [V(), V()] as const,
+    pelvis: [0, 0, 0],
+    chest: [0, 0, 0],
+    head: [0, 0, 0],
+    tail: [0, 0, 0],
+    feet: [V(), V()],
+    heels: [0, 0],
+    toes: [0, 0],
+    arms: [holds[0]!, holds[1]!],
   };
-  /** Where a hand is on the handlebars, and where it is when that arm shows the way: first the left one. */
-  const holds = [V(0.225, 0.268, 1.082), V(0.225, -0.268, 1.082)] as const;
-  const shows = [V(-0.02, 0.86, 1.52), V(-0.02, -0.86, 1.52)] as const;
-  const ground = V(-0.02, -0.3, 0.075);
+  const [ball, up] = [0.105 * k, 0.065 * k];
+  const saddle = V(-0.262, 0, 1.068);
+  // Who waits stands over the bicycle with the right foot on the ground.
+  const over = V(0.015, -0.05, 0.945);
+  const ground = V(0.01, -0.25, 0.085 * k);
   const place = new THREE.Matrix4();
   const ride = ({ metres, stands, signal, out, left }: Riding): void => {
     const spin = metres / 0.364;
@@ -241,23 +412,38 @@ export function cyclist(bike: Model<BikeMeta>, rider: Model<BodyMeta>): Cyclist 
       wheel.setMatrixAt(index, place);
       disc.setMatrixAt(index, place);
     });
-    const angle = stands > 0.5 ? -0.5 : spin * 0.42;
+    // The pedals come to rest with the left one up ahead, ready to set off.
+    const turns = spin * 0.42;
+    const rest = 2 * Math.PI * Math.round((turns + 0.5) / (2 * Math.PI)) - 0.5;
+    const angle = THREE.MathUtils.lerp(turns, rest, stands);
     crank.rotation.y = angle;
     ([1, -1] as const).forEach((side, index) => {
       const x = crankAt + Math.cos(angle) * crankLong * side;
       const z = crankHigh - Math.sin(angle) * crankLong * side;
       pedal.setMatrixAt(index, place.makeTranslation(x, side * 0.105, z));
-      posture.feet[index]!.set(x - 0.045, side * 0.11, z + 0.085);
+      // The ball of the foot is on the pedal, and the heel comes up as the pedal goes down.
+      const heel = 0.16 + 0.2 * Math.sin(angle) * side;
+      const [c, s] = [Math.cos(heel), Math.sin(heel)];
+      posture.feet[index]!.set(x - ball * c + up * s, side * 0.115, z + 0.034 + ball * s + up * c);
+      posture.heels[index] = heel;
+      posture.toes[index] = heel * 0.4;
     });
     for (const mesh of [wheel, disc, pedal]) mesh.instanceMatrix.needsUpdate = true;
-    // The right foot goes to the ground.
     posture.feet[1].lerp(ground, stands);
-    posture.pitch[1] = stands > 0 ? 0 : 0.05;
-    leans.rotation.x = stands * 0.07 - left;
-    const bob = Math.sin(angle * 2) * 0.004 * (1 - stands);
-    posture.hips.set(-0.265 + stands * 0.03, 0, 1.075 + bob - stands * 0.02);
+    posture.heels[1] *= 1 - stands;
+    posture.toes[1] *= 1 - stands;
+    leans.rotation.x = stands * 0.06 - left;
+    const rolls = Math.sin(angle) * (1 - stands);
+    posture.hips.lerpVectors(saddle, over, stands);
+    posture.pelvis[1] = 0.3 - 0.22 * stands;
+    posture.pelvis[2] = 0.03 * rolls;
+    posture.chest[1] = 0.44 - 0.2 * stands;
+    posture.chest[2] = -0.02 * rolls;
+    posture.head[1] = 0.04;
     (['left', 'right'] as const).forEach((side, index) => {
-      posture.hands[index]!.lerpVectors(holds[index]!, shows[index]!, signal === side ? out : 0);
+      const { bars, shows, ...arm } = holds[index]!;
+      for (const part of ['hand', 'elbow', 'thumb', 'fingers'] as const)
+        arm[part].lerpVectors(bars[part], shows[part], signal === side ? out : 0);
     });
     body.pose(posture);
   };

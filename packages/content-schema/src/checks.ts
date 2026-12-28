@@ -3,12 +3,17 @@ import {
   everyRoadWaits,
   isRoundabout,
   learner,
+  longRoadOf,
   ordersOf,
   playOrder,
   provisionOf,
   provisionOfRemark,
   provisionsOnRoad,
+  quarters,
+  roadAt,
   showsWhy,
+  standsWhereOneWalks,
+  turnOf,
   variantsOf,
   type CitedProvision,
   type Duty,
@@ -316,10 +321,16 @@ function checkLesson(lesson: Lesson, report: Report): void {
  * the state verified on, and what its own kind needs.
  */
 function checkSituation(situation: Situation, report: Report): void {
+  if (situation.task === 'road' && longRoadOf(situation.event) !== roadAt(situation.place)) {
+    report('event', 'happens on another road than its place', 'SWR-CMS-088');
+  }
   if (situation.task === 'order') checkOrder(situation, report);
   else {
     // The learner opens the wording of a provision from the teacher's remark.
-    const named = situation.task === 'drive' ? Object.values(provisionOfRemark) : provisionsOnRoad;
+    const named =
+      situation.task === 'drive'
+        ? Object.values(provisionOfRemark)
+        : provisionsOnRoad(situation.event);
     requireSources(situation, named, (provision) => {
       report('sources', `lacks ${provision}, which the teacher names`, 'SWR-CMS-086');
     });
@@ -359,12 +370,59 @@ function checkOrder(situation: RightOfWaySituation, report: Report): void {
     const message = `has ${id} in a roundabout, but the place is a crossing`;
     report(`roadUsers[${String(index)}].inRing`, message, 'SWR-CMS-083');
   });
+  const over = overFaults(situation);
+  for (const message of over) report('roadUsers', message, 'SWR-CMS-090');
   const ids = situation.roadUsers.map(({ id }) => id);
   const complete =
     situation.order.length === ids.length && ids.every((id) => situation.order.includes(id));
   if (!complete) report('order', 'does not have each road user once', 'SWR-CMS-068');
   // The rules can only play a scene whose road users are sound.
-  if (faults.length === 0 && complete) checkRightOfWay(situation, report);
+  if (faults.length === 0 && over.length === 0 && complete) checkRightOfWay(situation, report);
+}
+
+/**
+ * Who goes over a road does it where the place has a crossing for that, from one side of the road to the
+ * other. No bus or truck waits where one walks or cycles over its road. Whoever lets a cyclist pass has
+ * turned, because no provision gives the cyclist that of who drives straight on.
+ */
+function overFaults({ place, roadUsers }: RightOfWaySituation): string[] {
+  if (isRoundabout(place)) {
+    return roadUsers
+      .filter(({ kind, over }) => kind === 'walker' || over !== undefined)
+      .map(({ id }) => `has ${id} go over a road, but the place is a roundabout`);
+  }
+  const { walks = [], cycles = [] } = place;
+  return [
+    ...roadUsers.flatMap(({ id, kind, from, to, over }): string[] => {
+      if (over === undefined) return kind === 'walker' ? [`has ${id} walk over no road`] : [];
+      if (kind !== 'walker' && kind !== 'bike') {
+        return [
+          `has ${id} of the kind ${kind} go over the ${over} road, where one walks or cycles`,
+        ];
+      }
+      if (from === over || to === over || quarters(from, to) !== 2) {
+        return [`has ${id} go over the ${over} road from the ${from} to the ${to}`];
+      }
+      if ((kind === 'walker' ? walks : cycles).includes(over)) return [];
+      return [`has ${id} go over the ${over} road, which has no crossing for that`];
+    }),
+    ...roadUsers
+      .filter((user) => user.kind === 'truck' || user.kind === 'bus')
+      .filter((user) => user.over === undefined && standsWhereOneWalks(place, user))
+      .map(({ id, from }) => `has ${id} wait where one goes over the ${from} road`),
+    ...roadUsers
+      .filter(({ kind, over }) => kind === 'bike' && over !== undefined)
+      .flatMap(({ id, over }) =>
+        roadUsers
+          .filter(
+            (user) => user.over === undefined && user.to === over && turnOf(user) === 'straight',
+          )
+          .map(
+            (user) =>
+              `has ${user.id} meet ${id} without a turn, and no provision says who is first`,
+          ),
+      ),
+  ];
 }
 
 /** What the app could not draw or name: the learner is there, each road has one road user, and no two have the same name. */
@@ -383,8 +441,9 @@ function roadUserFaults({ place, roadUsers }: RightOfWaySituation): {
       ? [at(`has ${learner} come from the ${you.from}, but the learner comes from the south`)]
       : []),
     ...duplicates(roadUsers.map(({ id }) => id)).map((id) => at(`has road user ${id} twice`)),
-    ...duplicates(roadUsers.map(({ from }) => from)).map((from) =>
-      at(`has two road users who come from the ${from}`),
+    // Who goes over a road stands beside those who drive.
+    ...duplicates(roadUsers.filter(({ over }) => over === undefined).map(({ from }) => from)).map(
+      (from) => at(`has two road users who come from the ${from}`),
     ),
     // The texts call each one by its kind, and only the learner drives a plain car.
     ...duplicates(roadUsers.map(({ kind }) => kind)).map((kind) =>

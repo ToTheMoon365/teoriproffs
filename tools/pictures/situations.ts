@@ -14,6 +14,12 @@ const learner = path.join(import.meta.dirname, '../../apps/learner');
 /** The folder with a picture for each situation, named after its ID. */
 export const picturesFolder = path.join(learner, 'assets/situations');
 
+/** What the road between the situations has: the learner's car from every side, and a cloud. */
+export const roadPictures = {
+  car: path.join(learner, 'assets/simulator/car-round.webp'),
+  cloud: path.join(learner, 'assets/simulator/cloud.webp'),
+} as const;
+
 /** The file that gives the app the picture of a situation. */
 const mapFile = path.join(learner, 'src/simulator/situationPictures.ts');
 
@@ -46,6 +52,10 @@ export function printOf(situation: Pictured): string {
     .digest('hex')
     .slice(0, 12);
 }
+
+/** Which house and trees its small world has, always the same for the same situation. */
+export const lookOf = ({ id }: Pictured): number =>
+  createHash('sha256').update(id).digest().readUInt16BE(0) % 60;
 
 export const fileOf = (id: string): string => path.join(picturesFolder, `${id}.webp`);
 

@@ -6,7 +6,13 @@
 // The scene lives in a web view of its own (ADR-013) and only draws. What it
 // shows is decided here and there.
 import type { Provision, SourceReference } from '@teoriproffs/content-schema';
-import type { AnyPlace, Introduction, Scene } from '@teoriproffs/simulator';
+import {
+  isInCrossing,
+  placeInFilm,
+  type AnyPlace,
+  type Introduction,
+  type Scene,
+} from '@teoriproffs/simulator';
 import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import X from 'lucide-react-native/icons/x';
@@ -52,7 +58,7 @@ import {
 } from './choices';
 import { controlsHeight } from './DriveControls';
 import { pillHeight } from './DrivePill';
-import { partAtStart, partInFilm, underControls } from './fromAbove';
+import { partAtStart, partInFilm, partOfOrder, underControls } from './fromAbove';
 import { introductionOf } from './introduction';
 import { LightAndWeather } from './LightAndWeather';
 import { PlaceLines } from './PlaceLines';
@@ -81,14 +87,22 @@ const close = { size: 40, side: 16, gap: 12 };
  * What the web view draws of a situation. The light and the weather are the
  * learner's own (SWR-APP-400), so here they are the same in every scene, and
  * the web view has nothing new to build when the learner changes them. Those
- * whom the learner meets in a drive come from its traffic, and not from here.
+ * whom the learner meets in a drive come from its traffic, and not from here,
+ * and so do those in an introduction, whose crossing has signs of its own.
  */
-const sceneOf = (situation: MetSituation): Scene<AnyPlace> => ({
-  place: situation.place,
-  light: 'day',
-  weather: 'dry',
-  roadUsers: situation.task === 'order' ? situation.roadUsers : [],
-});
+function sceneOf(situation: MetSituation, introduction: Introduction | undefined): Scene<AnyPlace> {
+  const { place } = situation;
+  const asks = situation.task === 'order' && introduction === undefined;
+  return {
+    place:
+      introduction !== undefined && isInCrossing(introduction)
+        ? { ...placeInFilm(introduction), turned: 'turned' in place ? place.turned : 0 }
+        : place,
+    light: 'day',
+    weather: 'dry',
+    roadUsers: asks ? situation.roadUsers : [],
+  };
+}
 
 /** The introduction to a situation, when the learner has not seen it yet. */
 const newIn = (situation: MetSituation): Introduction | undefined => {
@@ -103,6 +117,8 @@ const inOne = (sentences: readonly string[]): string =>
 interface SituationPlayerProps {
   round: SituationRound;
   provisions: readonly Provision[];
+  /** Whether it begins with the introduction to the first situation, also when the learner has seen it. */
+  introduces: boolean;
   /** Whether the end of the round comes over the scene, which stands still meanwhile. */
   ended: boolean;
   /** The learner leaves before any answer. */
@@ -114,6 +130,7 @@ interface SituationPlayerProps {
 export function SituationPlayer({
   round,
   provisions,
+  introduces,
   ended,
   onClose,
   onEnd,
@@ -128,7 +145,9 @@ export function SituationPlayer({
   const [opened] = useState(() => performance.now());
   const { situation } = round;
   /** What the scene shows how one does, before the learner tries it. */
-  const [introduction, setIntroduction] = useState(() => newIn(situation));
+  const [introduction, setIntroduction] = useState(() =>
+    introduces ? introductionOf(situation) : newIn(situation),
+  );
   const [air, setAir] = useState(readAir);
   const [airOpen, setAirOpen] = useState(false);
   /** The view that the learner chose, and the one that the scene shows now. */
@@ -186,8 +205,9 @@ export function SituationPlayer({
     covered: step === undefined ? 0 : under(step),
   };
   const toDrive = situation.task === 'order' ? undefined : situation;
-  const film = useIntroductionPlay(introduction, toDrive, page, tryIt);
-  const order = useOrderPlay(situation.task === 'order' ? situation : undefined, page);
+  const film = useIntroductionPlay(introduction, page, tryIt);
+  const toOrder = situation.task === 'order' && introduction === undefined;
+  const order = useOrderPlay(toOrder ? situation : undefined, page);
   const drive = useDrivePlay(introduction === undefined ? toDrive : undefined, page);
   const play = film ?? order ?? drive;
   if (play === undefined) throw new Error('A situation asks for an order or for a drive.');
@@ -329,7 +349,7 @@ export function SituationPlayer({
   const atTheEnd = direction === 'rtl' ? 'left' : 'right';
   const summary = textIn(situation.summary, language).text;
   // The note stands over the sheet, and over the controls of a drive, which has none.
-  const overControls = play.foot == null ? 0 : insets.bottom + (footGap + controlsHeight) * fit;
+  const overControls = play.footed === true ? insets.bottom + (footGap + controlsHeight) * fit : 0;
   const noteBottom = Math.max(covered + 40 * fit, overControls) + 12 * fit;
   const goneNote = useCallback(() => {
     setNote(undefined);
@@ -353,7 +373,7 @@ export function SituationPlayer({
         {scene.world === undefined ? null : (
           <World
             key={scene.world}
-            scene={sceneOf(situation)}
+            scene={sceneOf(situation, introduction)}
             light={air.light}
             weather={air.weather}
             view={built ? view : 'above'}
@@ -402,11 +422,11 @@ export function SituationPlayer({
         draws={leaving !== 'next'}
         place={situation.place}
         part={
-          toDrive === undefined
-            ? undefined
-            : film === undefined
-              ? partAtStart(taskOf(toDrive))
-              : partInFilm(taskOf(toDrive))
+          introduction === undefined
+            ? toDrive === undefined
+              ? partOfOrder(situation)
+              : partAtStart(taskOf(toDrive))
+            : partInFilm(introduction, toDrive && taskOf(toDrive))
         }
         size={filled}
         covered={atFirst}

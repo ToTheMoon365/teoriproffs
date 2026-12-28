@@ -3,15 +3,15 @@
 // teacher says and what it saw (SYS-262 to SYS-273).
 import { decidesIn, type Decides } from './choices.ts';
 import { comersOf } from './comers.ts';
-import { mix } from './geometry.ts';
 import { OwnCar } from './own-car.ts';
-import type { Moment } from './playback.ts';
+import { between, type Moment } from './playback.ts';
 import { RingTraffic, signalOf, type Other } from './ring-traffic.ts';
 import { roundaboutOf, type Roundabout } from './roundabout.ts';
 import { learnersRoad as own, type Road, type TrafficKind, type Turn } from './scene.ts';
 import { StandIn, type Manner } from './stand-in.ts';
 import { Teacher, type Help, type Judged, type Line } from './teacher.ts';
 import type { Mover } from './traffic.ts';
+import { walkedBetween, Walker, type Walked, type WalkerNow, type WalkerPlan } from './walkers.ts';
 import type { Way } from './way.ts';
 
 /** What a drive asks for: the place, the road out and the traffic there. */
@@ -35,6 +35,12 @@ export interface Decision {
 export interface Shot {
   readonly moments: readonly Moment[];
   readonly way: Way;
+  /** Those who walk there. */
+  readonly walkers: readonly WalkerNow[];
+}
+/** A shot as it is written down. */
+interface Frame extends Omit<Shot, 'walkers'> {
+  readonly walked: readonly Walked[];
 }
 
 export class Drive {
@@ -43,20 +49,36 @@ export class Drive {
   readonly movers: readonly Mover[];
   /** The others, with their colours. */
   readonly others: readonly Other[];
+  /** Everyone who walks there. */
+  readonly walkers: readonly Walker[];
   readonly to: Road;
   private readonly decides: Decides;
   private readonly car: OwnCar;
   private readonly traffic: RingTraffic;
   private readonly teacher: Teacher;
   private standIn: StandIn | undefined;
-  private readonly frames: Shot[] = [];
+  private readonly frames: Frame[] = [];
   private steps = 0;
-  /** The time that has passed and is not worked out yet, in seconds. */
+  /** The time that has passed and is not worked out yet, in seconds, and how everything was before the last step. */
   private owed = 0;
+  private last: Frame;
 
-  constructor({ place, to, traffic }: DriveTask, { seed, help }: { seed: number; help: Help }) {
+  /**
+   * @param before In a film: how far before the line it begins, in metres, when that is farther than a drive of the learner does.
+   * @param walkers Those who walk there.
+   */
+  constructor(
+    { place, to, traffic }: DriveTask,
+    {
+      seed,
+      help,
+      before,
+      walkers = [],
+    }: { seed: number; help: Help; before?: number; walkers?: readonly WalkerPlan[] },
+  ) {
     const ring = roundaboutOf(place);
-    const car = new OwnCar(ring, own);
+    this.walkers = walkers.map((plan) => new Walker(plan, ring));
+    const car = new OwnCar(ring, own, before);
     this.ring = ring;
     this.to = to;
     this.decides = decidesIn({ to, traffic });
@@ -64,10 +86,13 @@ export class Drive {
     this.traffic = new RingTraffic(ring, car.driver, comersOf(ring, { traffic, own, seed }), {
       foot: (pull) => car.foot(pull),
       behindLine: () => car.behindLine(),
+      glides: () => car.glides,
+      walkers: this.walkers,
     });
     this.others = this.traffic.others;
     this.movers = [car.driver, ...this.others];
     this.teacher = new Teacher({ ring, car, traffic: this.traffic, to, help });
+    this.last = this.frame();
     this.write();
   }
 
@@ -120,6 +145,12 @@ export class Drive {
     return this.car.toLine();
   }
 
+  /** How far it is from there to where the car stops for those who walk over the road out, in metres. */
+  get toWalkers(): number {
+    const { driver } = this.car;
+    return driver.route.crossingOut - driver.at - driver.size.front;
+  }
+
   /** The ID of the road user whom a careful driver would let pass before driving in now, or undefined when there is room. */
   get comes(): string | undefined {
     return this.traffic.inTheWay(this.car.driver)?.id;
@@ -162,6 +193,7 @@ export class Drive {
     this.owed += seconds;
     while (this.owed >= step && this.ended === undefined) {
       this.owed -= step;
+      this.last = this.frame();
       this.once();
     }
   }
@@ -189,40 +221,48 @@ export class Drive {
     return this.teacher.stoodFor;
   }
 
-  /** Where everyone is now. Between two steps they go on as fast as before. */
+  /**
+   * Where everyone is now. The picture lies between the last two steps, so that
+   * everything in it moves evenly however unevenly the pictures come (SWR-APP-479).
+   */
   now(): Shot {
-    const on = this.ended === undefined ? this.owed : 0;
-    const moments = this.moments().map((moment) => ({
-      ...moment,
-      at: moment.at + moment.speed * on,
-    }));
-    return { moments, way: this.way };
+    const { last, way } = this;
+    const part = Math.min(this.owed / step, 1);
+    return {
+      way,
+      moments: this.moments().map((moment, who) =>
+        // The learner's car may have taken another way, with other metres.
+        who === 0 && last.way !== way
+          ? { ...moment, at: moment.at - moment.speed * step * (1 - part) }
+          : between(last.moments[who]!, moment, part),
+      ),
+      walkers: this.walkers.map((walker, who) =>
+        walker.seen(walkedBetween(last.walked[who]!, walker, part)),
+      ),
+    };
   }
 
   /** Where everyone was so many seconds into the drive. */
   shotAt(seconds: number): Shot {
     const { frames } = this;
-    const place = Math.min(Math.max(seconds, 0) * perSecond, frames.length - 1);
+    // The last one is written at the end, which can be in the middle between two others.
+    const last = seconds >= this.seconds;
+    const place = last ? frames.length - 1 : Math.max(seconds, 0) * perSecond;
     const index = Math.min(Math.floor(place), Math.max(frames.length - 2, 0));
     const from = frames[index]!;
     const to = frames[index + 1] ?? from;
     const part = place - index;
     return {
       way: from.way,
-      moments: from.moments.map((moment, who) => {
-        const next = to.moments[who]!;
+      moments: from.moments.map((moment, who) =>
         // The learner's car may be on another way in the next one, with other metres.
-        const at =
-          who === 0 && from.way !== to.way
-            ? moment.at + (moment.speed * part) / perSecond
-            : mix(moment.at, next.at, part);
-        return {
-          ...moment,
-          at,
-          speed: mix(moment.speed, next.speed, part),
-          pull: mix(moment.pull, next.pull, part),
-        };
-      }),
+        who === 0 && from.way !== to.way
+          ? { ...moment, at: moment.at + (moment.speed * part) / perSecond }
+          : between(moment, to.moments[who]!, part),
+      ),
+      walkers: this.walkers.map((walker, who) =>
+        walker.seen(walkedBetween(from.walked[who]!, to.walked[who]!, part)),
+      ),
     };
   }
 
@@ -240,7 +280,16 @@ export class Drive {
     ];
   }
 
+  /** How everything is now. */
+  private frame(): Frame {
+    return {
+      moments: this.moments(),
+      way: this.way,
+      walked: this.walkers.map(({ at, speed }) => ({ at, speed })),
+    };
+  }
+
   private write(): void {
-    this.frames.push({ moments: this.moments(), way: this.way });
+    this.frames.push(this.frame());
   }
 }

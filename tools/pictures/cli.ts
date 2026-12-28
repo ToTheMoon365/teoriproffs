@@ -1,25 +1,25 @@
 // The pictures of the traffic situations on the pages of Simulator (S34, S53
-// and S44, D-218): each place from above with everyone at the line, in
-// daylight and dry weather, taken in the app's own 3D world. In a drive the
-// learner has come to the line of a roundabout or to where something happens on
-// a road (moments.ts), and the others drive. See
-// apps/learner/src/simulator/README.md.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+// and S44, D-224): each as a small round world with everyone at the line, in
+// daylight and dry weather, taken in the app's own 3D world, whose development
+// build makes them (island.ts). In a drive the learner has come to the line of
+// a roundabout or to where something happens on a road (moments.ts), and the
+// others drive. See apps/learner/src/simulator/README.md.
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
-import pictureFrame from '../../apps/learner/src/simulator/pictureFrame.json' with { type: 'json' };
 import { driveIn, World, type Situation } from '../world/world.ts';
 
 import { pictured } from './moments.ts';
 import {
   fileOf,
   lists,
+  lookOf,
   pictures,
   picturesFolder,
   printOf,
+  roadPictures,
   situationsOfCarB,
   taken,
   type Pictured,
@@ -29,14 +29,9 @@ const help = `pnpm world:pictures, while the app's development server runs (pnpm
 
   Takes a picture of each situation that is new or that changed.
 
-  --all         Takes all of them again, as after a change of the world.
+  --all         Takes all of them again, as after a change of the world, with
+                the car and the cloud of the road between them.
   --port 8081   The port of the development server.`;
-
-/** How many points each dp of the phone has, and how wide a picture is, in points. */
-const scale = 3;
-const wide = 1080;
-/** How much of the picture its file keeps, of 1. */
-const quality = 0.8;
 
 const { values } = parseArgs({
   options: {
@@ -46,38 +41,11 @@ const { values } = parseArgs({
   },
 });
 
-/** Runs something in the page of the world. */
-function run(world: World, expression: string): Promise<unknown> {
+/** Asks the development build for a picture (Islands in island.ts), and writes it to a file. */
+async function write(world: World, asked: string, file: string): Promise<void> {
   // eslint-disable-next-line @typescript-eslint/dot-notation -- the world has no words for what a picture needs, so the tool reaches its page
-  return world['page'].run(expression);
-}
-
-/** Cuts the part that the app shows out of a picture of the whole screen, and gives it as WebP. */
-async function cut(
-  world: World,
-  screen: string,
-  { place }: Pictured,
-  back: number,
-): Promise<Buffer> {
-  const { screen: phone, height } = pictureFrame;
-  const top = pictureFrame.top[place.kind ?? 'crossing'] + back;
-  const address = `data:image/png;base64,${readFileSync(screen).toString('base64')}`;
-  const picture = await run(
-    world,
-    `(async () => {
-      const image = new Image();
-      image.src = '${address}';
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = ${String(wide)};
-      canvas.height = ${String(Math.round((wide * height) / phone.width))};
-      const pen = canvas.getContext('2d');
-      pen.imageSmoothingQuality = 'high';
-      pen.drawImage(image, 0, ${String(top * scale)}, image.width, ${String(height * scale)}, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL('image/webp', ${String(quality)});
-    })()`,
-  );
-  return Buffer.from(String(picture).split(',')[1] ?? '', 'base64');
+  const address = await world['page'].run(`window.islands.${asked}`);
+  writeFileSync(file, Buffer.from(String(address).split(',')[1] ?? '', 'base64'));
 }
 
 /** The situation in daylight and dry weather, whatever the learner chooses in the app. */
@@ -95,31 +63,29 @@ function asSituation(situation: Pictured): Situation {
 }
 
 /** Takes the pictures in a world of their own, and gives the errors of its page. */
-async function take(situations: readonly Pictured[]): Promise<readonly string[]> {
-  const folder = mkdtempSync(path.join(tmpdir(), 'pictures-'));
-  const screen = path.join(folder, 'screen.png');
+async function take(
+  situations: readonly Pictured[],
+  withRoad: boolean,
+): Promise<readonly string[]> {
   let world: World | undefined;
   for (const situation of situations) {
     const scene = asSituation(situation);
     if (world === undefined) {
       const port = Number(values.port);
-      world = await World.open(scene, { port, scale, slow: 1, still: true });
+      world = await World.open(scene, { port, scale: 1, slow: 1, still: true });
     } else await world.become(scene);
-    const { at, back } = scene.drive === undefined ? { back: 0 } : pictured(scene.drive);
+    const { at, ...shows } = scene.drive === undefined ? {} : pictured(scene.drive);
     if (at !== undefined) await world.drivesTo(at);
-    // The names over the scene belong to the question, and a picture asks nothing.
-    await run(
-      world,
-      "document.querySelectorAll('.labels').forEach((label) => { label.style.visibility = 'hidden'; })",
-    );
     // The world draws a still picture twice, at the pace of the screen.
-    await pause(400);
-    await world.picture(screen);
-    writeFileSync(fileOf(situation.id), await cut(world, screen, situation, back));
+    await pause(200);
+    const look = JSON.stringify({ look: lookOf(situation), ...shows });
+    await write(world, `island(${look})`, fileOf(situation.id));
     console.log(situation.id);
   }
+  if (withRoad && world !== undefined) {
+    for (const [name, file] of Object.entries(roadPictures)) await write(world, `${name}()`, file);
+  }
   await world?.close();
-  rmSync(folder, { recursive: true });
   return world?.faults ?? [];
 }
 
@@ -133,8 +99,10 @@ const missing = situations.filter(
   (it) => values.all || !there.includes(it.id) || before[it.id] !== printOf(it),
 );
 mkdirSync(picturesFolder, { recursive: true });
-const halves = [0, 1].map((half) => missing.filter((_, index) => index % 2 === half));
-const faults = (await Promise.all(halves.map(take))).flat();
+const parts = [0, 1, 2].map((part) => missing.filter((_, index) => index % 3 === part));
+const faults = (
+  await Promise.all(parts.map((part, index) => take(part, values.all && index === 0)))
+).flat();
 for (const id of there) if (!situations.some((it) => it.id === id)) rmSync(fileOf(id));
 for (const { file, text } of lists(situations)) writeFileSync(file, text);
 console.log(

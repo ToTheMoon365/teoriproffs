@@ -6,7 +6,7 @@ import { slowlyIn, type Roundabout, type Route } from './roundabout.ts';
 import { learner, type Road, type Turn } from './scene.ts';
 import { poseNow, sizes, speedsAlong, type Temper } from './traffic.ts';
 import { noseOf, type Driver } from './yielding.ts';
-import { asideOf, comingOver } from './way.ts';
+import { goingOver } from './way.ts';
 
 /** On the way in, in the ring, or on the way out. */
 export type Where = 'in' | 'ring' | 'out';
@@ -20,6 +20,8 @@ const eager: Temper = { pull: 2.3, brake: 2.4, bend: 2.9 };
 /** The brake when the learner lets go of the pedal, and the one that the teacher has, in m/s². */
 export const softBrake = 4.2;
 export const hardBrake = 6.8;
+/** How much more gas a foot gives that glides from one step of a drive to the next, in m/s². */
+const eases = 0.07;
 /** How far before the line a drive begins, in metres, and how fast the car goes there, in m/s. */
 const startsBefore = 34;
 const startSpeed = 7.6;
@@ -28,10 +30,14 @@ const comesOver = 8;
 /** How far behind the crossing on the way out a drive ends, in metres. */
 const endsAfter = 13;
 
-/** Where the learner's car is on its way when a drive begins, and how fast it drives there. */
-export function startOf(ring: Roundabout, from: Road): { route: Route; at: number; speed: number } {
+/** Where the learner's car is on its way when a drive begins, so far before the line, and how fast it drives there. */
+export function startOf(
+  ring: Roundabout,
+  from: Road,
+  before = startsBefore,
+): { route: Route; at: number; speed: number } {
   const route = ring.route(from, ring.exits(from)[2]!);
-  return { route, at: route.line - startsBefore, speed: startSpeed };
+  return { route, at: route.line - before, speed: startSpeed };
 }
 
 export class OwnCar {
@@ -43,6 +49,9 @@ export class OwnCar {
   /** Whether the learner holds the pedal, and whether the teacher brakes. */
   pressed = false;
   braked = false;
+  /** Whether it brakes and gets away as softly as the others do, as in a film. */
+  glides = false;
+  private presses = 0;
   /** The road that the car drives out by, as things are now. */
   heads: Road;
   private readonly ring: Roundabout;
@@ -50,11 +59,11 @@ export class OwnCar {
   /** The road out that comes next. */
   private nears: Road | undefined;
 
-  constructor(ring: Roundabout, from: Road) {
+  constructor(ring: Roundabout, from: Road, before?: number) {
     this.ring = ring;
     this.from = from;
     this.exits = ring.exits(from);
-    const { route, at, speed } = startOf(ring, from);
+    const { route, at, speed } = startOf(ring, from, before);
     this.heads = route.to;
     this.driver = {
       id: learner,
@@ -77,7 +86,9 @@ export class OwnCar {
   /** The pull of the learner's foot, or of the teacher's. */
   foot(pull: number): number {
     if (this.braked) return -hardBrake;
-    return this.pressed ? pull : -softBrake;
+    if (!this.glides) return this.pressed ? pull : -softBrake;
+    this.presses = Math.min(pull, Math.max(this.presses, 0) + eases);
+    return this.presses;
   }
 
   /** Whether the car stands where nobody has to mind it. The nose may be a little over the line. */
@@ -165,13 +176,10 @@ export class OwnCar {
       this.heads = right ? this.next().road : farthest[0]!;
       driver.route = ring.onwards(from, angle, this.heads);
     }
-    const { x, y } = poseNow(driver);
-    const { way } = driver.route;
-    const { at } = way.near(x, y);
-    const aside = asideOf(way, x, y);
-    driver.way =
-      Math.abs(aside) > 0.04 ? comingOver(way, aside, at + driver.size.axles[0], comesOver) : way;
-    driver.at = at;
+    const [front] = driver.size.axles;
+    const { way, joins } = goingOver(driver.way, driver.at + front, driver.route.way, comesOver);
+    driver.way = way;
+    driver.at = joins - front;
     driver.allowed = speedsAlong(driver.way, 'car', carTop, slowlyIn(driver.route));
   }
 }

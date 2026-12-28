@@ -94,19 +94,23 @@ function metAs(situation: StoredSituation, times: number, help: TeacherHelp): Me
 /**
  * @param facts What the learner had solved when the round began.
  * @param scope The situations that the round may take, in the order of the package. It has at least one.
+ * @param begins The one that it begins with, when it is not the app that chooses it.
  */
 export function useSituationRound(
   packageId: string,
   { all, answers, records }: Pick<SituationFacts, 'all' | 'answers' | 'records'>,
   scope: readonly StoredSituation[],
+  begins?: StoredSituation,
 ): SituationRound {
   const db = useStore();
   const withoutAccount = useWithoutAccount();
   const [start] = useState(() => {
     const now = Date.now();
+    const chosen = nextSituations(scope, records, now);
+    const inOrder = begins === undefined ? chosen : [...new Set([begins, ...chosen])];
     return {
       roundId: uuidV7(now, getRandomBytes(idBytes)),
-      situations: nextSituations(scope, records, now),
+      situations: inOrder.slice(0, chosen.length),
     };
   });
   const [first] = start.situations;

@@ -176,7 +176,10 @@ const styles = StyleSheet.create({
   about: {
     color: colours.mutedText,
   },
+  // Its world is a little larger than the tile that it stands in.
   art: {
-    flex: 1,
+    width: '116%',
+    marginTop: 3,
+    marginStart: '-8%',
   },
 });

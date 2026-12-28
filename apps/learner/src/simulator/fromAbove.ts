@@ -2,22 +2,35 @@
 // and the app draws the lines of the roads with it while the world is built
 // (SWR-APP-375), so that the scene comes exactly where its lines stood.
 import {
+  beginsAt,
   clamp,
+  cornerOf,
+  cornerRadius,
   crossingOf,
   edgesOf,
+  introductionTo,
+  isInCrossing,
   isLongRoad,
   isRoundabout,
   laneAt,
   learnersRoad,
+  longRoadOf,
   mix,
   motorway,
+  roadAt,
   roundaboutOf,
+  smooth,
   startIn,
   startOf,
   stretchesOf,
   type AnyPlace,
+  type CrossingIntroduction,
+  type Introduction,
   type LongRoad,
   type Point,
+  type RoadIntroduction,
+  type SideRoad,
+  type RoadUser,
   type Track,
 } from '@teoriproffs/simulator';
 
@@ -33,9 +46,10 @@ export interface Part {
   /**
    * On a long road: how far along it the middle is, in metres, and which way goes
    * up in the picture, in radians from the north and against the clock
-   * (SWR-APP-449). In every other place it is the north.
+   * (SWR-APP-449). In every other place it is the north. `lean` is how far the
+   * camera leans forward, from 0 to 1.
    */
-  readonly road?: { readonly s: number; readonly turn: number };
+  readonly road?: { readonly s: number; readonly turn: number; readonly lean?: number };
 }
 
 /** How far the view reaches from the middle of a crossing, of a roundabout, and of what it shows of a long road, in metres. */
@@ -58,8 +72,36 @@ export const zoomFor = (covered: number): number => 1 / Math.max(1 - covered, le
 /** The whole of a place, or a stretch of a long road like any other. */
 export const wholeOf = (place: AnyPlace): Part =>
   isLongRoad(place)
-    ? partOnRoad(motorway(), 1000, 0)
+    ? partOnRoad(roadAt(place), 1000, 0)
     : { middle: [0, 0], reach: isRoundabout(place) ? reaches.roundabout : reaches.crossing };
+
+/**
+ * How far its middle goes towards a road that somebody walks or cycles over, in metres. To the right of it
+ * are the buttons. When nobody but the learner drives, it shows less, and one sees them better.
+ */
+const towards = { east: 7.5, west: 5, closer: 14.2 };
+
+/**
+ * What it shows while the learner says who is first: the whole of the place, so that those who go over
+ * a road at the side of it stand in the picture on a phone too (SWR-APP-485).
+ */
+export function partOfOrder({
+  place,
+  roadUsers = [],
+}: {
+  readonly place: AnyPlace;
+  readonly roadUsers?: readonly Pick<RoadUser, 'over' | 'from'>[];
+}): Part {
+  const [east, west] = (['east', 'west'] as const).map((road) =>
+    roadUsers.some(({ over }) => over === road) ? towards[road] : 0,
+  ) as [number, number];
+  const { reach } = wholeOf(place);
+  const alone = roadUsers.every(({ from, over }) => over !== undefined || from === learnersRoad);
+  return {
+    middle: [east - west, 0],
+    reach: alone && east + west > 0 ? towards.closer : reach,
+  };
+}
 
 /** How much of the picture the pedal and the arrows cover from below, while the learner drives. */
 export const underControls = 0.13;
@@ -86,6 +128,22 @@ export function partOfDrive(way: Track, at: number, speed: number): Part {
 
 /** How far ahead of the car the middle of the picture is on a long road, and how far to the left of the right lane, in metres. */
 const onRoad = { ahead: 13, left: 2.2 };
+/**
+ * On a country road the camera leans forward, so that one sees in time what one
+ * has to slow down for. Then it looks down so steeply, in radians, and the
+ * middle of the picture is so far ahead that the car stays where it is in it,
+ * in metres.
+ */
+const leaning = { tilt: 0.5, ahead: 17.6 };
+/** Between which speeds it leans forward, in metres a second, and how far ahead one sees when it does not and when it does, in metres. */
+const leansBy = { speeds: [3, 12], sees: [54, 106] } as const;
+
+/** How far the camera leans forward to see what comes at a speed in metres a second, and somebody or something that is so many metres ahead. */
+export const leanFor = (speed: number, ahead = 0): number =>
+  Math.max(
+    smooth(...leansBy.speeds, speed),
+    clamp((ahead - leansBy.sees[0]) / (leansBy.sees[1] - leansBy.sees[0]), 0, 1),
+  );
 
 /**
  * What it shows in a drive along a road (SWR-APP-449): the road goes up in the
@@ -95,33 +153,69 @@ const onRoad = { ahead: 13, left: 2.2 };
  *
  * @param s Where the car is along the line of the road, in metres.
  * @param d How far to the left of it the car is. On a slip road the picture is there, and comes softly to the motorway.
+ * @param lean How far the camera leans forward, from 0 to 1 (leanFor).
  */
-export function partOnRoad({ line }: Pick<LongRoad, 'line'>, s: number, d: number): Part {
+export function partOnRoad({ line }: Pick<LongRoad, 'line'>, s: number, d: number, lean = 0): Part {
   const out = Math.min(0, d + onRoad.ahead * 0.02 + 3.65);
-  const middle = s + onRoad.ahead;
+  const middle = s + mix(onRoad.ahead, leaning.ahead, lean);
   const { x, y, angle } = line.at(middle, onRoad.left + out);
   return {
     middle: [x, y],
     reach: reaches.road,
-    road: { s: middle, turn: angle - Math.PI / 2 },
+    road: { s: middle, turn: angle - Math.PI / 2, lean },
   };
 }
 
-/** Where the car stands when a drive on a road begins: along its line and to the left of it, in metres. */
-function startOnRoad({ event }: RoadTask): readonly [s: number, d: number] {
-  const { lane, s } = startIn(event);
-  return [s, laneAt(motorway(), lane, s)?.middle(s) ?? 0];
+/** Where the car stands in the lane in which a drive on a road begins: along its line and to the left of it, in metres. */
+function placeOnRoad({ event }: RoadTask, from?: number): readonly [s: number, d: number] {
+  const { lane, s: start } = startIn(event);
+  const s = from ?? start;
+  return [s, laneAt(longRoadOf(event), lane, s)?.middle(s) ?? 0];
 }
 
 /** What it shows when a drive begins there. */
 export function partAtStart(where: RideTask): Part {
-  if (isOnRoad(where)) return partOnRoad(motorway(), ...startOnRoad(where));
+  if (isOnRoad(where)) {
+    const road = longRoadOf(where.event);
+    const lean = road.kind === 'countryRoad' ? leanFor(startIn(where.event).kmh / 3.6) : 0;
+    return partOnRoad(road, ...placeOnRoad(where), lean);
+  }
   const { route, at, speed } = startOf(roundaboutOf({ turned: 0 }), learnersRoad);
   return partOfDrive(route.way, at, speed);
 }
 
-/** The film of an introduction begins with more of the road, also behind the car: how much farther it reaches, and how far back its middle is, in metres. */
-const wide = { reach: 1.45, back: 16 };
+/** The film of an introduction begins with more of the place: how much farther it reaches, and on a road how far back its middle is, in metres. */
+const wide: Readonly<Record<RoadIntroduction, { readonly reach: number; readonly back: number }>> =
+  {
+    joinMotorway: { reach: 1.45, back: 16 },
+    leaveMotorway: { reach: 1.6, back: -10 },
+    // The lorry is far ahead, and has to be in the picture with its name.
+    passSlower: { reach: 1.95, back: -32 },
+    // Who comes fast from behind is in the picture from the start.
+    changeLanes: { reach: 1.75, back: 46 },
+    letIn: { reach: 1.6, back: 4 },
+  };
+/**
+ * In a roundabout and in a crossing it reaches so much farther, and has its middle so far towards the
+ * learner's road, in metres. All through a film it can be so far towards the road to the left.
+ */
+const wideRing = { reach: 1.4, near: 10 };
+const wideCrossing: Readonly<
+  Record<
+    CrossingIntroduction,
+    { readonly reach: number; readonly near: number; readonly left?: number }
+  >
+> = {
+  yieldToRight: { reach: 1.65, near: 26 },
+  giveWay: { reach: 1.65, near: 26 },
+  stopAtLine: { reach: 1.65, near: 26 },
+  // The learner's car comes from farther away, so that there is time to look round before the crossing.
+  onMainRoad: { reach: 2.3, near: 50 },
+  // One sees who walks over the road into which the car turns.
+  turnLeft: { reach: 2.3, near: 50, left: 4.5 },
+  turnRight: { reach: 2.3, near: 50 },
+  letWalk: { reach: 2.3, near: 50 },
+};
 
 /**
  * What it shows in the film of an introduction on a road (SWR-APP-462).
@@ -129,17 +223,46 @@ const wide = { reach: 1.45, back: 16 };
  * @param share How much of the wide picture is left, from 1 when it begins to 0 when it shows what a drive does.
  */
 export function partOfFilm(
-  road: Pick<LongRoad, 'line'>,
+  shows: RoadIntroduction,
   [s, d]: readonly [s: number, d: number],
   share: number,
 ): Part {
-  const part = partOnRoad(road, s - wide.back * share, d);
-  return { ...part, reach: part.reach * mix(1, wide.reach, share) };
+  const { reach, back } = wide[shows];
+  const part = partOnRoad(motorway(), s - back * share, d);
+  return { ...part, reach: part.reach * mix(1, reach, share) };
 }
 
-/** What it shows when the film of an introduction to a drive begins. */
-export const partInFilm = (where: RideTask): Part =>
-  isOnRoad(where) ? partOfFilm(motorway(), startOnRoad(where), 1) : partAtStart(where);
+/** The same in a roundabout, which one sees the whole of when the film begins. */
+export function partOfRingFilm(way: Track, at: number, speed: number, share: number): Part {
+  const { middle, reach } = partOfDrive(way, at, speed);
+  return {
+    middle: [mix(middle[0], 0, share), mix(middle[1], -wideRing.near, share)],
+    reach: reach * mix(1, wideRing.reach, share),
+  };
+}
+
+/** The same in a crossing, which one sees the whole of then. */
+export function partOfCrossingFilm(shows: CrossingIntroduction, share: number): Part {
+  const { reach, near, left = 0 } = wideCrossing[shows];
+  return { middle: [-left, -near * share], reach: reaches.crossing * mix(1, reach, share) };
+}
+
+/**
+ * What it shows when the film of an introduction begins.
+ *
+ * @param where What the learner is about to drive, or undefined when they give an order in a crossing.
+ */
+export function partInFilm(introduction: Introduction, where: RideTask | undefined): Part {
+  if (isInCrossing(introduction)) return partOfCrossingFilm(introduction, 1);
+  if (where === undefined || !isOnRoad(where)) {
+    const { route, at, speed } = startOf(roundaboutOf({ turned: 0 }), learnersRoad);
+    return partOfRingFilm(route.way, at, speed, 1);
+  }
+  const shows = introductionTo(where.event);
+  if (shows === undefined) return partAtStart(where);
+  const [s, d] = placeOnRoad(where, beginsAt(shows));
+  return partOfFilm(shows, [s, d], 1);
+}
 
 /** Where the camera stands from the middle of what it shows, for a picture of a shape (its width by its height) of which a sheet covers a share. */
 export function eyeAbove(
@@ -151,7 +274,8 @@ export function eyeAbove(
     Math.tan((fieldAbove * Math.PI) / 360) * Math.min(1, shape / (1 - covered)),
   );
   const far = (reach / Math.tan(half)) * 0.93;
-  const { tilt, aside } = road === undefined ? looks.place : looks.road;
+  const { tilt: steep, aside } = road === undefined ? looks.place : looks.road;
+  const tilt = mix(steep, leaning.tilt, road?.lean ?? 0);
   const [x, y] = [-aside * far * Math.cos(tilt), -far * Math.cos(tilt)];
   const turn = road?.turn ?? 0;
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
@@ -215,8 +339,8 @@ const edges: Partial<Record<'crossing' | 'roundabout', ReturnType<typeof edgesOf
 
 /** How the edges of a crossing and of a roundabout are looked for, and how far they go on straight out from there, in metres. */
 const looked = { square: 0.8, beyond: 55 };
-/** How much of a long road is drawn, from behind what the picture shows to ahead of it, and how far it is between two points, in metres. */
-const drawn = { behind: 62, ahead: 150, step: 5 };
+/** How much of a long road is drawn, from behind what the picture shows to ahead of it, also when the camera leans forward, and how far it is between two points, in metres. */
+const drawn = { behind: 62, ahead: 150, leaning: 330, step: 5 };
 /** What is nearer to the camera than this, or behind it, is not in the picture, in metres. */
 const nearest = 6;
 /** How far outside the picture its lines end, in dp, so that they come in from its edge and nobody sees where they begin. */
@@ -224,29 +348,57 @@ const outside = 8;
 /** How high over the land the edge of the asphalt lies, in metres. */
 const kerb = 0.12;
 
-/** The edges of the asphalt of a long road, round a place along it. */
-function edgesAlong(road: LongRoad, middle: number): Point[][] {
-  const { line } = road;
-  const [from, to] = [middle - drawn.behind, middle + drawn.ahead];
+/**
+ * The edge of a side road before it or after it, from the road round the corner
+ * and out: how far along the road each point is, and how far out from it.
+ */
+const edgeOut = (one: SideRoad, way: 1 | -1): Point[] => [
+  ...cornerOf(one).map(([beside, out]): Point => [one.at + way * beside, out]),
+  [one.at + way * one.half, one.long],
+];
+
+/** The edges of the asphalt of a long road, round a place along it. At a side road an edge goes round the corner and out. */
+function edgesAlong(road: LongRoad, { s: middle, lean = 0 }: NonNullable<Part['road']>): Point[][] {
+  const { line, sideRoads = [] } = road;
+  const [from, to] = [middle - drawn.behind, middle + mix(drawn.ahead, drawn.leaning, lean)];
   return stretchesOf(road).flatMap((strips) =>
     strips.flatMap((strip) => {
       const [start, end] = [Math.max(strip.from, from), Math.min(strip.to, to)];
       if (end - start < 1) return [];
-      const count = Math.ceil((end - start) / drawn.step);
-      return [strip.right, strip.left].map((edge) =>
-        Array.from({ length: count + 1 }, (_, index): Point => {
-          const s = start + ((end - start) * index) / count;
-          const at = line.at(s, edge(s));
-          return [at.x, at.y];
-        }),
-      );
+      return (['right', 'left'] as const).flatMap((side) => {
+        const edge = strip[side];
+        const place = ([s, out]: Point): Point => {
+          const { x, y } = line.at(s, edge(s) + (side === 'left' ? out : -out));
+          return [x, y];
+        };
+        const wide = (one: SideRoad): number => one.half + cornerRadius;
+        const opens = sideRoads
+          .filter((one) => one.side === side && one.at > start && one.at < end)
+          .sort((one, other) => one.at - other.at);
+        // From one side road to the next: out of the one, along the road, and out by the other.
+        return [undefined, ...opens].map((before, index) => {
+          const next = opens[index];
+          const first = before === undefined ? start : before.at + wide(before);
+          const last = next === undefined ? end : next.at - wide(next);
+          const count = Math.max(1, Math.ceil((last - first) / drawn.step));
+          const along = Array.from({ length: count + 1 }, (_, step): Point => [
+            first + ((last - first) * step) / count,
+            0,
+          ]);
+          return [
+            ...(before === undefined ? [] : edgeOut(before, 1).reverse()),
+            ...along,
+            ...(next === undefined ? [] : edgeOut(next, -1)),
+          ].map(place);
+        });
+      });
     }),
   );
 }
 
 /** Where the roads end in what a picture shows of a place. */
 function edgesIn(place: AnyPlace, { road }: Part): readonly (readonly Point[])[] {
-  if (isLongRoad(place)) return edgesAlong(motorway(), road?.s ?? 0);
+  if (isLongRoad(place)) return edgesAlong(roadAt(place), road ?? { s: 0, turn: 0 });
   if (isRoundabout(place)) {
     return (edges.roundabout ??= edgesOf(roundaboutOf({ turned: 0 }), looked));
   }

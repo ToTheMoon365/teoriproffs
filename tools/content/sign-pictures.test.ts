@@ -9,6 +9,12 @@ import { describe, expect, test } from 'vitest';
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string): string => readFileSync(path.join(root, file), 'utf8');
 
+/** Whether the text of a file in the app has the picture of the content for a sign. `toContain` would print both files. */
+const hasPicture = (where: string, sign: string, file: string): boolean => {
+  const picture = read(`content/se-b/media/sign-${file}.svg`).trim();
+  return read(`apps/learner/src/simulator/${where}.ts`).includes(`  ${sign}: \`${picture}\`,\n`);
+};
+
 describe('TC-APP-299 the signs of the simulator', () => {
   test.each([
     ['B1', 'b1-1'],
@@ -21,11 +27,20 @@ describe('TC-APP-299 the signs of the simulator', () => {
     ['C31', 'c31-3'],
     ['F7', 'f7-1'],
   ])('%s is the picture of the content', (sign, file) => {
-    const picture = read(`content/se-b/media/sign-${file}.svg`).trim();
-    // `toContain` would print both files.
-    const has = read('apps/learner/src/simulator/signPictures.ts').includes(
-      `  ${sign}: \`${picture}\`,\n`,
-    );
-    expect(has).toBe(true);
+    expect(hasPicture('signPictures', sign, file)).toBe(true);
+  });
+
+  test.each([
+    ['A1', 'a1-1'],
+    ['A19', 'a19-1'],
+    ['A35', 'a35-1'],
+    ['A36', 'a36-1'],
+    ['A38', 'a38-1'],
+    ['A39', 'a39-1'],
+    ['E5', 'e5-1'],
+    ['E6', 'e6-1'],
+    ['E11', 'e11-1'],
+  ])('%s beside the country road is the picture of the content', (sign, file) => {
+    expect(hasPicture('countrySigns', sign, file)).toBe(true);
   });
 });

@@ -9,6 +9,14 @@ import { fileOf, lists, pictures, printOf, situationsOfCarB, taken } from './sit
 
 const situations = situationsOfCarB();
 
+/** How large a picture is, in points, and whether one sees through it, from the head of its WebP file. */
+function shapeOf(id: string) {
+  const head = readFileSync(fileOf(id)).subarray(0, 30);
+  expect(head.toString('latin1', 12, 16)).toBe('VP8X');
+  const seesThrough = ((head[20] ?? 0) & 0x10) !== 0;
+  return { wide: head.readUIntLE(24, 3) + 1, high: head.readUIntLE(27, 3) + 1, seesThrough };
+}
+
 describe('the pictures of the situations', () => {
   it('TC-APP-305: every situation of car B has a picture of its own scene, and no picture is left over', () => {
     expect(situations.length).toBeGreaterThan(0);
@@ -16,6 +24,12 @@ describe('the pictures of the situations', () => {
     expect(pictures().sort()).toEqual(situations.map(({ id }) => id).sort());
     expect(taken()).toEqual(Object.fromEntries(situations.map((it) => [it.id, printOf(it)])));
     for (const { file, text } of lists(situations)) expect(readFileSync(file, 'utf8')).toBe(text);
+  });
+
+  it('TC-APP-305: are round worlds of one size, with nothing round them (D-224)', () => {
+    // As SituationPicture.tsx draws them. A picture from before D-224 fills its frame.
+    const world = { wide: 720, high: 640, seesThrough: true };
+    for (const { id } of situations) expect({ id, ...shapeOf(id) }).toEqual({ id, ...world });
   });
 
   it('are small enough for a phone, about 40 kB each', () => {

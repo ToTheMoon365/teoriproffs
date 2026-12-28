@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.106
+version: 1.113
 date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 356 test cases: 70 unit, 165 component, 10 integration, 98 system, 6 review, 7 analysis.
+This file has 387 test cases: 93 unit, 172 component, 10 integration, 99 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -3704,7 +3704,7 @@ status: passed
 
 ### TC-APP-305 Page of the simulator
 
-Open the simulator of the test package before the first answer, with two situations solved and one missed, and with all of them solved. Tap Börja. Expected: the card says Börja här, then Öva igen with the missed situation, and then that every one is solved. Each place has its picture, its name and how many are solved, and one line names the two places to come. The round begins with the situation of the card, looking as its picture does. Every situation of car B has a picture that was made from the scene it has now, and no picture is left over.
+Open the simulator of the test package before the first answer, with two situations solved and one missed, and with all of them solved. Tap Börja. Expected: the card says Börja här, then Öva igen with the missed situation, and then that every one is solved. The card also names its exercise. Each place has its name and how many are solved, and one line names the two places to come. The round begins with the situation of the card, looking as its picture does. Every situation of car B has a picture that was made from the scene it has now, and no picture is left over. Each of them is a round world of the same size, with nothing round it (D-224).
 
 ```test
 id: TC-APP-305
@@ -4148,7 +4148,7 @@ status: passed
 
 ### TC-APP-342 Those behind, and a look over the shoulder
 
-Drive with traffic from behind in both lanes, and tap an arrow from the driver's seat. Expected: the nearest one in each lane within 120 metres is told of, with how far away it is, and nobody else. From the seat nobody is, because the mirrors show them. The head turns to the side of the arrow for at most 3 seconds, and looks at the road again when the car comes over, also on a slip road.
+Drive with traffic from behind in both lanes, and tap an arrow from the driver's seat. Expected: the nearest one in each lane within 120 metres is told of, with how far away it is, and nobody else. From the seat nobody is, because the mirrors show them. The eyes go to the side mirror and then back over the shoulder, past the pillar of the door, for at most 3 seconds. The arrow comes on after that, and the eyes are on the road again when the car comes over, also on a slip road. In the list the arrow comes on at once.
 
 ```test
 id: TC-APP-342
@@ -4182,18 +4182,6 @@ level: unit
 status: passed
 ```
 
-### TC-APP-369 Slow end before a touch
-
-Play a wrong order in the scene with 60 pictures in a second, and once more with 25. Expected: everyone drives at the pace of the clock until 0.7 seconds before two almost touch. From there each picture moves them on by less than the one before, until they stand at the last place of the playback, 0.7 seconds later than the clock alone would bring them there. Both paces end at the same place. A right order plays at the pace of the clock to its end.
-
-```test
-id: TC-APP-369
-title: Slow end before a touch
-verifies: SWR-APP-482, SWR-APP-363
-level: unit
-status: passed
-```
-
 ### TC-APP-345 Lines where the scene comes
 
 Draw the lines of a crossing, of a roundabout and of a motorway for two phones and a tablet, and open a situation on a phone whose window is lower than its screen, as on Android with its bars. Expected: the lines have the size of the screen that the scene fills. Every line goes out of the picture where the road does, also under the sheet and the pedals, or comes back to its start round an island, and the longest are drawn first.
@@ -4208,7 +4196,7 @@ status: passed
 
 ### TC-APP-346 When an introduction comes
 
-Open a drive on to the motorway for the first time, leave it in the middle of its introduction, and open it again. Go past the introduction, open the drive once more, and press "Visa hur man gör" before the drive and after it. Open a drive off the motorway and a right-of-way situation too. Expected: the introduction comes both of the first times, before the pedals, and no more by itself after the learner has gone past it. The button opens it again, and the drive after it begins from its start. The two other situations have neither an introduction nor the button.
+Open a drive on to the motorway for the first time, leave it in the middle of its introduction, and open it again. Go past the introduction, open the drive once more, and press "Visa hur man gör" before the drive and after it. Do the same with a drive off the motorway, and open a right-of-way situation too. Expected: the introduction comes both of the first times, before the pedals, and no more by itself after the learner has gone past it. The button opens it again, and the drive after it begins from its start. The drive off the motorway has its own introduction, which comes once. The right-of-way situation has neither an introduction nor the button.
 
 ```test
 id: TC-APP-346
@@ -4280,19 +4268,19 @@ status: passed
 
 ### TC-APP-352 Introduction driven by the rules
 
-Take the whole film of an introduction without a picture. Expected: the car comes out on the motorway, the teacher has no remark and nobody uses the horn. The steps follow each other without a gap, and each rests on a provision that every release with such a drive has. The gap is free before the car and behind it all the way. The car speeds up before the arrow, the arrow shows for more than 5 seconds before the car comes over, and it comes over only in the last step, at the speed of the others.
+Take the whole film of each introduction without a picture. Expected: the drive comes to its end, the teacher has no remark and nobody uses the horn. The steps follow each other without a gap, and each rests on a provision that every release with such a drive has. In the film of the way on to a motorway the gap is free before the car and behind it all the way. The car speeds up before the arrow, the arrow shows for more than 5 seconds before the car comes over, and it comes over only in the last step, at the speed of the others.
 
 ```test
 id: TC-APP-352
 title: Introduction driven by the rules
-verifies: SWR-APP-458, SWR-APP-468
+verifies: SWR-APP-458, SWR-APP-468, SWR-APP-472
 level: unit
 status: passed
 ```
 
 ### TC-APP-353 Time of a step
 
-Work out how long each step of an introduction lasts at every speed of the voice. Then let the film go with such times, and with none. Expected: each step lasts at least 4 seconds and as long as its words take to say, and longer when the voice speaks more slowly. No step goes faster than somebody drives it, the drive never goes back, and its pace never jumps. While the time is stopped it stands still.
+Work out how long each step of an introduction lasts at every speed of the voice. Then let the film go with such times, and with none. Expected: each step lasts at least 3.4 seconds and as long as its words take to say, and longer when the voice speaks more slowly. No step goes faster than somebody drives it, and those in a crossing and in a roundabout go just as fast. The drive never goes back, and its pace never jumps. While the time is stopped it stands still.
 
 ```test
 id: TC-APP-353
@@ -4304,7 +4292,7 @@ status: passed
 
 ### TC-APP-354 Three looks before the change of lanes
 
-Let the film come to the step "Titta över axeln", and follow where the head turns in it and in the other steps. Expected: the eyes are on the mirror, then on the side mirror, then further back over the shoulder, each for more than 1.4 seconds, and on the road again before the car comes over. The head turns in no other step. The first step names the gap and shows more of the road than the others do.
+Let the film come to the step "Titta först", and follow where the head turns in it and in the other steps. Expected: the eyes are on the mirror, then on the side mirror, then further back over the shoulder, each for more than 1.2 seconds, and on the road again before the car comes over. The arrow comes on after the looks (TC-APP-365). The head turns in no other step. The first step names the gap and shows more of the road than the others do.
 
 ```test
 id: TC-APP-354
@@ -4336,6 +4324,398 @@ title: Introduction on a phone
 verifies: SWR-APP-462, SWR-APP-465, SWR-APP-466, SWR-APP-469, SYS-195, SYS-241
 level: system
 status: approved
+```
+
+### TC-APP-357 One soft take
+
+Let the whole film of each introduction go in the views of its steps, with 60 pictures in a second, and follow how the camera turns from one picture to the next. Expected: it turns by at most 60 degrees a second, and changes that by at most 120 degrees a second in each second. The two pictures on each side of the body of the car do not count, because one melts into the other there.
+
+```test
+id: TC-APP-357
+title: One soft take
+verifies: SWR-APP-471
+level: unit
+status: passed
+```
+
+### TC-APP-358 What each introduction shows
+
+Look up the introduction to each kind of drive on a motorway and in a roundabout, and take their films without a picture. Expected: every kind of drive has one, with three to five steps that each have a title and one short sentence or two. The film begins where the app draws the lines of the place, and names what each step is about. A marked gap has nobody in it but who comes into it.
+
+- The way off: the car keeps its speed on the motorway, turns the head to the right, and brakes in the lane of the exit.
+- Past a slow lorry: the car comes back to the right only when all of the lorry is behind it.
+- A change of lanes: the fast car from behind goes by first.
+- Letting someone in: the car slows down, the other one comes over, and the distance grows again.
+- The roundabout: the car waits for those in the ring, and shows to the right after the exit before its own.
+
+```test
+id: TC-APP-358
+title: What each introduction shows
+verifies: SWR-APP-472, SWR-APP-473
+level: unit
+status: passed
+```
+
+### TC-APP-359 Exercises on the page of the simulator
+
+Open the page of the simulator with one of three situations solved in the first exercise, one of two missed in the second, and the only one solved in the third. Tap the first exercise. Expected: the places and their exercises stand in the package's order, and the exercise of the missed situation has the card. Each of the others has its name, its state, how many are solved and a dot for each of its situations: one for a solved one, one for a missed one and a ring for a new one. A round of the three situations of the first exercise begins.
+
+```test
+id: TC-APP-359
+title: Exercises on the page of the simulator
+verifies: SWR-APP-474
+level: component
+status: passed
+```
+
+### TC-APP-360 The learner's car on its road
+
+Lay a road through worlds to the left and to the right, and drive along it. Open the page of the simulator before the first answer, solve two situations, and come back to it. Open it again with reduced motion. Expected: the road only goes down, comes to each row and leaves it straight, and the car follows it without a jump, seen from the side that goes the way of the road. The car stands before the exercise of the next situation, first and after the answers, and a screen reader does not meet it. With reduced motion the page opens where the car is, and nothing moves.
+
+```test
+id: TC-APP-360
+title: The learner's car on its road
+verifies: SWR-APP-475
+level: component
+status: passed
+```
+
+### TC-APP-361 Introduction from the page of the simulator
+
+Open the page of the simulator when the learner has seen the introduction to a drive in a roundabout. Tap its button at that exercise, and go past the introduction. Expected: an exercise without an introduction has no button. The introduction plays from its first step, and then the first drive of the exercise begins.
+
+```test
+id: TC-APP-361
+title: Introduction from the page of the simulator
+verifies: SWR-APP-476
+level: component
+status: passed
+```
+
+### TC-APP-362 Introduction to a crossing by the rules
+
+Take the film of each introduction to a crossing without a picture. Expected: the steps follow each other without a gap, and each rests on a provision. Everyone drives in their turn by the rules, nobody who drives first has to brake, and all have room round them. The car shows its turn in time and stands at its line in the step that says so: at a stop sign it stands still with the nose at the line, and it never waits on a main road where the others wait for it. Before a right turn it stays behind who cycles.
+
+```test
+id: TC-APP-362
+title: Introduction to a crossing by the rules
+verifies: SWR-APP-468, SWR-APP-477
+level: unit
+status: passed
+```
+
+### TC-APP-363 What the scene shows at a crossing
+
+Let the film of each introduction to a crossing go in its views. Expected: the way before the car ends at the line until the crossing is free. The names say which sign the learner has or that a pedestrian crossing comes, who drives first, who waits, and who cycles. From the seat the eyes go to the side from which the others come, and follow them.
+
+```test
+id: TC-APP-363
+title: What the scene shows at a crossing
+verifies: SWR-APP-473, SWR-APP-478
+level: unit
+status: passed
+```
+
+### TC-APP-364 Introduction before the first order
+
+Open the first situation of an exercise in a crossing as a new learner. Expected: the introduction comes first, with the wording of every provision that it names behind a tap. Then the app asks for the order.
+
+```test
+id: TC-APP-364
+title: Introduction before the first order
+verifies: SWR-APP-457, SWR-APP-472, SYS-282
+level: component
+status: passed
+```
+
+### TC-APP-365 Looks before the arrow in every introduction
+
+Follow the eyes and the turn signal through every introduction. Expected: before each arrow the eyes have been at the mirror and at the side mirror of that side, and at the blind spot where somebody can be beside the car. The arrow comes on when the looks are over.
+
+```test
+id: TC-APP-365
+title: Looks before the arrow in every introduction
+verifies: SWR-APP-465, SWR-APP-480, SYS-285
+level: unit
+status: passed
+```
+
+### TC-APP-366 Even picture with uneven time
+
+Let a drive go while the pictures come at uneven times, as on a phone, from the seat and from behind. Expected: the picture turns as softly as when they come evenly.
+
+```test
+id: TC-APP-366
+title: Even picture with uneven time
+verifies: SWR-APP-479
+level: unit
+status: passed
+```
+
+### TC-APP-367 Another way in the ring
+
+Drive round in a roundabout past the exit, so that the car takes another way than the one that was shown. Expected: the car and the picture go on without a break.
+
+```test
+id: TC-APP-367
+title: Another way in the ring
+verifies: SWR-APP-479
+level: unit
+status: passed
+```
+
+### TC-APP-368 Look between the tap and the arrow
+
+Tap an arrow in a drive along a road, with every kind of help, and once more before the look is over. Expected: the look comes between the tap and the arrow, and the car comes over after that. A second tap ends it without an arrow. The teacher asks for the arrow so early that there is time to look, and a good driver gets no remark. In the list there is no look to wait for.
+
+```test
+id: TC-APP-368
+title: Look between the tap and the arrow
+verifies: SWR-APP-452, SWR-APP-481, SYS-285
+level: unit
+status: passed
+```
+
+### TC-APP-369 Slow end before a touch
+
+Play a wrong order in the scene with 60 pictures in a second, and once more with 25. Expected: everyone drives at the pace of the clock until 0.7 seconds before two almost touch. From there each picture moves them on by less than the one before, until they stand at the last place of the playback, 0.7 seconds later than the clock alone would bring them there. Both paces end at the same place. A right order plays at the pace of the clock to its end.
+
+```test
+id: TC-APP-369
+title: Slow end before a touch
+verifies: SWR-APP-482, SWR-APP-363
+level: unit
+status: passed
+```
+
+### TC-APP-370 Country road by the book
+
+Let a driver who follows the rules take the traffic of every drive on the country road that the app can choose, with each amount of help. Expected: the teacher has no remark and holds nobody, nobody touches anybody, everyone has asphalt under them all the way, and the drive ends past what it was about, in the right lane, in under 40 seconds. A driver who looks round before each arrow, as the learner does and as a film shows it, drives past the tractor and the cyclist in all of that traffic too. Where the learner has to decide, everything that the list says is true: the car ahead shows that it turns off, somebody is close behind, the tractor or the cyclist is there and somebody comes towards the car, the lights blink, the queue stands behind the rails, or a deer runs.
+
+```test
+id: TC-APP-370
+title: Country road by the book
+verifies: SWR-APP-491, SWR-APP-495, SWR-APP-498, SWR-APP-505, SYS-279
+level: unit
+status: passed
+```
+
+### TC-APP-371 Mistakes on the country road
+
+Let a driver take the same traffic with each of the choices of the list. Expected: exactly one of the three leads to no remark, and each other one to a remark on what was wrong with it, with its moment and who it is about: too near, a hard brake for what one saw in time, too fast into the bend or past the sign of the village, out in front of who comes towards the car, over the railway while the lights blink, before a train or without room, and on before the next deer. Nobody touches anybody. Every remark that breaks a rule has its provision.
+
+```test
+id: TC-APP-371
+title: Mistakes on the country road
+verifies: SWR-APP-495, SWR-APP-496, SYS-268
+level: unit
+status: passed
+```
+
+### TC-APP-372 Nobody is hit on the country road
+
+Let a learner who presses and taps without a thought drive every situation of the country road 25 times, with other traffic each time. Expected: no two vehicles ever touch, no animal and no train is ever hit, and every drive ends.
+
+```test
+id: TC-APP-372
+title: Nobody is hit on the country road
+verifies: SWR-APP-492, SWR-APP-493, SWR-APP-494, SYS-185
+level: unit
+status: passed
+```
+
+### TC-APP-373 Country road
+
+Take the measures of the country road from the engine and of the strips that the app draws of it. Expected: one lane in each direction, with asphalt under everyone also at the edge and in the corners of the side roads. The line in the middle is broken as TSFS 2010:171 says, has longer pieces before it is whole, and is whole by the sharp bend, at the railways and in the village. The road has 80 km/h, and the village 50 from its sign on. The signs that warn of the bend, the railways and the animals stand at least 150 metres before them, with three boards that count down to each railway, and the bend is as round as the speed that its sign advises.
+
+```test
+id: TC-APP-373
+title: Country road
+verifies: SWR-APP-497
+level: unit
+status: passed
+```
+
+### TC-APP-374 What the teacher says on the country road
+
+Drive each situation with the gas held, with each amount of help, and by the rules. Then stand before the red lights, stop long before the line, stand where the way is free, and brake for the sign of the village in time and too late. Expected: the teacher first asks for one thing, and says what is left to do earlier the more help it gives. It brakes before the bend, at the red lights and for a deer when the learner does not, and lets the car drive on when the way is free. Whoever stands far from the line is asked to roll on to it, and whoever waits hears when it is free. A thumb that holds the brake in time brakes softly and has no remark, and one that comes late has one. Nobody hears a remark on what the teacher's own brake did.
+
+```test
+id: TC-APP-374
+title: What the teacher says on the country road
+verifies: SWR-APP-490, SWR-APP-491, SWR-APP-493, SWR-APP-494, SWR-APP-501, SYS-267, SYS-268, SYS-269
+level: unit
+status: passed
+```
+
+### TC-APP-375 Railway on the country road
+
+Let the learner's car come to the railway with barriers and to the one without lights, with a train and without. Expected: nothing happens until the car is near. The lights blink before the barriers fall and until they are up again, and the train drives by while they are down. Without lights the way is closed from when the train is near until it has gone. A railway without a train in the drive never closes, and its line comes before its signal.
+
+```test
+id: TC-APP-375
+title: Railway on the country road
+verifies: SWR-APP-493, SWR-APP-497
+level: unit
+status: passed
+```
+
+### TC-APP-376 Deer by the road
+
+Let the learner's car come to two deer at several speeds, with and without a brake. Expected: they stand by the road until the car is near. Then one runs, and the other one after it. None runs before a car that is too fast or too near to stop, and the road is free again when both are over.
+
+```test
+id: TC-APP-376
+title: Deer by the road
+verifies: SWR-APP-494
+level: unit
+status: passed
+```
+
+### TC-APP-377 Past somebody in the lane of the others
+
+Drive up behind the tractor and behind the cyclist, and tap the left arrow while somebody comes towards the car, just before the last of them has gone by, and when it is free. Then stay out there, and stay behind. Tap it by the sharp bend too. Expected: the teacher holds the car in its lane and says who comes. An arrow that shows just before the last one has gone by stays on, and the car comes out after them. By the bend the teacher says that the line is whole. Whoever forgets to go back is taken back before the car meets anybody, and whoever stays behind hears when it is free. To stay behind until the tractor turns off is right too.
+
+Then let learners do only what the teacher says, in all the traffic and with each amount of help: one who taps the arrow at once, an ordinary one, one who needs 1.6 seconds for it and another 0.9 for the gas, and one who holds the gas from the tap on. Expected: every one of them drives past and is back in time, without a remark on it, a brake or a touch, and nobody has to wait behind for more than 6 seconds until the teacher says that it is free.
+
+```test
+id: TC-APP-377
+title: Past somebody in the lane of the others
+verifies: SWR-APP-491, SWR-APP-492, SWR-APP-505, SWR-APP-506, SYS-265
+level: unit
+status: passed
+```
+
+### TC-APP-378 Drive on a country road in the app
+
+Open each drive on the country road of the test package, and let the scene say lines of the teacher. Expected: the teacher asks for one thing with its drawing and reads it aloud, over the pedals Gas and Broms. Each line stands in its colour, with a ring round the gas, the brake or the arrow that it asks for, and with none when there is nothing to press. The scene hears how high the controls reach before it is there, so that the speed never lies under them, and the speed stays in its place until the sheet with the result comes.
+
+```test
+id: TC-APP-378
+title: Drive on a country road in the app
+verifies: SWR-APP-490, SWR-APP-491, SYS-279
+level: component
+status: passed
+```
+
+### TC-APP-379 Result of a drive on a country road
+
+End each drive on the country road by the rules, and one in which the learner does not stop before the railway. Tap its remark and then its provision. Expected: a drive by the rules has the heading Bra kört and says what went well. The other has the heading Inte riktigt and one sentence with its provision, plays the moment again, opens the wording, and is stored with its remark.
+
+```test
+id: TC-APP-379
+title: Result of a drive on a country road
+verifies: SWR-APP-496, SYS-186, SYS-270
+level: component
+status: passed
+```
+
+### TC-APP-380 List of a drive on a country road
+
+Open each drive on the country road with reduced motion, and choose each row. Expected: one sentence says what is there, and three rows what a driver could do. One of them leads to Bra kört, and the two others to a remark with its provision.
+
+```test
+id: TC-APP-380
+title: List of a drive on a country road
+verifies: SWR-APP-495, SYS-182, SYS-193
+level: component
+status: passed
+```
+
+### TC-APP-381 What the scene shows of what comes ahead
+
+Drive the bend, the tractor, the deer, both railways and the village in the scene, in each view, and work out the view from above at several speeds on two phones and on a tablet. Expected: the signs that warn stand beside the speed until what they warn of is past, and the red lights while they blink. From above, the nearest one ahead in each lane has a label with its distance while it is outside the picture, and so have a deer that runs, also in the picture when it is far away, and a train. From behind the car only the train has one, and from the seat nobody. From the seat the head turns to the left and then to the right before the rails without lights when the car is slow enough, and not when it is too fast. At 80 km/h the camera leans forward and 100 metres of road ahead are in the picture, with the car in the same place, and the forest goes on beside all of it without a gap.
+
+```test
+id: TC-APP-381
+title: What the scene shows of what comes ahead
+verifies: SWR-APP-497, SWR-APP-499, SWR-APP-500, SWR-APP-502, SWR-APP-503, SWR-APP-504, SYS-290
+level: unit
+status: passed
+```
+
+### TC-APP-382 Country road on a phone
+
+On the reference devices, drive through the sharp bend, past the tractor, over both railways, through the forest with the deer and into the village from each view, by day and by night, in rain, in snow and in fog. Expected: one sees in time who comes towards the car, the deer and the train, and the signs beside the speed can be read. The lines and the edges of the road are seen in every weather. The pictures come evenly, also in the forest and in the village, and the voice, the horn and the ticking are heard.
+
+```test
+id: TC-APP-382
+title: Country road on a phone
+verifies: SWR-APP-497, SWR-APP-500, SWR-APP-502, SWR-APP-503, SYS-195, SYS-290
+level: system
+status: approved
+```
+
+### TC-APP-383 Pedestrian crossings and their signs
+
+Build a crossing in which one can walk over some of the roads, and one in which one cannot. Expected: the stripes lie over the whole road, behind the line where cars wait. The sign stands for who drives in and for who drives out, and nothing is there where the place has no crossing.
+
+```test
+id: TC-APP-383
+title: Pedestrian crossings and their signs
+verifies: SWR-APP-483
+level: unit
+status: passed
+```
+
+### TC-APP-384 Those who walk in the films
+
+Take the films with people who walk without a picture. Expected: they look to the left and to the right, and step out when they should. Whoever can no longer stop goes by first, and then they walk on. They are in the way from just before the kerb until past the half of the road, nobody comes nearer to them than 0.6 metres, and the car of the learner stands still until they have passed. In the introduction to those who walk they come from both sides, and the car stops before the crossing already when somebody is about to walk out. They walk as fast as people do.
+
+```test
+id: TC-APP-384
+title: Those who walk in the films
+verifies: SWR-APP-484, SYS-286
+level: unit
+status: passed
+```
+
+### TC-APP-385 Order with those who walk and cycle
+
+Work out who drives first in situations with people who walk or cycle over a road, also with other vehicles, and play every order. Expected: whoever drives over the crossing lets them pass, by trafikförordningen 3 kap. 61 §. An order that is right plays without a touch, and one that is wrong stops where two almost meet. They begin on the pavement and end on the other side. Those who cycle have a place of their own beside the stripes, and no long vehicle waits on the stripes.
+
+```test
+id: TC-APP-385
+title: Order with those who walk and cycle
+verifies: SWR-APP-485, SYS-286
+level: unit
+status: passed
+```
+
+### TC-APP-386 Words of those who go over the road
+
+Read what the app says of a situation with somebody who walks or cycles over a road, before and after the order. Expected: the question is who is first, and the clue says that somebody is going over the road. A mistake says who has to yield, and the reasons name the pedestrian crossing or the cycle passage.
+
+```test
+id: TC-APP-386
+title: Words of those who go over the road
+verifies: SWR-APP-485
+level: unit
+status: passed
+```
+
+### TC-APP-387 Steps of those who walk
+
+Follow the feet and the knees of somebody through two steps. Expected: the heel lands first, and the spot that a foot stands on stays where it is until the toes leave. In the air the foot goes clear of the ground without a jerk. The leg is never longer than it is, the knee is bent most while the foot is in the air, and each arm swings with the leg of the other side. Whoever stands has both feet flat.
+
+```test
+id: TC-APP-387
+title: Steps of those who walk
+verifies: SWR-APP-486
+level: unit
+status: passed
+```
+
+### TC-APP-388 Bones of somebody
+
+Turn a bone of a body round its joint and move the joint. Expected: what hangs from the joint turns with it, as the shaders read it, and each person has bones of their own.
+
+```test
+id: TC-APP-388
+title: Bones of somebody
+verifies: SWR-APP-486
+level: unit
+status: passed
 ```
 
 ## Change log
@@ -4449,3 +4829,10 @@ status: approved
 | 1.104 | 2026-12-27 | D-221: TC-APP-344 and TC-APP-345 are new and pass, for the pace of an order (SWR-APP-455, SWR-APP-456) and for the lines before a scene (SWR-APP-375). TC-APP-316 no longer waits until the road is empty. The introduction counts the test cases again. |
 | 1.105 | 2026-12-27 | WP-191, D-222: TC-APP-346 to TC-APP-356 are new, for the introduction before the first try of an exercise (SWR-APP-457 to SWR-APP-470) and for the lines between two scenes in the same place (SWR-APP-375). TC-APP-346 to TC-APP-355 pass, and TC-APP-356 is for a phone. |
 | 1.106 | 2026-12-27 | WP-178: TC-APP-369 is new and passes, for the slow end of a wrong order in the scene (SWR-APP-482). |
+| 1.107 | 2026-12-27 | D-223: TC-APP-357 is new and passes, for the camera in the films of the introductions (SWR-APP-471). |
+| 1.108 | 2026-12-27 | WP-192, D-222: TC-APP-358 is new and passes, for what the introductions to the other exercises of the motorway and to the roundabout show (SWR-APP-472, SWR-APP-473). TC-APP-352 to TC-APP-354 and TC-APP-357 take the film of each introduction. TC-APP-346 has a drive off the motorway with an introduction of its own. |
+| 1.109 | 2026-12-27 | WP-193, D-224: TC-APP-359 to TC-APP-361 are new and pass, for the road on the page of the simulator (SWR-APP-474 to SWR-APP-476). In TC-APP-305 the card names its exercise, and a place has no picture of its own. |
+| 1.110 | 2026-12-27 | WP-190, D-226: TC-APP-370 to TC-APP-382 are new, for the drives on a country road (SWR-APP-490 to SWR-APP-504). TC-APP-370 to TC-APP-381 pass, and TC-APP-382 is for a phone. The introduction counts the test cases again. TC-APP-362 to TC-APP-369 are kept for the introductions. |
+| 1.111 | 2026-12-27 | WP-192, D-225: TC-APP-362 to TC-APP-368 are new and pass, for the introductions to the crossings, the look before every turn signal and the even picture of a drive (SWR-APP-477 to SWR-APP-481). TC-APP-342, TC-APP-353, TC-APP-354 and TC-APP-358 change with their requirements. WP-185, D-227: TC-APP-383 to TC-APP-388 are new and pass, for the pedestrian crossings and those who walk and cycle (SWR-APP-483 to SWR-APP-486). |
+| 1.112 | 2026-12-27 | WP-190: TC-APP-370 and TC-APP-377 also take the look round before each arrow, and TC-APP-377 has learners who do only what the teacher says (SWR-APP-505, SWR-APP-506). |
+| 1.113 | 2026-12-27 | WP-190: TC-APP-305 also sees that every picture is a round world (D-224), because a merge had brought back the older ones that fill their frame. |

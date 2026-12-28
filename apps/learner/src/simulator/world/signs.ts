@@ -24,7 +24,7 @@ const pole: Look = { colour: '#8d9398', metal: 0.65, rough: 0.42, bare: true };
 /** The back of a sign is grey. */
 const back: Look = { colour: '#8b9095', metal: 0.35, rough: 0.6, bare: true };
 const front: Surface = { kind: 'sign', colour: '#ffffff' };
-/** The arrow of its picture points to the left, and everyone drives to the right of an island. */
+/** The arrow of its picture points to the left, and in a town everyone drives to the right of an island. Beside a road it stands as its picture is. */
 const mirrored: ReadonlySet<string> = new Set(['X1']);
 /** How far it is between two signs on a pole, and how wide a board is that stands on two, in metres. */
 const between = 0.05;
@@ -68,6 +68,7 @@ type Pictures = Readonly<Record<string, string>>;
 
 async function platesOf(texts: Pictures): Promise<Plates> {
   const all = Object.entries(texts);
+  const turns = texts === signPictures;
   const [context, picture] = drawing(room * all.length, room);
   const signs = await Promise.all(
     all.map(async ([sign, text], index) => {
@@ -91,7 +92,7 @@ async function platesOf(texts: Pictures): Promise<Plates> {
       const [at, spots] = [shape.getAttribute('position'), shape.getAttribute('uv')];
       for (let point = 0; point < at.count; point += 1) {
         const [x, y] = [at.getX(point), at.getY(point)];
-        const right = left + (mirrored.has(sign) ? w - x : x) * scale;
+        const right = left + (turns && mirrored.has(sign) ? w - x : x) * scale;
         spots.setXY(point, right / (room * all.length), 1 - (edge - y * scale) / room);
         at.setXY(point, x / w - 0.5, (y + h) / w);
       }

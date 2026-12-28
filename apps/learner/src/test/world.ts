@@ -111,6 +111,15 @@ export async function endDrive(pace: DrivePace | null = null) {
   await act(() => told().onPlayed(pace));
 }
 
+/** The web view that was silent has its scene now. */
+export async function sceneStands() {
+  setDrawing('draws');
+  await act(async () => {
+    const { asked, onReady } = told();
+    await onReady(asked);
+  });
+}
+
 /** Takes the scene from the web view, as a phone does that needs the memory. */
 export async function loseScene() {
   await act(async () => {

@@ -1,26 +1,26 @@
 // For how long each step of an introduction stands, so that one can hear it
-// and see what it is about (SWR-APP-469).
+// and see what it is about (SWR-APP-469), and which situations have one.
 import { describe, expect, it } from '@jest/globals';
-import { stepsOf } from '@teoriproffs/simulator';
+import { introductions, stepsOf } from '@teoriproffs/simulator';
 
-import sv from '../i18n/texts/sv.json';
+import { createI18n } from '../i18n/i18n';
 import { readAloudSpeeds } from '../readAloud/speed';
 
-import { lastsOf, type StepWords } from './introduction';
+import { lastsOf, shotOf, wordsOf } from './introduction';
 
-const introduction = 'joinMotorway';
-const { steps } = sv.simulator.introduction[introduction];
-const words: readonly StepWords[] = stepsOf(introduction).map((id) => ({ id, ...steps[id] }));
+const { t } = createI18n('sv');
 /** Nobody speaks faster than this without being asked to, in letters a second. */
 const fastest = 15;
 
-describe('the time of a step', () => {
+describe.each(introductions)('the time of a step of %s', (introduction) => {
+  const words = wordsOf(t, introduction);
+
   it.each(readAloudSpeeds)(
-    'TC-APP-353 is at least 4 seconds, and enough for its words at %s times the speed',
+    'TC-APP-353 is long enough to see something, and for its words at %s times the speed',
     (speed) => {
       lastsOf(introduction, words, speed).forEach((lasts, index) => {
         const { title = '', text = '' } = words[index] ?? {};
-        expect(lasts).toBeGreaterThanOrEqual(4);
+        expect(lasts).toBeGreaterThanOrEqual(3.4);
         expect(lasts).toBeGreaterThan((title.length + text.length) / (fastest * speed));
       });
     },
@@ -34,10 +34,22 @@ describe('the time of a step', () => {
     expect(at[0]).toBeGreaterThan(at.at(-1) ?? 0);
   });
 
-  it('TC-APP-353 has time for three places to look at over the shoulder', () => {
-    const over = stepsOf(introduction).indexOf('shoulder');
+  it('TC-APP-353 has time for all that the eyes go to', () => {
+    const looks = stepsOf(introduction).map((id) => shotOf(introduction, id).eyes?.length ?? 0);
     for (const speed of readAloudSpeeds) {
-      expect(lastsOf(introduction, words, speed)[over]).toBeGreaterThan(6);
+      lastsOf(introduction, words, speed).forEach((lasts, index) => {
+        expect(lasts).toBeGreaterThan(1.5 * (looks[index] ?? 0));
+      });
+    }
+  });
+
+  it('TC-APP-358 has a title and one short sentence or two for each of its three to five steps', () => {
+    expect(words.length).toBeGreaterThanOrEqual(3);
+    expect(words.length).toBeLessThanOrEqual(5);
+    for (const { title, text, sources } of words) {
+      expect(title.length).toBeLessThan(26);
+      expect(text.length).toBeLessThan(56);
+      expect(sources.length).toBeGreaterThan(0);
     }
   });
 });

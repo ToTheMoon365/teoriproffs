@@ -122,6 +122,17 @@ export function DriveControls({
   );
 }
 
+/** The words that ask for the left arrow. */
+const asksLeft: readonly SaidLine['says'][] = ['signalLeft', 'freeLeft', 'freeToPass', 'laneEnds'];
+/** Words about the arrow that ask for none: the car waits with it on, or may not come over there. */
+const asksForNone: readonly SaidLine['says'][] = [
+  'waitBeside',
+  'heldBack',
+  'waitForMeeting',
+  'heldForMeeting',
+  'wholeLine',
+];
+
 /**
  * The arrow that the teacher speaks of. One that is on already needs no ring,
  * but when it has to go off again.
@@ -129,10 +140,8 @@ export function DriveControls({
 function arrowOf({ about, says }: SaidLine, signal: Turn): Side | undefined {
   if (about !== 'signal') return undefined;
   if (says === 'notThisExit') return 'right';
-  // On a motorway the car waits with its signal on, or the teacher has turned it off.
-  if (says === 'waitBeside' || says === 'heldBack') return undefined;
-  const left = says === 'signalLeft' || says === 'freeLeft' || says === 'laneEnds';
-  const side: Side = left ? 'left' : 'right';
+  if (asksForNone.includes(says)) return undefined;
+  const side: Side = asksLeft.includes(says) ? 'left' : 'right';
   return signal === side ? undefined : side;
 }
 

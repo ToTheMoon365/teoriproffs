@@ -1,11 +1,10 @@
 // A drive written down from its start to its end, so that the picture can
 // show any moment of it, however many pictures the phone draws.
 import { mix } from './geometry.ts';
-import type { Duty, RightOfWay, Waiting } from './right-of-way.ts';
+import { meetingAt, type Duty, type RightOfWay, type Waiting } from './right-of-way.ts';
 import type { RoadUserKind, Turn } from './scene.ts';
 import {
   Traffic,
-  meetingOf,
   poseOf,
   temperOf,
   touch,
@@ -28,6 +27,16 @@ export interface Moment extends Aside {
   readonly gone: boolean;
 }
 
+/** Where somebody is between two moments, one after the other, by how much of the time between them has passed. */
+export const between = (from: Moment, to: Moment, part: number): Moment => ({
+  ...(part < 1 ? from : to),
+  at: mix(from.at, to.at, part),
+  aside: mix(from.aside ?? 0, to.aside ?? 0, part),
+  slant: mix(from.slant ?? 0, to.slant ?? 0, part),
+  speed: mix(from.speed, to.speed, part),
+  pull: mix(from.pull, to.pull, part),
+});
+
 /** A drive that is written down. */
 export interface Playback {
   /** How long it is, in seconds. */
@@ -44,7 +53,7 @@ export interface Playback {
 
 /** The steps in which the traffic is worked out, in seconds. Every second step is written down. */
 const step = 1 / 60;
-const perSecond = 30;
+export const perSecond = 30;
 
 /** How near two come to each other in the playback of a mistake, as a margin round each of them, in metres. */
 const nearMargin = 0.42;
@@ -59,6 +68,7 @@ const pulls: Readonly<Record<RoadUserKind, number>> = {
   bus: 1.9,
   truck: 1.9,
   bike: 1.4,
+  walker: 1.6,
 };
 
 /** When the first one sets off, and how long after it the next one does at least, in seconds, so that one sees who was first. */
@@ -188,7 +198,7 @@ function startsOf({ waiting }: RightOfWay, order: readonly string[]): Starts {
     let at = last === undefined ? setsOff.first : last + setsOff.next;
     const met: string[] = [];
     for (const other of waiting.filter((one) => starts.has(one.id))) {
-      const meeting = meetingOf(mover, other);
+      const meeting = meetingAt(mover, other);
       if (meeting === undefined) continue;
       met.push(other.id);
       const left = whenAt(waiting, starts, other.id, leavesAt(mover, other, meeting));
@@ -292,7 +302,7 @@ export function momentsAtTheLine(task: RightOfWay): Moment[] {
 }
 
 /** Where everyone is so many seconds into a playback, also between two moments that are written down. */
-export function momentsAt({ frames }: Playback, seconds: number): Moment[] {
+export function momentsAt({ frames }: Pick<Playback, 'frames'>, seconds: number): Moment[] {
   const place = Math.min(Math.max(seconds, 0) * perSecond, frames.length - 1);
   const index = Math.min(Math.floor(place), Math.max(frames.length - 2, 0));
   const from = frames[index]!;

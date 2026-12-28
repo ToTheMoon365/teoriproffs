@@ -15,7 +15,7 @@ import {
 } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import { wholeOf, type Part } from '../fromAbove';
+import { partOfOrder, type Part } from '../fromAbove';
 
 import type { Act } from './act';
 import type { Label } from './labels';
@@ -73,7 +73,7 @@ export class OrderAct implements Act {
     this.waitedFor = new Map(
       task.duties.filter(({ who }) => who === learner).map((duty) => [duty.to, task.clears(duty)]),
     );
-    this.part = wholeOf(place);
+    this.part = partOfOrder(props.scene);
     this.now = momentsAtTheLine(task);
     this.onEnd = onEnd;
     this.props = props;

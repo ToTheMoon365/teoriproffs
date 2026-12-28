@@ -3,8 +3,8 @@ id: PROC-001
 title: Process Handbook
 type: process
 status: approved
-version: 0.21
-date: 2026-12-25
+version: 0.22
+date: 2026-12-27
 owner: Claude (senior systems engineer)
 approver: Product Owner
 sources: D-028, D-029, D-030, D-031, D-032, D-033, D-034, D-039, D-106, D-128, D-142, ADR-002
@@ -20,6 +20,7 @@ This handbook defines how Teoriproffs is specified, built, verified and released
 |---|---|---|
 | Product Owner and main stakeholder | The founder | Sets goals, answers questions, approves requirement baselines, pull requests and releases, and decides what ships. |
 | Senior systems engineer, developer and tester | Claude | Drafts requirements and architecture, writes code and tests, runs the process and keeps traceability green. |
+| Senior traffic teacher | Claude | Decides what the app teaches about traffic, and in which order: the basics first, then the advanced, and the dangerous situations last. Teaches nothing without its law or rule, and reads the wording of each provision at its source before writing a situation, a lesson, a question, a film or a word of the teacher (D-230). |
 | Specialist AI agents | Claude subagents | Perform review, verification and generation tasks assigned by Claude. They never approve anything. |
 
 ## 2. Artifacts and identifiers
@@ -345,3 +346,4 @@ A pull request that moves a tool to another ring updates the tools landscape and
 | 0.19 | 2026-12-21 | Section 12: an advisory that does not affect the project is ignored under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`, where pnpm 12 keeps the exceptions, instead of with `--ignore` in the script. |
 | 0.20 | 2026-12-24 | D-198: the name is Teoriproffs in place of the working name. (WP-159) |
 | 0.21 | 2026-12-25 | Section 8: the release branch sets the version of the learner app too, because the settings show it (SWR-APP-321). (WP-079) |
+| 0.22 | 2026-12-27 | Section 1, D-230: Claude is also the senior traffic teacher of the app, as the PO ordered. (WP-190) |

@@ -3,9 +3,20 @@
 // says how long each step has to last so that one can read it or hear it, and
 // the film goes so slowly there. From one step to the next its pace changes
 // softly, so that nothing jerks.
-import { clamp, RoadFilm, type Introduction, type RoadDrive } from '@teoriproffs/simulator';
+import {
+  clamp,
+  CrossingFilm,
+  isInCrossing,
+  RingFilm,
+  RoadFilm,
+  type CrossingDrive,
+  type Drive,
+  type Introduction,
+  type RoadDrive,
+} from '@teoriproffs/simulator';
 
-import type { Goes, RideOrders, RideState } from '../ride';
+import type { Marked } from '../introduction';
+import type { FilmRun, Goes, RideOrders, RideState } from '../ride';
 
 /** All that the app says of a film. */
 export interface FilmOrders {
@@ -17,8 +28,8 @@ export interface FilmOrders {
   readonly step: number;
   /** Whether time goes on. */
   readonly plays: boolean;
-  /** What stands over the gap that the car comes into. */
-  readonly gap: string;
+  /** The names of what the scene shows, and of what the eyes go to. */
+  readonly marks: Readonly<Record<Marked, string>>;
 }
 
 /** Where a film is. */
@@ -53,28 +64,35 @@ function curve(
   );
 }
 
+type AnyFilm = RoadFilm | RingFilm | CrossingFilm;
+function filmOf(shows: Introduction): AnyFilm {
+  if (isInCrossing(shows)) return new CrossingFilm(shows);
+  return shows === 'driveInRing' ? new RingFilm() : new RoadFilm(shows);
+}
+
 export class Film implements Goes {
   readonly live = true;
   readonly works = false;
   readonly marked = undefined;
-  readonly film: RoadFilm;
+  readonly film: AnyFilm;
+  readonly shows: Introduction;
+  readonly marks: FilmOrders['marks'];
   /** For how long each step lasts, and when each one begins, in seconds of the film. */
   readonly lasts: readonly number[];
   readonly starts: readonly number[];
   /** How fast the drive goes where one step meets the next, in its seconds for each second of the film. */
   private readonly paces: readonly number[];
   private readonly tell: (state: RideState) => void;
-  private orders: RideOrders & { readonly film: FilmOrders };
+  private orders: FilmRun;
   private time = 0;
   private jumped = 0;
   private said = '';
 
-  constructor(
-    orders: RideOrders & { readonly film: FilmOrders },
-    tell: (state: RideState) => void,
-  ) {
-    const film = new RoadFilm(orders.film.shows);
+  constructor(orders: FilmRun, tell: (state: RideState) => void) {
+    const film = filmOf(orders.film.shows);
     this.film = film;
+    this.shows = orders.film.shows;
+    this.marks = orders.film.marks;
     this.tell = tell;
     this.orders = orders;
     // No step goes faster than one drives.
@@ -92,7 +110,7 @@ export class Film implements Goes {
     this.follow(orders);
   }
 
-  get drive(): RoadDrive {
+  get drive(): Drive | RoadDrive | CrossingDrive {
     return this.film.drive;
   }
 
@@ -127,9 +145,9 @@ export class Film implements Goes {
     return curve([from, to], [paces[step]! * lasts, paces[step + 1]! * lasts], share);
   }
 
-  follow(orders: RideOrders): void {
+  follow(orders: RideOrders | FilmRun): void {
     if (orders.film === undefined) return;
-    this.orders = { ...orders, film: orders.film };
+    this.orders = orders;
     const { jumps, step } = orders.film;
     if (jumps !== this.jumped) {
       this.jumped = jumps;
@@ -150,7 +168,6 @@ export class Film implements Goes {
     const { orders, jumped: jumps, step, lasts, over } = this;
     const state: RideState = {
       run: orders.run,
-      line: this.drive.line,
       signal: 'straight',
       film: { jumps, step, lasts, over },
     };

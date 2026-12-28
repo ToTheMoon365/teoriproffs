@@ -1,0 +1,27 @@
+kind: situation
+id: se-b-situation-walkers-3
+package: se-b
+version: 1
+state: draft
+exercise: walkers
+number: 3
+knowledgePoint: cycle-crossings
+task: order
+summary:
+  sv: 'En cyklist ska rakt fram när du svänger.'
+place:
+  signs: {}
+  turned: 1
+  walks: [east]
+  cycles: [east]
+roadUsers:
+  - { id: you, kind: car, from: south, to: east }
+  - { id: bike, kind: bike, from: south, to: north, over: east }
+order: [bike, you]
+sources:
+  - name: Trafikförordningen
+    number: 1998:1276
+    section: 3 kap. 61 §
+origin:
+  work: original
+  ai: true

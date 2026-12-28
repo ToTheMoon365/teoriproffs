@@ -10,6 +10,7 @@ import type { RideState } from '../ride';
 
 import { labelStyle } from './labels';
 import { lowerEdgeStyle } from './lower-edge';
+import { upperEdgeStyle } from './upper-edge';
 import type { DrivePace, Sharpness } from './pace';
 import { Stage, type StageProps } from './stage';
 
@@ -69,6 +70,13 @@ export default function World(props: WorldProps) {
           return;
         }
         stage.current = made;
+        if (__DEV__) {
+          /* eslint-disable @typescript-eslint/no-require-imports -- an import would put the pictures of the tool into every build */
+          const { Islands } = require('./island') as typeof import('./island');
+          /* eslint-enable @typescript-eslint/no-require-imports */
+          // `pnpm world:pictures` takes its pictures through this.
+          Object.assign(window, { islands: new Islands(made) });
+        }
         await made.update(latest.current);
       })
       .catch(lost);
@@ -82,7 +90,7 @@ export default function World(props: WorldProps) {
 
   return (
     <div aria-hidden>
-      <style>{page + labelStyle + lowerEdgeStyle}</style>
+      <style>{page + labelStyle + lowerEdgeStyle + upperEdgeStyle}</style>
       <canvas ref={canvas} />
       <div ref={labels} className="labels" />
     </div>

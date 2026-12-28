@@ -19,6 +19,12 @@ export function smooth(from: number, to: number, value: number): number {
   return part * part * (3 - 2 * part);
 }
 
+/** From 0 to 1 as a hand turns a wheel: it neither begins nor ends with a jerk. */
+export function gliding(value: number): number {
+  const part = clamp(value, 0, 1);
+  return part ** 3 * (part * (6 * part - 15) + 10);
+}
+
 /** A shape on the ground, such as a line of paint. */
 export interface Shape {
   /** A box round it: its west, south, east and north edge. */
