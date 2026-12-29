@@ -1,0 +1,286 @@
+kind: lesson
+id: se-b-lesson-safety-systems
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-safety-systems
+title:
+  sv: 'Bilens skydd'
+blocks:
+  - type: heading
+    text:
+      sv: 'Bältet'
+  - type: scene
+    scene: seat-belt
+    alt:
+      sv: 'En person sitter i ett bilsäte sedd framifrån. Bältet går från axeln snett ner över bröstet (1), och höftbandet ligger lågt över höften (2).'
+    legend:
+      - { sv: 'Diagonalbandet: över axeln och ner till höften' }
+      - { sv: 'Höftbandet: lågt över höften, aldrig över magen' }
+  - type: paragraph
+    text:
+      sv: 'Alla i bilen ska använda bälte när det finns. Du som kör ska se till att de som är under 15 år gör det.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 10 §' }
+      - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 10 c §' }
+      - {
+          name: Transportstyrelsens föreskrifter och allmänna råd om användning av bilbälten och av särskilda skyddsanordningar för barn,
+          number: 'TSFS 2014:52',
+          section: '4 §',
+        }
+      - {
+          name: Transportstyrelsens föreskrifter och allmänna råd om användning av bilbälten och av särskilda skyddsanordningar för barn,
+          number: 'TSFS 2014:52',
+          section: '5 §',
+        }
+  - type: paragraph
+    text:
+      sv: 'Bältet minskar risken att dö eller skadas svårt med 40 till 50 procent.'
+    sources:
+      - { name: Trafikverket, number: '2026', section: 'Bälte' }
+  - type: paragraph
+    text:
+      sv: 'Dra åt det så att det ligger tätt, och ha det under en tjock jacka. Är du gravid ska höftbandet ligga under magen.'
+    advice: true
+    sources:
+      - {
+          name: Transportstyrelsens föreskrifter och allmänna råd om användning av bilbälten och av särskilda skyddsanordningar för barn,
+          number: 'TSFS 2014:52',
+          section: '3 §',
+        }
+      - { name: Trafikverket, number: '2026', section: 'Bälte' }
+  - type: heading
+    text:
+      sv: 'Barn i bilen'
+  - type: scene
+    scene: child-seat
+    alt:
+      sv: 'En bil öppnad från sidan. Ett litet barn sitter i en bakåtvänd bilbarnstol i baksätet (1).'
+  - type: paragraph
+    text:
+      sv: 'Barn som är kortare än 135 centimeter ska ha ett eget skydd: babyskydd, bilbarnstol eller bälteskudde.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 10 §' }
+  - type: paragraph
+    text:
+      sv: 'Små barn sitter säkrast bakåtvända (1), helst till fyra eller fem års ålder.'
+    advice: true
+    sources:
+      - { name: Trafikverket, number: '2026', section: 'Barn som färdas i bil' }
+  - type: paragraph
+    text:
+      sv: 'En bakåtvänd stol får aldrig stå på en plats med en krockkudde som är på. Den smällen kan döda barnet.'
+    sources:
+      - {
+          name: Transportstyrelsens föreskrifter och allmänna råd om användning av bilbälten och av särskilda skyddsanordningar för barn,
+          number: 'TSFS 2014:52',
+          section: '8 §',
+        }
+      - { name: Trafikverket, number: '2026', section: 'Krockkudde' }
+  - type: heading
+    text:
+      sv: 'Krockkudden'
+  - type: scene
+    scene: airbag
+    alt:
+      sv: 'En bil öppnad från sidan i en krock. Krockkudden i ratten är uppblåst framför föraren, som hålls kvar av bältet.'
+  - type: paragraph
+    text:
+      sv: 'Krockkudden fylls på ungefär 0,03 sekunder och hindrar huvudet och bröstet från att slå i ratten. Den skyddar bara om du också har bälte.'
+    sources:
+      - { name: Trafikverket, number: '2026', section: 'Krockkudde' }
+  - type: paragraph
+    text:
+      sv: 'Sitt inte för nära ratten, och ha aldrig fötterna på instrumentpanelen. Den som sitter framför en krockkudde som är på bör vara minst 140 centimeter lång.'
+    advice: true
+    sources:
+      - { name: Trafikverket, number: '2026', section: 'Krockkudde' }
+      - { name: Trafikverket, number: '2026', section: 'Barn som färdas i bil' }
+  - type: heading
+    text:
+      sv: 'Huvudstödet'
+  - type: paragraph
+    text:
+      sv: 'Rätt inställt minskar huvudstödet risken för nackskador när någon kör in i dig bakifrån. Överkanten ska vara i höjd med hjässan, och huvudet ska vara så nära stödet som möjligt.'
+    advice: true
+    sources:
+      - { name: Trafikverket, number: '2026', section: 'Säten och huvudstöd' }
+  - type: heading
+    text:
+      sv: 'Krockzonerna'
+  - type: scene
+    scene: crumple-zones
+    alt:
+      sv: 'Samma bil från sidan före och efter en krock mot en betongklump. Fram och bak är orange, och fronten har tryckts ihop (1). Kupén i mitten är grön och har kvar sin form (2).'
+    legend:
+      - { sv: 'Krockzonerna trycks ihop' }
+      - { sv: 'Kupén ska behålla sin form' }
+  - type: paragraph
+    text:
+      sv: 'Fram och bak är bilen byggd för att tryckas ihop. Då tar krocken längre tid, och kraften på dig blir mindre.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Deformationszon' }
+  - type: heading
+    text:
+      sv: 'System som hjälper dig'
+  - type: scene
+    scene: driver-assistance
+    alt:
+      sv: 'En bil från ovan med färgade fält som visar vad den känner av: framåt (1), linjerna på sidorna (2) och bakåt (3).'
+    legend:
+      - { sv: 'Autobroms: bromsar för bilar, gående och cyklister' }
+      - { sv: 'Filhållning: styr tillbaka om du är på väg över linjen' }
+      - { sv: 'Backvarnare: varnar för den som är bakom bilen' }
+  - type: paragraph
+    text:
+      sv: 'Alla nya bilar ska ha de här systemen. De ska också varna när du kör för fort, och när du är trött eller tittar bort. I en äldre bil kan systemen saknas.'
+    sources:
+      - {
+          name: 'Europaparlamentets och rådets förordning (EU) 2019/2144 om typgodkännande av motorfordon',
+          number: 'EU 2019/2144',
+          section: 'artikel 6',
+        }
+      - {
+          name: 'Europaparlamentets och rådets förordning (EU) 2019/2144 om typgodkännande av motorfordon',
+          number: 'EU 2019/2144',
+          section: 'artikel 7',
+        }
+  - type: paragraph
+    text:
+      sv: 'Snö, dimma, mörker och smuts kan göra att systemen inte fungerar. Du kör, och du har alltid ansvaret.'
+    sources:
+      - { name: NTF, number: '2026', section: 'Skyddssystem' }
+      - { name: Trafikförordningen, number: '1998:1276', section: '2 kap. 1 §' }
+  - type: remember
+    points:
+      - { sv: 'Alla ska ha bälte, lågt över höften och tätt mot kroppen.' }
+      - { sv: 'Under 135 centimeter: eget skydd för barnet.' }
+      - { sv: 'Aldrig en bakåtvänd stol framför en krockkudde som är på.' }
+      - { sv: 'Systemen hjälper dig, men du har ansvaret.' }
+check:
+  - id: lap-belt
+    text:
+      sv: 'Var ska den nedre delen av bältet ligga?'
+    scene:
+      scene: no-belt-yet
+      alt:
+        sv: 'En man sitter i bilen utan bälte. Bältet hänger ner bredvid sätet.'
+    options:
+      - id: a
+        text: { sv: 'Lågt över höften' }
+        correct: true
+      - id: b
+        text: { sv: 'Över magen' }
+      - id: c
+        text: { sv: 'Löst över låren' }
+    explanation:
+      sv: 'Höften är stark och tål kraften i en krock. Ligger bandet över magen kan det skada kroppen inuti.'
+    sources:
+      - {
+          name: Transportstyrelsens föreskrifter och allmänna råd om användning av bilbälten och av särskilda skyddsanordningar för barn,
+          number: 'TSFS 2014:52',
+          section: '5 §',
+        }
+      - { name: Trafikverket, number: '2026', section: 'Bälte' }
+  - id: responsible-for-the-belt
+    text:
+      sv: 'Din kompis lillasyster är 12 år och sitter i baksätet utan bälte. Vem ansvarar för att hon tar på sig det?'
+    scene:
+      scene: girl-without-a-belt
+      alt:
+        sv: 'En bil öppnad från sidan. Du kör med bältet på, och en flicka sitter i baksätet utan bälte.'
+    options:
+      - id: a
+        text: { sv: 'Bara hon själv' }
+      - id: b
+        text: { sv: 'Hennes föräldrar, även om de inte är med' }
+      - id: c
+        text: { sv: 'Du som kör' }
+        correct: true
+    explanation:
+      sv: 'Föraren ska se till att alla passagerare under 15 år använder bälte eller annat skydd.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 10 c §' }
+  - id: rear-facing-seat-in-front
+    text:
+      sv: 'Får du ställa en bakåtvänd bilbarnstol i framsätet?'
+    scene:
+      scene: child-seat-in-front
+      alt:
+        sv: 'En bil öppnad från sidan. En tom bilbarnstol står bakåtvänd i framsätet.'
+    options:
+      - id: a
+        text: { sv: 'Ja, alltid' }
+      - id: b
+        text: { sv: 'Ja, men bara om krockkudden på den platsen är avstängd' }
+        correct: true
+      - id: c
+        text: { sv: 'Nej, aldrig' }
+    explanation:
+      sv: 'En krockkudde som är på slår till med stor kraft mot en bakåtvänd stol. Är den avstängd är det tillåtet.'
+    sources:
+      - {
+          name: Transportstyrelsens föreskrifter och allmänna råd om användning av bilbälten och av särskilda skyddsanordningar för barn,
+          number: 'TSFS 2014:52',
+          section: '8 §',
+        }
+  - id: automatic-braking
+    text:
+      sv: 'Bilen har autobroms. Det snöar kraftigt. Kan du lita på att den bromsar åt dig?'
+    scene:
+      scene: heavy-snow
+      alt:
+        sv: 'Kraftigt snöfall på en landsväg. En bil framför syns bara svagt.'
+    options:
+      - id: a
+        text: { sv: 'Ja, den ser bättre än du' }
+      - id: b
+        text: { sv: 'Ja, om du kör högst 50 km/h' }
+      - id: c
+        text: { sv: 'Nej, snö och smuts kan hindra den från att fungera' }
+        correct: true
+    explanation:
+      sv: 'Systemen behöver fri sikt och rena sensorer. Du har alltid ansvaret för att anpassa farten och hålla avstånd.'
+    sources:
+      - { name: NTF, number: '2026', section: 'Skyddssystem' }
+sources:
+  - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 10 §' }
+  - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 10 c §' }
+  - {
+      name: Transportstyrelsens föreskrifter och allmänna råd om användning av bilbälten och av särskilda skyddsanordningar för barn,
+      number: 'TSFS 2014:52',
+      section: '4 §',
+    }
+  - {
+      name: Transportstyrelsens föreskrifter och allmänna råd om användning av bilbälten och av särskilda skyddsanordningar för barn,
+      number: 'TSFS 2014:52',
+      section: '5 §',
+    }
+  - { name: Trafikverket, number: '2026', section: 'Bälte' }
+  - {
+      name: Transportstyrelsens föreskrifter och allmänna råd om användning av bilbälten och av särskilda skyddsanordningar för barn,
+      number: 'TSFS 2014:52',
+      section: '3 §',
+    }
+  - { name: Trafikverket, number: '2026', section: 'Barn som färdas i bil' }
+  - {
+      name: Transportstyrelsens föreskrifter och allmänna råd om användning av bilbälten och av särskilda skyddsanordningar för barn,
+      number: 'TSFS 2014:52',
+      section: '8 §',
+    }
+  - { name: Trafikverket, number: '2026', section: 'Krockkudde' }
+  - { name: Trafikverket, number: '2026', section: 'Säten och huvudstöd' }
+  - { name: Svenska Wikipedia, number: '2026', section: 'Deformationszon' }
+  - {
+      name: 'Europaparlamentets och rådets förordning (EU) 2019/2144 om typgodkännande av motorfordon',
+      number: 'EU 2019/2144',
+      section: 'artikel 6',
+    }
+  - {
+      name: 'Europaparlamentets och rådets förordning (EU) 2019/2144 om typgodkännande av motorfordon',
+      number: 'EU 2019/2144',
+      section: 'artikel 7',
+    }
+  - { name: NTF, number: '2026', section: 'Skyddssystem' }
+  - { name: Trafikförordningen, number: '1998:1276', section: '2 kap. 1 §' }
+origin: { work: original, ai: true }

@@ -1,6 +1,7 @@
 // The pictures of the book by the name that a scene of a lesson gives (D-240).
 // Each one is drawn by a script of tools/pictures/book, which also writes this
 // file, and none of them comes from the simulator.
+import airbag from '../../assets/book/airbag.webp';
 import automaticGearLever from '../../assets/book/automatic-gear-lever.webp';
 import bLicence from '../../assets/book/b-licence.webp';
 import blueLampLit from '../../assets/book/blue-lamp-lit.webp';
@@ -11,14 +12,20 @@ import busLeavingStop from '../../assets/book/bus-leaving-stop.webp';
 import carAgainstAPost from '../../assets/book/car-against-a-post.webp';
 import carAndCaravan from '../../assets/book/car-and-caravan.webp';
 import checkingLights from '../../assets/book/checking-lights.webp';
+import childSeat from '../../assets/book/child-seat.webp';
+import childSeatInFront from '../../assets/book/child-seat-in-front.webp';
 import coolantBelowMin from '../../assets/book/coolant-below-min.webp';
 import crossroadsRightHandRule from '../../assets/book/crossroads-right-hand-rule.webp';
+import crumpleZones from '../../assets/book/crumple-zones.webp';
 import dashboardLights from '../../assets/book/dashboard-lights.webp';
+import driverAssistance from '../../assets/book/driver-assistance.webp';
 import driversSeat from '../../assets/book/drivers-seat.webp';
 import emptyRoadAtStopSign from '../../assets/book/empty-road-at-stop-sign.webp';
 import fourTyres from '../../assets/book/four-tyres.webp';
 import frostOnTheRoad from '../../assets/book/frost-on-the-road.webp';
 import gearsAndBrake from '../../assets/book/gears-and-brake.webp';
+import girlWithoutABelt from '../../assets/book/girl-without-a-belt.webp';
+import heavySnow from '../../assets/book/heavy-snow.webp';
 import inspection from '../../assets/book/inspection.webp';
 import keepCrossingClear from '../../assets/book/keep-crossing-clear.webp';
 import lampSymbols from '../../assets/book/lamp-symbols.webp';
@@ -31,10 +38,12 @@ import lorryAhead from '../../assets/book/lorry-ahead.webp';
 import missedDate from '../../assets/book/missed-date.webp';
 import motorcycleParked from '../../assets/book/motorcycle-parked.webp';
 import newCar from '../../assets/book/new-car.webp';
+import noBeltYet from '../../assets/book/no-belt-yet.webp';
 import oneBrakeLampOut from '../../assets/book/one-brake-lamp-out.webp';
 import parkingExit from '../../assets/book/parking-exit.webp';
 import pressureGauge from '../../assets/book/pressure-gauge.webp';
 import roofBox from '../../assets/book/roof-box.webp';
+import seatBelt from '../../assets/book/seat-belt.webp';
 import sellingACar from '../../assets/book/selling-a-car.webp';
 import slowTriangle from '../../assets/book/slow-triangle.webp';
 import slowVehicle from '../../assets/book/slow-vehicle.webp';
@@ -54,6 +63,7 @@ import whiteVan from '../../assets/book/white-van.webp';
 import winterTyres from '../../assets/book/winter-tyres.webp';
 
 export const bookPictures: Readonly<Partial<Record<string, number>>> = {
+  airbag,
   'automatic-gear-lever': automaticGearLever,
   'b-licence': bLicence,
   'blue-lamp-lit': blueLampLit,
@@ -64,14 +74,20 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'car-against-a-post': carAgainstAPost,
   'car-and-caravan': carAndCaravan,
   'checking-lights': checkingLights,
+  'child-seat': childSeat,
+  'child-seat-in-front': childSeatInFront,
   'coolant-below-min': coolantBelowMin,
   'crossroads-right-hand-rule': crossroadsRightHandRule,
+  'crumple-zones': crumpleZones,
   'dashboard-lights': dashboardLights,
+  'driver-assistance': driverAssistance,
   'drivers-seat': driversSeat,
   'empty-road-at-stop-sign': emptyRoadAtStopSign,
   'four-tyres': fourTyres,
   'frost-on-the-road': frostOnTheRoad,
   'gears-and-brake': gearsAndBrake,
+  'girl-without-a-belt': girlWithoutABelt,
+  'heavy-snow': heavySnow,
   inspection,
   'keep-crossing-clear': keepCrossingClear,
   'lamp-symbols': lampSymbols,
@@ -84,10 +100,12 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'missed-date': missedDate,
   'motorcycle-parked': motorcycleParked,
   'new-car': newCar,
+  'no-belt-yet': noBeltYet,
   'one-brake-lamp-out': oneBrakeLampOut,
   'parking-exit': parkingExit,
   'pressure-gauge': pressureGauge,
   'roof-box': roofBox,
+  'seat-belt': seatBelt,
   'selling-a-car': sellingACar,
   'slow-triangle': slowTriangle,
   'slow-vehicle': slowVehicle,
