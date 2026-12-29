@@ -1,4 +1,4 @@
-// S38's sister, a sketch (EP-024): the film of a round in 3D. It begins as the
+// S57, the film of a drive in 3D (EP-024), which opens at one place of it. It begins as the
 // map of the page. Then the camera comes down, their own streets stand up with
 // their houses and trees, and the car drives the round again. At each thing to
 // look at time stands still, and one sees how far the car would have gone.
