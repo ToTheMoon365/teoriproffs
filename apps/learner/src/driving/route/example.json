@@ -3,12 +3,7 @@
     "area": "Göteborg",
     "day": "2026-12-29",
     "credit": "© OpenStreetMap contributors, Trafikverket",
-    "bounds": [
-      57.6389263,
-      11.9074208,
-      57.6654506,
-      11.9630797
-    ],
+    "bounds": [57.6389263, 11.9074208, 57.6654506, 11.9630797],
     "knowsTowns": true,
     "names": [
       "",

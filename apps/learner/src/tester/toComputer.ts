@@ -7,7 +7,7 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 import { answersOf } from '../driving/record/answers';
-import { fixesOf } from '../driving/record/drives';
+import { feltOf, fixesOf } from '../driving/record/drives';
 
 /** Where the computer listens (tools/roads/receive.ts). */
 const port = 8094;
@@ -31,7 +31,12 @@ export async function sendDrive(drive: number): Promise<boolean> {
   try {
     const answer = await fetch(`http://${host}:${String(port)}/drive`, {
       method: 'POST',
-      body: JSON.stringify({ drive, fixes: fixesOf(drive), answers: answersOf(drive) }),
+      body: JSON.stringify({
+        drive,
+        fixes: fixesOf(drive),
+        felt: feltOf(drive),
+        answers: answersOf(drive),
+      }),
       signal: gives.signal,
     });
     return answer.ok;

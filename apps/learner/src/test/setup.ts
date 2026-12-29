@@ -115,6 +115,24 @@ jest.mock('expo-location', () => {
     },
   };
 });
+// How the phone feels the car turn is what a test lets it feel (phone.ts).
+jest.mock('expo-sensors', () => {
+  type MockHears = (mockSaid: unknown) => void;
+  const mockSensor = () => {
+    const listeners = new Set<MockHears>();
+    return {
+      setUpdateInterval: () => undefined,
+      addListener(hears: MockHears) {
+        listeners.add(hears);
+        return { remove: () => listeners.delete(hears) };
+      },
+      mockSays(said: unknown) {
+        for (const hears of listeners) hears(said);
+      },
+    };
+  };
+  return { __esModule: true, Accelerometer: mockSensor(), Gyroscope: mockSensor() };
+});
 jest.mock('expo-keep-awake', () => ({ __esModule: true, useKeepAwake: () => undefined }));
 
 jest.mock('expo-sqlite/kv-store', () => {

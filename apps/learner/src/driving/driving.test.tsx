@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
+import Storage from 'expo-sqlite/kv-store';
 import { BackHandler, Linking } from 'react-native';
 import { createGestureController } from 'react-native-gesture-handler/jest-utils';
 
@@ -28,6 +29,7 @@ import {
   closeDrives,
   drives,
   drivesFile,
+  feltOf,
   fixesOf,
   forget,
   keep,
@@ -38,7 +40,7 @@ import * as areas from './route/areas';
 import example from './route/example.json';
 import { signsAt } from './route/knowHow';
 import { exerciseAt, theoryAt } from './route/lessons';
-import { exampleFixes } from './route/round';
+import { exampleFelt, exampleFixes, follow } from './route/round';
 
 const appDirectory = './app';
 const testRelease = releaseOfTestPackage();
@@ -975,6 +977,40 @@ describe('a drive', () => {
     await wait(600);
     pageIs('/driving');
     expect(labelsOf(/^drive-\d/u)).toHaveLength(1);
+  });
+
+  it('feels how the car turns, and so finds where it changed lanes', async () => {
+    const pack = example.pack as unknown as RoadPack;
+    jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
+    await open('/driving');
+    await setOff();
+    // Another time than in the other tests, because the app follows each drive once.
+    await takePhoneAlong(began + 5_000, exampleFixes(), exampleFelt());
+    await press('end-drive');
+    await wait(600);
+    const drive = must(recordedDrives()[0]).id;
+    const changes = follow(undefined).changes ?? [];
+    expect(changes.map(({ side }) => side)).toEqual(['left', 'right']);
+    expect(follow(drive).changes).toMatchObject(
+      changes.map(({ side, from, to }) => ({
+        side,
+        from: expect.closeTo(from, -1.5),
+        to: expect.closeTo(to, -1.5),
+      })),
+    );
+    // What it felt is as personal as the places, and goes with them.
+    expect(feltOf(drive).length).toBeGreaterThan(5_000);
+    forget(drive);
+    expect(feltOf(drive)).toEqual([]);
+  });
+
+  it('asks again when they said yes before it felt the turns of the car', async () => {
+    Storage.setItemSync('driving.records', 'yes');
+    await open('/driving');
+    await press('drive');
+    await wait(400);
+    header('Får appen spela in era körningar?');
+    expect(screen.getByText('Och hur bilen svänger. Bara medan ni kör.')).toBeOnTheScreen();
   });
 
   it('leaves the drive that they are on out of the list until they arrive', async () => {

@@ -21,7 +21,7 @@ import {
 } from '@teoriproffs/simulator/route';
 
 import { sameCrossroads, type Answers } from '../record/answers';
-import { fixesOf } from '../record/drives';
+import { feltOf, fixesOf } from '../record/drives';
 
 import { areaOf } from './areas';
 import example from './example.json';
@@ -68,7 +68,7 @@ function followed(
   roads: Roads,
   map: Round['map'],
   fixes: readonly Fix[],
-  felt: readonly Felt[] = [],
+  felt: readonly Felt[],
 ): Followable {
   const drive = followDrive(roads, fixes, felt);
   const from = fixes[0]?.at ?? 0;
@@ -187,7 +187,8 @@ function recordedWay(drive: number): Followable {
   const fixes = fixesOf(drive);
   const area = areaOf(fixes);
   const pack = area?.pack ?? nothing;
-  return followed(pack, new Roads(pack, fixes), area && { area: area.file }, fixes);
+  const map = area && { area: area.file };
+  return followed(pack, new Roads(pack, fixes), map, fixes, feltOf(drive));
 }
 
 /** The round as the two in the car say that it was. What they deny went well. */

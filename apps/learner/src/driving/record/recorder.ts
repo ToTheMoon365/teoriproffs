@@ -1,11 +1,13 @@
-// Records a drive (EP-024): the phone's place once a second, from the first
-// place that is good enough until the two in the car say that they have
-// arrived. It lives outside the pages, so that a page that goes away does not
-// end a drive. Android gives a place only while the app is open on the screen.
+// Records a drive (EP-024): the phone's place once a second and how the car
+// turns, from the first place that is good enough until the two in the car say
+// that they have arrived. It lives outside the pages, so that a page that goes
+// away does not end a drive. Android gives a place only while the app is open on
+// the screen.
 import * as Location from 'expo-location';
 import { useSyncExternalStore } from 'react';
 
-import { forget, keep, metresBetween, type Heard } from './drives';
+import { forget, keep, keepTurns, metresBetween, type Heard } from './drives';
+import { feelTurns, type Feeling } from './turns';
 
 /** Why the phone gives no place: the app may not have it, may have it only roughly, or the phone has turned it off. */
 type Block = 'leave' | 'roughly' | 'phone';
@@ -44,6 +46,7 @@ let now: Recording = { kind: 'none' };
 /** How many times a drive has begun, so that an answer to an earlier one counts no more. */
 let asked = 0;
 let watch: Location.LocationSubscription | undefined;
+let feeling: Feeling | undefined;
 /** When the place before was heard, while the phone still looks for a good one. */
 let before = -Infinity;
 let last: Heard | undefined;
@@ -79,8 +82,14 @@ export async function startRecording(): Promise<void> {
     if (typeof answer !== 'string') answer.remove();
     return;
   }
-  if (typeof answer === 'string') tell({ kind: 'blocked', by: answer });
-  else watch = answer;
+  if (typeof answer === 'string') {
+    tell({ kind: 'blocked', by: answer });
+    return;
+  }
+  watch = answer;
+  feeling = feelTurns((row) => {
+    if (now.kind === 'drives') keepTurns(now.id, row);
+  });
 }
 
 async function askForPlaces(): Promise<Block | Location.LocationSubscription> {
@@ -122,6 +131,7 @@ function hear({ coords, timestamp }: Location.LocationObject): void {
   };
   if (last !== undefined && heard.ms <= last.ms) return;
   keep(now.id, heard);
+  feeling?.heard(timestamp);
   const moved = counted === undefined ? 0 : metresBetween(counted, heard);
   const moves = (heard.speed ?? 0) > settings.still;
   const counts =
@@ -151,6 +161,9 @@ function turnOf(one: Heard | undefined, other: Heard): number {
 function stopListening(): void {
   watch?.remove();
   watch = undefined;
+  // Its last sums still belong to the drive.
+  feeling?.end();
+  feeling = undefined;
   before = -Infinity;
   last = undefined;
   counted = undefined;
