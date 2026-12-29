@@ -984,7 +984,7 @@ describe('a drive', () => {
     await takePhoneAlong(began, fixes.slice(0, 40));
     const light = () => {
       const foot = must(screen.getByTestId('end-drive').parent ?? undefined);
-      return StyleSheet.flatten(foot.props.style as ViewStyle).opacity;
+      return StyleSheet.flatten(foot.props.style as ViewStyle | undefined)?.opacity;
     };
     await wait(5_500);
     await takePhoneAlong(began, fixes.slice(40, 41));
