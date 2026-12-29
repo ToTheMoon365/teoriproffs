@@ -26,7 +26,7 @@ export const stageOf = (width: number, window: number, bar: number): number =>
 
 /** Where one reads under the picture, as a share of the phone's height. */
 export const lineOf = ({ window, stage }: Room): number =>
-  (stage + (window - stage) * 0.38) / window;
+  (stage + (window - stage) * 0.36) / window;
 
 /** Whether it is dark in a part of the chapter, as its picture or its lamps are. */
 export function isDark({ scenes, sets, lamps }: Take, { scene }: Part): boolean {

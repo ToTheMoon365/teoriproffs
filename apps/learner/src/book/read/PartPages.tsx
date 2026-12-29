@@ -108,9 +108,10 @@ export function PartPages({
         <View
           key={step[0]?.text.text ?? i}
           onLayout={put(`${id}.s${String(i)}`)}
+          // A margin, so that its place is that of its title.
           style={{
             paddingHorizontal: margin,
-            paddingTop: (hasSlot && i === 0 ? 26 : rooms.step) * fit,
+            marginTop: (hasSlot && i === 0 ? 26 : rooms.step) * fit,
           }}
         >
           {step.map((passage, j) => (
