@@ -1,4 +1,5 @@
 // Keeps the car B package in content/se-b valid while it grows (WP-019).
+import { statSync } from 'node:fs';
 import path from 'node:path';
 
 import { formatProblem, formatSourceReference } from '@teoriproffs/content-schema';
@@ -101,7 +102,7 @@ describe('the car B package', () => {
     // questions is checked against its provisions when it is verified (D-174,
     // SWR-CMS-026). What AI writes is checked before it comes in, apart from the
     // drafts of the road signs and of the lessons, whose checks are work packages
-    // of their own (D-195, D-240).
+    // of their own (D-195, D-241).
     const waits = new Set(['road-sign', 'lesson']);
     const checked = (content?.items ?? []).filter(
       (item) => (item.origin.ai && !waits.has(item.kind)) || item.state !== 'draft',
@@ -220,6 +221,68 @@ describe('the moments of car B and their course plan (WP-124)', () => {
       expect(book.length).toBeGreaterThan(0);
       expect(places(book)).toEqual(oneTo(book.length));
     }
+  });
+});
+
+describe('the lessons of car B (WP-129)', () => {
+  const lessons = (content?.items ?? []).flatMap((item) => (item.kind === 'lesson' ? [item] : []));
+  // The first lessons of 2026 have no headings, and get the new form with their chapters.
+  const written = lessons.filter(({ blocks }) => blocks.some(({ type }) => type === 'heading'));
+  const pictures = path.resolve(import.meta.dirname, '../../apps/learner/assets/book');
+  const scenesOf = (lesson: (typeof lessons)[number]): string[] =>
+    lesson.blocks.flatMap((block) => (block.type === 'scene' ? [block.scene] : []));
+
+  it('teach every moment of the car and how one manoeuvres it, the first chapter of the book', () => {
+    const chapter = (content?.items ?? []).flatMap((item) =>
+      item.kind === 'moment' && item.testArea === 'vehicle-and-manoeuvring' ? [item.id] : [],
+    );
+    expect(chapter).toHaveLength(13);
+    const taught = new Set(written.map(({ moment }) => moment));
+    expect(chapter.filter((moment) => !taught.has(moment))).toEqual([]);
+  });
+
+  it('TC-CMS-063 show pictures of the book that the app has, each at most 130 kB', () => {
+    const scenes = written.flatMap((lesson) => [
+      ...scenesOf(lesson),
+      ...lesson.check.flatMap(({ scene }) => (scene === undefined ? [] : [scene.scene])),
+    ]);
+    const size = (scene: string): number =>
+      statSync(path.join(pictures, `${scene}.webp`), { throwIfNoEntry: false })?.size ?? Infinity;
+    expect(scenes.filter((scene) => size(scene) > 130_000)).toEqual([]);
+  });
+
+  it('TC-CMS-063 ask every check question with a picture, and no two of a lesson with the same one', () => {
+    const wrong = written.flatMap(({ id, check }) => {
+      const shown = check.map(({ scene, picture }) => scene?.scene ?? picture?.file);
+      return shown.includes(undefined) || new Set(shown).size < shown.length ? [id] : [];
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it('TC-CMS-063 point only at numbers that a picture of the lesson has', () => {
+    const wrong = written.flatMap((lesson) => {
+      let numbers = 0;
+      return lesson.blocks.flatMap((block) => {
+        if (block.type === 'heading') numbers = 0;
+        if (block.type === 'scene')
+          numbers = Math.max(
+            numbers,
+            ...[...block.alt.sv.matchAll(/\((\d)\)/g)].map(([, n]) => Number(n)),
+          );
+        if (block.type !== 'paragraph') return [];
+        const texts = [
+          block.text,
+          ...(block.points ?? []),
+          ...(block.rows ?? []).flatMap(({ name, value }) => [name, value]),
+        ];
+        return texts.flatMap(({ sv }) =>
+          [...sv.matchAll(/\((\d)\)/g)]
+            .filter(([, n]) => Number(n) > numbers)
+            .map(() => `${lesson.id}: ${sv}`),
+        );
+      });
+    });
+    expect(wrong).toEqual([]);
   });
 });
 

@@ -1,0 +1,210 @@
+kind: lesson
+id: se-b-lesson-manoeuvring
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-manoeuvring
+title:
+  sv: 'Manövrera bilen'
+blocks:
+  - type: heading
+    text:
+      sv: 'Starta i en uppförsbacke'
+  - type: scene
+    scene: hill-start
+    alt:
+      sv: 'Två bilar i en brant uppförsbacke. Den gröna bilen (1) ska starta, och en annan bil står tätt bakom (2). En röd pil pekar nerför backen.'
+  - type: paragraph
+    text:
+      sv: 'Bilen får inte rulla bakåt (1), för någon kan stå tätt bakom (2). Håll den med parkeringsbromsen tills den drar framåt.'
+    advice: true
+  - type: paragraph
+    text:
+      sv: 'Så här kommer du iväg:'
+    rows:
+      - {
+          name: { sv: 'Manuell växellåda' },
+          value:
+            { sv: 'Gasa lite, släpp upp kopplingen tills bilen vill framåt och lossa bromsen' },
+        }
+      - {
+          name: { sv: 'Automat' },
+          value: { sv: 'Gasa lugnt. En elektrisk broms släpper oftast av sig själv' },
+        }
+    advice: true
+  - type: heading
+    text:
+      sv: 'Vända'
+  - type: scene
+    scene: three-point-turn
+    alt:
+      sv: 'Tre steg på en smal väg, sedda uppifrån. Den gröna bilen svänger ut åt vänster (1), backar åt höger (2) och kör framåt igen, åt andra hållet (3).'
+    legend:
+      - { sv: 'Framåt åt vänster' }
+      - { sv: 'Bakåt åt höger' }
+      - { sv: 'Framåt igen' }
+  - type: paragraph
+    text:
+      sv: 'Du får vända bara när det inte blir fara eller hinder för andra.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 46 §' }
+  - type: paragraph
+    text:
+      sv: 'Vänd där du ser långt åt båda hållen. Enklast är ofta att köra in på en sidoväg eller en parkering.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Fickparkera'
+  - type: scene
+    scene: parallel-parking
+    alt:
+      sv: 'Tre steg på en gata med en lucka mellan två parkerade bilar, sedda uppifrån. Den gröna bilen står bredvid den främre (1), backar snett in (2) och står till sist rakt (3).'
+    legend:
+      - { sv: 'Stanna bredvid den främre bilen' }
+      - { sv: 'Backa snett in i luckan' }
+      - { sv: 'Räta upp bilen' }
+  - type: paragraph
+    text:
+      sv: 'Luckan bör vara minst en och en halv billängd. Titta åt alla håll innan du backar, för fronten svänger ut mot gatan (2).'
+    advice: true
+  - type: paragraph
+    text:
+      sv: 'På en väg parkerar du på höger sida i din färdriktning, så nära kanten du kan. På en enkelriktad gata får du också stå till vänster.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 52 §' }
+  - type: heading
+    text:
+      sv: 'Backa'
+  - type: scene
+    scene: reversing-with-children
+    alt:
+      sv: 'En bil ska backa ut från en garageuppfart. Ett litet barn med en boll är tätt bakom bilen (1), där föraren inte ser det.'
+  - type: paragraph
+    text:
+      sv: 'Den som backar ska se till att det inte blir fara eller hinder för andra.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 46 §' }
+  - type: paragraph
+    text:
+      sv: 'Av alla olyckor med gående är 12 procent påbackningar. Barn blir påbackade framför allt på garageuppfarter (1).'
+    sources:
+      - { name: Transportstyrelsen, number: '2026', section: 'Påbackningsolyckor' }
+  - type: paragraph
+    text:
+      sv: 'Gå ett varv runt bilen om det finns barn i närheten. Backa sedan sakta och titta bakåt genom rutorna. Kameran är bara ett komplement.'
+    advice: true
+    sources:
+      - { name: Trafikverket, number: '2026', section: 'Så går körprovet till' }
+  - type: heading
+    text:
+      sv: 'På körprovet'
+  - type: paragraph
+    text:
+      sv: 'På körprovet får du alltid backa. Du kan också få vända, parkera och starta i en backe.'
+    sources:
+      - {
+          name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
+          number: 'TSFS 2012:43',
+          section: '18 §',
+        }
+      - { name: Trafikverket, number: '2026', section: 'Backning, vändning och parkering' }
+  - type: remember
+    points:
+      - { sv: 'I backen: håll bilen med bromsen tills den drar framåt.' }
+      - { sv: 'Vänd och backa bara när ingen hindras.' }
+      - { sv: 'Vänd där du ser långt åt båda hållen.' }
+      - { sv: 'Titta bakåt när du backar, inte bara i kameran.' }
+check:
+  - id: start-on-a-hill
+    text:
+      sv: 'Du ska starta i en brant uppförsbacke, och en bil står tätt bakom. Hur undviker du att rulla bakåt?'
+    scene:
+      scene: steep-street
+      alt:
+        sv: 'En brant gata med två bilar som väntar vid ett rött ljus i uppförsbacken, sedda bakifrån.'
+    options:
+      - id: a
+        text: { sv: 'Du släpper bromsen och gasar sedan' }
+      - id: b
+        text: { sv: 'Du lägger i friläge' }
+      - id: c
+        text: { sv: 'Du håller bilen med parkeringsbromsen tills den drar framåt' }
+        correct: true
+    explanation:
+      sv: 'Parkeringsbromsen håller bilen medan du flyttar foten till gasen. Lossa den när bilen vill framåt. Det kan komma på körprovet.'
+    sources:
+      - {
+          name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
+          number: 'TSFS 2012:43',
+          section: '18 §',
+        }
+  - id: backing-out-of-a-space
+    text:
+      sv: 'Du backar ut från en parkeringsruta, och en bil kommer. Vem ska vänta?'
+    scene:
+      scene: backing-out
+      alt:
+        sv: 'En parkering. En grön bil är på väg att backa ut ur sin ruta, och en grå bil kommer körande.'
+    options:
+      - id: a
+        text: { sv: 'Du' }
+        correct: true
+      - id: b
+        text: { sv: 'Bilen som kommer' }
+      - id: c
+        text: { sv: 'Den som kommer från vänster' }
+    explanation:
+      sv: 'Du får backa bara när det inte blir fara eller hinder för andra.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 46 §' }
+  - id: children-near-the-drive
+    text:
+      sv: 'Du ska backa ut från en garageuppfart, och barn leker i närheten. Vad gör du först?'
+    scene:
+      scene: children-at-the-drive
+      alt:
+        sv: 'Två barn leker med en boll på gräset bredvid en garageuppfart där en bil står.'
+    options:
+      - id: a
+        text: { sv: 'Du tutar och backar' }
+      - id: b
+        text: { sv: 'Du går ett varv runt bilen och ser var barnen är' }
+        correct: true
+      - id: c
+        text: { sv: 'Du litar på backkameran' }
+    explanation:
+      sv: 'Ett litet barn tätt bakom bilen syns inte från förarplatsen, och kameran visar inte allt.'
+    sources:
+      - { name: Transportstyrelsen, number: '2026', section: 'Påbackningsolyckor' }
+      - { name: Trafikverket, number: '2026', section: 'Så går körprovet till' }
+  - id: turning-before-a-crest
+    text:
+      sv: 'Du har kört fel på en landsväg, precis före ett backkrön. Var vänder du?'
+    scene:
+      scene: just-before-a-crest
+      alt:
+        sv: 'En landsväg från förarplatsen. Vägen går upp mot ett krön, och bakom krönet syns ingenting.'
+    options:
+      - id: a
+        text: { sv: 'Här, om vägen är tom' }
+      - id: b
+        text: { sv: 'På krönet, där syns du bäst' }
+      - id: c
+        text: { sv: 'Längre fram, där du ser långt åt båda hållen' }
+        correct: true
+    explanation:
+      sv: 'En bil kan komma över krönet när du står tvärs över vägen. Du får bara vända när det kan ske utan fara eller hinder för andra.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 46 §' }
+sources:
+  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 46 §' }
+  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 52 §' }
+  - { name: Transportstyrelsen, number: '2026', section: 'Påbackningsolyckor' }
+  - { name: Trafikverket, number: '2026', section: 'Så går körprovet till' }
+  - {
+      name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
+      number: 'TSFS 2012:43',
+      section: '18 §',
+    }
+  - { name: Trafikverket, number: '2026', section: 'Backning, vändning och parkering' }
+origin: { work: original, ai: true }
