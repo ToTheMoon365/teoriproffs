@@ -33,7 +33,11 @@ export interface AreaMapHandle extends DOMImperativeFactory {
 export interface AreaMapProps extends ChartProps {
   /** The name of the area's file, or nothing for the example. */
   readonly area: string | undefined;
+  /** A picture of the finished map stands there already, so nothing draws itself. */
+  readonly still?: boolean;
   readonly onReady: () => Promise<void>;
+  /** The finished map as a picture, for the app to keep. */
+  readonly onPicture?: (picture: string) => Promise<void>;
   readonly onPlace: (id: number) => Promise<void>;
   readonly onNotice: (index: number) => Promise<void>;
   /** A finger on the map of the page that met nothing. */
@@ -111,7 +115,16 @@ export default function AreaMap({ ref = null, ...props }: AreaMapProps) {
         if (__DEV__) Object.assign(window, { chart: made });
         made.update(latest.current);
         void latest.current.onReady();
-        made.comes();
+        made.comes(latest.current.still === true, () => {
+          const { still, open, onPicture } = latest.current;
+          if (left || open || still === true || onPicture === undefined) return;
+          made
+            .picture()
+            .then(onPicture)
+            .catch((error: unknown) => {
+              console.warn('The map gave no picture:', error);
+            });
+        });
       })
       .catch((error: unknown) => {
         console.warn('The map cannot show:', error);

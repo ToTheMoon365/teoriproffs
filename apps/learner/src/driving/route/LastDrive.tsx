@@ -22,6 +22,7 @@ const { good, gap } = meaningColours;
 const sizes = { map: mapWide, wants: 321, above: 58 };
 
 export function LastDrive({
+  drive,
   title,
   line,
   shape,
@@ -31,6 +32,8 @@ export function LastDrive({
   onMiddle,
   testID,
 }: {
+  /** The number of the drive, or of the example. */
+  drive: number;
   title: string;
   line: string;
   shape: Drive['shape'];
@@ -73,7 +76,7 @@ export function LastDrive({
       ]}
       testID={testID}
     >
-      <Globe shape={shape} result={result} scale={scale} />
+      <Globe drive={drive} shape={shape} result={result} scale={scale} />
       <AppText style={[styles.title, { marginTop: 30 * fit }]}>{title}</AppText>
       <AppText style={styles.line}>{line}</AppText>
       <View style={[styles.under, { minHeight: 34 * fit, marginTop: 12 * fit }]}>

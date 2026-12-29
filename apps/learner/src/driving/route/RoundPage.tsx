@@ -9,6 +9,7 @@ import Ellipsis from 'lucide-react-native/icons/ellipsis';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Image,
   Animated as ByThePhone,
   StyleSheet,
   View,
@@ -33,6 +34,7 @@ import { useDriveWords } from './driveName';
 import { EditSheet } from './EditSheet';
 import { groups, type GroupId } from './groups';
 import { Journey } from './Journey';
+import { keepMap, keptMap } from './keptMaps';
 import { momentsOf, toPractise, type DriveMoment } from './lessons';
 import { mapColours } from './mapColours';
 import { MapTools } from './MapTools';
@@ -40,6 +42,7 @@ import { Mark, MomentRow } from './MomentRow';
 import { PlaceSheet, type Shown } from './PlaceSheet';
 import { Player } from './Player';
 import { PlayPill } from './PlayPill';
+import { exampleDrive, keptResult } from './results';
 import { RoundMap } from './RoundMap';
 import { RoundMoment } from './RoundMoment';
 import { widest } from './pageWidth';
@@ -82,6 +85,7 @@ function OneDrive({ id }: { id: number | undefined }) {
     recordedDrives().find((one) => one.id === id),
   );
   const { round, denies, sees } = useRound(id);
+  const number = id ?? exampleDrive;
   const film = useFilm();
   /** Whether the page has scrolled past its map, and how far down that is. */
   const [scrolled, setScrolled] = useState(false);
@@ -151,9 +155,13 @@ function OneDrive({ id }: { id: number | undefined }) {
     [heights.bar, heights.card],
   );
 
-  if (id !== undefined && drive === undefined) return <Redirect href="/driving" />;
   const wide = screen.width / fit;
   const high = Math.min(sizes.map, (sizes.share * screen.height) / fit);
+  /** The map as the phone drew it the last time, which stands there before the drive is read. */
+  const [size] = useState({ width: wide * fit, height: high * fit });
+  const [kept] = useState(() => keptMap(number, 'page', keptResult(number), size));
+
+  if (id !== undefined && drive === undefined) return <Redirect href="/driving" />;
   const began = drive?.id ?? exampleBegan;
   const lasted = drive?.lasted ?? round?.lasted;
   const day = drive === undefined ? t('driving.example.line') : dayOf(drive.id);
@@ -247,13 +255,22 @@ function OneDrive({ id }: { id: number | undefined }) {
         <View style={styles.over}>
           {round === undefined ? (
             <View style={[styles.map, { height: high * fit }]}>
-              <AppText style={styles.waits}>{t('driving.reads')}</AppText>
+              {kept === undefined ? (
+                <AppText style={styles.waits}>{t('driving.reads')}</AppText>
+              ) : (
+                <Image source={{ uri: kept }} style={StyleSheet.absoluteFill} fadeDuration={0} />
+              )}
               <Wave fit={fit} />
             </View>
           ) : (
             <RoundMap
               round={round}
               name={String(id)}
+              picture={kept}
+              onPicture={(picture) => {
+                const result = keptResult(number);
+                if (result !== undefined) keepMap(number, 'page', result, size, picture);
+              }}
               room={[wide, high]}
               over={{ top: heights.bar / fit + 16, bottom: 104 }}
               screen={screen}

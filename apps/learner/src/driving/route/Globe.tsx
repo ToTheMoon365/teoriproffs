@@ -2,7 +2,7 @@
 // Their pictures tell without a word what the drive was. Until the web part has
 // drawn the map, and where the app has none, its way stands there alone.
 import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -14,6 +14,7 @@ import { useFit } from '../../design/fit';
 import { colours } from '../../design/tokens';
 import type { Drive } from '../record/drives';
 
+import { keepMap, keptMap } from './keptMaps';
 import { Lens } from './Lens';
 import AreaMap, { type AreaMapProps } from './map/AreaMap';
 import type { Track } from './map/track';
@@ -48,10 +49,13 @@ const none = {
 const nothing = () => Promise.resolve();
 
 export function Globe({
+  drive,
   shape,
   result,
   scale,
 }: {
+  /** The number of the drive, by which the phone keeps its map. */
+  drive: number;
   /** Its way, which stands there until the map is drawn. */
   shape: Drive['shape'];
   /** What the app found on the drive, or nothing while the phone reads it and outside the maps. */
@@ -73,7 +77,9 @@ export function Globe({
       >
         <View style={[styles.map, { borderRadius: side / 2 }]}>
           <WayOf shape={shape} wide={2.6} />
-          {result === undefined ? null : <Land key={result.area} result={result} side={side} />}
+          {result === undefined ? null : (
+            <Land key={result.area} drive={drive} result={result} side={side} />
+          )}
         </View>
       </View>
       {around.map(({ x, y, size }, i) => {
@@ -98,13 +104,18 @@ export function Globe({
   );
 }
 
-/** The map itself, which comes softly over the way when it is drawn. */
-function Land({ result: { area, lines }, side }: { result: Result; side: number }) {
+/** The map itself. The first time it comes softly over the way when it is drawn, and then the phone has it. */
+function Land({ drive, result, side }: { drive: number; result: Result; side: number }) {
+  const { area, lines } = result;
+  const [kept] = useState(() => keptMap(drive, 'round', result, { width: side, height: side }));
   const [isLost, setLost] = useState(false);
   const seen = useSharedValue(0);
   const comes = useAnimatedStyle(() => ({ opacity: seen.get() }));
   const card = useMemo(() => ({ width: side, height: side, isRound: true }), [side]);
   const track = useMemo(() => trackOf(lines), [lines]);
+  if (kept !== undefined) {
+    return <Image source={{ uri: kept }} style={StyleSheet.absoluteFill} fadeDuration={0} />;
+  }
   if (isLost) return null;
   return (
     <Animated.View style={[StyleSheet.absoluteFill, comes]} pointerEvents="none">
@@ -118,6 +129,10 @@ function Land({ result: { area, lines }, side }: { result: Result; side: number 
         tilted={false}
         onReady={() => {
           seen.set(withTiming(1, { duration: 320 }));
+          return Promise.resolve();
+        }}
+        onPicture={(picture) => {
+          keepMap(drive, 'round', result, { width: side, height: side }, picture);
           return Promise.resolve();
         }}
         onLost={() => {

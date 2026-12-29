@@ -11,7 +11,7 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   FadeIn,
@@ -63,6 +63,9 @@ interface DriveMapProps {
   onMoves?: (second: number) => void;
   onRests?: () => void;
   onFree?: (isFree: boolean) => void;
+  /** The finished map as the phone kept it, and one for it to keep. */
+  picture?: string | undefined;
+  onPicture?: (picture: string) => void;
   /** What stands there before the web part has drawn the map, and where it cannot. */
   under?: (now: 'waits' | 'lost') => ReactNode;
   /** What stands on the map of the page only when the phone has drawn it, such as the button of its film. */
@@ -105,6 +108,8 @@ export function DriveMap({
   onMoves = nothing,
   onRests = nothing,
   onFree = nothing,
+  picture,
+  onPicture = nothing,
   under,
   whenDrawn,
   onDrawn,
@@ -154,7 +159,11 @@ export function DriveMap({
   return (
     <View style={[styles.place, { height: tall }]} testID="route-map">
       <Animated.View style={[styles.frame, frame]}>
-        {under?.(isLost ? 'lost' : 'waits')}
+        {picture === undefined || isLost ? (
+          under?.(isLost ? 'lost' : 'waits')
+        ) : (
+          <Image source={{ uri: picture }} style={{ width: wide, height: tall }} fadeDuration={0} />
+        )}
         {isLost ? null : (
           <Animated.View
             style={[styles.web, { width, height }, comes]}
@@ -172,6 +181,8 @@ export function DriveMap({
               covered={covered}
               open={full}
               tilted={tilted}
+              still={picture !== undefined}
+              onPicture={says(onPicture)}
               onReady={says(() => {
                 setDrawn('stands');
                 seen.set(withTiming(1, { duration: 240 }));

@@ -247,13 +247,38 @@ export class Chart {
     this.map.remove();
   }
 
-  /** The way draws itself over the map, which stands still, and then the map's own way and its pins take over. */
-  comes(): void {
-    const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** The map on its card as it is now, as a picture that the app keeps for the next time. */
+  async picture(): Promise<string> {
+    const { map } = this;
+    const { width, height } = this.props.card;
+    const from = map.getPixelRatio();
+    const to = Math.min(from, 2);
+    const paper = document.createElement('canvas');
+    [paper.width, paper.height] = [Math.round(width * to), Math.round(height * to)];
+    // What the graphics chip drew is there only until the browser has shown it.
+    await new Promise<void>((taken) => {
+      map.once('render', () => {
+        paper
+          .getContext('2d')
+          ?.drawImage(
+            ...([map.getCanvas(), 0, 0, width * from, height * from] as const),
+            ...([0, 0, paper.width, paper.height] as const),
+          );
+        taken();
+      });
+      map.triggerRepaint();
+    });
+    return paper.toDataURL('image/jpeg', 0.88);
+  }
+
+  /** The way draws itself over the map, which stands still, and then the map's own way and its pins take over. It does not when the way stands there already. */
+  comes(stands: boolean, done: () => void): void {
+    const isStill = stands || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const { track, open } = this.props;
     const driven = ownOf(track);
     const start = driven[0]?.points[0];
     if (isStill || open || start === undefined) {
+      this.map.once('idle', done);
       this.draws();
       return;
     }
@@ -318,6 +343,7 @@ export class Chart {
       this.draws();
       this.map.once('idle', () => {
         paper.remove();
+        done();
       });
     };
     this.drawing = ends;

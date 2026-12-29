@@ -23,7 +23,15 @@ import { told } from '../test/world';
 
 import type { RoadPack } from '@teoriproffs/simulator/route';
 import type { LinkState, ReplayOrders, ReplayState } from './chapters';
-import { closeDrives, drivesFile, fixesOf, keep, recordedDrives } from './record/drives';
+import {
+  closeDrives,
+  drives,
+  drivesFile,
+  fixesOf,
+  forget,
+  keep,
+  recordedDrives,
+} from './record/drives';
 import { endRecording } from './record/recorder';
 import * as areas from './route/areas';
 import example from './route/example.json';
@@ -569,6 +577,37 @@ describe('the map of a drive', () => {
       finger.end({ x: on.at(-1) ?? x });
     });
   };
+
+  it('keeps the finished map, so that the pages have it at once the next time', async () => {
+    const pack = example.pack as unknown as RoadPack;
+    jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
+    const drive = drove(new Date('2027-03-10T07:00:00Z'));
+    const draws = () =>
+      mapSays(async ({ onPicture }) => {
+        await onPicture?.('data:image/jpeg;base64,AAAA');
+      });
+    const opensIt = async () => {
+      await press(`drive-${String(drive)}`);
+      await wait(600);
+    };
+    const kept = () => drives().getAllSync('SELECT place FROM pictures', []);
+    await open('/driving');
+    await wait(1000);
+    await draws();
+    await opensIt();
+    expect(mapTold().still).toBe(false);
+    await draws();
+    expect(kept()).toHaveLength(2);
+    await screen.unmount();
+
+    await open('/driving');
+    // The round map needs no web part now, and the page of the drive only to look closer.
+    expect(mapTold).toThrow('No map');
+    await opensIt();
+    expect(mapTold().still).toBe(true);
+    forget(drive);
+    expect(kept()).toHaveLength(0);
+  });
 
   it('opens in full screen, and the way back closes it first', async () => {
     await open('/driving/round');

@@ -115,6 +115,7 @@ function Page() {
         </AppText>
         {last === undefined ? (
           <LastDrive
+            drive={exampleDrive}
             title={t('driving.drives.example')}
             line={t('driving.example.line')}
             shape={noShape}
@@ -129,6 +130,7 @@ function Page() {
         ) : (
           <LastDrive
             key={last.id}
+            drive={last.id}
             title={last.name ?? spanOf(last)}
             line={[...(last.name === undefined ? [] : [spanOf(last)]), sizeOf(last)].join(', ')}
             shape={last.shape}
