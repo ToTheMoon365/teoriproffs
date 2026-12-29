@@ -1,0 +1,14 @@
+kind: provision
+id: transportstyrelsen-besiktning
+package: se-b
+name: Transportstyrelsen
+number: '2026'
+section: Besiktning av fordon
+wording: |-
+  Transportstyrelsen skickar inte ut någon kallelse när det är dags att kontrollbesikta ett fordon.
+
+  Tänk på att du själv ansvarar för att fordonet blir kontrollbesiktat i rätt tid, även om du inte skulle få något erbjudande från ett besiktningsföretag.
+
+  Om du inte besiktar fordonet i tid, får du automatiskt körförbud (så kallat inträtt körförbud). Fordonet får då bara köras kortast lämpliga väg till verkstad för reparation och till besiktningsföretag för kontrollbesiktning, under förutsättning att fordonet är påställt.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/fordonsbesiktning/
+retrieved: 2026-12-29

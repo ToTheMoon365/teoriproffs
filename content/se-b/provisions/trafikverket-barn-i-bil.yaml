@@ -1,0 +1,12 @@
+kind: provision
+id: trafikverket-barn-i-bil
+package: se-b
+name: Trafikverket
+number: '2026'
+section: Barn som färdas i bil
+wording: |-
+  Vår rekommendation är att barn ska sitta bakåtvänt till minst fyra-fem års ålder, gärna längre.
+
+  Barnet ska vara minst 140 centimeter vid placering framför en aktiv krockkudde om inte biltillverkaren har andra rekommendationer.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/sakerhet-i-bil/barn-i-bil/
+retrieved: 2026-12-29

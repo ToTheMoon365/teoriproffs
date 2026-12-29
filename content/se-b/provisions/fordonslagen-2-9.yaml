@@ -1,0 +1,16 @@
+kind: provision
+id: fordonslagen-2-9
+package: se-b
+name: Fordonslagen
+number: 2002:574
+section: 2 kap. 9 §
+wording: |-
+  Kontrollbesiktning sker för att kontrollera att ett fordon
+
+  1. inte har försämrats i otillåten grad beträffande föreskrivna krav i fråga om den beskaffenhet och utrustning som är av betydelse från miljö- och trafiksäkerhetssynpunkt, och
+
+  2. uppfyller föreskrivna krav till skydd för liv och hälsa.
+
+  Kontrollbesiktning sker periodiskt men kan också ske till följd av körförbud eller föreläggande.
+source: https://data.riksdagen.se/dokument/sfs-2002-574.text
+retrieved: 2026-12-29

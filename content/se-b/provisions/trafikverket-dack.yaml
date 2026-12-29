@@ -1,0 +1,12 @@
+kind: provision
+id: trafikverket-dack
+package: se-b
+name: Trafikverket
+number: '2026'
+section: Däck
+wording: |-
+  Dubbdäck ger bättre väggrepp på is. På snö och barmark har dubbfria däck likvärdigt väggrepp med dubbade däck.
+
+  Antisladdsystem i personbilar minskar svåra singel- och mötesolyckor i halt väglag med ca 50 procent. Men detta gäller endast om man håller laglig hastighet. Systemen är inte konstruerade att fungera om man kör för fort.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/dack/
+retrieved: 2026-12-29

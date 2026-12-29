@@ -1,0 +1,11 @@
+kind: provision
+id: lagen-om-fordons-registrering-10
+package: se-b
+name: Lagen om fordons registrering och användning
+short: 'SFS 2019:370'
+number: '2019:370'
+section: '10 §'
+wording: |-
+  10 § Ett avställt fordon får användas endast […] 4. om det ställts av på ägarens begäran, för färd kortaste lämpliga väg till eller från närmaste besiktningsorgan enligt 4 kap. 2 § fordonslagen (2002:574) för besiktning
+source: https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-2019370-om-fordons-registrering-och_sfs-2019-370/
+retrieved: 2026-12-29

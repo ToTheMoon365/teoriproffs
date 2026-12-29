@@ -1,0 +1,16 @@
+kind: provision
+id: trafikverket-lasta
+package: se-b
+name: Trafikverket
+number: '2026'
+section: Lasta bilen säkert
+wording: |-
+  Stuva lasten mot ryggstöd och sidor. Lägg ner last som kan tippa. Undvik att ha tung last ovanför ryggstödet, även om det finns skyddsnät.
+
+  Placera lastens tyngdpunkt så lågt och så nära bilens mitt som möjligt.
+
+  Kolla i instruktionsboken vilken maxvikt som gäller för din bil – maxvikt är lastens vikt och takboxens vikt tillsammans.
+
+  Kontrollera maxvikt samt hur tungt släp din bil får dra. Det kan vara extra viktigt om du skaffat elbil då de i regel är tyngre än andra bilar.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/sakerhet-i-bil/lasta-bilen-sakert/
+retrieved: 2026-12-29

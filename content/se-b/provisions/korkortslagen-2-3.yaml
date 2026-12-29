@@ -1,0 +1,14 @@
+kind: provision
+id: korkortslagen-2-3
+package: se-b
+name: Körkortslagen
+number: 1998:488
+section: 2 kap. 3 §
+wording: |-
+  Moped klass II får köras endast av den som har körkort, traktorkort eller förarbevis för moped klass II.
+
+  Snöskoter får köras endast av den som har förarbevis för snöskoter.
+
+  Terränghjuling får köras endast av den som har förarbevis för terränghjuling.
+source: https://data.riksdagen.se/dokument/sfs-1998-488.text
+retrieved: 2026-12-29

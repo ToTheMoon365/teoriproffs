@@ -1,0 +1,12 @@
+kind: provision
+id: wikipedia-vaxellada
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Automatisk växellåda
+wording: |-
+  Denna möjliggör att kraftöverföringen mellan motor och växellåda frikopplas
+
+  I bilar manövreras kopplingen med en pedal
+source: https://sv.wikipedia.org/wiki/Automatisk_v%C3%A4xell%C3%A5da
+retrieved: 2026-12-29

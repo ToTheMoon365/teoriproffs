@@ -1,0 +1,223 @@
+kind: lesson
+id: se-b-lesson-owning-a-car
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-owning-a-car
+title:
+  sv: 'Äga bil'
+blocks:
+  - type: heading
+    text:
+      sv: 'Registreringsbeviset'
+  - type: paragraph
+    text:
+      sv: 'Varje bil har ett registreringsbevis i två delar. Del 1 visar bilens tekniska uppgifter, som totalvikten och hur tungt släp den får dra. Del 2 visar vem som äger bilen.'
+    sources:
+      - {
+          name: Förordningen om fordons registrering och användning,
+          number: '2019:383',
+          section: '3 kap. 2 §',
+        }
+      - { name: Transportstyrelsen, number: '2026', section: 'Registreringsbevis' }
+  - type: paragraph
+    text:
+      sv: 'Beviset är en värdehandling. Förvara det på ett säkert ställe, aldrig i handskfacket.'
+    advice: true
+    sources:
+      - { name: Transportstyrelsen, number: '2026', section: 'Registreringsbevis' }
+  - type: heading
+    text:
+      sv: 'Köpa och sälja bil'
+  - type: paragraph
+    text:
+      sv: 'När en bil byter ägare ska både säljaren och köparen anmäla det till Transportstyrelsen. Kommer anmälan in senare än tio dagar står den gamla ägaren kvar tills den kommer in.'
+    sources:
+      - {
+          name: Förordningen om fordons registrering och användning,
+          number: '2019:383',
+          section: '5 kap. 1 §',
+        }
+      - {
+          name: Förordningen om fordons registrering och användning,
+          number: '2019:383',
+          section: '5 kap. 2 §',
+        }
+  - type: heading
+    text:
+      sv: 'Trafikförsäkring'
+  - type: paragraph
+    text:
+      sv: 'En bil som inte är avställd ska ha trafikförsäkring. Det är ägarens ansvar.'
+    sources:
+      - { name: Trafikskadelagen, number: '1975:1410', section: '2 §' }
+  - type: paragraph
+    text:
+      sv: 'Trafikförsäkringen ersätter alla som skadas, också föraren. Den ersätter inte skador på din egen bil. Till det behövs en halvförsäkring eller helförsäkring.'
+    sources:
+      - { name: Trafikskadelagen, number: '1975:1410', section: '10 §' }
+      - { name: Trafikskadelagen, number: '1975:1410', section: '11 §' }
+      - { name: Transportstyrelsen, number: '2026', section: 'Trafikförsäkring' }
+  - type: heading
+    text:
+      sv: 'Besiktning'
+  - type: scene
+    scene: inspection
+    alt:
+      sv: 'En bil står på en lyft hos besiktningen. En besiktningstekniker lyser med en lampa på bilens undersida.'
+  - type: paragraph
+    text:
+      sv: 'Besiktningen kontrollerar att bilen fortfarande klarar kraven på säkerhet och miljö. Första gången räknas tiden från att bilen togs i bruk, sedan från den förra besiktningen. För en vanlig personbil gäller:'
+    rows:
+      - { name: { sv: 'Första gången' }, value: { sv: 'inom 3 år' } }
+      - { name: { sv: 'Andra gången' }, value: { sv: 'inom 2 år' } }
+      - { name: { sv: 'Sedan' }, value: { sv: 'inom 14 månader' } }
+    sources:
+      - { name: Fordonslagen, number: '2002:574', section: '2 kap. 9 §' }
+      - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 5 §' }
+  - type: paragraph
+    text:
+      sv: 'Du får ingen kallelse, så du måste själv hålla reda på datumet. Missar du det får bilen körförbud från månaden efter.'
+    sources:
+      - { name: Transportstyrelsen, number: '2026', section: 'Besiktning av fordon' }
+      - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 15 §' }
+  - type: heading
+    text:
+      sv: 'Fordonsskatt'
+  - type: paragraph
+    text:
+      sv: 'Den sista siffran i registreringsnumret avgör vilken månad du betalar skatten. Är den inte betald i tid får bilen inte köras.'
+    sources:
+      - { name: Transportstyrelsen, number: '2026', section: 'Fordonsskatt' }
+      - { name: Vägtrafikskattelagen, number: '2006:227', section: '6 kap. 1 §' }
+  - type: heading
+    text:
+      sv: 'Ställa av bilen'
+  - type: paragraph
+    text:
+      sv: 'Använder du inte bilen kan du ställa av den hos Transportstyrelsen. Då behöver den ingen trafikförsäkring, men du får inte köra den. Undantaget är kortaste lämpliga väg till och från besiktningen.'
+    sources:
+      - {
+          name: Förordningen om fordons registrering och användning,
+          number: '2019:383',
+          section: '4 kap. 2 §',
+        }
+      - { name: Trafikskadelagen, number: '1975:1410', section: '2 §' }
+      - { name: Lagen om fordons registrering och användning, number: '2019:370', section: '10 §' }
+  - type: heading
+    text:
+      sv: 'Service'
+  - type: paragraph
+    text:
+      sv: 'Instruktionsboken säger när bilen behöver service. Det gäller också en elbil: bromsar, däck och kylning behöver ses över.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'Säljare och köpare anmäler båda ägarbytet.' }
+      - { sv: 'Trafikförsäkring är ett krav, men den ersätter inte din egen bil.' }
+      - { sv: 'Besiktning: efter 3 år, sedan 2 år, sedan var fjortonde månad.' }
+      - { sv: 'Obetald skatt eller missad besiktning betyder att bilen inte får köras.' }
+check:
+  - id: own-car-damage
+    text:
+      sv: 'Du kör in i en stolpe. Bilen har bara trafikförsäkring. Vem betalar skadan på din bil?'
+    options:
+      - id: a
+        text: { sv: 'Trafikförsäkringen' }
+      - id: b
+        text: { sv: 'Du själv' }
+        correct: true
+      - id: c
+        text: { sv: 'Kommunen, för stolpen är deras' }
+    explanation:
+      sv: 'Trafikförsäkringen ersätter människor som skadas och andras saker, men inte din egen bil.'
+    sources:
+      - { name: Trafikskadelagen, number: '1975:1410', section: '11 §' }
+      - { name: Transportstyrelsen, number: '2026', section: 'Trafikförsäkring' }
+  - id: first-inspection
+    text:
+      sv: 'När ska en ny personbil besiktas första gången?'
+    scene:
+      scene: inspection
+      alt:
+        sv: 'En bil står på en lyft hos besiktningen.'
+    options:
+      - id: a
+        text: { sv: 'Inom ett år' }
+      - id: b
+        text: { sv: 'Inom fem år' }
+      - id: c
+        text: { sv: 'Inom tre år från att den togs i bruk' }
+        correct: true
+    explanation:
+      sv: 'Den första besiktningen görs inom tre år. Nästa görs inom två år, och sedan inom fjorton månader varje gång.'
+    sources:
+      - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 5 §' }
+  - id: selling-the-car
+    text:
+      sv: 'Du säljer din bil. Vem ska anmäla det till Transportstyrelsen?'
+    options:
+      - id: a
+        text: { sv: 'Både du och köparen' }
+        correct: true
+      - id: b
+        text: { sv: 'Bara köparen' }
+      - id: c
+        text: { sv: 'Bara försäkringsbolaget' }
+    explanation:
+      sv: 'Både den registrerade ägaren och den nya ägaren ska anmäla ägarbytet.'
+    sources:
+      - {
+          name: Förordningen om fordons registrering och användning,
+          number: '2019:383',
+          section: '5 kap. 1 §',
+        }
+  - id: unpaid-vehicle-tax
+    text:
+      sv: 'Fordonsskatten skulle ha betalats förra månaden, men det är inte gjort. Får du köra bilen?'
+    options:
+      - id: a
+        text: { sv: 'Ja, i högst fjorton dagar' }
+      - id: b
+        text: { sv: 'Nej, inte förrän skatten är betald' }
+        correct: true
+      - id: c
+        text: { sv: 'Ja, men bara i tätort' }
+    explanation:
+      sv: 'En bil med obetald fordonsskatt får inte användas förrän skatten är betald.'
+    sources:
+      - { name: Vägtrafikskattelagen, number: '2006:227', section: '6 kap. 1 §' }
+sources:
+  - {
+      name: Förordningen om fordons registrering och användning,
+      number: '2019:383',
+      section: '3 kap. 2 §',
+    }
+  - { name: Transportstyrelsen, number: '2026', section: 'Registreringsbevis' }
+  - {
+      name: Förordningen om fordons registrering och användning,
+      number: '2019:383',
+      section: '5 kap. 1 §',
+    }
+  - {
+      name: Förordningen om fordons registrering och användning,
+      number: '2019:383',
+      section: '5 kap. 2 §',
+    }
+  - { name: Trafikskadelagen, number: '1975:1410', section: '2 §' }
+  - { name: Trafikskadelagen, number: '1975:1410', section: '10 §' }
+  - { name: Trafikskadelagen, number: '1975:1410', section: '11 §' }
+  - { name: Transportstyrelsen, number: '2026', section: 'Trafikförsäkring' }
+  - { name: Fordonslagen, number: '2002:574', section: '2 kap. 9 §' }
+  - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 5 §' }
+  - { name: Transportstyrelsen, number: '2026', section: 'Besiktning av fordon' }
+  - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 15 §' }
+  - { name: Transportstyrelsen, number: '2026', section: 'Fordonsskatt' }
+  - { name: Vägtrafikskattelagen, number: '2006:227', section: '6 kap. 1 §' }
+  - {
+      name: Förordningen om fordons registrering och användning,
+      number: '2019:383',
+      section: '4 kap. 2 §',
+    }
+  - { name: Lagen om fordons registrering och användning, number: '2019:370', section: '10 §' }
+origin: { work: original, ai: true }

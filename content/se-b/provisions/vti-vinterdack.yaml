@@ -1,0 +1,10 @@
+kind: provision
+id: vti-vinterdack
+package: se-b
+name: VTI
+number: '2026'
+section: Vinterdäck
+wording: |-
+  Ett antisladdsystem kan ofta hjälpa en förare som har fått sladd genom att systemet kan bromsa ett enskilt hjul. Men, för att detta ska fungera måste det finnas tillräckligt med väggrepp för att bromskrafter ska kunna uppstå. Är det för halt och/eller om däcken är dåliga blir antisladdsystemet i praktiken verkningslöst.
+source: https://www.vti.se/forskning/forskningsomraden/forskningsenheter/fordonssystem-och-korsimulering/vinterdack
+retrieved: 2026-12-29

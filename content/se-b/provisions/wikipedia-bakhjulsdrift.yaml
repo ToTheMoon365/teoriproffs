@@ -1,0 +1,12 @@
+kind: provision
+id: wikipedia-bakhjulsdrift
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Bakhjulsdrift
+wording: |-
+  Bakhjulsdrift kallas det när ett fordon, till exempel en bil, drivs endast med bakhjulen.
+
+  […] många elbilar nu har lanserats med bakhjulsdrift.
+source: https://sv.wikipedia.org/wiki/Bakhjulsdrift
+retrieved: 2026-12-29

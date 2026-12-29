@@ -1,0 +1,17 @@
+kind: provision
+id: forordningen-om-fordons-registrering-4-2
+package: se-b
+name: Förordningen om fordons registrering och användning
+number: 2019:383
+section: 4 kap. 2 §
+short: SFS 2019:383
+wording: |-
+  I andra fall än som avses i 1 § ska ett fordon ställas av
+
+  1. efter en fullständig anmälan av fordonets registrerade ägare till Transportstyrelsen, eller
+
+  2. efter det att ett mottagningsbevis som utfärdats enligt 13 § bilskrotningsförordningen (2007:186) har kommit in till Transportstyrelsen.
+
+  En anmälan som avses i första stycket 1 ska göras skriftligen på registreringsbeviset i original eller på det sätt som framgår av föreskrifter som har meddelats med stöd av 15 kap. 1 § 1. I 8 kap. finns bestämmelser om direktanmälan.
+source: https://data.riksdagen.se/dokument/sfs-2019-383.text
+retrieved: 2026-12-29

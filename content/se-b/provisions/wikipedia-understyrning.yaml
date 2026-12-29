@@ -1,0 +1,12 @@
+kind: provision
+id: wikipedia-understyrning
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Understyrning
+wording: |-
+  Understyrning innebär att fordonet svänger mindre än rattutslaget och strävar att gå rakt fram i en kurva.
+
+  Generellt sett är framhjulsdrivna bilar mer understyrda än bakhjulsdrivna. Bakhjulsdrivna bilar kan i stället vara överstyrda.
+source: https://sv.wikipedia.org/wiki/Understyrning
+retrieved: 2026-12-29

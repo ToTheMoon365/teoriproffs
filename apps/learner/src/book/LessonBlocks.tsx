@@ -24,6 +24,9 @@ type Block = StoredLesson['blocks'][number];
 /** The height of the pictures from the package, which take the width that their shape needs. */
 const pictureHeight = 156;
 
+/** How many letters a name and its value may have together to share one line of a row. */
+const lettersOfRow = 36;
+
 /**
  * The space over a block, in dp: more over a heading, which begins something new,
  * and less under it and under a picture, which belong to what follows.
@@ -172,10 +175,21 @@ function Points({ points, marginTop }: { points: readonly LocalizedText[]; margi
   );
 }
 
-/** Rows with a name and its value, such as a speed and how far one drives before the car stands. */
+/**
+ * Rows with a name and its value, such as a speed and how far one drives before the
+ * car stands. Short values stand beside their names; if one of them is longer, every
+ * value stands under its name, so that the rows look alike.
+ */
 function Rows({ rows }: { rows: readonly { name: LocalizedText; value: LocalizedText }[] }) {
   const { language } = useLanguage();
   const fit = useFit();
+  const texts = rows.map((row) => ({
+    name: textIn(row.name, language),
+    value: textIn(row.value, language),
+  }));
+  const under = texts.some(
+    ({ name, value }) => name.text.length + value.text.length > lettersOfRow,
+  );
   return (
     <View
       style={[
@@ -183,29 +197,32 @@ function Rows({ rows }: { rows: readonly { name: LocalizedText; value: Localized
         { marginTop: 12 * fit, borderRadius: 16 * fit, paddingHorizontal: spacing.m * fit },
       ]}
     >
-      {rows.map((row, index) => {
-        const [name, value] = [textIn(row.name, language), textIn(row.value, language)];
-        return (
-          <View
-            key={index}
-            accessible
-            accessibilityLabel={`${name.text}: ${value.text}`}
-            accessibilityLanguage={name.language}
-            style={[
-              styles.row,
-              { gap: spacing.m * fit, paddingVertical: 10 * fit },
-              index > 0 && styles.parted,
-            ]}
+      {texts.map(({ name, value }, index) => (
+        <View
+          key={index}
+          accessible
+          accessibilityLabel={`${name.text}: ${value.text}`}
+          accessibilityLanguage={name.language}
+          style={[
+            under ? { gap: 2 * fit } : [styles.row, { gap: spacing.m * fit }],
+            { paddingVertical: 10 * fit },
+            index > 0 && styles.parted,
+          ]}
+        >
+          <ContentText
+            language={name.language}
+            style={[styles.text, under ? styles.strong : styles.name]}
           >
-            <ContentText language={name.language} style={[styles.text, styles.fills]}>
-              {name.text}
-            </ContentText>
-            <ContentText language={value.language} style={[styles.text, styles.value]}>
-              {value.text}
-            </ContentText>
-          </View>
-        );
-      })}
+            {name.text}
+          </ContentText>
+          <ContentText
+            language={value.language}
+            style={[styles.text, !under && [styles.strong, styles.value]]}
+          >
+            {value.text}
+          </ContentText>
+        </View>
+      ))}
     </View>
   );
 }
@@ -278,8 +295,14 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: bookColours.line,
   },
-  value: {
+  name: {
+    flexGrow: 1,
+    flexShrink: 1,
+  },
+  strong: {
     fontWeight: '600',
+  },
+  value: {
     flexShrink: 1,
     textAlign: 'right',
   },

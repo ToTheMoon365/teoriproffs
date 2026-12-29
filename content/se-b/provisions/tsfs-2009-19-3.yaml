@@ -5,12 +5,21 @@ name: Transportstyrelsens föreskrifter och allmänna råd om användning av dä
 short: TSFS 2009:19
 number: TSFS 2009:19
 section: 3 §
-# Only the general advice that follows the section, which says when there
-# are winter road conditions. From the consolidated text, which includes the
-# changes up to TSFS 2025:68.
+# The section with the general advice that follows it. From the consolidated
+# text, which includes the changes up to TSFS 2025:68.
 wording: |-
+  För att uppfylla kraven i 4 kap. 18 a och 18 b §§ trafikförordningen (1998:1276) ska de vinterdäck som används på bilar och på släpvagnar till bilar
+
+  1. vara märkta med symbolen alptopp/snöflinga (3PMSF) enligt UN ECE-reglemente 117,
+
+  2. vara märkta med POR (Professional Off Road) enligt UN ECE-reglemente 54, eller
+
+  3. vara dubbade och uppfylla kraven i 15 §.
+
+  Vinterdäck som monteras på andra axlar än drivaxlar och framaxlar på bilar med en totalvikt över 3 500 kg eller på släpvagnar med en totalvikt över 3 500 kg, får i stället vara märkta med M+S, M.S, M & S, M-S, MS eller ”Mud and Snow” enligt UN ECE-reglemente 30, 54, 108 och 109 samt UN GTR 16.
+
   Allmänna råd
 
   Fordon som har lämpligt slirskydd, till exempel snökedjor eller sandspridare, bör anses vara försedda med likvärdig utrustning enligt 4 kap. 18 a och 18 b §§ trafikförordningen (1998:1276). Vinterväglag bör anses råda när det finns snö, is, snömodd eller frost på någon del av vägen.
 source: https://www.transportstyrelsen.se/TSFS/TSFS%202009_19k.pdf
-retrieved: 2026-12-22
+retrieved: 2026-12-29

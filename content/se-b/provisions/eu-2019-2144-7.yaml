@@ -1,0 +1,15 @@
+kind: provision
+id: eu-2019-2144-7
+package: se-b
+name: Europaparlamentets och rådets förordning (EU) 2019/2144 om typgodkännande av motorfordon
+short: EU 2019/2144
+number: EU 2019/2144
+section: artikel 7
+wording: |-
+  Fordon av kategorierna M1 och N1 ska utrustas med ett avancerat nödbromssystem som är konstruerat och monterat i två faser […] detektion av hinder och fordon i rörelse framför motorfordonet, […] fotgängare och cyklister framför motorfordonet.
+
+  Fordon av kategorierna M1 och N1 ska även utrustas med ett nödsystem för kvarstannande i körfält.
+
+  Det ska vara möjligt för föraren att ta över kontrollen från sådana system.
+source: https://eur-lex.europa.eu/eli/reg/2019/2144/oj
+retrieved: 2026-12-29

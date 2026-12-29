@@ -1,0 +1,14 @@
+kind: provision
+id: ntf-monsterdjup
+package: se-b
+name: NTF
+number: '2026'
+section: Mönsterdjup
+wording: |-
+  Säkerhetsrekommendationen är minst 3 mm för sommardäck. När mönsterdjupet blir mindre än 3 mm ökar risken betydligt för längre bromssträcka och vattenplaning vid vått väglag.
+
+  Säkerhetsrekommendationen är minst 5 mm för vinterdäck.
+
+  Se till att du inte mäter där det finns en slitagevarnare, som är en liten upphöjning i huvudmönstret på 1,6 mm.
+source: https://ntf.se/konsumentupplysning/dack/monsterdjup/
+retrieved: 2026-12-29

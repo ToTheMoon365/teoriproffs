@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-vattenplaning
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Vattenplaning
+wording: |-
+  Risken för vattenplaning ökar med ökande hastighet, ökande vattendjup och minskande mönsterdjup (slitna däck).
+source: https://sv.wikipedia.org/wiki/Vattenplaning
+retrieved: 2026-12-29

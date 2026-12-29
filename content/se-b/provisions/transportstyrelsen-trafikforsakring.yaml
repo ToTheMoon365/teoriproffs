@@ -1,0 +1,16 @@
+kind: provision
+id: transportstyrelsen-trafikforsakring
+package: se-b
+name: Transportstyrelsen
+number: '2026'
+section: Trafikförsäkring
+wording: |-
+  Alla personer som skadas vid en olycka med det försäkrade fordonet får ersättning för skada på person. Det gäller både förare och passagerare.
+
+  Observera att du inte får ersättning för
+
+  skador på det egna fordonet
+
+  Om fordonet bara är trafikförsäkrat, ersätts du inte för till exempel skadegörelse, brand eller stöld.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/trafikforsakring/
+retrieved: 2026-12-29

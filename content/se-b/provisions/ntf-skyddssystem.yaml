@@ -1,0 +1,20 @@
+kind: provision
+id: ntf-skyddssystem
+package: se-b
+name: NTF
+number: '2026'
+section: Skyddssystem
+wording: |-
+  Förarstödssystem är till för att minska risken för olyckor eller minska skadorna om en olycka ändå sker.
+
+  De fungerar dock bara under rätt förutsättningar – till exempel krävs synliga vägmarkeringar, fungerande sensorer och god sikt. Snö, dimma, mörker eller smuts kan göra att systemen inte aktiveras. Därför kan du aldrig helt lita på att tekniken griper in.
+
+  Antisladdsystem är ett system som känner av om bilen börjar sladda. Genom att bromsa enskilda hjul stabiliseras bilen och sladden förhindras.
+
+  Det är dock viktigt att komma ihåg att antisladdsystemet inte kan rädda alla situationer. Det är fortfarande du som förare som måste begränsa hastigheten och anpassa din körstil efter vägens kondition och vädret.
+
+  ABS-bromsar (Anti-lock Braking System på engelska) är låsningsfria bromsar, som känner av när hjulen börjar låsa sig vid en kraftig inbromsning.
+
+  När däcken rullar kan du som förare styra bilen trots att du bromsar kraftigt. Du kan alltså väja för ett hinder på vägen och samtidigt bromsa hårt.
+source: https://ntf.se/konsumentupplysning/bil/skyddssystem/
+retrieved: 2026-12-29

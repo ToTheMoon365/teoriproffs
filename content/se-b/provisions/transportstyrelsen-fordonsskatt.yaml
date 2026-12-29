@@ -1,0 +1,12 @@
+kind: provision
+id: transportstyrelsen-fordonsskatt
+package: se-b
+name: Transportstyrelsen
+number: '2026'
+section: Fordonsskatt
+wording: |-
+  Det är den sista siffran i fordonets registreringsnummer som avgör vilken månad du ska betala din ordinarie fordonsskatt.
+
+  Om fordonskatten inte är betald i tid får fordonet inte användas.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/skatter-och-avgifter/fordonsskatt/
+retrieved: 2026-12-29

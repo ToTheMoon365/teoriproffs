@@ -1,0 +1,20 @@
+kind: provision
+id: transportstyrelsen-lastsakring
+package: se-b
+name: Transportstyrelsen
+number: '2026'
+section: Lastsäkring
+wording: |-
+  Lasten inuti en bil kan röra sig framåt, bakåt och i sidled.
+
+  Placera inga lösa föremål på hatthyllan. Om du gör en kraftig inbromsning, kan de komma farande som projektiler.
+
+  Bilen kan lätt bli vinglig om du lastar för tungt uppe på taket.
+
+  Kolla i instruktionsboken vilken maxvikt som gäller för din bil – maxvikten är både lastens vikt och takboxens vikt tillsammans.
+
+  Placera lastens tyngdpunkt så lågt och nära bilens mitt som möjligt.
+
+  Var noga med släpkärrans kultryck så att inte bilen eller kärran lyfter sig.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/lasta-dra/lastsakring/
+retrieved: 2026-12-29

@@ -1,0 +1,10 @@
+kind: provision
+id: korkortslagen-2-7b
+package: se-b
+name: Körkortslagen
+number: 1998:488
+section: 2 kap. 7 b §
+wording: |-
+  Samtliga körkortsbehörigheter ger även behörigheten AM.
+source: https://data.riksdagen.se/dokument/sfs-1998-488.text
+retrieved: 2026-12-29

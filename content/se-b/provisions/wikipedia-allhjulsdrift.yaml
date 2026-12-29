@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-allhjulsdrift
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Allhjulsdrift
+wording: |-
+  Allhjulsdrift betyder att ett fordon har drivning på alla hjulen. Benämningen fyrhjulsdrift kan även användas när det gäller till exempel en personbil.
+source: https://sv.wikipedia.org/wiki/Allhjulsdrift
+retrieved: 2026-12-29

@@ -1,0 +1,23 @@
+kind: provision
+id: unece-13h-5-2-22
+package: se-b
+name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning'
+short: Unece 13-H
+number: 'EUT L 60, 24.2.2023, s. 1'
+section: punkt 5.2.22
+wording: |-
+  Generering av en bromssignal för att tända bromslamporna
+
+  Förarens aktivering av färdbromssystemet ska generera en signal som används för att tända bromslamporna.
+
+  Krav för fordon utrustade med automatiskt styrd bromsning och/eller regenerativ bromsning som ger en retarderande kraft (t.ex. när gaspedalen släpps)
+
+  Retardation genom automatiskt styrd bromsning och/eller regenerativ bromsning
+
+  ≤ 1,3 m/s2 […] Får generera signalen
+
+  > 1,3 m/s2 […] Ska generera signalen
+
+  Signalen får inte genereras när retardation framställs enbart genom motorns naturliga bromsverkan, luft-/rullmotstånd och/eller väglutning.
+source: https://eur-lex.europa.eu/legal-content/SV/TXT/HTML/?uri=CELEX:42023X0401
+retrieved: 2026-12-29

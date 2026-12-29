@@ -1,0 +1,14 @@
+kind: provision
+id: wikipedia-centripetalkraft
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Centripetalkraft
+wording: |-
+  Centripetalkraften är den yttre kraft som får ett föremål att följa en cirkulär bana
+
+  Kraften och accelerationen kan även skrivas
+
+  F = m · v² / r […] där v är objektets hastighet i m/s
+source: https://sv.wikipedia.org/wiki/Centripetalkraft
+retrieved: 2026-12-29

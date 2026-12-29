@@ -1,0 +1,10 @@
+kind: provision
+id: korkortslagen-2-8
+package: se-b
+name: Körkortslagen
+number: 1998:488
+section: 2 kap. 8 §
+wording: |-
+  Körkort med behörigheten CE, D1E eller DE ger även behörigheten BE. Körkort med behörigheten CE ger även behörigheten C1E.
+source: https://data.riksdagen.se/dokument/sfs-1998-488.text
+retrieved: 2026-12-29

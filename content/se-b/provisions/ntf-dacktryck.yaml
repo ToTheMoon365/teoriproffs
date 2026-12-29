@@ -1,0 +1,14 @@
+kind: provision
+id: ntf-dacktryck
+package: se-b
+name: NTF
+number: '2026'
+section: Däcktryck
+wording: |-
+  Ett felaktigt lufttryck i däcken leder till snabbare slitage, ökad olycksrisk och högre bränsleförbrukning. Följ fordonstillverkarens rekommenderade däcktryck.
+
+  Ta för vana att mäta däcktrycket och kontrollera däckens mönsterdjup en gång i månaden.
+
+  Tänk på att öka däcktrycket också när du har mycket last eller flera passagerare. Däcktrycket ska alltid mätas eller justeras på kalla däck.
+source: https://ntf.se/konsumentupplysning/dack/dacktryck/
+retrieved: 2026-12-29

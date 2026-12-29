@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-deformationszon
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Deformationszon
+wording: |-
+  Deformationszoner är de delarna av en bils kaross som är utvecklade att ge efter vid en kollision, så att händelseförloppet blir längre utdraget i tid.
+source: https://sv.wikipedia.org/wiki/Deformationszon
+retrieved: 2026-12-29
