@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.124
+version: 1.125
 date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -2364,7 +2364,7 @@ status: approved
 
 ### TC-APP-125 A lesson
 
-On the reference Android device in Swedish, open the lesson of a moment of the test package at the normal text size and at 200 %, with TalkBack, and with the system setting to remove animations. Expected: the lesson shows its text, its pictures and its animated scenes, and with each paragraph its source references, and a cited provision opens its wording. At 200 % every paragraph and picture keeps its content and the page scrolls. TalkBack reads the text, the text alternative of each picture and each source. Without animations, each scene shows a still frame.
+On the reference Android device in Swedish, open the lesson of a moment of the test package at the normal text size and at 200 %, and with TalkBack. Expected: the lesson shows its headings, its text, its points and rows, its pictures and its road signs, and with each paragraph its source references, and a cited provision opens its wording. At 200 % every part keeps its content and the page scrolls. TalkBack reads the text, the text alternative of each picture and each source, and moves from heading to heading.
 
 ```test
 id: TC-APP-125
@@ -2372,6 +2372,30 @@ title: A lesson
 verifies: SWR-APP-159, SYS-043, SYS-215
 level: system
 status: approved
+```
+
+### TC-APP-465 The parts of a lesson
+
+Open the lesson of a moment of the test package that has every part. Expected: its headings are headings to a screen reader, and its points stand one by one. Each row says its name and its value. Under the picture stands each number with what it stands for. The paragraph that is advice says "Råd", and one with a provision does not. Each road sign shows its name and its meaning, and a tap opens it in Vägmärken. "Kom ihåg" closes the lesson.
+
+```test
+id: TC-APP-465
+title: The parts of a lesson
+verifies: SWR-APP-159, SWR-APP-610, SWR-APP-611, SWR-APP-612
+level: integration
+status: passed
+```
+
+### TC-APP-466 The pictures of a check
+
+Take a check whose first question has a picture of the book, whose second has a picture of the package and whose third has none. Then show a lesson with a picture that the app does not have. Expected: the picture of each question stands before its text and has its text alternative, and the third question has none. In place of the picture that the app does not have stands its text alternative.
+
+```test
+id: TC-APP-466
+title: The pictures of a check
+verifies: SWR-APP-613, SWR-APP-614
+level: integration
+status: passed
 ```
 
 ### TC-APP-126 A lesson read aloud
@@ -5665,3 +5689,4 @@ status: approved
 | 1.122 | 2026-12-28 | WP-199, D-237: TC-APP-408 to TC-APP-410 are new and pass, for a learner who does only what the teacher says, the sign of a slow vehicle, and somebody who walks ahead. TC-APP-370, 371, 374, 375 and 399 have the five new drives on the country road. |
 | 1.123 | 2026-12-29 | WP-128, D-238: section 25 with TC-APP-429 to TC-APP-454 is new, for the practice drives, and passes. TC-APP-455 is a real drive with a phone in a car, and waits (WP-247). |
 | 1.124 | 2026-12-29 | WP-245, D-240: TC-APP-456 to TC-APP-463 are new and pass, for the changes of lanes of a practice drive and the turn signals of the car. TC-APP-464 is the same in a real car, and waits. TC-APP-439, TC-APP-441 and TC-APP-443 follow the map that comes late, the longer film and the new line of the sheet. |
+| 1.125 | 2026-12-29 | WP-129, D-241: TC-APP-465 and TC-APP-466 are new and pass, for the parts of a lesson and the pictures of its check. TC-APP-125 follows the new form of a lesson. |

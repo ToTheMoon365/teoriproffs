@@ -3,7 +3,7 @@ id: TP-001
 title: Test Plan
 type: plan
 status: approved
-version: 1.66
+version: 1.67
 date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -22,14 +22,14 @@ Each file holds the test cases of one subsystem and has its own change log.
 
 | File | Subsystem | Test cases |
 |---|---|---|
-| [tc-app.md](tc-app.md) | Learner app | 454 |
+| [tc-app.md](tc-app.md) | Learner app | 456 |
 | [tc-api.md](tc-api.md) | Backend | 65 |
 | [tc-ai.md](tc-ai.md) | AI services | 17 |
-| [tc-cms.md](tc-cms.md) | Content system | 60 |
+| [tc-cms.md](tc-cms.md) | Content system | 62 |
 | [tc-adm.md](tc-adm.md) | Admin | 8 |
 | [tc-web.md](tc-web.md) | Web pages | 9 |
 
-The 613 test cases verify all 875 software requirements in force and 280 of the 302 system requirements in force. The others are about the simulator and the lessons with scenes: SYS-183, SYS-189 to SYS-192, SYS-196 to SYS-201, SYS-204, SYS-238, SYS-245 to SYS-249, SYS-260, SYS-261, SYS-264 and SYS-274, which get their test cases with the work packages that build them (D-144 to D-146, D-209 to D-235). TC-APP-104, TC-APP-115, TC-APP-135, TC-APP-147, TC-APP-154, TC-APP-302, TC-API-014, TC-API-016, TC-API-018, TC-API-019 and TC-API-030 verify only deprecated requirements and are not run. A test case lists in `verifies` every software requirement that it tests. It also lists a system requirement when passing the test case shows that the system requirement is met. For a system requirement that several subsystems share, that is usually a system test.
+The 617 test cases verify all 884 software requirements in force and 280 of the 302 system requirements in force. The others are about the simulator and the lessons with scenes: SYS-183, SYS-189 to SYS-192, SYS-196 to SYS-201, SYS-204, SYS-238, SYS-245 to SYS-249, SYS-260, SYS-261, SYS-264 and SYS-274, which get their test cases with the work packages that build them (D-144 to D-146, D-209 to D-235). TC-APP-104, TC-APP-115, TC-APP-135, TC-APP-147, TC-APP-154, TC-APP-302, TC-API-014, TC-API-016, TC-API-018, TC-API-019 and TC-API-030 verify only deprecated requirements and are not run. A test case lists in `verifies` every software requirement that it tests. It also lists a system requirement when passing the test case shows that the system requirement is met. For a system requirement that several subsystems share, that is usually a system test.
 
 A test case may verify requirements of other subsystems, for example an app test that also checks the API's part. It is kept in the file of the subsystem whose behaviour it drives.
 
@@ -179,3 +179,4 @@ An error in the content that a learner reports follows the error report flow of 
 | 1.64 | 2026-12-28 | 574 test cases with TC-APP-408 to TC-APP-410, for five more situations on the country road (WP-199, D-237). |
 | 1.65 | 2026-12-29 | 603 test cases with TC-APP-429 to TC-APP-455, TC-CMS-059 and TC-CMS-060, for the practice drives (WP-128, D-238). TC-APP-455 is a real drive and waits. |
 | 1.66 | 2026-12-29 | 613 test cases with TC-APP-456 to TC-APP-464 and TC-CMS-061, for the changes of lanes of a practice drive (WP-245, D-240). TC-APP-464 is a test in a real car and waits. |
+| 1.67 | 2026-12-29 | 617 test cases with TC-APP-465, TC-APP-466, TC-CMS-062 and TC-CMS-063, for the lessons of the book in their new form (WP-129, D-241). |

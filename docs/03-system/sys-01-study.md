@@ -4,7 +4,7 @@ title: System Requirements - Study and Practice
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.26
+version: 1.27
 date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -814,7 +814,7 @@ rationale: The competitor's sign game does not show the correct answer after a m
 
 ### SYS-043 Theory lessons
 
-The system shall present the package's theory as a book with one lesson for each moment, organised by test area, in which text and animated scenes explain each knowledge point of the moment.
+The system shall present the package's theory as a book with one lesson for each moment, organised by test area, in which text and pictures explain each knowledge point of the moment.
 
 ```req
 id: SYS-043
@@ -824,9 +824,9 @@ status: approved
 priority: must
 phase: pilot
 parents: STK-011
-sources: D-011, D-146, D-151, D-152, D-154
+sources: D-011, D-151, D-152, D-154, D-241
 verification: test
-rationale: Learners need theory to understand the questions. Scenes from the traffic simulator show what the text says, and they take the place of video lessons for now (D-146). The pilot has the book, in Teoriproffs' own words (D-152), with a door of its own on Home (D-154).
+rationale: Learners need theory to understand the questions. Realistic pictures of the book's own show what the text says, and none comes from the simulator (D-241). The pilot has the book, in Teoriproffs' own words (D-152), with a door of its own on Home (D-154).
 ```
 
 ### SYS-044 From question to theory
@@ -2470,7 +2470,7 @@ rationale: The PO on 2026-12-24: the app shall be dynamic and adaptive, and reac
 
 ### SYS-215 Sources in a lesson
 
-Every paragraph of a published lesson shall reference at least one source: a provision, the course plan or a publication of an authority.
+Every paragraph of a published lesson shall reference at least one source whose wording the package holds, or be marked as advice.
 
 ```req
 id: SYS-215
@@ -2480,9 +2480,9 @@ status: approved
 priority: must
 phase: pilot
 parents: STK-011
-sources: D-037, D-152
+sources: D-037, D-152, D-230, D-241
 verification: test
-rationale: Each fact of a lesson can be checked, as the facts of the questions can (SYS-009, D-037). The lessons are written in Teoriproffs' own words from the law and the course plan, and never from a competitor's book (D-152).
+rationale: Each fact of a lesson can be checked, as the facts of the questions can (SYS-009, D-037). A source is a provision, the course plan, a publication of an authority, or an open source such as NTF, VTI or the Swedish Wikipedia (D-241). What no provision demands is advice, and the learner sees that it is (D-230). The lessons are written in Teoriproffs' own words, and never from a competitor's book (D-152).
 ```
 
 ### SYS-216 Practice of a moment
@@ -3132,3 +3132,4 @@ rationale: The PO asked for it. One signals in good time before one turns or mov
 | 1.24 | 2026-12-28 | Change request for D-230, D-234 and D-235: SYS-292, SYS-293 and SYS-294 are new, for overtaking and the left turn on a country road, and for how dangerous it is what an exercise is about. The PO's merge baselines them (WP-194, WP-198). |
 | 1.25 | 2026-12-29 | Change request for D-149, D-238 and D-239: section 10 adds the practice drives, SYS-295 to SYS-317: the recording and the yes before it, what a drive met, how it went and what to practise, the way from a place to its lesson, and the signs of the road authority. The PO's merge baselines them (WP-128). |
 | 1.26 | 2026-12-29 | Change request for D-240: SYS-318 to SYS-321 are new, for the changes of lanes of a practice drive and the turn signals of the car that drives it once more. SYS-295 also records how the car turns. The PO's merge baselines them (WP-245). |
+| 1.27 | 2026-12-29 | Change request for D-241: SYS-043 has the book's own pictures in place of the scenes of the simulator, and SYS-215 lets a lesson give advice when it says so, and rest on open sources whose wording the package holds. The PO's merge baselines them (WP-129). |

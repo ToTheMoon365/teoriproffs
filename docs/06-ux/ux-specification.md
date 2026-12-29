@@ -3,7 +3,7 @@ id: UXS-001
 title: UX Specification
 type: specification
 status: draft
-version: 0.94
+version: 0.95
 date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -222,7 +222,7 @@ The table lists the pilot's screens. "Built" means that a working version exists
 | S37 | A drive that goes on: what has to be ready, and then a dark phone | Yes, with its design (D-238), in a development build only | WP-119 (#272), WP-247 (#445) |
 | S38 | Replaced by S55 (D-238). The questions about a drive come with WP-121 (#274) | – | WP-122 (#275) |
 | S39 | Teorikunskap, named Boken until D-163: the test areas as chapters, with every moment and its state | Yes, with its design, and with the meaning of a state on a tap (C34, D-159) | WP-132 (#285), WP-152 (#329) |
-| S40 | A lesson | Yes, with its design, without read-aloud, and with the description of each scene until the scenes play (WP-110), and with the easier reading of D-160 | WP-132 (#285), WP-129 (#282) |
+| S40 | A lesson | Yes, with its design and its pictures, without read-aloud, and with the easier reading of D-160. The lessons get the form of D-241 chapter by chapter | WP-132 (#285), WP-129 (#282) |
 | S41 | The check of a moment | Yes, with its design, without the practice of the moment after the check | WP-132 (#285), WP-129 (#282) |
 | S42 | A part under development | Yes: in a release for Övningskörning (D-161, SWR-APP-591), and for Simulator when the content has no situation | WP-060 (#190) |
 | S43 | Övning: the strong and weak test areas, and practice in each before an exam | Yes, with its design (D-175, D-176) | WP-137 (#304) |
@@ -1015,20 +1015,20 @@ Each screen lists what it is for, what it shows, what the learner can do, its st
 
 ### S40 A lesson
 
-- **Purpose:** the theory of one moment, in Teoriproffs' own words, with animated pictures (D-152).
-- **Shows:** the moment's name and its test area; the text in paragraphs 22 dp apart with its pictures and animated scenes, and under each paragraph its sources (C35), where a section opens the wording of its provision (S10); the read-aloud control; at the end, the way to the check (S41). The button "Gör kontrollen" opens when the learner has scrolled to the end. Until then it is dimmed and fills in the part's colour as the learner reads, with the hint "Läs till slutet, så öppnas kontrollen" over it (D-160, D-162).
-- **Actions:** read, listen, open a source, start the check.
-- **States:** read for the first time, before the end and at the end; a lesson that fits on the screen, whose check opens at once; read again after a check with a gap; opened from a question's explanation (SWR-APP-048); without animations, each scene stands still; at 200 % text size.
-- **Design:** the drawings in [mockups/04-home](mockups/04-home/README.md), which the PO approved on 2026-12-21 (D-157). The texts in them are samples until WP-129 (#282). The sources in a line, the space between the paragraphs and the check that opens at the end follow the drawing of the reading, which the PO approved on the same day (D-160), and the line under the tag that showed how far the learner had read goes. The app has them since WP-132.
-- **Requirements:** SWR-APP-048, SWR-APP-159, SWR-APP-160, SWR-APP-185, SWR-APP-186.
+- **Purpose:** the theory of one moment, in Teoriproffs' own words, with realistic pictures of the book's own (D-152, D-241).
+- **Shows:** the moment's name and its test area; then for each thing that it teaches a heading, one clear picture (C108) and one to three short sentences, points or rows (C109), with their sources in a quiet line (C35), where a section opens the wording of its provision (S10), or "Råd" when no provision demands it; the road signs of the lesson, each a way to Vägmärken (C110); "Kom ihåg" with a few points on a card in the part's colour; the read-aloud control; at the end, the way to the check (S41). The button "Gör kontrollen" opens when the learner has scrolled to the end. Until then it is dimmed and fills in the part's colour as the learner reads, with the hint "Läs till slutet, så öppnas kontrollen" over it (D-160, D-162).
+- **Actions:** read, listen, open a source, open a road sign in Vägmärken (S47), start the check.
+- **States:** read for the first time, before the end and at the end; a lesson that fits on the screen, whose check opens at once; read again after a check with a gap; opened from a question's explanation (SWR-APP-048); a picture that the app does not have, with its text alternative in its place; at 200 % text size.
+- **Design:** the drawings in [mockups/04-home](mockups/04-home/README.md), which the PO approved on 2026-12-21 (D-157). The texts in them are samples until WP-129 (#282). The sources in a line, the space between the paragraphs and the check that opens at the end follow the drawing of the reading, which the PO approved on the same day (D-160), and the line under the tag that showed how far the learner had read goes. The app has them since WP-132. The headings, the pictures, the points and rows, the road signs and "Kom ihåg" came with the first chapter of the book, whose style the PO approved on the phone on 2026-12-29 for the whole book (D-241).
+- **Requirements:** SWR-APP-048, SWR-APP-159, SWR-APP-160, SWR-APP-185, SWR-APP-186, SWR-APP-610 to SWR-APP-612, SWR-APP-614.
 
 ### S41 The check of a moment
 
 - **Purpose:** three to five questions that show whether the learner has understood the lesson (D-152).
-- **Shows:** one question at a time as in practice (S07), with its picture or scene first and the question under it (D-181), and after each answer whether it was right, with the explanation; the haptics are those of practice (SWR-APP-226, SWR-APP-261). At the end, the moment's new state (C33), and after a gap Läs igen and Gör om kontrollen. After a moment about road signs, Öva skyltarna starts a round of its signs (S19): it is the button once the moment is understood, with Klar as the quiet link over it, and after a gap it is the quiet link over Läs igen (SWR-APP-285). The practice with the questions of the other moments comes later (SWR-APP-176).
+- **Shows:** one question at a time as in practice (S07), with a picture of its own that shows its situation first and the question under it (D-181, D-241), and after each answer whether it was right, with the explanation; the haptics are those of practice (SWR-APP-226, SWR-APP-261). At the end, the moment's new state (C33), and after a gap Läs igen and Gör om kontrollen. After a moment about road signs, Öva skyltarna starts a round of its signs (S19): it is the button once the moment is understood, with Klar as the quiet link over it, and after a gap it is the quiet link over Läs igen (SWR-APP-285). The practice with the questions of the other moments comes later (SWR-APP-176).
 - **States:** understood, partly understood or not understood; started without the lesson (SWR-APP-162, SWR-APP-168).
 - **Design:** the drawings in [mockups/04-home](mockups/04-home/README.md), which the PO approved on 2026-12-21 (D-157).
-- **Requirements:** SWR-APP-161, SWR-APP-163, SWR-APP-176, SWR-APP-177, SWR-APP-178, SWR-APP-285.
+- **Requirements:** SWR-APP-161, SWR-APP-163, SWR-APP-176, SWR-APP-177, SWR-APP-178, SWR-APP-285, SWR-APP-613.
 
 ### S42 A part under development
 
@@ -1275,6 +1275,9 @@ These are the building blocks that the designer specifies with all their variant
 | C105 | Doors of a place (DoorRow) | S55, S56 | Up to four tiles beside each other in the light blue: Teori, Film, Öva and Frågor, each with its icon in a white circle of 42 dp and what is behind it, such as "4 min", "Så gör man", "0 av 10" or "2 frågor". Only the doors that lead somewhere are there. Locked, with the padlock on the corner (C52) | SWR-APP-586 |
 | C106 | Words over the film of a place (FilmPage) | S57 | A white sheet at the foot, at most 40 per cent of the screen, with a title, one or two short sentences, the provision as a tag, and in small text what is made up or counted. At the end two buttons side by side. Over the street, the speed and the distances stand as pills beside the car. Two thin bars at the top show how far the film has come, between the close button and the speaker | SWR-APP-588, SWR-APP-589 |
 | C107 | Change of lanes from above (LaneMap) | S55, S56 | The road with its lanes, drawn wider than it is, with whole lines at its edges and broken lines between the lanes. Their way goes in blue over the line from the one lane to the other, and the small car stands just before it with its turn signal lit to that side. The picture of the kind in the corner points to the side too. On a card and in the sheet of a place | SWR-APP-602, SWR-APP-603 |
+| C108 | Picture of the book (BookScene) | S40, S41 | A realistic scene as wide as the text, 16 to 10, with the round corners of the cards. In a lesson it has white numbers on dark green discs, and under it each number stands in the same disc with what it stands for, on a line of its own. In a check it has no numbers. Its text alternative stands on a card in its place when the app does not have it | SWR-APP-610, SWR-APP-613, SWR-APP-614 |
+| C109 | Points and rows of a lesson (LessonBlocks) | S40 | Points after small green dots. Rows on a card in the light green with a thin line between them: the value in semibold at the end of the line, or under the name, which then is the semibold one, when a row is long | SWR-APP-159 |
+| C110 | Road sign of a lesson (LessonSigns) | S40 | The sign on its tile of 84 dp, as in Vägmärken, with its name and its meaning beside it. The whole row is one button that opens the sign's sheet | SWR-APP-612 |
 
 ## 11. The web pages of the pilot
 
@@ -1437,3 +1440,4 @@ Practical notes:
 | 0.92 | 2026-12-28 | WP-199 (#392), D-237: S36 has five more situations on the country road: out of the village, red lights without barriers, barriers that go up, somebody who walks along the road, and an A-tractor with a queue behind. C86 also tells of somebody on foot. |
 | 0.93 | 2026-12-29 | WP-128 (#281), WP-119 (#272), WP-120 (#273), WP-122 (#275), D-238: the door Övningskörning has its pages. S35 has the drives with the steering wheel that starts another one, S37 a drive that goes on, S55 a drive, S56 a kind of place and S57 the film of a place. S35 replaces the page before a driving lesson of D-153, and S55 replaces S38. Section 8 has their flow, and section 10 their components, C93 to C106. A release still has S42 behind the door until WP-247 (#445). |
 | 0.94 | 2026-12-29 | WP-245 (#442), D-240: S55 and S56 have the changes of lanes, with C107, and the car on the map signals. The sheet before the first drive also says that the app records how the car turns. "Se rundan" stands on the map from the start, and a map that says nothing begins again. |
+| 0.95 | 2026-12-29 | WP-129 (#282), D-241: S40 has a heading and one realistic picture for each thing that it teaches, points and rows, "Råd", road signs and "Kom ihåg", with C108 to C110, and each question of S41 has a picture of its own. |

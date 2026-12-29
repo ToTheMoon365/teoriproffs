@@ -23,7 +23,8 @@ This folder holds the study content of the packages, in the file format of [@teo
 - the course plan has its 50 goals, every goal is covered by a moment, and each moment cites the sections of its goals;
 - the knowledge point of every question belongs to exactly one moment of its test area;
 - each moment has a place of its own in the plan, and in the book of its test area;
-- each lesson teaches one moment, backs every paragraph with a source, and has a check of three to five questions;
+- each lesson teaches one moment, backs every paragraph with a source or says that it is advice, and has a check of three to five questions;
+- the app has each picture that a lesson or its check names, every check question has a picture of its own, and a text points only at numbers that its picture has;
 - each road sign has a code, a picture and a meaning of its own, and the warning signs come first of the groups, because they are free;
 - each traffic situation that waits for its check is a draft without verifications, passes the content checks, and has its place in an exercise.
 
@@ -78,14 +79,15 @@ A moment is made like a question: an AI agent drafts it from the course plan and
 
 ## How a lesson is made
 
-Teoriproffs writes its own lessons (D-152). A lesson teaches one moment in short paragraphs, with pictures and scenes, and ends with a check of three to five questions that sets the moment's state. The flow follows D-037, like the flow of a question.
+Teoriproffs writes its own lessons (D-152). A lesson teaches one moment in short paragraphs with a realistic picture for each thing that it teaches, and ends with a check of three to five questions that sets the moment's state (D-241). The flow follows D-037, like the flow of a question.
 
-1. **Source.** Every fact comes from a provision, the course plan or a publication of an authority, whose wording is in `provisions/`. A competitor's book may be read for which topics a moment needs, but no text, name, order or picture is taken from it, not even reworded (CLAUDE.md, D-152). A fact that no free official text states is left out, until the driving instructor has checked it in the review before the release (D-158).
+1. **Source.** Every fact comes from a provision, the course plan, a publication of an authority, or an open source such as NTF, VTI or the Swedish Wikipedia, whose wording is in `provisions/` (D-241). What no provision demands is advice, and the lesson says so (`advice: true`, D-230). A competitor's book may be read for which topics a moment needs, but no text, name, order or picture is taken from it, not even reworded (CLAUDE.md, D-152).
 2. **Write.** An AI agent writes the lesson in Swedish as a draft at version 1, with `origin: { work: original, ai: true }`:
-   - one fact or rule per paragraph, in plain words that a 17-year-old understands;
+   - a heading for each thing that it teaches, of at most about 24 letters, and under it one clear picture and one to three short sentences, points or rows, in plain words that a 17-year-old understands;
    - under each paragraph the sections that back it;
-   - a scene where a situation is easier to see than to read, named by a slug that the app draws (WP-132), with a text alternative that describes what happens;
-   - a check of three to five questions on what the lesson said, each with three options, one right, and one explanation of the right answer with its sources. Spread the right option over a, b and c, so that no letter gives the answer away.
+   - a picture of the book for each heading, named by a slug, with a text alternative that describes what it shows. It has numbers and no words, and the text or the legend says what each number is. ADR-015 says how the pictures are made;
+   - the road signs that the lesson speaks of, and "Kom ihåg" with a few points;
+   - a check of three to five questions on what the lesson said, each with a picture of its own that shows its situation and does not give the answer away, three options, one right, and one explanation of the right answer with its sources. Spread the right option over a, b and c, so that no letter gives the answer away.
 3. **Check.** A second agent, which did not write the lesson, reads the wording of every cited provision and checks that each paragraph is right and backed by its sources, that each question has one right option and only wrong others, that each explanation is right, that no question can be read two ways, and that the Swedish is correct. A lesson that fails is fixed and checked again, by an agent that wrote none of the fix when a checker proposed its wording.
 4. **Record.** When the lesson passes, add a verification record for its Swedish text against each source it lists.
 5. **Translate and approve.** The other languages, the driving instructor's review before the pilot's release, and the PO's approval follow as for the questions.

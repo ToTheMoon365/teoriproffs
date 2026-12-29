@@ -3,7 +3,7 @@ id: SYRS-001
 title: System Requirements Specification
 type: specification
 status: approved
-version: 1.35
+version: 1.36
 date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -85,7 +85,7 @@ A requirement applies in both modes unless it says otherwise. The `phase` attrib
 | Knowledge point | The single fact or rule that a question or a traffic situation tests. Several questions and situations can test the same knowledge point. |
 | Content item | A question, a traffic situation, a road sign, a moment with its lesson and its check, or a cited provision, with all its language versions. |
 | Moment | One topic of one test area that the learner studies at one time, with the knowledge points that its questions test, a lesson and a check. The moments of a package cover the authority's course plan for its licence, for car B TSFS 2011:20 (D-151). |
-| Lesson | The theory of one moment in Teoriproffs' own words, with animated scenes and pictures, in which every paragraph cites its source (D-152). The lessons of a package together are its book (D-154). |
+| Lesson | The theory of one moment in Teoriproffs' own words, with pictures of the book's own, in which every paragraph cites its source or says that it is advice (D-152, D-241). The lessons of a package together are its book (D-154). |
 | Check | Three to five questions at the end of a lesson that show whether the learner has understood it. They are not part of the question bank (D-152). |
 | Plan | The package's moments in an order that starts with what a beginner needs first and, once the learner has answered, puts the weakest test area first, with the moment of now: the first moment that the learner has not done, and when every moment is done, the first gap (D-155). |
 | Today's session | The steps that the plan gives the learner for one day, starting with the next step, as many as fit the daily goal, and on the test day the warm-up alone (D-165, D-166). The session is done when no further step fits. |
@@ -162,3 +162,4 @@ A requirement applies in both modes unless it says otherwise. The `phase` attrib
 | 1.33 | 2026-12-28 | Change request for D-230, D-234 and D-235: SYS-292 to SYS-294 in sys-01 are new, for overtaking and the left turn on a country road, and for how dangerous it is what an exercise is about. The table of files and the summary count them (WP-194, WP-198). |
 | 1.34 | 2026-12-29 | Change request for D-149, D-238 and D-239: SYS-295 to SYS-317 in sys-01 are new, for the practice drives. The system context has what gives the place, the street and the signs. Section 5 defines a practice drive and a notice. The table of files and the summary count them (WP-128). |
 | 1.35 | 2026-12-29 | Change request for D-240: SYS-318 to SYS-321 in sys-01 are new, for the changes of lanes of a practice drive and the turn signals, and SYS-295 records how the car turns. The system context has the motion sensors of the phone. The table of files and the summary count them (WP-245). |
+| 1.36 | 2026-12-29 | Change request for D-241: the definition of a lesson, SYS-043 and SYS-215 follow the new form of the lessons (WP-129). |
