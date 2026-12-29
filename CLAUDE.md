@@ -50,11 +50,12 @@ The repository is a pnpm workspace with one app, one service, the shared package
 | The store on the device in SQLite: the content releases, the answers, the checks, the exams, the study time, the saved questions, the purchases and the outbox of the sync | `packages/local-store/src/` |
 | The content schema and its checks, for the content build, the API and the app | `packages/content-schema/src/` |
 | The engine of the simulator without a picture: the crossing, the roundabout, the motorway and the country road (`road/`), who drives first by the rules, how everyone drives, and the teacher beside the learner (ADR-013) | `packages/simulator/src/` |
+| How the phone reads a practice drive over its own map: the way, the places, and what there is to practise (ADR-014) | `packages/simulator/src/route/` |
 | The AI coach's gateway: the question check, the grounded request, the limits and the cost cap | `packages/coach/src/` |
 | The synthetic test package: 90 questions and 9 moments in 3 test areas, and 25 traffic situations | `packages/test-package/`, in the app's development build as `apps/learner/src/dev/test-release.json` |
 | The API: accounts, entitlements, the sync, the content releases, the payments and the AI gateway | `services/api/src/` |
 | The content of car B in Sweden | `content/se-b/` |
-| The tools behind the `pnpm` scripts: the trace, the git checks, the texts, the licences and trackers, the content build, the admin commands, the AI evaluation, and the simulator's 3D world with the pictures of its situations | `tools/` |
+| The tools behind the `pnpm` scripts: the trace, the git checks, the texts, the licences and trackers, the content build, the admin commands, the AI evaluation, the simulator's 3D world with the pictures of its situations, and the maps for the practice drives in [tools/roads](tools/roads/README.md) | `tools/` |
 | The sources of the mockups by part, which headless Chrome renders | `docs/06-ux/mockups/src/`, with the command in `docs/06-ux/mockups/README.md` |
 | The specs of the flowcharts, which `docs/03-system/flowcharts/src/build.sh` draws | `docs/03-system/flowcharts/src/specs/` |
 
@@ -73,6 +74,7 @@ The learner app, `apps/learner`, runs on Expo Router:
 | Vägmärken: the page of the groups, a group, a sign in its sheet, the search and the rounds of practice | `src/signs/`, and the screens `SignsScreen`, `SignGroupScreen`, `SignSearchScreen` and `SignRoundScreen` |
 | Practice, the exam and the progress | `src/practice/`, `src/exam/` and `src/progress/` |
 | Simulator: its page by place (S34), a place with its exercises (S53), a round of situations (S36), in which the learner gives an order or drives, with its end (S44), and the world in 3D in `world/`. Its [README](apps/learner/src/simulator/README.md) says how to look at the world on a computer, measure it with `pnpm world` and take the pictures of the situations with `pnpm world:pictures` | `src/simulator/`, and the screens `SimulatorScreen`, `PlaceScreen` and `SituationRoundScreen` |
+| Övningskörning: the drives (S35), the recording (S37, `record/`), a drive with its map, a kind of place and the film of a place (S55 to S57, `route/`, `places/` and `film/`). Only a development build has the pages (SWR-APP-591). The maps of whole areas lie in `route/areas/`, which git ignores, because they are large and tell where somebody drives | `src/driving/`, and the screen `DrivingScreen` |
 | The locks, and Hela vägen with its offer and its purchase | `src/access/` and `src/purchase/` |
 | The settings (S24 to S27), and the purchases with their receipts (S51) | `src/settings/` and `src/receipts/`, and the screens `SettingsScreen`, `ChangeEmailScreen`, `LegalScreen`, `OpenSourceScreen` and `ReceiptsScreen` |
 | The settings of a tester (S50) for `haidar@test.se`, and the test server of the development build with its accounts and its purchases. No release contains them | `src/tester/` |

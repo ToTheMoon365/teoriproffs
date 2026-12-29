@@ -1,4 +1,4 @@
-// The sketch of Övningskörning (EP-024) through the app's router: the list of
+// The pages of Övningskörning (EP-024) through the app's router: the list of
 // the drives, the page of one with its places, a drive that is recorded, and
 // the example of the learner's looks. The map and the 3D world are stand-ins,
 // which say what the test lets them say (map.ts and world.ts).
@@ -356,6 +356,17 @@ describe('the page of a drive', () => {
     expect(screen.queryAllByTestId(/^sign-\d/u)).toHaveLength(0);
     expect(screen.getByText('© OpenStreetMap contributors, Trafikverket')).toBeOnTheScreen();
     expectAccessible();
+  });
+
+  it('TC-APP-433 lets each press through the way behind the car, which reaches over the page above it', async () => {
+    await open('/driving/round');
+    for (const [i, place] of screen.getAllByTestId(/^met-/u).entries()) {
+      await fireEvent(place, 'layout', {
+        nativeEvent: { layout: { x: 0, y: 200 * i, width: 393, height: 190 } },
+      });
+    }
+    // On a phone it took every press on what there is to practise.
+    expect(screen.getByTestId('driven-way').props.pointerEvents).toBe('none');
   });
 
   it('TC-APP-434 opens a kind of place with what one does there and its places, and a place with its street', async () => {
@@ -1251,6 +1262,14 @@ describe('a drive', () => {
     letPhone('always');
     await press('end-drive');
     await wait(100);
+    header('Snart kör ni');
+    expect(isHeard()).toBe(true);
+  });
+
+  it('TC-APP-447 drives with the satellites alone', async () => {
+    letPhone('always', 'satellites');
+    await open('/driving');
+    await setOff();
     header('Snart kör ni');
     expect(isHeard()).toBe(true);
   });

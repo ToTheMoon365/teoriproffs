@@ -1,6 +1,6 @@
 # Proposal: practice drives that show where the learner looked
 
-A proposal of 2026-12-28 for the part Övningskörning (EP-024 #271, WP-128 #281), with a sketch that one can try. The PO has not decided on it yet, so nothing here is a requirement. It builds on D-149, which already puts recorded practice drives in the pilot.
+A proposal of 2026-12-28 for the part Övningskörning (EP-024 #271, WP-128 #281), with a sketch that one can try. The PO has not decided on it yet, so nothing here is a requirement. On 2026-12-29 the PO chose the way that they have driven as what the door is about (D-238), and its pages are S35, S37 and S55 to S57 of the [UX specification](ux-specification.md). What this page calls S38, and what it says of S35, is older than that. What is left to decide is whether a camera shall follow the learner's looks. It builds on D-149, which already puts recorded practice drives in the pilot.
 
 ## The idea
 

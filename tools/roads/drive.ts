@@ -1,4 +1,4 @@
-// A drive that nobody made, for the tests and for the sketch: a way through
+// A drive that nobody made, for the tests and for the example: a way through
 // real streets, driven as a learner drives, and what a phone would say of it
 // once a second, some metres wrong. A real drive never comes here (EP-024).
 import {

@@ -10045,7 +10045,7 @@ rationale: The Open Database License asks for it.
 
 ### SWR-APP-591 Not in a release
 
-A release of the app shall hold none of the pages S35, S37, S55 and S56, and its door Övningskörning shall lead to S42.
+A release of the app shall hold none of the pages S35, S37 and S55 to S57, and its door Övningskörning shall lead to S42.
 
 ```req
 id: SWR-APP-591

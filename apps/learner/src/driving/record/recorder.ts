@@ -97,11 +97,16 @@ async function askForPlaces(): Promise<Block | Location.LocationSubscription> {
   if (!granted) return 'leave';
   if (android?.accuracy === 'coarse' || ios?.accuracy === 'reduced') return 'roughly';
   try {
+    // The satellites are enough. With them alone, Android would ask for Google's
+    // help from the networks too, and a no there would count as a phone without
+    // its place. It may only ask when the phone has turned its place off.
+    const isOn = await Location.hasServicesEnabledAsync();
     return await Location.watchPositionAsync(
       {
         accuracy: Location.Accuracy.BestForNavigation,
         timeInterval: 1_000,
         distanceInterval: 0,
+        mayShowUserSettingsDialog: !isOn,
       },
       hear,
     );
