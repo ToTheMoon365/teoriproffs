@@ -2,7 +2,7 @@
 // driver looks, when the indicator blinks and whom the learner has to mind. `films` holds the take of each,
 // `filmOf` works out where everybody is at every moment, and `stage` shows it through a round lens.
 (() => {
-  const K = window.kit, { line, way, on, pose, nearest, drives, through, scenes, colour } = K;
+  const K = window.kit, { line, cubic, way, on, pose, nearest, drives, through, scenes, colour } = K;
   const { sin, cos, PI, min, max, floor, hypot, abs } = Math, rad = (d) => (d * PI) / 180;
 
   /** Where the driver looks: the direction from the car, half the angle, how far and from where, in units. */
@@ -113,12 +113,16 @@
       looks: [...before('right'), ['right', 4.4, 5.8], ['ahead', 5.8, 9]],
       marks: [['person', 0, 5.6, 8.8]],
     })),
-    left: later('left', 2.7, ({ me }) => ({
-      me: { ...me, signals: [['left', 184, 372]] },
-      steps: [['looksLeft', 0], ['leftMiddle', 3.1], ['leftWait', 5.4], ['intoStreet', 8]],
-      looks: [...before('left'), ['ahead', 4.2, 7.4], ['left', 7.4, 9]],
-      marks: [['car', 0, 4.2, 6.2], ['car', 1, 6.2, 7.8]],
-    })),
+    // The car waits for those who meet it in the middle of the crossing, with its wheels straight, and turns from there.
+    left: later('left', 2.7, ({ me }) => {
+      const on = way(line([12.5, 330], [12.5, 3]), cubic([12.5, 3], [12.5, -8], [3, -12.5], [-10, -12.5]), line([-10, -12.5], [-330, -12.5]));
+      return {
+        me: { ...me, on, stops: [{ ...me.stops[0], at: 319 }], signals: [['left', 184, 366]] },
+        steps: [['looksLeft', 0], ['leftMiddle', 3.1], ['leftWait', 5.4], ['intoStreet', 8]],
+        looks: [...before('left'), ['ahead', 4.2, 7.4], ['left', 7.4, 9]],
+        marks: [['car', 0, 4.2, 6.2], ['car', 1, 6.2, 7.8]],
+      };
+    }),
     rightHand: later('rightHand', 2.7, () => ({
       steps: [['noSign', 0], ['crossSlow', 2.6], ['showsIt', 5], ['crossClear', 7.4]],
       looks: [['right', 2.8, 6.9], ['left', 6.9, 7.9]],
