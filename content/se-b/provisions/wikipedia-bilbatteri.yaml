@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-bilbatteri
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Bilbatteri
+wording: |-
+  Vid start av en förbränningsmotor används en viss del av den uppladdade energin i startbatteriet, som därefter normalt återladdas från motorns generator.
+source: https://sv.wikipedia.org/wiki/Bilbatteri
+retrieved: 2026-12-29

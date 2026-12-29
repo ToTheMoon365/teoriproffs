@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-instrumentbrada
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Instrumentbräda
+wording: |-
+  I klustret finns olika instrument och indikatorlampor som ger information om motorns och bilens prestanda och funktion. De röda varnar för saker som ofta kräver direkta åtgärder och eller att bilen måste stannas medan gula informerar om fel eller problem som inte behöver åtgärdas direkt.
+source: https://sv.wikipedia.org/wiki/Instrumentbr%C3%A4da
+retrieved: 2026-12-29

@@ -219,6 +219,9 @@ function textsOfBlock(block: LessonBlock): { text: LocalizedText; path: string; 
       return [{ text: block.text, path: 'text', what: 'the text' }];
     case 'paragraph':
       return [
+        ...(block.title === undefined
+          ? []
+          : [{ text: block.title, path: 'title', what: 'the title' }]),
         { text: block.text, path: 'text', what: 'the text' },
         ...numbered(block.points, 'points', 'point'),
         ...(block.rows ?? []).flatMap(({ name, value }, index) => [
@@ -313,6 +316,9 @@ function checkLesson(lesson: Lesson, report: Report): void {
 
   if (!mustBeComplete(lesson.state)) return;
   requireAllLanguages(lesson.title, 'title', 'the title', 'SWR-CMS-013', report);
+  if (lesson.intro !== undefined) {
+    requireAllLanguages(lesson.intro, 'intro', 'the introduction', 'SWR-CMS-013', report);
+  }
   lesson.blocks.forEach((block, index) => {
     for (const { text, path, what } of textsOfBlock(block)) {
       const at = `blocks[${String(index)}].${path}`;

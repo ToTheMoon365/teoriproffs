@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-kylarvatska
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Kylarvätska
+wording: |-
+  Kylarvätska förekommer bland annat i förbränningsmotorer för att bortföra och fördela den värme som utvecklas när motorn arbetar […]. Utan kylarvätska överhettas motorn snabbt […]
+source: https://sv.wikipedia.org/wiki/Kylarv%C3%A4tska
+retrieved: 2026-12-29

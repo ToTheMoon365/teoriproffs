@@ -233,9 +233,13 @@ const lessonBlockSchema = z.discriminatedUnion('type', [
   /** A few short sentences, maybe with points or rows under them, and the sources that back them all. */
   z.strictObject({
     type: z.literal('paragraph'),
+    /** What it is about, in a few words over it: a step of the scene before it, in a lesson that is read with one (D-242). */
+    title: localizedTextSchema.optional(),
     text: localizedTextSchema,
     points: z.array(localizedTextSchema).min(2, { error: 'needs at least two points' }).optional(),
     rows: z.array(lessonRowSchema).min(2, { error: 'needs at least two rows' }).optional(),
+    /** Whether it is the one sentence to take along from what stands before it (D-242). */
+    key: z.literal(true).optional(),
     /** Whether it is advice that no provision demands. The app says so (D-230). */
     advice: z.literal(true).optional(),
     sources: z.array(sourceReferenceSchema).default([]),
@@ -300,6 +304,8 @@ export const lessonSchema = z.strictObject({
   /** The ID of the moment that the lesson teaches. A moment has one lesson. */
   moment: slug,
   title: localizedTextSchema,
+  /** What the lesson is about, in a sentence or two under its title. It teaches nothing on its own, so it has no source (D-242). */
+  intro: localizedTextSchema.optional(),
   blocks: z.array(lessonBlockSchema).min(1, { error: 'needs at least one paragraph' }),
   check: z.array(checkQuestionSchema),
 });

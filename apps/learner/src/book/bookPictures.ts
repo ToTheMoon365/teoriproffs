@@ -74,6 +74,7 @@ import newCar from '../../assets/book/new-car.webp';
 import noBeltYet from '../../assets/book/no-belt-yet.webp';
 import oneBrakeLampOut from '../../assets/book/one-brake-lamp-out.webp';
 import parallelParking from '../../assets/book/parallel-parking.webp';
+import parkedOnAHill from '../../assets/book/parked-on-a-hill.webp';
 import parkingExit from '../../assets/book/parking-exit.webp';
 import phoneInTheCar from '../../assets/book/phone-in-the-car.webp';
 import pressureGauge from '../../assets/book/pressure-gauge.webp';
@@ -182,6 +183,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'no-belt-yet': noBeltYet,
   'one-brake-lamp-out': oneBrakeLampOut,
   'parallel-parking': parallelParking,
+  'parked-on-a-hill': parkedOnAHill,
   'parking-exit': parkingExit,
   'phone-in-the-car': phoneInTheCar,
   'pressure-gauge': pressureGauge,
