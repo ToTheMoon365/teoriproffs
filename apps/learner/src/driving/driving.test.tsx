@@ -274,6 +274,7 @@ describe('the page of a drive', () => {
       'Rondell. 6 gånger. Gick bra',
       'Korsning. 10 gånger',
       'Sväng. 11 gånger',
+      'Filbyte. 2 gånger',
       'Påfart och avfart. 4 gånger. Gick bra',
       'Gående och cyklister. 33 gånger',
       'Längs vägen. 9 gånger',
@@ -436,6 +437,48 @@ describe('the page of a drive', () => {
       sheet.getByText(/^Ni (stod still i \d+ sekunder|körde igenom utan att stanna)\.$/u),
     ).toBeOnTheScreen();
     expectAccessible();
+  });
+
+  it('shows where they changed lanes, to which side and how fast, and how one does it', async () => {
+    await open('/driving/round');
+    await press('met-lanes');
+    await wait(400);
+    pageIs('/driving/moment');
+    header('Filbyte');
+    expect(screen.getByText('2 gånger på rundan.')).toBeOnTheScreen();
+    expect(labelsOf(/^step-\d/u)).toEqual([
+      'Steg 1 av 5: Kolla linjen',
+      'Steg 2 av 5: Titta, sedan blinka',
+      'Steg 3 av 5: Byt när det är fritt',
+      'Steg 4 av 5: Blinkers av',
+      'Steg 5 av 5: Tillbaka till höger',
+    ]);
+    header('Här bytte ni fil');
+    const [out, back] = labelsOf(/^place-\d$/u);
+    expect(out).toMatch(/^\S.+\. Till vänster, i \d\d km\/h\.$/u);
+    expect(back).toMatch(/^\S.+\. Till höger, i \d\d km\/h\.$/u);
+    expectAccessible();
+    await press('place-1');
+    await wait(400);
+    expect(screen.getByRole('header', { name: /^Filbyte på /u })).toBeOnTheScreen();
+    const sheet = within(screen.getByTestId('place-sheet'));
+    expect(sheet.getByText('3 kap. 43 §')).toBeOnTheScreen();
+    // Whether they looked and signalled no phone knows, so nothing says that it went well.
+    expect(sheet.queryByText(/gick bra/u)).toBeNull();
+    expectAccessible();
+  });
+
+  it('says when the phone could not tell where they changed lanes, and what helps', async () => {
+    const pack = example.pack as unknown as RoadPack;
+    jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
+    await open('/driving/round');
+    expect(screen.queryByText(/^Filbytena kunde appen inte se/u)).toBeNull();
+    // A phone that did not feel how the car turned, and whose headings are poor.
+    const drive = drove(new Date(2027, 2, 10, 9));
+    await open(`/driving/round?drive=${String(drive)}`);
+    expect(follow(drive).changes).toBeUndefined();
+    expect(labelsOf(/^met-/u)).not.toContain('Filbyte. 2 gånger');
+    expect(screen.getByText(/^Filbytena kunde appen inte se/u)).toBeOnTheScreen();
   });
 
   it('says how much was in a town, on country roads and in car parks', async () => {
@@ -731,6 +774,7 @@ describe('the map of a drive', () => {
       'Rondell, 6',
       'Korsning, 16',
       'Sväng, 10',
+      'Filbyte, 2',
       'Påfart och avfart, 4',
       'Gående och cyklister, 16',
       'Längs vägen, 9',

@@ -6,7 +6,7 @@ import { limitPicture, signPictures } from '../../simulator/signPictures';
 
 const { B1, B2, B3, B4, D3 } = signPictures;
 
-/** What a drive can meet, in the order of the page: the crossroads and the turns, the roundabouts, the people, the great roads, and what else stands along the road. */
+/** What a drive can meet, in the order of the page: the crossroads and the turns, the roundabouts, the people, the changes of lanes, the great roads, and what else stands along the road. */
 export const met = [
   'signals',
   'giveWay',
@@ -21,6 +21,7 @@ export const met = [
   'ringSmall',
   'walkers',
   'cyclists',
+  'changesLane',
   'joins',
   'motorway',
   'leaves',
@@ -31,6 +32,10 @@ export const met = [
   'park',
 ] as const;
 export type Met = (typeof met)[number];
+
+/** Over the line between two lanes, to the left. */
+const toTheLeft =
+  '<path d="M50 12v14M50 74v14" stroke="#9fa9b5" stroke-width="8" stroke-linecap="round"/><path d="M74 88v-12c0-26-48-20-48-42" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 10l-18 26h36z" fill="#ffffff"/>';
 
 export const metPictures: Readonly<Record<Met, string>> = {
   // No sign tells that the right-hand rule holds, so these are the streets that meet, with whoever comes from the right.
@@ -50,6 +55,7 @@ export const metPictures: Readonly<Record<Met, string>> = {
   // Where a cycle way crosses the road, with a sign or without one.
   cyclists: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><g fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="27" cy="62" r="15"/><circle cx="73" cy="62" r="15"/><path d="M27 62l14-26h23l9 26M41 36l9 26 14-26M50 62h-23M35 29h11M60 27h9l-5 9"/></g></svg>`,
   mainRoad: B4,
+  changesLane: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/>${toTheLeft}</svg>`,
   motorway: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 341.2 454.5"><path d="M0.5 0.5h340.2v453.5h-340.2v-453.5z" fill="#008065" stroke="#008065" stroke-width="1"/><path d="M20.3 0.5h300.5c11 0 19.9 8.9 19.9 19.8v413.9c0 11-8.9 19.8-19.9 19.8h-300.5c-10.9 0-19.8-8.8-19.8-19.8v-413.9c0-10.9 8.9-19.8 19.8-19.8z" fill="#ffffff"/><path d="M20.3 9h300.5c3 0 5.9 1.2 8 3.3c2.2 2.2 3.4 5 3.4 8v413.9c0 3-1.2 5.9-3.4 8c-2.1 2.1-5 3.3-8 3.3h-300.5c-3 0-5.8-1.2-8-3.3c-2.1-2.1-3.3-5-3.3-8v-413.9c0-6.2 5.1-11.3 11.3-11.3z" fill="#008065"/><path d="M213.7 156.4l-20.7-121.9h-14.2l4.5 121.9h30.4z" fill="#ffffff"/><path d="M126.8 156.4l20.8-121.9h14.2l-4.5 121.9h-30.5z" fill="#ffffff"/><path d="M312 181.9h-42.5l5.7 28.4h-34l5.6-28.4h-152.8l5.7 28.4h-34l5.7-28.4h-42.6v-14.2h283.2v14.2z" fill="#ffffff"/><path d="M193 417.2l-7.7-206.9h37.6l35.3 206.9h-65.2z" fill="#ffffff"/><path d="M117.7 210.3h37.6l-7.7 206.9h-65.2l35.3-206.9z" fill="#ffffff"/></svg>`,
   joins: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><path d="M42 86v-50M74 86c0-24-32-20-32-46" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 12l-17 25h34z" fill="#ffffff"/></svg>`,
   leaves: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><path d="M34 86v-72" fill="none" stroke="#9fa9b5" stroke-width="10" stroke-linecap="round"/><path d="M34 80c0-28 30-22 33-42" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 12l-19 24 32 5z" fill="#ffffff"/></svg>`,
@@ -68,12 +74,16 @@ const braking =
 const turns =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><path d="M50 88v-28a14 14 0 0 0-14-14h-6M50 60a14 14 0 0 1 14-14h6" fill="none" stroke="#ffffff" stroke-width="10.5"/><path d="M33 28v36l-23-18zM67 28v36l23-18z" fill="#ffffff"/></svg>';
 
-/** What a picture shows: a kind of place, a limit, a hard brake, or both turns. */
-export type Picture = Met | 'braking' | 'turns' | `limit-${string}`;
+/** Over to the lane on the right. */
+const changesLaneRight = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><g transform="translate(100) scale(-1 1)">${toTheLeft}</g></svg>`;
+
+/** What a picture shows: a kind of place, a limit, a hard brake, both turns, or a change of lanes to the right. */
+export type Picture = Met | 'braking' | 'turns' | 'changesLaneRight' | `limit-${string}`;
 
 export function pictureOf(picture: Picture): string {
   if (picture === 'braking') return braking;
   if (picture === 'turns') return turns;
+  if (picture === 'changesLaneRight') return changesLaneRight;
   const [, limit] = /^limit-(\d+)$/u.exec(picture) ?? [];
   return limit === undefined ? metPictures[picture as Met] : limitPicture(Number(limit));
 }

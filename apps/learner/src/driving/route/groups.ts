@@ -10,6 +10,7 @@ export const groups = [
   { id: 'rings', types: ['ring', 'ringTwo', 'ringSmall'] },
   { id: 'crossings', types: ['rightHand', 'tRight', 'giveWay', 'stop', 'signals', 'mainRoad'] },
   { id: 'turns', types: ['right', 'left'] },
+  { id: 'lanes', types: ['changesLane'] },
   { id: 'great', types: ['joins', 'motorway', 'leaves'] },
   { id: 'people', types: ['walkers', 'cyclists'] },
   { id: 'rail', types: ['rail'] },

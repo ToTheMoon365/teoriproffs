@@ -19,17 +19,17 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { PlaceLens } from '../places/PlaceLens';
 
 import { DoorRow, useWaysOn } from './Doors';
-import { factOf, isAbout, useMomentWords } from './evaluationWords';
+import { factOf, isAbout, streetFirst, useMomentWords } from './evaluationWords';
 import { Glow } from './Glow';
 import { groups } from './groups';
-import { momentsOf, type DriveMoment } from './lessons';
+import { momentsOf, pictureOfPlace, type DriveMoment } from './lessons';
 import { Mark } from './MomentRow';
 import { noticeWords } from './noticeWords';
 import { widest } from './pageWidth';
 import { PlaceMap } from './PlaceMap';
 import { PlaceSheet, type Shown } from './PlaceSheet';
 import type { Round } from './round';
-import { met, metPictures, type Met } from './signs';
+import { met, pictureOf, type Met } from './signs';
 import { SignsHere } from './SignsHere';
 import { useRound } from './useRound';
 
@@ -205,7 +205,9 @@ function Places({
         accessibilityRole="header"
         style={[headStyle, styles.column, { paddingHorizontal: pageMargin * fit }]}
       >
-        {t('driving.about.places', { count: cards.length })}
+        {kind === 'changesLane'
+          ? t('driving.about.changes')
+          : t('driving.about.places', { count: cards.length })}
       </AppText>
       <FlatList
         horizontal
@@ -221,7 +223,7 @@ function Places({
           gap: 14 * fit,
         }}
         renderItem={({ item: { place, notice }, index }) => {
-          const street = place.name === '' ? t('driving.place.unnamed') : place.name;
+          const street = place.name === '' ? t('driving.place.unnamed') : streetFirst(place.name);
           const fact = notice === undefined ? factOf(round, place, t) : noticeWords(notice, t).line;
           return (
             <Pressable
@@ -247,7 +249,7 @@ function Places({
                   way={place.way}
                   from={place.from}
                   to={place.to}
-                  picture={metPictures[kind]}
+                  picture={pictureOf(pictureOfPlace(kind, place))}
                   room={[card.width, card.height]}
                 />
               </View>

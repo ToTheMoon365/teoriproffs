@@ -3053,6 +3053,7 @@
       "ringSmall": "Liten rondell",
       "walkers": "Övergångsställe",
       "cyclists": "Cykelpassage",
+      "changesLane": "Filbyte",
       "joins": "Påfart",
       "motorway": "Motorväg",
       "leaves": "Avfart",
@@ -3096,6 +3097,10 @@
     "place": {
       "title": "{{place}} på {{street}}",
       "passed": "Er väg är den blå linjen.",
+      "lanes": {
+        "left": "Till vänster, i {{speed}} km/h.",
+        "right": "Till höger, i {{speed}} km/h."
+      },
       "metres": "{{metres}} m",
       "speed": "{{speed}} km/h",
       "speeds": "{{from}} → {{to}} km/h",
@@ -3163,6 +3168,8 @@
       "walkersCalm": "Kör så att ni aldrig blir stående på övergångsstället.",
       "cyclists": "Vid en cykelpassage utan trafikljus anpassar ni farten så att ingen som är ute på den hamnar i fara.",
       "cyclistsFirst": "Vid en cykelöverfart väjer ni för den som är ute på den eller just ska dit.",
+      "changesLane": "Ni får byta fil bara när det går utan fara och utan att hindra någon i onödan.",
+      "laneSignal": "Blinka i god tid före bytet, och sluta så snart det är klart.",
       "motorway": "På motorvägen får ni inte stanna, backa eller vända. Gränsen är 110 om ingen skylt säger något annat.",
       "leaves": "Välj rätt körfält i god tid, och kör in i avfartens fält så snart ni kan."
     },
@@ -3473,6 +3480,7 @@
     },
     "onTheRound": "På er runda",
     "unseen": "Speglar, blinkers och placering ser inte telefonen. Det ser handledaren.",
+    "unseenLanes": "Filbytena kunde appen inte se den här gången. De syns bäst när telefonen sitter fast i en hållare.",
     "moment": {
       "times_one": "{{count}} gång",
       "times_other": "{{count}} gånger",
@@ -3507,6 +3515,7 @@
       "rings": "Rondell",
       "crossings": "Korsning",
       "turns": "Sväng",
+      "lanes": "Filbyte",
       "great": "Motorväg",
       "people": "Gående och cyklister",
       "rail": "Järnväg",
@@ -3527,6 +3536,7 @@
       "mainRoad": "Huvudled",
       "right": "Höger",
       "left": "Vänster",
+      "changesLane": "Filbyte",
       "joins": "Påfart",
       "motorway": "Motorväg",
       "leaves": "Avfart",
@@ -3725,6 +3735,22 @@
         "title": "Håll avstånd",
         "line": "Så långt att du hinner stanna om bilen framför bromsar."
       },
+      "laneLine": {
+        "title": "Kolla linjen",
+        "line": "Är linjen mellan filerna heldragen får du inte byta."
+      },
+      "laneFree": {
+        "title": "Byt när det är fritt",
+        "line": "Blinkern räcker inte. Du ska vara säker på att ingen hamnar i fara eller hindras i onödan."
+      },
+      "laneOff": {
+        "title": "Blinkers av",
+        "line": "Så snart du är i den nya filen."
+      },
+      "laneBack": {
+        "title": "Tillbaka till höger",
+        "line": "Så snart det går utan fara. Är gränsen 70 eller lägre får du välja den fil som passar din väg."
+      },
       "laneRight": {
         "title": "Håll till höger",
         "line": "Kör i höger fil när du inte kör om."
@@ -3844,6 +3870,7 @@
       "openSign": "Läs mer i Vägmärken",
       "places_one": "Här mötte ni den",
       "places_other": "Här mötte ni dem",
+      "changes": "Här bytte ni fil",
       "learn": "Se och öva",
       "film": "Se filmen"
     },

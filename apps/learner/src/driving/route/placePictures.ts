@@ -7,6 +7,8 @@ import busStop from '../../../assets/places/busStop.webp';
 import busStopWide from '../../../assets/places/busStop-wide.webp';
 import camera from '../../../assets/places/camera.webp';
 import cameraWide from '../../../assets/places/camera-wide.webp';
+import changesLane from '../../../assets/places/changesLane.webp';
+import changesLaneWide from '../../../assets/places/changesLane-wide.webp';
 import cyclists from '../../../assets/places/cyclists.webp';
 import cyclistsWide from '../../../assets/places/cyclists-wide.webp';
 import exit from '../../../assets/places/exit.webp';
@@ -61,6 +63,7 @@ export const placePictures: Readonly<Record<Met, ImageSourcePropType>> = {
   ringSmall,
   walkers,
   cyclists,
+  changesLane,
   joins,
   motorway,
   leaves,
@@ -87,6 +90,7 @@ export const largePictures: Readonly<Record<Met, ImageSourcePropType>> = {
   ringSmall: ringSmallWide,
   walkers: walkersWide,
   cyclists: cyclistsWide,
+  changesLane: changesLaneWide,
   joins: joinsWide,
   motorway: motorwayWide,
   leaves: leavesWide,

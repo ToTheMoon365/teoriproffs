@@ -86,6 +86,9 @@ export function nameOfPlace(kind: MomentKind, place: Place | undefined, t: TFunc
   return t(`driving.met.${kind}`);
 }
 
+/** A street where its name stands first, such as "Väg 40". */
+export const streetFirst = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
+
 /** Slower than this, in km/h, a car stood still for a phone. */
 const stood = 3;
 const exits = ['first', 'second', 'third', 'fourth'] as const;
@@ -117,6 +120,8 @@ export function factOf(round: Round, place: Place, t: TFunction): string {
         ? t('driving.place.passed')
         : t('driving.look.joinedSlowly.line', joined);
     }
+    case 'changesLane':
+      return t(`driving.place.lanes.${place.side}`, { speed: place.speed });
     case 'park':
     case 'leaves':
     case 'fastRoad':

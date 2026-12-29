@@ -6,6 +6,7 @@ import type { ImageSourcePropType } from 'react-native';
 
 import busStopGround from '../../../assets/places/busStop-ground.webp';
 import cameraGround from '../../../assets/places/camera-ground.webp';
+import changesLaneGround from '../../../assets/places/changesLane-ground.webp';
 import cyclistsGround from '../../../assets/places/cyclists-ground.webp';
 import giveWayGround from '../../../assets/places/giveWay-ground.webp';
 import humpGround from '../../../assets/places/hump-ground.webp';
@@ -121,6 +122,7 @@ export const grounds: Readonly<Partial<Record<Met, ImageSourcePropType>>> = {
   busStop: busStopGround,
   ringTwo: ringTwoGround,
   ringSmall: ringSmallGround,
+  changesLane: changesLaneGround,
   joins: joinsGround,
   leaves: leavesGround,
   motorway: motorwayGround,

@@ -1,6 +1,7 @@
 import type { Notice } from '@teoriproffs/simulator/route';
 import type { TFunction } from 'i18next';
 
+import { streetFirst } from './evaluationWords';
 import { waitsAt } from './lessons';
 
 /** For how long, such as "22 sekunder" or "1 min 10 s". */
@@ -27,7 +28,7 @@ export function noticeWords(notice: Notice, t: TFunction): { title: string; line
       return {
         title: t('driving.look.fast.title'),
         line: t(notice.name === '' ? 'driving.look.fast.nameless' : 'driving.look.fast.line', {
-          street,
+          street: streetFirst(street),
           time: lastedWords(notice.lasted, t),
           speed: notice.speed,
           limit: notice.limit,

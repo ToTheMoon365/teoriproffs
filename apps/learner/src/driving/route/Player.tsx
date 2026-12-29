@@ -22,7 +22,7 @@ import { colours, meaningColours, minTouchSize } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 
 import { Credit } from './Credit';
-import { nameOfPlace, useGroupName } from './evaluationWords';
+import { nameOfPlace, streetFirst, useGroupName } from './evaluationWords';
 import { isIn, type GroupId } from './groups';
 import type { MomentKind } from './lessons';
 import { mapColours } from './mapColours';
@@ -298,7 +298,7 @@ function Told({
       const there = stop.places.find(({ kind }) => kind === most)?.place;
       return {
         title: isRing ? t('driving.groups.rings') : nameOfPlace(most, there, t),
-        line: [...(isRing ? [t(`driving.types.${most}`)] : []), stop.name, ...also]
+        line: [...(isRing ? [t(`driving.types.${most}`)] : []), streetFirst(stop.name), ...also]
           .filter((one) => one !== '')
           .join(' · '),
       };
@@ -310,7 +310,9 @@ function Told({
       };
     }
     const ground = street.ground === undefined ? '' : t(`driving.grounds.${street.ground}`);
-    return street.name === '' ? { title: ground, line: '' } : { title: street.name, line: ground };
+    return street.name === ''
+      ? { title: ground, line: '' }
+      : { title: streetFirst(street.name), line: ground };
   }
   // Between two places it is the limit of the road, where the map knows one.
   const sign =

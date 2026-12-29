@@ -4,7 +4,7 @@
 import { pointOn, type Notice, type Place } from '@teoriproffs/simulator/route';
 
 import { isIn, type GroupId } from './groups';
-import { metsOf, momentOf, pictureOfNotice, type MomentKind } from './lessons';
+import { metsOf, momentOf, pictureOfNotice, pictureOfPlace, type MomentKind } from './lessons';
 import { degreesIn } from './map/trackOf';
 import type { TrackStop } from './map/track';
 import type { Round } from './round';
@@ -36,6 +36,7 @@ const telling: readonly (readonly [MomentKind, number])[] = [
   ['tRight', 6],
   ['left', 6],
   ['right', 6],
+  ['changesLane', 5],
   ['motorway', 4],
   ['walkers', 2],
   ['cyclists', 2],
@@ -119,7 +120,7 @@ export function stopsOf(round: Round): readonly Stop[] {
       return [
         {
           ...{ kinds: [most, ...others] as const, places, notice, name: told.name },
-          ...{ picture: pictureOf(most, notice), rank: rankOf(most), second: told.at },
+          ...{ picture: pictureOf(most, notice, told), rank: rankOf(most), second: told.at },
           ...{ practise: notice !== undefined, way, along, at: at(told) },
         },
       ];
@@ -138,11 +139,12 @@ export function stopsIn(stops: readonly Stop[], group: GroupId): readonly Stop[]
       if (first === undefined) return [];
       const isAbout = stop.notice !== undefined && momentOf(stop.notice) === first;
       const notice = isAbout ? stop.notice : undefined;
+      const place = stop.places.find(({ kind }) => kind === first)?.place;
       return [
         {
           ...stop,
           ...{ kinds: [first, ...others] as const, notice, practise: isAbout },
-          ...{ picture: pictureOf(first, notice), rank: rankOf(first) },
+          ...{ picture: pictureOf(first, notice, place), rank: rankOf(first) },
         },
       ];
     }),
@@ -151,9 +153,14 @@ export function stopsIn(stops: readonly Stop[], group: GroupId): readonly Stop[]
 }
 
 /** The sign of a moment that is no notice of its own is its picture. */
-function pictureOf(kind: MomentKind, notice: Notice | undefined): Picture {
+function pictureOf(
+  kind: MomentKind,
+  notice: Notice | undefined,
+  place: Place | undefined,
+): Picture {
   if (notice !== undefined) return pictureOfNotice(notice);
-  return kind === 'speed' ? 'limit-50' : kind;
+  if (kind === 'speed') return 'limit-50';
+  return kind === 'braking' || place === undefined ? kind : pictureOfPlace(kind, place);
 }
 
 /** Which of them the film goes calmly past: what there is to practise, and then what tells most. */

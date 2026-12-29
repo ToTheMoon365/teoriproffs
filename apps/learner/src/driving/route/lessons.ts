@@ -68,6 +68,10 @@ const rulesAt = {
     rule('driving.rules.cyclists', '3 kap. 61 §'),
     rule('driving.rules.cyclistsFirst', '3 kap. 61 a §'),
   ],
+  changesLane: [
+    rule('driving.rules.changesLane', '3 kap. 43 §'),
+    rule('driving.rules.laneSignal', '3 kap. 65 §'),
+  ],
   joins: [rule('driving.rules.fastRoad', '3 kap. 23 §')],
   motorway: [rule('driving.rules.motorway', '9 kap. 1 §')],
   leaves: [rule('driving.rules.leaves', '3 kap. 23 §')],
@@ -130,6 +134,10 @@ export function pictureOfMoment({
   return worst === undefined ? 'limit-50' : pictureOfNotice(worst);
 }
 
+/** The picture of a place that they met. That of a change of lanes points to its side. */
+export const pictureOfPlace = (kind: Met, place: Place): Picture =>
+  place.kind === 'changesLane' && place.side === 'right' ? 'changesLaneRight' : kind;
+
 /** Who the learner waits for where the car could not have stopped. */
 export function waitsAt({ place }: Extract<Notice, { kind: 'couldNotStop' }>) {
   if (place.kind === 'ring') return 'ring';
@@ -155,6 +163,7 @@ export const exerciseAt: Readonly<Partial<Record<MomentKind, string>>> = {
   ringSmall: 'one-lane',
   walkers: 'walkers',
   cyclists: 'ring-walkers',
+  changesLane: 'changing-lanes',
   joins: 'joining',
   motorway: 'keeping-right',
   leaves: 'leaving',
@@ -179,6 +188,7 @@ export const theoryAt: Readonly<Record<MomentKind, string>> = {
   ringSmall: 'roundabouts',
   walkers: 'pedestrians-and-cyclists',
   cyclists: 'pedestrians-and-cyclists',
+  changesLane: 'lanes',
   joins: 'motorways',
   motorway: 'motorways',
   leaves: 'motorways',
@@ -205,6 +215,7 @@ export function metsOf(place: Place): readonly Met[] {
       return [ringOf(place)];
     case 'walkers':
     case 'cyclists':
+    case 'changesLane':
     case 'joins':
     case 'leaves':
     case 'mainRoad':
@@ -262,7 +273,7 @@ export interface DriveMoment extends Tally {
   readonly notices: readonly Notice[];
 }
 
-/** The moments in the order of the page: the speed, the crossroads and the turns, the roundabouts, the people, the great roads and the rest. */
+/** The moments in the order of the page: the speed, the crossroads and the turns, the roundabouts, the people, the changes of lanes, the great roads and the rest. */
 const inOrder: readonly MomentKind[] = ['speed', 'braking', ...met];
 
 /** Which areas of the assessment say how each kind went. */

@@ -154,6 +154,7 @@ const theirRoad = 42;
 /** What is no sign that one passes, but a kind of place. */
 const noSigns: readonly Met[] = [
   ...(['right', 'left', 'rightHand', 'tRight', 'cyclists', 'joins', 'leaves'] as const),
+  'changesLane',
 ];
 /** A second before the foot brakes, and how much slower the car gets in a second then, as in `stoppingDistance`. */
 const brakes = { after: 1, by: 2 * 0.6 * 9.81 };

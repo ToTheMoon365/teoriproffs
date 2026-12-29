@@ -26,11 +26,12 @@ import { useWatch } from '../film/useWatch';
 import { LawTag } from '../LawTag';
 
 import { Doors } from './Doors';
-import { factOf, nameOfPlace } from './evaluationWords';
+import { factOf, nameOfPlace, streetFirst } from './evaluationWords';
 import {
   laws,
   momentOf,
   pictureOfNotice,
+  pictureOfPlace,
   reasons,
   rulesOf,
   rulesOfPlace,
@@ -43,7 +44,7 @@ import { OverLimit } from './OverLimit';
 import { widest } from './pageWidth';
 import { PlaceMap, type Marked } from './PlaceMap';
 import type { Round } from './round';
-import { metPictures, pictureOf, type Met } from './signs';
+import { pictureOf, type Met } from './signs';
 import { streetViewOf } from './streetView';
 
 /** What the sheet is about: a thing to look at, or a place. */
@@ -104,7 +105,7 @@ export function PlaceSheet({
           marked={notice === undefined ? undefined : markedOf(notice, t)}
           picture={
             kept.kind === 'place'
-              ? metPictures[kept.met]
+              ? pictureOf(pictureOfPlace(kept.met, kept.place))
               : braked
                 ? undefined
                 : pictureOf(pictureOfNotice(kept.notice))
@@ -300,7 +301,10 @@ function placeWords(
   const [name, fact] = [nameOfPlace(met, place, t), factOf(round, place, t)];
   // The name of a crossroads says its form and its rule, and has no room for the street.
   if (place.name === '' || (place.kind === 'crossroads' && name !== t(`driving.met.${met}`))) {
-    return { title: name, line: [place.name, fact].filter((one) => one !== '').join('. ') };
+    return {
+      title: name,
+      line: [streetFirst(place.name), fact].filter((one) => one !== '').join('. '),
+    };
   }
   return { title: t('driving.place.title', { place: name, street: place.name }), line: fact };
 }

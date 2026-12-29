@@ -403,6 +403,11 @@ function OneDrive({ id }: { id: number | undefined }) {
               <AppText style={[styles.unseen, { marginTop: 24 * fit }]}>
                 {t('driving.unseen')}
               </AppText>
+              {round.changes === undefined ? (
+                <AppText style={[styles.unseen, { marginTop: 8 * fit }]}>
+                  {t('driving.unseenLanes')}
+                </AppText>
+              ) : null}
             </View>
           </>
         ) : null}

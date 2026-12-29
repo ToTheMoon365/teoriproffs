@@ -168,6 +168,7 @@ const stretches: Partial<StyleImageMetadata> = {
 };
 
 async function drawnFor(name: string): Promise<ImageData | undefined> {
+  if (name === 'changesLaneRight') return signOf(pictureOf(name), sizes.sign);
   const sign = met.find((one) => one === name);
   if (sign !== undefined) {
     return signOf(metPictures[sign], sign === 'signals' ? sizes.light : sizes.sign);

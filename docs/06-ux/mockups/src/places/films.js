@@ -77,6 +77,20 @@
         marks: [['car', 0, 8.6, 11.8]],
       };
     },
+    // Out to overtake and back again. Somebody drives past in the lane beside first, so the learner looks once more before the car goes over.
+    changesLane: () => {
+      const [right, left] = [12.25, -12.25], over = (a, b, y) => cubic([a, y], [a, y - 130], [b, y - 220], [b, y - 350]);
+      const on = way(line([right, 1300], [right, 455]), over(right, left, 455), line([left, 105], [left, -935]), over(left, right, -935), line([right, -1285], [right, -1890]));
+      const [out, back] = [nearest(on, right, 455), nearest(on, left, -935)];
+      return {
+        scene: K.motorway('motorway', true), signs: [], span: 290, leans: 1, time: 18.8,
+        me: { on, from: 0, first: 130, speed: 152, pull: 12, side: 90, zones: [{ from: 0, to: 760, speed: 130 }], signals: [['left', 0, out + 350, 4.9], ['right', out + 400, back + 350, 14.9]] },
+        cars: [{ ...along(left, 689, 4.7, 200), paint: 'yellow' }, { ...along(right, 1300 - 520, 0, 95), paint: 'white', truck: true }, { ...along(-79, 700, 3, 190, false), paint: 'red' }, { ...along(-104, -700, 9, 170, false), paint: 'grey' }],
+        steps: [['laneLine', 0], ['looksLeft', 2.2], ['laneFree', 4.9], ['laneOff', 9], ['laneBack', 12.2]],
+        looks: [...before('left', 2.3), ['leftBlind', 5.5, 6.3], ...before('right', 12.3)],
+        marks: [['sign', 0, 1060, 0.5, 2.1], ['car', 0, 3.2, 5.6], ['car', 1, 12.9, 15]],
+      };
+    },
     // Out of a car park: the car stands at the road and blinks before it drives out.
     park: later('exit', 2.7, ({ me, cars }) => ({
       time: 16, me: { ...me, from: 80, first: 40, stops: [{ ...me.stops[0], until: 11.2 }], signals: [['right', 0, 360, 10.1]] },

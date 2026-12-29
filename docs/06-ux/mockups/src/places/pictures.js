@@ -170,6 +170,11 @@
     ringTwo: () => ring(true),
     ringSmall: () => ring(false, true),
     motorway: () => motorway('motorway'),
+    // The car is on its way over to the left lane.
+    changesLane: () => {
+      const base = motorway('motorway'), on = way(line([12.25, 660], [12.25, 120]), cubic([12.25, 120], [12.25, 40], [-12.25, -40], [-12.25, -120]), line([-12.25, -120], [-12.25, -1050]));
+      return { ...base, signs: [], still: 3, me: { on, speed: 200, from: 60, first: 200, side: 90, signals: [['left', 440, 790]] }, cars: base.cars.slice(2) };
+    },
     // Nobody has a sign, and the one from the right goes first.
     rightHand: () => { const me = through('S', 'N'), from = through('E', 'W'); return crossing({ houses: homes, number: 4, time: 9.5, still: 3.6, span: 262, me: { on: me, speed: 54, from: out(), stops: [{ at: stopAt(me, L, 50), until: 4.2 }] }, cars: [{ on: from, paint: 'yellow', speed: 52, from: out(), first: 52 }], signs: [] }); },
     // The same rule where one road ends: many forget it there.

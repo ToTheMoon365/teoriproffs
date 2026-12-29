@@ -57,6 +57,15 @@ describe('the places of a film', () => {
     // A crossing for walkers beside one of them is none of them.
     expect(rings.flatMap(({ kinds }) => kinds)).not.toContain('walkers');
   });
+
+  test('points to the side where the car changed lanes', () => {
+    const changed = ['changesLane', 'changesLaneRight'];
+    expect(stopsIn(stops, 'lanes').map(({ picture }) => picture)).toEqual(changed);
+    const all = stops.filter(({ kinds: [kind] }) => kind === 'changesLane');
+    expect(all.map(({ picture, tells }) => [picture, tells])).toEqual(
+      changed.map((picture) => [picture, true]),
+    );
+  });
 });
 
 describe('the main kinds', () => {
