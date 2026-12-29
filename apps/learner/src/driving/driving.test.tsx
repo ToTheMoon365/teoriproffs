@@ -898,35 +898,38 @@ describe('the map of a drive', () => {
   it.each([
     ['the page of the drive', '/driving/round', 'met-lanes'],
     ['nowhere', '/driving/moment?kind=changesLane', undefined],
-  ])('TC-APP-461 shows a change of lanes on the map for whoever came from %s', async (_, address, leads) => {
-    await open(address);
-    if (leads !== undefined) await press(leads);
-    await wait(400);
-    await press('place-2');
-    await wait(400);
-    // The car signals, but no phone knows whether they did.
-    expect(
-      screen.getByText('Bilen visar hur man blinkar. Telefonen ser inte om ni gjorde det.'),
-    ).toBeOnTheScreen();
-    takeOrders();
-    await press('see-change');
-    await wait(600);
-    pageIs('/driving/round');
-    const second = must(follow(undefined).changes?.[1]).at;
-    // The car drives there from a little before it, and the map shows the changes of lanes alone.
-    expect(takeOrders()).toEqual([{ kind: 'play', on: true, from: Math.round(second) - 5 }]);
-    expect(mapTold()).toMatchObject({ open: true, tilted: true, few: true });
-    expect(mapTold().stops.map(({ picture }) => picture)).toEqual([
-      'changesLane',
-      'changesLaneRight',
-    ]);
-    expect(screen.getByTestId('kind-lanes')).toBeSelected();
-    // The way back closes the map, and it stays closed.
-    await back();
-    pageIs('/driving/round');
-    expect(mapTold()).toMatchObject({ open: false, few: false });
-    expect(takeOrders()).toEqual([{ kind: 'seek', second: null }]);
-  });
+  ])(
+    'TC-APP-461 shows a change of lanes on the map for whoever came from %s',
+    async (_, address, leads) => {
+      await open(address);
+      if (leads !== undefined) await press(leads);
+      await wait(400);
+      await press('place-2');
+      await wait(400);
+      // The car signals, but no phone knows whether they did.
+      expect(
+        screen.getByText('Bilen visar hur man blinkar. Telefonen ser inte om ni gjorde det.'),
+      ).toBeOnTheScreen();
+      takeOrders();
+      await press('see-change');
+      await wait(600);
+      pageIs('/driving/round');
+      const second = must(follow(undefined).changes?.[1]).at;
+      // The car drives there from a little before it, and the map shows the changes of lanes alone.
+      expect(takeOrders()).toEqual([{ kind: 'play', on: true, from: Math.round(second) - 5 }]);
+      expect(mapTold()).toMatchObject({ open: true, tilted: true, few: true });
+      expect(mapTold().stops.map(({ picture }) => picture)).toEqual([
+        'changesLane',
+        'changesLaneRight',
+      ]);
+      expect(screen.getByTestId('kind-lanes')).toBeSelected();
+      // The way back closes the map, and it stays closed.
+      await back();
+      pageIs('/driving/round');
+      expect(mapTold()).toMatchObject({ open: false, few: false });
+      expect(takeOrders()).toEqual([{ kind: 'seek', second: null }]);
+    },
+  );
 
   it('TC-APP-439 gives way to the simple map when the phone cannot draw it', async () => {
     await open('/driving/round');
