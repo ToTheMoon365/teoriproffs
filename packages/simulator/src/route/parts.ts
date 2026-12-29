@@ -42,7 +42,7 @@ export function partsOf(
     const each = moments.slice(1).map((other, i): Piece => {
       const one = moments[i]!;
       return {
-        ground: groundOf(roads.roadOf(stepAt(way, other.along))),
+        ground: groundOf(roads, roads.roadOf(stepAt(way, other.along))),
         at: one.at,
         lasted: other.at - one.at,
         length: other.along - one.along,
@@ -61,13 +61,15 @@ export function partsOf(
   return [...pieces, ...about].sort((one, other) => one.at - other.at);
 }
 
-/** What a road is by itself. */
-function groundOf({ kind, limit, town, mainRoad }: Road): Ground {
+/**
+ * What a road is by itself. A country road is one outside a built-up area, and a
+ * local traffic regulation says where that is (SFS 2001:651, 2 §). Neither its
+ * limit nor that it is a main road makes it one.
+ */
+function groundOf({ knowsTowns }: Roads, { kind, limit, town }: Road): Ground {
   if (kind === 'motorway' || kind === 'motorwayLink') return 'motorway';
   if (kind === 'service' || kind === 'aisle') return 'yard';
-  if (limit === undefined) return town ? 'town' : 'country';
-  // A main road with 70 or more is a country road, also where it runs through a built-up area.
-  if (mainRoad && limit >= 70) return 'country';
+  if (knowsTowns || limit === undefined) return town ? 'town' : 'country';
   return limit <= 50 || (town && limit <= 70) ? 'town' : 'country';
 }
 
@@ -77,6 +79,7 @@ function joined(roads: Roads, way: Way, all: readonly Piece[]): readonly Piece[]
   parts = parts.map((part, i) => {
     const beside = [parts[i - 1]?.ground, parts[i + 1]?.ground];
     const isStreet =
+      !roads.knowsTowns &&
       part.ground === 'country' &&
       part.length < least.bare &&
       beside.includes('town') &&

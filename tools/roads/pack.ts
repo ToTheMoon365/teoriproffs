@@ -141,6 +141,7 @@ export function packOf(
     day: map.register ?? map.osm3s.timestamp_osm_base.slice(0, 10),
     credit: `© OpenStreetMap contributors${map.register === undefined ? '' : ', Trafikverket'}`,
     bounds: points.bounds,
+    ...(map.register === undefined ? {} : { knowsTowns: true }),
     names: [...names.keys()],
     points: points.numbers.join(' '),
     marks: marked.join(' '),

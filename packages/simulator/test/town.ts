@@ -28,6 +28,8 @@ interface Town {
   readonly streets: readonly Street[];
   readonly marks?: Readonly<Record<string, readonly Mark[]>>;
   readonly parks?: readonly Spot[];
+  /** Whether a register says where the town is, as in the pilot's region. */
+  readonly knowsTowns?: boolean;
 }
 
 const middle = [57.66, 11.91] as const;
@@ -60,11 +62,18 @@ function stepped(spots: readonly Spot[]): string {
     .join(' ');
 }
 
-export function townOf({ spots, streets, marks: stand = {}, parks = [] }: Town): Roads {
+export function townOf({
+  spots,
+  streets,
+  marks: stand = {},
+  parks = [],
+  knowsTowns = false,
+}: Town): Roads {
   const ids = Object.keys(spots);
   const names = ['', ...streets.map(({ name }) => name)];
   return new Roads({
     ...empty,
+    knowsTowns,
     names,
     points: stepped(Object.values(spots)),
     marks: Object.entries(stand)

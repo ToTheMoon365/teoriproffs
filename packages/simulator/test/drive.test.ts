@@ -70,29 +70,29 @@ describe('where a drive went', () => {
     expect(parts.reduce((sum, { lasted }) => sum + lasted, 0)).toBe(must(fixes.at(-1)).at);
   });
 
-  it('is on a country road where a main road has 70 or more, also through a town', () => {
-    const through = (limit: number, isMain: boolean) =>
-      townOf({
-        spots: { from: [0, 0], to: [3000, 0] },
-        streets: [
-          {
-            ...{ name: 'Storgatan', through: ['from', 'to'], limit, kind: 'primary' },
-            is: isMain ? ['town', 'mainRoad'] : ['town'],
-          },
-        ],
-      });
-    const trip = tripOf(
-      [
-        [0, 0],
-        [3000, 0],
-      ],
-      { kmh: 60 },
-    );
-    const on = (limit: number, isMain: boolean) =>
-      readDrive(through(limit, isMain), trip).parts.map(({ ground }) => ground);
-    expect(on(70, true)).toEqual(['country']);
-    expect(on(60, true)).toEqual(['town']);
-    expect(on(70, false)).toEqual(['town']);
+  it('is on a country road outside the built-up areas of the register, whatever the limit', () => {
+    const on = (limit: number, isTown: boolean) =>
+      readDrive(
+        townOf({
+          spots: { from: [0, 0], to: [3000, 0] },
+          streets: [
+            {
+              ...{ name: 'Storgatan', through: ['from', 'to'], limit, kind: 'primary' },
+              is: isTown ? ['town', 'mainRoad'] : ['mainRoad'],
+            },
+          ],
+          knowsTowns: true,
+        }),
+        tripOf(
+          [
+            [0, 0],
+            [3000, 0],
+          ],
+          { kmh: 50 },
+        ),
+      ).parts.map(({ ground }) => ground);
+    expect([on(50, false), on(70, false)]).toEqual([['country'], ['country']]);
+    expect([on(50, true), on(70, true)]).toEqual([['town'], ['town']]);
   });
 
   it('has the speed next to the limit, and nothing where the phone was silent', () => {

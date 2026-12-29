@@ -424,7 +424,7 @@ describe('the page of a drive', () => {
     await open('/driving/round');
     const grounds = within(screen.getByTestId('grounds'));
     const shares = grounds.getAllByText(/min$/u);
-    expect(shares.map(({ props }) => String(props.children))).toEqual(['11 min', '5 min', '3 min']);
+    expect(shares.map(({ props }) => String(props.children))).toEqual(['12 min', '4 min', '3 min']);
     for (const ground of ['Stad', 'Landsväg', 'Parkering']) {
       expect(grounds.getByText(new RegExp(`^${ground}`, 'u'))).toBeOnTheScreen();
     }

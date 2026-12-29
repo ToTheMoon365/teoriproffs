@@ -79,6 +79,8 @@ export interface RoadPack {
   readonly parks: string;
   /** What stands beside the roads: its kind, and then its place as a step like those of the points. */
   readonly beside?: string;
+  /** Whether Trafikverket's register says where the built-up areas are. Otherwise the houses and the limits tell about where. */
+  readonly knowsTowns?: boolean;
   /** The houses, the trees and the green land around the roads, for the film of a drive. */
   readonly land?: LandPack;
 }
@@ -143,6 +145,7 @@ const square = 64;
 export class Roads {
   readonly area: string;
   readonly credit: string;
+  readonly knowsTowns: boolean;
   readonly x: Float64Array;
   readonly y: Float64Array;
   readonly roads: readonly Road[];
@@ -163,6 +166,7 @@ export class Roads {
     const within = places === undefined ? undefined : squaresOf(places);
     this.area = pack.area;
     this.credit = pack.credit;
+    this.knowsTowns = pack.knowsTowns === true;
     const points = numbersIn(pack.points);
     const count = points.length / 2;
     const north = new Int32Array(count);
