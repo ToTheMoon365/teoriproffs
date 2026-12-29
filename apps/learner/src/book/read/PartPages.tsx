@@ -132,7 +132,7 @@ export function PartPages({
           ))}
         </View>
       ))}
-      <View style={{ paddingHorizontal: margin }}>
+      <View onLayout={put(`${id}.foot`)} style={{ paddingHorizontal: margin }}>
         <SourceBox
           sources={part.sources}
           provisions={provisions}

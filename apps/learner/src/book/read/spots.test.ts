@@ -30,6 +30,7 @@ const places = {
   'light.part.s0.rows.1': 80,
   'light.part.s0.rows.2': 160,
   'light.part.s0.rows.3': 240,
+  'light.part.foot': 700 + 500 * gears.steps.length,
 };
 const spot = (at: Record<string, number>, isCover = false) =>
   spotOf({ id: 'light.part', part: gears, shots, isCover, places: at, room });
@@ -41,15 +42,15 @@ describe('the picture of a part on its page (D-242)', () => {
     expect(placeOf({}, 'light')).toBeUndefined();
   });
 
-  it('stays at the top from where it comes up until the title of the last step has come to it', () => {
+  it('stays at the top from where it comes up until the last of its words have come to it', () => {
     const { stand } = must(spot(places));
-    const last = 1000 + 700 + 500 * (gears.steps.length - 1);
+    const foot = 1000 + 700 + 500 * gears.steps.length;
     expect(stand.rests).toBe(1300);
-    expect(last - stand.leaves).toBeGreaterThan(room.stage);
-    expect(last - stand.leaves).toBeLessThan(room.stage + 40);
+    expect(foot - stand.leaves).toBeGreaterThan(room.stage);
+    expect(foot - stand.leaves).toBeLessThan(room.stage + 60);
   });
 
-  it('turns to each step as its words come to where one reads, one after the other', () => {
+  it('turns to each step as its title comes up to the picture, one after the other', () => {
     const { turns } = must(spot(places));
     expect(turns).toHaveLength(gears.steps.length + 4);
     const reads = lineOf(room) * room.window;
@@ -78,8 +79,9 @@ describe('the picture of a part on its page (D-242)', () => {
       const stage = stageOf(width, height, bar);
       expect(stage - bar).toBeLessThanOrEqual(Math.ceil((height - bar) / 3));
       const line = lineOf({ window: height, stage }) * height;
-      expect(line).toBeGreaterThan(stage + 100);
-      expect(line).toBeLessThan(height * 0.65);
+      // The words before them have a line left, and nothing but the picture is over them.
+      expect(line).toBeGreaterThan(stage + 50);
+      expect(line).toBeLessThan(stage + 160);
     }
   });
 

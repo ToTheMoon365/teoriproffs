@@ -24,9 +24,16 @@ export interface Room {
 export const stageOf = (width: number, window: number, bar: number): number =>
   Math.round(Math.min(bar + (window - bar) * 0.33, width * 1.1));
 
-/** Where one reads under the picture, as a share of the phone's height. */
+/**
+ * Where the picture turns to the words that come up to it, as a share of the phone's height:
+ * close under it, as the last of the words before them goes in under it. So one sees the
+ * picture change to what one begins to read.
+ */
 export const lineOf = ({ window, stage }: Room): number =>
-  (stage + (window - stage) * 0.36) / window;
+  (stage + (window - stage) * 0.15) / window;
+
+/** How much of its last words still stands under the picture as it goes with them, in dp. */
+const lastWords = 36;
 
 /** Whether it is dark in a part of the chapter, as its picture or its lamps are. */
 export function isDark({ scenes, sets, lamps }: Take, { scene }: Part): boolean {
@@ -56,8 +63,8 @@ export function spotOf({
 }): Spot | undefined {
   const [first, ...more] = shots.opens;
   const rests = isCover ? 0 : placeOf(places, `${id}.slot`);
-  const last = placeOf(places, `${id}.s${String(part.steps.length - 1)}`);
-  if (rests === undefined || last === undefined)
+  const foot = placeOf(places, `${id}.foot`);
+  if (rests === undefined || foot === undefined)
     return isCover
       ? { stand: { rests: 0, leaves: Number.MAX_SAFE_INTEGER }, first, turns: [] }
       : undefined;
@@ -79,6 +86,9 @@ export function spotOf({
     const place = placeOf(places, mark);
     return place === undefined ? [] : [{ shot, at: place - reads }];
   });
-  // The picture goes with the last of its words, once their title has come up to it.
-  return { stand: { rests, leaves: Math.max(last - room.stage - 14, rests + 1) }, first, turns };
+  return {
+    stand: { rests, leaves: Math.max(foot - room.stage - lastWords, rests + 1) },
+    first,
+    turns,
+  };
 }

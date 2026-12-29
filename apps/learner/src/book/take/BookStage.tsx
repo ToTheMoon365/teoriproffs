@@ -1,7 +1,7 @@
 // The picture beside the words (D-242): it comes up with the page, stays at the top while
 // one reads what it shows, and goes with the last of it. It has no frame. Its foot melts
-// into the page, and the words that have been read fade away under it. As the words of a
-// step come to where one reads, it glides to what they are about, and stands still again.
+// into the page, and the words that have been read fade away under it. It waits until the
+// title of a step has come up close to it, glides to what that is about, and stands still.
 import { Animated, StyleSheet } from 'react-native';
 
 import { day, night } from '../read/looks';
