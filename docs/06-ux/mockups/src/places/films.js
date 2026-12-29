@@ -118,19 +118,19 @@
         marks: [['person', 0, 5, 9]],
       };
     }),
-    // The car keeps near the middle of its road, waits for those who meet it in the middle of the crossing with its wheels straight, and turns from there.
+    // The car keeps near the middle of its road, and waits there before the crossing until those who meet it have gone by. So those from the sides can drive on.
     left: later('left', 2.7, ({ me, cars }) => {
       const on = way(
         line([12.5, 330], [12.5, 250]),
         cubic([12.5, 250], [12.5, 215], [8.5, 215], [8.5, 180]),
-        line([8.5, 180], [8.5, 3]),
-        cubic([8.5, 3], [8.5, -8], [0, -12.5], [-13, -12.5]),
-        line([-13, -12.5], [-330, -12.5]),
+        line([8.5, 180], [8.5, 20]),
+        cubic([8.5, 20], [8.5, -2], [0, -12.5], [-22, -12.5]),
+        line([-22, -12.5], [-330, -12.5]),
       );
       return {
-        time: 15.8, me: { ...me, on, stops: [{ at: nearest(on, 8.5, 11), until: 10.3 }], signals: [['left', 184, 366]] },
+        time: 16.6, me: { ...me, on, stops: [{ at: nearest(on, 8.5, 47), until: 10.3 }], signals: [['left', 184, 372]] },
         cars: [...cars, { ...cars[1], paint: 'grey', from: cars[1].from - 122 }],
-        steps: [['looksLeft', 0], ['leftMiddle', 3.1], ['waitAhead', 5.4], ['leftWait', 8], ['intoStreet', 10.6]],
+        steps: [['looksLeft', 0], ['leftMiddle', 3.1], ['waitLeft', 5.4], ['leftWait', 8], ['intoStreet', 10.6]],
         looks: [...before('left'), ['ahead', 4.2, 9.8], ['left', 9.9, 11.6]],
         marks: [['car', 0, 4.2, 6.2], ['car', 1, 6.2, 7.8], ['car', 2, 8, 10]],
       };

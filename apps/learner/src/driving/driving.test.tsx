@@ -963,7 +963,8 @@ describe('a drive', () => {
     await press('end-drive');
     await wait(600);
     pageIs('/driving/round');
-    expect(screen.getByRole('header', { name: /^I dag 13:00–/u })).toBeOnTheScreen();
+    header('10 mars 2027');
+    expect(screen.getByLabelText('Start 13:00, framme 13:18')).toBeOnTheScreen();
     expect(isHeard()).toBe(false);
     expect(recordedDrives()).toEqual([
       expect.objectContaining({ id: began, lasted: 1123, name: undefined }),
