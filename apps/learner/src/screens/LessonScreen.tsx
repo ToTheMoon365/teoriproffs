@@ -1,4 +1,4 @@
-import type { InstalledRelease } from '@teoriproffs/local-store';
+import type { InstalledRelease, StoredLesson } from '@teoriproffs/local-store';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,9 @@ import { BookFooter } from '../book/BookFooter';
 import { rememberLesson } from '../book/lastLesson';
 import { LessonBlocks } from '../book/LessonBlocks';
 import { MomentGate, type OpenMoment } from '../book/MomentGate';
+import { deckOf } from '../book/take/deck';
+import { LessonTake } from '../book/take/LessonTake';
+import { takeOf } from '../book/take/takes';
 import { AppText } from '../design/AppText';
 import { ContentText } from '../design/ContentText';
 import { Fit, useFit } from '../design/fit';
@@ -53,10 +56,71 @@ export function LessonScreen() {
   );
 }
 
+/** The lesson of a moment: as a take when it has one, and otherwise as a page to read. */
 function Lesson({ release, open }: { release: InstalledRelease; open: OpenMoment }) {
   const { t } = useTranslation();
-  const { language, direction } = useLanguage();
+  const { language } = useLanguage();
   const router = useRouter();
+  const { moment, lesson, chapter } = open;
+  const questions = lesson.check.length;
+  const [activityId] = useState(newActivityId);
+  useStudyActivity({ package: release.package, activity: 'lesson', id: activityId });
+  // Boken shows this lesson on top until the learner has understood its moment.
+  useEffect(() => {
+    rememberLesson(release.package, moment.id);
+  }, [release.package, moment.id]);
+  const over =
+    chapter === undefined
+      ? undefined
+      : t('book.chapterOf', { number: chapter.number, name: textIn(chapter.name, language).text });
+  const quiet = t('book.checkLength', {
+    questions: t('practice.questionCount', { count: questions }),
+    minutes: checkMinutes(questions),
+  });
+  const ways = {
+    onOpenProvision: (id: string) => {
+      router.push({ pathname: '/book/provision', params: { id } });
+    },
+    onCheck: () => {
+      router.push({ pathname: '/book/check', params: { moment: moment.id, from: 'lesson' } });
+    },
+  };
+  const beats = deckOf(lesson, language);
+  const take = takeOf(lesson.id, beats.length);
+  return take === undefined ? (
+    <LessonPage release={release} lesson={lesson} over={over} quiet={quiet} {...ways} />
+  ) : (
+    <LessonTake
+      take={take}
+      beats={beats}
+      chapter={over}
+      quiet={quiet}
+      provisions={release.provisions}
+      {...ways}
+    />
+  );
+}
+
+/** A lesson as a page to read, block by block. */
+function LessonPage({
+  release,
+  lesson,
+  over,
+  quiet,
+  onOpenProvision,
+  onCheck,
+}: {
+  release: InstalledRelease;
+  lesson: StoredLesson;
+  /** The chapter of the lesson, over its title. */
+  over: string | undefined;
+  /** How long the check is. */
+  quiet: string;
+  onOpenProvision: (id: string) => void;
+  onCheck: () => void;
+}) {
+  const { t } = useTranslation();
+  const { language, direction } = useLanguage();
   const fit = useFit();
   const [offset, setOffset] = useState(0);
   const scrolled = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -70,15 +134,7 @@ function Lesson({ release, open }: { release: InstalledRelease; open: OpenMoment
   const [ended, setEnded] = useState(false);
   const atEnd = atLessonEnd(offset, contentHeight, viewHeight);
   if (atEnd && !ended) setEnded(true);
-  const { moment, lesson, chapter } = open;
   const title = textIn(lesson.title, language);
-  const questions = lesson.check.length;
-  const [activityId] = useState(newActivityId);
-  useStudyActivity({ package: release.package, activity: 'lesson', id: activityId });
-  // Boken shows this lesson on top until the learner has understood its moment.
-  useEffect(() => {
-    rememberLesson(release.package, moment.id);
-  }, [release.package, moment.id]);
 
   return (
     <View style={[styles.screen, { direction }]} testID="lesson">
@@ -105,14 +161,7 @@ function Lesson({ release, open }: { release: InstalledRelease; open: OpenMoment
         scrollEventThrottle={16}
         testID="lesson-scroll"
       >
-        {chapter === undefined ? null : (
-          <AppText style={styles.chapter}>
-            {t('book.chapterOf', {
-              number: chapter.number,
-              name: textIn(chapter.name, language).text,
-            })}
-          </AppText>
-        )}
+        {over === undefined ? null : <AppText style={styles.chapter}>{over}</AppText>}
         <ContentText
           language={title.language}
           accessibilityRole="header"
@@ -124,21 +173,14 @@ function Lesson({ release, open }: { release: InstalledRelease; open: OpenMoment
           packageId={release.package}
           lesson={lesson}
           provisions={release.provisions}
-          onOpenProvision={(id) => {
-            router.push({ pathname: '/book/provision', params: { id } });
-          }}
+          onOpenProvision={onOpenProvision}
         />
       </ScrollView>
       <BookFooter
         label={t('book.takeCheck')}
-        quiet={t('book.checkLength', {
-          questions: t('practice.questionCount', { count: questions }),
-          minutes: checkMinutes(questions),
-        })}
+        quiet={quiet}
         gate={{ open: ended || atEnd, read, hint: t('book.readToEnd') }}
-        onPress={() => {
-          router.push({ pathname: '/book/check', params: { moment: moment.id, from: 'lesson' } });
-        }}
+        onPress={onCheck}
         testID="lesson-check"
       />
     </View>

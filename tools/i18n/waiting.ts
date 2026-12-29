@@ -8,8 +8,11 @@
  */
 export const waitingForTranslation: readonly string[] = [
   'book.advice',
+  'book.begin',
+  'book.next',
   'book.openSign',
   'book.remember',
+  'book.stepOf',
   'driving',
   'freeVersion.situations',
   'home.doors.simKnown',

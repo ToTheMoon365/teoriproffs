@@ -5,24 +5,24 @@ version: 1
 state: draft
 moment: se-b-moment-controls
 title:
-  sv: 'Reglage och lampor'
+  sv: 'Bakom ratten'
 blocks:
   - type: heading
     text:
-      sv: 'Ställ in platsen först'
+      sv: 'Sitt rätt innan du kör'
   - type: scene
     scene: drivers-seat
     alt:
       sv: 'En förare sitter upprätt bakom ratten, sedd från sidan. Knän och armar är lätt böjda. Siffrorna visar stolen, ratten, huvudstödet, bältet och spegeln.'
     legend:
-      - { sv: 'Stolen: nå pedalerna med böjda knän' }
-      - { sv: 'Ratten: håll den med lätt böjda armar' }
-      - { sv: 'Huvudstödet: lika högt som hjässan' }
-      - { sv: 'Bältet: lågt över höften, tätt mot dig' }
-      - { sv: 'Speglarna: sist, när du sitter rätt' }
+      - { sv: 'Stolen först: flytta den så att du når pedalerna med böjda knän' }
+      - { sv: 'Sedan ratten: du ska nå den med lätt böjda armar' }
+      - { sv: 'Högt huvudstöd: överkanten ska vara lika högt som hjässan' }
+      - { sv: 'Tätt bälte: det ska ligga lågt över höften och nära kroppen' }
+      - { sv: 'Speglarna sist: ställ in dem när du sitter rätt' }
   - type: paragraph
     text:
-      sv: 'Gör det innan du kör, i samma ordning varje gång. Huvudet ska vara nära huvudstödet. Kontrollera också att dörrarna är stängda.'
+      sv: 'Ställ in allt i samma ordning varje gång. Huvudet ska vara nära huvudstödet. Kontrollera också att dörrarna är stängda.'
     advice: true
     sources:
       - {
@@ -34,7 +34,7 @@ blocks:
       - { name: Trafikverket, number: '2026', section: 'Bälte' }
   - type: heading
     text:
-      sv: 'Vad lampornas färg betyder'
+      sv: 'Färgen visar hur allvarligt det är'
   - type: scene
     scene: dashboard-lights
     alt:
@@ -44,21 +44,24 @@ blocks:
       sv: 'En lampa tänds när något är på eller när något är fel. När du startar bilen kan flera lysa en kort stund. Då prövar bilen att lamporna fungerar.'
     rows:
       - {
-          name: { sv: 'Röd (1)' },
+          name: { sv: 'Röd är fara (1)' },
           value:
             {
-              sv: 'Fel eller fara, till exempel bromsarna, oljetrycket eller ett bälte som inte sitter på',
+              sv: 'Till exempel ett fel på bromsarna, lågt oljetryck eller ett bälte som inte sitter på',
             },
         }
       - {
-          name: { sv: 'Gul (2)' },
-          value: { sv: 'Något behöver ses över, till exempel motorn, ABS eller däcktrycket' },
+          name: { sv: 'Gul ska ses över (2)' },
+          value: { sv: 'Till exempel motorn, ABS eller däcktrycket' },
         }
       - {
-          name: { sv: 'Grön (3)' },
-          value: { sv: 'Något är på: blinkers, halvljus eller främre dimljus' },
+          name: { sv: 'Grön är på (3)' },
+          value: { sv: 'Till exempel blinkers, halvljus eller främre dimljus' },
         }
-      - { name: { sv: 'Blå (4)' }, value: { sv: 'Helljuset är på' } }
+      - {
+          name: { sv: 'Blå är helljus (4)' },
+          value: { sv: 'Lampan lyser så länge helljuset är på' },
+        }
     sources:
       - {
           name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece),
@@ -72,11 +75,11 @@ blocks:
         }
   - type: paragraph
     text:
-      sv: 'Tänds en röd lampa när du kör? Stanna så fort det är säkert och läs i instruktionsboken. Är lampan gul kan du oftast köra vidare, men låt någon se över bilen snart.'
+      sv: 'Stanna om en röd lampa tänds. Gör det så fort det är säkert och läs i instruktionsboken. Är lampan gul kan du oftast köra vidare, men låt någon se över bilen snart.'
     advice: true
   - type: paragraph
     text:
-      sv: 'Den röda lampan för bromsarna är den viktigaste. Lyser den när parkeringsbromsen är lossad kan bilen ha svårt att bromsa. Kör inte vidare.'
+      sv: 'Kör inte vidare med röd bromslampa. Lyser den när parkeringsbromsen är lossad kan bilen ha svårt att bromsa. Det är den viktigaste lampan av alla.'
     sources:
       - {
           name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
@@ -86,7 +89,7 @@ blocks:
       - { name: Fordonsförordningen, number: '2009:211', section: '2 kap. 1 §' }
   - type: heading
     text:
-      sv: 'Lampor du ska känna igen'
+      sv: 'Tolv lampor att känna igen'
   - type: scene
     scene: lamp-symbols
     alt:
@@ -115,7 +118,7 @@ blocks:
         }
   - type: heading
     text:
-      sv: 'Växlar och koppling'
+      sv: 'Vem växlar, du eller bilen?'
   - type: scene
     scene: gears-and-brake
     alt:
@@ -126,7 +129,11 @@ blocks:
       - { sv: 'Knappen för parkeringsbromsen' }
   - type: paragraph
     text:
-      sv: 'I en automat eller elbil väljer du bara riktning. Bilen sköter resten.'
+      sv: 'I en automat är det bilen. I en manuell bil är det du.'
+    advice: true
+  - type: paragraph
+    text:
+      sv: 'Automaten växlar åt dig. Du väljer bara riktning, och så är det i en elbil också.'
     rows:
       - { name: { sv: 'P' }, value: { sv: 'Parkering: drivhjulen är låsta' } }
       - { name: { sv: 'R' }, value: { sv: 'Back' } }
@@ -135,12 +142,16 @@ blocks:
     advice: true
   - type: paragraph
     text:
-      sv: 'En manuell bil har en kopplingspedal till vänster. När du trycker ner den släpper motorn hjulen, så att du kan starta, växla och stanna. Släpp upp den mjukt.'
+      sv: 'I en manuell bil växlar du. Mönstret på växelspaken visar var varje växel ligger. R är back.'
+    advice: true
+  - type: paragraph
+    text:
+      sv: 'Vänster fot sköter kopplingen. Den finns bara i en manuell bil. När du trycker ner den släpper motorn hjulen, så att du kan starta, växla och stanna. Släpp upp den mjukt.'
     sources:
       - { name: Svenska Wikipedia, number: '2026', section: 'Automatisk växellåda' }
   - type: paragraph
     text:
-      sv: 'En elbil drar iväg snabbt när du gasar, och den kan bromsa själv när du släpper gasen. Öva på att vara mjuk med foten.'
+      sv: 'Kör elbil med mjuk fot. Den drar iväg snabbt, och den kan bromsa själv när du släpper gasen.'
     advice: true
     sources:
       - { name: VTI, number: '2026', section: 'Däckslitage hos elfordon' }
@@ -151,21 +162,25 @@ blocks:
         }
   - type: paragraph
     text:
-      sv: 'Gör du körprovet med automat gäller körkortet bara bilar med automat. Du kan göra ett nytt körprov med manuell bil senare.'
+      sv: 'Automat på körprovet? Då gäller körkortet bara bilar med automat. Du kan göra ett nytt körprov med manuell bil senare.'
     sources:
       - { name: Körkortslagen, number: '1998:488', section: '3 kap. 7 a §' }
       - { name: Trafikverket, number: '2026', section: 'Så går körprovet till' }
   - type: heading
     text:
-      sv: 'Parkeringsbromsen'
+      sv: 'Bilen ska stå kvar när du går'
   - type: paragraph
     text:
-      sv: 'När du lämnar bilen ska du se till att den inte kan börja rulla. Du ska också göra det svårt för andra att ta den, så lås och ta med nyckeln.'
+      sv: 'Du ska se till att den inte kan börja rulla. Du ska också göra det svårt för andra att ta den, så lås och ta med nyckeln.'
     sources:
       - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 50 §' }
   - type: paragraph
     text:
-      sv: 'Dra åt parkeringsbromsen och lägg i P, eller en växel om bilen är manuell. I en backe vrider du också framhjulen, så att bilen rullar mot kantstenen och inte ut på vägen.'
+      sv: 'Dra åt parkeringsbromsen. Lägg sedan i P, eller en växel om bilen är manuell.'
+    advice: true
+  - type: paragraph
+    text:
+      sv: 'Vrid framhjulen i en backe. Då rullar bilen mot kantstenen, och inte ut på vägen, om bromsen släpper.'
     advice: true
   - type: remember
     points:

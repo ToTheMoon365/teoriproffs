@@ -80,6 +80,8 @@ interface SourceLineProps {
   onOpen: (provisionId: string) => void;
   /** The ink of the part, in which the scale and the sections stand: Boken's unless the page says otherwise. */
   ink?: string;
+  /** The colour of the names of the sources, which stand back beside their sections. */
+  quiet?: string;
   /** Whether it stands in the middle under words that do, and not where a paragraph begins. */
   centred?: boolean;
   /** Whether the words are advice that no provision demands, which the line then says first (D-230). */
@@ -101,6 +103,7 @@ export function SourceLine({
   provisions,
   onOpen,
   ink = bookColours.ink,
+  quiet = colours.mutedText,
   centred = false,
   advice = false,
   testID,
@@ -147,7 +150,7 @@ export function SourceLine({
               language="sv"
               accessibilityElementsHidden
               importantForAccessibility="no"
-              style={[styles.small, styles.name, { marginEnd: 4 * fit }]}
+              style={[styles.small, { color: quiet, marginEnd: 4 * fit }]}
             >
               {group.name}
             </ContentText>
@@ -229,9 +232,6 @@ const styles = StyleSheet.create({
   },
   small: {
     fontSize: partSizes.source,
-  },
-  name: {
-    color: colours.mutedText,
   },
   section: {
     color: bookColours.ink,
