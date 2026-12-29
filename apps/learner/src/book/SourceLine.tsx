@@ -3,11 +3,14 @@ import {
   type Provision,
   type SourceReference,
 } from '@teoriproffs/content-schema';
+import Info from 'lucide-react-native/icons/info';
+import Lightbulb from 'lucide-react-native/icons/lightbulb';
 import Scale from 'lucide-react-native/icons/scale';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { AppText } from '../design/AppText';
 import { ContentText } from '../design/ContentText';
 import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
@@ -61,6 +64,11 @@ export function sourceGroups(
 /** The height of the line, which the room round each section makes a target of 48 dp. */
 const lineHeight = 18;
 
+/** Whether a source is a law or a rule, which names its section, and not a page of an authority, which names its title. */
+function isRule({ section }: SourceReference): boolean {
+  return /§|\bkap\b|punkt|artikel|bilaga|tabell/iu.test(section);
+}
+
 interface SourceLineProps {
   sources: readonly SourceReference[];
   provisions: readonly Provision[];
@@ -69,6 +77,8 @@ interface SourceLineProps {
   ink?: string;
   /** Whether it stands in the middle under words that do, and not where a paragraph begins. */
   centred?: boolean;
+  /** Whether the words are advice that no provision demands, which the line then says first (D-230). */
+  advice?: boolean;
   testID?: string;
 }
 
@@ -78,7 +88,8 @@ interface SourceLineProps {
  * Boken's ink, each a target of at least 48 dp that opens the wording of its
  * provision (S10), which shows the full name. Screen readers hear each
  * section with the full reference. References are Swedish law, so they are
- * written in Swedish in every language.
+ * written in Swedish in every language. A page of an authority has the sign
+ * of information in place of the scale, and advice a lamp and the word Råd.
  */
 export function SourceLine({
   sources,
@@ -86,13 +97,14 @@ export function SourceLine({
   onOpen,
   ink = bookColours.ink,
   centred = false,
+  advice = false,
   testID,
 }: SourceLineProps) {
   const { t } = useTranslation();
   const fit = useFit();
   // The scale stands in the middle of the first line, which grows with the phone's text size.
   const { fontScale } = useWindowDimensions();
-  if (sources.length === 0) return null;
+  if (sources.length === 0 && !advice) return null;
   const slop = {
     top: ((minTouchSize - lineHeight) / 2) * fit,
     bottom: ((minTouchSize - lineHeight) / 2) * fit,
@@ -115,12 +127,21 @@ export function SourceLine({
       testID={testID}
     >
       <View style={[styles.mark, { height: lineHeight * fit * fontScale }]}>
-        <Icon icon={Scale} colour={ink} size={14} />
+        <Icon
+          icon={advice ? Lightbulb : sources.some(isRule) ? Scale : Info}
+          colour={ink}
+          size={14}
+        />
       </View>
       <View style={[styles.flow, centred ? styles.shrinks : styles.fills]}>
+        {advice ? (
+          <AppText style={[styles.small, styles.section, { color: ink }]}>
+            {t('book.advice')}
+          </AppText>
+        ) : null}
         {sourceGroups(sources, provisions).map((group, index) => (
           <Fragment key={group.name}>
-            {index > 0 ? dot : null}
+            {index > 0 || advice ? dot : null}
             <ContentText
               language="sv"
               accessibilityElementsHidden

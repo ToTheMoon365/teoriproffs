@@ -7,6 +7,9 @@
  * Each entry is a text, or a group of texts.
  */
 export const waitingForTranslation: readonly string[] = [
+  'book.advice',
+  'book.openSign',
+  'book.remember',
   'driving',
   'freeVersion.situations',
   'home.doors.simKnown',

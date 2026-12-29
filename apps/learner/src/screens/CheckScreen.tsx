@@ -11,7 +11,6 @@ import {
 import { getRandomBytes } from 'expo-crypto';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import Clapperboard from 'lucide-react-native/icons/clapperboard';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -21,6 +20,7 @@ import { checkMinutes } from '../book/book';
 import { BookBar, BookTag } from '../book/BookBar';
 import { bookColours } from '../book/bookColours';
 import { BookFooter } from '../book/BookFooter';
+import { BookScene } from '../book/BookScene';
 import { MomentGate, type OpenMoment } from '../book/MomentGate';
 import { SourceTags } from '../book/SourceTags';
 import { StateSymbol } from '../book/StateSymbol';
@@ -396,14 +396,12 @@ function QuestionMedia({
     );
   }
   if (question.scene !== undefined) {
-    const alt = textIn(question.scene.alt, language);
     return (
-      <View style={[card, styles.scene, { gap: spacing.m * fit - spacing.xs * fit }]}>
-        <Icon icon={Clapperboard} colour={bookColours.ink} />
-        <ContentText language={alt.language} style={styles.sceneText}>
-          {alt.text}
-        </ContentText>
-      </View>
+      <BookScene
+        scene={question.scene.scene}
+        alt={textIn(question.scene.alt, language)}
+        marginTop={spacing.m * fit - spacing.xs * fit}
+      />
     );
   }
   return null;
@@ -703,13 +701,6 @@ const styles = StyleSheet.create({
   },
   image: {
     maxWidth: '100%',
-  },
-  scene: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  sceneText: {
-    flex: 1,
   },
   option: {
     flexDirection: 'row',

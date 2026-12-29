@@ -214,25 +214,52 @@ export const momentSchema = z.strictObject({
 const pictureSchema = z.strictObject({ file: imageFile, alt: localizedTextSchema });
 
 /**
- * A scene that the app draws and animates, as the traffic simulator draws its
- * situations (D-146, D-152), named by a slug that the app knows, with its text
- * alternative. With reduced motion the app shows it still.
+ * A scene of the book by a slug that the app knows, with its text alternative:
+ * a picture that the book draws itself (D-240). The app shows the text
+ * alternative in place of a scene that it does not know.
  */
 const sceneSchema = z.strictObject({ scene: slug, alt: localizedTextSchema });
 
+/** A row of a paragraph: what it is about, such as 50 km/h, and its value, such as 14 metres. */
+const lessonRowSchema = z.strictObject({ name: localizedTextSchema, value: localizedTextSchema });
+
 /**
- * One block of a lesson: a paragraph with the source references that back it
- * (SWR-CMS-060), a picture or a scene. The content checks reject a paragraph
- * that references no source.
+ * One block of a lesson. The content checks say which of them need a source
+ * (SWR-CMS-060).
  */
 const lessonBlockSchema = z.discriminatedUnion('type', [
+  /** The heading of a point of the lesson, over the blocks that teach it. */
+  z.strictObject({ type: z.literal('heading'), text: localizedTextSchema }),
+  /** A few short sentences, maybe with points or rows under them, and the sources that back them all. */
   z.strictObject({
     type: z.literal('paragraph'),
     text: localizedTextSchema,
+    points: z.array(localizedTextSchema).min(2, { error: 'needs at least two points' }).optional(),
+    rows: z.array(lessonRowSchema).min(2, { error: 'needs at least two rows' }).optional(),
+    /** Whether it is advice that no provision demands. The app says so (D-230). */
+    advice: z.literal(true).optional(),
     sources: z.array(sourceReferenceSchema).default([]),
   }),
   z.strictObject({ type: z.literal('picture'), ...pictureSchema.shape }),
-  z.strictObject({ type: z.literal('scene'), ...sceneSchema.shape }),
+  /** A scene, and what its numbers point at, in their order from 1. */
+  z.strictObject({
+    type: z.literal('scene'),
+    ...sceneSchema.shape,
+    legend: z.array(localizedTextSchema).min(1, { error: 'needs at least one text' }).optional(),
+  }),
+  /** Road signs of the package, by the IDs of their items, side by side with their names. */
+  z.strictObject({
+    type: z.literal('signs'),
+    signs: z
+      .array(slug)
+      .min(1, { error: 'needs at least one road sign' })
+      .max(6, { error: 'has more than six road signs' }),
+  }),
+  /** What to remember of the lesson, in a few short points that its paragraphs have said. */
+  z.strictObject({
+    type: z.literal('remember'),
+    points: z.array(localizedTextSchema).min(2, { error: 'needs at least two points' }),
+  }),
 ]);
 
 /** An answer option of a check question. Its ID stays the same across versions, as a question's does. */
@@ -261,8 +288,9 @@ const checkQuestionSchema = z.strictObject({
 
 /**
  * The lesson of a moment (SWR-CMS-010): Teoriproffs' own theory of the moment in
- * blocks of paragraphs, pictures and scenes, and the check of three to five
- * questions that ends it (SWR-CMS-058, SWR-CMS-059, D-152). The item's sources
+ * blocks, with a heading over each point, paragraphs, pictures, road signs and
+ * what to remember, and the check of three to five questions that ends it
+ * (SWR-CMS-058, SWR-CMS-059, D-152). The item's sources
  * list every source that a paragraph or a check question references, so that
  * the verifications cover each one (SWR-CMS-026).
  */

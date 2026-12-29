@@ -100,9 +100,11 @@ describe('the car B package', () => {
     // The PO's own bank comes in as drafts that people wrote, and each of its
     // questions is checked against its provisions when it is verified (D-174,
     // SWR-CMS-026). What AI writes is checked before it comes in, apart from the
-    // drafts of the road signs, whose check is a work package of its own (D-195).
+    // drafts of the road signs and of the lessons, whose checks are work packages
+    // of their own (D-195, D-240).
+    const waits = new Set(['road-sign', 'lesson']);
     const checked = (content?.items ?? []).filter(
-      (item) => (item.origin.ai && item.kind !== 'road-sign') || item.state !== 'draft',
+      (item) => (item.origin.ai && !waits.has(item.kind)) || item.state !== 'draft',
     );
     const unchecked = checked.flatMap((item) =>
       item.sources

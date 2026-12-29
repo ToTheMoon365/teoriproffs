@@ -110,11 +110,32 @@ export function bookOf({
 /** The words a minute at which the app counts that a learner reads a lesson. */
 const wordsAMinute = 150;
 
+/** The Swedish texts of a block that a learner reads. */
+function textsOf(block: StoredLesson['blocks'][number]): string[] {
+  switch (block.type) {
+    case 'heading':
+      return [block.text.sv];
+    case 'paragraph':
+      return [
+        block.text.sv,
+        ...(block.points ?? []).map(({ sv }) => sv),
+        ...(block.rows ?? []).flatMap(({ name, value }) => [name.sv, value.sv]),
+      ];
+    case 'scene':
+      return (block.legend ?? []).map(({ sv }) => sv);
+    case 'remember':
+      return block.points.map(({ sv }) => sv);
+    case 'picture':
+    case 'signs':
+      return [];
+  }
+}
+
 /** The minutes that a lesson takes to read: its Swedish words at 150 a minute, and at least 1. */
 export function readingMinutes(lesson: StoredLesson): number {
   const words = lesson.blocks
-    .map((block) => (block.type === 'paragraph' ? block.text.sv.split(/\s+/u).length : 0))
-    .reduce((sum, count) => sum + count, 0);
+    .flatMap(textsOf)
+    .reduce((sum, text) => sum + text.split(/\s+/u).length, 0);
   return Math.max(1, Math.round(words / wordsAMinute));
 }
 

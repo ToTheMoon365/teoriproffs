@@ -18,9 +18,9 @@ import { Pressable } from '../../design/Pressable';
 import { colours } from '../../design/tokens';
 import { textIn } from '../../i18n/contentText';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { useRoadSigns } from '../../signs/useRoadSigns';
 
 import { signsAt } from './knowHow';
-import { useRoadSigns } from './roadSigns';
 import { landSizes, OnPost, SignLand } from './SignLand';
 import type { Met } from './signs';
 
