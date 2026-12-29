@@ -8,7 +8,7 @@ const oneWay = { oneWay: true, back: false };
 const bothWays = { oneWay: false, back: false };
 const none = [0, 0, 0, 0];
 
-describe('the lanes of a road with a roadway for each way', () => {
+describe('TC-CMS-061 the lanes of a road with a roadway for each way', () => {
   it('has the line of the map in the middle of them', () => {
     expect(lanesOf({ lanes: '2' }, oneWay)).toEqual([2, 0, 0, 2, ...none]);
   });
@@ -40,7 +40,7 @@ describe('the lanes of a road with a roadway for each way', () => {
   });
 });
 
-describe('the lanes of a road for both ways', () => {
+describe('TC-CMS-061 the lanes of a road for both ways', () => {
   it('has as many for each when the map only says how many they are', () => {
     expect(lanesOf({ lanes: '4' }, bothWays)).toEqual([2, 0, 0, 4, 2, 0, 0, 4]);
   });

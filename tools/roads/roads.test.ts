@@ -71,7 +71,7 @@ describe('TC-CMS-059 the file of an area', () => {
     expect(named({ ref: 'F 846' })).toBe('');
   });
 
-  it('has the lanes of a road that has more than one for a way, each for its own way', () => {
+  it('TC-CMS-061 has the lanes of a road that has more than one for a way, each for its own way', () => {
     const wide = {
       ...map,
       elements: map.elements.map((one) =>
