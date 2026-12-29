@@ -62,10 +62,12 @@ export function partsOf(
 }
 
 /** What a road is by itself. */
-function groundOf({ kind, limit, town }: Road): Ground {
+function groundOf({ kind, limit, town, mainRoad }: Road): Ground {
   if (kind === 'motorway' || kind === 'motorwayLink') return 'motorway';
   if (kind === 'service' || kind === 'aisle') return 'yard';
   if (limit === undefined) return town ? 'town' : 'country';
+  // A main road with 70 or more is a country road, also where it runs through a built-up area.
+  if (mainRoad && limit >= 70) return 'country';
   return limit <= 50 || (town && limit <= 70) ? 'town' : 'country';
 }
 
