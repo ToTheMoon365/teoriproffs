@@ -96,7 +96,8 @@ export class Chart {
         this.houses();
       },
     });
-    // The way lies under the houses and the names of the streets.
+    // The lanes lie on the ground, under every way. The way lies under the houses and the names of the streets.
+    map.addLayer(this.ride.lanes, 'way-glow');
     map.addLayer(this.ride.trail, 'towers');
     map.on('click', ({ point }) => {
       this.hit(point.x, point.y);

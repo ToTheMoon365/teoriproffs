@@ -4,7 +4,7 @@
 // its own (RoundPage.tsx). Before the first drive the example stands there,
 // which nobody drove.
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -29,6 +29,16 @@ import { widest } from './pageWidth';
 import { exampleDrive, type Result } from './results';
 import { StartWheel, useStartRoom } from './StartWheel';
 import { useDrives } from './useDrives';
+
+/** The way of a tester with drives of their own to the example. Metro drops a require in a __DEV__ branch from a production build. */
+let SeeExample: ComponentType | undefined;
+if (__DEV__) {
+  /* eslint-disable @typescript-eslint/no-require-imports -- an import would put the link into every build */
+  const { SeeExample: Sees } =
+    require('../../tester/SeeExample') as typeof import('../../tester/SeeExample');
+  SeeExample = Sees;
+  /* eslint-enable @typescript-eslint/no-require-imports */
+}
 
 /** So many of the drives before the last one stand there at first. */
 const few = 3;
@@ -144,6 +154,7 @@ function Page() {
           />
         )}
         <Before drives={before} found={found} onDrive={opensDrive} />
+        {SeeExample === undefined || last === undefined ? null : <SeeExample />}
       </ScrollView>
       <StartWheel
         label={t(now === undefined ? 'driving.start' : 'driving.backToDrive')}

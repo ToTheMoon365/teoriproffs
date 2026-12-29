@@ -9,6 +9,8 @@ export interface Pose {
   readonly angle: number;
 }
 
+type Spot = Pick<Pose, 'x' | 'y'>;
+
 /** How far around a place its bend is spread, in metres, and how often that is done over again. */
 export interface Softness {
   readonly reach: number;
@@ -25,6 +27,10 @@ export class Track {
   readonly long: number;
   private readonly x: Float32Array;
   private readonly y: Float32Array;
+  /** The line of its road, and how far to the right of that the car drives. */
+  private readonly roadX: Float32Array;
+  private readonly roadY: Float32Array;
+  private readonly right: Float32Array;
   /** Where each way begins on the track, and where the drive itself was then. */
   private readonly begins: readonly { readonly at: number; readonly from: number }[];
   /** When, where on the track and how fast, for every moment of the drive. */
@@ -55,6 +61,7 @@ export class Track {
         spread(spread(right, soft.reach), soft.reach),
       ];
     }
+    [this.roadX, this.roadY, this.right] = [x, y, right];
     // The car drives on the right half of its road.
     this.x = new Float32Array(x.length);
     this.y = new Float32Array(y.length);
@@ -90,20 +97,36 @@ export class Track {
     return { x, y, angle };
   }
 
-  spot(at: number): { readonly x: number; readonly y: number } {
-    const here = Math.min(Math.max(at, 0), this.long);
-    const i = Math.min(Math.floor(here), Math.max(this.long - 1, 0));
-    const part = here - i;
-    const [x, y] = [this.x, this.y];
-    const next = Math.min(i + 1, this.long);
-    return { x: x[i]! + (x[next]! - x[i]!) * part, y: y[i]! + (y[next]! - y[i]!) * part };
+  spot(at: number): Spot {
+    return spotOn(this.x, this.y, at);
+  }
+
+  /** How far to the right of the line of its road the car drives there, in metres. */
+  aside(at: number): number {
+    return numberOn(this.right, at);
+  }
+
+  /** A place so many metres to the right of the line of the road. */
+  beside(at: number, right: number): Spot {
+    const { x, y } = spotOn(this.roadX, this.roadY, at);
+    const angle = this.course(at, 2);
+    return { x: x + Math.sin(angle) * right, y: y - Math.cos(angle) * right };
   }
 
   /** The way on from a place, by what lies so many metres before and after it. */
   angle(at: number, reach: number): number {
+    return this.between(this.x, this.y, at, reach);
+  }
+
+  /** The same for the road itself, which does not turn where the car only goes over to another lane. */
+  course(at: number, reach: number): number {
+    return this.between(this.roadX, this.roadY, at, reach);
+  }
+
+  private between(x: Float32Array, y: Float32Array, at: number, reach: number): number {
     const [one, other] = [
-      this.spot(Math.min(at - reach, this.long - 2 * reach)),
-      this.spot(Math.max(at + reach, 2 * reach)),
+      spotOn(x, y, Math.min(at - reach, this.long - 2 * reach)),
+      spotOn(x, y, Math.max(at + reach, 2 * reach)),
     ];
     return Math.atan2(other.y - one.y, other.x - one.x);
   }
@@ -150,6 +173,18 @@ export class Track {
     return low;
   }
 }
+
+/** A number of a list that has one for each metre, and between two of them. */
+function numberOn(list: Float32Array, at: number): number {
+  const last = Math.max(list.length - 1, 0);
+  const here = Math.min(Math.max(at, 0), last);
+  const i = Math.min(Math.floor(here), Math.max(last - 1, 0));
+  return list[i]! + (list[Math.min(i + 1, last)]! - list[i]!) * (here - i);
+}
+const spotOn = (x: Float32Array, y: Float32Array, at: number): Spot => ({
+  x: numberOn(x, at),
+  y: numberOn(y, at),
+});
 
 /** Goes along a line metre by metre. */
 function walk(

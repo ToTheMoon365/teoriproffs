@@ -12,7 +12,8 @@ import { Chase } from './chase';
 import { Flight, type Look } from './flight';
 import { Ground, metresOfDp } from './ground';
 import { handsOn } from './hands';
-import { shortest, Tour, wideBends, type Shot } from './tour';
+import { LaneLayer } from './lanes';
+import { scenesOn, shortest, Tour, wideBends, type Scene, type Shot } from './tour';
 import { Trail } from './trail';
 import type { Degrees, Seat, Track, TrackStop } from './track';
 
@@ -56,12 +57,15 @@ const wheels = { axles: 2.7, most: 0.55 };
 
 export class Ride {
   readonly trail = new Trail();
+  readonly lanes = new LaneLayer();
   car: MapCar | undefined;
   private way = new Way([]);
   private tour = new Tour(this.way, [], 0);
   private ground = new Ground([0, 0]);
   private earth: Track['earth'] = { at: [0, 0], metre: [0, 0] };
   private stops: readonly TrackStop[] = [];
+  /** Where the film comes down to the lanes. */
+  private scenes: readonly Scene[] = [];
   /** When in the film it is, in seconds, how fast it goes, from 0 to 1, and whether it shall go. */
   private time = 0;
   private goes = 0;
@@ -122,12 +126,14 @@ export class Ride {
     this.halts();
     this.earth = track.earth;
     this.way = new Way(track.ways, wideBends);
-    this.stops = [];
+    [this.stops, this.scenes] = [[], []];
     // The map of all drives, and that of one outside the maps of the app, have no film.
     if (this.way.long === 0) return;
     const middle = this.way.spot(this.way.long / 2);
     this.ground = new Ground(this.placeOf(middle.x, middle.y));
     this.trail.draws(track, this.way, this.ground, this.placeOf);
+    this.lanes.draws(track.lanes, this.way, this.ground, this.placeOf);
+    this.scenes = scenesOn(track.lanes, this.way);
     this.shows(stops);
   }
 
@@ -137,7 +143,7 @@ export class Ride {
     this.stops = stops;
     const second = this.tour.at(this.time).second;
     const calm = stops.filter((stop) => stop.calm).map((stop) => this.way.on(stop.way, stop.along));
-    this.tour = new Tour(this.way, calm, this.ground.at[1]);
+    this.tour = new Tour(this.way, calm, this.ground.at[1], this.scenes);
     this.time = this.isOut ? this.tour.time(second) : 0;
     this.stands();
   }
@@ -449,9 +455,9 @@ export class Ride {
   }
 
   /** What one sees at a moment of the film. */
-  private look({ along, zoom, bearing }: Shot): Look {
+  private look({ along, aside, zoom, bearing }: Shot): Look {
     const { covered } = this.props;
-    const spot = this.way.spot(along);
+    const spot = this.way.beside(along, aside);
     const { x, y } = MercatorCoordinate.fromLngLat(new LngLat(...this.placeOf(spot.x, spot.y)));
     return {
       x,

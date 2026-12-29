@@ -8,15 +8,17 @@ import { noAnswers } from '../../record/answers';
 import { follow, judged } from '../round';
 import { stopsOf } from '../stops';
 
-import { shortest, Tour, wideBends } from './tour';
+import { scenesOn, shortest, Tour, wideBends } from './tour';
 import { trackOf } from './trackOf';
 
 const round = judged(follow(undefined), noAnswers);
-const way = new Way(trackOf(round, 'example').ways, wideBends);
+const track = trackOf(round, 'example');
+const way = new Way(track.ways, wideBends);
 const calm = stopsOf(round)
   .filter((stop) => stop.calm)
   .map((stop) => way.on(stop.way, stop.along));
-const tour = new Tour(way, calm, 57.65);
+const scenes = scenesOn(track.lanes, way);
+const tour = new Tour(way, calm, 57.65, scenes);
 /** Every picture of the film, as many a second as a phone draws. */
 const rate = 60;
 const shots = Array.from({ length: Math.floor(tour.lasts * rate) }, (_, i) => tour.at(i / rate));
@@ -26,10 +28,10 @@ const changes = (of: (shot: (typeof shots)[number]) => number) =>
 const most = (numbers: readonly number[]) => Math.max(...numbers.map(Math.abs));
 
 describe('the film of a drive on the map', () => {
-  test('takes less than two minutes for a drive of 19 minutes, and shows all of it', () => {
+  test('takes some two minutes for a drive of 19 minutes, and shows all of it', () => {
     expect(round.lasted / 60).toBeGreaterThan(18);
     expect(tour.lasts).toBeGreaterThan(60);
-    expect(tour.lasts).toBeLessThan(120);
+    expect(tour.lasts).toBeLessThan(135);
     expect(tour.at(0).along).toBe(0);
     expect(tour.at(tour.lasts).along).toBeCloseTo(way.long, 0);
   });
@@ -73,6 +75,31 @@ describe('the film of a drive on the map', () => {
     // In metres of the way in half a second.
     for (const at of calm) expect(speedAt(at)).toBeLessThan(32);
     expect(most(changes(({ along }) => along)) * (rate / 2)).toBeGreaterThan(55);
+  });
+
+  test('comes down to the lanes where the car goes over to another one, and the road lies still', () => {
+    const [scene, ...others] = scenes;
+    expect(others).toEqual([]);
+    const { changes: both, middle } = must(scene);
+    // Two lanes lie on both sides of the line of the map. They overtake, and so they go over twice.
+    expect([both.length, middle]).toEqual([2, 0]);
+    for (const [i, { from, to }] of both.entries()) {
+      const during = shots.filter(({ along }) => along >= from && along <= to);
+      // It takes some seconds, about as many as on the road.
+      expect(during.length / rate).toBeGreaterThan(1.8);
+      expect(during.length / rate).toBeLessThan(6);
+      for (const { zoom } of during) expect(zoom).toBeGreaterThan(17.9);
+      // The middle of the picture stays in the middle of the road, and the car goes from one side of it to the other.
+      expect(most(during.map(({ aside }) => aside))).toBeLessThan(0.35);
+      const side = i === 0 ? 1 : -1;
+      expect(way.aside(from) * side).toBeCloseTo(1.75, 1);
+      expect(way.aside(to) * side).toBeCloseTo(-1.75, 1);
+    }
+    // Before it and after it one is as far away as before.
+    const [first, last] = [must(both[0]).from, must(both.at(-1)).to];
+    for (const along of [first - 900, last + 900]) {
+      expect(tour.at(tour.timeOf(along)).zoom).toBeLessThan(17);
+    }
   });
 
   test('finds the picture of a second of the drive, for the finger on the speed', () => {
