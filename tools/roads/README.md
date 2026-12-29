@@ -11,6 +11,7 @@ The phone finds out by itself what a practice drive held: the roundabouts, the c
 | `land.ts` | `landOf({ houses, trees, green })` turns the houses, the trees and the green land of the open map into what the film of a drive shows around the streets |
 | `town.ts` | `townOf(map)` says where a town is, from the houses of the open map. Sweden's open map has no borders of the built-up areas |
 | `drive.ts` | `driven(roads, stops, …)` drives through real streets as a learner does, with the mistakes that one asks for, and says what a phone would say of it, some metres wrong |
+| `receive.ts` | Takes the drives that a tester sends from the phone to this computer over the home network |
 | `example.ts` | Makes the round that the sketch of the page shows, `apps/learner/src/driving/route/example.json` |
 | `roads.test.ts` | Tests the file, and that at least 97 of 100 places of 16 made-up rounds are found |
 | `land.test.ts` | Tests what stands around the roads, and that the phone finds what is near a drive |
@@ -99,8 +100,16 @@ The [open map service](https://nvdbpakarta.trafikverket.se/) of the register ans
 | `NetInfoRoad_1_3` | `Huvudled`, `Stopplikt` and `Vajningsplikt`, which the tool reads. Also `AntalKorfalt2`, the lanes |
 | `NetInfo_1_10` | Not read yet: `Cirkulationsplats`, `Hastighetsgrans`, `Motorvag`, `Motortrafikled`, `PlankorsningVagJarnvag`, `Farthinder`, `TattbebyggtOmrade`, `GangfartsOmrade`, `ATK_Matplats` and more |
 
-`GetFeatureInfo` on a point with a colour gives the line or the sign itself with the day from which it holds. The register does not hold every sign of a municipality, so no page may say that a road lacks a sign.
+`GetFeatureInfo` on a point with a colour gives the line or the sign itself with the day from which it holds.
+
+A wrong sign teaches a wrong rule, so the tool leaves out what it is not sure of. A sign gets a place only where it is clear which road it is on, that one may drive there to the crossing, and that this road can be the one that gives way: not a main road before a road that is none, and not the road that goes on where another ends. A road is outside a built-up area only where every road of the area is at least 40 metres away. In the region of the pilot, 260 of 272 signs agreed with what people had drawn at the same place in the open map, road and kind, and the tool left out 130 of 891. The register does not hold every sign of a municipality either, so no page may say that a road lacks a sign.
 
 ## A real drive never comes here
 
 Where somebody drove, and how fast, is personal, and a speed over the limit at a place can be data about an offence. So no real drive is in the repository, in a test or in an issue, and none goes to a map service. Ask the Overpass API for a whole area, and never for the places of a drive.
+
+A tester can send one drive at a time to the computer that the app comes from, with the button at the foot of the drive, "Skicka till datorn". Only a development build has it. Start the computer's side first, with a folder outside the repository:
+
+```sh
+node tools/roads/receive.ts <folder>
+```

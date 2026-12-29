@@ -6,7 +6,7 @@
 import type { Notice } from '@teoriproffs/simulator/route';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import Ellipsis from 'lucide-react-native/icons/ellipsis';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Image,
@@ -57,6 +57,20 @@ import { useFilm } from './useFilm';
 import { useFullMap } from './useFullMap';
 import { useRound } from './useRound';
 import { Wave, waveHigh } from './Wave';
+
+/**
+ * The button of a tester that sends the drive to the computer at home, which only
+ * a development build has: Metro drops a require in a __DEV__ branch from a
+ * production build.
+ */
+let SendDrive: ComponentType<{ drive: number }> | undefined;
+if (__DEV__) {
+  /* eslint-disable @typescript-eslint/no-require-imports -- an import would put the button into every build */
+  const { SendDrive: Sends } =
+    require('../../tester/SendDrive') as typeof import('../../tester/SendDrive');
+  SendDrive = Sends;
+  /* eslint-enable @typescript-eslint/no-require-imports */
+}
 
 const look = partColours.drive;
 /** How high the map is on the page in dp, and the most of the screen that it takes. */
@@ -392,6 +406,11 @@ function OneDrive({ id }: { id: number | undefined }) {
             </View>
           </>
         ) : null}
+        {SendDrive === undefined || id === undefined ? null : (
+          <View style={column}>
+            <SendDrive drive={id} />
+          </View>
+        )}
       </ByThePhone.ScrollView>
       {full && hasMap ? (
         <MapTools top={heights.bar} free={film.free} onZoom={film.zooms} onSees={film.sees} />

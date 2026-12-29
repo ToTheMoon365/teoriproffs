@@ -85,19 +85,24 @@ export function signsOn(round: Round): readonly SignOnWay[] {
   });
 }
 
-/** How often they drove into a built-up area or onto a road for motor vehicles, or out of it. */
+/**
+ * How often they drove into a built-up area or onto a road for motor vehicles, or
+ * out of it. A motorway has signs of its own where it begins, so a drive that goes
+ * onto one has not met the sign that the built-up area ends.
+ */
 function bordersOn(
   { ways, roads }: Round,
   of: keyof Pick<Road, 'town' | 'motorRoad'>,
   does: 'begins' | 'ends',
 ): number {
   return ways.reduce((sum, { steps, starts }) => {
-    const parts: { is: boolean; metres: number }[] = [];
+    const parts: { is: boolean | undefined; metres: number }[] = [];
     steps.forEach((step, i) => {
-      const is = roads.roadOf(step)[of];
+      const road = roads.roadOf(step);
+      const is = ['motorway', 'motorwayLink'].includes(road.kind) ? undefined : road[of];
       const metres = (starts[i + 1] ?? 0) - (starts[i] ?? 0);
       const last = parts.at(-1);
-      if (last?.is === is) last.metres += metres;
+      if (last !== undefined && last.is === is) last.metres += metres;
       else parts.push({ is, metres });
     });
     // A short piece on the other side is a corner of the map, and no sign.
@@ -106,7 +111,8 @@ function bordersOn(
       sum +
       long.filter(({ is }, i) => {
         const before = long[i - 1];
-        return before !== undefined && before.is !== is && is === (does === 'begins');
+        const [from, to] = does === 'begins' ? [false, true] : [true, false];
+        return before?.is === from && is === to;
       }).length
     );
   }, 0);

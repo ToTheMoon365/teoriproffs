@@ -16,6 +16,7 @@ import { holdPedal, letGoOfPedal } from '../test/drives';
 import { must } from '../test/must';
 import { takeHaptics } from '../test/haptics';
 import { letMapDraw, mapSays, mapTold, takeOrders } from '../test/map';
+import * as toComputer from '../tester/toComputer';
 import { isHeard, letPhone, takePhoneAlong } from '../test/phone';
 import { filmContent, filmSays, filmTold } from '../test/round';
 import { releaseOfTestPackage, wait } from '../test/situations';
@@ -197,6 +198,21 @@ describe('the door of the practice drives', () => {
       'I dag 08:00–08:18. 10,5 km på 18 minuter. 2 saker att öva på',
       'I går 07:00–07:18. 10,5 km på 18 minuter. En sak att öva på',
     ]);
+  });
+
+  it('sends a drive to the computer at home when the tester asks for it', async () => {
+    const drive = drove(new Date('2027-03-10T10:00:00Z'));
+    const sent = jest
+      .spyOn(toComputer, 'sendDrive')
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(false);
+    await open(`/driving/round?drive=${String(drive)}`);
+    expect(sent).not.toHaveBeenCalled();
+    await press('sends-drive');
+    expect(sent).toHaveBeenCalledWith(drive);
+    expect(screen.getByText('Datorn har körningen.')).toBeOnTheScreen();
+    await press('sends-drive');
+    expect(screen.getByText(/^Datorn svarar inte/u)).toBeOnTheScreen();
   });
 
   it('gives a drive a name, and deletes one after a question', async () => {

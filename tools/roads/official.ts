@@ -47,6 +47,9 @@ const earth = ([x, y]: Spot) => ({
   lon: (x * 180) / edge,
 });
 
+/** In metres: how far from its line in the register the open map may have a road, and how far from every road of a built-up area one is surely outside it. */
+const away = { drawn: 4, town: 40 };
+
 type Element = OpenMap['elements'][number];
 /** The roads that can be a main road or one for motor vehicles. A motorway has rules and a sign of its own. */
 const roads = new Set(
@@ -58,8 +61,51 @@ const signed = new Set([...roads, 'service', 'motorway_link', 'track']);
 
 /** What the register says of an area: what goes along the roads there, and where its signs stand. */
 export interface Register {
-  has(line: Line, spot: Spot): boolean;
+  /** Whether a line of the register goes over a spot, or so many metres from it. */
+  has(line: Line, spot: Spot, reach?: number): boolean;
   readonly signs: readonly { readonly sign: Sign; readonly at: Spot }[];
+}
+
+// ---- The signs
+
+/** One of the roads that meet in a crossing, as one leaves it there. */
+interface Arm {
+  readonly way: number;
+  /** Where the crossing is on its line, and which way the line goes on from there. */
+  readonly from: number;
+  readonly step: 1 | -1;
+  /** Where the sign stands on it, before the crossing. */
+  readonly at: Spot;
+  readonly turn: number;
+  readonly isMain: boolean;
+  /** Whether one may drive on it to the crossing. */
+  readonly comes: boolean;
+  /** Its points until the next crossing. */
+  readonly nodes: readonly number[];
+}
+/** In metres: how far before the crossing a sign stands, how near it cannot be said on which road it is, and the farthest before one. */
+const stand = { metres: 8 };
+const least = { before: 5 };
+const most = { before: 60, share: 0.6 };
+
+const isSign = (node: Element | undefined): boolean =>
+  ['stop', 'give_way'].includes(node?.tags?.highway ?? '');
+
+/** Whether those who come on a road can be the ones who give way at a crossing. */
+export function gives(
+  one: Pick<Arm, 'turn' | 'isMain' | 'comes'>,
+  all: readonly Pick<Arm, 'turn' | 'isMain' | 'comes'>[],
+): boolean {
+  if (!one.comes) return false;
+  const others = all.filter((arm) => arm !== one);
+  const goesOn = (arm: Pick<Arm, 'turn'>, to: Pick<Arm, 'turn'>) =>
+    Math.cos(arm.turn - to.turn) < -0.77;
+  // Two ends of a main road are one road, which goes first before every road that is none.
+  const mains = others.filter(({ isMain }) => isMain).length;
+  if (one.isMain && mains < 2) return false;
+  if (!one.isMain && mains >= 2) return true;
+  // Of three roads alike, the one that ends gives way to the two that go on.
+  return others.length !== 2 || !others.some((arm) => goesOn(one, arm));
 }
 
 // ---- The roads
@@ -70,7 +116,7 @@ interface Stretch {
   readonly share: number;
 }
 /** So short is what a side road shares with a main road that it meets, and a gap in one that goes on, in metres. */
-const least = 28;
+const touch = 28;
 
 /** Which stretches between the points of a road have the line of the register, such as that of a main road. */
 export function stretchesOf(stretches: readonly Stretch[]): readonly boolean[] {
@@ -85,7 +131,7 @@ export function stretchesOf(stretches: readonly Stretch[]): readonly boolean[] {
       while (to < flags.length && flags[to] === flags[from]) to += 1;
       const isInside = from > 0 && to < flags.length;
       const length = lengthOf(from, to);
-      if (flags[from] === wants && length < least && (wants ? length < 0.8 * all : isInside)) {
+      if (flags[from] === wants && length < touch && (wants ? length < 0.8 * all : isInside)) {
         flags.fill(!wants, from, to);
       }
       from = to;
@@ -107,7 +153,7 @@ export function withRegister(map: OpenMap, register: Register) {
   const told = {
     before: { ...none },
     now: { ...none },
-    ...{ giveWay: 0, stop: 0, known: 0, nowhere: 0 },
+    ...{ giveWay: 0, stop: 0, known: 0, unsure: 0, nowhere: 0 },
   };
   const added: Element[] = [];
   let id = -1;
@@ -123,6 +169,9 @@ export function withRegister(map: OpenMap, register: Register) {
     });
   }
   const lineOf = new Map(ways.map((way) => [way.id, [...(way.nodes ?? [])]]));
+  const waysAt = new Map<number, number[]>();
+  for (const [way, ids] of lineOf)
+    for (const node of new Set(ids)) waysAt.set(node, [...(waysAt.get(node) ?? []), way]);
   const grid = new Map<string, { way: number; from: number; to: number }[]>();
   const cell = 80;
   for (const [way, ids] of lineOf) {
@@ -139,6 +188,57 @@ export function withRegister(map: OpenMap, register: Register) {
       for (const key of seen) grid.set(key, [...(grid.get(key) ?? []), { way, from, to }]);
     });
   }
+  const wayOf = new Map(ways.map((way) => [way.id, way]));
+  /** The roads that come to a crossing, each with where its sign can stand, and whether a main road is on it. */
+  const armsOf = (node: number): readonly Arm[] =>
+    (waysAt.get(node) ?? []).flatMap((way) => {
+      const line = lineOf.get(way) ?? [];
+      return line.flatMap((one, from) =>
+        one !== node ? [] : ([1, -1] as const).flatMap((step) => armFrom(way, line, from, step)),
+      );
+    });
+  const armFrom = (
+    way: number,
+    line: readonly number[],
+    from: number,
+    step: 1 | -1,
+  ): readonly Arm[] => {
+    const start = spots.get(line[from] ?? 0);
+    if (start === undefined || line[from + step] === undefined) return [];
+    const unit = unitAt(start);
+    let [last, length] = [start, 0];
+    const passed: number[] = [];
+    let at: Spot | undefined;
+    const main: boolean[] = [];
+    for (let i = from + step; i >= 0 && i < line.length && length < most.before; i += step) {
+      const node = line[i];
+      const next = node === undefined ? undefined : spots.get(node);
+      if (node === undefined || next === undefined) break;
+      const piece = far(last, next) / unit;
+      for (const metres of [stand.metres, 14, 20, 26]) {
+        if (metres <= length || metres > length + piece) continue;
+        const share = (metres - length) / piece;
+        const spot: Spot = [
+          last[0] + (next[0] - last[0]) * share,
+          last[1] + (next[1] - last[1]) * share,
+        ];
+        if (metres === stand.metres) at = spot;
+        else main.push(register.has('mainRoad', spot));
+      }
+      passed.push(node);
+      length += piece;
+      last = next;
+      if ((arms.get(node) ?? 0) > 2) break;
+    }
+    if (at === undefined) return [];
+    const turn = Math.atan2(at[1] - start[1], at[0] - start[0]);
+    const isMain = main.filter(Boolean).length > main.length / 2;
+    const { oneway = '' } = wayOf.get(way)?.tags ?? {};
+    // Nobody comes to the crossing on a road that one may only drive away from it.
+    const comes =
+      oneway === '-1' ? step === 1 : ['yes', '1', 'true'].includes(oneway) ? step === -1 : true;
+    return [{ way, from, step, at, turn, isMain, comes, nodes: passed }];
+  };
   for (const { sign, at } of register.signs) {
     const [column, row] = [Math.floor(at[0] / cell), Math.floor(at[1] / cell)];
     const unit = unitAt(at);
@@ -161,47 +261,56 @@ export function withRegister(map: OpenMap, register: Register) {
     const index = placeOf(line, near.from, near.to);
     const walk = (step: 1 | -1) => {
       let [length, last] = [0, near.on];
-      const met: number[] = [];
       for (let i = step === 1 ? index + 1 : index; i >= 0 && i < line.length; i += step) {
         const node = line[i];
         const spot = node === undefined ? undefined : spots.get(node);
         if (node === undefined || spot === undefined) break;
         length += far(last, spot) / unit;
         last = spot;
-        met.push(node);
-        if ((arms.get(node) ?? 0) > 2) return { length, met };
-        if (length > 90) break;
+        if ((arms.get(node) ?? 0) > 2) return { length, node };
+        if (length > most.before) break;
       }
-      return { length: Infinity, met };
+      return { length: Infinity, node: undefined };
     };
     const [ahead, behind] = [walk(1), walk(-1)];
-    const nearest = ahead.length <= behind.length ? ahead : behind;
-    if (nearest.length === Infinity) {
-      told.nowhere += 1;
+    const [nearest, other] = ahead.length <= behind.length ? [ahead, behind] : [behind, ahead];
+    // A sign in the middle between two crossings can belong to either of them.
+    if (nearest.node === undefined || nearest.length > most.share * other.length) {
+      told.unsure += 1;
       continue;
     }
-    const tags = {
-      highway: sign === 'stop' ? 'stop' : 'give_way',
-      direction: nearest === ahead ? 'forward' : 'backward',
-    };
-    // The open map may have the sign too, a little nearer or farther from the crossing.
-    const others = nearest === ahead ? behind.met.slice(0, 2) : ahead.met.slice(0, 2);
-    const same = [...nearest.met, ...others].find((node) =>
-      ['stop', 'give_way'].includes(nodes.get(node)?.tags?.highway ?? ''),
+    // Those who give way are on one of the roads to the crossing, and it has to be clear on which.
+    const all = armsOf(nearest.node);
+    const own = all.filter(
+      ({ way, step }) => way === near.way && step === (nearest === ahead ? -1 : 1),
     );
-    const known = same === undefined ? undefined : nodes.get(same);
-    if (known !== undefined) {
-      nodes.set(known.id, { ...known, tags: { ...known.tags, highway: tags.highway } });
+    const those = nearest.length < least.before ? all : own;
+    const [arm, second] = those.filter((one) => gives(one, all));
+    if (arm === undefined || second !== undefined) {
+      told.unsure += 1;
+      continue;
+    }
+    // The open map may have the sign too, a little nearer or farther from the crossing. Whoever drew it there has seen it.
+    if (arm.nodes.some((node) => isSign(nodes.get(node)))) {
       told.known += 1;
       continue;
     }
     told[sign] += 1;
-    const node: Element = { type: 'node', id, ...earth(near.on), tags };
+    const node: Element = {
+      type: 'node',
+      id,
+      ...earth(arm.at),
+      tags: {
+        highway: sign === 'stop' ? 'stop' : 'give_way',
+        direction: arm.step === -1 ? 'forward' : 'backward',
+      },
+    };
     id -= 1;
     added.push(node);
     nodes.set(node.id, node);
-    spots.set(node.id, near.on);
-    line.splice(index + 1, 0, node.id);
+    spots.set(node.id, arm.at);
+    const its = lineOf.get(arm.way);
+    its?.splice(its.indexOf(nearest.node, arm.from) + (arm.step === 1 ? 1 : 0), 0, node.id);
   }
 
   const elements = map.elements.flatMap((one): Element[] => {
@@ -227,7 +336,11 @@ export function withRegister(map: OpenMap, register: Register) {
         ? stretchesOf(
             pieces.map(({ metres, on }) => ({
               metres,
-              share: on.filter((spot) => register.has(name, spot)).length / Math.max(on.length, 1),
+              // The two maps draw a wide road some metres apart, so only what lies well outside is outside a town.
+              share:
+                on.filter((spot) =>
+                  register.has(name, spot, name === 'town' ? away.town : away.drawn),
+                ).length / Math.max(on.length, 1),
             })),
           )
         : pieces.map(() => false),
@@ -282,12 +395,15 @@ function placeOf(line: readonly number[], from: number, to: number): number {
 
 // ---- The pictures
 
-/** Reads the register for an area, as pictures of its layers. */
-async function readRegister(
-  [south, west, north, east]: readonly number[],
-  folder: string,
-): Promise<Register> {
-  const [from, to] = [flat(south ?? 0, west ?? 0), flat(north ?? 0, east ?? 0)];
+/** Reads the register for the area of a map, as pictures of its layers, which the folder keeps. */
+export async function registerFor(map: OpenMap, folder: string): Promise<Register> {
+  let [south, west, north, east] = [90, 180, -90, -180];
+  for (const { lat, lon } of map.elements) {
+    if (lat === undefined || lon === undefined) continue;
+    [south, west] = [Math.min(south, lat), Math.min(west, lon)];
+    [north, east] = [Math.max(north, lat), Math.max(east, lon)];
+  }
+  const [from, to] = [flat(south, west), flat(north, east)];
   const unit = metres * unitAt([from[0], (from[1] + to[1]) / 2]);
   const tile = across * unit;
   const [columns, rows] = [
@@ -380,14 +496,15 @@ async function readRegister(
   // The pictures reach a little past the map.
   const inside = signs.filter(({ at: [x, y] }) => x < to[0] && y < to[1]);
   console.log(`${String(asked)} questions, ${String(inside.length)} signs`);
-  /** So far from the line on the picture may a road of the open map lie, in points. */
-  const room = Math.ceil(4 / metres);
   return {
     signs: inside,
-    has: (line, [x, y]) => {
+    has: (line, [x, y], reach = away.drawn) => {
       const [px, py] = [(x - from[0]) / unit, (y - from[1]) / unit];
-      for (let dy = -room; dy <= room; dy += 1) {
-        for (let dx = -room; dx <= room; dx += 1) {
+      const room = Math.ceil(reach / metres);
+      // A line is some five points wide, so a wide look need not see every point.
+      const step = reach > away.drawn ? 3 : 1;
+      for (let dy = -room; dy <= room; dy += step) {
+        for (let dx = -room; dx <= room; dx += step) {
           if (dx * dx + dy * dy > room * room) continue;
           const [i, k] = [Math.floor(px) + dx, Math.floor(py) + dy];
           const [column, row] = [Math.floor(i / across), Math.floor(k / across)];
@@ -454,16 +571,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     throw new Error('usage: node tools/roads/official.ts <roads.json> <to.json> [<folder>]');
   mkdirSync(folder, { recursive: true });
   const map = JSON.parse(readFileSync(roadsFile, 'utf8')) as OpenMap;
-  let [south, west, north, east] = [90, 180, -90, -180];
-  for (const { lat, lon } of map.elements) {
-    if (lat === undefined || lon === undefined) continue;
-    [south, west] = [Math.min(south, lat), Math.min(west, lon)];
-    [north, east] = [Math.max(north, lat), Math.max(east, lon)];
-  }
-  const { map: made, told } = withRegister(
-    map,
-    await readRegister([south, west, north, east], folder),
-  );
+  const { map: made, told } = withRegister(map, await registerFor(map, folder));
   // The files for the phone have the day of the newest of their maps.
   const register = new Date().toISOString().slice(0, 10);
   writeFileSync(to, JSON.stringify({ ...made, register }));
@@ -471,6 +579,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   for (const name of lineNames)
     console.log(`${name} ${km(told.before[name])} before, ${km(told.now[name])} now`);
   console.log(
-    `signs: ${String(told.giveWay)} giving way and ${String(told.stop)} stop are new, ${String(told.known)} known, ${String(told.nowhere)} at no road`,
+    `signs: ${String(told.giveWay)} giving way and ${String(told.stop)} stop are new, ${String(told.known)} known, ${String(told.unsure)} unsure, ${String(told.nowhere)} at no road`,
   );
 }

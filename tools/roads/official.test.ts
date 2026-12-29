@@ -2,7 +2,7 @@ import { deflateSync } from 'node:zlib';
 
 import { describe, expect, it } from 'vitest';
 
-import { flat, marksOn, stretchesOf, withRegister, type Register } from './official.ts';
+import { flat, gives, marksOn, stretchesOf, withRegister, type Register } from './official.ts';
 import type { OpenMap } from './pack.ts';
 import { readPicture, type Raster } from './picture.ts';
 
@@ -57,6 +57,34 @@ describe('the signs of the register in the open map', () => {
     const road = map.elements.find(({ id }) => id === 11);
     expect(road?.nodes).toEqual([4, sign?.id, 2]);
     expect(told).toMatchObject({ giveWay: 1, stop: 0, known: 0, nowhere: 0 });
+  });
+
+  it('leaves a sign out where it is not clear who gives way', () => {
+    // On the street that goes on, and as near the crossing as that it can be on any road.
+    const onStreet = made([{ sign: 'stop', at: flat(57.66001, 11.90375) }]);
+    expect(onStreet.told).toMatchObject({ stop: 0, unsure: 1 });
+    // The street from the south ends there, so a sign in the middle is its.
+    const { map, told } = made([{ sign: 'stop', at: flat(57.66, 11.904) }]);
+    expect(told).toMatchObject({ stop: 1, unsure: 0 });
+    const sign = map.elements.find(({ tags }) => tags?.highway === 'stop');
+    expect(map.elements.find(({ id }) => id === 11)?.nodes).toEqual([4, sign?.id, 2]);
+  });
+
+  it('says who can give way at a crossing', () => {
+    const arm = (degrees: number, isMain = false, comes = true) => ({
+      turn: (degrees * Math.PI) / 180,
+      ...{ isMain, comes },
+    });
+    const [east, west, south] = [arm(0), arm(180), arm(270)];
+    const tee = [east, west, south];
+    expect(tee.map((one) => gives(one, tee))).toEqual([false, false, true]);
+    // The main road can turn in the crossing, and then the one that goes straight on gives way.
+    const [mainEast, mainSouth] = [arm(0, true), arm(270, true)];
+    const turns = [mainEast, west, mainSouth];
+    expect(gives(west, turns)).toBe(true);
+    const cross = [mainEast, arm(180, true), arm(90), south];
+    expect(cross.map((one) => gives(one, cross))).toEqual([false, false, true, true]);
+    expect(gives(arm(270, false, false), tee)).toBe(false);
   });
 
   it('leaves a sign that stands at no road', () => {
