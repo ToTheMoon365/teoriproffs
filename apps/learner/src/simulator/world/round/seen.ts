@@ -20,7 +20,7 @@ export const seen = {
 export const paper = '#dfe9f5';
 
 /** Written for the shaders: how much of the real world stands at a place, from 0 to 1, and what nobody may stand in front of. */
-export const standing = `
+const standing = `
 uniform vec2 middle; uniform float reach, dp; uniform vec4 sight; uniform vec3 sunWay;
 float standing(vec2 place) { return 1.0 - smoothstep(reach * 0.55, reach * 0.94 + 0.001, distance(place, middle)); }
 /** The ground is real as far out as the first houses begin to grow, and a white rim runs round it. */

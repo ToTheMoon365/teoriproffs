@@ -26,8 +26,8 @@ const stands = {
   giveWay: 'NetInfoRoad_1_3/Vajningsplikt',
   stop: 'NetInfoRoad_1_3/Stopplikt',
 } as const;
-export type Line = keyof typeof lines;
-export type Sign = keyof typeof stands;
+type Line = keyof typeof lines;
+type Sign = keyof typeof stands;
 const lineNames = Object.keys(lines) as readonly Line[];
 
 /** How many metres a point of a picture shows, how many points it has across, and how many of them the first look puts in one. */
@@ -396,7 +396,7 @@ function placeOf(line: readonly number[], from: number, to: number): number {
 // ---- The pictures
 
 /** Reads the register for the area of a map, as pictures of its layers, which the folder keeps. */
-export async function registerFor(map: OpenMap, folder: string): Promise<Register> {
+async function registerFor(map: OpenMap, folder: string): Promise<Register> {
   let [south, west, north, east] = [90, 180, -90, -180];
   for (const { lat, lon } of map.elements) {
     if (lat === undefined || lon === undefined) continue;
