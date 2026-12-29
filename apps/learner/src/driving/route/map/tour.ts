@@ -41,7 +41,7 @@ const lanes = {
 };
 /** How far around a place it is calm, in metres, and by how much of itself the speed changes in a second. */
 const calm = { before: 42, after: 14, changes: 1.4 };
-/** On so many pieces of road the film comes down to the lanes at most. */
+/** On so many pieces of road the film of a whole drive comes down to the lanes at most. */
 const mostScenes = 6;
 /** The car is many times larger on the map than on the road, and takes the bends of the road as softly as a car of that size. */
 export const wideBends: Softness = { reach: 4, times: 4 };
@@ -168,10 +168,14 @@ export class Tour {
 }
 
 /** Where the film comes down to the lanes: the pieces of road on which the car went over most often, in the order of the way. */
-export function scenesOn(roads: readonly LaneRoad[], way: Track): readonly Scene[] {
+export function scenesOn(
+  roads: readonly LaneRoad[],
+  way: Track,
+  most = mostScenes,
+): readonly Scene[] {
   return [...roads]
     .sort((one, other) => other.changes.length - one.changes.length)
-    .slice(0, mostScenes)
+    .slice(0, most)
     .sort((one, other) => way.on(one.way, one.from) - way.on(other.way, other.from))
     .map(({ way: of, count, halves, changes }) => ({
       changes: changes.map(({ from, to }) => ({ from: way.on(of, from), to: way.on(of, to) })),

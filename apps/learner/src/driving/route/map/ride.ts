@@ -13,9 +13,9 @@ import { Flight, type Look } from './flight';
 import { Ground, metresOfDp } from './ground';
 import { handsOn } from './hands';
 import { LaneLayer } from './lanes';
-import { scenesOn, shortest, Tour, wideBends, type Scene, type Shot } from './tour';
+import { scenesOn, shortest, Tour, wideBends, type Shot } from './tour';
 import { Trail } from './trail';
-import type { Degrees, Seat, Track, TrackStop } from './track';
+import type { Degrees, LaneRoad, Seat, Track, TrackStop } from './track';
 
 interface RideEvents {
   /** Where the car is, in seconds of the drive. */
@@ -64,8 +64,8 @@ export class Ride {
   private ground = new Ground([0, 0]);
   private earth: Track['earth'] = { at: [0, 0], metre: [0, 0] };
   private stops: readonly TrackStop[] = [];
-  /** Where the film comes down to the lanes. */
-  private scenes: readonly Scene[] = [];
+  /** Where the drive changed lanes. */
+  private laned: readonly LaneRoad[] = [];
   /** When in the film it is, in seconds, how fast it goes, from 0 to 1, and whether it shall go. */
   private time = 0;
   private goes = 0;
@@ -122,28 +122,28 @@ export class Ride {
   }
 
   /** Another drive. */
-  draws(track: Track, stops: readonly TrackStop[]): void {
+  draws(track: Track, stops: readonly TrackStop[], few: boolean): void {
     this.halts();
     this.earth = track.earth;
     this.way = new Way(track.ways, wideBends);
-    [this.stops, this.scenes] = [[], []];
+    [this.stops, this.laned] = [[], track.lanes];
     // The map of all drives, and that of one outside the maps of the app, have no film.
     if (this.way.long === 0) return;
     const middle = this.way.spot(this.way.long / 2);
     this.ground = new Ground(this.placeOf(middle.x, middle.y));
     this.trail.draws(track, this.way, this.ground, this.placeOf);
     this.lanes.draws(track.lanes, this.way, this.ground, this.placeOf);
-    this.scenes = scenesOn(track.lanes, this.way);
-    this.shows(stops);
+    this.shows(stops, few);
   }
 
-  /** The signs that stand along the way, all of them or those of one kind. */
-  shows(stops: readonly TrackStop[]): void {
+  /** The signs that stand along the way, all of them or those of one kind. Whoever looks for the changes of lanes sees the lanes at each of them, and for another kind at none. */
+  shows(stops: readonly TrackStop[], few: boolean): void {
     if (this.way.long === 0) return;
     this.stops = stops;
     const second = this.tour.at(this.time).second;
     const calm = stops.filter((stop) => stop.calm).map((stop) => this.way.on(stop.way, stop.along));
-    this.tour = new Tour(this.way, calm, this.ground.at[1], this.scenes);
+    const scenes = few ? (stops.some(isChange) ? this.laned.length : 0) : undefined;
+    this.tour = new Tour(this.way, calm, this.ground.at[1], scenesOn(this.laned, this.way, scenes));
     this.time = this.isOut ? this.tour.time(second) : 0;
     this.stands();
   }
@@ -495,6 +495,9 @@ export class Ride {
     };
   }
 }
+
+const isChange = ({ picture }: TrackStop): boolean =>
+  picture === 'changesLane' || picture === 'changesLaneRight';
 
 /** A number on its way to another, a part of what is left each time, until it is there. */
 function towards(from: number, to: number, part: number): number {

@@ -135,7 +135,7 @@ export class Chart {
     bringPictures(map);
     await new Promise((loaded) => map.once('load', loaded));
     const chart = new Chart(map, props, events);
-    chart.ride.draws(props.track, props.stops);
+    chart.ride.draws(props.track, props.stops, props.few);
     chart.looks(0);
     await new Promise((idle) => map.once('idle', idle));
     void chart.fetchesCar();
@@ -156,14 +156,15 @@ export class Chart {
     this.props = props;
     if (props.open || props.track.of !== before.track.of) this.drawing?.();
     if (props.track.of !== before.track.of) {
-      this.ride.draws(props.track, props.stops);
+      this.ride.draws(props.track, props.stops, props.few);
       this.draws();
       this.looks(0);
       return;
     }
     const wasOn = this.ride.isOn;
-    if (JSON.stringify(props.stops) !== JSON.stringify(before.stops)) {
-      this.ride.shows(props.stops);
+    const isOther = JSON.stringify(props.stops) !== JSON.stringify(before.stops);
+    if (isOther || props.few !== before.few) {
+      this.ride.shows(props.stops, props.few);
       this.signs();
       // One kind of sign is looked for on the whole drive.
       if (props.few && props.open && before.open && !wasOn) this.looks(opens);

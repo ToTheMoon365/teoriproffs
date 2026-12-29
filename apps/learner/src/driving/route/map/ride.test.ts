@@ -7,7 +7,7 @@ import type { Map as MapView } from 'maplibre-gl';
 import { must } from '../../../test/must';
 import { noAnswers } from '../../record/answers';
 import { follow, judged } from '../round';
-import { stopsOf } from '../stops';
+import { stopsIn, stopsOf, type Stop } from '../stops';
 
 import { Ride } from './ride';
 import { trackOf } from './trackOf';
@@ -59,7 +59,8 @@ type Finger = (event: {
 
 const round = judged(follow(undefined), noAnswers);
 const track = trackOf(round, 'example');
-const stops: TrackStop[] = stopsOf(round).map((stop) => ({ ...stop, at: [0, 0] }));
+const signsOf = (all: readonly Stop[]) => all.map((stop): TrackStop => ({ ...stop, at: [0, 0] }));
+const stops = signsOf(stopsOf(round));
 /** How long a picture stands, in milliseconds. */
 const picture = 1000 / 60;
 
@@ -122,7 +123,7 @@ function film(padding: Put['padding'] = { top: 60, bottom: 40 }) {
       frees: (isFree) => (heard.free = isFree),
     },
   );
-  ride.draws(track, stops);
+  ride.draws(track, stops, false);
   /** Lets so many seconds go by, and gives what one saw at each picture. */
   const passes = (seconds: number): Put[] => {
     const seen: Put[] = [];
@@ -264,6 +265,22 @@ describe('the play of a drive on the map', () => {
     const [first] = passes(3);
     expect(must(first).padding).toEqual({ top: 0, bottom: 0, left: 0, right: 0 });
     expect(sees().padding.bottom).toBeCloseTo(199.7, 1);
+  });
+
+  test('comes down to the lanes for whoever looks for the changes of lanes, and not for another kind', () => {
+    const { at } = must(round.changes?.[0]);
+    const nearest = (shows: (ride: Ride) => void) => {
+      const { ride, passes } = film();
+      shows(ride);
+      ride.play(true, at - 4);
+      return Math.max(...passes(8).map(({ zoom }) => zoom));
+    };
+    const looksFor = (group: 'lanes' | 'rings') => (ride: Ride) => {
+      ride.shows(signsOf(stopsIn(stopsOf(round), group)), true);
+    };
+    expect(nearest(() => undefined)).toBeGreaterThan(18);
+    expect(nearest(looksFor('lanes'))).toBeGreaterThan(18);
+    expect(nearest(looksFor('rings'))).toBeLessThan(17);
   });
 
   test('goes from picture to picture so evenly that nothing jerks', () => {

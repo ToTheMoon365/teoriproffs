@@ -102,6 +102,27 @@ describe('the film of a drive on the map', () => {
     }
   });
 
+  test('comes down where they changed lanes most often, or at every change for whoever looks for them', () => {
+    const piece = must(track.lanes[0]);
+    const drives = Array.from({ length: 9 }, (_, i) => {
+      const [from, times] = [200 + 900 * i, i === 0 ? 1 : 2];
+      const changes = Array.from({ length: times }, (__, k) => from + 200 * k);
+      return {
+        ...piece,
+        from: from - 100,
+        to: from + 400,
+        changes: changes.map((at) => ({ from: at, to: at + 100 })),
+      };
+    });
+    const comesTo = (most?: number) =>
+      scenesOn(drives, way, most).map(({ changes: [first] }) =>
+        drives.findIndex(({ changes: [one] }) => way.on(0, must(one).from) === must(first).from),
+      );
+    expect(comesTo()).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(comesTo(drives.length)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(comesTo(0)).toEqual([]);
+  });
+
   test('finds the picture of a second of the drive, for the finger on the speed', () => {
     for (const second of [0, 60, 400, 900, 1100]) {
       expect(tour.at(tour.time(second)).second).toBeCloseTo(second, 0);
