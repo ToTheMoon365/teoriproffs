@@ -100,7 +100,7 @@ blocks:
       sv: 'På körprovet'
   - type: paragraph
     text:
-      sv: 'På körprovet får du alltid backa. Du kan också få vända, parkera och starta i en backe.'
+      sv: 'Backning ingår alltid i körprovet. Du kan också få vända, parkera och starta i en backe.'
     sources:
       - {
           name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',

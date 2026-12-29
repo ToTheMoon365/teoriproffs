@@ -124,7 +124,7 @@ blocks:
       - { sv: 'Gå ett varv runt bilen innan du kör.' }
       - { sv: 'Bromsljusen prövar du mot en vägg.' }
       - { sv: 'Mät vätskorna när motorn har svalnat.' }
-      - { sv: 'Med körförbud får du bara köra till verkstad eller besiktning.' }
+      - { sv: 'Missad besiktning: kör bara till verkstaden eller besiktningen.' }
 check:
   - id: checking-the-brake-lights
     text:

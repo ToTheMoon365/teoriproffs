@@ -165,7 +165,7 @@ check:
       - { name: Transportstyrelsen, number: '2026', section: 'A-traktor' }
   - id: motorcycle-with-b
     text:
-      sv: 'Kan du köra en tvåhjulig motorcykel med B-körkort?'
+      sv: 'Får du köra en tvåhjulig motorcykel med B-körkort?'
     scene:
       scene: motorcycle-parked
       alt:
@@ -184,7 +184,7 @@ check:
       - { name: Körkortslagen, number: '1998:488', section: '2 kap. 5 §' }
   - id: lorry-on-a-country-road
     text:
-      sv: 'Landsvägen har gränsen 90 km/h. Hur fort får en tung lastbil köra där?'
+      sv: 'Gränsen på landsvägen är 90 km/h. Hur fort får en tung lastbil köra?'
     scene:
       scene: lorry-ahead
       alt:

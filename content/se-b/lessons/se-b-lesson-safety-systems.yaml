@@ -69,7 +69,7 @@ blocks:
       - { name: Trafikverket, number: '2026', section: 'Barn som färdas i bil' }
   - type: paragraph
     text:
-      sv: 'En bakåtvänd stol får aldrig stå på en plats med en krockkudde som är på. Den smällen kan döda barnet.'
+      sv: 'En bakåtvänd stol får aldrig stå på en plats med en krockkudde som är på. Krockkudden kan döda barnet.'
     sources:
       - {
           name: Transportstyrelsens föreskrifter och allmänna råd om användning av bilbälten och av särskilda skyddsanordningar för barn,

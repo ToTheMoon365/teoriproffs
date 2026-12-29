@@ -60,12 +60,12 @@ blocks:
       sv: 'Räkna ut den själv'
   - type: paragraph
     text:
-      sv: 'Ta bort nollan i farten. I 50 km/h får du talet 5.'
+      sv: 'Ta bort nollan i farten: 50 blir 5. Det här gäller när du reagerar på en sekund och vägen är torr:'
     rows:
-      - { name: { sv: 'Reaktion på en sekund' }, value: { sv: 'gånga med 3: 5 × 3 = 15 meter' } }
+      - { name: { sv: 'Reaktion: gånga med 3' }, value: { sv: '5 × 3 = 15 meter' } }
       - {
-          name: { sv: 'Broms på torr väg' },
-          value: { sv: 'gånga med sig självt och dela med 2: 5 × 5 ÷ 2 = 12,5 meter' },
+          name: { sv: 'Broms: gånga talet med sig självt och dela med 2' },
+          value: { sv: '5 × 5 ÷ 2 = 12,5 meter' },
         }
     advice: true
     sources:
