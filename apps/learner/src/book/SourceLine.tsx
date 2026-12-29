@@ -69,6 +69,11 @@ function isRule({ section }: SourceReference): boolean {
   return /§|\bkap\b|punkt|artikel|bilaga|tabell/iu.test(section);
 }
 
+/** The sign of the sources: the scale when one of them is a rule, and otherwise that of information. */
+export function signOf(sources: readonly SourceReference[]) {
+  return sources.some(isRule) ? Scale : Info;
+}
+
 interface SourceLineProps {
   sources: readonly SourceReference[];
   provisions: readonly Provision[];
@@ -127,11 +132,7 @@ export function SourceLine({
       testID={testID}
     >
       <View style={[styles.mark, { height: lineHeight * fit * fontScale }]}>
-        <Icon
-          icon={advice ? Lightbulb : sources.some(isRule) ? Scale : Info}
-          colour={ink}
-          size={14}
-        />
+        <Icon icon={advice ? Lightbulb : signOf(sources)} colour={ink} size={14} />
       </View>
       <View style={[styles.flow, centred ? styles.shrinks : styles.fills]}>
         {advice ? (
