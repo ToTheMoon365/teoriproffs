@@ -50,7 +50,9 @@ export const marks = [
 export type Mark = (typeof marks)[number];
 
 /** What a road is, as bits of one number. `town` is a road with houses along it, and `twoLanes` has two lanes or more for each way. */
-export const roadFlags = { oneWay: 1, ring: 2, mainRoad: 4, town: 8, twoLanes: 16 } as const;
+export const roadFlags = {
+  ...{ oneWay: 1, ring: 2, mainRoad: 4, town: 8, twoLanes: 16, motorRoad: 32 },
+} as const;
 
 /** What stands beside a road, and not on it. */
 export const besides = ['camera'] as const;
@@ -104,6 +106,8 @@ export interface Road {
   readonly ring: boolean;
   readonly mainRoad: boolean;
   readonly town: boolean;
+  /** A road for motor vehicles (motortrafikled). */
+  readonly motorRoad: boolean;
   readonly twoLanes: boolean;
   /** In km/h, or nothing where the map does not say. */
   readonly limit: number | undefined;
@@ -223,6 +227,7 @@ export class Roads {
         ring: (flags & roadFlags.ring) > 0,
         mainRoad: (flags & roadFlags.mainRoad) > 0,
         town: (flags & roadFlags.town) > 0,
+        motorRoad: (flags & roadFlags.motorRoad) > 0,
         twoLanes: (flags & roadFlags.twoLanes) > 0,
         limit: limit === 0 ? undefined : limit,
         name: pack.names[name] ?? '',

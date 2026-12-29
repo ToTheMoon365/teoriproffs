@@ -128,7 +128,7 @@ describe('the door of the practice drives', () => {
     expect(labelsOf(/^example$/u)).toEqual([
       'Se ett exempel. Påhittad körning. 2 saker att öva på',
     ]);
-    expect(screen.getByText('© OpenStreetMap contributors')).toBeOnTheScreen();
+    expect(screen.getByText('© OpenStreetMap contributors, Trafikverket')).toBeOnTheScreen();
     expectAccessible();
     await press('example');
     await wait(600);
@@ -174,7 +174,7 @@ describe('the door of the practice drives', () => {
     drove(new Date('2027-03-10T07:00:00Z'));
     await open('/driving');
     await wait(1000);
-    expect(screen.getByText('© OpenStreetMap contributors')).toBeOnTheScreen();
+    expect(screen.getByText('© OpenStreetMap contributors, Trafikverket')).toBeOnTheScreen();
     expect(labelsOf(/^drive-\d/u)).toEqual([
       'I dag 08:00–08:18. 10,5 km på 18 minuter. 2 saker att öva på',
       'I går 07:00–07:18. 10,5 km på 18 minuter. 2 saker att öva på',
@@ -264,7 +264,7 @@ describe('the page of a drive', () => {
     expect(labelsOf(/^way-sign-/u)).toEqual([
       'Väjningsplikt, 7 gånger',
       'Övergångsställe, 17 gånger',
-      'Huvudled, 3,8 km',
+      'Huvudled, 4,4 km',
       'Högst 30, 0,9 km',
       'Högst 50, 4,1 km',
       'Högst 70, 2,6 km',
@@ -280,7 +280,7 @@ describe('the page of a drive', () => {
       'Väjningsplikt, 1 av 1 gick bra',
       'Högerregeln, 1 gång',
       'T-korsning med högerregeln, 2 gånger',
-      'Huvudled, 3,8 km',
+      'Huvudled, 4,4 km',
       'Högersväng, 5 gånger',
       'Vänstersväng, 6 gånger',
       'Påfart, 2 av 2 gick bra',
@@ -291,7 +291,7 @@ describe('the page of a drive', () => {
       'Farthinder, 5 gånger',
       'Parkering, 2 gånger',
       'Hastighet. 94 % av tiden höll ni gränsen.',
-      'Inbromsning. 24 av 25 inbromsningar var mjuka.',
+      'Inbromsning. 23 av 24 inbromsningar var mjuka.',
     ]);
     // What the phone cannot see is the teacher's.
     expect(
@@ -300,7 +300,7 @@ describe('the page of a drive', () => {
     // The map has only what there is to practise.
     expect(labelsOf(/^pin-\d/u)).toEqual(['Över hastighetsgränsen', 'Hård inbromsning']);
     expect(screen.queryAllByTestId(/^sign-\d/u)).toHaveLength(0);
-    expect(screen.getByText('© OpenStreetMap contributors')).toBeOnTheScreen();
+    expect(screen.getByText('© OpenStreetMap contributors, Trafikverket')).toBeOnTheScreen();
     expectAccessible();
   });
 
@@ -424,7 +424,7 @@ describe('the page of a drive', () => {
     await open('/driving/round');
     const grounds = within(screen.getByTestId('grounds'));
     const shares = grounds.getAllByText(/min$/u);
-    expect(shares.map(({ props }) => String(props.children))).toEqual(['11 min', '5 min', '3 min']);
+    expect(shares.map(({ props }) => String(props.children))).toEqual(['12 min', '4 min', '3 min']);
     for (const ground of ['Stad', 'Landsväg', 'Parkering']) {
       expect(grounds.getByText(new RegExp(`^${ground}`, 'u'))).toBeOnTheScreen();
     }
@@ -651,7 +651,7 @@ describe('the map of a drive', () => {
     const asked = takeOrders();
     expect(asked.length).toBeLessThan(6);
     expect(asked[0]).toMatchObject({ kind: 'seek' });
-    expect(asked.at(-1)).toEqual({ kind: 'seek', second: 1126 });
+    expect(asked.at(-1)).toEqual({ kind: 'seek', second: 1123 });
   });
 
   it('comes nearer and goes farther away with a button, shows everything, and finds the car again', async () => {
@@ -691,7 +691,7 @@ describe('the map of a drive', () => {
     expect(screen.getByText(/^\d+ km\/h$/u)).toBeOnTheScreen();
     // Past its end the last second of the drive stands.
     await looksAt(10_000);
-    expect(takeOrders()).toEqual([{ kind: 'seek', second: 1126 }]);
+    expect(takeOrders()).toEqual([{ kind: 'seek', second: 1123 }]);
     expect(screen.getByRole('button', { name: 'Spela upp körningen' })).toBeOnTheScreen();
     await press('play-drive');
     await mapSays(({ onRests }) => onRests());
@@ -708,7 +708,7 @@ describe('the map of a drive', () => {
       'Hastighet, 1',
       'Inbromsning, 1',
       'Rondell, 6',
-      'Korsning, 17',
+      'Korsning, 16',
       'Sväng, 10',
       'Påfart och avfart, 4',
       'Gående och cyklister, 16',
@@ -770,7 +770,7 @@ describe('the film of a drive', () => {
     const { scene } = filmContent();
     expect(scene.whole).toBe(true);
     expect(scene.stops.map(({ kind }) => kind).sort()).toEqual(['braked', 'fast']);
-    expect(screen.getByText('© OpenStreetMap contributors')).toBeOnTheScreen();
+    expect(screen.getByText('© OpenStreetMap contributors, Trafikverket')).toBeOnTheScreen();
     await filmSays({ chapter: 1, passed: 6 });
     header('Det här mötte ni');
     await filmSays({ chapter: 1, words: 1, passed: 6 });
@@ -950,7 +950,7 @@ describe('a drive', () => {
     expect(screen.getByRole('header', { name: /^I dag 13:00–/u })).toBeOnTheScreen();
     expect(isHeard()).toBe(false);
     expect(recordedDrives()).toEqual([
-      expect.objectContaining({ id: began, lasted: 1126, name: undefined }),
+      expect.objectContaining({ id: began, lasted: 1123, name: undefined }),
     ]);
     expect(fixesOf(began)).toHaveLength(fixes.length);
     // The way back from a drive goes to the list, which has it.

@@ -18,6 +18,8 @@ test('The signs of the example stand in the order of their groups, with how ofte
     'limit-70',
     'limit-80',
     'ring',
+    'town',
+    'townEnds',
     'busStop',
     'exit',
   ]);

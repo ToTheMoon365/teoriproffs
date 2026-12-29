@@ -31,6 +31,8 @@ interface Node {
 }
 export interface OpenMap {
   readonly osm3s: { readonly timestamp_osm_base: string };
+  /** The day of the register whose main roads, signs and built-up areas the map has (official.ts). */
+  readonly register?: string;
   readonly elements: readonly Element[];
 }
 
@@ -96,7 +98,11 @@ export function packOf(
     const oneWay =
       back || ring || kind === 'motorway' || ['yes', '1', 'true'].includes(tags.oneway ?? '');
     const mainRoad = ['designated', 'yes_unposted'].includes(tags.priority_road ?? '');
-    const town = 2 * line.filter(({ lat, lon }) => isTown(lat, lon)).length > line.length;
+    // Without the register the houses say where a town is.
+    const town =
+      map.register === undefined
+        ? 2 * line.filter(({ lat, lon }) => isTown(lat, lon)).length > line.length
+        : tags['register:town'] === 'yes';
     const name = tags.name ?? '';
     const named = names.get(name) ?? names.size;
     names.set(name, named);
@@ -107,6 +113,7 @@ export function packOf(
         (ring ? roadFlags.ring : 0) +
         (mainRoad ? roadFlags.mainRoad : 0) +
         (town ? roadFlags.town : 0) +
+        (tags.motorroad === 'yes' ? roadFlags.motorRoad : 0) +
         (hasTwoLanes(tags, oneWay) ? roadFlags.twoLanes : 0),
       /^\d+$/.test(tags.maxspeed ?? '') ? Number(tags.maxspeed) : 0,
       named,
@@ -131,8 +138,8 @@ export function packOf(
   for (const camera of cameras.values()) if (keeps(camera.lat, camera.lon)) beside.add(camera);
   return {
     area,
-    day: map.osm3s.timestamp_osm_base.slice(0, 10),
-    credit: '© OpenStreetMap contributors',
+    day: map.register ?? map.osm3s.timestamp_osm_base.slice(0, 10),
+    credit: `© OpenStreetMap contributors${map.register === undefined ? '' : ', Trafikverket'}`,
     bounds: points.bounds,
     names: [...names.keys()],
     points: points.numbers.join(' '),

@@ -2,7 +2,7 @@ import { deflateSync } from 'node:zlib';
 
 import { describe, expect, it } from 'vitest';
 
-import { flat, mainStretches, marksOn, withRegister, type Register } from './official.ts';
+import { flat, marksOn, stretchesOf, withRegister, type Register } from './official.ts';
 import type { OpenMap } from './pack.ts';
 import { readPicture, type Raster } from './picture.ts';
 
@@ -23,8 +23,12 @@ const open: OpenMap = {
     way(11, [4, 2], { highway: 'residential' }),
   ],
 };
-const isMain: Register['isMain'] = ([, y]) => Math.abs(y - flat(57.66, 0)[1]) < 10;
-const made = (signs: Register['signs']) => withRegister(open, { isMain, signs });
+/** The street from west to east is a main road, and the town begins at its middle. */
+const has: Register['has'] = (line, [x, y]) =>
+  line === 'mainRoad'
+    ? Math.abs(y - flat(57.66, 0)[1]) < 10
+    : line === 'town' && x > flat(0, 11.904)[0] - 1;
+const made = (signs: Register['signs']) => withRegister(open, { has, signs });
 
 describe('the signs of the register in the open map', () => {
   it('makes the street a main road, and not the one that ends on it', () => {
@@ -32,6 +36,17 @@ describe('the signs of the register in the open map', () => {
     const mainOf = (id: number) => map.elements.find((one) => one.id === id)?.tags?.priority_road;
     expect(mainOf(10)).toBe('designated');
     expect(mainOf(11)).toBeUndefined();
+  });
+
+  it('cuts a street where the built-up area begins', () => {
+    const { map } = made([]);
+    const parts = map.elements.filter(({ tags }) => tags?.highway === 'tertiary');
+    expect(parts.map(({ nodes }) => nodes)).toEqual([
+      [1, 2],
+      [2, 3],
+    ]);
+    expect(parts.map(({ tags }) => tags?.['register:town'])).toEqual([undefined, 'yes']);
+    expect(parts.map(({ tags }) => tags?.priority_road)).toEqual(['designated', 'designated']);
   });
 
   it('puts a sign on its road, for those who come to the crossing', () => {
@@ -53,7 +68,7 @@ describe('the signs of the register in the open map', () => {
 
   it('fills a short gap in a main road, and leaves a short touch of one', () => {
     const of = (...all: readonly (readonly [number, number])[]) =>
-      mainStretches(all.map(([metres, share]) => ({ metres, share })));
+      stretchesOf(all.map(([metres, share]) => ({ metres, share })));
     expect(of([200, 1], [12, 0.2], [200, 1])).toEqual([true, true, true]);
     expect(of([200, 0], [12, 1])).toEqual([false, false]);
     expect(of([12, 1])).toEqual([true]);

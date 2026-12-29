@@ -3852,6 +3852,10 @@
         "ring": "Rondell",
         "motorway": "Motorväg",
         "motorwayEnds": "Motorväg upphör",
+        "motorRoad": "Motortrafikled",
+        "motorRoadEnds": "Motortrafikled upphör",
+        "town": "Tättbebyggt område",
+        "townEnds": "Tättbebyggt område upphör",
         "busStop": "Busshållplats",
         "camera": "Fartkamera",
         "exit": "Avfart"
