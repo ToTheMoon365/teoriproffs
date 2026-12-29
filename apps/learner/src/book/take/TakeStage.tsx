@@ -6,8 +6,8 @@ import { Animated, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { isNight, shownAt, type Scene, type SetScene } from './scene';
-import { day, night } from './takeColours';
 import type { Take, TakeSet } from './take';
+import { day, night } from './takeColours';
 import { rests, times, type Track } from './timeline';
 
 /** The height of every picture of a place by its width. */
@@ -51,11 +51,14 @@ export function TakeStage({
   scene,
   width,
   height,
+  head,
 }: {
   take: Take;
   scene: Scene;
   width: number;
   height: number;
+  /** How much of it lies under the bar, whose line one always sees. */
+  head: number;
 }) {
   // What the steps beside this one show is there before one comes to them.
   const near = [scene.step - 1, scene.step, scene.step + 1].flatMap((step) => {
@@ -85,6 +88,7 @@ export function TakeStage({
             clock={scene.clock}
             width={width}
             height={height}
+            head={head}
           />
         );
       })}
@@ -107,6 +111,7 @@ function Place({
   clock,
   width,
   height,
+  head,
 }: {
   set: TakeSet;
   shown: SetScene | undefined;
@@ -115,6 +120,7 @@ function Place({
   clock: Animated.Value;
   width: number;
   height: number;
+  head: number;
 }) {
   const high = width * tall;
   const { at, poses } = shown.flight;
@@ -130,6 +136,7 @@ function Place({
     ],
   };
   const { ground } = set.night ? night : day;
+  const foot = Math.round(height * 0.34);
   const wide = (name: string): number => {
     const frame = set.pictures[name]?.frame;
     return frame === undefined ? 1 : frame[2] - frame[0];
@@ -173,23 +180,49 @@ function Place({
           );
         })}
       </Animated.View>
-      <Melt colour={ground} width={width} height={height} />
+      <Melt colour={ground} width={width} top={0} deep={head} stops={overHead} />
+      <Melt colour={ground} width={width} top={height - foot} deep={foot} stops={toPage} />
     </Animated.View>
   );
 }
 
+/** How much of the page one sees, from the top of a melt to its foot. */
+type Stops = readonly (readonly [at: number, much: number])[];
 /** Where the picture becomes the page: over a good part of its foot, and as round as the light falls. */
-function Melt({ colour, width, height }: { colour: string; width: number; height: number }) {
-  const deep = Math.round(height * 0.34);
-  const id = `melt-${colour.slice(1)}`;
+const toPage: Stops = [
+  [0, 0],
+  [0.35, 0.28],
+  [0.7, 0.82],
+  [1, 1],
+];
+/** Under the bar the picture stands back a little. */
+const overHead: Stops = [
+  [0, 0.82],
+  [0.45, 0.6],
+  [1, 0],
+];
+
+function Melt({
+  colour,
+  width,
+  top,
+  deep,
+  stops,
+}: {
+  colour: string;
+  width: number;
+  top: number;
+  deep: number;
+  stops: Stops;
+}) {
+  const id = `melt-${colour.slice(1)}-${top === 0 ? 'head' : 'foot'}`;
   return (
-    <Svg width={width} height={deep} style={[styles.melt, { top: height - deep }]}>
+    <Svg width={width} height={deep} style={[styles.melt, { top }]}>
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={colour} stopOpacity={0} />
-          <Stop offset="0.35" stopColor={colour} stopOpacity={0.28} />
-          <Stop offset="0.7" stopColor={colour} stopOpacity={0.82} />
-          <Stop offset="1" stopColor={colour} stopOpacity={1} />
+          {stops.map(([at, much]) => (
+            <Stop key={at} offset={at} stopColor={colour} stopOpacity={much} />
+          ))}
         </LinearGradient>
       </Defs>
       <Rect width={width} height={deep} fill={`url(#${id})`} />

@@ -2,7 +2,7 @@
 // camera, the pictures that lie on each other, the places that change, and the night.
 import { Animated } from 'react-native';
 
-import type { Take, TakePicture } from './take';
+import type { Take, TakePicture, TakeSet } from './take';
 import {
   flightOf,
   goes,
@@ -71,7 +71,7 @@ export function firstScene(take: Take, step = 0): Scene {
 
 /** How each picture of a place comes and goes when the step shows another one. */
 function picturesTo(
-  all: Readonly<Record<string, TakePicture>>,
+  { pictures: all, base }: TakeSet,
   old: SetScene | undefined,
   next: string,
   moment: number,
@@ -83,10 +83,11 @@ function picturesTo(
     const from = valueAt(track, moment);
     if (from === 0 || name === next) continue;
     // A larger picture under it takes over, or the next one covers it, or both leave the whole place for a while.
+    // Another picture of the whole place gives way to the one at the bottom, so that no edge of the next one shows.
     pictures[name] =
       wide(now) > wide(last)
         ? goes(from, 0, 0, 0.5)
-        : wide(now) === wide(last) || wide(last) === 1
+        : wide(now) === wide(last) || name === base
           ? { at: [0, 900, 901], value: [from, from, 0] }
           : goes(from, 0, 0.04, 0.42);
   }
@@ -122,7 +123,8 @@ export function sceneTo(take: Take, old: Scene, step: number, turn = 0): Scene {
       pictures: { [scene.top]: rests(1) },
     };
   }
-  if (set !== undefined && picture !== undefined) {
+  const place = set === undefined ? undefined : take.sets[set];
+  if (set !== undefined && place !== undefined && picture !== undefined) {
     const last = old.sets[set];
     const on = last === undefined ? 0 : valueAt(last.on, moment);
     const seen = on === 0 ? undefined : last;
@@ -134,7 +136,7 @@ export function sceneTo(take: Take, old: Scene, step: number, turn = 0): Scene {
           ? rebased(seen.flight, moment)
           : flightOf(from, pose),
       on: goes(on, 1, 0, 0.5),
-      pictures: picturesTo(take.sets[set]?.pictures ?? {}, seen, picture, moment),
+      pictures: picturesTo(place, seen, picture, moment),
       top: picture,
     };
   }

@@ -34,9 +34,9 @@ import { SourceLine } from '../SourceLine';
 import { partsOf, type Beat } from './deck';
 import { LampWall } from './LampWall';
 import { firstScene, isNight, sceneTo } from './scene';
+import type { Take } from './take';
 import { day, night } from './takeColours';
 import { TakeLine } from './TakeLine';
-import type { Take } from './take';
 import { Dark, TakeStage, useClock } from './TakeStage';
 import { TakeWords } from './TakeWords';
 
@@ -125,10 +125,10 @@ export function LessonTake({
   );
   const parts = partsOf(beats);
   const place = beats.slice(0, step + 1).filter(({ part }) => part === beat?.part).length;
-  const heads = beats.reduce<Record<number, string>>((found, each) => {
-    if (each.kind === 'opens' || each.kind === 'names') found[each.part] ??= each.title.text;
-    return found;
-  }, {});
+  /** What opens each part, by the part. */
+  const heads = beats.flatMap((each) =>
+    each.kind === 'opens' || each.kind === 'names' ? [each.title] : [],
+  );
   const title = beats[0]?.kind === 'cover' ? beats[0].title.text : undefined;
   const top = insets.top + (minTouchSize + spacing.s) * fit;
 
@@ -136,7 +136,7 @@ export function LessonTake({
     <View style={[styles.screen, { direction }]} testID="lesson">
       <StatusBar style={look === night ? 'light' : 'dark'} />
       <Dark take={take} scene={scene} />
-      <TakeStage take={take} scene={scene} width={width} height={stage} />
+      <TakeStage take={take} scene={scene} width={width} height={stage} head={top} />
       <Animated.ScrollView
         ref={pager}
         horizontal
@@ -234,8 +234,10 @@ export function LessonTake({
                             ? chapter
                             : each.kind === 'opens'
                               ? title
-                              : heads[each.part]
+                              : heads[each.part]?.text
                         }
+                        parts={heads}
+                        isNow={isNow}
                         look={itsLook}
                         light={take.shots[i]?.light}
                         turn={isNow ? turn : 0}

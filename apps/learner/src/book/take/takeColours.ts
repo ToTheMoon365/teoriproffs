@@ -17,6 +17,15 @@ export interface TakeLook {
   /** The round of a number or a letter, and the one that the picture shows now. */
   readonly round: string;
   readonly roundInk: string;
+  /** The card of an advice: its ground and its word, and its lamp before and after it lights up. */
+  readonly advice: {
+    readonly ground: string;
+    readonly label: string;
+    readonly off: string;
+    readonly on: string;
+    readonly glow: string;
+    readonly sign: string;
+  };
 }
 
 export const day: TakeLook = {
@@ -29,6 +38,14 @@ export const day: TakeLook = {
   fill: '#7fa03a',
   round: bookColours.pill,
   roundInk: bookColours.ink,
+  advice: {
+    ground: '#fcefcd',
+    label: '#7a5200',
+    off: '#f3dfae',
+    on: '#ffcf57',
+    glow: 'rgba(255, 207, 87, 0.32)',
+    sign: '#5c3d00',
+  },
 };
 
 export const night: TakeLook = {
@@ -41,4 +58,12 @@ export const night: TakeLook = {
   fill: '#c3de88',
   round: 'rgba(195, 222, 136, 0.16)',
   roundInk: '#c3de88',
+  advice: {
+    ground: '#1d1d1a',
+    label: '#ffd266',
+    off: '#3a3424',
+    on: '#ffcf57',
+    glow: 'rgba(255, 207, 87, 0.2)',
+    sign: '#4a3200',
+  },
 };

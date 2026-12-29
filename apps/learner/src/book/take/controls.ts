@@ -27,18 +27,19 @@ import seatHead from '../../../assets/book/take/seat-head.webp';
 import seatMirrors from '../../../assets/book/take/seat-mirrors.webp';
 import seatSeat from '../../../assets/book/take/seat-seat.webp';
 import seatWheel from '../../../assets/book/take/seat-wheel.webp';
+import seatWhole from '../../../assets/book/take/seat-whole.webp';
 import seatWide from '../../../assets/book/take/seat-wide.webp';
 
 import { lampColours } from './lampColours';
 import { closeTo, type Frame, type Shot, type Take } from './take';
 
 const seat = {
-  cabin: [0.2609, 0.2962, 0.7209, 0.7562],
-  seat: [0.3453, 0.4062, 0.7053, 0.7662],
-  wheel: [0.3761, 0.3637, 0.6261, 0.6137],
-  head: [0.5046, 0.2652, 0.7246, 0.4852],
-  belt: [0.4147, 0.3774, 0.7047, 0.6674],
-  mirrors: [0.2317, 0.1815, 0.6517, 0.6015],
+  cabin: [0.2609, 0.302, 0.7209, 0.762],
+  seat: [0.3453, 0.3746, 0.7053, 0.7346],
+  wheel: [0.3761, 0.3809, 0.6261, 0.6309],
+  head: [0.5046, 0.3435, 0.7246, 0.5635],
+  belt: [0.4147, 0.3778, 0.7047, 0.6678],
+  mirrors: [0.2317, 0.2597, 0.6517, 0.6797],
 } as const satisfies Record<string, Frame>;
 const lamps = {
   red: [0.0486, 0.278, 0.4886, 0.718],
@@ -74,6 +75,8 @@ export const controls: Take = {
       night: false,
       pictures: {
         wide: { source: seatWide },
+        // The same car from the same place, before the camera goes in to the driver.
+        whole: { source: seatWhole },
         cabin: { source: seatCabin, frame: seat.cabin },
         seat: { source: seatSeat, frame: seat.seat },
         wheel: { source: seatWheel, frame: seat.wheel },
@@ -121,7 +124,7 @@ export const controls: Take = {
     },
   },
   shots: [
-    { set: 'seat', picture: 'wide', pose: { x: 0.46, y: 0.47, zoom: 1.05 } },
+    { set: 'seat', picture: 'whole', pose: { x: 0.485, y: 0.5, zoom: 1.02 } },
     // The driver's place, in the order in which one sets it.
     inSeat('cabin'),
     inSeat('seat'),

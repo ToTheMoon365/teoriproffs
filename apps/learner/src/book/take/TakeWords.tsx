@@ -9,15 +9,19 @@ import { ContentText } from '../../design/ContentText';
 import { useFit } from '../../design/fit';
 import { Pressable } from '../../design/Pressable';
 import { minTouchSize } from '../../design/tokens';
+import type { ShownText } from '../../i18n/contentText';
 import { SourceLine } from '../SourceLine';
 
+import { AdviceCard } from './AdviceCard';
 import type { Beat } from './deck';
-import type { TakeLook } from './takeColours';
 import type { RoundPicture, Take } from './take';
+import type { TakeLook } from './takeColours';
 
 export function TakeWords({
   beat,
   over,
+  parts,
+  isNow,
   look,
   light,
   turn,
@@ -30,6 +34,10 @@ export function TakeWords({
   beat: Exclude<Beat, { kind: 'names' }>;
   /** What stands small over the large words: the chapter, or the part of the lesson. */
   over: string | undefined;
+  /** What the parts of the lesson are about, which its cover says. */
+  parts: readonly ShownText[];
+  /** Whether it is the step that one is at. */
+  isNow: boolean;
   look: TakeLook;
   /** The colour of the lamp that the step is about. */
   light: string | undefined;
@@ -59,6 +67,23 @@ export function TakeWords({
         >
           {beat.title.text}
         </ContentText>
+        <View style={{ gap: 9 * fit, marginTop: 12 * fit }}>
+          {parts.map(({ text, language }) => (
+            <View key={text} style={[styles.row, { gap: 13 * fit }]}>
+              <View
+                style={{
+                  width: 18 * fit,
+                  height: 4 * fit,
+                  borderRadius: 2 * fit,
+                  backgroundColor: look.fill,
+                }}
+              />
+              <ContentText language={language} style={[styles.part, { color: look.quiet }]}>
+                {text}
+              </ContentText>
+            </View>
+          ))}
+        </View>
       </>
     );
   }
@@ -100,7 +125,9 @@ export function TakeWords({
           {beat.title.text}
         </ContentText>
       </View>
-      {beat.text === undefined ? null : (
+      {beat.text === undefined ? null : beat.advice ? (
+        <AdviceCard text={beat.text} look={look} isLit={isNow} />
+      ) : (
         <ContentText
           language={beat.text.language}
           style={[isPoint ? styles.line : styles.text, { color: look.text, marginTop: 7 * fit }]}
@@ -133,15 +160,16 @@ export function TakeWords({
           ))}
         </View>
       )}
-      <SourceLine
-        // What several steps share stands in full where their part opens.
-        sources={isPoint && beat.advice ? [] : beat.sources}
-        provisions={provisions}
-        onOpen={onOpenProvision}
-        advice={beat.advice}
-        ink={look.ink}
-        quiet={look.quiet}
-      />
+      <View style={{ marginTop: 8 * fit }}>
+        <SourceLine
+          // What several steps share stands in full where their part opens.
+          sources={isPoint && beat.advice ? [] : beat.sources}
+          provisions={provisions}
+          onOpen={onOpenProvision}
+          ink={look.ink}
+          quiet={look.quiet}
+        />
+      </View>
     </>
   );
 }
@@ -223,6 +251,11 @@ const styles = StyleSheet.create({
     fontSize: 34,
     lineHeight: 42,
     fontWeight: '600',
+  },
+  part: {
+    flexShrink: 1,
+    fontSize: 17,
+    lineHeight: 24,
   },
   opens: {
     fontSize: 28,
