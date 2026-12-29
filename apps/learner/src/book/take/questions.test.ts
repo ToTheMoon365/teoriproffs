@@ -1,16 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
-import type { StoredLesson } from '@teoriproffs/local-store';
 
-import preview from '../../dev/preview-release.json';
+import { drawnLessons } from '../../test/drawnLessons';
 import { must } from '../../test/must';
 
 import { questionShots, questionTake } from './questions';
 
-const lessons = preview.lessons as unknown as StoredLesson[];
-/** The first lesson whose check has the pictures of the book (D-242). The others follow. */
-const { check } = must(lessons.find(({ id }) => id === 'se-b-lesson-controls'));
-
-describe('the pictures of the questions of a check (S41, D-242)', () => {
+describe.each(drawnLessons)('the pictures of the questions of $name (S41, D-242)', ({ lesson }) => {
+  const { check } = lesson;
   const shots = must(questionShots(check.map(({ scene }) => scene?.scene)));
 
   it('gives every question of the check a picture of its own', () => {
@@ -35,7 +31,9 @@ describe('the pictures of the questions of a check (S41, D-242)', () => {
       expect(Math.min(x1 - x0, y1 - y0)).toBeGreaterThan(0.2);
     }
   });
+});
 
+describe('the questions of a check that is not drawn yet (S41, D-242)', () => {
   it('gives no shots when a question has no such picture, so that a check never mixes the two', () => {
     expect(questionShots(['brake-lamp-lit', undefined])).toBeUndefined();
     expect(questionShots(['brake-lamp-lit', 'crossroads'])).toBeUndefined();

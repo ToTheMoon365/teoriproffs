@@ -1,21 +1,18 @@
 import { describe, expect, it } from '@jest/globals';
-import type { StoredLesson } from '@teoriproffs/local-store';
 
 import preview from '../../dev/preview-release.json';
+import { drawnLessons } from '../../test/drawnLessons';
 import { must } from '../../test/must';
-import { takeOf } from '../take/takes';
 
-import { chapterOf, type Passage } from './chapter';
+import { chapterOf, type Chapter, type Passage } from './chapter';
 
-const lessons = preview.lessons as unknown as StoredLesson[];
-const controls = must(lessons.find(({ id }) => id === 'se-b-lesson-controls'));
-const chapter = chapterOf(controls, 'sv');
-const take = must(takeOf(controls.id));
-const passages = chapter.parts.flatMap(({ opens, steps }) => [...opens, ...steps.flat()]);
-const kinds = (kind: Passage['kind']) => passages.filter((passage) => passage.kind === kind);
+const passagesOf = ({ parts }: Chapter): readonly Passage[] =>
+  parts.flatMap(({ opens, steps }) => [...opens, ...steps.flat()]);
 
-describe('a lesson as a chapter of the book (S40, D-242)', () => {
-  it('has a part for each heading, in their order', () => {
+describe('the first chapter of the book (S40, D-242)', () => {
+  const chapter = chapterOf(must(drawnLessons[0]).lesson, 'sv');
+
+  it('has a part for each heading, in their order, and what to take along', () => {
     expect(chapter.title.text).toBe('Bakom ratten');
     expect(chapter.parts.map(({ title }) => title.text)).toEqual([
       'Sitt rätt innan du kör',
@@ -25,10 +22,20 @@ describe('a lesson as a chapter of the book (S40, D-242)', () => {
       'Bilen ska stå kvar när du går',
     ]);
     expect(chapter.remember).toHaveLength(4);
+    const keys = passagesOf(chapter).filter(({ kind }) => kind === 'key');
+    expect(keys.map(({ text }) => text.text)).toEqual([
+      'Ett enda klick halverar nästan risken att dödas eller skadas svårt.',
+      'Kör aldrig vidare med röd bromslampa.',
+    ]);
   });
+});
+
+describe.each(drawnLessons)('$name as a chapter of the book (S40, D-242)', ({ lesson, take }) => {
+  const chapter = chapterOf(lesson, 'sv');
+  const passages = passagesOf(chapter);
 
   it('says every word of the lesson once', () => {
-    const paragraphs = controls.blocks.flatMap((block) =>
+    const paragraphs = lesson.blocks.flatMap((block) =>
       block.type === 'paragraph' ? [block] : [],
     );
     expect(passages.map(({ text }) => text.text)).toEqual(paragraphs.map(({ text }) => text.sv));
@@ -40,16 +47,12 @@ describe('a lesson as a chapter of the book (S40, D-242)', () => {
     );
   });
 
-  it('opens every step beside a picture with a title, and shows what is advice and what to take along', () => {
+  it('opens every step beside a picture with a title, and shows what is advice', () => {
     for (const { steps } of chapter.parts)
       for (const step of steps) expect(step[0]?.title).toBeDefined();
-    expect(kinds('advice')).toHaveLength(
-      controls.blocks.filter((block) => block.type === 'paragraph' && block.advice === true).length,
+    expect(passages.filter(({ kind }) => kind === 'advice')).toHaveLength(
+      lesson.blocks.filter((block) => block.type === 'paragraph' && block.advice === true).length,
     );
-    expect(kinds('key').map(({ text }) => text.text)).toEqual([
-      'Ett enda klick halverar nästan risken att dödas eller skadas svårt.',
-      'Kör aldrig vidare med röd bromslampa.',
-    ]);
   });
 
   it('tells the sources of each part once, and the device has the wording of each', () => {

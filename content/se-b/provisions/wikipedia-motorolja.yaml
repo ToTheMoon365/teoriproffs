@@ -5,6 +5,8 @@ name: Svenska Wikipedia
 number: '2026'
 section: Motorolja
 wording: |-
+  Motorolja är smörjolja som är avsedd för förbränningsmotorer.
+
   Motoroljan har flera uppgifter. En uppgift är att smörja, det vill säga att hålla friktionsytorna i motorn åtskilda. En annan är att kyla genom att transportera bort värme.
 source: https://sv.wikipedia.org/wiki/Motorolja
 retrieved: 2026-12-29

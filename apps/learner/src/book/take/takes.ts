@@ -2,9 +2,11 @@
 // a newer one can have more steps than its take has pictures, and then the last one stays.
 import { controls } from './controls';
 import type { Take } from './take';
+import { vehicleChecks } from './vehicleChecks';
 
 const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-controls': controls,
+  'se-b-lesson-vehicle-checks': vehicleChecks,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

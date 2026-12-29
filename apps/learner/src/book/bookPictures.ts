@@ -1,6 +1,6 @@
-// The pictures of the book by the name that a scene of a lesson gives (D-241).
-// Each one is drawn by a script of tools/pictures/book, which also writes this
-// file, and none of them comes from the simulator.
+// The pictures of the book by the name that a scene of a lesson or of its check gives (D-241).
+// The scenes whose pictures follow the text have theirs in take/ instead (D-242). A script of
+// Blender draws each one, and none of them comes from the simulator.
 import airbag from '../../assets/book/airbag.webp';
 import antiLockBrakes from '../../assets/book/anti-lock-brakes.webp';
 import aquaplaning from '../../assets/book/aquaplaning.webp';
@@ -22,7 +22,6 @@ import carCoveredInIce from '../../assets/book/car-covered-in-ice.webp';
 import carInHeavyRain from '../../assets/book/car-in-heavy-rain.webp';
 import carLeavingTheBend from '../../assets/book/car-leaving-the-bend.webp';
 import carSkidding from '../../assets/book/car-skidding.webp';
-import checkingLights from '../../assets/book/checking-lights.webp';
 import childSeat from '../../assets/book/child-seat.webp';
 import childSeatInFront from '../../assets/book/child-seat-in-front.webp';
 import childrenAtTheDrive from '../../assets/book/children-at-the-drive.webp';
@@ -30,11 +29,9 @@ import clearWindows from '../../assets/book/clear-windows.webp';
 import coolantBelowMin from '../../assets/book/coolant-below-min.webp';
 import crossroadsRightHandRule from '../../assets/book/crossroads-right-hand-rule.webp';
 import crumpleZones from '../../assets/book/crumple-zones.webp';
-import dashboardLights from '../../assets/book/dashboard-lights.webp';
 import deerOnTheRoad from '../../assets/book/deer-on-the-road.webp';
 import drivenWheels from '../../assets/book/driven-wheels.webp';
 import driverAssistance from '../../assets/book/driver-assistance.webp';
-import driversSeat from '../../assets/book/drivers-seat.webp';
 import electricCarAhead from '../../assets/book/electric-car-ahead.webp';
 import electricCarBraking from '../../assets/book/electric-car-braking.webp';
 import electricCarOnSnow from '../../assets/book/electric-car-on-snow.webp';
@@ -47,7 +44,6 @@ import footOnTheBrake from '../../assets/book/foot-on-the-brake.webp';
 import forcesInABend from '../../assets/book/forces-in-a-bend.webp';
 import fourTyres from '../../assets/book/four-tyres.webp';
 import frostOnTheRoad from '../../assets/book/frost-on-the-road.webp';
-import gearsAndBrake from '../../assets/book/gears-and-brake.webp';
 import girlWithoutABelt from '../../assets/book/girl-without-a-belt.webp';
 import gravelBend from '../../assets/book/gravel-bend.webp';
 import gravelRoad from '../../assets/book/gravel-road.webp';
@@ -58,7 +54,6 @@ import inspection from '../../assets/book/inspection.webp';
 import justBeforeACrest from '../../assets/book/just-before-a-crest.webp';
 import keepCrossingClear from '../../assets/book/keep-crossing-clear.webp';
 import kineticEnergy from '../../assets/book/kinetic-energy.webp';
-import lampSymbols from '../../assets/book/lamp-symbols.webp';
 import leavingTheCar from '../../assets/book/leaving-the-car.webp';
 import limit80 from '../../assets/book/limit-80.webp';
 import loadInTheCar from '../../assets/book/load-in-the-car.webp';
@@ -74,7 +69,6 @@ import newCar from '../../assets/book/new-car.webp';
 import noBeltYet from '../../assets/book/no-belt-yet.webp';
 import oneBrakeLampOut from '../../assets/book/one-brake-lamp-out.webp';
 import parallelParking from '../../assets/book/parallel-parking.webp';
-import parkedOnAHill from '../../assets/book/parked-on-a-hill.webp';
 import parkingExit from '../../assets/book/parking-exit.webp';
 import phoneInTheCar from '../../assets/book/phone-in-the-car.webp';
 import pressureGauge from '../../assets/book/pressure-gauge.webp';
@@ -100,10 +94,8 @@ import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp
 import treadDepth from '../../assets/book/tread-depth.webp';
 import tyreInSnow from '../../assets/book/tyre-in-snow.webp';
 import tyrePressure from '../../assets/book/tyre-pressure.webp';
-import underTheBonnet from '../../assets/book/under-the-bonnet.webp';
 import understeerOversteer from '../../assets/book/understeer-oversteer.webp';
 import unpaidBill from '../../assets/book/unpaid-bill.webp';
-import walkAround from '../../assets/book/walk-around.webp';
 import wheelOnIce from '../../assets/book/wheel-on-ice.webp';
 import whiteVan from '../../assets/book/white-van.webp';
 import winterTyres from '../../assets/book/winter-tyres.webp';
@@ -131,7 +123,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'car-in-heavy-rain': carInHeavyRain,
   'car-leaving-the-bend': carLeavingTheBend,
   'car-skidding': carSkidding,
-  'checking-lights': checkingLights,
   'child-seat': childSeat,
   'child-seat-in-front': childSeatInFront,
   'children-at-the-drive': childrenAtTheDrive,
@@ -139,11 +130,9 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'coolant-below-min': coolantBelowMin,
   'crossroads-right-hand-rule': crossroadsRightHandRule,
   'crumple-zones': crumpleZones,
-  'dashboard-lights': dashboardLights,
   'deer-on-the-road': deerOnTheRoad,
   'driven-wheels': drivenWheels,
   'driver-assistance': driverAssistance,
-  'drivers-seat': driversSeat,
   'electric-car-ahead': electricCarAhead,
   'electric-car-braking': electricCarBraking,
   'electric-car-on-snow': electricCarOnSnow,
@@ -156,7 +145,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'forces-in-a-bend': forcesInABend,
   'four-tyres': fourTyres,
   'frost-on-the-road': frostOnTheRoad,
-  'gears-and-brake': gearsAndBrake,
   'girl-without-a-belt': girlWithoutABelt,
   'gravel-bend': gravelBend,
   'gravel-road': gravelRoad,
@@ -167,7 +155,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'just-before-a-crest': justBeforeACrest,
   'keep-crossing-clear': keepCrossingClear,
   'kinetic-energy': kineticEnergy,
-  'lamp-symbols': lampSymbols,
   'leaving-the-car': leavingTheCar,
   'limit-80': limit80,
   'load-in-the-car': loadInTheCar,
@@ -183,7 +170,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'no-belt-yet': noBeltYet,
   'one-brake-lamp-out': oneBrakeLampOut,
   'parallel-parking': parallelParking,
-  'parked-on-a-hill': parkedOnAHill,
   'parking-exit': parkingExit,
   'phone-in-the-car': phoneInTheCar,
   'pressure-gauge': pressureGauge,
@@ -209,10 +195,8 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'tread-depth': treadDepth,
   'tyre-in-snow': tyreInSnow,
   'tyre-pressure': tyrePressure,
-  'under-the-bonnet': underTheBonnet,
   'understeer-oversteer': understeerOversteer,
   'unpaid-bill': unpaidBill,
-  'walk-around': walkAround,
   'wheel-on-ice': wheelOnIce,
   'white-van': whiteVan,
   'winter-tyres': winterTyres,

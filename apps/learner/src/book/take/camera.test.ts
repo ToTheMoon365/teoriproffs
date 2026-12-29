@@ -1,16 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { drawnLessons, shotsOf } from '../../test/drawnLessons';
 import { must } from '../../test/must';
 
 import { layersOf, lengthOf, poseBetween, poseOf, soft, tall, valueAt, type Sight } from './camera';
 import type { Shot } from './take';
 import { takeOf } from './takes';
 
-const take = must(takeOf('se-b-lesson-controls'));
-const shots = Object.values(take.scenes).flatMap(({ opens, steps }) => [
-  ...opens,
-  ...steps.flatMap(({ rows, ...shot }) => [shot, ...(rows ?? [])]),
-]);
 /** A small phone, a common one, and a large one, each with its bar and the picture at its top. */
 const phones: readonly Sight[] = [
   { width: 360, height: 227, top: 55, foot: 200 },
@@ -19,7 +15,8 @@ const phones: readonly Sight[] = [
 ];
 
 describe('the camera of a lesson (D-242)', () => {
-  it('has what a shot is about in sight on every phone, and never sees past the place', () => {
+  it.each(drawnLessons)('has what a shot of $name is about in sight on every phone', ({ take }) => {
+    const shots = shotsOf(take);
     for (const sight of phones)
       for (const { sees, picture } of shots) {
         const { x, y, zoom } = poseOf(sees, sight);
@@ -71,6 +68,7 @@ describe('the camera of a lesson (D-242)', () => {
 
   it('takes longer for a longer way, and is never in a hurry', () => {
     const sight = must(phones[1]);
+    const shots = shotsOf(must(takeOf('se-b-lesson-controls')));
     const lengths = shots.flatMap((from) =>
       shots.filter((to) => to !== from).map((to) => lengthOf(from, to, sight)),
     );
@@ -88,12 +86,12 @@ describe('the camera of a lesson (D-242)', () => {
   });
 });
 
-describe('the pictures of a glide (D-242)', () => {
+describe.each(drawnLessons)('the pictures of a glide in $name (D-242)', ({ take }) => {
   const sight = must(phones[1]);
   /** Each scene with all its shots, in the order that one reads them. */
-  const scenes = Object.entries(take.scenes).map(([name, { opens, steps }]) => ({
-    name,
-    all: [...opens, ...steps.flatMap(({ rows, ...shot }) => [shot, ...(rows ?? [])])] as Shot[],
+  const scenes = Object.entries(take.scenes).map(([scene, shots]) => ({
+    scene,
+    all: shotsOf({ ...take, scenes: { [scene]: shots } }),
   }));
   const namesOf = (all: readonly Shot[]) =>
     Object.fromEntries(
@@ -129,7 +127,7 @@ describe('the pictures of a glide (D-242)', () => {
   };
 
   it.each(scenes)(
-    'begin with just the one shot of $name and end with just the other',
+    'begin with just the one shot of $scene and end with just the other',
     ({ all }) => {
       for (const { from, to, layers } of glides(all)) {
         expect(seenAt(layers, 0)).toEqual({ set: from.set, picture: from.picture, over: [] });
@@ -138,7 +136,7 @@ describe('the pictures of a glide (D-242)', () => {
     },
   );
 
-  it.each(scenes)('begin where the last glide of $name ended', ({ all }) => {
+  it.each(scenes)('begin where the last glide of $scene ended', ({ all }) => {
     for (const { from, to, layers } of glides(all)) {
       const poseAt = (shot: Shot, last: boolean) =>
         must(must(layers.find(({ set }) => set === shot.set)).poses.at(last ? -1 : 0));
@@ -153,7 +151,7 @@ describe('the pictures of a glide (D-242)', () => {
     }
   });
 
-  it.each(scenes)('never let the page shine through a place of $name', ({ all }) => {
+  it.each(scenes)('never let the page shine through a place of $scene', ({ all }) => {
     for (const { from, to, layers } of glides(all).filter(
       (glide) => glide.from.set === glide.to.set,
     ))
@@ -177,7 +175,7 @@ describe('the pictures of a glide (D-242)', () => {
       }
   });
 
-  it.each(scenes)('go on tracks of $name that only grow', ({ all }) => {
+  it.each(scenes)('go on tracks of $scene that only grow', ({ all }) => {
     for (const { layers } of glides(all))
       for (const { on, pictures } of layers)
         for (const { at } of [on, ...pictures.map((picture) => picture.on)]) {

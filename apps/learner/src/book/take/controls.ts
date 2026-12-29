@@ -21,25 +21,10 @@ import lampsGreen from '../../../assets/book/take/lamps-green.webp';
 import lampsRed from '../../../assets/book/take/lamps-red.webp';
 import lampsStart from '../../../assets/book/take/lamps-start.webp';
 import lampsWide from '../../../assets/book/take/lamps-wide.webp';
-import seatBelt from '../../../assets/book/take/seat-belt.webp';
-import seatCabin from '../../../assets/book/take/seat-cabin.webp';
-import seatHead from '../../../assets/book/take/seat-head.webp';
-import seatMirrors from '../../../assets/book/take/seat-mirrors.webp';
-import seatSeat from '../../../assets/book/take/seat-seat.webp';
-import seatWheel from '../../../assets/book/take/seat-wheel.webp';
-import seatWhole from '../../../assets/book/take/seat-whole.webp';
-import seatWide from '../../../assets/book/take/seat-wide.webp';
 
+import { inSeat, seat } from './seat';
 import type { Frame, Shot, Take } from './take';
 
-const seat = {
-  cabin: [0.2609, 0.302, 0.7209, 0.762],
-  seat: [0.3453, 0.3746, 0.7053, 0.7346],
-  wheel: [0.3961, 0.3855, 0.6461, 0.6355],
-  head: [0.5046, 0.3435, 0.7246, 0.5635],
-  belt: [0.4147, 0.3778, 0.7047, 0.6678],
-  mirrors: [0.2317, 0.2597, 0.6517, 0.6797],
-} as const satisfies Record<string, Frame>;
 const lamps = {
   red: [0.0486, 0.278, 0.4886, 0.718],
   amber: [0.514, 0.278, 0.954, 0.718],
@@ -55,8 +40,6 @@ const gears = {
 } as const satisfies Record<string, Frame>;
 const wheelOnHill: Frame = [0.2519, 0.3186, 0.7719, 0.8386];
 
-/** What must be in sight: a part of the place that the picture shows. */
-const inSeat = (picture: keyof typeof seat, sees: Frame): Shot => ({ set: 'seat', picture, sees });
 const lamp = (picture: keyof typeof lamps, sees: Frame): Shot => ({ set: 'lamps', picture, sees });
 const inGears = (
   picture: 'both' | 'p' | 'r' | 'n' | 'd' | 'manual' | 'park' | 'key',
@@ -67,21 +50,7 @@ const letters: Frame = [0.17, 0.335, 0.47, 0.565];
 
 export const controls: Take = {
   sets: {
-    seat: {
-      base: 'wide',
-      night: false,
-      pictures: {
-        wide: { source: seatWide },
-        // The same car from the same place, before it opens.
-        whole: { source: seatWhole },
-        cabin: { source: seatCabin, frame: seat.cabin },
-        seat: { source: seatSeat, frame: seat.seat },
-        wheel: { source: seatWheel, frame: seat.wheel },
-        head: { source: seatHead, frame: seat.head },
-        belt: { source: seatBelt, frame: seat.belt },
-        mirrors: { source: seatMirrors, frame: seat.mirrors },
-      },
-    },
+    seat,
     lamps: {
       base: 'wide',
       night: true,

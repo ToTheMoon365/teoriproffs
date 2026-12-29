@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-bromsljus
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Bromsljus
+wording: |-
+  Bromsljus, även kallat stopplykta, är en röd, bakåtriktad lykta med kraftigt sken, som finns på motorfordon, släpvagnar och spårvagnar, och som anger när färdbromsen är tillslagen. Syftet är att bakomvarande trafikanter lättare ska uppfatta en inbromsning.
+source: https://sv.wikipedia.org/wiki/Bromsljus
+retrieved: 2026-12-29

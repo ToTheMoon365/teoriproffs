@@ -6,6 +6,7 @@ import type { StoredLesson } from '@teoriproffs/local-store';
 import drivesOff from '../../../assets/book/take/drives-off.webp';
 import { bookPictures } from '../bookPictures';
 
+import { inSingle, single } from './single';
 import type { Frame, Shot, Take, TakeSet } from './take';
 import { takeOf } from './takes';
 
@@ -18,31 +19,34 @@ const sights: Readonly<Record<string, Frame>> = {
   // The driver walks from a car on a hill, whose wheels are turned to the kerb.
   'leaving-the-car': [0.05, 0.31, 0.97, 0.63],
   'automatic-gear-lever': [0.1, 0.3, 0.95, 0.72],
+  // Of the brake lights only the left one shines.
+  'one-brake-lamp-out': [0.18, 0.35, 0.86, 0.68],
+  'coolant-below-min': [0.1, 0.25, 0.95, 0.78],
+  'missed-date': [0.1, 0.27, 0.97, 0.73],
+  'snowy-number-plate': [0.04, 0.24, 0.92, 0.72],
 };
 
 const sets = Object.fromEntries(
   Object.keys(sights).flatMap((scene): [string, TakeSet][] => {
     const source = bookPictures[scene];
-    return source === undefined
-      ? []
-      : [[scene, { base: 'all', night: false, pictures: { all: { source } } }]];
+    return source === undefined ? [] : [[scene, single(source)]];
   }),
 );
 
 const shots: Readonly<Record<string, Shot>> = Object.fromEntries(
   Object.entries(sights).flatMap(([scene, sees]) =>
-    scene in sets ? [[scene, { set: scene, picture: 'all', sees }]] : [],
+    scene in sets ? [[scene, inSingle(scene, sees)]] : [],
   ),
 );
 
 /** The car drives off on a road through the forest, with the driver of the lesson. */
-const away: Shot = { set: 'drives-off', picture: 'all', sees: [0.05, 0.38, 0.97, 0.75] };
+const away: Shot = inSingle('drives-off', [0.05, 0.38, 0.97, 0.75]);
 
 /** Every question has a place of its own, with one picture, and so has the end. */
 export const questionTake: Take = {
   sets: {
     ...sets,
-    [away.set]: { base: 'all', night: false, pictures: { all: { source: drivesOff } } },
+    [away.set]: single(drivesOff),
   },
   scenes: {},
   lamps: {},

@@ -5,58 +5,103 @@ version: 1
 state: draft
 moment: se-b-moment-vehicle-checks
 title:
-  sv: 'Kontrollera bilen'
+  sv: 'Ett varv runt bilen'
+intro:
+  sv: 'Mycket av det som kan gå fel med en bil syns redan innan du kör. Här får du veta var du ska titta, och varför.'
 blocks:
   - type: heading
     text:
-      sv: 'Bilen ska vara säker'
+      sv: 'Det ser du på en minut'
   - type: paragraph
     text:
-      sv: 'Du får bara köra en bil som är säker i trafiken. Därför tittar du till den innan du kör.'
+      sv: 'En bil får bara köras om den är säker. Det gäller din egen bil, men också den som du lånar eller hyr. Därför börjar resan utanför bilen. Gå ett varv runt den innan du sätter dig.'
     sources:
-      - { name: Fordonsförordningen, number: '2009:211', section: '2 kap. 1 §' }
-  - type: heading
-    text:
-      sv: 'Gå ett varv runt bilen'
+      - { name: 'Fordonsförordningen', number: '2009:211', section: '2 kap. 1 §' }
+      - {
+          name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
+          number: 'TSFS 2012:43',
+          section: '14 §',
+        }
   - type: scene
     scene: walk-around
     alt:
-      sv: 'En bil på en uppfart, sedd snett uppifrån. Siffrorna visar lyktorna, rutorna, däcken, registreringsskylten och marken under bilen.'
-    legend:
-      - { sv: 'Lyktor, blinkers och reflexer: hela och rena' }
-      - { sv: 'Rutor och speglar: rena, utan is och snö' }
-      - { sv: 'Däck och fälgar: bra mönster, rätt tryck, inga skador' }
-      - { sv: 'Registreringsskylten: ren och lätt att läsa' }
-      - { sv: 'Marken under bilen: inga fläckar av olja eller vatten' }
+      sv: 'En kvinna går ett varv runt en vit bil. En grön pil på marken visar vägen som hon går.'
   - type: paragraph
+    title:
+      sv: 'Lyktorna: hela och rena'
     text:
-      sv: 'Det tar en minut. Körprovet börjar också med en säkerhetskontroll av bilen.'
+      sv: 'Lyktorna gör att du ser vägen, och att andra ser dig. Is, snö och smuts stoppar ljuset, så torka av dem. Titta på reflexerna också. De lyser tillbaka när någon annan lyser på bilen, även om dina egna lampor har gått sönder.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Rena rutor och strålkastare' }
+      - {
+          name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
+          number: 'TSFS 2012:43',
+          section: '14 §',
+        }
+  - type: paragraph
+    title:
+      sv: 'Rutorna: fri sikt åt alla håll'
+    text:
+      sv: 'Ta bort all is, snö och imma, inte bara på vindrutan. Sidorutorna, bakrutan och speglarna behövs också. Tittar du ut genom ett litet hål i isen ser du inte den som kommer från sidan.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Rena rutor och strålkastare' }
+      - { name: 'Fordonsförordningen', number: '2009:211', section: '2 kap. 1 §' }
+  - type: paragraph
+    title:
+      sv: 'Däcken: luft och mönster'
+    text:
+      sv: 'Fyra små ytor av gummi är allt som håller bilen kvar på vägen. Se efter att inget däck ser platt ut, att mönstret syns tydligt och att gummit inte har sprickor eller bulor. Mer om däcken får du i nästa moment.'
     sources:
       - {
           name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
           number: 'TSFS 2012:43',
           section: '14 §',
         }
+  - type: paragraph
+    title:
+      sv: 'Skyltarna: lätta att läsa'
+    text:
+      sv: 'Registreringsskyltarna ska synas väl och gå lätt att läsa, både fram och bak. Torka bort snö och smuts. Last får inte heller skymma en skylt när du kör.'
+    sources:
       - {
-          name: Förordningen om fordons registrering och användning,
+          name: 'Förordningen om fordons registrering och användning',
           number: '2019:383',
           section: '3 kap. 7 §',
         }
+  - type: paragraph
+    title:
+      sv: 'Marken: inga nya fläckar'
+    text:
+      sv: 'Titta till sist under bilen. En mörk fläck kan vara olja som läcker. Rent vatten är oftast bara från luftkonditioneringen.'
+    advice: true
+  - type: paragraph
+    text:
+      sv: 'Du får bara köra en bil som är säker.'
+    key: true
+    sources:
+      - { name: 'Fordonsförordningen', number: '2009:211', section: '2 kap. 1 §' }
   - type: heading
     text:
-      sv: 'Pröva lamporna'
+      sv: 'Lamporna du inte ser själv'
+  - type: paragraph
+    text:
+      sv: 'Från förarplatsen ser du inte om ett bromsljus har gått sönder. Den som kör bakom dig ser det, men kan inte säga det till dig. Bilens lyktor ska vara tända när du kör, så du behöver veta att de fungerar.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 68 §' }
+      - {
+          name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
+          number: 'TSFS 2012:43',
+          section: '14 §',
+        }
   - type: scene
     scene: checking-lights
     alt:
-      sv: 'En bil står med bakänden mot en husvägg. De röda bromsljusen (1) speglar sig i väggen, så att föraren ser dem i backspegeln.'
+      sv: 'En bil står med bakänden mot väggen i ett garage. Bromsljusen lyser rött på väggen, och i backspegeln syns två röda sken.'
   - type: paragraph
+    title:
+      sv: 'Tänd allt och gå ett varv till'
     text:
-      sv: 'Bilens lyktor ska vara tända när du kör. Byt därför en trasig lampa innan du kör iväg.'
-    sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 68 §' }
-  - type: paragraph
-    text:
-      sv: 'Bromsljusen ser du inte från din plats. Backa nära en vägg, tryck på bromsen och titta i spegeln efter det röda skenet (1). Pröva också halvljus, helljus, blinkers och signalhorn.'
+      sv: 'Slå på halvljuset och varningsblinkern och gå runt bilen. Då ser du strålkastarna, baklyktorna och alla blinkers på en gång.'
     advice: true
     sources:
       - {
@@ -64,67 +109,205 @@ blocks:
           number: 'TSFS 2012:43',
           section: '14 §',
         }
+  - type: paragraph
+    title:
+      sv: 'Bromsljusen: använd en vägg'
+    text:
+      sv: 'Bromsljusen lyser bara när någon trampar på bromsen. Därför ser du dem inte när du går runt bilen ensam.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Bromsljus' }
+  - type: paragraph
+    text:
+      sv: 'Backa nära en vägg och trampa på bromsen. Då blir väggen röd.'
+    advice: true
+    sources:
+      - {
+          name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
+          number: 'TSFS 2012:43',
+          section: '14 §',
+        }
+  - type: paragraph
+    title:
+      sv: 'Två röda sken i spegeln'
+    text:
+      sv: 'Titta i backspegeln medan du trampar. Lyser det lika starkt på båda sidor fungerar bromsljusen. Är den ena sidan mörk behöver du byta en lampa.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Varselljus räcker bara på dagen'
+    text:
+      sv: 'Med varselljus kan bilen vara helt mörk bak. Det är tillåtet i dagsljus. Men när det skymmer, är mörkt eller är dåligt väder ska du ha halvljus. Då lyser baklyktorna också, så att den som kommer bakifrån ser dig.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 68 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+  - type: paragraph
+    text:
+      sv: 'Byt en trasig lampa innan du kör.'
+    key: true
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 68 §' }
+      - { name: 'Fordonsförordningen', number: '2009:211', section: '2 kap. 1 §' }
   - type: heading
     text:
-      sv: 'Vätskorna under huven'
+      sv: 'Fyra vätskor under huven'
+  - type: paragraph
+    text:
+      sv: 'Du behöver inte vara mekaniker. Det räcker att du känner igen fyra lock och kan läsa av två streck. På körprovet kan du få visa det, för vätskorna ingår i säkerhetskontrollen.'
+    sources:
+      - {
+          name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
+          number: 'TSFS 2012:43',
+          section: '14 §',
+        }
   - type: scene
     scene: under-the-bonnet
     alt:
-      sv: 'Motorrummet i en bil med fyra behållare: spolarvätska (1), kylarvätska (2), bromsvätska (3) och motorolja med en oljesticka (4).'
-    legend:
-      - { sv: 'Spolarvätska: på vintern en som tål kyla' }
-      - { sv: 'Kylarvätska: håller motorn lagom varm' }
-      - { sv: 'Bromsvätska: utan den fungerar inte bromsarna' }
-      - { sv: 'Motorolja: mäts med oljestickan' }
+      sv: 'En vit bil med öppen huv. I motorrummet finns fyra lock med varsin symbol: en vindruta, en termometer i vatten, ett utropstecken i en ring och en oljekanna.'
+  - type: paragraph
+    title:
+      sv: 'Mellan MIN och MAX'
+    text:
+      sv: 'Ställ bilen plant och låt motorn svalna innan du tittar. Vätskan ska stå mellan strecken MIN och MAX.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Spolarvätska ger rena rutor'
+    text:
+      sv: 'Spolarvätskan gör att torkarna kan tvätta vindrutan. På vintern måste den tåla kyla. Fryser den kan du inte spola alls, och då kan du plötsligt sluta se vägen.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Spolarvätska' }
+  - type: paragraph
+    title:
+      sv: 'Kylarvätska håller motorn sval'
+    text:
+      sv: 'Kylarvätskan för bort värmen från motorn. Utan den blir motorn snabbt för varm och går sönder. Vätskan är giftig, så låt aldrig en dunk stå där barn eller djur når den.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Kylarvätska' }
   - type: paragraph
     text:
-      sv: 'Nivån ska ligga mellan MIN och MAX. Mät när bilen står plant och motorn har svalnat. Öppna aldrig locket till kylarvätskan när motorn är varm, för då kan den koka över.'
+      sv: 'Öppna aldrig locket när motorn är varm. Vätskan är het och har högt tryck, så den kan spruta ut och bränna dig.'
     advice: true
+  - type: paragraph
+    title:
+      sv: 'Bromsvätska ger bromsen kraft'
+    text:
+      sv: 'När du trampar på bromsen är det bromsvätskan som för kraften vidare till hjulen.'
     sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Bromsvätska' }
+  - type: paragraph
+    text:
+      sv: 'Står den under MIN kan den läcka. Låt en verkstad titta på bromsarna innan du kör.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Motorolja skyddar motorn'
+    text:
+      sv: 'Oljan smörjer motorn, så att delarna inte nöts mot varandra, och hjälper till att kyla den. Den har inget genomskinligt kärl. I stället finns en sticka med en ring som du drar i.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Motorolja' }
+  - type: paragraph
+    title:
+      sv: 'Läs av stickan'
+    text:
+      sv: 'Dra ut stickan och torka av den. Stick ner den igen och dra ut den en gång till. Oljan ska nå upp mellan de två märkena.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Elbilen har ingen motorolja'
+    text:
+      sv: 'Motorolja är till för motorer som går på till exempel bensin eller diesel. En elbil har därför ingen, men den har spolarvätska, bromsvätska och kylvätska.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Motorolja' }
+  - type: paragraph
+    text:
+      sv: 'Rör aldrig de orange kablarna. De har hög spänning, och den kan döda dig.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Känn på bromsen innan du behöver den'
+  - type: paragraph
+    text:
+      sv: 'Bromsarna och styrningen får aldrig svika dig. Därför känner du på dem medan bilen står still, och en gång till precis när den har börjat rulla.'
+    sources:
+      - { name: 'Fordonsförordningen', number: '2009:211', section: '2 kap. 1 §' }
       - {
           name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
           number: 'TSFS 2012:43',
           section: '14 §',
         }
+  - type: scene
+    scene: brakes-and-steering
+    alt:
+      sv: 'Förarens högra fot trampar på bromspedalen i en automat. Den vänstra foten står på golvet.'
+  - type: paragraph
+    title:
+      sv: 'Pedalen ska ta emot'
+    text:
+      sv: 'Trampa på bromsen och håll kvar foten. Pedalen ska kännas fast. Sjunker den sakta mot golvet kan bromsvätskan läcka. Då ska bilen till en verkstad och inte ut på vägen.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Pröva bromsens hjälp'
+    text:
+      sv: 'I de flesta bilar hjälper en servo dig att bromsa. Trampa några gånger med motorn av, tills pedalen blir hård. Håll kvar foten och starta. Sjunker pedalen lite fungerar hjälpen.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Ratten ska inte glappa'
+    text:
+      sv: 'Servostyrningen gör att du kan vrida ratten med liten kraft.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Servostyrning' }
   - type: paragraph
     text:
-      sv: 'En elbil har ingen motorolja, men den har spolarvätska, bromsvätska och kylvätska. Instruktionsboken säger vad du själv får fylla på.'
+      sv: 'Vrid ratten lite åt båda hållen med motorn på. Den ska gå lätt, och hjulen ska följa med direkt.'
     advice: true
+  - type: paragraph
+    title:
+      sv: 'Spegeln, och sedan en mjuk broms'
+    text:
+      sv: 'Titta i spegeln när du har börjat rulla. Är ingen nära bakom dig bromsar du mjukt. Bilen ska sakta ner utan att dra åt sidan.'
+    advice: true
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Titta i backspegeln' }
   - type: heading
     text:
-      sv: 'Bromsar och styrning'
+      sv: 'Då får bilen inte köras'
   - type: paragraph
     text:
-      sv: 'Tryck på bromspedalen innan du kör. Den ska vara fast och inte sjunka ner mot golvet. Bromsa sedan en gång, försiktigt, när du har börjat rulla. Bilen ska gå rakt och ratten ska inte glappa.'
-    advice: true
+      sv: 'Bilen ska besiktas regelbundet, men ingen skickar en kallelse till dig. Den som äger bilen håller själv reda på när det är dags.'
     sources:
-      - {
-          name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
-          number: 'TSFS 2012:43',
-          section: '14 §',
-        }
-  - type: heading
-    text:
-      sv: 'När bilen inte får köras'
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Besiktning av fordon' }
+  - type: scene
+    scene: not-allowed-to-drive
+    alt:
+      sv: 'En vit bil på väg till en byggnad med skylten Besiktning. Sedan står bilen på flaket till en gul bärgningsbil.'
   - type: paragraph
+    title:
+      sv: 'Missad besiktning: raka vägen dit'
     text:
-      sv: 'Bilen får körförbud om den inte besiktas i tid. Den får det också om den är så dålig att den är en tydlig fara i trafiken.'
+      sv: 'Har bilen inte besiktats i tid får den körförbud av sig självt, från månaden efter. Då får du bara köra den kortaste lämpliga vägen till en verkstad eller till besiktningen. Inte till jobbet, och inte via affären.'
     sources:
-      - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 15 §' }
-      - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 16 §' }
-      - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 26 §' }
+      - { name: 'Fordonsförordningen', number: '2009:211', section: '6 kap. 15 §' }
+      - { name: 'Fordonsförordningen', number: '2009:211', section: '6 kap. 32 §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Besiktning av fordon' }
   - type: paragraph
+    title:
+      sv: 'Farlig bil: den bärgas'
     text:
-      sv: 'Har du missat besiktningen får du bara köra kortaste lämpliga väg till verkstaden eller besiktningen. Har bilen fått körförbud vid en kontroll måste den bärgas.'
+      sv: 'Polisen kan stoppa en bil på vägen och kontrollera den. Är den en tydlig fara i trafiken får den körförbud direkt. Då får du inte köra den alls, utan den måste bärgas därifrån.'
     sources:
-      - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 32 §' }
-      - { name: Transportstyrelsen, number: '2026', section: 'Besiktning av fordon' }
+      - { name: 'Fordonsförordningen', number: '2009:211', section: '6 kap. 26 §' }
+      - { name: 'Fordonsförordningen', number: '2009:211', section: '6 kap. 32 §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Besiktning av fordon' }
   - type: remember
     points:
       - { sv: 'Gå ett varv runt bilen innan du kör.' }
-      - { sv: 'Bromsljusen prövar du mot en vägg.' }
-      - { sv: 'Mät vätskorna när motorn har svalnat.' }
-      - { sv: 'Missad besiktning: kör bara till verkstaden eller besiktningen.' }
+      - { sv: 'Pröva bromsljusen mot en vägg och titta i spegeln.' }
+      - {
+          sv: 'Vätskorna ska stå mellan MIN och MAX. Öppna aldrig kylarvätskan när motorn är varm.',
+        }
+      - { sv: 'Körförbud: bara kortaste vägen till verkstaden eller besiktningen.' }
 check:
   - id: checking-the-brake-lights
     text:
@@ -132,7 +315,7 @@ check:
     scene:
       scene: one-brake-lamp-out
       alt:
-        sv: 'En grön bil bakifrån i skymningen. Det vänstra bromsljuset lyser, men inte det högra.'
+        sv: 'En vit bil bakifrån. Det vänstra bromsljuset lyser rött, men det högra är mörkt.'
     options:
       - id: a
         text: { sv: 'Du tittar efter en lampa på instrumentet' }
@@ -155,7 +338,7 @@ check:
     scene:
       scene: coolant-below-min
       alt:
-        sv: 'Behållaren för kylarvätskan. Vätskan står under strecket MIN.'
+        sv: 'Behållaren för kylarvätskan i motorrummet. Vätskan står under strecket MIN.'
     options:
       - id: a
         text: { sv: 'Du öppnar locket genast och fyller på kallt vatten' }
@@ -190,15 +373,15 @@ check:
     explanation:
       sv: 'När körförbudet beror på en missad besiktning får du bara köra kortaste lämpliga väg till verkstaden eller besiktningen.'
     sources:
-      - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 15 §' }
-      - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 32 §' }
+      - { name: 'Fordonsförordningen', number: '2009:211', section: '6 kap. 15 §' }
+      - { name: 'Fordonsförordningen', number: '2009:211', section: '6 kap. 32 §' }
   - id: dirty-number-plate
     text:
       sv: 'Det har snöat, och registreringsskylten går inte att läsa. Vad gäller?'
     scene:
       scene: snowy-number-plate
       alt:
-        sv: 'En grön bil bakifrån, full av snö. Snön täcker nästan hela registreringsskylten.'
+        sv: 'En blågrå bil bakifrån med snö på taket. Snön täcker nästan hela registreringsskylten.'
     options:
       - id: a
         text: { sv: 'Det gör inget så länge det är vinter' }
@@ -211,26 +394,34 @@ check:
       sv: 'Skyltarna ska synas väl och vara lätta att läsa, också på vintern.'
     sources:
       - {
-          name: Förordningen om fordons registrering och användning,
+          name: 'Förordningen om fordons registrering och användning',
           number: '2019:383',
           section: '3 kap. 7 §',
         }
 sources:
-  - { name: Fordonsförordningen, number: '2009:211', section: '2 kap. 1 §' }
+  - { name: 'Fordonsförordningen', number: '2009:211', section: '2 kap. 1 §' }
   - {
       name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
       number: 'TSFS 2012:43',
       section: '14 §',
     }
+  - { name: 'NTF', number: '2026', section: 'Rena rutor och strålkastare' }
   - {
-      name: Förordningen om fordons registrering och användning,
+      name: 'Förordningen om fordons registrering och användning',
       number: '2019:383',
       section: '3 kap. 7 §',
     }
-  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 68 §' }
-  - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 15 §' }
-  - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 16 §' }
-  - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 26 §' }
-  - { name: Fordonsförordningen, number: '2009:211', section: '6 kap. 32 §' }
-  - { name: Transportstyrelsen, number: '2026', section: 'Besiktning av fordon' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 68 §' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Bromsljus' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Spolarvätska' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Kylarvätska' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Bromsvätska' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Motorolja' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Servostyrning' }
+  - { name: 'NTF', number: '2026', section: 'Titta i backspegeln' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Besiktning av fordon' }
+  - { name: 'Fordonsförordningen', number: '2009:211', section: '6 kap. 15 §' }
+  - { name: 'Fordonsförordningen', number: '2009:211', section: '6 kap. 32 §' }
+  - { name: 'Fordonsförordningen', number: '2009:211', section: '6 kap. 26 §' }
 origin: { work: original, ai: true }

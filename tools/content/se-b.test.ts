@@ -1,5 +1,5 @@
 // Keeps the car B package in content/se-b valid while it grows (WP-019).
-import { statSync } from 'node:fs';
+import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 import { formatProblem, formatSourceReference } from '@teoriproffs/content-schema';
@@ -241,14 +241,26 @@ describe('the lessons of car B (WP-129)', () => {
     expect(chapter.filter((moment) => !taught.has(moment))).toEqual([]);
   });
 
+  /** The files of the app that say which pictures follow a lesson as one reads it (D-242). */
+  const takes = globSync('src/book/take/*.ts', { cwd: path.join(pictures, '../..') })
+    .filter((file) => !file.endsWith('.test.ts'))
+    .map((file) => readFileSync(path.join(pictures, '../..', file), 'utf8'))
+    .join('\n');
+
   it('TC-CMS-063 show pictures of the book that the app has, each at most 130 kB', () => {
-    const scenes = written.flatMap((lesson) => [
-      ...scenesOf(lesson),
-      ...lesson.check.flatMap(({ scene }) => (scene === undefined ? [] : [scene.scene])),
+    const isDrawn = (scene: string) => existsSync(path.join(pictures, `${scene}.webp`));
+    const isFollowed = (scene: string) => takes.includes(`'${scene}': `);
+    const missing = written.flatMap((lesson) => [
+      ...scenesOf(lesson).filter((scene) => !isFollowed(scene) && !isDrawn(scene)),
+      ...lesson.check.flatMap(({ scene }) =>
+        scene === undefined || isDrawn(scene.scene) ? [] : [scene.scene],
+      ),
     ]);
-    const size = (scene: string): number =>
-      statSync(path.join(pictures, `${scene}.webp`), { throwIfNoEntry: false })?.size ?? Infinity;
-    expect(scenes.filter((scene) => size(scene) > 130_000)).toEqual([]);
+    expect(missing).toEqual([]);
+    const heavy = globSync('**/*.webp', { cwd: pictures }).filter(
+      (file) => statSync(path.join(pictures, file)).size > 130_000,
+    );
+    expect(heavy).toEqual([]);
   });
 
   it('TC-CMS-063 ask every check question with a picture, and no two of a lesson with the same one', () => {
