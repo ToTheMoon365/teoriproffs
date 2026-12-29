@@ -1,0 +1,12 @@
+// The colours of the pictures that the app draws of a place and of a drive
+// (EP-024). They are those of the large map (map/mapStyle.ts): soft land, white
+// streets, and the way in a clear blue.
+export const mapColours = {
+  ground: '#ebe7de',
+  street: '#ffffff',
+  edge: '#d2cbbd',
+  middle: '#dbd5c9',
+  way: '#2c66ab',
+  /** Where they arrived. */
+  end: '#1f8a5b',
+} as const;

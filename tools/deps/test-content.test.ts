@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 import { loadTestPackage } from '@teoriproffs/test-package';
@@ -61,6 +62,18 @@ describe('test content in the bundles', () => {
     expect(findTestContent([bundle('', [...appFiles, ...testFiles])], testIds)).toEqual(
       testFiles.map((file) => `android/entry.hbc has the file ${file}`),
     );
+  });
+
+  it('TC-APP-453 finds the pages of the practice drives, which no release has yet', () => {
+    const pages = 'apps/learner/src/driving/pages.ts';
+    expect(existsSync(path.join(repoRoot, pages))).toBe(true);
+    const door = [
+      'apps/learner/src/screens/DrivingScreen.tsx',
+      'apps/learner/app/driving/index.tsx',
+    ];
+    expect(findTestContent([bundle('', [...door, pages])], testIds)).toEqual([
+      `android/entry.hbc has the file ${pages}`,
+    ]);
   });
 
   it('finds the IDs of test items in the bundled code, where a bundled release shows', () => {

@@ -1,0 +1,119 @@
+# The roads for a practice drive
+
+The phone finds out by itself what a practice drive held: the roundabouts, the crossroads and who gives way there, the lights, the crossings, the car parks and the speeds (EP-024). For that it needs the roads of the area as a file, and it keeps the route to itself. These tools make the file, and a drive that nobody made to try it on. The analysis itself is in [packages/simulator/src/route](../../packages/simulator/README.md#a-recorded-drive).
+
+| File | What it does |
+|---|---|
+| `pack.ts` | `packOf(map, area, { keeps, isTown })` turns the open map of an area into the file for the phone |
+| `area.ts` | Makes the map of a whole area, with which a development build reads real drives |
+| `official.ts` | Puts the main roads and the signs of Trafikverket's register into the open map of an area, before the two above read it |
+| `picture.ts` | Reads the pictures of that register |
+| `land.ts` | `landOf({ houses, trees, green })` turns the houses, the trees and the green land of the open map into what the film of a drive shows around the streets |
+| `town.ts` | `townOf(map)` says where a town is, from the houses of the open map. Sweden's open map has no borders of the built-up areas |
+| `drive.ts` | `driven(roads, stops, …)` drives through real streets as a learner does, with the mistakes that one asks for, and says what a phone would say of it, some metres wrong |
+| `receive.ts` | Takes the drives that a tester sends from the phone to this computer over the home network |
+| `look.ts` | Tells what the app finds on such a drive, place by place, to hold each sign against its street |
+| `example.ts` | Makes the example that the app shows before the first drive, `apps/learner/src/driving/route/example.json` |
+| `roads.test.ts` | Tests the file, and that at least 97 of 100 places of 16 made-up rounds are found |
+| `land.test.ts` | Tests what stands around the roads, and that the phone finds what is near a drive |
+
+## The map
+
+The map is OpenStreetMap under the [ODbL](https://opendatacommons.org/licenses/odbl/), so every map that the app draws from it says "© OpenStreetMap contributors". The [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) gives the area of the example, which costs nothing. The example needs four files: the roads from this query, and the houses, the trees and the green land from the queries of [a whole area](#the-map-of-a-whole-area) below. Save the answers outside the repository and make the example with them:
+
+```sh
+pnpm roads:example <roads.json> <houses.json> <trees.json> <green.json>
+```
+
+```text
+[out:json][timeout:90];
+(
+  way(57.6300,11.8950,57.6780,11.9750)["highway"~"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|service)$"];
+)->.r;
+.r out body qt;
+node(w.r); out body qt;
+// The cycle ways, which say where one crosses a road.
+(way(57.6300,11.8950,57.6780,11.9750)["highway"="cycleway"];way(57.6300,11.8950,57.6780,11.9750)["highway"~"^(path|footway)$"]["bicycle"="designated"];); out body qt;
+way(57.6300,11.8950,57.6780,11.9750)["amenity"="parking"]; out tags center qt;
+```
+
+## The map of a whole area
+
+A real drive needs the map of the whole area around it. The files go to `apps/learner/src/driving/route/areas/`, which git ignores, and Metro takes them into the app:
+
+```sh
+pnpm roads:area <the area's name> <roads.json> <houses.json> <trees.json> <green.json>
+```
+
+It makes `<area>.json` with the roads, and `<area>-land.bin` with what the film of a drive shows around them. The film reads the second file itself, and only when somebody opens it. Without the trees and the green land the tool makes only the roads, and the film then shows the streets alone.
+
+Four queries give the four files. The numbers are the south, the west, the north and the east of the area, here those of the example. An area of 60 by 60 kilometres is about 70 MB from the Overpass API and 3 MB for the phone. The houses only say where a town is, so the tool works without them, and then no road has a town around it.
+
+```text
+[out:json][timeout:170][maxsize:900000000][bbox:57.6300,11.8950,57.6780,11.9750];
+way["highway"~"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|service)$"]->.r;
+.r out body qt;
+node(w.r); out body qt;
+// The cycle ways, which say where one crosses a road.
+(way["highway"="cycleway"];way["highway"~"^(path|footway)$"]["bicycle"="designated"];); out body qt;
+way["amenity"="parking"]; out tags center qt;
+node["highway"="speed_camera"]; out body qt;
+```
+
+```text
+[out:json][timeout:170][maxsize:900000000][bbox:57.6300,11.8950,57.6780,11.9750];
+way["building"]->.b;
+.b out body qt;
+node(w.b); out skel qt;
+```
+
+```text
+[out:json][timeout:170][bbox:57.6300,11.8950,57.6780,11.9750];
+node["natural"="tree"]; out skel qt;
+```
+
+```text
+[out:json][timeout:170][maxsize:900000000][bbox:57.6300,11.8950,57.6780,11.9750];
+(
+  way["natural"~"^(wood|water|scrub|heath|bare_rock)$"];
+  way["landuse"~"^(forest|grass|meadow|recreation_ground|cemetery|allotments)$"];
+  way["leisure"~"^(park|pitch|garden|golf_course)$"];
+  way["amenity"="parking"];
+  relation["natural"~"^(wood|water|scrub)$"];
+  relation["landuse"~"^(forest|grass|meadow)$"];
+  relation["leisure"="park"];
+);
+out geom qt;
+```
+
+## The signs come from Trafikverket
+
+Trafikverket's register of the roads (NVDB) is the source of truth for the signs and the rules of a road (D-239). The open map lacks most main roads, for example. So put the register into the open map first, and make the files for the phone from what comes out:
+
+```sh
+node tools/roads/official.ts <roads.json> <roads-nvdb.json> <a folder for the pictures>
+```
+
+The [open map service](https://nvdbpakarta.trafikverket.se/) of the register answers without an account and without a fee, and its data is CC0. The tool asks it for pictures of a whole area (WMS 1.1.1, `GetMap`), which takes a few hundred questions for 80 by 80 kilometres, and keeps them in the folder, so that the next run asks for nothing:
+
+| Service, under `https://geo-netinfo.trafikverket.se/MapService/wms.axd/` | Layers |
+|---|---|
+| `NetInfoRoad_1_3` | `Huvudled`, `Stopplikt` and `Vajningsplikt`, which the tool reads. Also `AntalKorfalt2`, the lanes |
+| `NetInfo_1_10` | Not read yet: `Cirkulationsplats`, `Hastighetsgrans`, `Motorvag`, `Motortrafikled`, `PlankorsningVagJarnvag`, `Farthinder`, `TattbebyggtOmrade`, `GangfartsOmrade`, `ATK_Matplats` and more |
+
+`GetFeatureInfo` on a point with a colour gives the line or the sign itself with the day from which it holds.
+
+A wrong sign teaches a wrong rule, so the tool leaves out what it is not sure of. A sign gets a place only where it is clear which road it is on, that one may drive there to the crossing, and that this road can be the one that gives way: not a main road before a road that is none, and not the road that goes on where another ends. A road is outside a built-up area only where every road of the area is at least 40 metres away. In the region of the pilot, 254 of 266 signs agreed with what people had drawn at the same place in the open map, road and kind, and the tool left out 137 of 891. The register does not hold every sign of a municipality either, so no page may say that a road lacks a sign.
+
+## A real drive never comes here
+
+Where somebody drove, and how fast, is personal, and a speed over the limit at a place can be data about an offence. So no real drive is in the repository, in a test or in an issue, and none goes to a map service. Ask the Overpass API for a whole area, and never for the places of a drive.
+
+A tester can send one drive at a time to the computer that the app comes from, with the button at the foot of the drive, "Skicka till datorn". Only a development build has it. Start the computer's side first, with a folder outside the repository:
+
+```sh
+node tools/roads/receive.ts <folder>
+node tools/roads/look.ts apps/learner/src/driving/route/areas/<area>.json <folder>/<drive>.json
+```
+
+The second command says what they met at which time and on which street, with whether the street is a main road and lies in a built-up area.

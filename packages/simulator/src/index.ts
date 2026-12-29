@@ -167,6 +167,20 @@ export {
   type Tone,
 } from './teacher.ts';
 export {
+  chainOf,
+  links,
+  lookTargets,
+  sectorAt,
+  sectors,
+  shows,
+  targetOf,
+  type Link,
+  type Look,
+  type LookTarget,
+  type Sector,
+} from './looks.ts';
+export { cyclist, Replay, replayPlace, RightTurn, type ReplayShot } from './replay.ts';
+export {
   poseOf,
   sizes,
   type Aside,

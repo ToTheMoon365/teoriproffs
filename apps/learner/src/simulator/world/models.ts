@@ -167,13 +167,13 @@ export async function modelOf(address: string): Promise<Model> {
   return { name: head.name, meta: head.meta, parts };
 }
 
-/** All the models, and the picture of the lines between the doors of a car. */
-export async function loadModels(): Promise<{ models: Models; seams: THREE.Texture }> {
+/** All the models, or only those that one names, and the picture of the lines between the doors of a car. */
+export async function loadModels<Name extends ModelName = ModelName>(
+  names = Object.keys(files) as Name[],
+): Promise<{ models: Pick<Models, Name>; seams: THREE.Texture }> {
   const [bytes, ...read] = await Promise.all([
     bytesOf(carSeams),
-    ...Object.entries(files).map(
-      async ([name, address]) => [name, await modelOf(address)] as const,
-    ),
+    ...names.map(async (name) => [name, await modelOf(files[name])] as const),
   ]);
   const seams = new THREE.DataTexture(new Uint8Array(bytes), 1024, 1024, THREE.RedFormat);
   seams.minFilter = THREE.LinearMipmapLinearFilter;
@@ -181,5 +181,5 @@ export async function loadModels(): Promise<{ models: Models; seams: THREE.Textu
   seams.generateMipmaps = true;
   seams.anisotropy = 8;
   seams.needsUpdate = true;
-  return { models: Object.fromEntries(read) as unknown as Models, seams };
+  return { models: Object.fromEntries(read) as unknown as Pick<Models, Name>, seams };
 }

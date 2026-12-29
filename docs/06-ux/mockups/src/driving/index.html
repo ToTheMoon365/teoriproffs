@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <title>Övningskörningens repris</title>
+    <meta
+      name="claude:search"
+      content="En skiss av dörren Övningskörning i en körkortsapp, med en demo i 3D. En högersväng spelas upp igen och är mörk överallt där eleven inte tittade. Besökaren kör sedan om svängen med sitt eget huvud framför kameran, eller med knappar. Sidan visar också mål, syfte, teknik, lag och nästa steg. Mörk scen överst, ljusa avsnitt under."
+    />
+    <!--
+      Nothing leaves the computer. The library that finds the face would send
+      counts of its own use to Google, and the browser stops that here.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob:" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --night: #0d1a2e;
+        --bg: light-dark(#faf7f2, #0a1424);
+        --card: light-dark(#ffffff, #14233a);
+        --ink: light-dark(#1e2a3b, #eef2f8);
+        --soft: light-dark(#4a5568, #b9c7dc);
+        --line: light-dark(#e6dfd3, #26384f);
+        --blue: #29588e;
+        --link: light-dark(#29588e, #a9cbf2);
+        --light: #ffe6ad;
+        --lit: #ffd27a;
+        --coral: #ff8a70;
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.55 'Readex Pro',
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+        text-wrap: pretty;
+      }
+      h1 {
+        font-size: clamp(34px, 4.4vw, 56px);
+        line-height: 1.06;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: clamp(27px, 3.2vw, 40px);
+        line-height: 1.12;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        max-width: 20em;
+        text-wrap: balance;
+      }
+      h3 {
+        font-size: 21px;
+        line-height: 1.3;
+        font-weight: 600;
+      }
+      a {
+        color: var(--link);
+        text-underline-offset: 3px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid var(--lit);
+        outline-offset: 3px;
+      }
+      .band {
+        padding-block: clamp(40px, 6vw, 84px);
+        padding-inline: max(5vw, 18px, 50vw - 600px);
+      }
+      .soft {
+        color: var(--soft);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(320px, 31vw) 1fr;
+        min-height: min(96svh, 900px);
+        background: var(--night);
+        color: #fff;
+      }
+      .intro {
+        align-self: center;
+        padding: 32px 12px 32px max(3vw, 24px);
+        display: grid;
+        gap: 22px;
+        z-index: 1;
+      }
+      .intro p {
+        color: #cdd8e8;
+        max-width: 30em;
+      }
+      .intro small {
+        color: #b9c7dc;
+        font-size: 14px;
+        line-height: 1.45;
+        max-width: 34em;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .main,
+      .quiet {
+        min-height: 52px;
+        padding: 12px 24px;
+        border-radius: 26px;
+        border: 0;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+      .main {
+        background: var(--lit);
+        color: #16233a;
+      }
+      .main:hover {
+        background: var(--light);
+      }
+      .quiet {
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+      }
+      .quiet:hover {
+        background: rgba(255, 255, 255, 0.24);
+      }
+
+      .blinds,
+      .blind .sees,
+      .blind #with-head {
+        display: none;
+      }
+      .blind .blinds {
+        display: block;
+      }
+      .blind #with-buttons {
+        background: var(--lit);
+        color: #16233a;
+      }
+
+      #stage {
+        position: relative;
+        overflow: hidden;
+        min-height: 560px;
+        background: var(--night) url(media/first.webp) center / cover;
+      }
+      #stage canvas#world,
+      #over {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #world {
+        opacity: 0;
+      }
+      .ready #world {
+        opacity: 1;
+      }
+      #over {
+        pointer-events: none;
+      }
+      #stage::before {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 90px;
+        background: linear-gradient(90deg, var(--night), transparent);
+        z-index: 1;
+        pointer-events: none;
+      }
+      #caption {
+        position: absolute;
+        inset: auto 0 0;
+        z-index: 2;
+        padding: 70px 24px 22px;
+        background: linear-gradient(transparent, rgba(13, 26, 46, 0.93) 64px, var(--night));
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+        text-align: center;
+      }
+      #title {
+        font-size: clamp(22px, 2.2vw, 30px);
+        line-height: 1.2;
+        font-weight: 600;
+        min-height: 1.2em;
+      }
+      #line {
+        color: #cdd8e8;
+        min-height: 1.55em;
+      }
+      #law {
+        color: var(--light);
+        font-size: 14px;
+        line-height: 1.45;
+        max-width: 44em;
+      }
+      #law:empty {
+        display: none;
+      }
+      #chain {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 104px));
+        gap: 4px;
+      }
+      #chain button {
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        border: 0;
+        background: none;
+        color: #b9c7dc;
+        font-size: 13.5px;
+        line-height: 1.25;
+        padding: 4px 0;
+        touch-action: manipulation;
+        user-select: none;
+      }
+      #chain button:disabled {
+        cursor: default;
+      }
+      #chain i {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+      }
+      #chain button:not(:disabled) i {
+        background: rgba(255, 255, 255, 0.18);
+      }
+      #chain svg {
+        width: 27px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #chain [data-is='done'] i {
+        border-color: var(--lit);
+      }
+      #chain [data-is='missed'] {
+        color: var(--coral);
+      }
+      #chain button[data-is='missed'] i {
+        border-color: var(--coral);
+        background: #4a2530;
+        color: var(--coral);
+      }
+      #chain button[data-next] i {
+        border-color: #fff;
+      }
+      #chain button[data-lit] i {
+        background: var(--light);
+        color: var(--night);
+        box-shadow: 0 0 28px rgba(255, 224, 160, 0.55);
+      }
+      #chain [data-is='done'] i::after,
+      #chain [data-is='missed'] i::after {
+        position: absolute;
+        top: -7px;
+        right: -7px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--lit);
+        color: var(--night);
+        font: 600 14px/22px 'Readex Pro', sans-serif;
+        content: '✓';
+      }
+      #chain [data-is='missed'] i::after {
+        background: var(--coral);
+        content: '×';
+      }
+      #choices {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        min-height: 52px;
+      }
+      #steps {
+        position: absolute;
+        z-index: 2;
+        top: 24px;
+        left: 50%;
+        translate: -50%;
+        width: min(340px, 50%);
+        display: flex;
+        gap: 6px;
+      }
+      #steps i {
+        flex: 1;
+        height: 4px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.3);
+      }
+      #steps .gone {
+        background: var(--lit);
+      }
+      body:not([data-mode='story']) #steps {
+        display: none;
+      }
+      #sound {
+        position: absolute;
+        z-index: 3;
+        top: 12px;
+        right: 14px;
+        min-height: 44px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 22px;
+        background: rgba(13, 26, 46, 0.72);
+        color: #fff;
+        font-size: 14px;
+      }
+      #mirror {
+        position: absolute;
+        z-index: 2;
+        top: 66px;
+        right: 16px;
+        width: 188px;
+        padding: 12px 12px 10px;
+        border-radius: 28px;
+        background: rgba(13, 26, 46, 0.86);
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.35;
+        color: #cdd8e8;
+        display: none;
+      }
+      .seen #mirror {
+        display: block;
+      }
+      #face {
+        width: 164px;
+        height: 164px;
+        display: block;
+      }
+
+      .three {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(20px, 3vw, 44px);
+        margin-top: 36px;
+      }
+      .three div {
+        display: grid;
+        align-content: start;
+        gap: 10px;
+      }
+      .shot {
+        aspect-ratio: 4 / 4.6;
+        border-radius: 26px;
+        overflow: hidden;
+        background: #c9d8e6;
+        position: relative;
+        margin-bottom: 8px;
+      }
+      .shot img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+      }
+
+      .goal {
+        background: var(--blue);
+        color: #fff;
+      }
+      .goal .lead {
+        margin-top: 18px;
+        font-size: 19px;
+        max-width: 38em;
+        color: #e6effa;
+      }
+      .figures {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 28px;
+        margin-top: 44px;
+      }
+      .figures b {
+        display: block;
+        font-size: clamp(36px, 4.6vw, 60px);
+        line-height: 1.05;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        color: var(--lit);
+        margin-bottom: 8px;
+      }
+      .figures a {
+        color: #fff;
+      }
+
+      .points {
+        list-style: none;
+        padding: 0;
+        margin: 34px 0 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 30px clamp(28px, 5vw, 80px);
+      }
+      .points li {
+        display: grid;
+        gap: 6px;
+        align-content: start;
+      }
+      .night {
+        background: var(--night);
+        color: #fff;
+      }
+      .night .soft {
+        color: #cdd8e8;
+      }
+      .night a {
+        color: #a9cbf2;
+      }
+      .way {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 20px;
+        margin-top: 36px;
+        padding: 0;
+        list-style: none;
+      }
+      .way li {
+        border-top: 4px solid var(--lit);
+        padding-top: 14px;
+        display: grid;
+        gap: 6px;
+        align-content: start;
+        font-size: 15.5px;
+        line-height: 1.5;
+        color: #cdd8e8;
+      }
+      .way h3 {
+        color: #fff;
+        font-size: 18px;
+      }
+      .proof {
+        margin-top: 34px;
+        max-width: 46em;
+        color: #cdd8e8;
+      }
+      .ask {
+        margin-top: 34px;
+        padding: 26px 28px;
+        border-radius: 26px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        display: grid;
+        gap: 8px;
+        max-width: 52em;
+      }
+      footer {
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--soft);
+        border-top: 1px solid var(--line);
+      }
+
+      @media (max-width: 900px) {
+        .hero {
+          grid-template-columns: 1fr;
+          min-height: 0;
+        }
+        .intro {
+          padding: 26px 18px 20px;
+          gap: 16px;
+        }
+        #stage {
+          order: 2;
+          min-height: 0;
+          height: min(78svh, 720px);
+        }
+        #stage::before {
+          display: none;
+        }
+        .three,
+        .points {
+          grid-template-columns: 1fr;
+        }
+        .shot {
+          aspect-ratio: 4 / 3.6;
+        }
+        .figures {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .way {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 520px) {
+        .intro .row button {
+          flex: 1 1 100%;
+        }
+        #mirror {
+          width: 132px;
+          padding: 8px;
+          border-radius: 22px;
+        }
+        #mirror span {
+          display: none;
+        }
+        #face {
+          width: 116px;
+          height: 116px;
+        }
+        #caption {
+          padding: 56px 12px 14px;
+          gap: 10px;
+        }
+        #chain i {
+          width: 52px;
+          height: 52px;
+        }
+        .figures {
+          gap: 24px 18px;
+        }
+      }
+    </style>
+  </head>
+  <body data-mode="story">
+    <main>
+      <section class="hero">
+        <div class="intro">
+          <h1>Det du inte tittar på är mörkt</h1>
+          <p>
+            I bilen ser telefonen vart eleven tittar. Efteråt spelas svängen upp igen, och bara
+            elevens egna blickar lyser upp vägen.
+          </p>
+          <div class="row">
+            <button class="main" id="with-head">Kör om med ditt huvud</button>
+            <button class="quiet" id="with-buttons">Kör om med knappar</button>
+          </div>
+          <small class="sees">
+            Med huvudet behövs en kamera. Bilden räknas om till punkter på din enhet och sparas eller
+            skickas aldrig.
+          </small>
+          <small class="blinds">
+            Den här kopian av sidan har knappar. Med kamera körs den från projektet på datorn.
+          </small>
+        </div>
+        <div id="stage" aria-label="Högersvängen i 3D">
+          <canvas id="world"></canvas>
+          <div id="over" class="labels"></div>
+          <div id="steps" aria-hidden="true"></div>
+          <button id="sound" aria-pressed="false">Ljud på</button>
+          <div id="mirror"><canvas id="face"></canvas><span>Så här ser telefonen dig: punkter, ingen bild.</span></div>
+          <div id="caption">
+            <div aria-live="polite">
+              <p id="title">Din högersväng</p>
+              <p id="line">Ljuset är dina blickar. Det du inte tittar på är mörkt.</p>
+            </div>
+            <div id="chain"></div>
+            <p id="law"></p>
+            <div id="choices"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band">
+        <h2>Dörren Övningskörning: kör, se och kör om</h2>
+        <div class="three">
+          <div>
+            <div class="shot"><img src="media/drive.webp" alt="Förarplatsen med telefonen i en hållare vid vindrutan. Skärmen är mörk och säger: Nu kör ni." loading="lazy" /></div>
+            <h3>Kör</h3>
+            <p class="soft">
+              Ni övar som vanligt i er egen bil. Telefonen sitter i hållaren, mörk och tyst, och ingen
+              rör den.
+            </p>
+          </div>
+          <div>
+            <div class="shot"><img src="media/see.webp" alt="Appens sida Övningskörning med svängen som ska spelas upp och elevens trafikblick." loading="lazy" /></div>
+            <h3>Se</h3>
+            <p class="soft">
+              Efteråt visar appen den sväng som lär eleven mest, och en enda sak att öva på till nästa
+              gång. Handledaren får en mening att säga.
+            </p>
+          </div>
+          <div>
+            <div class="shot"><img src="media/again.webp" alt="Svängen i 3D, där bilen lyser upp det som syns i högra spegeln." loading="lazy" /></div>
+            <h3>Kör om</h3>
+            <p class="soft">
+              Eleven kör samma sväng igen i telefonen, tills blicken kommer av sig själv. I bilen nästa
+              dag vet hen vad som saknades.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band goal">
+        <h2>Målet: blicken är en vana före uppkörningen</h2>
+        <p class="lead">
+          Syftet är att varje privat körning ska räknas. Handledaren har ögonen på vägen och ser
+          sällan vart eleven tittar, så felet märks först när förarprövaren ser det. Eller när någon
+          cyklade där.
+        </p>
+        <div class="figures">
+          <p><b>55 %</b>av uppkörningarna för bil underkändes 2024. <a href="https://www.dagensps.se/motor/manga-misslyckas-pa-uppkorningen-har-ar-orsakerna/">Dagens PS</a></p>
+          <p><b>2 200 kr</b>kostar ett nytt försök på en kväll eller helg i Trafikverkets bil. <a href="https://www.trafikverket.se/korkort/priser/">Trafikverket</a></p>
+          <p><b>1 och 2</b>på listan över fel i Storbritannien är missade blickar: i korsningar och i speglarna. <a href="https://www.gov.uk/government/publications/top-10-reasons-for-failing-the-driving-test/top-10-reasons-for-failing-the-driving-test-in-great-britain">GOV.UK</a></p>
+          <p><b>32</b>människor dog i korsningar på svenska vägar 2025. <a href="https://www.trafa.se/globalassets/statistik/vagtrafik/vagtrafikskador/2025/vagtrafikskador-2025.xlsx">Trafikanalys</a></p>
+        </div>
+      </section>
+
+      <section class="band">
+        <h2>Därför säljer den appen</h2>
+        <ul class="points">
+          <li>
+            <h3>Man förstår den på fem sekunder</h3>
+            <p class="soft">En mörk väg som tänds av blickar behöver ingen förklaring. Reprisen är sin egen reklamfilm.</p>
+          </li>
+          <li>
+            <h3>Ingen annan svensk app vi hittade spelar upp blicken</h3>
+            <p class="soft">
+              <a href="https://www.steerclear.io/se">SteerClear</a> ger poäng under körningen och har en
+              AI-coach. En bild hos dem säger ”Speglar kollade”, men inte hur appen vet det.
+              <a href="https://apps.apple.com/se/app/k%C3%B6rpasset/id6814100094">Körpasset</a> och
+              <a href="https://xn--krkoll-wxa.se/">Körkoll</a> planerar och följer upp passen. Ingen av dem
+              visar svängen igen i 3D.
+            </p>
+          </li>
+          <li>
+            <h3>Den håller kvar eleven efter teoriprovet</h3>
+            <p class="soft">Teorin tar slut, men övningskörningen pågår i månader. Den hör hemma i Hela vägen.</p>
+          </li>
+          <li>
+            <h3>Den kostar inget per körning</h3>
+            <p class="soft">Telefonen räknar allt själv, utan server och utan AI-modell i molnet.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="band night">
+        <h2>Så vet telefonen vart eleven tittar</h2>
+        <ol class="way">
+          <li><h3>Frontkameran</h3>gör ansiktet till punkter och punkterna till en vinkel. Bilden försvinner direkt.</li>
+          <li><h3>Rörelsen och GPS</h3>visar när bilen svänger eller byter fil.</li>
+          <li><h3>Mikrofonen</h3>hör blinkersens takt, så att appen vet vad som kom först.</li>
+          <li><h3>Öppna kartdata</h3>ger korsningen, skyltarna och hastigheten på platsen.</li>
+          <li><h3>Vår simulator</h3>bygger svängen i 3D och tänder den med elevens blickar.</li>
+        </ol>
+        <p class="proof">
+          Microsoft Research har visat att det går med en vanlig telefon i vindrutan. När deras system
+          sa ”blick i sidospegeln” stämde det i över 98 fall av 100, och det hittade över 85 av 100
+          blickar. Det har använts vid riktiga förarprov i Indien sedan 2019.
+          <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2019/10/ALT-SenSys2019.pdf">Studien</a>
+        </p>
+      </section>
+
+      <section class="band">
+        <h2>Appen säger bara det den vet</h2>
+        <ul class="points">
+          <li>
+            <h3>Cyklisten är ditsatt, och det säger vi</h3>
+            <p class="soft">Telefonen vet vart eleven tittade, inte vem som var där. Är den osäker säger den inget: en falsk anklagelse är värre än en missad miss.</p>
+          </li>
+          <li>
+            <h3>Lag är lag, och råd är råd</h3>
+            <p class="soft">Lagen säger att man får svänga bara utan fara för andra, och att man ska vara särskilt uppmärksam bakåt (<a href="https://www.riksdagen.se/sv/dokument-lagar/dokument/_sfs-1998-1276">trafikförordningen 3 kap. 26 §</a>). Vilken spegel man tar först är ett råd, och det står så.</p>
+          </li>
+          <li>
+            <h3>Eleven bestämmer</h3>
+            <p class="soft">Eleven säger ja före första körningen och kan ta bort varje körning. Inget filmas.</p>
+          </li>
+          <li>
+            <h3>Det här vet vi inte än</h3>
+            <p class="soft">Hur säker den är i mörker, motljus och med solglasögon. Hur telefonen ska sitta utan att skymma. Vad dataskyddsreglerna kräver när eleven är 16 år.</p>
+          </li>
+        </ul>
+        <div class="ask">
+          <h3>Nästa steg: ett prov i en riktig bil</h3>
+          <p class="soft">En testversion av appen, tre körningar och en räkning av hur många blickar den såg rätt och fel. Håller den, bygger vi dörren. Håller den inte, vet vi det innan vi har lovat något.</p>
+        </div>
+      </section>
+      <footer class="band">
+        <p>Skiss till Teoriproffs, december 2026. Siffrorna i bilderna av appen är exempel. Ansiktet läses med MediaPipe Face Landmarker från Google (Apache 2.0). Konkurrenternas sidor lästes i december 2026.</p>
+      </footer>
+    </main>
+    <script type="module" src="page.js"></script>
+  </body>
+</html>

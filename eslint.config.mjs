@@ -53,10 +53,14 @@ export default defineConfig(
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {
-    // The engine and the drawing of the simulator go through lists of numbers
-    // by index, thousands of times a second. The index is always in the list,
-    // and a check of each would never fail.
-    files: ['packages/simulator/src/**/*.ts', 'apps/learner/src/simulator/world/**/*.ts'],
+    // The engine, the drawing of the simulator and that of a drive on the map go
+    // through lists of numbers by index, thousands of times a second. The index
+    // is always in the list, and a check of each would never fail.
+    files: [
+      'packages/simulator/src/**/*.ts',
+      'apps/learner/src/simulator/world/**/*.ts',
+      'apps/learner/src/driving/route/map/**/*.ts',
+    ],
     rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
   },
   {

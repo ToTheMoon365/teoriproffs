@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>try</title>
+<style>
+  html,
+  body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+  }
+  canvas,
+  #over {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+<canvas id="c"></canvas>
+<div id="over" class="labels"></div>
+<script type="module">
+  // ?t=<second>&few&alone&stands shows a drive, ?chapter=<number> the replay of the app, and ?try
+  // the learner's own turn, in which look('mirror') looks somewhere and signal() puts the arrow on.
+  import './scene.js';
+  const q = new URLSearchParams(location.search);
+  const few = [{ at: 'mirror', from: 3, until: 4 }];
+  const all = [
+    { at: 'mirror', from: 2.4, until: 3.3 },
+    { at: 'sideRight', from: 3.7, until: 4.6 },
+    { at: 'blindRight', from: 4.9, until: 5.9 },
+    { at: 'blindRight', from: 8.5, until: 9.5 },
+  ];
+  const names = {
+    mirror: 'Backspegeln',
+    side: 'Höger spegel',
+    blind: 'Döda vinkeln',
+    cyclist: 'Cyklist',
+  };
+  let orders = q.has('try')
+    ? { kind: 'try', run: 1, plays: false, look: 'ahead', signals: false, names }
+    : {
+        kind: 'story',
+        run: 1,
+        plays: false,
+        jumps: 0,
+        chapter: Number(q.get('chapter') ?? 0),
+        names,
+      };
+  const states = [];
+  const { stage, update } = await scene(
+    document.getElementById('c'),
+    document.getElementById('over'),
+    q.has('chapter') || q.has('try')
+      ? orders
+      : plain(q.has('few') ? few : all, !q.has('alone'), Number(q.get('t') ?? 0), q.has('stands')),
+    (state) => states.push(state),
+  );
+  const say = (more) => update((orders = { ...orders, ...more }));
+  const go = () => say({ plays: true });
+  const look = (at) => say({ look: at });
+  const signal = () => say({ signals: true });
+  Object.assign(window, { stage, states, go, look, signal });
+  document.title = 'ready';
+</script>

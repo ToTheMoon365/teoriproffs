@@ -23,3 +23,8 @@ docs/06-ux/mockups/
 
 # The flowcharts and the scripts that draw them are not code of the product (D-142).
 docs/03-system/flowcharts/
+
+# The takes of the places of a practice drive are written by
+# docs/06-ux/mockups/src/places/make.mjs.
+apps/learner/src/driving/places/films.json
+apps/learner/src/driving/places/sprites.json

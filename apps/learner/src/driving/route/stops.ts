@@ -1,0 +1,184 @@
+// Where the drive met something, as the film on the map goes past it (EP-024):
+// each place once, also where a crossroads has lights, a zebra crossing and a
+// turn at the same time. The sign that tells most stands there.
+import { pointOn, type Notice, type Place } from '@teoriproffs/simulator/route';
+
+import { isIn, type GroupId } from './groups';
+import { metsOf, momentOf, pictureOfNotice, type MomentKind } from './lessons';
+import { degreesIn } from './map/trackOf';
+import type { TrackStop } from './map/track';
+import type { Round } from './round';
+import type { Picture } from './signs';
+
+export interface Stop extends TrackStop {
+  /** When the car was there, in seconds of the drive. */
+  readonly second: number;
+  /** What is there, that which tells most first. */
+  readonly kinds: readonly [MomentKind, ...MomentKind[]];
+  /** The place of each of them, and what there is to practise. */
+  readonly places: readonly { readonly kind: MomentKind; readonly place: Place }[];
+  readonly notice: Notice | undefined;
+  readonly name: string;
+}
+
+/** What tells most about a place comes first, with how much the film cares for it. What has none it only drives past. */
+const telling: readonly (readonly [MomentKind, number])[] = [
+  ['ringTwo', 9],
+  ['ring', 9],
+  ['ringSmall', 9],
+  ['stop', 8],
+  ['rail', 8],
+  ['joins', 8],
+  ['leaves', 8],
+  ['giveWay', 7],
+  ['signals', 5],
+  ['rightHand', 6],
+  ['tRight', 6],
+  ['left', 6],
+  ['right', 6],
+  ['motorway', 4],
+  ['walkers', 2],
+  ['cyclists', 2],
+  ['mainRoad', 0],
+  ['hump', 0],
+  ['camera', 0],
+  ['busStop', 0],
+  ['park', 0],
+  ['speed', 9],
+  ['braking', 9],
+];
+const rankOf = (kind: MomentKind) => telling.findIndex(([one]) => one === kind);
+const careFor = (kind: MomentKind) => telling[rankOf(kind)]?.[1] ?? 0;
+/** The film goes calmly past so many places at most, and drives past the others. */
+const mostCalm = 24;
+/** Places so near each other are one, in metres. */
+const together = 22;
+
+/** One place while the others beside it come to it. */
+interface Found {
+  readonly way: number;
+  readonly along: number;
+  until: number;
+  readonly place: Place;
+  readonly places: { kind: MomentKind; place: Place }[];
+  notice?: Notice;
+}
+
+export function stopsOf(round: Round): readonly Stop[] {
+  const found: Found[] = [];
+  const met = round.places
+    .flatMap((place) => metsOf(place).map((kind) => ({ kind, place })))
+    .sort(({ place: one }, { place: other }) =>
+      one.way === other.way ? one.from - other.from : one.way - other.way,
+    );
+  for (const { kind, place } of met) {
+    // A long road is met where it begins.
+    const isLong = kind === 'motorway' || kind === 'mainRoad';
+    const last = found
+      .filter(({ place: one }) => one.kind !== 'fastRoad' && one.kind !== 'mainRoad')
+      .at(-1);
+    if (!isLong && last?.way === place.way && place.from - last.until < together) {
+      last.places.push({ kind, place });
+      last.until = Math.max(last.until, place.to);
+    } else {
+      const { way, from, to } = place;
+      found.push({
+        way,
+        along: isLong ? from : (from + to) / 2,
+        until: to,
+        place,
+        places: [{ kind, place }],
+      });
+    }
+  }
+  const alone: Omit<Stop, 'id' | 'calm' | 'tells'>[] = [];
+  const at = degreesIn(round.roads);
+  for (const notice of round.notices) {
+    const where = 'place' in notice ? notice.place : undefined;
+    const there = found.find(({ places }) => places.some(({ place }) => place === where));
+    if (where !== undefined && there !== undefined) {
+      there.notice ??= notice;
+      continue;
+    }
+    const kind = momentOf(notice);
+    alone.push({
+      ...{ kinds: [kind], places: [], notice, name: notice.name, practise: true },
+      ...{ picture: pictureOfNotice(notice), rank: 0, second: secondAt(round, notice) },
+      ...{ way: notice.way, along: notice.along, at: at(spotAt(round, notice)) },
+    });
+  }
+  const all = [
+    ...found.flatMap(({ way, along, place, places, notice }) => {
+      const first = notice === undefined ? [] : [momentOf(notice)];
+      const kinds = [...new Set(places.map(({ kind }) => kind))].sort(
+        (one, other) => rankOf(one) - rankOf(other),
+      );
+      const [most, ...others] = [...new Set([...first, ...kinds])];
+      if (most === undefined) return [];
+      const told = places.find(({ kind }) => kind === most)?.place ?? place;
+      return [
+        {
+          ...{ kinds: [most, ...others] as const, places, notice, name: told.name },
+          ...{ picture: pictureOf(most, notice), rank: rankOf(most), second: told.at },
+          ...{ practise: notice !== undefined, way, along, at: at(told) },
+        },
+      ];
+    }),
+    ...alone,
+  ].sort((one, other) => one.second - other.second);
+  return calmed(all.map((stop, id) => ({ ...stop, id, calm: false, tells: false })));
+}
+
+/** The places of one main kind, each with its sign for that. */
+export function stopsIn(stops: readonly Stop[], group: GroupId): readonly Stop[] {
+  return calmed(
+    stops.flatMap((stop) => {
+      const kinds = stop.kinds.filter((kind) => isIn(group, kind));
+      const [first, ...others] = kinds;
+      if (first === undefined) return [];
+      const isAbout = stop.notice !== undefined && momentOf(stop.notice) === first;
+      const notice = isAbout ? stop.notice : undefined;
+      return [
+        {
+          ...stop,
+          ...{ kinds: [first, ...others] as const, notice, practise: isAbout },
+          ...{ picture: pictureOf(first, notice), rank: rankOf(first) },
+        },
+      ];
+    }),
+    true,
+  );
+}
+
+/** The sign of a moment that is no notice of its own is its picture. */
+function pictureOf(kind: MomentKind, notice: Notice | undefined): Picture {
+  if (notice !== undefined) return pictureOfNotice(notice);
+  return kind === 'speed' ? 'limit-50' : kind;
+}
+
+/** Which of them the film goes calmly past: what there is to practise, and then what tells most. */
+function calmed(stops: readonly Stop[], all = false): readonly Stop[] {
+  const cares = ({ kinds: [kind], practise }: Stop) => (practise ? 20 : careFor(kind));
+  const chosen = new Set(
+    stops
+      .filter((stop) => all || cares(stop) > 0)
+      .sort((one, other) => cares(other) - cares(one))
+      .slice(0, mostCalm)
+      .map(({ id }) => id),
+  );
+  return stops.map((stop) => ({
+    ...stop,
+    calm: chosen.has(stop.id),
+    tells: all || cares(stop) > 0,
+  }));
+}
+
+/** When a notice begins: whoever was too fast was that for a while. */
+function secondAt(round: Round, { way, along, at }: Notice): number {
+  return round.ways[way]?.moments.find((moment) => moment.along >= along)?.at ?? at;
+}
+
+function spotAt({ ways, roads }: Round, { way, along, x, y }: Notice) {
+  const driven = ways[way];
+  return driven === undefined ? { x, y } : pointOn(roads, driven, along);
+}

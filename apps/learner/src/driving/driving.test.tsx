@@ -1,0 +1,1232 @@
+// The pages of Övningskörning (EP-024) through the app's router: the list of
+// the drives, the page of one with its places, a drive that is recorded, and
+// the example of the learner's looks. The map and the 3D world are stand-ins,
+// which say what the test lets them say (map.ts and world.ts).
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { router } from 'expo-router';
+import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
+import { useKeepAwake } from 'expo-keep-awake';
+import {
+  AppState,
+  BackHandler,
+  Linking,
+  StyleSheet,
+  type AppStateStatus,
+  type ViewStyle,
+} from 'react-native';
+import { createGestureController } from 'react-native-gesture-handler/jest-utils';
+
+import * as releases from '../content/releases';
+import { deleteStoresFromDevice } from '../store/StoreProvider';
+import { expectAccessible } from '../test/accessibility';
+import { clearStoredChoices, deleteStore, setDeviceLanguage } from '../test/device';
+import { holdPedal, letGoOfPedal } from '../test/drives';
+import { must } from '../test/must';
+import { takeHaptics } from '../test/haptics';
+import { letMapDraw, mapSays, mapTold, takeOrders } from '../test/map';
+import * as toComputer from '../tester/toComputer';
+import { isHeard, letPhone, takePhoneAlong } from '../test/phone';
+import { filmContent, filmSays, filmTold } from '../test/round';
+import { releaseOfTestPackage, wait } from '../test/situations';
+import { told } from '../test/world';
+
+import type { RoadPack } from '@teoriproffs/simulator/route';
+import type { LinkState, ReplayOrders, ReplayState } from './chapters';
+import {
+  closeDrives,
+  drives,
+  drivesFile,
+  fixesOf,
+  forget,
+  keep,
+  recordedDrives,
+} from './record/drives';
+import { endRecording } from './record/recorder';
+import * as areas from './route/areas';
+import example from './route/example.json';
+import { signsAt } from './route/knowHow';
+import { exerciseAt, theoryAt } from './route/lessons';
+import { placePictures } from './route/placePictures';
+import { exampleFixes } from './route/round';
+import * as signsOn from './route/signsOn';
+
+const appDirectory = './app';
+const testRelease = releaseOfTestPackage();
+
+const header = (name: string) => {
+  expect(screen.getByRole('header', { name })).toBeOnTheScreen();
+};
+const pageIs = (address: string) => {
+  expect(screen).toHavePathname(address);
+};
+
+/** What the app last told the scene of the replay. */
+function orders(): ReplayOrders {
+  const { replay } = told();
+  if (replay === undefined || !('kind' in replay)) throw new Error('No replay is on the page.');
+  return replay;
+}
+async function sceneTells(state: ReplayState) {
+  await act(async () => {
+    await told().onReplay?.(state);
+  });
+}
+const press = async (id: string) => {
+  await fireEvent.press(screen.getByTestId(id));
+};
+/** Gives the page of the film its size, as the phone does, and waits until the film stands there. */
+async function layOutFilm() {
+  await wait(400);
+  await fireEvent(screen.getByTestId('film-panel'), 'layout', {
+    nativeEvent: { layout: { x: 0, y: 0, width: 393, height: 214 } },
+  });
+  await wait(400);
+}
+const chain = (...states: LinkState[]): readonly LinkState[] => states;
+const whole = chain('done', 'done', 'done', 'done');
+
+beforeEach(() => {
+  jest.useFakeTimers({ now: new Date(2027, 2, 10, 13) });
+  jest.spyOn(releases, 'bundledReleases').mockReturnValue([testRelease]);
+  clearStoredChoices();
+  deleteStore();
+  closeDrives();
+  deleteStoresFromDevice([drivesFile]);
+  letPhone('always');
+  setDeviceLanguage('sv');
+});
+
+afterEach(async () => {
+  // A drive goes on when its page goes away, so a test ends its own.
+  await act(async () => {
+    endRecording();
+    await Promise.resolve();
+  });
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+async function open(initialUrl: string) {
+  await renderRouter(appDirectory, { initialUrl });
+  await wait(600);
+}
+
+/** Puts the example on the phone as a drive that began then. */
+function drove(began: Date): number {
+  const drive = began.getTime();
+  for (const { at, north, east, accuracy, speed, heading } of exampleFixes()) {
+    keep(drive, {
+      ms: at * 1000,
+      north,
+      east,
+      accuracy,
+      speed: speed ?? null,
+      heading: heading ?? null,
+    });
+  }
+  return drive;
+}
+/** Presses the way back of the phone, which the newest of those who listen for it answers. */
+function takeBacks() {
+  let backs: (() => unknown)[] = [];
+  jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, listener) => {
+    const back = () => listener({ type: 'hardwareBackPress', timeStamp: Date.now() });
+    backs.push(back);
+    return {
+      remove: () => {
+        backs = backs.filter((other) => other !== back);
+      },
+    };
+  });
+  return async () => {
+    await act(async () => {
+      backs.at(-1)?.();
+      await Promise.resolve();
+    });
+    await wait(500);
+  };
+}
+const labelsOf = (id: RegExp) =>
+  screen.getAllByTestId(id).map(({ props }) => String(props.accessibilityLabel));
+
+describe('the door of the practice drives', () => {
+  it('TC-APP-429 offers the first drive, and an example until they have one', async () => {
+    await open('/driving');
+    header('Er första körning');
+    expect(screen.getByRole('button', { name: 'Starta körning' })).toBeOnTheScreen();
+    // The example stands where their last drive will be.
+    await wait(1000);
+    expect(labelsOf(/^example$/u)).toEqual([
+      'Se ett exempel. Påhittad körning. 2 saker att öva på',
+    ]);
+    expect(screen.getByText('© OpenStreetMap contributors, Trafikverket')).toBeOnTheScreen();
+    expectAccessible();
+    await press('example');
+    await wait(600);
+    pageIs('/driving/round');
+    header('Exempel');
+    // Nobody drove it, and the page says so.
+    expect(screen.getByText('Påhittad körning')).toBeOnTheScreen();
+    // There is nothing to name or to delete.
+    expect(screen.queryByTestId('edit')).toBeNull();
+  });
+
+  it('TC-APP-430 shows the last drives, and all of them month by month, the newest first', async () => {
+    drove(new Date(2026, 11, 28, 9, 5));
+    drove(new Date(2026, 11, 29, 9, 5));
+    drove(new Date(2026, 11, 30, 9, 5));
+    drove(new Date(2027, 2, 9, 16, 20));
+    drove(new Date(2027, 2, 10, 11));
+    await open('/driving');
+    header('Era körningar');
+    expect(screen.getByText('5 körningar, 52,3 km')).toBeOnTheScreen();
+    const last = [
+      'I dag 11:00–11:18. 10,5 km på 18 minuter',
+      'I går 16:20–16:38. 10,5 km på 18 minuter',
+      '30 dec. 09:05–09:23. 10,5 km på 18 minuter',
+      '29 dec. 09:05–09:23. 10,5 km på 18 minuter',
+    ];
+    expect(labelsOf(/^drive-\d/u)).toEqual(last);
+    // The example has done its work, and outside the maps of the app nothing is judged.
+    expect(screen.queryByTestId('example')).toBeNull();
+    header('Tidigare');
+    expectAccessible();
+    await fireEvent.press(screen.getByRole('button', { name: 'Visa alla 4' }));
+    expect(labelsOf(/^drive-\d/u)).toEqual([...last, '28 dec. 09:05–09:23. 10,5 km på 18 minuter']);
+    header('Mars');
+    header('December 2026');
+    expectAccessible();
+  });
+
+  it('TC-APP-430 shows the last drive on its map, and in short how each one went', async () => {
+    const pack = example.pack as unknown as RoadPack;
+    jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
+    const first = drove(new Date(2027, 2, 9, 7));
+    drove(new Date(2027, 2, 10, 8));
+    await open('/driving');
+    await wait(1000);
+    expect(screen.getByText('© OpenStreetMap contributors, Trafikverket')).toBeOnTheScreen();
+    // Around it stand the places that say most of the drive.
+    const around = Object.entries(placePictures).flatMap(([kind, picture]) =>
+      screen.root?.queryAll(({ props }) => props.source === picture).length === 0 ? [] : [kind],
+    );
+    expect(around).toEqual(expect.arrayContaining(['ring', 'ringTwo', 'joins', 'signals']));
+    expect(labelsOf(/^drive-\d/u)).toEqual([
+      'I dag 08:00–08:18. 10,5 km på 18 minuter. 2 saker att öva på',
+      'I går 07:00–07:18. 10,5 km på 18 minuter. 2 saker att öva på',
+    ]);
+    expectAccessible();
+    await press(`drive-${String(first)}`);
+    await wait(600);
+    header('9 mars 2027');
+    // The map had the wrong limit. What they say of a drive counts in the list too.
+    await press('practise-1');
+    await wait(400);
+    await press('place-wrong');
+    await wait(400);
+    await act(async () => {
+      router.back();
+      await Promise.resolve();
+    });
+    await wait(600);
+    expect(labelsOf(/^drive-\d/u)).toEqual([
+      'I dag 08:00–08:18. 10,5 km på 18 minuter. 2 saker att öva på',
+      'I går 07:00–07:18. 10,5 km på 18 minuter. En sak att öva på',
+    ]);
+  });
+
+  it('TC-APP-431 sends a drive to the computer at home when the tester asks for it', async () => {
+    const drive = drove(new Date(2027, 2, 10, 11));
+    const sent = jest
+      .spyOn(toComputer, 'sendDrive')
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(false);
+    await open(`/driving/round?drive=${String(drive)}`);
+    expect(sent).not.toHaveBeenCalled();
+    await press('sends-drive');
+    expect(sent).toHaveBeenCalledWith(drive);
+    expect(screen.getByText('Datorn har körningen.')).toBeOnTheScreen();
+    await press('sends-drive');
+    expect(screen.getByText(/^Datorn svarar inte/u)).toBeOnTheScreen();
+  });
+
+  it('TC-APP-432 gives a drive a name, and deletes one after a question', async () => {
+    const drive = drove(new Date(2027, 2, 10, 11));
+    drove(new Date(2027, 2, 9, 16, 20));
+    await open('/driving');
+    await press(`drive-${String(drive)}`);
+    await wait(600);
+    header('10 mars 2027');
+    await press('edit');
+    await wait(400);
+    expectAccessible();
+    await fireEvent.changeText(screen.getByTestId('drive-name'), ' Till mormor ');
+    await press('save-name');
+    await wait(400);
+    header('Till mormor');
+    expect(screen.getByText('10 mars 2027')).toBeOnTheScreen();
+    await act(async () => {
+      router.back();
+      await Promise.resolve();
+    });
+    await wait(600);
+    expect(labelsOf(/^drive-\d/u)[0]).toBe('Till mormor. I dag 11:00–11:18, 10,5 km på 18 minuter');
+
+    await press(`drive-${String(drive)}`);
+    await wait(600);
+    await press('edit');
+    await wait(400);
+    await press('remove-drive');
+    await press('keeps');
+    await wait(400);
+    expect(recordedDrives()).toHaveLength(2);
+    await press('edit');
+    await wait(400);
+    await press('remove-drive');
+    header('Ta bort körningen?');
+    await press('removes');
+    await wait(600);
+    pageIs('/driving');
+    expect(labelsOf(/^drive-\d/u)).toEqual(['I går 16:20–16:38. 10,5 km på 18 minuter']);
+    expect(fixesOf(drive)).toEqual([]);
+  });
+});
+
+describe('the page of a drive', () => {
+  it('TC-APP-433 says when it was and what there is to practise, and then shows every place as a picture', async () => {
+    await open('/driving/round');
+    expect(screen.getByLabelText('Start 16:01, framme 16:20')).toBeOnTheScreen();
+    expect(screen.getByText('10,5 km på 19 minuter')).toBeOnTheScreen();
+    // Whoever waits at a red light drives right, and the page says so.
+    expect(screen.getByText('2 stopp vid trafikljus räknas inte.')).toBeOnTheScreen();
+    expect(labelsOf(/^practise-\d/u)).toEqual([
+      'Över hastighetsgränsen. Bildradiogatan, 45 sekunder. Som mest 40 km/h där gränsen är 30.',
+      'Hård inbromsning. Från 67 till 22 km/h på ett par sekunder. Vad hände?',
+    ]);
+    expect(labelsOf(/^met-/u)).toEqual([
+      'Rondell. 6 gånger. Gick bra',
+      'Korsning. 10 gånger',
+      'Sväng. 11 gånger',
+      'Påfart och avfart. 4 gånger. Gick bra',
+      'Gående och cyklister. 33 gånger',
+      'Längs vägen. 9 gånger',
+    ]);
+    // Where a roundabout is, the sign of giving way stands too.
+    expect(labelsOf(/^way-sign-/u)).toEqual([
+      'Väjningsplikt, 7 gånger',
+      'Övergångsställe, 17 gånger',
+      'Huvudled, 4,4 km',
+      'Högst 30, 0,9 km',
+      'Högst 50, 4,1 km',
+      'Högst 70, 2,6 km',
+      'Högst 80, 2,5 km',
+      'Rondell, 6 gånger',
+      'Busshållplats, 2 gånger',
+      'Avfart, 2 gånger',
+    ]);
+    expect(labelsOf(/^moment-/u)).toEqual([
+      'Rondell med ett körfält, 5 av 5 gick bra',
+      'Rondell med två körfält, 1 av 1 gick bra',
+      'Trafikljus, 6 gånger',
+      'Väjningsplikt, 1 av 1 gick bra',
+      'Högerregeln, 1 gång',
+      'T-korsning med högerregeln, 2 gånger',
+      'Huvudled, 4,4 km',
+      'Högersväng, 5 gånger',
+      'Vänstersväng, 6 gånger',
+      'Påfart, 2 av 2 gick bra',
+      'Avfart, 2 gånger',
+      'Övergångsställe, 18 gånger',
+      'Cykelpassage, 15 gånger',
+      'Hållplats, 2 gånger',
+      'Farthinder, 5 gånger',
+      'Parkering, 2 gånger',
+      'Hastighet. 94 % av tiden höll ni gränsen.',
+      'Inbromsning. 23 av 24 inbromsningar var mjuka.',
+    ]);
+    // What the phone cannot see is the teacher's.
+    expect(
+      screen.getByText(/^Speglar, blinkers och placering ser inte telefonen/u),
+    ).toBeOnTheScreen();
+    // The map has only what there is to practise.
+    expect(labelsOf(/^pin-\d/u)).toEqual(['Över hastighetsgränsen', 'Hård inbromsning']);
+    expect(screen.queryAllByTestId(/^sign-\d/u)).toHaveLength(0);
+    expect(screen.getByText('© OpenStreetMap contributors, Trafikverket')).toBeOnTheScreen();
+    expectAccessible();
+  });
+
+  it('TC-APP-433 lets each press through the way behind the car, which reaches over the page above it', async () => {
+    await open('/driving/round');
+    for (const [i, place] of screen.getAllByTestId(/^met-/u).entries()) {
+      await fireEvent(place, 'layout', {
+        nativeEvent: { layout: { x: 0, y: 200 * i, width: 393, height: 190 } },
+      });
+    }
+    // On a phone it took every press on what there is to practise.
+    expect(screen.getByTestId('driven-way').props.pointerEvents).toBe('none');
+  });
+
+  it('TC-APP-434 opens a kind of place with what one does there and its places, and a place with its street', async () => {
+    await open('/driving/round');
+    await press('moment-ring');
+    await wait(400);
+    pageIs('/driving/moment');
+    header('Rondell med ett körfält');
+    expect(screen.getByText('5 gånger på rundan. 5 av 5 gick bra.')).toBeOnTheScreen();
+    // The knowledge stands on the page itself, step by step, each with its provision.
+    const steps = within(screen.getByTestId('steps'));
+    expect(steps.getByText('Släpp fram dem i rondellen')).toBeOnTheScreen();
+    expect(steps.getAllByText(/ kap\. /u).map(({ props }) => String(props.children))).toEqual(
+      ['15', '22', '65', '61'].map((section) => `3 kap. ${section} §`),
+    );
+    expect(labelsOf(/^place-1$/u)).toEqual(['Musikvägen. Andra utfarten. Som lägst 17 km/h.']);
+    expectAccessible();
+    await press('place-1');
+    await wait(400);
+    header('Rondell på Musikvägen');
+    const sheet = within(screen.getByTestId('place-sheet'));
+    expect(sheet.getByText('Andra utfarten. Som lägst 17 km/h.')).toBeOnTheScreen();
+    expectAccessible();
+    // The street itself, as they came to it, shows a sign that the map lacks.
+    const opens = jest.spyOn(Linking, 'openURL').mockResolvedValue();
+    await press('place-street');
+    expect(opens).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /^https:\/\/www\.google\.com\/maps\/@\?api=1&map_action=pano&viewpoint=57\.6\d{5},11\.9\d{5}&heading=\d{1,3}$/u,
+      ),
+    );
+  });
+
+  it('TC-APP-434 drives through the place by itself, and on from the step that one presses', async () => {
+    await open('/driving/moment?kind=ring');
+    expect(labelsOf(/^step-\d/u)).toEqual([
+      'Steg 1 av 4: Sakta ner',
+      'Steg 2 av 4: Släpp fram dem i rondellen',
+      'Steg 3 av 4: Titta, sedan blinka',
+      'Steg 4 av 4: Kör ut sakta',
+    ]);
+    expect(screen.getByTestId('step-1')).toBeSelected();
+    await wait(4_000);
+    expect(screen.getByTestId('step-2')).toBeSelected();
+    await press('step-4');
+    expect(screen.getByTestId('step-4')).toBeSelected();
+    // It rests while one looks at it, and goes on from there.
+    await press('lens');
+    expect(screen.getByTestId('lens')).toHaveAccessibleName('Spela filmen');
+    await wait(20_000);
+    expect(screen.getByTestId('step-4')).toBeSelected();
+    await press('lens');
+    expect(screen.getByTestId('lens')).toHaveAccessibleName('Pausa filmen');
+    // After the last step it begins again.
+    await wait(9_000);
+    expect(screen.getByTestId('step-1')).toBeSelected();
+  });
+
+  it.each([
+    ['theory', '/book/lesson'],
+    ['film', '/simulator/practice'],
+    ['practice', '/simulator/practice'],
+  ])('TC-APP-436 leads from a moment to its %s', async (door, address) => {
+    jest.replaceProperty(theoryAt, 'ring', '1-1');
+    // An exercise with an introduction, whose film shows how one does it.
+    jest.replaceProperty(exerciseAt, 'ring', 'test-exercise-5-1');
+    await open('/driving/round');
+    await press('moment-ring');
+    await wait(400);
+    expectAccessible();
+    await press(`door-${door}`);
+    await wait(600);
+    pageIs(address);
+  });
+
+  it('TC-APP-434 goes from one type of the same main kind to another on its page', async () => {
+    await open('/driving/moment?kind=ring');
+    expect(screen.getByTestId('type-ring')).toBeChecked();
+    await press('type-ringTwo');
+    header('Rondell med två körfält');
+    expect(screen.getByText('Välj fil i god tid')).toBeOnTheScreen();
+    expect(screen.getByTestId('type-ring')).not.toBeChecked();
+    expectAccessible();
+  });
+
+  it('TC-APP-436 leads from the sign of a place to its own sheet among the road signs', async () => {
+    jest.replaceProperty(signsAt, 'ring', ['01']);
+    await open('/driving/moment?kind=ring');
+    header('Skylten');
+    const { name, meaning } = must(
+      releaseOfTestPackage().roadSigns.find(({ id }) => id === 'test-sign-01'),
+    );
+    expect(labelsOf(/^sign-/u)).toEqual([`${name.sv}. ${meaning.sv}`]);
+    await press('sign-test-sign-01');
+    await wait(600);
+    pageIs('/signs/group');
+    expect(within(screen.getByTestId('sign-sheet')).getByText(name.sv)).toBeOnTheScreen();
+  });
+
+  it('TC-APP-436 opens a sign that they met in its own sheet among the road signs', async () => {
+    jest.spyOn(signsOn, 'codeOf').mockReturnValue('01');
+    await open('/driving/round');
+    await press('way-sign-ring');
+    await wait(600);
+    pageIs('/signs/group');
+    expect(screen.getByTestId('sign-sheet')).toBeOnTheScreen();
+  });
+
+  it('TC-APP-434 says of a step without a provision that it is advice', async () => {
+    await open('/driving/moment?kind=park');
+    const steps = within(screen.getByTestId('steps'));
+    expect(steps.getAllByText(/ kap\. /u).length).toBeGreaterThan(0);
+    expect(steps.getByText('Råd')).toBeOnTheScreen();
+  });
+
+  it('TC-APP-434 shows the traffic lights, whether they had to wait, and what red and yellow mean', async () => {
+    await open('/driving/round');
+    await press('moment-signals');
+    await wait(400);
+    // How that went the phone cannot know, because it sees no colour. So it says only how often.
+    expect(screen.getByText('6 gånger på rundan.')).toBeOnTheScreen();
+    // The meaning of the lights is in another law than the rest, and each step names its own.
+    expect(screen.getByLabelText('Trafikförordningen (1998:1276) 3 kap. 19 §')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Vägmärkesförordningen (2007:90) 3 kap. 6 §')).toBeOnTheScreen();
+    await press('place-1');
+    await wait(400);
+    expect(screen.getByRole('header', { name: /^Trafikljus på /u })).toBeOnTheScreen();
+    const sheet = within(screen.getByTestId('place-sheet'));
+    expect(
+      sheet.getByText(/^Ni (stod still i \d+ sekunder|körde igenom utan att stanna)\.$/u),
+    ).toBeOnTheScreen();
+    expectAccessible();
+  });
+
+  it('TC-APP-433 says how much was in a town, on country roads and in car parks', async () => {
+    await open('/driving/round');
+    const grounds = within(screen.getByTestId('grounds'));
+    const shares = grounds.getAllByText(/min$/u);
+    expect(shares.map(({ props }) => String(props.children))).toEqual(['13 min', '3 min', '3 min']);
+    for (const ground of ['Stad', 'Landsväg', 'Parkering']) {
+      expect(grounds.getByText(new RegExp(`^${ground}`, 'u'))).toBeOnTheScreen();
+    }
+  });
+
+  it('TC-APP-437 believes the two in the car, who saw the sign on the street', async () => {
+    await open('/driving/round');
+    await press('practise-1');
+    await wait(400);
+    header('Över hastighetsgränsen');
+    const sheet = within(screen.getByTestId('place-sheet'));
+    expect(
+      sheet.getByText('Bildradiogatan, 45 sekunder. Som mest 40 km/h där gränsen är 30.'),
+    ).toBeOnTheScreen();
+    // The curve shows the same as the words: how fast, and for how long.
+    const curve = within(screen.getByTestId('over-limit', { includeHiddenElements: true }));
+    expect(curve.getByText('40 km/h', { includeHiddenElements: true })).toBeTruthy();
+    expect(curve.getByText('45 sekunder', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('3 kap. 17 §')).toBeOnTheScreen();
+    await press('place-wrong');
+    await wait(400);
+    expect(labelsOf(/^practise-\d/u)).toHaveLength(1);
+    expect(labelsOf(/^moment-speed/u)).toEqual(['Hastighet. 100 % av tiden höll ni gränsen.']);
+    expect(labelsOf(/^pin-\d/u)).toEqual(['Hård inbromsning']);
+  });
+
+  it('TC-APP-437 asks why they braked, because only they know, and each answer has its own rule', async () => {
+    await open('/driving/round');
+    await press('practise-2');
+    await wait(400);
+    header('Hård inbromsning');
+    expect(screen.getByText('3 kap. 14 §')).toBeOnTheScreen();
+    await press('reason-walker');
+    expect(screen.getByTestId('reason-walker')).toBeChecked();
+    expect(screen.getByText('3 kap. 61 §')).toBeOnTheScreen();
+    expectAccessible();
+  });
+
+  it('TC-APP-437 blames nobody for the right-hand rule before they have said that no sign stands there', async () => {
+    await open('/driving/round');
+    expect(labelsOf(/^practise-\d/u).join()).not.toMatch(/högerregel/iu);
+    await press('ask-signs');
+    await wait(400);
+    header('Fanns det en skylt här?');
+    expect(
+      screen.getByText('Kartan visar ingen. Utan skylt gäller högerregeln, och ni kom i 46 km/h.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'Se Musikvägen i Google Maps' })).toBeOnTheScreen();
+    expect(screen.getByText('3 kap. 18 §')).toBeOnTheScreen();
+    expectAccessible();
+    await press('sign-no');
+    await wait(400);
+    expect(screen.queryByTestId('ask-signs')).toBeNull();
+    expect(labelsOf(/^moment-(rightHand|tRight)$/u)).toEqual([
+      'Högerregeln, 1 gång',
+      'T-korsning med högerregeln, 0 av 1 gick bra',
+    ]);
+    await press('practise-1');
+    await wait(400);
+    header('Högerregeln på Musikvägen');
+    expect(screen.getByText('27 m')).toBeOnTheScreen();
+    // They can take it back, and the app does not ask again.
+    await press('place-wrong');
+    await wait(400);
+    expect(screen.queryByText('Högerregeln på Musikvägen')).toBeNull();
+    expect(screen.queryByTestId('ask-signs')).toBeNull();
+  });
+
+  it('TC-APP-437 remembers a sign on the next drive there, and what was not right on its own drive', async () => {
+    const pack = example.pack as unknown as RoadPack;
+    jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
+    const [first, second] = [drove(new Date(2027, 2, 9, 7)), drove(new Date(2027, 2, 10, 8))];
+    await open(`/driving/round?drive=${String(first)}`);
+    await press('ask-signs');
+    await wait(400);
+    await press('sign-yes');
+    await wait(400);
+    expect(screen.queryByTestId('ask-signs')).toBeNull();
+    await press('practise-1');
+    await wait(400);
+    await press('place-wrong');
+    await wait(400);
+    const goesTo = async (drive: number) => {
+      await act(async () => {
+        router.replace({ pathname: '/driving/round', params: { drive: String(drive) } });
+        await Promise.resolve();
+      });
+      await wait(600);
+    };
+    await goesTo(second);
+    header('10 mars 2027');
+    expect(screen.queryByTestId('ask-signs')).toBeNull();
+    expect(labelsOf(/^moment-speed/u)).toEqual(['Hastighet. 94 % av tiden höll ni gränsen.']);
+    await goesTo(first);
+    header('9 mars 2027');
+    expect(labelsOf(/^moment-speed/u)).toEqual(['Hastighet. 100 % av tiden höll ni gränsen.']);
+  });
+
+  it('TC-APP-438 shows only the way where the app has no map', async () => {
+    const drive = drove(new Date(2027, 2, 10, 11));
+    await open(`/driving/round?drive=${String(drive)}`);
+    header('10 mars 2027');
+    expect(screen.getByLabelText('Start 11:00, framme 11:18')).toBeOnTheScreen();
+    expect(screen.getByText('Kartan saknas här. Rutten finns kvar.')).toBeOnTheScreen();
+    expect(screen.queryByTestId('to-practise')).toBeNull();
+    expectAccessible();
+  });
+
+  it('TC-APP-438 goes to the list when the drive is gone', async () => {
+    await open('/driving/round?drive=1');
+    pageIs('/driving');
+  });
+});
+
+describe('the map of a drive', () => {
+  let back: ReturnType<typeof takeBacks>;
+  beforeEach(() => {
+    letMapDraw(true);
+    back = takeBacks();
+  });
+  afterEach(() => {
+    letMapDraw(false);
+  });
+  /** A finger on the picture of the speed, so many dp from its start, and the places that it moves on to. */
+  const looksAt = async (x: number, ...on: readonly number[]) => {
+    const finger = createGestureController('pace-gesture');
+    await act(() => {
+      finger.begin({ x });
+      finger.activate({ x });
+      for (const next of on) finger.update({ x: next });
+      finger.end({ x: on.at(-1) ?? x });
+    });
+  };
+
+  it('TC-APP-454 keeps the finished map, so that the pages have it at once the next time', async () => {
+    const pack = example.pack as unknown as RoadPack;
+    jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
+    const drive = drove(new Date(2027, 2, 10, 8));
+    const draws = () =>
+      mapSays(async ({ onPicture }) => {
+        await onPicture?.('data:image/jpeg;base64,AAAA');
+      });
+    const opensIt = async () => {
+      await press(`drive-${String(drive)}`);
+      await wait(600);
+    };
+    const kept = () => drives().getAllSync('SELECT place FROM pictures', []);
+    await open('/driving');
+    await wait(1000);
+    await draws();
+    await opensIt();
+    expect(mapTold().still).toBe(false);
+    await draws();
+    expect(kept()).toHaveLength(2);
+    await screen.unmount();
+
+    await open('/driving');
+    // The round map needs no web part now, and the page of the drive only to look closer.
+    expect(mapTold).toThrow('No map');
+    await opensIt();
+    expect(mapTold().still).toBe(true);
+    forget(drive);
+    expect(kept()).toHaveLength(0);
+  });
+
+  it('TC-APP-439 opens in full screen, and the way back closes it first', async () => {
+    await open('/driving/round');
+    expect(mapTold()).toMatchObject({ open: false, tilted: false });
+    expect(mapTold().stops.length).toBeGreaterThan(30);
+    expect(mapTold().pins.map(({ picture }) => picture)).toEqual(['limit-30', 'braking']);
+    // The finger on the map of the page goes to the map, which says what it met.
+    await fireEvent.press(screen.getByRole('button', { name: 'Öppna kartan' }), {
+      nativeEvent: { locationX: 40, locationY: 80 },
+    });
+    expect(takeOrders()).toEqual([{ kind: 'tap', x: 40, y: 80 }]);
+    await mapSays(({ onOpen }) => onOpen());
+    await wait(500);
+    expect(mapTold().open).toBe(true);
+    expectAccessible();
+    await press('tilt-map');
+    expect(mapTold().tilted).toBe(true);
+    await back();
+    expect(mapTold()).toMatchObject({ open: false, tilted: false });
+    pageIs('/driving/round');
+  });
+
+  it('TC-APP-440 shows the car, the speed, the street and the limit where a finger is on the speed', async () => {
+    await open('/driving/round');
+    takeOrders();
+    await looksAt(12);
+    const [order] = takeOrders();
+    expect(order).toMatchObject({ kind: 'seek' });
+    expect(screen.getByText(/^\d+ km\/h$/u)).toBeOnTheScreen();
+    const { accessibilityValue } = screen.getByTestId('pace').props as {
+      accessibilityValue: { text: string };
+    };
+    expect(accessibilityValue.text).toMatch(/^\d+ km\/h\. .+\. gränsen \d+$/u);
+  });
+
+  it('TC-APP-440 lets the car follow a finger that hurries, and stand where the finger lets go', async () => {
+    await open('/driving/round');
+    takeOrders();
+    // The finger says where it is some twenty times a second, however often the phone feels it.
+    await looksAt(10, ...Array.from({ length: 60 }, (_, i) => 11 + i), 10_000);
+    const asked = takeOrders();
+    expect(asked.length).toBeLessThan(6);
+    expect(asked[0]).toMatchObject({ kind: 'seek' });
+    expect(asked.at(-1)).toEqual({ kind: 'seek', second: 1123 });
+  });
+
+  it('TC-APP-439 comes nearer and goes farther away with a button, shows everything, and finds the car again', async () => {
+    await open('/driving/round');
+    // On the page itself the map is small, and a press on it opens it.
+    expect(screen.queryByTestId('map-tools')).toBeNull();
+    await press('play-pill');
+    await wait(500);
+    takeOrders();
+    await press('zoom-in');
+    await press('zoom-out');
+    await fireEvent.press(screen.getByRole('button', { name: 'Visa hela kartan' }));
+    expect(takeOrders()).toEqual([
+      { kind: 'zoom', by: 1 },
+      { kind: 'zoom', by: -1 },
+      { kind: 'sees', what: 'drive' },
+    ]);
+    // A finger has taken the map away from the car, which drives on.
+    await mapSays(({ onFree }) => onFree(true));
+    expectAccessible();
+    await fireEvent.press(screen.getByRole('button', { name: 'Följ bilen' }));
+    expect(takeOrders()).toEqual([{ kind: 'sees', what: 'car' }]);
+    await mapSays(({ onFree }) => onFree(false));
+    expect(screen.getByRole('button', { name: 'Visa hela kartan' })).toBeOnTheScreen();
+  });
+
+  it('TC-APP-441 lets the car drive the way again from the side, and stops for a finger', async () => {
+    await open('/driving/round');
+    takeOrders();
+    // One press opens the map in full screen and lets the car go.
+    await press('play-pill');
+    await wait(500);
+    expect(mapTold()).toMatchObject({ open: true, tilted: true });
+    expect(takeOrders()).toEqual([{ kind: 'play', on: true, from: null }]);
+    expect(screen.getByRole('button', { name: 'Pausa' })).toBeOnTheScreen();
+    await mapSays(({ onMoves }) => onMoves(12));
+    expect(screen.getByText(/^\d+ km\/h$/u)).toBeOnTheScreen();
+    // Past its end the last second of the drive stands.
+    await looksAt(10_000);
+    expect(takeOrders()).toEqual([{ kind: 'seek', second: 1123 }]);
+    expect(screen.getByRole('button', { name: 'Spela upp körningen' })).toBeOnTheScreen();
+    await press('play-drive');
+    await mapSays(({ onRests }) => onRests());
+    expect(screen.getByRole('button', { name: 'Spela upp körningen' })).toBeOnTheScreen();
+  });
+
+  it('TC-APP-441 goes from place to place, and shows one main kind of them alone', async () => {
+    await open('/driving/round');
+    await press('play-pill');
+    await wait(500);
+    const all = mapTold().stops.length;
+    expect(labelsOf(/^kind-/u)).toEqual([
+      'Alla',
+      'Hastighet, 1',
+      'Inbromsning, 1',
+      'Rondell, 6',
+      'Korsning, 16',
+      'Sväng, 10',
+      'Påfart och avfart, 4',
+      'Gående och cyklister, 16',
+      'Längs vägen, 9',
+    ]);
+    await press('kind-rings');
+    expect(screen.getByTestId('kind-rings')).toBeSelected();
+    expect(mapTold().stops).toHaveLength(6);
+    expect(mapTold().few).toBe(true);
+    takeOrders();
+    await press('stop-next');
+    const [first] = mapTold().stops;
+    expect(takeOrders()).toMatchObject([{ kind: 'go' }]);
+    // The card says which place it is: first the main kind, and then the type of it.
+    expect(first?.picture).toBe('ring');
+    expect(within(screen.getByTestId('told')).getByText('Rondell')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('told')).getByText(/^Ett körfält · /u)).toBeOnTheScreen();
+    expect(screen.getByText('1 av 6')).toBeOnTheScreen();
+    expectAccessible();
+    await press('told');
+    await wait(400);
+    expect(screen.getByRole('header', { name: /^Rondell på /u })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('place-sheet-scrim', { includeHiddenElements: true }));
+    await wait(400);
+    await press('kind-rings');
+    expect(mapTold().stops).toHaveLength(all);
+  });
+
+  it('TC-APP-439 opens the place of a sign and of a pin', async () => {
+    await open('/driving/round');
+    const ring = mapTold().stops.find(({ picture }) => picture === 'ring');
+    if (ring === undefined) throw new Error('The example has no roundabout.');
+    await mapSays(({ onPlace }) => onPlace(ring.id));
+    await wait(400);
+    expect(screen.getByRole('header', { name: /^Rondell på /u })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('place-sheet-scrim', { includeHiddenElements: true }));
+    await wait(400);
+    await mapSays(({ onNotice }) => onNotice(1));
+    await wait(400);
+    header('Hård inbromsning');
+  });
+
+  it('TC-APP-439 gives way to the simple map when the phone cannot draw it', async () => {
+    await open('/driving/round');
+    await mapSays(({ onLost }) => onLost());
+    expect(screen.queryByTestId('open-map')).toBeNull();
+    // Without the map there is nothing to drive on.
+    expect(screen.queryByTestId('play-pill')).toBeNull();
+    expect(screen.getAllByTestId(/^pin-\d/u)).toHaveLength(2);
+  });
+});
+
+describe('the film of a drive', () => {
+  it('TC-APP-442 shows the whole drive from its map, and stands still only at what the map is sure of', async () => {
+    await open('/driving/film');
+    await layOutFilm();
+    pageIs('/driving/film');
+    header('Er runda');
+    const { scene } = filmContent();
+    expect(scene.whole).toBe(true);
+    expect(scene.stops.map(({ kind }) => kind).sort()).toEqual(['braked', 'fast']);
+    expect(screen.getByText('© OpenStreetMap contributors, Trafikverket')).toBeOnTheScreen();
+    await filmSays({ chapter: 1, passed: 6 });
+    header('Det här mötte ni');
+    await filmSays({ chapter: 1, words: 1, passed: 6 });
+    header('Här körde ni 40 km/h');
+    expect(screen.getByText('3 kap. 17 §')).toBeOnTheScreen();
+    expectAccessible();
+    // One goes to a part of it, and stops it with a finger on the picture.
+    await press('film-part-3');
+    expect(filmTold().orders).toMatchObject({ chapter: 2, plays: true });
+    await press('film');
+    expect(filmTold().orders.plays).toBe(false);
+    // The whole drive has nothing to drive again.
+    await filmSays({ chapter: 3, words: 1, over: true });
+    expect(screen.queryByTestId('film-drive')).toBeNull();
+    await press('film-done');
+    pageIs('/driving');
+  });
+
+  it('TC-APP-442 shows one place, and lets the learner drive it again with the brake', async () => {
+    await open('/driving/round');
+    await press('practise-1');
+    await wait(400);
+    await press('watch-place');
+    await layOutFilm();
+    const { scene } = filmContent();
+    expect(scene).toMatchObject({ whole: false, stops: [{ kind: 'fast', limit: 30 }] });
+    header('Här körde ni 40 km/h');
+    await filmSays({ chapter: 1, over: true });
+    header('Tänk om en boll rullar ut');
+    expect(screen.getByText('Räknat på torr väg och en sekund att reagera.')).toBeOnTheScreen();
+
+    await press('film-drive');
+    header('Håll 30 här');
+    expect(filmTold().orders.again).toMatchObject({ tries: 1, brakes: false });
+    expectAccessible();
+    await holdPedal('brake');
+    expect(filmTold().orders.again?.brakes).toBe(true);
+    await letGoOfPedal('brake');
+    expect(filmTold().orders.again?.brakes).toBe(false);
+
+    // The words never say that the ball comes. The learner has to see it.
+    await filmSays({ again: { tries: 1, now: 'sees' } });
+    header('Håll 30 här');
+    takeHaptics();
+    const hit = { kind: 'hit', speed: 40, still: 32 } as const;
+    await filmSays({ again: { tries: 1, now: 'over', end: hit } });
+    header('Bollen var där före dig');
+    expect(takeHaptics()).toEqual(['warning']);
+    expect(screen.queryByTestId('brake')).toBeNull();
+
+    await press('film-once-more');
+    expect(filmTold().orders.again).toMatchObject({ tries: 2, brakes: false });
+    // What the film said of the drive before is no longer true.
+    header('Håll 30 här');
+    takeHaptics();
+    const stopped = { kind: 'stopped', speed: 29, room: 5, reacted: 0.6 } as const;
+    await filmSays({ again: { tries: 2, now: 'over', end: stopped } });
+    header('Du hann stanna!');
+    expect(
+      screen.getByText('Bilen stod 5 meter före bollen. Foten kom efter 0,6 sekunder.'),
+    ).toBeOnTheScreen();
+    expect(takeHaptics()).toEqual(['success']);
+    expectAccessible();
+    await press('film-done');
+    pageIs('/driving/round');
+  });
+
+  it('TC-APP-442 has somebody from the right only when they have said that no sign stands there', async () => {
+    await open('/driving/round');
+    await press('ask-signs');
+    await wait(400);
+    // The question itself has no film.
+    expect(screen.queryByTestId('watch-place')).toBeNull();
+    await press('sign-no');
+    await wait(400);
+    await press('practise-1');
+    await wait(400);
+    await press('watch-place');
+    await layOutFilm();
+    expect(filmContent().scene.stops).toMatchObject([
+      { kind: 'couldNotStop', waits: 'rightHand', name: 'Musikvägen' },
+    ]);
+    header('Ni kom i 46 km/h');
+    await filmSays({ chapter: 2, over: true });
+    header('Tänk om någon kom från höger');
+    expect(screen.getByText('3 kap. 18 §')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Bilen är påhittad. Appen vet inte vem som var där.'),
+    ).toBeOnTheScreen();
+    await press('film-drive');
+    header('Håll bandet före korsningen');
+    await filmSays({ again: { tries: 1, now: 'sees' } });
+    header('Kommer någon från höger?');
+    await filmSays({ again: { tries: 1, now: 'waits' } });
+    header('Vänta, den kör först');
+    await filmSays({ again: { tries: 1, now: 'free' } });
+    header('Fritt!');
+    const waited = { kind: 'waited', speed: 24, room: 3 } as const;
+    await filmSays({ again: { tries: 1, now: 'over', end: waited } });
+    header('Nu hann du!');
+    expect(
+      screen.getByText('Du kom i 24 km/h och stod still 3 meter före korsningen.'),
+    ).toBeOnTheScreen();
+    expectAccessible();
+  });
+});
+
+describe('a drive', () => {
+  const began = new Date(2027, 2, 10, 13).getTime();
+  /** From the door to the page of the drive, with a yes to the recording when the app asks. */
+  async function setOff() {
+    await press('drive');
+    await wait(400);
+    if (screen.queryByTestId('consent-yes') !== null) {
+      await press('consent-yes');
+    }
+    await wait(600);
+  }
+
+  it('TC-APP-443 asks once for a yes, before it records and before the phone asks', async () => {
+    await open('/driving');
+    await press('drive');
+    await wait(400);
+    header('Får appen spela in era körningar?');
+    expect(screen.getByText('Var ni kör och hur fort')).toBeOnTheScreen();
+    expect(screen.getByText('Ingen annan får den, inte vi heller.')).toBeOnTheScreen();
+    expect(screen.getByText('Varje körning går att ta bort när ni vill.')).toBeOnTheScreen();
+    expectAccessible();
+    await press('consent-no');
+    await wait(400);
+    pageIs('/driving');
+    expect(isHeard()).toBe(false);
+    await setOff();
+    pageIs('/driving/drive');
+    expect(isHeard()).toBe(true);
+    await press('end-drive');
+    await wait(600);
+    pageIs('/driving');
+    // They have said yes, and from now on one press begins a drive.
+    await press('drive');
+    await wait(600);
+    pageIs('/driving/drive');
+    expect(screen.queryByTestId('consent-yes')).toBeNull();
+  });
+
+  it('TC-APP-444 says what has to be ready while the car still stands', async () => {
+    await open('/driving');
+    await setOff();
+    const ready = ['Telefonen i hållaren', 'Handledaren bredvid, beviset med', 'Skylten bak'];
+    for (const words of ready) expect(screen.getByText(words)).toBeOnTheScreen();
+    expectAccessible();
+    await takePhoneAlong(began, exampleFixes().slice(0, 4));
+    header('Nu kör ni');
+    expect(screen.getByText('Skylten bak')).toBeOnTheScreen();
+    await takePhoneAlong(began, exampleFixes().slice(4, 40));
+    for (const words of ready) expect(screen.queryByText(words)).toBeNull();
+  });
+
+  it('TC-APP-445 goes dark when nobody touches it, lights up at a touch, and has one button', async () => {
+    await open('/driving');
+    await setOff();
+    const fixes = exampleFixes();
+    await takePhoneAlong(began, fixes.slice(0, 40));
+    const light = () => {
+      const foot = must(screen.getByTestId('end-drive').parent ?? undefined);
+      return StyleSheet.flatten(foot.props.style as ViewStyle | undefined)?.opacity;
+    };
+    await wait(5_500);
+    await takePhoneAlong(began, fixes.slice(40, 41));
+    expect(light()).toBe(1);
+    await wait(600);
+    expect(light()).toBe(0.14);
+    expect(screen.getAllByRole('button').map(({ props }) => String(props.testID))).toEqual([
+      'end-drive',
+    ]);
+    await press('driving-now');
+    await takePhoneAlong(began, fixes.slice(41, 42));
+    expect(light()).toBe(1);
+    // Android gives a place only while the app is open on a screen that is on.
+    expect(useKeepAwake).toHaveBeenCalled();
+  });
+
+  it('TC-APP-445 goes on when somebody presses the way back of the phone by mistake', async () => {
+    const back = takeBacks();
+    await open('/driving');
+    await setOff();
+    await takePhoneAlong(began, exampleFixes().slice(0, 200));
+    await back();
+    pageIs('/driving/drive');
+    header('Nu kör ni');
+    expect(isHeard()).toBe(true);
+  });
+
+  it('TC-APP-444 waits for a good place, stays silent on the way, and ends with their own round', async () => {
+    const asked = jest.spyOn(globalThis, 'fetch');
+    await open('/driving');
+    await setOff();
+    header('Snart kör ni');
+    const fixes = exampleFixes();
+    // An old place that the phone remembers, and one that may be a street wrong.
+    await takePhoneAlong(began - 90_000, fixes.slice(0, 1));
+    await takePhoneAlong(
+      began - 2_000,
+      fixes.slice(0, 2).map((fix) => ({ ...fix, accuracy: 60 })),
+    );
+    header('Snart kör ni');
+    await takePhoneAlong(began, fixes);
+    header('Nu kör ni');
+    expect(screen.getByText('19 min · 10,5 km')).toBeOnTheScreen();
+    expectAccessible();
+
+    await press('end-drive');
+    await wait(600);
+    pageIs('/driving/round');
+    header('10 mars 2027');
+    expect(screen.getByLabelText('Start 13:00, framme 13:18')).toBeOnTheScreen();
+    expect(isHeard()).toBe(false);
+    expect(recordedDrives()).toEqual([
+      expect.objectContaining({ id: began, lasted: 1123, name: undefined }),
+    ]);
+    expect(fixesOf(began)).toHaveLength(fixes.length);
+    // Nothing of it has left the phone.
+    expect(asked).not.toHaveBeenCalled();
+    // The way back from a drive goes to the list, which has it.
+    await act(async () => {
+      router.back();
+      await Promise.resolve();
+    });
+    await wait(600);
+    pageIs('/driving');
+    expect(labelsOf(/^drive-\d/u)).toHaveLength(1);
+  });
+
+  it('TC-APP-430 leaves the drive that they are on out of the list until they arrive', async () => {
+    await open('/driving');
+    await setOff();
+    await takePhoneAlong(began, exampleFixes().slice(0, 200));
+    await act(async () => {
+      router.back();
+      await Promise.resolve();
+    });
+    await wait(600);
+    header('Er första körning');
+    await fireEvent.press(screen.getByRole('button', { name: 'Tillbaka till körningen' }));
+    await wait(600);
+    pageIs('/driving/drive');
+    header('Nu kör ni');
+  });
+
+  it('TC-APP-446 says in a popup that a short drive was not kept, each time', async () => {
+    await open('/driving');
+    for (const later of [0, 60_000]) {
+      await setOff();
+      await takePhoneAlong(began + later, exampleFixes().slice(0, 12));
+      header('Nu kör ni');
+      await press('end-drive');
+      await wait(600);
+      header('Ingen körning registrerades');
+      expect(screen.getByText(/^Ni kom kortare än 150 meter/u)).toBeOnTheScreen();
+      expectAccessible();
+      await press('no-drive-ok');
+      await wait(600);
+      expect(screen.queryByTestId('no-drive')).toBeNull();
+      header('Er första körning');
+      expect(recordedDrives()).toEqual([]);
+    }
+  });
+
+  it('TC-APP-446 takes a phone that lies still for no drive, however long it lies there', async () => {
+    await open('/driving');
+    await setOff();
+    const [first] = exampleFixes();
+    if (first === undefined) throw new Error('The example has no places.');
+    // Indoors a phone wanders some metres every second, and says no speed.
+    const wanders = Array.from({ length: 900 }, (_, at) => ({
+      ...first,
+      at,
+      accuracy: 14,
+      speed: 0,
+      north: first.north + Math.sin(at * 1.7) * 0.0001,
+      east: first.east + Math.cos(at * 2.3) * 0.0002,
+    }));
+    await takePhoneAlong(began, wanders);
+    await press('end-drive');
+    await wait(600);
+    header('Ingen körning registrerades');
+    expect(recordedDrives()).toEqual([]);
+  });
+
+  it('TC-APP-447 says what to do when the phone does not give its place', async () => {
+    letPhone('never');
+    await open('/driving');
+    await setOff();
+    header('Appen får inte se var ni är');
+    expect(screen.getByText('Öppna inställningar')).toBeOnTheScreen();
+    expectAccessible();
+  });
+
+  it('TC-APP-447 needs the exact place', async () => {
+    letPhone('roughly');
+    await open('/driving');
+    await setOff();
+    header('Appen behöver exakt plats');
+  });
+
+  it('TC-APP-447 tries again when they have turned on the place of the phone', async () => {
+    letPhone('always', false);
+    await open('/driving');
+    await setOff();
+    header('Platsen är avstängd');
+    letPhone('always');
+    await press('end-drive');
+    await wait(100);
+    header('Snart kör ni');
+    expect(isHeard()).toBe(true);
+  });
+
+  it('TC-APP-447 drives with the satellites alone', async () => {
+    letPhone('always', 'satellites');
+    await open('/driving');
+    await setOff();
+    header('Snart kör ni');
+    expect(isHeard()).toBe(true);
+  });
+
+  it('TC-APP-447 looks again by itself when they come back from the settings of the phone', async () => {
+    const listeners = new Set<(state: AppStateStatus) => void>();
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+      listeners.add(listener);
+      return { remove: () => void listeners.delete(listener) };
+    });
+    const opens = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+    letPhone('never');
+    await open('/driving');
+    await setOff();
+    header('Appen får inte se var ni är');
+    await press('end-drive');
+    expect(opens).toHaveBeenCalled();
+    letPhone('always');
+    await act(async () => {
+      for (const listener of listeners) listener('active');
+      await Promise.resolve();
+    });
+    await wait(100);
+    header('Snart kör ni');
+    expect(isHeard()).toBe(true);
+  });
+});
+
+describe('the replay', () => {
+  it('goes through its chapters with the words of each, and then lets the learner drive', async () => {
+    await open('/driving/replay');
+    header('Din högersväng');
+    expect(orders()).toMatchObject({ kind: 'story', plays: true });
+    await sceneTells({
+      kind: 'story',
+      jumps: 0,
+      chapter: 2,
+      chain: chain('done', 'missed', 'missed', 'done'),
+      over: false,
+    });
+    header('Hit tittade du aldrig');
+    expect(screen.getByLabelText('Över axeln, missad')).toBeOnTheScreen();
+    await sceneTells({ kind: 'story', jumps: 0, chapter: 4, chain: whole, over: true });
+    header('Så gör du nästa gång');
+    expect(screen.getByText(/3 kap. 26 §/u)).toBeOnTheScreen();
+    expectAccessible();
+    await press('drive-it');
+    header('Nu svänger du höger');
+    expect(orders()).toMatchObject({ kind: 'try', plays: false, look: 'ahead' });
+  });
+
+  it('follows the learner’s looks in their own turn, and says how it went', async () => {
+    await open('/driving/replay');
+    await sceneTells({ kind: 'story', jumps: 0, chapter: 4, chain: whole, over: true });
+    await press('drive-it');
+    // The arrow does nothing before the car has set off.
+    await fireEvent(screen.getByTestId('link-signal'), 'pressIn');
+    await press('go');
+    expect(orders()).toMatchObject({ plays: true, signals: false });
+    await fireEvent(screen.getByTestId('link-side'), 'pressIn');
+    expect(orders()).toMatchObject({ look: 'sideRight' });
+    await wait(1_000);
+    expect(orders()).toMatchObject({ look: 'ahead' });
+    await fireEvent(screen.getByTestId('link-signal'), 'pressIn');
+    expect(orders()).toMatchObject({ signals: true });
+
+    const { run } = orders();
+    const ends = { kind: 'try', run, knows: false, ended: 'stopped', over: true } as const;
+    // What the scene still says of a turn before this one counts no more.
+    await sceneTells({ ...ends, run: run - 1, chain: whole });
+    header('Nu svänger du höger');
+    await sceneTells({ ...ends, chain: chain('missed', 'done', 'missed', 'done') });
+    header('Hit tittade du aldrig');
+    await press('drive-it-again');
+    expect(orders()).toMatchObject({ kind: 'try', run: run + 1, plays: false, signals: false });
+    await sceneTells({ ...ends, run: run + 1, ended: 'turned', chain: whole });
+    header('Nu såg du allt');
+  });
+});

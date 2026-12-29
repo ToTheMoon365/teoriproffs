@@ -39,6 +39,8 @@ export interface Label {
   readonly beside?: readonly [ahead: number, left: number, high: number];
   /** How much one sees of it, from 0 to 1. */
   readonly strength?: number;
+  /** True when it stays over what the app covers from below. */
+  readonly keeps?: boolean;
   /** True when a tap on it is a tap on its road user, who then also has a name at the edge of the picture. */
   readonly tapped?: boolean;
 }
@@ -204,12 +206,15 @@ export class Labels {
       readonly words: LabelWords;
       /** Whether the numbers are those of a right order, where they are green. */
       readonly right: boolean;
+      /** How far up the app reaches from below, in dp. */
+      readonly floor: number;
     },
   ): void {
     const { camera, view, bar, actors, words } = where;
     this.root.classList.toggle('solved', where.right);
     const [wide, high] = where.size;
     const count = { left: 0, right: 0 };
+    const kept: Spot[] = [];
     this.spots.clear();
     this.outside.clear();
     while (this.drawn.length < labels.length) {
@@ -283,6 +288,16 @@ export class Labels {
         const room = y > bar.from && y < bar.to ? bar.wide : 6;
         const [left, right] = bar.side === 'left' ? [room, 6] : [6, room];
         x = clamp(x, 2 * half * before + left, wide - right - 2 * half * (1 - before));
+        if (label.keeps === true) {
+          y = Math.min(y, high - where.floor - 14);
+          // Two that would lie on each other stand one over the other.
+          for (const other of kept) {
+            if (Math.abs(other.x - x) < other.half + half + 6 && Math.abs(other.y - y) < 36) {
+              y = other.y - 38;
+            }
+          }
+          kept.push({ x, y, half });
+        }
       }
       element.style.transform = `translate(${String(x)}px, ${String(y)}px) translate(${shift})`;
       if (id !== undefined && label.tapped === true) {

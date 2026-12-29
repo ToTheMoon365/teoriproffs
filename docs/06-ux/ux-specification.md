@@ -3,8 +3,8 @@ id: UXS-001
 title: UX Specification
 type: specification
 status: draft
-version: 0.92
-date: 2026-12-28
+version: 0.93
+date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -175,7 +175,9 @@ Today the app is a stack of screens. Home (S01) leads to the seven doors of D-16
 
 **Decided (D-148):** Home is a hub, with no tab bar. Home shows where the learner stands, the next step with Börja, and one door to each part of the app, and scrolls to its last door under the next step and Börja, which stand still (D-157). The doors lead to Din plan, Teorikunskap, Vägmärken, Övning, Prov, Simulator and Övningskörning, in that order (D-163). Teorikunskap, Teoriproffs' own digital book, got its door on 2026-12-20 as Boken (D-154) and its name on 2026-12-21. Övning, where the learner practises many questions, sees their strong and weak test areas and gets ready for Prov, got its door on 2026-12-21 (D-163). Each part has a page of its own with its sub-pages. Each part has a colour of its own, which no other part shares, and every page of the part follows it. Din plan is green, the colour of progress, and its green deepens as the learner comes closer to provklar, from light at the start; the road of the plan is green behind the car, light where the plan begins and deeper up to the car. Every page shows its part's name at the top, next to the back button, in a tag of that colour, and is at most two steps from Home. The PO approved the design of Home and of the pages of the parts on 2026-12-20, and the [chart of the hub](../03-system/flowcharts/04-home/hub.drawio.svg) shows it. The pages of the parts are saved before their code, so the app does not have them yet (D-153). The PO approved the door of Boken and its pages on 2026-12-21, with Home's top as one card in the plan's green (D-157). The same day the PO approved a new design of Home (D-162, D-163): a head in the wave's blue that ends in an arc with the learner's card in its ring on its edge (C36), Din plan as a wide card with the road of the plan, the other parts as the rows of one white card (C37), and the foot as a white sheet with the next step over Börja (C38). WP-060 (#190) built Home with this design, with a head that shrinks to a slim bar as Home scrolls, which the PO approved on the phone (D-164), and WP-074, WP-125 to WP-128, WP-132 and WP-137 build the pages of the parts. The home screen must appear from the data on the device within 2.5 seconds of a cold start (SWR-APP-126, SWR-APP-127).
 
-**Decided (D-161):** Until a part has its page, its door opens S42, a plain page that says that the part is under development, with the part's tag and the back button. Vägmärken opens the road signs (S18) as the app has them today, until the designed S18 is built. Simulator opens its page S34, which WP-127 built, and S42 only when the content has no situation. Övningskörning opens S42 until WP-128 builds its page. Din plan opens its page S32, Teorikunskap S39 and Övning S43 (D-163), and Prov S33, which WP-126 built in place of the start of an exam (S11, D-184).
+**Decided (D-161):** Until a part has its page, its door opens S42, a plain page that says that the part is under development, with the part's tag and the back button. Vägmärken opens the road signs (S18) as the app has them today, until the designed S18 is built. Simulator opens its page S34, which WP-127 built, and S42 only when the content has no situation. Övningskörning opens its page S35 in a development build, which WP-128 built, and S42 in a release until WP-247 (#445) brings its pages there (SWR-APP-591). Din plan opens its page S32, Teorikunskap S39 and Övning S43 (D-163), and Prov S33, which WP-126 built in place of the start of an exam (S11, D-184).
+
+**Decided (D-238):** Övningskörning is about the way that the two in the car have driven. The phone records a practice drive, and afterwards the app shows what they met, what went well and what there is to practise. Its pages are S35, S37, S55, S56 and S57. They replace the page before a driving lesson that the PO approved on 2026-12-20 (D-153).
 
 The table lists the pilot's screens. "Built" means that a working version exists in the app today. "With its design" means that the screen is built as its screenshots in [mockups](mockups/README.md) show it; the other screens are plain test versions of their functions until their design is made (D-143). The designer may change everything about how a test version looks, and its flow where this document allows it. The [flowcharts](../03-system/flowcharts/README.md) show what each screen does today.
 
@@ -215,14 +217,14 @@ The table lists the pilot's screens. "Built" means that a working version exists
 | S32 | Din plan: where the learner stands and the phase, today's session, Din vecka, and the plan moment by moment with every moment, the mistakes and the saved questions | Yes, with its design (D-165, D-166), without the forecast and the statuses that D-167 removed | WP-125 (#278) |
 | S33 | Prov: the learner's exams, the start of the next one and the real test | Yes, with its design (D-184) | WP-126 (#279) |
 | S34 | Simulator: a road from world to world, through the places in traffic and their exercises, with the situation that comes next and how far the learner has come | Yes, with its design, by place (D-211, D-218) and as a road (D-224). The situation of the day, the two ways to a scene of one's own and the learner's own scenes are designed and not built | WP-127 (#280), WP-193 (#382), WP-105 (#256), WP-171 (#356), EP-023 (#252) |
-| S35 | Övningskörning: the recorded drives, and before a driving lesson | No: designed and approved on 2026-12-20 (D-148, D-153); the recorded drives come in the pilot (D-149) | WP-128 (#281), EP-024 (#271) |
+| S35 | Övningskörning: the last drive on its round map, the drives before it, and the steering wheel that starts another one | Yes, with its design (D-238), in a development build only (SWR-APP-591). It replaces the page before a driving lesson of D-153 | WP-128 (#281), EP-024 (#271), WP-247 (#445) |
 | S36 | A situation of the simulator: who drives first, the learner who drives with a teacher, and the way to a stop | Who drives first, with its design (D-213, D-214), and the learner who drives in a roundabout (D-212), on a motorway (D-220) and on a country road (D-226), in rounds of up to five (D-218). The way to a stop is designed and not built | WP-102 (#253), WP-127 (#280), WP-103 (#254), WP-189 (#377), WP-190 (#378) |
-| S37 | Recording a practice drive | No | WP-119 (#272) |
-| S38 | A recorded drive: the route, the driving and its questions | No | WP-122 (#275) |
+| S37 | A drive that goes on: what has to be ready, and then a dark phone | Yes, with its design (D-238), in a development build only | WP-119 (#272), WP-247 (#445) |
+| S38 | Replaced by S55 (D-238). The questions about a drive come with WP-121 (#274) | – | WP-122 (#275) |
 | S39 | Teorikunskap, named Boken until D-163: the test areas as chapters, with every moment and its state | Yes, with its design, and with the meaning of a state on a tap (C34, D-159) | WP-132 (#285), WP-152 (#329) |
 | S40 | A lesson | Yes, with its design, without read-aloud, and with the description of each scene until the scenes play (WP-110), and with the easier reading of D-160 | WP-132 (#285), WP-129 (#282) |
 | S41 | The check of a moment | Yes, with its design, without the practice of the moment after the check | WP-132 (#285), WP-129 (#282) |
-| S42 | A part under development | Yes, for Övningskörning (D-161), and for Simulator when the content has no situation | WP-060 (#190) |
+| S42 | A part under development | Yes: in a release for Övningskörning (D-161, SWR-APP-591), and for Simulator when the content has no situation | WP-060 (#190) |
 | S43 | Övning: the strong and weak test areas, and practice in each before an exam | Yes, with its design (D-175, D-176) | WP-137 (#304) |
 | S44 | The end of a practice session: the answers, the area's share before and after, and where the mistakes and the minutes went. A round of the simulator has the same end, in coral | Yes, with its design (D-175), and after a round of the simulator with that of D-213 and D-218 | WP-137 (#304), WP-127 (#280) |
 | S45 | AI-coachen: the coach's conversations, with a search and choices | Yes, with its design, which the PO approved on the phone on 2026-12-22 (D-180); its pictures come with WP-153 (#330) | WP-151 (#327) |
@@ -233,6 +235,9 @@ The table lists the pilot's screens. "Built" means that a working version exists
 | S50 | Settings of a tester, only in a development build | Yes, with its design (D-207); how the test went and its picture come with WP-081 (#211) | WP-166 (#349) |
 | S51 | Purchases and receipts | Yes, with its design (D-207). The purchases of the stores come at the launch | WP-167 (#350) |
 | S53 | A place of the simulator, such as Korsningar, with its exercises | Yes, with its design (D-218) | WP-127 (#280) |
+| S55 | A drive: its map, what there is to practise, the places and the road signs that they met, and the speed | Yes, with its design (D-238), in a development build only | WP-122 (#275), WP-120 (#273), WP-247 (#445) |
+| S56 | A kind of place that a drive met, such as a roundabout: a film from above with its steps, its road signs, and the ways on | Yes, with its design (D-238), in a development build only | WP-128 (#281), WP-247 (#445) |
+| S57 | The film of one place of a drive in 3D | Yes, with its design (D-238), in a development build only | WP-122 (#275), WP-247 (#445) |
 
 ## 7. The screens of the pilot
 
@@ -915,6 +920,90 @@ Each screen lists what it is for, what it shows, what the learner can do, its st
 - **Design:** `s36-order.jpg`, `s36-drive.jpg`, `s36-stop.jpg`, `s36-round.jpg` and `s36-calm.jpg` in [mockups/13-simulator](mockups/13-simulator/README.md), which the PO approved on 2026-12-26 (D-213). `s36-motorway.jpg` shows the motorway in the app, and `s36-country-road.jpg` the country road, which both wait for the PO's test (D-220, D-226), and `s36-introduction.jpg` the introduction "Köra på", which the PO liked on the phone on 2026-12-27 (D-222).
 - **Requirements:** SYS-180 to SYS-188, SYS-193 to SYS-195, SYS-236 to SYS-244, SYS-254 to SYS-259, SYS-262 to SYS-273, SYS-275, SYS-279 to SYS-286, SYS-290, SYS-292 and SYS-293. SWR-APP-350 to SWR-APP-379, SWR-APP-381 to SWR-APP-384, SWR-APP-386, SWR-APP-387, SWR-APP-405, SWR-APP-406, SWR-APP-439, SWR-APP-455 and SWR-APP-456 for "Vem kör först?", SWR-APP-407 to SWR-APP-438, SWR-APP-441 to SWR-APP-454, SWR-APP-490 to SWR-APP-506, SWR-APP-531 to SWR-APP-535 and SWR-APP-537 to SWR-APP-540 for "Vad gör du?", SWR-APP-457 to SWR-APP-473, SWR-APP-477, SWR-APP-478, SWR-APP-480, SWR-APP-484, SWR-APP-509 to SWR-APP-513, SWR-APP-517 to SWR-APP-519 and SWR-APP-536 for the introduction, SWR-APP-479, SWR-APP-483, SWR-APP-486 and SWR-APP-514 for the scene, SWR-APP-485 for those who walk and cycle in "Vem kör först?", SWR-APP-481 for the look before the arrow, and SWR-APP-394 to SWR-APP-398 and SWR-APP-400 for the rounds. Those of "Hinner du stanna?" come with its code (WP-170).
 
+### S35 Övningskörning
+
+- **Purpose:** the page of the practice drives. The two in the car start a drive there with one press, and find the drives that they have made (D-149, D-238).
+- **Reached from:** its door on Home (S01), in a development build only until WP-247 (#445) brings the page to a release (SWR-APP-591).
+- **Shows**, in the light blue of Övningskörning under its tag:
+  - before the first drive the title "Er första körning", with "Kör som vanligt, så visar appen er väg, vad ni mötte och vad ni kan öva på." The example, which nobody drove, stands in the place of the last drive with "Se ett exempel" and "Påhittad körning";
+  - after it the title "Era körningar", and under it how many they are and how far, such as "5 körningar, 31,4 km";
+  - the last drive on a round map, with up to six pictures of the places that it met around it (C93). Under the map stand its name, or its day and times, how far and how long it was, and "Gick bra" or "2 saker att öva på";
+  - under "Tidigare" the drives before it in a white card, three of them at first (C94);
+  - at the foot a steering wheel on a low hill in the light blue, with "Starta körning" (C95). It stays there while the drives scroll under it.
+- **Actions:** a tap on a drive opens it (S55). "Visa alla 4" shows them all, month by month, and "Se exempelkörningen" under them opens the example. The wheel starts a drive (S37), and while one goes on its words are "Tillbaka till körningen". The first time, a sheet asks "Får appen spela in era körningar?", before the phone itself asks for its place. It says in three rows what the app records, that the drive stays in the phone, and that they can delete it, with "Ja, spela in" and "Inte nu".
+- **States:** no drive; one; several; "Läser rutten …" while the phone reads a drive over its map; a drive that goes on, which is not in the list until it has ended; a drive outside the maps, which shows its way without a map; and after a drive of less than 150 metres the popup "Ingen körning registrerades". Without internet, everything works.
+- **Design:** `s35-drives.jpg` in [mockups/14-practice-driving](mockups/14-practice-driving/README.md) (D-238).
+- **Requirements:** SWR-APP-543, SWR-APP-544, SWR-APP-550, SWR-APP-551, SWR-APP-569 to SWR-APP-571, SWR-APP-590 and SWR-APP-591.
+
+### S37 A drive that goes on
+
+- **Purpose:** the phone records the drive and asks for nothing while they drive, because nobody may hold it then (trafikförordningen, chapter 4, section 10 e) and the driver looks at the road.
+- **Reached from:** the steering wheel of S35.
+- **Shows**, over the whole screen, the road ahead at dusk over the dash, and a large steering wheel with the logo in its middle (C96):
+  - while the phone looks for its place "Snart kör ni", with "Telefonen letar efter er plats." and a light that runs round the wheel. After 9 seconds the line is "Telefonen hittar er bäst utomhus. Vänta med att köra.";
+  - three pictures of what has to be ready before they roll, until the car has gone 30 metres: "Telefonen i hållaren", "Handledaren bredvid, beviset med" and "Skylten bak";
+  - then "Nu kör ni", with "Telefonen är mörk och tyst tills ni är framme." From 500 metres on, the line says for how long and how far they have driven, such as "18 min · 10,2 km".
+- **Movement:** the road rolls as fast as the car, and the wheel turns with it. 6 seconds after the last touch night falls over the road, and the page keeps 14 per cent of its light. A touch lights it again. The screen never goes off during a drive. With reduced motion the road and the wheel stand still.
+- **Actions:** "Vi är framme" ends the drive and opens its page (S55). Until the phone has found its place the button is "Avbryt". The phone's own Back only lights the page while a drive goes on, so that nobody ends one by mistake.
+- **States:** the phone looks for its place; they drive, lit and dark; and a phone without its place, which says which of the three it is: "Appen får inte se var ni är" and "Appen behöver exakt plats" with "Öppna inställningar", and "Platsen är avstängd" with "Försök igen". The page looks again by itself when they come back from the settings.
+- **Design:** `s37-drive.jpg` in [mockups/14-practice-driving](mockups/14-practice-driving/README.md) (D-238).
+- **Requirements:** SWR-APP-545 to SWR-APP-549, SWR-APP-551 and SWR-APP-552.
+
+### S55 A drive
+
+- **Purpose:** the two who were in the car see what they met on a drive, what went well, and at most three things to practise, in words that take a minute to read (D-238). It is an evaluation and not a game: it gives no points, and those who were there have the last word.
+- **Reached from:** a drive or the example on S35, and the end of a drive (S37).
+- **Shows**, from the top:
+  - the map of the drive over the whole width, with its way in blue, the signs of what there is to practise, "Se rundan" and who made the map (C97);
+  - its name or its day, the times when it began and ended with a small car that drives from the one to the other, and "10,5 km på 19 minuter";
+  - "Att öva på", with the most dangerous first (C99): the sign, the name and what the phone measured, such as "Över hastighetsgränsen" and "Bildradiogatan, 45 sekunder. Som mest 40 km/h där gränsen är 30." With nothing to practise it says "Det här gick bra". Under the things stands what does not count, such as "2 stopp vid trafikljus räknas inte." The last row is a question, "Fanns det en skylt?", when the map is not sure of a crossroads;
+  - "Det här mötte ni": a road down the page from the start of the drive to its end, with a round picture for each main kind of place and its types as small ones beside it (C100). Under each stand its name and its figure, such as "5 av 5 gick bra" or "6 gånger";
+  - "Skyltar ni mötte": every road sign of the drive on its post, in a land that one draws past with a finger (C101);
+  - "Farten": the speed of the whole drive beside the limit, for how many minutes they drove in towns, on country roads, on motorways and in car parks, and a row each for Hastighet and Inbromsning (C102);
+  - "Speglar, blinkers och placering ser inte telefonen. Det ser handledaren."
+- **Actions:** a tap on the map or on "Se rundan" opens the map in full screen. A tap on a thing to practise opens the sheet of its place, one on a kind of place opens S56, and one on a road sign opens it in Vägmärken (S47). A finger on the speed moves the car on the map to that moment, and the words say the speed, the street and the limit. The button with three dots gives the drive a name, or deletes it after a question.
+- **The map in full screen** closes with Back before the page does. It has:
+  - the way with the signs of its places, which the learner moves, turns and leans with fingers. The buttons at the edge come nearer and go farther away, show the whole drive or follow the car, and "3D" lets the houses stand up;
+  - "Se rundan", which drives the way again from its start to its end, slower past the places than between them, in less than two minutes for a drive of 19 minutes;
+  - a card at the foot with the place where the car is, the speed of the whole drive with a dot for each place, and buttons for the place before, play and the next place (C98). Over it one chooses a main kind, such as Rondell, and then the map and the film have only those.
+- **The sheet of a place** (C103) has the place from above with their way, what the phone measured, the rule with its provision, the doors to what one learns from it (C105), and "Se gatan i Google Maps", the only row of the part that opens a service. Something to practise has besides:
+  - "Se vad som hände", which opens the film of the place (S57);
+  - one answer that takes it back, such as "Kartan har fel hastighet" or "Vi stannade". Then the app leaves it out and counts it as done well;
+  - after a hard brake the question what happened, with "Bilen framför saktade in", "Någon skulle gå över" and "Vi såg skylten sent". Each answer has its rule.
+- **Fanns det en skylt?** opens a sheet for one crossroads at a time, only where the map shows no sign and they came too fast to stop for somebody from the right. "Ja, det fanns en skylt" is the button and "Nej, ingen skylt" the link under it, and every later drive there knows the answer. Until then the app never says that they missed the right-hand rule.
+- **States:** the phone reads the drive; the map on its way, where the picture of the last time stands at once; a simple map that the app draws itself when the phone cannot draw the real one; something to practise and nothing; a drive outside the maps, with its way, its times and "Kartan saknas här. Rutten finns kvar."; and the example. A development build has besides "Skicka till datorn", which no release has.
+- **Not built yet:** the changes of lane and the turn signals (WP-245, #442), and the questions about a drive (WP-121, #274).
+- **Design:** `s55-drive.jpg`, `s55-map.jpg` and `s55-sheets.jpg` in [mockups/14-practice-driving](mockups/14-practice-driving/README.md) (D-238).
+- **Requirements:** SWR-APP-565 to SWR-APP-568, SWR-APP-570 to SWR-APP-583, SWR-APP-587, SWR-APP-590, SWR-APP-592 and SWR-APP-593. What the page says rests on SWR-APP-553 to SWR-APP-564.
+
+### S56 A kind of place
+
+- **Purpose:** the learner sees how one drives through a kind of place that the drive met, step by step with the rule behind each step, and goes on from there to the theory and the exercises (D-230, D-238).
+- **Reached from:** a kind of place on S55.
+- **Shows:**
+  - its name, and how often they met it with how it went, such as "5 gånger på rundan. 5 av 5 gick bra.";
+  - a large round window with a film from above, in which a car drives through the place by itself (C104). The light shows where its driver looks. Along the foot of the window goes an arc with a stop for each step and a small car, and at its rim stand the other types of the same kind;
+  - under it the step that one sees: its name, one sentence, and its provision, or "Råd" where no provision says it;
+  - "Skyltarna": the road signs of the place on their posts, with what they mean (C101);
+  - "Se och öva": the doors to its lesson, its film, its exercise and its questions, each with what is behind it (C105);
+  - "Här mötte ni dem": a card for each place of the drive, with their way on a small map, the street and how it went.
+- **Actions:** a tap on the window stops the film and starts it again. A stop, or a finger along the arc, goes to another step. Another type at the rim changes the film. A road sign opens in Vägmärken (S47), a provision opens its wording (S10), and a card opens the sheet of its place (C103).
+- **States:** each kind and type of place; a kind without a lesson, a film or an exercise, which has only the doors that lead somewhere; and a door that comes with Hela vägen, with a lock that explains itself (C52). With reduced motion the film stands at its first step.
+- **Design:** `s56-kind.jpg` in [mockups/14-practice-driving](mockups/14-practice-driving/README.md) (D-238).
+- **Requirements:** SWR-APP-584 to SWR-APP-587.
+
+### S57 The film of a place
+
+- **Purpose:** the two who were there see what might have happened, on their own street and in their own speed, and drive it once more (D-238).
+- **Reached from:** "Se vad som hände" in the sheet of something to practise (C103).
+- **Shows**, over the whole screen, the street in 3D with its houses and trees from the open map, and their car as it drove there. A white sheet at the foot has one short sentence at a time with its provision (C106):
+  - how fast they came, such as "Här körde ni 40 km/h" and "Kartan säger 30 på Bildradiogatan.", with how far the car needs to stop drawn on the road;
+  - then somebody or something that the app has made up, such as "Tänk om en boll rullar ut", and how it goes in their speed and in the right one. A line says what is made up and what is counted: "Bilen är påhittad. Appen vet inte vem som var där." or "Räknat på torr väg och en sekund att reagera."
+- **Actions:** "Se igen", and "Kör om här", where the learner holds in the brake in time. Then "En gång till" and "Klar". The round close button leads back to the drive.
+- **States:** the scene on its way; too fast for a crossroads, over the limit, no stop at a stop sign, and a hard brake, each with its own film; and "Telefonen kan inte visa filmen."
+- **Design:** `s57-film.jpg` in [mockups/14-practice-driving](mockups/14-practice-driving/README.md) (D-238).
+- **Requirements:** SWR-APP-588 to SWR-APP-590.
+
 ### S39 Teorikunskap
 
 - **Purpose:** Teoriproffs' own digital book, in which the learner reads any moment (D-152, D-154). It was named Boken until the PO named it Teorikunskap on 2026-12-21 (D-163).
@@ -944,7 +1033,7 @@ Each screen lists what it is for, what it shows, what the learner can do, its st
 ### S42 A part under development
 
 - **Purpose:** a door on Home whose part has no page yet leads somewhere honest, so that the learner sees every part that is coming and always gets back (D-161).
-- **Opened from:** the door of Övningskörning on Home (S01), until WP-128 builds S35, and the door of Simulator when the content has no traffic situation.
+- **Opened from:** the door of Övningskörning on Home (S01) in a release, until WP-247 (#445) brings S35 there (SWR-APP-591), and the door of Simulator when the content has no traffic situation.
 - **Shows:** the back button with the part's name in a tag of the part's colour, as on every page of a part; the part's drawing from its door; the title Under utveckling; and one line on what the part will hold. The page is milk white, with nothing else on it.
 - **Actions:** back to Home, with the button or the phone's Back.
 - **States:** one for each of the two parts.
@@ -1049,6 +1138,13 @@ These flows join the screens into the learner's main tasks. The designer turns t
    3. A test area in its sheet (S48).
    4. Practise the area (S07), or read a lesson behind its mistakes (S40).
    5. The end of the session (S44), and back to Framsteg with its new figures.
+9. **A practice drive** (in a development build until WP-247)
+   1. Home, and its door Övningskörning.
+   2. The steering wheel of S35. The first time the app asks whether it may record the drives, and then the phone asks for its place.
+   3. The phone in its holder, the supervisor beside the learner with the certificate, and the sign on the back of the car (S37). They drive, and the phone goes dark.
+   4. The car stands, and "Vi är framme" opens the page of the drive (S55).
+   5. What there is to practise, in the sheet of its place: the film of what might have happened (S57), or an answer that it was not so.
+   6. The kind of place (S56), and from there its lesson (S40), its film and its exercise (S36).
 
 ## 9. The screens of the launch
 
@@ -1164,6 +1260,20 @@ These are the building blocks that the designer specifies with all their variant
 | C90 | In reality (InReality, CardRow) | S53 | A white card with one row between the card of the place and its exercises. A tile with small bars, one for each kind of accident with the most common first and darker, "I verkligheten", and one line that says how many, where and when: "44 dog på 80-vägar 2025". A press opens its sheet (C91). A place that the statistics do not name has no row | SWR-APP-530 |
 | C91 | Accidents of a place (InReality in a Sheet) | S53 | The line of the row as its title, and one short sentence such as "Nästan hälften dog i en mötesolycka." A white card, "Vanligaste olyckorna", with a row for each kind: its name, at the right edge what one practises against it, a bar over the share of all who died there, and the number. The first bar has the ink of the simulator, and the others its line colour. Under the card the sources in small text, then "Öva landsväg" and "Stäng". A screen reader reads a row as "Mötesolycka, 20 av 44. Öva kurva". No pictures of accidents, and nothing that moves. Under the sources a second white card, "Risken på övningarna", has a row for one, two and three triangles (C92) with what each stands for, such as "10 till 99 dog på fem år", and under it "Det gäller den olycka som övningen handlar om. Skalan är vår egen." | SWR-APP-530, SWR-APP-542 |
 | C92 | Sign of the risk (RiskMark, RiskTriangles) | S34, S53 | A small white sign with round ends, 22 dp high, in the middle of the lower rim of a world: the word "Risk" and three triangles of 11 dp with round corners, of which one, two or three are filled in the ink of the simulator and the others in its pale tone. The number says it, and never the colour alone. It has the same place on the worlds of the road, on the card of the next situation and on the tiles of a place, also on a locked one. A screen reader hears it with the name of the exercise: "Kurva, risk 3 av 3". It is nothing to press, and it does not move | SWR-APP-541 |
+| C93 | Last drive on its round map (LastDrive, Globe) | S35 | A round map with a white edge, 244 dp wide, with the way in blue and its start as a green ring. Up to six round pictures of the places that the drive met stand over its edge. Under it the title, the line with how far and how long, and a white pill, 34 dp high: "Gick bra" in green, or "2 saker att öva på" in the orange of what to practise. The whole of it is one button. Until the map is drawn, and where the app has no map, the way stands there alone. It becomes smaller on a narrow phone. The example has the same place and form | SWR-APP-569, SWR-APP-570, SWR-APP-582, SWR-APP-583 |
+| C94 | Drive in the list (DriveRow, SmallRoute) | S35 | A row of a white card. A tile of 68 dp with the way as one line, then the name or the day with the times, how far and how long, and how it went: "Gick bra" with a check, or up to three signs of 20 dp with "En sak att öva på". A line stands between the rows, and a chevron at the edge | SWR-APP-569, SWR-APP-571 |
+| C95 | Start of a drive (StartWheel) | S35 | A low hill in the light blue at the foot of the page, with a steering wheel of 68 dp on its top and "Starta körning" under it. The wheel turns a little under the finger. While a drive goes on, the words are "Tillbaka till körningen" | SWR-APP-545, SWR-APP-549 |
+| C96 | Driver's seat at dusk (Wheel, Road, Dusk) | S37 | A steering wheel of 352 dp with a green mark at its top, green stitches and the logo in its middle, before the dash and a road at dusk. A ring round the wheel has a light that runs while the phone looks for its place, and fills with the speed as they drive. Seeks, drives, stands still because the phone has no place, and night. On a low phone the wheel becomes smaller, so that the words keep their room | SWR-APP-545, SWR-APP-547, SWR-APP-548, SWR-APP-552 |
+| C97 | Map of a drive (RoundMap, Wave, PlayPill, Credit) | S55 | As wide as the screen and at most 42 per cent of its height, with the way in blue, what was over the limit in orange, and the signs of what there is to practise. It ends in a soft hill, over which the page begins. "Se rundan" stands on the hill, and who made the map at its end edge. The map; the picture of it that the phone kept; the simple map; and the way alone, with "Kartan saknas här. Rutten finns kvar." | SWR-APP-573, SWR-APP-581 to SWR-APP-583 |
+| C98 | Player over the map (Player, SpeedLine, MapTools) | S55 | Over the map in full screen. A white card with the sign, the name and the street of the place where the car is, the speed of the whole drive as a small picture with a dot for each place, the speed now, and the buttons before, play or pause, and next with "4 av 38". Over the card a row of choices that one draws past: Alla, Hastighet, Inbromsning, Rondell, Korsning, Sväng and so on, each with its number. At the edge round buttons for 3D, nearer, farther away, and the whole drive or the car | SWR-APP-577 to SWR-APP-580 |
+| C99 | What there is to practise (ToPractise, MomentRow) | S55 | A card in the light blue of the part with up to three rows, and a line between them. Each has a sign of 48 dp, or a mark for a hard brake, its name, and in one or two lines what the phone measured, with a chevron. Under the card the line with what does not count, and a white row with the question about a sign. Nothing to practise: a check and "Det här gick bra" | SWR-APP-565, SWR-APP-566, SWR-APP-573 |
+| C100 | Way down the page (Journey, Lens) | S55 | A road from above that winds down the page from "Start 14:40" to "Framme 14:58". At each main kind a round picture of 168 dp shows it without a word, with its types as pictures of 48 dp beside it, and its name and figure under it. The small car drives along with the scroll, and the road is darker behind it. A press on a picture opens S56. The road itself takes no press | SWR-APP-573, SWR-APP-574 |
+| C101 | Road signs on their posts (SignsMet, SignsHere, SignLand) | S55, S56 | A land 300 dp high and as wide as the screen, with hills, woods and a red house, which one draws past with a finger. What is far away moves slower than the signs. The land melts into the page above and below. On S55 each sign stands on its post with its name and how often they met it, and on S56 with what it means beside it. A press opens the sign in Vägmärken | SWR-APP-575, SWR-APP-586 |
+| C102 | Speed of a drive (Speed, Pace, OverLimit) | S55 | The speed as a blue area over the time, darker on country roads and motorways, with the limit as a thin line over it and what was too fast for long in orange. A finger on it says the speed, the street and the limit. Under it the minutes in towns, on country roads, on motorways and in car parks. In the sheet of a place the same curve second by second, with the sign of the limit | SWR-APP-577, SWR-APP-574 |
+| C103 | Sheet of a place (PlaceSheet, SignSheet, EditSheet, in C31) | S55, S56 | The place from above, 232 dp high, with the way in blue and its sign in the corner. The title "Rondell på Musikvägen", what the phone measured, the rule and its provision as a tag. The doors (C105), the row for Google Maps, and for what there is to practise the answer that takes it back and "Se vad som hände". "Stäng" is a quiet link. The question about a sign, and the name of a drive with its delete, have the same sheet | SWR-APP-566 to SWR-APP-568, SWR-APP-571, SWR-APP-572, SWR-APP-587 |
+| C104 | Film of a place from above (PlaceLens, Stage, Roadside, StepArc, StepWords) | S56 | A round window with a white edge in which the ground stands still and everybody moves by one clock. A yellow light shows where the driver looks, and a ring whom one minds. Plays, rests with a play button, and ends. The arc under it has a stop of 20 dp for each step and the small car. At the rim up to three other types, the chosen one with a darker edge. Under it the name of the step, one sentence, and its provision with the scales or "Råd" with the lamp | SWR-APP-584, SWR-APP-585 |
+| C105 | Doors of a place (DoorRow) | S55, S56 | Up to four tiles beside each other in the light blue: Teori, Film, Öva and Frågor, each with its icon in a white circle of 42 dp and what is behind it, such as "4 min", "Så gör man", "0 av 10" or "2 frågor". Only the doors that lead somewhere are there. Locked, with the padlock on the corner (C52) | SWR-APP-586 |
+| C106 | Words over the film of a place (FilmPage) | S57 | A white sheet at the foot, at most 40 per cent of the screen, with a title, one or two short sentences, the provision as a tag, and in small text what is made up or counted. At the end two buttons side by side. Over the street, the speed and the distances stand as pills beside the car. Two thin bars at the top show how far the film has come, between the close button and the speaker | SWR-APP-588, SWR-APP-589 |
 
 ## 11. The web pages of the pilot
 
@@ -1324,3 +1434,4 @@ Practical notes:
 | 0.90 | 2026-12-28 | WP-197 (#388), D-228: the left turn off a country road has two introductions in S36, one in which the car turns and one in which it drives on, because a queue is behind it. |
 | 0.91 | 2026-12-28 | WP-194 (#386), D-234: S36 has the left turn off a country road in six situations, the two mirrors on the way back past somebody, and larger deer that run nearer. WP-198 (#389), D-235: every exercise on S34 and S53 has a sign of its risk (C92), and the sheet of C91 says what it stands for. |
 | 0.92 | 2026-12-28 | WP-199 (#392), D-237: S36 has five more situations on the country road: out of the village, red lights without barriers, barriers that go up, somebody who walks along the road, and an A-tractor with a queue behind. C86 also tells of somebody on foot. |
+| 0.93 | 2026-12-29 | WP-128 (#281), WP-119 (#272), WP-120 (#273), WP-122 (#275), D-238: the door Övningskörning has its pages. S35 has the drives with the steering wheel that starts another one, S37 a drive that goes on, S55 a drive, S56 a kind of place and S57 the film of a place. S35 replaces the page before a driving lesson of D-153, and S55 replaces S38. Section 8 has their flow, and section 10 their components, C93 to C106. A release still has S42 behind the door until WP-247 (#445). |

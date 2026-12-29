@@ -16,13 +16,15 @@ interface PartBarProps {
   onBack: () => void;
   /** The round tool at the end of the bar. */
   tool?: ReactNode;
+  /** Whether what lies under the bar shows through, as a map in full screen does. */
+  clear?: boolean;
 }
 
-export function PartBar({ part, scrolled, onBack, tool }: PartBarProps) {
+export function PartBar({ part, scrolled, onBack, tool, clear = false }: PartBarProps) {
   const { t } = useTranslation();
   const { pill, ink } = partColours[part];
   return (
-    <BookBar kind="back" scrolled={scrolled} onPress={onBack}>
+    <BookBar kind="back" scrolled={scrolled} onPress={onBack} clear={clear}>
       <QuestionTop
         heading={
           <View style={styles.tag}>

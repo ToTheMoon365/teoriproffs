@@ -3,11 +3,11 @@ id: TOOLS
 title: Tools Landscape
 type: register
 status: living document
-version: 1.31
-date: 2026-12-26
+version: 1.33
+date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
-sources: D-004, D-007, D-023, D-026, D-039, D-042, D-103, D-104, D-105, D-110, D-128, ADR-001 to ADR-013
+sources: D-004, D-007, D-023, D-026, D-039, D-042, D-103, D-104, D-105, D-110, D-128, ADR-001 to ADR-014
 ---
 
 # Tools Landscape
@@ -150,9 +150,9 @@ In the learner app tables, the column **Expo Go** says whether a library runs in
 | expo-audio | Adopt | built in | Read-aloud in Somali from generated audio (SYS-059, SYS-061) | MP3 files from the content build, played at the speeds in SYS-060 (ADR-006). |
 | Lingui | Assess | JS | Compile-time translations with ICU messages | Smaller runtime, but i18next has the larger ecosystem. |
 
-### 4.6 The simulator
+### 4.6 The simulator and the practice drives
 
-ADR-013 decides how the simulator is drawn. The first kind of situation is in the app (WP-102).
+ADR-013 decides how the simulator is drawn. ADR-014 decides how the app follows, judges and draws a practice drive, whose pages no release has yet (SWR-APP-591).
 
 | Tool | Ring | Expo Go | Use | Notes |
 |---|---|---|---|---|
@@ -162,9 +162,15 @@ ADR-013 decides how the simulator is drawn. The first kind of situation is in th
 | meshoptimizer | Adopt | – | Makes the simple models of what stands far away, in `pnpm world models` | MIT License. A tool on a developer computer, and nothing of it ships. |
 | react-native-webview | Hold | built in | A web view of its own | Expo's own web view does it without another dependency. |
 | expo-gl | Hold | built in | The other way to draw with three | MIT License. three would share the app's own thread. The way back if a web view is too slow or too heavy. |
-| NVDB, Trafikverket's road database | Assess | – | The roads, signs and speed limits of a real place | CC0. Checked on a real drive in WP-114. |
-| OpenStreetMap | Assess | – | The exact shape of a real place, with its crossings, trees and houses | Open Database License, with a credit line. The playable page has one place from it. |
+| NVDB, Trafikverket's road database | Adopt | – | The main roads, the signs and the rules of real roads, for "Övningskörning" (D-239) | CC0. Its open map service (WMS) needs no account and has no fee. `tools/roads/official.ts` reads it for a whole area on a developer computer, and the app never calls it. |
+| OpenStreetMap | Adopt | – | The shapes of real roads, with their houses and trees, for "Övningskörning" | Open Database License, with a credit line on every map. `tools/roads/README.md` has the queries. |
 | osm2streets | Assess | – | Lanes and junctions from OpenStreetMap | Apache License 2.0. Its interface is not stable yet. |
+| expo-location | Adopt | built in | The place of the phone once a second during a practice drive (SWR-APP-546) | MIT License, version 58.0.24. It asks only while the app is open, so it needs no permission for the background. It brings `play-services-location`, which is under Google's Android Software Development Kit License. D-182 allows eight libraries under it, and this is not one of them, so `expo.autolinking.exclude` keeps its native part out of our own builds until the PO has decided (WP-247). Expo Go has it. |
+| expo-keep-awake | Adopt | built in | The screen stays on during a practice drive (SWR-APP-548) | MIT License, version 58.0.4, without dependencies. |
+| maplibre-gl | Adopt | JS | Draws the map of a practice drive, flat and from the side (SWR-APP-573, SWR-APP-578) | BSD 3-Clause License, version 6.23. It runs in the web view that draws the simulator, with our own tiles and our own style, so it asks no server for anything. `@types/geojson` (MIT License) has the types of its data. |
+| @maplibre/geojson-vt, @maplibre/vt-pbf | Adopt | – | Make the tiles of an area from the open map, in `pnpm roads:tiles` | ISC License and MIT License. The app gets only the tiles that they make, and maplibre-gl has the same two inside it. |
+| MapLibre React Native, Mapbox, Google Maps in the app | Hold | no | A native map | MapLibre and Mapbox are not in Expo Go, and Google Maps fetches its pictures for the place where one drives (ADR-014). |
+| Google's Roads API, Mapbox Map Matching, OSRM, Valhalla | Hold | – | Laying a drive over a map in a service or on a server | The drive would leave the phone (D-149, ADR-014). |
 | CARLA, MetaDrive, SUMO, esmini, Scenic | Hold | no | Simulators for self-driving cars | Open source, but made for computers and not for phones (ADR-013). |
 | Unity, Godot | Hold | no | Game engines | Make the app large, and cannot be updated over the air (D-113, D-147). |
 | Decart Oasis 3 and other AI world models | Hold | – | Film of a world, made by AI as one drives | About SEK 12 a minute, and the world and the rules do not hold (ADR-013). |
@@ -392,3 +398,5 @@ None at the moment. A requirement that needs a new technology decision adds a ro
 | 1.29 | 2026-12-25 | ADR-013, proposed: section 4.6 lists what the simulator could be drawn with, the open data of the roads, and what was looked at and left out (WP-102). No dependency in the app. |
 | 1.30 | 2026-12-26 | WP-102, ADR-013: three 0.187.0 and react-native-web 0.21.4 come to the learner app, and meshoptimizer 1.3.0 to the tools, all under the MIT License. The scene is drawn in the web view that Expo brings itself. react-native-webview and expo-gl move to Hold. |
 | 1.31 | 2026-12-26 | WP-102: Expo 58.1.0 gets a patch of three lines, the first of the project, for the web view of a DOM component. `pnpm-workspace.yaml` says why it is there and when it goes. |
+| 1.32 | 2026-12-29 | WP-128: Trafikverket's road database and OpenStreetMap are in use for the roads of a practice drive (D-239). |
+| 1.33 | 2026-12-29 | WP-128, ADR-014: `expo-location` 58.0.24, `expo-keep-awake` 58.0.4 and `maplibre-gl` 6.23 come to the learner app for the practice drives, and `@maplibre/geojson-vt` 7.1 and `@maplibre/vt-pbf` 4.3 to the tools. Section 4.6 also says what ADR-014 left out. |

@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The takes of the places, one moment at a time</title><style>html,body{margin:0;background:#faf7f2}#lens{width:480px;height:480px}</style><div id="lens"></div><script src="pictures.js"></script><script src="films.js"></script><script>
+/** Where everybody is, each half second. */
+window.when = (id) => { const f = films.filmOf(id), out = []; for (let t = 0; t <= f.time; t += 0.5) { const [x, y, a] = kit.pose(f.me.on, films.at(f.rolls[0].s, t)); out.push(`${t.toFixed(1)}: me ${x.toFixed(0)},${y.toFixed(0)} ${a.toFixed(0)} | ${(f.cars ?? []).map((c, i) => { const [p, q] = kit.pose(c.on, films.at(f.rolls[i + 1].s, t)); return `${c.paint ?? 'large'} ${p.toFixed(0)},${q.toFixed(0)}`; }).join(' | ')} | ${(f.people ?? []).map((c, i) => { const [p, q] = kit.pose(c.on, films.at(f.walks[i].s, t), 2); return `${p.toFixed(0)},${q.toFixed(0)}`; }).join(' | ')}`); } return out.join('\n'); };
+const stages = {};
+/** Shows one moment of a take, in seconds, in the lens. */
+window.show = async (id, moment) => { const lens = document.getElementById('lens'); (stages[id] ??= films.stage(lens, id, 480))(moment); await Promise.all([...document.querySelectorAll('image')].map((i) => new Promise((ok) => { const t = new Image(); t.onload = t.onerror = ok; t.src = i.getAttribute('href'); }))); await new Promise((ok) => setTimeout(ok, 80)); return true; };
+</script>

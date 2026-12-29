@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><title>The films of the places, for the app</title><script src="pictures.js"></script><script src="films.js"></script><script>
+const { sin, PI, min, max, floor, ceil, hypot, abs, round } = Math, F = window.films, K = window.kit;
+const n1 = (v) => round(v * 10) / 10 + 0, ms = (t) => round(t * 1000);
+/** Few moments that say the whole way of somebody: between them it goes evenly, and never farther off than `far`. */
+function thin(rows, far) {
+  const keep = new Set([0, rows.length - 1]), work = [[0, rows.length - 1]];
+  while (work.length) { const [a, b] = work.pop(); if (b - a < 2) continue; const A = rows[a], B = rows[b]; let worst = 0, at = 0; for (let i = a + 1; i < b; i += 1) { const u = (rows[i][0] - A[0]) / (B[0] - A[0]); for (let j = 1; j < A.length; j += 1) { const e = abs(rows[i][j] - (A[j] + (B[j] - A[j]) * u)) / far[j - 1]; if (e > worst) { worst = e; at = i; } } } if (worst > 1) { keep.add(at); work.push([a, at], [at, b]); } }
+  return [...keep].sort((a, b) => a - b).map((i) => rows[i]);
+}
+const table = (rows, names) => Object.fromEntries([['at', rows.map((r) => ms(r[0]))], ...names.map((name, j) => [name, rows.map((r) => n1(r[j + 1]))])]);
+const frames = (time) => Array.from({ length: floor(time * 60) + 1 }, (_, i) => i / 60);
+function spans(list) { const out = []; let from; list.forEach(([t, is], i) => { if (is && from === undefined) from = t; if ((!is || i === list.length - 1) && from !== undefined) { out.push(ms(from), ms(t)); from = undefined; } }); return out; }
+async function make(id, sharp, most) {
+  const f = F.filmOf(id), s = f.scene, camera = F.cameraOf(f), times = frames(f.time), half = f.span / 2 + 5;
+  const eye = times.map((t, i) => [t, camera[2 * i], camera[2 * i + 1]]), xs = eye.map((e) => e[1]), ys = eye.map((e) => e[2]);
+  const box = [min(...xs) - half, min(...ys) - half, max(...xs) + half, max(...ys) + half].map((v, i) => (i < 2 ? floor(v) : ceil(v)));
+  const sees = (x, y, r) => x > box[0] - r && x < box[2] + r && y > box[1] - r && y < box[3] + r;
+  /** Where somebody is, turned without a leap from one side of the compass to the other. */
+  const ways = (who, roll, axle, r) => { let last; return times.flatMap((t) => { const far = F.at(roll.s, t), [x, y, a] = K.pose(who.on, far, axle); let turn = a; if (last !== undefined) { while (turn - last > 180) turn -= 360; while (turn - last < -180) turn += 360; } last = turn; return sees(x, y, r) ? [[t, x, y, turn]] : []; }); };
+  const movers = [...(f.cars ?? []).map((c, i) => [c, f.rolls[i + 1]]), [f.me, f.rolls[0]]].map(([c, roll]) => {
+    const kind = c.train ? 'train' : c.bus ? 'bus' : c.truck ? 'truck' : (c.paint ?? 'me'), rows = ways(c, roll, c.train ? 60 : c.bus || c.truck ? 20 : 9, c.train ? 320 : 45);
+    const signalAt = (t) => { const far = F.at(roll.s, t); return (c.signals ?? []).find(([, from, to, since = 0]) => far > from && far < to && t >= since)?.[0]; };
+    const lamp = (side) => spans(times.map((t) => [t, signalAt(t) === side && (t * 1.5) % 1 < 0.55]));
+    const [brakes, left, right] = [spans(times.map((t) => [t, roll.slows[floor(t * 60)] === 1])), lamp('left'), lamp('right')];
+    return { is: kind, ...table(thin(rows, [0.1, 0.1, 0.5]), ['x', 'y', 'turn']), ...(brakes.length && !c.train ? { brakes } : {}), ...(left.length ? { left } : {}), ...(right.length ? { right } : {}) };
+  });
+  const people = (f.people ?? []).map((p, i) => { const rows = ways(p, f.walks[i], 2, 12), steps = p.bike ? undefined : rows.filter((_, j) => j % 5 === 0 || j === rows.length - 1).map(([t]) => [t, sin(F.at(f.walks[i].s, t) * 0.62) * 3.4]); return { is: p.bike ? 'rider' : 'walker', coat: p.coat, ...table(thin(rows, [0.1, 0.1, 1]), ['x', 'y', 'turn']), ...(steps ? { steps: { at: steps.map(([t]) => ms(t)), x: steps.map(([, x]) => n1(x)) } } : {}) }; });
+  const data = { span: f.span, box, time: ms(f.time), starts: f.steps.map(([, t]) => ms(t)), camera: table(thin(eye, [0.12, 0.12]), ['x', 'y']), movers, ...(people.length ? { people } : {}),
+    looks: (f.looks ?? []).map(([to, from, until]) => ({ to, from: ms(from), until: ms(until) })),
+    marks: (f.marks ?? []).map(([on, a, b, c, d]) => (on === 'sign' ? { on, x: a, y: b, from: ms(c), until: ms(d) } : { on, who: a, from: ms(b), until: ms(c) })),
+    ...(f.lights ? { lights: f.lights.map(({ x, y, size, turn, phases }) => ({ x, y, size, turn, at: phases.map(([t]) => ms(t)), shows: phases.map(([, is]) => is) })) } : {}), ...(f.bars ? { bars: { places: s.bars.at, ...f.bars } } : {}) };
+  // The ground with the way and the signs, which stand still.
+  const svgOf = async (name, x, y, w) => { const text = await (await fetch(`signs/${name}.svg`)).text(), [, a, b, c, d] = /viewBox="([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)"/.exec(text) ?? []; const inner = text.slice(text.indexOf('>', text.indexOf('<svg')) + 1, text.lastIndexOf('</svg>')); return `<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="${a} ${b} ${c} ${d}" preserveAspectRatio="xMidYMax meet">${inner}</svg>`; };
+  const signs = await Promise.all((f.signs ?? s.signs ?? []).map(async ([names, x, y, size]) => `<g transform="translate(${x} ${y})"><ellipse cx="4" cy="2" rx="7" ry="3" fill="#1e2a3b" opacity=".2"/><path d="M0 0V${-size * 0.62}" stroke="#7a838f" stroke-width="3"/>${(await Promise.all(names.split('+').reverse().map((name, i) => svgOf(name, -size / 2, -size * (1.5 + i * 0.98), size)))).join('')}</g>`));
+  // No picture is higher than a phone can draw in one piece.
+  const [w, h] = [box[2] - box[0], box[3] - box[1]], scale = min(sharp, most / h);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w * scale}" height="${h * scale}" viewBox="${box[0]} ${box[1]} ${w} ${h}">${s.ground()}<path d="${f.me.on.d}" fill="none" stroke="${K.colour.way}" stroke-width="13" stroke-linecap="round" opacity=".34"/>${f.over ?? ''}${signs.join('')}</svg>`;
+  const image = new Image(); image.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); await image.decode();
+  const canvas = new OffscreenCanvas(w * scale, h * scale); canvas.getContext('2d').drawImage(image, 0, 0); const blob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.8 });
+  const ground = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+  return JSON.stringify({ data, ground });
+}
+/** The pictures of whoever moves, each in a frame round its middle. */
+function sprites() {
+  const svg = (x, y, w, h, inner) => ({ box: [x, y, w, h], svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}">${inner}</svg>` });
+  const out = {}; for (const paint of ['me', 'yellow', 'white', 'red', 'grey', 'green', 'navy']) out[paint] = svg(-17, -10, 34, 20, K.carOf(paint));
+  out.truck = svg(-36, -11, 72, 22, K.truckOf()); out.bus = svg(-40, -11, 80, 22, K.busOf()); out.train = svg(-302, -13, 604, 26, K.trainOf());
+  return JSON.stringify(out);
+}
+</script>

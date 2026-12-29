@@ -44,14 +44,14 @@ const look = partColours.signs;
 
 export function SignGroupScreen() {
   const { t } = useTranslation();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, sign } = useLocalSearchParams<{ id: string; sign?: string }>();
   const release = useStudyPackage();
   const revision = useSyncRevision();
   if (release === undefined) return <MessageScreen message={t('start.noContent')} />;
   return (
     <AccessGate what="signs" freeTier target={{ pathname: '/signs/group', params: { id } }}>
       <Fit>
-        <Group key={`${id}-${String(revision)}`} release={release} id={id} />
+        <Group key={`${id}-${String(revision)}`} release={release} id={id} sign={sign} />
       </Fit>
     </AccessGate>
   );
@@ -70,7 +70,16 @@ function readGroup(
   return { facts, group, lesson: lessonAbout(db, release, access, group?.category.moment) };
 }
 
-function Group({ release, id }: { release: InstalledRelease; id: string }) {
+function Group({
+  release,
+  id,
+  sign,
+}: {
+  release: InstalledRelease;
+  id: string;
+  /** The sign whose sheet opens with the page, where another page leads to one. */
+  sign: string | undefined;
+}) {
   const { t } = useTranslation();
   const { direction, language } = useLanguage();
   const router = useRouter();
@@ -87,7 +96,7 @@ function Group({ release, id }: { release: InstalledRelease; id: string }) {
   );
   const [scrolled, setScrolled] = useState(false);
   /** The sign in the sheet. */
-  const [shown, setShown] = useState<string>();
+  const [shown, setShown] = useState(sign);
   const { facts, group, lesson } = page;
 
   if (group === undefined) return <MessageScreen message={t('signs.none')} />;

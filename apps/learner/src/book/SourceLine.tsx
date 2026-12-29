@@ -67,6 +67,8 @@ interface SourceLineProps {
   onOpen: (provisionId: string) => void;
   /** The ink of the part, in which the scale and the sections stand: Boken's unless the page says otherwise. */
   ink?: string;
+  /** Whether it stands in the middle under words that do, and not where a paragraph begins. */
+  centred?: boolean;
   testID?: string;
 }
 
@@ -83,6 +85,7 @@ export function SourceLine({
   provisions,
   onOpen,
   ink = bookColours.ink,
+  centred = false,
   testID,
 }: SourceLineProps) {
   const { t } = useTranslation();
@@ -107,11 +110,14 @@ export function SourceLine({
     </ContentText>
   );
   return (
-    <View style={[styles.line, { gap: 6 * fit, marginTop: 6 * fit }]} testID={testID}>
+    <View
+      style={[styles.line, centred && styles.centred, { gap: 6 * fit, marginTop: 6 * fit }]}
+      testID={testID}
+    >
       <View style={[styles.mark, { height: lineHeight * fit * fontScale }]}>
         <Icon icon={Scale} colour={ink} size={14} />
       </View>
-      <View style={styles.flow}>
+      <View style={[styles.flow, centred ? styles.shrinks : styles.fills]}>
         {sourceGroups(sources, provisions).map((group, index) => (
           <Fragment key={group.name}>
             {index > 0 ? dot : null}
@@ -182,11 +188,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
   },
+  centred: {
+    justifyContent: 'center',
+  },
   mark: {
     justifyContent: 'center',
   },
-  flow: {
+  fills: {
     flex: 1,
+  },
+  shrinks: {
+    flexShrink: 1,
+  },
+  flow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',

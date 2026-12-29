@@ -95,7 +95,9 @@ jobs:
     needs: process
     if: needs.process.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The tests take 12 minutes on a quick runner and 17 on a slow one, and the
+    # rest takes 4 to 6.
+    timeout-minutes: 35
     permissions:
       contents: read
     env:
@@ -121,7 +123,9 @@ jobs:
         # Type-aware linting loads the types of every package that the code
         # imports, among them Gesture Handler and Reanimated in the learner
         # app, which is more than Node.js gives the heap by default on the
-        # runner (WP-007).
+        # runner (WP-007). The app, the packages and the rest are linted one
+        # after the other, because their types together need more than this
+        # (WP-128).
         env:
           NODE_OPTIONS: --max-old-space-size=4096
         run: pnpm lint

@@ -317,7 +317,10 @@ function Hub({ release }: { release: InstalledRelease }) {
 
   /** Opens a part, or says in a popup why it is locked (SWR-APP-262). */
   function openPart(part: Part) {
-    if (locks[part] === 'open') {
+    if (part === 'drive' && __DEV__) {
+      // The sketch of the practice drives, which only a development build has (EP-024).
+      router.push('/driving');
+    } else if (locks[part] === 'open') {
       router.push(doorTarget(part, facts.situations.total > 0));
     } else if (part === 'signs' || part === 'practice' || part === 'exam') {
       explainLock({ what: part, target: { pathname: `/${part}` } });

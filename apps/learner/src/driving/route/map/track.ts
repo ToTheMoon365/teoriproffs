@@ -1,0 +1,57 @@
+// A recorded drive as the web part of the map gets it (EP-024): lines in degrees
+// for the map of the page, and the way in metres for the film.
+import type { Ground } from '@teoriproffs/simulator/route';
+
+import type { FilmWay } from '../../film/scene';
+import type { Picture } from '../signs';
+
+/** A place on the earth in degrees, the east first, as the map's library wants it. */
+export type Degrees = [east: number, north: number];
+
+export interface Track {
+  /** Which drive it is. The web part gets a new copy of all its properties each time, and tells drives apart by this. */
+  readonly of: string;
+  /** The way in the parts that the page counts, over them where they drove too fast, and under them the drives before. */
+  readonly lines: readonly {
+    readonly ground: Ground | 'over' | 'before';
+    readonly points: readonly Degrees[];
+  }[];
+  /** The ways that they drove, in metres, and where on the earth those begin: the place, and how many degrees a metre is. */
+  readonly ways: readonly FilmWay[];
+  readonly earth: { readonly at: Degrees; readonly metre: Degrees };
+  /** What kind of road each part of a way is, and after them where it was too fast. */
+  readonly inks: readonly {
+    readonly way: number;
+    readonly from: number;
+    readonly to: number;
+    readonly ground: Ground | 'over';
+  }[];
+}
+
+/** A place that the drive met, with the sign that stands there. */
+export interface TrackStop {
+  readonly id: number;
+  readonly picture: Picture;
+  /** How much the sign tells. Where two have no room, the lower number stays. */
+  readonly rank: number;
+  /** Whether there is something to practise, whether the film tells of it, and whether it goes calmly past. */
+  readonly practise: boolean;
+  readonly tells: boolean;
+  readonly calm: boolean;
+  /** Where it is: on which way, how far along it in metres, and on the earth. */
+  readonly way: number;
+  readonly along: number;
+  readonly at: Degrees;
+}
+
+/** Where the car is, and what it does there. */
+export interface Seat {
+  readonly at: Degrees;
+  /** Which way it looks, in degrees with the clock from the north. */
+  readonly bearing: number;
+  /** How far it has come on its way, in metres. */
+  readonly along: number;
+  /** How much its front wheels steer, in radians to the left. */
+  readonly steer: number;
+  readonly brakes: boolean;
+}

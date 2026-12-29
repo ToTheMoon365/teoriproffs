@@ -6,6 +6,12 @@ import 'react-native-gesture-handler/jestSetup';
 
 import type { Ride as MockRide, RideState as MockRideState } from '../simulator/ride';
 import type { Film as MockFilm } from '../simulator/world/film';
+import type {
+  AreaMapProps as MockAreaMapProps,
+  Order as MockOrder,
+} from '../driving/route/map/AreaMap';
+import type { FilmContent as MockFilmContent } from '../driving/film/film';
+import type { RoundWorldProps as MockRoundWorldProps } from '../simulator/world/round/RoundWorld';
 import type { WorldProps as MockWorldProps } from '../simulator/world/World';
 
 // Gesture Handler uses Reanimated and Worklets when it finds them. Under Jest
@@ -79,6 +85,44 @@ jest.mock('expo-sqlite', () => {
 });
 
 // The SQLite key-value store keeps its items in memory.
+// The phone's place is what a test lets the phone say (phone.ts).
+jest.mock('expo-location', () => {
+  interface MockPhone {
+    may: 'always' | 'roughly' | 'never';
+    on: boolean | 'satellites';
+    hears?: ((location: unknown) => void) | undefined;
+  }
+  const phone: MockPhone = { may: 'always', on: true };
+  const permission = () =>
+    Promise.resolve({
+      granted: phone.may !== 'never',
+      android: { accuracy: phone.may === 'roughly' ? 'coarse' : 'fine' },
+    });
+  return {
+    __esModule: true,
+    mockPhone: phone,
+    Accuracy: { BestForNavigation: 6 },
+    requestForegroundPermissionsAsync: permission,
+    getForegroundPermissionsAsync: permission,
+    hasServicesEnabledAsync: () => Promise.resolve(phone.on !== false),
+    watchPositionAsync(
+      { mayShowUserSettingsDialog: asks = true }: { mayShowUserSettingsDialog?: boolean },
+      hears: (location: unknown) => void,
+    ) {
+      // With the satellites alone, the phone asks for more, and gets a no here.
+      if (phone.on === false || (phone.on === 'satellites' && asks))
+        return Promise.reject(new Error('The place is off.'));
+      phone.hears = hears;
+      return Promise.resolve({
+        remove() {
+          phone.hears = undefined;
+        },
+      });
+    },
+  };
+});
+jest.mock('expo-keep-awake', () => ({ __esModule: true, useKeepAwake: jest.fn() }));
+
 jest.mock('expo-sqlite/kv-store', () => {
   const items = new Map<string, string>();
   return {
@@ -165,7 +209,7 @@ function mockReanimated() {
     callback?.(true);
     return value;
   };
-  // An entering or exiting animation of a view, whose settings chain and do nothing here.
+  // An entering, exiting or moving animation of a view, whose settings chain and do nothing here.
   const layoutAnimation = () => {
     const builder: Record<string, () => unknown> = {};
     for (const name of ['delay', 'duration', 'easing', 'reduceMotion', 'withCallback']) {
@@ -213,6 +257,10 @@ function mockReanimated() {
     withRepeat: <T>(animation: T) => animation,
     FadeIn: layoutAnimation(),
     FadeOut: layoutAnimation(),
+    FadeInDown: layoutAnimation(),
+    FadeOutDown: layoutAnimation(),
+    LinearTransition: layoutAnimation(),
+    ZoomIn: layoutAnimation(),
     LayoutAnimationConfig: ({ children }: { children: unknown }) => children,
     Easing: {
       linear: curve,
@@ -357,6 +405,62 @@ jest.mock('../simulator/world/World', () => {
     return null;
   }
   return { __esModule: true, default: World, mockWorld: world };
+});
+
+// The map of a drive draws in a web view too (EP-024). The stand-in keeps what
+// the app tells it. It cannot draw until a test lets it (map.ts), and the page
+// then has the simple map of the app.
+jest.mock('../driving/route/map/AreaMap', () => {
+  const { useEffect, useImperativeHandle } = jest.requireActual<typeof import('react')>('react');
+  const map: { told?: MockAreaMapProps; orders: MockOrder[]; draws: boolean } = {
+    orders: [],
+    draws: false,
+  };
+  function AreaMap(props: MockAreaMapProps) {
+    useEffect(() => {
+      map.told = props;
+    });
+    useImperativeHandle(props.ref, () => ({
+      tell: (...orders: unknown[]) => {
+        map.orders.push(...(orders as MockOrder[]));
+      },
+    }));
+    useEffect(() => {
+      void (map.draws ? map.told?.onReady() : map.told?.onLost());
+      return () => {
+        delete map.told;
+      };
+    }, []);
+    return null;
+  }
+  return { __esModule: true, default: AreaMap, mockMap: map };
+});
+
+// The road ahead of the page while they drive is a film in a web view (S37).
+jest.mock('../driving/record/Road', () => ({ __esModule: true, default: () => null }));
+
+// The film of a drive draws in a web view too (EP-024). The stand-in asks for
+// all that it shows, as the web view does, and a test plays it (round.ts).
+jest.mock('../simulator/world/round/RoundWorld', () => {
+  const { useEffect } = jest.requireActual<typeof import('react')>('react');
+  const round: { told?: MockRoundWorldProps; content?: MockFilmContent } = {};
+  function RoundWorld(props: MockRoundWorldProps) {
+    useEffect(() => {
+      round.told = props;
+    });
+    useEffect(() => {
+      void round.told?.onLoad().then((content) => {
+        round.content = content;
+        return round.told?.onReady();
+      });
+      return () => {
+        delete round.told;
+        delete round.content;
+      };
+    }, []);
+    return null;
+  }
+  return { __esModule: true, default: RoundWorld, mockRound: round };
 });
 
 // The phone's haptics, which the stand-in device notes by their names in the

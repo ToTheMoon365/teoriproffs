@@ -337,6 +337,38 @@ const pages: Record<string, { address?: () => string; meets: Record<Learner, Mee
       button('Kör');
     }),
   },
+  // The sketch of the practice drives, which only a development build has (EP-024).
+  '/driving': {
+    meets: everybody(() => {
+      header('Er första körning');
+    }),
+  },
+  '/driving/drive': {
+    meets: everybody(() => {
+      header('Snart kör ni');
+    }),
+  },
+  '/driving/round': {
+    meets: everybody(() => {
+      header('Exempel');
+    }),
+  },
+  '/driving/moment': {
+    address: () => '/driving/moment?kind=ring',
+    meets: everybody(() => {
+      header('Rondell med ett körfält');
+    }),
+  },
+  '/driving/film': {
+    meets: everybody(() => {
+      header('Er runda');
+    }),
+  },
+  '/driving/replay': {
+    meets: everybody(() => {
+      header('Din högersväng');
+    }),
+  },
   '/soon': {
     address: () => '/soon?part=sim',
     meets: everybody(() => {

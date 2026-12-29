@@ -3,11 +3,11 @@ id: DATA-INV
 title: Data Inventory
 type: register
 status: living document
-version: 0.42
-date: 2026-12-27
+version: 0.43
+date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
-sources: D-019, D-021, D-027, D-037, D-038, D-040, D-043, D-102, D-103, D-110, A-001, ADR-003 to ADR-010
+sources: D-019, D-021, D-027, D-037, D-038, D-040, D-043, D-102, D-103, D-110, D-149, D-238, A-001, ADR-003 to ADR-010, ADR-014
 ---
 
 # Data Inventory
@@ -99,6 +99,8 @@ The tables `users` and `accounts` come from Better Auth. The columns `users.name
 | PD-027 | The answers of getting to know a new learner (S31, D-140): the name that the learner wants the app to use, such as a first name or a nickname, of at most 40 characters, the picture that the learner chose, one of eight drawings or the initial of the name, the licence package that the learner studies for, how far the learner has come with the theory, and the day of the learner's test, with the email address of the account that gave them. Each answer is optional. Each account on a device has its own answers, so that one learner's answers never show for another (D-192). The app takes no photo. | Greet the learner by name, make the app their own and count down to the test (SWR-APP-154, SWR-APP-156, SWR-APP-049). | Contract | Device (the key `learnerAnswers` in expo-sqlite's key-value store, with the time of the last change), and API database (table `profiles`), which the sync keeps in step on every device of the account (SWR-APP-154, SWR-API-106). | Device: until the learner changes the answer, or the app is removed. API: with the account, and deleted with it. | SWR-APP-154, SWR-APP-155, SWR-APP-049, SWR-API-106 |
 | PD-030 | Din plan's plan of the day (the key `plan` in expo-sqlite's key-value store on the device, D-167): the order of the plan's moments that the plan set at the first start of the day, whether it follows the test areas, the daily goal of that day with the planned test day it was set for, the day since when the learner is provklar, and whether the learner has seen the first result (Här står du), with the email address of the account whose plan it is. | Keep the order and the daily goal for the rest of the day, show at the head of Din plan since when the learner is provklar, and show the first result on Home only once (SWR-APP-050, SWR-APP-166, SWR-APP-194, SWR-APP-182). | Contract. In the pilot it never leaves the device. | Device | Until the plan of a new day replaces it, or the app is removed. Each account on the device has its own (D-192). | SWR-APP-050, SWR-APP-166, SWR-APP-194, SWR-APP-182 |
 | PD-032 | The time that the learner chose for the latest exam simulation (the key `examTime` in expo-sqlite's key-value store on the device): the normal time or one of the extended times, with the email address of the account that chose it. Trafikverket offers extended time for example for dyslexia (SWR-APP-022), so the choice can hint at the reason for it. | Start the next exam simulation with the same time, so that the learner need not choose it again (SWR-APP-022). | Contract. It never leaves the device, and it never shows for another account on it. | Device | Until the learner chooses another time, or the app is removed. Each account on the device has its own (D-192). | SWR-APP-022 |
+| PD-037 | The practice drives that the learner records on the device (its own database `drives.db`, the tables `places` and `rounds`): about once a second the place, how wrong it may be, the speed and the direction, with the time since the drive began, and of each drive when it began, how far it went, its name and the outline of its way. The yes to the recording is the key `driving.records` in expo-sqlite's key-value store. A drive also tells where the supervisor was, and a speed over the limit can be data about an offence. | Show the two in the car their way, what they met there and what they can practise (SWR-APP-543, SWR-APP-546, SWR-APP-569, SWR-APP-573). | Contract. It never leaves the device by itself: a tester with a development build can send one drive over the home network to the computer that the build came from (SWR-APP-592). | Device. No release has the pages (SWR-APP-591). | Until the learner deletes the drive or removes the app. A drive under 150 metres is deleted when it ends. | SWR-APP-543, SWR-APP-546, SWR-APP-551, SWR-APP-571, SWR-APP-572, SWR-APP-592 |
+| PD-038 | What the app found on a practice drive, and what the two in the car said about it, on the device (`drives.db`): the places of the drive with what there is to practise (table `results`), the drawn maps of the 20 newest drives (table `pictures`), the remarks that they took back, with why they braked hard (table `denied`), and the crossroads where they said that a sign stands or that none does (table `signs`). | Show a drive at once when it is opened again, leave out a remark that was wrong, and read the place right on the next drive through it (SWR-APP-566 to SWR-APP-568, SWR-APP-582, SWR-APP-593). | Contract. It never leaves the device by itself: the answers of a drive go with it when a tester sends it to the computer (PD-037). | Device. No release has the pages (SWR-APP-591). | Until the learner deletes the drive or removes the app. An answer about a sign stays until the app is removed, because it holds for every drive there. It has a place, but no drive and no time (G-8). | SWR-APP-566 to SWR-APP-568, SWR-APP-572, SWR-APP-582, SWR-APP-593 |
 
 ### 4.3 AI coach
 
@@ -140,6 +142,7 @@ The tables `users` and `accounts` come from Better Auth. The columns `users.name
 ### 4.7 Data that is not personal
 
 - Content releases, provisions and the Somali audio files.
+- The maps for the practice drives: the roads and the road signs of an area, which the app has with it (D-239).
 - The app's updates: their manifests, signatures and files (tables `app_updates` and `app_update_assets`).
 - The month's AI cost total, the daily product metrics and other totals over many learners.
 - Container images.
@@ -183,12 +186,14 @@ These services decide themselves how they use the data they receive. They sign n
 | SVC-005 | Mollie, a hosted checkout with Swish and cards (ADR-007) | None from the system in the pilot. The buyer enters their payment details at Mollie. From the launch, the billing data of a payment by Klarna (section 5). | None. Mollie is the controller of the payment data. | The EU. Mollie's privacy statement allows third parties outside the EEA. | Mollie's own: standard contractual clauses for its third parties. | Test mode in the pilot, where only the team makes test payments. Live from the launch. |
 | SVC-006 | Apple App Store and Google Play (ADR-009) | The account's random purchase ID with each purchase. | None. The stores are the controllers of the purchases. | Their own, worldwide. | Their own, as controllers. Checked again before the launch. | From the launch. |
 | SVC-007 | Klarna, through Mollie (D-127) | The billing data of a payment by Klarna (section 5), and what Klarna itself asks the buyer for. | None. Klarna is the controller of its credit check and of the payment. | Checked before the launch. | Checked before the launch. | From the launch. The privacy notice names it before then. |
+| SVC-008 | Google Maps, the web page of a street (SWR-APP-587) | Only when the learner presses "Se gatan i Google Maps": the place, 25 metres before it, and the direction of the way, with the IP address of the device. The app sends nothing that names the account, the drive or the time. | None. Google is the controller of its maps. | Google's own, worldwide. | Google's own, as the controller. Checked before a release has the pages. | Only in a development build. The privacy notice names it before a release has the pages (G-8). |
 
 ### 6.3 Services that receive no personal data
 
 - **Microsoft Azure AI Speech** receives only content text, when the content build creates the Somali audio (ADR-006).
 - **GitHub** holds the code, the content and CI. It holds no tester data. The content's verification records name people only by role (PD-022).
 - **EAS Build** builds the APK from the repository.
+- **Trafikverket's map service and OpenStreetMap** give the roads of a whole area to a developer computer (`tools/roads`). They are never asked about the places of a drive, and the app itself never calls them (D-239).
 
 ## 7. Gaps and follow-ups
 
@@ -201,6 +206,7 @@ These services decide themselves how they use the data they receive. They sign n
 | G-5 | Scaleway keeps the subject and the recipient of every email for as long as the sending domain is active. The sign-in email in #65 puts the code in its subject. | The subject carries no code (fixed in #65). When an account is erased, the PO asks Scaleway's support to delete its sending records. This continues until Scaleway lets customers set the retention, which it plans for 2027. | Claude; the PO | Open |
 | G-6 | The pilot has no company, so the PO is the controller as a private person, and the privacy notice must name them with contact details. | Decided on 2026-12-13: the privacy notice and the terms name the PO with full name and a contact address, which the app's build takes from its environment, so that the repository holds neither. | PO | Closed |
 | G-7 | Testers may be 15 to 17 years old. Under föräldrabalken (9 kap. 1 §), a person under 18 cannot take on obligations without a guardian, so a guardian may need to accept the terms of use. | The PO decided to invite testers of every age from 15 (D-123). A guardian accepts the terms of use before a tester under 18 is invited, and the terms and the privacy notice say so. | PO | Closed |
+| G-8 | The practice drives (PD-037, PD-038, SVC-008) are not in the privacy notice, and an answer about a sign stays on the phone after its drive is deleted. | No release has the pages (SWR-APP-591), so no tester meets them. WP-247 (#445) brings the pages to a release, writes them into the privacy notice, and deletes the answers about signs with the last drive. | Claude; the PO approves the notice | Open |
 
 ## 8. Items no longer stored
 
@@ -252,3 +258,4 @@ None yet.
 | 0.40 | 2026-12-26 | WP-127 (D-218): PD-036 is the answers in the traffic situations, which stay on the device. They replace the situation answered last in PD-035, which now has the light and the weather that the learner chose last beside the view. The privacy notice 1.15 says it. |
 | 0.41 | 2026-12-27 | WP-103 (D-212): PD-036 also has what the teacher remarked on when the learner drove, and PD-035 whether a drive has sound. Both stay on the device. The privacy notice 1.16 says it. |
 | 0.42 | 2026-12-27 | WP-191 (D-222): PD-035 also has which introductions of the simulator the learner has seen, and that the learner has turned the head in the car. Both stay on the device. The privacy notice 1.17 says it. |
+| 0.43 | 2026-12-29 | WP-128 (D-149, D-238, ADR-014): PD-037 is the practice drives that the learner records, and PD-038 what the app found on them and what the two in the car said. Both stay on the device. SVC-008 is Google Maps, which gets a place only by a press. No release has the pages, so the privacy notice does not change yet, and G-8 says what it needs before one does. |
