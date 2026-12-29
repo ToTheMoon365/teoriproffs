@@ -4,8 +4,8 @@ title: System Requirements - Study and Practice
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.24
-date: 2026-12-28
+version: 1.25
+date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -2638,6 +2638,401 @@ verification: analysis
 rationale: Din plan said "Provklar runt 20 januari", and the learner booked the test from it (SYS-222), so the date had to hold (D-165). Deprecated by D-167: in the simulation the forecast held for only a quarter to a third of the learners, and the plan no longer forecasts.
 ```
 
+## 10. Practice drives
+
+A practice drive is a drive on real roads with a supervisor beside the learner, which the learner's phone records (D-149). The system follows it over a map and says what it met and how it went (D-238). What a phone cannot know, such as where the learner looked, it leaves to the supervisor.
+
+### SYS-295 Recording of a practice drive
+
+The system shall record where a practice drive goes and how fast, once a second, from the first place that is known to within 25 metres until those in the car say that they have arrived.
+
+```req
+id: SYS-295
+title: Recording of a practice drive
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-072
+sources: D-149, D-238
+verification: test
+rationale: Everything that the system says of a drive rests on where the car was at each moment. A phone that has just begun to look for its place can be a street wrong.
+```
+
+### SYS-296 Yes before the first recording
+
+The system shall record no practice drive before the learner has said yes to it, after it has told them what is recorded, where the drive is kept and that they can delete it.
+
+```req
+id: SYS-296
+title: Yes before the first recording
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-072, STK-045
+sources: D-149
+verification: test
+rationale: Where somebody drives is personal, a speed over the limit at a place can be data about an offence, and a learner may be 16 years old.
+```
+
+### SYS-297 Nothing to do on the way
+
+While it records a practice drive, the system shall ask nobody in the car to do anything, and shall make no sound.
+
+```req
+id: SYS-297
+title: Nothing to do on the way
+type: constraint
+status: approved
+priority: must
+phase: pilot
+parents: STK-072
+sources: D-149, D-238
+verification: test
+rationale: A driver may use a phone only when it does not harm the driving, and never hold it in the hand (trafikförordningen 4 kap. 10 e §). The supervisor counts as the driver (körkortsförordningen 4 kap. 7 §), so it holds for both.
+```
+
+### SYS-298 The drive stays on the phone
+
+The system shall send nothing of a practice drive from the phone that recorded it, except one place at a time when the learner asks to see its street on another map.
+
+```req
+id: SYS-298
+title: The drive stays on the phone
+type: constraint
+status: approved
+priority: must
+phase: pilot
+parents: STK-045, STK-057, STK-072
+sources: D-149, D-238, ADR-014
+verification: test
+rationale: Nobody else needs to know where a learner drives, so nobody else gets to know it. A press that opens a street in another map tells its owner which place it is, so only the learner may choose it. A development build can also send a drive to the tester's own computer, on a press (SWR-APP-592).
+```
+
+### SYS-299 List of the drives
+
+The system shall list the recorded practice drives with the newest first, each with its day, its times, how far and how long it was, and how many things there are to practise.
+
+```req
+id: SYS-299
+title: List of the drives
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-238
+verification: test
+rationale: The PO wants to start a drive with one press and to find each one again.
+```
+
+### SYS-300 Deletion of a drive
+
+The system shall let the learner delete a practice drive with everything that it found on it.
+
+```req
+id: SYS-300
+title: Deletion of a drive
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-045, STK-072
+sources: D-149
+verification: test
+rationale: The drive belongs to those who drove it.
+```
+
+### SYS-301 What a drive met
+
+After a practice drive in an area that the system has a map of, the system shall show the way on the map with every roundabout, crossroads, set of traffic lights, crossing for those who walk or cycle, railway, slip road, motorway, main road, bus stop, hump, speed camera and car park that the drive met.
+
+```req
+id: SYS-301
+title: What a drive met
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-072
+sources: D-149, D-238
+verification: test
+rationale: The learner drove past many of them without a thought. To see them again is where the learning begins.
+```
+
+### SYS-302 Places that are right
+
+On drives over real streets with the errors of a phone, the system shall find at least 97 of 100 places with the right rule, exit and turn, and at most 3 places for every 100 that were not there.
+
+```req
+id: SYS-302
+title: Places that are right
+type: quality
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-238
+verification: test
+rationale: A place that was not there, or a wrong exit, makes the learner doubt all the rest. The drives of the test are made from the map, so it says nothing of where the map itself is wrong, which a real drive has to show (WP-247).
+```
+
+### SYS-303 How it went
+
+The system shall say how often the learner did what the rule asks at what a phone can judge: the speed, the way to a place where one gives way, a stop sign, the way on to a fast road, and the braking.
+
+```req
+id: SYS-303
+title: How it went
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-238
+verification: test
+rationale: What went well counts as much as what did not, and a share of all times says more than a single one.
+```
+
+### SYS-304 What to practise
+
+The system shall list what did not go well on a practice drive, with the most dangerous first.
+
+```req
+id: SYS-304
+title: What to practise
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-230, D-238
+verification: test
+rationale: The learner and the supervisor need one thing to begin with, and it should be the one that could have hurt somebody.
+```
+
+### SYS-305 No blame without being sure
+
+The system shall count nothing against the learner that an error of the phone, an error of the map, a red light, a queue or a slow vehicle ahead can explain.
+
+```req
+id: SYS-305
+title: No blame without being sure
+type: constraint
+status: approved
+priority: must
+phase: pilot
+parents: STK-072
+sources: D-238
+verification: test
+rationale: A wrong remark is worse than a mistake that nobody noticed, because the learner stops to believe the others. The PO asked for a judge who is not strict.
+```
+
+### SYS-306 The right-hand rule after an answer
+
+Where the map shows no sign at a crossroads, the system shall judge the right-hand rule there only after those in the car have said that no sign stood there.
+
+```req
+id: SYS-306
+title: The right-hand rule after an answer
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-072
+sources: D-230, D-238, D-239
+verification: test
+rationale: Without a sign the right-hand rule holds (trafikförordningen 3 kap. 18 §), and a map lacks many a sign. An early version of the app spoke of the right-hand rule where a sign stood.
+```
+
+### SYS-307 The last word
+
+The system shall let those in the car say that a thing to practise was not right, and shall then count it as done well.
+
+```req
+id: SYS-307
+title: The last word
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-238
+verification: test
+rationale: The sign on the street rules over the map, and they were there.
+```
+
+### SYS-308 What the phone does not see
+
+The system shall say that it does not see the mirrors, the turn signals and the place on the road, and that the supervisor does.
+
+```req
+id: SYS-308
+title: What the phone does not see
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-072
+sources: D-149, D-238
+verification: test
+rationale: Whoever reads that a drive went well must not believe that it was looked at in everything.
+```
+
+### SYS-309 From the road to the rule
+
+For every kind of place that a practice drive met, the system shall show step by step what one does there, with the provision behind each step.
+
+```req
+id: SYS-309
+title: From the road to the rule
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-230, D-238
+verification: test
+rationale: The learner has just been at such a place, so the rule has something to hold on to. Nothing about traffic is taught without its provision (D-230).
+```
+
+### SYS-310 From the road to the rest of the app
+
+From every kind of place that a practice drive met, the system shall lead to the lesson, the exercise and the road signs about it that the package has.
+
+```req
+id: SYS-310
+title: From the road to the rest of the app
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-238
+verification: test
+rationale: To know and to do go hand in hand, as the PO said on 2026-12-28.
+```
+
+### SYS-311 The drive once more
+
+The system shall let the learner see a practice drive once more on its map, with the speed and the limit at each moment.
+
+```req
+id: SYS-311
+title: The drive once more
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-238
+verification: test
+rationale: The PO asked to see the route in 3D. Whoever sees the car come to the place remembers how it was.
+```
+
+### SYS-312 What could have happened
+
+Where the learner came too fast to a place on a practice drive, the system shall show in a scene of that place what could have happened, and let the learner drive it again.
+
+```req
+id: SYS-312
+title: What could have happened
+type: functional
+status: approved
+priority: could
+phase: pilot
+parents: STK-072
+sources: D-238
+verification: test
+rationale: Most of the time nobody came, and so it went well. The scene shows for whom one has to be able to stop, without the danger.
+```
+
+### SYS-313 Where they drove
+
+The system shall say how many minutes of a practice drive were in a built-up area, on country roads, on a motorway and in car parks.
+
+```req
+id: SYS-313
+title: Where they drove
+type: functional
+status: approved
+priority: could
+phase: pilot
+parents: STK-072
+sources: D-238
+verification: test
+rationale: The PO asked to see how a drive is divided between them, because a learner needs all of them before the driving test.
+```
+
+### SYS-314 Road signs on the way
+
+The system shall show the road signs that stand along the way of a practice drive by the map, with how many times the drive met each one or for how far it held.
+
+```req
+id: SYS-314
+title: Road signs on the way
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-238, D-239
+verification: test
+rationale: A sign that the learner has driven past is easier to learn than one in a list.
+```
+
+### SYS-315 Signs of the road authority
+
+The system shall take the main roads, the built-up areas and the signs for stopping and for giving way of real roads from the register of the country's road authority, and use another map only for what the register lacks.
+
+```req
+id: SYS-315
+title: Signs of the road authority
+type: constraint
+status: approved
+priority: must
+phase: pilot
+parents: STK-072
+sources: D-239
+verification: test
+rationale: The register is the best source of truth that there is, as the PO asked for. The open map has few main roads.
+```
+
+### SYS-316 Example of a drive
+
+Before the first practice drive, the system shall show an example of one, and say that nobody drove it.
+
+```req
+id: SYS-316
+title: Example of a drive
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-238
+verification: test
+rationale: Whoever has not driven yet sees what they get for it.
+```
+
+### SYS-317 A drive without a connection
+
+The system shall record a practice drive and show what it met and how it went without a connection to the internet.
+
+```req
+id: SYS-317
+title: A drive without a connection
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072, STK-020
+sources: D-238, ADR-014
+verification: test
+rationale: A phone in a car loses its connection between the towns, and a map that is fetched on the way would tell its owner where they drive.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -2667,3 +3062,4 @@ rationale: Din plan said "Provklar runt 20 januari", and the learner booked the 
 | 1.22 | 2026-12-27 | Change request for D-225 and D-227: SYS-285 and SYS-286 are new, for the look before the turn signal, and for those who walk and cycle over the road. SYS-287 to SYS-289 are kept for the introductions. The PO's merge baselines them (WP-185, WP-192). |
 | 1.23 | 2026-12-27 | Change request for D-231: SYS-291 is new, for how many died at a place in one year, and in which accidents (WP-196). |
 | 1.24 | 2026-12-28 | Change request for D-230, D-234 and D-235: SYS-292, SYS-293 and SYS-294 are new, for overtaking and the left turn on a country road, and for how dangerous it is what an exercise is about. The PO's merge baselines them (WP-194, WP-198). |
+| 1.25 | 2026-12-29 | Change request for D-149, D-238 and D-239: section 10 adds the practice drives, SYS-295 to SYS-317: the recording and the yes before it, what a drive met, how it went and what to practise, the way from a place to its lesson, and the signs of the road authority. The PO's merge baselines them (WP-128). |

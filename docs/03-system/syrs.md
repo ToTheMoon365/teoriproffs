@@ -3,11 +3,11 @@ id: SYRS-001
 title: System Requirements Specification
 type: specification
 status: approved
-version: 1.33
-date: 2026-12-28
+version: 1.34
+date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
-sources: STRS-001 v1.15, D-001 to D-043, D-102 to D-104, D-107, D-144 to D-156, D-165, D-166, D-203, D-204, D-206, D-207, D-209, D-218, ADR-004, ADR-007, ADR-009
+sources: STRS-001 v1.17, D-001 to D-043, D-102 to D-104, D-107, D-144 to D-156, D-165, D-166, D-203, D-204, D-206, D-207, D-209, D-218, D-238, D-239, ADR-004, ADR-007, ADR-009, ADR-014
 ---
 
 # System Requirements Specification
@@ -26,7 +26,7 @@ The requirements are split by area. Each file has its own change log.
 
 | File | Area | IDs |
 |---|---|---|
-| [sys-01-study.md](sys-01-study.md) | Practice, explanations, exam simulation, adaptive practice, misunderstandings, AI coach, study content, learner reports, traffic situations, moments, checks and the plan | SYS-001 to SYS-052, SYS-179 to SYS-202, SYS-205 to SYS-218, SYS-220 to SYS-225, SYS-227 to SYS-229, SYS-236 to SYS-286, SYS-290 to SYS-294 |
+| [sys-01-study.md](sys-01-study.md) | Practice, explanations, exam simulation, adaptive practice, misunderstandings, AI coach, study content, learner reports, traffic situations, moments, checks and the plan, and practice drives | SYS-001 to SYS-052, SYS-179 to SYS-202, SYS-205 to SYS-218, SYS-220 to SYS-225, SYS-227 to SYS-229, SYS-236 to SYS-286, SYS-290 to SYS-317 |
 | [sys-02-language-accessibility-offline.md](sys-02-language-accessibility-offline.md) | Languages, read-aloud, accessibility, offline use | SYS-053 to SYS-069 |
 | [sys-03-accounts-purchases.md](sys-03-accounts-purchases.md) | Sign-in without passwords, devices, guardians, settings, purchases, access given by the business owner, pass guarantee | SYS-070 to SYS-101, SYS-163 to SYS-167, SYS-173 to SYS-178, SYS-203, SYS-219, SYS-226, SYS-230 to SYS-234 |
 | [sys-04-content-packages.md](sys-04-content-packages.md) | Content management, content delivery, packages and countries | SYS-102 to SYS-117 |
@@ -60,6 +60,9 @@ flowchart LR
 | App Store and Google Play | Distribution and in-app purchase (D-018) | From the public launch |
 | AI model provider | The AI coach and content generation (D-014) | Pilot, within the cost cap (D-042) |
 | Email service | Sign-in codes, invitations and receipts. Reminders are local notifications on the device (ADR-009). | Pilot |
+| Satellite positioning, through the phone | The place and the speed of a practice drive (D-149). The phone listens, and nothing goes out. | Pilot |
+| Google Maps | The street of one place at a time, when the learner presses the row for it (SYS-298). The phone opens it, and the system gets nothing back. | Pilot |
+| The register of the road authority, in Sweden NVDB, and OpenStreetMap | The roads and the signs of an area, which the tools read before a release (D-239). Neither hears of a drive. | Pilot |
 
 ## 4. System modes
 
@@ -92,6 +95,8 @@ A requirement applies in both modes unless it says otherwise. The `phase` attrib
 | Traffic situation | An animated scene of road users in 3D, seen from above or from the driver's seat, in which the learner acts: gives the order in which the road users may drive, makes a decision, sets the conditions of a stopping distance, taps a hazard when it appears, or finds the risks in a still scene. It tests one knowledge point (D-144). |
 | Place (of the simulator) | A kind of place in traffic, such as crossings, roundabouts or motorways, by which the traffic situations of a package are sorted (D-218). The app calls it by its name, such as Korsningar. |
 | Exercise | What one practises at a place of the simulator, such as a left turn in a crossing. Every traffic situation belongs to one exercise, and every exercise to one place (D-218). The PO calls it a moment, which in this specification is a topic of the theory. |
+| Practice drive | A drive on real roads with a supervisor beside the learner, which the learner's phone records (D-149). The app calls it a körning. |
+| Notice | Something on a practice drive that did not go well and that a phone can judge, such as a speed over the limit (D-238). The app calls it something to practise. |
 | Misunderstanding | A wrong belief about a rule that choosing a wrong answer option shows, such as mixing up the duty to give way and the duty to stop (D-146). |
 | Content release | A set of approved content changes that reaches learners together. |
 | Practice mode | Study where the learner gets feedback after each answer. |
@@ -114,7 +119,7 @@ A requirement applies in both modes unless it says otherwise. The `phase` attrib
 
 ## 7. Summary
 
-291 system requirements, of which SYS-070 to SYS-072, SYS-163 to SYS-168, SYS-213, SYS-221 and SYS-225 are deprecated. SYS-250 to SYS-253 are drafts, which the PO approves with the design of the learner's own road. Of the 275 in force, 217 are for the pilot, 49 for the public launch and 9 for later. 181 are must, 92 should and 2 could. Every stakeholder requirement STK-001 to STK-071 has at least one system requirement, and STK-071 is a draft too.
+314 system requirements, of which SYS-070 to SYS-072, SYS-163 to SYS-168, SYS-213, SYS-221 and SYS-225 are deprecated. SYS-250 to SYS-253 are drafts, which the PO approves with the design of the learner's own road. Of the 298 in force, 240 are for the pilot, 49 for the public launch and 9 for later. 191 are must, 103 should and 4 could. Every stakeholder requirement STK-001 to STK-072 has at least one system requirement, and STK-071 is a draft too.
 
 ## Change log
 
@@ -154,3 +159,4 @@ A requirement applies in both modes unless it says otherwise. The `phase` attrib
 | 1.31 | 2026-12-27 | Change request for D-225 and D-227: SYS-285 and SYS-286 in sys-01 are new, for the look before the turn signal, and for those who walk and cycle over the road. The table of files and the summary count them (WP-185, WP-192). |
 | 1.32 | 2026-12-27 | Change request for D-231: SYS-291 in sys-01 is new, for what the accident statistics say of a place. The table of files and the summary count it. The summary also counts the must requirements that 1.31 had left out (WP-196). |
 | 1.33 | 2026-12-28 | Change request for D-230, D-234 and D-235: SYS-292 to SYS-294 in sys-01 are new, for overtaking and the left turn on a country road, and for how dangerous it is what an exercise is about. The table of files and the summary count them (WP-194, WP-198). |
+| 1.34 | 2026-12-29 | Change request for D-149, D-238 and D-239: SYS-295 to SYS-317 in sys-01 are new, for the practice drives. The system context has what gives the place, the street and the signs. Section 5 defines a practice drive and a notice. The table of files and the summary count them (WP-128). |

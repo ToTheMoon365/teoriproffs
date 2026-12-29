@@ -5,7 +5,7 @@ import sv from '../../i18n/texts/sv.json';
 
 import { stepsAt } from './knowHow';
 
-describe('the steps at each kind of place', () => {
+describe('TC-APP-435 the steps at each kind of place', () => {
   it.each(Object.entries(stepsAt))('are few: %s', (_kind, steps) => {
     expect(steps.length).toBeGreaterThanOrEqual(3);
     expect(steps.length).toBeLessThanOrEqual(5);

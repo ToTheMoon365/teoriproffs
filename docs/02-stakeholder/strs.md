@@ -3,11 +3,11 @@ id: STRS-001
 title: Stakeholder Requirements Specification
 type: specification
 status: approved
-version: 1.15
-date: 2026-12-25
+version: 1.17
+date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
-sources: D-001 to D-042, D-107, D-110, D-140, D-144 to D-148, D-151, D-152, D-154, D-155, D-203, D-209, INC-001, INC-002, INC-004
+sources: D-001 to D-042, D-107, D-110, D-140, D-144 to D-149, D-151, D-152, D-154, D-155, D-203, D-209, D-238, INC-001, INC-002, INC-004
 ---
 
 # Stakeholder Requirements Specification
@@ -68,6 +68,8 @@ A requirement with a later phase can still constrain the design from the start. 
 **S-6 Private learner in the traffic simulator.** Noah, 18, studies without a driving school. At a crossroads without signs, he taps the cars in the order in which he thinks they may drive. The app plays his order, and the scene stops just before a car from his right reaches his own. He sees why the right-hand rule gave that car priority and which provision says so, and then solves the same crossroads mirrored and with a cyclist. In the stopping-distance exercise, he sees that on a wet road at night his car does not stop within the reach of its dipped headlights at his speed, and how much slower he must drive.
 
 **S-7 Private learner who follows Din plan.** Elin, 17, has her test in 47 days. Home says that she will be provklar around 20 January, and that her next step is Väjningsplikt, because she knows some of its answers but not the rule yet. She reads the lesson with its animated pictures and has a paragraph read aloud. She answers three of the four questions of the check right, so the moment turns orange, and the plan goes on and comes back to it when every moment is done. Before her next driving lesson, she opens Boken and reads about roundabouts.
+
+**S-8 Private learner on a practice drive.** Elias, 17, drives with his mother beside him. They have no plan: they go shopping, visit his grandmother and drive home. Before they roll, he presses "Starta körning" and puts the phone in its holder, where it goes dark and stays silent. At home they look at the map together. They met six roundabouts and a main road, one of the limits was 30 and he drove 40, and at one crossroads the app asks whether a sign stood there. He opens the roundabout, sees step by step what one does there and which provision says it, and practises it in the simulator the same evening.
 
 ## 4. Business goals
 
@@ -484,6 +486,22 @@ phase: pilot
 parents: BG-003, BG-002
 sources: D-147, D-209, D-210
 rationale: The learner prepares a practice drive, or the road to the driving test, before sitting in the car, and sees that the theory is about their own streets (D-147, D-209).
+```
+
+### STK-072 Practice drives
+
+The learner shall be able to see after a practice drive which way it went, what it met on the way, how it went and what to practise.
+
+```req
+id: STK-072
+title: Practice drives
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: BG-003, BG-002
+sources: D-149, D-238
+rationale: A private learner has no teacher who plans the drives and remembers them. They drive a route on which many things happen at once, and afterwards neither the learner nor the supervisor knows what it held (D-238). The driving test looks at the same things on real streets.
 ```
 
 ### STK-067 Misunderstandings named
@@ -1346,3 +1364,4 @@ The PO's answers to these questions completed the business goals. The questions 
 | 1.14 | 2026-12-25 | STK-026 is approved, as the PO decided the access periods in chat (D-203). The PO's merge baselines it (WP-080). |
 | 1.15 | 2026-12-25 | Drafts for D-209: STK-070 lets the learner ask how something works in traffic and see it happen, and STK-071 lets the learner meet the places on their own road. The PO approved the two flows the same day (D-210) and approves the wording with the design of the simulator (WP-102). |
 | 1.16 | 2026-12-26 | STK-070 is approved with the design of S34 (D-211), and the PO's merge baselines it. STK-071 waits for the design of the learner's own road (WP-102). |
+| 1.17 | 2026-12-29 | Change request for D-149 and D-238: STK-072 is new, for a practice drive that the app records and looks at afterwards, with the scenario S-8. The PO's merge baselines it (WP-128). The version at the top had stayed at 1.15. |

@@ -16,7 +16,7 @@ const place = new Film(filmSceneOf(round, notice), lens);
 const pictures = (film: Film) =>
   Array.from({ length: Math.floor(film.long * 30) }, (_, i) => film.at(i / 30));
 
-describe('the film of a whole round', () => {
+describe('TC-APP-442 the film of a whole round', () => {
   test('goes from the map to each thing to look at and home, without a gap', () => {
     const { chapters, long } = whole;
     expect(chapters.map(({ stop }) => stop?.number)).toEqual([undefined, 0, 1, undefined]);
@@ -66,7 +66,7 @@ describe('the film of a whole round', () => {
   });
 });
 
-describe('the film of one place', () => {
+describe('TC-APP-442 the film of one place', () => {
   test('is short, has a part for each of its words, and ends where time stands still', () => {
     expect(place.long).toBeLessThan(20);
     expect(place.chapters).toHaveLength(2);

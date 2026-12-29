@@ -4,8 +4,8 @@ title: Software Requirements - Content System (CMS)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.27
-date: 2026-12-28
+version: 1.28
+date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -16,7 +16,7 @@ The content system holds the content schema, the content pipeline with its check
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 92 software requirements: 79 for the pilot, 11 for the launch and 2 for later.
+This file has 96 software requirements: 83 for the pilot, 11 for the launch and 2 for later.
 
 ## 1. Questions, explanations and sources
 
@@ -1587,6 +1587,78 @@ verification: inspection
 rationale: A compromised content tool could publish wrong rules to every learner.
 ```
 
+## 10. Maps of real roads
+
+The tools in `tools/roads` make the maps that the app reads a practice drive over (D-239, ADR-014).
+
+### SWR-CMS-095 Map of an area
+
+The tools shall make the map of an area as files for the phone: the roads that one drives on with their names, limits, directions, signs, lights and crossings, the tiles of the drawn map, and the houses, the trees and the green land.
+
+```req
+id: SWR-CMS-095
+title: Map of an area
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-301, SYS-317
+sources: ADR-014, D-239
+verification: test
+rationale: The phone works a drive out by itself, so it needs the whole area and not an answer about one place.
+```
+
+### SWR-CMS-096 The register first
+
+The tools shall put the main roads, the built-up areas and the signs for stopping and for giving way of the register of the road authority into the map, and shall keep from the open map only what the register does not have there.
+
+```req
+id: SWR-CMS-096
+title: The register first
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-315
+sources: D-239
+verification: test
+rationale: The register is the source of truth (D-239).
+```
+
+### SWR-CMS-097 Signs that are not clear
+
+The tools shall leave out a sign of the register when it is not clear on which road it stands, that one may drive on that road towards the crossing, or that this road can be the one that gives way.
+
+```req
+id: SWR-CMS-097
+title: Signs that are not clear
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-315, SYS-305
+sources: D-239
+verification: test
+rationale: A wrong sign teaches a wrong rule, and a missing one makes the app ask.
+```
+
+### SWR-CMS-098 Drives of a tester
+
+The tools shall take a real drive only over the home network and only into a folder outside the repository.
+
+```req
+id: SWR-CMS-098
+title: Drives of a tester
+type: constraint
+status: verified
+priority: must
+phase: pilot
+parents: SYS-298
+sources: D-149, D-239
+verification: test
+rationale: The repository is public, and a drive tells where somebody lives. For the same reason the maps are made for whole areas and never for the places of a drive.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -1619,3 +1691,4 @@ rationale: A compromised content tool could publish wrong rules to every learner
 | 1.25 | 2026-12-27 | WP-185, D-227: SWR-CMS-091 is new and stores where somebody walks over the road in a drive through a roundabout. It is verified, because TC-CMS-056 passes. |
 | 1.26 | 2026-12-27 | WP-196, D-231: SWR-CMS-089 is new, for the accident statistics of the places, and SWR-CMS-081 also asks for the languages of what they say. TC-CMS-054 verifies the first. |
 | 1.27 | 2026-12-28 | WP-198, D-235: SWR-CMS-094 is new, for the risks of the exercises, and is verified, because TC-CMS-058 passes. SWR-CMS-092 and SWR-CMS-093 are kept for the films. |
+| 1.28 | 2026-12-29 | WP-128, D-238 and D-239: section 10 with SWR-CMS-095 to SWR-CMS-098 is new, for the maps of real roads and the drives of a tester, and is verified, because TC-CMS-059 and TC-CMS-060 pass. |

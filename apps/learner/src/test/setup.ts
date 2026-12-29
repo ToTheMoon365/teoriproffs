@@ -133,7 +133,7 @@ jest.mock('expo-sensors', () => {
   };
   return { __esModule: true, Accelerometer: mockSensor(), Gyroscope: mockSensor() };
 });
-jest.mock('expo-keep-awake', () => ({ __esModule: true, useKeepAwake: () => undefined }));
+jest.mock('expo-keep-awake', () => ({ __esModule: true, useKeepAwake: jest.fn() }));
 
 jest.mock('expo-sqlite/kv-store', () => {
   const items = new Map<string, string>();

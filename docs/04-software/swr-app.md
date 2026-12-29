@@ -4,8 +4,8 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.123
-date: 2026-12-28
+version: 1.124
+date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 541 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 535 in force, 494 are for the pilot, 37 for the launch and 4 for later.
+This file has 592 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 586 in force, 545 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -9223,6 +9223,877 @@ verification: test
 rationale: The numbers of the scale are added up, and whoever works up the statistics may not name Trafikanalys as the source of the result. So the scale stands apart from the numbers of the year, which have their source.
 ```
 
+## 25. Practice drives
+
+The requirements of the door "Övningskörning" (D-238). The engine that follows a drive and judges it is in `packages/simulator/src/route`, and the pages are in `apps/learner/src/driving` (ADR-014). No release has them yet (SWR-APP-591).
+
+### SWR-APP-543 Yes to the recording
+
+Before the first drive, S35 shall ask in a sheet whether the app may record their drives, and shall say that it records where they drive and how fast while they drive, that the drive stays on the phone, and that they can delete it. Before the answer "Ja, spela in" the app shall neither ask the phone for its place nor record anything.
+
+```req
+id: SWR-APP-543
+title: Yes to the recording
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-296
+sources: D-238
+verification: test
+rationale: The app's own question comes first, so that they know why the phone asks for the place.
+```
+
+### SWR-APP-544 One press to drive
+
+Once they have said yes, one press on the steering wheel "Starta körning" at the foot of S35 shall open S37, which begins to look for the place of the phone at once.
+
+```req
+id: SWR-APP-544
+title: One press to drive
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-295
+sources: D-238
+verification: test
+rationale: The PO wants to start a drive without a choice before it. Whoever sits in the car wants to leave.
+```
+
+### SWR-APP-545 First place of a drive
+
+The recording shall begin with the first place that the phone gives as at most 25 metres wrong and that comes less than 5 seconds after the one before it.
+
+```req
+id: SWR-APP-545
+title: First place of a drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-295
+sources: D-238
+verification: test
+rationale: A phone may begin with an old place that it remembers, and indoors it is often a street wrong.
+```
+
+### SWR-APP-546 What is recorded
+
+The app shall ask the phone for its place once a second, and shall store each place as it comes, with its time, how wrong it may be, the speed and the direction, in a database on the phone that holds only the drives.
+
+```req
+id: SWR-APP-546
+title: What is recorded
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-295, SYS-298
+sources: D-238
+verification: test
+rationale: A phone that runs out of power still has the drive until then. A database of its own keeps the drives out of the sync.
+```
+
+### SWR-APP-547 Ready before the car rolls
+
+Until the car has gone more than 30 metres, S37 shall show what has to be ready: the phone in its holder, the supervisor beside with the certificate, and the sign on the back of the car.
+
+```req
+id: SWR-APP-547
+title: Ready before the car rolls
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-297
+sources: D-238
+verification: test
+rationale: The supervisor sits beside the learner and counts as the driver (körkortsförordningen 4 kap. 6 and 7 §§), the certificate is in the car (9 §), and the car shows that somebody practises in it (5 §). Nobody holds the phone (trafikförordningen 4 kap. 10 e §).
+```
+
+### SWR-APP-548 Dark page on the way
+
+During a drive, S37 shall keep the screen on, go dark 6 seconds after the last touch, light up at a touch, and have one button, "Vi är framme".
+
+```req
+id: SWR-APP-548
+title: Dark page on the way
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-297
+sources: D-238
+verification: test
+rationale: A light page draws the eyes from the road, above all in the dark. Android gives the app a place only while it is open on the screen, so the screen may not go off.
+```
+
+### SWR-APP-549 Way back on the road
+
+During a drive, the phone's own way back shall light S37 and leave the recording as it is.
+
+```req
+id: SWR-APP-549
+title: Way back on the road
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-295
+sources: D-238
+verification: test
+rationale: A press by mistake may not end a drive.
+```
+
+### SWR-APP-550 A drive that goes on
+
+When S37 goes away during a drive, the recording shall go on, S35 shall leave that drive out of its list, and its steering wheel shall say "Tillbaka till körningen" and lead back to it.
+
+```req
+id: SWR-APP-550
+title: A drive that goes on
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-295, SYS-299
+sources: D-238
+verification: test
+rationale: A page that goes away does not mean that they have arrived.
+```
+
+### SWR-APP-551 Too short a drive
+
+When a drive ends before the car has gone 150 metres, the app shall delete it, and S35 shall say in a popup that no drive was registered and how far they have to go.
+
+```req
+id: SWR-APP-551
+title: Too short a drive
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-295, SYS-299
+sources: D-238
+verification: test
+rationale: The PO asked for the popup after a test of 100 metres that seemed to disappear. A phone that lies still wanders some metres every second and is no drive.
+```
+
+### SWR-APP-552 Phone without its place
+
+When the app may not have the place of the phone, has it only roughly, or the phone has turned it off, S37 shall say which of the three it is and what to do, and shall look again once the app has the place.
+
+```req
+id: SWR-APP-552
+title: Phone without its place
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-295
+sources: D-238
+verification: test
+rationale: Each of the three has another way out, and nobody should have to guess at the side of the road.
+```
+
+### SWR-APP-553 The way of a drive
+
+The app shall take as the way of a drive the roads that together fit all its places best, by how far each place is from the road and how far the car went between them, and shall leave a gap where the phone was silent or lost the car.
+
+```req
+id: SWR-APP-553
+title: The way of a drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-301, SYS-302
+sources: ADR-014
+verification: test
+rationale: A phone is some metres wrong, so the nearest road is often not the right one. What it does not know it does not guess.
+```
+
+### SWR-APP-554 Crossroads
+
+The app shall count crossings of roads that are less than 26 metres apart as one crossroads, and shall say whether one road ends there, three meet or four, and which way the car went.
+
+```req
+id: SWR-APP-554
+title: Crossroads
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-301, SYS-302
+sources: D-238
+verification: test
+rationale: A map draws a wide crossroads as several, and the learner drives through one.
+```
+
+### SWR-APP-555 Who gives way
+
+The app shall say of a crossroads who gives way by its lights, its signs, its main road or the way out of a car park where the map shows them, shall say that the map shows no sign where equal roads meet without one, and shall say nothing of who gives way where a greater road meets a smaller one without a sign.
+
+```req
+id: SWR-APP-555
+title: Who gives way
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-301, SYS-305, SYS-306
+sources: D-238
+verification: test
+rationale: Where a greater road meets a smaller one there is often a sign that the map lacks.
+```
+
+### SWR-APP-556 Roundabouts
+
+The app shall say of a roundabout whether it has one lane or two or is a small one, and which exit the car took.
+
+```req
+id: SWR-APP-556
+title: Roundabouts
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-301, SYS-302
+sources: D-238
+verification: test
+rationale: What one does there differs between the three.
+```
+
+### SWR-APP-557 Traffic lights
+
+The app shall count the lights of a crossroads as one set, also those at its crossings, and shall say for how many seconds the car stood still before them.
+
+```req
+id: SWR-APP-557
+title: Traffic lights
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-301, SYS-302
+sources: D-238
+verification: test
+rationale: A map has a light at each road, and the learner waits once. A phone sees no colour, so the app does not say what the light showed.
+```
+
+### SWR-APP-558 Only where the car was
+
+The app shall leave out a place where the line of the phone and the road of the map differ by more than 7 metres in their form, and a roundabout that the car went through faster than 52 km/h.
+
+```req
+id: SWR-APP-558
+title: Only where the car was
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-305, SYS-302
+sources: D-238
+verification: test
+rationale: A phone is wrong in the same way for a while, so the form of its line is true although its place is not. A car on the motorway above a roundabout is not in it.
+```
+
+### SWR-APP-559 Town, country road and motorway
+
+The app shall count a road in a built-up area as town, one that the map has as a motorway as motorway, and any other as country road, shall let a stretch of less than 350 metres belong to what is around it, and shall count the minutes in a car park apart.
+
+```req
+id: SWR-APP-559
+title: Town, country road and motorway
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-313, SYS-315
+sources: D-239
+verification: test
+rationale: A country road is a road outside a built-up area (D-239). A drive is easier to read in its large parts.
+```
+
+### SWR-APP-560 Over the limit
+
+The app shall say that they drove too fast when the car went more than 5 km/h over the limit for at least 15 seconds, by the highest limit within 80 metres of the road before and after, and by that of a road in the same direction within 18 metres beside it.
+
+```req
+id: SWR-APP-560
+title: Over the limit
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-303, SYS-305
+sources: D-238
+verification: test
+rationale: The PO set the 15 seconds: one overtakes, comes down a hill or sees a new sign. The speedometer never shows less than the car drives (UN Regulation 39), so whoever drives 5 km/h over the limit has seen it. A map puts its sign some metres wrong, and a phone cannot tell two roads beside each other apart.
+```
+
+### SWR-APP-561 Room to stop
+
+The app shall say that the car could not have stopped when even its lowest speed over the last 40 metres needs more than 19 metres to stop before a crossroads where the learner gives way, or more than 24 metres before a roundabout, with one second to react and a grip of 0.6.
+
+```req
+id: SWR-APP-561
+title: Room to stop
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-303, SYS-304
+sources: D-238
+verification: test
+rationale: Whoever gives way shows it by slowing down in time or stopping (trafikförordningen 3 kap. 5 §). The reaction and the grip are those of the simulator. How far one sees is our estimate, so the app gives its numbers and says nothing of a broken rule.
+```
+
+### SWR-APP-562 Stop sign
+
+The app shall say of a stop sign that the car never stood still when its lowest speed there was over 9 km/h, that it stopped when the speed was 3.5 km/h or less, and nothing in between.
+
+```req
+id: SWR-APP-562
+title: Stop sign
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-303, SYS-305
+sources: D-238
+verification: test
+rationale: The speed of a phone comes late, so it cannot tell a short stop from a slow roll.
+```
+
+### SWR-APP-563 On to a fast road
+
+The app shall say that they joined a fast road slowly when the highest speed of the car over the first 250 metres was at least 40 km/h but more than 35 km/h under the limit, and the car then sped up by at least 20 km/h within 30 seconds, to at most 20 km/h under the limit.
+
+```req
+id: SWR-APP-563
+title: On to a fast road
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-303, SYS-305
+sources: D-238
+verification: test
+rationale: One matches the speed to the lane beside (trafikförordningen 3 kap. 23 §). Whoever speeds up at once on the fast road had it free, and whoever does not was held back by the traffic, such as a car in a queue, which never came up to 40 km/h.
+```
+
+### SWR-APP-564 Hard brake
+
+The app shall say that they braked hard when the speed fell by at least 4 metres a second in each second for 1.8 seconds or more, from at least 25 km/h.
+
+```req
+id: SWR-APP-564
+title: Hard brake
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-303, SYS-305
+sources: D-238
+verification: test
+rationale: A phone gives a single speed a little wrong, so one second alone says nothing.
+```
+
+### SWR-APP-565 What held them back
+
+S55 shall say how many times they stopped at traffic lights and how many minutes they were in a queue, and that neither counts.
+
+```req
+id: SWR-APP-565
+title: What held them back
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-305
+sources: D-238
+verification: test
+rationale: Whoever sees that the app understood the queue trusts the rest of what it says.
+```
+
+### SWR-APP-566 Question about a sign
+
+Where the map shows no sign at a crossroads and the car came too fast to stop for somebody from the right, S55 shall ask "Fanns det en skylt här?" for one crossroads at a time, and shall use the answer on every drive through it.
+
+```req
+id: SWR-APP-566
+title: Question about a sign
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-306, SYS-307
+sources: D-238
+verification: test
+rationale: The app asks only where the answer matters, and never twice.
+```
+
+### SWR-APP-567 Not right
+
+The sheet of a thing to practise shall have one answer that takes it back, such as "Kartan har fel hastighet" or "Vi stannade", after which the app shall leave it out of that drive and count it as done well.
+
+```req
+id: SWR-APP-567
+title: Not right
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-307
+sources: D-238
+verification: test
+rationale: The answers name what is most often wrong with each kind, so that one press is enough.
+```
+
+### SWR-APP-568 Why they braked
+
+The sheet of a hard brake shall ask what happened, with three answers, and shall show the rule that belongs to the one that they choose.
+
+```req
+id: SWR-APP-568
+title: Why they braked
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-303, SYS-309
+sources: D-238
+verification: test
+rationale: Only those in the car know why they braked. Often it was right.
+```
+
+### SWR-APP-569 The drives
+
+S35 shall show the last drive as a round map with the places that it met around it, and the drives before it in a list, three of them at first and all of them month by month after a press, each with its day, its times, how far and how long it was, and how many things there are to practise.
+
+```req
+id: SWR-APP-569
+title: The drives
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-299
+sources: D-238
+verification: test
+rationale: The last drive is the one that they want to see, and its places tell without a word what it was.
+```
+
+### SWR-APP-570 The example
+
+While the phone has no drive, S35 shall show the example in the place of the last drive, with the words "Se ett exempel" and "Påhittad körning".
+
+```req
+id: SWR-APP-570
+title: The example
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-316
+sources: D-238
+verification: test
+rationale: It is a round on real streets of Gothenburg that nobody drove, with the errors of a phone.
+```
+
+### SWR-APP-571 Name of a drive
+
+The learner shall be able to give a drive a name, which then stands over its day in the list and on its page.
+
+```req
+id: SWR-APP-571
+title: Name of a drive
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-299
+sources: D-238
+verification: test
+rationale: One finds "Till mormor" sooner than a date.
+```
+
+### SWR-APP-572 Delete a drive
+
+After the question "Ta bort körningen?", the app shall delete the places, the name, the answers, the results and the pictures of a drive from the phone.
+
+```req
+id: SWR-APP-572
+title: Delete a drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-300
+sources: D-238
+verification: test
+rationale: What is deleted is gone everywhere, because it was only there.
+```
+
+### SWR-APP-573 Page of a drive
+
+S55 shall show, from its top, the map of the drive, from when to when it was with how far and how long, what there is to practise with the most dangerous first, the places that it met along a road from start to end, the road signs, and the speed.
+
+```req
+id: SWR-APP-573
+title: Page of a drive
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-301, SYS-304
+sources: D-238
+verification: test
+rationale: First what they came for, and then everything to explore.
+```
+
+### SWR-APP-574 Figure of each kind of place
+
+S55 shall say of each kind of place that the app can judge how many times went well out of how many it judged, of the speed for what share of the time they kept the limit, and of every other kind how many times they met it or how far they drove on it.
+
+```req
+id: SWR-APP-574
+title: Figure of each kind of place
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-303, SYS-301
+sources: D-238
+verification: test
+rationale: Of a place that the app cannot judge, the number says that it was there and nothing more.
+```
+
+### SWR-APP-575 Signs that they met
+
+S55 shall show each road sign that stands along the way by the map on its post, with how many times they met it or for how many kilometres it held, and a press on it shall open its sheet in Vägmärken.
+
+```req
+id: SWR-APP-575
+title: Signs that they met
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-314, SYS-310
+sources: D-238
+verification: test
+rationale: The learner knows the sign again from the street, and reads there what it means.
+```
+
+### SWR-APP-576 Words on what the phone does not see
+
+S55 shall say "Speglar, blinkers och placering ser inte telefonen. Det ser handledaren."
+
+```req
+id: SWR-APP-576
+title: Words on what the phone does not see
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-308
+sources: D-238
+verification: test
+rationale: It gives the supervisor their part, and keeps the app honest.
+```
+
+### SWR-APP-577 Speed beside the limit
+
+S55 shall draw the speed of the whole drive with the limit where the map knows it, and shall move the car on the map to the moment under a finger on that picture, with the speed, the street and the limit in words.
+
+```req
+id: SWR-APP-577
+title: Speed beside the limit
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-311, SYS-303
+sources: D-238
+verification: test
+rationale: A finger on the curve is the shortest way to "what was that?".
+```
+
+### SWR-APP-578 Map in full screen
+
+A press on the map of S55 shall open it in full screen, where the learner moves, turns and leans it with fingers, comes nearer and goes farther away with fingers or with buttons, and sees the whole drive with one press, and the way back shall close the map before the page.
+
+```req
+id: SWR-APP-578
+title: Map in full screen
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-301, SYS-311
+sources: D-238
+verification: test
+rationale: The PO wanted to zoom with fingers and with buttons.
+```
+
+### SWR-APP-579 The film on the map
+
+"Se rundan" shall drive the way again on the map from its start to its end, slower past each place than between them and in less than two minutes for a drive of 19 minutes, and shall stop for a press or a finger on the speed.
+
+```req
+id: SWR-APP-579
+title: The film on the map
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-311
+sources: D-238
+verification: test
+rationale: Nobody watches a drive in its real time. Calm at each place, one sees where it was.
+```
+
+### SWR-APP-580 From place to place
+
+Over the film, the learner shall be able to go to the next place and to the one before, and to choose one main kind of place, such as the roundabouts, after which the map and the film shall have only those.
+
+```req
+id: SWR-APP-580
+title: From place to place
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-311, SYS-301
+sources: D-238
+verification: test
+rationale: Whoever wants to see all roundabouts of a drive should not have to look for them.
+```
+
+### SWR-APP-581 Simple map
+
+When the phone cannot draw the map, S55 shall show the way over streets that the app draws itself, with the signs of what there is to practise.
+
+```req
+id: SWR-APP-581
+title: Simple map
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-301
+sources: ADR-014
+verification: test
+rationale: The map runs in a web view, which a phone can lack the graphics or the memory for.
+```
+
+### SWR-APP-582 Kept picture of a map
+
+The app shall keep the drawn map of the 20 newest drives as pictures on the phone, and shall show them at once the next time.
+
+```req
+id: SWR-APP-582
+title: Kept picture of a map
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-299, SYS-298
+sources: D-238
+verification: test
+rationale: A web view takes a second or more to draw a map, and the PO found that slow.
+```
+
+### SWR-APP-583 Outside the maps
+
+Of a drive outside the areas that the app has a map of, S55 shall show the way, the times and how far they drove, say that the map is missing there, and judge nothing.
+
+```req
+id: SWR-APP-583
+title: Outside the maps
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-305, SYS-299
+sources: D-238
+verification: test
+rationale: The drive is theirs also where we have no map.
+```
+
+### SWR-APP-584 Page of a kind of place
+
+S56 shall show a film from above of a car that drives through the kind of place, with three to five steps, each with its provision, which plays by itself, goes to the step that the learner presses, and stops at a press on it.
+
+```req
+id: SWR-APP-584
+title: Page of a kind of place
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-309
+sources: D-230, D-238
+verification: test
+rationale: One sees what one does, and reads it at the moment when it happens. A step without a provision says that it is advice (D-230).
+```
+
+### SWR-APP-585 Films that keep to the rules
+
+In every film of S56 the driver shall look before the turn signal comes on, and no road user shall run into another.
+
+```req
+id: SWR-APP-585
+title: Films that keep to the rules
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-309
+sources: D-225, D-230
+verification: test
+rationale: A film that teaches a mistake is worse than none (D-225).
+```
+
+### SWR-APP-586 On from a place
+
+S56 shall lead to the lesson about the kind of place, to its film and its exercise in the simulator where there is one, and from each road sign that stands there to its sheet in Vägmärken.
+
+```req
+id: SWR-APP-586
+title: On from a place
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-310
+sources: D-238
+verification: test
+rationale: The road gives the reason to learn, and the rest of the app has the way to do it.
+```
+
+### SWR-APP-587 Sheet of a place
+
+The sheet of a place shall show it from above with the way of the car, say what the phone measured there, name the rule with its provision, and open the street in Google Maps only at a press on a row that says so.
+
+```req
+id: SWR-APP-587
+title: Sheet of a place
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-301, SYS-298, SYS-309
+sources: D-238
+verification: test
+rationale: The street itself shows a sign that the map lacks. Google then learns which place it is, so it is their choice.
+```
+
+### SWR-APP-588 Film of what could have happened
+
+"Se vad som hände" shall show the place in 3D from its own streets, how fast they came and how far the car needs to stop, and shall say of a road user whom the app puts there that it is made up.
+
+```req
+id: SWR-APP-588
+title: Film of what could have happened
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-312
+sources: D-238
+verification: test
+rationale: The app does not know who was there, and may not let the learner believe that it does.
+```
+
+### SWR-APP-589 The place again
+
+After that film, the learner shall be able to drive the place again with the brake, and shall read afterwards how fast the car came and whether it stopped in time.
+
+```req
+id: SWR-APP-589
+title: The place again
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-312
+sources: D-238
+verification: test
+rationale: To feel how early one has to brake teaches more than to read it.
+```
+
+### SWR-APP-590 Who made the map
+
+S35, S55 and the film of a place shall name "© OpenStreetMap contributors" at their map, and "Trafikverket" where the register is in it.
+
+```req
+id: SWR-APP-590
+title: Who made the map
+type: constraint
+status: verified
+priority: must
+phase: pilot
+parents: SYS-301, SYS-169
+sources: D-239, ADR-014
+verification: test
+rationale: The Open Database License asks for it.
+```
+
+### SWR-APP-591 Not in a release
+
+A release of the app shall hold none of the pages S35, S37, S55 and S56, and its door Övningskörning shall lead to S42.
+
+```req
+id: SWR-APP-591
+title: Not in a release
+type: constraint
+status: verified
+priority: must
+phase: pilot
+parents: SYS-169, SYS-298
+sources: D-161, D-182, D-238
+verification: test
+rationale: The library that gives the place brings a library of Google whose licence the PO has not decided on (D-182), and the privacy notice does not name the drives yet. WP-247 (#445) takes this requirement away.
+```
+
+### SWR-APP-592 A drive to the computer
+
+In a development build, a press on "Skicka till datorn" at the foot of S55 shall send that drive over the home network to the computer that the app itself came from, and to no other.
+
+```req
+id: SWR-APP-592
+title: A drive to the computer
+type: functional
+status: verified
+priority: could
+phase: pilot
+parents: SYS-298
+sources: D-238
+verification: test
+rationale: To hold each sign against its street, whoever builds the app needs a real drive. It never leaves the home of the tester.
+```
+
+### SWR-APP-593 Read once
+
+The app shall read a drive over the map once and keep what it found, and shall read it again when the rules of the judging, the map of the area or an answer about a sign has changed.
+
+```req
+id: SWR-APP-593
+title: Read once
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-299, SYS-303
+sources: D-238
+verification: test
+rationale: To read a drive takes a phone a second or more, and the list has many.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -9351,3 +10222,4 @@ rationale: The numbers of the scale are added up, and whoever works up the stati
 | 1.121 | 2026-12-28 | WP-194, D-230, D-232, D-233 and D-234: SWR-APP-531 to SWR-APP-540 are new and verified, for overtaking and the left turn on a country road, for the turn signal that comes on at once from outside, for the exercise that begins with its film, and for larger deer. WP-198, D-235: SWR-APP-541 and SWR-APP-542 are new and verified, for the sign of the risk. |
 | 1.122 | 2026-12-28 | WP-195, D-236: SWR-APP-520 and SWR-APP-521 are new, for the direction signs of a roundabout and the names of the streets at a crossing, and are verified, because TC-APP-406 and TC-APP-407 pass. SWR-APP-483 has the sign on both sides of the road, and SWR-APP-516 also holds for the boards of a town. |
 | 1.123 | 2026-12-28 | WP-199, D-237: SWR-APP-522 to SWR-APP-529 are new, for five more situations on the country road, and are verified, because TC-APP-408 to TC-APP-410 pass and TC-APP-370, 371, 374 and 375 pass with the new drives. SWR-APP-490, 497, 500 and 504 also have the way out of the village, the lay-by, and somebody who walks along the road. |
+| 1.124 | 2026-12-29 | WP-128, D-238: section 25 with SWR-APP-543 to SWR-APP-593 is new, for the practice drives, and is verified, because TC-APP-429 to TC-APP-454 pass. |

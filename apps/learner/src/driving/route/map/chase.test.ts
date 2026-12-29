@@ -29,7 +29,7 @@ const flows = (all: ReturnType<typeof follows>) =>
     return Math.abs(seen.x - before.x) * 512 * 2 ** seen.zoom * rate;
   });
 
-describe('the map under a finger on the speed', () => {
+describe('TC-APP-440 the map under a finger on the speed', () => {
   test('shows the whole drive while the finger hurries, and the ground never rushes by', () => {
     const chase = new Chase(whole, { part: 1, bearing: 350 });
     const all = follows(chase, 0.5 - 3000 * metre, 4000, 1.5);

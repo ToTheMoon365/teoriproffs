@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globa
 
 import { evenly } from './evenly';
 
-describe('the words of a finger', () => {
+describe('TC-APP-440 the words of a finger', () => {
   beforeEach(() => {
     jest.useFakeTimers();
   });

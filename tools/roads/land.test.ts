@@ -51,7 +51,7 @@ const sizeOf = (corners: readonly Spot[]) =>
     return sum + (x * next.y - next.x * y) / 2;
   }, 0);
 
-describe('the land of an area', () => {
+describe('TC-CMS-059 the land of an area', () => {
   it('has the houses with their corners, their storeys and their roofs', () => {
     const tags = { building: 'house', 'building:levels': '2', 'roof:shape': 'gabled' };
     const { houses } = near({
