@@ -95,7 +95,9 @@ jobs:
     needs: process
     if: needs.process.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The tests take 12 minutes on a quick runner and 17 on a slow one, and the
+    # rest takes 4 to 6.
+    timeout-minutes: 35
     permissions:
       contents: read
     env:
