@@ -1,0 +1,223 @@
+kind: lesson
+id: se-b-lesson-vehicle-types
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-vehicle-types
+title:
+  sv: 'Fordon och B-körkortet'
+blocks:
+  - type: heading
+    text:
+      sv: 'Det här får du köra med B'
+  - type: scene
+    scene: b-licence
+    alt:
+      sv: 'En personbil (1) med ett lätt släp (3) efter sig, en skåpbil (2) och en moped (4) står på en gårdsplan.'
+    legend:
+      - { sv: 'Personbil med totalvikt på högst 3,5 ton' }
+      - { sv: 'Lätt lastbil, till exempel en skåpbil' }
+      - { sv: 'Ett lätt släp efter bilen' }
+      - { sv: 'Moped, A-traktor och traktor' }
+  - type: paragraph
+    text:
+      sv: 'En personbil har högst åtta platser utöver förarens. En lätt lastbil har en totalvikt på högst 3,5 ton.'
+    sources:
+      - { name: Körkortslagen, number: '1998:488', section: '2 kap. 5 §' }
+      - { name: Körkortslagen, number: '1998:488', section: '2 kap. 7 b §' }
+      - { name: Körkortslagen, number: '1998:488', section: '2 kap. 2 §' }
+      - { name: Körkortslagen, number: '1998:488', section: '2 kap. 3 §' }
+      - { name: Lagen om vägtrafikdefinitioner, number: '2001:559', section: '2 §' }
+  - type: paragraph
+    text:
+      sv: 'En motorcykel med två hjul får du inte köra med B. Snöskoter och terränghjuling kräver förarbevis.'
+    sources:
+      - { name: Körkortslagen, number: '1998:488', section: '2 kap. 5 §' }
+      - { name: Körkortslagen, number: '1998:488', section: '2 kap. 3 §' }
+  - type: heading
+    text:
+      sv: 'Totalvikt och tjänstevikt'
+  - type: paragraph
+    text:
+      sv: 'Två vikter står i registreringsbeviset, och de bestämmer mycket av vad du får göra.'
+    rows:
+      - { name: { sv: 'Tjänstevikt' }, value: { sv: 'Bilen med förare och bränsle, utan last' } }
+      - {
+          name: { sv: 'Totalvikt' },
+          value: { sv: 'Tjänstevikten plus alla passagerare och all last som bilen får ta' },
+        }
+    sources:
+      - { name: Lagen om vägtrafikdefinitioner, number: '2001:559', section: '2 §' }
+      - {
+          name: Förordningen om fordons registrering och användning,
+          number: '2019:383',
+          section: '3 kap. 2 §',
+        }
+      - { name: Transportstyrelsen, number: '2026', section: 'Registreringsbevis' }
+  - type: heading
+    text:
+      sv: 'Så fort får andra fordon köra'
+  - type: scene
+    scene: swedish-vehicles
+    alt:
+      sv: 'Åtta fordon med nummer: en elsparkcykel, en A-traktor, en traktor, en moped, en tung lastbil, en buss, en skåpbil och en motorcykel.'
+    legend:
+      - { sv: 'Elsparkcykel: 20 km/h, och den räknas som en cykel' }
+      - { sv: 'A-traktor: 30 km/h' }
+      - { sv: 'Traktor: 40 km/h' }
+      - { sv: 'Moped klass I: 45 km/h' }
+      - { sv: 'Tung lastbil: 80 km/h, men 90 på motorväg' }
+      - { sv: 'Tung buss: 90 km/h, eller 100 när alla har plats med bälte' }
+      - { sv: 'Lätt lastbil: samma gräns som personbilen' }
+      - { sv: 'Motorcykel: samma gräns som personbilen' }
+  - type: paragraph
+    text:
+      sv: 'Det här är de högsta farterna. Är vägens gräns lägre gäller den.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 20 §' }
+      - { name: Lagen om vägtrafikdefinitioner, number: '2001:559', section: '2 §' }
+      - { name: Transportstyrelsen, number: '2026', section: 'Elsparkcykel' }
+      - { name: Transportstyrelsen, number: '2026', section: 'Lastbil' }
+  - type: heading
+    text:
+      sv: 'Långsamma fordon'
+  - type: scene
+    scene: slow-vehicle
+    alt:
+      sv: 'En A-traktor sedd bakifrån på en landsväg. Baktill sitter en röd triangel med avskurna hörn (1).'
+  - type: paragraph
+    text:
+      sv: 'Triangeln baktill (1) betyder att fordonet går långsamt. En A-traktor kör högst 30 km/h.'
+    sources:
+      - { name: Transportstyrelsen, number: '2026', section: 'A-traktor' }
+      - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 20 §' }
+  - type: paragraph
+    text:
+      sv: 'Du kommer ikapp fortare än du tror. Kör du i 80 minskar avståndet med nästan 14 meter varje sekund. Släpp gasen så fort du ser triangeln.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Långa och breda fordon'
+  - type: scene
+    scene: long-vehicles
+    alt:
+      sv: 'Tre fordon från sidan, det ena under det andra: en personbil (1), en buss (2) och en lastbil med släp (3).'
+    legend:
+      - { sv: 'Personbil: ungefär 4,5 meter' }
+      - { sv: 'Buss: ungefär 12 meter' }
+      - { sv: 'Lastbil med släp: upp till 25,25 meter' }
+  - type: paragraph
+    text:
+      sv: 'En lastbil med släp får vara 24 meter lång, och 25,25 meter med särskild utrustning. På vissa vägar får den vara upp till 34,5 meter.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 17 §' }
+      - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 17 f §' }
+  - type: paragraph
+    text:
+      sv: 'Fordon och last får vara högst 2,6 meter breda. Ge stora fordon plats när de svänger och räkna med en lång omkörning.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 15 §' }
+  - type: remember
+    points:
+      - { sv: 'B gäller personbil och lätt lastbil, båda upp till 3,5 ton.' }
+      - { sv: 'En motorcykel med två hjul ingår inte i B.' }
+      - { sv: 'Totalvikt är bilen med full last.' }
+      - { sv: 'En triangel med avskurna hörn betyder ett långsamt fordon.' }
+check:
+  - id: van-with-b
+    text:
+      sv: 'Du har B-körkort och får låna en skåpbil. Dess totalvikt är 3,5 ton. Får du köra den?'
+    scene:
+      scene: white-van
+      alt:
+        sv: 'En vit skåpbil står på en uppfart. Bredvid den står tre flyttkartonger.'
+    options:
+      - id: a
+        text: { sv: 'Nej, för den är en lastbil' }
+      - id: b
+        text: { sv: 'Ja, en lätt lastbil med totalvikt på högst 3,5 ton ingår i B' }
+        correct: true
+      - id: c
+        text: { sv: 'Bara när den är tom' }
+    explanation:
+      sv: 'Med B får du köra lätt lastbil. Den har en totalvikt på högst 3,5 ton. Totalvikten räknas alltid med full last.'
+    sources:
+      - { name: Körkortslagen, number: '1998:488', section: '2 kap. 5 §' }
+      - { name: Lagen om vägtrafikdefinitioner, number: '2001:559', section: '2 §' }
+  - id: slow-vehicle-triangle
+    text:
+      sv: 'Du kör i 80 km/h och ser den här triangeln på fordonet framför dig. Vad betyder den?'
+    scene:
+      scene: slow-triangle
+      alt:
+        sv: 'Ett fordon sett bakifrån på en landsväg. Baktill sitter en röd triangel med avskurna hörn.'
+    options:
+      - id: a
+        text: { sv: 'Fordonet har stannat och behöver hjälp' }
+      - id: b
+        text: { sv: 'Fordonet är bredare än vanligt' }
+      - id: c
+        text: { sv: 'Fordonet går långsamt, så du kommer snart ikapp det' }
+        correct: true
+    explanation:
+      sv: 'Triangeln med avskurna hörn sitter på långsamma fordon, till exempel A-traktorer. En varningstriangel är något annat: den står på vägen och varnar för ett fordon som har stannat.'
+    sources:
+      - { name: Transportstyrelsen, number: '2026', section: 'A-traktor' }
+  - id: motorcycle-with-b
+    text:
+      sv: 'Kan du köra en tvåhjulig motorcykel med B-körkort?'
+    scene:
+      scene: motorcycle-parked
+      alt:
+        sv: 'En motorcykel med två hjul står vid en gatukant.'
+    options:
+      - id: a
+        text: { sv: 'Nej, den kräver A1, A2 eller A' }
+        correct: true
+      - id: b
+        text: { sv: 'Ja, om den är liten' }
+      - id: c
+        text: { sv: 'Ja, om du kör högst 45 km/h' }
+    explanation:
+      sv: 'B gäller motorcyklar med tre eller fyra hjul, men inte dem med två. En moped klass I ingår däremot.'
+    sources:
+      - { name: Körkortslagen, number: '1998:488', section: '2 kap. 5 §' }
+  - id: lorry-on-a-country-road
+    text:
+      sv: 'Landsvägen har gränsen 90 km/h. Hur fort får en tung lastbil köra där?'
+    scene:
+      scene: lorry-ahead
+      alt:
+        sv: 'En lastbil med släp kör framför dig på en landsväg. Till höger sitter en skylt med 90.'
+    options:
+      - id: a
+        text: { sv: '90 km/h' }
+      - id: b
+        text: { sv: '80 km/h' }
+        correct: true
+      - id: c
+        text: { sv: '70 km/h' }
+    explanation:
+      sv: 'En tung lastbil får köra högst 80 km/h på landsväg och 90 km/h på motorväg och motortrafikled.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 20 §' }
+sources:
+  - { name: Körkortslagen, number: '1998:488', section: '2 kap. 5 §' }
+  - { name: Körkortslagen, number: '1998:488', section: '2 kap. 7 b §' }
+  - { name: Körkortslagen, number: '1998:488', section: '2 kap. 2 §' }
+  - { name: Körkortslagen, number: '1998:488', section: '2 kap. 3 §' }
+  - { name: Lagen om vägtrafikdefinitioner, number: '2001:559', section: '2 §' }
+  - {
+      name: Förordningen om fordons registrering och användning,
+      number: '2019:383',
+      section: '3 kap. 2 §',
+    }
+  - { name: Transportstyrelsen, number: '2026', section: 'Registreringsbevis' }
+  - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 20 §' }
+  - { name: Transportstyrelsen, number: '2026', section: 'Elsparkcykel' }
+  - { name: Transportstyrelsen, number: '2026', section: 'Lastbil' }
+  - { name: Transportstyrelsen, number: '2026', section: 'A-traktor' }
+  - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 17 §' }
+  - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 17 f §' }
+  - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 15 §' }
+origin: { work: original, ai: true }

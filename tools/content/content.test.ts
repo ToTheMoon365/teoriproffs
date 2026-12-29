@@ -357,7 +357,7 @@ describe('traffic situations (WP-102)', () => {
   it('TC-CMS-044 puts the approved situations into the release, with the provisions that they cite', () => {
     const { release, problems } = buildRelease(testPackage(), { builtAt: firstBuild });
     expect(problems).toEqual([]);
-    expect(release.format).toBe(12);
+    expect(release.format).toBe(13);
     expect(release.situations).toHaveLength(25);
     expect(release.situations[0]).toMatchObject({
       id: 'test-situation-1',
