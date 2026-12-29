@@ -52,8 +52,10 @@ export function TakeWords({
 }) {
   const { t } = useTranslation();
   const fit = useFit();
+  // Rows need the room that the small words over them would take.
+  const hasRows = 'rows' in beat && beat.rows.length > 0;
   const label =
-    over === undefined ? null : (
+    over === undefined || hasRows ? null : (
       <AppText style={[styles.over, { color: look.ink, marginBottom: 3 * fit }]}>{over}</AppText>
     );
   if (beat.kind === 'cover') {

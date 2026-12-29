@@ -129,11 +129,11 @@ blocks:
       - { sv: 'Knappen för parkeringsbromsen' }
   - type: paragraph
     text:
-      sv: 'I en automat är det bilen. I en manuell bil är det du.'
+      sv: 'I en automat är det bilen, och i en elbil också. I en manuell bil är det du.'
     advice: true
   - type: paragraph
     text:
-      sv: 'Automaten växlar åt dig. Du väljer bara riktning, och så är det i en elbil också.'
+      sv: 'Automaten växlar åt dig. Du väljer bara riktning.'
     rows:
       - { name: { sv: 'P' }, value: { sv: 'Parkering: drivhjulen är låsta' } }
       - { name: { sv: 'R' }, value: { sv: 'Back' } }
