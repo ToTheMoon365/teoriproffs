@@ -24,20 +24,19 @@ Each part of the app has a folder of its own, numbered in the order that a learn
 | [11 Settings](11-settings/README.md) | The settings of a learner and what each one changes, the account, the updates and the texts to read, the receipts, and the settings of a tester. | S24 to S27, S50, S51 | Designed |
 | [12 After the real test](12-after-the-test/README.md) | How the official test went, the picture of the result, the 60 free days, and Din plan or the driving test after it. | S21 | The flow is approved (D-205) and not built yet. WP-081 (#211) waits for a real result to look at |
 | [13 Simulator](13-simulator/README.md) | The page of the traffic simulator, the page of a place such as crossings, a situation in which the learner acts, what the choice leads to, why, and the end of a round. The folder has the [flowchart](13-simulator/flowchart.drawio.svg), [the drive with a teacher](13-simulator/teacher.drawio.svg) (D-212), [the drive on a motorway](13-simulator/fast-road.drawio.svg) (D-220), [the introduction before the first try](13-simulator/introduction.drawio.svg) (D-222), and [the engine](13-simulator/engine.drawio.svg): how a situation is written, checked against the traffic rules, judged and drawn, and where AI takes part. It also has the two other ways in: [ask the simulator](13-simulator/ask.drawio.svg) and [drive your own road](13-simulator/road.drawio.svg). | S34, S53, S36, S44, S52 | The flows are approved (D-209, D-210, D-212) and so is the design of S34, S53, S36 and S44 (D-211, D-213, D-218). The app has the page, the places, who drives first in crossings and roundabouts, and the drives in roundabouts and on a motorway (WP-102, WP-103, WP-127, WP-189) |
+| [14 Practice driving](14-practice-driving/README.md) | The practice drives: the drives with the steering wheel that starts another one, the recording, what the app found on a drive, a kind of place that it met, and the film of what might have happened. | S35, S37, S55 to S57 | Designed, in a development build only |
 
 ## Not in the app yet
 
-What the app and the system do not have yet, as of 2026-12-26. Each line names the part it belongs to. The work package that builds a line draws it into the chart of that part, on its own branch.
+What the app and the system do not have yet, as of 2026-12-29. Each line names the part it belongs to. The work package that builds a line draws it into the chart of that part, on its own branch.
 
 | Part | What is not there yet | IDs |
 |---|---|---|
 | 01 Welcome tour | The time from a cold start to Home is not measured yet. | SWR-APP-126 |
 | 02 Sign-in | S05, a screen that shows the restore after the sign-in on a phone without the learner's data. Today the app goes straight on, and the first sync brings the data back in the background. | WP-059 |
 | 11 Settings | The study reminders, which the settings turn on or off and whose time they change (D-165). | SWR-APP-051, SWR-APP-202, WP-139 |
-| 04 Home | The page of a part: S35 Övningskörning, whose design is approved and saved before the code (D-148, D-153). | WP-128 |
 | 04 Home | Din plan with the moments of the course plan and their states (D-151, D-155), and the lessons and checks of the moments that have none yet (D-152). How the plan chooses the next step, with the weak spots first, its reason and the daily goal (D-155, D-167). The plan follower, in its own chart: today's session, the phases, the pause, the suggestion to book the test, Din vecka and the offer of reminders (D-165, D-167). | WP-129, WP-125, WP-136 |
 | 04 Home | In Teorikunskap, named Boken until D-163: the read-aloud of a lesson, the scenes, the way from an explanation to the lesson of its moment, the practice after a check, and the answers of the checks in the sync. | WP-132, WP-110, SWR-APP-048, SWR-APP-160, SWR-APP-176, SWR-API-109 |
-| 04 Home | Recorded practice drives (S37, S38) (D-149). | EP-024, WP-114, WP-119 to WP-122 |
 | 05 Practice | Read-aloud in Somali. | SWR-APP-066, SWR-API-008, SWR-CMS-016 to SWR-CMS-020, WP-031 |
 | 05 Practice | The time to the next question is not measured yet. | SWR-APP-128 |
 | 06 Exam | The learner's exams on another phone: the sync brings back the answers, but the exams stay on the phone where they were taken. | UX specification, S33 |
@@ -57,6 +56,9 @@ What the app and the system do not have yet, as of 2026-12-26. Each line names t
 | The whole system | The question bank of car B with verified questions, and the PO's yes to its free questions, of which the first choice is in the package. | SWR-CMS-052, SWR-CMS-054, WP-049, WP-089 |
 | 13 Simulator | The introductions of every exercise but "Köra på" (WP-192), the stopping distance, roundabouts with two lanes and with those who walk and cycle, the drives in the crossings, and every place after the roundabouts and the motorway. A situation among the questions, from an explanation, from the coach and on Home. The card that opens to its scene, Fråga simulatorn and Kör din väg. The 41 crossings, the 10 roundabouts and the 13 drives on a motorway of car B are drafts until a second agent has checked them (D-037), so only the development build shows them. | SYS-182, SYS-183, SYS-189 to SYS-192, SYS-200, SYS-244 to SYS-253, SYS-257 to SYS-273, D-209 to D-213, EP-023, WP-103, WP-105 to WP-107, WP-170 to WP-177, WP-181 |
 | 13 Simulator, 05 Practice | For the launch: hazard perception, the misunderstandings that a wrong answer shows, and the theory lessons with scenes, read aloud. | SYS-196 to SYS-199, SYS-202, D-146, WP-108 to WP-110 |
+| 14 Practice driving | The pages in a release: the maps of the country, the privacy notice, the battery and the checks on more phones. Until then the door opens S42. | WP-247 (#445), SWR-APP-591 |
+| 14 Practice driving | The changes of lane and the turn signals of the car on the map. | WP-245 (#442) |
+| 14 Practice driving | Questions and situations from a drive, which the AI model writes and the gate checks. | WP-121 (#274), D-149 |
 | The whole system | The pilot package, its release approval, the checks on every pull request and the withdrawal of a question. | SWR-CMS-030, SWR-CMS-034, SWR-CMS-035, SWR-CMS-037 |
 | The whole system | The pilot exit report and its measures. | SWR-ADM-012, SWR-API-071, WP-035 |
 | The whole system | The security baseline: the EU hosting and the encryption checked, the data inventory, and two-factor authentication and an access log for the staff. | SWR-API-080 to SWR-API-082, SWR-API-086 to SWR-API-090, WP-036 |
