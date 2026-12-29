@@ -251,6 +251,25 @@ describe('moments and the course plan (WP-124)', () => {
     ]);
   });
 
+  it('TC-CMS-062 rejects a release with a lesson that shows a road sign that it does not have', () => {
+    expect(problemsOf(testPackage(), 'SWR-CMS-100')).toEqual([]);
+    const content = changedItems((item) =>
+      item.id === 'test-lesson-1-2' && item.kind === 'lesson'
+        ? {
+            ...item,
+            blocks: item.blocks.map((block) =>
+              block.type === 'signs'
+                ? { ...block, signs: ['test-sign-01', 'test-sign-99'] }
+                : block,
+            ),
+          }
+        : item,
+    );
+    expect(problemsOf(content, 'SWR-CMS-100')).toEqual([
+      'test-lesson-1-2: blocks[4].signs: shows road sign test-sign-99, which the release does not have (SWR-CMS-100)',
+    ]);
+  });
+
   it('TC-CMS-033 rejects a release in which no moment covers a goal of the course plan, and names the goal', () => {
     const content = testPackage();
     expect(problemsOf(content, 'SWR-CMS-057')).toEqual([]);

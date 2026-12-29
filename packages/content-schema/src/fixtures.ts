@@ -152,7 +152,12 @@ export function approvedLesson(id = 'lesson-1'): object {
     title: inAllLanguages('Give way'),
     blocks: [
       { type: 'paragraph', text: inAllLanguages('When to give way'), sources: [source] },
-      { type: 'scene', scene: 'crossroads', alt: inAllLanguages('A crossroads') },
+      {
+        type: 'scene',
+        scene: 'crossroads',
+        alt: inAllLanguages('A crossroads'),
+        legend: [inAllLanguages('The car from the right'), inAllLanguages('Your car')],
+      },
       { type: 'picture', file: 'media/sign-b1.svg', alt: inAllLanguages('Give way sign') },
       { type: 'paragraph', text: inAllLanguages('How to show it'), sources: [source] },
       { type: 'heading', text: inAllLanguages('Where it holds') },

@@ -263,7 +263,7 @@ describe('a lesson (SWR-APP-159)', () => {
 describe('every part that a lesson can have (WP-129)', () => {
   const whole = 'test-moment-1-2';
 
-  it('shows its headings, points, rows, the numbers of a picture and what to remember', async () => {
+  it('TC-APP-465 shows its headings, points, rows, the numbers of a picture and what to remember', async () => {
     await renderRouter(routes, { initialUrl: `/book/lesson?moment=${whole}` });
     expect(screen.getByRole('header', { name: 'Testpunkt 1' })).toBeOnTheScreen();
     expect(screen.getByText('Den första testsaken')).toBeOnTheScreen();
@@ -283,13 +283,13 @@ describe('every part that a lesson can have (WP-129)', () => {
     expect(remember.getByText('Den andra testminnesregeln.')).toBeOnTheScreen();
   });
 
-  it('says of advice that it is advice, and of the rest nothing but its provision (D-230)', async () => {
+  it('TC-APP-465 says of advice that it is advice, and of the rest nothing but its provision', async () => {
     await renderRouter(routes, { initialUrl: `/book/lesson?moment=${whole}` });
     expect(within(screen.getByTestId('lesson-sources-1')).queryByText('Råd')).toBeNull();
     expect(within(screen.getByTestId('lesson-sources-3')).getByText('Råd')).toBeOnTheScreen();
   });
 
-  it('shows its road signs with their names and meanings, and opens one in Vägmärken', async () => {
+  it('TC-APP-465 shows its road signs with their names and meanings, and opens one in Vägmärken', async () => {
     await renderRouter(routes, { initialUrl: `/book/lesson?moment=${whole}` });
     const signs = within(screen.getByTestId('lesson-signs'));
     expect(signs.getAllByRole('button')).toHaveLength(2);
@@ -299,7 +299,7 @@ describe('every part that a lesson can have (WP-129)', () => {
     expect(screen).toHavePathname('/signs/group');
   });
 
-  it('shows the picture of a check question over its text, and none where it has none', async () => {
+  it('TC-APP-466 shows the picture of a check question over its text, and none where it has none', async () => {
     await renderRouter(routes, { initialUrl: `/book/check?moment=${whole}` });
     expect(screen.getByRole('image', { name: 'En väg med en skylt.' })).toBeOnTheScreen();
     const [one, two] = optionsOf(whole);

@@ -286,9 +286,9 @@ function stillPublished(
 }
 
 /**
- * A lesson belongs to the package and teaches a released moment, no two
- * lessons teach the same moment, and a lesson shows only released road signs
- * (SWR-CMS-010).
+ * A lesson belongs to the package and teaches a released moment, and no two
+ * lessons teach the same moment (SWR-CMS-010). A lesson shows only released
+ * road signs (SWR-CMS-100).
  */
 function checkLessons(
   definition: ContentPackage,
@@ -297,8 +297,13 @@ function checkLessons(
   roadSigns: RoadSign[],
 ): ContentProblem[] {
   const problems: ContentProblem[] = [];
-  const report = (item: string, path: string, message: string): void => {
-    problems.push({ item, path, message, requirement: 'SWR-CMS-010' });
+  const report = (
+    item: string,
+    path: string,
+    message: string,
+    requirement = 'SWR-CMS-010',
+  ): void => {
+    problems.push({ item, path, message, requirement });
   };
   const released = new Set(moments.map(({ id }) => id));
   const signs = new Set(roadSigns.map(({ id }) => id));
@@ -325,7 +330,7 @@ function checkLessons(
       for (const sign of block.signs) {
         if (signs.has(sign)) continue;
         const message = `shows road sign ${sign}, which the release does not have`;
-        report(lesson.id, `blocks[${String(index)}].signs`, message);
+        report(lesson.id, `blocks[${String(index)}].signs`, message, 'SWR-CMS-100');
       }
     });
   }
