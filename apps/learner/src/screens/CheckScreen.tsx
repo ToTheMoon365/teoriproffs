@@ -11,9 +11,16 @@ import {
 import { getRandomBytes } from 'expo-crypto';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { useWithoutAccount } from '../access/useAccess';
 import { checkMinutes } from '../book/book';
@@ -121,6 +128,9 @@ function Check({ release, open, fromLesson }: CheckProps) {
   const [footerHeight, setFooterHeight] = useState(0);
   const [feedbackHeight, setFeedbackHeight] = useState(0);
 
+  const page = useRef<ScrollViewInstance>(null);
+  const still = useReducedMotion();
+
   const question = questions[index];
   const answer = answers.length > index ? answers[index] : undefined;
   const last = index + 1 >= questions.length;
@@ -155,6 +165,7 @@ function Check({ release, open, fromLesson }: CheckProps) {
     }
     setIndex(index + 1);
     setSelected(undefined);
+    page.current?.scrollTo({ y: 0, animated: false });
   }
 
   function again() {
@@ -218,6 +229,12 @@ function Check({ release, open, fromLesson }: CheckProps) {
         </View>
       </BookBar>
       <ScrollView
+        ref={page}
+        // When the feedback rises, the page glides up, so that the options
+        // with the right answer stand above it and not behind it.
+        onContentSizeChange={() => {
+          if (answer !== undefined) page.current?.scrollToEnd({ animated: !still });
+        }}
         contentContainerStyle={{
           paddingHorizontal: pageMargin * fit,
           paddingTop: spacing.m * fit,
