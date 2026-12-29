@@ -25,6 +25,7 @@ export function PartPages({
   id,
   part,
   number,
+  underSky,
   look,
   margin,
   room,
@@ -36,6 +37,8 @@ export function PartPages({
   id: string;
   part: Part;
   number: number;
+  /** Whether the dusk or the dawn ends over it, which is all the room that it needs. */
+  underSky: boolean;
   look: Look;
   margin: number;
   room: Room;
@@ -65,7 +68,7 @@ export function PartPages({
           {
             gap: 14 * fit,
             paddingHorizontal: margin,
-            marginTop: (number === 1 ? rooms.first : rooms.part) * fit,
+            marginTop: (underSky ? 0 : number === 1 ? rooms.first : rooms.part) * fit,
           },
         ]}
       >

@@ -32,8 +32,8 @@ import { ReadLine } from './ReadLine';
 import { Sky } from './Sky';
 import { isDark, lineOf, spotOf, stageOf, type Spot } from './spots';
 
-/** How high the dusk and the dawn are, as a share of the phone's height, and how much of each the words have to themselves. */
-const sky = { share: 0.54, dusk: 0.66, dawn: 0.86 } as const;
+/** How high the dusk and the dawn are, as a share of the phone's height, and how much of each has no words. */
+const sky = { share: 0.26, dusk: 0.66, dawn: 0.8 } as const;
 /** The longest line of words, in dp. */
 const longest = 600;
 
@@ -182,6 +182,7 @@ export function LessonBook({
                   id={ids[from + i] ?? id}
                   part={part}
                   number={from + i + 1}
+                  underSky={i === 0 && (isNight || from > 0)}
                   look={isNight ? night : day}
                   margin={margin}
                   room={room}
