@@ -10,7 +10,7 @@ const sights: Readonly<Record<string, Frame>> = {
   'brake-lamp-lit': [0.04, 0.25, 0.96, 0.7],
   'blue-lamp-lit': [0.04, 0.27, 0.96, 0.66],
   // The man gives the woman the key to the car behind them.
-  'borrowing-a-car': [0.04, 0.17, 0.96, 0.57],
+  'borrowing-a-car': [0.1, 0.34, 0.94, 0.675],
   // The driver walks from a car on a hill, whose wheels are turned to the kerb.
   'leaving-the-car': [0.05, 0.31, 0.97, 0.63],
   'automatic-gear-lever': [0.1, 0.3, 0.95, 0.72],

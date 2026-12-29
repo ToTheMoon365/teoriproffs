@@ -32,6 +32,7 @@ export function StagePicture({
   glide: { from, to, share },
   sight,
   ground,
+  melts = { top: 22, foot: 0.24 },
 }: {
   take: Take;
   /** The pictures that it holds, also those that wait for their turn. */
@@ -40,9 +41,11 @@ export function StagePicture({
   sight: Sight;
   /** The colour of the page, which its edges melt into. */
   ground: string;
+  /** How far its upper edge melts into what must be in sight, in dp, and its foot, as a share of its height. */
+  melts?: { readonly top: number; readonly foot: number };
 }) {
   const { width, height } = sight;
-  const foot = Math.round(height * 0.24);
+  const foot = Math.round(height * melts.foot);
   return (
     <View style={[styles.window, { width, height, backgroundColor: ground }]}>
       <View style={StyleSheet.absoluteFill}>
@@ -61,7 +64,7 @@ export function StagePicture({
           );
         })}
       </View>
-      <Melt colour={ground} width={width} top={0} deep={sight.top + 22} stops={fromPage} />
+      <Melt colour={ground} width={width} top={0} deep={sight.top + melts.top} stops={fromPage} />
       <Melt colour={ground} width={width} top={height - foot} deep={foot} stops={toPage} />
     </View>
   );

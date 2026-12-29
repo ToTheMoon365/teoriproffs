@@ -31,11 +31,10 @@ import { bookColours } from '../book/bookColours';
 import { BookFooter } from '../book/BookFooter';
 import { BookScene } from '../book/BookScene';
 import { Arrival } from '../book/check/Arrival';
-import { CheckPicture, isUnseen } from '../book/check/CheckPicture';
+import { CheckPicture, checkStageOf, isUnseen } from '../book/check/CheckPicture';
 import { MomentGate, type OpenMoment } from '../book/MomentGate';
 import { BookText } from '../book/read/BookText';
 import { day } from '../book/read/looks';
-import { stageOf } from '../book/read/spots';
 import { SourceTags } from '../book/SourceTags';
 import { StateSymbol } from '../book/StateSymbol';
 import { useStateWord } from '../book/stateWords';
@@ -162,7 +161,7 @@ function Check({ release, open, fromLesson }: CheckProps) {
   /** The pictures of the questions as in the lesson, when each of them has one. */
   const shots = questionShots(questions.map(({ scene }) => scene?.scene));
   const shot = shots?.[index];
-  const stage = stageOf(window.width, window.height, insets.top);
+  const stage = checkStageOf(window.width, window.height, insets.top, fit);
 
   function openProvision(id: string) {
     router.push({ pathname: '/book/provision', params: { id } });
@@ -352,7 +351,7 @@ function Check({ release, open, fromLesson }: CheckProps) {
             alt={textIn(question.scene.alt, language)}
             width={window.width}
             height={stage}
-            top={insets.top + 34 * fit}
+            bar={insets.top}
             scroll={scroll}
             unseen={unseen}
             still={still}
