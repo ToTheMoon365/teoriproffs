@@ -1,5 +1,5 @@
 // A scene of a lesson (S40) or of its check (S41): the book's own picture of
-// it, as wide as the text (D-240).
+// it, as wide as the text (D-241).
 import Clapperboard from 'lucide-react-native/icons/clapperboard';
 import { Image, StyleSheet, View } from 'react-native';
 

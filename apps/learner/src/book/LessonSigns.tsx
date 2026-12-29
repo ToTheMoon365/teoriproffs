@@ -1,5 +1,5 @@
 // The road signs that a lesson speaks of (S40), one row each: the sign, its name
-// and what it means in the words of Vägmärken, which a press opens (D-240).
+// and what it means in the words of Vägmärken, which a press opens (D-241).
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 

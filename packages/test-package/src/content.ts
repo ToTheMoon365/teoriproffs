@@ -426,7 +426,10 @@ function moment(area: number, number: number): Input<'moment'> {
  * The lesson of moment `number` of test area `area` (SWR-CMS-010): two
  * paragraphs that cite the moment's first section, with a scene between them,
  * and a check of three questions with three options each (SWR-CMS-058). The
- * lesson of moment 1 of each test area has a picture too.
+ * lesson of moment 1 of each test area has a picture too. That of moment 2 has
+ * every other part that a lesson can have: headings, points, rows, advice, the
+ * numbers of a scene, road signs and what to remember, and a picture for the
+ * first two questions of its check.
  */
 function lesson(area: number, number: number): Input<'lesson'> {
   const a = String(area);
@@ -438,6 +441,7 @@ function lesson(area: number, number: number): Input<'lesson'> {
     ar: `${en} (بالعربية)`,
     so: `${en} (af Soomaali)`,
   });
+  const whole = number === 2;
   const check = range(3).map((place) => {
     const p = String(place);
     return {
@@ -453,30 +457,58 @@ function lesson(area: number, number: number): Input<'lesson'> {
       })),
       explanation: texts(`Svaret står i ${source.section}.`, `The answer is in ${source.section}.`),
       sources: [source],
+      ...(whole && place === 1
+        ? {
+            scene: { scene: 'limit-80', alt: texts('En väg med en skylt.', 'A road with a sign.') },
+          }
+        : {}),
+      ...(whole && place === 2
+        ? { picture: { file: signFile(2), alt: texts('Testskylt 2.', 'Test sign 2.') } }
+        : {}),
     };
   });
   return {
     kind: 'lesson',
     id: `test-lesson-${a}-${n}`,
     package: testPackageId,
-    version: 1,
+    // It got its parts in version 2.
+    version: whole ? 2 : 1,
     state: 'approved',
     moment: `test-moment-${a}-${n}`,
     title: texts(`Lektionen om testmoment ${n}`, `The lesson on test moment ${n}`),
     blocks: [
+      ...(whole ? [{ type: 'heading' as const, text: texts('Testpunkt 1', 'Test point 1') }] : []),
       {
         type: 'paragraph',
         text: texts(
           `Det första stycket om testmoment ${n}.`,
           `The first paragraph on test moment ${n}.`,
         ),
+        ...(whole
+          ? {
+              points: [
+                texts('Den första testsaken', 'The first test thing'),
+                texts('Den andra testsaken', 'The second test thing'),
+              ],
+            }
+          : {}),
         sources: [source],
       },
-      {
-        type: 'scene',
-        scene: 'crossroads',
-        alt: texts('En korsning sedd ovanifrån.', 'A crossroads seen from above.'),
-      },
+      whole
+        ? {
+            type: 'scene',
+            scene: 'stopping-distance',
+            alt: texts('Två sträckor på en testväg.', 'Two distances on a test road.'),
+            legend: [
+              texts('Den första sträckan', 'The first distance'),
+              texts('Den andra sträckan', 'The second distance'),
+            ],
+          }
+        : {
+            type: 'scene',
+            scene: 'crossroads',
+            alt: texts('En korsning sedd ovanifrån.', 'A crossroads seen from above.'),
+          },
       ...(number === 1
         ? [
             {
@@ -492,13 +524,40 @@ function lesson(area: number, number: number): Input<'lesson'> {
           `Det andra stycket om testmoment ${n}.`,
           `The second paragraph on test moment ${n}.`,
         ),
+        ...(whole
+          ? {
+              rows: [
+                {
+                  name: texts('Testfart 1', 'Test speed 1'),
+                  value: texts('10 meter', '10 metres'),
+                },
+                {
+                  name: texts('Testfart 2', 'Test speed 2'),
+                  value: texts('20 meter', '20 metres'),
+                },
+              ],
+              advice: true as const,
+            }
+          : {}),
         sources: [source],
       },
+      ...(whole
+        ? [
+            { type: 'signs' as const, signs: ['test-sign-01', 'test-sign-02'] },
+            {
+              type: 'remember' as const,
+              points: [
+                texts('Den första testminnesregeln.', 'The first test rule to remember.'),
+                texts('Den andra testminnesregeln.', 'The second test rule to remember.'),
+              ],
+            },
+          ]
+        : []),
     ],
     check,
     sources: [source],
     origin: { work: 'original', ai: false },
-    verifications: verifications([source]),
+    verifications: verifications([source], whole ? 2 : 1),
   };
 }
 

@@ -215,7 +215,7 @@ const pictureSchema = z.strictObject({ file: imageFile, alt: localizedTextSchema
 
 /**
  * A scene of the book by a slug that the app knows, with its text alternative:
- * a picture that the book draws itself (D-240). The app shows the text
+ * a picture that the book draws itself (D-241). The app shows the text
  * alternative in place of a scene that it does not know.
  */
 const sceneSchema = z.strictObject({ scene: slug, alt: localizedTextSchema });

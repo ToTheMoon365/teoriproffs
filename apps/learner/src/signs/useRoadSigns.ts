@@ -1,5 +1,5 @@
 // The road signs of the package on the phone, for the pages that show one (EP-024,
-// D-240): each by its ID or its code, and the way to it in Vägmärken, which opens
+// D-241): each by its ID or its code, and the way to it in Vägmärken, which opens
 // it in its sheet.
 import { publishedRoadSigns, type StoredRoadSign } from '@teoriproffs/local-store';
 import { useRouter } from 'expo-router';

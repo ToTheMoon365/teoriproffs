@@ -24,6 +24,7 @@ import { CheckScreen } from './CheckScreen';
 import { LessonScreen } from './LessonScreen';
 import { ProvisionScreen } from './ProvisionScreen';
 import { PurchaseScreen } from './PurchaseScreen';
+import { SignGroupScreen } from './SignGroupScreen';
 import { SignInScreen } from './SignInScreen';
 import { StartScreen } from './StartScreen';
 
@@ -34,6 +35,7 @@ const routes = {
   'book/lesson': LessonScreen,
   'book/check': CheckScreen,
   'book/provision': ProvisionScreen,
+  'signs/group': SignGroupScreen,
   'sign-in': SignInScreen,
   purchase: PurchaseScreen,
 };
@@ -255,6 +257,61 @@ describe('a lesson (SWR-APP-159)', () => {
     if (link === undefined) throw new Error('The source does not open.');
     await fireEvent.press(link);
     expect(screen.getByRole('header', { name: formatSourceReference(source) })).toBeOnTheScreen();
+  });
+});
+
+describe('every part that a lesson can have (WP-129)', () => {
+  const whole = 'test-moment-1-2';
+
+  it('shows its headings, points, rows, the numbers of a picture and what to remember', async () => {
+    await renderRouter(routes, { initialUrl: `/book/lesson?moment=${whole}` });
+    expect(screen.getByRole('header', { name: 'Testpunkt 1' })).toBeOnTheScreen();
+    expect(screen.getByText('Den första testsaken')).toBeOnTheScreen();
+    expect(screen.getByText('Den andra testsaken')).toBeOnTheScreen();
+
+    // The book's own picture, with a line for each number in it.
+    expect(screen.getByRole('image', { name: 'Två sträckor på en testväg.' })).toBeOnTheScreen();
+    const scene = within(screen.getByTestId('lesson-scene-2'));
+    for (const line of ['1', 'Den första sträckan', '2', 'Den andra sträckan'])
+      expect(scene.getByText(line)).toBeOnTheScreen();
+
+    expect(screen.getByLabelText('Testfart 1: 10 meter')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Testfart 2: 20 meter')).toBeOnTheScreen();
+
+    const remember = within(screen.getByTestId('lesson-remember'));
+    expect(remember.getByRole('header', { name: 'Kom ihåg' })).toBeOnTheScreen();
+    expect(remember.getByText('Den andra testminnesregeln.')).toBeOnTheScreen();
+  });
+
+  it('says of advice that it is advice, and of the rest nothing but its provision (D-230)', async () => {
+    await renderRouter(routes, { initialUrl: `/book/lesson?moment=${whole}` });
+    expect(within(screen.getByTestId('lesson-sources-1')).queryByText('Råd')).toBeNull();
+    expect(within(screen.getByTestId('lesson-sources-3')).getByText('Råd')).toBeOnTheScreen();
+  });
+
+  it('shows its road signs with their names and meanings, and opens one in Vägmärken', async () => {
+    await renderRouter(routes, { initialUrl: `/book/lesson?moment=${whole}` });
+    const signs = within(screen.getByTestId('lesson-signs'));
+    expect(signs.getAllByRole('button')).toHaveLength(2);
+    expect(signs.getByText('Testmärke Z1')).toBeOnTheScreen();
+    expect(signs.getByText('Testmärke Z1 visar testregel 9.1.')).toBeOnTheScreen();
+    await fireEvent.press(signs.getByTestId('lesson-sign-test-sign-01'));
+    expect(screen).toHavePathname('/signs/group');
+  });
+
+  it('shows the picture of a check question over its text, and none where it has none', async () => {
+    await renderRouter(routes, { initialUrl: `/book/check?moment=${whole}` });
+    expect(screen.getByRole('image', { name: 'En väg med en skylt.' })).toBeOnTheScreen();
+    const [one, two] = optionsOf(whole);
+    if (one === undefined || two === undefined) throw new Error('The check needs its questions.');
+    await fireEvent.press(screen.getByRole('radio', { name: one.right }));
+    await press('Svara');
+    await press('Nästa fråga');
+    expect(screen.getByRole('image', { name: 'Testskylt 2.' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('radio', { name: two.right }));
+    await press('Svara');
+    await press('Nästa fråga');
+    expect(screen.queryAllByRole('image')).toEqual([]);
   });
 });
 

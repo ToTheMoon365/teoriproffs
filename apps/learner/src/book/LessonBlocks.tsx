@@ -1,6 +1,6 @@
 // The blocks of a lesson (S40): a heading over each point, short paragraphs with
 // their points, rows and sources, the book's pictures, road signs, and at the end
-// what to remember (D-160, D-240).
+// what to remember (D-160, D-241).
 import type { LocalizedText, Provision } from '@teoriproffs/content-schema';
 import type { StoredLesson } from '@teoriproffs/local-store';
 import { useTranslation } from 'react-i18next';

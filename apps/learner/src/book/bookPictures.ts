@@ -1,4 +1,4 @@
-// The pictures of the book by the name that a scene of a lesson gives (D-240).
+// The pictures of the book by the name that a scene of a lesson gives (D-241).
 // Each one is drawn by a script of tools/pictures/book, which also writes this
 // file, and none of them comes from the simulator.
 import airbag from '../../assets/book/airbag.webp';
