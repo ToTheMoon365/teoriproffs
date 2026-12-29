@@ -10,7 +10,7 @@ function thin(rows, far) {
 const table = (rows, names) => Object.fromEntries([['at', rows.map((r) => ms(r[0]))], ...names.map((name, j) => [name, rows.map((r) => n1(r[j + 1]))])]);
 const frames = (time) => Array.from({ length: floor(time * 60) + 1 }, (_, i) => i / 60);
 function spans(list) { const out = []; let from; list.forEach(([t, is], i) => { if (is && from === undefined) from = t; if ((!is || i === list.length - 1) && from !== undefined) { out.push(ms(from), ms(t)); from = undefined; } }); return out; }
-async function make(id, scale) {
+async function make(id, sharp, most) {
   const f = F.filmOf(id), s = f.scene, camera = F.cameraOf(f), times = frames(f.time), half = f.span / 2 + 5;
   const eye = times.map((t, i) => [t, camera[2 * i], camera[2 * i + 1]]), xs = eye.map((e) => e[1]), ys = eye.map((e) => e[2]);
   const box = [min(...xs) - half, min(...ys) - half, max(...xs) + half, max(...ys) + half].map((v, i) => (i < 2 ? floor(v) : ceil(v)));
@@ -19,7 +19,7 @@ async function make(id, scale) {
   const ways = (who, roll, axle, r) => { let last; return times.flatMap((t) => { const far = F.at(roll.s, t), [x, y, a] = K.pose(who.on, far, axle); let turn = a; if (last !== undefined) { while (turn - last > 180) turn -= 360; while (turn - last < -180) turn += 360; } last = turn; return sees(x, y, r) ? [[t, x, y, turn]] : []; }); };
   const movers = [...(f.cars ?? []).map((c, i) => [c, f.rolls[i + 1]]), [f.me, f.rolls[0]]].map(([c, roll]) => {
     const kind = c.train ? 'train' : c.bus ? 'bus' : c.truck ? 'truck' : (c.paint ?? 'me'), rows = ways(c, roll, c.train ? 60 : c.bus || c.truck ? 20 : 9, c.train ? 320 : 45);
-    const signalAt = (t) => { const far = F.at(roll.s, t); return (c.signals ?? []).find(([, from, to]) => far > from && far < to)?.[0]; };
+    const signalAt = (t) => { const far = F.at(roll.s, t); return (c.signals ?? []).find(([, from, to, since = 0]) => far > from && far < to && t >= since)?.[0]; };
     const lamp = (side) => spans(times.map((t) => [t, signalAt(t) === side && (t * 1.5) % 1 < 0.55]));
     const [brakes, left, right] = [spans(times.map((t) => [t, roll.slows[floor(t * 60)] === 1])), lamp('left'), lamp('right')];
     return { is: kind, ...table(thin(rows, [0.1, 0.1, 0.5]), ['x', 'y', 'turn']), ...(brakes.length && !c.train ? { brakes } : {}), ...(left.length ? { left } : {}), ...(right.length ? { right } : {}) };
@@ -28,11 +28,12 @@ async function make(id, scale) {
   const data = { span: f.span, box, time: ms(f.time), starts: f.steps.map(([, t]) => ms(t)), camera: table(thin(eye, [0.12, 0.12]), ['x', 'y']), movers, ...(people.length ? { people } : {}),
     looks: (f.looks ?? []).map(([to, from, until]) => ({ to, from: ms(from), until: ms(until) })),
     marks: (f.marks ?? []).map(([on, a, b, c, d]) => (on === 'sign' ? { on, x: a, y: b, from: ms(c), until: ms(d) } : { on, who: a, from: ms(b), until: ms(c) })),
-    ...(f.lights ? { lights: f.lights } : {}), ...(f.bars ? { bars: f.bars } : {}) };
+    ...(f.light ? { light: { x: f.light.x, y: f.light.y, at: f.light.phases.map(([t]) => ms(t)), shows: f.light.phases.map(([, is]) => is) } } : {}), ...(f.bars ? { bars: { places: s.bars.at, ...f.bars } } : {}) };
   // The ground with the way and the signs, which stand still.
   const svgOf = async (name, x, y, w) => { const text = await (await fetch(`signs/${name}.svg`)).text(), [, a, b, c, d] = /viewBox="([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)"/.exec(text) ?? []; const inner = text.slice(text.indexOf('>', text.indexOf('<svg')) + 1, text.lastIndexOf('</svg>')); return `<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="${a} ${b} ${c} ${d}" preserveAspectRatio="xMidYMax meet">${inner}</svg>`; };
   const signs = await Promise.all((f.signs ?? s.signs ?? []).map(async ([names, x, y, size]) => `<g transform="translate(${x} ${y})"><ellipse cx="4" cy="2" rx="7" ry="3" fill="#1e2a3b" opacity=".2"/><path d="M0 0V${-size * 0.62}" stroke="#7a838f" stroke-width="3"/>${(await Promise.all(names.split('+').reverse().map((name, i) => svgOf(name, -size / 2, -size * (1.5 + i * 0.98), size)))).join('')}</g>`));
-  const [w, h] = [box[2] - box[0], box[3] - box[1]];
+  // No picture is higher than a phone can draw in one piece.
+  const [w, h] = [box[2] - box[0], box[3] - box[1]], scale = min(sharp, most / h);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w * scale}" height="${h * scale}" viewBox="${box[0]} ${box[1]} ${w} ${h}">${s.ground()}<path d="${f.me.on.d}" fill="none" stroke="${K.colour.way}" stroke-width="13" stroke-linecap="round" opacity=".34"/>${f.over ?? ''}${signs.join('')}</svg>`;
   const image = new Image(); image.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); await image.decode();
   const canvas = new OffscreenCanvas(w * scale, h * scale); canvas.getContext('2d').drawImage(image, 0, 0); const blob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.8 });

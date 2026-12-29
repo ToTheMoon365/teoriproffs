@@ -69,8 +69,8 @@ export const stepsAt: Readonly<Record<Met, readonly Step[]>> = {
     step('stopGo', '3 kap. 19 §', '3 kap. 5 §'),
   ],
   signals: [
-    step('red', '3 kap. 19 §'),
     sign('yellow', '3 kap. 6 §'),
+    step('red', '3 kap. 19 §'),
     step('green', '3 kap. 60 §'),
     step('lightsTurn', '3 kap. 60 §'),
   ],

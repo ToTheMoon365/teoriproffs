@@ -113,7 +113,7 @@ if (what === 'takes') {
   const file = join(data, 'films.json');
   const films = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
   for (const id of await names('films.films')) {
-    const made = JSON.parse(await page.js(`make('${id}', 4)`));
+    const made = JSON.parse(await page.js(`make('${id}', 4, 4000)`));
     films[id] = made.data;
     writeFileSync(join(assets, `${id}-ground.webp`), Buffer.from(made.ground.split(',')[1], 'base64'));
     console.log(id, `${JSON.stringify(made.data).length} bytes, ${made.data.time} ms`);

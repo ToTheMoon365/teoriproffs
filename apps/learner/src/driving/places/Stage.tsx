@@ -19,6 +19,8 @@ import {
   type Spans,
 } from './film';
 import { coneOf } from './looks';
+import { Bars, TrafficLight } from './Roadside';
+import { along, at, round, times, turning, type Pair } from './units';
 
 /** How long a light or a ring takes to come and to go, in milliseconds. */
 const rise = 260;
@@ -48,7 +50,7 @@ export const Stage = memo(function Stage({
   size: number;
   clock: Animated.Value;
 }) {
-  const { span, box, camera, movers, people = [], looks, marks, time } = film;
+  const { span, box, camera, movers, people = [], looks, marks, light, bars, time } = film;
   const unit = size / span;
   const [left = 0, top = 0, right = 0, bottom = 0] = box;
   const world = useMemo(
@@ -104,6 +106,8 @@ export const Stage = memo(function Stage({
           <Body of={person} unit={unit} clock={clock} />
         </Animated.View>
       ))}
+      {light && <TrafficLight of={light} unit={unit} clock={clock} />}
+      {bars && <Bars of={bars} unit={unit} clock={clock} />}
       {marks.map((mark, i) => {
         const ring = <Ring of={mark} unit={unit} clock={clock} />;
         const half = [rings[mark.on], rings[mark.on]] as const;
@@ -127,7 +131,6 @@ export const Stage = memo(function Stage({
   );
 });
 
-type Pair = readonly [number, number];
 /** Half of how wide and high the room of somebody who walks or cycles is, and of whatever the driver can see, in units. */
 const body: Pair = [13, 8];
 const sees: Pair = [160, 160];
@@ -135,31 +138,6 @@ const halfOf = (of: Mover['is']): Pair => {
   const [, , width = 0, height = 0] = spriteOf(of).box;
   return [width / 2, height / 2];
 };
-/** The place of something by units from a middle, which itself is so far from the corner. */
-const at =
-  ([x, y]: Pair, unit: number) =>
-  (left: number, top: number, wide: number, high: number) =>
-    ({
-      position: 'absolute',
-      left: (x + left) * unit,
-      top: (y + top) * unit,
-      width: wide * unit,
-      height: high * unit,
-    }) as const;
-/** A room round the middle of the drawing, so that whatever is in it turns round its own middle. */
-const round = ([wide, high]: Pair, unit: number) =>
-  at([0, 0], unit)(-wide, -high, 2 * wide, 2 * high);
-
-/** What goes evenly between the moments of a line, in numbers or, for a turn, in degrees. */
-const along = (clock: Animated.Value, at: readonly number[], values: readonly number[]) =>
-  clock.interpolate({ inputRange: [...at], outputRange: [...values], extrapolate: 'clamp' });
-const turning = (clock: Animated.Value, at: readonly number[], degrees: readonly number[]) =>
-  clock.interpolate({
-    inputRange: [...at],
-    outputRange: degrees.map((value) => `${String(value)}deg`),
-    extrapolate: 'clamp',
-  });
-
 const moves = (clock: Animated.Value, { at, x, y, turn }: Moves, unit: number) => ({
   transform: [
     { translateX: along(clock, at, times(x, unit)) },
@@ -167,7 +145,6 @@ const moves = (clock: Animated.Value, { at, x, y, turn }: Moves, unit: number) =
     { rotate: turning(clock, at, turn) },
   ],
 });
-const times = (values: readonly number[], by: number) => values.map((value) => value * by);
 /** How far the drawing is moved, so that what the camera looks at stands in the middle of the lens. */
 const within = (values: readonly number[], size: number, unit: number) =>
   values.map((value) => size / 2 - value * unit);

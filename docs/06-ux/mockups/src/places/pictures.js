@@ -120,7 +120,7 @@
     const free = (px, py, r) => hypot(px, py) > Ro + 30 + r && !((abs(px) < h + 30 + r) || (abs(py) < h + 30 + r));
     const third = two ? through('N', 'S', 0) : through('N', 'W');
     return {
-      box, time: two ? 11 : 11.5, still: two ? 5.6 : 3.1, span: two ? 390 : small ? 250 : 300, wide: two ? 430 : 393,
+      box, through, time: two ? 11 : 11.5, still: two ? 5.6 : 3.1, span: two ? 390 : small ? 250 : 300, wide: two ? 430 : 393,
       ground: () => { seed = two ? 11 : 5; return ground(box) + all(`fill="${colour.walk}" stroke="${colour.walk}" stroke-width="34" stroke-linejoin="round"`) + all(`fill="${colour.kerb}" stroke="${colour.kerb}" stroke-width="5"`) + all(`fill="${colour.road}"`) + `${small ? `<circle r="${Ri}" fill="#fff"/><circle r="${island}" fill="${colour.paving}"/>` : `<circle r="${Ri}" fill="${colour.paving}" stroke="${colour.kerb}" stroke-width="2.5"/><circle r="${island}" fill="${colour.light}" stroke="${colour.kerb}" stroke-width="2"/>`}${two ? dashes(`M-108 0A108 108 0 1 1 108 0A108 108 0 1 1 -108 0`.replaceAll('108', '109'), '13 12') : ''}` + turns.map((t) => `<g transform="rotate(${t})">${armMarks}</g>`).join('') + grove([-island, -island, island, island], (px, py, r) => hypot(px, py) < island - r - 3, 4, 14) + grove(box, free, 26, 30); },
       me: { on: me, speed: 62, from: two ? 96 : 140, stops: two ? [{ at: wait, until: 2.4 }] : [{ at: wait, until: 4.3 }], signals: [['right', nearest(me, ...(two ? [116, -30] : [84, -26])), nearest(me, lanes.at(-1)[1], -(Ro + 60))]] },
       cars: two ? [{ on: other, paint: 'yellow', speed: 62, stops: [{ at: nearest(other, 17, Ro + 26), until: 2.5 }] }, { on: third, paint: 'white', speed: 60, from: 90, first: 50 }] : [{ on: other, paint: 'yellow', speed: 58, from: 150, first: 50 }, { on: third, paint: 'red', speed: 58, late: 4.6, stops: [{ at: nearest(third, -18, -(Ro + 26)), until: 7.4 }] }],
@@ -128,11 +128,11 @@
     };
   }
 
-  /** A motorway from below and up, with the lanes of a slip road beside it. */
-  function motorway(kind) {
-    const plain = kind === 'motorway', joins = kind === 'joins', LW = 24.5, x = [-LW / 2, LW / 2, LW * 1.5], tall = 1700, top = -1050, own = [-190, top, 230, top + tall], f = joins ? 1 : -1;
+  /** A motorway from below and up, with the lanes of a slip road beside it. A take drives `far`: a road and a lane beside it as long as in reality. */
+  function motorway(kind, far = false) {
+    const plain = kind === 'motorway', joins = kind === 'joins', LW = 24.5, x = [-LW / 2, LW / 2, LW * 1.5], tall = far ? 4000 : 1700, top = far ? -1900 : -1050, own = [-190, top, far ? 470 : 230, top + tall], f = joins ? 1 : -1;
     // `y` grows against the drive. For an exit the slip road is the same, turned round.
-    const nose = 120 * f, ends = -230 * f, slip = [cubic([x[2] + 150, 470 * f], [x[2] + 92, 340 * f], [x[2], 270 * f], [x[2], 150 * f], 60), line([x[2], 150 * f], [x[2], ends + 60 * f])];
+    const nose = 120 * f, ends = (far ? (joins ? -1000 : -700) : -230) * f, comes = far ? [line([x[2] + 266, 730 * f], [x[2] + 150, 470 * f])] : [], slip = [...comes, cubic([x[2] + 150, 470 * f], [x[2] + 92, 340 * f], [x[2], 270 * f], [x[2], 150 * f], 60), line([x[2], 150 * f], [x[2], ends + 60 * f])];
     const slipWay = way(...slip), offset = (d) => slipWay.points.map((p, i) => { const q = slipWay.points[min(i + 1, slipWay.n)], o = slipWay.points[max(i - 1, 0)], l = hypot(q[0] - o[0], q[1] - o[1]); return [p[0] - ((q[1] - o[1]) / l) * d * f, p[1] + ((q[0] - o[0]) / l) * d * f]; });
     const path = (points) => `M${points.map((p) => p.map(n1)).join('L')}`, R = LW, edge = R + 17;
     const lane = `M${R - 2} ${nose}L${LW * 2 + 5} ${nose}L${LW * 2 + 5} ${ends + 60 * f}Q${LW * 2 + 4} ${ends + 10 * f} ${edge} ${ends - 40 * f}L${R - 2} ${ends - 40 * f}Z`;
@@ -140,8 +140,10 @@
     const long = (px, a = top, b = top + tall) => `M${px} ${b}V${a}`;
     const strip = (a, b, fill) => `<rect x="${a}" y="${top}" width="${b - a}" height="${tall}" fill="${fill}"/>`;
     const rail = (px) => `<path d="${long(px)}" stroke="#1e2a3b" stroke-opacity=".16" stroke-width="4" transform="translate(3 3)"/><path d="${long(px)}" stroke="${colour.rail}" stroke-width="3.4"/><path d="${long(px)}" stroke="#eef1f4" stroke-width="1.2"/>`;
-    const me = joins ? way(cubic([x[2] + 150, 470], [x[2] + 92, 340], [x[2], 270], [x[2], 150], 60), line([x[2], 150], [x[2], -10]), cubic([x[2], -10], [x[2], -90], [x[1], -120], [x[1], -210]), line([x[1], -210], [x[1], top])) : way(line([x[1], 640], [x[1], 170]), cubic([x[1], 170], [x[1], 100], [x[2], 70], [x[2], 0]), line([x[2], 0], [x[2], -150]), cubic([x[2], -150], [x[2], -270], [x[2] + 92, -340], [x[2] + 150, -470], 60), line([x[2] + 150, -470], [x[2] + 200, -590]));
-    const free = (px, py, r) => { if (plain) return px > edge + 8 + r || px < -150 - r; const s = slipWay.points.reduce((b, p) => (abs(p[1] - py) < abs(b[1] - py) ? p : b)); const beside = py * f > 120 && py * f < 480; return px > edge + 22 + r || px < -170 - r ? !(beside && abs(px - s[0]) < 34 + r) && !(py * f >= 480 && px > 60) : false; };
+    const over = (a, b, y) => cubic([a, y], [a, y - 130], [b, y - 220], [b, y - 350]);
+    const out = [cubic([x[2], -150], [x[2], -270], [x[2] + 92, -340], [x[2] + 150, -470], 60), line([x[2] + 150, -470], [x[2] + 200, -590])];
+    const me = far ? way(...(plain ? [line([x[1], 1080], [x[1], -20]), over(x[1], x[0], -20), line([x[0], -370], [x[0], top])] : joins ? [...comes, cubic([x[2] + 150, 470], [x[2] + 92, 340], [x[2], 270], [x[2], 150], 60), line([x[2], 150], [x[2], -450]), over(x[2], x[1], -450), line([x[1], -800], [x[1], top])] : [line([x[1], 2100], [x[1], 720]), over(x[1], x[2], 720), line([x[2], 370], [x[2], -150]), ...out])) : joins ? way(cubic([x[2] + 150, 470], [x[2] + 92, 340], [x[2], 270], [x[2], 150], 60), line([x[2], 150], [x[2], -10]), cubic([x[2], -10], [x[2], -90], [x[1], -120], [x[1], -210]), line([x[1], -210], [x[1], top])) : way(line([x[1], 640], [x[1], 170]), cubic([x[1], 170], [x[1], 100], [x[2], 70], [x[2], 0]), line([x[2], 0], [x[2], -150]), ...out);
+    const free = (px, py, r) => { if (plain) return px > edge + 8 + r || px < -150 - r; const s = slipWay.points.reduce((b, p) => (abs(p[1] - py) < abs(b[1] - py) ? p : b)); const till = far ? 740 : 480, beside = py * f > 120 && py * f < till; return px > edge + 22 + r || px < -170 - r ? !(beside && abs(px - s[0]) < 34 + r) && !(py * f >= till && px > 60) : false; };
     return {
       box: own, time: joins ? 7.6 : 7.4, still: joins ? 2.3 : 3.75, span: 232, wide: 300, follow: joins ? 40 : 26,
       ground: () => {
@@ -151,10 +153,10 @@
           whole(long(-LW - 1.5), 2.2) + dashes(long(0), '21 63', 2) + whole(long(-61 - 5), 2.2) + dashes(long(-92), '21 63', 2) + whole(long(-61 - 56), 2.2) +
           (plain ? whole(long(R + 1.5), 2.2) : joins ? whole(long(R + 1.5, nose), 2.2) + whole(long(R + 1.5, top, ends - 40), 2.2) + dashes(`M${R} ${nose}V${ends + 10}`, '14 14', 3.6) : whole(long(R + 1.5, top, nose), 2.2) + whole(`M${R + 1.5} ${top + tall}V${ends + 40}`, 2.2) + dashes(`M${R} ${ends - 10}V${nose}`, '14 14', 3.6)) +
           (plain ? '' : whole(path(offset(-LW / 2 - 1).filter((p) => p[1] * f > 118)), 2.2) + whole(`${path(offset(LW / 2).filter((p) => p[1] * f > ends * f + 60))}Q${x[2] + 10} ${ends + 10 * f} ${R + 1.5} ${ends - 40 * f}`, 2.2) + `<path d="${chevrons}" fill="none" stroke="#fff" stroke-width="3"/>`) +
-          rail(-LW - 14) + rail(-54) + grove(own, free, 74, 90);
+          rail(-LW - 14) + rail(-54) + grove(own, free, far ? 170 : 74, far ? 200 : 90);
       },
       ...(plain ? { time: 7, still: 2.2, follow: 30 } : {}),
-      me: plain ? { on: way(line([x[1], 660], [x[1], top])), speed: 200, from: 60, first: 200 } : joins ? { on: me, speed: 208, from: 40, first: 118, pull: 26, side: 90, signals: [['left', nearest(me, x[2], 110), nearest(me, x[1], -200)]] } : { on: me, speed: 196, from: 10, first: 196, side: 60, pull: 20, signals: [['right', nearest(me, x[1], 330), nearest(me, x[2], -10)]] },
+      me: plain ? { on: far ? me : way(line([x[1], 660], [x[1], top])), speed: 200, from: 60, first: 200 } : joins ? { on: me, speed: 208, from: 40, first: 118, pull: 26, side: 90, signals: [['left', nearest(me, x[2], 110), nearest(me, x[1], -200)]] } : { on: me, speed: 196, from: 10, first: 196, side: 60, pull: 20, signals: [['right', nearest(me, x[1], 330), nearest(me, x[2], -10)]] },
       cars: plain ? [{ on: way(line([x[0], 660], [x[0], top])), paint: 'yellow', speed: 232, from: -20, first: 232 }, { on: way(line([x[1], 660], [x[1], top])), paint: 'white', truck: true, speed: 192, from: 260, first: 192 }, { on: way(line([-79, top], [-79, 660])), paint: 'red', speed: 214, from: 160 }, { on: way(line([-104, top], [-104, 660])), paint: 'grey', speed: 190, from: 40 }] : joins ? [{ on: way(line([x[1], 660], [x[1], top])), paint: 'yellow', speed: 206, from: 150, first: 206 }, { on: way(line([x[1], 660], [x[1], top])), paint: 'white', truck: true, speed: 176, from: -240, first: 176 }, { on: way(line([-79, top], [-79, 660])), paint: 'red', speed: 214, from: 160 }, { on: way(line([-104, top], [-104, 660])), paint: 'grey', speed: 190, from: 40 }] : [{ on: way(line([x[1], 660], [x[1], top])), paint: 'yellow', speed: 196, from: 230, first: 196 }, { on: way(line([x[0], 660], [x[0], top])), paint: 'white', speed: 224, from: -60, first: 224 }, { on: way(line([-104, top], [-104, 660])), paint: 'grey', speed: 190, from: 300 }],
       signs: plain ? [['e1', edge + 26, 128, 40]] : joins ? [['e1', x[2] + 56, 236, 40]] : [['f7', x[2] + 26, -118, 46]],
     };

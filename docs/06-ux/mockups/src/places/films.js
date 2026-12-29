@@ -21,10 +21,92 @@
     const base = { base: id, span, time: time + seconds, me: comes(me), cars: cars.map(comes), people: people.map(comes) };
     return { ...base, ...more(base) };
   };
+  /** A road from below and up, and the other way, for whoever drives on a motorway from the moment when they are at `y`. */
+  const along = (x, y, t, speed, up = true) => ({ on: way(line([x, up ? 2100 : -1890], [x, up ? -1890 : 2100])), speed, first: speed, from: (up ? 2100 - y : y + 1890) - speed * t });
   /** The looks before a turn, each for most of a second: the rear mirror, and the mirror and the blind spot of that side. */
   const before = (side, from = 0.4) => ['rear', `${side}Mirror`, `${side}Blind`].map((look, i) => [look, from + 0.85 * i, from + 0.85 * (i + 1)]);
 
   const films = {
+    ringTwo: later('ringTwo', 2.7, ({ me, cars }) => {
+      const { through } = scenes.ringTwo();
+      const passes = (on, x, y, t, paint) => ({ on, paint, speed: 60, first: 60, from: nearest(on, x, y) - 57 * t });
+      return {
+        time: 17.4, me: { ...me, stops: [{ ...me.stops[0], until: 7 }] },
+        cars: [{ ...cars[0], stops: [{ ...cars[0].stops[0], until: 7.1 }] }, passes(through('N', 'E', 0), 0, 92, 4.2, 'white'), passes(through('W', 'E', 1), 0, 120, 5.1, 'red')],
+        steps: [['ringLane', 0], ['ringWaitTwo', 3], ['changesLane', 7.2], ['ringOut', 10.4], ['ringLeave', 13.8]],
+        looks: [['left', 2.8, 6.9], ['rear', 7.6, 8.4], ['leftMirror', 8.4, 9.2], ['leftBlind', 9.2, 10], ['rear', 10.8, 11.6], ['rightMirror', 11.6, 12.4], ['ahead', 14, 16]],
+        marks: [['sign', 78, 100, 0.6, 2.6], ['car', 1, 2.8, 4.8], ['car', 2, 4.8, 6.8], ['car', 0, 7.6, 10.2]],
+      };
+    }),
+    ringSmall: later('ringSmall', 2.7, () => ({
+      time: 15.8,
+      steps: [['ringSlow', 0], ['ringSame', 3], ['ringSoon', 7.8], ['ringLeave', 11.8]],
+      looks: [['left', 2.8, 7.4], ['rear', 9.6, 10.4], ['rightMirror', 10.4, 11.2], ['ahead', 12, 14]],
+      marks: [['sign', 54, 90, 0.6, 2.6], ['car', 0, 3.2, 7.6]],
+    })),
+    joins: () => {
+      const scene = K.motorway('joins', true);
+      return {
+        scene, span: 290, leans: 1, time: 11.4,
+        me: { ...scene.me, from: 250, first: 118, speed: 190, pull: 10, signals: [['left', 1045, 1580]] },
+        cars: [{ ...along(12.25, 310, 1.6, 204), paint: 'yellow' }, { ...along(-12.25, -760, 8.4, 204), paint: 'white' }, { ...along(-79, -100, 4.4, 200, false), paint: 'red' }, { ...along(-104, -1000, 9.4, 180, false), paint: 'grey' }],
+        steps: [['joinSpeed', 0], ['looksLeft', 2.7], ['joinIn', 5.9], ['distance', 8.6]],
+        looks: [...before('left', 2.8), ['ahead', 8.7, 11]],
+        marks: [['car', 0, 0.6, 3.4]],
+      };
+    },
+    leaves: () => {
+      const scene = K.motorway('leaves', true);
+      return {
+        scene, span: 290, leans: 1, time: 13.6,
+        me: { ...scene.me, from: 182, first: 190, speed: 190, zones: [[1700, 168], [1900, 148], [2100, 130]].map(([from, speed]) => ({ from, to: 9e3, speed })), signals: [['right', 1230, 1730]] },
+        cars: [{ ...along(-12.25, 900, 5.2, 204), paint: 'yellow' }, { ...along(-79, 1500, 2, 200, false), paint: 'red' }, { ...along(-104, 300, 8.6, 180, false), paint: 'grey' }],
+        steps: [['leaveLane', 0], ['looksRight', 2.7], ['leaveIn', 5.9], ['leaveSlow', 8.6]],
+        looks: [['ahead', 0.5, 2.4], ...before('right', 2.8), ['ahead', 6, 8]],
+        marks: [],
+      };
+    },
+    motorway: () => {
+      const scene = K.motorway('motorway', true);
+      return {
+        scene, span: 290, leans: 1, time: 12.4,
+        me: { ...scene.me, from: 0, first: 188, speed: 188, side: 90, signals: [['left', 990, 1440]] },
+        cars: [{ ...along(12.25, 1080 - 425, 0, 150), paint: 'white', truck: true }, { ...along(-79, 516, 3, 200, false), paint: 'red' }, { ...along(-104, -330, 7.5, 180, false), paint: 'grey' }],
+        steps: [['laneRight', 0], ['changesLane', 2.7], ['neverStop', 7], ['most110', 9.8]],
+        looks: [...before('left', 2.8), ['ahead', 7.9, 10.6]],
+        marks: [['car', 0, 8.6, 11.8]],
+      };
+    },
+    // Out of a car park: the car stands at the road and blinks before it drives out.
+    park: later('exit', 2.7, ({ me, cars }) => ({
+      time: 16, me: { ...me, from: 80, first: 40, stops: [{ ...me.stops[0], until: 11.2 }], signals: [['right', 0, 360, 10.1]] },
+      cars: [{ ...cars[0], from: 127 }, { ...cars[1], from: 53 }],
+      steps: [['parkWait', 0], ['parkWalk', 4.7], ['parkLook', 7.4]],
+      looks: [['left', 1.6, 3.4], ['right', 3.4, 4.6], ...before('right', 7.5), ['left', 10.2, 11.4]],
+      marks: [['car', 0, 2, 4.2], ['person', 0, 4.8, 7.4]],
+    })),
+    // The bars come down before the train, and go up when it has gone.
+    rail: later('rail', 2.7, ({ me, cars }) => ({
+      time: 15.6, me: { ...me, stops: [{ ...me.stops[0], until: 11.3 }] }, cars: [{ ...cars[0], from: cars[0].from - 170 * 1.5 }],
+      bars: { at: [2600, 4200, 9900, 11000], open: [1, 0, 0, 1] },
+      steps: [['railSlow', 0], ['railStop', 3], ['railFree', 9.8]],
+      looks: [['left', 0.5, 1.6], ['right', 1.6, 2.7], ['ahead', 9.9, 12.8]],
+      marks: [['sign', 12, 34, 2.9, 5.4]],
+    })),
+    // The light turns yellow and red before the learner, who then turns right.
+    signals: () => {
+      const me = through('S', 'E'), lane = nearest(me, 12.5, 92), arm = nearest(me, 27, 13);
+      return {
+        base: 'signals', span: 262, time: 17.2,
+        me: { on: me, speed: 56, from: 40, first: 56, stops: [{ at: lane, until: 11 }, { at: arm, until: 14.7 }], signals: [['right', 0, arm + 60, 7.6]] },
+        cars: [{ on: through('W', 'E'), paint: 'yellow', speed: 60, from: 238 - 60 * 6.3 }, { on: through('E', 'W'), paint: 'white', speed: 60, from: 238 - 60 * 6.9 }],
+        people: [{ on: way(line([-60, 55], [70, 55])), speed: 10, from: 0, late: 2.4, coat: '#4f9b76' }, { on: way(line([52, 70], [52, -90])), speed: 12, from: 0, late: 6.6, coat: '#d9534a' }, { on: way(line([59, -70], [59, 90])), speed: 12, from: 0, late: 6.4, coat: '#2f68b3' }],
+        light: { x: 52, y: 88, phases: [[0, 'g'], [0.7, 'y'], [4.7, 'r'], [9, 'ry'], [10.1, 'g']] },
+        steps: [['yellow', 0], ['red', 3.6], ['green', 9], ['lightsTurn', 11.6]],
+        looks: [['ahead', 0.5, 2.6], ...before('right', 5), ['ahead', 9.2, 11], ['right', 11.6, 14.6]],
+        marks: [['sign', 52, 42, 0.6, 3], ['person', 0, 9.2, 11], ['person', 1, 11.8, 14.2], ['person', 2, 12.6, 14.7]],
+      };
+    },
     right: later('right', 2.7, ({ me }) => ({
       me: { ...me, signals: [['right', 184, 345]] },
       steps: [['looksRight', 0], ['rightEdge', 3.1], ['intoStreet', 5.8], ['signalOff', 10.2]],
@@ -110,7 +192,7 @@
   function filmOf(id) {
     if (made.has(id)) return made.get(id);
     const f = films[id](), rolls = [f.me, ...(f.cars ?? [])].map((c) => drives(c, ceilTime(f.time))), walks = (f.people ?? []).map((p) => drives({ pull: 60, ...p }, ceilTime(f.time)));
-    const film = { ...f, scene: scenes[f.base](), rolls, walks }; made.set(id, film); return film;
+    const film = { ...f, scene: f.scene ?? scenes[f.base](), rolls, walks }; made.set(id, film); return film;
   }
   const ceilTime = (t) => Math.ceil(t) + 2;
   const at = (list, t) => { const i = min(max(t * 60, 0), list.length - 2), a = floor(i); return list[a] + (list[a + 1] - list[a]) * (i - a); };
@@ -119,7 +201,9 @@
   const during = (t, from, to, rise = 0.28) => min(soft((t - from) / rise), soft((to - t) / rise));
   /** The camera leans after the car, softly: a spring that never swings over. */
   function cameraOf(f) {
-    if (f.camera) return f.camera; const n = f.rolls[0].s.length, out = new Float32Array(n * 2), share = f.leans ?? 0.56; let [x, y, vx, vy] = [0, 0, 0, 0];
+    if (f.camera) return f.camera; const n = f.rolls[0].s.length, out = new Float32Array(n * 2), share = 0.56; let [x, y, vx, vy] = [0, 0, 0, 0];
+    // On a motorway it stays over the car, and leans only a little to the side of the road.
+    if (f.leans) { for (let k = 0; k < n; k += 1) { const [a, b] = pose(f.me.on, f.rolls[0].s[k]); out[2 * k] = a - 24 * Math.tanh((0.4 * a) / 24); out[2 * k + 1] = b - 12; } f.camera = out; return out; }
     for (let k = 0; k < n; k += 1) { const [a, b] = pose(f.me.on, f.rolls[0].s[k]), [tx, ty] = [a * share * 0.62, b * share]; if (k === 0) { x = tx; y = ty; } const w = 2.2, dt = 1 / 60; vx += (w * w * (tx - x) - 2 * w * vx) * dt; vy += (w * w * (ty - y) - 2 * w * vy) * dt; x += vx * dt; y += vy * dt; out[2 * k] = x; out[2 * k + 1] = y; }
     f.camera = out; return out;
   }
@@ -133,7 +217,7 @@
       world.setAttribute('transform', `translate(${(size / 2 - cx * k).toFixed(2)} ${(size / 2 - cy * k).toFixed(2)}) scale(${k})`);
       const places = all.map(([c, roll], n) => {
         const far = at(roll.s, t), p = pose(c.on, far); bodies[n].setAttribute('transform', `translate(${p[0].toFixed(2)} ${p[1].toFixed(2)}) rotate(${p[2].toFixed(2)})`); shades[n].setAttribute('transform', `translate(${(p[0] + 3).toFixed(2)} ${(p[1] + 4).toFixed(2)}) rotate(${p[2].toFixed(2)})`);
-        const signal = (c.signals ?? []).find(([, from, to]) => far > from && far < to)?.[0], isOn = (t * 1.5) % 1 < 0.55; const [brake, left, right] = ['.brake', '.left', '.right'].map((c2) => bodies[n].querySelector(c2));
+        const signal = (c.signals ?? []).find(([, from, to, since = 0]) => far > from && far < to && t >= since)?.[0], isOn = (t * 1.5) % 1 < 0.55; const [brake, left, right] = ['.brake', '.left', '.right'].map((c2) => bodies[n].querySelector(c2));
         brake.setAttribute('opacity', roll.slows[floor(t * 60)] ? 1 : 0); left.setAttribute('opacity', signal === 'left' && isOn ? 1 : 0); right.setAttribute('opacity', signal === 'right' && isOn ? 1 : 0); return p;
       });
       const walkers = (f.people ?? []).map((p, n) => { const far = at(f.walks[n].s, t), w = pose(p.on, far, 2); people[n].setAttribute('transform', `translate(${w[0].toFixed(2)} ${w[1].toFixed(2)}) rotate(${w[2].toFixed(1)})`); people[n].querySelectorAll('.foot').forEach((e, j) => e.setAttribute('cx', (sin(far * 0.62 + j * PI) * 3.4).toFixed(2))); return w; });

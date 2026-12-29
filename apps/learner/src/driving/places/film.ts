@@ -9,11 +9,19 @@ import cameraGround from '../../../assets/places/camera-ground.webp';
 import cyclistsGround from '../../../assets/places/cyclists-ground.webp';
 import giveWayGround from '../../../assets/places/giveWay-ground.webp';
 import humpGround from '../../../assets/places/hump-ground.webp';
+import joinsGround from '../../../assets/places/joins-ground.webp';
+import leavesGround from '../../../assets/places/leaves-ground.webp';
 import leftGround from '../../../assets/places/left-ground.webp';
 import mainRoadGround from '../../../assets/places/mainRoad-ground.webp';
+import motorwayGround from '../../../assets/places/motorway-ground.webp';
+import parkGround from '../../../assets/places/park-ground.webp';
+import railGround from '../../../assets/places/rail-ground.webp';
 import rightGround from '../../../assets/places/right-ground.webp';
 import rightHandGround from '../../../assets/places/rightHand-ground.webp';
 import ringGround from '../../../assets/places/ring-ground.webp';
+import ringSmallGround from '../../../assets/places/ringSmall-ground.webp';
+import ringTwoGround from '../../../assets/places/ringTwo-ground.webp';
+import signalsGround from '../../../assets/places/signals-ground.webp';
 import stopGround from '../../../assets/places/stop-ground.webp';
 import tRightGround from '../../../assets/places/tRight-ground.webp';
 import walkersGround from '../../../assets/places/walkers-ground.webp';
@@ -77,6 +85,19 @@ export interface Film {
   readonly people?: readonly Person[];
   readonly looks: readonly (While & { readonly to: Look })[];
   readonly marks: readonly Mark[];
+  /** Where the post of a traffic light stands, and which lamps are lit from which moment: r, y and g. */
+  readonly light?: {
+    readonly x: number;
+    readonly y: number;
+    readonly at: readonly number[];
+    readonly shows: readonly string[];
+  };
+  /** Where the bars of a level crossing have their hinges and how they are turned, and how far up they are, from 0 to 1. */
+  readonly bars?: {
+    readonly places: readonly (readonly [number, number, number])[];
+    readonly at: readonly number[];
+    readonly open: readonly number[];
+  };
 }
 
 export const filmsAt = films as unknown as Readonly<Partial<Record<Met, Film>>>;
@@ -96,6 +117,14 @@ export const grounds: Readonly<Partial<Record<Met, ImageSourcePropType>>> = {
   hump: humpGround,
   camera: cameraGround,
   busStop: busStopGround,
+  ringTwo: ringTwoGround,
+  ringSmall: ringSmallGround,
+  joins: joinsGround,
+  leaves: leavesGround,
+  motorway: motorwayGround,
+  park: parkGround,
+  rail: railGround,
+  signals: signalsGround,
 };
 
 /** The picture of a car, and the units that it shows round its middle: left, top, width and height. */
