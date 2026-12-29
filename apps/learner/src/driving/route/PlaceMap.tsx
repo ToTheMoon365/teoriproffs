@@ -1,11 +1,20 @@
 // One place of the drive from above (EP-024): the streets that meet, the way
 // that they took through it from below, and in orange what there is to look at,
 // such as how far the car would have rolled before it stood still.
-import { pointOn, type Spot, type Way } from '@teoriproffs/simulator/route';
-import type { ReactNode } from 'react';
+import { pointOn, type Signal, type Spot, type Way } from '@teoriproffs/simulator/route';
+import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import Svg, { G, Path, Rect, SvgXml } from 'react-native-svg';
+import Animated, {
+  useAnimatedProps,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
+import Svg, { Circle, G, Path, Rect, SvgXml } from 'react-native-svg';
 
 import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
@@ -193,9 +202,20 @@ export function Streets({
   );
 }
 
-/** The car, larger than it is on the ground, so that one sees which way it goes. */
-export function Car({ at, heading }: { at: Spot; heading: number }) {
-  const [long, broad] = [27, 13];
+const AnimatedG = Animated.createAnimatedComponent(G);
+/** How long and broad the car is, in dp. */
+const [long, broad] = [27, 13];
+
+/** The car, larger than it is on the ground, so that one sees which way it goes, with its turn signal where it shows one. */
+export function Car({
+  at,
+  heading,
+  signals,
+}: {
+  at: Spot;
+  heading: number;
+  signals?: Signal['side'];
+}) {
   return (
     <G
       transform={`translate(${String(at.x)} ${String(at.y)}) rotate(${String((-heading * 180) / Math.PI)}) translate(${String(-long / 2)} ${String(-broad / 2)})`}
@@ -212,7 +232,36 @@ export function Car({ at, heading }: { at: Spot; heading: number }) {
         d={`M${String(long * 0.62)} 2.6L${String(long * 0.76)} 3.2V${String(broad - 3.2)}L${String(long * 0.62)} ${String(broad - 2.6)}Z`}
         fill={mapColours.way}
       />
+      {signals === undefined ? null : <TurnSignal side={signals} />}
     </G>
+  );
+}
+
+/** How long the lamps of a turn signal are dark and lit, and how many times they blink before they stay lit, so that nothing blinks for ever beside the words. */
+const rhythm = { dark: 330, lit: 360, turns: 60, times: 6 };
+
+/** The lamps on one side of the car, in front and at the back. */
+function TurnSignal({ side }: { side: Signal['side'] }) {
+  const still = useReducedMotion();
+  const shines = useSharedValue(1);
+  useEffect(() => {
+    if (still) return;
+    const { dark, lit, turns, times } = rhythm;
+    const to = (value: number, after: number) =>
+      withDelay(after - turns, withTiming(value, { duration: turns }));
+    shines.set(withRepeat(withSequence(to(0, lit), to(1, dark)), times));
+  }, [still, shines]);
+  const blinks = useAnimatedProps(() => ({ opacity: shines.get() }));
+  const y = side === 'left' ? 0.8 : broad - 0.8;
+  return (
+    <AnimatedG animatedProps={blinks}>
+      {[2.6, long - 2.8].map((x) => (
+        <G key={x} fill={mapColours.signal}>
+          <Circle cx={x} cy={y} r={6} fillOpacity={0.3} />
+          <Circle cx={x} cy={y} r={3} />
+        </G>
+      ))}
+    </AnimatedG>
   );
 }
 

@@ -4,14 +4,17 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
 import type { Map as MapView } from 'maplibre-gl';
 
+import { Track as Way } from '../../../simulator/world/round/track';
 import { must } from '../../../test/must';
 import { noAnswers } from '../../record/answers';
 import { follow, judged } from '../round';
 import { stopsIn, stopsOf, type Stop } from '../stops';
 
+import type { MapCar } from './car';
 import { Ride } from './ride';
+import { wideBends } from './tour';
 import { trackOf } from './trackOf';
-import type { TrackStop } from './track';
+import type { Seat, TrackStop } from './track';
 
 // The library itself draws in a browser only. Here is what it knows of the earth.
 jest.mock(
@@ -143,6 +146,19 @@ function film(padding: Put['padding'] = { top: 60, bottom: 40 }) {
     });
   };
   return { ride, heard, passes, touches, moves, sees: () => at };
+}
+
+/** Gives the ride a car that only remembers where it stood and what it showed. */
+function carOn(ride: Ride): readonly Seat[] {
+  const seats: Seat[] = [];
+  const car = {
+    stands: (seat: Seat | undefined) => {
+      if (seat !== undefined) seats.push(seat);
+    },
+    posts: { shows: 0, sets: () => Promise.resolve(), moves: () => false },
+  };
+  ride.gets(car as unknown as MapCar);
+  return seats;
 }
 
 /** How many dp the ground under the middle of the picture goes from one picture to the next. */
@@ -281,6 +297,45 @@ describe('TC-APP-441 the play of a drive on the map', () => {
     expect(nearest(() => undefined)).toBeGreaterThan(18);
     expect(nearest(looksFor('lanes'))).toBeGreaterThan(18);
     expect(nearest(looksFor('rings'))).toBeLessThan(17);
+  });
+
+  describe('at a change of lanes', () => {
+    const { way: on, at, side, ...change } = must(round.changes?.[0]);
+    const way = new Way(track.ways, wideBends);
+    const [from, to] = [change.from, change.to].map((along) => way.on(on, along));
+    const around = (seats: readonly Seat[]) =>
+      seats.filter(({ along }) => along > must(from) - 90 && along < must(to) + 40);
+
+    test('blinks to its side in good time before the car goes over, and until it is there', () => {
+      const { ride, passes } = film();
+      const seats = carOn(ride);
+      ride.play(true, at - 8);
+      passes(12);
+      const seen = around(seats);
+      const lit = seen.filter(({ signals }) => signals !== undefined);
+      expect(new Set(lit.map(({ signals }) => signals))).toEqual(new Set([side]));
+      expect(must(from) - must(lit[0]).along).toBeGreaterThan(65);
+      expect(must(lit.at(-1)).along).toBeLessThan(must(to));
+      expect(must(seen.at(-1)).along).toBeGreaterThan(must(to) + 30);
+      // It has come on three times before the car moves to the side.
+      const comesOn = seen.filter(
+        ({ along, signals }, i) =>
+          along < must(from) && signals !== undefined && seen[i - 1]?.signals === undefined,
+      );
+      expect(comesOn.length).toBeGreaterThanOrEqual(3);
+    });
+
+    test('keeps its lamps lit while the film stands still', () => {
+      const { ride, passes } = film();
+      const seats = carOn(ride);
+      ride.play(true, at - 2);
+      passes(3);
+      ride.play(false, null);
+      passes(3);
+      const still = seats.slice(-20);
+      expect(around(still)).toHaveLength(20);
+      expect(new Set(still.map(({ signals }) => signals))).toEqual(new Set([side]));
+    });
   });
 
   test('goes from picture to picture so evenly that nothing jerks', () => {

@@ -22,7 +22,8 @@ import type { FilmRun, RideOrders, RideState } from '../ride';
 import { views, type View } from '../view';
 
 import type { Act } from './act';
-import { Actors, blinks, type Actor } from './actors';
+import { Actors, type Actor } from './actors';
+import { blinks } from './blinks';
 import { Camera } from './camera';
 import { Cockpit } from './cockpit';
 import { CrossingFilmAct } from './crossing-film';

@@ -1,6 +1,6 @@
 // Turns a drive that the app has read into what the web part of the map draws
 // (EP-024): degrees in place of the metres of the area, and the way for its film.
-import type { Roads, Spot } from '@teoriproffs/simulator/route';
+import { signalsOf, type Roads, type Spot } from '@teoriproffs/simulator/route';
 
 import { inLanes, lanedOn, wayIn } from '../../film/way';
 import type { Round } from '../round';
@@ -8,10 +8,10 @@ import type { Round } from '../round';
 import type { Degrees, Track } from './track';
 
 export function trackOf(
-  round: Pick<Round, 'roads' | 'ways' | 'parts' | 'notices' | 'trace' | 'changes'>,
+  round: Pick<Round, 'roads' | 'ways' | 'places' | 'parts' | 'notices' | 'trace' | 'changes'>,
   of: string,
 ): Track {
-  const { roads, ways, parts, notices, trace, changes } = round;
+  const { roads, ways, places, parts, notices, trace, changes } = round;
   const laned = lanedOn(roads, ways, changes);
   const inks = [
     ...parts.flatMap(({ ground, on }) => (on === undefined ? [] : [{ ground, ...on }])),
@@ -51,6 +51,7 @@ export function trackOf(
       ...{ way, from, to, count, halves },
       changes: all.map((change) => ({ from: change.from, to: change.to })),
     })),
+    signals: signalsOf(roads, ways, places),
     earth: { at: [zero.east, zero.north], metre: [one.east - zero.east, one.north - zero.north] },
     inks,
   };

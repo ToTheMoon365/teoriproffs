@@ -1,6 +1,7 @@
 // One change of lanes from above (EP-024): the road with its lanes, the way that
-// they took from one to another, and the car just before it. A change is long,
-// and a lane is narrow, so the road is drawn wider than it is.
+// they took from one to another, and the car just before it, which signals to
+// that side already. A change is long, and a lane is narrow, so the road is drawn
+// wider than it is.
 import { laneWide, pointOn, type Place } from '@teoriproffs/simulator/route';
 import { G, Path } from 'react-native-svg';
 
@@ -86,6 +87,7 @@ export function LaneMap({
         <Car
           at={placed(view, room, beside(car, drives(car)))}
           heading={headingOn(beside(car - 4, 0), beside(car + 4, 0)) + view.turn}
+          signals={change.side}
         />
       }
     >

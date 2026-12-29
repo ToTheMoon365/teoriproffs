@@ -162,6 +162,9 @@ export function PlaceSheet({
         {rules.map(({ words, law, sections }) => (
           <RuleLine key={words} words={t(words)} law={law} sections={sections} />
         ))}
+        {change === undefined ? null : (
+          <AppText style={styles.unseen}>{t('driving.place.lanes.signal')}</AppText>
+        )}
         <Doors key={why ?? kind} kind={why ?? kind} onLeave={onClose} />
         {/* The street itself shows a sign that the map may lack. A change of lanes shows on the map. */}
         {braked || change !== undefined ? null : <Street round={round} {...whereOf(kept)} />}
@@ -391,5 +394,10 @@ const styles = StyleSheet.create({
   },
   grows: {
     flex: 1,
+  },
+  unseen: {
+    color: colours.mutedText,
+    fontSize: 14,
+    lineHeight: 20,
   },
 });

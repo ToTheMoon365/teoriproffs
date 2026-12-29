@@ -1,6 +1,6 @@
 // A recorded drive as the web part of the map gets it (EP-024): lines in degrees
 // for the map of the page, and the way in metres for the film.
-import type { Ground } from '@teoriproffs/simulator/route';
+import type { Ground, Signal } from '@teoriproffs/simulator/route';
 
 import type { FilmWay } from '../../film/way';
 import type { Picture } from '../signs';
@@ -20,6 +20,8 @@ export interface Track {
   readonly ways: readonly FilmWay[];
   readonly earth: { readonly at: Degrees; readonly metre: Degrees };
   readonly lanes: readonly LaneRoad[];
+  /** Where the car shows its turn signal, and to which side. */
+  readonly signals: readonly Signal[];
   /** What kind of road each part of a way is, and after them where it was too fast. */
   readonly inks: readonly {
     readonly way: number;
@@ -68,4 +70,6 @@ export interface Seat {
   /** How much its front wheels steer, in radians to the left. */
   readonly steer: number;
   readonly brakes: boolean;
+  /** The side whose turn signal shines now. */
+  readonly signals: Signal['side'] | undefined;
 }

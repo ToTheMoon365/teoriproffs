@@ -12,6 +12,8 @@ export const mapColours = {
   rim: '#5f6a78',
   paint: '#ffffff',
   driven: '#1f5fd0',
+  /** The turn signal of the car. */
+  signal: '#ff9a1f',
   /** Where they arrived. */
   end: '#1f8a5b',
 } as const;

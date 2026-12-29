@@ -860,6 +860,10 @@ describe('the map of a drive', () => {
     await wait(400);
     await press('place-2');
     await wait(400);
+    // The car signals, but no phone knows whether they did.
+    expect(
+      screen.getByText('Bilen visar hur man blinkar. Telefonen ser inte om ni gjorde det.'),
+    ).toBeOnTheScreen();
     takeOrders();
     await press('see-change');
     await wait(600);
@@ -1065,7 +1069,7 @@ describe('a drive', () => {
     await takePhoneAlong(began, fixes.slice(0, 40));
     const light = () => {
       const foot = must(screen.getByTestId('end-drive').parent ?? undefined);
-      return StyleSheet.flatten(foot.props.style as ViewStyle).opacity;
+      return StyleSheet.flatten(foot.props.style as ViewStyle | undefined)?.opacity;
     };
     await wait(5_500);
     await takePhoneAlong(began, fixes.slice(40, 41));

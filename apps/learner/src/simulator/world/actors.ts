@@ -17,6 +17,7 @@ import * as THREE from 'three';
 
 import type { Act, Cast } from './act';
 import type { Lean } from './camera';
+import { blinks } from './blinks';
 import type { Beam } from './lamps';
 import type { Models } from './models';
 import { cyclist, type Cyclist } from './people';
@@ -433,9 +434,4 @@ export class Actors {
       else if (dark > 0) put(front, way, 0.9, white, 0.8 * dark);
     }
   }
-}
-
-/** Whether the lamps of the turn signals are lit now. They blink 87 times a minute. */
-export function blinks(clock: number): boolean {
-  return (clock * 1.45) % 1 < 0.52;
 }

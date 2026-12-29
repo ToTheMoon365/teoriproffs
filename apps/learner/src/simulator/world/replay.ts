@@ -23,7 +23,7 @@ import type { ReplayOrders } from '../../driving/chapters';
 import type { Part } from '../fromAbove';
 
 import type { Act, Cast } from './act';
-import { blinks } from './actors';
+import { blinks } from './blinks';
 import type { GazeNow } from './gaze';
 import type { Label } from './labels';
 import type { StageProps } from './stage';
