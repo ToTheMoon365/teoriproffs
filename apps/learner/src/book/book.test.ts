@@ -205,12 +205,13 @@ describe('the times and the reading of a lesson', () => {
 });
 
 describe('the end of a lesson (SWR-APP-185)', () => {
-  it('TC-APP-144 counts a lesson as read at its end, within 8 dp, or at once when it fits, once measured', () => {
+  it('TC-APP-144 counts a lesson as read at its end, within 48 dp, or at once when it fits, once measured', () => {
     expect(atLessonEnd(0, 0, 800)).toBe(false);
     expect(atLessonEnd(0, 1300, 0)).toBe(false);
     expect(atLessonEnd(0, 600, 800)).toBe(true);
     expect(atLessonEnd(400, 1300, 800)).toBe(false);
-    expect(atLessonEnd(492, 1300, 800)).toBe(true);
+    expect(atLessonEnd(451, 1300, 800)).toBe(false);
+    expect(atLessonEnd(452, 1300, 800)).toBe(true);
     expect(atLessonEnd(500, 1300, 800)).toBe(true);
   });
 });

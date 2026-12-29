@@ -2,7 +2,13 @@ import type { InstalledRelease } from '@teoriproffs/local-store';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 
 import { atLessonEnd, checkMinutes, readShare } from '../book/book';
 import { BookBar, BookTag } from '../book/BookBar';
@@ -53,6 +59,9 @@ function Lesson({ release, open }: { release: InstalledRelease; open: OpenMoment
   const router = useRouter();
   const fit = useFit();
   const [offset, setOffset] = useState(0);
+  const scrolled = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    setOffset(event.nativeEvent.contentOffset.y);
+  };
   const [contentHeight, setContentHeight] = useState(0);
   const [viewHeight, setViewHeight] = useState(0);
   const read = readShare(offset, contentHeight, viewHeight);
@@ -82,16 +91,18 @@ function Lesson({ release, open }: { release: InstalledRelease; open: OpenMoment
           paddingTop: spacing.m * fit,
           paddingBottom: spacing.l * fit,
         }}
-        onScroll={(event) => {
-          setOffset(event.nativeEvent.contentOffset.y);
-        }}
+        onScroll={scrolled}
+        // Android leaves out what comes too close after the last it told, and that can be the
+        // very end of the page. So the page also tells where it came to rest.
+        onScrollEndDrag={scrolled}
+        onMomentumScrollEnd={scrolled}
         onContentSizeChange={(_, height) => {
           setContentHeight(height);
         }}
         onLayout={(event) => {
           setViewHeight(event.nativeEvent.layout.height);
         }}
-        scrollEventThrottle={32}
+        scrollEventThrottle={16}
         testID="lesson-scroll"
       >
         {chapter === undefined ? null : (

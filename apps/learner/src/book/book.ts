@@ -155,8 +155,12 @@ export function readShare(offset: number, contentHeight: number, viewHeight: num
   return Math.min(1, Math.max(0, offset / scrollable));
 }
 
-/** How close to the end the page may stop and still count as read to the end, in dp. */
-const endSlack = 8;
+/**
+ * How close to the end the page may stop and still count as read to the end, in dp:
+ * the empty room under the last words and a line of them, because who has read the
+ * last words has no reason to scroll on.
+ */
+const endSlack = 48;
 
 /**
  * Whether the learner has scrolled to the end of a lesson, or the lesson fits

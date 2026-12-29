@@ -351,6 +351,18 @@ describe('the check at the end of a lesson (SWR-APP-185)', () => {
     expect(screen.getByText('Fråga 1 av 3')).toBeOnTheScreen();
   });
 
+  it('TC-APP-144 opens the check when the phone tells only where a fast scroll came to rest', async () => {
+    await renderRouter(routes, { initialUrl: '/book' });
+    await press('Börja läsa');
+    await scrollLesson(640);
+    expect(screen.getByRole('button', { name: 'Gör kontrollen' })).toBeDisabled();
+    // Android leaves out the last step of a scroll that comes close after the one before.
+    await fireEvent(screen.getByTestId('lesson-scroll'), 'momentumScrollEnd', {
+      nativeEvent: { contentOffset: { x: 0, y: 1000 } },
+    });
+    expect(screen.getByRole('button', { name: 'Gör kontrollen' })).toBeEnabled();
+  });
+
   it('TC-APP-144 opens the check at once when the lesson fits on the screen', async () => {
     await renderRouter(routes, { initialUrl: '/book' });
     await press('Börja läsa');
