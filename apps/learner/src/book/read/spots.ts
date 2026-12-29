@@ -1,7 +1,7 @@
 // Where the pictures of a chapter stand on its page (D-242), and where along the scroll
 // each turns to its next shot: as the words that it shows come to where one reads.
 import type { Stand } from '../take/BookStage';
-import type { Turn } from '../take/camera';
+import type { Turn } from '../take/glide';
 import type { SceneShots, Shot, Take } from '../take/take';
 
 import type { Part } from './chapter';
@@ -20,16 +20,13 @@ export interface Room {
   readonly stage: number;
 }
 
-/** How much of the phone the picture has, and at most so much of its width. */
-export const stageOf = (width: number, window: number): number =>
-  Math.round(Math.min(window * 0.47, width * 1.2));
+/** The picture has a third of what is under the phone's own bar, and the words have the rest. */
+export const stageOf = (width: number, window: number, bar: number): number =>
+  Math.round(Math.min(bar + (window - bar) * 0.33, width * 1.1));
 
 /** Where one reads under the picture, as a share of the phone's height. */
 export const lineOf = ({ window, stage }: Room): number =>
-  (stage + (window - stage) * 0.46) / window;
-
-/** How long the way of a turn is, to each side of where it turns, in dp. */
-const reach = 74;
+  (stage + (window - stage) * 0.38) / window;
 
 /** Whether it is dark in a part of the chapter, as its picture or its lamps are. */
 export function isDark({ scenes, sets, lamps }: Take, { scene }: Part): boolean {
@@ -49,7 +46,6 @@ export function spotOf({
   isCover,
   places,
   room,
-  still,
 }: {
   id: string;
   part: Part;
@@ -57,7 +53,6 @@ export function spotOf({
   isCover: boolean;
   places: Places;
   room: Room;
-  still: boolean;
 }): Spot | undefined {
   const [first, ...more] = shots.opens;
   const rests = isCover ? 0 : placeOf(places, `${id}.slot`);
@@ -80,17 +75,9 @@ export function spotOf({
     }),
   ];
   const reads = lineOf(room) * room.window;
-  const stops = marks.flatMap(([shot, mark]) => {
+  const turns = marks.flatMap(([shot, mark]) => {
     const place = placeOf(places, mark);
     return place === undefined ? [] : [{ shot, at: place - reads }];
-  });
-  const turns = stops.map(({ shot, at }, i) => {
-    const before = stops[i - 1]?.at ?? at - 2 * reach;
-    const after = stops[i + 1]?.at ?? at + 2 * reach;
-    const half = still
-      ? 0.5
-      : Math.max(Math.min(reach, (at - before) / 2, (after - at) / 2) - 1, 0.5);
-    return { shot, from: at - half, to: at + half };
   });
   // The picture goes with the last of its words, once their title has come up to it.
   return { stand: { rests, leaves: Math.max(last - room.stage - 14, rests + 1) }, first, turns };

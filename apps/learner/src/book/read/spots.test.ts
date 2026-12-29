@@ -13,7 +13,7 @@ const lessons = preview.lessons as unknown as StoredLesson[];
 const controls = must(lessons.find(({ id }) => id === 'se-b-lesson-controls'));
 const { parts } = chapterOf(controls, 'sv');
 const take = must(takeOf(controls.id));
-const room = { window: 852, stage: stageOf(393, 852) };
+const room = { window: 852, stage: stageOf(393, 852, 28) };
 const gears = must(parts[3]);
 const shots = must(take.scenes['gears-and-brake']);
 
@@ -32,7 +32,7 @@ const places = {
   'light.part.s0.rows.3': 240,
 };
 const spot = (at: Record<string, number>, isCover = false) =>
-  spotOf({ id: 'light.part', part: gears, shots, isCover, places: at, room, still: false });
+  spotOf({ id: 'light.part', part: gears, shots, isCover, places: at, room });
 
 describe('the picture of a part on its page (D-242)', () => {
   it('has a place once all that holds it has one', () => {
@@ -53,11 +53,12 @@ describe('the picture of a part on its page (D-242)', () => {
     const { turns } = must(spot(places));
     expect(turns).toHaveLength(gears.steps.length + 4);
     const reads = lineOf(room) * room.window;
-    const manual = must(turns.find(({ shot }) => shot.picture === 'manual'));
-    expect((manual.from + manual.to) / 2).toBeCloseTo(1000 + 1200 - reads, 3);
-    turns.forEach(({ from, to }, i) => {
-      expect(to).toBeGreaterThan(from);
-      if (i > 0) expect(from).toBeGreaterThanOrEqual(must(turns[i - 1]).to);
+    expect(must(turns.find(({ shot }) => shot.picture === 'manual')).at).toBeCloseTo(
+      1000 + 1200 - reads,
+      3,
+    );
+    turns.forEach(({ at }, i) => {
+      if (i > 0) expect(at).toBeGreaterThan(must(turns[i - 1]).at);
     });
   });
 
@@ -66,20 +67,19 @@ describe('the picture of a part on its page (D-242)', () => {
     expect(spot({}, true)).toMatchObject({ stand: { rests: 0 }, first: shots.opens[0], turns: [] });
   });
 
-  it('leaves most of the page to the words, on phones and on tablets', () => {
-    for (const [width, height] of [
-      [360, 640],
-      [393, 852],
-      [430, 932],
-      [800, 1280],
-      [1280, 800],
+  it('leaves two thirds of the page to the words, on phones and on tablets', () => {
+    for (const [width, height, bar] of [
+      [360, 640, 24],
+      [393, 852, 28],
+      [430, 932, 59],
+      [800, 1280, 24],
+      [1280, 800, 24],
     ] as const) {
-      const stage = stageOf(width, height);
-      expect(stage).toBeLessThan(height / 2);
-      expect(stage).toBeLessThanOrEqual(width * 1.2);
-      const line = lineOf({ window: height, stage });
-      expect(line * height).toBeGreaterThan(stage);
-      expect(line).toBeLessThan(0.9);
+      const stage = stageOf(width, height, bar);
+      expect(stage - bar).toBeLessThanOrEqual(Math.ceil((height - bar) / 3));
+      const line = lineOf({ window: height, stage }) * height;
+      expect(line).toBeGreaterThan(stage + 100);
+      expect(line).toBeLessThan(height * 0.65);
     }
   });
 

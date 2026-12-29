@@ -1,16 +1,18 @@
-// The picture that follows the text (D-242): it comes up with the page, stays at the top
-// while one reads what it shows, and goes with the last of it. It has no frame. Its foot
-// melts into the page, and the words that have been read fade away under it.
+// The picture beside the words (D-242): it comes up with the page, stays at the top while
+// one reads what it shows, and goes with the last of it. It has no frame. Its foot melts
+// into the page, and the words that have been read fade away under it. As the words of a
+// step come to where one reads, it glides to what they are about, and stands still again.
 import { Animated, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { day, night } from '../read/looks';
 
-import { tall, type Layer, type Track } from './camera';
-import type { Take, TakeSet } from './take';
+import { layersOf, tall, type Layer, type Sight, type Track } from './camera';
+import { useGlide, type Turn } from './glide';
+import type { Shot, Take, TakeSet } from './take';
 
 /** How far the words fade under the picture, in dp. */
-const fadeUnder = 30;
+const fadeUnder = 28;
 
 /** Where a picture stands on the page: it comes up with it, stays from `rests` to `leaves`, and goes. */
 export interface Stand {
@@ -18,33 +20,50 @@ export interface Stand {
   readonly leaves: number;
 }
 
-const along = (scroll: Animated.Value, { at, value }: Track) =>
-  scroll.interpolate({ inputRange: [...at], outputRange: [...value], extrapolate: 'clamp' });
+const along = (share: Animated.Value, { at, value }: Track) =>
+  share.interpolate({ inputRange: [...at], outputRange: [...value], extrapolate: 'clamp' });
 
 export function BookStage({
   take,
-  layers,
+  first,
+  turns,
   scroll,
+  place,
   stand: { rests, leaves },
-  width,
-  height,
-  head,
+  sight,
   window,
+  still,
 }: {
   take: Take;
-  layers: readonly Layer[];
+  first: Shot;
+  turns: readonly Turn[];
   scroll: Animated.Value;
+  /** Where the scroll was when the picture came near. */
+  place: number;
   stand: Stand;
-  width: number;
-  /** How high the picture is, and how much of it lies under the bar. */
-  height: number;
-  head: number;
-  /** The height of the phone's screen, from whose foot it comes. */
+  sight: Sight;
+  /** The height of the page on the phone, from whose foot the picture comes. */
   window: number;
+  /** Whether the learner has asked for less motion: the picture then changes without a glide. */
+  still: boolean;
 }) {
+  const { width, height } = sight;
+  const { from, to, share } = useGlide({ first, turns, scroll, place, sight, still });
+  const shots = [first, ...turns.map(({ shot }) => shot)];
+  const sets = [...new Set(shots.map(({ set }) => set))];
+  const names = Object.fromEntries(
+    sets.map((set) => [
+      set,
+      [
+        ...new Set([
+          take.sets[set]?.base ?? '',
+          ...shots.flatMap((shot) => (shot.set === set ? [shot.picture] : [])),
+        ]),
+      ],
+    ]),
+  );
+  const { ground } = sets.some((set) => take.sets[set]?.night === true) ? night : day;
   const whole = height + fadeUnder;
-  const isNight = layers.some(({ set }) => take.sets[set]?.night === true);
-  const { ground } = isNight ? night : day;
   const comes = Math.max(rests, 1);
   const stands = {
     transform: [
@@ -68,14 +87,14 @@ export function BookStage({
     >
       <View style={[styles.window, { width, height, backgroundColor: ground }]}>
         <View style={StyleSheet.absoluteFill}>
-          {layers.map((layer) => {
+          {layersOf(take, names, from, to, sight).map((layer) => {
             const set = take.sets[layer.set];
             return set === undefined ? null : (
               <Place
                 key={layer.set}
                 set={set}
                 layer={layer}
-                scroll={scroll}
+                share={share}
                 width={width}
                 height={height}
                 ground={ground}
@@ -83,7 +102,7 @@ export function BookStage({
             );
           })}
         </View>
-        <Melt colour={ground} width={width} top={0} deep={head} stops={fromPage} />
+        <Melt colour={ground} width={width} top={0} deep={sight.top + 22} stops={fromPage} />
         <Melt colour={ground} width={width} top={height - foot} deep={foot} stops={toPage} />
       </View>
       <Melt colour={ground} width={width} top={height - 1} deep={fadeUnder + 1} stops={overWords} />
@@ -93,23 +112,23 @@ export function BookStage({
 
 function Place({
   set,
-  layer,
-  scroll,
+  layer: { level, on, poses, pictures },
+  share,
   width,
   height,
   ground,
 }: {
   set: TakeSet;
   layer: Layer;
-  scroll: Animated.Value;
+  share: Animated.Value;
   width: number;
   height: number;
   ground: string;
 }) {
   const high = width * tall;
-  const { at, poses } = layer.camera;
+  const at = poses.map((_, i) => i / (poses.length - 1));
   const way = (of: (pose: (typeof poses)[number]) => number) =>
-    along(scroll, { at, value: poses.map(of) });
+    along(share, { at, value: poses.map(of) });
   const camera = {
     transform: [
       { translateX: way(({ x, zoom }) => (0.5 - x) * width * zoom) },
@@ -119,15 +138,12 @@ function Place({
   };
   return (
     <Animated.View
-      style={[
-        styles.fills,
-        { opacity: along(scroll, layer.on), zIndex: layer.level, backgroundColor: ground },
-      ]}
+      style={[styles.fills, { opacity: along(share, on), zIndex: level, backgroundColor: ground }]}
     >
       <Animated.View
         style={[styles.world, { width, height: high, top: (height - high) / 2 }, camera]}
       >
-        {layer.pictures.map(({ name, level, on }) => {
+        {pictures.map(({ name, level: nearer, on: seen }) => {
           const picture = set.pictures[name];
           if (picture === undefined) return null;
           const [x0, y0, x1, y1] = picture.frame ?? [0, 0, 1, 1];
@@ -144,8 +160,8 @@ function Place({
                 top: y0 * high,
                 width: (x1 - x0) * width,
                 height: (y1 - y0) * high,
-                zIndex: level,
-                opacity: along(scroll, on),
+                zIndex: nearer,
+                opacity: along(share, seen),
               }}
             />
           );

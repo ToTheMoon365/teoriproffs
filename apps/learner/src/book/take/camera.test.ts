@@ -2,16 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { must } from '../../test/must';
 
-import {
-  layersOf,
-  poseBetween,
-  poseOf,
-  soft,
-  tall,
-  valueAt,
-  type Sight,
-  type Turn,
-} from './camera';
+import { layersOf, lengthOf, poseBetween, poseOf, soft, tall, valueAt, type Sight } from './camera';
 import type { Shot } from './take';
 import { takeOf } from './takes';
 
@@ -22,9 +13,9 @@ const shots = Object.values(take.scenes).flatMap(({ opens, steps }) => [
 ]);
 /** A small phone, a common one, and a large one, each with its bar and the picture at its top. */
 const phones: readonly Sight[] = [
-  { width: 360, height: 301, top: 72, foot: 262 },
-  { width: 393, height: 400, top: 84, foot: 348 },
-  { width: 430, height: 438, top: 107, foot: 381 },
+  { width: 360, height: 227, top: 55, foot: 200 },
+  { width: 393, height: 299, top: 62, foot: 263 },
+  { width: 430, height: 347, top: 88, foot: 305 },
 ];
 
 describe('the camera of a lesson (D-242)', () => {
@@ -65,9 +56,30 @@ describe('the camera of a lesson (D-242)', () => {
     }
   });
 
-  it('draws back a little on its way past something to something as close', () => {
-    const from = { x: 0.3, y: 0.4, zoom: 2.5 };
-    expect(poseBetween(from, { ...from, x: 0.7 }, 0.5).zoom).toBeLessThan(2.5);
+  it('goes towards one point of the picture when it comes closer, as a real camera does', () => {
+    const [from, to] = [
+      { x: 0.5, y: 0.5, zoom: 1 },
+      { x: 0.7, y: 0.4, zoom: 4 },
+    ];
+    // The point that both have at the same place of the window.
+    const point = (0.7 * 4 - 0.5) / (4 - 1);
+    for (const share of [0.2, 0.5, 0.8]) {
+      const { x, zoom } = poseBetween(from, to, share);
+      expect((point - x) * zoom).toBeCloseTo(point - 0.5, 6);
+    }
+  });
+
+  it('takes longer for a longer way, and is never in a hurry', () => {
+    const sight = must(phones[1]);
+    const lengths = shots.flatMap((from) =>
+      shots.filter((to) => to !== from).map((to) => lengthOf(from, to, sight)),
+    );
+    for (const length of lengths.filter((each) => each > 0))
+      expect(length).toBeGreaterThanOrEqual(480);
+    expect(Math.max(...lengths)).toBeLessThanOrEqual(1400);
+    const [near, far] = [must(shots[0]), must(shots.find(({ picture }) => picture === 'head'))];
+    expect(lengthOf(near, near, sight)).toBe(0);
+    expect(lengthOf(near, far, sight)).toBeGreaterThan(700);
   });
 
   it('begins and rests softly', () => {
@@ -76,76 +88,90 @@ describe('the camera of a lesson (D-242)', () => {
   });
 });
 
-describe('the pictures along the scroll (D-242)', () => {
+describe('the pictures of a glide (D-242)', () => {
   const sight = must(phones[1]);
-  /** One scene after the other, with a turn of 120 dp every 400 dp. */
-  const scenes = Object.entries(take.scenes).map(([name, { opens, steps }]) => {
-    const [first, ...more] = opens;
-    const all: Shot[] = [...more, ...steps.flatMap(({ rows, ...shot }) => [shot, ...(rows ?? [])])];
-    const turns: Turn[] = all.map((shot, i) => ({
-      shot,
-      from: 400 * (i + 1) - 60,
-      to: 400 * (i + 1) + 60,
-    }));
-    return {
-      name,
-      first,
-      turns,
-      layers: layersOf(take, first, turns, 400 * (all.length + 1), sight),
-    };
-  });
+  /** Each scene with all its shots, in the order that one reads them. */
+  const scenes = Object.entries(take.scenes).map(([name, { opens, steps }]) => ({
+    name,
+    all: [...opens, ...steps.flatMap(({ rows, ...shot }) => [shot, ...(rows ?? [])])] as Shot[],
+  }));
+  const namesOf = (all: readonly Shot[]) =>
+    Object.fromEntries(
+      [...new Set(all.map(({ set }) => set))].map((set) => [
+        set,
+        [
+          ...new Set([
+            must(take.sets[set]).base,
+            ...all.filter((shot) => shot.set === set).map(({ picture }) => picture),
+          ]),
+        ],
+      ]),
+    );
+  /** From each shot to each other one, because who scrolls fast goes past some. */
+  const glides = (all: readonly Shot[]) =>
+    all.flatMap((from) =>
+      all.map((to) => ({ from, to, layers: layersOf(take, namesOf(all), from, to, sight) })),
+    );
 
-  /** What one sees at a place of the scroll: the nearest place that is there, and its nearest picture. */
-  const seenAt = (layers: ReturnType<typeof layersOf>, place: number) => {
+  /** What one sees at a share of a glide: the nearest place that is there, and its nearest picture. */
+  const seenAt = (layers: ReturnType<typeof layersOf>, share: number) => {
     const layer = must(
-      [...layers].sort((a, b) => b.level - a.level).find(({ on }) => valueAt(on, place) > 0.99),
+      [...layers].sort((a, b) => b.level - a.level).find(({ on }) => valueAt(on, share) > 0.99),
     );
-    const isWhole = (picture: string) =>
-      take.sets[layer.set]?.pictures[picture]?.frame === undefined;
     const pictures = [...layer.pictures].sort((a, b) => b.level - a.level);
-    const there = must(pictures.find(({ on }) => valueAt(on, place) > 0.99));
+    const there = must(pictures.find(({ on }) => valueAt(on, share) > 0.99));
     // Nothing else may lie over it, half gone or half there.
-    const over = pictures.filter(
-      ({ level, on, name }) =>
-        level > there.level && valueAt(on, place) > 0.01 && (isWhole(name) || !isWhole(there.name)),
-    );
-    const others = layers.filter(
-      ({ level, on }) => level > layer.level && valueAt(on, place) > 0.01,
-    );
-    return { set: layer.set, picture: there.name, over: [...over, ...others] };
+    const over = [
+      ...pictures.filter(({ level, on }) => level > there.level && valueAt(on, share) > 0.01),
+      ...layers.filter(({ level, on }) => level > layer.level && valueAt(on, share) > 0.01),
+    ];
+    return { set: layer.set, picture: there.name, over };
   };
 
   it.each(scenes)(
-    'show the right one while one reads each step of $name',
-    ({ first, turns, layers }) => {
-      const rests = [
-        { shot: first, place: 100 },
-        ...turns.map(({ shot, to }) => ({ shot, place: to + 100 })),
-      ];
-      for (const { shot, place } of rests) {
-        const { set, picture, over } = seenAt(layers, place);
-        expect({ set, picture }).toEqual({ set: shot.set, picture: shot.picture });
-        expect(over).toEqual([]);
+    'begin with just the one shot of $name and end with just the other',
+    ({ all }) => {
+      for (const { from, to, layers } of glides(all)) {
+        expect(seenAt(layers, 0)).toEqual({ set: from.set, picture: from.picture, over: [] });
+        expect(seenAt(layers, 1)).toEqual({ set: to.set, picture: to.picture, over: [] });
       }
     },
   );
 
-  it.each(scenes)('follow the scroll of $name on tracks that only grow', ({ layers }) => {
-    for (const { on, camera, pictures } of layers)
-      for (const { at } of [on, camera, ...pictures.map((picture) => picture.on)]) {
-        expect(at.length).toBeGreaterThan(1);
-        for (let i = 1; i < at.length; i += 1) expect(must(at[i])).toBeGreaterThan(must(at[i - 1]));
+  it.each(scenes)('begin where the last glide of $name ended', ({ all }) => {
+    for (const { from, to, layers } of glides(all)) {
+      const poseAt = (shot: Shot, last: boolean) =>
+        must(must(layers.find(({ set }) => set === shot.set)).poses.at(last ? -1 : 0));
+      for (const [seen, rest] of [
+        [poseAt(from, false), poseOf(from.sees, sight)],
+        [poseAt(to, true), poseOf(to.sees, sight)],
+      ] as const) {
+        expect(seen.x).toBeCloseTo(rest.x, 6);
+        expect(seen.y).toBeCloseTo(rest.y, 6);
+        expect(seen.zoom).toBeCloseTo(rest.zoom, 6);
+      }
+    }
+  });
+
+  it.each(scenes)('never let the page shine through in $name', ({ all }) => {
+    for (const { layers } of glides(all))
+      for (let share = 0; share <= 1; share += 0.05) {
+        const there = layers.filter(({ on }) => valueAt(on, share) === 1);
+        expect(there.length).toBeGreaterThan(0);
+        for (const { pictures } of there)
+          expect(pictures.some(({ level, on }) => level === 0 && valueAt(on, share) === 1)).toBe(
+            true,
+          );
       }
   });
 
-  it('let the camera stand still for who has asked for less motion', () => {
-    const { first, turns } = must(scenes[0]);
-    const layers = layersOf(take, first, turns, 9000, sight, true);
-    const { poses } = must(layers[0]).camera;
-    const zooms = new Set(poses.map(({ zoom }) => zoom));
-    const moving = layersOf(take, first, turns, 9000, sight);
-    expect(zooms.size).toBeLessThan(
-      new Set(must(moving[0]).camera.poses.map(({ zoom }) => zoom)).size,
-    );
+  it.each(scenes)('go on tracks of $name that only grow', ({ all }) => {
+    for (const { layers } of glides(all))
+      for (const { on, pictures } of layers)
+        for (const { at } of [on, ...pictures.map((picture) => picture.on)]) {
+          expect([at[0], at.at(-1)]).toEqual([0, 1]);
+          for (let i = 1; i < at.length; i += 1)
+            expect(must(at[i])).toBeGreaterThan(must(at[i - 1]));
+        }
   });
 });

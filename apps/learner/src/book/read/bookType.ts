@@ -11,7 +11,8 @@ const titles = { fontFamily: bookFont, fontWeight: '600' } as const;
 export const type = StyleSheet.create({
   title: { ...titles, fontSize: 46, lineHeight: 53, letterSpacing: -0.6 },
   intro: { fontSize: 20, lineHeight: 32 },
-  number: { ...titles, fontSize: 68, lineHeight: 76, letterSpacing: -1 },
+  /** The number of a part is as high as two lines of its title beside it. */
+  number: { ...titles, fontSize: 78, lineHeight: 86, letterSpacing: -1 },
   part: { ...titles, fontSize: 34, lineHeight: 42, letterSpacing: -0.4 },
   /** The words that open a part. */
   lead: { fontSize: 20, lineHeight: 32 },

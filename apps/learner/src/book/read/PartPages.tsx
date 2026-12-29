@@ -1,7 +1,7 @@
 // A part of a chapter (D-242): its number and title, the words that open it, the room of
 // its picture, and what one reads beside the picture, one thing at a time.
 import type { Provision } from '@teoriproffs/content-schema';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useFit } from '../../design/fit';
 import { useLanguage } from '../../i18n/LanguageProvider';
@@ -18,10 +18,8 @@ import { usePage } from './page';
 import { SourceBox } from './SourceBox';
 import type { Room } from './spots';
 
-/** The room over a part, over a step, and between the paragraphs of one, in dp. */
-const rooms = { part: 88, step: 52, words: 14 } as const;
-/** A step has at least so much of the room under the picture, so that its shot gets time. */
-const least = 0.58;
+/** The room over a part, over the first one, over a step, and between the paragraphs of one, in dp. */
+const rooms = { part: 64, first: 40, step: 42, words: 14 } as const;
 
 export function PartPages({
   id,
@@ -51,7 +49,6 @@ export function PartPages({
   const fit = useFit();
   const { language } = useLanguage();
   const { put } = usePage();
-  const isPictured = hasSlot || number === 1;
   /** How many lamps stand before each step. */
   const before = part.steps.map((_, i) =>
     part.steps
@@ -63,7 +60,14 @@ export function PartPages({
     <View onLayout={put(id)} style={{ paddingBottom: 24 * fit }} testID={`part-${String(number)}`}>
       <View
         onLayout={put(`${id}.head`)}
-        style={{ paddingHorizontal: margin, marginTop: number === 1 ? 0 : rooms.part * fit }}
+        style={[
+          styles.head,
+          {
+            gap: 14 * fit,
+            paddingHorizontal: margin,
+            marginTop: (number === 1 ? rooms.first : rooms.part) * fit,
+          },
+        ]}
       >
         <BookText
           as="number"
@@ -76,7 +80,7 @@ export function PartPages({
           text={part.title}
           colour={look.title}
           accessibilityRole="header"
-          style={{ marginTop: 2 * fit }}
+          style={styles.title}
         />
       </View>
       <View onLayout={put(`${id}.lead`)} style={{ paddingHorizontal: margin, marginTop: 18 * fit }}>
@@ -94,7 +98,7 @@ export function PartPages({
       {hasSlot && part.scene !== undefined ? (
         <View
           onLayout={put(`${id}.slot`)}
-          style={{ height: room.stage, marginTop: 44 * fit }}
+          style={{ height: room.stage, marginTop: 30 * fit }}
           accessible
           accessibilityRole="image"
           accessibilityLabel={part.scene.alt.text}
@@ -106,12 +110,7 @@ export function PartPages({
           onLayout={put(`${id}.s${String(i)}`)}
           style={{
             paddingHorizontal: margin,
-            paddingTop: (hasSlot && i === 0 ? 34 : rooms.step) * fit,
-            // The last step has the page to itself, because its picture goes with it.
-            minHeight:
-              isPictured && i < part.steps.length - 1
-                ? (room.window - room.stage) * least
-                : undefined,
+            paddingTop: (hasSlot && i === 0 ? 26 : rooms.step) * fit,
           }}
         >
           {step.map((passage, j) => (
@@ -182,3 +181,13 @@ function PassageWords({
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  title: {
+    flex: 1,
+  },
+});

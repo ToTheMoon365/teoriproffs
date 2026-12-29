@@ -20,7 +20,6 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { BookBar } from '../BookBar';
 import { bookColours } from '../bookColours';
 import { BookStage, Melt } from '../take/BookStage';
-import { layersOf } from '../take/camera';
 import type { Take } from '../take/take';
 
 import { BookText } from './BookText';
@@ -33,7 +32,9 @@ import { Sky } from './Sky';
 import { isDark, lineOf, spotOf, stageOf, type Spot } from './spots';
 
 /** How high the dusk and the dawn are, as a share of the phone's height, and how much of each the words have to themselves. */
-const sky = { share: 0.56, dusk: 0.62, dawn: 0.86 } as const;
+const sky = { share: 0.54, dusk: 0.66, dawn: 0.86 } as const;
+/** The longest line of words, in dp. */
+const longest = 600;
 
 export function LessonBook({
   take,
@@ -69,9 +70,10 @@ export function LessonBook({
   const { places, put } = usePlaces();
   const [window, setWindow] = useState(phone.height);
   const { width } = phone;
-  const room = { window, stage: stageOf(width, window) };
+  const room = { window, stage: stageOf(width, window, insets.top) };
   const line = lineOf(room);
-  const margin = (pageMargin + 4) * fit;
+  // A line of words is never longer than one reads with ease, also on a tablet.
+  const margin = Math.max((pageMargin + 4) * fit, (width - longest * fit) / 2);
   const head = insets.top + (minTouchSize + spacing.m) * fit;
   const high = Math.round(window * sky.share);
 
@@ -89,7 +91,7 @@ export function LessonBook({
     const shots = part.scene === undefined ? undefined : take.scenes[part.scene.name];
     const id = ids[i];
     if (shots === undefined || id === undefined) return undefined;
-    return spotOf({ id, part, shots, isCover: i === 0, places, room, still });
+    return spotOf({ id, part, shots, isCover: i === 0, places, room });
   });
   /** What the picture of the cover shows, for screen readers. */
   const cover = spots[0] === undefined ? undefined : chapter.parts[0]?.scene?.alt.text;
@@ -131,14 +133,14 @@ export function LessonBook({
           overScrollMode="never"
           testID="lesson-scroll"
         >
-          <View style={{ minHeight: window - 76 * fit }}>
+          <View>
             <View
               style={{ height: cover === undefined ? head : room.stage }}
               accessible={cover !== undefined}
               accessibilityRole="image"
               accessibilityLabel={cover}
             />
-            <View style={[styles.cover, { paddingHorizontal: margin, paddingTop: 24 * fit }]}>
+            <View style={{ paddingHorizontal: margin, paddingTop: 22 * fit }}>
               {over === undefined ? null : (
                 <AppText style={[styles.over, { color: day.ink }]}>{over}</AppText>
               )}
@@ -197,7 +199,7 @@ export function LessonBook({
             <View
               style={{
                 paddingHorizontal: margin,
-                paddingTop: 120 * fit,
+                paddingTop: 104 * fit,
                 paddingBottom: insets.bottom + 28 * fit,
               }}
             >
@@ -246,20 +248,19 @@ export function LessonBook({
               // The parts of a chapter never change places.
               key={i}
               take={take}
-              layers={layersOf(
-                take,
-                spot.first,
-                spot.turns,
-                spot.stand.leaves + room.stage,
-                { width, height: room.stage, top: head - 16 * fit, foot: room.stage * 0.87 },
-                still,
-              )}
+              first={spot.first}
+              turns={spot.turns}
               scroll={scroll}
+              place={sight.place}
               stand={spot.stand}
-              width={width}
-              height={room.stage}
-              head={head}
+              sight={{
+                width,
+                height: room.stage,
+                top: insets.top + 34 * fit,
+                foot: room.stage * 0.88,
+              }}
               window={window}
+              still={still}
             />
           ),
         )}
@@ -317,6 +318,7 @@ function useSight(
     };
   }, [scroll, key]);
   return {
+    place,
     isDark: nights.some(
       ({ from, to }) =>
         place >= from + high * 0.6 - head / 2 && place < to - high * 0.55 - head / 2,
@@ -396,9 +398,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: day.ground,
-  },
-  cover: {
-    flexGrow: 1,
   },
   over: {
     fontSize: 14,
