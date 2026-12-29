@@ -808,6 +808,39 @@ describe('the map of a drive', () => {
     expect(screen.getByRole('button', { name: 'Spela upp körningen' })).toBeOnTheScreen();
   });
 
+  it('TC-APP-441 has its button before the map is drawn, and opens the film when it is', async () => {
+    letMapDraw('later');
+    await open('/driving/round');
+    await press('play-pill');
+    // A ring turns in the button, and one can change one's mind.
+    expect(screen.getByTestId('play-pill')).toBeBusy();
+    expect(screen.getByTestId('play-waits')).toBeOnTheScreen();
+    expectAccessible();
+    await press('play-pill');
+    expect(screen.getByTestId('play-pill')).not.toBeBusy();
+    await press('play-pill');
+    expect(mapTold().open).toBe(false);
+    await mapSays(({ onReady }) => onReady());
+    await wait(500);
+    expect(mapTold()).toMatchObject({ open: true, tilted: true });
+    expect(takeOrders()).toEqual([{ kind: 'play', on: true, from: null }]);
+    await back();
+    expect(screen.getByTestId('play-pill')).not.toBeBusy();
+  });
+
+  it('TC-APP-439 begins with the map again when it has said nothing for long', async () => {
+    letMapDraw('later');
+    await open('/driving/round');
+    letMapDraw(true);
+    await wait(15_000);
+    expect(screen.queryByTestId('open-map')).toBeNull();
+    await wait(6000);
+    expect(screen.getByTestId('open-map')).toBeOnTheScreen();
+    // The new map hears what the page tells it.
+    await press('play-pill');
+    expect(takeOrders()).toEqual([{ kind: 'play', on: true, from: null }]);
+  });
+
   it('TC-APP-441 goes from place to place, and shows one main kind of them alone', async () => {
     await open('/driving/round');
     await press('play-pill');

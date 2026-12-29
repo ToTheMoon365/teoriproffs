@@ -16,11 +16,12 @@ import type { Drive } from '../record/drives';
 
 import { keepMap, keptMap } from './keptMaps';
 import { Lens } from './Lens';
-import AreaMap, { type AreaMapProps } from './map/AreaMap';
+import type { AreaMapProps } from './map/AreaMap';
 import type { Track } from './map/track';
 import { exampleArea, type Result } from './results';
 import type { Met } from './signs';
 import { WayOf } from './SmallRoute';
+import { WebMap } from './WebMap';
 
 /** How wide the map is, in dp, and its white edge. */
 export const mapWide = 244;
@@ -120,7 +121,7 @@ function Land({ drive, result, side }: { drive: number; result: Result; side: nu
   if (isLost) return null;
   return (
     <Animated.View style={[StyleSheet.absoluteFill, comes]} pointerEvents="none">
-      <AreaMap
+      <WebMap
         area={area === exampleArea ? undefined : area}
         track={track}
         {...none}
@@ -146,19 +147,6 @@ function Land({ drive, result, side }: { drive: number; result: Result; side: nu
         onMoves={nothing}
         onRests={nothing}
         onFree={nothing}
-        dom={{
-          style: styles.fills,
-          containerStyle: styles.fills,
-          scrollEnabled: false,
-          bounces: false,
-          overScrollMode: 'never',
-          onRenderProcessGone: () => {
-            setLost(true);
-          },
-          onContentProcessDidTerminate: () => {
-            setLost(true);
-          },
-        }}
       />
     </Animated.View>
   );
@@ -186,9 +174,5 @@ const styles = StyleSheet.create({
   },
   place: {
     position: 'absolute',
-  },
-  fills: {
-    flex: 1,
-    backgroundColor: 'transparent',
   },
 });
