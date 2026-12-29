@@ -10,7 +10,7 @@ import type { Along } from '../driving/record/turns';
 const { mockPhone: phone } = jest.requireMock<{
   mockPhone: {
     may: 'always' | 'roughly' | 'never';
-    on: boolean;
+    on: boolean | 'satellites';
     hears?: LocationCallback;
   };
 }>('expo-location');
@@ -34,7 +34,7 @@ export const letFeel = {
 };
 
 /** What the phone answers when the app asks for its place, until the next change. */
-export function letPhone(may: 'always' | 'roughly' | 'never', on = true) {
+export function letPhone(may: 'always' | 'roughly' | 'never', on: boolean | 'satellites' = true) {
   phone.may = may;
   phone.on = on;
 }

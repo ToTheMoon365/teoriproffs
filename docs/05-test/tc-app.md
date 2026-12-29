@@ -5154,7 +5154,7 @@ status: passed
 
 ### TC-APP-433 Page of a drive
 
-Open the page of the example. Expected: from its top it has the map with who made it, when they started and arrived, how far and how long it was, what to practise with the most dangerous first, each kind of place with how many times went well out of how many or how many times they met it, the road signs with how many times or for how far, the minutes in a built-up area, on country roads and in car parks, and that the phone does not see the mirrors, the turn signals and the place on the road. It says that two stops at traffic lights do not count.
+Open the page of the example. Expected: from its top it has the map with who made it, when they started and arrived, how far and how long it was, what to practise with the most dangerous first, each kind of place with how many times went well out of how many or how many times they met it, the road signs with how many times or for how far, the minutes in a built-up area, on country roads and in car parks, and that the phone does not see the mirrors, the turn signals and the place on the road. It says that two stops at traffic lights do not count. The way that the small car has driven lets a press through to what lies behind it.
 
 ```test
 id: TC-APP-433
@@ -5322,7 +5322,7 @@ status: passed
 
 ### TC-APP-447 Phone without its place
 
-Start a drive when the app may not have the place, when it has it only roughly, and when the phone has turned it off. Give the app its place in the settings of the phone, and come back. Expected: the page says which of the three it is and what to do, and looks for the place again by itself or at a press.
+Start a drive when the app may not have the place, when it has it only roughly, and when the phone has turned it off. Give the app its place in the settings of the phone, and come back. Expected: the page says which of the three it is and what to do, and looks for the place again by itself or at a press. A phone with only its satellites on has its place, and the page looks for it at once.
 
 ```test
 id: TC-APP-447

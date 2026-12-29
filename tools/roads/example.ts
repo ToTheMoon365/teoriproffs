@@ -1,4 +1,4 @@
-// Makes the round that the sketch of Övningskörning shows (EP-024): a drive
+// Makes the example that Övningskörning shows before the first drive (EP-024): one
 // that nobody made, on real streets of Gothenburg, with the errors of a phone.
 //   node tools/roads/example.ts <the roads> <the houses> <the trees> <the green land>
 // These four are what the Overpass API gives for the queries in README.md. They
