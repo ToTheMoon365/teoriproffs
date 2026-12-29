@@ -127,6 +127,8 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
   );
   /** What stands at the top of the page when it has come to rest: the map, or the simple one where the phone cannot draw it. */
   const [drawn, setDrawn] = useState<'map' | 'simple'>();
+  /** Whether they have pressed "Se rundan" before the map stands there. */
+  const [wants, setWants] = useState(false);
   const [shown, setShown] = useState<Shown>();
   const [moment, setMoment] = useState<DriveMoment>();
   const [opens, setOpens] = useState<'signs' | 'edit'>();
@@ -206,6 +208,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
   const day = drive === undefined ? t('driving.example.line') : dayOf(drive.id);
   const name = drive === undefined ? t('driving.example.title') : drive.name;
   const hasMap = round !== undefined && round.ways.length > 0;
+  const mayPlay = (round === undefined ? kept !== undefined : hasMap) && drawn !== 'simple';
   // One sheet goes as the next one comes.
   const opensNotice = (notice: Notice) => {
     setMoment(undefined);
@@ -226,6 +229,10 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
   const plays = () => {
     if (!film.plays) setTilted(true);
     film.toggles();
+  };
+  const opensFilm = () => {
+    grows();
+    plays();
   };
   const column = [
     styles.column,
@@ -329,23 +336,32 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
               onMoves={film.moves}
               onRests={film.rests}
               onFree={film.frees}
-              onDrawn={setDrawn}
-              whenDrawn={
-                hasMap ? (
-                  <PlayPill
-                    label={t('driving.film.open')}
-                    onPress={() => {
-                      grows();
-                      plays();
-                    }}
-                  />
-                ) : null
-              }
+              onDrawn={(what) => {
+                setDrawn(what);
+                setWants(false);
+                if (wants && what === 'map') opensFilm();
+              }}
             >
               <Wave fit={fit} />
               <Credit text={hasMap ? round.roads.credit : t('driving.noMap')} over={waveHigh} />
             </RoundMap>
           )}
+          {mayPlay && !full ? (
+            <Animated.View
+              entering={FadeIn.duration(180)}
+              style={[StyleSheet.absoluteFill, styles.onMap]}
+              pointerEvents="box-none"
+            >
+              <PlayPill
+                label={t('driving.film.open')}
+                waits={wants}
+                onPress={() => {
+                  if (drawn === 'map') opensFilm();
+                  else setWants(!wants);
+                }}
+              />
+            </Animated.View>
+          ) : null}
         </View>
 
         <View style={column}>
@@ -546,6 +562,9 @@ const styles = StyleSheet.create({
   /** The map grows over everything that comes after it on the page. */
   over: {
     zIndex: 3,
+  },
+  onMap: {
+    zIndex: 4,
   },
   tilt: {
     color: look.ink,

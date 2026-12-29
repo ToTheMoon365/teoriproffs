@@ -24,10 +24,11 @@ import Animated, {
 
 import { Pressable } from '../../design/Pressable';
 
-import AreaMap, { type AreaMapHandle, type AreaMapProps, type Order } from './map/AreaMap';
+import type { AreaMapHandle, AreaMapProps, Order } from './map/AreaMap';
 import type { Track } from './map/track';
 import { mapColours } from './mapColours';
 import type { Round } from './round';
+import { WebMap } from './WebMap';
 
 /** How long the map takes to grow, as the web part's own move (chart.ts), in milliseconds. */
 const grows = 420;
@@ -68,8 +69,6 @@ interface DriveMapProps {
   onPicture?: (picture: string) => void;
   /** What stands there before the web part has drawn the map, and where it cannot. */
   under?: (now: 'waits' | 'lost') => ReactNode;
-  /** What stands on the map of the page only when the phone has drawn it, such as the button of its film. */
-  whenDrawn?: ReactNode;
   /** The map stands there, or the simple one because the phone cannot draw it, and the page has come to rest. */
   onDrawn?: (what: 'map' | 'simple') => void;
   /** What always stands on the map of the page, such as who made it. */
@@ -111,7 +110,6 @@ export function DriveMap({
   picture,
   onPicture = nothing,
   under,
-  whenDrawn,
   onDrawn,
   children,
 }: DriveMapProps) {
@@ -150,11 +148,11 @@ export function DriveMap({
   const seen = useSharedValue(0);
   const comes = useAnimatedStyle(() => ({ opacity: seen.get() }));
   const isLost = map === undefined || drawn === 'lost';
-  const stands = isLost || drawn === 'stands';
-  const tells = useEffectEvent(() => onDrawn?.(isLost ? 'simple' : 'map'));
+  const what = isLost ? 'simple' : drawn === 'stands' ? 'map' : undefined;
+  const tells = useEffectEvent((now: 'map' | 'simple') => onDrawn?.(now));
   useEffect(() => {
-    if (stands) tells();
-  }, [stands]);
+    if (what !== undefined) tells(what);
+  }, [what]);
   const area = map === 'example' ? undefined : map?.area;
   return (
     <View style={[styles.place, { height: tall }]} testID="route-map">
@@ -169,7 +167,7 @@ export function DriveMap({
             style={[styles.web, { width, height }, comes]}
             pointerEvents={full ? 'auto' : 'none'}
           >
-            <AreaMap
+            <WebMap
               key={area ?? 'example'}
               ref={web}
               area={area}
@@ -196,19 +194,6 @@ export function DriveMap({
               onLost={says(() => {
                 setDrawn('lost');
               })}
-              dom={{
-                style: styles.fills,
-                containerStyle: styles.fills,
-                scrollEnabled: false,
-                bounces: false,
-                overScrollMode: 'never',
-                onRenderProcessGone: () => {
-                  setDrawn('lost');
-                },
-                onContentProcessDidTerminate: () => {
-                  setDrawn('lost');
-                },
-              }}
             />
           </Animated.View>
         )}
@@ -232,7 +217,6 @@ export function DriveMap({
             style={StyleSheet.absoluteFill}
             testID="open-map"
           />
-          {whenDrawn}
         </Animated.View>
       )}
       <Animated.View style={[StyleSheet.absoluteFill, rests]} pointerEvents="none">
@@ -255,9 +239,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     top: 0,
-  },
-  fills: {
-    flex: 1,
-    backgroundColor: 'transparent',
   },
 });

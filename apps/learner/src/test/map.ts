@@ -6,11 +6,11 @@ import { jest } from '@jest/globals';
 import type { AreaMapProps, Order } from '../driving/route/map/AreaMap';
 
 const { mockMap: map } = jest.requireMock<{
-  mockMap: { told?: AreaMapProps; orders: Order[]; draws: boolean };
+  mockMap: { told?: AreaMapProps; orders: Order[]; draws: boolean | 'later' };
 }>('../driving/route/map/AreaMap');
 
-/** Lets the phone draw the map, or not. A test begins without it. */
-export function letMapDraw(draws: boolean): void {
+/** Lets the phone draw the map, or not, or lets it say nothing yet. A test begins without it. */
+export function letMapDraw(draws: boolean | 'later'): void {
   map.draws = draws;
   map.orders = [];
 }

@@ -427,10 +427,10 @@ jest.mock('../simulator/world/World', () => {
 
 // The map of a drive draws in a web view too (EP-024). The stand-in keeps what
 // the app tells it. It cannot draw until a test lets it (map.ts), and the page
-// then has the simple map of the app.
+// then has the simple map of the app. It can also say nothing at all.
 jest.mock('../driving/route/map/AreaMap', () => {
-  const { useEffect, useImperativeHandle } = jest.requireActual<typeof import('react')>('react');
-  const map: { told?: MockAreaMapProps; orders: MockOrder[]; draws: boolean } = {
+  const { useEffect, useRef } = jest.requireActual<typeof import('react')>('react');
+  const map: { told?: MockAreaMapProps; orders: MockOrder[]; draws: boolean | 'later' } = {
     orders: [],
     draws: false,
   };
@@ -438,14 +438,21 @@ jest.mock('../driving/route/map/AreaMap', () => {
     useEffect(() => {
       map.told = props;
     });
-    useImperativeHandle(props.ref, () => ({
-      tell: (...orders: unknown[]) => {
-        map.orders.push(...(orders as MockOrder[]));
-      },
-    }));
+    // Like Expo's own, the handle stays in the ref when its web part is gone, and then it has no orders to call.
+    const { ref } = props;
+    const isHere = useRef(true);
+    if (ref !== null && typeof ref === 'object' && ref.current === null) {
+      ref.current = {
+        tell: (...orders: unknown[]) => {
+          if (!isHere.current) throw new TypeError('undefined is not a function');
+          map.orders.push(...(orders as MockOrder[]));
+        },
+      };
+    }
     useEffect(() => {
-      void (map.draws ? map.told?.onReady() : map.told?.onLost());
+      if (map.draws !== 'later') void (map.draws ? map.told?.onReady() : map.told?.onLost());
       return () => {
+        isHere.current = false;
         delete map.told;
       };
     }, []);
