@@ -50,7 +50,7 @@ export const Stage = memo(function Stage({
   size: number;
   clock: Animated.Value;
 }) {
-  const { span, box, camera, movers, people = [], looks, marks, light, bars, time } = film;
+  const { span, box, camera, movers, people = [], looks, marks, lights = [], bars, time } = film;
   const unit = size / span;
   const [left = 0, top = 0, right = 0, bottom = 0] = box;
   const world = useMemo(
@@ -106,7 +106,9 @@ export const Stage = memo(function Stage({
           <Body of={person} unit={unit} clock={clock} />
         </Animated.View>
       ))}
-      {light && <TrafficLight of={light} unit={unit} clock={clock} />}
+      {lights.map((light, i) => (
+        <TrafficLight key={i} of={light} unit={unit} clock={clock} />
+      ))}
       {bars && <Bars of={bars} unit={unit} clock={clock} />}
       {marks.map((mark, i) => {
         const ring = <Ring of={mark} unit={unit} clock={clock} />;

@@ -6,8 +6,7 @@ import Svg, { Path } from 'react-native-svg';
 import type { Film } from './film';
 import { along, at } from './units';
 
-interface Of<K extends 'light' | 'bars'> {
-  readonly of: NonNullable<Film[K]>;
+interface OfTake {
   readonly unit: number;
   readonly clock: Animated.Value;
 }
@@ -25,8 +24,13 @@ const half = 6.2;
 /** So long a lamp takes to go on or off, in milliseconds. */
 const turns = 90;
 
-export function TrafficLight({ of: { x, y, at: when, shows }, unit, clock }: Of<'light'>) {
-  const here = at([x, y - post], unit);
+export function TrafficLight({
+  of: { x, y, size, at: when, shows },
+  unit: whole,
+  clock,
+}: OfTake & { readonly of: NonNullable<Film['lights']>[number] }) {
+  const unit = whole * size;
+  const here = at([x / size, y / size - post], unit);
   const box = (wide: number, high: number, corner: number) => [
     here(-wide / 2, -high / 2, wide, high),
     { borderRadius: corner * unit },
@@ -61,7 +65,11 @@ const lit = (now: string, lamp: string) => (now.includes(lamp) ? 1 : 0.16);
 /** How long and thick a bar is. One that is up points at whoever looks from above, so that it looks short. */
 const bar = { long: 62, thick: 5.5, up: 0.16 };
 
-export function Bars({ of: { places, at: when, open }, unit, clock }: Of<'bars'>) {
+export function Bars({
+  of: { places, at: when, open },
+  unit,
+  clock,
+}: OfTake & { readonly of: NonNullable<Film['bars']> }) {
   const { long, thick, up } = bar;
   const scaleX = along(
     clock,
