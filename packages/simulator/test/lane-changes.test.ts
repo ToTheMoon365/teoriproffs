@@ -60,6 +60,14 @@ describe('the lanes of a drive', () => {
     expect(out.to - out.from).toBeLessThan(250);
   });
 
+  it('finds it just as well when the places of the phone come two seconds late', () => {
+    const trip = { ...pace, left: overtakes };
+    const fixes = tripOf(bends, { ...trip, wrong });
+    const { changes } = followDrive(roads, fixes, feltOn(bends, trip, { zero: -0.01, late: 2 }));
+    expect(changes?.map(({ side }) => side)).toEqual(['left', 'right']);
+    expect(Math.abs(must(changes?.[0]).at - 60)).toBeLessThan(2.5);
+  });
+
   it('finds none where the car kept its lane while the error of the phone walked', () => {
     const trip = { ...pace, left: () => right };
     const { changes } = followDrive(
@@ -70,15 +78,26 @@ describe('the lanes of a drive', () => {
     expect(changes).toEqual([]);
   });
 
-  it('says that it cannot tell when the phone lay loosely, or did not feel how the car turned', () => {
+  it('goes by the headings of the places when the phone lay loosely, or did not feel how the car turned', () => {
     const trip = { ...pace, left: overtakes };
     const fixes = tripOf(bends, { ...trip, wrong });
     const loose = feltOn(bends, trip).map(({ at }) => ({ at, turned: 0.2 * Math.sin(at / 3) }));
-    expect(followDrive(roads, fixes, loose).changes).toBeUndefined();
+    for (const felt of [loose, []]) {
+      const { changes } = followDrive(roads, fixes, felt);
+      expect(changes?.map(({ side }) => side)).toEqual(['left', 'right']);
+      expect(Math.abs(must(changes?.[0]).at - 60)).toBeLessThan(2.5);
+    }
+  });
+
+  it('says that it cannot tell when the headings are poor too', () => {
+    const fixes = tripOf(bends, { ...pace, left: overtakes, wrong }).map((fix) => ({
+      ...fix,
+      heading: must(fix.heading) + 5 * Math.sin(fix.at * 1.1),
+    }));
     expect(followDrive(roads, fixes).changes).toBeUndefined();
   });
 
-  it('says nothing of a phone whose places wander as far as a lane is wide', () => {
+  it('cannot tell from a phone whose places wander as far as a lane is wide', () => {
     const trip = { ...pace, left: overtakes };
     const wanders = (at: number): [number, number] => [0, 4 * Math.sin(at / 3)];
     const { changes } = followDrive(
@@ -86,7 +105,7 @@ describe('the lanes of a drive', () => {
       tripOf(bends, { ...trip, wrong: wanders }),
       feltOn(bends, trip, phone),
     );
-    expect(changes).toEqual([]);
+    expect(changes).toBeUndefined();
   });
 
   it('says nothing where the road itself gets a lane more, for there its line moves too', () => {

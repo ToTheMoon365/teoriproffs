@@ -163,7 +163,9 @@ export function tripOf(
     const at = fixes.length;
     const { x, y, angle } = line.at(along, left(at));
     const [east, north] = wrong(at);
-    const heading = 90 - (angle * 180) / Math.PI;
+    // A car that goes over to the side points a little to that side.
+    const over = Math.atan2(left(at + 0.5) - left(at - 0.5), Math.max(speed, 1));
+    const heading = 90 - ((angle + over) * 180) / Math.PI;
     const [up, right] = earthOf([x + east, y + north]);
     fixes.push({
       at,

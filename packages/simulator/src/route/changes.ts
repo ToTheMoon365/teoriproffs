@@ -9,7 +9,7 @@
 import { Line, pathsOf, type Beside, type Woven } from './beside.ts';
 import type { Fix, Way } from './match.ts';
 import { turnBetween, type Lanes, type Road, type Roads } from './pack.ts';
-import { nth, turningOf, type Felt, type Turning } from './turning.ts';
+import { headingsOf, nth, turningOf, type Felt, type Turning } from './turning.ts';
 
 /** How wide a lane is, in metres. */
 export const laneWide = 3.5;
@@ -35,8 +35,8 @@ export const middleOf = ({ halves }: Lanes, lane: number): number =>
 
 /**
  * Every change of lanes that the drive is sure of. Nothing at all where it went
- * on such a road but the phone did not feel how the car turned, because it lay
- * loosely, has no gyroscope or did not yet record it.
+ * on such a road but the phone could not follow the car there. That takes a phone
+ * that felt how the car turned, or else a receiver that knows its heading well.
  */
 export function changesOf(
   roads: Roads,
@@ -46,12 +46,14 @@ export function changesOf(
 ): readonly Change[] | undefined {
   if (ways.every((way) => piecesOf(roads, way).length === 0)) return [];
   const turning = turningOf(fixes, felt);
-  if (turning === undefined) return undefined;
-  return ways.flatMap((way, index) =>
-    stretchesOf(roads, way, turning).flatMap((stretch) =>
-      changesOn(stretch).map((change) => ({ ...change, way: index })),
+  const demands = turning === undefined ? surer : sure;
+  const told = ways.flatMap((way, index) =>
+    stretchesOf(roads, way, turning ?? headingsOf(fixes)).map((stretch) =>
+      changesOn(stretch, demands)?.map((change) => ({ ...change, way: index })),
     ),
   );
+  const known = told.filter((changes) => changes !== undefined);
+  return known.length === 0 && told.length > 0 ? undefined : known.flat();
 }
 
 const judged = {
@@ -70,7 +72,7 @@ const judged = {
 } as const;
 
 /** A piece of the way with the same lanes all along, and the path of the car on it. */
-export interface Stretch {
+interface Stretch {
   readonly path: readonly Woven[];
   readonly lanes: Lanes;
 }
@@ -82,7 +84,7 @@ interface Piece {
 }
 
 /** Where a way can be judged, and how the car went there. */
-export function stretchesOf(roads: Roads, way: Way, turning: Turning): readonly Stretch[] {
+function stretchesOf(roads: Roads, way: Way, turning: Turning): readonly Stretch[] {
   const runs: Piece[][] = [];
   for (const piece of piecesOf(roads, way)) {
     const run = runs.at(-1);
@@ -196,16 +198,25 @@ const usual = {
   apart: 0.8,
 } as const;
 
-/**
- * How much worse the story without a change has to be. The further off the path
- * the places of the phone lie, in metres, the surer it has to be, and with a
- * phone that wanders more than the last one the app says nothing.
- */
-const sure = [
-  { off: 0.3, worse: 2.5 },
-  { off: 0.5, worse: 3 },
-  { off: 0.8, worse: 6 },
-] as const;
+/** What it takes to say a change. With a phone that is worse than this the app says nothing. */
+interface Demands {
+  /** How much worse the story without the change has to be. It is more, the further off the path the places of the phone lie, in metres. */
+  readonly wanders: readonly { readonly off: number; readonly worse: number }[];
+  /** How far a path may sway to the side in the middle, in metres, where the car keeps its lane. */
+  readonly sways: number;
+}
+const sure: Demands = {
+  wanders: [
+    { off: 0.3, worse: 2.5 },
+    { off: 0.5, worse: 3 },
+    { off: 0.8, worse: 6 },
+  ],
+  sways: Infinity,
+};
+/** Without the gyroscope the headings go wrong together with the places, and then the path itself sways. */
+const surer: Demands = { wanders: [{ off: 0.3, worse: 4 }], sways: 0.4 };
+/** The path sways so far as it goes to the side in this time, in seconds. */
+const swaysIn = 5;
 /** The story without it is told for so many seconds before and after, with no change so near its middle. */
 const without = { around: 30, near: 3.1 };
 
@@ -227,21 +238,35 @@ interface Went {
   readonly before: Went | undefined;
 }
 
-/** The changes on a stretch without which its story would be much worse. */
-function changesOn({ path, lanes }: Stretch): readonly Told[] {
+/** The changes on a stretch without which its story would be much worse, or nothing at all where the phone is too poor. */
+function changesOn({ path, lanes }: Stretch, demands: Demands): readonly Told[] | undefined {
   const wanders = wandersOn(path);
-  const demand = sure.find(({ off }) => wanders < off);
-  if (demand === undefined) return [];
+  const demand = demands.wanders.find(({ off }) => wanders < off);
+  if (demand === undefined) return undefined;
   const changes: Told[] = [];
   for (let went = bestOf(path, lanes)?.went; went !== undefined; went = went.before) {
     changes.unshift(went.change);
   }
+  if (swaysOn(path, changes) > demands.sways) return undefined;
   return changes.filter(({ at, lasted }) => {
     const middle = at + lasted / 2;
     const near = path.filter((one) => Math.abs(one.at - middle) <= without.around);
     const [best, other] = [bestOf(near, lanes), bestOf(near, lanes, middle)];
     return (best?.score ?? 0) - (other?.score ?? 0) >= demand.worse;
   });
+}
+
+/** How far a path goes to the side in some seconds where no change is, in the middle of all of them. */
+function swaysOn(path: readonly Woven[], changes: readonly Told[]): number {
+  let next = 0;
+  const moves = path.flatMap((here) => {
+    while (next < path.length && path[next]!.at < here.at + swaysIn) next += 1;
+    const there = path[next];
+    if (there === undefined) return [];
+    const isOver = changes.some(({ at, lasted }) => at < there.at && at + lasted > here.at);
+    return isOver ? [] : [Math.abs(there.left - here.left)];
+  });
+  return moves.length === 0 ? Infinity : nth(moves, 1 / 2);
 }
 
 /** How far off the path two of three places of the phone are at most, when the error that they have in common is taken away. */

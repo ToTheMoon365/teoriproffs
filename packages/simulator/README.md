@@ -131,6 +131,7 @@ The first deer runs when the car is 92 to 104 metres away (SWR-APP-540). No anim
 |---|---|
 | `new Roads(pack)` | The roads of an area, ready to search |
 | `wayOf(roads, fixes)` | The way that the car took. A phone is some metres wrong, so the nearest road is often not the right one. This takes the way that fits the whole drive the best (a hidden Markov model) |
+| `changesOf(roads, ways, fixes, felt)` | Where the car changed lanes, on a road with a roadway for each way. It needs how the phone felt the car turn, or a receiver that knows its headings well, and it says nothing when the phone could not tell |
 | `placesOf(roads, ways)` | What they met: roundabouts with the exit, crossroads with who gives way, crossings, rails, fast roads and car parks |
 | `noticesOf(roads, ways, places)` | What to practise, the most dangerous first: so fast towards a crossroads with the right-hand rule that the car could not have stopped, faster than the limit of the map, a stop sign without a stop, and a hard brake |
 
