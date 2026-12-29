@@ -2,7 +2,7 @@
 // for the map of the page, and the way in metres for the film.
 import type { Ground } from '@teoriproffs/simulator/route';
 
-import type { FilmWay } from '../../film/scene';
+import type { FilmWay } from '../../film/way';
 import type { Picture } from '../signs';
 
 /** A place on the earth in degrees, the east first, as the map's library wants it. */
@@ -19,6 +19,7 @@ export interface Track {
   /** The ways that they drove, in metres, and where on the earth those begin: the place, and how many degrees a metre is. */
   readonly ways: readonly FilmWay[];
   readonly earth: { readonly at: Degrees; readonly metre: Degrees };
+  readonly lanes: readonly LaneRoad[];
   /** What kind of road each part of a way is, and after them where it was too fast. */
   readonly inks: readonly {
     readonly way: number;
@@ -26,6 +27,19 @@ export interface Track {
     readonly to: number;
     readonly ground: Ground | 'over';
   }[];
+}
+
+/** A piece of road on which the map shows the lanes from near by, because the car went over from one to another there. */
+export interface LaneRoad {
+  /** Which way it is on, and where it begins and ends there, in metres from its start. */
+  readonly way: number;
+  readonly from: number;
+  readonly to: number;
+  /** How many lanes there are, and how many halves of one lie to the right of the line of the road. */
+  readonly count: number;
+  readonly halves: number;
+  /** From where to where on the way the car went over, in metres. */
+  readonly changes: readonly { readonly from: number; readonly to: number }[];
 }
 
 /** A place that the drive met, with the sign that stands there. */

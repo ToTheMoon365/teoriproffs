@@ -12,6 +12,9 @@ import { tellDrive } from './look.ts';
 import { packOf, type OpenMap } from './pack.ts';
 import { townOf } from './town.ts';
 
+/** A phone that lies loosely in the car, and is as wrong as a street is wide. */
+const phone = { wrong: 5, lasts: 25, shakes: 0.8 };
+
 const day = { timestamp_osm_base: '2026-12-28T09:00:00Z' };
 const node = (id: number, lat: number, lon: number, tags = {}) =>
   ({ type: 'node', id, lat, lon, tags }) as const;
@@ -177,7 +180,7 @@ describe('the analysis of a drive', () => {
         { north: 57.6586, east: 11.92425, stands: 0 },
         { north: 57.6555, east: 11.9262, stands: 0 },
       ],
-      { seed: 3, slips: [], wrong: 5 },
+      { seed: 3, slips: [], phone },
     );
     if (drive === undefined) throw new Error('The example has no road between the two places.');
     const near = new Roads(pack, drive.fixes);
@@ -196,7 +199,7 @@ describe('the analysis of a drive', () => {
         { north: 57.6586, east: 11.92425, stands: 0 },
         { north: 57.6555, east: 11.9262, stands: 0 },
       ],
-      { seed: 3, slips: [], wrong: 5 },
+      { seed: 3, slips: [], phone },
     );
     const told = tellDrive(pack, drive?.fixes ?? []);
     expect(told[1]).toMatch(/^\d+:\d\d [a-zA-Z]+/u);
@@ -218,7 +221,7 @@ describe('the analysis of a drive', () => {
         };
       });
       // The streets of the example do not lead from everywhere to everywhere.
-      const drive = driven(roads, stops, { seed, slips: [], wrong: 5 });
+      const drive = driven(roads, stops, { seed, slips: [], phone });
       if (drive === undefined) continue;
       const found = [...placesOf(roads, wayOf(roads, drive.fixes))];
       for (const place of placesOf(roads, [drive.way])) {

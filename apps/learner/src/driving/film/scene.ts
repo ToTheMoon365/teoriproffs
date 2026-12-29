@@ -25,6 +25,8 @@ import { metsOf, waitsAt } from '../route/lessons';
 import type { Round } from '../route/round';
 import { metPictures, type Met } from '../route/signs';
 
+import { lanedOn, wayIn, widthOf, type FilmWay } from './way';
+
 /** A line or a list of places: the metres east and north of one after the other. */
 type Line = readonly number[];
 
@@ -57,16 +59,6 @@ export interface FilmHouse extends Pick<House, 'use' | 'roof'> {
 export interface FilmPatch {
   readonly kind: 'grass' | 'forest' | 'water' | 'pitch' | 'parking' | 'rock';
   readonly line: Line;
-}
-/** One of the ways of the drive, in the middle of its roads. The phone may have lost the car between two of them. */
-export interface FilmWay {
-  readonly line: Line;
-  /** How far to the right of that line the car drives, at each of its corners, in metres. */
-  readonly aside: readonly number[];
-  /** Where the first corner is on the way, in metres from its start. */
-  readonly from: number;
-  /** Second, metres along the way and metres a second, one moment after the other. */
-  readonly moments: Line;
 }
 /** A place that they met, and when. */
 export interface FilmMet {
@@ -171,14 +163,21 @@ export const isFilmed = ({ kind }: Notice): boolean => kind !== 'joinedSlowly';
 
 /** The film of a round, or of only one of the things to look at on it. */
 export function filmSceneOf(round: Round, only?: Notice): FilmScene {
-  const { roads, ways, places, notices } = round;
+  const { roads, ways, places, notices, changes } = round;
   const spots = ways.flatMap((way) => everyFew(roads, way, 40));
+  const laned = lanedOn(roads, ways, changes);
   const isNear = nearTo(spots, near.streets);
   return {
     streets: streetsOf(roads, isNear),
     marks: marksOf(roads, isNear),
     land: landFor(round, spots),
-    ways: ways.map((way) => wayIn(roads, way)),
+    ways: ways.map((way, i) =>
+      wayIn(
+        roads,
+        way,
+        laned.filter((piece) => piece.way === i),
+      ),
+    ),
     met:
       only === undefined
         ? places.flatMap((place) =>
@@ -196,7 +195,7 @@ export function filmSceneOf(round: Round, only?: Notice): FilmScene {
 
 /** The land of a map that brings it, or where the web view finds that of a whole area. */
 function landFor({ land, map, roads }: Round, spots: readonly Spot[]): FilmLand | LandOrder {
-  if (land !== undefined) return filmLandOf(landNear(land, roads, spots, near.land));
+  if (land !== undefined) return filmLandOf(landNear(land, roads, spots.map(rounded), near.land));
   if (typeof map !== 'object') return noLand;
   return {
     area: map.area,
@@ -221,7 +220,8 @@ export const filmLandOf = ({ houses, trees, patches }: Land): FilmLand => ({
 });
 
 const tenth = (metres: number) => Math.round(metres * 10) / 10;
-const lineOf = (spots: readonly Spot[]): Line => spots.flatMap(({ x, y }) => [tenth(x), tenth(y)]);
+const rounded = ({ x, y }: Spot): Spot => ({ x: tenth(x), y: tenth(y) });
+const lineOf = (spots: readonly Spot[]): Line => spots.map(rounded).flatMap(({ x, y }) => [x, y]);
 
 function everyFew(roads: Roads, way: Way, metres: number): readonly Spot[] {
   const [first, last] = [way.moments[0]?.along ?? 0, way.moments.at(-1)?.along ?? 0];
@@ -229,17 +229,6 @@ function everyFew(roads: Roads, way: Way, metres: number): readonly Spot[] {
   return Array.from({ length: count + 1 }, (_, i) =>
     pointOn(roads, way, first + ((last - first) * i) / count),
   );
-}
-
-/** How wide the asphalt of a road usually is, which the map seldom says. */
-function widthOf({ kind, oneWay, ring }: Road): number {
-  if (ring) return 6.4;
-  if (kind === 'service') return 4.2;
-  if (kind === 'aisle') return 5.4;
-  if (kind.endsWith('Link')) return 5;
-  if (kind === 'residential' || kind === 'walkingSpeed') return oneWay ? 4.4 : 6;
-  if (kind === 'street') return oneWay ? 4.4 : 6.4;
-  return oneWay ? 7.2 : 7.8;
 }
 
 function sizeOf({ kind }: Road): FilmStreet['size'] {
@@ -328,35 +317,6 @@ function marksOf(roads: Roads, isNear: IsNear): readonly FilmMark[] {
           Math.abs(turnBetween(angle, mark.angle)) < 0.8,
       ),
   );
-}
-
-/** A way with every corner of its roads, and how far to the right of the middle the car drives there. */
-export function wayIn(roads: Roads, way: Way): FilmWay {
-  const [first, last] = [way.moments[0]?.along ?? 0, way.moments.at(-1)?.along ?? 0];
-  const line: Spot[] = [];
-  const aside: number[] = [];
-  way.steps.forEach((step, i) => {
-    const [begins, ends] = [way.starts[i] ?? 0, way.starts[i + 1] ?? 0];
-    if (ends <= first || begins >= last) return;
-    const road = roads.roadOf(step);
-    const right = road.oneWay || road.kind === 'aisle' ? 0 : widthOf(road) / 4;
-    line.push(pointOn(roads, way, Math.max(begins, first)));
-    aside.push(right);
-    if (ends >= last || i === way.steps.length - 1) {
-      line.push(pointOn(roads, way, Math.min(ends, last)));
-      aside.push(right);
-    }
-  });
-  return {
-    line: line.flatMap(({ x, y }) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]),
-    aside,
-    from: first,
-    moments: way.moments.flatMap(({ at, along, speed }) => [
-      Math.round(at * 100) / 100,
-      tenth(along),
-      Math.round(speed * 100) / 100,
-    ]),
-  };
 }
 
 function metIn(kind: Met, { way, from, x, y }: Place): FilmMet {

@@ -9,6 +9,7 @@ import {
   paceOf,
   Roads,
   type Drive,
+  type Felt,
   type Fix,
   type Followed,
   type LandPack,
@@ -67,8 +68,9 @@ function followed(
   roads: Roads,
   map: Round['map'],
   fixes: readonly Fix[],
+  felt: readonly Felt[] = [],
 ): Followable {
-  const drive = followDrive(roads, fixes);
+  const drive = followDrive(roads, fixes, felt);
   const from = fixes[0]?.at ?? 0;
   const lasted = (fixes.at(-1)?.at ?? 0) - from;
   const trace = traceOf(roads, fixes);
@@ -167,9 +169,18 @@ export function exampleFixes(): readonly Fix[] {
   return fixesIn(numbersIn(example.drive), example.accuracy);
 }
 
+/** How that phone would have felt the car turn, in so many sums a second. */
+export function exampleFelt(): readonly Felt[] {
+  return numbersIn(example.felt).map((turned, i) => ({
+    at: (i + 1) / example.sums,
+    // The file has them in ten-thousandths of a radian.
+    turned: turned / 1e4,
+  }));
+}
+
 function exampleWay(): Followable {
   const pack = example.pack as unknown as RoadPack;
-  return followed(pack, new Roads(pack), 'example', exampleFixes());
+  return followed(pack, new Roads(pack), 'example', exampleFixes(), exampleFelt());
 }
 
 function recordedWay(drive: number): Followable {

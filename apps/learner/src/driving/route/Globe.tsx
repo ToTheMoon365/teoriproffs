@@ -168,6 +168,7 @@ const trackOf = (lines: Result['lines']): Track => ({
   lines,
   ways: [],
   earth: { at: [0, 0], metre: [0, 0] },
+  lanes: [],
   inks: [],
 });
 

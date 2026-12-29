@@ -19,10 +19,11 @@ The phone finds out by itself what a practice drive held: the roundabouts, the c
 
 ## The map
 
-The map is OpenStreetMap under the [ODbL](https://opendatacommons.org/licenses/odbl/), so every map that the app draws from it says "© OpenStreetMap contributors". The [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) gives the area of the example, which costs nothing. The example needs four files: the roads from this query, and the houses, the trees and the green land from the queries of [a whole area](#the-map-of-a-whole-area) below. Save the answers outside the repository and make the example with them:
+The map is OpenStreetMap under the [ODbL](https://opendatacommons.org/licenses/odbl/), so every map that the app draws from it says "© OpenStreetMap contributors". The [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) gives the area of the example, which costs nothing. The example needs four files: the roads from this query, and the houses, the trees and the green land from the queries of [a whole area](#the-map-of-a-whole-area) below. Save the answers outside the repository, put [the register](#the-signs-come-from-trafikverket) into the roads, and make the example with them. Without the register the example loses its built-up areas and most of its main roads:
 
 ```sh
-pnpm roads:example <roads.json> <houses.json> <trees.json> <green.json>
+node tools/roads/official.ts <roads.json> <roads-nvdb.json> <a folder for the pictures>
+pnpm roads:example <roads-nvdb.json> <houses.json> <trees.json> <green.json>
 ```
 
 ```text

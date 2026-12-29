@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 import { pointOn, Roads, type RoadPack } from '@teoriproffs/simulator/route';
 
-import { driven, type Slip, type Stop } from './drive.ts';
+import { driven, sums, type Change, type Slip, type Stop } from './drive.ts';
 import { landOf, type LandMap } from './land.ts';
 import { packOf, type OpenMap } from './pack.ts';
 
@@ -34,11 +34,18 @@ const slips: readonly Slip[] = [
   { kind: 'fast', from: 950, to: 1700, over: 9 },
   { kind: 'late', at: 8515, to: 12 },
 ];
+/** On the fast road home they overtake: out to the left lane, and back again. */
+const changes: readonly Change[] = [
+  { from: 7560, to: 7665, lane: 2 },
+  { from: 7890, to: 7995, lane: 1 },
+];
+/** A phone of today in a holder. */
+const phone = { wrong: 2.5, lasts: 240, shakes: 0.25 };
 
 const all = new Roads(packOf(map, ''));
-const round = driven(all, stops, { seed: 5, slips, wrong: 5 });
+const round = driven(all, stops, { seed: 5, slips, changes, phone });
 if (round === undefined) throw new Error('The map has no road between the stops.');
-const { way, fixes } = round;
+const { way, fixes, felt } = round;
 
 // The streets near the round, and the great roads around it.
 const spots = Array.from({ length: Math.ceil((way.starts.at(-1) ?? 0) / 40) }, (_, i) =>
@@ -58,11 +65,13 @@ const drive = fixes.flatMap((fix) => {
   const [up, right] = [Math.round(fix.north * 1e6) - north, Math.round(fix.east * 1e6) - east];
   north += up;
   east += right;
-  return [fix.at, up, right, Math.round((fix.speed ?? 0) * 100), fix.heading ?? -1];
+  return [fix.at, up, right, Math.round((fix.speed ?? 0) * 100), Math.round(fix.heading ?? -1)];
 });
+// How the car turned, so many times a second, in ten-thousandths of a radian to the left.
+const turns = felt.map(({ turned }) => Math.round(turned * 1e4));
 const to = new URL('../../apps/learner/src/driving/route/example.json', import.meta.url);
 const text = JSON.stringify(
-  { pack, accuracy: fixes[0]?.accuracy ?? 0, drive: drive.join(' ') },
+  { pack, accuracy: fixes[0]?.accuracy ?? 0, drive: drive.join(' '), sums, felt: turns.join(' ') },
   null,
   2,
 );

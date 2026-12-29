@@ -2,10 +2,12 @@
 // real streets, driven as a learner drives, and what a phone would say of it
 // once a second, some metres wrong. A real drive never comes here (EP-024).
 import {
+  middleOf,
   placesOf,
   pointOn,
   stepAt,
   turnBetween,
+  type Felt,
   type Fix,
   type Moment,
   type Roads,
@@ -27,17 +29,42 @@ export type Slip =
   /** Brakes late and hard there, down to a speed in km/h. */
   | { readonly kind: 'late'; readonly at: number; readonly to: number };
 
+/** Goes over to another lane, which counts from the right, in so many metres of the way. */
+export interface Change {
+  readonly from: number;
+  readonly to: number;
+  readonly lane: number;
+}
+
+/** How wrong a phone is: how far its places are off, in metres, for how long they are wrong in the same way, in seconds, and how much each one shakes. */
+interface Phone {
+  readonly wrong: number;
+  readonly lasts: number;
+  readonly shakes: number;
+}
+
 interface Driven {
-  /** The way as it was driven, and what the phone says of it. */
+  /** The way as it was driven, what the phone says of its places, and how its gyroscope felt the car turn. */
   readonly way: Way;
   readonly fixes: readonly Fix[];
+  readonly felt: readonly Felt[];
 }
 
 /** Drives through every stop second by second, or gives nothing when no road leads to one of them. */
 export function driven(
   roads: Roads,
   stops: readonly Stop[],
-  { seed, slips, wrong }: { seed: number; slips: readonly Slip[]; wrong: number },
+  {
+    seed,
+    slips,
+    changes = [],
+    phone,
+  }: {
+    readonly seed: number;
+    readonly slips: readonly Slip[];
+    readonly changes?: readonly Change[];
+    readonly phone: Phone;
+  },
 ): Driven | undefined {
   const random = numbers(seed);
   const found = through(roads, stops);
@@ -54,7 +81,8 @@ export function driven(
   });
   const moments = drive(road, pacesOn(roads, road, waits, slips), waits, stops[0]?.stands ?? 0);
   const way = { steps, starts, moments };
-  return { way, fixes: heard(roads, way, wrong, random) };
+  const path = pathOf(roads, way, changes);
+  return { way, fixes: heard(roads, way, path, phone, random), felt: felt(path, way) };
 }
 
 /** Even numbers between 0 and 1, the same for the same seed. */
@@ -234,33 +262,136 @@ function drive(
   return moments;
 }
 
+/** Where the car itself drives, metre by metre. */
+type Path = readonly { readonly x: number; readonly y: number }[];
+
+/** Softly through the corners of the map, on the right half of a road for both ways, and in the middle of its lane on others. */
+function pathOf(roads: Roads, way: Way, changes: readonly Change[]): Path {
+  const metres = Array.from({ length: Math.ceil(way.starts.at(-1) ?? 0) + 1 }, (_, i) => i);
+  const softly = (values: readonly number[], reach: number) =>
+    [1, 2].reduce((list) => means(list, reach), values);
+  const spots = metres.map((along) => pointOn(roads, way, along));
+  const [x, y] = [
+    softly(
+      spots.map((spot) => spot.x),
+      6,
+    ),
+    softly(
+      spots.map((spot) => spot.y),
+      6,
+    ),
+  ];
+  const leftIn = (along: number, lane?: number) => {
+    const step = stepAt(way, along);
+    const lanes = roads.lanesOf(step);
+    if (lanes !== undefined) return middleOf(lanes, lane ?? lanes.right + 1);
+    return roads.roadOf(step).oneWay ? 0 : -1.7;
+  };
+  const left = [
+    ...softly(
+      metres.map((along) => leftIn(along)),
+      12,
+    ),
+  ];
+  changes.forEach(({ from, to, lane }, i) => {
+    const until = changes[i + 1]?.to ?? to;
+    // Over to the lane on this change, and back from it on the next.
+    for (let along = from; along <= until; along += 1) {
+      const goes = Math.min((along - from) / (to - from), 1);
+      const comes = Math.max((along - (changes[i + 1]?.from ?? Infinity)) / (to - from), 0);
+      const part = glide(goes) - glide(Math.min(comes, 1));
+      left[along] = (left[along] ?? 0) + part * (leftIn(along, lane) - leftIn(along));
+    }
+  });
+  return metres.map((i) => {
+    const [before, after] = [Math.max(i - 2, 0), Math.min(i + 2, metres.length - 1)];
+    const [east, north] = [(x[after] ?? 0) - (x[before] ?? 0), (y[after] ?? 0) - (y[before] ?? 0)];
+    const aside = (left[i] ?? 0) / Math.max(Math.hypot(east, north), 1e-6);
+    return { x: (x[i] ?? 0) - north * aside, y: (y[i] ?? 0) + east * aside };
+  });
+}
+
+/** Softly from 0 to 1. */
+const glide = (part: number): number => part - Math.sin(2 * Math.PI * part) / (2 * Math.PI);
+
+/** Each number as the mean of those around it. */
+function means(list: readonly number[], reach: number): readonly number[] {
+  const sums = [0];
+  for (const value of list) sums.push((sums.at(-1) ?? 0) + value);
+  return list.map((_, i) => {
+    const wide = Math.min(reach, i, list.length - 1 - i);
+    return ((sums[i + wide + 1] ?? 0) - (sums[i - wide] ?? 0)) / (2 * wide + 1);
+  });
+}
+
+/** Where the car is after so many metres, and which way it points, in radians against the clock from the east. */
+function poseOn(path: Path, along: number): { x: number; y: number; angle: number } {
+  const at = (metre: number) => {
+    const here = Math.min(Math.max(metre, 0), path.length - 1);
+    const [one, other] = [path[Math.floor(here)], path[Math.ceil(here)]];
+    if (one === undefined || other === undefined) throw new Error('The way has no such metre.');
+    const part = here - Math.floor(here);
+    return { x: one.x + part * (other.x - one.x), y: one.y + part * (other.y - one.y) };
+  };
+  const [before, after] = [at(along - 2), at(along + 2)];
+  return { ...at(along), angle: Math.atan2(after.y - before.y, after.x - before.x) };
+}
+
 /** What a phone says of a way. Its error wanders slowly: it is wrong in the same way for a while. */
-function heard(roads: Roads, way: Way, wrong: number, random: () => number): readonly Fix[] {
-  const keeps = Math.exp(-1 / 25);
+function heard(
+  roads: Roads,
+  way: Way,
+  path: Path,
+  { wrong, lasts, shakes }: Phone,
+  random: () => number,
+): readonly Fix[] {
+  const keeps = Math.exp(-1 / lasts);
   const bell = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
   let [errorEast, errorNorth] = [0, 0];
   return way.moments.map(({ at, along, speed }): Fix => {
     errorEast = errorEast * keeps + bell() * wrong * Math.sqrt(1 - keeps ** 2);
     errorNorth = errorNorth * keeps + bell() * wrong * Math.sqrt(1 - keeps ** 2);
-    const { bearing } = roads.step(stepAt(way, along));
-    const middle = pointOn(roads, way, along);
-    // One drives on the right half of the road.
-    const [x, y] = [middle.x + Math.sin(bearing) * 1.7, middle.y - Math.cos(bearing) * 1.7];
+    const { x, y, angle } = poseOn(path, along);
     const [north, east] = earthOf(
       roads,
-      x + errorEast + bell() * 0.8,
-      y + errorNorth + bell() * 0.8,
+      x + errorEast + bell() * shakes,
+      y + errorNorth + bell() * shakes,
     );
     const said = Math.max(0, speed + bell() * 0.18);
-    const heading = 90 - ((bearing + bell() * 0.07) * 180) / Math.PI;
+    const heading = 90 - (angle * 180) / Math.PI + bell() * 0.6;
     return {
       at,
       north,
       east,
       speed: Math.round(said * 100) / 100,
-      heading: speed > 1 ? Math.round((heading + 720) % 360) : undefined,
+      heading: speed > 1 ? (Math.round(heading * 10) / 10 + 720) % 360 : undefined,
       accuracy: Math.round(Math.max(3, wrong * 1.1)),
     };
+  });
+}
+
+/** So many times a second the phone sums up how the car has turned. */
+export const sums = 5;
+/** How far from zero a gyroscope is when nothing turns, in radians a second, and how much later than what it feels the places come, in seconds. */
+const gyroscope = { zero: 0.004, late: 0.3 };
+
+/** How the car turned, as the gyroscope of the phone feels it. */
+function felt(path: Path, { moments }: Way): readonly Felt[] {
+  const last = moments.at(-1)?.at ?? 0;
+  const angleAt = (second: number) => {
+    const at = Math.min(Math.max(second, 0), last);
+    const [one, other] = [moments[Math.floor(at)], moments[Math.ceil(at)]];
+    const along = one === undefined ? 0 : one.along;
+    const far = (other?.along ?? along) - along;
+    return poseOn(path, along + (at - Math.floor(at)) * far).angle;
+  };
+  return Array.from({ length: Math.floor(last * sums) }, (_, i) => {
+    const at = (i + 1) / sums;
+    const turned = turnBetween(
+      angleAt(at + gyroscope.late - 1 / sums),
+      angleAt(at + gyroscope.late),
+    );
+    return { at, turned: turned + gyroscope.zero / sums };
   });
 }
 

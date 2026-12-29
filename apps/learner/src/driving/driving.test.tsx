@@ -149,12 +149,12 @@ describe('the door of the practice drives', () => {
     drove(new Date('2027-03-10T10:00:00Z'));
     await open('/driving');
     header('Era körningar');
-    expect(screen.getByText('5 körningar, 52,3 km')).toBeOnTheScreen();
+    expect(screen.getByText('5 körningar, 51,7 km')).toBeOnTheScreen();
     const last = [
-      'I dag 11:00–11:18. 10,5 km på 18 minuter',
-      'I går 16:20–16:38. 10,5 km på 18 minuter',
-      '30 dec. 09:05–09:23. 10,5 km på 18 minuter',
-      '29 dec. 09:05–09:23. 10,5 km på 18 minuter',
+      'I dag 11:00–11:18. 10,4 km på 18 minuter',
+      'I går 16:20–16:38. 10,3 km på 18 minuter',
+      '30 dec. 09:05–09:23. 10,3 km på 18 minuter',
+      '29 dec. 09:05–09:23. 10,3 km på 18 minuter',
     ];
     expect(labelsOf(/^drive-\d/u)).toEqual(last);
     // The example has done its work, and outside the maps of the app nothing is judged.
@@ -162,7 +162,7 @@ describe('the door of the practice drives', () => {
     header('Tidigare');
     expectAccessible();
     await fireEvent.press(screen.getByRole('button', { name: 'Visa alla 4' }));
-    expect(labelsOf(/^drive-\d/u)).toEqual([...last, '28 dec. 09:05–09:23. 10,5 km på 18 minuter']);
+    expect(labelsOf(/^drive-\d/u)).toEqual([...last, '28 dec. 09:05–09:23. 10,3 km på 18 minuter']);
     header('Mars');
     header('December 2026');
     expectAccessible();
@@ -235,7 +235,7 @@ describe('the door of the practice drives', () => {
       await Promise.resolve();
     });
     await wait(600);
-    expect(labelsOf(/^drive-\d/u)[0]).toBe('Till mormor. I dag 11:00–11:18, 10,5 km på 18 minuter');
+    expect(labelsOf(/^drive-\d/u)[0]).toBe('Till mormor. I dag 11:00–11:18, 10,4 km på 18 minuter');
 
     await press(`drive-${String(drive)}`);
     await wait(600);
@@ -252,7 +252,7 @@ describe('the door of the practice drives', () => {
     await press('removes');
     await wait(600);
     pageIs('/driving');
-    expect(labelsOf(/^drive-\d/u)).toEqual(['I går 16:20–16:38. 10,5 km på 18 minuter']);
+    expect(labelsOf(/^drive-\d/u)).toEqual(['I går 16:20–16:38. 10,4 km på 18 minuter']);
     expect(fixesOf(drive)).toEqual([]);
   });
 });
@@ -957,7 +957,7 @@ describe('a drive', () => {
     header('Snart kör ni');
     await takePhoneAlong(began, fixes);
     header('Nu kör ni');
-    expect(screen.getByText('19 min · 10,5 km')).toBeOnTheScreen();
+    expect(screen.getByText('19 min · 10,4 km')).toBeOnTheScreen();
     expectAccessible();
 
     await press('end-drive');

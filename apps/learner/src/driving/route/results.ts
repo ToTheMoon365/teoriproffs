@@ -3,7 +3,7 @@
 // it, because to read a drive over the map takes it a second or two. It reads a
 // drive again when the rules of the judging or the map of the area have changed.
 import { answersOf, noAnswers } from '../record/answers';
-import { drives } from '../record/drives';
+import { drives, measured } from '../record/drives';
 
 import { packOf } from './areas';
 import { momentsOf, toPractise, pictureOfNotice, type Tally } from './lessons';
@@ -76,11 +76,13 @@ export function keepResult(drive: number, round: Round): Result | undefined {
   return result;
 }
 
-/** Reads a drive over the map, or the example. That takes a phone a second or two. */
-export const readResult = (drive: number): Result | undefined =>
-  drive === exampleDrive
-    ? keepResult(drive, judged(follow(undefined), noAnswers))
-    : keepResult(drive, judged(follow(drive), answersOf(drive)));
+/** Reads a drive over the map, or the example. That takes a phone a second or two. Then it knows how long the way was, too. */
+export function readResult(drive: number): Result | undefined {
+  if (drive === exampleDrive) return keepResult(drive, judged(follow(undefined), noAnswers));
+  const way = follow(drive);
+  measured(drive, way.length);
+  return keepResult(drive, judged(way, answersOf(drive)));
+}
 
 /** A line with only the corners that one sees from far above (Douglas and Peucker). */
 function thinned(points: readonly Degrees[]): readonly Degrees[] {

@@ -1,6 +1,6 @@
 // The way of a drive as a car takes it (EP-024): the lines of the roads with
 // soft bends, a place for each metre, and where the car was at each moment.
-import type { FilmWay } from '../../../driving/film/scene';
+import type { FilmWay } from '../../../driving/film/way';
 
 export interface Pose {
   readonly x: number;

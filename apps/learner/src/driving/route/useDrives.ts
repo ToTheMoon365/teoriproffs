@@ -41,14 +41,17 @@ export function useDrives(recording: number | undefined): Drives {
           return;
         }
         const result = readResult(next);
-        setAll((now) => ({ ...now, found: new Map(now.found).set(next, result) }));
+        setAll((now) => ({
+          drives: recordedDrives(recording),
+          found: new Map(now.found).set(next, result),
+        }));
       },
       next === undefined ? ahead : rests,
     );
     return () => {
       clearTimeout(later);
     };
-  }, [all, isSeen]);
+  }, [all, isSeen, recording]);
   return all;
 }
 
