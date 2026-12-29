@@ -115,7 +115,7 @@ jest.mock('expo-location', () => {
     },
   };
 });
-jest.mock('expo-keep-awake', () => ({ __esModule: true, useKeepAwake: () => undefined }));
+jest.mock('expo-keep-awake', () => ({ __esModule: true, useKeepAwake: jest.fn() }));
 
 jest.mock('expo-sqlite/kv-store', () => {
   const items = new Map<string, string>();

@@ -14,7 +14,7 @@ const looks = (from: Look, goal: Look) => {
   return Array.from({ length: steps + 1 }, (_, i) => flight.look(goal, 1000 + (2000 * i) / steps));
 };
 
-describe('a flight over the map', () => {
+describe('TC-APP-441 a flight over the map', () => {
   test('begins at what one sees and ends at the goal, the short way round', () => {
     const all = looks(whole, car);
     expect(all[0]).toEqual({ ...whole, bearing: 360 });

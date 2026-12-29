@@ -18,7 +18,7 @@ const node = (id: number, lat: number, lon: number, tags = {}) =>
 const way = (id: number, nodes: readonly number[], tags = {}) =>
   ({ type: 'way', id, nodes, tags }) as const;
 
-describe('the file of an area', () => {
+describe('TC-CMS-059 the file of an area', () => {
   const map: OpenMap = {
     osm3s: day,
     elements: [
@@ -187,7 +187,7 @@ describe('the analysis of a drive', () => {
     expect(told.join('\n')).not.toMatch(/57\.6|11\.9/u);
   });
 
-  it('finds what was there, although the phone is some metres wrong', () => {
+  it('TC-APP-452 finds what was there, although the phone is some metres wrong', () => {
     let [real, right, extra] = [0, 0, 0];
     for (let seed = 1; seed <= 20; seed += 1) {
       const random = numbers(seed);

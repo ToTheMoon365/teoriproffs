@@ -21,7 +21,7 @@ const provisions = readdirSync(path.join(content, 'provisions')).map((file) => {
 });
 const signs = readdirSync(path.join(content, 'road-signs'));
 
-describe('the steps at each kind of place of a practice drive', () => {
+describe('TC-APP-436 the steps at each kind of place of a practice drive', () => {
   it.each(Object.entries(stepsAt))('rest on provisions of the package: %s', (_kind, steps) => {
     for (const { law, sections } of steps) {
       for (const section of sections) expect(provisions).toContain(`${numbers[law]} ${section}`);

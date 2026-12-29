@@ -34,7 +34,7 @@ const evenly =
 const only = <Kind extends Place['kind']>(places: readonly Place[], kind: Kind) =>
   places.filter((place): place is Extract<Place, { kind: Kind }> => place.kind === kind);
 
-describe('the speed', () => {
+describe('TC-APP-450 the speed', () => {
   it('may be over the limit for less than 15 seconds, and a little over it for longer', () => {
     const roads = street();
     const forMetres = (metres: number, kmh: number) => (along: number) =>
@@ -70,9 +70,24 @@ describe('the speed', () => {
     const slowsDown = evenly([450, 68], [530, 39]);
     expect(drive(roads, ahead, slowsDown).notices).toEqual([]);
   });
+
+  it('may be that of a faster road close beside, because a phone cannot tell the two apart', () => {
+    const beside = (metres: number) =>
+      townOf({
+        spots: { a: [0, 0], b: [900, 0], c: [0, metres], d: [900, metres] },
+        streets: [
+          { name: 'Lokalgatan', through: ['a', 'b'], limit: 50 },
+          { name: 'Stora vägen', through: ['c', 'd'], limit: 80 },
+        ],
+      });
+    expect(drive(beside(12), ahead, 76).notices).toEqual([]);
+    expect(drive(beside(40), ahead, 76).notices).toEqual([
+      expect.objectContaining({ kind: 'fast', name: 'Lokalgatan' }),
+    ]);
+  });
 });
 
-describe('what held the car back', () => {
+describe('TC-APP-450 what held the car back', () => {
   it('is a red light, and it is no mistake', () => {
     const roads = townOf({
       spots: { a: [0, 0], light: [400, 0], cross: [415, 0], b: [900, 0], up: [415, 200] },
@@ -98,7 +113,7 @@ describe('what held the car back', () => {
   });
 });
 
-describe('a slip road', () => {
+describe('TC-APP-450 a slip road', () => {
   const roads = townOf({
     spots: {
       before: [-700, 0],
@@ -167,7 +182,7 @@ describe('a slip road', () => {
   });
 });
 
-describe('who gives way', () => {
+describe('TC-APP-450 who gives way', () => {
   const meet = (is: Partial<Record<'own' | 'other', readonly ['mainRoad']>>) =>
     townOf({
       spots: { below: [0, -300], cross: [0, 0], above: [0, 300], left: [-300, 0], right: [300, 0] },
@@ -215,14 +230,15 @@ describe('who gives way', () => {
   });
 });
 
-describe('a roundabout', () => {
-  const ringed = (lanes: readonly 'twoLanes'[] = []) =>
+describe('TC-APP-450 a roundabout', () => {
+  /** A roundabout with a radius in metres. */
+  const ringed = (lanes: readonly 'twoLanes'[] = [], radius = 14) =>
     townOf({
       spots: {
-        south: [0, -14],
-        east: [14, 0],
-        north: [0, 14],
-        west: [-14, 0],
+        south: [0, -radius],
+        east: [radius, 0],
+        north: [0, radius],
+        west: [-radius, 0],
         path: [0, -40],
         farSouth: [0, -300],
         farNorth: [0, 300],
@@ -254,6 +270,15 @@ describe('a roundabout', () => {
     expect(only(places, 'ring')).toEqual([expect.objectContaining({ size: 'oneLane' })]);
     const wide = drive(ringed(['twoLanes']), around, 22);
     expect(only(wide.places, 'ring')).toEqual([expect.objectContaining({ size: 'twoLanes' })]);
+  });
+
+  it('is none for a car whose line has another form, such as on a road over it', () => {
+    const over: readonly Spot[] = [
+      [0, -300],
+      [0, 300],
+    ];
+    const { places } = drive(ringed([], 26), over, 30);
+    expect(only(places, 'ring')).toEqual([]);
   });
 
   it('is none for a car that goes there as fast as nobody drives round one', () => {

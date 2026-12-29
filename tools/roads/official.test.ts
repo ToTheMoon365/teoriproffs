@@ -30,7 +30,7 @@ const has: Register['has'] = (line, [x, y]) =>
     : line === 'town' && x > flat(0, 11.904)[0] - 1;
 const made = (signs: Register['signs']) => withRegister(open, { has, signs });
 
-describe('the signs of the register in the open map', () => {
+describe('TC-CMS-059 the signs of the register in the open map', () => {
   it('makes the street a main road, and not the one that ends on it', () => {
     const { map } = made([]);
     const mainOf = (id: number) => map.elements.find((one) => one.id === id)?.tags?.priority_road;
@@ -103,7 +103,7 @@ describe('the signs of the register in the open map', () => {
   });
 });
 
-describe('the pictures of the register', () => {
+describe('TC-CMS-059 the pictures of the register', () => {
   const [width, height] = [40, 30];
   const picture = (inks: (x: number, y: number) => boolean): Raster => {
     const data = new Uint8Array(width * height * 4);

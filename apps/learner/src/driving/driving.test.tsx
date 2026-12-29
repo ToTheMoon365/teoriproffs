@@ -5,7 +5,15 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
-import { BackHandler, Linking } from 'react-native';
+import { useKeepAwake } from 'expo-keep-awake';
+import {
+  AppState,
+  BackHandler,
+  Linking,
+  StyleSheet,
+  type AppStateStatus,
+  type ViewStyle,
+} from 'react-native';
 import { createGestureController } from 'react-native-gesture-handler/jest-utils';
 
 import * as releases from '../content/releases';
@@ -38,7 +46,9 @@ import * as areas from './route/areas';
 import example from './route/example.json';
 import { signsAt } from './route/knowHow';
 import { exerciseAt, theoryAt } from './route/lessons';
+import { placePictures } from './route/placePictures';
 import { exampleFixes } from './route/round';
+import * as signsOn from './route/signsOn';
 
 const appDirectory = './app';
 const testRelease = releaseOfTestPackage();
@@ -116,11 +126,31 @@ function drove(began: Date): number {
   }
   return drive;
 }
+/** Presses the way back of the phone, which the newest of those who listen for it answers. */
+function takeBacks() {
+  let backs: (() => unknown)[] = [];
+  jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, listener) => {
+    const back = () => listener({ type: 'hardwareBackPress', timeStamp: Date.now() });
+    backs.push(back);
+    return {
+      remove: () => {
+        backs = backs.filter((other) => other !== back);
+      },
+    };
+  });
+  return async () => {
+    await act(async () => {
+      backs.at(-1)?.();
+      await Promise.resolve();
+    });
+    await wait(500);
+  };
+}
 const labelsOf = (id: RegExp) =>
   screen.getAllByTestId(id).map(({ props }) => String(props.accessibilityLabel));
 
 describe('the door of the practice drives', () => {
-  it('offers the first drive, and an example until they have one', async () => {
+  it('TC-APP-429 offers the first drive, and an example until they have one', async () => {
     await open('/driving');
     header('Er första körning');
     expect(screen.getByRole('button', { name: 'Starta körning' })).toBeOnTheScreen();
@@ -141,7 +171,7 @@ describe('the door of the practice drives', () => {
     expect(screen.queryByTestId('edit')).toBeNull();
   });
 
-  it('shows the last drives, and all of them month by month, the newest first', async () => {
+  it('TC-APP-430 shows the last drives, and all of them month by month, the newest first', async () => {
     drove(new Date(2026, 11, 28, 9, 5));
     drove(new Date(2026, 11, 29, 9, 5));
     drove(new Date(2026, 11, 30, 9, 5));
@@ -168,7 +198,7 @@ describe('the door of the practice drives', () => {
     expectAccessible();
   });
 
-  it('shows the last drive on its map, and in short how each one went', async () => {
+  it('TC-APP-430 shows the last drive on its map, and in short how each one went', async () => {
     const pack = example.pack as unknown as RoadPack;
     jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
     const first = drove(new Date(2027, 2, 9, 7));
@@ -176,6 +206,11 @@ describe('the door of the practice drives', () => {
     await open('/driving');
     await wait(1000);
     expect(screen.getByText('© OpenStreetMap contributors, Trafikverket')).toBeOnTheScreen();
+    // Around it stand the places that say most of the drive.
+    const around = Object.entries(placePictures).flatMap(([kind, picture]) =>
+      screen.root?.queryAll(({ props }) => props.source === picture).length === 0 ? [] : [kind],
+    );
+    expect(around).toEqual(expect.arrayContaining(['ring', 'ringTwo', 'joins', 'signals']));
     expect(labelsOf(/^drive-\d/u)).toEqual([
       'I dag 08:00–08:18. 10,5 km på 18 minuter. 2 saker att öva på',
       'I går 07:00–07:18. 10,5 km på 18 minuter. 2 saker att öva på',
@@ -200,7 +235,7 @@ describe('the door of the practice drives', () => {
     ]);
   });
 
-  it('sends a drive to the computer at home when the tester asks for it', async () => {
+  it('TC-APP-431 sends a drive to the computer at home when the tester asks for it', async () => {
     const drive = drove(new Date(2027, 2, 10, 11));
     const sent = jest
       .spyOn(toComputer, 'sendDrive')
@@ -215,7 +250,7 @@ describe('the door of the practice drives', () => {
     expect(screen.getByText(/^Datorn svarar inte/u)).toBeOnTheScreen();
   });
 
-  it('gives a drive a name, and deletes one after a question', async () => {
+  it('TC-APP-432 gives a drive a name, and deletes one after a question', async () => {
     const drive = drove(new Date(2027, 2, 10, 11));
     drove(new Date(2027, 2, 9, 16, 20));
     await open('/driving');
@@ -258,7 +293,7 @@ describe('the door of the practice drives', () => {
 });
 
 describe('the page of a drive', () => {
-  it('says when it was and what there is to practise, and then shows every place as a picture', async () => {
+  it('TC-APP-433 says when it was and what there is to practise, and then shows every place as a picture', async () => {
     await open('/driving/round');
     expect(screen.getByLabelText('Start 16:01, framme 16:20')).toBeOnTheScreen();
     expect(screen.getByText('10,5 km på 19 minuter')).toBeOnTheScreen();
@@ -320,7 +355,7 @@ describe('the page of a drive', () => {
     expectAccessible();
   });
 
-  it('opens a kind of place with what one does there and its places, and a place with its street', async () => {
+  it('TC-APP-434 opens a kind of place with what one does there and its places, and a place with its street', async () => {
     await open('/driving/round');
     await press('moment-ring');
     await wait(400);
@@ -351,7 +386,7 @@ describe('the page of a drive', () => {
     );
   });
 
-  it('drives through the place by itself, and on from the step that one presses', async () => {
+  it('TC-APP-434 drives through the place by itself, and on from the step that one presses', async () => {
     await open('/driving/moment?kind=ring');
     expect(labelsOf(/^step-\d/u)).toEqual([
       'Steg 1 av 4: Sakta ner',
@@ -380,7 +415,7 @@ describe('the page of a drive', () => {
     ['theory', '/book/lesson'],
     ['film', '/simulator/practice'],
     ['practice', '/simulator/practice'],
-  ])('leads from a moment to its %s', async (door, address) => {
+  ])('TC-APP-436 leads from a moment to its %s', async (door, address) => {
     jest.replaceProperty(theoryAt, 'ring', '1-1');
     // An exercise with an introduction, whose film shows how one does it.
     jest.replaceProperty(exerciseAt, 'ring', 'test-exercise-5-1');
@@ -393,7 +428,7 @@ describe('the page of a drive', () => {
     pageIs(address);
   });
 
-  it('goes from one type of the same main kind to another on its page', async () => {
+  it('TC-APP-434 goes from one type of the same main kind to another on its page', async () => {
     await open('/driving/moment?kind=ring');
     expect(screen.getByTestId('type-ring')).toBeChecked();
     await press('type-ringTwo');
@@ -403,7 +438,7 @@ describe('the page of a drive', () => {
     expectAccessible();
   });
 
-  it('leads from the sign of a place to its own sheet among the road signs', async () => {
+  it('TC-APP-436 leads from the sign of a place to its own sheet among the road signs', async () => {
     jest.replaceProperty(signsAt, 'ring', ['01']);
     await open('/driving/moment?kind=ring');
     header('Skylten');
@@ -417,7 +452,23 @@ describe('the page of a drive', () => {
     expect(within(screen.getByTestId('sign-sheet')).getByText(name.sv)).toBeOnTheScreen();
   });
 
-  it('shows the traffic lights, whether they had to wait, and what red and yellow mean', async () => {
+  it('TC-APP-436 opens a sign that they met in its own sheet among the road signs', async () => {
+    jest.spyOn(signsOn, 'codeOf').mockReturnValue('01');
+    await open('/driving/round');
+    await press('way-sign-ring');
+    await wait(600);
+    pageIs('/signs/group');
+    expect(screen.getByTestId('sign-sheet')).toBeOnTheScreen();
+  });
+
+  it('TC-APP-434 says of a step without a provision that it is advice', async () => {
+    await open('/driving/moment?kind=park');
+    const steps = within(screen.getByTestId('steps'));
+    expect(steps.getAllByText(/ kap\. /u).length).toBeGreaterThan(0);
+    expect(steps.getByText('Råd')).toBeOnTheScreen();
+  });
+
+  it('TC-APP-434 shows the traffic lights, whether they had to wait, and what red and yellow mean', async () => {
     await open('/driving/round');
     await press('moment-signals');
     await wait(400);
@@ -436,7 +487,7 @@ describe('the page of a drive', () => {
     expectAccessible();
   });
 
-  it('says how much was in a town, on country roads and in car parks', async () => {
+  it('TC-APP-433 says how much was in a town, on country roads and in car parks', async () => {
     await open('/driving/round');
     const grounds = within(screen.getByTestId('grounds'));
     const shares = grounds.getAllByText(/min$/u);
@@ -446,7 +497,7 @@ describe('the page of a drive', () => {
     }
   });
 
-  it('believes the two in the car, who saw the sign on the street', async () => {
+  it('TC-APP-437 believes the two in the car, who saw the sign on the street', async () => {
     await open('/driving/round');
     await press('practise-1');
     await wait(400);
@@ -467,7 +518,7 @@ describe('the page of a drive', () => {
     expect(labelsOf(/^pin-\d/u)).toEqual(['Hård inbromsning']);
   });
 
-  it('asks why they braked, because only they know, and each answer has its own rule', async () => {
+  it('TC-APP-437 asks why they braked, because only they know, and each answer has its own rule', async () => {
     await open('/driving/round');
     await press('practise-2');
     await wait(400);
@@ -479,7 +530,7 @@ describe('the page of a drive', () => {
     expectAccessible();
   });
 
-  it('blames nobody for the right-hand rule before they have said that no sign stands there', async () => {
+  it('TC-APP-437 blames nobody for the right-hand rule before they have said that no sign stands there', async () => {
     await open('/driving/round');
     expect(labelsOf(/^practise-\d/u).join()).not.toMatch(/högerregel/iu);
     await press('ask-signs');
@@ -509,7 +560,7 @@ describe('the page of a drive', () => {
     expect(screen.queryByTestId('ask-signs')).toBeNull();
   });
 
-  it('remembers a sign on the next drive there, and what was not right on its own drive', async () => {
+  it('TC-APP-437 remembers a sign on the next drive there, and what was not right on its own drive', async () => {
     const pack = example.pack as unknown as RoadPack;
     jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
     const [first, second] = [drove(new Date(2027, 2, 9, 7)), drove(new Date(2027, 2, 10, 8))];
@@ -539,7 +590,7 @@ describe('the page of a drive', () => {
     expect(labelsOf(/^moment-speed/u)).toEqual(['Hastighet. 100 % av tiden höll ni gränsen.']);
   });
 
-  it('shows only the way where the app has no map', async () => {
+  it('TC-APP-438 shows only the way where the app has no map', async () => {
     const drive = drove(new Date(2027, 2, 10, 11));
     await open(`/driving/round?drive=${String(drive)}`);
     header('10 mars 2027');
@@ -549,37 +600,21 @@ describe('the page of a drive', () => {
     expectAccessible();
   });
 
-  it('goes to the list when the drive is gone', async () => {
+  it('TC-APP-438 goes to the list when the drive is gone', async () => {
     await open('/driving/round?drive=1');
     pageIs('/driving');
   });
 });
 
 describe('the map of a drive', () => {
-  let backs: (() => void)[] = [];
+  let back: ReturnType<typeof takeBacks>;
   beforeEach(() => {
     letMapDraw(true);
-    backs = [];
-    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, listener) => {
-      const back = () => listener({ type: 'hardwareBackPress', timeStamp: Date.now() });
-      backs.push(back);
-      return {
-        remove: () => {
-          backs = backs.filter((other) => other !== back);
-        },
-      };
-    });
+    back = takeBacks();
   });
   afterEach(() => {
     letMapDraw(false);
   });
-  const back = async () => {
-    await act(async () => {
-      backs.at(-1)?.();
-      await Promise.resolve();
-    });
-    await wait(500);
-  };
   /** A finger on the picture of the speed, so many dp from its start, and the places that it moves on to. */
   const looksAt = async (x: number, ...on: readonly number[]) => {
     const finger = createGestureController('pace-gesture');
@@ -591,7 +626,7 @@ describe('the map of a drive', () => {
     });
   };
 
-  it('keeps the finished map, so that the pages have it at once the next time', async () => {
+  it('TC-APP-454 keeps the finished map, so that the pages have it at once the next time', async () => {
     const pack = example.pack as unknown as RoadPack;
     jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
     const drive = drove(new Date(2027, 2, 10, 8));
@@ -622,7 +657,7 @@ describe('the map of a drive', () => {
     expect(kept()).toHaveLength(0);
   });
 
-  it('opens in full screen, and the way back closes it first', async () => {
+  it('TC-APP-439 opens in full screen, and the way back closes it first', async () => {
     await open('/driving/round');
     expect(mapTold()).toMatchObject({ open: false, tilted: false });
     expect(mapTold().stops.length).toBeGreaterThan(30);
@@ -643,7 +678,7 @@ describe('the map of a drive', () => {
     pageIs('/driving/round');
   });
 
-  it('shows the car, the speed, the street and the limit where a finger is on the speed', async () => {
+  it('TC-APP-440 shows the car, the speed, the street and the limit where a finger is on the speed', async () => {
     await open('/driving/round');
     takeOrders();
     await looksAt(12);
@@ -656,7 +691,7 @@ describe('the map of a drive', () => {
     expect(accessibilityValue.text).toMatch(/^\d+ km\/h\. .+\. gränsen \d+$/u);
   });
 
-  it('lets the car follow a finger that hurries, and stand where the finger lets go', async () => {
+  it('TC-APP-440 lets the car follow a finger that hurries, and stand where the finger lets go', async () => {
     await open('/driving/round');
     takeOrders();
     // The finger says where it is some twenty times a second, however often the phone feels it.
@@ -667,7 +702,7 @@ describe('the map of a drive', () => {
     expect(asked.at(-1)).toEqual({ kind: 'seek', second: 1123 });
   });
 
-  it('comes nearer and goes farther away with a button, shows everything, and finds the car again', async () => {
+  it('TC-APP-439 comes nearer and goes farther away with a button, shows everything, and finds the car again', async () => {
     await open('/driving/round');
     // On the page itself the map is small, and a press on it opens it.
     expect(screen.queryByTestId('map-tools')).toBeNull();
@@ -691,7 +726,7 @@ describe('the map of a drive', () => {
     expect(screen.getByRole('button', { name: 'Visa hela kartan' })).toBeOnTheScreen();
   });
 
-  it('lets the car drive the way again from the side, and stops for a finger', async () => {
+  it('TC-APP-441 lets the car drive the way again from the side, and stops for a finger', async () => {
     await open('/driving/round');
     takeOrders();
     // One press opens the map in full screen and lets the car go.
@@ -711,7 +746,7 @@ describe('the map of a drive', () => {
     expect(screen.getByRole('button', { name: 'Spela upp körningen' })).toBeOnTheScreen();
   });
 
-  it('goes from place to place, and shows one main kind of them alone', async () => {
+  it('TC-APP-441 goes from place to place, and shows one main kind of them alone', async () => {
     await open('/driving/round');
     await press('play-pill');
     await wait(500);
@@ -750,7 +785,7 @@ describe('the map of a drive', () => {
     expect(mapTold().stops).toHaveLength(all);
   });
 
-  it('opens the place of a sign and of a pin', async () => {
+  it('TC-APP-439 opens the place of a sign and of a pin', async () => {
     await open('/driving/round');
     const ring = mapTold().stops.find(({ picture }) => picture === 'ring');
     if (ring === undefined) throw new Error('The example has no roundabout.');
@@ -764,7 +799,7 @@ describe('the map of a drive', () => {
     header('Hård inbromsning');
   });
 
-  it('gives way to the simple map when the phone cannot draw it', async () => {
+  it('TC-APP-439 gives way to the simple map when the phone cannot draw it', async () => {
     await open('/driving/round');
     await mapSays(({ onLost }) => onLost());
     expect(screen.queryByTestId('open-map')).toBeNull();
@@ -775,7 +810,7 @@ describe('the map of a drive', () => {
 });
 
 describe('the film of a drive', () => {
-  it('shows the whole drive from its map, and stands still only at what the map is sure of', async () => {
+  it('TC-APP-442 shows the whole drive from its map, and stands still only at what the map is sure of', async () => {
     await open('/driving/film');
     await layOutFilm();
     pageIs('/driving/film');
@@ -802,7 +837,7 @@ describe('the film of a drive', () => {
     pageIs('/driving');
   });
 
-  it('shows one place, and lets the learner drive it again with the brake', async () => {
+  it('TC-APP-442 shows one place, and lets the learner drive it again with the brake', async () => {
     await open('/driving/round');
     await press('practise-1');
     await wait(400);
@@ -851,7 +886,7 @@ describe('the film of a drive', () => {
     pageIs('/driving/round');
   });
 
-  it('has somebody from the right only when they have said that no sign stands there', async () => {
+  it('TC-APP-442 has somebody from the right only when they have said that no sign stands there', async () => {
     await open('/driving/round');
     await press('ask-signs');
     await wait(400);
@@ -903,12 +938,14 @@ describe('a drive', () => {
     await wait(600);
   }
 
-  it('asks once for a yes, before it records and before the phone asks', async () => {
+  it('TC-APP-443 asks once for a yes, before it records and before the phone asks', async () => {
     await open('/driving');
     await press('drive');
     await wait(400);
     header('Får appen spela in era körningar?');
+    expect(screen.getByText('Var ni kör och hur fort')).toBeOnTheScreen();
     expect(screen.getByText('Ingen annan får den, inte vi heller.')).toBeOnTheScreen();
+    expect(screen.getByText('Varje körning går att ta bort när ni vill.')).toBeOnTheScreen();
     expectAccessible();
     await press('consent-no');
     await wait(400);
@@ -927,7 +964,7 @@ describe('a drive', () => {
     expect(screen.queryByTestId('consent-yes')).toBeNull();
   });
 
-  it('says what has to be ready while the car still stands', async () => {
+  it('TC-APP-444 says what has to be ready while the car still stands', async () => {
     await open('/driving');
     await setOff();
     const ready = ['Telefonen i hållaren', 'Handledaren bredvid, beviset med', 'Skylten bak'];
@@ -940,7 +977,43 @@ describe('a drive', () => {
     for (const words of ready) expect(screen.queryByText(words)).toBeNull();
   });
 
-  it('waits for a good place, stays silent on the way, and ends with their own round', async () => {
+  it('TC-APP-445 goes dark when nobody touches it, lights up at a touch, and has one button', async () => {
+    await open('/driving');
+    await setOff();
+    const fixes = exampleFixes();
+    await takePhoneAlong(began, fixes.slice(0, 40));
+    const light = () => {
+      const foot = must(screen.getByTestId('end-drive').parent ?? undefined);
+      return StyleSheet.flatten(foot.props.style as ViewStyle).opacity;
+    };
+    await wait(5_500);
+    await takePhoneAlong(began, fixes.slice(40, 41));
+    expect(light()).toBe(1);
+    await wait(600);
+    expect(light()).toBe(0.14);
+    expect(screen.getAllByRole('button').map(({ props }) => String(props.testID))).toEqual([
+      'end-drive',
+    ]);
+    await press('driving-now');
+    await takePhoneAlong(began, fixes.slice(41, 42));
+    expect(light()).toBe(1);
+    // Android gives a place only while the app is open on a screen that is on.
+    expect(useKeepAwake).toHaveBeenCalled();
+  });
+
+  it('TC-APP-445 goes on when somebody presses the way back of the phone by mistake', async () => {
+    const back = takeBacks();
+    await open('/driving');
+    await setOff();
+    await takePhoneAlong(began, exampleFixes().slice(0, 200));
+    await back();
+    pageIs('/driving/drive');
+    header('Nu kör ni');
+    expect(isHeard()).toBe(true);
+  });
+
+  it('TC-APP-444 waits for a good place, stays silent on the way, and ends with their own round', async () => {
+    const asked = jest.spyOn(globalThis, 'fetch');
     await open('/driving');
     await setOff();
     header('Snart kör ni');
@@ -967,6 +1040,8 @@ describe('a drive', () => {
       expect.objectContaining({ id: began, lasted: 1123, name: undefined }),
     ]);
     expect(fixesOf(began)).toHaveLength(fixes.length);
+    // Nothing of it has left the phone.
+    expect(asked).not.toHaveBeenCalled();
     // The way back from a drive goes to the list, which has it.
     await act(async () => {
       router.back();
@@ -977,7 +1052,7 @@ describe('a drive', () => {
     expect(labelsOf(/^drive-\d/u)).toHaveLength(1);
   });
 
-  it('leaves the drive that they are on out of the list until they arrive', async () => {
+  it('TC-APP-430 leaves the drive that they are on out of the list until they arrive', async () => {
     await open('/driving');
     await setOff();
     await takePhoneAlong(began, exampleFixes().slice(0, 200));
@@ -993,7 +1068,7 @@ describe('a drive', () => {
     header('Nu kör ni');
   });
 
-  it('says in a popup that a short drive was not kept, each time', async () => {
+  it('TC-APP-446 says in a popup that a short drive was not kept, each time', async () => {
     await open('/driving');
     for (const later of [0, 60_000]) {
       await setOff();
@@ -1012,7 +1087,7 @@ describe('a drive', () => {
     }
   });
 
-  it('takes a phone that lies still for no drive, however long it lies there', async () => {
+  it('TC-APP-446 takes a phone that lies still for no drive, however long it lies there', async () => {
     await open('/driving');
     await setOff();
     const [first] = exampleFixes();
@@ -1033,7 +1108,7 @@ describe('a drive', () => {
     expect(recordedDrives()).toEqual([]);
   });
 
-  it('says what to do when the phone does not give its place', async () => {
+  it('TC-APP-447 says what to do when the phone does not give its place', async () => {
     letPhone('never');
     await open('/driving');
     await setOff();
@@ -1042,20 +1117,43 @@ describe('a drive', () => {
     expectAccessible();
   });
 
-  it('needs the exact place', async () => {
+  it('TC-APP-447 needs the exact place', async () => {
     letPhone('roughly');
     await open('/driving');
     await setOff();
     header('Appen behöver exakt plats');
   });
 
-  it('tries again when they have turned on the place of the phone', async () => {
+  it('TC-APP-447 tries again when they have turned on the place of the phone', async () => {
     letPhone('always', false);
     await open('/driving');
     await setOff();
     header('Platsen är avstängd');
     letPhone('always');
     await press('end-drive');
+    await wait(100);
+    header('Snart kör ni');
+    expect(isHeard()).toBe(true);
+  });
+
+  it('TC-APP-447 looks again by itself when they come back from the settings of the phone', async () => {
+    const listeners = new Set<(state: AppStateStatus) => void>();
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+      listeners.add(listener);
+      return { remove: () => void listeners.delete(listener) };
+    });
+    const opens = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+    letPhone('never');
+    await open('/driving');
+    await setOff();
+    header('Appen får inte se var ni är');
+    await press('end-drive');
+    expect(opens).toHaveBeenCalled();
+    letPhone('always');
+    await act(async () => {
+      for (const listener of listeners) listener('active');
+      await Promise.resolve();
+    });
     await wait(100);
     header('Snart kör ni');
     expect(isHeard()).toBe(true);

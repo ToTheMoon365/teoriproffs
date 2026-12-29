@@ -29,6 +29,13 @@ export function driveIn(text: string): number | undefined {
   }
 }
 
+/** Whether a folder that is there lies in the repository, which a real drive never comes into. */
+export function isInRepository(folder: string): boolean {
+  const repository = realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
+  const inside = path.relative(repository, realpathSync(folder));
+  return !inside.startsWith('..') && !path.isAbsolute(inside);
+}
+
 async function textOf(asks: IncomingMessage): Promise<string | undefined> {
   const parts: Buffer[] = [];
   let size = 0;
@@ -44,9 +51,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const [folder] = process.argv.slice(2);
   if (folder === undefined) throw new Error('usage: node tools/roads/receive.ts <folder>');
   mkdirSync(folder, { recursive: true });
-  const repository = realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
-  const inside = path.relative(repository, realpathSync(folder));
-  if (!inside.startsWith('..') && !path.isAbsolute(inside)) {
+  if (isInRepository(folder)) {
     throw new Error('A real drive never comes into the repository. Name a folder outside it.');
   }
   createServer((asks, answer) => {
