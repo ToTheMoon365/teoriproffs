@@ -1,4 +1,4 @@
-// The sketch of Övningskörning (EP-024) through the app's router: the list of
+// The pages of Övningskörning (EP-024) through the app's router: the list of
 // the drives, the page of one with its places, a drive that is recorded, and
 // the example of the learner's looks. The map and the 3D world are stand-ins,
 // which say what the test lets them say (map.ts and world.ts).
@@ -1143,6 +1143,14 @@ describe('a drive', () => {
     letPhone('always');
     await press('end-drive');
     await wait(100);
+    header('Snart kör ni');
+    expect(isHeard()).toBe(true);
+  });
+
+  it('TC-APP-447 drives with the satellites alone', async () => {
+    letPhone('always', 'satellites');
+    await open('/driving');
+    await setOff();
     header('Snart kör ni');
     expect(isHeard()).toBe(true);
   });

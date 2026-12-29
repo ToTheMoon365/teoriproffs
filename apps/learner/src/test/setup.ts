@@ -89,7 +89,7 @@ jest.mock('expo-sqlite', () => {
 jest.mock('expo-location', () => {
   interface MockPhone {
     may: 'always' | 'roughly' | 'never';
-    on: boolean;
+    on: boolean | 'satellites';
     hears?: ((location: unknown) => void) | undefined;
   }
   const phone: MockPhone = { may: 'always', on: true };
@@ -104,8 +104,14 @@ jest.mock('expo-location', () => {
     Accuracy: { BestForNavigation: 6 },
     requestForegroundPermissionsAsync: permission,
     getForegroundPermissionsAsync: permission,
-    watchPositionAsync(_options: unknown, hears: (location: unknown) => void) {
-      if (!phone.on) return Promise.reject(new Error('The place is off.'));
+    hasServicesEnabledAsync: () => Promise.resolve(phone.on !== false),
+    watchPositionAsync(
+      { mayShowUserSettingsDialog: asks = true }: { mayShowUserSettingsDialog?: boolean },
+      hears: (location: unknown) => void,
+    ) {
+      // With the satellites alone, the phone asks for more, and gets a no here.
+      if (phone.on === false || (phone.on === 'satellites' && asks))
+        return Promise.reject(new Error('The place is off.'));
       phone.hears = hears;
       return Promise.resolve({
         remove() {
