@@ -133,6 +133,14 @@ describe('the glide of a page that shows one shot at a time', () => {
     expect(valueNow(page.glide().share)).toBe(gone);
   });
 
+  it('comes out of the shot that the page opens with', async () => {
+    const { result } = await renderHook(() =>
+      useGlideTo(other, { first, sight, still: false, unseen: false }),
+    );
+    expect(result.current).toMatchObject({ from: first, to: other });
+    expect(lengths).toHaveLength(1);
+  });
+
   it('changes at once for who has asked for less motion', async () => {
     const page = await shows({ still: true });
     await page.turnsTo(other);

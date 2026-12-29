@@ -32,9 +32,17 @@ interface SourceBoxProps {
   provisions: readonly Provision[];
   onOpenProvision: (id: string) => void;
   look: Look;
+  /** The room over it, in dp. */
+  over?: number;
 }
 
-export function SourceBox({ sources, provisions, onOpenProvision, look }: SourceBoxProps) {
+export function SourceBox({
+  sources,
+  provisions,
+  onOpenProvision,
+  look,
+  over = 34,
+}: SourceBoxProps) {
   const { t } = useTranslation();
   const fit = useFit();
   const [open, setOpen] = useState(false);
@@ -54,7 +62,7 @@ export function SourceBox({ sources, provisions, onOpenProvision, look }: Source
           styles.box,
           {
             minHeight: minTouchSize * fit,
-            marginTop: 34 * fit,
+            marginTop: over * fit,
             gap: 9 * fit,
             borderRadius: 15 * fit,
             paddingStart: 13 * fit,

@@ -1,9 +1,13 @@
 // The pictures of the questions of a check that are drawn as those of the lesson (D-242),
 // and for each what must be in sight. A check of which a picture is not here yet shows
-// its pictures in a frame, as before.
+// its pictures in a frame, as before. The end of the check has a picture too.
+import type { StoredLesson } from '@teoriproffs/local-store';
+
+import drivesOff from '../../../assets/book/take/drives-off.webp';
 import { bookPictures } from '../bookPictures';
 
 import type { Frame, Shot, Take, TakeSet } from './take';
+import { takeOf } from './takes';
 
 const sights: Readonly<Record<string, Frame>> = {
   // What the driver sees: the hands at the wheel, the instrument and the road.
@@ -31,8 +35,18 @@ const shots: Readonly<Record<string, Shot>> = Object.fromEntries(
   ),
 );
 
-/** Every question has a place of its own, with one picture. */
-export const questionTake: Take = { sets, scenes: {}, lamps: {} };
+/** The car drives off on a road through the forest, with the driver of the lesson. */
+const away: Shot = { set: 'drives-off', picture: 'all', sees: [0.05, 0.38, 0.97, 0.75] };
+
+/** Every question has a place of its own, with one picture, and so has the end. */
+export const questionTake: Take = {
+  sets: {
+    ...sets,
+    [away.set]: { base: 'all', night: false, pictures: { all: { source: drivesOff } } },
+  },
+  scenes: {},
+  lamps: {},
+};
 
 /** The shot of each question of a check, or nothing when one of them has none. */
 export function questionShots(
@@ -40,4 +54,21 @@ export function questionShots(
 ): readonly Shot[] | undefined {
   const all = scenes.flatMap((scene) => (scene === undefined ? [] : [shots[scene] ?? []])).flat();
   return all.length > 0 && all.length === scenes.length ? all : undefined;
+}
+
+/**
+ * The picture of the end of a check: the car drives off once the learner has understood the
+ * moment. Until then it stands still, as on the cover of the lesson that one goes back to.
+ */
+export function endPicture(
+  lesson: StoredLesson,
+  isUnderstood: boolean,
+): { take: Take; shot: Shot } | undefined {
+  if (isUnderstood) return { take: questionTake, shot: away };
+  const own = takeOf(lesson.id);
+  const scene = lesson.blocks.find((block) => block.type === 'scene');
+  const cover = scene === undefined ? undefined : own?.scenes[scene.scene]?.opens[0];
+  return own === undefined || cover === undefined
+    ? undefined
+    : { take: { ...questionTake, sets: { ...questionTake.sets, ...own.sets } }, shot: cover };
 }

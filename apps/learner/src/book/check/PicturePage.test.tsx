@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { isUnseen } from './CheckPicture';
+import { isUnseen } from './PicturePage';
 
 describe('the picture over a question', () => {
   it('counts as out of sight once the page has gone up over most of it', () => {

@@ -78,14 +78,21 @@ export function useGlide({
 /**
  * The glide to the shot of a page that shows one at a time, such as a question of a check.
  * When the picture is out of sight as the shot changes, the one before never comes back.
+ *
+ * @param first the shot that the page opens with, when it is not its own.
  */
 export function useGlideTo(
   shot: Shot,
-  { sight, still, unseen }: { sight: Sight; still: boolean; unseen: boolean },
+  {
+    first = shot,
+    sight,
+    still,
+    unseen,
+  }: { first?: Shot | undefined; sight: Sight; still: boolean; unseen: boolean },
 ): Glide {
   const [glide, setGlide] = useState<Glide>(() => ({
-    from: shot,
-    to: shot,
+    from: first,
+    to: first,
     share: new Animated.Value(1),
   }));
   if (glide.to !== shot) {
