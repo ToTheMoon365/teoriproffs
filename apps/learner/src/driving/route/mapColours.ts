@@ -7,6 +7,11 @@ export const mapColours = {
   edge: '#d2cbbd',
   middle: '#dbd5c9',
   way: '#2c66ab',
+  /** A road with its lanes: the asphalt and its rim, what is painted on it, and the way there, which is lighter so that one sees it. */
+  asphalt: '#7d8896',
+  rim: '#5f6a78',
+  paint: '#ffffff',
+  driven: '#1f5fd0',
   /** Where they arrived. */
   end: '#1f8a5b',
 } as const;

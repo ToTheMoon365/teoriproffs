@@ -58,12 +58,23 @@ export function useFilm() {
     clock.set(second);
     map.current?.tell({ kind: 'seek', second: second ?? null });
   };
+  const drives = useCallback((on: boolean, from: number | undefined) => {
+    isPut.current = false;
+    setPlays(on);
+    map.current?.tell({ kind: 'play', on, from: from ?? null });
+  }, []);
   /** Lets the car drive on from where it stands, or lets it stop. */
   const toggles = () => {
-    isPut.current = false;
-    setPlays(!plays);
-    map.current?.tell({ kind: 'play', on: !plays, from: clock.now() ?? null });
+    drives(!plays, clock.now());
   };
+  /** Lets the car drive from a second, such as a little before a place. */
+  const playsFrom = useCallback(
+    (second: number) => {
+      clock.set(second);
+      drives(true, second);
+    },
+    [clock, drives],
+  );
   /** Flies to a second of the drive. A car that drives goes on from there. */
   const goes = (second: number) => {
     isPut.current = false;
@@ -88,6 +99,7 @@ export function useFilm() {
     frees: setFree,
     looks,
     toggles,
+    playsFrom,
     goes,
     zooms,
     sees,

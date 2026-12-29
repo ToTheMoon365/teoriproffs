@@ -26,6 +26,7 @@ import { momentsOf, pictureOfPlace, type DriveMoment } from './lessons';
 import { Mark } from './MomentRow';
 import { noticeWords } from './noticeWords';
 import { widest } from './pageWidth';
+import { LaneMap } from './LaneMap';
 import { PlaceMap } from './PlaceMap';
 import { PlaceSheet, type Shown } from './PlaceSheet';
 import type { Round } from './round';
@@ -166,6 +167,16 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
           onClose={() => {
             setShown(undefined);
           }}
+          onSee={(second) => {
+            setShown(undefined);
+            router.dismissTo({
+              pathname: '/driving/round',
+              params: {
+                ...(drive === undefined ? {} : { drive: String(drive) }),
+                see: String(Math.round(second)),
+              },
+            });
+          }}
           onWrong={(notice) => {
             denies(notice);
             setShown(undefined);
@@ -244,14 +255,23 @@ function Places({
               testID={`${notice === undefined ? 'place' : 'notice'}-${String(index + 1)}`}
             >
               <View style={[styles.cut, { borderRadius: 26 * fit }]} pointerEvents="none">
-                <PlaceMap
-                  round={round}
-                  way={place.way}
-                  from={place.from}
-                  to={place.to}
-                  picture={pictureOf(pictureOfPlace(kind, place))}
-                  room={[card.width, card.height]}
-                />
+                {place.kind === 'changesLane' ? (
+                  <LaneMap
+                    round={round}
+                    change={place}
+                    picture={pictureOf(pictureOfPlace(kind, place))}
+                    room={[card.width, card.height]}
+                  />
+                ) : (
+                  <PlaceMap
+                    round={round}
+                    way={place.way}
+                    from={place.from}
+                    to={place.to}
+                    picture={pictureOf(pictureOfPlace(kind, place))}
+                    room={[card.width, card.height]}
+                  />
+                )}
               </View>
               <View style={[styles.words, { gap: 10 * fit, padding: 14 * fit }]}>
                 <Mark

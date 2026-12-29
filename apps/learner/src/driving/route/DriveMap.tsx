@@ -70,8 +70,8 @@ interface DriveMapProps {
   under?: (now: 'waits' | 'lost') => ReactNode;
   /** What stands on the map of the page only when the phone has drawn it, such as the button of its film. */
   whenDrawn?: ReactNode;
-  /** The map stands there, or it never will, and the page has come to rest. */
-  onDrawn?: () => void;
+  /** The map stands there, or the simple one because the phone cannot draw it, and the page has come to rest. */
+  onDrawn?: (what: 'map' | 'simple') => void;
   /** What always stands on the map of the page, such as who made it. */
   children: ReactNode;
 }
@@ -151,7 +151,7 @@ export function DriveMap({
   const comes = useAnimatedStyle(() => ({ opacity: seen.get() }));
   const isLost = map === undefined || drawn === 'lost';
   const stands = isLost || drawn === 'stands';
-  const tells = useEffectEvent(() => onDrawn?.());
+  const tells = useEffectEvent(() => onDrawn?.(isLost ? 'simple' : 'map'));
   useEffect(() => {
     if (stands) tells();
   }, [stands]);

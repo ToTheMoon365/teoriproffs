@@ -3099,7 +3099,8 @@
       "passed": "Er väg är den blå linjen.",
       "lanes": {
         "left": "Till vänster, i {{speed}} km/h.",
-        "right": "Till höger, i {{speed}} km/h."
+        "right": "Till höger, i {{speed}} km/h.",
+        "see": "Se filbytet på kartan"
       },
       "metres": "{{metres}} m",
       "speed": "{{speed}} km/h",

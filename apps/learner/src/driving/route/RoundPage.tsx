@@ -4,9 +4,9 @@
 // the full screen, where the car drives the way again. Without a drive it is an
 // example that nobody drove.
 import type { Notice } from '@teoriproffs/simulator/route';
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import Ellipsis from 'lucide-react-native/icons/ellipsis';
-import { useMemo, useState, type ComponentType } from 'react';
+import { useCallback, useMemo, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Image,
@@ -75,21 +75,27 @@ if (__DEV__) {
 const look = partColours.drive;
 /** How high the map is on the page in dp, and the most of the screen that it takes. */
 const sizes = { map: 352, share: 0.42 };
+/** The film shows a change of lanes from so many seconds before it. */
+const beforeChange = 5;
 /** The clock of the example, which nobody drove. */
 const exampleBegan = new Date(2026, 11, 28, 16, 1, 30).getTime();
 
 export function RoundPage() {
-  const { drive } = useLocalSearchParams<{ drive?: string }>();
+  const { drive, see } = useLocalSearchParams<{ drive?: string; see?: string }>();
   const id = drive === undefined ? undefined : Number(drive);
   return (
     <Fit>
-      <OneDrive key={drive ?? 'example'} id={id} />
+      <OneDrive
+        key={drive ?? 'example'}
+        id={id}
+        see={see === undefined ? undefined : Number(see)}
+      />
     </Fit>
   );
 }
 
-/** One drive by its number, or the example. */
-function OneDrive({ id }: { id: number | undefined }) {
+/** One drive by its number, or the example, and the second of a change of lanes that the page of the moment wants to show on the map. */
+function OneDrive({ id, see }: { id: number | undefined; see: number | undefined }) {
   const { t } = useTranslation();
   const { direction } = useLanguage();
   const router = useRouter();
@@ -119,8 +125,8 @@ function OneDrive({ id }: { id: number | undefined }) {
       },
     }),
   );
-  /** Whether the map stands there, after which the page has come to rest. */
-  const [drawn, setDrawn] = useState(false);
+  /** What stands at the top of the page when it has come to rest: the map, or the simple one where the phone cannot draw it. */
+  const [drawn, setDrawn] = useState<'map' | 'simple'>();
   const [shown, setShown] = useState<Shown>();
   const [moment, setMoment] = useState<DriveMoment>();
   const [opens, setOpens] = useState<'signs' | 'edit'>();
@@ -140,6 +146,25 @@ function OneDrive({ id }: { id: number | undefined }) {
     film.looks(undefined);
   });
   const [heights, setHeights] = useState({ bar: 0, card: 300 });
+  const { playsFrom } = film;
+  /** Shows a change of lanes on the map in full screen, and from there one goes to the others. */
+  const seesChange = useCallback(
+    (second: number) => {
+      setShown(undefined);
+      setTilted(true);
+      setChosen('lanes');
+      grows();
+      playsFrom(Math.max(second - beforeChange, 0));
+    },
+    [grows, playsFrom],
+  );
+  useFocusEffect(
+    useCallback(() => {
+      if (see === undefined || drawn !== 'map') return;
+      router.setParams({ see: undefined });
+      seesChange(see);
+    }, [see, drawn, router, seesChange]),
+  );
 
   const practise = useMemo(() => toPractise(round?.notices ?? none), [round]);
   const pinned = useMemo(
@@ -304,9 +329,7 @@ function OneDrive({ id }: { id: number | undefined }) {
               onMoves={film.moves}
               onRests={film.rests}
               onFree={film.frees}
-              onDrawn={() => {
-                setDrawn(true);
-              }}
+              onDrawn={setDrawn}
               whenDrawn={
                 hasMap ? (
                   <PlayPill
@@ -333,7 +356,7 @@ function OneDrive({ id }: { id: number | undefined }) {
           {lasted === undefined ? null : (
             <>
               <View style={{ marginTop: 6 * fit }}>
-                <Trip began={began} lasted={lasted} goes={drawn} />
+                <Trip began={began} lasted={lasted} goes={drawn !== undefined} />
               </View>
               <AppText style={[styles.muted, { marginTop: 4 * fit }]}>
                 {sizeOf({ metres: round?.length ?? drive?.metres ?? 0, lasted, id: began })}
@@ -461,6 +484,7 @@ function OneDrive({ id }: { id: number | undefined }) {
             onClose={() => {
               setShown(undefined);
             }}
+            onSee={seesChange}
             onWrong={(notice) => {
               denies(notice);
               setShown(undefined);

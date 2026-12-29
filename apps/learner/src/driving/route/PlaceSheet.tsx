@@ -42,6 +42,7 @@ import {
 import { noticeWords } from './noticeWords';
 import { OverLimit } from './OverLimit';
 import { widest } from './pageWidth';
+import { LaneMap } from './LaneMap';
 import { PlaceMap, type Marked } from './PlaceMap';
 import type { Round } from './round';
 import { pictureOf, type Met } from './signs';
@@ -60,11 +61,14 @@ export function PlaceSheet({
   round,
   shown,
   onClose,
+  onSee,
   onWrong,
 }: {
   round: Round;
   shown: Shown | undefined;
   onClose: () => void;
+  /** Shows a change of lanes on the map of the drive, where the car goes over once more. */
+  onSee: (second: number) => void;
   /** The two in the car say that a thing to look at is not right. */
   onWrong: (notice: Notice) => void;
 }) {
@@ -92,6 +96,8 @@ export function PlaceSheet({
     Math.min(width / fit, widest) - 2 * pageMargin,
     braked ? high.braked : high.place,
   ] as const;
+  const change =
+    kept.kind === 'place' && kept.place.kind === 'changesLane' ? kept.place : undefined;
   return (
     <Sheet
       open={shown !== undefined}
@@ -99,19 +105,28 @@ export function PlaceSheet({
       title={title}
       line={line}
       art={
-        <PlaceMap
-          round={round}
-          {...(kept.kind === 'place' ? spanOf(kept.place) : spanOfNotice(kept.notice))}
-          marked={notice === undefined ? undefined : markedOf(notice, t)}
-          picture={
-            kept.kind === 'place'
-              ? pictureOf(pictureOfPlace(kept.met, kept.place))
-              : braked
-                ? undefined
-                : pictureOf(pictureOfNotice(kept.notice))
-          }
-          room={room}
-        />
+        change === undefined ? (
+          <PlaceMap
+            round={round}
+            {...(kept.kind === 'place' ? spanOf(kept.place) : spanOfNotice(kept.notice))}
+            marked={notice === undefined ? undefined : markedOf(notice, t)}
+            picture={
+              kept.kind === 'place'
+                ? pictureOf(pictureOfPlace(kept.met, kept.place))
+                : braked
+                  ? undefined
+                  : pictureOf(pictureOfNotice(kept.notice))
+            }
+            room={room}
+          />
+        ) : (
+          <LaneMap
+            round={round}
+            change={change}
+            picture={pictureOf(pictureOfPlace('changesLane', change))}
+            room={room}
+          />
+        )
       }
       {...(notice !== undefined && isFilmed(notice)
         ? {
@@ -125,6 +140,17 @@ export function PlaceSheet({
             },
           }
         : {})}
+      {...(change === undefined
+        ? {}
+        : {
+            action: {
+              label: t('driving.place.lanes.see'),
+              onPress: () => {
+                onSee(change.at);
+              },
+              testID: 'see-change',
+            },
+          })}
       quiet={{ label: t('driving.close'), onPress: onClose, testID: 'place-close' }}
       testID="place-sheet"
     >
@@ -137,7 +163,8 @@ export function PlaceSheet({
           <RuleLine key={words} words={t(words)} law={law} sections={sections} />
         ))}
         <Doors key={why ?? kind} kind={why ?? kind} onLeave={onClose} />
-        {braked ? null : <Street round={round} {...whereOf(kept)} />}
+        {/* The street itself shows a sign that the map may lack. A change of lanes shows on the map. */}
+        {braked || change !== undefined ? null : <Street round={round} {...whereOf(kept)} />}
         {notice === undefined ? null : (
           <Choice
             text={t(wrongOf(notice))}
