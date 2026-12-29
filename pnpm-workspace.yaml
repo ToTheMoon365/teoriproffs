@@ -14,7 +14,12 @@ minimumReleaseAge: 10080
 
 # A security fix younger than seven days is listed here with its advisory ID,
 # and the entry is removed once the version is seven days old.
-minimumReleaseAgeExclude: []
+minimumReleaseAgeExclude:
+  # Corrects how certificates are checked: GHSA-9qhm-wq3j-j774 and
+  # GHSA-q5xr-2c22-5qfr. Only Expo's command line on a developer's computer
+  # uses it. Remove this entry from 2027-01-03, when the version is seven days
+  # old.
+  - node-forge@1.5.0
 
 # An install fails when a package's publishing trust drops (Trial).
 trustPolicy: no-downgrade
