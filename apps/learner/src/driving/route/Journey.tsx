@@ -124,7 +124,14 @@ export function Journey({
       testID="moments"
     >
       {stands ? (
-        <Animated.View entering={FadeIn.duration(320)} style={StyleSheet.absoluteFill}>
+        // The window of the way that it has driven reaches over the page above, where it would
+        // take each press on what there is to practise. Nothing here is to be pressed.
+        <Animated.View
+          entering={FadeIn.duration(320)}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+          testID="driven-way"
+        >
           <Driven
             // The way is another when a kind of it has come or gone, when the texts take more room and when a tablet turns.
             key={[wide, ...middles.map(({ y }) => y)].map(Math.round).join()}

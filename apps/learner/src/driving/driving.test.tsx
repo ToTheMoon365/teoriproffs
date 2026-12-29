@@ -355,6 +355,17 @@ describe('the page of a drive', () => {
     expectAccessible();
   });
 
+  it('TC-APP-433 lets each press through the way behind the car, which reaches over the page above it', async () => {
+    await open('/driving/round');
+    for (const [i, place] of screen.getAllByTestId(/^met-/u).entries()) {
+      await fireEvent(place, 'layout', {
+        nativeEvent: { layout: { x: 0, y: 200 * i, width: 393, height: 190 } },
+      });
+    }
+    // On a phone it took every press on what there is to practise.
+    expect(screen.getByTestId('driven-way').props.pointerEvents).toBe('none');
+  });
+
   it('TC-APP-434 opens a kind of place with what one does there and its places, and a place with its street', async () => {
     await open('/driving/round');
     await press('moment-ring');
