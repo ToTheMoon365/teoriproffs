@@ -83,11 +83,11 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-/** A map with a drive on it in full screen, seen from the side. */
-function film() {
+/** A map with a drive on it in full screen, seen from the side, with so much air over and under what one sees at first. */
+function film(padding: Put['padding'] = { top: 60, bottom: 40 }) {
   let at: Put = {
     center: { lng: track.earth.at[0], lat: track.earth.at[1] },
-    ...{ zoom: 12, bearing: 0, pitch: 0, padding: { top: 60, bottom: 40 } },
+    ...{ zoom: 12, bearing: 0, pitch: 0, padding },
   };
   const whole = at;
   const fingers: Record<string, Finger> = {};
@@ -102,7 +102,11 @@ function film() {
     getBearing: () => at.bearing,
     getPitch: () => at.pitch,
     getPadding: () => at.padding,
-    jumpTo: (put: Put) => (at = put),
+    jumpTo: (put: Put) => {
+      // The library takes no padding under zero, and then the film would stand still.
+      if (put.padding.top < 0 || put.padding.bottom < 0) throw new Error('Invalid edge-insets');
+      at = put;
+    },
     stop: () => undefined,
     triggerRepaint: () => undefined,
   };
@@ -250,6 +254,16 @@ describe('the play of a drive on the map', () => {
     const flow = flows(seen).filter((_, i) => must(seen[i]).zoom > 15);
     expect(flow.length).toBeGreaterThan(60);
     expect(Math.max(...flow)).toBeLessThan(30);
+  });
+
+  test('goes on when what lies over the map gets a little lower as the film begins', () => {
+    const { ride, passes, sees } = film({ top: 0, bottom: 0 });
+    ride.play(true, null);
+    passes(0.05);
+    ride.update({ open: true, tilted: true, covered: { top: 59.6, bottom: 199.7 } });
+    const [first] = passes(3);
+    expect(must(first).padding).toEqual({ top: 0, bottom: 0, left: 0, right: 0 });
+    expect(sees().padding.bottom).toBeCloseTo(199.7, 1);
   });
 
   test('goes from picture to picture so evenly that nothing jerks', () => {

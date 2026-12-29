@@ -433,7 +433,8 @@ export class Ride {
       zoom,
       bearing,
       pitch,
-      padding: { top, bottom, left: 0, right: 0 },
+      // What lies over the map may get lower on the way there, and the library stops at a padding under zero.
+      padding: { top: Math.max(top, 0), bottom: Math.max(bottom, 0), left: 0, right: 0 },
     });
   }
 
