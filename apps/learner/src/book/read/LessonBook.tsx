@@ -91,7 +91,8 @@ export function LessonBook({
     if (shots === undefined || id === undefined) return undefined;
     return spotOf({ id, part, shots, isCover: i === 0, places, room, still });
   });
-  const hasCover = spots[0] !== undefined;
+  /** What the picture of the cover shows, for screen readers. */
+  const cover = spots[0] === undefined ? undefined : chapter.parts[0]?.scene?.alt.text;
 
   /** Where the dark lies on the page. */
   const nights = lights.flatMap(({ id, isNight }, i) => {
@@ -132,10 +133,10 @@ export function LessonBook({
         >
           <View style={{ minHeight: window - 76 * fit }}>
             <View
-              style={{ height: hasCover ? room.stage : head }}
-              {...(hasCover && chapter.parts[0]?.scene !== undefined
-                ? alt(chapter.parts[0].scene.alt.text)
-                : {})}
+              style={{ height: cover === undefined ? head : room.stage }}
+              accessible={cover !== undefined}
+              accessibilityRole="image"
+              accessibilityLabel={cover}
             />
             <View style={[styles.cover, { paddingHorizontal: margin, paddingTop: 24 * fit }]}>
               {over === undefined ? null : (
@@ -271,13 +272,6 @@ export function LessonBook({
     </PageContext>
   );
 }
-
-/** What a screen reader says of a picture, which stands over the page. */
-export const alt = (text: string) => ({
-  accessible: true,
-  accessibilityRole: 'image' as const,
-  accessibilityLabel: text,
-});
 
 interface Night {
   readonly from: number;

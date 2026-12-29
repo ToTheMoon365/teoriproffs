@@ -49,7 +49,7 @@ export interface Track {
 }
 
 /** The way of the camera, as its pose at some places of the scroll. */
-export interface Way {
+interface Way {
   readonly at: readonly number[];
   readonly poses: readonly Pose[];
 }

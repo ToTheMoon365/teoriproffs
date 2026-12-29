@@ -8,7 +8,7 @@ import type { Lamp } from './lampShapes';
 export type Frame = readonly [number, number, number, number];
 
 /** A picture of a place, and which part of it the picture shows, when it is not the whole. */
-export interface TakePicture {
+interface TakePicture {
   readonly source: ImageSourcePropType;
   readonly frame?: Frame;
 }

@@ -10,7 +10,7 @@ import { tall, type Layer, type Track } from './camera';
 import type { Take, TakeSet } from './take';
 
 /** How far the words fade under the picture, in dp. */
-export const fadeUnder = 30;
+const fadeUnder = 30;
 
 /** Where a picture stands on the page: it comes up with it, stays from `rests` to `leaves`, and goes. */
 export interface Stand {
@@ -57,12 +57,6 @@ export function BookStage({
       },
     ],
   };
-  // The upper edge is soft while the picture comes up over the page, and gone when it is at the top.
-  const edge = scroll.interpolate({
-    inputRange: [comes - 90, comes],
-    outputRange: [rests > 0 ? 1 : 0, 0],
-    extrapolate: 'clamp',
-  });
   const foot = Math.round(height * 0.24);
   return (
     <Animated.View
@@ -89,10 +83,7 @@ export function BookStage({
             );
           })}
         </View>
-        <Melt colour={ground} width={width} top={0} deep={head} stops={underBar} />
-        <Animated.View style={{ opacity: edge }}>
-          <Melt colour={ground} width={width} top={0} deep={90} stops={fromPage} />
-        </Animated.View>
+        <Melt colour={ground} width={width} top={0} deep={head} stops={fromPage} />
         <Melt colour={ground} width={width} top={height - foot} deep={foot} stops={toPage} />
       </View>
       <Melt colour={ground} width={width} top={height - 1} deep={fadeUnder + 1} stops={overWords} />
@@ -173,15 +164,11 @@ const toPage: Stops = [
   [0.72, 0.82],
   [1, 1],
 ];
-/** Under the bar the picture stands back a little. */
-const underBar: Stops = [
-  [0, 0.82],
-  [0.45, 0.6],
-  [1, 0],
-];
+/** Its upper edge is as soft while it comes up, and at the top the bar stands on it. */
 const fromPage: Stops = [
   [0, 1],
-  [0.4, 0.62],
+  [0.3, 0.8],
+  [0.66, 0.34],
   [1, 0],
 ];
 const overWords: Stops = [
