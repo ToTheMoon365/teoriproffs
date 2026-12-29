@@ -25,18 +25,21 @@ const half = 6.2;
 const turns = 90;
 
 export function TrafficLight({
-  of: { x, y, size, at: when, shows },
+  of: { x, y, size, turn, at: when, shows },
   unit: whole,
   clock,
 }: OfTake & { readonly of: NonNullable<Film['lights']>[number] }) {
   const unit = whole * size;
-  const here = at([x / size, y / size - post], unit);
+  // The room round the foot of the post, in which the light turns, is two units wide.
+  const here = at([1 / size, 1 / size - post], unit);
   const box = (wide: number, high: number, corner: number) => [
     here(-wide / 2, -high / 2, wide, high),
     { borderRadius: corner * unit },
   ];
   return (
-    <>
+    <View
+      style={[at([x, y], whole)(-1, -1, 2, 2), { transform: [{ rotate: `${String(turn)}deg` }] }]}
+    >
       <View style={[here(-1.5, 0, 3, post), styles.post]} />
       <View style={[box(22, 58, 8), styles.frame]} />
       <View style={[box(18, 54, 6.5), styles.box]} />
@@ -57,7 +60,7 @@ export function TrafficLight({
           ]}
         />
       ))}
-    </>
+    </View>
   );
 }
 const lit = (now: string, lamp: string) => (now.includes(lamp) ? 1 : 0.16);

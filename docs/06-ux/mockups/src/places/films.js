@@ -100,9 +100,14 @@
       return {
         base: 'signals', span: 262, time: 20.6,
         me: { on: me, speed: 56, from: 40, first: 56, stops: [{ at: lane, until: 15.2 }], signals: [['right', 0, arm + 60, 7.6]] },
-        cars: [{ on: across, paint: 'yellow', speed: 60, from: line2 - 60 * 6.3 }, { on: through('E', 'W'), paint: 'white', speed: 60, from: line2 - 60 * 6.9 }, { on: across, paint: 'red', speed: 56, from: line2 - 56 * 9.6, stops: [{ at: line2, until: 99 }] }],
-        people: [{ on: way(line([-60, 55], [70, 55])), speed: 10, from: 0, late: 4.4, coat: '#4f9b76' }, { on: way(line([52, 70], [52, -90])), speed: 12, from: 0, late: 8.6, coat: '#d9534a' }, { on: way(line([59, -70], [59, 90])), speed: 12, from: 0, late: 8.4, coat: '#2f68b3' }],
-        lights: [{ x: 52, y: 88, size: 1, phases: [[0, 'g'], [0.7, 'y'], [4.7, 'r'], [11, 'ry'], [12.1, 'g']] }, { x: -84, y: 50, size: 0.7, phases: sides }, { x: 84, y: -34, size: 0.7, phases: sides }],
+        cars: [{ on: across, paint: 'yellow', speed: 60, from: line2 - 60 * 6.3 }, { on: through('E', 'W'), paint: 'white', speed: 60, from: line2 - 60 * 6.9 }, { on: across, paint: 'red', speed: 56, from: line2 - 56 * 9.6, stops: [{ at: line2, until: 99 }] }, { on: through('E', 'W'), paint: 'grey', speed: 56, from: line2 - 56 * 10.4, stops: [{ at: line2, until: 99 }] }],
+        people: [{ on: way(line([-60, 55], [70, 55])), speed: 10, from: 28, late: 7.2, coat: '#4f9b76' }, { on: way(line([52, 70], [52, -14]), cubic([52, -14], [52, -26], [58, -27], [70, -27]), line([70, -27], [200, -27])), speed: 12, from: 0, late: 8.6, coat: '#d9534a' }, { on: way(line([59, -70], [59, 90])), speed: 12, from: 43, late: 12, coat: '#2f68b3' }],
+        // The lights of those from the left and from the right are turned towards them.
+        lights: [
+          { x: 52, y: 88, size: 1, turn: 0, phases: [[0, 'g'], [0.7, 'y'], [4.7, 'r'], [11, 'ry'], [12.1, 'g']] },
+          { x: -88, y: 47, size: 0.75, turn: 90, phases: sides },
+          { x: 88, y: -39, size: 0.75, turn: -90, phases: sides },
+        ],
         steps: [['yellow', 0], ['red', 3.6], ['green', 11], ['lightsTurn', 14]],
         looks: [['ahead', 0.5, 2.6], ...before('right', 5), ['left', 11.2, 13.4], ['right', 13.8, 16.4]],
         marks: [['sign', 52, 42, 0.6, 3], ['car', 2, 11.6, 13.4], ['person', 1, 14, 16.2], ['person', 2, 14.6, 16.6]],

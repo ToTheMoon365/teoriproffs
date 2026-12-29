@@ -85,11 +85,12 @@ export interface Film {
   readonly people?: readonly Person[];
   readonly looks: readonly (While & { readonly to: Look })[];
   readonly marks: readonly Mark[];
-  /** Where the post of each traffic light stands and how large it is drawn, and which lamps are lit from which moment: r, y and g. */
+  /** Where the post of each traffic light stands, how large it is drawn and how far it is turned from the learner towards others, and which lamps are lit from which moment: r, y and g. */
   readonly lights?: readonly {
     readonly x: number;
     readonly y: number;
     readonly size: number;
+    readonly turn: number;
     readonly at: readonly number[];
     readonly shows: readonly string[];
   }[];
