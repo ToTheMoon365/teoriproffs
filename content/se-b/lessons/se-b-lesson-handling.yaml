@@ -1,0 +1,196 @@
+kind: lesson
+id: se-b-lesson-handling
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-handling
+title:
+  sv: 'Så styr bilen'
+blocks:
+  - type: heading
+    text:
+      sv: 'När bilen glider i en kurva'
+  - type: scene
+    scene: understeer-oversteer
+    alt:
+      sv: 'En hal kurva sedd uppifrån med tre bilar. En följer kurvan (1), en glider rakt fram ut ur kurvan (2) och en sladdar med bakänden utåt (3).'
+    legend:
+      - { sv: 'Däcken greppar: bilen följer kurvan' }
+      - { sv: 'Understyrd: bilen går för rakt fram' }
+      - { sv: 'Överstyrd: bakänden glider ut' }
+  - type: paragraph
+    text:
+      sv: 'Kör du för fort in i en kurva räcker greppet inte till. Då svänger bilen mindre än du styr (2) eller mer än du styr (3).'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Understyrning' }
+      - { name: Svenska Wikipedia, number: '2026', section: 'Överstyrning' }
+  - type: paragraph
+    text:
+      sv: 'Sänk därför farten före kurvan, inte i den. I skarpa kurvor och när det är halt ska du köra särskilt sakta.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 15 §' }
+  - type: heading
+    text:
+      sv: 'Vilka hjul driver bilen?'
+  - type: scene
+    scene: driven-wheels
+    alt:
+      sv: 'Tre genomskinliga bilar bredvid varandra. De gröna hjulen driver bilen: framhjulen (1), bakhjulen (2) eller alla fyra (3).'
+    legend:
+      - { sv: 'Framhjulsdrift' }
+      - { sv: 'Bakhjulsdrift' }
+      - { sv: 'Fyrhjulsdrift' }
+  - type: paragraph
+    text:
+      sv: 'När det är halt märks det vilka hjul som driver:'
+    rows:
+      - {
+          name: { sv: 'Framhjulsdrift (1)' },
+          value: { sv: 'Blir oftare understyrd och går för rakt fram' },
+        }
+      - {
+          name: { sv: 'Bakhjulsdrift (2)' },
+          value: { sv: 'Blir oftare överstyrd, särskilt om du gasar i en kurva' },
+        }
+      - { name: { sv: 'Fyrhjulsdrift (3)' }, value: { sv: 'Kommer lättast iväg när det är halt' } }
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Understyrning' }
+      - { name: Svenska Wikipedia, number: '2026', section: 'Överstyrning' }
+      - { name: Svenska Wikipedia, number: '2026', section: 'Allhjulsdrift' }
+  - type: paragraph
+    text:
+      sv: 'Alla bilar bromsar med alla fyra hjulen. Fyrhjulsdrift hjälper dig alltså iväg, men den gör inte att du stannar fortare.'
+    advice: true
+  - type: paragraph
+    text:
+      sv: 'Många elbilar har bakhjulsdrift och mycket kraft direkt. Gasa mjukt när det är halt.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Bakhjulsdrift' }
+      - { name: VTI, number: '2026', section: 'Däckslitage hos elfordon' }
+  - type: heading
+    text:
+      sv: 'Antisladd'
+  - type: scene
+    scene: stability-control
+    alt:
+      sv: 'En bil uppifrån har börjat sladda i en kurva. Systemet bromsar ett av hjulen (1), och bilen vrids tillbaka mot rätt väg (2).'
+    legend:
+      - { sv: 'Systemet bromsar ett enda hjul' }
+      - { sv: 'Bilen vrids tillbaka åt rätt håll' }
+  - type: paragraph
+    text:
+      sv: 'Antisladd märker när bilen börjar sladda och bromsar enskilda hjul åt dig.'
+    sources:
+      - { name: NTF, number: '2026', section: 'Skyddssystem' }
+  - type: paragraph
+    text:
+      sv: 'Men det behövs grepp för att bromsa ett hjul. Är det mycket halt, eller är däcken dåliga, hjälper systemet nästan inte alls. Farten är alltid ditt ansvar.'
+    sources:
+      - { name: VTI, number: '2026', section: 'Vinterdäck' }
+      - { name: NTF, number: '2026', section: 'Skyddssystem' }
+  - type: heading
+    text:
+      sv: 'Last och däck ändrar bilen'
+  - type: paragraph
+    text:
+      sv: 'Tung last, fel lufttryck och slitna däck gör att bilen styr och bromsar sämre. Kör lugnare när bilen är lastad.'
+    advice: true
+    sources:
+      - { name: Trafikverket, number: '2026', section: 'Lasta bilen säkert' }
+      - { name: NTF, number: '2026', section: 'Däcktryck' }
+  - type: remember
+    points:
+      - { sv: 'Sänk farten före kurvan, inte i den.' }
+      - { sv: 'Understyrd: bilen går för rakt fram. Överstyrd: den sladdar.' }
+      - { sv: 'Fyrhjulsdrift hjälper dig iväg, men inte att stanna.' }
+      - { sv: 'Antisladd fungerar bara när däcken har grepp.' }
+check:
+  - id: straight-on-in-the-bend
+    text:
+      sv: 'Du svänger i en hal kurva, men bilen fortsätter nästan rakt fram. Vad kallas det?'
+    scene:
+      scene: car-leaving-the-bend
+      alt:
+        sv: 'En bil bakifrån i en isig vänsterkurva. Den går rakt fram mot snökanten fast framhjulen är vridna åt vänster.'
+    options:
+      - id: a
+        text: { sv: 'Överstyrning' }
+      - id: b
+        text: { sv: 'Understyrning' }
+        correct: true
+      - id: c
+        text: { sv: 'Vattenplaning' }
+    explanation:
+      sv: 'Bilen svänger mindre än du styr. Det kallas understyrning och är vanligast på framhjulsdrivna bilar.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Understyrning' }
+  - id: rear-wheel-drive-in-a-bend
+    text:
+      sv: 'Du kör en bakhjulsdriven elbil på en hal väg. Vad kan hända om du gasar mitt i en kurva?'
+    scene:
+      scene: electric-car-on-snow
+      alt:
+        sv: 'En vit elbil i en hal kurva. Snön sprutar från bakhjulen.'
+    options:
+      - id: a
+        text: { sv: 'Bakhjulen tappar greppet, och bilen sladdar' }
+        correct: true
+      - id: b
+        text: { sv: 'Framhjulen låser sig, och bilen stannar' }
+      - id: c
+        text: { sv: 'Ingenting, för en elbil kan inte sladda' }
+    explanation:
+      sv: 'Överstyrning är vanligast på bakhjulsdrivna bilar när man gasar i en kurva. En elbil har dessutom mycket kraft direkt.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Överstyrning' }
+      - { name: VTI, number: '2026', section: 'Däckslitage hos elfordon' }
+  - id: four-wheel-drive-on-ice
+    text:
+      sv: 'Din bil har fyrhjulsdrift. Stannar den fortare på is än en bil med framhjulsdrift?'
+    scene:
+      scene: suv-on-ice
+      alt:
+        sv: 'En stor bil bromsar på en isig väg fram mot en stoppskylt.'
+    options:
+      - id: a
+        text: { sv: 'Ja, alltid' }
+      - id: b
+        text: { sv: 'Ja, om du kör sakta' }
+      - id: c
+        text: { sv: 'Nej, alla bilar bromsar med alla fyra hjulen' }
+        correct: true
+    explanation:
+      sv: 'Fyrhjulsdrift betyder att motorn driver alla hjul. Det hjälper dig att komma iväg, men på is är bromssträckan lika lång.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Allhjulsdrift' }
+  - id: limits-of-stability-control
+    text:
+      sv: 'Varför kan antisladd inte alltid rädda dig på is?'
+    scene:
+      scene: wheel-on-ice
+      alt:
+        sv: 'Ett framhjul på blank is.'
+    options:
+      - id: a
+        text: { sv: 'Systemet stängs av när det är kallt' }
+      - id: b
+        text: { sv: 'Det finns för lite grepp att bromsa hjulen mot' }
+        correct: true
+      - id: c
+        text: { sv: 'Det fungerar bara på motorväg' }
+    explanation:
+      sv: 'Systemet bromsar ett hjul för att räta upp bilen. Utan grepp händer nästan ingenting.'
+    sources:
+      - { name: VTI, number: '2026', section: 'Vinterdäck' }
+sources:
+  - { name: Svenska Wikipedia, number: '2026', section: 'Understyrning' }
+  - { name: Svenska Wikipedia, number: '2026', section: 'Överstyrning' }
+  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 15 §' }
+  - { name: Svenska Wikipedia, number: '2026', section: 'Allhjulsdrift' }
+  - { name: Svenska Wikipedia, number: '2026', section: 'Bakhjulsdrift' }
+  - { name: VTI, number: '2026', section: 'Däckslitage hos elfordon' }
+  - { name: NTF, number: '2026', section: 'Skyddssystem' }
+  - { name: VTI, number: '2026', section: 'Vinterdäck' }
+  - { name: Trafikverket, number: '2026', section: 'Lasta bilen säkert' }
+  - { name: NTF, number: '2026', section: 'Däcktryck' }
+origin: { work: original, ai: true }

@@ -1,0 +1,210 @@
+kind: lesson
+id: se-b-lesson-braking
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-braking
+title:
+  sv: 'Bromsa rätt'
+blocks:
+  - type: heading
+    text:
+      sv: 'Låsningsfria bromsar, ABS'
+  - type: scene
+    scene: anti-lock-brakes
+    alt:
+      sv: 'Två bilar bromsar hårt för staplade lådor. Den ena har låsta hjul och glider rakt mot dem (1). Den andra har ABS och styr runt dem (2).'
+    legend:
+      - { sv: 'Låsta hjul: bilen glider rakt fram' }
+      - { sv: 'ABS: hjulen rullar, och du kan styra undan' }
+  - type: paragraph
+    text:
+      sv: 'ABS känner när hjulen börjar låsa sig. Då kan du bromsa hårt och styra på samma gång.'
+    sources:
+      - { name: NTF, number: '2026', section: 'Skyddssystem' }
+  - type: paragraph
+    text:
+      sv: 'Pedalen kan darra när ABS arbetar. Det är som det ska. Fortsätt att trampa hårt.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Nödbromsa'
+  - type: scene
+    scene: emergency-braking
+    alt:
+      sv: 'En förare i en öppnad bil trampar bromspedalen i botten med höger fot (1) och tittar framåt.'
+  - type: paragraph
+    text:
+      sv: 'Trampa så hårt du kan (1) och håll kvar tills bilen står. Är bilen manuell trampar du ner kopplingen samtidigt. Titta dit du vill, inte på hindret.'
+    advice: true
+  - type: paragraph
+    text:
+      sv: 'Bromsa hårt bara när det behövs. När du snabbt minskar farten får du inte skapa fara eller hindra andra i onödan.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 43 §' }
+  - type: heading
+    text:
+      sv: 'Motorbroms i nedförsbacke'
+  - type: scene
+    scene: engine-braking
+    alt:
+      sv: 'En bil kör sakta nerför en lång och brant backe. En skylt varnar för nedförsbacken.'
+  - type: signs
+    signs: [se-b-sign-a3]
+  - type: paragraph
+    text:
+      sv: 'Bromsar du länge blir bromsarna heta, och heta bromsar tar sämre. Låt därför motorn hjälpa till.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Friktion' }
+  - type: paragraph
+    text:
+      sv: 'Välj en låg växel innan backen börjar och släpp gasen. I en automat finns ofta läget B eller L, och i en elbil kan du öka bromskraften i motorn.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'När en elbil bromsar'
+  - type: scene
+    scene: electric-car-braking
+    alt:
+      sv: 'En elbil framför dig saktar ner. Bromsljusen lyser (1), och energi går tillbaka till batteriet (2).'
+    legend:
+      - { sv: 'Bromsljusen' }
+      - { sv: 'Energin går tillbaka till batteriet' }
+  - type: paragraph
+    text:
+      sv: 'När föraren släpper gasen i en elbil blir motorn en generator. Bilen saktar ner, och energin går till batteriet.'
+    sources:
+      - { name: VTI, number: '2026', section: 'Däckslitage hos elfordon' }
+  - type: paragraph
+    text:
+      sv: 'Bromsar motorn tydligt ska bromsljusen tändas, fast föraren inte rör bromspedalen. I en bil med bensin eller diesel tänds de inte när den bara motorbromsar. Håll avstånd, så hinner du ändå.'
+    sources:
+      - {
+          name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+          number: 'EUT L 60, 24.2.2023, s. 1',
+          section: 'punkt 5.2.22',
+        }
+  - type: heading
+    text:
+      sv: 'När bromsarna varnar'
+  - type: paragraph
+    text:
+      sv: 'Stanna så fort det är säkert och låt en verkstad titta på bilen när:'
+    points:
+      - { sv: 'den röda bromslampan lyser' }
+      - { sv: 'pedalen känns mjuk eller sjunker' }
+      - { sv: 'bilen drar åt sidan när du bromsar' }
+      - { sv: 'det gnisslar eller skrapar' }
+    advice: true
+    sources:
+      - {
+          name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+          number: 'EUT L 60, 24.2.2023, s. 1',
+          section: 'punkt 5.2.21.1',
+        }
+      - { name: Fordonsförordningen, number: '2009:211', section: '2 kap. 1 §' }
+  - type: remember
+    points:
+      - { sv: 'Med ABS: trampa hårt och styr undan.' }
+      - { sv: 'Låg växel före en lång nedförsbacke.' }
+      - { sv: 'En elbil bromsar när föraren släpper gasen.' }
+      - { sv: 'Mjuk pedal eller röd lampa: kör inte vidare.' }
+check:
+  - id: shaking-pedal
+    text:
+      sv: 'Du nödbromsar, och bromspedalen börjar darra under foten. Vad gör du?'
+    scene:
+      scene: foot-on-the-brake
+      alt:
+        sv: 'En fot trampar på bromspedalen i en öppnad bil.'
+    options:
+      - id: a
+        text: { sv: 'Du släpper upp pedalen' }
+      - id: b
+        text: { sv: 'Du fortsätter att trampa hårt' }
+        correct: true
+      - id: c
+        text: { sv: 'Du pumpar med pedalen' }
+    explanation:
+      sv: 'Det är ABS som arbetar. Trampa hårt hela tiden, så hindrar systemet hjulen från att låsa sig.'
+    sources:
+      - { name: NTF, number: '2026', section: 'Skyddssystem' }
+  - id: why-abs
+    text:
+      sv: 'Vad är den stora fördelen med ABS?'
+    scene:
+      scene: deer-on-the-road
+      alt:
+        sv: 'Utsikten från förarplatsen på en landsväg. Ett rådjur står på vägen framför bilen.'
+    options:
+      - id: a
+        text: { sv: 'Bilen stannar alltid på halva sträckan' }
+      - id: b
+        text: { sv: 'Du behöver inte trampa så hårt' }
+      - id: c
+        text: { sv: 'Du kan styra medan du bromsar hårt' }
+        correct: true
+    explanation:
+      sv: 'När hjulen rullar kan de svänga bilen. Bromssträckan på is är fortfarande lång.'
+    sources:
+      - { name: NTF, number: '2026', section: 'Skyddssystem' }
+  - id: long-downhill
+    text:
+      sv: 'Du ska köra nerför en lång och brant backe. Hur skyddar du bromsarna?'
+    scene:
+      scene: long-downhill
+      alt:
+        sv: 'Utsikten från förarplatsen högst upp på en lång backe. En skylt varnar för nedförsbacken.'
+    options:
+      - id: a
+        text: { sv: 'Du väljer en låg växel innan backen börjar' }
+        correct: true
+      - id: b
+        text: { sv: 'Du lägger i friläge och rullar' }
+      - id: c
+        text: { sv: 'Du bromsar lätt hela vägen ner' }
+    explanation:
+      sv: 'Motorn håller emot, så bromsarna slipper bli för heta. Med friläge försvinner den hjälpen.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Friktion' }
+  - id: electric-car-ahead
+    text:
+      sv: 'En elbil framför dig saktar ner fast föraren inte rör bromspedalen. Hur kan det komma sig?'
+    scene:
+      scene: electric-car-ahead
+      alt:
+        sv: 'Utsikten från förarplatsen. Bilen framför är en elbil, och bromsljusen lyser.'
+    options:
+      - id: a
+        text: { sv: 'Något är fel på bilen' }
+      - id: b
+        text: { sv: 'Motorn bromsar när föraren släpper gasen' }
+        correct: true
+      - id: c
+        text: { sv: 'Batteriet är slut' }
+    explanation:
+      sv: 'En elbil tar tillbaka energi när föraren släpper gasen. Bromsar den tydligt ska bromsljusen tändas.'
+    sources:
+      - { name: VTI, number: '2026', section: 'Däckslitage hos elfordon' }
+      - {
+          name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+          number: 'EUT L 60, 24.2.2023, s. 1',
+          section: 'punkt 5.2.22',
+        }
+sources:
+  - { name: NTF, number: '2026', section: 'Skyddssystem' }
+  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 43 §' }
+  - { name: Svenska Wikipedia, number: '2026', section: 'Friktion' }
+  - { name: VTI, number: '2026', section: 'Däckslitage hos elfordon' }
+  - {
+      name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+      number: 'EUT L 60, 24.2.2023, s. 1',
+      section: 'punkt 5.2.22',
+    }
+  - {
+      name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+      number: 'EUT L 60, 24.2.2023, s. 1',
+      section: 'punkt 5.2.21.1',
+    }
+  - { name: Fordonsförordningen, number: '2009:211', section: '2 kap. 1 §' }
+origin: { work: original, ai: true }

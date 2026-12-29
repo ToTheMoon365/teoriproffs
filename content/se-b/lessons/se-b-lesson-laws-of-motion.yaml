@@ -1,0 +1,211 @@
+kind: lesson
+id: se-b-lesson-laws-of-motion
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-laws-of-motion
+title:
+  sv: 'Fart och stoppsträcka'
+blocks:
+  - type: heading
+    text:
+      sv: 'Dubbel fart, fyra gånger energin'
+  - type: scene
+    scene: kinetic-energy
+    alt:
+      sv: 'Tre bilar i rad med staplar av klossar bredvid sig. Klossarna visar rörelseenergin: en kloss vid 30 km/h (1), fyra vid 60 km/h (2) och nio vid 90 km/h (3).'
+    legend:
+      - { sv: '30 km/h' }
+      - { sv: '60 km/h: fyra gånger så mycket energi' }
+      - { sv: '90 km/h: nio gånger så mycket energi' }
+  - type: paragraph
+    text:
+      sv: 'En bil i rörelse har rörelseenergi. Den ökar med kvadraten på farten. Kör du dubbelt så fort blir den fyra gånger så stor.'
+    sources:
+      - { name: Trafikverket, number: '2026', section: 'Trafiksäkerhetskonferens 2025' }
+  - type: paragraph
+    text:
+      sv: 'Den energin tar bromsarna hand om, eller krocken. Att bli påkörd i 50 km/h är som att falla från tredje våningen.'
+    sources:
+      - { name: Trafikverket, number: '2026', section: 'Hastighet och krockvåld' }
+  - type: heading
+    text:
+      sv: 'Stoppsträckan'
+  - type: scene
+    scene: stopping-distance
+    alt:
+      sv: 'Fyra filer sedda snett uppifrån med bilar i 30, 50, 70 och 90 km/h. Den gula delen visar hur långt bilen går innan föraren bromsar (1), den röda hur långt den går under bromsningen (2).'
+    legend:
+      - { sv: 'Reaktionssträckan: innan du hinner bromsa' }
+      - { sv: 'Bromssträckan: från att du bromsar tills bilen står still' }
+  - type: paragraph
+    text:
+      sv: 'Stoppsträckan är de två tillsammans. En pigg och nykter förare behöver ungefär en sekund för att reagera.'
+    sources:
+      - { name: Trafikverket, number: '2026', section: 'Hastighet och stoppsträcka' }
+      - { name: Svenska Wikipedia, number: '2026', section: 'Stoppsträcka' }
+  - type: paragraph
+    text:
+      sv: 'Så här långt går bilen ungefär på torr väg:'
+    rows:
+      - { name: { sv: '30 km/h' }, value: { sv: '9 + 5 = 14 meter' } }
+      - { name: { sv: '50 km/h' }, value: { sv: '15 + 13 = 28 meter' } }
+      - { name: { sv: '70 km/h' }, value: { sv: '21 + 25 = 46 meter' } }
+      - { name: { sv: '90 km/h' }, value: { sv: '27 + 41 = 68 meter' } }
+    advice: true
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Stoppsträcka' }
+  - type: heading
+    text:
+      sv: 'Räkna ut den själv'
+  - type: paragraph
+    text:
+      sv: 'Ta bort nollan i farten. I 50 km/h får du talet 5.'
+    rows:
+      - { name: { sv: 'Reaktion på en sekund' }, value: { sv: 'gånga med 3: 5 × 3 = 15 meter' } }
+      - {
+          name: { sv: 'Broms på torr väg' },
+          value: { sv: 'gånga med sig självt och dela med 2: 5 × 5 ÷ 2 = 12,5 meter' },
+        }
+    advice: true
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Stoppsträcka' }
+  - type: paragraph
+    text:
+      sv: 'Är du trött, eller har du blicken i mobilen, reagerar du senare. Två sekunder i stället för en ger dubbelt så lång reaktionssträcka.'
+    advice: true
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Stoppsträcka' }
+  - type: heading
+    text:
+      sv: 'Greppet avgör'
+  - type: scene
+    scene: braking-on-surfaces
+    alt:
+      sv: 'Fyra filer sedda snett uppifrån. Banden visar bromssträckan från 90 km/h på torr väg (1), på våt väg (2), på is med dubbdäck (3) och på is med sommardäck (4).'
+    legend:
+      - { sv: 'Torr väg: ungefär 40 meter' }
+      - { sv: 'Våt väg: ungefär 50 meter' }
+      - { sv: 'Is med dubbdäck: ungefär 100 meter' }
+      - { sv: 'Is med sommardäck: ungefär 150 meter' }
+  - type: paragraph
+    text:
+      sv: 'Bilden visar bromssträckan från 90 km/h. Greppet mellan däck och väg kallas friktion. En slät yta som is ger lite friktion.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Stoppsträcka' }
+      - { name: Svenska Wikipedia, number: '2026', section: 'Friktion' }
+  - type: heading
+    text:
+      sv: 'Kraften i en kurva'
+  - type: scene
+    scene: forces-in-a-bend
+    alt:
+      sv: 'En bil i en kurva sedd uppifrån. En grön pil visar däckens grepp in mot kurvans mitt (1), och en röd pil visar vart bilen går om greppet tar slut (2).'
+    legend:
+      - { sv: 'Däckens grepp drar in bilen i kurvan' }
+      - { sv: 'Utan grepp går bilen rakt fram' }
+  - type: paragraph
+    text:
+      sv: 'En bil vill fortsätta rakt fram. I en kurva är det bara däckens grepp som får den att svänga.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Centripetalkraft' }
+      - { name: Svenska Wikipedia, number: '2026', section: 'Friktion' }
+  - type: paragraph
+    text:
+      sv: 'Dubbel fart kräver fyra gånger så mycket grepp i samma kurva. Bromsa därför innan du svänger.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Centripetalkraft' }
+      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 15 §' }
+  - type: remember
+    points:
+      - { sv: 'Dubbel fart ger fyra gånger så lång bromssträcka.' }
+      - { sv: 'Stoppsträckan är reaktionssträckan plus bromssträckan.' }
+      - { sv: 'Is kan göra bromssträckan mer än dubbelt så lång.' }
+      - { sv: 'Bromsa före kurvan.' }
+check:
+  - id: twice-the-speed
+    text:
+      sv: 'Du ökar från 40 till 80 km/h. Vad händer med bromssträckan?'
+    scene:
+      scene: limit-80
+      alt:
+        sv: 'En landsväg sedd från förarplatsen. En skylt visar att gränsen blir 80.'
+    options:
+      - id: a
+        text: { sv: 'Den blir dubbelt så lång' }
+      - id: b
+        text: { sv: 'Den blir tre gånger så lång' }
+      - id: c
+        text: { sv: 'Den blir fyra gånger så lång' }
+        correct: true
+    explanation:
+      sv: 'Bromssträckan ökar med kvadraten på farten. Två gånger så fort ger två gånger två, alltså fyra gånger så långt.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Stoppsträcka' }
+  - id: what-is-the-stopping-distance
+    text:
+      sv: 'Vad ingår i stoppsträckan?'
+    scene:
+      scene: ball-on-the-road
+      alt:
+        sv: 'En boll rullar ut på gatan mellan två parkerade bilar.'
+    options:
+      - id: a
+        text: { sv: 'Både reaktionssträckan och bromssträckan' }
+        correct: true
+      - id: b
+        text: { sv: 'Bara bromssträckan' }
+      - id: c
+        text: { sv: 'Avståndet till bilen framför' }
+    explanation:
+      sv: 'Bilen fortsätter framåt medan du reagerar. Först därefter börjar du bromsa. Båda delarna räknas.'
+    sources:
+      - { name: Trafikverket, number: '2026', section: 'Hastighet och stoppsträcka' }
+  - id: one-second-at-ninety
+    text:
+      sv: 'Du tittar bort i en sekund i 90 km/h. Hur långt har bilen gått?'
+    scene:
+      scene: phone-in-the-car
+      alt:
+        sv: 'Utsikten från förarplatsen på en landsväg. Instrumentet visar 90, och mobilen på instrumentbrädan lyser med ett nytt meddelande.'
+    options:
+      - id: a
+        text: { sv: 'Ungefär 9 meter' }
+      - id: b
+        text: { sv: 'Ungefär 25 meter' }
+        correct: true
+      - id: c
+        text: { sv: 'Ungefär 90 meter' }
+    explanation:
+      sv: '90 km/h är 25 meter i sekunden. Med regeln får du 9 × 3 = 27 meter, som är nära nog.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Stoppsträcka' }
+  - id: bend-on-ice
+    text:
+      sv: 'Varför går bilen rakt fram om du kör för fort i en isig kurva?'
+    scene:
+      scene: icy-bend
+      alt:
+        sv: 'Utsikten från förarplatsen mot en isig vänsterkurva. En skylt varnar för slirig väg.'
+    options:
+      - id: a
+        text: { sv: 'Däckens grepp räcker inte för att svänga den' }
+        correct: true
+      - id: b
+        text: { sv: 'Ratten slutar fungera när det är kallt' }
+      - id: c
+        text: { sv: 'Bilen blir tyngre i kurvan' }
+    explanation:
+      sv: 'Det är greppet mot vägen som får bilen att svänga. På is finns det lite grepp, och hög fart kräver mycket.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Centripetalkraft' }
+      - { name: Svenska Wikipedia, number: '2026', section: 'Friktion' }
+sources:
+  - { name: Trafikverket, number: '2026', section: 'Trafiksäkerhetskonferens 2025' }
+  - { name: Trafikverket, number: '2026', section: 'Hastighet och krockvåld' }
+  - { name: Trafikverket, number: '2026', section: 'Hastighet och stoppsträcka' }
+  - { name: Svenska Wikipedia, number: '2026', section: 'Stoppsträcka' }
+  - { name: Svenska Wikipedia, number: '2026', section: 'Friktion' }
+  - { name: Svenska Wikipedia, number: '2026', section: 'Centripetalkraft' }
+  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 15 §' }
+origin: { work: original, ai: true }
