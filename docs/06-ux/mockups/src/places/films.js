@@ -28,7 +28,7 @@
     right: later('right', 2.7, ({ me }) => ({
       me: { ...me, signals: [['right', 184, 345]] },
       steps: [['looksRight', 0], ['rightEdge', 3.1], ['intoStreet', 5.8], ['signalOff', 10.2]],
-      looks: [...before('right'), ['right', 4.8, 8.8]],
+      looks: [...before('right'), ['right', 4.4, 5.8], ['ahead', 5.8, 9]],
       marks: [['person', 0, 5.6, 8.8]],
     })),
     left: later('left', 2.7, ({ me }) => ({
@@ -51,19 +51,19 @@
       me: { ...me, signals: [['right', 184, 345]] },
       steps: [['waySlow', 0], ['wayLook', 2.9], ['wayStop', 5.2], ['wayGo', 8.2]],
       looks: [...before('right'), ['left', 3.4, 5.4], ['right', 5.4, 6.4], ['left', 6.4, 9]],
-      marks: [['sign', 54, 92, 0.6, 2.6], ['car', 0, 3.6, 5.2], ['car', 1, 5.4, 6.4], ['car', 2, 6.4, 8.2]],
+      marks: [['sign', 54, 54, 0.6, 2.6], ['car', 0, 3.6, 5.2], ['car', 1, 5.4, 6.4], ['car', 2, 6.4, 8.2]],
     })),
     stop: later('stop', 2.7, () => ({
       steps: [['stopLine', 0], ['stopNoLine', 4.4], ['stopGo', 7.4]],
       looks: [['left', 4.6, 5.8], ['right', 5.8, 6.8], ['left', 6.8, 7.7]],
-      marks: [['sign', 54, 92, 0.6, 2.8], ['car', 0, 4.4, 5.8], ['car', 1, 5.8, 7.2]],
+      marks: [['sign', 54, 54, 0.6, 2.8], ['car', 0, 4.4, 5.8], ['car', 1, 5.8, 7.2]],
     })),
     walkers: later('walkers', 2.7, ({ me, time }) => ({
       // Nobody is left on the crossing when the learner drives on.
       time: time + 0.9, me: { ...me, stops: [{ ...me.stops[0], until: 9.7 }] },
       steps: [['walkSlow', 0], ['walkWait', 3.4], ['walkPass', 7], ['walkFree', 10.2]],
       looks: [['ahead', 2.6, 9.6]],
-      marks: [['sign', 40, 44, 0.6, 2.4], ['person', 0, 3, 8.2], ['person', 1, 3, 9.6]],
+      marks: [['sign', 40, 8, 0.6, 2.4], ['person', 0, 3, 8.2], ['person', 1, 3, 9.6]],
     })),
     cyclists: later('cyclists', 2.7, () => ({
       steps: [['bikeWhich', 0], ['bikePass', 3], ['bikeOver', 5.6], ['bikeTurn', 8.4]],
@@ -71,24 +71,26 @@
       marks: [['person', 0, 2.8, 6.8]],
     })),
     mainRoad: later('mainRoad', 2.4, () => ({
-      steps: [['mainFirst', 0], ['mainCare', 2.6], ['mainPark', 5.2], ['mainEnds', 8]],
+      time: 10,
+      steps: [['mainFirst', 0], ['mainCare', 2.6], ['mainPark', 4.9], ['mainEnds', 7.4]],
       looks: [['right', 2.4, 3.4], ['left', 3.4, 4.4], ['ahead', 4.4, 6]],
-      marks: [['sign', 54, 96, 0.6, 2.4], ['car', 0, 2.6, 5.2], ['car', 1, 2.6, 5.2]],
+      marks: [['sign', 54, 58, 0.6, 2.4], ['car', 0, 2.6, 5.2], ['car', 1, 2.6, 5.2]],
     })),
     hump: later('hump', 2.4, () => ({
       steps: [['humpSlow', 0], ['calmBrake', 3.2], ['humpOver', 5.6]],
       looks: [['rear', 2, 3], ['ahead', 3, 6]],
-      marks: [['sign', 52, 70, 0.6, 2.4]],
+      marks: [['sign', 52, 34, 0.6, 2.4]],
     })),
     camera: later('camera', 2.4, () => ({
+      time: 10.3,
       steps: [['cameraAll', 0], ['calmBrake', 3.4], ['cameraSign', 6.8]],
       looks: [['ahead', 0.6, 3], ['rear', 3.6, 4.6]],
-      marks: [['sign', 52, 104, 0.6, 2.6]],
+      marks: [['sign', 52, 66, 0.6, 2.6]],
     })),
     busStop: later('busStop', 2.4, () => ({
       steps: [['busOut', 0], ['busStands', 5], ['busFree', 9]],
       looks: [['ahead', 1.8, 7.4]],
-      marks: [['sign', 76, 66, 0.4, 1.8], ['car', 0, 2, 7]],
+      marks: [['sign', 76, 34, 0.4, 1.8], ['car', 0, 2, 7]],
     })),
     ring: () => {
       const base = K.ring(false), me = base.me.on, other = base.cars[0].on;
@@ -124,7 +126,7 @@
   function stage(element, id, size) {
     const f = filmOf(id), s = f.scene, k = size / f.span, camera = cameraOf(f), [x0, y0, x1, y1] = s.box, ground = s.ground();
     const all = [...(f.cars ?? []).map((c, i) => [c, f.rolls[i + 1]]), [f.me, f.rolls[0]]];
-    element.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block;border-radius:50%"><defs><radialGradient id="see" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="150"><stop offset="0" stop-color="#fffbe8" stop-opacity=".95"/><stop offset=".55" stop-color="#fffbe8" stop-opacity=".62"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></radialGradient></defs><g class="world"><g>${ground}</g><path d="${f.me.on.d}" fill="none" stroke="${colour.way}" stroke-width="13" stroke-linecap="round" opacity=".34"/><g class="cones"></g>${all.map(() => `<g class="shade"><rect x="-14.4" y="-7.2" width="28" height="14.4" rx="5" fill="#1e2a3b" opacity=".2"/></g>`).join('')}${all.map(([c]) => `<g class="body">${K.carOf(c.paint ?? 'me')}<g class="brake" fill="#ff4b3a"><rect x="-15" y="-6.6" width="2.6" height="4.4" rx="1.2"/><rect x="-15" y="2.2" width="2.6" height="4.4" rx="1.2"/></g><g class="lamps left" fill="#ffae1a"><circle cx="13.6" cy="-6.6" r="2.6"/><circle cx="-14.4" cy="-6.6" r="2.6"/></g><g class="lamps right" fill="#ffae1a"><circle cx="13.6" cy="6.6" r="2.6"/><circle cx="-14.4" cy="6.6" r="2.6"/></g></g>`).join('')}${(f.people ?? []).map((p) => `<g class="who">${K.person(p)}</g>`).join('')}${(f.signs ?? s.signs ?? []).map(K.signOf).join('')}<g class="marks"></g></g></svg>`;
+    element.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block;border-radius:50%"><defs><radialGradient id="see" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="150"><stop offset="0" stop-color="#fffbe8" stop-opacity=".95"/><stop offset=".55" stop-color="#fffbe8" stop-opacity=".62"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></radialGradient></defs><g class="world"><g>${ground}</g><path d="${f.me.on.d}" fill="none" stroke="${colour.way}" stroke-width="13" stroke-linecap="round" opacity=".34"/><g class="cones"></g>${all.map(() => `<g class="shade"><rect x="-14.4" y="-7.2" width="28" height="14.4" rx="5" fill="#1e2a3b" opacity=".2"/></g>`).join('')}${all.map(([c]) => `<g class="body">${c.train ? K.trainOf() : c.bus ? K.busOf() : c.truck ? K.truckOf() : K.carOf(c.paint ?? 'me')}<g class="brake" fill="#ff4b3a"><rect x="-15" y="-6.6" width="2.6" height="4.4" rx="1.2"/><rect x="-15" y="2.2" width="2.6" height="4.4" rx="1.2"/></g><g class="lamps left" fill="#ffae1a"><circle cx="13.6" cy="-6.6" r="2.6"/><circle cx="-14.4" cy="-6.6" r="2.6"/></g><g class="lamps right" fill="#ffae1a"><circle cx="13.6" cy="6.6" r="2.6"/><circle cx="-14.4" cy="6.6" r="2.6"/></g></g>`).join('')}${(f.people ?? []).map((p) => `<g class="who">${K.person(p)}</g>`).join('')}${(f.signs ?? s.signs ?? []).map(K.signOf).join('')}<g class="marks"></g></g></svg>`;
     const q = (c) => [...element.querySelectorAll(c)], world = q('.world')[0], [bodies, shades, people] = [q('.body'), q('.shade'), q('.who')], cones = q('.cones')[0], marks = q('.marks')[0];
     return (t) => {
       const i = min(floor(t * 60), camera.length / 2 - 2), g = t * 60 - i, cx = mix(camera[2 * i], camera[2 * i + 2], g), cy = mix(camera[2 * i + 1], camera[2 * i + 3], g);

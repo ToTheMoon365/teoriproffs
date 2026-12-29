@@ -4,7 +4,19 @@
 // the driver looks and when each step of what one does there begins (knowHow.ts).
 import type { ImageSourcePropType } from 'react-native';
 
+import busStopGround from '../../../assets/places/busStop-ground.webp';
+import cameraGround from '../../../assets/places/camera-ground.webp';
+import cyclistsGround from '../../../assets/places/cyclists-ground.webp';
+import giveWayGround from '../../../assets/places/giveWay-ground.webp';
+import humpGround from '../../../assets/places/hump-ground.webp';
+import leftGround from '../../../assets/places/left-ground.webp';
+import mainRoadGround from '../../../assets/places/mainRoad-ground.webp';
+import rightGround from '../../../assets/places/right-ground.webp';
+import rightHandGround from '../../../assets/places/rightHand-ground.webp';
 import ringGround from '../../../assets/places/ring-ground.webp';
+import stopGround from '../../../assets/places/stop-ground.webp';
+import tRightGround from '../../../assets/places/tRight-ground.webp';
+import walkersGround from '../../../assets/places/walkers-ground.webp';
 import type { Met } from '../route/signs';
 
 import films from './films.json';
@@ -70,7 +82,21 @@ export interface Film {
 export const filmsAt = films as unknown as Readonly<Partial<Record<Met, Film>>>;
 
 /** The ground of each take, with the way of the learner and the signs. */
-export const grounds: Readonly<Partial<Record<Met, ImageSourcePropType>>> = { ring: ringGround };
+export const grounds: Readonly<Partial<Record<Met, ImageSourcePropType>>> = {
+  ring: ringGround,
+  right: rightGround,
+  left: leftGround,
+  rightHand: rightHandGround,
+  tRight: tRightGround,
+  giveWay: giveWayGround,
+  stop: stopGround,
+  walkers: walkersGround,
+  cyclists: cyclistsGround,
+  mainRoad: mainRoadGround,
+  hump: humpGround,
+  camera: cameraGround,
+  busStop: busStopGround,
+};
 
 /** The picture of a car, and the units that it shows round its middle: left, top, width and height. */
 export const spriteOf = (of: Vehicle): { readonly box: readonly number[]; readonly svg: string } =>

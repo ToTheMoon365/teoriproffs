@@ -104,20 +104,19 @@ export const Stage = memo(function Stage({
           <Body of={person} unit={unit} clock={clock} />
         </Animated.View>
       ))}
-      {marks.map((mark) => {
+      {marks.map((mark, i) => {
         const ring = <Ring of={mark} unit={unit} clock={clock} />;
-        const key = `${mark.on}-${String(mark.from)}`;
         const half = [rings[mark.on], rings[mark.on]] as const;
         return mark.on === 'sign' ? (
           <View
-            key={key}
+            key={i}
             style={at([mark.x, mark.y], unit)(-half[0], -half[1], 2 * half[0], 2 * half[1])}
           >
             {ring}
           </View>
         ) : (
           <Animated.View
-            key={key}
+            key={i}
             style={[round(half, unit), (mark.on === 'car' ? ways : walks)[mark.who]]}
           >
             {ring}
