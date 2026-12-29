@@ -1,0 +1,11 @@
+kind: provision
+id: unece-46-15-2-4
+package: se-b
+name: Föreskrifter nr 46 från Förenta nationernas ekonomiska kommission för Europa (Unece)
+short: Unece 46
+number: 'EUT L 237, 8.8.2014, s. 24'
+section: punkt 15.2.4
+wording: |-
+  Siktfältet ska vara sådant att föraren kan se en minst 20 m bred, plan, horisontell del av körbanan som är centrerad kring fordonets vertikala längsgående mittplan och som sträcker sig från en punkt 60 m bakom förarens okulärpunkter (figur 4) till horisonten. […] Siktfältet ska vara sådant att föraren kan se en minst 4 m bred, plan, horisontell del av körbanan, avgränsad av ett plan som är parallellt med det längsgående vertikala mittplanet och går genom fordonets yttersta punkt på förarsidan, samt som sträcker sig från en punkt 20 m bakom förarens okulärpunkter till horisonten (se figur 6). […] Körbanan ska dessutom vara synlig för föraren i form av en 1 m bred del, avgränsad av ett plan som är parallellt med det längsgående vertikala mittplanet och går genom fordonets yttersta punkt med början i en punkt 4 m bakom det vertikala plan som går genom förarens okulärpunkter.
+source: https://eur-lex.europa.eu/legal-content/SV/TXT/HTML/?uri=CELEX:42014X0808(02)
+retrieved: 2026-12-29

@@ -177,6 +177,10 @@ check:
   - id: red-brake-lamp
     text:
       sv: 'Den röda lampan för bromsarna tänds när du kör, och parkeringsbromsen är lossad. Vad gör du?'
+    scene:
+      scene: brake-lamp-lit
+      alt:
+        sv: 'Instrumentet visar 70 kilometer i timmen. En röd lampa med ett utropstecken i en ring lyser.'
     options:
       - id: a
         text: { sv: 'Du kör vidare och bokar en verkstad nästa vecka' }
@@ -197,6 +201,10 @@ check:
   - id: main-beam-colour
     text:
       sv: 'En blå lampa lyser på instrumentet. Vad betyder det?'
+    scene:
+      scene: blue-lamp-lit
+      alt:
+        sv: 'Instrumentet visar 80 kilometer i timmen. En blå lampa med en strålkastare och raka streck lyser.'
     options:
       - id: a
         text: { sv: 'Halvljuset är på' }
@@ -217,9 +225,9 @@ check:
     text:
       sv: 'Du har lånat en bil. Vad gör du innan du kör?'
     scene:
-      scene: drivers-seat
+      scene: borrowing-a-car
       alt:
-        sv: 'En förare sitter upprätt bakom ratten. Siffrorna visar stolen, ratten, huvudstödet, bältet och spegeln.'
+        sv: 'En person räcker över en bilnyckel till en annan. Bakom dem står en blå bil.'
     options:
       - id: a
         text: { sv: 'Du ställer in stolen, ratten, huvudstödet, bältet och speglarna' }
@@ -240,6 +248,10 @@ check:
   - id: leaving-the-car
     text:
       sv: 'Du ska parkera och gå från bilen. Vad måste du se till?'
+    scene:
+      scene: leaving-the-car
+      alt:
+        sv: 'En grön bil är parkerad i en backe, och föraren går därifrån på trottoaren.'
     options:
       - id: a
         text: { sv: 'Att bilen står i skugga' }
@@ -255,6 +267,10 @@ check:
   - id: automatic-licence
     text:
       sv: 'Du gör körprovet med en automat. Vad får du köra sedan?'
+    scene:
+      scene: automatic-gear-lever
+      alt:
+        sv: 'Växelväljaren i en automat med lägena P, R, N och D. Läget D lyser.'
     options:
       - id: a
         text: { sv: 'Alla bilar med B-körkort' }

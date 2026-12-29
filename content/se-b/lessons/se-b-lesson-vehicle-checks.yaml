@@ -130,9 +130,9 @@ check:
     text:
       sv: 'Du är ensam och vill veta om bromsljusen fungerar. Hur gör du?'
     scene:
-      scene: checking-lights
+      scene: one-brake-lamp-out
       alt:
-        sv: 'En bil står med bakänden mot en husvägg, och bromsljusen (1) lyser mot väggen.'
+        sv: 'En grön bil bakifrån i skymningen. Det vänstra bromsljuset lyser, men inte det högra.'
     options:
       - id: a
         text: { sv: 'Du tittar efter en lampa på instrumentet' }
@@ -152,6 +152,10 @@ check:
   - id: low-coolant
     text:
       sv: 'Kylarvätskan är under MIN, och du har precis kört långt. Vad gör du?'
+    scene:
+      scene: coolant-below-min
+      alt:
+        sv: 'Behållaren för kylarvätskan. Vätskan står under strecket MIN.'
     options:
       - id: a
         text: { sv: 'Du öppnar locket genast och fyller på kallt vatten' }
@@ -171,6 +175,10 @@ check:
   - id: missed-inspection
     text:
       sv: 'Du har missat tiden för besiktningen, och bilen har körförbud. Vad får du göra?'
+    scene:
+      scene: missed-date
+      alt:
+        sv: 'En kalender där dagarna till och med den 24 är överstrukna. Runt den 11 finns en röd ring. En bilnyckel ligger på kalendern.'
     options:
       - id: a
         text: { sv: 'Köra kortaste lämpliga väg till besiktningen' }
@@ -187,6 +195,10 @@ check:
   - id: dirty-number-plate
     text:
       sv: 'Det har snöat, och registreringsskylten går inte att läsa. Vad gäller?'
+    scene:
+      scene: snowy-number-plate
+      alt:
+        sv: 'En grön bil bakifrån, full av snö. Snön täcker nästan hela registreringsskylten.'
     options:
       - id: a
         text: { sv: 'Det gör inget så länge det är vinter' }

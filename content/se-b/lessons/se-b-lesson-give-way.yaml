@@ -167,6 +167,10 @@ check:
   - id: give-way-at-a-stop-sign
     text:
       sv: 'Du kommer till en korsning med stopplikt. Vägen är tom åt båda håll. Vad gör du?'
+    scene:
+      scene: empty-road-at-stop-sign
+      alt:
+        sv: 'En korsning från förarplatsen. Till höger står märket för stopplikt, och den korsande vägen är tom.'
     options:
       - id: a
         text: { sv: 'Du saktar ner och kör vidare utan att stanna' }

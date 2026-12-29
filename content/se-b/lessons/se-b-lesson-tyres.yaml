@@ -153,6 +153,10 @@ check:
   - id: winter-tread-depth
     text:
       sv: 'Det är januari och snö på vägen. Hur djupt ska mönstret i däcken minst vara?'
+    scene:
+      scene: tyre-in-snow
+      alt:
+        sv: 'Ett framhjul med vinterdäck på en snöig väg.'
     options:
       - id: a
         text: { sv: '1,6 millimeter' }
@@ -172,6 +176,10 @@ check:
   - id: when-winter-tyres
     text:
       sv: 'Det är den 10 december. Vägen är bar, men det ligger frost på en del av den. Behöver bilen vinterdäck?'
+    scene:
+      scene: frost-on-the-road
+      alt:
+        sv: 'En landsväg en klar morgon. Asfalten är bar, med fläckar av vit frost.'
     options:
       - id: a
         text: { sv: 'Ja, för frost på någon del av vägen är vinterväglag' }
@@ -192,6 +200,10 @@ check:
   - id: studs-in-may
     text:
       sv: 'Det är den 10 maj och varmt. Bilen har kvar dubbdäcken. Vad gäller?'
+    scene:
+      scene: studded-tyre-in-spring
+      alt:
+        sv: 'En röd bil med dubbdäck på en torr väg. Bredvid blommar maskrosor i gräset.'
     options:
       - id: a
         text: { sv: 'Det är tillåtet hela maj' }
@@ -212,9 +224,9 @@ check:
     text:
       sv: 'Hur vet du vilket lufttryck däcken ska ha?'
     scene:
-      scene: tyre-pressure
+      scene: pressure-gauge
       alt:
-        sv: 'Tre däck framifrån: ett med rätt tryck (1), ett med för lite luft (2) och ett med för mycket luft (3).'
+        sv: 'Ett däck med en tryckmätare. Slangen sitter på däckets ventil.'
     options:
       - id: a
         text: { sv: 'Alla bilar ska ha samma tryck' }
@@ -230,6 +242,10 @@ check:
   - id: best-tyres-at-the-back
     text:
       sv: 'Två av dina däck har djupare mönster än de andra. Var ska de sitta på en framhjulsdriven bil?'
+    scene:
+      scene: four-tyres
+      alt:
+        sv: 'Fyra däck bredvid varandra: två med djupt mönster och två som är slitna.'
     options:
       - id: a
         text: { sv: 'Fram, för där sitter motorn' }

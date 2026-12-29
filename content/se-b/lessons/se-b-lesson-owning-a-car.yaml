@@ -121,6 +121,10 @@ check:
   - id: own-car-damage
     text:
       sv: 'Du kör in i en stolpe. Bilen har bara trafikförsäkring. Vem betalar skadan på din bil?'
+    scene:
+      scene: car-against-a-post
+      alt:
+        sv: 'En grön bil har kört in i en lyktstolpe, och fronten är intryckt.'
     options:
       - id: a
         text: { sv: 'Trafikförsäkringen' }
@@ -138,9 +142,9 @@ check:
     text:
       sv: 'När ska en ny personbil besiktas första gången?'
     scene:
-      scene: inspection
+      scene: new-car
       alt:
-        sv: 'En bil står på en lyft hos besiktningen.'
+        sv: 'En ny blå bil på en rund platta i en bilhall.'
     options:
       - id: a
         text: { sv: 'Inom ett år' }
@@ -156,6 +160,10 @@ check:
   - id: selling-the-car
     text:
       sv: 'Du säljer din bil. Vem ska anmäla det till Transportstyrelsen?'
+    scene:
+      scene: selling-a-car
+      alt:
+        sv: 'Två personer tar i hand framför en blå bil.'
     options:
       - id: a
         text: { sv: 'Både du och köparen' }
@@ -175,6 +183,10 @@ check:
   - id: unpaid-vehicle-tax
     text:
       sv: 'Fordonsskatten skulle ha betalats förra månaden, men det är inte gjort. Får du köra bilen?'
+    scene:
+      scene: unpaid-bill
+      alt:
+        sv: 'En räkning och ett kuvert på ett bord. En bilnyckel ligger på räkningen.'
     options:
       - id: a
         text: { sv: 'Ja, i högst fjorton dagar' }
