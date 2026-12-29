@@ -2,6 +2,7 @@
 // places it met and what the driving was like there. It runs on the phone,
 // because a route never leaves it.
 export { areaOf, wasJudged, type Area, type Assessed } from './assessment.ts';
+export { laneWide, middleOf, type Change } from './changes.ts';
 export { heldOf, type Held } from './held.ts';
 export { followDrive, judgeDrive, readDrive, type Drive, type Followed } from './drive.ts';
 export {
@@ -40,6 +41,7 @@ export {
   roadKinds,
   Roads,
   turnBetween,
+  type Lanes,
   type Mark,
   type Road,
   type RoadKind,
@@ -48,3 +50,4 @@ export {
 } from './pack.ts';
 export { partsOf, type Ground, type Part } from './parts.ts';
 export { placesOf, type Form, type Place, type Signs } from './places.ts';
+export type { Felt } from './turning.ts';

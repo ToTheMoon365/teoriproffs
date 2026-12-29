@@ -11,6 +11,8 @@ import {
   type RoadPack,
 } from '@teoriproffs/simulator/route';
 
+import { lanesOf } from './lanes.ts';
+
 /** What the Overpass API gives for the roads, their points and the car parks. */
 interface Element {
   readonly type: 'node' | 'way' | 'relation';
@@ -76,6 +78,8 @@ export function packOf(
   const points = new Steps();
   const marked: number[] = [];
   const roads: number[] = [];
+  const lanes: number[] = [];
+  let [road, laned] = [0, 0];
   const pointOf = (node: Node) => {
     const known = index.get(node);
     if (known !== undefined) return known;
@@ -120,6 +124,12 @@ export function packOf(
       along.length,
       ...along.map((point, i) => point - (along[i - 1] ?? 0)),
     );
+    const told = lanesOf(tags, { oneWay, back });
+    if (told !== undefined) {
+      lanes.push(road - laned, ...told);
+      laned = road;
+    }
+    road += 1;
   }
 
   const parks = new Steps();
@@ -150,6 +160,7 @@ export function packOf(
     beside: beside.numbers
       .flatMap((step, i) => (i % 2 === 0 ? [besides.indexOf('camera'), step] : [step]))
       .join(' '),
+    lanes: lanes.join(' '),
   };
 }
 

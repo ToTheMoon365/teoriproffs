@@ -55,6 +55,23 @@ describe('the file of an area', () => {
     ]);
   });
 
+  it('has the lanes of a road that has more than one for a way, each for its own way', () => {
+    const wide = {
+      ...map,
+      elements: map.elements.map((one) =>
+        one.id === 2 && one.type === 'way'
+          ? { ...one, tags: { ...one.tags, lanes: '2', 'turn:lanes:backward': 'through|right' } }
+          : one,
+      ),
+    };
+    const all = new Roads(packOf(wide, 'Test'));
+    const laned = all.steps.flatMap(({ road }, step) => {
+      const lanes = all.lanesOf(step);
+      return lanes === undefined ? [] : [{ road, lanes }];
+    });
+    expect(laned).toEqual([{ road: 1, lanes: { count: 2, right: 1, left: 0, halves: 2 } }]);
+  });
+
   it('turns a street around that is drawn against its own way', () => {
     const all = new Roads(packOf(map, 'Test'));
     const [only] = all.steps.filter(({ road }) => road === 1);

@@ -3,12 +3,14 @@
 // takes the longest and is done once. What the two in the car say later of a
 // sign changes only what the drive met and how it went.
 import { assess, type Assessed } from './assessment.ts';
+import { changesOf, type Change } from './changes.ts';
 import { heldOf, type Held } from './held.ts';
 import { staysOf, wayOf, type Fix, type Stay, type Way } from './match.ts';
 import { asksForSign, noticesOf, type Notice } from './notices.ts';
 import type { Roads } from './pack.ts';
 import { partsOf, type Part } from './parts.ts';
 import { placesOf, type Place, type Signs } from './places.ts';
+import type { Felt } from './turning.ts';
 
 /** Where a drive went. */
 export interface Followed {
@@ -17,6 +19,8 @@ export interface Followed {
   readonly stays: readonly Stay[];
   /** How much of it was in a town, on country roads and on a motorway, in the order they drove. */
   readonly parts: readonly Part[];
+  /** Where it changed lanes, or nothing when the phone could not tell although there were lanes to change. */
+  readonly changes: readonly Change[] | undefined;
 }
 
 export interface Drive extends Followed {
@@ -32,10 +36,20 @@ export interface Drive extends Followed {
   readonly areas: readonly Assessed[];
 }
 
-export function followDrive(roads: Roads, fixes: readonly Fix[]): Followed {
+/** What the phone said of its places, and how it felt the car turn. */
+export function followDrive(
+  roads: Roads,
+  fixes: readonly Fix[],
+  felt: readonly Felt[] = [],
+): Followed {
   const stays = staysOf(roads, fixes);
   const ways = wayOf(roads, fixes, stays);
-  return { ways, stays, parts: partsOf(roads, ways, stays) };
+  return {
+    ways,
+    stays,
+    parts: partsOf(roads, ways, stays),
+    changes: changesOf(roads, ways, fixes, felt),
+  };
 }
 
 export function judgeDrive(roads: Roads, followed: Followed, signs?: Signs): Drive {

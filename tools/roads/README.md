@@ -105,6 +105,27 @@ The [open map service](https://nvdbpakarta.trafikverket.se/) of the register ans
 
 A wrong sign teaches a wrong rule, so the tool leaves out what it is not sure of. A sign gets a place only where it is clear which road it is on, that one may drive there to the crossing, and that this road can be the one that gives way: not a main road before a road that is none, and not the road that goes on where another ends. A road is outside a built-up area only where every road of the area is at least 40 metres away. In the region of the pilot, 254 of 266 signs agreed with what people had drawn at the same place in the open map, road and kind, and the tool left out 137 of 891. The register does not hold every sign of a municipality either, so no page may say that a road lacks a sign.
 
+## The lanes, and how a change of lanes is found
+
+The file of an area also has the lanes of each road that has more than one for a way, from the tags `lanes`, `turn:lanes` and `placement` of the open map (`lanes.ts`). In the region of the pilot the map knows them on every motorway and on every road with a roadway for each way.
+
+A phone is as wrong as a lane is wide. So the engine weaves the places of the phone and what its gyroscope felt into one path, and tells a change of lanes only where the story of the path without it is much worse (`packages/simulator/src/route/changes.ts`). It says nothing near a place where the road gets more lanes or fewer, in a sharp bend, or when the phone lay loosely.
+
+The numbers in it were fitted to real drives in open data, and then tried on others. Nothing of that data is in the repository or in the app:
+
+| Data | Licence | What it gives |
+|---|---|---|
+| [comma2k19](https://github.com/commaai/comma2k19), two cars on a motorway in California | MIT | The gyroscope of a phone, a good receiver, the poor one of the phone, and the true path |
+| [Lane changes on Dutch motorways](https://doi.org/10.4121/19170302.v2), two phones in one car | CC0 | How wrong two phones from 2018 are, and 215 changes timed by hand from a film |
+
+| Phone | Found | Wrong |
+|---|---|---|
+| A good receiver, on the car that the numbers were fitted to | 19 of 21 | 1 of 20 |
+| The same, on the car that they had never seen | 11 of 16 | 0 of 11 |
+| With half of the error of the phones from 2018, on both cars, each drive twice | 58 of 74 | 6 of 64 |
+
+So it misses one in five with a good receiver. Three of those seven were two lanes at once, on a road with four lanes or more. No open data has a roundabout with two lanes, or a Swedish road.
+
 ## A real drive never comes here
 
 Where somebody drove, and how fast, is personal, and a speed over the limit at a place can be data about an offence. So no real drive is in the repository, in a test or in an issue, and none goes to a map service. Ask the Overpass API for a whole area, and never for the places of a drive.
