@@ -42,7 +42,7 @@ const pace = { kmh: 100 };
 const first = ({ changes }: ReturnType<typeof followDrive>) => must(changes?.[0]);
 const phone = { zero: 0.02, late: 0.4 };
 
-describe('the lanes of a drive', () => {
+describe('TC-APP-456 the lanes of a drive', () => {
   it('finds where a car went over to the left lane and back, and how long it took', () => {
     const trip = { ...pace, left: overtakes };
     const { changes } = followDrive(
@@ -157,7 +157,7 @@ describe('the lanes of a drive', () => {
   });
 });
 
-describe('the lanes of the map', () => {
+describe('TC-APP-456 the lanes of the map', () => {
   it('knows them for each way along a road', () => {
     const town = townOf({
       spots: { a: [0, 0], b: [100, 0], c: [200, 0] },

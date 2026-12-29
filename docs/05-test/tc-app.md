@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.123
+version: 1.124
 date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -5226,12 +5226,12 @@ status: passed
 
 ### TC-APP-439 The map in full screen
 
-Press the map of a drive, use the buttons over it, move it away from the car, press a place and a sign on it, and press the way back. Then let the phone fail to draw it. Expected: the map opens in full screen and leans in 3D. The buttons come nearer, go farther away and show the whole drive, and one of them finds the car again. A press on a place opens its sheet. The way back closes the map before the page. Without the map the page has the simple one with the signs of what there is to practise.
+Press the map of a drive, use the buttons over it, move it away from the car, press a place and a sign on it, and press the way back. Then let the map say nothing for 20 seconds, and at last let the phone fail to draw it. Expected: the map opens in full screen and leans in 3D. The buttons come nearer, go farther away and show the whole drive, and one of them finds the car again. A press on a place opens its sheet. The way back closes the map before the page. The app begins with the silent map again, and the new one does what the page asks. Without the map the page has the simple one with the signs of what there is to practise.
 
 ```test
 id: TC-APP-439
 title: The map in full screen
-verifies: SWR-APP-578, SWR-APP-581
+verifies: SWR-APP-578, SWR-APP-581, SWR-APP-609
 level: component
 status: passed
 ```
@@ -5250,12 +5250,12 @@ status: passed
 
 ### TC-APP-441 The drive once more
 
-Press "Se rundan", stop it with a finger, go to the next place and the one before, and choose the roundabouts alone. Measure the film of a drive of 19 minutes. Expected: the car drives the way again in less than two minutes, calmly past each place and quickly in between, never backwards and without a jerk, and begins again from the start when it is home. With one kind chosen, the map and the film have only that kind.
+Press "Se rundan" before the map is drawn and after, stop it with a finger, go to the next place and the one before, and choose the roundabouts alone. Measure the film of a drive of 19 minutes. Expected: the button is there from the start. Pressed too early it shows that it waits, a second press takes it back, and the film starts when the map is drawn. The car drives the way again in less than two and a quarter minutes, calmly past each place and quickly in between, never backwards and without a jerk, and begins again from the start when it is home. With one kind chosen, the map and the film have only that kind.
 
 ```test
 id: TC-APP-441
 title: The drive once more
-verifies: SWR-APP-579, SWR-APP-580, SYS-311
+verifies: SWR-APP-579, SWR-APP-580, SWR-APP-608, SYS-311
 level: component
 status: passed
 ```
@@ -5274,7 +5274,7 @@ status: passed
 
 ### TC-APP-443 Yes to the recording
 
-Press "Starta körning" for the first time, answer "Inte nu", press again, answer "Ja, spela in", end the drive, and press once more. Expected: the sheet says what is recorded, that the drive stays on the phone, and that they can delete it. Before the yes the phone is not asked for its place. After it one press starts a drive, and the sheet does not come again.
+Press "Starta körning" for the first time, answer "Inte nu", press again, answer "Ja, spela in", end the drive, and press once more. Expected: the sheet says what is recorded, with how the car turns, that the drive stays on the phone, and that they can delete it. Before the yes the phone is not asked for its place. After it one press starts a drive, and the sheet does not come again.
 
 ```test
 id: TC-APP-443
@@ -5428,6 +5428,114 @@ level: system
 status: approved
 ```
 
+### TC-APP-456 Changes of lanes
+
+Drive along a motorway drawn by hand with a phone whose error walks and shakes, over to the left lane and back. Do it again with places that come two seconds late, with a phone that lay loosely or felt nothing, with poor directions, with places that wander as far as a lane is wide, past a place where a lane begins, without a change, and on a road with one lane for each way. Expected: the engine finds both changes, with their side, their lanes, their time and their speed, also when the places come late or the phone felt nothing. It finds none where there was none, and none near the new lane. With poor directions and wandering places it says that it cannot tell. Nobody is judged for a change.
+
+```test
+id: TC-APP-456
+title: Changes of lanes
+verifies: SWR-APP-597, SWR-APP-598, SWR-APP-599, SYS-318, SYS-320
+level: unit
+status: passed
+```
+
+### TC-APP-457 Share of the changes that are right
+
+Drive 40 made-up drives of eight kilometres on a motorway, with more than 100 changes of lanes in all, each with a phone of its own that is some metres wrong from the start, whose error walks, whose gyroscope is not at zero and whose places come up to 1.8 seconds late. Expected: the engine finds at least 9 of 10 changes, and at most 1 of 20 that it tells of was none.
+
+```test
+id: TC-APP-457
+title: Share of the changes that are right
+verifies: SYS-319, SWR-APP-599
+level: unit
+status: passed
+```
+
+### TC-APP-458 How the phone feels the turns
+
+Turn a phone that leans in its holder, on Android and on iPhone, with very small turns for a long time. Take it in the hand and put it back. Expected: the turns go to the same side on both phones and come five times a second by the clock of the places. The rounding loses nothing. The app stores nothing while somebody has the phone, and nothing before a place has told what time it is.
+
+```test
+id: TC-APP-458
+title: How the phone feels the turns
+verifies: SWR-APP-594, SWR-APP-596, SYS-295
+level: unit
+status: passed
+```
+
+### TC-APP-459 Turn signals of the car
+
+Let the car of the film turn at crossroads, drive straight on, follow a street that bends, leave a roundabout at the first and at a later road, join and leave a motorway, and change lanes twice in a row. Stop the film during a signal. Expected: the car signals to the side of each turn, slip road, way out and change of lanes in good time before it and until it is over, and only when the crossroads before it is behind the car. It signals nowhere else, blinks as it drives, and keeps its lamps lit while the film stands still.
+
+```test
+id: TC-APP-459
+title: Turn signals of the car
+verifies: SWR-APP-607, SYS-321
+level: unit
+status: passed
+```
+
+### TC-APP-460 Lanes in the film
+
+Follow the car of the film through an overtaking, on the map and in the scene, and give a long drive nine pieces of road with changes. Expected: the car keeps to its lane until it goes over, and the way on the map is the same. The film comes down until one sees the lanes, the road lies still in the picture meanwhile, and the film goes up again. It does so on the six pieces with the most changes, on all of them when Filbyte is chosen, and on none for another kind.
+
+```test
+id: TC-APP-460
+title: Lanes in the film
+verifies: SWR-APP-605, SWR-APP-606
+level: unit
+status: passed
+```
+
+### TC-APP-461 Filbyte on the pages
+
+Open Filbyte from a drive, press one of its changes, and press "Se filbytet på kartan". Then open a drive whose phone felt nothing and whose directions are poor. Expected: the page has the steps of a change of lanes with their provisions, and says how many there were. Each change says to which side and how fast, and never whether it went well. The sheet says that the phone does not see whether they signalled. The map opens in full screen with Filbyte chosen, and the car drives there from a little before the change. The other drive says that the app could not see the changes, and what helps.
+
+```test
+id: TC-APP-461
+title: Filbyte on the pages
+verifies: SWR-APP-600, SWR-APP-601, SWR-APP-602, SWR-APP-603, SWR-APP-604, SYS-308, SYS-318, SYS-320
+level: component
+status: passed
+```
+
+### TC-APP-462 Changes of an own drive
+
+Record a drive with a phone that feels how the car turns, end it, and delete it. Expected: the app finds the two changes of lanes of the drive where they were. Afterwards the phone has nothing of how the car turned.
+
+```test
+id: TC-APP-462
+title: Changes of an own drive
+verifies: SWR-APP-594, SWR-APP-599, SWR-APP-572, SYS-318
+level: component
+status: passed
+```
+
+### TC-APP-463 Yes to more than before
+
+Press "Starta körning" on a phone that has a yes from before the app recorded how the car turns. Expected: the sheet asks again, and says that the app records how the car turns.
+
+```test
+id: TC-APP-463
+title: Yes to more than before
+verifies: SWR-APP-595, SYS-296
+level: component
+status: passed
+```
+
+### TC-APP-464 Changes of lanes in a real car
+
+Drive on a road with at least two lanes for each way with the phone in its holder, and let the supervisor count the changes of lanes, to the left and to the right. Expected: the drive tells of at least 9 of 10, to the right side, and of none that the supervisor did not count.
+
+```test
+id: TC-APP-464
+title: Changes of lanes in a real car
+verifies: SYS-318, SYS-319, SWR-APP-594
+level: system
+status: approved
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -5556,3 +5664,4 @@ status: approved
 | 1.121 | 2026-12-28 | WP-195, D-236: TC-APP-405 to TC-APP-407 are new and pass, for the signs of a town and their pictures (SWR-APP-516, SWR-APP-520, SWR-APP-521). TC-APP-383 has the sign of a pedestrian crossing on both sides of the road. |
 | 1.122 | 2026-12-28 | WP-199, D-237: TC-APP-408 to TC-APP-410 are new and pass, for a learner who does only what the teacher says, the sign of a slow vehicle, and somebody who walks ahead. TC-APP-370, 371, 374, 375 and 399 have the five new drives on the country road. |
 | 1.123 | 2026-12-29 | WP-128, D-238: section 25 with TC-APP-429 to TC-APP-454 is new, for the practice drives, and passes. TC-APP-455 is a real drive with a phone in a car, and waits (WP-247). |
+| 1.124 | 2026-12-29 | WP-245, D-240: TC-APP-456 to TC-APP-463 are new and pass, for the changes of lanes of a practice drive and the turn signals of the car. TC-APP-464 is the same in a real car, and waits. TC-APP-439, TC-APP-441 and TC-APP-443 follow the map that comes late, the longer film and the new line of the sheet. |

@@ -283,7 +283,7 @@ describe('TC-APP-441 the play of a drive on the map', () => {
     expect(sees().padding.bottom).toBeCloseTo(199.7, 1);
   });
 
-  test('comes down to the lanes for whoever looks for the changes of lanes, and not for another kind', () => {
+  test('TC-APP-460 comes down to the lanes for whoever looks for the changes of lanes, and not for another kind', () => {
     const { at } = must(round.changes?.[0]);
     const nearest = (shows: (ride: Ride) => void) => {
       const { ride, passes } = film();
@@ -299,7 +299,7 @@ describe('TC-APP-441 the play of a drive on the map', () => {
     expect(nearest(looksFor('rings'))).toBeLessThan(17);
   });
 
-  describe('at a change of lanes', () => {
+  describe('TC-APP-459 at a change of lanes', () => {
     const { way: on, at, side, ...change } = must(round.changes?.[0]);
     const way = new Way(track.ways, wideBends);
     const [from, to] = [change.from, change.to].map((along) => way.on(on, along));

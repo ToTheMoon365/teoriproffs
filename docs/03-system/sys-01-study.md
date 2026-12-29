@@ -4,7 +4,7 @@ title: System Requirements - Study and Practice
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.25
+version: 1.26
 date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -2644,7 +2644,7 @@ A practice drive is a drive on real roads with a supervisor beside the learner, 
 
 ### SYS-295 Recording of a practice drive
 
-The system shall record where a practice drive goes and how fast, once a second, from the first place that is known to within 25 metres until those in the car say that they have arrived.
+The system shall record where a practice drive goes and how fast, once a second, and how the car turns, from the first place that is known to within 25 metres until those in the car say that they have arrived.
 
 ```req
 id: SYS-295
@@ -2654,9 +2654,9 @@ status: approved
 priority: must
 phase: pilot
 parents: STK-072
-sources: D-149, D-238
+sources: D-149, D-238, D-240
 verification: test
-rationale: Everything that the system says of a drive rests on where the car was at each moment. A phone that has just begun to look for its place can be a street wrong.
+rationale: Everything that the system says of a drive rests on where the car was at each moment. A phone that has just begun to look for its place can be a street wrong. How the car turns tells a change of lanes, which the places alone cannot (SYS-318).
 ```
 
 ### SYS-296 Yes before the first recording
@@ -3033,6 +3033,74 @@ verification: test
 rationale: A phone in a car loses its connection between the towns, and a map that is fetched on the way would tell its owner where they drive.
 ```
 
+### SYS-318 Changes of lanes
+
+On a road with a roadway for each way and at least two lanes for the way of the car, the system shall show where the car changed lanes on a practice drive, and to which side.
+
+```req
+id: SYS-318
+title: Changes of lanes
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-240
+verification: test
+rationale: The PO asked to see it. Whoever sees again where they went over can talk about the look, the signal and the room that it takes (trafikförordningen 3 kap. 43 § and 65 §).
+```
+
+### SYS-319 Changes of lanes that are right
+
+On made-up drives with the errors of a phone, the system shall find at least 9 of 10 changes of lanes, with at most 1 of 20 that it tells of being none.
+
+```req
+id: SYS-319
+title: Changes of lanes that are right
+type: quality
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-240
+verification: test
+rationale: A change that was none makes the learner doubt all the rest. On real drives in open data the system found 30 of 37, and 1 of the 31 that it told of was none (tools/roads/README.md). A test in a real car has to show how it is on Swedish roads.
+```
+
+### SYS-320 When it cannot tell a change
+
+When a practice drive went on such a road and the phone cannot tell where the car changed lanes, the system shall say so, and what helps.
+
+```req
+id: SYS-320
+title: When it cannot tell a change
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-240
+verification: test
+rationale: A phone that somebody holds, or that knows its place badly, is as wrong as a lane is wide. Without a word the learner would think that the app forgot it, or that they never changed lanes.
+```
+
+### SYS-321 How one signals
+
+When the system shows a practice drive once more, the car shall show its turn signal in good time before each change of lanes, turn, slip road and way out of a roundabout, and no longer than it takes.
+
+```req
+id: SYS-321
+title: How one signals
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-225, D-230, D-240
+verification: test
+rationale: The PO asked for it. One signals in good time before one turns or moves to the side, and stops when it is done (trafikförordningen 3 kap. 65 §). The car shows how one does it, because the phone does not see the indicator (SYS-308).
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -3063,3 +3131,4 @@ rationale: A phone in a car loses its connection between the towns, and a map th
 | 1.23 | 2026-12-27 | Change request for D-231: SYS-291 is new, for how many died at a place in one year, and in which accidents (WP-196). |
 | 1.24 | 2026-12-28 | Change request for D-230, D-234 and D-235: SYS-292, SYS-293 and SYS-294 are new, for overtaking and the left turn on a country road, and for how dangerous it is what an exercise is about. The PO's merge baselines them (WP-194, WP-198). |
 | 1.25 | 2026-12-29 | Change request for D-149, D-238 and D-239: section 10 adds the practice drives, SYS-295 to SYS-317: the recording and the yes before it, what a drive met, how it went and what to practise, the way from a place to its lesson, and the signs of the road authority. The PO's merge baselines them (WP-128). |
+| 1.26 | 2026-12-29 | Change request for D-240: SYS-318 to SYS-321 are new, for the changes of lanes of a practice drive and the turn signals of the car that drives it once more. SYS-295 also records how the car turns. The PO's merge baselines them (WP-245). |

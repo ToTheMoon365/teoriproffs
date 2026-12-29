@@ -4,7 +4,7 @@ title: Software Requirements - Content System (CMS)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.28
+version: 1.29
 date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -1659,6 +1659,23 @@ verification: test
 rationale: The repository is public, and a drive tells where somebody lives. For the same reason the maps are made for whole areas and never for the places of a drive.
 ```
 
+### SWR-CMS-099 Lanes of the roads
+
+The tools shall write into the map of an area, for each road with more than one lane for a way, how many lanes each way has, which of them only lead off the road or on to it, and where the line of the road lies among them.
+
+```req
+id: SWR-CMS-099
+title: Lanes of the roads
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-318, SYS-319
+sources: D-240
+verification: test
+rationale: The engine has to know where there is a lane to change to, and the map draws them. They come from the open map, which has them on every motorway and every road with a roadway for each way in the region of the pilot (tools/roads/README.md).
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -1692,3 +1709,4 @@ rationale: The repository is public, and a drive tells where somebody lives. For
 | 1.26 | 2026-12-27 | WP-196, D-231: SWR-CMS-089 is new, for the accident statistics of the places, and SWR-CMS-081 also asks for the languages of what they say. TC-CMS-054 verifies the first. |
 | 1.27 | 2026-12-28 | WP-198, D-235: SWR-CMS-094 is new, for the risks of the exercises, and is verified, because TC-CMS-058 passes. SWR-CMS-092 and SWR-CMS-093 are kept for the films. |
 | 1.28 | 2026-12-29 | WP-128, D-238 and D-239: section 10 with SWR-CMS-095 to SWR-CMS-098 is new, for the maps of real roads and the drives of a tester, and is verified, because TC-CMS-059 and TC-CMS-060 pass. |
+| 1.29 | 2026-12-29 | WP-245, D-240: SWR-CMS-099 is new, for the lanes of the roads in the map of an area, and is verified, because TC-CMS-061 passes. |

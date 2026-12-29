@@ -77,7 +77,7 @@ describe('TC-APP-441 the film of a drive on the map', () => {
     expect(most(changes(({ along }) => along)) * (rate / 2)).toBeGreaterThan(55);
   });
 
-  test('comes down to the lanes where the car goes over to another one, and the road lies still', () => {
+  test('TC-APP-460 comes down to the lanes where the car goes over to another one, and the road lies still', () => {
     const [scene, ...others] = scenes;
     expect(others).toEqual([]);
     const { changes: both, middle } = must(scene);
@@ -102,7 +102,7 @@ describe('TC-APP-441 the film of a drive on the map', () => {
     }
   });
 
-  test('comes down where they changed lanes most often, or at every change for whoever looks for them', () => {
+  test('TC-APP-460 comes down where they changed lanes most often, or at every change for whoever looks for them', () => {
     const piece = must(track.lanes[0]);
     const drives = Array.from({ length: 9 }, (_, i) => {
       const [from, times] = [200 + 900 * i, i === 0 ? 1 : 2];

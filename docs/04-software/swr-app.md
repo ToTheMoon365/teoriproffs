@@ -4,7 +4,7 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.124
+version: 1.125
 date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -9229,7 +9229,7 @@ The requirements of the door "Övningskörning" (D-238). The engine that follows
 
 ### SWR-APP-543 Yes to the recording
 
-Before the first drive, S35 shall ask in a sheet whether the app may record their drives, and shall say that it records where they drive and how fast while they drive, that the drive stays on the phone, and that they can delete it. Before the answer "Ja, spela in" the app shall neither ask the phone for its place nor record anything.
+Before the first drive, S35 shall ask in a sheet whether the app may record their drives, and shall say that it records where they drive, how fast and how the car turns while they drive, that the drive stays on the phone, and that they can delete it. Before the answer "Ja, spela in" the app shall neither ask the phone for its place nor record anything.
 
 ```req
 id: SWR-APP-543
@@ -9239,7 +9239,7 @@ status: verified
 priority: must
 phase: pilot
 parents: SYS-296
-sources: D-238
+sources: D-238, D-240
 verification: test
 rationale: The app's own question comes first, so that they know why the phone asks for the place.
 ```
@@ -9722,7 +9722,7 @@ rationale: One finds "Till mormor" sooner than a date.
 
 ### SWR-APP-572 Delete a drive
 
-After the question "Ta bort körningen?", the app shall delete the places, the name, the answers, the results and the pictures of a drive from the phone.
+After the question "Ta bort körningen?", the app shall delete the places, the turns of the car, the name, the answers, the results and the pictures of a drive from the phone.
 
 ```req
 id: SWR-APP-572
@@ -9732,7 +9732,7 @@ status: verified
 priority: must
 phase: pilot
 parents: SYS-300
-sources: D-238
+sources: D-238, D-240
 verification: test
 rationale: What is deleted is gone everywhere, because it was only there.
 ```
@@ -9841,7 +9841,7 @@ rationale: The PO wanted to zoom with fingers and with buttons.
 
 ### SWR-APP-579 The film on the map
 
-"Se rundan" shall drive the way again on the map from its start to its end, slower past each place than between them and in less than two minutes for a drive of 19 minutes, and shall stop for a press or a finger on the speed.
+"Se rundan" shall drive the way again on the map from its start to its end, slower past each place than between them and in at most two and a quarter minutes for a drive of 19 minutes, and shall stop for a press or a finger on the speed.
 
 ```req
 id: SWR-APP-579
@@ -9851,9 +9851,9 @@ status: verified
 priority: should
 phase: pilot
 parents: SYS-311
-sources: D-238
+sources: D-238, D-240
 verification: test
-rationale: Nobody watches a drive in its real time. Calm at each place, one sees where it was.
+rationale: Nobody watches a drive in its real time. Calm at each place, one sees where it was. At a change of lanes it takes some seconds more, so that one sees the lanes.
 ```
 
 ### SWR-APP-580 From place to place
@@ -10094,6 +10094,278 @@ verification: test
 rationale: To read a drive takes a phone a second or more, and the list has many.
 ```
 
+### SWR-APP-594 How the car turns
+
+While it records a drive, the app shall store, for each fifth of a second, how far the car has turned to the left or to the right, however the phone leans, and nothing else of what the phone feels.
+
+```req
+id: SWR-APP-594
+title: How the car turns
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-295
+sources: D-240
+verification: test
+rationale: The gyroscope feels each small turn, and so a change of lanes. One number says nothing of how somebody held the phone or what they did with it.
+```
+
+### SWR-APP-595 Yes to more than before
+
+When the learner has said yes to less than the app records now, the app shall ask again before the next drive.
+
+```req
+id: SWR-APP-595
+title: Yes to more than before
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-296
+sources: D-240
+verification: test
+rationale: A yes holds for what it was said to. The first version of the page did not record how the car turns.
+```
+
+### SWR-APP-596 Phone that somebody moves
+
+While somebody moves or turns the phone itself, the app shall store nothing of how the car turns.
+
+```req
+id: SWR-APP-596
+title: Phone that somebody moves
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-295, SYS-319
+sources: D-240
+verification: test
+rationale: The app cannot tell the turn of a hand from the turn of the car.
+```
+
+### SWR-APP-597 Turns held against the places
+
+The engine shall use what the phone felt only when it agrees with the directions that the places have, and otherwise those directions alone.
+
+```req
+id: SWR-APP-597
+title: Turns held against the places
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-319
+sources: D-240
+verification: test
+rationale: A phone that lies loosely feels other turns than those of the car. A good receiver knows its direction well enough at speed.
+```
+
+### SWR-APP-598 Where a change of lanes is looked for
+
+The engine shall look for changes of lanes only on roads with a roadway for each way and at least two lanes for the way of the car, at least 160 metres from a slip road and 60 metres from where the lanes become more or fewer, outside sharp bends, and where the car drove at least 36 km/h for 20 seconds.
+
+```req
+id: SWR-APP-598
+title: Where a change of lanes is looked for
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-318, SYS-319
+sources: D-240
+verification: test
+rationale: Near a slip road and where a lane begins or ends, the line of the map itself moves to the side. The path of a slow car is too unsure. Real drives in open data gave the limits (tools/roads/README.md).
+```
+
+### SWR-APP-599 A change that is sure
+
+The engine shall tell of a change of lanes, with its side, its lanes, its place, its time and the speed, only when the path of the car is much less likely without it.
+
+```req
+id: SWR-APP-599
+title: A change that is sure
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-318, SYS-319
+sources: D-240
+verification: test
+rationale: The error of a phone walks slowly, and a car that changes lanes goes over one lane in a few seconds and stays there.
+```
+
+### SWR-APP-600 Changes that the phone could not tell
+
+When a drive went on a road with lanes on which the engine cannot follow the car, S55 shall say "Filbytena kunde appen inte se den här gången. De syns bäst när telefonen sitter fast i en hållare."
+
+```req
+id: SWR-APP-600
+title: Changes that the phone could not tell
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-320
+sources: D-240
+verification: test
+rationale: They learn what to do the next time, and do not think that the app forgot it.
+```
+
+### SWR-APP-601 Filbyte
+
+S55 and S56 shall show the changes of lanes as a kind of place of their own, "Filbyte", with how many there were, and never whether one went well.
+
+```req
+id: SWR-APP-601
+title: Filbyte
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-318, SYS-305, SYS-308
+sources: D-240
+verification: test
+rationale: Whether they looked and signalled the supervisor knows, and not the phone.
+```
+
+### SWR-APP-602 Change of lanes from above
+
+The card and the sheet of a change of lanes shall show the road from above with its lanes, the way of the car from the one to the other, and the car before it with its turn signal on, with the side and the speed in words.
+
+```req
+id: SWR-APP-602
+title: Change of lanes from above
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-318, SYS-321
+sources: D-240
+verification: test
+rationale: A street with a line on it does not show a change of lanes. The road is drawn wider than it is, because a change is long and a lane is narrow.
+```
+
+### SWR-APP-603 What the turn signal says
+
+The sheet of a change of lanes shall say "Bilen visar hur man blinkar. Telefonen ser inte om ni gjorde det."
+
+```req
+id: SWR-APP-603
+title: What the turn signal says
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-308
+sources: D-240
+verification: test
+rationale: Without it, the learner could think that the app saw their indicator.
+```
+
+### SWR-APP-604 From a change to the map
+
+A press on "Se filbytet på kartan" in the sheet of a change of lanes shall open the map in full screen, with Filbyte chosen, and drive the car there from five seconds before the change.
+
+```req
+id: SWR-APP-604
+title: From a change to the map
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-318, SYS-311
+sources: D-240
+verification: test
+rationale: The PO wants to see on the map how they changed lanes.
+```
+
+### SWR-APP-605 Lanes on the map
+
+Where the car changed lanes, the map of a drive shall have the road with its lanes, as wide as they are, and the way and the car shall go over from the one lane to the other.
+
+```req
+id: SWR-APP-605
+title: Lanes on the map
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-318, SYS-311
+sources: D-240
+verification: test
+rationale: On the rest of the way the line lies in the middle of the road, because the app does not know the lane.
+```
+
+### SWR-APP-606 Down to the lanes
+
+The film on the map shall come so near that one sees the lanes on the six pieces of road on which they changed lanes most often, or on every such piece when Filbyte is chosen.
+
+```req
+id: SWR-APP-606
+title: Down to the lanes
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-318, SYS-311
+sources: D-240
+verification: test
+rationale: From where one sees a whole crossroads a road is only a line. On a long drive on a motorway the film would otherwise go up and down all the time.
+```
+
+### SWR-APP-607 Turn signal of the car
+
+In the film on the map the car shall blink to its side from 70 metres before a change of lanes or a slip road, from 45 metres before a turn, and from the last road before its own in a roundabout, until it is over, and never before the car has passed the crossroads before it.
+
+```req
+id: SWR-APP-607
+title: Turn signal of the car
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-321
+sources: D-225, D-240
+verification: test
+rationale: The law says in good time and gives no figure (trafikförordningen 3 kap. 65 §), so the figures are ours. A signal before another crossroads misleads the others.
+```
+
+### SWR-APP-608 Film before the map is drawn
+
+S55 shall have "Se rundan" on the map from the start, so that a press before the map is drawn starts the film when it is.
+
+```req
+id: SWR-APP-608
+title: Film before the map is drawn
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-311
+sources: D-238
+verification: test
+rationale: The map takes some seconds, and longer on a phone that has much to do. The PO looked for the button and found none.
+```
+
+### SWR-APP-609 Map that says nothing
+
+When the web view with the map of a drive has said nothing for 20 seconds, or has stopped, the app shall begin with the map again, each time after a longer wait of at most a minute.
+
+```req
+id: SWR-APP-609
+title: Map that says nothing
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-301, SYS-311
+sources: ADR-014
+verification: test
+rationale: The web view does not tell the app that it found no page, so S55 would keep the picture of the last time, without a film, until somebody closes it.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -10223,3 +10495,4 @@ rationale: To read a drive takes a phone a second or more, and the list has many
 | 1.122 | 2026-12-28 | WP-195, D-236: SWR-APP-520 and SWR-APP-521 are new, for the direction signs of a roundabout and the names of the streets at a crossing, and are verified, because TC-APP-406 and TC-APP-407 pass. SWR-APP-483 has the sign on both sides of the road, and SWR-APP-516 also holds for the boards of a town. |
 | 1.123 | 2026-12-28 | WP-199, D-237: SWR-APP-522 to SWR-APP-529 are new, for five more situations on the country road, and are verified, because TC-APP-408 to TC-APP-410 pass and TC-APP-370, 371, 374 and 375 pass with the new drives. SWR-APP-490, 497, 500 and 504 also have the way out of the village, the lay-by, and somebody who walks along the road. |
 | 1.124 | 2026-12-29 | WP-128, D-238: section 25 with SWR-APP-543 to SWR-APP-593 is new, for the practice drives, and is verified, because TC-APP-429 to TC-APP-454 pass. |
+| 1.125 | 2026-12-29 | WP-245, D-240: SWR-APP-594 to SWR-APP-609 are new, for the changes of lanes of a practice drive, the turn signals of the car on its map, and a map that comes late. SWR-APP-543, SWR-APP-572 and SWR-APP-579 follow. They are verified, because TC-APP-432, TC-APP-439, TC-APP-441, TC-APP-443 and TC-APP-456 to TC-APP-463 pass. |
