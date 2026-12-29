@@ -1,0 +1,14 @@
+kind: provision
+id: wikipedia-dubbdack
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Dubbdäck
+wording: |-
+  Dubbarna består av små metallpiggar som sticker ut en liten bit från slitytan på däcket, vilket ger däcket ett bättre grepp när det är blixthalka och andra typer av isväglag.
+
+  Dubbdäckens vägslitage gör att små partiklar från både vägbana och dubbarna sprids i luften. Dessa små partiklar […] kan vara farliga att andas in […]
+
+  I Sverige finns lokala förbud mot dubbdäck på vissa gator i Stockholm (2010), Uppsala (2010) och Göteborg (2011).
+source: https://sv.wikipedia.org/wiki/Dubbd%C3%A4ck
+retrieved: 2026-12-29

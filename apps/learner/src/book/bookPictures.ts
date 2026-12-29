@@ -91,14 +91,11 @@ import swedishVehicles from '../../assets/book/swedish-vehicles.webp';
 import threePointTurn from '../../assets/book/three-point-turn.webp';
 import trailerLoad from '../../assets/book/trailer-load.webp';
 import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp';
-import treadDepth from '../../assets/book/tread-depth.webp';
 import tyreInSnow from '../../assets/book/tyre-in-snow.webp';
-import tyrePressure from '../../assets/book/tyre-pressure.webp';
 import understeerOversteer from '../../assets/book/understeer-oversteer.webp';
 import unpaidBill from '../../assets/book/unpaid-bill.webp';
 import wheelOnIce from '../../assets/book/wheel-on-ice.webp';
 import whiteVan from '../../assets/book/white-van.webp';
-import winterTyres from '../../assets/book/winter-tyres.webp';
 import zeroDegrees from '../../assets/book/zero-degrees.webp';
 
 export const bookPictures: Readonly<Partial<Record<string, number>>> = {
@@ -192,13 +189,10 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'three-point-turn': threePointTurn,
   'trailer-load': trailerLoad,
   'trailer-on-the-motorway': trailerOnTheMotorway,
-  'tread-depth': treadDepth,
   'tyre-in-snow': tyreInSnow,
-  'tyre-pressure': tyrePressure,
   'understeer-oversteer': understeerOversteer,
   'unpaid-bill': unpaidBill,
   'wheel-on-ice': wheelOnIce,
   'white-van': whiteVan,
-  'winter-tyres': winterTyres,
   'zero-degrees': zeroDegrees,
 };

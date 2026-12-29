@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useFit } from '../../design/fit';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { LessonSigns } from '../LessonSigns';
 import type { Lamp } from '../take/lampShapes';
 
 import { AdviceCard } from './AdviceCard';
@@ -147,7 +148,7 @@ export function PartPages({
 function PassageWords({
   id,
   rowsId = `${id}.rows`,
-  passage: { kind, title, text, rows },
+  passage: { kind, title, text, rows, signs },
   as,
   isFirst,
   look,
@@ -182,6 +183,7 @@ function PassageWords({
       ) : (
         <LampRows id={rowsId} rows={rows} lamps={lamps} />
       )}
+      {signs.length === 0 ? null : <LessonSigns signs={signs} marginTop={18 * fit} />}
     </>
   );
 }

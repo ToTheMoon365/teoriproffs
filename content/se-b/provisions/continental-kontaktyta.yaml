@@ -1,0 +1,10 @@
+kind: provision
+id: continental-kontaktyta
+package: se-b
+name: Continental Däck
+number: '2021'
+section: Däckcheck-dagen
+wording: |-
+  Som fyra stycken vykort - så stor är bilens totala kontaktyta med vägen via däcken. En kontaktyta som kräver ett fullgott skick för att göra körningen ute på vägarna så säker som möjlig.
+source: https://www.mynewsdesk.com/se/continental-dack/pressreleases/continental-instiftar-daeckcheck-dagen-den-1-september-vill-oeka-medvetenheten-om-vikten-av-daecksaekerhet-3121366
+retrieved: 2026-12-29

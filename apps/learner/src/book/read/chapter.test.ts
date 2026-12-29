@@ -47,6 +47,12 @@ describe.each(drawnLessons)('$name as a chapter of the book (S40, D-242)', ({ le
     );
   });
 
+  it('shows every road sign of the lesson with the words that speak of it', () => {
+    expect(passages.flatMap(({ signs }) => signs)).toEqual(
+      lesson.blocks.flatMap((block) => (block.type === 'signs' ? block.signs : [])),
+    );
+  });
+
   it('opens every step beside a picture with a title, and shows what is advice', () => {
     for (const { steps } of chapter.parts)
       for (const step of steps) expect(step[0]?.title).toBeDefined();

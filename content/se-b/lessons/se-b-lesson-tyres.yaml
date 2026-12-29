@@ -5,21 +5,34 @@ version: 1
 state: draft
 moment: se-b-moment-tyres
 title:
-  sv: 'Däck'
+  sv: 'Fyra vykort mot vägen'
+intro:
+  sv: 'Så små är de ytor som håller bilen kvar. Fyra bitar gummi ska bromsa, svänga och bära dig genom regn och snö. Här får du veta hur du ser att de klarar det.'
 blocks:
   - type: heading
     text:
-      sv: 'Mönstret i däcket'
+      sv: 'Mönstret håller dig kvar'
+  - type: paragraph
+    text:
+      sv: 'Varje däck rör vägen med en yta som är ungefär så stor som ett vykort. Allt du gör med bilen går genom de fyra ytorna. Du gasar, svänger och bromsar med dem. Därför spelar det stor roll hur gummit ser ut just där.'
+    sources:
+      - { name: Continental Däck, number: '2021', section: 'Däckcheck-dagen' }
   - type: scene
     scene: tread-depth
     alt:
-      sv: 'Två däck i genomskärning bredvid varandra. Det ena har djupt mönster (1), det andra är nästan slätt (2).'
+      sv: 'En genomskinlig bil. Under varje däck lyser en grön ruta, ungefär så stor som ett vykort.'
   - type: paragraph
+    title:
+      sv: 'Spåren släpper ut vattnet'
     text:
-      sv: 'Mönstret (1) leder bort vatten och ger grepp. Ett slitet däck (2) glider lättare och bromsar sämre. Så här djupt ska mönstret minst vara, och vinterkravet gäller från 1 december till 31 mars:'
-    rows:
-      - { name: { sv: 'Vanligt väglag' }, value: { sv: '1,6 millimeter' } }
-      - { name: { sv: 'Vinterväglag' }, value: { sv: '3 millimeter' } }
+      sv: 'På en våt väg tränger spåren undan vattnet, så att gummit når asfalten. Hinner de inte med glider däcket ovanpå vattnet. Det kallas vattenplaning, och då kan du varken styra eller bromsa.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Vattenplaning' }
+  - type: paragraph
+    title:
+      sv: 'Minst 1,6 millimeter'
+    text:
+      sv: 'Så djupt måste mönstret vara, året om. Det är tunnare än en enkrona. När det är vinterväglag är kravet hårdare, och det kommer i nästa del.'
     sources:
       - {
           name: Transportstyrelsens föreskrifter och allmänna råd om användning av däck m.m. avsedda för bilar och släpvagnar som dras av bilar,
@@ -31,31 +44,55 @@ blocks:
           number: 'TSFS 2009:19',
           section: '5 §',
         }
+      - { name: Sveriges Riksbank, number: '2026', section: '1-krona' }
+  - type: paragraph
+    title:
+      sv: 'Klackarna visar när det är slut'
+    text:
+      sv: 'I de djupa spåren sitter små klackar som är 1,6 millimeter höga. När gummit har slitits ner till dem är mönstret slut, och du måste byta däck.'
+    sources:
+      - { name: NTF, number: '2026', section: 'Mönsterdjup' }
+      - {
+          name: Transportstyrelsens föreskrifter och allmänna råd om användning av däck m.m. avsedda för bilar och släpvagnar som dras av bilar,
+          number: 'TSFS 2009:19',
+          section: '4 §',
+        }
+  - type: paragraph
+    title:
+      sv: 'Byt hellre för tidigt'
+    text:
+      sv: 'Med mindre än 3 millimeter blir bromssträckan längre på våt väg, och risken för vattenplaning ökar mycket.'
+    sources:
+      - { name: NTF, number: '2026', section: 'Mönsterdjup' }
   - type: paragraph
     text:
-      sv: 'Byt gärna tidigare: vid 3 millimeter för sommardäck och 5 millimeter för vinterdäck. Mät där däcket är mest slitet. Små klackar i mönstret visar var 1,6 millimeter går.'
+      sv: 'Byt sommardäck vid 3 millimeter och vinterdäck vid 5. Mät där däcket är mest slitet.'
     advice: true
+    sources:
+      - { name: NTF, number: '2026', section: 'Mönsterdjup' }
+  - type: paragraph
+    text:
+      sv: 'Ju mindre mönster, desto längre bromssträcka på våt väg.'
+    key: true
     sources:
       - { name: NTF, number: '2026', section: 'Mönsterdjup' }
   - type: heading
     text:
-      sv: 'Vinterdäck'
+      sv: 'Vinterväglag kräver vinterdäck'
+  - type: paragraph
+    text:
+      sv: 'Från den 1 december till den 31 mars ska bilen ha vinterdäck när det är vinterväglag. Två saker bestämmer alltså: datumet och hur vägen ser ut. Drar du ett släp gäller det släpet också.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 18 a §' }
   - type: scene
     scene: winter-tyres
     alt:
-      sv: 'Ett vinterdäck med dubbar (1), ett vinterdäck utan dubbar (2) och märket med ett berg och en snöflinga (3).'
-    legend:
-      - { sv: 'Dubbat vinterdäck' }
-      - { sv: 'Odubbat vinterdäck' }
-      - { sv: 'Märket för vinterdäck' }
+      sv: 'En ring med årets tolv månader. Delen från den 1 december till den 31 mars är grön. I mitten står ett vinterdäck.'
   - type: paragraph
+    title:
+      sv: 'Lite frost räcker'
     text:
-      sv: 'Från den 1 december till den 31 mars ska bilen ha vinterdäck när det är vinterväglag. Det gäller också släpet.'
-    sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 18 a §' }
-  - type: paragraph
-    text:
-      sv: 'Vinterväglag är det när det finns snö, is, snömodd eller frost på någon del av vägen.'
+      sv: 'Vinterväglag är det när det finns snö, is, snömodd eller frost på någon del av vägen. Vägen kan alltså vara bar i solen och ändå kräva vinterdäck, för att det ligger frost i skuggan.'
     sources:
       - {
           name: Transportstyrelsens föreskrifter och allmänna råd om användning av däck m.m. avsedda för bilar och släpvagnar som dras av bilar,
@@ -63,8 +100,32 @@ blocks:
           section: '3 §',
         }
   - type: paragraph
+    title:
+      sv: 'Leta efter berget'
     text:
-      sv: 'Ett vinterdäck är antingen dubbat (1) eller märkt med ett berg och en snöflinga (3). Bara bokstäverna M+S räcker inte på en personbil.'
+      sv: 'På sidan av ett vinterdäck sitter ett märke med ett berg och en snöflinga. Ett dubbdäck räknas också som vinterdäck. Men står det bara M+S på däcket räcker det inte på en personbil.'
+    sources:
+      - {
+          name: Transportstyrelsens föreskrifter och allmänna råd om användning av däck m.m. avsedda för bilar och släpvagnar som dras av bilar,
+          number: 'TSFS 2009:19',
+          section: '3 §',
+        }
+  - type: paragraph
+    title:
+      sv: '3 millimeter på vintern'
+    text:
+      sv: 'När vinterdäck krävs måste mönstret vara minst 3 millimeter djupt. Spåren ska klara slask och snö, inte bara vatten.'
+    sources:
+      - {
+          name: Transportstyrelsens föreskrifter och allmänna råd om användning av däck m.m. avsedda för bilar och släpvagnar som dras av bilar,
+          number: 'TSFS 2009:19',
+          section: '5 §',
+        }
+      - { name: NTF, number: '2026', section: 'Mönsterdjup' }
+  - type: paragraph
+    text:
+      sv: 'Frost på en del av vägen räcker för att det ska vara vinterväglag.'
+    key: true
     sources:
       - {
           name: Transportstyrelsens föreskrifter och allmänna råd om användning av däck m.m. avsedda för bilar och släpvagnar som dras av bilar,
@@ -73,12 +134,34 @@ blocks:
         }
   - type: heading
     text:
-      sv: 'Dubbdäck'
-  - type: signs
-    signs: [se-b-sign-c44]
+      sv: 'Dubbar biter i isen'
   - type: paragraph
     text:
-      sv: 'Dubbdäck får du använda från den 1 oktober till den 15 april. Andra tider får du det bara när det är vinterväglag, eller när det kan bli det.'
+      sv: 'Vinterdäck finns med och utan dubbar. Dubbarna är små piggar av metall som sticker ut ur gummit och biter fast när det är blankt.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Dubbdäck' }
+  - type: scene
+    scene: studded-tyres
+    alt:
+      sv: 'Ett vinterdäck på blank is. Dubbarna i däcket lyser gröna.'
+  - type: paragraph
+    title:
+      sv: 'Bäst på just is'
+    text:
+      sv: 'På is ger dubbar bättre grepp. På snö och på bar väg är däck utan dubbar lika bra.'
+    sources:
+      - { name: Trafikverket, number: '2026', section: 'Däck' }
+  - type: paragraph
+    text:
+      sv: 'Har bilen inget antisladdsystem bör du välja dubbar, om du ofta kör på is och hårt packad snö.'
+    advice: true
+    sources:
+      - { name: Trafikverket, number: '2026', section: 'Däck' }
+  - type: paragraph
+    title:
+      sv: '1 oktober till 15 april'
+    text:
+      sv: 'Då får du köra med dubbdäck. Resten av året får du det bara när det är vinterväglag, eller när det kan bli det.'
     sources:
       - {
           name: Transportstyrelsens föreskrifter och allmänna råd om användning av däck m.m. avsedda för bilar och släpvagnar som dras av bilar,
@@ -86,8 +169,10 @@ blocks:
           section: '8 §',
         }
   - type: paragraph
+    title:
+      sv: 'Alla hjul ska vara lika'
     text:
-      sv: 'Har bilen dubbdäck ska alla hjul ha det. När det är vinterväglag ska släpet också ha dubbdäck.'
+      sv: 'Blanda aldrig däck med och utan dubbar på bilen. Bara ett reservhjul efter en punktering får vara annorlunda. Har bilen dubbdäck ska släpet också ha det när det är vinterväglag.'
     sources:
       - {
           name: Transportstyrelsens föreskrifter och allmänna råd om användning av däck m.m. avsedda för bilar och släpvagnar som dras av bilar,
@@ -100,42 +185,105 @@ blocks:
           section: '11 §',
         }
   - type: paragraph
+    title:
+      sv: 'Gator utan dubbar'
     text:
-      sv: 'Dubbar greppar bäst på is. På snö och bar väg är greppet lika bra utan dubbar.'
+      sv: 'Dubbarna sliter loss små korn från vägen, och de kan vara farliga att andas in. Därför är dubbdäck förbjudna på en del gator i städer. Då står den här skylten vid gatan.'
     sources:
-      - { name: Trafikverket, number: '2026', section: 'Däck' }
+      - { name: Svenska Wikipedia, number: '2026', section: 'Dubbdäck' }
+      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 8 §' }
+  - type: signs
+    signs: [se-b-sign-c44]
   - type: heading
     text:
-      sv: 'Lufttrycket'
+      sv: 'Luften bär bilen'
+  - type: paragraph
+    text:
+      sv: 'Det är luften i däcken som bär bilen, inte gummit. Därför kan fel tryck bli farligt när du måste väja eller bromsa hårt.'
+    sources:
+      - { name: NTF, number: '2026', section: 'Däcktryck' }
   - type: scene
     scene: tyre-pressure
     alt:
-      sv: 'Tre däck framifrån: ett med rätt tryck (1), ett med för lite luft som buktar ut (2) och ett med för mycket luft som bara rör vägen på mitten (3).'
-    legend:
-      - { sv: 'Rätt tryck: hela däcket ligger mot vägen' }
-      - { sv: 'För lite luft: bara kanterna bär bilen' }
-      - { sv: 'För mycket luft: bara mitten greppar' }
+      sv: 'Ett däck framifrån. En grön yta på vägen visar att däcket bär bilen med hela sin bredd.'
   - type: paragraph
+    title:
+      sv: 'Rätt luft: hela däcket bär'
     text:
-      sv: 'Rätt tryck står i instruktionsboken, och ofta på en dekal vid dörren eller tankluckan. Mät en gång i månaden när däcken är kalla. Med tung last behövs mer luft.'
+      sv: 'Med rätt tryck ligger mönstret mot vägen i hela sin bredd. Då greppar däcket som det ska.'
+    sources:
+      - { name: Hankook, number: '2026', section: 'Däcktryck' }
+      - { name: Transportstyrelsen, number: '2026', section: 'Däck' }
+  - type: paragraph
+    title:
+      sv: 'För lite luft: kanterna bär'
+    text:
+      sv: 'Kanterna slits och bilen drar mer. Saknas 30 procent av luften kan däcket ta slut dubbelt så fort.'
+    sources:
+      - { name: Hankook, number: '2026', section: 'Däcktryck' }
+      - { name: NTF, number: '2026', section: 'Däcktryck' }
+  - type: paragraph
+    title:
+      sv: 'För mycket luft: mitten bär'
+    text:
+      sv: 'Däcket blir runt som en ballong. Bara mitten trycks mot vägen, och greppet blir mindre än du tror.'
+    sources:
+      - { name: Hankook, number: '2026', section: 'Däcktryck' }
+  - type: paragraph
+    title:
+      sv: 'Rätt tryck står på bilen'
+    text:
+      sv: 'Titta i instruktionsboken. På en del bilar står det också innanför tankluckan eller på stolpen bakom förarstolen.'
+    sources:
+      - { name: NTF, number: '2026', section: 'Däcktryck' }
+  - type: paragraph
+    title:
+      sv: 'Mät en gång i månaden'
+    text:
+      sv: 'Mät när däcken är kalla, alltså innan du kör. Fyll på mer luft när bilen är full av folk eller last.'
     advice: true
     sources:
-      - { name: Transportstyrelsen, number: '2026', section: 'Däck' }
       - { name: NTF, number: '2026', section: 'Däcktryck' }
   - type: heading
     text:
-      sv: 'Bäst däck bak'
+      sv: 'De bästa däcken ska sitta bak'
   - type: paragraph
     text:
-      sv: 'Sätt däcken med bäst mönster bak, både på framhjulsdrivna och bakhjulsdrivna bilar. Då är risken mindre att du får sladd när du bromsar eller svänger.'
+      sv: 'Ofta är två däck bättre än de andra två. De bör sitta bak. Det gäller också när det är framhjulen som driver bilen.'
     sources:
       - { name: Transportstyrelsen, number: '2026', section: 'Däck' }
-  - type: heading
+  - type: scene
+    scene: best-tyres-at-the-back
+    alt:
+      sv: 'En vit bil snett bakifrån. Bakdäcken lyser gröna.'
+  - type: paragraph
+    title:
+      sv: 'Bakhjulen håller bilen rak'
     text:
-      sv: 'Skadade däck'
+      sv: 'Tappar bakhjulen greppet åker bakdelen ut åt sidan. Bilen får sladd. Med de bästa däcken bak är den risken mindre när du bromsar och svänger.'
+    sources:
+      - { name: Transportstyrelsen, number: '2026', section: 'Däck' }
+      - { name: Svenska Wikipedia, number: '2026', section: 'Överstyrning' }
+  - type: paragraph
+    title:
+      sv: 'Syns tråden är det stopp'
+    text:
+      sv: 'Inne i gummit finns en stomme av tråd. Har däcket ett hål eller en skåra så djup att tråden syns får det inte användas.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Däck' }
+      - {
+          name: Transportstyrelsens föreskrifter och allmänna råd om användning av däck m.m. avsedda för bilar och släpvagnar som dras av bilar,
+          number: 'TSFS 2009:19',
+          section: '6 §',
+        }
   - type: paragraph
     text:
-      sv: 'Kör inte med ett däck som har en skada så djup att tråden inuti syns. Titta också efter bulor och sprickor på sidan.'
+      sv: 'Leta också efter bulor och sprickor på sidan. De kan betyda att däcket är på väg att gå sönder inifrån.'
+    advice: true
+  - type: paragraph
+    text:
+      sv: 'Kör aldrig på ett däck där tråden syns.'
+    key: true
     sources:
       - {
           name: Transportstyrelsens föreskrifter och allmänna råd om användning av däck m.m. avsedda för bilar och släpvagnar som dras av bilar,
@@ -144,11 +292,11 @@ blocks:
         }
   - type: remember
     points:
-      - { sv: 'Minst 1,6 millimeter mönster, och 3 millimeter vid vinterväglag.' }
+      - { sv: 'Minst 1,6 millimeter mönster, och minst 3 när vinterdäck krävs.' }
       - { sv: 'Vinterdäck från 1 december till 31 mars när det är vinterväglag.' }
-      - { sv: 'Dubbdäck från 1 oktober till 15 april.' }
-      - { sv: 'Rätt tryck, mätt när däcken är kalla.' }
-      - { sv: 'De bästa däcken sitter bak.' }
+      - { sv: 'Dubbdäck får du ha från 1 oktober till 15 april.' }
+      - { sv: 'Mät luften en gång i månaden, när däcken är kalla.' }
+      - { sv: 'De bästa däcken ska sitta bak.' }
 check:
   - id: winter-tread-depth
     text:
@@ -156,7 +304,7 @@ check:
     scene:
       scene: tyre-in-snow
       alt:
-        sv: 'Ett framhjul med vinterdäck på en snöig väg.'
+        sv: 'Ett vinterdäck som står i djup snö. Spåren i mönstret är fulla av snö.'
     options:
       - id: a
         text: { sv: '1,6 millimeter' }
@@ -179,7 +327,7 @@ check:
     scene:
       scene: frost-on-the-road
       alt:
-        sv: 'En landsväg en klar morgon. Asfalten är bar, med fläckar av vit frost.'
+        sv: 'En bil kör på en bar landsväg i skogen. Längre fram, där träden skuggar, ligger en fläck av vit frost.'
     options:
       - id: a
         text: { sv: 'Ja, för frost på någon del av vägen är vinterväglag' }
@@ -203,7 +351,7 @@ check:
     scene:
       scene: studded-tyre-in-spring
       alt:
-        sv: 'En röd bil med dubbdäck på en torr väg. Bredvid blommar maskrosor i gräset.'
+        sv: 'Ett däck med dubbar på torr asfalt. Bredvid växer grönt gräs med maskrosor.'
     options:
       - id: a
         text: { sv: 'Det är tillåtet hela maj' }
@@ -226,7 +374,7 @@ check:
     scene:
       scene: pressure-gauge
       alt:
-        sv: 'Ett däck med en tryckmätare. Slangen sitter på däckets ventil.'
+        sv: 'Ett hjul med en slang från ventilen till en rund mätare som visar trycket.'
     options:
       - id: a
         text: { sv: 'Alla bilar ska ha samma tryck' }
@@ -245,7 +393,7 @@ check:
     scene:
       scene: four-tyres
       alt:
-        sv: 'Fyra däck bredvid varandra: två med djupt mönster och två som är slitna.'
+        sv: 'Fyra däck bredvid varandra. Två har djupt mönster och två är slitna nästan släta.'
     options:
       - id: a
         text: { sv: 'Fram, för där sitter motorn' }
@@ -259,6 +407,8 @@ check:
     sources:
       - { name: Transportstyrelsen, number: '2026', section: 'Däck' }
 sources:
+  - { name: Continental Däck, number: '2021', section: 'Däckcheck-dagen' }
+  - { name: Svenska Wikipedia, number: '2026', section: 'Vattenplaning' }
   - {
       name: Transportstyrelsens föreskrifter och allmänna råd om användning av däck m.m. avsedda för bilar och släpvagnar som dras av bilar,
       number: 'TSFS 2009:19',
@@ -269,6 +419,7 @@ sources:
       number: 'TSFS 2009:19',
       section: '5 §',
     }
+  - { name: Sveriges Riksbank, number: '2026', section: '1-krona' }
   - { name: NTF, number: '2026', section: 'Mönsterdjup' }
   - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 18 a §' }
   - {
@@ -276,6 +427,8 @@ sources:
       number: 'TSFS 2009:19',
       section: '3 §',
     }
+  - { name: Svenska Wikipedia, number: '2026', section: 'Dubbdäck' }
+  - { name: Trafikverket, number: '2026', section: 'Däck' }
   - {
       name: Transportstyrelsens föreskrifter och allmänna råd om användning av däck m.m. avsedda för bilar och släpvagnar som dras av bilar,
       number: 'TSFS 2009:19',
@@ -291,9 +444,12 @@ sources:
       number: 'TSFS 2009:19',
       section: '11 §',
     }
-  - { name: Trafikverket, number: '2026', section: 'Däck' }
-  - { name: Transportstyrelsen, number: '2026', section: 'Däck' }
+  - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 8 §' }
   - { name: NTF, number: '2026', section: 'Däcktryck' }
+  - { name: Hankook, number: '2026', section: 'Däcktryck' }
+  - { name: Transportstyrelsen, number: '2026', section: 'Däck' }
+  - { name: Svenska Wikipedia, number: '2026', section: 'Överstyrning' }
+  - { name: Svenska Wikipedia, number: '2026', section: 'Däck' }
   - {
       name: Transportstyrelsens föreskrifter och allmänna råd om användning av däck m.m. avsedda för bilar och släpvagnar som dras av bilar,
       number: 'TSFS 2009:19',

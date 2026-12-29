@@ -17,6 +17,8 @@ export interface Passage {
   readonly title: ShownText | undefined;
   readonly text: ShownText;
   readonly rows: readonly NamedLine[];
+  /** The road signs that it speaks of, by their IDs. */
+  readonly signs: readonly string[];
 }
 
 export interface Part {
@@ -55,6 +57,7 @@ export function chapterOf(lesson: StoredLesson, language: Language): Chapter {
     title: block.title === undefined ? undefined : say(block.title),
     text: say(block.text),
     rows: (block.rows ?? []).map(({ name, value }) => ({ name: say(name), line: say(value) })),
+    signs: [],
   });
   const parts: Draft[] = [];
   let remember: readonly ShownText[] = [];
@@ -72,6 +75,12 @@ export function chapterOf(lesson: StoredLesson, language: Language): Chapter {
     const part = parts.at(-1);
     if (part === undefined) continue;
     if (block.type === 'scene') part.scene = { name: block.scene, alt: say(block.alt) };
+    if (block.type === 'signs') {
+      // Signs belong to the words over them.
+      const words = part.steps.at(-1) ?? part.opens;
+      const last = words.pop();
+      if (last !== undefined) words.push({ ...last, signs: block.signs });
+    }
     if (block.type !== 'paragraph') continue;
     for (const source of block.sources) part.sources.set(formatSourceReference(source), source);
     // A title begins a step of the picture, and what comes without one goes on with it.

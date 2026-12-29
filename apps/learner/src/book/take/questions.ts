@@ -24,6 +24,11 @@ const sights: Readonly<Record<string, Frame>> = {
   'coolant-below-min': [0.1, 0.25, 0.95, 0.78],
   'missed-date': [0.1, 0.27, 0.97, 0.73],
   'snowy-number-plate': [0.04, 0.24, 0.92, 0.72],
+  'tyre-in-snow': [0.12, 0.29, 0.82, 0.7],
+  'frost-on-the-road': [0.08, 0.29, 0.88, 0.71],
+  'studded-tyre-in-spring': [0.12, 0.29, 0.88, 0.73],
+  'pressure-gauge': [0.2, 0.31, 0.8, 0.69],
+  'four-tyres': [0.08, 0.32, 0.92, 0.7],
 };
 
 const sets = Object.fromEntries(

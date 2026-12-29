@@ -1,0 +1,12 @@
+kind: provision
+id: hankook-dacktryck
+package: se-b
+name: Hankook
+number: '2026'
+section: Däcktryck
+wording: |-
+  Lågt lufttryck: Det gör kontaktytans bredd större, vilket resulterar i för mycket kraft på ena av slitbanans kanter.
+
+  Högt däcktryck: På grund av däckets uppblåsta form, som en ballong, koncentreras kraften i mitten. Det gör att kraften utmed kontaktytan blir ojämn […]
+source: https://www.hankooktire.com/se/sv/help-support/care-guide/tire-pressure.html
+retrieved: 2026-12-29
