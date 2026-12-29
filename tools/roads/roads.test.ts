@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { placesOf, Roads, wayOf, type Place, type RoadPack } from '@teoriproffs/simulator/route';
 
 import { driven, numbers, type Stop } from './drive.ts';
+import { tellDrive } from './look.ts';
 import { packOf, type OpenMap } from './pack.ts';
 import { townOf } from './town.ts';
 
@@ -169,6 +170,21 @@ describe('the analysis of a drive', () => {
     );
     expect(some?.length).toBeGreaterThan(1);
     expect(some).toEqual(all);
+  });
+
+  it('tells a drive in words, so that each sign can be held against its street', () => {
+    const drive = driven(
+      roads,
+      [
+        { north: 57.6586, east: 11.92425, stands: 0 },
+        { north: 57.6555, east: 11.9262, stands: 0 },
+      ],
+      { seed: 3, slips: [], wrong: 5 },
+    );
+    const told = tellDrive(pack, drive?.fixes ?? []);
+    expect(told[1]).toMatch(/^\d+:\d\d [a-zA-Z]+/u);
+    expect(told.at(-1)).toMatch(/^\d+ m .+, (?:no )?main road, /u);
+    expect(told.join('\n')).not.toMatch(/57\.6|11\.9/u);
   });
 
   it('finds what was there, although the phone is some metres wrong', () => {

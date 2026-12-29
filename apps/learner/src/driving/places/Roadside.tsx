@@ -6,11 +6,11 @@ import Svg, { Path } from 'react-native-svg';
 import type { Film } from './film';
 import { along, at } from './units';
 
-type Of<K extends 'light' | 'bars'> = {
+interface Of<K extends 'light' | 'bars'> {
   readonly of: NonNullable<Film[K]>;
   readonly unit: number;
   readonly clock: Animated.Value;
-};
+}
 
 /** The lamps of a traffic light from the top, by the letter that says in a take that they are lit. */
 const lamps = [

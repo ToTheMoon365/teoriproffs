@@ -12,6 +12,7 @@ The phone finds out by itself what a practice drive held: the roundabouts, the c
 | `town.ts` | `townOf(map)` says where a town is, from the houses of the open map. Sweden's open map has no borders of the built-up areas |
 | `drive.ts` | `driven(roads, stops, …)` drives through real streets as a learner does, with the mistakes that one asks for, and says what a phone would say of it, some metres wrong |
 | `receive.ts` | Takes the drives that a tester sends from the phone to this computer over the home network |
+| `look.ts` | Tells what the app finds on such a drive, place by place, to hold each sign against its street |
 | `example.ts` | Makes the round that the sketch of the page shows, `apps/learner/src/driving/route/example.json` |
 | `roads.test.ts` | Tests the file, and that at least 97 of 100 places of 16 made-up rounds are found |
 | `land.test.ts` | Tests what stands around the roads, and that the phone finds what is near a drive |
@@ -112,4 +113,7 @@ A tester can send one drive at a time to the computer that the app comes from, w
 
 ```sh
 node tools/roads/receive.ts <folder>
+node tools/roads/look.ts apps/learner/src/driving/route/areas/<area>.json <folder>/<drive>.json
 ```
+
+The second command says what they met at which time and on which street, with whether the street is a main road and lies in a built-up area.
