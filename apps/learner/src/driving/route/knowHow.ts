@@ -83,12 +83,14 @@ export const stepsAt: Readonly<Record<Met, readonly Step[]>> = {
   right: [
     looksRight,
     step('rightEdge', '3 kap. 26 §'),
+    step('waitBefore'),
     intoStreet,
     step('signalOff', '3 kap. 65 §'),
   ],
   left: [
     step('looksLeft', '3 kap. 26 §', '3 kap. 65 §'),
     step('leftMiddle', '3 kap. 26 §'),
+    step('waitAhead'),
     step('leftWait', '3 kap. 24 §'),
     intoStreet,
   ],

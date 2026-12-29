@@ -3701,6 +3701,14 @@
         "title": "Håll nära mitten",
         "line": "Kör så nära vägens mitt som det går."
       },
+      "waitAhead": {
+        "title": "Kör fram till mitten",
+        "line": "Vänta där med raka hjul. Kör någon på dig bakifrån knuffas du inte ut framför en mötande."
+      },
+      "waitBefore": {
+        "title": "Vänta före svängen",
+        "line": "Stå rakt nära högerkanten tills de som går har kommit över. Då blockerar du ingen."
+      },
       "leftWait": {
         "title": "Vänta på mötande",
         "line": "Sväng först när du inte hindrar någon som möter dig."

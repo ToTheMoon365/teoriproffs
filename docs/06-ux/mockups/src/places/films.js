@@ -97,30 +97,35 @@
     signals: () => {
       const me = through('S', 'E'), lane = nearest(me, 12.5, 92), arm = nearest(me, 27, 13);
       return {
-        base: 'signals', span: 262, time: 17.2,
-        me: { on: me, speed: 56, from: 40, first: 56, stops: [{ at: lane, until: 11 }, { at: arm, until: 14.7 }], signals: [['right', 0, arm + 60, 7.6]] },
+        base: 'signals', span: 262, time: 18.6,
+        me: { on: me, speed: 56, from: 40, first: 56, stops: [{ at: lane, until: 13.2 }], signals: [['right', 0, arm + 60, 7.6]] },
         cars: [{ on: through('W', 'E'), paint: 'yellow', speed: 60, from: 238 - 60 * 6.3 }, { on: through('E', 'W'), paint: 'white', speed: 60, from: 238 - 60 * 6.9 }],
         people: [{ on: way(line([-60, 55], [70, 55])), speed: 10, from: 0, late: 2.4, coat: '#4f9b76' }, { on: way(line([52, 70], [52, -90])), speed: 12, from: 0, late: 6.6, coat: '#d9534a' }, { on: way(line([59, -70], [59, 90])), speed: 12, from: 0, late: 6.4, coat: '#2f68b3' }],
         light: { x: 52, y: 88, phases: [[0, 'g'], [0.7, 'y'], [4.7, 'r'], [9, 'ry'], [10.1, 'g']] },
         steps: [['yellow', 0], ['red', 3.6], ['green', 9], ['lightsTurn', 11.6]],
-        looks: [['ahead', 0.5, 2.6], ...before('right', 5), ['ahead', 9.2, 11], ['right', 11.6, 14.6]],
+        looks: [['ahead', 0.5, 2.6], ...before('right', 5), ['ahead', 9.2, 11], ['right', 11.6, 14.4]],
         marks: [['sign', 52, 42, 0.6, 3], ['person', 0, 9.2, 11], ['person', 1, 11.8, 14.2], ['person', 2, 12.6, 14.7]],
       };
     },
-    right: later('right', 2.7, ({ me }) => ({
-      me: { ...me, signals: [['right', 184, 345]] },
-      steps: [['looksRight', 0], ['rightEdge', 3.1], ['intoStreet', 5.8], ['signalOff', 10.2]],
-      looks: [...before('right'), ['right', 4.4, 5.8], ['ahead', 5.8, 9]],
-      marks: [['person', 0, 5.6, 8.8]],
-    })),
+    // The car keeps near the right edge, and waits there before the turn until whoever walks has come over. So it blocks nobody, and nobody has a car close by.
+    right: later('right', 2.7, ({ me }) => {
+      const on = way(line([12.5, 330], [12.5, 250]), cubic([12.5, 250], [12.5, 215], [16, 215], [16, 180]), line([16, 180], [16, 47]), cubic([16, 47], [16, 27], [29, 12.5], [50, 12.5]), line([50, 12.5], [330, 12.5]));
+      return {
+        time: 14.4, me: { ...me, on, stops: [{ at: nearest(on, 16, 50), until: 9.2 }], signals: [['right', 184, 345]] },
+        steps: [['looksRight', 0], ['rightEdge', 3.1], ['waitBefore', 5.6], ['intoStreet', 9], ['signalOff', 11.6]],
+        looks: [...before('right'), ['right', 4.6, 9], ['ahead', 9.2, 11]],
+        marks: [['person', 0, 5, 9]],
+      };
+    }),
     // The car waits for those who meet it in the middle of the crossing, with its wheels straight, and turns from there.
-    left: later('left', 2.7, ({ me }) => {
+    left: later('left', 2.7, ({ me, cars }) => {
       const on = way(line([12.5, 330], [12.5, 3]), cubic([12.5, 3], [12.5, -8], [3, -12.5], [-10, -12.5]), line([-10, -12.5], [-330, -12.5]));
       return {
-        me: { ...me, on, stops: [{ ...me.stops[0], at: 319 }], signals: [['left', 184, 366]] },
-        steps: [['looksLeft', 0], ['leftMiddle', 3.1], ['leftWait', 5.4], ['intoStreet', 8]],
-        looks: [...before('left'), ['ahead', 4.2, 7.4], ['left', 7.4, 9]],
-        marks: [['car', 0, 4.2, 6.2], ['car', 1, 6.2, 7.8]],
+        time: 15.8, me: { ...me, on, stops: [{ at: 319, until: 10.3 }], signals: [['left', 184, 366]] },
+        cars: [...cars, { ...cars[1], paint: 'grey', from: cars[1].from - 122 }],
+        steps: [['looksLeft', 0], ['leftMiddle', 3.1], ['waitAhead', 5.4], ['leftWait', 8], ['intoStreet', 10.6]],
+        looks: [...before('left'), ['ahead', 4.2, 9.8], ['left', 9.9, 11.6]],
+        marks: [['car', 0, 4.2, 6.2], ['car', 1, 6.2, 7.8], ['car', 2, 8, 10]],
       };
     }),
     rightHand: later('rightHand', 2.7, () => ({
