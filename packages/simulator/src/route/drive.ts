@@ -53,8 +53,8 @@ export function followDrive(
 }
 
 export function judgeDrive(roads: Roads, followed: Followed, signs?: Signs): Drive {
-  const { ways, stays } = followed;
-  const places = placesOf(roads, ways, stays, signs);
+  const { ways, stays, changes } = followed;
+  const places = placesOf(roads, ways, stays, signs, changes);
   const held = heldOf(roads, ways, places);
   const all = noticesOf(roads, ways, places, held);
   const notices = all.filter((notice) => !asksForSign(notice));

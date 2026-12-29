@@ -1,8 +1,9 @@
 // What a drive met on its way: the roundabouts, the crossroads and which rule
-// holds there, the crossings, the rails, the fast roads, the car parks and what
-// else stands along the road. The map says it, and not the street: a sign may
-// be missing on the map. So a place says whether the map is sure of it, and the
-// app counts nothing that the map only guesses (EP-024).
+// holds there, the crossings, the rails, the fast roads, the changes of lanes, the
+// car parks and what else stands along the road. The map says it, and not the
+// street: a sign may be missing on the map. So a place says whether the map is
+// sure of it, and the app counts nothing that the map only guesses (EP-024).
+import type { Change } from './changes.ts';
 import { fastestOn, formApart } from './fits.ts';
 import { pointOn, stepAt, type Moment, type Stay, type Way } from './match.ts';
 import { turnBetween, type Arm, type Road, type RoadKind, type Roads, type Spot } from './pack.ts';
@@ -76,6 +77,8 @@ export type Place =
     })
   /** The slip road on to such a road, and the one that leaves it, where they meet it. */
   | (At & { readonly kind: 'joins' | 'leaves'; readonly isMotorway: boolean })
+  /** Where the car went over to the lane beside, and how fast it went there, in km/h. */
+  | (At & Change & { readonly kind: 'changesLane'; readonly speed: number })
   /** A stretch of a main road that the map is sure of. */
   | (At & { readonly kind: 'mainRoad' })
   /** Where the car was parked, or drove about in a car park, for so many seconds. */
@@ -125,6 +128,7 @@ export function placesOf(
   ways: readonly Way[],
   stays: readonly Stay[] = [],
   signs: Signs = () => undefined,
+  changes: readonly Change[] = [],
 ): readonly Place[] {
   const drivesAbout = stays.flatMap((stay) => parkOf(ways, stay) ?? []);
   const found = ways.flatMap((_, index) => new Reader(roads, ways, index, signs).places());
@@ -134,9 +138,23 @@ export function placesOf(
       (place) => place.kind !== 'park' || !drivesAbout.some((about) => isOneVisit(place, about)),
     ),
     ...drivesAbout,
+    ...changes.map((change) => changedOn(roads, ways[change.way]!, change)),
   ]
     .sort((one, other) => one.from - other.from)
     .sort((one, other) => one.at - other.at);
+}
+
+/** A change of lanes as a place of the drive. */
+function changedOn(roads: Roads, way: Way, change: Change): Place {
+  const middle = (change.from + change.to) / 2;
+  const { speed } = way.moments.find(({ along }) => along >= middle) ?? way.moments.at(-1)!;
+  return {
+    kind: 'changesLane',
+    ...change,
+    ...pointOn(roads, way, middle),
+    speed: Math.round(speed * 3.6),
+    name: roads.roadOf(stepAt(way, middle)).name,
+  };
 }
 
 type Park = Extract<Place, { kind: 'park' }>;

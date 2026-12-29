@@ -2,7 +2,7 @@
 // that is as wrong as a real one.
 import { describe, expect, it } from 'vitest';
 
-import { followDrive, laneWide, type Fix } from '../src/route/index.ts';
+import { followDrive, judgeDrive, laneWide, type Fix } from '../src/route/index.ts';
 import { must } from './must.ts';
 import { feltOn, townOf, tripOf } from './town.ts';
 
@@ -39,6 +39,7 @@ const wrong = (at: number): [number, number] => [
   1.1 * Math.sin(at / 15) + 0.2 * Math.sin(at * 2.3),
 ];
 const pace = { kmh: 100 };
+const first = ({ changes }: ReturnType<typeof followDrive>) => must(changes?.[0]);
 const phone = { zero: 0.02, late: 0.4 };
 
 describe('the lanes of a drive', () => {
@@ -58,6 +59,23 @@ describe('the lanes of a drive', () => {
     expect(Math.abs(back.at + back.lasted / 2 - 92.5)).toBeLessThan(1.5);
     expect(out.to - out.from).toBeGreaterThan(70);
     expect(out.to - out.from).toBeLessThan(250);
+  });
+
+  it('is a place of the drive, with its road and its speed, that nobody is judged for', () => {
+    const trip = { ...pace, left: overtakes };
+    const followed = followDrive(
+      roads,
+      tripOf(bends, { ...trip, wrong }),
+      feltOn(bends, trip, phone),
+    );
+    const { places, notices, areas } = judgeDrive(roads, followed);
+    const [out, back] = places.filter(({ kind }) => kind === 'changesLane');
+    expect(out).toMatchObject({ ...first(followed), side: 'left', name: 'Motorvägen', speed: 100 });
+    expect(back).toMatchObject({ side: 'right' });
+    expect(must(out).x).toBeGreaterThan(1600);
+    expect(must(out).x).toBeLessThan(1850);
+    expect(notices).toEqual([]);
+    expect(areas.map(({ area }) => area)).not.toContain('joins');
   });
 
   it('finds it just as well when the places of the phone come two seconds late', () => {
