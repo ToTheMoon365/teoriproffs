@@ -12,6 +12,7 @@ import {
 } from '@teoriproffs/simulator/route';
 
 import { lanesOf } from './lanes.ts';
+import { nameOf } from './names.ts';
 
 /** What the Overpass API gives for the roads, their points and the car parks. */
 interface Element {
@@ -107,7 +108,7 @@ export function packOf(
       map.register === undefined
         ? 2 * line.filter(({ lat, lon }) => isTown(lat, lon)).length > line.length
         : tags['register:town'] === 'yes';
-    const name = tags.name ?? '';
+    const name = nameOf(tags);
     const named = names.get(name) ?? names.size;
     names.set(name, named);
     const along = (back ? line.reverse() : line).map(pointOf);

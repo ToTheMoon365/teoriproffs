@@ -58,6 +58,19 @@ describe('the file of an area', () => {
     ]);
   });
 
+  it('calls a road without a name by the number on its signs, and not by one that only the authority knows', () => {
+    const named = (tags: Readonly<Record<string, string>>) => {
+      const road = way(1, [1, 2], { highway: 'primary', ...tags });
+      const points = [node(1, 57.66, 11.91), node(2, 57.67, 11.91)];
+      const pack = packOf({ osm3s: day, elements: [road, ...points] }, 'Test');
+      return new Roads(pack).roads[0]?.name;
+    };
+    expect(named({ ref: 'E 4;40' })).toBe('E4');
+    expect(named({ ref: '40;47' })).toBe('väg 40');
+    expect(named({ ref: '40', name: 'Storgatan' })).toBe('Storgatan');
+    expect(named({ ref: 'F 846' })).toBe('');
+  });
+
   it('has the lanes of a road that has more than one for a way, each for its own way', () => {
     const wide = {
       ...map,

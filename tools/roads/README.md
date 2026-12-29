@@ -49,6 +49,8 @@ pnpm roads:area <the area's name> <roads.json> <houses.json> <trees.json> <green
 
 It makes `<area>.json` with the roads, and `<area>-land.bin` with what the film of a drive shows around them. The film reads the second file itself, and only when somebody opens it. Without the trees and the green land the tool makes only the roads, and the film then shows the streets alone.
 
+A road without a name is called by the number on its signs, such as E4 and väg 40 (`names.ts`). A number that only the authority uses, such as F 846, stands on no sign, so the app does not say it.
+
 Four queries give the four files. The numbers are the south, the west, the north and the east of the area, here those of the example. An area of 60 by 60 kilometres is about 70 MB from the Overpass API and 3 MB for the phone. The houses only say where a town is, so the tool works without them, and then no road has a town around it.
 
 ```text

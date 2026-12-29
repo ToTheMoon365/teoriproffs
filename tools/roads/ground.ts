@@ -3,6 +3,8 @@
 // which zoom one sees it, so that a map of a whole drive stays quiet.
 import type { Feature, Geometry, Position } from 'geojson';
 
+import { numberOf } from './names.ts';
+
 interface Point {
   readonly lat: number;
   readonly lon: number;
@@ -101,7 +103,7 @@ export function groundOf(maps: readonly GroundMap[]): readonly Seen[] {
       const line = lineOf(element);
       if (line.length < 2) continue;
       const oneWay = tags.oneway === 'yes' || tags.junction === 'roundabout' ? 1 : 0;
-      const key = [kind, tags.highway, tags.name, refOf(tags), oneWay, tags.service].join('|');
+      const key = [kind, tags.highway, tags.name, numberOf(tags), oneWay, tags.service].join('|');
       const same = roads.get(key) ?? { from, tags: { ...tags, kind }, lines: [] };
       same.lines.push(tags.oneway === '-1' ? [...line].reverse() : line);
       roads.set(key, same);
@@ -134,19 +136,13 @@ export function groundOf(maps: readonly GroundMap[]): readonly Seen[] {
         kind: tags.kind ?? '',
         ...(tags.highway?.endsWith('_link') === true ? { link: 1 } : {}),
         ...(tags.name === undefined ? {} : { name: tags.name }),
-        ...(refOf(tags) === '' ? {} : { ref: refOf(tags) }),
+        ...(numberOf(tags) === '' ? {} : { ref: numberOf(tags) }),
         ...(oneWay ? { oneway: 1 } : {}),
         ...(tags.service === 'parking_aisle' ? { aisle: 1 } : {}),
       });
     }
   }
   return seen;
-}
-
-/** The number of a road as its signs say it. Roads that only the authority numbers have none. */
-function refOf(tags: Tags): string {
-  const first = (tags.ref ?? '').split(';')[0]?.replace(' ', '') ?? '';
-  return /^E?\d+$/u.test(first) ? first : '';
 }
 
 /** What a surface is on the map. */
