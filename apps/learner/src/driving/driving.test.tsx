@@ -708,7 +708,13 @@ describe('the map of a drive', () => {
     await looksAt(10_000);
     expect(takeOrders()).toEqual([{ kind: 'seek', second: 1123 }]);
     expect(screen.getByRole('button', { name: 'Spela upp körningen' })).toBeOnTheScreen();
+    // What the map said before it heard of the finger comes late, and changes nothing.
+    const { children } = screen.getByTestId('speed-now').props as { children: unknown };
+    await mapSays(({ onMoves }) => onMoves(12));
+    expect(screen.getByTestId('speed-now').props).toMatchObject({ children });
     await press('play-drive');
+    await mapSays(({ onMoves }) => onMoves(12));
+    expect(screen.getByTestId('speed-now').props).not.toMatchObject({ children });
     await mapSays(({ onRests }) => onRests());
     expect(screen.getByRole('button', { name: 'Spela upp körningen' })).toBeOnTheScreen();
   });
