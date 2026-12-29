@@ -249,7 +249,7 @@ describe('the lessons of car B (WP-129)', () => {
 
   it('TC-CMS-063 show pictures of the book that the app has, each at most 130 kB', () => {
     const isDrawn = (scene: string) => existsSync(path.join(pictures, `${scene}.webp`));
-    const isFollowed = (scene: string) => takes.includes(`'${scene}': `);
+    const isFollowed = (scene: string) => new RegExp(`^ +'?${scene}'?: `, 'm').test(takes);
     const missing = written.flatMap((lesson) => [
       ...scenesOf(lesson).filter((scene) => !isFollowed(scene) && !isDrawn(scene)),
       ...lesson.check.flatMap(({ scene }) =>

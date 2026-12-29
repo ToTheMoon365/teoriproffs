@@ -1,0 +1,15 @@
+kind: provision
+id: konsumenternas-bilforsakring
+package: se-b
+name: 'Konsumenternas Försäkringsbyrå'
+number: '2026'
+section: 'Bilförsäkringar'
+short: 'Konsumenternas'
+wording: |-
+  Trafikförsäkringen ersätter personskador på förare och passagerare i bilen oavsett vem som är vållande till skadorna.
+
+  En halvförsäkring innehåller vanligen trafik-, stöld-, brand-, glas-, allrisk-, maskin-, räddnings- och rättsskyddsförsäkring. En helförsäkring består av både halvförsäkring och vagnskadeförsäkring. Vagnskadeförsäkringen betalar skador på din egen bil till exempel vid en trafikolycka eller skadegörelse.
+
+  De flesta nya bilar har tre års vagnskadegaranti, då behöver du normalt enbart en halvförsäkring.
+source: https://www.konsumenternas.se/forsakringar/fordonsforsakringar/bilforsakringar/
+retrieved: 2026-12-30

@@ -50,7 +50,6 @@ import gravelRoad from '../../assets/book/gravel-road.webp';
 import heavySnow from '../../assets/book/heavy-snow.webp';
 import hillStart from '../../assets/book/hill-start.webp';
 import icyBend from '../../assets/book/icy-bend.webp';
-import inspection from '../../assets/book/inspection.webp';
 import justBeforeACrest from '../../assets/book/just-before-a-crest.webp';
 import keepCrossingClear from '../../assets/book/keep-crossing-clear.webp';
 import kineticEnergy from '../../assets/book/kinetic-energy.webp';
@@ -148,7 +147,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'heavy-snow': heavySnow,
   'hill-start': hillStart,
   'icy-bend': icyBend,
-  inspection,
   'just-before-a-crest': justBeforeACrest,
   'keep-crossing-clear': keepCrossingClear,
   'kinetic-energy': kineticEnergy,

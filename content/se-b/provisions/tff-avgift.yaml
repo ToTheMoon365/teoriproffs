@@ -1,0 +1,13 @@
+kind: provision
+id: tff-avgift
+package: se-b
+name: 'Trafikförsäkringsföreningen'
+number: '2026'
+section: 'Avgift för oförsäkrade fordon'
+short: 'TFF'
+wording: |-
+  Den som har sitt fordon oförsäkrat bryter mot lagen. Om ditt fordon inte är försäkrat hos ett försäkringsbolag, måste du som ägare betala en avgift till oss på Trafikförsäkringsföreningen (TFF) för varje dag som ditt fordon är oförsäkrat.
+
+  Personbil, övriga (privat personbil): 202 [kronor per dag]
+source: https://www.tff.se/sv/krav/avgift-for-oforsakrade-fordon/
+retrieved: 2026-12-30

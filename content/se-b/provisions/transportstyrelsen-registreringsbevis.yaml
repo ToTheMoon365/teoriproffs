@@ -1,12 +1,18 @@
 kind: provision
 id: transportstyrelsen-registreringsbevis
 package: se-b
-name: Transportstyrelsen
+name: 'Transportstyrelsen'
 number: '2026'
-section: Registreringsbevis
+section: 'Registreringsbevis'
 wording: |-
-  Registreringsbeviset består av två delar, del 1 och del 2.
+  För varje registrerat fordon i Sverige finns ett registreringsbevis utfärdat. Registreringsbeviset består av två delar, del 1 och del 2.
+
+  Del 1 av registreringsbeviset innehåller följande: […] tekniska uppgifter om fordonet
 
   Eftersom registreringsbeviset är en värdehandling och ett intyg på vem som är registrerad ägare till ett fordon är det viktigt att du är rädd om det. Tänk på att förvara registreringsbeviset på ett säkert ställe så det inte kommer i orätta händer – aldrig i handskfacket exempelvis.
+
+  Del 2 av registreringsbeviset innehåller följande: uppgift om nuvarande ägare till fordonet […] den del som ska användas vid skriftlig anmälan av - ägarbyte - avregistrering
+
+  Ska du åka utomlands med ditt fordon? Tänk då på att du måste ha med ditt registreringsbevis. Har du ett EU-harmoniserat registreringsbevis räcker det att ha med sig Del 1.
 source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/registreringsbevis/
-retrieved: 2026-12-29
+retrieved: 2026-12-30

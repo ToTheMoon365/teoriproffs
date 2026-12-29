@@ -1,11 +1,15 @@
 kind: provision
 id: transportstyrelsen-trafikforsakring
 package: se-b
-name: Transportstyrelsen
+name: 'Transportstyrelsen'
 number: '2026'
-section: Trafikförsäkring
+section: 'Trafikförsäkring'
 wording: |-
+  Om fordonet är i trafik så måste fordonets registrerade ägare ha en trafikförsäkring. Det gäller även om fordonet exempelvis är stulet, har användningsförbud, körförbud eller inte är i körbart skick. Fordonet måste ställas av för att kravet om trafikförsäkring ska sluta gälla.
+
   Alla personer som skadas vid en olycka med det försäkrade fordonet får ersättning för skada på person. Det gäller både förare och passagerare.
+
+  Om du krockar med något annat än ett motorfordon, till exempel en lyktstolpe, ersätts sakskadorna på lyktstolpen som regel av bilens trafikförsäkring.
 
   Observera att du inte får ersättning för
 
@@ -13,4 +17,4 @@ wording: |-
 
   Om fordonet bara är trafikförsäkrat, ersätts du inte för till exempel skadegörelse, brand eller stöld.
 source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/trafikforsakring/
-retrieved: 2026-12-29
+retrieved: 2026-12-30

@@ -29,6 +29,10 @@ const sights: Readonly<Record<string, Frame>> = {
   'studded-tyre-in-spring': [0.12, 0.29, 0.88, 0.73],
   'pressure-gauge': [0.2, 0.31, 0.8, 0.69],
   'four-tyres': [0.08, 0.32, 0.92, 0.7],
+  'car-against-a-post': [0.2, 0.21, 0.92, 0.69],
+  'new-car': [0.03, 0.34, 0.97, 0.76],
+  'selling-a-car': [0.06, 0.33, 0.94, 0.68],
+  'unpaid-bill': [0.08, 0.25, 0.9, 0.7],
 };
 
 const sets = Object.fromEntries(

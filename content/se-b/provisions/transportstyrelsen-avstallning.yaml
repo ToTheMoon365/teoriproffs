@@ -1,0 +1,14 @@
+kind: provision
+id: transportstyrelsen-avstallning
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Ställa av ditt fordon'
+wording: |-
+  Om du inte ska använda ett fordon kan du ställa av det. Du slipper då betala fordonsskatt och trafikförsäkring.
+
+  Som regel får du inte köra ett avställt fordon. Det finns dock ett undantag: för färd kortast lämpliga väg till eller från närmaste besiktning. Fordonet måste vara trafikförsäkrat och det får inte finnas några obetalda fordonsskatter.
+
+  Observera att ett avställt fordon inte heller får bogseras.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/stall-av-eller-pa-ditt-fordon/stalla-av-ditt-fordon/
+retrieved: 2026-12-30
