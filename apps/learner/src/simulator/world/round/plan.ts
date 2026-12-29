@@ -49,7 +49,7 @@ export interface FilmNow {
 /** How often the film is worked out, in pictures a second. */
 const rate = 30;
 /** For how long each part of the film lasts, in seconds. */
-export const lasts = {
+const lasts = {
   /** All of the round, before the camera comes down. */
   whole: 1.5,
   down: 2.9,

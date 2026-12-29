@@ -76,7 +76,7 @@ const chain = (...states: LinkState[]): readonly LinkState[] => states;
 const whole = chain('done', 'done', 'done', 'done');
 
 beforeEach(() => {
-  jest.useFakeTimers({ now: new Date('2027-03-10T12:00:00Z') });
+  jest.useFakeTimers({ now: new Date(2027, 2, 10, 13) });
   jest.spyOn(releases, 'bundledReleases').mockReturnValue([testRelease]);
   clearStoredChoices();
   deleteStore();
@@ -142,11 +142,11 @@ describe('the door of the practice drives', () => {
   });
 
   it('shows the last drives, and all of them month by month, the newest first', async () => {
-    drove(new Date('2026-12-28T08:05:00Z'));
-    drove(new Date('2026-12-29T08:05:00Z'));
-    drove(new Date('2026-12-30T08:05:00Z'));
-    drove(new Date('2027-03-09T15:20:00Z'));
-    drove(new Date('2027-03-10T10:00:00Z'));
+    drove(new Date(2026, 11, 28, 9, 5));
+    drove(new Date(2026, 11, 29, 9, 5));
+    drove(new Date(2026, 11, 30, 9, 5));
+    drove(new Date(2027, 2, 9, 16, 20));
+    drove(new Date(2027, 2, 10, 11));
     await open('/driving');
     header('Era körningar');
     expect(screen.getByText('5 körningar, 51,7 km')).toBeOnTheScreen();
@@ -171,8 +171,8 @@ describe('the door of the practice drives', () => {
   it('shows the last drive on its map, and in short how each one went', async () => {
     const pack = example.pack as unknown as RoadPack;
     jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
-    const first = drove(new Date('2027-03-09T06:00:00Z'));
-    drove(new Date('2027-03-10T07:00:00Z'));
+    const first = drove(new Date(2027, 2, 9, 7));
+    drove(new Date(2027, 2, 10, 8));
     await open('/driving');
     await wait(1000);
     expect(screen.getByText('© OpenStreetMap contributors, Trafikverket')).toBeOnTheScreen();
@@ -201,7 +201,7 @@ describe('the door of the practice drives', () => {
   });
 
   it('sends a drive to the computer at home when the tester asks for it', async () => {
-    const drive = drove(new Date('2027-03-10T10:00:00Z'));
+    const drive = drove(new Date(2027, 2, 10, 11));
     const sent = jest
       .spyOn(toComputer, 'sendDrive')
       .mockResolvedValueOnce(true)
@@ -216,8 +216,8 @@ describe('the door of the practice drives', () => {
   });
 
   it('gives a drive a name, and deletes one after a question', async () => {
-    const drive = drove(new Date('2027-03-10T10:00:00Z'));
-    drove(new Date('2027-03-09T15:20:00Z'));
+    const drive = drove(new Date(2027, 2, 10, 11));
+    drove(new Date(2027, 2, 9, 16, 20));
     await open('/driving');
     await press(`drive-${String(drive)}`);
     await wait(600);
@@ -512,10 +512,7 @@ describe('the page of a drive', () => {
   it('remembers a sign on the next drive there, and what was not right on its own drive', async () => {
     const pack = example.pack as unknown as RoadPack;
     jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
-    const [first, second] = [
-      drove(new Date('2027-03-09T06:00:00Z')),
-      drove(new Date('2027-03-10T07:00:00Z')),
-    ];
+    const [first, second] = [drove(new Date(2027, 2, 9, 7)), drove(new Date(2027, 2, 10, 8))];
     await open(`/driving/round?drive=${String(first)}`);
     await press('ask-signs');
     await wait(400);
@@ -543,7 +540,7 @@ describe('the page of a drive', () => {
   });
 
   it('shows only the way where the app has no map', async () => {
-    const drive = drove(new Date('2027-03-10T10:00:00Z'));
+    const drive = drove(new Date(2027, 2, 10, 11));
     await open(`/driving/round?drive=${String(drive)}`);
     header('10 mars 2027');
     expect(screen.getByLabelText('Start 11:00, framme 11:18')).toBeOnTheScreen();
@@ -597,7 +594,7 @@ describe('the map of a drive', () => {
   it('keeps the finished map, so that the pages have it at once the next time', async () => {
     const pack = example.pack as unknown as RoadPack;
     jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
-    const drive = drove(new Date('2027-03-10T07:00:00Z'));
+    const drive = drove(new Date(2027, 2, 10, 8));
     const draws = () =>
       mapSays(async ({ onPicture }) => {
         await onPicture?.('data:image/jpeg;base64,AAAA');
@@ -895,7 +892,7 @@ describe('the film of a drive', () => {
 });
 
 describe('a drive', () => {
-  const began = new Date('2027-03-10T12:00:00Z').getTime();
+  const began = new Date(2027, 2, 10, 13).getTime();
   /** From the door to the page of the drive, with a yes to the recording when the app asks. */
   async function setOff() {
     await press('drive');

@@ -303,7 +303,7 @@ export function isJudged(way: Way, place: Place): boolean {
 }
 
 /** Whether the learner gives way there to those who may come, and it is sure. */
-export function givesWay(place: Place): place is Place & { kind: 'crossroads' | 'ring' } {
+function givesWay(place: Place): place is Place & { kind: 'crossroads' | 'ring' } {
   return (
     place.kind === 'ring' ||
     (place.kind === 'crossroads' && ['rightHand', 'giveWay', 'stop'].includes(place.rule))

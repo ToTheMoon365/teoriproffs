@@ -39,7 +39,7 @@ const ruleIn =
 const rule = ruleIn('traffic');
 
 /** The rule at each kind of place. */
-export const rulesAt = {
+const rulesAt = {
   rightHand: [rule('driving.rules.rightHand', '3 kap. 18 §', '3 kap. 5 §')],
   tRight: [rule('driving.rules.tRight', '3 kap. 18 §', '3 kap. 5 §')],
   giveWay: [rule('driving.rules.giveWay', '3 kap. 5 §')],
