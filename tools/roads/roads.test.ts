@@ -203,6 +203,7 @@ describe('the analysis of a drive', () => {
     );
     const told = tellDrive(pack, drive?.fixes ?? []);
     expect(told[1]).toMatch(/^\d+:\d\d [a-zA-Z]+/u);
+    expect(told).toContain('Changes of lanes:');
     expect(told.at(-1)).toMatch(/^\d+ m .+, (?:no )?main road, /u);
     expect(told.join('\n')).not.toMatch(/57\.6|11\.9/u);
   });

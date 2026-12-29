@@ -12,7 +12,7 @@ The phone finds out by itself what a practice drive held: the roundabouts, the c
 | `town.ts` | `townOf(map)` says where a town is, from the houses of the open map. Sweden's open map has no borders of the built-up areas |
 | `drive.ts` | `driven(roads, stops, …)` drives through real streets as a learner does, with the mistakes that one asks for, and says what a phone would say of it, some metres wrong |
 | `receive.ts` | Takes the drives that a tester sends from the phone to this computer over the home network |
-| `look.ts` | Tells what the app finds on such a drive, place by place, to hold each sign against its street |
+| `look.ts` | Tells what the app finds on such a drive, place by place and lane by lane, to hold each sign against its street |
 | `example.ts` | Makes the round that the sketch of the page shows, `apps/learner/src/driving/route/example.json` |
 | `roads.test.ts` | Tests the file, and that at least 97 of 100 places of 16 made-up rounds are found |
 | `land.test.ts` | Tests what stands around the roads, and that the phone finds what is near a drive |
@@ -24,6 +24,7 @@ The map is OpenStreetMap under the [ODbL](https://opendatacommons.org/licenses/o
 ```sh
 node tools/roads/official.ts <roads.json> <roads-nvdb.json> <a folder for the pictures>
 pnpm roads:example <roads-nvdb.json> <houses.json> <trees.json> <green.json>
+pnpm exec prettier --write apps/learner/src/driving/route/example.json
 ```
 
 ```text
@@ -110,7 +111,9 @@ A wrong sign teaches a wrong rule, so the tool leaves out what it is not sure of
 
 The file of an area also has the lanes of each road that has more than one for a way, from the tags `lanes`, `turn:lanes` and `placement` of the open map (`lanes.ts`). In the region of the pilot the map knows them on every motorway and on every road with a roadway for each way.
 
-A phone is as wrong as a lane is wide. So the engine weaves the places of the phone and what its gyroscope felt into one path, and tells a change of lanes only where the story of the path without it is much worse (`packages/simulator/src/route/changes.ts`). It says nothing near a place where the road gets more lanes or fewer, in a sharp bend, or when the phone lay loosely.
+A phone is as wrong as a lane is wide. So the engine weaves the places of the phone and what its gyroscope felt into one path, and tells a change of lanes only where the story of the path without it is much worse (`packages/simulator/src/route/changes.ts`). It says nothing near a place where the road gets more lanes or fewer, or in a sharp bend.
+
+A drive without the gyroscope, or with a phone that lay loosely, still has the headings of its places. A good receiver knows them well enough at speed. A poor one lets them go wrong together with its places, and then the path sways where the car keeps its lane. So the engine measures that sway, and says nothing when it is more than 0.4 metres in five seconds.
 
 The numbers in it were fitted to real drives in open data, and then tried on others. Nothing of that data is in the repository or in the app:
 
@@ -127,6 +130,31 @@ The numbers in it were fitted to real drives in open data, and then tried on oth
 
 So it misses one in five with a good receiver. Three of those seven were two lanes at once, on a road with four lanes or more. No open data has a roundabout with two lanes, or a Swedish road.
 
+By the headings alone:
+
+| Phone | Found | Wrong |
+|---|---|---|
+| A good receiver, both cars | 23 of 91 | 0 of 23 |
+| The two phones from 2018, with headings made from their places | 31 of 428 | 2 of 33 |
+| The poor receiver of the phone | 0 of 90 | 0 of 0 |
+
+These count every change of the drives, also where no path can be judged. Of those on roads that can be judged it finds about half with a good receiver.
+
+### How the phone sums up its turns
+
+The app keeps one number five times a second, how far the car turned (`apps/learner/src/driving/record/turns.ts`). That code itself was tried on the gyroscope and the places of the phone in those two cars, with the phone turned any way, one place a second, and the places up to two seconds late: 30 of 37 found and none wrong.
+
+A holder shakes the phone some tens of times a second. A phone that is asked seldom hears a slow turn in that shaking, so it has to be asked often. With a shaking of 0.1 radians a second at 13, 26, 47 and 84 times a second:
+
+| Asked every | Found | Wrong | Silent about |
+|---|---|---|---|
+| 20 ms | 0 of 0 | 1 of 1 | 34 |
+| 10 ms | 21 of 24 | 0 of 21 | 10 |
+| 5 ms | 26 of 31 | 1 of 27 | 3 |
+| 2 ms | 25 of 31 | 1 of 26 | 3 |
+
+So the app asks every 2 ms, and takes what the phone gives.
+
 ## A real drive never comes here
 
 Where somebody drove, and how fast, is personal, and a speed over the limit at a place can be data about an offence. So no real drive is in the repository, in a test or in an issue, and none goes to a map service. Ask the Overpass API for a whole area, and never for the places of a drive.
@@ -138,4 +166,4 @@ node tools/roads/receive.ts <folder>
 node tools/roads/look.ts apps/learner/src/driving/route/areas/<area>.json <folder>/<drive>.json
 ```
 
-The second command says what they met at which time and on which street, with whether the street is a main road and lies in a built-up area.
+The second command says what they met and where they changed lanes, at which time and on which street, with whether the street is a main road and lies in a built-up area.
