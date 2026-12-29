@@ -1,0 +1,89 @@
+import { describe, expect, it } from '@jest/globals';
+import type { StoredLesson } from '@teoriproffs/local-store';
+
+import preview from '../../dev/preview-release.json';
+import { must } from '../../test/must';
+import { takeOf } from '../take/takes';
+
+import { chapterOf } from './chapter';
+import { placeOf } from './page';
+import { isDark, lineOf, spotOf, stageOf } from './spots';
+
+const lessons = preview.lessons as unknown as StoredLesson[];
+const controls = must(lessons.find(({ id }) => id === 'se-b-lesson-controls'));
+const { parts } = chapterOf(controls, 'sv');
+const take = must(takeOf(controls.id));
+const room = { window: 852, stage: stageOf(393, 852) };
+const gears = must(parts[3]);
+const shots = must(take.scenes['gears-and-brake']);
+
+/** A part that stands at 1000, with its picture at 300 in it and a step every 500 dp after that. */
+const places = {
+  light: 900,
+  'light.part': 100,
+  'light.part.head': 0,
+  'light.part.lead': 120,
+  'light.part.slot': 300,
+  ...Object.fromEntries(gears.steps.map((_, i) => [`light.part.s${String(i)}`, 700 + 500 * i])),
+  'light.part.s0.rows': 180,
+  'light.part.s0.rows.0': 0,
+  'light.part.s0.rows.1': 80,
+  'light.part.s0.rows.2': 160,
+  'light.part.s0.rows.3': 240,
+};
+const spot = (at: Record<string, number>, isCover = false) =>
+  spotOf({ id: 'light.part', part: gears, shots, isCover, places: at, room, still: false });
+
+describe('the picture of a part on its page (D-242)', () => {
+  it('has a place once all that holds it has one', () => {
+    expect(placeOf(places, 'light.part.s0.rows.2')).toBe(900 + 100 + 700 + 180 + 160);
+    expect(placeOf(places, 'light.part.s9')).toBeUndefined();
+    expect(placeOf({}, 'light')).toBeUndefined();
+  });
+
+  it('stays at the top from where it comes up until the title of the last step has come to it', () => {
+    const { stand } = must(spot(places));
+    const last = 1000 + 700 + 500 * (gears.steps.length - 1);
+    expect(stand.rests).toBe(1300);
+    expect(last - stand.leaves).toBeGreaterThan(room.stage);
+    expect(last - stand.leaves).toBeLessThan(room.stage + 40);
+  });
+
+  it('turns to each step as its words come to where one reads, one after the other', () => {
+    const { turns } = must(spot(places));
+    expect(turns).toHaveLength(gears.steps.length + 4);
+    const reads = lineOf(room) * room.window;
+    const manual = must(turns.find(({ shot }) => shot.picture === 'manual'));
+    expect((manual.from + manual.to) / 2).toBeCloseTo(1000 + 1200 - reads, 3);
+    turns.forEach(({ from, to }, i) => {
+      expect(to).toBeGreaterThan(from);
+      if (i > 0) expect(from).toBeGreaterThanOrEqual(must(turns[i - 1]).to);
+    });
+  });
+
+  it('waits for its place, but the cover has its picture at once', () => {
+    expect(spot({})).toBeUndefined();
+    expect(spot({}, true)).toMatchObject({ stand: { rests: 0 }, first: shots.opens[0], turns: [] });
+  });
+
+  it('leaves most of the page to the words, on phones and on tablets', () => {
+    for (const [width, height] of [
+      [360, 640],
+      [393, 852],
+      [430, 932],
+      [800, 1280],
+      [1280, 800],
+    ] as const) {
+      const stage = stageOf(width, height);
+      expect(stage).toBeLessThan(height / 2);
+      expect(stage).toBeLessThanOrEqual(width * 1.2);
+      const line = lineOf({ window: height, stage });
+      expect(line * height).toBeGreaterThan(stage);
+      expect(line).toBeLessThan(0.9);
+    }
+  });
+
+  it('is in the dark where the lamps are, and nowhere else', () => {
+    expect(parts.map((part) => isDark(take, part))).toEqual([false, true, true, false, false]);
+  });
+});

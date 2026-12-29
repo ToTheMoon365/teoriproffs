@@ -1,11 +1,8 @@
-// Advice in a lesson (D-230, D-242): in a card of its own with a lamp that lights up as
-// one comes to it, so that one always sees what is advice and what is law. The law and
-// its section never stand in the card.
+// Advice in a chapter (D-230, D-242): in a card of its own with a lamp that lights up as
+// one comes to it, so that one always sees what is advice and what a source demands.
 import Lightbulb from 'lucide-react-native/icons/lightbulb';
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, StyleSheet, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 
 import { AppText } from '../../design/AppText';
 import { ContentText } from '../../design/ContentText';
@@ -13,44 +10,19 @@ import { useFit } from '../../design/fit';
 import { Icon } from '../../design/Icon';
 import type { ShownText } from '../../i18n/contentText';
 
-import type { TakeLook } from './takeColours';
+import { type } from './bookType';
+import type { Look } from './looks';
+import { useArrival, usePage } from './page';
 
 /** How wide the round of the lamp is, and the light round it, in dp. */
 const round = 38;
 const halo = 54;
-/** When the lamp lights up after one has come to the step, and for how long it does, in milliseconds. */
-const lights = { after: 420, lasts: 480 } as const;
 
-export function AdviceCard({
-  text,
-  look,
-  isLit,
-}: {
-  text: ShownText;
-  look: TakeLook;
-  /** Whether one has come to it. */
-  isLit: boolean;
-}) {
+export function AdviceCard({ id, text, look }: { id: string; text: ShownText; look: Look }) {
   const { t } = useTranslation();
   const fit = useFit();
-  const still = useReducedMotion();
-  const [light] = useState(() => new Animated.Value(still ? 1 : 0));
-  useEffect(() => {
-    if (still) {
-      light.setValue(1);
-      return undefined;
-    }
-    const goes = Animated.timing(light, {
-      toValue: isLit ? 1 : 0,
-      delay: isLit ? lights.after : 0,
-      duration: lights.lasts,
-      useNativeDriver: true,
-    });
-    goes.start();
-    return () => {
-      goes.stop();
-    };
-  }, [light, isLit, still]);
+  const { put } = usePage();
+  const light = useArrival(id, 0.84, 0.72);
   const { ground, label, off, on, glow, sign } = look.advice;
   const disc = (size: number, colour: string) => ({
     width: size * fit,
@@ -61,17 +33,18 @@ export function AdviceCard({
   });
   return (
     <View
+      onLayout={put(id)}
       style={[
         styles.card,
         {
           gap: 13 * fit,
-          marginTop: 12 * fit,
+          marginTop: 22 * fit,
           // The card is a little wider than the words round it, so that its own words are as wide.
           marginHorizontal: -10 * fit,
-          paddingVertical: 14 * fit,
+          paddingVertical: 16 * fit,
           paddingStart: 14 * fit,
           paddingEnd: 16 * fit,
-          borderRadius: 22 * fit,
+          borderRadius: 24 * fit,
           backgroundColor: ground,
         },
       ]}
@@ -87,7 +60,7 @@ export function AdviceCard({
       </View>
       <View style={styles.words}>
         <AppText style={[styles.label, { color: label }]}>{t('book.advice')}</AppText>
-        <ContentText language={text.language} style={[styles.text, { color: look.text }]}>
+        <ContentText language={text.language} style={[type.row, { color: look.text }]}>
           {text.text}
         </ContentText>
       </View>
@@ -116,10 +89,5 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 20,
     fontWeight: '600',
-  },
-  text: {
-    fontSize: 18,
-    lineHeight: 26,
-    marginTop: 1,
   },
 });

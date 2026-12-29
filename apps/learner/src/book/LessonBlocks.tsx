@@ -75,8 +75,18 @@ export function LessonBlocks({
       }
       case 'paragraph': {
         const text = textIn(block.text, language);
+        const title = block.title === undefined ? undefined : textIn(block.title, language);
         return (
           <View key={key} style={{ marginTop }} testID={`lesson-paragraph-${String(index)}`}>
+            {title === undefined ? null : (
+              <ContentText
+                language={title.language}
+                accessibilityRole="header"
+                style={[styles.step, { marginBottom: 4 * fit }]}
+              >
+                {title.text}
+              </ContentText>
+            )}
             <ContentText language={text.language} style={styles.text}>
               {text.text}
             </ContentText>
@@ -261,6 +271,10 @@ function Legend({ legend }: { legend: readonly LocalizedText[] }) {
 }
 
 const styles = StyleSheet.create({
+  step: {
+    fontSize: partSizes.lesson,
+    fontWeight: '600',
+  },
   heading: {
     fontSize: fontSizes.question,
     fontWeight: '600',

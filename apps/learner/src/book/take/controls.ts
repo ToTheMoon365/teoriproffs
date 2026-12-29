@@ -1,9 +1,9 @@
-// The take of Bakom ratten, the first moment of the book: the driver's place in
-// a car that is cut open, the instrument at dusk, an automatic and a manual side by
-// side, the feet as the driver sees them, and a car on a hill. A script of Blender
-// draws each picture, and says which part of its place it shows (D-241, D-242).
+// The pictures of Bakom ratten, the first moment of the book: the driver's place in a
+// car that is cut open, the instrument at dusk, an automatic and a manual side by side,
+// the feet as the driver sees them, and a car on a hill. A script of Blender draws each
+// picture, and says which part of its place it shows (D-241, D-242).
+import feetAuto from '../../../assets/book/take/feet-auto.webp';
 import feetClutch from '../../../assets/book/take/feet-clutch.webp';
-import feetGas from '../../../assets/book/take/feet-gas.webp';
 import gearBoth from '../../../assets/book/take/gear-both.webp';
 import gearD from '../../../assets/book/take/gear-d.webp';
 import gearKey from '../../../assets/book/take/gear-key.webp';
@@ -30,8 +30,7 @@ import seatWheel from '../../../assets/book/take/seat-wheel.webp';
 import seatWhole from '../../../assets/book/take/seat-whole.webp';
 import seatWide from '../../../assets/book/take/seat-wide.webp';
 
-import { lampColours } from './lampColours';
-import { closeTo, type Frame, type Shot, type Take } from './take';
+import type { Frame, Shot, Take } from './take';
 
 const seat = {
   cabin: [0.2609, 0.302, 0.7209, 0.762],
@@ -54,19 +53,17 @@ const gears = {
   key: [0, 0.2952, 0.68, 0.9752],
   park: [0.1871, 0.5001, 0.4871, 0.8001],
 } as const satisfies Record<string, Frame>;
-const wheelOnHill: Frame = [0.2, 0.3, 0.72, 0.82];
+const wheelOnHill: Frame = [0.2519, 0.3186, 0.7719, 0.8386];
 
-const inSeat = (picture: keyof typeof seat): Shot => ({
-  set: 'seat',
-  picture,
-  pose: closeTo(seat[picture]),
-});
-const lamp = (picture: keyof typeof lamps, light: keyof typeof lampColours): Shot => ({
-  set: 'lamps',
-  picture,
-  pose: closeTo(lamps[picture], 1.12),
-  light: lampColours[light],
-});
+/** What must be in sight: a part of the place that the picture shows. */
+const inSeat = (picture: keyof typeof seat, sees: Frame): Shot => ({ set: 'seat', picture, sees });
+const lamp = (picture: keyof typeof lamps, sees: Frame): Shot => ({ set: 'lamps', picture, sees });
+const inGears = (
+  picture: 'both' | 'p' | 'r' | 'n' | 'd' | 'manual' | 'park' | 'key',
+  sees: Frame,
+): Shot => ({ set: 'gears', picture, sees });
+/** The lever of the automatic with its letters. */
+const letters: Frame = [0.17, 0.335, 0.47, 0.565];
 
 export const controls: Take = {
   sets: {
@@ -75,7 +72,7 @@ export const controls: Take = {
       night: false,
       pictures: {
         wide: { source: seatWide },
-        // The same car from the same place, before the camera goes in to the driver.
+        // The same car from the same place, before it opens.
         whole: { source: seatWhole },
         cabin: { source: seatCabin, frame: seat.cabin },
         seat: { source: seatSeat, frame: seat.seat },
@@ -115,7 +112,7 @@ export const controls: Take = {
     feet: {
       base: 'clutch',
       night: false,
-      pictures: { clutch: { source: feetClutch }, gas: { source: feetGas } },
+      pictures: { clutch: { source: feetClutch }, auto: { source: feetAuto } },
     },
     hill: {
       base: 'wide',
@@ -123,58 +120,78 @@ export const controls: Take = {
       pictures: { wide: { source: hillWide }, wheel: { source: hillWheel, frame: wheelOnHill } },
     },
   },
-  shots: [
-    { set: 'seat', picture: 'whole', pose: { x: 0.485, y: 0.5, zoom: 1.02 } },
-    // The driver's place, in the order in which one sets it.
-    inSeat('cabin'),
-    inSeat('seat'),
-    inSeat('wheel'),
-    inSeat('head'),
-    inSeat('belt'),
-    inSeat('mirrors'),
-    // The lamps: all of them as the car starts, and then colour by colour.
-    { set: 'lamps', picture: 'start', pose: { x: 0.5, y: 0.47, zoom: 1.08 } },
-    lamp('red', 'red'),
-    lamp('amber', 'amber'),
-    lamp('green', 'green'),
-    lamp('blue', 'blue'),
-    { set: 'lamps', picture: 'wide', pose: { x: 0.5, y: 0.45, zoom: 1.04 } },
-    { ...lamp('brake', 'red'), light: undefined },
-    {
-      night: true,
-      lamps: [
-        'brake',
-        'oil',
-        'charge',
-        'coolant',
-        'belt',
-        'airbag',
-        'engine',
-        'abs',
-        'skid',
-        'tyre',
-        'dipped',
-        'main',
+  scenes: {
+    // The car opens as one leaves the cover, and the camera goes in to the driver.
+    'drivers-seat': {
+      opens: [
+        { set: 'seat', picture: 'whole', sees: [0, 0.34, 1, 0.65] },
+        { set: 'seat', picture: 'wide', sees: [0.02, 0.35, 0.9, 0.64] },
+        inSeat('cabin', [0.33, 0.37, 0.72, 0.63]),
+      ],
+      steps: [
+        inSeat('seat', [0.35, 0.4, 0.68, 0.61]),
+        inSeat('wheel', [0.37, 0.4, 0.66, 0.565]),
+        inSeat('head', [0.52, 0.4, 0.71, 0.53]),
+        inSeat('belt', [0.45, 0.405, 0.71, 0.605]),
+        inSeat('mirrors', [0.23, 0.375, 0.66, 0.56]),
+      ],
+    },
+    // All the lamps as the car starts, and then colour by colour.
+    'dashboard-lights': {
+      opens: [{ set: 'lamps', picture: 'start', sees: [0.09, 0.3, 0.91, 0.62] }],
+      steps: [
+        lamp('red', [0.135, 0.395, 0.4, 0.55]),
+        lamp('amber', [0.62, 0.395, 0.85, 0.55]),
+        lamp('green', [0.35, 0.345, 0.65, 0.535]),
+        lamp('blue', [0.39, 0.345, 0.67, 0.535]),
+        lamp('brake', [0.11, 0.365, 0.27, 0.505]),
       ],
     },
     // An automatic and a manual, and what the feet do.
-    { set: 'gears', picture: 'both', pose: { x: 0.5, y: 0.5, zoom: 1.12 } },
-    { set: 'gears', pose: closeTo(gears.auto), turns: ['p', 'r', 'n', 'd'] },
-    { set: 'gears', picture: 'manual', pose: closeTo(gears.manual) },
-    { set: 'feet', picture: 'clutch', pose: { x: 0.46, y: 0.44, zoom: 1.12 } },
-    { set: 'feet', picture: 'gas', pose: { x: 0.52, y: 0.44, zoom: 1.12 } },
-    { set: 'gears', picture: 'd', pose: closeTo(gears.auto, 1.2) },
-    // The car that one leaves.
-    { set: 'gears', picture: 'key', pose: closeTo(gears.key) },
-    { set: 'gears', picture: 'park', pose: closeTo(gears.park) },
-    { set: 'hill', picture: 'wheel', pose: closeTo(wheelOnHill) },
-    {
-      rounds: [
-        { set: 'seat', picture: 'seat', x: 0.55, y: 0.36, zoom: 1.5 },
-        { set: 'lamps', picture: 'start', x: 0.5, y: 0.46, zoom: 1.25 },
-        { set: 'lamps', picture: 'brake', x: 0.5, y: 0.39, zoom: 2.6 },
-        { set: 'gears', picture: 'park', x: 0.5, y: 0.42, zoom: 2.2 },
+    'gears-and-brake': {
+      opens: [inGears('both', [0.15, 0.31, 0.88, 0.78])],
+      steps: [
+        {
+          ...inGears('p', letters),
+          rows: [
+            inGears('p', letters),
+            inGears('r', letters),
+            inGears('n', letters),
+            inGears('d', letters),
+          ],
+        },
+        inGears('manual', [0.5, 0.32, 0.82, 0.55]),
+        { set: 'feet', picture: 'clutch', sees: [0.17, 0.24, 0.87, 0.6] },
+        { set: 'feet', picture: 'auto', sees: [0.1, 0.25, 0.87, 0.67] },
+        inGears('d', [0.15, 0.33, 0.49, 0.7]),
       ],
     },
-  ],
+    // The car that one leaves.
+    'parked-on-a-hill': {
+      opens: [{ set: 'hill', picture: 'wide', sees: [0.1, 0.235, 0.92, 0.72] }],
+      steps: [
+        inGears('park', [0.25, 0.54, 0.44, 0.7]),
+        inGears('p', letters),
+        { set: 'hill', picture: 'wheel', sees: [0.33, 0.5, 0.73, 0.73] },
+        inSeat('mirrors', [0.23, 0.375, 0.5, 0.5]),
+        inGears('key', [0.24, 0.56, 0.68, 0.92]),
+      ],
+    },
+  },
+  lamps: {
+    'lamp-symbols': [
+      'brake',
+      'oil',
+      'charge',
+      'coolant',
+      'belt',
+      'airbag',
+      'engine',
+      'abs',
+      'skid',
+      'tyre',
+      'dipped',
+      'main',
+    ],
+  },
 };

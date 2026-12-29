@@ -65,7 +65,7 @@ export function sourceGroups(
 const lineHeight = 18;
 
 /** Whether a source is a law or a rule, which names its section, and not a page of an authority, which names its title. */
-function isRule({ section }: SourceReference): boolean {
+export function isRule({ section }: SourceReference): boolean {
   return /§|\bkap\b|punkt|artikel|bilaga|tabell/iu.test(section);
 }
 

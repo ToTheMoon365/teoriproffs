@@ -1,9 +1,8 @@
-// What a take is made of (D-242): the places that the camera moves in, their pictures,
-// and for each step of the lesson what one sees and where the camera looks.
+// What the picture of a lesson is made of (D-242): the places that the camera moves in,
+// their pictures, and for each scene of the lesson what one sees as one reads on.
 import type { ImageSourcePropType } from 'react-native';
 
 import type { Lamp } from './lampShapes';
-import type { Pose } from './timeline';
 
 /** A part of a place, x0 y0 x1 y1, from 0 to 1 from its top left corner. */
 export type Frame = readonly [number, number, number, number];
@@ -23,36 +22,26 @@ export interface TakeSet {
   readonly night: boolean;
 }
 
-/** A small round picture beside a line of words: a point of one of the pictures, and how close. */
-export interface RoundPicture extends Pose {
+/** What one sees at one point of the text. */
+export interface Shot {
   readonly set: string;
   readonly picture: string;
+  /** The part of the place that must be in sight. The camera comes as close as that allows. */
+  readonly sees: Frame;
 }
 
-/** What one sees in a step. A step without a place has the whole page for its words. */
-export interface Shot {
-  readonly set?: string;
-  readonly picture?: string;
-  readonly pose?: Pose;
-  readonly night?: boolean;
-  /** Pictures that take turns while one reads, one for each row of the step. */
-  readonly turns?: readonly string[];
-  /** The colour of a lamp that the step is about. */
-  readonly light?: string | undefined;
-  /** The lamps whose names the step teaches, in the order of the names. */
-  readonly lamps?: readonly Lamp[];
-  /** The pictures of what the lesson says at its end, one for each point. */
-  readonly rounds?: readonly RoundPicture[];
+/** What one sees through a scene of the lesson. */
+export interface SceneShots {
+  /** Before its first step. The picture of the cover has one more for the title of the part, and one for the words under it. */
+  readonly opens: readonly [Shot, ...Shot[]];
+  /** At each of its steps, and at each row of a step that has a picture for each of them. */
+  readonly steps: readonly (Shot & { readonly rows?: readonly Shot[] })[];
 }
 
 export interface Take {
   readonly sets: Readonly<Record<string, TakeSet>>;
-  readonly shots: readonly Shot[];
+  /** By the slug of the scene in the lesson. The picture of the first part's scene is also that of the cover. */
+  readonly scenes: Readonly<Record<string, SceneShots>>;
+  /** The lamps that the rows after a scene explain, in their order. */
+  readonly lamps: Readonly<Record<string, readonly Lamp[]>>;
 }
-
-/** Where the camera stands to have a part of a place on the whole of the stage. */
-export const closeTo = ([x0, y0, x1, y1]: Frame, closer = 1.07): Pose => ({
-  x: (x0 + x1) / 2,
-  y: (y0 + y1) / 2,
-  zoom: closer / (x1 - x0),
-});

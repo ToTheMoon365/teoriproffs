@@ -10,15 +10,15 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 
-import { atLessonEnd, checkMinutes, readShare } from '../book/book';
+import { atLessonEnd, checkMinutes, readingMinutes, readShare } from '../book/book';
 import { BookBar, BookTag } from '../book/BookBar';
 import { bookColours } from '../book/bookColours';
 import { BookFooter } from '../book/BookFooter';
 import { rememberLesson } from '../book/lastLesson';
 import { LessonBlocks } from '../book/LessonBlocks';
 import { MomentGate, type OpenMoment } from '../book/MomentGate';
-import { deckOf } from '../book/take/deck';
-import { LessonTake } from '../book/take/LessonTake';
+import { chapterOf } from '../book/read/chapter';
+import { LessonBook } from '../book/read/LessonBook';
 import { takeOf } from '../book/take/takes';
 import { AppText } from '../design/AppText';
 import { ContentText } from '../design/ContentText';
@@ -56,7 +56,7 @@ export function LessonScreen() {
   );
 }
 
-/** The lesson of a moment: as a take when it has one, and otherwise as a page to read. */
+/** The lesson of a moment: as a chapter whose pictures follow the text when it has them (D-242). */
 function Lesson({ release, open }: { release: InstalledRelease; open: OpenMoment }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
@@ -85,15 +85,15 @@ function Lesson({ release, open }: { release: InstalledRelease; open: OpenMoment
       router.push({ pathname: '/book/check', params: { moment: moment.id, from: 'lesson' } });
     },
   };
-  const beats = deckOf(lesson, language);
-  const take = takeOf(lesson.id, beats.length);
+  const take = takeOf(lesson.id);
   return take === undefined ? (
     <LessonPage release={release} lesson={lesson} over={over} quiet={quiet} {...ways} />
   ) : (
-    <LessonTake
+    <LessonBook
       take={take}
-      beats={beats}
-      chapter={over}
+      chapter={chapterOf(lesson, language)}
+      over={over}
+      minutes={t('book.readingTime', { minutes: readingMinutes(lesson) })}
       quiet={quiet}
       provisions={release.provisions}
       {...ways}

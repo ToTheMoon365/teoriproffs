@@ -117,6 +117,7 @@ function textsOf(block: StoredLesson['blocks'][number]): string[] {
       return [block.text.sv];
     case 'paragraph':
       return [
+        ...(block.title === undefined ? [] : [block.title.sv]),
         block.text.sv,
         ...(block.points ?? []).map(({ sv }) => sv),
         ...(block.rows ?? []).flatMap(({ name, value }) => [name.sv, value.sv]),
