@@ -11,7 +11,7 @@ import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ClipboardCheck from 'lucide-react-native/icons/clipboard-check';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Animated as Phone, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -39,7 +39,6 @@ import { Fit, useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
 import { MessageScreen } from '../design/MessageScreen';
 import { Pressable } from '../design/Pressable';
-import { PressGround } from '../design/PressGround';
 import {
   colours,
   fontSizes,
@@ -49,6 +48,7 @@ import {
   partSizes,
   spacing,
 } from '../design/tokens';
+import { useSink } from '../design/useSink';
 import { PartDrawing } from '../home/PartDrawing';
 import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
@@ -336,6 +336,7 @@ function Chapter({
   const { t } = useTranslation();
   const { language } = useLanguage();
   const fit = useFit();
+  const sink = useSink();
   const name = textIn(chapter.name, language);
   const total = chapter.moments.length;
   const chevron = useAnimatedStyle(() => ({
@@ -354,52 +355,41 @@ function Chapter({
             total,
           })}
           onPress={onToggle}
-          style={({ pressed }) => [
-            styles.chapterHead,
-            {
-              minHeight: 64 * fit,
-              gap: spacing.m * fit - spacing.xs * fit,
-              paddingVertical: 10 * fit,
-              paddingStart: spacing.m * fit - spacing.xs * fit,
-              paddingEnd: spacing.s * fit,
-            },
-            // A closed chapter is one control and fills its whole card. The head of an open one is a row of it.
-            pressed && !open && [styles.pressed, { borderRadius: 20 * fit }],
-          ]}
+          onPressIn={sink.onPressIn}
+          onPressOut={sink.onPressOut}
           testID={`chapter-head-${chapter.id}`}
         >
-          {({ pressed }) => (
-            <>
-              <PressGround
-                pressed={pressed && open}
-                start={6}
-                end={6}
-                top={6}
-                bottom={6}
-                radius={14}
-              />
-              <View
-                style={[
-                  styles.number,
-                  { width: 40 * fit, height: 40 * fit, borderRadius: 12 * fit },
-                ]}
-              >
-                <AppText style={styles.numberText}>{String(chapter.number)}</AppText>
-              </View>
-              <ContentText language={name.language} style={[styles.chapterName, styles.rowText]}>
-                {name.text}
-              </ContentText>
-              <View style={[styles.progress, { gap: 7 * fit }]}>
-                <AppText
-                  style={styles.count}
-                >{`${String(chapter.understood)}/${String(total)}`}</AppText>
-                <ChapterRing done={chapter.understood} total={total} />
-              </View>
-              <Animated.View style={[styles.chevron, { width: 24 * fit }, chevron]}>
-                <Icon icon={ChevronDown} colour={colours.mutedText} size={22} />
-              </Animated.View>
-            </>
-          )}
+          <Phone.View
+            style={[
+              styles.chapterHead,
+              {
+                minHeight: 64 * fit,
+                gap: spacing.m * fit - spacing.xs * fit,
+                paddingVertical: 10 * fit,
+                paddingStart: spacing.m * fit - spacing.xs * fit,
+                paddingEnd: spacing.s * fit,
+              },
+              sink.style,
+            ]}
+          >
+            <View
+              style={[styles.number, { width: 40 * fit, height: 40 * fit, borderRadius: 12 * fit }]}
+            >
+              <AppText style={styles.numberText}>{String(chapter.number)}</AppText>
+            </View>
+            <ContentText language={name.language} style={[styles.chapterName, styles.rowText]}>
+              {name.text}
+            </ContentText>
+            <View style={[styles.progress, { gap: 7 * fit }]}>
+              <AppText
+                style={styles.count}
+              >{`${String(chapter.understood)}/${String(total)}`}</AppText>
+              <ChapterRing done={chapter.understood} total={total} />
+            </View>
+            <Animated.View style={[styles.chevron, { width: 24 * fit }, chevron]}>
+              <Icon icon={ChevronDown} colour={colours.mutedText} size={22} />
+            </Animated.View>
+          </Phone.View>
         </Pressable>
         {open ? (
           <Animated.View entering={FadeIn.duration(180)}>
@@ -470,14 +460,17 @@ interface MomentRowProps {
  * A moment of an open chapter: the symbol of its state under the chapter's
  * number, its name under the title, and the check under the ring. The symbol
  * explains its state (SWR-APP-184), the name opens the lesson, and the check
- * starts without it (SWR-APP-162). A locked moment shows the lock and says in
- * a popup why (SWR-APP-262), and a moment whose lesson the release does not
- * have yet says that it comes soon.
+ * starts without it (SWR-APP-162). The whole row sinks as the learner presses its
+ * name (D-242). A locked moment shows the lock and says in a popup why
+ * (SWR-APP-262), and a moment whose lesson the release does not have yet says
+ * that it comes soon.
  */
 function MomentRow({ item, now, onLesson, onCheck, onExplain, onLocked }: MomentRowProps) {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const fit = useFit();
+  const sink = useSink();
+  const symbolSink = useSink();
   const stateWord = useStateWord();
   const name = textIn(item.moment.name, language);
   const id = item.moment.id;
@@ -501,20 +494,19 @@ function MomentRow({ item, now, onLesson, onCheck, onExplain, onLocked }: Moment
         onPress={() => {
           onLocked(id);
         }}
-        style={row}
+        onPressIn={sink.onPressIn}
+        onPressOut={sink.onPressOut}
+        style={styles.parted}
         testID={`moment-${id}`}
       >
-        {({ pressed }) => (
-          <>
-            <PressGround pressed={pressed} start={6} end={6} top={4} bottom={4} radius={14} />
-            <View style={[styles.mark, { width: 40 * fit }]}>
-              <LockMark />
-            </View>
-            <ContentText language={name.language} style={[styles.momentName, styles.muted]}>
-              {name.text}
-            </ContentText>
-          </>
-        )}
+        <Phone.View style={[row, sink.style]}>
+          <View style={[styles.mark, { width: 40 * fit }]}>
+            <LockMark />
+          </View>
+          <ContentText language={name.language} style={[styles.momentName, styles.muted]}>
+            {name.text}
+          </ContentText>
+        </Phone.View>
       </Pressable>
     );
   }
@@ -528,7 +520,7 @@ function MomentRow({ item, now, onLesson, onCheck, onExplain, onLocked }: Moment
             ? `${name.text}, ${stateWord(item.state)}`
             : `${name.text}, ${t('book.soonSpoken')}`
         }
-        style={row}
+        style={[styles.parted, row]}
         testID={`moment-${id}`}
       >
         {item.hasLesson ? (
@@ -554,84 +546,82 @@ function MomentRow({ item, now, onLesson, onCheck, onExplain, onLocked }: Moment
   }
 
   return (
-    <View style={[row, now && styles.now]} testID={`moment-${id}`}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={stateWord(item.state)}
-        accessibilityHint={t('book.meaning.hint')}
-        hitSlop={{ left: 4 * fit, right: 4 * fit }}
-        onPress={() => {
-          onExplain(id);
-        }}
-        style={[styles.mark, { width: 40 * fit, minHeight: minTouchSize * fit }]}
-        testID={`moment-state-${id}`}
-      >
-        {({ pressed }) => (
-          <View style={[styles.mark, { width: 40 * fit, height: 40 * fit }]}>
-            <PressGround pressed={pressed} start={0} end={0} radius={20} onTint={now} />
+    <View style={[styles.parted, now && styles.now]} testID={`moment-${id}`}>
+      <Phone.View style={[row, sink.style]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={stateWord(item.state)}
+          accessibilityHint={t('book.meaning.hint')}
+          hitSlop={{ left: 4 * fit, right: 4 * fit }}
+          onPress={() => {
+            onExplain(id);
+          }}
+          onPressIn={symbolSink.onPressIn}
+          onPressOut={symbolSink.onPressOut}
+          style={[styles.mark, { width: 40 * fit, minHeight: minTouchSize * fit }]}
+          testID={`moment-state-${id}`}
+        >
+          <Phone.View style={symbolSink.style}>
             <StateSymbol state={item.state} />
+          </Phone.View>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${name.text}, ${stateWord(item.state)}${now ? `, ${t('book.now')}` : ''}`}
+          accessibilityHint={t('book.opensLesson')}
+          onPress={() => {
+            onLesson(id);
+          }}
+          onPressIn={sink.onPressIn}
+          onPressOut={sink.onPressOut}
+          style={[styles.momentOpen, { minHeight: minTouchSize * fit }]}
+          testID={`moment-open-${id}`}
+        >
+          <View style={[styles.rowText, styles.nameLine, { gap: spacing.s * fit }]}>
+            <ContentText language={name.language} style={styles.momentName}>
+              {name.text}
+            </ContentText>
+            {now ? (
+              <View
+                style={[
+                  styles.nowPill,
+                  {
+                    height: 20 * fit,
+                    borderRadius: 10 * fit,
+                    paddingHorizontal: spacing.s * fit,
+                  },
+                ]}
+              >
+                <AppText style={styles.nowText}>{t('book.now')}</AppText>
+              </View>
+            ) : null}
           </View>
-        )}
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${name.text}, ${stateWord(item.state)}${now ? `, ${t('book.now')}` : ''}`}
-        accessibilityHint={t('book.opensLesson')}
-        onPress={() => {
-          onLesson(id);
-        }}
-        style={[styles.momentOpen, { minHeight: minTouchSize * fit }]}
-        testID={`moment-open-${id}`}
-      >
-        {({ pressed }) => (
-          <>
-            <PressGround pressed={pressed} start={-10} end={0} radius={12} onTint={now} />
-            <View style={[styles.rowText, styles.nameLine, { gap: spacing.s * fit }]}>
-              <ContentText language={name.language} style={styles.momentName}>
-                {name.text}
-              </ContentText>
-              {now ? (
-                <View
-                  style={[
-                    styles.nowPill,
-                    {
-                      height: 20 * fit,
-                      borderRadius: 10 * fit,
-                      paddingHorizontal: spacing.s * fit,
-                    },
-                  ]}
-                >
-                  <AppText style={styles.nowText}>{t('book.now')}</AppText>
-                </View>
-              ) : null}
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('book.checkOf', { name: name.text })}
+          onPress={() => {
+            onCheck(id);
+          }}
+          style={[
+            styles.checkTarget,
+            { width: minTouchSize * fit, height: minTouchSize * fit, marginEnd: 21 * fit },
+          ]}
+          testID={`moment-check-${id}`}
+        >
+          {({ pressed }) => (
+            <View
+              style={[
+                styles.checkRound,
+                { width: 40 * fit, height: 40 * fit, borderRadius: 20 * fit },
+                pressed && styles.checkPressed,
+              ]}
+            >
+              <Icon icon={ClipboardCheck} colour={bookColours.ink} size={20} />
             </View>
-          </>
-        )}
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('book.checkOf', { name: name.text })}
-        onPress={() => {
-          onCheck(id);
-        }}
-        style={[
-          styles.checkTarget,
-          { width: minTouchSize * fit, height: minTouchSize * fit, marginEnd: 21 * fit },
-        ]}
-        testID={`moment-check-${id}`}
-      >
-        {({ pressed }) => (
-          <View
-            style={[
-              styles.checkRound,
-              { width: 40 * fit, height: 40 * fit, borderRadius: 20 * fit },
-              pressed && styles.checkPressed,
-            ]}
-          >
-            <Icon icon={ClipboardCheck} colour={bookColours.ink} size={20} />
-          </View>
-        )}
-      </Pressable>
+          )}
+        </Pressable>
+      </Phone.View>
     </View>
   );
 }
@@ -651,9 +641,6 @@ const styles = StyleSheet.create({
   rowText: {
     flex: 1,
     minWidth: 0,
-  },
-  pressed: {
-    backgroundColor: colours.pressed,
   },
   chapter: {
     backgroundColor: colours.surface,
@@ -691,11 +678,13 @@ const styles = StyleSheet.create({
   chevron: {
     alignItems: 'center',
   },
+  parted: {
+    borderTopWidth: 1,
+    borderTopColor: bookColours.rowLine,
+  },
   momentRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: bookColours.rowLine,
   },
   now: {
     backgroundColor: bookColours.tint,
