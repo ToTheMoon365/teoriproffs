@@ -102,7 +102,7 @@ The [open map service](https://nvdbpakarta.trafikverket.se/) of the register ans
 
 `GetFeatureInfo` on a point with a colour gives the line or the sign itself with the day from which it holds.
 
-A wrong sign teaches a wrong rule, so the tool leaves out what it is not sure of. A sign gets a place only where it is clear which road it is on, that one may drive there to the crossing, and that this road can be the one that gives way: not a main road before a road that is none, and not the road that goes on where another ends. A road is outside a built-up area only where every road of the area is at least 40 metres away. In the region of the pilot, 260 of 272 signs agreed with what people had drawn at the same place in the open map, road and kind, and the tool left out 130 of 891. The register does not hold every sign of a municipality either, so no page may say that a road lacks a sign.
+A wrong sign teaches a wrong rule, so the tool leaves out what it is not sure of. A sign gets a place only where it is clear which road it is on, that one may drive there to the crossing, and that this road can be the one that gives way: not a main road before a road that is none, and not the road that goes on where another ends. A road is outside a built-up area only where every road of the area is at least 40 metres away. In the region of the pilot, 254 of 266 signs agreed with what people had drawn at the same place in the open map, road and kind, and the tool left out 137 of 891. The register does not hold every sign of a municipality either, so no page may say that a road lacks a sign.
 
 ## A real drive never comes here
 
