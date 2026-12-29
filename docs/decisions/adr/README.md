@@ -23,6 +23,7 @@ Library and tool choices within the ADRs are listed in the [tools landscape](../
 | [ADR-011](ADR-011-images-in-the-pilot.md) | Images in the pilot app | accepted |
 | [ADR-012](ADR-012-design-tokens-and-typeface.md) | Design tokens and typeface of the learner app | accepted |
 | [ADR-013](ADR-013-scene-engine-of-the-simulator.md) | Scene engine of the simulator | accepted |
+| [ADR-014](ADR-014-analysis-of-a-practice-drive.md) | Analysis of a practice drive | accepted |
 
 A decision that changes the architecture gets a new ADR (process handbook, section 12).
 

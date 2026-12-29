@@ -4,8 +4,8 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.122
-date: 2026-12-28
+version: 1.123
+date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 418 test cases: 118 unit, 178 component, 10 integration, 99 system, 6 review, 7 analysis.
+This file has 445 test cases: 123 unit, 197 component, 12 integration, 100 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -5100,6 +5100,334 @@ level: unit
 status: passed
 ```
 
+## 25. Practice drives
+
+The tests of the pages run with the example of a drive, which nobody drove, and with stand-ins for the map and for the phone's place.
+
+### TC-APP-429 Door before the first drive
+
+Open S35 on a phone without a drive, and press the example. Expected: S35 has the heading "Er första körning", the steering wheel "Starta körning" and the example, which says that nobody drove it, and it names who made the map. The page of the example says it too, and has nothing to name or to delete.
+
+```test
+id: TC-APP-429
+title: Door before the first drive
+verifies: SWR-APP-570, SWR-APP-590, SYS-316
+level: component
+status: passed
+```
+
+### TC-APP-430 The drives
+
+Record five drives in two months, press "Visa alla", and open one of them. Take back something to practise and go back to the list. Then leave S37 during a drive. Expected: the last drive stands on its round map with the places that it met around it. The three before it stand under it, and after the press all of them month by month, the newest first, each with its day, its times, how far and how long it was, and how many things there are to practise. That number follows what they took back. The drive that goes on is not in the list, and the steering wheel leads back to it.
+
+```test
+id: TC-APP-430
+title: The drives
+verifies: SWR-APP-569, SWR-APP-550, SWR-APP-590, SYS-299
+level: component
+status: passed
+```
+
+### TC-APP-431 A drive to the computer
+
+In a development build, press "Skicka till datorn" on the page of a drive, with a computer that answers and with one that does not. Expected: nothing is sent before the press. The drive goes to the computer that the app itself came from, and the page says whether that computer has it.
+
+```test
+id: TC-APP-431
+title: A drive to the computer
+verifies: SWR-APP-592
+level: component
+status: passed
+```
+
+### TC-APP-432 Name and deletion
+
+Give a drive a name, then press to delete it, change your mind, and delete it. Expected: the name stands over the day on the page and in the list. The app asks before it deletes. Afterwards no table on the phone has a row of that drive, and the other drives are as before.
+
+```test
+id: TC-APP-432
+title: Name and deletion
+verifies: SWR-APP-571, SWR-APP-572, SYS-300
+level: component
+status: passed
+```
+
+### TC-APP-433 Page of a drive
+
+Open the page of the example. Expected: from its top it has the map with who made it, when they started and arrived, how far and how long it was, what to practise with the most dangerous first, each kind of place with how many times went well out of how many or how many times they met it, the road signs with how many times or for how far, the minutes in a built-up area, on country roads and in car parks, and that the phone does not see the mirrors, the turn signals and the place on the road. It says that two stops at traffic lights do not count.
+
+```test
+id: TC-APP-433
+title: Page of a drive
+verifies: SWR-APP-573, SWR-APP-574, SWR-APP-575, SWR-APP-576, SWR-APP-565, SWR-APP-590, SYS-301, SYS-303, SYS-304, SYS-308, SYS-313, SYS-314
+level: component
+status: passed
+```
+
+### TC-APP-434 A kind of place, and a place
+
+Open a roundabout from the page of the example, let its film go, press a step and the film, choose another type of roundabout, and open one of the places. Do the same for traffic lights and for a car park. Expected: the page has a film and three to five steps, each with its provision, and "Råd" on a step without one. The film goes by itself, goes on from the step that they press, rests at a press on it and begins again after the last step. The sheet of a place says what the phone measured there and names the rule, and only a press on its row opens the street in Google Maps.
+
+```test
+id: TC-APP-434
+title: A kind of place, and a place
+verifies: SWR-APP-584, SWR-APP-587, SYS-309
+level: component
+status: passed
+```
+
+### TC-APP-435 Films of the kinds of places
+
+Go through the film of each kind of place, ten times a second. Expected: it has a moment for each of its steps, of which there are three to five with short words. The driver looks in the mirrors before the turn signal comes on, and nobody touches anybody else.
+
+```test
+id: TC-APP-435
+title: Films of the kinds of places
+verifies: SWR-APP-584, SWR-APP-585, SYS-309
+level: unit
+status: passed
+```
+
+### TC-APP-436 From a place to what one learns
+
+Press Teori, Film and Öva on the page of a kind of place, a road sign there, and a road sign on the page of a drive. Compare the steps and the signs of every kind of place with the content of car B. Expected: each press leads to the lesson, to the exercise in the simulator, or to the sheet of the sign in Vägmärken. Every provision and every sign that the pages name is in the content.
+
+```test
+id: TC-APP-436
+title: From a place to what one learns
+verifies: SWR-APP-586, SWR-APP-575, SYS-309, SYS-310
+level: component
+status: passed
+```
+
+### TC-APP-437 The last word
+
+Say that a speed over the limit was not right, why they braked, and whether a sign stood at a crossroads without one on the map. Then open another drive through the same crossroads. Expected: what was not right is gone from the list, from the map and from the share of the time, on that drive only. Each reason to brake has its own rule. The app speaks of the right-hand rule only after they have said that no sign stood there, and does not ask again, on any drive.
+
+```test
+id: TC-APP-437
+title: The last word
+verifies: SWR-APP-566, SWR-APP-567, SWR-APP-568, SYS-306, SYS-307
+level: component
+status: passed
+```
+
+### TC-APP-438 Outside the maps
+
+Open a drive in an area that the app has no map of, and a drive that has been deleted. Expected: the first has its way, its times and how far it was, says that the map is missing, and judges nothing. The second leads to the list.
+
+```test
+id: TC-APP-438
+title: Outside the maps
+verifies: SWR-APP-583
+level: component
+status: passed
+```
+
+### TC-APP-439 The map in full screen
+
+Press the map of a drive, use the buttons over it, move it away from the car, press a place and a sign on it, and press the way back. Then let the phone fail to draw it. Expected: the map opens in full screen and leans in 3D. The buttons come nearer, go farther away and show the whole drive, and one of them finds the car again. A press on a place opens its sheet. The way back closes the map before the page. Without the map the page has the simple one with the signs of what there is to practise.
+
+```test
+id: TC-APP-439
+title: The map in full screen
+verifies: SWR-APP-578, SWR-APP-581
+level: component
+status: passed
+```
+
+### TC-APP-440 Speed beside the limit
+
+Draw a finger over the speed of a drive, slowly and fast, past its end too. Expected: the car on the map follows the finger evenly and stands where the finger lets go, without the ground rushing by. The words say the speed, the street and the limit.
+
+```test
+id: TC-APP-440
+title: Speed beside the limit
+verifies: SWR-APP-577, SYS-311
+level: component
+status: passed
+```
+
+### TC-APP-441 The drive once more
+
+Press "Se rundan", stop it with a finger, go to the next place and the one before, and choose the roundabouts alone. Measure the film of a drive of 19 minutes. Expected: the car drives the way again in less than two minutes, calmly past each place and quickly in between, never backwards and without a jerk, and begins again from the start when it is home. With one kind chosen, the map and the film have only that kind.
+
+```test
+id: TC-APP-441
+title: The drive once more
+verifies: SWR-APP-579, SWR-APP-580, SYS-311
+level: component
+status: passed
+```
+
+### TC-APP-442 What could have happened
+
+Watch the film of a street that was too fast and of a crossroads with the right-hand rule, and drive both again, with the brake in time and too late. Expected: the film has the streets, the houses and the trees of the place, and a road user from the right only after they have said that no sign stands there. It says that this road user is made up. The car comes as fast as it did, and stands still when they brake. The words afterwards say how fast it came, and whether it stopped in time.
+
+```test
+id: TC-APP-442
+title: What could have happened
+verifies: SWR-APP-588, SWR-APP-589, SWR-APP-590, SYS-312
+level: component
+status: passed
+```
+
+### TC-APP-443 Yes to the recording
+
+Press "Starta körning" for the first time, answer "Inte nu", press again, answer "Ja, spela in", end the drive, and press once more. Expected: the sheet says what is recorded, that the drive stays on the phone, and that they can delete it. Before the yes the phone is not asked for its place. After it one press starts a drive, and the sheet does not come again.
+
+```test
+id: TC-APP-443
+title: Yes to the recording
+verifies: SWR-APP-543, SWR-APP-544, SYS-296
+level: component
+status: passed
+```
+
+### TC-APP-444 Recording of a drive
+
+Start a drive with an old place, then a place that is 60 metres wrong, and then the places of the example, once a second. End it with "Vi är framme". Expected: the drive begins with the first good place. What has to be ready stands there until the car rolls. The phone keeps every place, the page of the drive opens, and the app has sent nothing.
+
+```test
+id: TC-APP-444
+title: Recording of a drive
+verifies: SWR-APP-545, SWR-APP-546, SWR-APP-547, SYS-295, SYS-298
+level: component
+status: passed
+```
+
+### TC-APP-445 Dark page on the way
+
+Let a drive go on without a touch, touch the page, and press the phone's own way back. Expected: the page is lit for 6 seconds, then dark, and lit again after the touch. It has one button, and the screen stays on. The way back leaves the drive as it is.
+
+```test
+id: TC-APP-445
+title: Dark page on the way
+verifies: SWR-APP-548, SWR-APP-549, SYS-297
+level: component
+status: passed
+```
+
+### TC-APP-446 Too short a drive
+
+End a drive after some 100 metres, twice, and one on which the phone lay still for 15 minutes. Expected: each time a popup says that no drive was registered and how far they have to go, and the list has none of them.
+
+```test
+id: TC-APP-446
+title: Too short a drive
+verifies: SWR-APP-551
+level: component
+status: passed
+```
+
+### TC-APP-447 Phone without its place
+
+Start a drive when the app may not have the place, when it has it only roughly, and when the phone has turned it off. Give the app its place in the settings of the phone, and come back. Expected: the page says which of the three it is and what to do, and looks for the place again by itself or at a press.
+
+```test
+id: TC-APP-447
+title: Phone without its place
+verifies: SWR-APP-552
+level: component
+status: passed
+```
+
+### TC-APP-448 Way of a drive
+
+Follow drives over small towns with a phone that stands nearer to another street, waits at a light, loses the car, or is away for a while. Expected: the way is the one that the car took, it stands still while the car waits, and it has a gap where the phone knew nothing.
+
+```test
+id: TC-APP-448
+title: Way of a drive
+verifies: SWR-APP-553
+level: unit
+status: passed
+```
+
+### TC-APP-449 Places on the way
+
+Drive through crossroads with each kind of sign, with lights, without a sign and of different size, through roundabouts, over crossings and rails, past a hump and a bus stop, and into a car park. Expected: each place is there once, with who gives way, the exit and the turn, and for how long the car stood before the lights. Where a greater road meets a smaller one without a sign, the app does not say who gives way.
+
+```test
+id: TC-APP-449
+title: Places on the way
+verifies: SWR-APP-554, SWR-APP-555, SWR-APP-556, SWR-APP-557, SYS-301
+level: unit
+status: passed
+```
+
+### TC-APP-450 Careful judging
+
+Drive over the limit for 14 and for 15 seconds, near a new limit and beside a faster road, past a stop sign, towards crossroads and roundabouts at different speeds, on to a motorway that is free and one with a queue, behind a slow car and before a red light, and brake hard and calmly. Expected: the app names exactly what the requirements name, and nothing that a red light, a queue or an error of the phone explains.
+
+```test
+id: TC-APP-450
+title: Careful judging
+verifies: SWR-APP-558, SWR-APP-560, SWR-APP-561, SWR-APP-562, SWR-APP-563, SWR-APP-564, SWR-APP-565, SYS-303, SYS-304, SYS-305
+level: unit
+status: passed
+```
+
+### TC-APP-451 Town, country road and motorway
+
+Drive through a town, along a country road with a village, on a motorway and about in a car park. Expected: each minute belongs to one of them, by the built-up areas of the register where the map has them, and a car park is one visit.
+
+```test
+id: TC-APP-451
+title: Town, country road and motorway
+verifies: SWR-APP-559, SYS-313
+level: unit
+status: passed
+```
+
+### TC-APP-452 Share of the places that are right
+
+Drive made-up rounds over the real streets of the example with a phone that is 5 metres wrong, past more than 150 places, and compare the places that the app finds with those that were on the way. Expected: more than 97 of 100 are there with the right rule, exit and turn, and fewer than 3 for every 100 were not there.
+
+```test
+id: TC-APP-452
+title: Share of the places that are right
+verifies: SYS-302, SWR-APP-553, SWR-APP-558
+level: integration
+status: passed
+```
+
+### TC-APP-453 Nothing of the door in a release
+
+Run pnpm check:licences, which exports the release bundles of both platforms, and open each page of the door as a release has it. Expected: neither bundle has the pages, and every address of the door leads to S42.
+
+```test
+id: TC-APP-453
+title: Nothing of the door in a release
+verifies: SWR-APP-591
+level: integration
+status: passed
+```
+
+### TC-APP-454 What the phone keeps of a drive
+
+Open a drive twice, change the rules of the judging, the day of the map and an answer about a sign, and keep the maps of 22 drives. Expected: the second time the phone has what it found and the picture of the map at once. After each change it reads the drive again. The 20 newest drives have their pictures.
+
+```test
+id: TC-APP-454
+title: What the phone keeps of a drive
+verifies: SWR-APP-582, SWR-APP-593
+level: component
+status: passed
+```
+
+### TC-APP-455 A real drive
+
+Drive a round of an hour in the pilot region with the phone in its holder and in flight mode, and let somebody call on another round. Hold each sign, crossroads and roundabout of the drive against its street afterwards, and each thing to practise against what those in the car remember. Expected: the drive is on the phone from the first good place to the last. At least 97 of 100 places are right. The phone makes no sound and asks for nothing on the way. The battery that the hour took, and what the call did to the drive, are written down.
+
+```test
+id: TC-APP-455
+title: A real drive
+verifies: SYS-295, SYS-297, SYS-298, SYS-302, SYS-305, SYS-315, SYS-317, SWR-APP-546, SWR-APP-548
+level: system
+status: approved
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -5227,3 +5555,4 @@ status: passed
 | 1.120 | 2026-12-28 | WP-194, D-230 and D-232 to D-234: TC-APP-421 to TC-APP-425 are new and pass, for overtaking and the left turn on a country road, the turn signal from outside, the exercise that begins with its film, and the two mirrors on the way back. WP-198, D-235: TC-APP-426 and TC-APP-427 are new and pass, for the sign of the risk, and TC-APP-428 for larger deer. |
 | 1.121 | 2026-12-28 | WP-195, D-236: TC-APP-405 to TC-APP-407 are new and pass, for the signs of a town and their pictures (SWR-APP-516, SWR-APP-520, SWR-APP-521). TC-APP-383 has the sign of a pedestrian crossing on both sides of the road. |
 | 1.122 | 2026-12-28 | WP-199, D-237: TC-APP-408 to TC-APP-410 are new and pass, for a learner who does only what the teacher says, the sign of a slow vehicle, and somebody who walks ahead. TC-APP-370, 371, 374, 375 and 399 have the five new drives on the country road. |
+| 1.123 | 2026-12-29 | WP-128, D-238: section 25 with TC-APP-429 to TC-APP-454 is new, for the practice drives, and passes. TC-APP-455 is a real drive with a phone in a car, and waits (WP-247). |

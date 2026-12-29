@@ -4,8 +4,8 @@ title: Test Cases - Content System (CMS)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.24
-date: 2026-12-28
+version: 1.25
+date: 2026-12-29
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the content schema, the content checks and the content build. Unit tests run with Vitest on the test package and on fixtures that each contain one deliberate fault. The [test plan](test-plan.md) describes the test package and the environments.
 
-This file has 57 test cases: 41 unit, 9 integration, 1 system, 6 review.
+This file has 59 test cases: 43 unit, 9 integration, 1 system, 6 review.
 
 ## 1. Questions, explanations and sources
 
@@ -716,6 +716,32 @@ level: integration
 status: approved
 ```
 
+## 9. Maps of real roads
+
+### TC-CMS-059 Map of an area
+
+Make the map of a small area from an answer of the open map and from pictures of the register. Give the register a main road, built-up areas, signs at clear and at unclear crossings, and a sign beside no road. Expected: the file has the roads that one drives on with their names, limits and directions, the lights and the crossings, and the houses, the trees and the green land. The main road, the built-up areas and the clear signs are those of the register. The unclear signs are left out, and the map names who made it.
+
+```test
+id: TC-CMS-059
+title: Map of an area
+verifies: SWR-CMS-095, SWR-CMS-096, SWR-CMS-097, SYS-315
+level: unit
+status: passed
+```
+
+### TC-CMS-060 Drives of a tester
+
+Send drives to the receiver on the computer from addresses at home and outside, send it something that is no drive, and name a folder in the repository. Expected: it takes only drives, only from the home network, and only into a folder outside the repository.
+
+```test
+id: TC-CMS-060
+title: Drives of a tester
+verifies: SWR-CMS-098
+level: unit
+status: passed
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -745,3 +771,4 @@ status: approved
 | 1.22 | 2026-12-27 | WP-185, D-227: TC-CMS-056 is new, for a drive through a roundabout in which somebody walks over the road (SWR-CMS-091). It passes in the Vitest tests of packages/content-schema. |
 | 1.23 | 2026-12-27 | WP-196, D-231: TC-CMS-054 is new, for the accident statistics of a place (SWR-CMS-089). It passes in the Vitest tests of packages/content-schema. |
 | 1.24 | 2026-12-28 | WP-198, D-235: TC-CMS-058 is new, for the risks of the exercises (SWR-CMS-094). It passes in the Vitest tests of packages/content-schema. TC-CMS-057 is kept for the films. |
+| 1.25 | 2026-12-29 | WP-128, D-238 and D-239: section 9 with TC-CMS-059 and TC-CMS-060 is new, for the map of an area and the drives of a tester (SWR-CMS-095 to SWR-CMS-098). They pass in the Vitest tests of tools/roads. |
