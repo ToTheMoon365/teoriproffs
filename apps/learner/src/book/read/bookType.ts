@@ -22,8 +22,17 @@ export const type = StyleSheet.create({
   key: { ...titles, fontSize: 28, lineHeight: 40, letterSpacing: -0.2 },
   row: { fontSize: 17, lineHeight: 27 },
   remember: { ...titles, fontSize: 22, lineHeight: 32 },
+  /** A question of the check, which one reads as one sentence. */
+  question: { ...titles, fontSize: 24, lineHeight: 33, letterSpacing: -0.2 },
   small: { fontSize: 14, lineHeight: 20 },
 });
 
 /** The types that are titles, which break their lines so that each is about as long. */
-export const titled = { title: true, part: true, step: true, key: true, remember: true } as const;
+export const titled = {
+  title: true,
+  part: true,
+  step: true,
+  key: true,
+  remember: true,
+  question: true,
+} as const;

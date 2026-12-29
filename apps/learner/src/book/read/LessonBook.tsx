@@ -19,7 +19,8 @@ import { minTouchSize, pageMargin, spacing } from '../../design/tokens';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { BookBar } from '../BookBar';
 import { bookColours } from '../bookColours';
-import { BookStage, Melt } from '../take/BookStage';
+import { BookStage } from '../take/BookStage';
+import { Melt } from '../take/StagePicture';
 import type { Take } from '../take/take';
 
 import { BookText } from './BookText';

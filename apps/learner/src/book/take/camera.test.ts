@@ -153,15 +153,27 @@ describe('the pictures of a glide (D-242)', () => {
     }
   });
 
-  it.each(scenes)('never let the page shine through in $name', ({ all }) => {
-    for (const { layers } of glides(all))
+  it.each(scenes)('never let the page shine through a place of $name', ({ all }) => {
+    for (const { from, to, layers } of glides(all).filter(
+      (glide) => glide.from.set === glide.to.set,
+    ))
       for (let share = 0; share <= 1; share += 0.05) {
-        const there = layers.filter(({ on }) => valueAt(on, share) === 1);
-        expect(there.length).toBeGreaterThan(0);
-        for (const { pictures } of there)
-          expect(pictures.some(({ level, on }) => level === 0 && valueAt(on, share) === 1)).toBe(
-            true,
-          );
+        const { on, pictures } = must(layers.find(({ set }) => set === from.set));
+        expect(valueAt(on, share)).toBe(1);
+        const base = must(pictures.find(({ name }) => name === must(take.sets[to.set]).base));
+        expect(valueAt(base.on, share)).toBe(1);
+      }
+  });
+
+  it('let one place go before the other comes, so that one never sees both', () => {
+    const all = scenes.flatMap((scene) => scene.all);
+    for (const { from, to, layers } of glides(all).filter(
+      (glide) => glide.from.set !== glide.to.set,
+    ))
+      for (let share = 0; share <= 1; share += 0.05) {
+        const seen = (set: string) =>
+          valueAt(must(layers.find((each) => each.set === set)).on, share);
+        expect(Math.min(seen(from.set), seen(to.set))).toBeLessThan(0.17);
       }
   });
 

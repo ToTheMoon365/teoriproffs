@@ -45,6 +45,8 @@ export const tall = 1.25;
 /** How much of the width is left beside what must be in sight, together. */
 const beside = 0.06;
 /** How close a new place is when it comes, and the last one when it goes, against where they rest. */
+/** When in a glide to another place one no longer sees the place before. */
+export const gone = 0.5;
 const push = { comes: 0.96, goes: 1.04 } as const;
 const samples = 24;
 
@@ -157,14 +159,21 @@ export function layersOf(
         {
           set,
           level: 2,
-          on: goes(0, 1, 0.12, 0.88),
+          on: goes(0, 1, 0.42, 1),
           poses: way(closer(last, push.comes), last),
           pictures,
         },
       ];
     if (isFrom)
       return [
-        { set, level: 1, on: stays(1), poses: way(first, closer(first, push.goes)), pictures },
+        {
+          set,
+          level: 1,
+          // Two places never lie over each other: the one goes before the other comes.
+          on: goes(1, 0, 0, gone),
+          poses: way(first, closer(first, push.goes)),
+          pictures,
+        },
       ];
     return [{ set, level: 0, on: stays(0), poses: [last, last], pictures }];
   });

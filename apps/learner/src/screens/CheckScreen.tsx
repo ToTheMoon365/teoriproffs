@@ -11,9 +11,10 @@ import {
 import { getRandomBytes } from 'expo-crypto';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Animated,
   ScrollView,
   StyleSheet,
   useWindowDimensions,
@@ -21,6 +22,7 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useWithoutAccount } from '../access/useAccess';
 import { checkMinutes } from '../book/book';
@@ -28,10 +30,17 @@ import { BookBar, BookTag } from '../book/BookBar';
 import { bookColours } from '../book/bookColours';
 import { BookFooter } from '../book/BookFooter';
 import { BookScene } from '../book/BookScene';
+import { Arrival } from '../book/check/Arrival';
+import { CheckPicture, isUnseen } from '../book/check/CheckPicture';
 import { MomentGate, type OpenMoment } from '../book/MomentGate';
+import { BookText } from '../book/read/BookText';
+import { day } from '../book/read/looks';
+import { stageOf } from '../book/read/spots';
 import { SourceTags } from '../book/SourceTags';
 import { StateSymbol } from '../book/StateSymbol';
 import { useStateWord } from '../book/stateWords';
+import { questionShots } from '../book/take/questions';
+import { Melt } from '../book/take/StagePicture';
 import { ContentImage } from '../content/ContentImage';
 import { AppText } from '../design/AppText';
 import { RightMark, WrongMark } from '../design/AnswerMarks';
@@ -130,10 +139,30 @@ function Check({ release, open, fromLesson }: CheckProps) {
 
   const page = useRef<ScrollViewInstance>(null);
   const still = useReducedMotion();
+  const insets = useSafeAreaInsets();
+  const [scroll] = useState(() => new Animated.Value(0));
+  const [follows] = useState(() =>
+    Animated.event([{ nativeEvent: { contentOffset: { y: scroll } } }], { useNativeDriver: true }),
+  );
+  /** How far up the page is, and whether that hid the picture when the question changed. */
+  const up = useRef(0);
+  const [unseen, setUnseen] = useState(false);
+  useEffect(() => {
+    const listener = scroll.addListener(({ value }) => {
+      up.current = value;
+    });
+    return () => {
+      scroll.removeListener(listener);
+    };
+  }, [scroll]);
 
   const question = questions[index];
   const answer = answers.length > index ? answers[index] : undefined;
   const last = index + 1 >= questions.length;
+  /** The pictures of the questions as in the lesson, when each of them has one. */
+  const shots = questionShots(questions.map(({ scene }) => scene?.scene));
+  const shot = shots?.[index];
+  const stage = stageOf(window.width, window.height, insets.top);
 
   function openProvision(id: string) {
     router.push({ pathname: '/book/provision', params: { id } });
@@ -165,6 +194,7 @@ function Check({ release, open, fromLesson }: CheckProps) {
     }
     setIndex(index + 1);
     setSelected(undefined);
+    setUnseen(isUnseen(up.current, stage));
     page.current?.scrollTo({ y: 0, animated: false });
   }
 
@@ -207,45 +237,42 @@ function Check({ release, open, fromLesson }: CheckProps) {
 
   const text = textIn(question.text, language);
   const shownFeedback = answer === undefined ? 0 : feedbackHeight - footerHeight;
-  return (
-    <View style={[styles.screen, { direction }]} testID="check">
-      <BookBar kind="close" scrolled={false}>
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={[styles.segments, { gap: 6 * fit }]}
-          testID="check-progress"
-        >
-          {questions.map((candidate, place) => (
-            <View
-              key={candidate.id}
-              style={[
-                styles.segment,
-                { height: 6 * fit, borderRadius: 3 * fit },
-                place < answers.length && styles.segmentDone,
-              ]}
-            />
-          ))}
-        </View>
-      </BookBar>
-      <ScrollView
-        ref={page}
-        // When the feedback rises, the page glides up, so that the options
-        // with the right answer stand above it and not behind it.
-        onContentSizeChange={() => {
-          if (answer !== undefined) page.current?.scrollToEnd({ animated: !still });
-        }}
-        contentContainerStyle={{
-          paddingHorizontal: pageMargin * fit,
-          paddingTop: spacing.m * fit,
-          paddingBottom: spacing.l * fit + Math.max(0, shownFeedback),
-        }}
+  const bar = (
+    <BookBar kind="close" scrolled={false} clear={shot !== undefined}>
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[styles.segments, { gap: 6 * fit }]}
+        testID="check-progress"
       >
-        <AppText style={styles.label}>
-          {t('book.questionOf', { number: index + 1, total: questions.length })}
-        </AppText>
-        {/* The picture comes first and the question under it, as in the real test (D-181). */}
+        {questions.map((candidate, place) => (
+          <View
+            key={candidate.id}
+            style={[
+              styles.segment,
+              { height: 6 * fit, borderRadius: 3 * fit },
+              place < answers.length && styles.segmentDone,
+            ]}
+          />
+        ))}
+      </View>
+    </BookBar>
+  );
+  const asks = (
+    <View
+      style={{
+        paddingHorizontal: pageMargin * fit,
+        paddingTop: (shot === undefined ? spacing.m : spacing.s) * fit,
+      }}
+    >
+      <AppText style={styles.label}>
+        {t('book.questionOf', { number: index + 1, total: questions.length })}
+      </AppText>
+      {/* The picture comes first and the question under it, as in the real test (D-181). */}
+      {shot === undefined ? (
         <QuestionMedia packageId={release.package} question={question} language={language} />
+      ) : null}
+      {shot === undefined ? (
         <ContentText
           language={text.language}
           accessibilityRole="header"
@@ -262,39 +289,114 @@ function Check({ release, open, fromLesson }: CheckProps) {
         >
           {text.text}
         </ContentText>
-        <View
-          accessibilityRole="radiogroup"
-          style={{ marginTop: spacing.m * fit - spacing.xs * fit, gap: spacing.s * fit }}
-        >
-          {question.options.map((option) => {
-            const state =
-              answer === undefined
-                ? option.id === selected
-                  ? 'selected'
-                  : 'open'
-                : option.correct
-                  ? 'right'
-                  : option.id === answer.answer
-                    ? 'wrong'
-                    : 'closed';
-            return (
-              <CheckOption
-                key={option.id}
-                text={textIn(option.text, language)}
-                state={state}
-                onPress={
-                  answer === undefined
-                    ? () => {
-                        setSelected(option.id);
-                      }
-                    : undefined
-                }
-                testID={`check-option-${option.id}`}
-              />
-            );
-          })}
-        </View>
-      </ScrollView>
+      ) : (
+        <BookText
+          as="question"
+          text={text}
+          colour={day.title}
+          accessibilityRole="header"
+          style={{ marginTop: 6 * fit }}
+        />
+      )}
+      <View
+        accessibilityRole="radiogroup"
+        style={{ marginTop: spacing.m * fit - spacing.xs * fit, gap: spacing.s * fit }}
+      >
+        {question.options.map((option) => {
+          const state =
+            answer === undefined
+              ? option.id === selected
+                ? 'selected'
+                : 'open'
+              : option.correct
+                ? 'right'
+                : option.id === answer.answer
+                  ? 'wrong'
+                  : 'closed';
+          return (
+            <CheckOption
+              key={option.id}
+              text={textIn(option.text, language)}
+              state={state}
+              onPress={
+                answer === undefined
+                  ? () => {
+                      setSelected(option.id);
+                    }
+                  : undefined
+              }
+              testID={`check-option-${option.id}`}
+            />
+          );
+        })}
+      </View>
+    </View>
+  );
+  return (
+    <View style={[styles.screen, { direction }]} testID="check">
+      {shot === undefined ? bar : null}
+      <Animated.ScrollView
+        ref={page}
+        onScroll={follows}
+        scrollEventThrottle={16}
+        // When the feedback rises, the page glides up, so that the options
+        // with the right answer stand above it and not behind it.
+        onContentSizeChange={() => {
+          if (answer !== undefined) page.current?.scrollToEnd({ animated: !still });
+        }}
+      >
+        {shot === undefined || question.scene === undefined ? null : (
+          <CheckPicture
+            shot={shot}
+            next={shots?.[index + 1]}
+            alt={textIn(question.scene.alt, language)}
+            width={window.width}
+            height={stage}
+            top={insets.top + 34 * fit}
+            scroll={scroll}
+            unseen={unseen}
+            still={still}
+          />
+        )}
+        {shot === undefined ? (
+          asks
+        ) : (
+          <Arrival key={index} still={still || index === 0}>
+            {asks}
+          </Arrival>
+        )}
+        {/* The room that the feedback takes. A browser would not notice a padding that grows. */}
+        <View style={{ height: spacing.l * fit + Math.max(0, shownFeedback) }} />
+      </Animated.ScrollView>
+      {shot === undefined ? null : (
+        <>
+          {/* What scrolls up fades away under the bar. */}
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.over,
+              {
+                opacity: scroll.interpolate({
+                  inputRange: [stage * 0.1, stage * 0.42],
+                  outputRange: [0, 1],
+                  extrapolate: 'clamp',
+                }),
+              },
+            ]}
+          >
+            <Melt
+              colour={day.ground}
+              width={window.width}
+              top={0}
+              deep={insets.top + 76 * fit}
+              stops={underBar}
+            />
+          </Animated.View>
+          <View style={styles.over} pointerEvents="box-none">
+            {bar}
+          </View>
+        </>
+      )}
       {answer === undefined ? null : (
         <RisingFeedback
           key={`feedback-${String(index)}`}
@@ -365,6 +467,14 @@ function Check({ release, open, fromLesson }: CheckProps) {
     </View>
   );
 }
+
+/** How much of the page lies over the words under the bar, from the top of the phone down. */
+const underBar = [
+  [0, 1],
+  [0.62, 0.94],
+  [0.82, 0.5],
+  [1, 0],
+] as const;
 
 /** The explanation of the right answer of a check question. */
 function Explanation({ question, language }: { question: CheckQuestion; language: Language }) {
@@ -689,6 +799,12 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colours.background,
+  },
+  over: {
+    position: 'absolute',
+    top: 0,
+    start: 0,
+    end: 0,
   },
   segments: {
     flex: 1,

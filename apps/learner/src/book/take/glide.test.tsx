@@ -4,8 +4,8 @@ import { Animated } from 'react-native';
 
 import { must } from '../../test/must';
 
-import type { Sight } from './camera';
-import { useGlide, type Turn } from './glide';
+import { gone, type Sight } from './camera';
+import { useGlide, useGlideTo, type Turn } from './glide';
 import type { Shot } from './take';
 import { takeOf } from './takes';
 
@@ -100,3 +100,47 @@ describe('the glides of a picture (D-242)', () => {
     expect(lengths[1]).toBe(0);
   });
 });
+
+describe('the glide of a page that shows one shot at a time', () => {
+  const other = must(steps[0]);
+
+  async function shows({ still = false } = {}) {
+    const { result, rerender } = await renderHook(
+      ({ shot, unseen }: { shot: Shot; unseen: boolean }) =>
+        useGlideTo(shot, { sight, still, unseen }),
+      { initialProps: { shot: first, unseen: false } },
+    );
+    return {
+      glide: () => result.current,
+      turnsTo: (shot: Shot, unseen = false) => rerender({ shot, unseen }),
+    };
+  }
+
+  it('stands still until the shot changes, and then goes from the one to the other', async () => {
+    const page = await shows();
+    expect(page.glide()).toMatchObject({ from: first, to: first });
+    expect(lengths).toEqual([]);
+
+    await page.turnsTo(other);
+    expect(page.glide()).toMatchObject({ from: first, to: other });
+    expect(valueNow(page.glide().share)).toBe(0);
+    expect(lengths).toHaveLength(1);
+  });
+
+  it('never brings back a picture that was out of sight', async () => {
+    const page = await shows();
+    await page.turnsTo(other, true);
+    expect(valueNow(page.glide().share)).toBe(gone);
+  });
+
+  it('changes at once for who has asked for less motion', async () => {
+    const page = await shows({ still: true });
+    await page.turnsTo(other);
+    expect(lengths).toEqual([0]);
+  });
+});
+
+/** What an animated value is now, which only its way to the drawing tells. */
+function valueNow(value: Animated.Value): unknown {
+  return JSON.parse(JSON.stringify(value));
+}

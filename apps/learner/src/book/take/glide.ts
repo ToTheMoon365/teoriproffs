@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated } from 'react-native';
 
-import { lengthOf, soft, type Sight } from './camera';
+import { gone, lengthOf, soft, type Sight } from './camera';
 import type { Shot } from './take';
 
 /** The picture turns to a shot as one scrolls past a place. */
@@ -67,7 +67,42 @@ export function useGlide({
     };
   });
 
-  const { from, to, share } = glide;
+  useRun(glide, sight, still, () => {
+    glides.current = false;
+    // Who scrolled on meanwhile has come to another shot, and the next drawing sees that.
+    setGlide((before) => ({ ...before }));
+  });
+  return glide;
+}
+
+/**
+ * The glide to the shot of a page that shows one at a time, such as a question of a check.
+ * When the picture is out of sight as the shot changes, the one before never comes back.
+ */
+export function useGlideTo(
+  shot: Shot,
+  { sight, still, unseen }: { sight: Sight; still: boolean; unseen: boolean },
+): Glide {
+  const [glide, setGlide] = useState<Glide>(() => ({
+    from: shot,
+    to: shot,
+    share: new Animated.Value(1),
+  }));
+  if (glide.to !== shot) {
+    const share = new Animated.Value(unseen ? gone : 0);
+    setGlide({ from: glide.to, to: shot, share });
+  }
+  useRun(glide, sight, still);
+  return glide;
+}
+
+/** Lets each glide go once, with the sizes that it began with. */
+function useRun(
+  { from, to, share }: Glide,
+  sight: Sight,
+  still: boolean,
+  onEnd?: () => void,
+): void {
   useEffect(() => {
     if (from === to) return undefined;
     const run = Animated.timing(share, {
@@ -78,16 +113,11 @@ export function useGlide({
       isInteraction: false,
     });
     run.start(({ finished }) => {
-      glides.current = false;
-      // Who scrolled on meanwhile has come to another shot, and the next drawing sees that.
-      if (finished) setGlide((before) => ({ ...before }));
+      if (finished) onEnd?.();
     });
     return () => {
       run.stop();
     };
-    // Each glide runs once, with the sizes that it began with.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [share]);
-
-  return glide;
 }
