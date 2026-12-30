@@ -13,7 +13,6 @@ export const footSizes = { button: 60, quiet: 56, apart: 4, sides: 24 } as const
 
 export function BigButton({
   label,
-  hint,
   ground,
   children,
   onPress,
@@ -21,7 +20,6 @@ export function BigButton({
 }: {
   /** What screen readers hear. */
   label: string;
-  hint?: string;
   /** What lies behind the words: one colour, or one that follows the place. */
   ground: ReactNode;
   /** The words. */
@@ -34,7 +32,6 @@ export function BigButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityHint={hint}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,

@@ -49,7 +49,7 @@ pnpm demo
 
 With haidar@test.se, the settings of a development build end with Test och utveckling, which no release contains and `pnpm check:licences` looks for. From there the whole app can be tested without waiting and without paying: switch between Gratis and Köpt, make up a purchase with its receipt, jump to six moments from the first start to the day after the test, change the day, the content and the answer of the update server, and try the app without a connection. A small tag on Home says what is changed, and leads back. Nollställ appen deletes everything on the phone, for every account.
 
-For every account, the settings of a development build begin with Ditt Hem, which chooses between today's Home and the two new ones on trial (D-246): Dimman, where the mist lifts, and Planeten. Under a new one it also chooses what Home shows: the learner's own level, the first day, halfway, or the day when the learner is ready. No release contains them.
+For every account, the settings of a development build in Swedish begin with Ditt Hem, which chooses between today's Home and the two new ones on trial (D-246): Dimman, where the mist lifts, and Planeten. Under a new one it also chooses what Home shows: the learner's own level, the first day, halfway, or the day when the learner is ready. No release contains them.
 
 The start screen leads to practice. Choose all test areas, one test area or your mistakes, then select an option and answer. The app marks your answer as right or wrong, shows the correct option, explains the option you chose and lists the legal basis. Tap a reference to read the wording of the provision, also in flight mode. A session of your mistakes ends when you have answered each of them right.
 

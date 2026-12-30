@@ -159,6 +159,16 @@ describe('the choice of Home in the settings of a development build', () => {
     expect(screen.getByTestId('door-book')).toBeOnTheScreen();
     expect(screen.queryByTestId('mist-home')).toBeNull();
   });
+
+  it("is only in Swedish, and the other languages have today's Home", async () => {
+    setDeviceLanguage('en');
+    await open('mist');
+    expect(screen.getByTestId('door-book')).toBeOnTheScreen();
+    expect(screen.queryByTestId('mist-home')).toBeNull();
+    await screen.unmount();
+    await open('mist', '/settings');
+    expect(screen.queryByTestId('settings-home-choice')).toBeNull();
+  });
 });
 
 describe.each(homes)('the new Home $home', ({ home, choice, back }) => {

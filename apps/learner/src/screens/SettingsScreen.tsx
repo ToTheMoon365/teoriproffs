@@ -88,7 +88,7 @@ export function SettingsScreen() {
 
 function Settings({ growth }: { growth: GrowingPage }) {
   const { t } = useTranslation();
-  const { direction } = useLanguage();
+  const { direction, language } = useLanguage();
   const router = useRouter();
   const { state, signOut } = useAccount();
   const release = useStudyPackage();
@@ -148,7 +148,10 @@ function Settings({ growth }: { growth: GrowingPage }) {
   const pageStyle = useAnimatedStyle(() => ({ opacity: letsThrough(growth) ? 0 : 1 }));
 
   const cards: { id: string; card: ReactNode }[] = [
-    ...(HomeChoiceCard === undefined ? [] : [{ id: 'homes', card: <HomeChoiceCard /> }]),
+    // The new Homes have their texts only in Swedish.
+    ...(HomeChoiceCard === undefined || language !== 'sv'
+      ? []
+      : [{ id: 'homes', card: <HomeChoiceCard /> }]),
     ...(release === undefined ? [] : [{ id: 'way', card: <WayCard release={release} /> }]),
     ...(nobody ? [] : [{ id: 'study', card: <StudyCard learner={learner} release={release} /> }]),
     { id: 'sound', card: <SoundCard /> },

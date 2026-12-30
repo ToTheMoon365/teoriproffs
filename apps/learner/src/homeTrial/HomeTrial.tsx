@@ -6,6 +6,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { colours } from '../design/tokens';
+import { useLanguage } from '../i18n/LanguageProvider';
 
 import { useHomeChoice } from './choice';
 import { homeView, type TrialProps } from './facts';
@@ -24,8 +25,10 @@ const PlanetHome = lazy(() =>
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 export function HomeTrial({ today, ...facts }: TrialProps & { today: ReactNode }) {
+  const { language } = useLanguage();
   const { home, stage } = useHomeChoice();
-  if (home === 'today') return today;
+  // The new ones have their texts only in Swedish.
+  if (home === 'today' || language !== 'sv') return today;
   const { locks, openPart, openProgress, openSettings, inView, step, tag, popups } = facts;
   const shown = {
     view: homeView(facts, stage),
