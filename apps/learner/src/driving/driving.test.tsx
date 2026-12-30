@@ -918,7 +918,8 @@ describe('the map of a drive', () => {
       'Hastighet, 1',
       'Inbromsning, 1',
       'Rondell, 6',
-      'Korsning, 16',
+      // Three main roads begin without a sign on the way, so nothing stands there.
+      'Korsning, 13',
       'Sväng, 10',
       'Filbyte, 2',
       'Påfart och avfart, 4',

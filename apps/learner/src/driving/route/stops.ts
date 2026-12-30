@@ -57,11 +57,23 @@ const mostCalm = 24;
 const together = 22;
 /** What a road is, which no place on it becomes one with. */
 const roads: ReadonlySet<Place['kind']> = new Set(['fastRoad', 'motorwayEnds', 'mainRoad']);
+/** The sign that a long road begins with, and how far before it on the map that may stand, in metres. The sign of a motorway stands where its slip road begins. A drive that begins on such a road goes past no such sign. */
+const beginsWith: Partial<Record<MomentKind, { readonly code: string; readonly before: number }>> =
+  {
+    mainRoad: { code: 'b4', before: 160 },
+    motorway: { code: 'e1', before: 900 },
+  };
+
+/** Who has to wait has a sign before the crossroads, and not in it. The map says where the middles of the two roads meet, so many metres on. */
+const waits: ReadonlySet<MomentKind> = new Set(['giveWay', 'stop']);
+const beforeCrossroads = 8;
 
 /** One place while the others beside it come to it. */
 interface Found {
   readonly way: number;
   readonly along: number;
+  /** When the car was there, where that is not the time of the place itself. */
+  readonly second?: number | undefined;
   until: number;
   readonly place: Place;
   readonly places: { kind: MomentKind; place: Place }[];
@@ -76,22 +88,31 @@ export function stopsOf(round: Round): readonly Stop[] {
       one.way === other.way ? one.from - other.from : one.way - other.way,
     );
   for (const { kind, place } of met) {
-    // A long road is met where it begins. The end of a motorway has a sign of its own, also when a roundabout is there.
-    const isLong = kind === 'motorway' || kind === 'mainRoad';
-    const isAlone = isLong || kind === 'motorwayEnds';
+    const { way, from, to } = place;
     const last = found.filter(({ place: one }) => !roads.has(one.kind)).at(-1);
-    if (!isAlone && last?.way === place.way && place.from - last.until < together) {
-      last.places.push({ kind, place });
-      last.until = Math.max(last.until, place.to);
-    } else {
-      const { way, from, to } = place;
+    const long = beginsWith[kind];
+    // The end of a motorway has a sign of its own, also when a roundabout is there.
+    const isAlone = long !== undefined || kind === 'motorwayEnds';
+    if (long !== undefined) {
+      const sign = round.signs.find(
+        ({ code, way: its, along }) =>
+          code === long.code && its === way && along > from - long.before && along < to,
+      );
+      if (sign === undefined) continue;
       found.push({
         way,
-        along: isAlone ? from : (from + to) / 2,
+        along: sign.along,
+        second: sign.at,
         until: to,
         place,
         places: [{ kind, place }],
       });
+    } else if (!isAlone && last?.way === way && from - last.until < together) {
+      last.places.push({ kind, place });
+      last.until = Math.max(last.until, to);
+    } else {
+      const along = isAlone ? from : (from + to) / 2;
+      found.push({ way, along, until: to, place, places: [{ kind, place }] });
     }
   }
   const alone: Omit<Stop, 'id' | 'calm' | 'tells'>[] = [];
@@ -111,7 +132,7 @@ export function stopsOf(round: Round): readonly Stop[] {
     });
   }
   const all = [
-    ...found.flatMap(({ way, along, place, places, notice }) => {
+    ...found.flatMap(({ way, along: middle, second, place, places, notice }) => {
       const first = notice === undefined ? [] : [momentOf(notice)];
       const kinds = [...new Set(places.map(({ kind }) => kind))].sort(
         (one, other) => rankOf(one) - rankOf(other),
@@ -119,11 +140,15 @@ export function stopsOf(round: Round): readonly Stop[] {
       const [most, ...others] = [...new Set([...first, ...kinds])];
       if (most === undefined) return [];
       const told = places.find(({ kind }) => kind === most)?.place ?? place;
+      const along = waits.has(most) ? Math.max(told.from - beforeCrossroads, 0) : middle;
+      const driven = along === middle && second === undefined ? undefined : round.ways[way];
+      const spot = driven === undefined ? told : pointOn(round.roads, driven, along);
       return [
         {
           ...{ kinds: [most, ...others] as const, places, notice, name: told.name },
-          ...{ picture: pictureOf(most, notice, told), rank: rankOf(most), second: told.at },
-          ...{ practise: notice !== undefined, way, along, at: at(told) },
+          ...{ picture: pictureOf(most, notice, told), rank: rankOf(most) },
+          ...{ practise: notice !== undefined, way, along, second: second ?? told.at },
+          at: at(spot),
         },
       ];
     }),

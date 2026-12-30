@@ -8,6 +8,7 @@ import { noAnswers } from '../record/answers';
 import { grouped, groups } from './groups';
 import { allMoments, metsOf, type MomentKind } from './lessons';
 import { follow, judged } from './round';
+import { codeOfPicture } from './signs';
 import { stopsIn, stopsOf } from './stops';
 
 const round = judged(follow(undefined), noAnswers);
@@ -26,10 +27,35 @@ describe('TC-APP-441 the places of a film', () => {
       const before = must(places[i]);
       if (before.way === place.way) expect(place.along - before.along).toBeGreaterThan(10);
     });
-    // Nothing that the page of the drive tells of is left out.
-    expect(new Set(stops.flatMap(({ places: all }) => all.map(({ place }) => place)))).toEqual(
-      new Set(round.places.filter((place) => metsOf(place).length > 0)),
-    );
+    // Nothing that the page of the drive tells of is left out, but a long road whose sign they did not pass.
+    const all = new Set(stops.flatMap(({ places: those }) => those.map(({ place }) => place)));
+    const left = round.places.filter((place) => metsOf(place).length > 0 && !all.has(place));
+    for (const { kind, way, from, to } of left) {
+      expect(kind).toBe('mainRoad');
+      const signs = round.signs.filter((sign) => sign.code === 'b4' && sign.way === way);
+      expect(signs.filter(({ along }) => along > from && along < to)).toEqual([]);
+    }
+  });
+
+  test('TC-APP-477 has the signs where they stand: before a crossroads, and after the roundabout where a main road begins', () => {
+    const waiting = stops.filter(({ picture }) => picture === 'giveWay' || picture === 'stop');
+    expect(waiting.length).toBeGreaterThan(0);
+    for (const { along, places } of waiting) {
+      const at = Math.min(...places.map(({ place }) => place.from));
+      expect(along).toBeLessThan(at);
+      expect(along).toBeGreaterThan(at - 40);
+    }
+    const mains = stops.filter(({ picture }) => picture === 'mainRoad');
+    for (const { way, along } of mains) {
+      const signs = round.signs.filter((sign) => sign.code === 'b4' && sign.way === way);
+      expect(signs.map((sign) => sign.along)).toContain(along);
+    }
+    const rings = round.places.filter(({ kind }) => kind === 'ring');
+    const signs = stops.filter(({ picture }) => codeOfPicture(picture) !== undefined);
+    for (const { way, along, picture } of signs) {
+      const inside = rings.some((ring) => ring.way === way && along > ring.from && along < ring.to);
+      if (inside) expect(codeOfPicture(picture)).toBe('d3');
+    }
   });
 
   test('comes in the order of the drive, with a number of its own', () => {
