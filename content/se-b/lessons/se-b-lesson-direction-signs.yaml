@@ -1,0 +1,221 @@
+kind: lesson
+id: se-b-lesson-direction-signs
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-direction-signs
+title:
+  sv: 'Färgen visar vägen'
+intro:
+  sv: 'Skylten säger vart. Färgen säger vilken sorts väg.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Blå, grön eller gul'
+  - type: paragraph
+    text:
+      sv: 'Blå skylt: vanlig allmän väg. Siffran är antalet kilometer dit.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 14 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 17 §' }
+  - type: scene
+    scene: a-blue-sign-to-the-town
+    alt:
+      sv: 'En blå vägvisare med JÖNKÖPING 8 pekar åt höger. En grön bana svänger in på vägen mot en stad.'
+  - type: paragraph
+    title:
+      sv: 'Grön: motorväg'
+    text:
+      sv: 'Motortrafikled har samma färg.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 14 §' }
+  - type: paragraph
+    title:
+      sv: 'Gul, röd kant: enskild väg'
+    text:
+      sv: 'Ägaren avgör om du får köra in.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 14 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '10 kap. 10 §' }
+  - type: heading
+    text:
+      sv: 'Vit, brun eller orange'
+  - type: paragraph
+    text:
+      sv: 'Vit skylt: mål i staden, som centrum eller simhallen.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 14 §' }
+  - type: scene
+    scene: a-white-sign-in-the-town
+    alt:
+      sv: 'En vit skylt med svart kant, en pil uppåt och ordet CENTRUM vid en gata med hus.'
+  - type: paragraph
+    title:
+      sv: 'Brun: värt ett besök'
+    text:
+      sv: 'Den leder till ett mål för turister.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 14 §' }
+  - type: paragraph
+    title:
+      sv: 'Orange: tillfällig väg'
+    text:
+      sv: 'Vägen är omlagd. Följ orange skylt.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 14 §' }
+  - type: heading
+    text:
+      sv: 'Vägens nummer'
+  - type: paragraph
+    text:
+      sv: 'Hel kant: vägen du kör på.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 17 §' }
+  - type: scene
+    scene: e4-on-a-green-sign
+    alt:
+      sv: 'En grön skylt med E4 och hel vit kant vid en motorväg. Vägen är grön.'
+  - type: paragraph
+    title:
+      sv: 'Streckad kant: vägen leder dit'
+    text:
+      sv: 'Följ vägen så kommer du till väg 47.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 17 §' }
+  - type: heading
+    text:
+      sv: 'Hjälp längs vägen'
+  - type: paragraph
+    text:
+      sv: 'Blå skylt med vit ruta: här finns något du kan behöva.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 24 §' }
+  - type: scene
+    scene: signs-for-fuel-food-and-a-bed
+    alt:
+      sv: 'Tre blå skyltar bredvid varandra visar en bränslepump, en sked och en gaffel, och en säng.'
+  - type: paragraph
+    title:
+      sv: 'Gran och bord: rastplats'
+    text:
+      sv: 'Där finns också en toalett.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 24 §' }
+  - type: paragraph
+    title:
+      sv: 'Rött kors: akutsjukhus'
+    text:
+      sv: 'Sjukhuset har en akutmottagning.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 22 §' }
+  - type: remember
+    points:
+      - { sv: 'Blå: allmän väg. Grön: motorväg.' }
+      - { sv: 'Gul, röd kant: enskild väg.' }
+      - { sv: 'Orange: vägen är omlagd.' }
+      - { sv: 'Streckad kant: vägen leder dit.' }
+      - { sv: 'Rött kors: akutsjukhus.' }
+check:
+  - id: the-green-arrow
+    text:
+      sv: 'Vart leder vägen till höger?'
+    scene:
+      scene: a-green-arrow-at-a-slip-road
+      alt:
+        sv: 'En grön vägvisare med E4 MALMÖ pekar åt höger.'
+    options:
+      - id: a
+        text: { sv: 'Till en rastplats' }
+      - id: b
+        text: { sv: 'Till en enskild väg' }
+      - id: c
+        text: { sv: 'Till en motorväg' }
+        correct: true
+    explanation:
+      sv: 'Grön vägvisare: motorväg eller motortrafikled.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 14 §' }
+  - id: the-yellow-arrow
+    text:
+      sv: 'Vem bestämmer om du får köra in här?'
+    scene:
+      scene: a-yellow-arrow-at-a-gravel-road
+      alt:
+        sv: 'En gul vägvisare med röd kant och texten Sjövik 3 pekar mot en grusväg.'
+    options:
+      - id: a
+        text: { sv: 'Vägens ägare' }
+        correct: true
+      - id: b
+        text: { sv: 'Polisen' }
+      - id: c
+        text: { sv: 'Alla som bor i närheten' }
+    explanation:
+      sv: 'Gul med röd kant är en enskild väg.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 14 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '10 kap. 10 §' }
+  - id: the-broken-edge
+    text:
+      sv: 'Kanten är streckad. Vad betyder det?'
+    scene:
+      scene: a-number-with-a-broken-edge
+      alt:
+        sv: 'En blå skylt med numret 40 och streckad vit kant.'
+    options:
+      - id: a
+        text: { sv: 'Du kör på väg 40' }
+      - id: b
+        text: { sv: 'Vägen leder till väg 40' }
+        correct: true
+      - id: c
+        text: { sv: 'Väg 40 är avstängd' }
+    explanation:
+      sv: 'Streckad kant: du är inte på väg 40 än.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 17 §' }
+  - id: the-tree-and-the-table
+    text:
+      sv: 'Vad finns här?'
+    scene:
+      scene: a-tree-and-a-table-on-a-sign
+      alt:
+        sv: 'En blå skylt med vit ruta. I rutan finns en gran och ett bord.'
+    options:
+      - id: a
+        text: { sv: 'En campingplats' }
+      - id: b
+        text: { sv: 'En vandringsled' }
+      - id: c
+        text: { sv: 'En rastplats' }
+        correct: true
+    explanation:
+      sv: 'En rastplats med toalett.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 24 §' }
+  - id: the-orange-arrow
+    text:
+      sv: 'Varför är skylten orange?'
+    scene:
+      scene: an-orange-arrow-at-a-closed-road
+      alt:
+        sv: 'En orange vägvisare med HUSKVARNA pekar åt höger. Vägen rakt fram är avstängd med bommar.'
+    options:
+      - id: a
+        text: { sv: 'Vägen är omlagd ett tag' }
+        correct: true
+      - id: b
+        text: { sv: 'Den visar till en ruin' }
+      - id: c
+        text: { sv: 'Den visar till centrum' }
+    explanation:
+      sv: 'Orange: tillfällig omläggning av trafiken.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 14 §' }
+sources:
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 14 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 17 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '10 kap. 10 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 24 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 22 §' }
+origin: { work: original, ai: true }

@@ -1,0 +1,14 @@
+kind: provision
+id: trafikforordningen-10-10
+package: se-b
+name: 'Trafikförordningen'
+number: '1998:1276'
+section: '10 kap. 10 §'
+wording: |-
+  I fråga om en enskild väg skall ägaren av vägen avgöra om trafik med motordrivna fordon eller ett visst eller vissa slag av sådana fordon får äga rum. Sådant förbud får avse även fordon med viss största bredd, längd eller vikt.
+
+  Förbud enligt första stycket skall utmärkas med vägmärke eller på annat tydligt sätt.
+
+  Väghållningsmyndighetens befogenhet att meddela föreskrifter om förbud eller inskränkning av trafik med motordrivna fordon på enskild väg framgår av 41 § väglagen (1971:948).
+source: https://data.riksdagen.se/dokument/sfs-1998-1276.text
+retrieved: 2026-12-30

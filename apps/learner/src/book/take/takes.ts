@@ -27,6 +27,7 @@ import { order } from './order';
 import { overtaking } from './overtaking';
 import { owning } from './owning';
 import { pace } from './pace';
+import { points } from './points';
 import { position } from './position';
 import { priority } from './priority';
 import { rescue } from './rescue';
@@ -101,6 +102,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-prohibitory-signs': forbids,
   'se-b-lesson-mandatory-signs': must,
   'se-b-lesson-information-signs': squares,
+  'se-b-lesson-direction-signs': points,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];
