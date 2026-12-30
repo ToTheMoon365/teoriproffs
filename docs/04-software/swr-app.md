@@ -10145,13 +10145,13 @@ verification: test
 rationale: The app cannot tell the turn of a hand from the turn of the car.
 ```
 
-### SWR-APP-597 Turns held against the places
+### SWR-APP-597 Turns held against the road and the places
 
-The engine shall use what the phone felt only when it agrees with the directions that the places have, and otherwise those directions alone.
+The engine shall use what the phone felt only when it agrees with the road on the map or with the directions that the places have, and otherwise those directions alone.
 
 ```req
 id: SWR-APP-597
-title: Turns held against the places
+title: Turns held against the road and the places
 type: functional
 status: verified
 priority: should
@@ -10159,7 +10159,7 @@ phase: pilot
 parents: SYS-319
 sources: D-240
 verification: test
-rationale: A phone that lies loosely feels other turns than those of the car. A good receiver knows its direction well enough at speed.
+rationale: A phone that lies loosely feels other turns than those of the car. In a town the directions of the places are some degrees wrong, and the line of a road is rough, so either of them alone would blame a phone that lay still. A good receiver knows its direction well enough at speed.
 ```
 
 ### SWR-APP-598 Where a change of lanes is looked for

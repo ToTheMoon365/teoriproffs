@@ -9,7 +9,7 @@
 import { Line, pathsOf, type Beside, type Woven } from './beside.ts';
 import type { Fix, Way } from './match.ts';
 import { turnBetween, type Lanes, type Road, type Roads } from './pack.ts';
-import { headingsOf, nth, turningOf, type Felt, type Turning } from './turning.ts';
+import { headingsOf, nth, turningOf, type Felt, type Heading, type Turning } from './turning.ts';
 
 /** How wide a lane is, in metres. */
 export const laneWide = 3.5;
@@ -45,7 +45,7 @@ export function changesOf(
   felt: readonly Felt[],
 ): readonly Change[] | undefined {
   if (ways.every((way) => piecesOf(roads, way).length === 0)) return [];
-  const turning = turningOf(fixes, felt);
+  const turning = turningOf(headingsOn(roads, ways, fixes), felt);
   const demands = turning === undefined ? surer : sure;
   const told = ways.flatMap((way, index) =>
     stretchesOf(roads, way, turning ?? headingsOf(fixes)).map((stretch) =>
@@ -54,6 +54,23 @@ export function changesOf(
   );
   const known = told.filter((changes) => changes !== undefined);
   return known.length === 0 && told.length > 0 ? undefined : known.flat();
+}
+
+/** Which way the car went at each moment of its ways, by the road and by the phone. */
+function headingsOn(roads: Roads, ways: readonly Way[], fixes: readonly Fix[]): readonly Heading[] {
+  const known = new Map(fixes.map(({ at, heading }) => [at, heading]));
+  return ways.flatMap((way) => {
+    const line = new Line(roads, way, 0, way.starts.at(-1)!);
+    return way.moments.map(({ at, speed, along }) => {
+      const heading = known.get(at);
+      return {
+        at,
+        speed,
+        road: line.bearing(along),
+        phone: heading === undefined ? undefined : (-heading * Math.PI) / 180,
+      };
+    });
+  });
 }
 
 const judged = {

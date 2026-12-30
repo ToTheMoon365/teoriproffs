@@ -200,6 +200,8 @@ const unsure = {
   start: 5,
   phone: 3,
   heading: 0.1,
+  /** A place so far from the line has gone astray, in metres, for no road is so wide. */
+  astray: 16,
   /** How much of the phone's error is left after a second, */
   stays: 0.985,
   /** and how much the car goes to the side, in metres, and turns, in radians, in a second without that anybody felt it. */
@@ -249,6 +251,9 @@ interface Second {
   readonly stays: number;
 }
 
+/** Whether a place says nothing of the car, as under a bridge or between high houses. */
+const isAstray = ({ left }: Beside): boolean => Math.abs(left) > unsure.astray;
+
 function forwards(
   places: readonly Beside[],
   moves: readonly Move[],
@@ -256,10 +261,10 @@ function forwards(
 ): { readonly all: readonly Second[]; readonly fits: number } {
   const all: Second[] = [];
   let fits = 0;
-  let [car, heading, error] = [places[0]!.left, 0, 0];
+  let [car, heading, error] = [isAstray(places[0]!) ? 0 : places[0]!.left, 0, 0];
   let [cc, ch, cp] = [unsure.start ** 2, 0, 0];
   let [hh, hp, pp] = [unsure.heading ** 2, 0, unsure.phone ** 2];
-  places.forEach(({ left }, i) => {
+  places.forEach((place, i) => {
     const { far, left: moved, lasted } = moves[i - 1] ?? { far: 0, left: 0, lasted: 0 };
     const stays = unsure.stays ** lasted;
     const turns = unsure.turn ** 2 * lasted;
@@ -273,10 +278,14 @@ function forwards(
     pp = stays ** 2 * pp + phone.walks ** 2 * lasted;
 
     // What the place of this second says, and it counts less the further off it is.
-    const off = left - car - error;
+    const off = place.left - car - error;
     const spread = cc + 2 * cp + pp + phone.place ** 2;
-    if (i > 5) fits -= Math.log(spread) / 2 + 3 * Math.log(1 + off ** 2 / (5 * spread));
-    const counts = Math.min(1, (3 * Math.sqrt(spread)) / Math.max(Math.abs(off), 1e-9)) / spread;
+    const isLost = isAstray(place);
+    if (i > 5 && !isLost) {
+      fits -= Math.log(spread) / 2 + 3 * Math.log(1 + off ** 2 / (5 * spread));
+    }
+    const near = Math.min(1, (3 * Math.sqrt(spread)) / Math.max(Math.abs(off), 1e-9));
+    const counts = isLost ? 0 : near / spread;
     const took = [(cc + cp) * counts, (ch + hp) * counts, (cp + pp) * counts] as const;
     const told = [cc + cp, ch + hp, cp + pp] as const;
     car += took[0] * off;

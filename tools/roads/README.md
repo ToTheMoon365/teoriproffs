@@ -115,6 +115,8 @@ The file of an area also has the lanes of each road that has more than one for a
 
 A phone is as wrong as a lane is wide. So the engine weaves the places of the phone and what its gyroscope felt into one path, and tells a change of lanes only where the story of the path without it is much worse (`packages/simulator/src/route/changes.ts`). It says nothing near a place where the road gets more lanes or fewer, or in a sharp bend.
 
+What the gyroscope felt counts only when it agrees with the road on the map or with the headings of the places. It takes both, because the line of a road is rough, and in a town the headings of a phone are some degrees wrong. A place that lies more than 16 metres from the line of its road has gone astray, as under a bridge, and says nothing of the car. There the engine follows what the gyroscope felt.
+
 A drive without the gyroscope, or with a phone that lay loosely, still has the headings of its places. A good receiver knows them well enough at speed. A poor one lets them go wrong together with its places, and then the path sways where the car keeps its lane. So the engine measures that sway, and says nothing when it is more than 0.4 metres in five seconds.
 
 The numbers in it were fitted to real drives in open data, and then tried on others. Nothing of that data is in the repository or in the app:
@@ -128,7 +130,8 @@ The numbers in it were fitted to real drives in open data, and then tried on oth
 |---|---|---|
 | A good receiver, on the car that the numbers were fitted to | 19 of 21 | 1 of 20 |
 | The same, on the car that they had never seen | 11 of 16 | 0 of 11 |
-| With half of the error of the phones from 2018, on both cars, each drive twice | 58 of 74 | 6 of 64 |
+| A good receiver whose headings are 4 degrees wrong, as in a town, on both cars | 30 of 37 | 1 of 31 |
+| With half of the error of the phones from 2018, on both cars, each drive twice | 56 of 74 | 6 of 62 |
 
 So it misses one in five with a good receiver. Three of those seven were two lanes at once, on a road with four lanes or more. No open data has a roundabout with two lanes, or a Swedish road.
 
@@ -144,16 +147,16 @@ These count every change of the drives, also where no path can be judged. Of tho
 
 ### How the phone sums up its turns
 
-The app keeps one number five times a second, how far the car turned (`apps/learner/src/driving/record/turns.ts`). That code itself was tried on the gyroscope and the places of the phone in those two cars, with the phone turned any way, one place a second, and the places up to two seconds late: 30 of 37 found and none wrong.
+The app keeps one number five times a second, how far the car turned (`apps/learner/src/driving/record/turns.ts`). That code itself was tried on the gyroscope and the places of the phone in those two cars, with the phone turned any way, one place a second, and the places up to two seconds late: 30 of 37 found, and 1 of 31 wrong.
 
 A holder shakes the phone some tens of times a second. A phone that is asked seldom hears a slow turn in that shaking, so it has to be asked often. With a shaking of 0.1 radians a second at 13, 26, 47 and 84 times a second:
 
 | Asked every | Found | Wrong | Silent about |
 |---|---|---|---|
-| 20 ms | 0 of 0 | 1 of 1 | 34 |
-| 10 ms | 21 of 24 | 0 of 21 | 10 |
-| 5 ms | 26 of 31 | 1 of 27 | 3 |
-| 2 ms | 25 of 31 | 1 of 26 | 3 |
+| 20 ms | 0 of 2 | 0 of 0 | 35 |
+| 10 ms | 21 of 27 | 0 of 21 | 10 |
+| 5 ms | 26 of 33 | 1 of 27 | 4 |
+| 2 ms | 26 of 33 | 1 of 27 | 4 |
 
 So the app asks every 2 ms, and takes what the phone gives.
 
