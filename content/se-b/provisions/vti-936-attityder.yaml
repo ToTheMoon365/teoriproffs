@@ -1,0 +1,10 @@
+kind: provision
+id: vti-936-attityder
+package: se-b
+name: 'VTI'
+number: 'Rapport 936'
+section: 'Attityder'
+wording: |-
+  Metoder som syftar till att utveckla insikt, förståelse och attityder som i sin tur påverkar intentioner och faktiskt beteende.
+source: https://www.str.se/globalassets/aktuellt/dokument/nyheter/r936.pdf
+retrieved: 2026-12-30

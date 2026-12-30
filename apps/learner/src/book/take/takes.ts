@@ -23,6 +23,7 @@ import { limits } from './limits';
 import { load } from './load';
 import { margins } from './margins';
 import { meeting } from './meeting';
+import { mindset } from './mindset';
 import { must } from './must';
 import { night } from './night';
 import { novice } from './novice';
@@ -119,6 +120,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-fatigue-and-stress': rested,
   'se-b-lesson-group-pressure': friends,
   'se-b-lesson-risk-taking': thrills,
+  'se-b-lesson-attitudes': mindset,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

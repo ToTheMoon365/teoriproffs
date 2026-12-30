@@ -1,0 +1,10 @@
+kind: provision
+id: vti-936-personlighet
+package: se-b
+name: 'VTI'
+number: 'Rapport 936'
+section: 'Personlighet'
+wording: |-
+  Personlighet är en mer eller mindre stabil inre faktor som påverkar hur individen beter sig i olika situationer. […] Av de beskrivna personlighetsdragen är det framförallt individer med sensationssökande personlighetsdrag som involveras i trafikolyckor (Engström, 2008) och har störst benägenhet att begå trafikbrott (Jonah, 1997; OECD/ECMT, 2006; Rimmö & Åberg, 1999). En sensationssökare är en person som ägnar sig åt många riskfyllda aktiviteter.
+source: https://www.str.se/globalassets/aktuellt/dokument/nyheter/r936.pdf
+retrieved: 2026-12-30

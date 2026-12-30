@@ -1,0 +1,253 @@
+kind: lesson
+id: se-b-lesson-attitudes
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-attitudes
+title:
+  sv: 'Du kör som du tänker'
+intro:
+  sv: 'Två förare kan ha samma bil och samma väg. Ändå kör de olika.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Din attityd styr'
+  - type: paragraph
+    text:
+      sv: 'Attityd är vad du tycker om något. Den påverkar hur du kör.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Attityder' }
+  - type: scene
+    scene: a-sign-and-two-who-think-apart
+    alt:
+      sv: 'En kvinna och en man vid en skylt med 50. Hennes pratbubbla har en grön bock, hans har två pilar framåt.'
+  - type: paragraph
+    title:
+      sv: 'Mogna förare ger plats'
+    text:
+      sv: 'De är uppmärksamma, visar hänsyn och har färre olyckor.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Varför man kör' }
+  - type: paragraph
+    title:
+      sv: 'Skyddet kan lura dig'
+    text:
+      sv: 'Med bra skydd är det lätt att köra fortare. Då kan vinsten försvinna.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Risken som inte känns' }
+  - type: heading
+    text:
+      sv: 'Fart är ett val'
+  - type: paragraph
+    text:
+      sv: 'Alla gör misstag. Men den som kör mycket för fort har valt det.'
+    sources:
+      - { name: 'Uppsala universitet', number: '2008', section: 'Tre sorters fel' }
+  - type: scene
+    scene: a-switch-with-a-snail
+    alt:
+      sv: 'En brytare med två lägen: en grön snigel till vänster och två pilar på rött till höger. Spaken pekar mot pilarna.'
+  - type: paragraph
+    title:
+      sv: 'Många gör det'
+    text:
+      sv: 'Nästan hälften kör för fort. Då känns det normalt att göra likadant.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hur många håller gränsen' }
+      - { name: 'VTI', number: 'Rapport 936', section: 'Vad andra gör' }
+  - type: paragraph
+    title:
+      sv: 'Det gick ju bra'
+    text:
+      sv: 'Inget hände, så det känns säkert. Men risken finns kvar varje gång.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Risken som inte känns' }
+  - type: paragraph
+    title:
+      sv: '40 sekunder'
+    text:
+      sv: 'Så lite vinner du per mil med 100 i stället för 90. Risken att dö i en krock blir mer än dubbelt så stor.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och restid' }
+  - type: paragraph
+    title:
+      sv: '50 liv om året'
+    text:
+      sv: 'Så många skulle räddas om alla förare höll sig till gränsen.'
+    sources:
+      - { name: 'Trafikverket', number: '2026:063', section: 'Om alla höll gränsen' }
+  - type: heading
+    text:
+      sv: 'Livet åker med'
+  - type: paragraph
+    text:
+      sv: 'Hur du lever och vem du är märks i hur du kör.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Livsstil och olyckor' }
+      - { name: 'VTI', number: 'Rapport 936', section: 'Personlighet' }
+  - type: scene
+    scene: a-fingerprint-of-roads
+    alt:
+      sv: 'Ett fingeravtryck av små vägar. En vit bil kör ut på en av dem.'
+  - type: paragraph
+    title:
+      sv: 'Festen följer med'
+    text:
+      sv: 'Unga som ofta är ute och dricker krockar oftare än andra.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Livsstil och olyckor' }
+  - type: paragraph
+    title:
+      sv: 'Spänning lockar'
+    text:
+      sv: 'Den som söker spänning krockar oftare och bryter fler regler.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Personlighet' }
+  - type: paragraph
+    title:
+      sv: 'Unga män mest'
+    text:
+      sv: 'Män bryter oftare mot regler. Unga män litar mest på sig själva.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Män och kvinnor' }
+  - type: heading
+    text:
+      sv: 'Bestäm dig före'
+  - type: paragraph
+    text:
+      sv: 'I ett försök fick unga skriva på ett löfte. De fick färre olyckor.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Ett löfte om marginaler' }
+  - type: scene
+    scene: a-promise-with-a-name-under-it
+    alt:
+      sv: 'Ett papper med två bilar på långt avstånd och en namnteckning. Bredvid ligger en penna och en liten vit bil.'
+  - type: paragraph
+    title:
+      sv: 'Ge dig själv ett löfte'
+    text:
+      sv: 'Bestäm hemma hur du vill köra. Då är det lättare att hålla.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Fråga dig varför'
+    text:
+      sv: 'Vill du köra fort? Tänk på vad du vinner och kan förlora.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'Din attityd styr hur du kör.' }
+      - { sv: 'Fart är ett val.' }
+      - { sv: 'Du vinner bara sekunder.' }
+      - { sv: 'Skydd tar inte bort risken.' }
+      - { sv: 'Visa hänsyn.' }
+check:
+  - id: a-mature-driver
+    text:
+      sv: 'En bil vill ut från en sidogata i kön. Vad gör en mogen förare?'
+    scene:
+      scene: a-car-that-wants-out-of-a-side-street
+      alt:
+        sv: 'En gul bil väntar på en sidogata. En vit bil närmar sig i en bilkö.'
+    options:
+      - id: a
+        text: { sv: 'Stänger luckan' }
+      - id: b
+        text: { sv: 'Släpper ut bilen' }
+        correct: true
+      - id: c
+        text: { sv: 'Tutar på bilen' }
+    explanation:
+      sv: 'Den som visar hänsyn har färre olyckor.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Varför man kör' }
+  - id: a-safer-car
+    text:
+      sv: 'Vad kan hända när bilen får bättre skydd?'
+    scene:
+      scene: a-car-under-a-glass-dome
+      alt:
+        sv: 'En liten vit bil under en kupa av glas.'
+    options:
+      - id: a
+        text: { sv: 'Vi slutar krocka' }
+      - id: b
+        text: { sv: 'Vi tar större risker' }
+        correct: true
+      - id: c
+        text: { sv: 'Vi behöver inte bälte' }
+    explanation:
+      sv: 'Då kan vinsten försvinna.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Risken som inte känns' }
+  - id: a-choice
+    text:
+      sv: 'Du vet att gränsen är 60 men kör 80. Vad är det?'
+    scene:
+      scene: a-car-by-a-sign-with-sixty
+      alt:
+        sv: 'En vit bil på en landsväg närmar sig en skylt med 60.'
+    options:
+      - id: a
+        text: { sv: 'Ett misstag' }
+      - id: b
+        text: { sv: 'Slarv' }
+      - id: c
+        text: { sv: 'Ett eget val' }
+        correct: true
+    explanation:
+      sv: 'Ett misstag gör man utan att vilja.'
+    sources:
+      - { name: 'Uppsala universitet', number: '2008', section: 'Tre sorters fel' }
+  - id: a-year-without-a-crash
+    text:
+      sv: 'Du har kört för fort i ett år utan att krocka. Vad betyder det?'
+    scene:
+      scene: a-year-and-a-small-car
+      alt:
+        sv: 'En årskalender med en grön bock för varje månad, och en liten vit bil.'
+    options:
+      - id: a
+        text: { sv: 'Att du är en bra förare' }
+      - id: b
+        text: { sv: 'Att farten är säker' }
+      - id: c
+        text: { sv: 'Att du har haft tur' }
+        correct: true
+    explanation:
+      sv: 'Risken finns kvar varje gång.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Risken som inte känns' }
+  - id: who-breaks-rules
+    text:
+      sv: 'Vem bryter oftast mot trafikregler?'
+    scene:
+      scene: two-men-and-a-woman
+      alt:
+        sv: 'En ung man, en äldre man och en ung kvinna bredvid varandra.'
+    options:
+      - id: a
+        text: { sv: 'Unga män' }
+        correct: true
+      - id: b
+        text: { sv: 'Äldre män' }
+      - id: c
+        text: { sv: 'Unga kvinnor' }
+    explanation:
+      sv: 'Unga män litar också mest på sig själva.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Män och kvinnor' }
+sources:
+  - { name: 'VTI', number: 'Rapport 936', section: 'Attityder' }
+  - { name: 'VTI', number: 'Särtryck 246', section: 'Varför man kör' }
+  - { name: 'VTI', number: 'Särtryck 246', section: 'Risken som inte känns' }
+  - { name: 'Uppsala universitet', number: '2008', section: 'Tre sorters fel' }
+  - { name: 'Trafikverket', number: '2026', section: 'Hur många håller gränsen' }
+  - { name: 'VTI', number: 'Rapport 936', section: 'Vad andra gör' }
+  - { name: 'Trafikverket', number: '2026', section: 'Hastighet och restid' }
+  - { name: 'Trafikverket', number: '2026:063', section: 'Om alla höll gränsen' }
+  - { name: 'VTI', number: 'Särtryck 246', section: 'Livsstil och olyckor' }
+  - { name: 'VTI', number: 'Rapport 936', section: 'Personlighet' }
+  - { name: 'VTI', number: 'Rapport 936', section: 'Män och kvinnor' }
+  - { name: 'VTI', number: 'Särtryck 246', section: 'Ett löfte om marginaler' }
+origin: { work: original, ai: true }

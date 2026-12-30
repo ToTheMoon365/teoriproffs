@@ -18,6 +18,7 @@ import aCarAtTheEdgeInTheDark from '../../assets/book/a-car-at-the-edge-in-the-d
 import aCarBehindOnTheRoad from '../../assets/book/a-car-behind-on-the-road.webp';
 import aCarBesideThatBlinks from '../../assets/book/a-car-beside-that-blinks.webp';
 import aCarBetweenConesOnIce from '../../assets/book/a-car-between-cones-on-ice.webp';
+import aCarByASignWithSixty from '../../assets/book/a-car-by-a-sign-with-sixty.webp';
 import aCarByAWideShoulder from '../../assets/book/a-car-by-a-wide-shoulder.webp';
 import aCarCloseBehindALorry from '../../assets/book/a-car-close-behind-a-lorry.webp';
 import aCarCloseBehind from '../../assets/book/a-car-close-behind.webp';
@@ -43,7 +44,9 @@ import aCarThatHasRunOffTheRoad from '../../assets/book/a-car-that-has-run-off-t
 import aCarThatIsPast from '../../assets/book/a-car-that-is-past.webp';
 import aCarThatStandsStill from '../../assets/book/a-car-that-stands-still.webp';
 import aCarThatWaits from '../../assets/book/a-car-that-waits.webp';
+import aCarThatWantsOutOfASideStreet from '../../assets/book/a-car-that-wants-out-of-a-side-street.webp';
 import aCarThatWantsToPass from '../../assets/book/a-car-that-wants-to-pass.webp';
+import aCarUnderAGlassDome from '../../assets/book/a-car-under-a-glass-dome.webp';
 import aChildWhoHasGrown from '../../assets/book/a-child-who-has-grown.webp';
 import aClockAndASmallCar from '../../assets/book/a-clock-and-a-small-car.webp';
 import aCountryRoadWithoutASign from '../../assets/book/a-country-road-without-a-sign.webp';
@@ -138,6 +141,7 @@ import aWomanAtTheWayOut from '../../assets/book/a-woman-at-the-way-out.webp';
 import aWomanLooksAtADent from '../../assets/book/a-woman-looks-at-a-dent.webp';
 import aWomanWhoDoesNotBreathe from '../../assets/book/a-woman-who-does-not-breathe.webp';
 import aWomanWhoIsAboutToGo from '../../assets/book/a-woman-who-is-about-to-go.webp';
+import aYearAndASmallCar from '../../assets/book/a-year-and-a-small-car.webp';
 import aYellowArrowAtAGravelRoad from '../../assets/book/a-yellow-arrow-at-a-gravel-road.webp';
 import aYellowCarBeforeACrossing from '../../assets/book/a-yellow-car-before-a-crossing.webp';
 import aYellowCarBesideYou from '../../assets/book/a-yellow-car-beside-you.webp';
@@ -262,6 +266,7 @@ import twoLanesBeforeACrossing from '../../assets/book/two-lanes-before-a-crossi
 import twoLanesInATown from '../../assets/book/two-lanes-in-a-town.webp';
 import twoLanesIntoARoundabout from '../../assets/book/two-lanes-into-a-roundabout.webp';
 import twoLanesThatMeet from '../../assets/book/two-lanes-that-meet.webp';
+import twoMenAndAWoman from '../../assets/book/two-men-and-a-woman.webp';
 import twoPeopleInACar from '../../assets/book/two-people-in-a-car.webp';
 import twoPlacesBeforeACrossing from '../../assets/book/two-places-before-a-crossing.webp';
 import twoSecondsAtNinety from '../../assets/book/two-seconds-at-ninety.webp';
@@ -295,6 +300,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-car-behind-on-the-road': aCarBehindOnTheRoad,
   'a-car-beside-that-blinks': aCarBesideThatBlinks,
   'a-car-between-cones-on-ice': aCarBetweenConesOnIce,
+  'a-car-by-a-sign-with-sixty': aCarByASignWithSixty,
   'a-car-by-a-wide-shoulder': aCarByAWideShoulder,
   'a-car-close-behind': aCarCloseBehind,
   'a-car-close-behind-a-lorry': aCarCloseBehindALorry,
@@ -320,7 +326,9 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-car-that-is-past': aCarThatIsPast,
   'a-car-that-stands-still': aCarThatStandsStill,
   'a-car-that-waits': aCarThatWaits,
+  'a-car-that-wants-out-of-a-side-street': aCarThatWantsOutOfASideStreet,
   'a-car-that-wants-to-pass': aCarThatWantsToPass,
+  'a-car-under-a-glass-dome': aCarUnderAGlassDome,
   'a-child-who-has-grown': aChildWhoHasGrown,
   'a-clock-and-a-small-car': aClockAndASmallCar,
   'a-country-road-without-a-sign': aCountryRoadWithoutASign,
@@ -415,6 +423,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-woman-looks-at-a-dent': aWomanLooksAtADent,
   'a-woman-who-does-not-breathe': aWomanWhoDoesNotBreathe,
   'a-woman-who-is-about-to-go': aWomanWhoIsAboutToGo,
+  'a-year-and-a-small-car': aYearAndASmallCar,
   'a-yellow-arrow-at-a-gravel-road': aYellowArrowAtAGravelRoad,
   'a-yellow-car-before-a-crossing': aYellowCarBeforeACrossing,
   'a-yellow-car-beside-you': aYellowCarBesideYou,
@@ -539,6 +548,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'two-lanes-in-a-town': twoLanesInATown,
   'two-lanes-into-a-roundabout': twoLanesIntoARoundabout,
   'two-lanes-that-meet': twoLanesThatMeet,
+  'two-men-and-a-woman': twoMenAndAWoman,
   'two-people-in-a-car': twoPeopleInACar,
   'two-places-before-a-crossing': twoPlacesBeforeACrossing,
   'two-seconds-at-ninety': twoSecondsAtNinety,

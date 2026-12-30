@@ -1,0 +1,12 @@
+kind: provision
+id: vti-246-riskkompensation
+package: se-b
+name: 'VTI'
+number: 'Särtryck 246'
+section: 'Risken som inte känns'
+wording: |-
+  En körstil som statistiskt är farlig kanske inte anses farlig av föraren som individ. Om en förare överskrider hastighetsgränserna kommer det mest troliga resultatet att bli att han inte stoppas av polisen, att ingen olycka inträffar och att han kommer snabbare till sitt mål. Denna feedback hjälper honom att dra slutsatser om sin egna säkra körstil, en körstil som egentligen motverkar säkerhet i statistisk bemärkelse. […]
+
+  Säkerhetsåtgärder såsom förbättrade bilar, vägar eller förare kan misslyckas i att förbättra säkerheten eftersom föraren alltid kommer att försöka använda de extra marginaler som uppstår för andra motiv än ökad säkerhet, vilka ofta resulterar i högre hastighet.
+source: https://www.diva-portal.org/smash/get/diva2:672674/FULLTEXT01.pdf
+retrieved: 2026-12-30
