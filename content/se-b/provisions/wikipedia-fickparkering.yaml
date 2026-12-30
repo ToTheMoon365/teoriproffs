@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-fickparkering
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Fickparkering'
+wording: |-
+  Bilarna ställs upp på rad efter varandra, i utritade parkeringsrutor eller fritt baserat på hur mycket plats som finns. När det mellan två parkerade bilar har uppstått en ledig plats och man ämnar att parkera sin egen bil där krävs det en viss manöver för att lyckas styra in sin bil i "fickan". Vanligast är att man backar in.
+source: https://sv.wikipedia.org/wiki/Fickparkering
+retrieved: 2026-12-30

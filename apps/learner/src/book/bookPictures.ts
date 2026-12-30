@@ -30,7 +30,6 @@ import frostOnTheRoad from '../../assets/book/frost-on-the-road.webp';
 import girlWithoutABelt from '../../assets/book/girl-without-a-belt.webp';
 import gravelBend from '../../assets/book/gravel-bend.webp';
 import heavySnow from '../../assets/book/heavy-snow.webp';
-import hillStart from '../../assets/book/hill-start.webp';
 import icyBend from '../../assets/book/icy-bend.webp';
 import justBeforeACrest from '../../assets/book/just-before-a-crest.webp';
 import keepCrossingClear from '../../assets/book/keep-crossing-clear.webp';
@@ -45,12 +44,10 @@ import motorcycleParked from '../../assets/book/motorcycle-parked.webp';
 import newCar from '../../assets/book/new-car.webp';
 import noBeltYet from '../../assets/book/no-belt-yet.webp';
 import oneBrakeLampOut from '../../assets/book/one-brake-lamp-out.webp';
-import parallelParking from '../../assets/book/parallel-parking.webp';
 import parkingExit from '../../assets/book/parking-exit.webp';
 import phoneInTheCar from '../../assets/book/phone-in-the-car.webp';
 import pressureGauge from '../../assets/book/pressure-gauge.webp';
 import redLightAhead from '../../assets/book/red-light-ahead.webp';
-import reversingWithChildren from '../../assets/book/reversing-with-children.webp';
 import sellingACar from '../../assets/book/selling-a-car.webp';
 import slowTriangle from '../../assets/book/slow-triangle.webp';
 import snowyNumberPlate from '../../assets/book/snowy-number-plate.webp';
@@ -58,7 +55,6 @@ import steepStreet from '../../assets/book/steep-street.webp';
 import stopSignLine from '../../assets/book/stop-sign-line.webp';
 import studdedTyreInSpring from '../../assets/book/studded-tyre-in-spring.webp';
 import suvOnIce from '../../assets/book/suv-on-ice.webp';
-import threePointTurn from '../../assets/book/three-point-turn.webp';
 import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp';
 import tyreInSnow from '../../assets/book/tyre-in-snow.webp';
 import unpaidBill from '../../assets/book/unpaid-bill.webp';
@@ -96,7 +92,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'girl-without-a-belt': girlWithoutABelt,
   'gravel-bend': gravelBend,
   'heavy-snow': heavySnow,
-  'hill-start': hillStart,
   'icy-bend': icyBend,
   'just-before-a-crest': justBeforeACrest,
   'keep-crossing-clear': keepCrossingClear,
@@ -111,12 +106,10 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'new-car': newCar,
   'no-belt-yet': noBeltYet,
   'one-brake-lamp-out': oneBrakeLampOut,
-  'parallel-parking': parallelParking,
   'parking-exit': parkingExit,
   'phone-in-the-car': phoneInTheCar,
   'pressure-gauge': pressureGauge,
   'red-light-ahead': redLightAhead,
-  'reversing-with-children': reversingWithChildren,
   'selling-a-car': sellingACar,
   'slow-triangle': slowTriangle,
   'snowy-number-plate': snowyNumberPlate,
@@ -124,7 +117,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'stop-sign-line': stopSignLine,
   'studded-tyre-in-spring': studdedTyreInSpring,
   'suv-on-ice': suvOnIce,
-  'three-point-turn': threePointTurn,
   'trailer-on-the-motorway': trailerOnTheMotorway,
   'tyre-in-snow': tyreInSnow,
   'unpaid-bill': unpaidBill,
