@@ -1,0 +1,14 @@
+kind: provision
+id: transportstyrelsen-avgaser
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Avgaser'
+wording: |-
+  Det är avgasutsläppen av koloxid (CO), kolväten (HC), kväveoxider (NOx) och partiklar som styr klassningen. Utsläpp av koldioxid (CO2) ingår inte.
+  […]
+  Nya bilar som registreras ska uppfylla krav som följer av EU bestämmelser klassas i utsläppsklass Euro 5 respektive Euro 6. Som komplement kan de även klassas som El, Hybrid och Laddhybrid om de är utrustade med sådan teknik.
+  […]
+  Genom att välja en bil i bästa möjliga utsläppsklass kan du hjälpa till att minska utsläppen av luftföroreningar från vägtrafiken.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/miljo/luftkvaliet-i-tatorter/avgaser/
+retrieved: 2026-12-30

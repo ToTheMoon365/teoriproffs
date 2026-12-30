@@ -1,0 +1,262 @@
+kind: lesson
+id: se-b-lesson-environmental-impact
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-environmental-impact
+title:
+  sv: 'Bilens avtryck'
+intro:
+  sv: 'Bilen påverkar klimatet, luften, vattnet och ljudet. Här ser du hur, och vad du kan göra.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Koldioxid värmer jorden'
+  - type: paragraph
+    text:
+      sv: 'En dryg tredjedel av Sveriges utsläpp av växthusgaser kommer från transporter.'
+    sources:
+      - { name: 'Naturvårdsverket', number: '2026', section: 'Växthusgaser, inrikes transporter' }
+  - type: scene
+    scene: small-planet
+    alt:
+      sv: 'En liten jord med en väg runt om. Högst upp kör en vit bil förbi ett rött hus och några granar.'
+  - type: paragraph
+    title:
+      sv: 'Bränslet blir koldioxid'
+    text:
+      sv: 'När motorn bränner bensin eller diesel bildas koldioxid. Ju mer bränsle, desto mer koldioxid.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och hållbarhet' }
+  - type: paragraph
+    title:
+      sv: 'Gasen håller kvar värmen'
+    text:
+      sv: 'Koldioxid är en växthusgas. När den ökar stiger jordens medeltemperatur.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och hållbarhet' }
+  - type: paragraph
+    title:
+      sv: 'Personbilar släpper ut mest'
+    text:
+      sv: '60 procent av vägtrafikens utsläpp kommer från dem.'
+    sources:
+      - { name: 'Naturvårdsverket', number: '2026', section: 'Växthusgaser, inrikes transporter' }
+  - type: paragraph
+    text:
+      sv: 'Mindre bränsle ger mindre koldioxid.'
+    key: true
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och hållbarhet' }
+  - type: heading
+    text:
+      sv: 'Avgaserna är farliga att andas'
+  - type: paragraph
+    text:
+      sv: 'Ur avgasröret kommer mer än koldioxid. Tre gaser till skadar människor och natur.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Avgaser' }
+  - type: scene
+    scene: exhaust-gases
+    alt:
+      sv: 'En vit bil bakifrån. Ur avgasröret kommer en grå sky med molekyler i svart, rött, blått och vitt.'
+  - type: paragraph
+    title:
+      sv: 'Tre gaser att kunna'
+    text:
+      sv: 'Alla tre kommer från motorn.'
+    rows:
+      - { name: { sv: 'CO' }, value: { sv: 'Kolmonoxid. Mycket giftig' } }
+      - { name: { sv: 'HC' }, value: { sv: 'Kolväten. Oförbränt bränsle' } }
+      - { name: { sv: 'NOx' }, value: { sv: 'Kväveoxider. Försurar naturen' } }
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Avgaser' }
+  - type: paragraph
+    title:
+      sv: 'Motorn av i stängt garage'
+    text:
+      sv: 'Kolmonoxid tar syrets plats i blodet. Den syns och luktar inte, så du märker den inte.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Kolmonoxid' }
+  - type: heading
+    text:
+      sv: 'Dubbdäck river upp damm'
+  - type: paragraph
+    text:
+      sv: 'Dubbarna sliter loss korn ur vägen, så små att vi andas in dem.'
+    sources:
+      - { name: 'Naturvårdsverket', number: '2026', section: 'Vinterdäck' }
+  - type: scene
+    scene: studs-and-dust
+    alt:
+      sv: 'Ett dubbdäck rullar på asfalt. Bakom det flyger korn av sten, och vägen har fått två repor.'
+  - type: paragraph
+    title:
+      sv: 'Värst i mars och april'
+    text:
+      sv: 'Då är vägarna torra och dammet virvlar upp. Det kan ge astmaanfall.'
+    sources:
+      - { name: 'Naturvårdsverket', number: '2026', section: 'Vinterdäck' }
+  - type: paragraph
+    title:
+      sv: 'Dubbfritt räcker långt'
+    text:
+      sv: 'I stan är det oftast barmark. Har bilen antisladdsystem är dubbfria vinterdäck ett säkert val.'
+    sources:
+      - { name: 'Naturvårdsverket', number: '2026', section: 'Vinterdäck' }
+  - type: heading
+    text:
+      sv: 'Buller stör sömnen'
+  - type: paragraph
+    text:
+      sv: 'Runt 2 miljoner människor i Sverige har trafikbuller vid sitt hem. Det mesta kommer från vägarna.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Buller' }
+  - type: scene
+    scene: noise-at-night
+    alt:
+      sv: 'Natt vid ett rött hus. En vit bil kör förbi på vägen, och ljudet går som bågar mot huset.'
+  - type: paragraph
+    title:
+      sv: 'Kroppen får ingen vila'
+    text:
+      sv: 'Buller stör sömn och inlärning. Med åren ökar risken för hjärt- och kärlsjukdom.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Buller' }
+  - type: paragraph
+    title:
+      sv: 'Över 40 låter däcken mest'
+    text:
+      sv: 'I låg fart hörs motorn. Kör du fortare än 30–40 km/h hörs däcken mer.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Buller' }
+      - { name: 'Trafikverket', number: '2026', section: 'Effektsamband för buller' }
+  - type: paragraph
+    title:
+      sv: 'Kör tyst där folk sover'
+    text:
+      sv: 'Håll låg fart och gasa mjukt. Stäng bildörren försiktigt.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Tvätta bilen där vattnet renas'
+  - type: paragraph
+    text:
+      sv: 'På gatan rinner tvättvattnet ner i brunnen och vidare ut i sjön. Med följer olja och tungmetaller.'
+    sources:
+      - { name: 'Malmö stad', number: '2026', section: 'Tvätta bilen' }
+      - { name: 'MittSverige Vatten & Avfall', number: '2026', section: 'Tvätta bilen rätt' }
+  - type: scene
+    scene: wash-water
+    alt:
+      sv: 'Ett snitt genom gatan. Brunt vatten rinner från en skummande bil ner i en brunn och genom ett rör ut till fiskarna i sjön.'
+  - type: paragraph
+    title:
+      sv: 'Välj en tvätthall'
+    text:
+      sv: 'Där renas vattnet innan det går vidare.'
+    sources:
+      - { name: 'Malmö stad', number: '2026', section: 'Tvätta bilen' }
+  - type: paragraph
+    title:
+      sv: 'Måste du tvätta hemma?'
+    text:
+      sv: 'Ställ bilen på gräs eller grus. Då stannar en del av smutsen i marken.'
+    sources:
+      - { name: 'MittSverige Vatten & Avfall', number: '2026', section: 'Tvätta bilen rätt' }
+  - type: remember
+    points:
+      - { sv: 'Mindre bränsle ger mindre koldioxid.' }
+      - { sv: 'Kolmonoxid syns och luktar inte. Motorn av i garaget.' }
+      - { sv: 'Kväveoxider försurar mark och vatten.' }
+      - { sv: 'Dubbdäcken dammar mest i mars och april.' }
+      - { sv: 'Tvätta bilen i en tvätthall, inte på gatan.' }
+check:
+  - id: the-gas-that-warms
+    text:
+      sv: 'Vilken gas från bilen gör mest för att jorden blir varmare?'
+    scene:
+      scene: planet-and-car
+      alt:
+        sv: 'En liten jord med en bil på. Runt jorden ligger ett rött skal av varm luft.'
+    options:
+      - id: a
+        text: { sv: 'Kolmonoxid' }
+      - id: b
+        text: { sv: 'Koldioxid' }
+        correct: true
+      - id: c
+        text: { sv: 'Kväveoxider' }
+    explanation:
+      sv: 'Koldioxid bildas när bränslet brinner, och den håller kvar värmen runt jorden.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och hållbarhet' }
+  - id: engine-in-the-garage
+    text:
+      sv: 'Motorn går i ett garage med stängd port. Varför är det farligt?'
+    scene:
+      scene: garage-door-shut
+      alt:
+        sv: 'Ett garage utan tak, sett snett uppifrån. En vit bil står där inne, och porten är stängd.'
+    options:
+      - id: a
+        text: { sv: 'Motorn blir för varm' }
+      - id: b
+        text: { sv: 'Bilens lack skadas' }
+      - id: c
+        text: { sv: 'Kolmonoxid samlas i luften' }
+        correct: true
+    explanation:
+      sv: 'Kolmonoxid är mycket giftig. Den syns och luktar inte, så du märker den inte.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Kolmonoxid' }
+  - id: dust-in-the-spring
+    text:
+      sv: 'Varför är luften i stan ofta sämst i mars och april?'
+    scene:
+      scene: city-street-in-spring
+      alt:
+        sv: 'En gata i stan på våren. Bakom en vit bil virvlar damm upp mot dem som går på trottoaren.'
+    options:
+      - id: a
+        text: { sv: 'Dammet från dubbdäcken virvlar upp' }
+        correct: true
+      - id: b
+        text: { sv: 'Motorerna drar mest bränsle då' }
+      - id: c
+        text: { sv: 'Det regnar mest då' }
+    explanation:
+      sv: 'Dubbarna har slitit loss korn hela vintern. När vägarna torkar virvlar de upp, och vi andas in dem.'
+    sources:
+      - { name: 'Naturvårdsverket', number: '2026', section: 'Vinterdäck' }
+  - id: where-to-wash
+    text:
+      sv: 'Bilen är smutsig. Var är det bäst för miljön att tvätta den?'
+    scene:
+      scene: car-to-be-washed
+      alt:
+        sv: 'En vit bil på en garageuppfart. Bredvid står en hink med skum och en svamp.'
+    options:
+      - id: a
+        text: { sv: 'På uppfarten, med miljömärkt schampo' }
+      - id: b
+        text: { sv: 'I en tvätthall' }
+        correct: true
+      - id: c
+        text: { sv: 'På gatan, nära en brunn' }
+    explanation:
+      sv: 'I tvätthallen renas vattnet. Från uppfarten och gatan rinner olja och tungmetaller orenat ut i naturen.'
+    sources:
+      - { name: 'Malmö stad', number: '2026', section: 'Tvätta bilen' }
+      - { name: 'MittSverige Vatten & Avfall', number: '2026', section: 'Tvätta bilen rätt' }
+sources:
+  - { name: 'Naturvårdsverket', number: '2026', section: 'Växthusgaser, inrikes transporter' }
+  - { name: 'Trafikverket', number: '2026', section: 'Hastighet och hållbarhet' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Avgaser' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Kolmonoxid' }
+  - { name: 'Naturvårdsverket', number: '2026', section: 'Vinterdäck' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Buller' }
+  - { name: 'Trafikverket', number: '2026', section: 'Effektsamband för buller' }
+  - { name: 'Malmö stad', number: '2026', section: 'Tvätta bilen' }
+  - { name: 'MittSverige Vatten & Avfall', number: '2026', section: 'Tvätta bilen rätt' }
+origin: { work: original, ai: true }

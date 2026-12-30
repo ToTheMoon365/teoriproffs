@@ -1,0 +1,12 @@
+kind: provision
+id: wikipedia-avgasrening
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Avgasrening'
+wording: |-
+  Generellt omvandlar katalysatorn giftiga gaser som CO och HC till ofarliga ämnen som CO2 & H2O. De huvudsakliga beståndsdelarna ur avgasröret blir vattenånga, kväve och koldioxid. Dessa är ofarliga i närmiljö medan CO2 bidrar till den globala uppvärmningen.
+  […]
+  Systemet använder en luftpump för att pressa in syre mycket tidigt i avgassystemet för att direkt förbränna oförbrända kolväten, främst hos bensinbilar efter kallstart.
+source: https://sv.wikipedia.org/wiki/Avgasrening
+retrieved: 2026-12-30

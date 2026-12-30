@@ -15,8 +15,10 @@ import carCoveredInIce from '../../assets/book/car-covered-in-ice.webp';
 import carInHeavyRain from '../../assets/book/car-in-heavy-rain.webp';
 import carLeavingTheBend from '../../assets/book/car-leaving-the-bend.webp';
 import carSkidding from '../../assets/book/car-skidding.webp';
+import carToBeWashed from '../../assets/book/car-to-be-washed.webp';
 import childSeatInFront from '../../assets/book/child-seat-in-front.webp';
 import childrenAtTheDrive from '../../assets/book/children-at-the-drive.webp';
+import cityStreetInSpring from '../../assets/book/city-street-in-spring.webp';
 import coolantBelowMin from '../../assets/book/coolant-below-min.webp';
 import crossroadsRightHandRule from '../../assets/book/crossroads-right-hand-rule.webp';
 import deerOnTheRoad from '../../assets/book/deer-on-the-road.webp';
@@ -27,6 +29,7 @@ import emptyRoadAtStopSign from '../../assets/book/empty-road-at-stop-sign.webp'
 import footOnTheBrake from '../../assets/book/foot-on-the-brake.webp';
 import fourTyres from '../../assets/book/four-tyres.webp';
 import frostOnTheRoad from '../../assets/book/frost-on-the-road.webp';
+import garageDoorShut from '../../assets/book/garage-door-shut.webp';
 import girlWithoutABelt from '../../assets/book/girl-without-a-belt.webp';
 import gravelBend from '../../assets/book/gravel-bend.webp';
 import heavySnow from '../../assets/book/heavy-snow.webp';
@@ -46,6 +49,7 @@ import noBeltYet from '../../assets/book/no-belt-yet.webp';
 import oneBrakeLampOut from '../../assets/book/one-brake-lamp-out.webp';
 import parkingExit from '../../assets/book/parking-exit.webp';
 import phoneInTheCar from '../../assets/book/phone-in-the-car.webp';
+import planetAndCar from '../../assets/book/planet-and-car.webp';
 import pressureGauge from '../../assets/book/pressure-gauge.webp';
 import redLightAhead from '../../assets/book/red-light-ahead.webp';
 import sellingACar from '../../assets/book/selling-a-car.webp';
@@ -77,8 +81,10 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'car-in-heavy-rain': carInHeavyRain,
   'car-leaving-the-bend': carLeavingTheBend,
   'car-skidding': carSkidding,
+  'car-to-be-washed': carToBeWashed,
   'child-seat-in-front': childSeatInFront,
   'children-at-the-drive': childrenAtTheDrive,
+  'city-street-in-spring': cityStreetInSpring,
   'coolant-below-min': coolantBelowMin,
   'crossroads-right-hand-rule': crossroadsRightHandRule,
   'deer-on-the-road': deerOnTheRoad,
@@ -89,6 +95,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'foot-on-the-brake': footOnTheBrake,
   'four-tyres': fourTyres,
   'frost-on-the-road': frostOnTheRoad,
+  'garage-door-shut': garageDoorShut,
   'girl-without-a-belt': girlWithoutABelt,
   'gravel-bend': gravelBend,
   'heavy-snow': heavySnow,
@@ -108,6 +115,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'one-brake-lamp-out': oneBrakeLampOut,
   'parking-exit': parkingExit,
   'phone-in-the-car': phoneInTheCar,
+  'planet-and-car': planetAndCar,
   'pressure-gauge': pressureGauge,
   'red-light-ahead': redLightAhead,
   'selling-a-car': sellingACar,

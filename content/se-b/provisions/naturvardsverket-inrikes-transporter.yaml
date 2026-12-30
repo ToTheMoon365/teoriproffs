@@ -1,0 +1,12 @@
+kind: provision
+id: naturvardsverket-inrikes-transporter
+package: se-b
+name: 'Naturvårdsverket'
+number: '2026'
+section: 'Växthusgaser, inrikes transporter'
+wording: |-
+  Utsläpp av växthusgaser från inrikes transporter står för en dryg tredjedel av Sveriges totala utsläpp och var den sektor som hade högst utsläpp 2025. […] Cirka 94 procent av växthusgasutsläppen kommer från vägtrafiken, där utsläpp från personbilar dominerar.
+  […]
+  Personbilar stod 2025 för 60 procent av vägtrafikens utsläpp 2025, vilket motsvarar 56 procent av de totala utsläppen av växthusgaser från inrikes transporter.
+source: https://www.naturvardsverket.se/data-och-statistik/klimat/vaxthusgaser-utslapp-fran-inrikes-transporter/
+retrieved: 2026-12-30

@@ -1,0 +1,14 @@
+kind: provision
+id: wikipedia-kolmonoxid
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Kolmonoxid'
+wording: |-
+  Kolmonoxid är starkt giftig och särskilt farlig eftersom den är färg- och luktlös och lätt blandas med luften.
+  […]
+  […] den viktigaste orsaken är att den binder till de röda blodkropparna 250 gånger starkare än vad syre gör, vilket gör att blodkropparnas förmåga att transportera syre försämras kraftigt med ökande dos.
+  […]
+  Gasen bildas vid ofullständig förbränning av kol och kolföreningar, exempelvis i bensinmotorer.
+source: https://sv.wikipedia.org/wiki/Kolmonoxid
+retrieved: 2026-12-30

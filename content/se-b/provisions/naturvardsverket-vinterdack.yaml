@@ -1,0 +1,13 @@
+kind: provision
+id: naturvardsverket-vinterdack
+package: se-b
+name: 'Naturvårdsverket'
+number: '2026'
+section: 'Vinterdäck'
+wording: |-
+  Vägslitage från användningen av dubbdäck står för en dominerande andel av partiklarna i de väg- och gatumiljöer där halterna är som högst.
+  […] Detta beror på att dubbdäckens slitage på vägytan skapar små partiklar och när det blir torra vägytor virvlas dessa upp och vi kan andas in dessa. Partiklar från vägslitage orsakar framförallt luftvägssymtom som irritation, astmaanfall och försämring av kroniskt obstruktiv lungsjukdom (KOL).
+  […] Framför allt under mars och april då halterna riskerar att vara som högst är det viktigt att undvika köra med dubbdäck på torra vägar.
+  […] Kör du mestadels i tätorter i våra storstadsregioner kan du välja dubbfritt. Partikelutsläppen är ett större problem i tätbefolkade städer än framkomligheten då det ofta är barmark. I övriga delar av landet är dubbfria vinterdäck ett säkert alternativ om du har en bil med antisladdsystem, vilket merparten av moderna bilar har.
+source: https://www.naturvardsverket.se/amnesomraden/luft/styrmedel-och-atgarder/vinterdack
+retrieved: 2026-12-30

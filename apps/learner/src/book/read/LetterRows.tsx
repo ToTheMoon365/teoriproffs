@@ -58,7 +58,10 @@ function LetterRow({
   const light = still || next === undefined ? comes : Animated.subtract(comes, goes);
   const disc = { width: round * fit, height: round * fit, borderRadius: (round / 2) * fit };
   const letter = (colour: string) => (
-    <ContentText language={row.name.language} style={[styles.letter, { color: colour }]}>
+    <ContentText
+      language={row.name.language}
+      style={[styles.letter, row.name.text.length > 2 && styles.long, { color: colour }]}
+    >
       {row.name.text}
     </ContentText>
   );
@@ -106,6 +109,10 @@ const styles = StyleSheet.create({
     fontSize: 21,
     lineHeight: 27,
     fontWeight: '600',
+  },
+  long: {
+    fontSize: 16,
+    lineHeight: 22,
   },
   line: {
     flex: 1,
