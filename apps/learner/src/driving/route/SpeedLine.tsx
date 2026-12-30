@@ -78,7 +78,8 @@ export function SpeedLine({
     page.says(share, asks);
   };
   const wide = width * fit;
-  const x = useSharedValue(at === undefined ? 0 : ((at - from) / Math.max(lasted, 1)) * wide);
+  const placeOf = (second: number) => ((second - from) / Math.max(lasted, 1)) * wide;
+  const x = useSharedValue(at === undefined ? 0 : placeOf(at));
   const shows = useSharedValue(at === undefined ? 0 : 1);
   const held = useSharedValue(1);
   useEffect(() => {
@@ -90,6 +91,11 @@ export function SpeedLine({
     x.set(goesOn ? withTiming(place, { duration: between, easing: Easing.linear }) : place);
   }, [at, from, lasted, wide, goesOn, x, shows]);
 
+  /** The finger is gone. The car of a film may have taken the line along once more before the page heard of the finger, so it comes back to where the finger was. */
+  const ends = () => {
+    page.ends();
+    if (asked.current !== undefined) x.set(placeOf(asked.current));
+  };
   const puts = (to: number) => {
     'worklet';
     const place = Math.min(Math.max(to, 0), wide);
@@ -114,7 +120,7 @@ export function SpeedLine({
     onFinalize: () => {
       'worklet';
       held.set(withTiming(1, { duration: 180 }));
-      scheduleOnRN(page.ends);
+      scheduleOnRN(ends);
     },
   });
   const line = useAnimatedStyle(() => ({
