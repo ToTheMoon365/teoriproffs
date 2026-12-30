@@ -1,0 +1,10 @@
+kind: provision
+id: vti-936-aterkoppling
+package: se-b
+name: 'VTI'
+number: 'Rapport 936'
+section: 'Återkoppling'
+wording: |-
+  Medföljande utbildare och två andra deltagare fick komma med återkoppling. […] Varje förare fick kommentera sin sekvens av körning inför utbildare och jämnåriga i gruppen, som i sin tur gav omfattande återkoppling. […] Den första gruppen hade förbättrat sin avsökning, riskuppfattning, attityd till säkerhetsaspekter av olika slag samt fått en mera realistisk syn på den egna förmågan.
+source: https://www.str.se/globalassets/aktuellt/dokument/nyheter/r936.pdf
+retrieved: 2026-12-30

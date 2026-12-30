@@ -16,6 +16,7 @@ import aCarAndAMotorcycleInARing from '../../assets/book/a-car-and-a-motorcycle-
 import aCarAtTheEdgeInTheDark from '../../assets/book/a-car-at-the-edge-in-the-dark.webp';
 import aCarBehindOnTheRoad from '../../assets/book/a-car-behind-on-the-road.webp';
 import aCarBesideThatBlinks from '../../assets/book/a-car-beside-that-blinks.webp';
+import aCarBetweenConesOnIce from '../../assets/book/a-car-between-cones-on-ice.webp';
 import aCarByAWideShoulder from '../../assets/book/a-car-by-a-wide-shoulder.webp';
 import aCarCloseBehind from '../../assets/book/a-car-close-behind.webp';
 import aCarCloseToAZebra from '../../assets/book/a-car-close-to-a-zebra.webp';
@@ -32,6 +33,7 @@ import aCarOnItsWayToTheBridge from '../../assets/book/a-car-on-its-way-to-the-b
 import aCarOnTheHardShoulder from '../../assets/book/a-car-on-the-hard-shoulder.webp';
 import aCarOnTheSlipRoad from '../../assets/book/a-car-on-the-slip-road.webp';
 import aCarPastItsExit from '../../assets/book/a-car-past-its-exit.webp';
+import aCarStoppedCloseBehind from '../../assets/book/a-car-stopped-close-behind.webp';
 import aCarThatComesOut from '../../assets/book/a-car-that-comes-out.webp';
 import aCarThatDrivesAway from '../../assets/book/a-car-that-drives-away.webp';
 import aCarThatFillsTheMirror from '../../assets/book/a-car-that-fills-the-mirror.webp';
@@ -64,6 +66,7 @@ import aGreenLightAndASign from '../../assets/book/a-green-light-and-a-sign.webp
 import aGreenLightAndAStillQueue from '../../assets/book/a-green-light-and-a-still-queue.webp';
 import aGreenLightAndAWhiteS from '../../assets/book/a-green-light-and-a-white-s.webp';
 import aGreenLightFarAhead from '../../assets/book/a-green-light-far-ahead.webp';
+import aHundredSmallCars from '../../assets/book/a-hundred-small-cars.webp';
 import aLaneForBuses from '../../assets/book/a-lane-for-buses.webp';
 import aLevelCrossingAhead from '../../assets/book/a-level-crossing-ahead.webp';
 import aLicenceAndAQuestionMark from '../../assets/book/a-licence-and-a-question-mark.webp';
@@ -119,6 +122,7 @@ import aWalkerAndAChildOnASign from '../../assets/book/a-walker-and-a-child-on-a
 import aWayInBehindYou from '../../assets/book/a-way-in-behind-you.webp';
 import aWhiteTramInFront from '../../assets/book/a-white-tram-in-front.webp';
 import aWomanAtTheWayOut from '../../assets/book/a-woman-at-the-way-out.webp';
+import aWomanLooksAtADent from '../../assets/book/a-woman-looks-at-a-dent.webp';
 import aWomanWhoDoesNotBreathe from '../../assets/book/a-woman-who-does-not-breathe.webp';
 import aWomanWhoIsAboutToGo from '../../assets/book/a-woman-who-is-about-to-go.webp';
 import aYellowArrowAtAGravelRoad from '../../assets/book/a-yellow-arrow-at-a-gravel-road.webp';
@@ -238,6 +242,7 @@ import twoLanesBeforeACrossing from '../../assets/book/two-lanes-before-a-crossi
 import twoLanesInATown from '../../assets/book/two-lanes-in-a-town.webp';
 import twoLanesIntoARoundabout from '../../assets/book/two-lanes-into-a-roundabout.webp';
 import twoLanesThatMeet from '../../assets/book/two-lanes-that-meet.webp';
+import twoPeopleInACar from '../../assets/book/two-people-in-a-car.webp';
 import twoPlacesBeforeACrossing from '../../assets/book/two-places-before-a-crossing.webp';
 import twoSecondsAtNinety from '../../assets/book/two-seconds-at-ninety.webp';
 import twoWaysOnAMap from '../../assets/book/two-ways-on-a-map.webp';
@@ -268,6 +273,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-car-at-the-edge-in-the-dark': aCarAtTheEdgeInTheDark,
   'a-car-behind-on-the-road': aCarBehindOnTheRoad,
   'a-car-beside-that-blinks': aCarBesideThatBlinks,
+  'a-car-between-cones-on-ice': aCarBetweenConesOnIce,
   'a-car-by-a-wide-shoulder': aCarByAWideShoulder,
   'a-car-close-behind': aCarCloseBehind,
   'a-car-close-to-a-zebra': aCarCloseToAZebra,
@@ -284,6 +290,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-car-on-the-hard-shoulder': aCarOnTheHardShoulder,
   'a-car-on-the-slip-road': aCarOnTheSlipRoad,
   'a-car-past-its-exit': aCarPastItsExit,
+  'a-car-stopped-close-behind': aCarStoppedCloseBehind,
   'a-car-that-comes-out': aCarThatComesOut,
   'a-car-that-drives-away': aCarThatDrivesAway,
   'a-car-that-fills-the-mirror': aCarThatFillsTheMirror,
@@ -316,6 +323,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-green-light-and-a-still-queue': aGreenLightAndAStillQueue,
   'a-green-light-and-a-white-s': aGreenLightAndAWhiteS,
   'a-green-light-far-ahead': aGreenLightFarAhead,
+  'a-hundred-small-cars': aHundredSmallCars,
   'a-lane-for-buses': aLaneForBuses,
   'a-level-crossing-ahead': aLevelCrossingAhead,
   'a-licence-and-a-question-mark': aLicenceAndAQuestionMark,
@@ -371,6 +379,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-way-in-behind-you': aWayInBehindYou,
   'a-white-tram-in-front': aWhiteTramInFront,
   'a-woman-at-the-way-out': aWomanAtTheWayOut,
+  'a-woman-looks-at-a-dent': aWomanLooksAtADent,
   'a-woman-who-does-not-breathe': aWomanWhoDoesNotBreathe,
   'a-woman-who-is-about-to-go': aWomanWhoIsAboutToGo,
   'a-yellow-arrow-at-a-gravel-road': aYellowArrowAtAGravelRoad,
@@ -490,6 +499,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'two-lanes-in-a-town': twoLanesInATown,
   'two-lanes-into-a-roundabout': twoLanesIntoARoundabout,
   'two-lanes-that-meet': twoLanesThatMeet,
+  'two-people-in-a-car': twoPeopleInACar,
   'two-places-before-a-crossing': twoPlacesBeforeACrossing,
   'two-seconds-at-ninety': twoSecondsAtNinety,
   'two-ways-on-a-map': twoWaysOnAMap,

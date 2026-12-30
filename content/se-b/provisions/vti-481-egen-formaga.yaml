@@ -1,0 +1,10 @@
+kind: provision
+id: vti-481-egen-formaga
+package: se-b
+name: 'VTI'
+number: 'Rapport 481'
+section: 'Bedömning av egen förmåga'
+wording: |-
+  Eleverna har också fått göra en bedömning av sin egen förmåga. De har fått göra bedömningen som en jämförelse med bilförare i allmänhet. […] Resultaten visar att männen bedömer sig bättre än förare i allmänhet i alla de 11 situationer och förmågor som räknas upp i frågan. […] Kvinnorna varierar mera i sina bedömningar.
+source: https://www.str.se/globalassets/aktuellt/dokument/rapporter/privat-ovningskorning--en-undersokning-om-hur-den-utnyttjas-och-om-dess-for--och-nackdelar-for-trafiksakerheten.pdf
+retrieved: 2026-12-30

@@ -1,0 +1,10 @@
+kind: provision
+id: vti-936-testet-pa-halkbanan
+package: se-b
+name: 'VTI'
+number: 'Rapport 936'
+section: 'Testet på halkbanan'
+wording: |-
+  58 elever fördelades slumpmässigt i två grupper. Den pedagogiska strategin i ”färdighetsgruppen” var att träna försökspersonerna att bli så skickliga som möjligt på att genomföra en broms-undanmanöver i en kritisk situation på halkbanan. Den andra strategin, använd i ”insiktsgruppen” var att skapa en insikt om att elevens förmåga att genomföra en effektiv broms-undanmanöver i en plötsligt uppdykande situation är begränsad och oförutsägbar. […] Resultatet visade att färdighetsgruppen bedömde att de kunde klara signifikant flera av försöken än insiktsgruppen. Ingen skillnad alls konstaterades för deras faktiska förmåga att klara sig förbi hindret.
+source: https://www.str.se/globalassets/aktuellt/dokument/nyheter/r936.pdf
+retrieved: 2026-12-30

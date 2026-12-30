@@ -16,6 +16,7 @@ import { free } from './free';
 import { freeway } from './freeway';
 import { gaze } from './gaze';
 import { handling } from './handling';
+import { humble } from './humble';
 import { intent } from './intent';
 import { limits } from './limits';
 import { load } from './load';
@@ -109,6 +110,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-road-markings': painted,
   'se-b-lesson-traffic-signals': shines,
   'se-b-lesson-experience': novice,
+  'se-b-lesson-self-insight': humble,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

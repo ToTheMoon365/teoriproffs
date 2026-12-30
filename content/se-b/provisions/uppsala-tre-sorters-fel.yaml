@@ -1,0 +1,10 @@
+kind: provision
+id: uppsala-tre-sorters-fel
+package: se-b
+name: 'Uppsala universitet'
+number: '2008'
+section: 'Tre sorters fel'
+wording: |-
+  Mer specifika studier där förarens beteende analyserats har identifierat tre olika typer av mänskliga felhandlingar: misstag, rutinfel och medvetna felhandlingar. Misstag kan bero på att föraren felbedömer hastigheten på ett annat fordon. […] Rutinfel handlar om slarv eller glömska, föraren glömmer att ta på sig bilbältet eller lägger i fel växel. Medvetna felhandlingar kan handla om att föraren inte följer de regler som finns och kör betydligt fortare än tillåtet eller att han/hon kör om ett fordon även om sikten är skymd.
+source: https://www.uu.se/press/pressmeddelanden/2008/2008-11-26-manskliga-faktorn-bakom-trafikolyckor-undersokt
+retrieved: 2026-12-30
