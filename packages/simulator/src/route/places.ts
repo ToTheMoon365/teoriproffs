@@ -16,6 +16,7 @@ import {
   type Spot,
 } from './pack.ts';
 import type { RingWay } from './ringLanes.ts';
+import { facedBy, type Passed, type Standing } from './standing.ts';
 
 /** Who has to wait at a crossroads, for the learner who comes to it. */
 type Rule =
@@ -159,6 +160,10 @@ const metres = {
   main: 150,
   /** How far from the road a speed camera stands at most. */
   beside: 25,
+  /** How wrong the place of a sign on a photograph may be, */
+  photo: 10,
+  /** and how far before the end of a motorway on the map its sign may stand. */
+  beforeEnd: 400,
   /** How far a roundabout reaches that the map draws as a point. */
   smallRing: 7,
   /** How much the line of the phone and the road may differ in their form where the car really drove, */
@@ -184,6 +189,10 @@ const parked = 40;
 const still = 0.7;
 
 const yards: ReadonlySet<RoadKind> = new Set(['service', 'aisle']);
+
+/** The roads out of a point that one drives on, without the yards. */
+export const realArmsOf = (roads: Roads, point: number): readonly Arm[] =>
+  roads.arms(point).filter(({ road }) => !yards.has(roads.roads[road]!.kind));
 const greatest: ReadonlySet<RoadKind> = new Set(['motorway', 'trunk']);
 const small: ReadonlySet<RoadKind> = new Set(['residential', 'walkingSpeed']);
 
@@ -194,9 +203,10 @@ export function placesOf(
   signs: Signs = () => undefined,
   changes: readonly Change[] = [],
   asSaid: (ring: Ring) => Ring = (ring) => ring,
+  photos: Photographed = noPhotos,
 ): readonly Place[] {
   const drivesAbout = stays.flatMap((stay) => parkOf(ways, stay) ?? []);
-  const found = ways.flatMap((_, index) => new Reader(roads, ways, index, signs).places());
+  const found = ways.flatMap((_, index) => new Reader(roads, ways, index, signs, photos).places());
   return [
     // Whoever practises in a car park often stands still there too, and that is one visit.
     ...found
@@ -211,6 +221,14 @@ export function placesOf(
     .sort((one, other) => one.at - other.at);
 }
 
+/** The signs beside the roads that somebody has photographed, and those of them that the learner drove past. */
+export interface Photographed {
+  readonly standing: readonly Standing[];
+  readonly passed: readonly Passed[];
+}
+const noPhotos: Photographed = { standing: [], passed: [] };
+
+type Crossroads = Extract<Place, { kind: 'crossroads' }>;
 export type Ring = Extract<Place, { kind: 'ring' }>;
 export type Slip = Extract<Place, { kind: 'joins' | 'leaves' }>;
 
@@ -273,12 +291,27 @@ class Reader {
   private readonly way: Way;
   private readonly index: number;
   private readonly said: Signs;
+  private readonly passed: readonly Passed[];
+  /** The steps of the map whose drivers have a sign to wait before them on a photograph. */
+  private readonly waits: ReadonlySet<number>;
 
-  constructor(roads: Roads, ways: readonly Way[], index: number, said: Signs = () => undefined) {
+  constructor(
+    roads: Roads,
+    ways: readonly Way[],
+    index: number,
+    said: Signs = () => undefined,
+    photos: Photographed = noPhotos,
+  ) {
     this.roads = roads;
     this.way = ways[index]!;
     this.index = index;
     this.said = said;
+    this.passed = photos.passed.filter(({ way }) => way === index);
+    this.waits = new Set(
+      photos.standing
+        .filter(({ code }) => isToWait(code))
+        .flatMap((sign) => facedBy(roads, sign).map(({ step }) => step)),
+    );
   }
 
   places(): readonly Place[] {
@@ -394,10 +427,25 @@ class Reader {
         last.push({ step: i, point, along });
       } else groups.push([{ step: i, point, along }]);
     }
-    return groups.flatMap((group) => this.crossroadsOf(group) ?? []);
+    return groups.flatMap((group) => {
+      const place = this.crossroadsOf(group);
+      return place === undefined ? [] : [this.asPhotographed(place)];
+    });
   }
 
-  private crossroadsOf(group: readonly Meeting[]): Place | undefined {
+  /** Where the map does not say who waits, a sign for the learner on a photograph does. Such a sign may be old, so the map goes before it. */
+  private asPhotographed(place: Crossroads): Crossroads {
+    if (place.rule !== 'unknown' && place.rule !== 'noSign') return place;
+    const sign = this.passed.find(
+      ({ code, along }) =>
+        isToWait(code) &&
+        along > place.from - metres.sign - metres.photo &&
+        along < place.to + metres.photo,
+    );
+    return sign === undefined ? place : { ...place, rule: sign.code === 'b2' ? 'stop' : 'giveWay' };
+  }
+
+  private crossroadsOf(group: readonly Meeting[]): Crossroads | undefined {
     const { roads } = this;
     const [first, last] = [group[0]!, group.at(-1)!];
     const [here, next] = [this.road(first.step), this.road(last.step + 1)];
@@ -419,7 +467,7 @@ class Reader {
     const comesIn = group.find((meeting) => this.comesBeside(meeting));
     const angles = arms.map((arm) => arm.turn);
     const form = formOf([Math.PI, turnBetween(inwards, outwards), ...angles]);
-    const of = (rule: Rule): Place => ({
+    const of = (rule: Rule): Crossroads => ({
       kind: 'crossroads',
       rule,
       beside: comesIn !== undefined,
@@ -616,6 +664,7 @@ class Reader {
     for (let i = 0; i < 6 && left > 0; i += 1) {
       const comes = roads.from(far).find((step) => roads.steps[step]!.to === near);
       if (comes === undefined) return false;
+      if (this.waits.has(comes)) return true;
       const step = roads.steps[comes]!;
       for (const mark of roads.marksAt(far)) {
         if (mark === 'giveWay' || mark === 'stop') return true;
@@ -734,7 +783,7 @@ class Reader {
   /**
    * The pieces of a fast road that are a motorway and those that are not, and where a motorway ends. It has no end where
    * a road for motor vehicles goes on from it: that one has a sign of its own and nearly the same rules
-   * (2 kap. 12 § vägmärkesförordningen, 9 kap. 2 § trafikförordningen).
+   * (2 kap. 12 § vägmärkesförordningen, 9 kap. 2 § trafikförordningen). Nor has it one where only they leave it.
    */
   private pieces(first: number, last: number): readonly Place[] {
     const { steps, starts } = this.way;
@@ -759,16 +808,39 @@ class Reader {
       const [begins, ends] = [starts[from]!, starts[to + 1]!];
       const { name } = this.road(from);
       const next = steps[to + 1] === undefined ? undefined : this.road(to + 1);
-      const isOver = isMotorway && next !== undefined && !isLink(next.kind) && !next.motorRoad;
+      const isOver =
+        isMotorway &&
+        next !== undefined &&
+        !isLink(next.kind) &&
+        !next.motorRoad &&
+        !this.motorwayGoesOn(steps[to]!);
       const others = this.realArms(this.roads.step(steps[to]!).to).filter(
         ({ road }) => this.roads.roads[road]!.kind !== 'motorway',
       );
-      const sign = ends - (others.length > 1 ? metres.ends : 0);
+      const [photo] = this.passed
+        .filter(({ code, along }) => code === 'e2' && Math.abs(along - ends) < metres.beforeEnd)
+        .sort((one, other) =>
+          other.seen === one.seen ? other.along - one.along : other.seen - one.seen,
+        );
+      const sign = photo?.along ?? ends - (others.length > 1 ? metres.ends : 0);
       return [
         { kind: 'fastRoad', isMotorway, ...this.at(begins, ends), name },
         ...(isOver ? [{ kind: 'motorwayEnds' as const, ...this.at(sign, sign), name }] : []),
       ];
     });
+  }
+
+  /** Whether a motorway goes on ahead from the end of a step. */
+  private motorwayGoesOn(step: number): boolean {
+    const { roads } = this;
+    const { to, bearing } = roads.step(step);
+    return roads
+      .from(to)
+      .some(
+        (next) =>
+          roads.roadOf(next).kind === 'motorway' &&
+          Math.abs(turnBetween(bearing, roads.step(next).bearing)) < 1,
+      );
   }
 
   /** Each stretch of a main road, also over the crossroads in it. */
@@ -825,9 +897,8 @@ class Reader {
     return name === '' ? this.road(from).name : name;
   }
 
-  /** The roads out of a point that one drives on, without the yards. */
   private realArms(point: number): readonly Arm[] {
-    return this.roads.arms(point).filter(({ road }) => !yards.has(this.roads.roads[road]!.kind));
+    return realArmsOf(this.roads, point);
   }
 
   private isOnWay(point: number, from: number, to: number): boolean {
@@ -854,6 +925,9 @@ class Reader {
     return { way: this.index, from, to, at, ...middle, name: '' };
   }
 }
+
+/** The signs of giving way and of stopping. */
+const isToWait = (code: string) => code === 'b1' || code === 'b2';
 
 function whenAt(moments: readonly Moment[], along: number): number {
   return (moments.find((moment) => moment.along >= along) ?? moments.at(-1))?.at ?? 0;

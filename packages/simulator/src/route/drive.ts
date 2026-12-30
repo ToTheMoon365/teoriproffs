@@ -23,7 +23,9 @@ import {
   type Took,
 } from './places.ts';
 import { ringLanesOf, type RingLanes } from './ringLanes.ts';
+import { roadSignsOf, type RoadSign } from './roadSigns.ts';
 import { slipLanesOf, type SlipLaneAt } from './slipLanes.ts';
+import { passedOn, type Passed, type Standing } from './standing.ts';
 import type { Felt } from './turning.ts';
 
 /** Where a drive went. */
@@ -39,6 +41,9 @@ export interface Followed {
   readonly ringLanes: readonly RingLanes[];
   /** The lanes by which it came on to a great road and left it, and where it went over between the two. */
   readonly slipLanes: readonly SlipLaneAt[];
+  /** The signs that somebody has photographed beside the roads near it, and those of them that it went past. */
+  readonly standing: readonly Standing[];
+  readonly passed: readonly Passed[];
 }
 
 export type Ask =
@@ -57,6 +62,8 @@ export interface Said {
 export interface Drive extends Followed {
   /** What it met. */
   readonly places: readonly Place[];
+  /** The signs that it went past, in the order of its ways. */
+  readonly signs: readonly RoadSign[];
   /** What held the car back: red lights, somebody to wait for and queues. */
   readonly held: readonly Held[];
   /** What to look at, the most dangerous first. */
@@ -67,11 +74,12 @@ export interface Drive extends Followed {
   readonly areas: readonly Assessed[];
 }
 
-/** What the phone said of its places, and how it felt the car turn. */
+/** What the phone said of its places, how it felt the car turn, and which signs somebody has photographed there. */
 export function followDrive(
   roads: Roads,
   fixes: readonly Fix[],
   felt: readonly Felt[] = [],
+  standing: readonly Standing[] = [],
 ): Followed {
   const stays = staysOf(roads, fixes);
   const ways = wayOf(roads, fixes, stays);
@@ -83,14 +91,17 @@ export function followDrive(
     changes: changesOf(roads, ways, fixes, turning),
     ringLanes: ringLanesOf(roads, ways, fixes, turning, ringsOn(roads, ways)),
     slipLanes: slipLanesOf(roads, ways, fixes, turning, slipsOn(roads, ways)),
+    ...{ standing, passed: passedOn(roads, ways, standing) },
   };
 }
 
 /** What a drive met and how it went. What the two in the car say goes before the map and the phone. */
 export function judgeDrive(roads: Roads, followed: Followed, said: Said = {}): Drive {
   const { ways, stays, changes, ringLanes, slipLanes } = followed;
-  const places = placesOf(roads, ways, stays, said.signs, changes, (ring) =>
-    ringAsSaid(ring, ringLanes, said),
+  const places = placesOf(
+    ...([roads, ways, stays, said.signs, changes] as const),
+    (ring) => ringAsSaid(ring, ringLanes, said),
+    followed,
   ).map((place) => (isSlip(place) ? withLane(place, slipLanes) : place));
   const held = heldOf(roads, ways, places);
   const all = noticesOf(roads, ways, places, held);
@@ -98,6 +109,7 @@ export function judgeDrive(roads: Roads, followed: Followed, said: Said = {}): D
   return {
     ...followed,
     places,
+    signs: roadSignsOf(roads, ways, places, followed.passed),
     held,
     notices,
     asks: [...onceAStreet(all.filter(asksForSign)), ...lanesAsked(places)].sort(

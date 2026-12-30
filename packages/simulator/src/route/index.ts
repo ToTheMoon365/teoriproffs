@@ -73,6 +73,15 @@ export {
   type Took,
 } from './places.ts';
 export { ringLaneWide } from './ringLanes.ts';
+export { type RoadSign } from './roadSigns.ts';
 export { signalsOf, type Signal } from './signals.ts';
 export { leftAtSlip, meetingOf, slipLaneOf, type Meeting } from './slipLanes.ts';
+export {
+  facedBy,
+  passedOn,
+  standingIn,
+  type Passed,
+  type SignPack,
+  type Standing,
+} from './standing.ts';
 export type { Felt } from './turning.ts';

@@ -742,6 +742,30 @@ describe('TC-APP-476 where a motorway ends', () => {
     expect(metOn(leaves)).toContainEqual({ kind: 'leaves', from: 1200, isMotorway: true });
   });
 
+  it('is not where they leave it at a crossroads and it goes on', () => {
+    const roads = townOf({
+      spots: { ...{ start: [0, 0], cross: [1500, 0], on: [2100, 0] }, south: [1500, -400] },
+      streets: [
+        {
+          ...{ name: 'Vägen', kind: 'motorway', limit: 90, is: ['oneWay'] },
+          through: ['start', 'cross', 'on'],
+        },
+        { name: 'Gatan', kind: 'primary', limit: 60, through: ['cross', 'south'] },
+      ],
+    });
+    const leaves = tripOf(
+      [
+        [0, 0],
+        [1500, 0],
+        [1500, -400],
+      ],
+      { kmh: 60 },
+    );
+    const { places } = read(roads, leaves);
+    expect(places).toContainEqual(expect.objectContaining({ kind: 'fastRoad', isMotorway: true }));
+    expect(places.map(({ kind }) => kind)).not.toContain('motorwayEnds');
+  });
+
   it('is not at a short piece of the map that says something else', () => {
     const roads = roadOf(['motorway', 900], ['trunk', 1000], ['motorway', 1700], ['primary', 2100]);
     expect(metOn(roads)).toEqual([
