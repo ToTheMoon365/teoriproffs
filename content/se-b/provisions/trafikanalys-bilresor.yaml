@@ -1,0 +1,12 @@
+kind: provision
+id: trafikanalys-bilresor
+package: se-b
+name: 'Trafikanalys'
+number: 'PM 2018:9'
+section: 'Bilresor'
+wording: |-
+  Medelålders män (41–64 år) gör flest resor med bil och färre till fots jämfört med de andra grupperna vi studerat. […]
+
+  Medelålders män gör cirka 7 resor med bil per person och vecka […]. Medelålders kvinnor och unga män gör cirka 6 resor per person och vecka. Äldre och barn gör färre resor med bil, i genomsnitt knappt 4 resor per person och vecka.
+source: https://www.trafa.se/globalassets/pm/2018/pm-2018_9-sa-reser-vi-baserat-pa-socioekonomi.pdf
+retrieved: 2026-12-30

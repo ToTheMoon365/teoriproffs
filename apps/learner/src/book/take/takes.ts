@@ -23,6 +23,7 @@ import { margins } from './margins';
 import { meeting } from './meeting';
 import { must } from './must';
 import { night } from './night';
+import { novice } from './novice';
 import { order } from './order';
 import { overtaking } from './overtaking';
 import { owning } from './owning';
@@ -107,6 +108,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-direction-signs': points,
   'se-b-lesson-road-markings': painted,
   'se-b-lesson-traffic-signals': shines,
+  'se-b-lesson-experience': novice,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

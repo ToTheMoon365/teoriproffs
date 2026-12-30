@@ -1,0 +1,12 @@
+kind: provision
+id: transportstyrelsen-nytt-korkort
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Nytt körkort efter återkallelse'
+wording: |-
+  Prövotid innebär att om du under prövotidsperioden gör dig skyldig till någon förseelse som leder till att körkortet återkallas, måste du göra ett nytt förarprov (kunskapsprov och körprov) om du ska ta om A1, A2, A, B, eller BE […].
+
+  För behörigheterna A1, A2, A och B måste du även genomföra riskutbildning på nytt innan du får göra förarprov. Även den som tar nytt körkort efter att ha fått sitt körkort återkallat får en prövotid.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/korkort/forlorat-korkort/nytt-korkort-efter-aterkallelse/
+retrieved: 2026-12-30

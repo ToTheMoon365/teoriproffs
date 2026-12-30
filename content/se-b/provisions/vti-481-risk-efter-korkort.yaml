@@ -1,0 +1,10 @@
+kind: provision
+id: vti-481-risk-efter-korkort
+package: se-b
+name: 'VTI'
+number: 'Rapport 481'
+section: 'Risken efter körkortet'
+wording: |-
+  Med hjälp av siffrorna från tabell 35 har beräknats att sannolikheten för en förare att bli inblandad i olycka med personskada under de två första åren med körkort är ca 33,3 gånger högre än att bli inblandad i en övningskörningsolycka. Eftersom exponeringen är betydligt högre efter man tagit körkort än under övningskörning blir skillnaden i olycksrisk mindre än för hälsoriskjämförelsen. Olycksrisken blir i stället ca 10,1 gånger högre efter man tagit körkort.
+source: https://www.str.se/globalassets/aktuellt/dokument/rapporter/privat-ovningskorning--en-undersokning-om-hur-den-utnyttjas-och-om-dess-for--och-nackdelar-for-trafiksakerheten.pdf
+retrieved: 2026-12-30
