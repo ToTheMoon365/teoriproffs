@@ -1,0 +1,14 @@
+kind: provision
+id: transportstyrelsen-vikter
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Vikter'
+wording: |-
+  Tjänstevikten är den sammanlagda vikten av fordonet i normalt, fullt driftfärdigt skick med det tyngsta karosseri som hör till fordonet, verktyg och reservhjul som hör till fordonet, bränsle, smörjolja, vatten, föraren.
+
+  Totalvikten är summan av: fordonets tjänstevikt, passagerare (beräknad vikt av största antal personer som fordonet är tillverkat för, utom föraren som är inräknad i tjänstevikten), gods (den största mängd gods som fordonet är inrättat för)
+
+  Maximilast är skillnaden mellan fordonets totalvikt och tjänstevikt och är den högsta vikten (passagerare och gods) som ett fordon får lastas med.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/vikter/
+retrieved: 2026-12-30

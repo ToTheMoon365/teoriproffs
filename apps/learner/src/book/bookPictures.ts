@@ -5,7 +5,6 @@ import airbag from '../../assets/book/airbag.webp';
 import antiLockBrakes from '../../assets/book/anti-lock-brakes.webp';
 import aquaplaning from '../../assets/book/aquaplaning.webp';
 import automaticGearLever from '../../assets/book/automatic-gear-lever.webp';
-import bLicence from '../../assets/book/b-licence.webp';
 import backingOut from '../../assets/book/backing-out.webp';
 import ballOnTheRoad from '../../assets/book/ball-on-the-road.webp';
 import blackIce from '../../assets/book/black-ice.webp';
@@ -59,7 +58,6 @@ import loadInTheCar from '../../assets/book/load-in-the-car.webp';
 import loadStickingOut from '../../assets/book/load-sticking-out.webp';
 import longDownhill from '../../assets/book/long-downhill.webp';
 import longPlanks from '../../assets/book/long-planks.webp';
-import longVehicles from '../../assets/book/long-vehicles.webp';
 import lorryAhead from '../../assets/book/lorry-ahead.webp';
 import missedDate from '../../assets/book/missed-date.webp';
 import mistyWindscreen from '../../assets/book/misty-windscreen.webp';
@@ -78,7 +76,6 @@ import seatBelt from '../../assets/book/seat-belt.webp';
 import sellingACar from '../../assets/book/selling-a-car.webp';
 import skid from '../../assets/book/skid.webp';
 import slowTriangle from '../../assets/book/slow-triangle.webp';
-import slowVehicle from '../../assets/book/slow-vehicle.webp';
 import snowyNumberPlate from '../../assets/book/snowy-number-plate.webp';
 import stabilityControl from '../../assets/book/stability-control.webp';
 import steepStreet from '../../assets/book/steep-street.webp';
@@ -86,7 +83,6 @@ import stopSignLine from '../../assets/book/stop-sign-line.webp';
 import stoppingDistance from '../../assets/book/stopping-distance.webp';
 import studdedTyreInSpring from '../../assets/book/studded-tyre-in-spring.webp';
 import suvOnIce from '../../assets/book/suv-on-ice.webp';
-import swedishVehicles from '../../assets/book/swedish-vehicles.webp';
 import threePointTurn from '../../assets/book/three-point-turn.webp';
 import trailerLoad from '../../assets/book/trailer-load.webp';
 import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp';
@@ -102,7 +98,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'anti-lock-brakes': antiLockBrakes,
   aquaplaning,
   'automatic-gear-lever': automaticGearLever,
-  'b-licence': bLicence,
   'backing-out': backingOut,
   'ball-on-the-road': ballOnTheRoad,
   'black-ice': blackIce,
@@ -156,7 +151,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'load-sticking-out': loadStickingOut,
   'long-downhill': longDownhill,
   'long-planks': longPlanks,
-  'long-vehicles': longVehicles,
   'lorry-ahead': lorryAhead,
   'missed-date': missedDate,
   'misty-windscreen': mistyWindscreen,
@@ -175,7 +169,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'selling-a-car': sellingACar,
   skid,
   'slow-triangle': slowTriangle,
-  'slow-vehicle': slowVehicle,
   'snowy-number-plate': snowyNumberPlate,
   'stability-control': stabilityControl,
   'steep-street': steepStreet,
@@ -183,7 +176,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'stopping-distance': stoppingDistance,
   'studded-tyre-in-spring': studdedTyreInSpring,
   'suv-on-ice': suvOnIce,
-  'swedish-vehicles': swedishVehicles,
   'three-point-turn': threePointTurn,
   'trailer-load': trailerLoad,
   'trailer-on-the-motorway': trailerOnTheMotorway,

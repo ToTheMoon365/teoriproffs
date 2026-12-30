@@ -1,0 +1,10 @@
+kind: provision
+id: trafikforordningen-4-4
+package: se-b
+name: 'Trafikförordningen'
+number: '1998:1276'
+section: '4 kap. 4 §'
+wording: |-
+  Vid färd får totalvikten för ett motordrivet fordon eller för ett därtill kopplat fordon inte överskridas.
+source: https://data.riksdagen.se/dokument/sfs-1998-1276.text
+retrieved: 2026-12-30

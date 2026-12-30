@@ -33,6 +33,10 @@ const sights: Readonly<Record<string, Frame>> = {
   'new-car': [0.03, 0.34, 0.97, 0.76],
   'selling-a-car': [0.06, 0.33, 0.94, 0.68],
   'unpaid-bill': [0.08, 0.25, 0.9, 0.7],
+  'white-van': [0.1, 0.29, 0.94, 0.7],
+  'slow-triangle': [0.12, 0.28, 1, 0.74],
+  'motorcycle-parked': [0.05, 0.32, 0.91, 0.68],
+  'lorry-ahead': [0.02, 0.25, 1, 0.74],
 };
 
 const sets = Object.fromEntries(

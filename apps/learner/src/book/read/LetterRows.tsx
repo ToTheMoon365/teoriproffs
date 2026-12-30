@@ -27,7 +27,7 @@ export function LetterRows({
     <View onLayout={put(id)} style={{ marginTop: 12 * fit }}>
       {rows.map((row, i) => (
         <LetterRow
-          key={row.name.text}
+          key={i}
           id={`${id}.${String(i)}`}
           next={i === rows.length - 1 ? undefined : `${id}.${String(i + 1)}`}
           row={row}

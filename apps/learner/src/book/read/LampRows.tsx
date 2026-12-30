@@ -31,7 +31,7 @@ export function LampRows({
   return (
     <View onLayout={put(id)} style={{ marginTop: 14 * fit }} testID="lamp-rows">
       {rows.map((row, i) => (
-        <LampRow key={row.name.text} id={`${id}.${String(i)}`} row={row} lamp={lamps[i]} />
+        <LampRow key={i} id={`${id}.${String(i)}`} row={row} lamp={lamps[i]} />
       ))}
     </View>
   );
