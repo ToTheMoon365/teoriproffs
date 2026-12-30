@@ -1,0 +1,16 @@
+kind: provision
+id: transportstyrelsen-nya-vagmarken
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Nya vägmärken'
+wording: |-
+  Ett helt nytt anvisningsmärke med uppmaningen ”Kör genom bommen” införs. Märket placeras på baksidan av järnvägsbommar och visar hur bilister ska agera om de blir instängda mellan nedfällda bommar vid en järnvägsövergång.
+
+  Bommarna är gjorda för att kunna tryckas undan eller gå sönder utan att skada fordonet allvarligt.
+
+  Du får inte köra, cykla eller gå över när det röda ljuset blinkar eller när bommarna är fällda. Vänta tills bommarna är helt uppfällda och ljuset har slocknat.
+
+  Om du blir instängd mellan bommarna – kör igenom dem! Tåg har lång bromssträcka och kan inte stanna snabbt om något finns på spåret.
+source: https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/har-ar-de-nya-vagmarkena/
+retrieved: 2026-12-30

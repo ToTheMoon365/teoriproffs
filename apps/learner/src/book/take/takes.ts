@@ -8,6 +8,7 @@ import { country } from './country';
 import { eco } from './eco';
 import { energy } from './energy';
 import { footprint } from './footprint';
+import { free } from './free';
 import { gaze } from './gaze';
 import { handling } from './handling';
 import { load } from './load';
@@ -59,6 +60,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-winter-and-weather': weather,
   'se-b-lesson-rural-roads': country,
   'se-b-lesson-basic-rules': order,
+  'se-b-lesson-emergency-vehicles-and-railways': free,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

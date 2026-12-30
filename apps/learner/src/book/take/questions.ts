@@ -140,6 +140,11 @@ const sights: Readonly<Record<string, Frame>> = {
   'a-light-that-blinks': [0, 0.33, 1, 0.74],
   'an-officer-from-the-side': [0, 0.36, 1, 0.78],
   'an-arm-up-and-down': [0, 0.24, 1, 0.67],
+  'an-ambulance-behind-you': [0, 0.34, 1, 0.75],
+  'a-fire-engine-at-a-red-light': [0, 0.36, 1, 0.79],
+  'a-tram-from-the-left': [0, 0.29, 1, 0.72],
+  'a-queue-over-the-track': [0, 0.28, 1, 0.71],
+  'caught-between-the-barriers': [0, 0.28, 1, 0.71],
 };
 
 const sets = Object.fromEntries(
