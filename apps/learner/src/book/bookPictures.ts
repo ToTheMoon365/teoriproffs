@@ -3,15 +3,20 @@
 // Blender draws each one, and none of them comes from the simulator.
 import aBallRollsOut from '../../assets/book/a-ball-rolls-out.webp';
 import aBoySeventeenMetresAhead from '../../assets/book/a-boy-seventeen-metres-ahead.webp';
+import aBusAtItsStop from '../../assets/book/a-bus-at-its-stop.webp';
 import aCarAheadOnTheIce from '../../assets/book/a-car-ahead-on-the-ice.webp';
 import aCarOnTheSlipRoad from '../../assets/book/a-car-on-the-slip-road.webp';
 import aCarThatFillsTheMirror from '../../assets/book/a-car-that-fills-the-mirror.webp';
 import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncoming-car.webp';
 import aGiveWayLineAhead from '../../assets/book/a-give-way-line-ahead.webp';
+import aGreenLightFarAhead from '../../assets/book/a-green-light-far-ahead.webp';
 import aLorryThatMovesOut from '../../assets/book/a-lorry-that-moves-out.webp';
 import aMotorwayAtOneHundredAndTen from '../../assets/book/a-motorway-at-one-hundred-and-ten.webp';
+import aParkedCarThatIndicates from '../../assets/book/a-parked-car-that-indicates.webp';
 import aRedCarFarAhead from '../../assets/book/a-red-car-far-ahead.webp';
+import aRoadOverACrest from '../../assets/book/a-road-over-a-crest.webp';
 import aTownAndACountryRoad from '../../assets/book/a-town-and-a-country-road.webp';
+import aTractorByAFieldRoad from '../../assets/book/a-tractor-by-a-field-road.webp';
 import aTreeBesideTheCarAhead from '../../assets/book/a-tree-beside-the-car-ahead.webp';
 import alexIsCalling from '../../assets/book/alex-is-calling.webp';
 import anOlderManCrosses from '../../assets/book/an-older-man-crosses.webp';
@@ -106,15 +111,20 @@ import zoneThree from '../../assets/book/zone-three.webp';
 export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-ball-rolls-out': aBallRollsOut,
   'a-boy-seventeen-metres-ahead': aBoySeventeenMetresAhead,
+  'a-bus-at-its-stop': aBusAtItsStop,
   'a-car-ahead-on-the-ice': aCarAheadOnTheIce,
   'a-car-on-the-slip-road': aCarOnTheSlipRoad,
   'a-car-that-fills-the-mirror': aCarThatFillsTheMirror,
   'a-cyclist-and-an-oncoming-car': aCyclistAndAnOncomingCar,
   'a-give-way-line-ahead': aGiveWayLineAhead,
+  'a-green-light-far-ahead': aGreenLightFarAhead,
   'a-lorry-that-moves-out': aLorryThatMovesOut,
   'a-motorway-at-one-hundred-and-ten': aMotorwayAtOneHundredAndTen,
+  'a-parked-car-that-indicates': aParkedCarThatIndicates,
   'a-red-car-far-ahead': aRedCarFarAhead,
+  'a-road-over-a-crest': aRoadOverACrest,
   'a-town-and-a-country-road': aTownAndACountryRoad,
+  'a-tractor-by-a-field-road': aTractorByAFieldRoad,
   'a-tree-beside-the-car-ahead': aTreeBesideTheCarAhead,
   'alex-is-calling': alexIsCalling,
   'an-older-man-crosses': anOlderManCrosses,

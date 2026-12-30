@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-defensiv-korning
+package: se-b
+name: 'Engelska Wikipedia'
+number: '2026'
+section: 'Defensive driving'
+wording: |-
+  Defensive driving describes the practice of anticipating dangerous situations, despite adverse conditions or the mistakes of others when operating a motor vehicle. It can be achieved by adhering to general guidelines, such as keeping a two- or three-second gap between the driver's vehicle and the vehicle in front to ensure adequate space to stop. […] Always plan for the unexpected […] Prepared to react to other drivers. Never assume other drivers’ intentions.
+source: https://en.wikipedia.org/wiki/Defensive_driving
+retrieved: 2026-12-30

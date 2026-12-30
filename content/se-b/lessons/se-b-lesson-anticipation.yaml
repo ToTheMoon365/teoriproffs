@@ -1,0 +1,230 @@
+kind: lesson
+id: se-b-lesson-anticipation
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-anticipation
+title:
+  sv: 'Ligg ett steg före'
+intro:
+  sv: 'Trafiken avslöjar ofta vad som snart ska hända. Lär dig se ledtrådarna.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Läs ledtrådarna'
+  - type: paragraph
+    text:
+      sv: 'Erfarna förare är bättre på att gissa vad som snart ska hända. Nu tränar du på det.'
+    sources:
+      - { name: 'Crundall, forskning', number: '2016', section: 'Förutse faror' }
+  - type: scene
+    scene: clues-in-a-street
+    alt:
+      sv: 'En gata sedd från förarplatsen i 30. Till höger står en rad parkerade bilar, och ett barn står på varje trottoar.'
+  - type: paragraph
+    title:
+      sv: 'Hjulen avslöjar bilen'
+    text:
+      sv: 'Den blå bilen blinkar och har vridit hjulen. Räkna med att den kör ut.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - type: paragraph
+    title:
+      sv: 'Barnet ser sin kompis'
+    text:
+      sv: 'Det ser inte dig. Sänk farten redan nu, innan någon springer.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - type: paragraph
+    title:
+      sv: 'Cyklisten måste runt'
+    text:
+      sv: 'Parkerade bilar står i vägen. Snart svänger cyklisten ut framför dig.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - type: paragraph
+    text:
+      sv: 'Du ska kunna stanna för allt som går att förutse.'
+    key: true
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - type: heading
+    text:
+      sv: 'Titta långt fram'
+  - type: paragraph
+    text:
+      sv: 'Det som händer långt fram når snart dig. Se det tidigt, så slipper du tvärbromsa.'
+    sources:
+      - { name: 'Energimyndigheten', number: 'ET2012:57', section: 'Nio steg' }
+  - type: scene
+    scene: clues-far-ahead
+    alt:
+      sv: 'En gata sedd från förarplatsen i 50. En grå bil kör närmast, och en blå bil syns längre fram.'
+  - type: paragraph
+    title:
+      sv: 'Bromsljus längre fram'
+    text:
+      sv: 'Släpp gasen direkt. Då hinner du sakta ner utan att bromsa hårt.'
+    sources:
+      - { name: 'Energimyndigheten', number: 'ET2012:57', section: 'Nio steg' }
+  - type: paragraph
+    title:
+      sv: 'Grönt sedan länge?'
+    text:
+      sv: 'Då kan det snart bli gult, och gult betyder stanna. Var beredd.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+  - type: paragraph
+    title:
+      sv: 'Bussen vid hållplatsen'
+    text:
+      sv: 'Någon kan gå ut framför den. Kör så sakta att du hinner stanna.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - type: heading
+    text:
+      sv: 'Fråga dig: tänk om?'
+  - type: paragraph
+    text:
+      sv: 'Du vet aldrig säkert vad andra gör. Kör så att det går bra även om du gissar fel.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
+  - type: scene
+    scene: what-if
+    alt:
+      sv: 'En landsväg sedd bakifrån. En vit bil kör bakom en traktor, och en grusväg går in till vänster.'
+  - type: paragraph
+    title:
+      sv: 'Tänk om traktorn svänger'
+    text:
+      sv: 'Kör du om just då krockar ni. Vänta tills grusvägen är förbi.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 32 §' }
+  - type: paragraph
+    title:
+      sv: 'Tänk om vägen är spärrad'
+    text:
+      sv: 'Du ser inte bakom krönet. Sänk farten så att du hinner stanna.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - type: paragraph
+    title:
+      sv: 'Det kallas defensiv körning'
+    text:
+      sv: 'Du är beredd på att andra gör fel, och du har plats att rädda läget.'
+    sources:
+      - { name: 'Engelska Wikipedia', number: '2026', section: 'Defensive driving' }
+  - type: remember
+    points:
+      - { sv: 'Leta ledtrådar: hjul, blickar och bromsljus.' }
+      - { sv: 'Barnet ser kompisen, inte dig.' }
+      - { sv: 'Grönt sedan länge kan snart bli gult.' }
+      - { sv: 'Fråga dig: tänk om den svänger?' }
+      - { sv: 'Kunna stanna för allt som går att förutse.' }
+check:
+  - id: the-blue-car
+    text:
+      sv: 'Vad gör den blå bilen snart?'
+    scene:
+      scene: a-parked-car-that-indicates
+      alt:
+        sv: 'En gata från förarplatsen i 30. En parkerad blå bil blinkar vänster och har framhjulen vridna ut mot gatan.'
+    options:
+      - id: a
+        text: { sv: 'Backar' }
+      - id: b
+        text: { sv: 'Kör ut framför dig' }
+        correct: true
+      - id: c
+        text: { sv: 'Står kvar' }
+    explanation:
+      sv: 'Den blinkar, och hjulen är vridna ut mot gatan. Var beredd att bromsa.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - id: green-for-long
+    text:
+      sv: 'Det har varit grönt länge. Vad gör du?'
+    scene:
+      scene: a-green-light-far-ahead
+      alt:
+        sv: 'En gata från förarplatsen i 50. Trafikljuset en bit fram visar grönt.'
+    options:
+      - id: a
+        text: { sv: 'Gasar för att hinna' }
+      - id: b
+        text: { sv: 'Bromsar hårt direkt' }
+      - id: c
+        text: { sv: 'Är beredd att stanna' }
+        correct: true
+    explanation:
+      sv: 'Det kan snart bli gult. Då ska du stanna, om du kan göra det utan fara.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+  - id: behind-the-tractor
+    text:
+      sv: 'Du vill köra om traktorn. Vad kan gå fel?'
+    scene:
+      scene: a-tractor-by-a-field-road
+      alt:
+        sv: 'En landsväg från förarplatsen i 70. En traktor kör framför, och en grusväg går in till vänster.'
+    options:
+      - id: a
+        text: { sv: 'Den svänger vänster' }
+        correct: true
+      - id: b
+        text: { sv: 'Den är för bred' }
+      - id: c
+        text: { sv: 'Den ökar farten' }
+    explanation:
+      sv: 'En grusväg går in till vänster. Kör om först när den är förbi.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 32 §' }
+  - id: behind-the-crest
+    text:
+      sv: 'Du ser inte bakom krönet. Vad gäller?'
+    scene:
+      scene: a-road-over-a-crest
+      alt:
+        sv: 'En landsväg från förarplatsen i 70. Vägen försvinner bakom ett krön.'
+    options:
+      - id: a
+        text: { sv: 'Du får hålla 70' }
+      - id: b
+        text: { sv: 'Du ska kunna stanna' }
+        correct: true
+      - id: c
+        text: { sv: 'Du ska tuta' }
+    explanation:
+      sv: 'Farten får aldrig vara högre än att du kan stanna på den väg du ser.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - id: what-defensive-means
+    text:
+      sv: 'Vad betyder defensiv körning?'
+    scene:
+      scene: a-bus-at-its-stop
+      alt:
+        sv: 'En gata från förarplatsen i 50. En buss står vid sin hållplats, och en person går ut framför den.'
+    options:
+      - id: a
+        text: { sv: 'Alltid köra långsamt' }
+      - id: b
+        text: { sv: 'Alltid släppa fram andra' }
+      - id: c
+        text: { sv: 'Vara beredd på andras fel' }
+        correct: true
+    explanation:
+      sv: 'Du räknar med att andra gör misstag och har plats att rätta till dem.'
+    sources:
+      - { name: 'Engelska Wikipedia', number: '2026', section: 'Defensive driving' }
+sources:
+  - { name: 'Crundall, forskning', number: '2016', section: 'Förutse faror' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - { name: 'Energimyndigheten', number: 'ET2012:57', section: 'Nio steg' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 32 §' }
+  - { name: 'Engelska Wikipedia', number: '2026', section: 'Defensive driving' }
+origin: { work: original, ai: true }

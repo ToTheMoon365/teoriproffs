@@ -2,6 +2,7 @@
 // a newer one can have more steps than its take has pictures, and then the last one stays.
 import { brakes } from './brakes';
 import { cleaner } from './cleaner';
+import { clues } from './clues';
 import { controls } from './controls';
 import { eco } from './eco';
 import { energy } from './energy';
@@ -47,6 +48,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-interaction': meeting,
   'se-b-lesson-speed-and-risk': pace,
   'se-b-lesson-safety-margins': margins,
+  'se-b-lesson-anticipation': clues,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

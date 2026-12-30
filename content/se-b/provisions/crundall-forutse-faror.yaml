@@ -1,0 +1,10 @@
+kind: provision
+id: crundall-forutse-faror
+package: se-b
+name: 'Crundall, forskning'
+number: '2016'
+section: 'Förutse faror'
+wording: |-
+  Typical hazard perception tests often confound multiple processes in their responses. The current study tested hazard prediction in isolation to assess whether this component can discriminate between novice and experienced drivers. A variant of the hazard perception test […] found experienced drivers to outperform novices across three experiments suggesting that the act of predicting an imminent hazard is a crucial part of the hazard-perception process. […] predictive accuracy was found to be dependent on the temporal proximity of visual precursors to the hazard.
+source: https://doi.org/10.1016/j.aap.2015.10.006
+retrieved: 2026-12-30
