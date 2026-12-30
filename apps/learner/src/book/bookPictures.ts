@@ -14,7 +14,9 @@ import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncomin
 import aDeerRunsIntoTheWood from '../../assets/book/a-deer-runs-into-the-wood.webp';
 import aFirstAidKit from '../../assets/book/a-first-aid-kit.webp';
 import aGiveWayLineAhead from '../../assets/book/a-give-way-line-ahead.webp';
+import aGreenLightAndASign from '../../assets/book/a-green-light-and-a-sign.webp';
 import aGreenLightFarAhead from '../../assets/book/a-green-light-far-ahead.webp';
+import aLightThatBlinks from '../../assets/book/a-light-that-blinks.webp';
 import aLorryThatMovesOut from '../../assets/book/a-lorry-that-moves-out.webp';
 import aManWhoBreathes from '../../assets/book/a-man-who-breathes.webp';
 import aMeetingFarAway from '../../assets/book/a-meeting-far-away.webp';
@@ -34,7 +36,10 @@ import aTreeBesideTheCarAhead from '../../assets/book/a-tree-beside-the-car-ahea
 import aTriangleOnTheRoad from '../../assets/book/a-triangle-on-the-road.webp';
 import aWomanWhoDoesNotBreathe from '../../assets/book/a-woman-who-does-not-breathe.webp';
 import alexIsCalling from '../../assets/book/alex-is-calling.webp';
+import anArmUpAndDown from '../../assets/book/an-arm-up-and-down.webp';
 import anEveningInTown from '../../assets/book/an-evening-in-town.webp';
+import anOfficerAndAGreenLight from '../../assets/book/an-officer-and-a-green-light.webp';
+import anOfficerFromTheSide from '../../assets/book/an-officer-from-the-side.webp';
 import anOlderManCrosses from '../../assets/book/an-older-man-crosses.webp';
 import automaticGearLever from '../../assets/book/automatic-gear-lever.webp';
 import backingOut from '../../assets/book/backing-out.webp';
@@ -142,7 +147,9 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-deer-runs-into-the-wood': aDeerRunsIntoTheWood,
   'a-first-aid-kit': aFirstAidKit,
   'a-give-way-line-ahead': aGiveWayLineAhead,
+  'a-green-light-and-a-sign': aGreenLightAndASign,
   'a-green-light-far-ahead': aGreenLightFarAhead,
+  'a-light-that-blinks': aLightThatBlinks,
   'a-lorry-that-moves-out': aLorryThatMovesOut,
   'a-man-who-breathes': aManWhoBreathes,
   'a-meeting-far-away': aMeetingFarAway,
@@ -162,7 +169,10 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-triangle-on-the-road': aTriangleOnTheRoad,
   'a-woman-who-does-not-breathe': aWomanWhoDoesNotBreathe,
   'alex-is-calling': alexIsCalling,
+  'an-arm-up-and-down': anArmUpAndDown,
   'an-evening-in-town': anEveningInTown,
+  'an-officer-and-a-green-light': anOfficerAndAGreenLight,
+  'an-officer-from-the-side': anOfficerFromTheSide,
   'an-older-man-crosses': anOlderManCrosses,
   'automatic-gear-lever': automaticGearLever,
   'backing-out': backingOut,

@@ -14,6 +14,7 @@ import { load } from './load';
 import { margins } from './margins';
 import { meeting } from './meeting';
 import { night } from './night';
+import { order } from './order';
 import { owning } from './owning';
 import { pace } from './pace';
 import { rescue } from './rescue';
@@ -57,6 +58,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-darkness': night,
   'se-b-lesson-winter-and-weather': weather,
   'se-b-lesson-rural-roads': country,
+  'se-b-lesson-basic-rules': order,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];
