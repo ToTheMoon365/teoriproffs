@@ -114,6 +114,22 @@ describe('TC-APP-448 the way of a drive', () => {
     );
   });
 
+  it('has a speed between its neighbours where the phone missed one, although its places leap', () => {
+    const roads = crossing();
+    const fixes = tripOf(straight, { kmh: 40 }).map((fix, i, all) =>
+      i === 20
+        ? { ...fix, speed: undefined }
+        : i > 20 && i < 24
+          ? { ...must(all[20]), at: fix.at, speed: (3 * (i - 21)) / 3.6 }
+          : fix,
+    );
+    const [way] = wayOf(roads, fixes);
+    const { moments } = must(way);
+    expect(Math.max(...moments.map(({ speed }) => speed * 3.6))).toBeCloseTo(40);
+    const missed = must(moments.find(({ guessed }) => guessed));
+    expect(missed.speed * 3.6).toBeCloseTo(20);
+  });
+
   it('has two parts when the phone lost the car in between', () => {
     const roads = townOf({
       spots: { a: [0, 0], b: [300, 0], c: [1500, 0], d: [1800, 0] },
