@@ -5,6 +5,7 @@ import { pointOn, type Notice, type Place } from '@teoriproffs/simulator/route';
 
 import { isIn, type GroupId } from './groups';
 import { metsOf, momentOf, pictureOfNotice, pictureOfPlace, type MomentKind } from './lessons';
+import { isRing } from './map/stand';
 import { degreesIn } from './map/trackOf';
 import type { TrackStop } from './map/track';
 import type { Round } from './round';
@@ -141,12 +142,15 @@ export function stopsOf(round: Round): readonly Stop[] {
       if (most === undefined) return [];
       const told = places.find(({ kind }) => kind === most)?.place ?? place;
       const along = waits.has(most) ? Math.max(told.from - beforeCrossroads, 0) : middle;
+      const picture = pictureOf(most, notice, told);
       const driven = along === middle && second === undefined ? undefined : round.ways[way];
-      const spot = driven === undefined ? told : pointOn(round.roads, driven, along);
+      const onWay = driven === undefined ? told : pointOn(round.roads, driven, along);
+      // The sign of a roundabout stands on its island.
+      const spot = told.kind === 'ring' && isRing({ picture }) ? told.middle : onWay;
       return [
         {
           ...{ kinds: [most, ...others] as const, places, notice, name: told.name },
-          ...{ picture: pictureOf(most, notice, told), rank: rankOf(most) },
+          ...{ picture, rank: rankOf(most) },
           ...{ practise: notice !== undefined, way, along, second: second ?? told.at },
           at: at(spot),
         },

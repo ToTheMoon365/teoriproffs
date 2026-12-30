@@ -9,6 +9,8 @@ import { grouped, groups } from './groups';
 import { allMoments, metsOf, type MomentKind } from './lessons';
 import { follow, judged } from './round';
 import { codeOfPicture } from './signs';
+import { isRing } from './map/stand';
+import { degreesIn } from './map/trackOf';
 import { stopsIn, stopsOf } from './stops';
 
 const round = judged(follow(undefined), noAnswers);
@@ -50,7 +52,12 @@ describe('TC-APP-441 the places of a film', () => {
       const signs = round.signs.filter((sign) => sign.code === 'b4' && sign.way === way);
       expect(signs.map((sign) => sign.along)).toContain(along);
     }
-    const rings = round.places.filter(({ kind }) => kind === 'ring');
+    const rings = round.places.filter((place) => place.kind === 'ring');
+    const placeOf = degreesIn(round.roads);
+    for (const { places, at } of stops.filter(isRing)) {
+      const ring = must(rings.find((one) => places.some(({ place }) => place === one)));
+      expect(at).toEqual(placeOf(ring.middle));
+    }
     const signs = stops.filter(({ picture }) => codeOfPicture(picture) !== undefined);
     for (const { way, along, picture } of signs) {
       const inside = rings.some((ring) => ring.way === way && along > ring.from && along < ring.to);
