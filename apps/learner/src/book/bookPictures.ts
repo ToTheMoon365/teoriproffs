@@ -7,11 +7,14 @@ import aBumpIntoAParkedCar from '../../assets/book/a-bump-into-a-parked-car.webp
 import aBusAtItsStop from '../../assets/book/a-bus-at-its-stop.webp';
 import aCarAboutToTurnLeft from '../../assets/book/a-car-about-to-turn-left.webp';
 import aCarAheadOnTheIce from '../../assets/book/a-car-ahead-on-the-ice.webp';
+import aCarCloseBehind from '../../assets/book/a-car-close-behind.webp';
 import aCarFromBehindWithItsLampsOn from '../../assets/book/a-car-from-behind-with-its-lamps-on.webp';
+import aCarOnTheHardShoulder from '../../assets/book/a-car-on-the-hard-shoulder.webp';
 import aCarOnTheSlipRoad from '../../assets/book/a-car-on-the-slip-road.webp';
 import aCarThatDrivesAway from '../../assets/book/a-car-that-drives-away.webp';
 import aCarThatFillsTheMirror from '../../assets/book/a-car-that-fills-the-mirror.webp';
 import aCarThatHasRunOffTheRoad from '../../assets/book/a-car-that-has-run-off-the-road.webp';
+import aCarThatWantsToPass from '../../assets/book/a-car-that-wants-to-pass.webp';
 import aCrashFromBehind from '../../assets/book/a-crash-from-behind.webp';
 import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncoming-car.webp';
 import aDeerRunsIntoTheWood from '../../assets/book/a-deer-runs-into-the-wood.webp';
@@ -84,6 +87,7 @@ import emptyRoadAtStopSign from '../../assets/book/empty-road-at-stop-sign.webp'
 import eyesOnTheSpeedometer from '../../assets/book/eyes-on-the-speedometer.webp';
 import fogAndASignWithEighty from '../../assets/book/fog-and-a-sign-with-eighty.webp';
 import footOnTheBrake from '../../assets/book/foot-on-the-brake.webp';
+import fourLanesWithNumbers from '../../assets/book/four-lanes-with-numbers.webp';
 import fourTyres from '../../assets/book/four-tyres.webp';
 import frostOnTheRoad from '../../assets/book/frost-on-the-road.webp';
 import fuelPump from '../../assets/book/fuel-pump.webp';
@@ -135,6 +139,7 @@ import twoCarsAfterAHardCrash from '../../assets/book/two-cars-after-a-hard-cras
 import twoLanesAndASign from '../../assets/book/two-lanes-and-a-sign.webp';
 import twoSecondsAtNinety from '../../assets/book/two-seconds-at-ninety.webp';
 import twoWaysOnAMap from '../../assets/book/two-ways-on-a-map.webp';
+import twoWaysPastAnIsland from '../../assets/book/two-ways-past-an-island.webp';
 import tyreInSnow from '../../assets/book/tyre-in-snow.webp';
 import unpaidBill from '../../assets/book/unpaid-bill.webp';
 import wheelOnIce from '../../assets/book/wheel-on-ice.webp';
@@ -150,11 +155,14 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-bus-at-its-stop': aBusAtItsStop,
   'a-car-about-to-turn-left': aCarAboutToTurnLeft,
   'a-car-ahead-on-the-ice': aCarAheadOnTheIce,
+  'a-car-close-behind': aCarCloseBehind,
   'a-car-from-behind-with-its-lamps-on': aCarFromBehindWithItsLampsOn,
+  'a-car-on-the-hard-shoulder': aCarOnTheHardShoulder,
   'a-car-on-the-slip-road': aCarOnTheSlipRoad,
   'a-car-that-drives-away': aCarThatDrivesAway,
   'a-car-that-fills-the-mirror': aCarThatFillsTheMirror,
   'a-car-that-has-run-off-the-road': aCarThatHasRunOffTheRoad,
+  'a-car-that-wants-to-pass': aCarThatWantsToPass,
   'a-crash-from-behind': aCrashFromBehind,
   'a-cyclist-and-an-oncoming-car': aCyclistAndAnOncomingCar,
   'a-deer-runs-into-the-wood': aDeerRunsIntoTheWood,
@@ -227,6 +235,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'eyes-on-the-speedometer': eyesOnTheSpeedometer,
   'fog-and-a-sign-with-eighty': fogAndASignWithEighty,
   'foot-on-the-brake': footOnTheBrake,
+  'four-lanes-with-numbers': fourLanesWithNumbers,
   'four-tyres': fourTyres,
   'frost-on-the-road': frostOnTheRoad,
   'fuel-pump': fuelPump,
@@ -278,6 +287,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'two-lanes-and-a-sign': twoLanesAndASign,
   'two-seconds-at-ninety': twoSecondsAtNinety,
   'two-ways-on-a-map': twoWaysOnAMap,
+  'two-ways-past-an-island': twoWaysPastAnIsland,
   'tyre-in-snow': tyreInSnow,
   'unpaid-bill': unpaidBill,
   'wheel-on-ice': wheelOnIce,
