@@ -69,6 +69,7 @@ The learner app, `apps/learner`, runs on Expo Router:
 | The design tokens and the shared components, such as `AppText`, `Button`, `Sheet` (C31), `Icon` and `fit` | `src/design/` |
 | The interface texts in Swedish, English, Arabic and Somali. `pnpm check:texts` needs every key and plural form in all four, but new texts are only in Swedish for now and stand on the list in `tools/i18n/waiting.ts` (D-219) | `src/i18n/texts/` |
 | Home: the head, the doors and the road | `src/home/` |
+| The two new Homes that the PO tries in the development build (WP-257, D-246), the mist in `mist/` and the planet in `planet/`, with the choice in the settings. No release contains them | `src/homeTrial/` |
 | Din plan (S32): the facts from the store, what the page shows, and its cards and sheets | `src/plan/`, with `planFacts.ts` and `planView.ts` |
 | Teorikunskap: the chapters, the lessons, the checks and the states of the moments | `src/book/`, and the screens `BookScreen`, `LessonScreen` and `CheckScreen` |
 | Vägmärken: the page of the groups, a group, a sign in its sheet, the search and the rounds of practice | `src/signs/`, and the screens `SignsScreen`, `SignGroupScreen`, `SignSearchScreen` and `SignRoundScreen` |
