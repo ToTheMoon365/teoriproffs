@@ -5154,12 +5154,12 @@ status: passed
 
 ### TC-APP-433 Page of a drive
 
-Open the page of the example. Expected: from its top it has the map with who made it, when they started and arrived, how far and how long it was, what to practise with the most dangerous first, each kind of place with how many times went well out of how many or how many times they met it, the road signs with how many times or for how far, the minutes in a built-up area, on country roads and in car parks, and that the phone does not see the mirrors, the turn signals and the place on the road. It says that two stops at traffic lights do not count. The way that the small car has driven lets a press through to what lies behind it.
+Open the page of the example. Expected: from its top it has the map with who made it, when they started and arrived, how far and how long it was, what to practise with the most dangerous first, each kind of place with how many times went well out of how many or how many times they met it, the road signs with how many times or for how far, the minutes in a built-up area, on country roads and in car parks, and that the phone does not see the mirrors, the turn signals and the place on the road. It says that two stops at traffic lights do not count. The way that the small car has driven lets a press through to what lies behind it. On a map with a motorway the slip roads stand beside it as a kind of their own, by the name of what the drive had: both, or only the way on.
 
 ```test
 id: TC-APP-433
 title: Page of a drive
-verifies: SWR-APP-573, SWR-APP-574, SWR-APP-575, SWR-APP-576, SWR-APP-565, SWR-APP-590, SYS-301, SYS-303, SYS-304, SYS-308, SYS-313, SYS-314
+verifies: SWR-APP-573, SWR-APP-574, SWR-APP-575, SWR-APP-576, SWR-APP-565, SWR-APP-590, SWR-APP-617, SYS-301, SYS-303, SYS-304, SYS-308, SYS-313, SYS-314
 level: component
 status: passed
 ```
@@ -5677,4 +5677,4 @@ status: passed
 | 1.122 | 2026-12-28 | WP-199, D-237: TC-APP-408 to TC-APP-410 are new and pass, for a learner who does only what the teacher says, the sign of a slow vehicle, and somebody who walks ahead. TC-APP-370, 371, 374, 375 and 399 have the five new drives on the country road. |
 | 1.123 | 2026-12-29 | WP-128, D-238: section 25 with TC-APP-429 to TC-APP-454 is new, for the practice drives, and passes. TC-APP-455 is a real drive with a phone in a car, and waits (WP-247). |
 | 1.124 | 2026-12-29 | WP-245, D-240: TC-APP-456 to TC-APP-463 are new and pass, for the changes of lanes of a practice drive and the turn signals of the car. TC-APP-464 is the same in a real car, and waits. TC-APP-439, TC-APP-441 and TC-APP-443 follow the map that comes late, the longer film and the new line of the sheet. |
-| 1.126 | 2026-12-30 | WP-245, D-242: TC-APP-467 is new and passes, for who gives way where they come in on a main road beside the others. TC-APP-437 also has the question about a lane of their own, and TC-APP-449 a main road that begins or has a gap. TC-APP-465 and TC-APP-466 are kept for the digital book. |
+| 1.126 | 2026-12-30 | WP-245, D-242: TC-APP-467 is new and passes, for who gives way where they come in on a main road beside the others. TC-APP-437 also has the question about a lane of their own, and TC-APP-449 a main road that begins or has a gap. TC-APP-433 also has the slip roads beside a motorway. TC-APP-465 and TC-APP-466 are kept for the digital book. |

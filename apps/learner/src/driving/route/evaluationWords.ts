@@ -64,13 +64,15 @@ export function useMomentWords() {
   return { lineOf, spokenOf, timesOf, farOf };
 }
 
-/** The name of a main kind. Without a motorway on the drive it is only a road that one joins and leaves. */
+/** The name of a main kind. Whoever came on to a road and never left it by a slip road sees only that. */
 export function useGroupName(): (id: GroupId, kinds: readonly MomentKind[]) => string {
   const { t } = useTranslation();
-  return (id, kinds) =>
-    id === 'great' && !kinds.includes('motorway')
-      ? t('driving.groups.slips')
+  return (id, kinds) => {
+    const [first, ...others] = new Set(kinds);
+    return id === 'slips' && first !== undefined && others.length === 0
+      ? t(`driving.types.${first}`)
       : t(`driving.groups.${id}`);
+  };
 }
 
 /** What a place is called. A crossroads says its form and its rule, such as "T-korsning med högerregeln". */

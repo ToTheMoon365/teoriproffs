@@ -10400,6 +10400,23 @@ verification: test
 rationale: Only the two in the car saw it. After one answer nobody has to say it again.
 ```
 
+### SWR-APP-617 Slip roads as a kind of their own
+
+S55 and its map shall show the slip roads on to a road and off it as one main kind of place beside the motorway, with the name of the one that the drive had, or of both when it had both.
+
+```req
+id: SWR-APP-617
+title: Slip roads as a kind of their own
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-301
+sources: D-238
+verification: test
+rationale: Whoever has practised the way on to a motorway or off it looks for it by its name. As a small picture under the motorway nobody found it (the PO, 2026-12-30).
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -10530,4 +10547,4 @@ rationale: Only the two in the car saw it. After one answer nobody has to say it
 | 1.123 | 2026-12-28 | WP-199, D-237: SWR-APP-522 to SWR-APP-529 are new, for five more situations on the country road, and are verified, because TC-APP-408 to TC-APP-410 pass and TC-APP-370, 371, 374 and 375 pass with the new drives. SWR-APP-490, 497, 500 and 504 also have the way out of the village, the lay-by, and somebody who walks along the road. |
 | 1.124 | 2026-12-29 | WP-128, D-238: section 25 with SWR-APP-543 to SWR-APP-593 is new, for the practice drives, and is verified, because TC-APP-429 to TC-APP-454 pass. |
 | 1.125 | 2026-12-29 | WP-245, D-240: SWR-APP-594 to SWR-APP-609 are new, for the changes of lanes of a practice drive, the turn signals of the car on its map, and a map that comes late. SWR-APP-543, SWR-APP-572 and SWR-APP-579 follow. They are verified, because TC-APP-432, TC-APP-439, TC-APP-441, TC-APP-443 and TC-APP-456 to TC-APP-463 pass. |
-| 1.127 | 2026-12-30 | WP-245, D-242: SWR-APP-615 and SWR-APP-616 are new, for who gives way where they come in on a main road beside the others, and SWR-APP-555 says nothing where a main road begins or has a gap. They are verified, because TC-APP-437, TC-APP-449 and TC-APP-467 pass. SWR-APP-610 to SWR-APP-614 are kept for the digital book. |
+| 1.127 | 2026-12-30 | WP-245, D-242: SWR-APP-615 and SWR-APP-616 are new, for who gives way where they come in on a main road beside the others, and SWR-APP-555 says nothing where a main road begins or has a gap. SWR-APP-617 is new, for the slip roads as a kind of place of their own. They are verified, because TC-APP-433, TC-APP-437, TC-APP-449 and TC-APP-467 pass. SWR-APP-610 to SWR-APP-614 are kept for the digital book. |

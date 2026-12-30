@@ -31,8 +31,15 @@ import { filmContent, filmSays, filmTold } from '../test/round';
 import { releaseOfTestPackage, wait } from '../test/situations';
 import { told } from '../test/world';
 
-import { marks, type RoadPack } from '@teoriproffs/simulator/route';
+import {
+  marks,
+  roadKinds,
+  stepAt,
+  type RoadKind,
+  type RoadPack,
+} from '@teoriproffs/simulator/route';
 import type { LinkState, ReplayOrders, ReplayState } from './chapters';
+import { noAnswers } from './record/answers';
 import {
   closeDrives,
   drives,
@@ -49,7 +56,7 @@ import example from './route/example.json';
 import { signsAt } from './route/knowHow';
 import { exerciseAt, theoryAt } from './route/lessons';
 import { placePictures } from './route/placePictures';
-import { exampleFelt, exampleFixes, follow } from './route/round';
+import { exampleFelt, exampleFixes, follow, judged } from './route/round';
 import * as signsOn from './route/signsOn';
 
 const appDirectory = './app';
@@ -880,6 +887,59 @@ describe('the map of a drive', () => {
     await wait(400);
     await press('kind-rings');
     expect(mapTold().stops).toHaveLength(all);
+  });
+
+  it('TC-APP-433 has the ways on to a road and off it beside the motorway, by the name of what they drove', async () => {
+    const round = judged(follow(undefined), noAnswers);
+    /** The first road of each way off. */
+    const off = round.places.flatMap(({ kind, way, to }) => {
+      const steps = round.ways[way];
+      return kind === 'leaves' && steps !== undefined
+        ? [round.roads.step(stepAt(steps, to + 1)).road]
+        : [];
+    });
+    expect(off).toHaveLength(2);
+    /** The example's map with its great road as a motorway, and with other roads as the test says. */
+    const mapWith = (kindOf: (road: number) => RoadKind | undefined) => {
+      const pack = example.pack as unknown as RoadPack;
+      const numbers = pack.roads.split(' ').map(Number);
+      const great: Partial<Record<RoadKind, RoadKind>> = {
+        trunk: 'motorway',
+        trunkLink: 'motorwayLink',
+      };
+      for (let i = 0, road = 0; i < numbers.length; i += 5 + must(numbers[i + 4]), road += 1) {
+        const kind = must(roadKinds[must(numbers[i])]);
+        numbers[i] = roadKinds.indexOf(kindOf(road) ?? great[kind] ?? kind);
+      }
+      jest
+        .spyOn(areas, 'areaOf')
+        .mockReturnValue({ file: 'example', pack: { ...pack, roads: numbers.join(' ') } });
+    };
+
+    mapWith(() => undefined);
+    await open(`/driving/round?drive=${String(drove(new Date(2027, 2, 9, 5)))}`);
+    expect(labelsOf(/^met-(slips|great)/u)).toEqual([
+      'Påfart och avfart. 4 gånger. Gick bra',
+      'Motorväg. 2,7 km',
+    ]);
+    expect(labelsOf(/^moment-(joins|leaves|motorway)/u)).toEqual([
+      'Påfart, 2 av 2 gick bra',
+      'Avfart, 2 gånger',
+    ]);
+    await press('play-pill');
+    await wait(500);
+    expect(labelsOf(/^kind-(slips|great)/u)).toEqual(['Påfart och avfart, 4', 'Motorväg, 2']);
+
+    // Whoever leaves it at a crossroads has only driven on to it.
+    mapWith((road) => (off.includes(road) ? 'primary' : undefined));
+    await goesTo(drove(new Date(2027, 2, 10, 5)));
+    expect(labelsOf(/^met-(slips|great)/u)).toEqual([
+      'Påfart. 2 gånger. Gick bra',
+      'Motorväg. 2,7 km',
+    ]);
+    await press('met-slips');
+    await wait(400);
+    header('Påfart');
   });
 
   it('TC-APP-439 opens the place of a sign and of a pin', async () => {
