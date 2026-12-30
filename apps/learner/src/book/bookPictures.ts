@@ -21,6 +21,7 @@ import aCarInTheAccelerationLane from '../../assets/book/a-car-in-the-accelerati
 import aCarInTheNextLane from '../../assets/book/a-car-in-the-next-lane.webp';
 import aCarInTheRain from '../../assets/book/a-car-in-the-rain.webp';
 import aCarInThickFog from '../../assets/book/a-car-in-thick-fog.webp';
+import aCarOnItsWayToTheBridge from '../../assets/book/a-car-on-its-way-to-the-bridge.webp';
 import aCarOnTheHardShoulder from '../../assets/book/a-car-on-the-hard-shoulder.webp';
 import aCarOnTheSlipRoad from '../../assets/book/a-car-on-the-slip-road.webp';
 import aCarPastItsExit from '../../assets/book/a-car-past-its-exit.webp';
@@ -40,6 +41,7 @@ import aCrossingWithoutGates from '../../assets/book/a-crossing-without-gates.we
 import aCyclistAndABlueSign from '../../assets/book/a-cyclist-and-a-blue-sign.webp';
 import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncoming-car.webp';
 import aCyclistBehindAParkedCar from '../../assets/book/a-cyclist-behind-a-parked-car.webp';
+import aCyclistFromTheLeft from '../../assets/book/a-cyclist-from-the-left.webp';
 import aCyclistInTheHighBeam from '../../assets/book/a-cyclist-in-the-high-beam.webp';
 import aCyclistOnYourRight from '../../assets/book/a-cyclist-on-your-right.webp';
 import aDeerRunsIntoTheWood from '../../assets/book/a-deer-runs-into-the-wood.webp';
@@ -47,6 +49,7 @@ import aFireEngineAtARedLight from '../../assets/book/a-fire-engine-at-a-red-lig
 import aFirstAidKit from '../../assets/book/a-first-aid-kit.webp';
 import aGirlByAMeasure from '../../assets/book/a-girl-by-a-measure.webp';
 import aGiveWayLineAhead from '../../assets/book/a-give-way-line-ahead.webp';
+import aGiveWaySignWithAPlate from '../../assets/book/a-give-way-sign-with-a-plate.webp';
 import aGreenLightAndAQueue from '../../assets/book/a-green-light-and-a-queue.webp';
 import aGreenLightAndASign from '../../assets/book/a-green-light-and-a-sign.webp';
 import aGreenLightFarAhead from '../../assets/book/a-green-light-far-ahead.webp';
@@ -98,6 +101,7 @@ import aYellowCarBesideYou from '../../assets/book/a-yellow-car-beside-you.webp'
 import aYellowCarThatMeetsYou from '../../assets/book/a-yellow-car-that-meets-you.webp';
 import aYellowCarThatTurnsLeft from '../../assets/book/a-yellow-car-that-turns-left.webp';
 import aYellowSignByTheRoad from '../../assets/book/a-yellow-sign-by-the-road.webp';
+import aYellowSquareByTheRoad from '../../assets/book/a-yellow-square-by-the-road.webp';
 import alexIsCalling from '../../assets/book/alex-is-calling.webp';
 import anAmbulanceBehindYou from '../../assets/book/an-ambulance-behind-you.webp';
 import anArmUpAndDown from '../../assets/book/an-arm-up-and-down.webp';
@@ -183,6 +187,7 @@ import somebodyAtTheRoadside from '../../assets/book/somebody-at-the-roadside.we
 import steepStreet from '../../assets/book/steep-street.webp';
 import studdedTyreInSpring from '../../assets/book/studded-tyre-in-spring.webp';
 import suvOnIce from '../../assets/book/suv-on-ice.webp';
+import theEndOfAMainRoad from '../../assets/book/the-end-of-a-main-road.webp';
 import threeAtTheSlipRoad from '../../assets/book/three-at-the-slip-road.webp';
 import threeThatComeTowardsYou from '../../assets/book/three-that-come-towards-you.webp';
 import threeWaysOut from '../../assets/book/three-ways-out.webp';
@@ -233,6 +238,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-car-in-the-next-lane': aCarInTheNextLane,
   'a-car-in-the-rain': aCarInTheRain,
   'a-car-in-thick-fog': aCarInThickFog,
+  'a-car-on-its-way-to-the-bridge': aCarOnItsWayToTheBridge,
   'a-car-on-the-hard-shoulder': aCarOnTheHardShoulder,
   'a-car-on-the-slip-road': aCarOnTheSlipRoad,
   'a-car-past-its-exit': aCarPastItsExit,
@@ -252,6 +258,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-cyclist-and-a-blue-sign': aCyclistAndABlueSign,
   'a-cyclist-and-an-oncoming-car': aCyclistAndAnOncomingCar,
   'a-cyclist-behind-a-parked-car': aCyclistBehindAParkedCar,
+  'a-cyclist-from-the-left': aCyclistFromTheLeft,
   'a-cyclist-in-the-high-beam': aCyclistInTheHighBeam,
   'a-cyclist-on-your-right': aCyclistOnYourRight,
   'a-deer-runs-into-the-wood': aDeerRunsIntoTheWood,
@@ -259,6 +266,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-first-aid-kit': aFirstAidKit,
   'a-girl-by-a-measure': aGirlByAMeasure,
   'a-give-way-line-ahead': aGiveWayLineAhead,
+  'a-give-way-sign-with-a-plate': aGiveWaySignWithAPlate,
   'a-green-light-and-a-queue': aGreenLightAndAQueue,
   'a-green-light-and-a-sign': aGreenLightAndASign,
   'a-green-light-far-ahead': aGreenLightFarAhead,
@@ -310,6 +318,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-yellow-car-that-meets-you': aYellowCarThatMeetsYou,
   'a-yellow-car-that-turns-left': aYellowCarThatTurnsLeft,
   'a-yellow-sign-by-the-road': aYellowSignByTheRoad,
+  'a-yellow-square-by-the-road': aYellowSquareByTheRoad,
   'alex-is-calling': alexIsCalling,
   'an-ambulance-behind-you': anAmbulanceBehindYou,
   'an-arm-up-and-down': anArmUpAndDown,
@@ -395,6 +404,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'steep-street': steepStreet,
   'studded-tyre-in-spring': studdedTyreInSpring,
   'suv-on-ice': suvOnIce,
+  'the-end-of-a-main-road': theEndOfAMainRoad,
   'three-at-the-slip-road': threeAtTheSlipRoad,
   'three-that-come-towards-you': threeThatComeTowardsYou,
   'three-ways-out': threeWaysOut,
