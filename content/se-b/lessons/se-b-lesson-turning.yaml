@@ -1,0 +1,252 @@
+kind: lesson
+id: se-b-lesson-turning
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-turning
+title:
+  sv: 'Svängen börjar i tid'
+intro:
+  sv: 'En bra sväng avgörs före korsningen: rätt plats, rätt tecken och koll på alla andra.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Lägg dig rätt'
+  - type: paragraph
+    text:
+      sv: 'Var på rätt plats, och blinka, innan du är framme.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 25 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - type: scene
+    scene: a-car-before-a-crossing
+    alt:
+      sv: 'En vit bil kör fram mot en korsning på en gata med trafik åt båda håll.'
+  - type: paragraph
+    title:
+      sv: 'Höger: nära kanten'
+    text:
+      sv: 'Följ högerkanten genom svängen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+  - type: paragraph
+    title:
+      sv: 'Vänster: nära mitten'
+    text:
+      sv: 'Då kan bilen bakom köra förbi på din högra sida.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 31 §' }
+  - type: paragraph
+    title:
+      sv: 'Enkelriktat: vänsterkanten'
+    text:
+      sv: 'Ingen möter dig, så du lägger dig ytterst till vänster.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+  - type: paragraph
+    title:
+      sv: 'Två fält: välj tidigt'
+    text:
+      sv: 'Vänster fält för vänstersväng, höger fält för högersväng.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 25 §' }
+  - type: heading
+    text:
+      sv: 'Väj för mötet'
+  - type: paragraph
+    text:
+      sv: 'Svänger du vänster korsar du mötets väg. Då kör de först.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 24 §' }
+  - type: scene
+    scene: a-left-turn
+    alt:
+      sv: 'En vit bil står mitt i en korsning och blinkar vänster. En gul bil kommer emot.'
+  - type: paragraph
+    title:
+      sv: 'Vänta vid mitten'
+    text:
+      sv: 'Kör in först när ingen som möter dig behöver bromsa.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 24 §' }
+  - type: paragraph
+    title:
+      sv: 'Sväng in när det är fritt'
+    text:
+      sv: 'Kom ut till höger på den nya gatan, och se upp för gående.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - type: heading
+    text:
+      sv: 'Se cyklisten'
+  - type: paragraph
+    text:
+      sv: 'Den som ska rakt fram får du inte hindra med din sväng.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+  - type: scene
+    scene: a-right-turn-beside-a-cyclist
+    alt:
+      sv: 'En vit bil ska svänga höger i en korsning. En cyklist kommer på högra sidan och ska rakt fram.'
+  - type: paragraph
+    title:
+      sv: 'Döda vinkeln avgör'
+    text:
+      sv: 'Backspegel, sidospegel, döda vinkeln. Sväng först därefter.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Släpp fram cyklisten'
+    text:
+      sv: 'Sväng bakom cykeln, aldrig framför.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+  - type: heading
+    text:
+      sv: 'Vända och backa'
+  - type: paragraph
+    text:
+      sv: 'Det får du göra bara när ingen störs eller hamnar i fara.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 46 §' }
+  - type: scene
+    scene: a-street-to-turn-in
+    alt:
+      sv: 'En vit bil på en lugn gata.'
+  - type: paragraph
+    title:
+      sv: 'Vänd där du ser långt'
+    text:
+      sv: 'Du ska se långt åt båda håll. Annars kör du runt kvarteret.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 46 §' }
+  - type: paragraph
+    title:
+      sv: 'Backa: titta bakåt'
+    text:
+      sv: 'Vrid på dig och titta bakåt. Kameran visar bara en del.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Motorväg: aldrig'
+    text:
+      sv: 'Där får du varken vända eller backa.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 46 §' }
+  - type: remember
+    points:
+      - { sv: 'Rätt plats och blinkers i tid.' }
+      - { sv: 'Vänster: väj för mötet.' }
+      - { sv: 'Höger: släpp fram cyklisten.' }
+      - { sv: 'Kom ut på höger sida.' }
+      - { sv: 'Vänd och backa bara utan fara.' }
+check:
+  - id: before-a-left-turn
+    text:
+      sv: 'Du ska åt vänster. Var lägger du dig?'
+    scene:
+      scene: two-places-before-a-crossing
+      alt:
+        sv: 'En vit bil blinkar vänster på väg mot en korsning. Siffran 1 står nära vägens mitt och 2 nära högerkanten.'
+    options:
+      - id: a
+        text: { sv: 'Vid 1' }
+        correct: true
+      - id: b
+        text: { sv: 'Vid 2' }
+      - id: c
+        text: { sv: 'Det spelar ingen roll' }
+    explanation:
+      sv: 'Nära mitten, så att andra kan köra förbi.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+  - id: two-lanes-before-a-turn
+    text:
+      sv: 'Du ska åt höger. Vilket fält väljer du?'
+    scene:
+      scene: two-lanes-before-a-crossing
+      alt:
+        sv: 'Två körfält före en korsning. Pilen i fält 1 visar vänster. Pilen i fält 2 visar rakt fram och höger.'
+    options:
+      - id: a
+        text: { sv: 'Fält 1' }
+      - id: b
+        text: { sv: 'Fält 2' }
+        correct: true
+      - id: c
+        text: { sv: 'Båda går bra' }
+    explanation:
+      sv: 'Höger fält för högersväng, i god tid.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 25 §' }
+  - id: a-car-that-meets-you
+    text:
+      sv: 'Du ska åt vänster. Vem kör först?'
+    scene:
+      scene: a-yellow-car-that-meets-you
+      alt:
+        sv: 'En vit bil står i en korsning och blinkar vänster. En gul bil kommer emot och ska rakt fram.'
+    options:
+      - id: a
+        text: { sv: 'Du' }
+      - id: b
+        text: { sv: 'Den gula bilen' }
+        correct: true
+      - id: c
+        text: { sv: 'Den som blinkar' }
+    explanation:
+      sv: 'Du korsar den gula bilens väg. Då väntar du.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 24 §' }
+  - id: a-cyclist-beside-you
+    text:
+      sv: 'Du ska åt höger. Vad gör du?'
+    scene:
+      scene: a-cyclist-on-your-right
+      alt:
+        sv: 'En vit bil blinkar höger före en korsning. En cyklist kommer på bilens högra sida.'
+    options:
+      - id: a
+        text: { sv: 'Svänger före cykeln' }
+      - id: b
+        text: { sv: 'Väntar på cykeln' }
+        correct: true
+      - id: c
+        text: { sv: 'Tutar på cykeln' }
+    explanation:
+      sv: 'Den som ska rakt fram får du inte hindra.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+  - id: a-missed-way-in
+    text:
+      sv: 'Du har missat infarten. Får du backa?'
+    scene:
+      scene: a-way-in-behind-you
+      alt:
+        sv: 'En vit bil på en gata har just kört förbi en infart på höger sida.'
+    options:
+      - id: a
+        text: { sv: 'Ja, med varningsblinkers' }
+      - id: b
+        text: { sv: 'Ja, om ingen störs' }
+        correct: true
+      - id: c
+        text: { sv: 'Nej, aldrig' }
+    explanation:
+      sv: 'Du får backa, men bara utan fara eller hinder.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 46 §' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 25 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 31 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 24 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 46 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+origin: { work: original, ai: true }

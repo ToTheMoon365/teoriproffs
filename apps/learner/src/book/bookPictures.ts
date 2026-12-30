@@ -21,6 +21,7 @@ import aCarThatWantsToPass from '../../assets/book/a-car-that-wants-to-pass.webp
 import aCountryRoadWithoutASign from '../../assets/book/a-country-road-without-a-sign.webp';
 import aCrashFromBehind from '../../assets/book/a-crash-from-behind.webp';
 import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncoming-car.webp';
+import aCyclistOnYourRight from '../../assets/book/a-cyclist-on-your-right.webp';
 import aDeerRunsIntoTheWood from '../../assets/book/a-deer-runs-into-the-wood.webp';
 import aFireEngineAtARedLight from '../../assets/book/a-fire-engine-at-a-red-light.webp';
 import aFirstAidKit from '../../assets/book/a-first-aid-kit.webp';
@@ -53,8 +54,10 @@ import aTractorByAFieldRoad from '../../assets/book/a-tractor-by-a-field-road.we
 import aTramFromTheLeft from '../../assets/book/a-tram-from-the-left.webp';
 import aTreeBesideTheCarAhead from '../../assets/book/a-tree-beside-the-car-ahead.webp';
 import aTriangleOnTheRoad from '../../assets/book/a-triangle-on-the-road.webp';
+import aWayInBehindYou from '../../assets/book/a-way-in-behind-you.webp';
 import aWomanAtTheWayOut from '../../assets/book/a-woman-at-the-way-out.webp';
 import aWomanWhoDoesNotBreathe from '../../assets/book/a-woman-who-does-not-breathe.webp';
+import aYellowCarThatMeetsYou from '../../assets/book/a-yellow-car-that-meets-you.webp';
 import alexIsCalling from '../../assets/book/alex-is-calling.webp';
 import anAmbulanceBehindYou from '../../assets/book/an-ambulance-behind-you.webp';
 import anArmUpAndDown from '../../assets/book/an-arm-up-and-down.webp';
@@ -147,9 +150,11 @@ import twoCarsBehindYou from '../../assets/book/two-cars-behind-you.webp';
 import twoCarsInARoundabout from '../../assets/book/two-cars-in-a-roundabout.webp';
 import twoCarsOnTheStreet from '../../assets/book/two-cars-on-the-street.webp';
 import twoLanesAndASign from '../../assets/book/two-lanes-and-a-sign.webp';
+import twoLanesBeforeACrossing from '../../assets/book/two-lanes-before-a-crossing.webp';
 import twoLanesInATown from '../../assets/book/two-lanes-in-a-town.webp';
 import twoLanesIntoARoundabout from '../../assets/book/two-lanes-into-a-roundabout.webp';
 import twoLanesThatMeet from '../../assets/book/two-lanes-that-meet.webp';
+import twoPlacesBeforeACrossing from '../../assets/book/two-places-before-a-crossing.webp';
 import twoSecondsAtNinety from '../../assets/book/two-seconds-at-ninety.webp';
 import twoWaysOnAMap from '../../assets/book/two-ways-on-a-map.webp';
 import twoWaysPastAnIsland from '../../assets/book/two-ways-past-an-island.webp';
@@ -183,6 +188,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-country-road-without-a-sign': aCountryRoadWithoutASign,
   'a-crash-from-behind': aCrashFromBehind,
   'a-cyclist-and-an-oncoming-car': aCyclistAndAnOncomingCar,
+  'a-cyclist-on-your-right': aCyclistOnYourRight,
   'a-deer-runs-into-the-wood': aDeerRunsIntoTheWood,
   'a-fire-engine-at-a-red-light': aFireEngineAtARedLight,
   'a-first-aid-kit': aFirstAidKit,
@@ -215,8 +221,10 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-tram-from-the-left': aTramFromTheLeft,
   'a-tree-beside-the-car-ahead': aTreeBesideTheCarAhead,
   'a-triangle-on-the-road': aTriangleOnTheRoad,
+  'a-way-in-behind-you': aWayInBehindYou,
   'a-woman-at-the-way-out': aWomanAtTheWayOut,
   'a-woman-who-does-not-breathe': aWomanWhoDoesNotBreathe,
+  'a-yellow-car-that-meets-you': aYellowCarThatMeetsYou,
   'alex-is-calling': alexIsCalling,
   'an-ambulance-behind-you': anAmbulanceBehindYou,
   'an-arm-up-and-down': anArmUpAndDown,
@@ -309,9 +317,11 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'two-cars-in-a-roundabout': twoCarsInARoundabout,
   'two-cars-on-the-street': twoCarsOnTheStreet,
   'two-lanes-and-a-sign': twoLanesAndASign,
+  'two-lanes-before-a-crossing': twoLanesBeforeACrossing,
   'two-lanes-in-a-town': twoLanesInATown,
   'two-lanes-into-a-roundabout': twoLanesIntoARoundabout,
   'two-lanes-that-meet': twoLanesThatMeet,
+  'two-places-before-a-crossing': twoPlacesBeforeACrossing,
   'two-seconds-at-ninety': twoSecondsAtNinety,
   'two-ways-on-a-map': twoWaysOnAMap,
   'two-ways-past-an-island': twoWaysPastAnIsland,

@@ -32,6 +32,7 @@ import { slowly } from './slowly';
 import { speed } from './speed';
 import type { Take } from './take';
 import { travel } from './travel';
+import { turning } from './turning';
 import { tyres } from './tyres';
 import { vehicleChecks } from './vehicleChecks';
 import { vehicles } from './vehicles';
@@ -73,6 +74,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-speed-rules': limits,
   'se-b-lesson-give-way': priority,
   'se-b-lesson-roundabouts': roundabout,
+  'se-b-lesson-turning': turning,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

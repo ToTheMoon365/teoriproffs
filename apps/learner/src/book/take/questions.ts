@@ -175,6 +175,11 @@ const sights: Readonly<Record<string, Frame>> = {
   'two-lanes-into-a-roundabout': [0, 0.35, 1, 0.76],
   'three-ways-out': [0, 0.35, 1, 0.76],
   'a-woman-at-the-way-out': [0, 0.34, 1, 0.74],
+  'two-places-before-a-crossing': [0, 0.33, 1, 0.76],
+  'two-lanes-before-a-crossing': [0, 0.42, 1, 0.88],
+  'a-yellow-car-that-meets-you': [0, 0.33, 1, 0.74],
+  'a-cyclist-on-your-right': [0, 0.33, 1, 0.74],
+  'a-way-in-behind-you': [0, 0.45, 1, 0.95],
 };
 
 const sets = Object.fromEntries(
