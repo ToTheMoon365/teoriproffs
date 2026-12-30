@@ -1,0 +1,10 @@
+kind: provision
+id: korkortslagen-10-5
+package: se-b
+name: 'Körkortslagen'
+number: '1998:488'
+section: '10 kap. 5 §'
+wording: |-
+  Om en läkare vid undersökning av en körkortshavare finner att körkortshavaren av medicinska skäl är olämplig att ha körkort, ska läkaren anmäla det till Transportstyrelsen. Innan anmälan görs ska läkaren underrätta körkortshavaren. Anmälan behöver inte göras om det finns anledning att anta att körkortshavaren kommer att följa läkarens tillsägelse att avstå från att köra körkortspliktigt fordon.
+source: https://data.riksdagen.se/dokument/sfs-1998-488.text
+retrieved: 2026-12-30

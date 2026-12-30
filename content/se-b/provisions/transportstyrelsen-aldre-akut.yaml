@@ -1,0 +1,12 @@
+kind: provision
+id: transportstyrelsen-aldre-akut
+package: se-b
+name: 'Transportstyrelsen'
+number: 'TS201846'
+section: 'Akut sjuk i bilen'
+wording: |-
+  Även om olika symptom kan gå tillbaka snabbt är det lämpligt att avstå från bilkörning i ungefär sex månader. […] Bilkörningen bör inte återupptas förrän läkare har lämnat klartecken till detta. Smärta centralt i bröstet beror ofta på kärlkramp men kan också vara tecken på hjärtinfarkt. Sådana smärtor måste tas på största allvar och bilföraren ska självfallet köra åt sidan och stanna när detta inträffar, eftersom det finns risk för medvetandepåverkan. […]
+
+  Lågt blodsocker kan uppstå vid diabetes om personen inte äter ordentligt. Det låga blodsockret påverkar hjärnans funktion och leder i värsta fall till medvetslöshet.
+source: https://www.transportstyrelsen.se/globalassets/global/publikationer-och-rapporter/vag/trafikmedicin/produkter/aldre-och-bilkorning_2018-02-01_webb.pdf
+retrieved: 2026-12-30

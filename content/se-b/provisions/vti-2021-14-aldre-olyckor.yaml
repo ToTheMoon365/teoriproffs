@@ -1,0 +1,10 @@
+kind: provision
+id: vti-2021-14-aldre-olyckor
+package: se-b
+name: 'VTI'
+number: 'PM 2021:14'
+section: 'Äldre förares olyckor'
+wording: |-
+  I jämförelse med yngre förare är äldre mer inblandade i olyckor med andra fordon, i sidokollisioner och i korsningsolyckor
+source: https://www.diva-portal.org/smash/get/diva2:1603222/FULLTEXT01.pdf
+retrieved: 2026-12-30

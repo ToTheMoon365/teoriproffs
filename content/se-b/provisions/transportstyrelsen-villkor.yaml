@@ -1,0 +1,14 @@
+kind: provision
+id: transportstyrelsen-villkor
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Villkor på körkortet'
+wording: |-
+  Ett körkort kan därför återkallas på grund av sjukdom. Men den som till exempel har epilepsi, diabetes, hjärt- och kärlsjukdomar eller demens kan i vissa fall få ha körkort, på villkor att han eller hon regelbundet lämnar läkarintyg till Transportstyrelsen. […]
+
+  Ett annat vanligare trafikvillkor kan vara att du bara får köra med till exempel automatväxlad bil eller med glasögon/kontaktlinser. […]
+
+  Om du har trafikvillkor skrivs de ut i fält 12 på körkortets baksida. Här ges några exempel på vanliga villkorskoder: […] 01.06 = Glasögon eller kontaktlinser
+source: https://www.transportstyrelsen.se/sv/vagtrafik/korkort/har-korkort/villkor-och-medicinska-krav/
+retrieved: 2026-12-30

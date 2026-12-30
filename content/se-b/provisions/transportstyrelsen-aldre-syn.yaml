@@ -1,0 +1,12 @@
+kind: provision
+id: transportstyrelsen-aldre-syn
+package: se-b
+name: 'Transportstyrelsen'
+number: 'TS201846'
+section: 'Synen när man blir äldre'
+wording: |-
+  Äldre personer behöver mera ljus för att se lika bra som yngre.
+
+  Syncellerna behöver längre tid för att återhämta sig efter bländning.
+source: https://www.transportstyrelsen.se/globalassets/global/publikationer-och-rapporter/vag/trafikmedicin/produkter/aldre-och-bilkorning_2018-02-01_webb.pdf
+retrieved: 2026-12-30

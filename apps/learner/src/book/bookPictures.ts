@@ -82,6 +82,7 @@ import aLightThatBlinks from '../../assets/book/a-light-that-blinks.webp';
 import aLongStraightRoad from '../../assets/book/a-long-straight-road.webp';
 import aLorryThatMovesOut from '../../assets/book/a-lorry-that-moves-out.webp';
 import aManAlongTheRoad from '../../assets/book/a-man-along-the-road.webp';
+import aManBeforeAChartOfLetters from '../../assets/book/a-man-before-a-chart-of-letters.webp';
 import aManBesideHisCar from '../../assets/book/a-man-beside-his-car.webp';
 import aManRoundTheCorner from '../../assets/book/a-man-round-the-corner.webp';
 import aManWhoBreathes from '../../assets/book/a-man-who-breathes.webp';
@@ -98,6 +99,7 @@ import aParkedCarThatIndicates from '../../assets/book/a-parked-car-that-indicat
 import aParkingSignWithADisc from '../../assets/book/a-parking-sign-with-a-disc.webp';
 import aPhoneInTheHand from '../../assets/book/a-phone-in-the-hand.webp';
 import aPloughAhead from '../../assets/book/a-plough-ahead.webp';
+import aPocketBesideTheRoadAhead from '../../assets/book/a-pocket-beside-the-road-ahead.webp';
 import aPoliceControlInAStreet from '../../assets/book/a-police-control-in-a-street.webp';
 import aQueueAfterAZebra from '../../assets/book/a-queue-after-a-zebra.webp';
 import aQueueInTheSnow from '../../assets/book/a-queue-in-the-snow.webp';
@@ -162,6 +164,7 @@ import anEveningInTown from '../../assets/book/an-evening-in-town.webp';
 import anExpressway from '../../assets/book/an-expressway.webp';
 import anOfficerAndAGreenLight from '../../assets/book/an-officer-and-a-green-light.webp';
 import anOfficerFromTheSide from '../../assets/book/an-officer-from-the-side.webp';
+import anOlderManBesideABlueCar from '../../assets/book/an-older-man-beside-a-blue-car.webp';
 import anOlderManCrosses from '../../assets/book/an-older-man-crosses.webp';
 import anOrangeArrowAtAClosedRoad from '../../assets/book/an-orange-arrow-at-a-closed-road.webp';
 import automaticGearLever from '../../assets/book/automatic-gear-lever.webp';
@@ -206,6 +209,7 @@ import fuelPump from '../../assets/book/fuel-pump.webp';
 import garageDoorShut from '../../assets/book/garage-door-shut.webp';
 import gearLeverFromAbove from '../../assets/book/gear-lever-from-above.webp';
 import girlWithoutABelt from '../../assets/book/girl-without-a-belt.webp';
+import glassesBesideACarKey from '../../assets/book/glasses-beside-a-car-key.webp';
 import gravelBend from '../../assets/book/gravel-bend.webp';
 import heavySnow from '../../assets/book/heavy-snow.webp';
 import housesAndAChildOnASign from '../../assets/book/houses-and-a-child-on-a-sign.webp';
@@ -250,6 +254,7 @@ import threeBloodSamples from '../../assets/book/three-blood-samples.webp';
 import threeMenOfDifferentAges from '../../assets/book/three-men-of-different-ages.webp';
 import threeThatComeTowardsYou from '../../assets/book/three-that-come-towards-you.webp';
 import threeWaysOut from '../../assets/book/three-ways-out.webp';
+import tissuesAMugAndACarKey from '../../assets/book/tissues-a-mug-and-a-car-key.webp';
 import tooFastOnTheDisplay from '../../assets/book/too-fast-on-the-display.webp';
 import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp';
 import trainBusAndPlane from '../../assets/book/train-bus-and-plane.webp';
@@ -364,6 +369,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-long-straight-road': aLongStraightRoad,
   'a-lorry-that-moves-out': aLorryThatMovesOut,
   'a-man-along-the-road': aManAlongTheRoad,
+  'a-man-before-a-chart-of-letters': aManBeforeAChartOfLetters,
   'a-man-beside-his-car': aManBesideHisCar,
   'a-man-round-the-corner': aManRoundTheCorner,
   'a-man-who-breathes': aManWhoBreathes,
@@ -380,6 +386,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-parking-sign-with-a-disc': aParkingSignWithADisc,
   'a-phone-in-the-hand': aPhoneInTheHand,
   'a-plough-ahead': aPloughAhead,
+  'a-pocket-beside-the-road-ahead': aPocketBesideTheRoadAhead,
   'a-police-control-in-a-street': aPoliceControlInAStreet,
   'a-queue-after-a-zebra': aQueueAfterAZebra,
   'a-queue-in-the-snow': aQueueInTheSnow,
@@ -444,6 +451,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'an-expressway': anExpressway,
   'an-officer-and-a-green-light': anOfficerAndAGreenLight,
   'an-officer-from-the-side': anOfficerFromTheSide,
+  'an-older-man-beside-a-blue-car': anOlderManBesideABlueCar,
   'an-older-man-crosses': anOlderManCrosses,
   'an-orange-arrow-at-a-closed-road': anOrangeArrowAtAClosedRoad,
   'automatic-gear-lever': automaticGearLever,
@@ -488,6 +496,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'garage-door-shut': garageDoorShut,
   'gear-lever-from-above': gearLeverFromAbove,
   'girl-without-a-belt': girlWithoutABelt,
+  'glasses-beside-a-car-key': glassesBesideACarKey,
   'gravel-bend': gravelBend,
   'heavy-snow': heavySnow,
   'houses-and-a-child-on-a-sign': housesAndAChildOnASign,
@@ -532,6 +541,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'three-men-of-different-ages': threeMenOfDifferentAges,
   'three-that-come-towards-you': threeThatComeTowardsYou,
   'three-ways-out': threeWaysOut,
+  'tissues-a-mug-and-a-car-key': tissuesAMugAndACarKey,
   'too-fast-on-the-display': tooFastOnTheDisplay,
   'trailer-on-the-motorway': trailerOnTheMotorway,
   'train-bus-and-plane': trainBusAndPlane,

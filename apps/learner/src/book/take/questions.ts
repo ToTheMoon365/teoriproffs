@@ -295,6 +295,11 @@ const sights: Readonly<Record<string, Frame>> = {
   'a-car-by-a-sign-with-sixty': [0, 0.3, 1, 0.72],
   'a-year-and-a-small-car': [0, 0.31, 1, 0.73],
   'two-men-and-a-woman': [0, 0.3, 1, 0.72],
+  'a-man-before-a-chart-of-letters': [0, 0.3, 1, 0.72],
+  'glasses-beside-a-car-key': [0, 0.28, 1, 0.7],
+  'tissues-a-mug-and-a-car-key': [0, 0.3, 1, 0.72],
+  'an-older-man-beside-a-blue-car': [0, 0.28, 1, 0.7],
+  'a-pocket-beside-the-road-ahead': [0, 0.3, 1, 0.72],
 };
 
 const sets = Object.fromEntries(

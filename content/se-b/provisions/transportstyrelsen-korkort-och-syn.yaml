@@ -1,0 +1,10 @@
+kind: provision
+id: transportstyrelsen-korkort-och-syn
+package: se-b
+name: 'Transportstyrelsen'
+number: '2025'
+section: 'Regler om körkort och syn'
+wording: |-
+  Du som ska ansöka om körkortstillstånd behöver skicka in ett intyg om din syn. Det är optiker och läkare som får utfärda sådana intyg
+source: https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/medicinska-krav/regler-om-korkort-och-syn/
+retrieved: 2026-12-30

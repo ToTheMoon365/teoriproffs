@@ -10,6 +10,7 @@ import { country } from './country';
 import { duties } from './duties';
 import { eco } from './eco';
 import { energy } from './energy';
+import { fit } from './fit';
 import { footprint } from './footprint';
 import { forbids } from './forbids';
 import { free } from './free';
@@ -121,6 +122,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-group-pressure': friends,
   'se-b-lesson-risk-taking': thrills,
   'se-b-lesson-attitudes': mindset,
+  'se-b-lesson-health': fit,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];
