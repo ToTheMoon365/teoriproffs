@@ -5,7 +5,7 @@ import { noAnswers } from '../record/answers';
 
 import { follow, judged } from './round';
 import { signPostsOf } from './signPosts';
-import { stopsOf } from './stops';
+import { stopsIn, stopsOf } from './stops';
 
 const round = judged(follow(undefined), noAnswers);
 const stops = stopsOf(round);
@@ -35,4 +35,28 @@ test('TC-APP-477 A sign does not stand there twice where a place has it already'
     .filter((stop) => stop.picture === 'walkers' && stop.way === way)
     .every((stop) => Math.abs(stop.along - (along - 400)) > 160);
   if (far) expect(postsOf({ ...sign, along: along - 400 })).toHaveLength(1);
+});
+
+test('TC-APP-477 The end of a motorway has one sign, the first that tells of it', () => {
+  // This road has two: one with 200 m under it, and one where the motorway ends.
+  const e2 = { code: 'e2', way: 0, seen: 2508 };
+  const early = { ...e2, along: 1000, at: 180, ahead: 239 };
+  const own = { ...e2, along: 1239, at: 200 };
+  const end = { kind: 'motorwayEnds', way: 0, from: 1239, to: 1239, at: 200 } as const;
+  const seenOn = (...signs: typeof round.signs) => {
+    const one = {
+      ...{ ...round, signs, notices: [] },
+      places: [{ ...end, x: 0, y: 0, name: 'E 4' }],
+    };
+    const its = stopsOf(one);
+    // By itself, among the motorways, it has the same sign.
+    expect(stopsIn(its, 'great').map(({ picture }) => picture)).toEqual(
+      its.map(({ picture }) => picture),
+    );
+    expect(signPostsOf(one, its)).toEqual([]);
+    return its.map(({ picture, along, second }) => [picture, along, second]);
+  };
+  expect(seenOn(early, own)).toEqual([['endsIn-200', 1000, 180]]);
+  // Most motorways have only the one where they end.
+  expect(seenOn(own)).toEqual([['motorwayEnds', 1239, 200]]);
 });

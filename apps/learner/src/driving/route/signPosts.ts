@@ -7,7 +7,7 @@ import type { TrackStop } from './map/track';
 import { degreesIn } from './map/trackOf';
 import type { Round } from './round';
 import { pictureOfSign } from './signs';
-import type { Stop } from './stops';
+import { tellsOfEnd, type Stop } from './stops';
 
 /** A sign on its post, which the film drives past, and which opens in Vägmärken. */
 export interface SignPost extends TrackStop {
@@ -26,7 +26,9 @@ export function signPostsOf(round: Round, stops: readonly Stop[]): readonly Sign
     const { code, way, along, ahead } = sign;
     const [picture, driven] = [pictureOfSign(code, ahead), ways[way]];
     const isThere = stops.some(
-      (stop) => stop.picture === picture && stop.way === way && Math.abs(stop.along - along) < same,
+      (stop) =>
+        (stop.picture === picture && stop.way === way && Math.abs(stop.along - along) < same) ||
+        stop.places.some(({ place }) => tellsOfEnd(place, sign)),
     );
     if (driven === undefined || isThere) return [];
     return [

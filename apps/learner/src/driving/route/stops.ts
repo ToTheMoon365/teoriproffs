@@ -1,7 +1,7 @@
 // Where the drive met something, as the film on the map goes past it (EP-024):
 // each place once, also where a crossroads has lights, a zebra crossing and a
 // turn at the same time. The sign that tells most stands there.
-import { pointOn, type Notice, type Place } from '@teoriproffs/simulator/route';
+import { pointOn, type Notice, type Place, type RoadSign } from '@teoriproffs/simulator/route';
 
 import { isIn, type GroupId } from './groups';
 import { metsOf, momentOf, pictureOfNotice, pictureOfPlace, type MomentKind } from './lessons';
@@ -9,7 +9,7 @@ import { isRing } from './map/stand';
 import { degreesIn } from './map/trackOf';
 import type { TrackStop } from './map/track';
 import type { Round } from './round';
-import type { Picture } from './signs';
+import { pictureOfSign, type Picture } from './signs';
 
 export interface Stop extends TrackStop {
   /** When the car was there, in seconds of the drive. */
@@ -20,6 +20,8 @@ export interface Stop extends TrackStop {
   readonly places: readonly { readonly kind: MomentKind; readonly place: Place }[];
   readonly notice: Notice | undefined;
   readonly name: string;
+  /** The sign that stands for it some way before it, where the road has one. */
+  readonly ahead?: RoadSign | undefined;
 }
 
 /** What tells most about a place comes first, with how much the film cares for it. What has none it only drives past. */
@@ -78,8 +80,20 @@ interface Found {
   until: number;
   readonly place: Place;
   readonly places: { kind: MomentKind; place: Place }[];
+  readonly ahead?: RoadSign | undefined;
   notice?: Notice;
 }
+
+/**
+ * Whether a sign tells of the end of this motorway, there or some way before it.
+ * A road can have both. On the map the end then has one sign, the first that the
+ * driver meets, because the same sign twice looks like two ends.
+ */
+export const tellsOfEnd = ({ kind, way, from }: Place, sign: RoadSign): boolean =>
+  kind === 'motorwayEnds' &&
+  sign.code === 'e2' &&
+  sign.way === way &&
+  Math.abs(sign.along + (sign.ahead ?? 0) - from) < 1;
 
 export function stopsOf(round: Round): readonly Stop[] {
   const found: Found[] = [];
@@ -92,8 +106,6 @@ export function stopsOf(round: Round): readonly Stop[] {
     const { way, from, to } = place;
     const last = found.filter(({ place: one }) => !roads.has(one.kind)).at(-1);
     const long = beginsWith[kind];
-    // The end of a motorway has a sign of its own, also when a roundabout is there.
-    const isAlone = long !== undefined || kind === 'motorwayEnds';
     if (long !== undefined) {
       const sign = round.signs.find(
         ({ code, way: its, along }) =>
@@ -108,12 +120,17 @@ export function stopsOf(round: Round): readonly Stop[] {
         place,
         places: [{ kind, place }],
       });
-    } else if (!isAlone && last?.way === way && from - last.until < together) {
+    } else if (kind === 'motorwayEnds') {
+      const ahead = round.signs.find((sign) => sign.ahead !== undefined && tellsOfEnd(place, sign));
+      found.push({
+        ...{ way, along: ahead?.along ?? from, second: ahead?.at, until: to },
+        ...{ place, places: [{ kind, place }], ahead },
+      });
+    } else if (last?.way === way && from - last.until < together) {
       last.places.push({ kind, place });
       last.until = Math.max(last.until, to);
     } else {
-      const along = isAlone ? from : (from + to) / 2;
-      found.push({ way, along, until: to, place, places: [{ kind, place }] });
+      found.push({ way, along: (from + to) / 2, until: to, place, places: [{ kind, place }] });
     }
   }
   const alone: Omit<Stop, 'id' | 'calm' | 'tells'>[] = [];
@@ -133,7 +150,7 @@ export function stopsOf(round: Round): readonly Stop[] {
     });
   }
   const all = [
-    ...found.flatMap(({ way, along: middle, second, place, places, notice }) => {
+    ...found.flatMap(({ way, along: middle, second, place, places, notice, ahead }) => {
       const first = notice === undefined ? [] : [momentOf(notice)];
       const kinds = [...new Set(places.map(({ kind }) => kind))].sort(
         (one, other) => rankOf(one) - rankOf(other),
@@ -142,14 +159,14 @@ export function stopsOf(round: Round): readonly Stop[] {
       if (most === undefined) return [];
       const told = places.find(({ kind }) => kind === most)?.place ?? place;
       const along = waits.has(most) ? Math.max(told.from - beforeCrossroads, 0) : middle;
-      const picture = pictureOf(most, notice, told);
+      const picture = pictureOf(most, notice, told, ahead);
       const driven = along === middle && second === undefined ? undefined : round.ways[way];
       const onWay = driven === undefined ? told : pointOn(round.roads, driven, along);
       // The sign of a roundabout stands on its island.
       const spot = told.kind === 'ring' && isRing({ picture }) ? told.middle : onWay;
       return [
         {
-          ...{ kinds: [most, ...others] as const, places, notice, name: told.name },
+          ...{ kinds: [most, ...others] as const, places, notice, name: told.name, ahead },
           ...{ picture, rank: rankOf(most) },
           ...{ practise: notice !== undefined, way, along, second: second ?? told.at },
           at: at(spot),
@@ -175,7 +192,7 @@ export function stopsIn(stops: readonly Stop[], group: GroupId): readonly Stop[]
         {
           ...stop,
           ...{ kinds: [first, ...others] as const, notice, practise: isAbout },
-          ...{ picture: pictureOf(first, notice, place), rank: rankOf(first) },
+          ...{ picture: pictureOf(first, notice, place, stop.ahead), rank: rankOf(first) },
         },
       ];
     }),
@@ -188,8 +205,10 @@ function pictureOf(
   kind: MomentKind,
   notice: Notice | undefined,
   place: Place | undefined,
+  ahead: RoadSign | undefined,
 ): Picture {
   if (notice !== undefined) return pictureOfNotice(notice);
+  if (ahead !== undefined) return pictureOfSign(ahead.code, ahead.ahead);
   if (kind === 'speed') return 'limit-50';
   return kind === 'braking' || place === undefined ? kind : pictureOfPlace(kind, place);
 }
