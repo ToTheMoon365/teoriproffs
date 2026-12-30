@@ -35,6 +35,7 @@ import { rescue } from './rescue';
 import { ride } from './ride';
 import { roundabout } from './roundabout';
 import { safety } from './safety';
+import { shines } from './shines';
 import { sight } from './sight';
 import { slippery } from './slippery';
 import { slowly } from './slowly';
@@ -105,6 +106,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-information-signs': squares,
   'se-b-lesson-direction-signs': points,
   'se-b-lesson-road-markings': painted,
+  'se-b-lesson-traffic-signals': shines,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

@@ -58,6 +58,8 @@ import aGiveWaySignWithAPlate from '../../assets/book/a-give-way-sign-with-a-pla
 import aGreenArrowAtASlipRoad from '../../assets/book/a-green-arrow-at-a-slip-road.webp';
 import aGreenLightAndAQueue from '../../assets/book/a-green-light-and-a-queue.webp';
 import aGreenLightAndASign from '../../assets/book/a-green-light-and-a-sign.webp';
+import aGreenLightAndAStillQueue from '../../assets/book/a-green-light-and-a-still-queue.webp';
+import aGreenLightAndAWhiteS from '../../assets/book/a-green-light-and-a-white-s.webp';
 import aGreenLightFarAhead from '../../assets/book/a-green-light-far-ahead.webp';
 import aLaneForBuses from '../../assets/book/a-lane-for-buses.webp';
 import aLevelCrossingAhead from '../../assets/book/a-level-crossing-ahead.webp';
@@ -79,9 +81,11 @@ import aPloughAhead from '../../assets/book/a-plough-ahead.webp';
 import aQueueAfterAZebra from '../../assets/book/a-queue-after-a-zebra.webp';
 import aQueueInTheSnow from '../../assets/book/a-queue-in-the-snow.webp';
 import aQueueOverTheTrack from '../../assets/book/a-queue-over-the-track.webp';
+import aRedAndAnAmberLight from '../../assets/book/a-red-and-an-amber-light.webp';
 import aRedBarOnABlueSign from '../../assets/book/a-red-bar-on-a-blue-sign.webp';
 import aRedCarFarAhead from '../../assets/book/a-red-car-far-ahead.webp';
 import aRedCrossOnBlue from '../../assets/book/a-red-cross-on-blue.webp';
+import aRedLightAndAGreenArrow from '../../assets/book/a-red-light-and-a-green-arrow.webp';
 import aRoadByAWood from '../../assets/book/a-road-by-a-wood.webp';
 import aRoadInTheDuskFog from '../../assets/book/a-road-in-the-dusk-fog.webp';
 import aRoadOverACrest from '../../assets/book/a-road-over-a-crest.webp';
@@ -121,6 +125,7 @@ import aYellowCarThatTurnsLeft from '../../assets/book/a-yellow-car-that-turns-l
 import aYellowSignByTheRoad from '../../assets/book/a-yellow-sign-by-the-road.webp';
 import aYellowSquareByTheRoad from '../../assets/book/a-yellow-square-by-the-road.webp';
 import alexIsCalling from '../../assets/book/alex-is-calling.webp';
+import anAmberLightAndAYellowCar from '../../assets/book/an-amber-light-and-a-yellow-car.webp';
 import anAmbulanceBehindYou from '../../assets/book/an-ambulance-behind-you.webp';
 import anArmUpAndDown from '../../assets/book/an-arm-up-and-down.webp';
 import anArrowAndASolidLine from '../../assets/book/an-arrow-and-a-solid-line.webp';
@@ -300,6 +305,8 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-green-arrow-at-a-slip-road': aGreenArrowAtASlipRoad,
   'a-green-light-and-a-queue': aGreenLightAndAQueue,
   'a-green-light-and-a-sign': aGreenLightAndASign,
+  'a-green-light-and-a-still-queue': aGreenLightAndAStillQueue,
+  'a-green-light-and-a-white-s': aGreenLightAndAWhiteS,
   'a-green-light-far-ahead': aGreenLightFarAhead,
   'a-lane-for-buses': aLaneForBuses,
   'a-level-crossing-ahead': aLevelCrossingAhead,
@@ -321,9 +328,11 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-queue-after-a-zebra': aQueueAfterAZebra,
   'a-queue-in-the-snow': aQueueInTheSnow,
   'a-queue-over-the-track': aQueueOverTheTrack,
+  'a-red-and-an-amber-light': aRedAndAnAmberLight,
   'a-red-bar-on-a-blue-sign': aRedBarOnABlueSign,
   'a-red-car-far-ahead': aRedCarFarAhead,
   'a-red-cross-on-blue': aRedCrossOnBlue,
+  'a-red-light-and-a-green-arrow': aRedLightAndAGreenArrow,
   'a-road-by-a-wood': aRoadByAWood,
   'a-road-in-the-dusk-fog': aRoadInTheDuskFog,
   'a-road-over-a-crest': aRoadOverACrest,
@@ -363,6 +372,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-yellow-sign-by-the-road': aYellowSignByTheRoad,
   'a-yellow-square-by-the-road': aYellowSquareByTheRoad,
   'alex-is-calling': alexIsCalling,
+  'an-amber-light-and-a-yellow-car': anAmberLightAndAYellowCar,
   'an-ambulance-behind-you': anAmbulanceBehindYou,
   'an-arm-up-and-down': anArmUpAndDown,
   'an-arrow-and-a-solid-line': anArrowAndASolidLine,
