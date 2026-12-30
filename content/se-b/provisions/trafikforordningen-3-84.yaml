@@ -1,0 +1,12 @@
+kind: provision
+id: trafikforordningen-3-84
+package: se-b
+name: 'Trafikförordningen'
+number: '1998:1276'
+section: '3 kap. 84 §'
+wording: |-
+  Tävling eller uppvisning med fordon, eller där sådana trafikanter som avses i 1 kap. 4 § andra stycket deltar, får inte anordnas på väg utan tillstånd. Frågor om tillstånd prövas av länsstyrelsen. Om en tävling eller uppvisning berör mer än ett län, prövas frågan av länsstyrelsen i det län där tävlingen eller uppvisningen startar. Länsstyrelsen skall då inhämta yttrande från övriga berörda länsstyrelser.
+
+  Om tillstånd lämnas, skall länsstyrelsen meddela sådana föreskrifter som utöver trafikreglerna behövs för att förebygga fara eller olägenhet för trafiken och för dem som bor eller uppehåller sig vid vägen eller som behövs av annat skäl.
+source: https://data.riksdagen.se/dokument/sfs-1998-1276.text
+retrieved: 2026-12-30

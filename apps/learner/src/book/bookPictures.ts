@@ -85,7 +85,9 @@ import aManWhoBreathes from '../../assets/book/a-man-who-breathes.webp';
 import aManWithoutABelt from '../../assets/book/a-man-without-a-belt.webp';
 import aMarkBeforeTheRailway from '../../assets/book/a-mark-before-the-railway.webp';
 import aMeetingFarAway from '../../assets/book/a-meeting-far-away.webp';
+import aModelOfABrain from '../../assets/book/a-model-of-a-brain.webp';
 import aMotorwayAtOneHundredAndTen from '../../assets/book/a-motorway-at-one-hundred-and-ten.webp';
+import aMotorwayFromTheFront from '../../assets/book/a-motorway-from-the-front.webp';
 import aMotorwayInTheEvening from '../../assets/book/a-motorway-in-the-evening.webp';
 import aNoParkingSignWithTimes from '../../assets/book/a-no-parking-sign-with-times.webp';
 import aNumberWithABrokenEdge from '../../assets/book/a-number-with-a-broken-edge.webp';
@@ -105,6 +107,7 @@ import aRedLightAndAGreenArrow from '../../assets/book/a-red-light-and-a-green-a
 import aRoadByAWood from '../../assets/book/a-road-by-a-wood.webp';
 import aRoadInTheDuskFog from '../../assets/book/a-road-in-the-dusk-fog.webp';
 import aRoadOverACrest from '../../assets/book/a-road-over-a-crest.webp';
+import aRollerCoaster from '../../assets/book/a-roller-coaster.webp';
 import aSeventySignBeforeACrossing from '../../assets/book/a-seventy-sign-before-a-crossing.webp';
 import aSignOnAFastRoad from '../../assets/book/a-sign-on-a-fast-road.webp';
 import aSignWithACross from '../../assets/book/a-sign-with-a-cross.webp';
@@ -145,6 +148,7 @@ import aYellowSquareByTheRoad from '../../assets/book/a-yellow-square-by-the-roa
 import alexIsCalling from '../../assets/book/alex-is-calling.webp';
 import anAmberLightAndAYellowCar from '../../assets/book/an-amber-light-and-a-yellow-car.webp';
 import anAmbulanceBehindYou from '../../assets/book/an-ambulance-behind-you.webp';
+import anAngryWomanBesideACar from '../../assets/book/an-angry-woman-beside-a-car.webp';
 import anArmUpAndDown from '../../assets/book/an-arm-up-and-down.webp';
 import anArrowAndASolidLine from '../../assets/book/an-arrow-and-a-solid-line.webp';
 import anArrowDownToTheLeft from '../../assets/book/an-arrow-down-to-the-left.webp';
@@ -251,6 +255,7 @@ import twoCarsAtACrossing from '../../assets/book/two-cars-at-a-crossing.webp';
 import twoCarsBehindYou from '../../assets/book/two-cars-behind-you.webp';
 import twoCarsInARoundabout from '../../assets/book/two-cars-in-a-roundabout.webp';
 import twoCarsOnTheStreet from '../../assets/book/two-cars-on-the-street.webp';
+import twoCarsSideBySide from '../../assets/book/two-cars-side-by-side.webp';
 import twoLanesAndACarBehind from '../../assets/book/two-lanes-and-a-car-behind.webp';
 import twoLanesAndASign from '../../assets/book/two-lanes-and-a-sign.webp';
 import twoLanesBeforeACrossing from '../../assets/book/two-lanes-before-a-crossing.webp';
@@ -357,7 +362,9 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-man-without-a-belt': aManWithoutABelt,
   'a-mark-before-the-railway': aMarkBeforeTheRailway,
   'a-meeting-far-away': aMeetingFarAway,
+  'a-model-of-a-brain': aModelOfABrain,
   'a-motorway-at-one-hundred-and-ten': aMotorwayAtOneHundredAndTen,
+  'a-motorway-from-the-front': aMotorwayFromTheFront,
   'a-motorway-in-the-evening': aMotorwayInTheEvening,
   'a-no-parking-sign-with-times': aNoParkingSignWithTimes,
   'a-number-with-a-broken-edge': aNumberWithABrokenEdge,
@@ -377,6 +384,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-road-by-a-wood': aRoadByAWood,
   'a-road-in-the-dusk-fog': aRoadInTheDuskFog,
   'a-road-over-a-crest': aRoadOverACrest,
+  'a-roller-coaster': aRollerCoaster,
   'a-seventy-sign-before-a-crossing': aSeventySignBeforeACrossing,
   'a-sign-on-a-fast-road': aSignOnAFastRoad,
   'a-sign-with-a-cross': aSignWithACross,
@@ -417,6 +425,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'alex-is-calling': alexIsCalling,
   'an-amber-light-and-a-yellow-car': anAmberLightAndAYellowCar,
   'an-ambulance-behind-you': anAmbulanceBehindYou,
+  'an-angry-woman-beside-a-car': anAngryWomanBesideACar,
   'an-arm-up-and-down': anArmUpAndDown,
   'an-arrow-and-a-solid-line': anArrowAndASolidLine,
   'an-arrow-down-to-the-left': anArrowDownToTheLeft,
@@ -523,6 +532,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'two-cars-behind-you': twoCarsBehindYou,
   'two-cars-in-a-roundabout': twoCarsInARoundabout,
   'two-cars-on-the-street': twoCarsOnTheStreet,
+  'two-cars-side-by-side': twoCarsSideBySide,
   'two-lanes-and-a-car-behind': twoLanesAndACarBehind,
   'two-lanes-and-a-sign': twoLanesAndASign,
   'two-lanes-before-a-crossing': twoLanesBeforeACrossing,
