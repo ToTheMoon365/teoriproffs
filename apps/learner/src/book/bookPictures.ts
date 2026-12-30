@@ -14,16 +14,19 @@ import aGiveWayLineAhead from '../../assets/book/a-give-way-line-ahead.webp';
 import aGreenLightFarAhead from '../../assets/book/a-green-light-far-ahead.webp';
 import aLorryThatMovesOut from '../../assets/book/a-lorry-that-moves-out.webp';
 import aManWhoBreathes from '../../assets/book/a-man-who-breathes.webp';
+import aMeetingFarAway from '../../assets/book/a-meeting-far-away.webp';
 import aMotorwayAtOneHundredAndTen from '../../assets/book/a-motorway-at-one-hundred-and-ten.webp';
 import aParkedCarThatIndicates from '../../assets/book/a-parked-car-that-indicates.webp';
 import aRedCarFarAhead from '../../assets/book/a-red-car-far-ahead.webp';
 import aRoadOverACrest from '../../assets/book/a-road-over-a-crest.webp';
+import aSparkInTheDark from '../../assets/book/a-spark-in-the-dark.webp';
 import aTownAndACountryRoad from '../../assets/book/a-town-and-a-country-road.webp';
 import aTractorByAFieldRoad from '../../assets/book/a-tractor-by-a-field-road.webp';
 import aTreeBesideTheCarAhead from '../../assets/book/a-tree-beside-the-car-ahead.webp';
 import aTriangleOnTheRoad from '../../assets/book/a-triangle-on-the-road.webp';
 import aWomanWhoDoesNotBreathe from '../../assets/book/a-woman-who-does-not-breathe.webp';
 import alexIsCalling from '../../assets/book/alex-is-calling.webp';
+import anEveningInTown from '../../assets/book/an-evening-in-town.webp';
 import anOlderManCrosses from '../../assets/book/an-older-man-crosses.webp';
 import automaticGearLever from '../../assets/book/automatic-gear-lever.webp';
 import backingOut from '../../assets/book/backing-out.webp';
@@ -71,6 +74,7 @@ import icyBend from '../../assets/book/icy-bend.webp';
 import justBeforeACrest from '../../assets/book/just-before-a-crest.webp';
 import keepCrossingClear from '../../assets/book/keep-crossing-clear.webp';
 import kioskTwoKilometresAway from '../../assets/book/kiosk-two-kilometres-away.webp';
+import lampsThatComeCloser from '../../assets/book/lamps-that-come-closer.webp';
 import leavingTheCar from '../../assets/book/leaving-the-car.webp';
 import limit80 from '../../assets/book/limit-80.webp';
 import longDownhill from '../../assets/book/long-downhill.webp';
@@ -97,6 +101,7 @@ import roadWithNinety from '../../assets/book/road-with-ninety.webp';
 import sellingACar from '../../assets/book/selling-a-car.webp';
 import slowTriangle from '../../assets/book/slow-triangle.webp';
 import snowyNumberPlate from '../../assets/book/snowy-number-plate.webp';
+import somebodyAtTheRoadside from '../../assets/book/somebody-at-the-roadside.webp';
 import steepStreet from '../../assets/book/steep-street.webp';
 import stopSignLine from '../../assets/book/stop-sign-line.webp';
 import studdedTyreInSpring from '../../assets/book/studded-tyre-in-spring.webp';
@@ -127,16 +132,19 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-green-light-far-ahead': aGreenLightFarAhead,
   'a-lorry-that-moves-out': aLorryThatMovesOut,
   'a-man-who-breathes': aManWhoBreathes,
+  'a-meeting-far-away': aMeetingFarAway,
   'a-motorway-at-one-hundred-and-ten': aMotorwayAtOneHundredAndTen,
   'a-parked-car-that-indicates': aParkedCarThatIndicates,
   'a-red-car-far-ahead': aRedCarFarAhead,
   'a-road-over-a-crest': aRoadOverACrest,
+  'a-spark-in-the-dark': aSparkInTheDark,
   'a-town-and-a-country-road': aTownAndACountryRoad,
   'a-tractor-by-a-field-road': aTractorByAFieldRoad,
   'a-tree-beside-the-car-ahead': aTreeBesideTheCarAhead,
   'a-triangle-on-the-road': aTriangleOnTheRoad,
   'a-woman-who-does-not-breathe': aWomanWhoDoesNotBreathe,
   'alex-is-calling': alexIsCalling,
+  'an-evening-in-town': anEveningInTown,
   'an-older-man-crosses': anOlderManCrosses,
   'automatic-gear-lever': automaticGearLever,
   'backing-out': backingOut,
@@ -184,6 +192,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'just-before-a-crest': justBeforeACrest,
   'keep-crossing-clear': keepCrossingClear,
   'kiosk-two-kilometres-away': kioskTwoKilometresAway,
+  'lamps-that-come-closer': lampsThatComeCloser,
   'leaving-the-car': leavingTheCar,
   'limit-80': limit80,
   'long-downhill': longDownhill,
@@ -210,6 +219,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'selling-a-car': sellingACar,
   'slow-triangle': slowTriangle,
   'snowy-number-plate': snowyNumberPlate,
+  'somebody-at-the-roadside': somebodyAtTheRoadside,
   'steep-street': steepStreet,
   'stop-sign-line': stopSignLine,
   'studded-tyre-in-spring': studdedTyreInSpring,

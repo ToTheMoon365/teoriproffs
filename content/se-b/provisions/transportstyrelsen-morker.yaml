@@ -1,0 +1,10 @@
+kind: provision
+id: transportstyrelsen-morker
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Vi syns i trafiken'
+wording: |-
+  Anpassa hastigheten efter sikten. Kör så långsamt att du hinner stanna inom den sträcka du ser. Sänk hastigheten extra vid dimma, snöfall och bländande möten. Använd rätt belysning. Använd helljus när det är möjligt utan att blända andra. Växla till halvljus i god tid och håll strålkastarna rena för bästa ljuseffekt. Var extra uppmärksam vid övergångsställen och korsningar. Fotgängare och cyklister kan vara svåra att upptäcka i mörker. Var beredd att stanna och lämna företräde enligt trafikreglerna. Håll rutorna rena och fria från imma och is. Smutsiga eller immiga rutor kan försämra sikten och förstärka bländningen från mötande trafik.
+source: https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2026/vi-syns-i-trafiken--kor-lugnt-och-anvand-reflex/
+retrieved: 2026-12-30

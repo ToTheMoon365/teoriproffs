@@ -12,6 +12,7 @@ import { handling } from './handling';
 import { load } from './load';
 import { margins } from './margins';
 import { meeting } from './meeting';
+import { night } from './night';
 import { owning } from './owning';
 import { pace } from './pace';
 import { rescue } from './rescue';
@@ -51,6 +52,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-safety-margins': margins,
   'se-b-lesson-anticipation': clues,
   'se-b-lesson-first-aid': rescue,
+  'se-b-lesson-darkness': night,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

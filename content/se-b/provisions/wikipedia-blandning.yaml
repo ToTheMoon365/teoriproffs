@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-blandning
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Bländning'
+wording: |-
+  Bländning är svårighet att se vid starkt ljus antingen direkt från en ljuskälla eller via ytreflektion. […] Mildare former av bländning kan göra det svårt eller ansträngande att se objektet, medan en stark bländning gör det helt omöjligt att se något. […] Bilars framlyktor riskerar att blända nattetid vilket motverkas med halvljus.
+source: https://sv.wikipedia.org/wiki/Bl%C3%A4ndning
+retrieved: 2026-12-30

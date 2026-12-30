@@ -120,6 +120,11 @@ const sights: Readonly<Record<string, Frame>> = {
   'a-man-who-breathes': [0, 0.28, 1, 0.7],
   'a-woman-who-does-not-breathe': [0, 0.28, 1, 0.7],
   'a-first-aid-kit': [0, 0.3, 1, 0.72],
+  'lamps-that-come-closer': [0, 0.27, 1, 0.67],
+  'a-spark-in-the-dark': [0.17, 0.3, 0.93, 0.62],
+  'a-meeting-far-away': [0, 0.27, 1, 0.67],
+  'somebody-at-the-roadside': [0.17, 0.3, 0.93, 0.62],
+  'an-evening-in-town': [0, 0.24, 1, 0.64],
 };
 
 const sets = Object.fromEntries(
