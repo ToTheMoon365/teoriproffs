@@ -13,6 +13,7 @@ import { footprint } from './footprint';
 import { free } from './free';
 import { gaze } from './gaze';
 import { handling } from './handling';
+import { intent } from './intent';
 import { limits } from './limits';
 import { load } from './load';
 import { margins } from './margins';
@@ -83,6 +84,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-no-overtaking': stay,
   'se-b-lesson-stopping-and-parking': standing,
   'se-b-lesson-pedestrians-and-cyclists': walkers,
+  'se-b-lesson-signals-to-others': intent,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

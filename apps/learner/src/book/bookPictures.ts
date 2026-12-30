@@ -9,16 +9,20 @@ import aBusAtItsStop from '../../assets/book/a-bus-at-its-stop.webp';
 import aBusThatComesOut from '../../assets/book/a-bus-that-comes-out.webp';
 import aCarAboutToTurnLeft from '../../assets/book/a-car-about-to-turn-left.webp';
 import aCarAheadOnTheIce from '../../assets/book/a-car-ahead-on-the-ice.webp';
+import aCarBehindOnTheRoad from '../../assets/book/a-car-behind-on-the-road.webp';
+import aCarBesideThatBlinks from '../../assets/book/a-car-beside-that-blinks.webp';
 import aCarCloseBehind from '../../assets/book/a-car-close-behind.webp';
 import aCarCloseToAZebra from '../../assets/book/a-car-close-to-a-zebra.webp';
 import aCarFromBehindWithItsLampsOn from '../../assets/book/a-car-from-behind-with-its-lamps-on.webp';
 import aCarInTheNextLane from '../../assets/book/a-car-in-the-next-lane.webp';
 import aCarOnTheHardShoulder from '../../assets/book/a-car-on-the-hard-shoulder.webp';
 import aCarOnTheSlipRoad from '../../assets/book/a-car-on-the-slip-road.webp';
+import aCarThatComesOut from '../../assets/book/a-car-that-comes-out.webp';
 import aCarThatDrivesAway from '../../assets/book/a-car-that-drives-away.webp';
 import aCarThatFillsTheMirror from '../../assets/book/a-car-that-fills-the-mirror.webp';
 import aCarThatHasRunOffTheRoad from '../../assets/book/a-car-that-has-run-off-the-road.webp';
 import aCarThatIsPast from '../../assets/book/a-car-that-is-past.webp';
+import aCarThatStandsStill from '../../assets/book/a-car-that-stands-still.webp';
 import aCarThatWaits from '../../assets/book/a-car-that-waits.webp';
 import aCarThatWantsToPass from '../../assets/book/a-car-that-wants-to-pass.webp';
 import aCountryRoadWithoutASign from '../../assets/book/a-country-road-without-a-sign.webp';
@@ -169,6 +173,7 @@ import twoCarsAtACrossing from '../../assets/book/two-cars-at-a-crossing.webp';
 import twoCarsBehindYou from '../../assets/book/two-cars-behind-you.webp';
 import twoCarsInARoundabout from '../../assets/book/two-cars-in-a-roundabout.webp';
 import twoCarsOnTheStreet from '../../assets/book/two-cars-on-the-street.webp';
+import twoLanesAndACarBehind from '../../assets/book/two-lanes-and-a-car-behind.webp';
 import twoLanesAndASign from '../../assets/book/two-lanes-and-a-sign.webp';
 import twoLanesBeforeACrossing from '../../assets/book/two-lanes-before-a-crossing.webp';
 import twoLanesInATown from '../../assets/book/two-lanes-in-a-town.webp';
@@ -196,16 +201,20 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-bus-that-comes-out': aBusThatComesOut,
   'a-car-about-to-turn-left': aCarAboutToTurnLeft,
   'a-car-ahead-on-the-ice': aCarAheadOnTheIce,
+  'a-car-behind-on-the-road': aCarBehindOnTheRoad,
+  'a-car-beside-that-blinks': aCarBesideThatBlinks,
   'a-car-close-behind': aCarCloseBehind,
   'a-car-close-to-a-zebra': aCarCloseToAZebra,
   'a-car-from-behind-with-its-lamps-on': aCarFromBehindWithItsLampsOn,
   'a-car-in-the-next-lane': aCarInTheNextLane,
   'a-car-on-the-hard-shoulder': aCarOnTheHardShoulder,
   'a-car-on-the-slip-road': aCarOnTheSlipRoad,
+  'a-car-that-comes-out': aCarThatComesOut,
   'a-car-that-drives-away': aCarThatDrivesAway,
   'a-car-that-fills-the-mirror': aCarThatFillsTheMirror,
   'a-car-that-has-run-off-the-road': aCarThatHasRunOffTheRoad,
   'a-car-that-is-past': aCarThatIsPast,
+  'a-car-that-stands-still': aCarThatStandsStill,
   'a-car-that-waits': aCarThatWaits,
   'a-car-that-wants-to-pass': aCarThatWantsToPass,
   'a-country-road-without-a-sign': aCountryRoadWithoutASign,
@@ -356,6 +365,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'two-cars-behind-you': twoCarsBehindYou,
   'two-cars-in-a-roundabout': twoCarsInARoundabout,
   'two-cars-on-the-street': twoCarsOnTheStreet,
+  'two-lanes-and-a-car-behind': twoLanesAndACarBehind,
   'two-lanes-and-a-sign': twoLanesAndASign,
   'two-lanes-before-a-crossing': twoLanesBeforeACrossing,
   'two-lanes-in-a-town': twoLanesInATown,

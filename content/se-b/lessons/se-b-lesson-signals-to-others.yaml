@@ -1,0 +1,235 @@
+kind: lesson
+id: se-b-lesson-signals-to-others
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-signals-to-others
+title:
+  sv: 'Visa vad du tänker'
+intro:
+  sv: 'Andra kan inte läsa dina tankar, men de kan se dina lampor.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Blinka i god tid'
+  - type: paragraph
+    text:
+      sv: 'Blinkern visar vad du ska göra, inte vad du redan gör.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - type: scene
+    scene: a-car-that-will-change-lanes
+    alt:
+      sv: 'En vit bil kör på en gata med två körfält åt samma håll. En gul bil ligger snett bakom i fältet bredvid.'
+  - type: paragraph
+    title:
+      sv: 'Titta först'
+    text:
+      sv: 'Backspegel, sidospegel, döda vinkeln. Blinka sedan.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Blinka innan du rör ratten'
+    text:
+      sv: 'Vid sväng, filbyte och vändning, och när du kör ut från kanten.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - type: paragraph
+    title:
+      sv: 'Blinkern ger ingen rätt'
+    text:
+      sv: 'Du måste ändå se att det är fritt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 66 §' }
+  - type: paragraph
+    title:
+      sv: 'Kolla att den slocknar'
+    text:
+      sv: 'Efter en liten sväng kan den bli kvar och lura den som väntar.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - type: heading
+    text:
+      sv: 'Bromsljuset talar bakåt'
+  - type: paragraph
+    text:
+      sv: 'Den som kör bakom ser dina röda lampor före allt annat.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - type: scene
+    scene: a-car-that-slows-down
+    alt:
+      sv: 'En vit bil saktar in på en landsväg. En gul bil kör bakom.'
+  - type: paragraph
+    title:
+      sv: 'Bromsa tidigt'
+    text:
+      sv: 'Då hinner den bakom med.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - type: paragraph
+    title:
+      sv: 'Motorbroms syns dåligt'
+    text:
+      sv: 'Saktar du in med motorn lyser ofta inget. Nudda bromsen.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Tuta bara vid fara'
+  - type: paragraph
+    text:
+      sv: 'Tutan ska varna. Den är inte till för att klaga.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 64 §' }
+  - type: scene
+    scene: a-car-that-backs-out
+    alt:
+      sv: 'En gul bil backar ut mot gatan. En vit bil är på väg förbi.'
+  - type: paragraph
+    title:
+      sv: 'En kort signal'
+    text:
+      sv: 'Någon har inte sett dig. Tuta kort, och var redo att bromsa.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 64 §' }
+  - type: paragraph
+    title:
+      sv: 'Helljuset varnar också'
+    text:
+      sv: 'En blink med helljuset betyder se upp. Det betyder inte varsågod.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 64 §' }
+  - type: heading
+    text:
+      sv: 'När du är i vägen'
+  - type: paragraph
+    text:
+      sv: 'Står bilen farligt till ska andra se den långt innan de är framme.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Om du får stopp på bilen' }
+  - type: scene
+    scene: a-car-that-has-stopped
+    alt:
+      sv: 'En vit bil har stannat vid kanten av en landsväg.'
+  - type: paragraph
+    title:
+      sv: 'Varningsblinkers'
+    text:
+      sv: 'Sätt på dem så fort bilen stannat.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Om du får stopp på bilen' }
+  - type: paragraph
+    title:
+      sv: 'Inte som ursäkt'
+    text:
+      sv: 'De är till för fara. En blinkande bil står inte mer rätt.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'Titta, blinka, kör.' }
+      - { sv: 'Blinkern ger ingen rätt.' }
+      - { sv: 'Bromsa tidigt, så att det syns.' }
+      - { sv: 'Tuta kort, och bara vid fara.' }
+      - { sv: 'Varningsblinkers när du är i vägen.' }
+check:
+  - id: when-to-blink
+    text:
+      sv: 'Du ska byta körfält. När blinkar du?'
+    scene:
+      scene: two-lanes-and-a-car-behind
+      alt:
+        sv: 'En vit bil kör i det högra av två körfält. En gul bil ligger längre bak i det vänstra.'
+    options:
+      - id: a
+        text: { sv: 'Medan du byter' }
+      - id: b
+        text: { sv: 'Innan du byter' }
+        correct: true
+      - id: c
+        text: { sv: 'Bara om någon är nära' }
+    explanation:
+      sv: 'Andra ska hinna se vad du tänker göra.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - id: is-it-free
+    text:
+      sv: 'Du blinkar vänster. Får du byta nu?'
+    scene:
+      scene: a-car-beside-that-blinks
+      alt:
+        sv: 'En vit bil blinkar vänster. En gul bil ligger precis bredvid i det vänstra körfältet.'
+    options:
+      - id: a
+        text: { sv: 'Ja, du blinkar' }
+      - id: b
+        text: { sv: 'Ja, om du gasar' }
+      - id: c
+        text: { sv: 'Nej, någon är i vägen' }
+        correct: true
+    explanation:
+      sv: 'Blinkern ger ingen rätt att byta.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 66 §' }
+  - id: how-to-show-that-you-stop
+    text:
+      sv: 'Du ska stanna. Hur visar du det?'
+    scene:
+      scene: a-car-behind-on-the-road
+      alt:
+        sv: 'En vit bil kör på en landsväg. En gul bil följer efter.'
+    options:
+      - id: a
+        text: { sv: 'Bromsar i god tid' }
+        correct: true
+      - id: b
+        text: { sv: 'Bromsar sent och hårt' }
+      - id: c
+        text: { sv: 'Släpper bara gasen' }
+    explanation:
+      sv: 'Bromsljuset säger till den bakom.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - id: when-to-use-the-horn
+    text:
+      sv: 'När får du tuta?'
+    scene:
+      scene: a-car-that-comes-out
+      alt:
+        sv: 'En gul bil backar ut mot gatan framför en vit bil.'
+    options:
+      - id: a
+        text: { sv: 'När någon kör sakta' }
+      - id: b
+        text: { sv: 'När det blir farligt' }
+        correct: true
+      - id: c
+        text: { sv: 'När du kör om' }
+    explanation:
+      sv: 'Tutan är till för att varna för fara.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 64 §' }
+  - id: the-engine-has-stopped
+    text:
+      sv: 'Motorn dör och du blir stående. Vad slår du på?'
+    scene:
+      scene: a-car-that-stands-still
+      alt:
+        sv: 'En vit bil har blivit stående på en landsväg.'
+    options:
+      - id: a
+        text: { sv: 'Helljuset' }
+      - id: b
+        text: { sv: 'Varningsblinkers' }
+        correct: true
+      - id: c
+        text: { sv: 'Blinkers åt höger' }
+    explanation:
+      sv: 'Alla ska se att bilen står still.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Om du får stopp på bilen' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 66 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 64 §' }
+  - { name: 'Trafikverket', number: '2026', section: 'Om du får stopp på bilen' }
+origin: { work: original, ai: true }
