@@ -4,8 +4,8 @@ title: Software Requirements - Content System (CMS)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.29
-date: 2026-12-29
+version: 1.32
+date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -1676,6 +1676,23 @@ verification: test
 rationale: The engine has to know where there is a lane to change to, and the map draws them. They come from the open map, which has them on every motorway and every road with a roadway for each way in the region of the pilot (tools/roads/README.md).
 ```
 
+### SWR-CMS-104 Lanes of the roundabouts
+
+The tools shall give each piece of a roundabout whose lanes the open map does not have the lanes that its width in Trafikverket's register, the other pieces of the roundabout or its streets give it, in that order, and shall leave it without lanes where none of them settles it.
+
+```req
+id: SWR-CMS-104
+title: Lanes of the roundabouts
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-323, SYS-324
+sources: D-239, D-243
+verification: test
+rationale: Whoever comes to a roundabout with two lanes has to choose one, and the open map says how many there are in about half of them. How often each of the three is right was measured where the map knows it (tools/roads/README.md).
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -1711,3 +1728,4 @@ rationale: The engine has to know where there is a lane to change to, and the ma
 | 1.28 | 2026-12-29 | WP-128, D-238 and D-239: section 10 with SWR-CMS-095 to SWR-CMS-098 is new, for the maps of real roads and the drives of a tester, and is verified, because TC-CMS-059 and TC-CMS-060 pass. |
 | 1.29 | 2026-12-29 | WP-245, D-240: SWR-CMS-099 is new, for the lanes of the roads in the map of an area, and is verified, because TC-CMS-061 passes. |
 | 1.31 | 2026-12-30 | WP-245, D-242: SWR-CMS-099 also marks a road that has one lane for each way, so that the app can tell it from one of which the map says nothing. It stays verified, because TC-CMS-061 passes. |
+| 1.32 | 2026-12-30 | WP-248, D-243: SWR-CMS-104 is new, for the lanes of the roundabouts in the map of an area, and is verified, because TC-CMS-064 passes. SWR-CMS-100 to SWR-CMS-103 are kept for the digital book. |

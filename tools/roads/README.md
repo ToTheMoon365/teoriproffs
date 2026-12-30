@@ -8,6 +8,7 @@ The phone finds out by itself what a practice drive held: the roundabouts, the c
 | `area.ts` | Makes the map of a whole area, with which a development build reads real drives |
 | `official.ts` | Puts the main roads and the signs of Trafikverket's register into the open map of an area, before the two above read it |
 | `picture.ts` | Reads the pictures of that register |
+| `rings.ts` | Puts into the open map how many lanes a roundabout has, where the map does not say it |
 | `land.ts` | `landOf({ houses, trees, green })` turns the houses, the trees and the green land of the open map into what the film of a drive shows around the streets |
 | `town.ts` | `townOf(map)` says where a town is, from the houses of the open map. Sweden's open map has no borders of the built-up areas |
 | `drive.ts` | `driven(roads, stops, …)` drives through real streets as a learner does, with the mistakes that one asks for, and says what a phone would say of it, some metres wrong |
@@ -15,15 +16,17 @@ The phone finds out by itself what a practice drive held: the roundabouts, the c
 | `look.ts` | Tells what the app finds on such a drive, place by place and lane by lane, to hold each sign against its street |
 | `example.ts` | Makes the example that the app shows before the first drive, `apps/learner/src/driving/route/example.json` |
 | `roads.test.ts` | Tests the file, and that at least 97 of 100 places of 16 made-up rounds are found |
+| `rings.test.ts` | Tests what the tool says of the lanes of a roundabout, and that it says nothing where it is not sure |
 | `land.test.ts` | Tests what stands around the roads, and that the phone finds what is near a drive |
 
 ## The map
 
-The map is OpenStreetMap under the [ODbL](https://opendatacommons.org/licenses/odbl/), so every map that the app draws from it says "© OpenStreetMap contributors". The [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) gives the area of the example, which costs nothing. The example needs four files: the roads from this query, and the houses, the trees and the green land from the queries of [a whole area](#the-map-of-a-whole-area) below. Save the answers outside the repository, put [the register](#the-signs-come-from-trafikverket) into the roads, and make the example with them. Without the register the example loses its built-up areas and most of its main roads:
+The map is OpenStreetMap under the [ODbL](https://opendatacommons.org/licenses/odbl/), so every map that the app draws from it says "© OpenStreetMap contributors". The [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) gives the area of the example, which costs nothing. The example needs four files: the roads from this query, and the houses, the trees and the green land from the queries of [a whole area](#the-map-of-a-whole-area) below. Save the answers outside the repository, put [the register](#the-signs-come-from-trafikverket) and [the lanes of the roundabouts](#the-lanes-of-a-roundabout) into the roads, and make the example with them. Without the register the example loses its built-up areas and most of its main roads:
 
 ```sh
 node tools/roads/official.ts <roads.json> <roads-nvdb.json> <a folder for the pictures>
-pnpm roads:example <roads-nvdb.json> <houses.json> <trees.json> <green.json>
+node tools/roads/rings.ts <roads-nvdb.json> <roads-rings.json> <a folder for the answers>
+pnpm roads:example <roads-rings.json> <houses.json> <trees.json> <green.json>
 pnpm exec prettier --write apps/learner/src/driving/route/example.json
 ```
 
@@ -92,10 +95,11 @@ out geom qt;
 
 ## The signs come from Trafikverket
 
-Trafikverket's register of the roads (NVDB) is the source of truth for the signs and the rules of a road (D-239). The open map lacks most main roads, for example. So put the register into the open map first, and make the files for the phone from what comes out:
+Trafikverket's register of the roads (NVDB) is the source of truth for the signs and the rules of a road (D-239). The open map lacks most main roads, for example. So put the register into the open map first, then [the lanes of the roundabouts](#the-lanes-of-a-roundabout), and make the files for the phone from what comes out:
 
 ```sh
 node tools/roads/official.ts <roads.json> <roads-nvdb.json> <a folder for the pictures>
+node tools/roads/rings.ts <roads-nvdb.json> <roads-rings.json> <a folder for the answers>
 ```
 
 The [open map service](https://nvdbpakarta.trafikverket.se/) of the register answers without an account and without a fee, and its data is CC0. The tool asks it for pictures of a whole area (WMS 1.1.1, `GetMap`), which takes a few hundred questions for 80 by 80 kilometres, and keeps them in the folder, so that the next run asks for nothing:
@@ -103,7 +107,7 @@ The [open map service](https://nvdbpakarta.trafikverket.se/) of the register ans
 | Service, under `https://geo-netinfo.trafikverket.se/MapService/wms.axd/` | Layers |
 |---|---|
 | `NetInfoRoad_1_3` | `Huvudled`, `Stopplikt` and `Vajningsplikt`, which the tool reads. Also `AntalKorfalt2`, the lanes |
-| `NetInfo_1_10` | Not read yet: `Cirkulationsplats`, `Hastighetsgrans`, `Motorvag`, `Motortrafikled`, `PlankorsningVagJarnvag`, `Farthinder`, `TattbebyggtOmrade`, `GangfartsOmrade`, `ATK_Matplats` and more |
+| `NetInfo_1_10` | `Vagbredd`, the width, which the tool reads for the roundabouts. Not read yet: `Cirkulationsplats`, `Hastighetsgrans`, `Motorvag`, `Motortrafikled`, `PlankorsningVagJarnvag`, `Farthinder`, `TattbebyggtOmrade`, `GangfartsOmrade`, `ATK_Matplats` and more |
 
 `GetFeatureInfo` on a point with a colour gives the line or the sign itself with the day from which it holds.
 
@@ -152,7 +156,7 @@ The numbers in it were fitted to real drives in open data, and then tried on oth
 | A good receiver whose headings are 4 degrees wrong, as in a town, on both cars | 30 of 37 | 1 of 31 |
 | With half of the error of the phones from 2018, on both cars, each drive twice | 56 of 74 | 6 of 62 |
 
-So it misses one in five with a good receiver. Three of those seven were two lanes at once, on a road with four lanes or more. No open data has a roundabout with two lanes, or a Swedish road.
+So it misses one in five with a good receiver. Three of those seven were two lanes at once, on a road with four lanes or more. No open data has a Swedish road, or [a roundabout with two lanes](#which-lane-they-took).
 
 By the headings alone:
 
@@ -178,6 +182,41 @@ A holder shakes the phone some tens of times a second. A phone that is asked sel
 | 2 ms | 26 of 33 | 1 of 27 | 4 |
 
 So the app asks every 2 ms, and takes what the phone gives.
+
+## The lanes of a roundabout
+
+Whoever comes to a roundabout with two lanes has to choose one in good time. The open map has 4,153 roundabouts in Sweden (2026-12-30), and it does not say how many lanes most of them have. So `rings.ts` looks for it in this order, piece by piece of the way around, and leaves alone what the map has:
+
+1. The register knows how wide many roads are, under `Vagbredd` in the service `NetInfo_1_10`. Up to 6.5 metres is one lane, and from 9.3 metres it is two. A width in between says nothing.
+2. The other pieces of the same roundabout, when all of them that are known say the same.
+3. The streets, for a roundabout whose line has a radius from 20 metres: it has two lanes when a street with two leads in and another one with two leads out.
+
+What is left stays without lanes, and the phone then treats it as one of which the map says nothing. How often that is right was measured where the open map has the lanes itself:
+
+| What tells | Where | Right |
+|---|---|---|
+| The width | The region of the pilot | 54 of 57 |
+| All the other pieces, when they agree | Sweden, 848 roundabouts with all their pieces known | 99 % |
+| The streets | Sweden, large ones with two lanes in and out | 94 % |
+
+In the region of the pilot the open map knew 175 pieces of 316. The tool found 64 more, and left 77.
+
+### Which lane they took
+
+A lane in a roundabout is about as wide as a phone is wrong, and one is there only for some seconds. But the speeds and the turns of the car give its path as one stiff shape, right to within some decimetres. The engine lays that shape on the places of the phone and on the lines of the map at the same time, from 95 metres before the roundabout to 60 metres after it (`packages/simulator/src/route/ringLanes.ts`). Then it sees how far beside the lines the path lies well before the roundabout, just before it, in it and after it.
+
+Those four numbers are held against every way to go through: from which lane, in which one around, and out in which one. Each way also counts by how many people drive like that. Most who turn left come in the left lane and take the inner one. Nobody has counted that in Sweden, so these shares are a traffic teacher's.
+
+When one of the two lanes is at least 90 per cent likely, the app says that the phone saw it. Otherwise it takes the likelier one, and says that it guesses. Over 400 made-up drives with the errors of a phone, and with drivers who choose their lane as most people do, that gave:
+
+| | Drives | Right |
+|---|---|---|
+| The phone saw it | 358 | 99 % |
+| The app guesses | 42 | 83 % |
+
+With drivers who choose their lane by chance, which nobody does, the phone saw it in 298 of 400, and that was right in 89 per cent. All but one of its mistakes were turns to the right, where the two lanes lie side by side for a quarter of the way around only.
+
+Real drives are harder. The map draws a roundabout as a rough circle, and whoever drives straight through often cuts across both lanes. So there the engine seldom settles it, and the two in the car can say which lane they took.
 
 ## A real drive never comes here
 
