@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 445 test cases: 123 unit, 197 component, 12 integration, 100 system, 6 review, 7 analysis.
+This file has 446 test cases: 124 unit, 197 component, 12 integration, 100 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -5202,12 +5202,12 @@ status: passed
 
 ### TC-APP-437 The last word
 
-Say that a speed over the limit was not right, why they braked, and whether a sign stood at a crossroads without one on the map. Then open another drive through the same crossroads. Expected: what was not right is gone from the list, from the map and from the share of the time, on that drive only. Each reason to brake has its own rule. The app speaks of the right-hand rule only after they have said that no sign stood there, and does not ask again, on any drive.
+Say that a speed over the limit was not right, why they braked, and whether a sign stood at a crossroads without one on the map. Then open another drive through the same crossroads. Expected: what was not right is gone from the list, from the map and from the share of the time, on that drive only. Each reason to brake has its own rule. The app speaks of the right-hand rule only after they have said that no sign stood there, and does not ask again, on any drive. The same holds for the question whether they had a lane of their own, and the sheet of the place has the rule for both cases before the answer and their own after it.
 
 ```test
 id: TC-APP-437
 title: The last word
-verifies: SWR-APP-566, SWR-APP-567, SWR-APP-568, SYS-306, SYS-307
+verifies: SWR-APP-566, SWR-APP-567, SWR-APP-568, SWR-APP-616, SYS-306, SYS-307, SYS-322
 level: component
 status: passed
 ```
@@ -5346,7 +5346,7 @@ status: passed
 
 ### TC-APP-449 Places on the way
 
-Drive through crossroads with each kind of sign, with lights, without a sign and of different size, through roundabouts, over crossings and rails, past a hump and a bus stop, and into a car park. Expected: each place is there once, with who gives way, the exit and the turn, and for how long the car stood before the lights. Where a greater road meets a smaller one without a sign, the app does not say who gives way.
+Drive through crossroads with each kind of sign, with lights, without a sign and of different size, through roundabouts, over crossings and rails, past a hump and a bus stop, and into a car park. Expected: each place is there once, with who gives way, the exit and the turn, and for how long the car stood before the lights. Where a greater road meets a smaller one without a sign, where a main road only begins and where it has a gap on the map, the app does not say who gives way.
 
 ```test
 id: TC-APP-449
@@ -5536,6 +5536,18 @@ level: system
 status: approved
 ```
 
+### TC-APP-467 On to a main road beside the others
+
+Drive in on a main road from a slip road, with a sign and without one, with a lane more after it and with as many lanes as before, outside a town and in one, and on to it from a street that keeps its name. Expected: they gave way where the map has the sign. They had a lane of their own only where the road gets one more outside a town. Everywhere else the app asks once, and the answer says which of the two it was. The app never judges how they came in, and it does not take those who drive on the main road for the ones who come in.
+
+```test
+id: TC-APP-467
+title: On to a main road beside the others
+verifies: SWR-APP-615, SYS-305, SYS-322
+level: unit
+status: passed
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -5665,3 +5677,4 @@ status: approved
 | 1.122 | 2026-12-28 | WP-199, D-237: TC-APP-408 to TC-APP-410 are new and pass, for a learner who does only what the teacher says, the sign of a slow vehicle, and somebody who walks ahead. TC-APP-370, 371, 374, 375 and 399 have the five new drives on the country road. |
 | 1.123 | 2026-12-29 | WP-128, D-238: section 25 with TC-APP-429 to TC-APP-454 is new, for the practice drives, and passes. TC-APP-455 is a real drive with a phone in a car, and waits (WP-247). |
 | 1.124 | 2026-12-29 | WP-245, D-240: TC-APP-456 to TC-APP-463 are new and pass, for the changes of lanes of a practice drive and the turn signals of the car. TC-APP-464 is the same in a real car, and waits. TC-APP-439, TC-APP-441 and TC-APP-443 follow the map that comes late, the longer film and the new line of the sheet. |
+| 1.126 | 2026-12-30 | WP-245, D-242: TC-APP-467 is new and passes, for who gives way where they come in on a main road beside the others. TC-APP-437 also has the question about a lane of their own, and TC-APP-449 a main road that begins or has a gap. TC-APP-465 and TC-APP-466 are kept for the digital book. |

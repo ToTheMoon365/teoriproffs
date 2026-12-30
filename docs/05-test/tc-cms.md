@@ -744,7 +744,7 @@ status: passed
 
 ### TC-CMS-061 Lanes of the roads
 
-Give the tool roads with their lanes as the open map writes them: a motorway, one with a lane that only leads off, a road for both ways with as many lanes for each and with more for one, one with a lane to turn left from, and one with an odd number that the map does not explain. Expected: the file has the lanes of each way, which of them only lead off or on to the road, and where the line of the road lies among them. It has nothing where each way has one lane, or where the map does not know.
+Give the tool roads with their lanes as the open map writes them: a motorway, one with a lane that only leads off, a road for both ways with as many lanes for each and with more for one, one with a lane to turn left from, and one with an odd number that the map does not explain. Expected: the file has the lanes of each way, which of them only lead off or on to the road, and where the line of the road lies among them. A road with one lane for each way has only a mark that says so, and one of which the map does not know has nothing.
 
 ```test
 id: TC-CMS-061
@@ -785,3 +785,4 @@ status: passed
 | 1.24 | 2026-12-28 | WP-198, D-235: TC-CMS-058 is new, for the risks of the exercises (SWR-CMS-094). It passes in the Vitest tests of packages/content-schema. TC-CMS-057 is kept for the films. |
 | 1.25 | 2026-12-29 | WP-128, D-238 and D-239: section 9 with TC-CMS-059 and TC-CMS-060 is new, for the map of an area and the drives of a tester (SWR-CMS-095 to SWR-CMS-098). They pass in the Vitest tests of tools/roads. |
 | 1.26 | 2026-12-29 | WP-245, D-240: TC-CMS-061 is new, for the lanes of the roads (SWR-CMS-099). It passes in the Vitest tests of tools/roads. |
+| 1.28 | 2026-12-30 | WP-245, D-242: TC-CMS-061 also has the mark of a road with one lane for each way. |

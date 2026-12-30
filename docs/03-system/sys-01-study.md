@@ -3101,6 +3101,23 @@ verification: test
 rationale: The PO asked for it. One signals in good time before one turns or moves to the side, and stops when it is done (trafikförordningen 3 kap. 65 §). The car shows how one does it, because the phone does not see the indicator (SYS-308).
 ```
 
+### SYS-322 Who gives way on the way in
+
+Where those in the car came in on a main road beside the others who drive there, the system shall say who gives way only by a sign, by a lane that goes on as their own, or by the answer of those in the car.
+
+```req
+id: SYS-322
+title: Who gives way on the way in
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-072
+sources: D-230, D-242
+verification: test
+rationale: Whoever comes in on a main road gives way, but not without changing lanes (trafikförordningen 3 kap. 21 §). An early version of the app said that they had to give way where they had a lane of their own.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -3132,3 +3149,4 @@ rationale: The PO asked for it. One signals in good time before one turns or mov
 | 1.24 | 2026-12-28 | Change request for D-230, D-234 and D-235: SYS-292, SYS-293 and SYS-294 are new, for overtaking and the left turn on a country road, and for how dangerous it is what an exercise is about. The PO's merge baselines them (WP-194, WP-198). |
 | 1.25 | 2026-12-29 | Change request for D-149, D-238 and D-239: section 10 adds the practice drives, SYS-295 to SYS-317: the recording and the yes before it, what a drive met, how it went and what to practise, the way from a place to its lesson, and the signs of the road authority. The PO's merge baselines them (WP-128). |
 | 1.26 | 2026-12-29 | Change request for D-240: SYS-318 to SYS-321 are new, for the changes of lanes of a practice drive and the turn signals of the car that drives it once more. SYS-295 also records how the car turns. The PO's merge baselines them (WP-245). |
+| 1.28 | 2026-12-30 | Change request for D-242: SYS-322 is new, for who gives way where they come in on a main road beside the others. The PO's merge baselines it (WP-245). |

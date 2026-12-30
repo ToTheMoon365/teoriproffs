@@ -1661,7 +1661,7 @@ rationale: The repository is public, and a drive tells where somebody lives. For
 
 ### SWR-CMS-099 Lanes of the roads
 
-The tools shall write into the map of an area, for each road with more than one lane for a way, how many lanes each way has, which of them only lead off the road or on to it, and where the line of the road lies among them.
+The tools shall write into the map of an area, for each road with more than one lane for a way, how many lanes each way has, which of them only lead off the road or on to it, and where the line of the road lies among them, and shall mark each road that has one lane for each way by the map.
 
 ```req
 id: SWR-CMS-099
@@ -1710,3 +1710,4 @@ rationale: The engine has to know where there is a lane to change to, and the ma
 | 1.27 | 2026-12-28 | WP-198, D-235: SWR-CMS-094 is new, for the risks of the exercises, and is verified, because TC-CMS-058 passes. SWR-CMS-092 and SWR-CMS-093 are kept for the films. |
 | 1.28 | 2026-12-29 | WP-128, D-238 and D-239: section 10 with SWR-CMS-095 to SWR-CMS-098 is new, for the maps of real roads and the drives of a tester, and is verified, because TC-CMS-059 and TC-CMS-060 pass. |
 | 1.29 | 2026-12-29 | WP-245, D-240: SWR-CMS-099 is new, for the lanes of the roads in the map of an area, and is verified, because TC-CMS-061 passes. |
+| 1.31 | 2026-12-30 | WP-245, D-242: SWR-CMS-099 also marks a road that has one lane for each way, so that the app can tell it from one of which the map says nothing. It stays verified, because TC-CMS-061 passes. |

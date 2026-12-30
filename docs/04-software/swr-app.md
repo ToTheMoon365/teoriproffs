@@ -16,7 +16,7 @@ The learner app runs on iOS and Android and is built with Expo (ADR-002). All st
 
 Definitions are in the [SyRS](../03-system/syrs.md), section 5, and the conventions in [srs.md](srs.md).
 
-This file has 592 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 586 in force, 545 are for the pilot, 37 for the launch and 4 for later.
+This file has 594 software requirements, of which SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195 and SWR-APP-385 are deprecated. Of the 588 in force, 547 are for the pilot, 37 for the launch and 4 for later.
 
 ## 1. Practice
 
@@ -9433,7 +9433,7 @@ rationale: A map draws a wide crossroads as several, and the learner drives thro
 
 ### SWR-APP-555 Who gives way
 
-The app shall say of a crossroads who gives way by its lights, its signs, its main road or the way out of a car park where the map shows them, shall say that the map shows no sign where equal roads meet without one, and shall say nothing of who gives way where a greater road meets a smaller one without a sign.
+The app shall say of a crossroads who gives way by its lights, its signs, its main road or the way out of a car park where the map shows them, shall say that the map shows no sign where equal roads meet without one, and shall say nothing of who gives way where a greater road meets a smaller one without a sign, where a main road begins on their own way, or where their own main road has a gap on the map.
 
 ```req
 id: SWR-APP-555
@@ -9445,7 +9445,7 @@ phase: pilot
 parents: SYS-301, SYS-305, SYS-306
 sources: D-238
 verification: test
-rationale: Where a greater road meets a smaller one there is often a sign that the map lacks.
+rationale: Where a greater road meets a smaller one there is often a sign that the map lacks. The register has gaps in many a main road.
 ```
 
 ### SWR-APP-556 Roundabouts
@@ -10366,6 +10366,40 @@ verification: test
 rationale: The web view does not tell the app that it found no page, so S55 would keep the picture of the last time, without a film, until somebody closes it.
 ```
 
+### SWR-APP-615 Who gives way on the way in
+
+Where a one-way road runs together with a main road, the app shall say that they gave way there where the map has the sign, that they had a lane of their own where the map has no sign and gives the main road one lane more outside towns with a limit from 60 km/h, and otherwise the rule for both cases, and shall not judge how they came in.
+
+```req
+id: SWR-APP-615
+title: Who gives way on the way in
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-305, SYS-322
+sources: D-242
+verification: test
+rationale: Of such places in Sweden 4 per cent have a sign outside towns, and 21 per cent in towns, where the new lane is often one for a turn (tools/roads/README.md). A motorway has a place of its own (SWR-APP-564).
+```
+
+### SWR-APP-616 Question about a lane of their own
+
+Where they turned on to a main road beside the others, and the map has neither the sign nor the lanes that settle who gives way, S55 shall ask "Hade ni en egen fil här?" once for each such place, and shall use the answer on every drive through it.
+
+```req
+id: SWR-APP-616
+title: Question about a lane of their own
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-307, SYS-322
+sources: D-242
+verification: test
+rationale: Only the two in the car saw it. After one answer nobody has to say it again.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -10496,3 +10530,4 @@ rationale: The web view does not tell the app that it found no page, so S55 woul
 | 1.123 | 2026-12-28 | WP-199, D-237: SWR-APP-522 to SWR-APP-529 are new, for five more situations on the country road, and are verified, because TC-APP-408 to TC-APP-410 pass and TC-APP-370, 371, 374 and 375 pass with the new drives. SWR-APP-490, 497, 500 and 504 also have the way out of the village, the lay-by, and somebody who walks along the road. |
 | 1.124 | 2026-12-29 | WP-128, D-238: section 25 with SWR-APP-543 to SWR-APP-593 is new, for the practice drives, and is verified, because TC-APP-429 to TC-APP-454 pass. |
 | 1.125 | 2026-12-29 | WP-245, D-240: SWR-APP-594 to SWR-APP-609 are new, for the changes of lanes of a practice drive, the turn signals of the car on its map, and a map that comes late. SWR-APP-543, SWR-APP-572 and SWR-APP-579 follow. They are verified, because TC-APP-432, TC-APP-439, TC-APP-441, TC-APP-443 and TC-APP-456 to TC-APP-463 pass. |
+| 1.127 | 2026-12-30 | WP-245, D-242: SWR-APP-615 and SWR-APP-616 are new, for who gives way where they come in on a main road beside the others, and SWR-APP-555 says nothing where a main road begins or has a gap. They are verified, because TC-APP-437, TC-APP-449 and TC-APP-467 pass. SWR-APP-610 to SWR-APP-614 are kept for the digital book. |

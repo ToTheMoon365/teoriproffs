@@ -109,6 +109,25 @@ The [open map service](https://nvdbpakarta.trafikverket.se/) of the register ans
 
 A wrong sign teaches a wrong rule, so the tool leaves out what it is not sure of. A sign gets a place only where it is clear which road it is on, that one may drive there to the crossing, and that this road can be the one that gives way: not a main road before a road that is none, and not the road that goes on where another ends. A road is outside a built-up area only where every road of the area is at least 40 metres away. In the region of the pilot, 254 of 266 signs agreed with what people had drawn at the same place in the open map, road and kind, and the tool left out 137 of 891. The register does not hold every sign of a municipality either, so no page may say that a road lacks a sign.
 
+## Who gives way where a road comes in beside a main road
+
+Whoever comes in on a main road gives way, but not where they come in without changing lanes (trafikförordningen, chapter 3, section 21). Where a slip road gets a lane of its own, nobody gives way, and no map says that in one word. So the engine looks for it in this order (`packages/simulator/src/route/places.ts`):
+
+1. A sign of giving way in the register or on the open map settles it.
+2. Without a sign the lanes settle it, but only outside towns and from 60 km/h: the main road has as many lanes after the place as the two roads had before it. For that the file of an area also says which roads have one lane for each way by the map, and not only which ones have more. Many a road has neither, and then nobody knows.
+3. Otherwise the app asks the two who were there, once.
+
+The open map has 2,264 places in Sweden where a slip road that is not one of a motorway comes in beside another road (2026-12-30). This is how many of them have a sign of giving way on the map:
+
+| The lanes of the road | Places | With a sign |
+|---|---|---|
+| One more after the slip road, from 60 km/h | 835 | 4 % |
+| One more after it, up to 50 km/h | 94 | 21 % |
+| As many before and after | 893 | 47 % |
+| The map does not say | 412 | 26 % |
+
+In a town the new lane is often one for a turn, and the slip road has a sign. Nobody draws every sign either, so the true shares are higher. That is why the rule in the app says "utan väjningsskylt", also where the lanes settle it.
+
 ## The lanes, and how a change of lanes is found
 
 The file of an area also has the lanes of each road that has more than one for a way, from the tags `lanes`, `turn:lanes` and `placement` of the open map (`lanes.ts`). In the region of the pilot the map knows them on every motorway and on every road with a roadway for each way.
