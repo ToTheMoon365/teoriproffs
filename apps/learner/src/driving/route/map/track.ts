@@ -75,6 +75,8 @@ export interface RingRoad {
   /** How many lanes there are around it, or 0 where the map does not say, and how wide they are together. */
   readonly lanes: number;
   readonly wide: number;
+  /** Where only its inner lane leads around, from where to where along its line, in metres. */
+  readonly narrow: readonly (readonly [from: number, to: number])[];
   /** The road that the car came on and left on, in pieces with the same lanes. */
   readonly own: readonly RoadPiece[];
   /** The other roads that meet it, from it and outwards. */

@@ -22,6 +22,8 @@ export interface Round {
   readonly middle: Spot;
   /** How far from its middle the line is, in the mean, in metres. */
   readonly radius: number;
+  /** How many lanes the map has from each place of the line to the next one, or 0 where it does not say. */
+  readonly lanes: readonly number[];
   /** The corners of the map on it, by their numbers. */
   readonly points: readonly number[];
 }
@@ -36,10 +38,14 @@ export interface Ringed {
   readonly round: Round;
   /** How many lanes there are around it, or nothing where the map does not say. */
   readonly lanes: number | undefined;
+  /** Where it has two lanes only on a part of the way around: how many there are from each place of its line to the next one. */
+  readonly parts: readonly number[] | undefined;
 }
 
 /** How far before a roundabout and after it one sees the lanes, over how much of that the line on the map comes into the lane of the car, and how long the car stays in the lane in which it came out, in metres. */
 const shows = { before: 115, after: 85, softly: 34, stays: 50 };
+/** Whoever has to leave the outer lane goes over to the inner one on so many metres before it ends. */
+const goesIn = 16;
 /** The corners of the line of a roundabout are made round over so many metres to each side, so many times. */
 const soft = { reach: 3, times: 2 };
 
@@ -66,12 +72,20 @@ export function ringedOn(
       way: ring.way,
       from: Math.max(ring.from - shows.before, way.moments[0]?.along ?? 0, least),
       to: Math.min(ring.to + shows.after, way.moments.at(-1)?.along ?? Infinity),
-      ring,
-      round,
-      lanes: ring.size === 'twoLanes' ? 2 : ring.knownBy === undefined ? undefined : 1,
+      ...{ ring, round, ...lanesOf(ring, round) },
     });
   }
   return found;
+}
+
+/** The lanes around a roundabout. What the two in the car say holds for all of it, and the map can have two of them only on a part of it. */
+function lanesOf({ size, knownBy }: Ring, { lanes }: Round): Pick<Ringed, 'lanes' | 'parts'> {
+  const isMixed = knownBy === 'map' && lanes.some((count) => count > 1) && lanes.includes(1);
+  if (isMixed) return { lanes: 2, parts: lanes };
+  return {
+    lanes: size === 'twoLanes' ? 2 : knownBy === undefined ? undefined : 1,
+    parts: undefined,
+  };
 }
 
 /** The whole roundabout that a step is in, or nothing where the map does not lead around it. */
@@ -83,11 +97,16 @@ function roundOf(roads: Roads, step: number): Round | undefined {
   const away = ({ x, y }: Spot) => Math.hypot(x - middle.x, y - middle.y);
   const radius = corners.reduce((sum, corner) => sum + away(corner), 0) / corners.length;
   // Metre by metre from corner to corner, and then around the bends of them.
-  let line = corners.flatMap((corner, i) => {
+  const pieces = corners.map((corner, i) => {
     const next = corners[(i + 1) % corners.length] ?? corner;
     const count = Math.max(Math.round(Math.hypot(next.x - corner.x, next.y - corner.y)), 1);
     return Array.from({ length: count }, (_, k) => between(corner, next, k / count));
   });
+  const lanes = pieces.flatMap((piece, i) => {
+    const on = roads.from(points[i] ?? 0).find((one) => roads.roadOf(one).ring);
+    return piece.map(() => (on === undefined ? 0 : (roads.laneCount(on) ?? 0)));
+  });
+  let line = pieces.flat();
   for (let time = 0; time < soft.times; time += 1) {
     const all = line;
     line = all.map((_, i) => {
@@ -101,7 +120,7 @@ function roundOf(roads: Roads, step: number): Round | undefined {
   // The mean of the places on a bend lies inside of it, so the line is made as large as it was.
   const grows = radius / (line.reduce((sum, spot) => sum + away(spot), 0) / line.length);
   const grown = line.map((spot) => between(middle, spot, grows));
-  return { line: [...grown, ...grown.slice(0, 1)], middle, radius, points };
+  return { line: [...grown, ...grown.slice(0, 1)], middle, radius, lanes, points };
 }
 
 const between = (one: Spot, other: Spot, part: number): Spot => ({
@@ -129,10 +148,13 @@ export function onRound({ line, middle }: Round, spot: Spot): Spot {
 }
 
 /** How far to the right of the line of a roundabout the car drives in it, or nothing before it and after it. */
-export function rightIn({ ring, lanes }: Ringed, along: number): number | undefined {
+export function rightIn({ ring, lanes, parts }: Ringed, along: number): number | undefined {
   if (along < ring.from || along > ring.to) return undefined;
-  if (lanes !== 2 || ring.took === undefined) return 0;
-  return ring.took.lane === 'inner' ? -ringLaneWide / 2 : ringLaneWide / 2;
+  // Where it has two lanes only on a part of it, the inner one is the one that leads all the way around.
+  if (lanes !== 2 || (ring.took === undefined && parts === undefined)) return 0;
+  if (ring.took?.lane !== 'outer') return -ringLaneWide / 2;
+  const ends = ring.outerEnds ?? Infinity;
+  return ringLaneWide * (1 / 2 - glide((along - ends + goesIn) / goesIn));
 }
 
 /** How much the line on the map lies in the lane of the car before a roundabout and after it, from 0 to 1. */

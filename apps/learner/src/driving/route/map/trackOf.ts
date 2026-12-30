@@ -76,7 +76,7 @@ const oneLaneWide = 6;
 
 /** A roundabout on the way of the car, with every road that meets it. */
 export function ringRoadOf(roads: Roads, way: Way, ringed: Ringed): RingRoad {
-  const { ring, round, lanes = 0, ...on } = ringed;
+  const { ring, round, lanes = 0, parts = [], ...on } = ringed;
   const own: RoadPiece[] = [];
   way.steps.forEach((step, i) => {
     const [begins, ends] = [way.starts[i] ?? 0, way.starts[i + 1] ?? 0];
@@ -97,6 +97,7 @@ export function ringRoadOf(roads: Roads, way: Way, ringed: Ringed): RingRoad {
     radius: round.radius,
     line: flat(round.line),
     wide: lanes > 1 ? lanes * ringLaneWide : oneLaneWide,
+    narrow: runsOf(parts, (count) => count === 1),
     arms: armsOf(roads, way, ringed).map(({ line, comes, leaves, lanes: of, other }) => {
       const { edge, wide, count } = sizeOf(of, other, comes !== leaves);
       // The line goes outwards, and there the right side of a road that only leads in is its left one.
@@ -106,6 +107,20 @@ export function ringRoadOf(roads: Roads, way: Way, ringed: Ringed): RingRoad {
       };
     }),
   };
+}
+
+/** From where to where something holds in a row around a roundabout, which goes on at its start. The last run can so end after the end of the row. */
+function runsOf<One>(
+  row: readonly One[],
+  holds: (one: One) => boolean,
+): readonly (readonly [from: number, to: number])[] {
+  const isAt = (i: number) => holds(row[(i + row.length) % row.length] as One);
+  return row.flatMap((_, from) => {
+    if (!isAt(from) || isAt(from - 1)) return [];
+    let to = from + 1;
+    while (isAt(to)) to += 1;
+    return [[from, to] as const];
+  });
 }
 
 /** One sees the great road so far past the place where a slip road meets it, and a slip road is so wide, in metres. */

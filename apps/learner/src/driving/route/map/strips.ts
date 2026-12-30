@@ -37,8 +37,8 @@ export interface Strip {
 
 /** In metres: how often a strip has a corner, over how much of a road its ends fade, how far two strips lie over each other before a line ends, and how far beside a great road the lane of a slip road begins. */
 const metres = { each: 2, road: 70, ring: 45, arm: 26, over: 0.35, beside: 0.6 };
-/** Over so many metres a street gets a lane more or one less, and a great road as over the wedge of the lane beside it. Over so many a road moves to the side where its line does. */
-const widens = { street: 14, road: 45, aside: 12 };
+/** Over so many metres a street gets a lane more or one less, and a great road as over the wedge of the lane beside it. Over so many a road moves to the side where its line does, and a roundabout loses its outer lane where that leads out. */
+const widens = { street: 14, road: 45, aside: 12, ring: 12 };
 /** As the lines of a country road and those of a street are: three metres of paint every twelve, and one every four. Beside the lane of a slip road they are as long as the room between them. */
 const dashes = { road: [3, 12], street: [1, 4], slip: [3, 6] } as const;
 /** The line of a road that leads to a roundabout begins so far before it meets it, on the roundabout itself, and is as soft as the way of the car. */
@@ -177,20 +177,38 @@ function jointOf(piece: RoadPiece, { edge, wide }: RoadPiece, over: number): Joi
   return { edge: (edge + piece.edge) / 2, wide, over: widens.aside };
 }
 
-/** The way around, as wide as its lanes. */
-function aroundOf({ line, lanes, wide }: RingRoad): Drawn {
+/** The way around, as wide as its lanes. Its inner edge stays where the outer lane ends or begins. */
+function aroundOf({ line, lanes, wide, narrow }: RingRoad): Drawn {
   const spots = spotsIn(line);
+  const all = Math.max(spots.length - 1, 1);
   const around = spots.filter((_, i) => i % metres.each === 0 || i === spots.length - 1);
   const count = Math.max(around.length - 1, 1);
+  const most = Math.max(lanes, 1);
+  const lane = wide / most;
+  /** How much of the outer lane there is. It ends after the road where it leads out, and begins again before the next one that leads in. */
+  const outerAt = (along: number) =>
+    narrow.reduce((least, [from, to]) => {
+      const past = [along, along + all].find((at) => at >= from && at <= to);
+      return past === undefined
+        ? least
+        : Math.min(
+            least,
+            Math.max(
+              1 - smooth((past - from) / widens.ring),
+              1 - smooth((to - past) / widens.ring),
+            ),
+          );
+    }, 1);
   return {
-    ...{ from: 'right', dashes: dashes.street },
+    ...{ from: 'left', dashes: dashes.street },
     corners: around.map(({ x, y }, i) => {
       // The last corner is the first one.
       const [before, after] = [around[(i - 1 + count) % count], around[(i + 1) % count]];
       const right = rightOf(before ?? { x, y }, after ?? { x, y });
+      const gone = 1 - outerAt(Math.min(i * metres.each, all));
       return {
-        ...{ x, y, right, along: i * metres.each, edge: wide / 2, wide },
-        ...{ lanes: Math.max(lanes, 1), much: 1 },
+        ...{ x, y, right, along: i * metres.each, lanes: most - gone, much: 1 },
+        ...{ edge: wide / 2 - gone * lane, wide: wide - gone * lane },
       };
     }),
   };

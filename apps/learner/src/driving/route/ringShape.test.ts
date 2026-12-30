@@ -39,14 +39,14 @@ describe.each([
   test('has all of it in the middle, and the car below it on its way in', () => {
     for (const ring of rings.filter(({ size }) => size !== 'small')) {
       const { view, island, at, heading } = must(ringShape(round, ring, room));
-      for (const spot of spotsOf(island)) {
+      for (const spot of spotsOf(must(island))) {
         const { x, y } = placed(view, room, spot);
         expect(x).toBeGreaterThan(0);
         expect(x).toBeLessThan(width);
         expect(y).toBeGreaterThan(0);
         expect(y).toBeLessThan(height);
       }
-      const middle = placed(view, room, middleOf(spotsOf(island)));
+      const middle = placed(view, room, middleOf(spotsOf(must(island))));
       expect(Math.abs(middle.x - width / 2)).toBeLessThan(6);
       // The car comes from below, and drives upwards.
       expect(at.y).toBeGreaterThan(middle.y);
@@ -58,7 +58,7 @@ describe.each([
   test('has lanes that one can see, and the car in the one that it took', () => {
     const lanes = (ring: Ring) => {
       const { view, island, drives, broad } = must(ringShape(round, ring, room));
-      const green = spotsOf(island);
+      const green = spotsOf(must(island));
       const middle = middleOf(green);
       const inside = green.reduce((sum, spot) => sum + away(spot, middle), 0) / green.length;
       const nearest = Math.min(...spotsOf(drives).map((spot) => away(spot, middle)));

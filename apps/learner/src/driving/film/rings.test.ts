@@ -5,6 +5,7 @@ import { ringLaneWide, type Place, type Ring } from '@teoriproffs/simulator/rout
 
 import { must } from '../../test/must';
 import { noAnswers } from '../record/answers';
+import { ringRoadOf } from '../route/map/trackOf';
 import { follow, judged } from '../route/round';
 
 import { armsOf, knownAround, onRound, rightIn, ringedOn, spotThrough } from './rings';
@@ -90,6 +91,60 @@ describe('TC-APP-468 a roundabout from near by', () => {
     );
     expect(rightIn(other, middle)).toBe(ringLaneWide / 2);
     expect(calmIn(roads, way, [other]).at(near)).toBeCloseTo(1.75);
+  });
+
+  test('has two lanes only on a part of it where the map says so, and the car in the lane that leads on', () => {
+    const { ring } = two;
+    const inside = way.steps.filter((step) => roads.roadOf(step).ring);
+    const on = must(
+      inside.find(
+        (step) => away(roads.spot(roads.step(step).from), ring.middle) < two.round.radius + 3,
+      ),
+    );
+    const points = must(roads.around(on));
+    /** The same map, where the roundabout has one lane from the middle of their way through it to where they came in. */
+    const mixed = Object.create(roads, {
+      laneCount: {
+        value: (step: number) => {
+          const at = points.indexOf(roads.step(step).from);
+          if (at < 0 || !roads.roadOf(step).ring) return roads.laneCount(step);
+          return at < 4 ? 2 : 1;
+        },
+      },
+    }) as typeof roads;
+    const ends = (ring.from + ring.to) / 2;
+    const ringed = (lane: 'inner' | 'outer', other: Partial<Ring> = {}) =>
+      must(
+        ringedOn(
+          mixed,
+          ways,
+          withRing(ring, { took: { ...must(ring.took), lane }, outerEnds: ends, ...other }),
+        ).find((one) => one.ring.from === ring.from),
+      );
+    const { round, parts, lanes } = ringed('inner');
+    expect(lanes).toBe(2);
+    expect(parts).toHaveLength(round.line.length - 1);
+    expect(new Set(parts)).toEqual(new Set([1, 2]));
+    const { narrow } = ringRoadOf(mixed, way, ringed('inner'));
+    expect(narrow).toHaveLength(1);
+    const [[from, to] = [0, 0]] = narrow;
+    expect(to - from).toBe(must(parts).filter((count) => count === 1).length);
+    // The inner lane leads all the way around, and whoever is in the outer one goes over to it before that ends.
+    const [inner, outer] = [ringed('inner'), ringed('outer')];
+    for (const along of [ring.from + 1, ends, ring.to - 1]) {
+      expect(rightIn(inner, along)).toBe(-ringLaneWide / 2);
+    }
+    expect(rightIn(outer, ring.from)).toBeCloseTo(ringLaneWide / 2, 1);
+    expect(rightIn(outer, ends)).toBeCloseTo(-ringLaneWide / 2);
+    expect(rightIn(outer, ring.to - 1)).toBeCloseTo(-ringLaneWide / 2);
+    // On a way with only one lane the car is in the inner one too, and what they say holds for all of it.
+    const single = must(
+      ringedOn(mixed, ways, withRing(ring, { size: 'oneLane', took: undefined })).find(
+        (one) => one.ring.from === ring.from,
+      ),
+    );
+    expect(rightIn(single, ends)).toBe(-ringLaneWide / 2);
+    expect(ringed('inner', { knownBy: 'them' }).parts).toBeUndefined();
   });
 
   test('keeps the car in the middle of the road around it with one lane, and where the map does not know', () => {

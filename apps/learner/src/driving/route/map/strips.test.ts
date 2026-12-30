@@ -27,6 +27,27 @@ describe('TC-APP-468 the asphalt of a roundabout', () => {
     expect(Math.hypot(first.x - last.x, first.y - last.y)).toBeLessThan(0.01);
   });
 
+  test('loses its outer lane where that leads out, and gets it back before the next road that leads in', () => {
+    const last = ring.line.length / 2 - 1;
+    const aroundWith = (narrow: typeof ring.narrow) =>
+      must(stripsOfRing({ ...ring, narrow }, way).at(-1)).corners;
+    const corners = aroundWith([[20, 60]]);
+    const at = (metre: number) => must(corners[metre / 2]);
+    const [whole, half] = [
+      { lanes: 2, edge: 4.5, wide: 9 },
+      { lanes: 1, edge: 0, wide: 4.5 },
+    ];
+    for (const metre of [10, 20, 60, 70]) expect(at(metre)).toMatchObject(whole);
+    for (const metre of [34, 40, 46]) expect(at(metre)).toMatchObject(half);
+    // The lane becomes narrower bit by bit, and the island stays as it is.
+    expect(at(26).lanes).toBeCloseTo(1.5);
+    for (const { edge, wide } of corners) expect(edge - wide).toBeCloseTo(-4.5);
+    // The narrow part can go on over the place where the line begins.
+    const over = aroundWith([[last - 20, last + 20]]);
+    for (const corner of [over[0], over.at(-1)]) expect(corner).toMatchObject(half);
+    expect(over[Math.floor(over.length / 2)]).toMatchObject(whole);
+  });
+
   test('has a line all around its island, and none over the roads that meet it', () => {
     expect(around.lines.every(([, left]) => left === 1)).toBe(true);
     const seen = around.lines.filter(([right]) => right === 1).length;

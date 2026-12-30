@@ -3131,6 +3131,7 @@
         },
         "by": {
           "phone": "Telefonen såg det på er väg. Blev det fel? Tryck på den andra.",
+          "map": "Den yttre filen leder ut vid en avfart före er. Blev det fel? Tryck på den andra.",
           "habit": "Telefonen är osäker och gissar. Därför är linjen streckad. Tryck på den fil som ni hade.",
           "them": "Tack! Nu visar kartan er fil."
         }
