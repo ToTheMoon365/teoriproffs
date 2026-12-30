@@ -1,0 +1,12 @@
+kind: provision
+id: vti-933-trotthet-i-fokus
+package: se-b
+name: 'VTI'
+number: 'Meddelande 933'
+section: 'Trötthet i fokus'
+wording: |-
+  En annan faktor som spontant diskuterades var upplevelsen av att man fryser när man är trött. Detta kan för vissa vara det första kännetecknet på trötthet. […]
+
+  De åtgärder som är i särklass mest effektiva är sömn, även korta tupplurar på bara 15–20 minuter, och koffein/kaffe. Åtgärder som kyla, att ta en paus, lyssna på radio/musik anses vara tveksamma, framför allt för att effekten är så kortvarig.
+source: https://www.diva-portal.org/smash/get/diva2:673715/FULLTEXT01.pdf
+retrieved: 2026-12-30

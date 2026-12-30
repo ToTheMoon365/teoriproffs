@@ -44,6 +44,7 @@ import aCarThatStandsStill from '../../assets/book/a-car-that-stands-still.webp'
 import aCarThatWaits from '../../assets/book/a-car-that-waits.webp';
 import aCarThatWantsToPass from '../../assets/book/a-car-that-wants-to-pass.webp';
 import aChildWhoHasGrown from '../../assets/book/a-child-who-has-grown.webp';
+import aClockAndASmallCar from '../../assets/book/a-clock-and-a-small-car.webp';
 import aCountryRoadWithoutASign from '../../assets/book/a-country-road-without-a-sign.webp';
 import aCrashFromBehind from '../../assets/book/a-crash-from-behind.webp';
 import aCrestAhead from '../../assets/book/a-crest-ahead.webp';
@@ -74,14 +75,17 @@ import aLaneForBuses from '../../assets/book/a-lane-for-buses.webp';
 import aLevelCrossingAhead from '../../assets/book/a-level-crossing-ahead.webp';
 import aLicenceAndAQuestionMark from '../../assets/book/a-licence-and-a-question-mark.webp';
 import aLightThatBlinks from '../../assets/book/a-light-that-blinks.webp';
+import aLongStraightRoad from '../../assets/book/a-long-straight-road.webp';
 import aLorryThatMovesOut from '../../assets/book/a-lorry-that-moves-out.webp';
 import aManAlongTheRoad from '../../assets/book/a-man-along-the-road.webp';
+import aManBesideHisCar from '../../assets/book/a-man-beside-his-car.webp';
 import aManRoundTheCorner from '../../assets/book/a-man-round-the-corner.webp';
 import aManWhoBreathes from '../../assets/book/a-man-who-breathes.webp';
 import aManWithoutABelt from '../../assets/book/a-man-without-a-belt.webp';
 import aMarkBeforeTheRailway from '../../assets/book/a-mark-before-the-railway.webp';
 import aMeetingFarAway from '../../assets/book/a-meeting-far-away.webp';
 import aMotorwayAtOneHundredAndTen from '../../assets/book/a-motorway-at-one-hundred-and-ten.webp';
+import aMotorwayInTheEvening from '../../assets/book/a-motorway-in-the-evening.webp';
 import aNoParkingSignWithTimes from '../../assets/book/a-no-parking-sign-with-times.webp';
 import aNumberWithABrokenEdge from '../../assets/book/a-number-with-a-broken-edge.webp';
 import aParkedCarThatIndicates from '../../assets/book/a-parked-car-that-indicates.webp';
@@ -123,6 +127,7 @@ import aTriangleOnTheRoad from '../../assets/book/a-triangle-on-the-road.webp';
 import aVanCloseToAZebra from '../../assets/book/a-van-close-to-a-zebra.webp';
 import aVanOnYourSide from '../../assets/book/a-van-on-your-side.webp';
 import aWalkerAndAChildOnASign from '../../assets/book/a-walker-and-a-child-on-a-sign.webp';
+import aWatchWithAPulse from '../../assets/book/a-watch-with-a-pulse.webp';
 import aWayInBehindYou from '../../assets/book/a-way-in-behind-you.webp';
 import aWhiteTramInFront from '../../assets/book/a-white-tram-in-front.webp';
 import aWomanAtTheWayOut from '../../assets/book/a-woman-at-the-way-out.webp';
@@ -306,6 +311,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-car-that-waits': aCarThatWaits,
   'a-car-that-wants-to-pass': aCarThatWantsToPass,
   'a-child-who-has-grown': aChildWhoHasGrown,
+  'a-clock-and-a-small-car': aClockAndASmallCar,
   'a-country-road-without-a-sign': aCountryRoadWithoutASign,
   'a-crash-from-behind': aCrashFromBehind,
   'a-crest-ahead': aCrestAhead,
@@ -336,14 +342,17 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-level-crossing-ahead': aLevelCrossingAhead,
   'a-licence-and-a-question-mark': aLicenceAndAQuestionMark,
   'a-light-that-blinks': aLightThatBlinks,
+  'a-long-straight-road': aLongStraightRoad,
   'a-lorry-that-moves-out': aLorryThatMovesOut,
   'a-man-along-the-road': aManAlongTheRoad,
+  'a-man-beside-his-car': aManBesideHisCar,
   'a-man-round-the-corner': aManRoundTheCorner,
   'a-man-who-breathes': aManWhoBreathes,
   'a-man-without-a-belt': aManWithoutABelt,
   'a-mark-before-the-railway': aMarkBeforeTheRailway,
   'a-meeting-far-away': aMeetingFarAway,
   'a-motorway-at-one-hundred-and-ten': aMotorwayAtOneHundredAndTen,
+  'a-motorway-in-the-evening': aMotorwayInTheEvening,
   'a-no-parking-sign-with-times': aNoParkingSignWithTimes,
   'a-number-with-a-broken-edge': aNumberWithABrokenEdge,
   'a-parked-car-that-indicates': aParkedCarThatIndicates,
@@ -385,6 +394,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-van-close-to-a-zebra': aVanCloseToAZebra,
   'a-van-on-your-side': aVanOnYourSide,
   'a-walker-and-a-child-on-a-sign': aWalkerAndAChildOnASign,
+  'a-watch-with-a-pulse': aWatchWithAPulse,
   'a-way-in-behind-you': aWayInBehindYou,
   'a-white-tram-in-front': aWhiteTramInFront,
   'a-woman-at-the-way-out': aWomanAtTheWayOut,

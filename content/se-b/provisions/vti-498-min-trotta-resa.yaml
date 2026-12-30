@@ -1,0 +1,12 @@
+kind: provision
+id: vti-498-min-trotta-resa
+package: se-b
+name: 'VTI'
+number: 'Rapport 498'
+section: 'Min trötta resa'
+wording: |-
+  De signaler som förarna upplevde när de blev trötta kan grupperas i tre grupper, det handlade i första hand om signaler på att man som förare mentalt inte klarade av situationen t.ex. att man hade svårt att koncentrera sig, fick sämre omdöme och att man upplevde att reaktionstiden blev längre. Det handlade även om att kroppen sände ut signaler t.ex. att föraren upptäckte att han/hon gäspade, hade svårt att hålla upp ögonlocken, problem med att fästa blicken.
+
+  (Ur listan över tecken: Missar avfarter. Får minnesluckor. Fryser.)
+source: https://www.diva-portal.org/smash/get/diva2:675242/FULLTEXT01.pdf
+retrieved: 2026-12-30

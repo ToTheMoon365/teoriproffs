@@ -1,0 +1,10 @@
+kind: provision
+id: virginia-tech-kanslor
+package: se-b
+name: 'Virginia Tech'
+number: '2016'
+section: 'Känslor och krockar'
+wording: |-
+  Drivers increase their crash risk nearly tenfold when they get behind the wheel while observably angry, sad, crying, or emotionally agitated, according to Virginia Tech Transportation Institute researchers writing in this week's Proceedings of the National Academy of Sciences.
+source: https://news.vt.edu/articles/2016/02/022316-vtti-researchdistraction.html
+retrieved: 2026-12-30

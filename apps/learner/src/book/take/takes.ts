@@ -34,6 +34,7 @@ import { points } from './points';
 import { position } from './position';
 import { priority } from './priority';
 import { rescue } from './rescue';
+import { rested } from './rested';
 import { ride } from './ride';
 import { roundabout } from './roundabout';
 import { safety } from './safety';
@@ -113,6 +114,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-experience': novice,
   'se-b-lesson-self-insight': humble,
   'se-b-lesson-alcohol-and-drugs': sober,
+  'se-b-lesson-fatigue-and-stress': rested,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];
