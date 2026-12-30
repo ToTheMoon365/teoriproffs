@@ -1,0 +1,18 @@
+kind: provision
+id: trafikforordningen-4-10d
+package: se-b
+name: 'Trafikförordningen'
+number: '1998:1276'
+section: '4 kap. 10 d §'
+wording: |-
+  Trots vad som sägs i 10 §, 10 a § första stycket och 10 b § behöver bilbältet eller den särskilda skyddsanordningen inte användas
+
+  1. när fordonet inte är i rörelse,
+
+  2. vid backning, eller
+
+  3. vid färd inom parkeringsplats, parkeringshus, bensinstations- eller verkstadsområde eller liknande områden.
+
+  Transportstyrelsen får meddela föreskrifter om ytterligare undantag från kravet att använda bilbälte och särskild skyddsanordning.
+source: https://data.riksdagen.se/dokument/sfs-1998-1276.text
+retrieved: 2026-12-30

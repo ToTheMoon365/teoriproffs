@@ -29,6 +29,7 @@ import aCarThatIsPast from '../../assets/book/a-car-that-is-past.webp';
 import aCarThatStandsStill from '../../assets/book/a-car-that-stands-still.webp';
 import aCarThatWaits from '../../assets/book/a-car-that-waits.webp';
 import aCarThatWantsToPass from '../../assets/book/a-car-that-wants-to-pass.webp';
+import aChildWhoHasGrown from '../../assets/book/a-child-who-has-grown.webp';
 import aCountryRoadWithoutASign from '../../assets/book/a-country-road-without-a-sign.webp';
 import aCrashFromBehind from '../../assets/book/a-crash-from-behind.webp';
 import aCrestAhead from '../../assets/book/a-crest-ahead.webp';
@@ -41,6 +42,7 @@ import aCyclistOnYourRight from '../../assets/book/a-cyclist-on-your-right.webp'
 import aDeerRunsIntoTheWood from '../../assets/book/a-deer-runs-into-the-wood.webp';
 import aFireEngineAtARedLight from '../../assets/book/a-fire-engine-at-a-red-light.webp';
 import aFirstAidKit from '../../assets/book/a-first-aid-kit.webp';
+import aGirlByAMeasure from '../../assets/book/a-girl-by-a-measure.webp';
 import aGiveWayLineAhead from '../../assets/book/a-give-way-line-ahead.webp';
 import aGreenLightAndAQueue from '../../assets/book/a-green-light-and-a-queue.webp';
 import aGreenLightAndASign from '../../assets/book/a-green-light-and-a-sign.webp';
@@ -52,9 +54,11 @@ import aLorryThatMovesOut from '../../assets/book/a-lorry-that-moves-out.webp';
 import aManAlongTheRoad from '../../assets/book/a-man-along-the-road.webp';
 import aManRoundTheCorner from '../../assets/book/a-man-round-the-corner.webp';
 import aManWhoBreathes from '../../assets/book/a-man-who-breathes.webp';
+import aManWithoutABelt from '../../assets/book/a-man-without-a-belt.webp';
 import aMeetingFarAway from '../../assets/book/a-meeting-far-away.webp';
 import aMotorwayAtOneHundredAndTen from '../../assets/book/a-motorway-at-one-hundred-and-ten.webp';
 import aParkedCarThatIndicates from '../../assets/book/a-parked-car-that-indicates.webp';
+import aPhoneInTheHand from '../../assets/book/a-phone-in-the-hand.webp';
 import aPloughAhead from '../../assets/book/a-plough-ahead.webp';
 import aQueueAfterAZebra from '../../assets/book/a-queue-after-a-zebra.webp';
 import aQueueInTheSnow from '../../assets/book/a-queue-in-the-snow.webp';
@@ -163,6 +167,7 @@ import redLightFarAhead from '../../assets/book/red-light-far-ahead.webp';
 import roadThroughAVillage from '../../assets/book/road-through-a-village.webp';
 import roadWithNinety from '../../assets/book/road-with-ninety.webp';
 import sellingACar from '../../assets/book/selling-a-car.webp';
+import sixPeopleAndACar from '../../assets/book/six-people-and-a-car.webp';
 import slowTriangle from '../../assets/book/slow-triangle.webp';
 import snowyNumberPlate from '../../assets/book/snowy-number-plate.webp';
 import somebodyAtTheRoadside from '../../assets/book/somebody-at-the-roadside.webp';
@@ -226,6 +231,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-car-that-stands-still': aCarThatStandsStill,
   'a-car-that-waits': aCarThatWaits,
   'a-car-that-wants-to-pass': aCarThatWantsToPass,
+  'a-child-who-has-grown': aChildWhoHasGrown,
   'a-country-road-without-a-sign': aCountryRoadWithoutASign,
   'a-crash-from-behind': aCrashFromBehind,
   'a-crest-ahead': aCrestAhead,
@@ -238,6 +244,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-deer-runs-into-the-wood': aDeerRunsIntoTheWood,
   'a-fire-engine-at-a-red-light': aFireEngineAtARedLight,
   'a-first-aid-kit': aFirstAidKit,
+  'a-girl-by-a-measure': aGirlByAMeasure,
   'a-give-way-line-ahead': aGiveWayLineAhead,
   'a-green-light-and-a-queue': aGreenLightAndAQueue,
   'a-green-light-and-a-sign': aGreenLightAndASign,
@@ -249,9 +256,11 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-man-along-the-road': aManAlongTheRoad,
   'a-man-round-the-corner': aManRoundTheCorner,
   'a-man-who-breathes': aManWhoBreathes,
+  'a-man-without-a-belt': aManWithoutABelt,
   'a-meeting-far-away': aMeetingFarAway,
   'a-motorway-at-one-hundred-and-ten': aMotorwayAtOneHundredAndTen,
   'a-parked-car-that-indicates': aParkedCarThatIndicates,
+  'a-phone-in-the-hand': aPhoneInTheHand,
   'a-plough-ahead': aPloughAhead,
   'a-queue-after-a-zebra': aQueueAfterAZebra,
   'a-queue-in-the-snow': aQueueInTheSnow,
@@ -360,6 +369,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'road-through-a-village': roadThroughAVillage,
   'road-with-ninety': roadWithNinety,
   'selling-a-car': sellingACar,
+  'six-people-and-a-car': sixPeopleAndACar,
   'slow-triangle': slowTriangle,
   'snowy-number-plate': snowyNumberPlate,
   'somebody-at-the-roadside': somebodyAtTheRoadside,

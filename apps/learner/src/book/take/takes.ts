@@ -27,6 +27,7 @@ import { pace } from './pace';
 import { position } from './position';
 import { priority } from './priority';
 import { rescue } from './rescue';
+import { ride } from './ride';
 import { roundabout } from './roundabout';
 import { safety } from './safety';
 import { sight } from './sight';
@@ -87,6 +88,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-pedestrians-and-cyclists': walkers,
   'se-b-lesson-signals-to-others': intent,
   'se-b-lesson-lights': beams,
+  'se-b-lesson-in-the-car': ride,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

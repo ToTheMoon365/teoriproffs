@@ -1,0 +1,266 @@
+kind: lesson
+id: se-b-lesson-in-the-car
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-in-the-car
+title:
+  sv: 'Alla ombord, alla säkra'
+intro:
+  sv: 'Innan du kör kollar du vilka som åker med, och hur de sitter.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Hur många får åka med?'
+  - type: paragraph
+    text:
+      sv: 'Det är bilen som avgör, inte hur tätt ni kan sitta.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 6 §' }
+  - type: scene
+    scene: five-people-and-a-car
+    alt:
+      sv: 'En vit bil. Bredvid den står fem personer: en kvinna, två män, en pojke och en flicka.'
+  - type: paragraph
+    title:
+      sv: 'Bilens papper bestämmer'
+    text:
+      sv: 'Så många som bilen är registrerad för, aldrig fler.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 6 §' }
+  - type: paragraph
+    title:
+      sv: 'En plats var'
+    text:
+      sv: 'Ingen i knät, och ingen i bagageutrymmet.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 6 §' }
+  - type: heading
+    text:
+      sv: 'Vem ansvarar för bältet?'
+  - type: paragraph
+    text:
+      sv: 'Alla ska ha bälte, fram och bak, på korta och långa resor.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 §' }
+  - type: scene
+    scene: everybody-with-a-belt
+    alt:
+      sv: 'En bil som är öppnad från sidan. En kvinna kör och en man sitter bakom henne. Båda har bältet på.'
+  - type: paragraph
+    title:
+      sv: 'Under 15 år: du'
+    text:
+      sv: 'Du som kör ser till att de sitter fast.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 c §' }
+  - type: paragraph
+    title:
+      sv: 'Från 15 år: de själva'
+    text:
+      sv: 'Den som struntar i bältet bryter själv mot lagen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 c §' }
+  - type: paragraph
+    title:
+      sv: 'När du backar'
+    text:
+      sv: 'Då får du ta av bältet, så att du kan vrida dig.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 d §' }
+  - type: heading
+    text:
+      sv: 'Barn behöver eget skydd'
+  - type: paragraph
+    text:
+      sv: 'Under 135 centimeter räcker det inte med bilens bälte.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 §' }
+  - type: scene
+    scene: a-girl-by-a-measure-and-three-seats
+    alt:
+      sv: 'En flicka står vid en mätsticka, under ett grönt streck vid 135 centimeter. Bredvid står ett babyskydd, en bilbarnstol och en bältesstol.'
+  - type: paragraph
+    title:
+      sv: 'När stolen är för liten'
+    text:
+      sv: 'Når kanten bara till ögonen är den bakåtvända stolen urvuxen.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Barn i bil' }
+  - type: paragraph
+    title:
+      sv: 'Kolla märkningen'
+    text:
+      sv: 'R44 eller R129 på etiketten betyder att stolen är godkänd.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Barn i bil' }
+  - type: paragraph
+    title:
+      sv: 'Krockkudden på? Barnet bak'
+    text:
+      sv: 'En bakåtvänd stol får inte stå framför en krockkudde som är på.'
+    sources:
+      - {
+          name: 'Transportstyrelsens föreskrifter och allmänna råd om användning av bilbälten och av särskilda skyddsanordningar för barn',
+          number: 'TSFS 2014:52',
+          section: '8 §',
+        }
+  - type: paragraph
+    title:
+      sv: 'Ingen stol alls?'
+    text:
+      sv: 'Från tre år: bara en kort tur någon gång, i baksätet med bälte.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 §' }
+  - type: heading
+    text:
+      sv: 'Mobilen'
+  - type: paragraph
+    text:
+      sv: 'Du får använda den bara om den inte stör körningen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 e §' }
+  - type: scene
+    scene: a-phone-in-its-holder
+    alt:
+      sv: 'Utsikten från förarplatsen. Mobilen sitter i en hållare på instrumentbrädan.'
+  - type: paragraph
+    title:
+      sv: 'Aldrig i handen'
+    text:
+      sv: 'Det är förbjudet, även en sekund.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 e §' }
+  - type: paragraph
+    title:
+      sv: 'Fast i en hållare'
+    text:
+      sv: 'Kartan får vara på, så länge den inte stör din körning.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 e §' }
+  - type: paragraph
+    title:
+      sv: 'Ställ in före start'
+    text:
+      sv: 'Välj väg och musik före start. Stanna om du vill skriva.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'En person, en plats, ett bälte.' }
+      - { sv: 'Under 15 år: du ansvarar.' }
+      - { sv: 'Under 135 centimeter: eget skydd.' }
+      - { sv: 'Krockkudde på: barnet bak.' }
+      - { sv: 'Aldrig mobilen i handen.' }
+check:
+  - id: six-friends-and-a-car
+    text:
+      sv: 'Ni är sex. Bilen tar fyra passagerare och dig. Får alla åka med?'
+    scene:
+      scene: six-people-and-a-car
+      alt:
+        sv: 'En vit bil. Bredvid den står sex personer.'
+    options:
+      - id: a
+        text: { sv: 'Ja, om resan är kort' }
+      - id: b
+        text: { sv: 'Ja, om en sitter i knät' }
+      - id: c
+        text: { sv: 'Nej' }
+        correct: true
+    explanation:
+      sv: 'Fler än bilen är registrerad för är förbjudet.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 6 §' }
+  - id: a-grown-up-without-a-belt
+    text:
+      sv: 'Din vän är 19 och vägrar bälte. Vem bryter mot lagen?'
+    scene:
+      scene: a-man-without-a-belt
+      alt:
+        sv: 'En bil som är öppnad från sidan. Mannen i baksätet har inget bälte på.'
+    options:
+      - id: a
+        text: { sv: 'Du som kör' }
+      - id: b
+        text: { sv: 'Din vän' }
+        correct: true
+      - id: c
+        text: { sv: 'Ingen, vännen är vuxen' }
+    explanation:
+      sv: 'Från 15 år ansvarar var och en själv.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 c §' }
+  - id: a-child-of-125
+    text:
+      sv: 'Barnet är 125 centimeter. Vad behöver det?'
+    scene:
+      scene: a-girl-by-a-measure
+      alt:
+        sv: 'En flicka står vid en mätsticka. Hon når till 125 centimeter.'
+    options:
+      - id: a
+        text: { sv: 'En bältesstol' }
+        correct: true
+      - id: b
+        text: { sv: 'Bara bilens bälte' }
+      - id: c
+        text: { sv: 'Inget på korta resor' }
+    explanation:
+      sv: 'Eget skydd gäller under 135 centimeter.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 §' }
+      - { name: 'Trafikverket', number: '2026', section: 'Barn som färdas i bil' }
+  - id: a-seat-that-is-too-small
+    text:
+      sv: 'Stolens kant är i höjd med barnets ögon. Vad gör du?'
+    scene:
+      scene: a-child-who-has-grown
+      alt:
+        sv: 'Ett barn i en bakåtvänd bilbarnstol. Huvudet sticker upp över stolens kant.'
+    options:
+      - id: a
+        text: { sv: 'Väntar ett år till' }
+      - id: b
+        text: { sv: 'Vänder stolen framåt' }
+      - id: c
+        text: { sv: 'Byter till ett större skydd' }
+        correct: true
+    explanation:
+      sv: 'Stolen skyddar inte huvudet längre.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Barn i bil' }
+  - id: a-map-in-the-hand
+    text:
+      sv: 'Får du hålla mobilen i handen för att se kartan?'
+    scene:
+      scene: a-phone-in-the-hand
+      alt:
+        sv: 'En kvinna kör bil med ena handen på ratten. I den andra håller hon en mobil.'
+    options:
+      - id: a
+        text: { sv: 'Nej' }
+        correct: true
+      - id: b
+        text: { sv: 'Ja, i låg fart' }
+      - id: c
+        text: { sv: 'Ja, på en rak väg' }
+    explanation:
+      sv: 'Mobilen får aldrig vara i handen när du kör.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 e §' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 6 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 c §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 d §' }
+  - { name: 'NTF', number: '2026', section: 'Barn i bil' }
+  - {
+      name: 'Transportstyrelsens föreskrifter och allmänna råd om användning av bilbälten och av särskilda skyddsanordningar för barn',
+      number: 'TSFS 2014:52',
+      section: '8 §',
+    }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 e §' }
+  - { name: 'Trafikverket', number: '2026', section: 'Barn som färdas i bil' }
+origin: { work: original, ai: true }
