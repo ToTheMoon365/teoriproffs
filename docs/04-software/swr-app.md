@@ -4,8 +4,8 @@ title: Software Requirements - Learner App (APP)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.125
-date: 2026-12-29
+version: 1.128
+date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -10417,6 +10417,40 @@ verification: test
 rationale: Whoever has practised the way on to a motorway or off it looks for it by its name. As a small picture under the motorway nobody found it (the PO, 2026-12-30).
 ```
 
+### SWR-APP-618 Path through a roundabout
+
+From 95 metres before a roundabout with two lanes to 60 metres after it, the engine shall lay the path that the speeds and the turns of the car give on the places of the phone and on the lines of the map, and shall weigh by it every way to go through: the lane well before it, just before it, in it and after it.
+
+```req
+id: SWR-APP-618
+title: Path through a roundabout
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-323, SYS-324
+sources: D-243
+verification: test
+rationale: A place of a phone is as wrong as a lane is wide, and one is in a roundabout only for some seconds. The shape of the path is right to within some decimetres (tools/roads/README.md).
+```
+
+### SWR-APP-619 Seen by the phone, or a guess
+
+The engine shall give the lane in a roundabout as seen by the phone only when it is at least 90 per cent likely, and otherwise the one that most people take who go the same way, as a guess.
+
+```req
+id: SWR-APP-619
+title: Seen by the phone, or a guess
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-305, SYS-323, SYS-324
+sources: D-243
+verification: test
+rationale: Whoever turns left most often comes in the left lane and takes the inner one, and whoever turns right the outer one. The app shall never let a guess pass for something that it saw.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -10548,3 +10582,4 @@ rationale: Whoever has practised the way on to a motorway or off it looks for it
 | 1.124 | 2026-12-29 | WP-128, D-238: section 25 with SWR-APP-543 to SWR-APP-593 is new, for the practice drives, and is verified, because TC-APP-429 to TC-APP-454 pass. |
 | 1.125 | 2026-12-29 | WP-245, D-240: SWR-APP-594 to SWR-APP-609 are new, for the changes of lanes of a practice drive, the turn signals of the car on its map, and a map that comes late. SWR-APP-543, SWR-APP-572 and SWR-APP-579 follow. They are verified, because TC-APP-432, TC-APP-439, TC-APP-441, TC-APP-443 and TC-APP-456 to TC-APP-463 pass. |
 | 1.127 | 2026-12-30 | WP-245, D-242: SWR-APP-615 and SWR-APP-616 are new, for who gives way where they come in on a main road beside the others, and SWR-APP-555 says nothing where a main road begins or has a gap. SWR-APP-617 is new, for the slip roads as a kind of place of their own. They are verified, because TC-APP-433, TC-APP-437, TC-APP-449 and TC-APP-467 pass. SWR-APP-610 to SWR-APP-614 are kept for the digital book. |
+| 1.128 | 2026-12-30 | WP-248, D-243: SWR-APP-618 and SWR-APP-619 are new, for the lane in a roundabout with two, and are verified, because TC-APP-469 and TC-APP-470 pass. |

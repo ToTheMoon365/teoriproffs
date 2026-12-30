@@ -4,8 +4,8 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.124
-date: 2026-12-29
+version: 1.127
+date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 446 test cases: 124 unit, 197 component, 12 integration, 100 system, 6 review, 7 analysis.
+This file has 448 test cases: 126 unit, 197 component, 12 integration, 100 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -5548,6 +5548,30 @@ level: unit
 status: passed
 ```
 
+### TC-APP-469 Lane in a roundabout
+
+Drive through a roundabout with two lanes that is drawn by hand, in each lane, straight on, to the left, to the right and back, with a phone that felt how the car turned and with one that did not, with and without a change of lanes before it, and after a wait before it. Do it again with a phone whose places wander, with one that knows no headings, and with the answer of those in the car. Drive through one with one lane, and one of which the map says nothing. Expected: the engine knows the lane, the one that the car came from and where it went over to that one. With a poor phone it gives the lane that most people take, as a guess. The answer of those in the car goes before the phone. Where there is one lane, or the map does not say, it tells of no lane.
+
+```test
+id: TC-APP-469
+title: Lane in a roundabout
+verifies: SWR-APP-618, SWR-APP-619, SYS-323
+level: unit
+status: passed
+```
+
+### TC-APP-470 Share of the lanes in a roundabout that are right
+
+Drive 200 made-up drives through that roundabout, whose drivers choose their lane as most people do, but not always, and do not hold the middle of it, each with a phone of its own that is some metres wrong and whose speeds and headings come late. Expected: at least 9 of 10 of the lanes that the phone saw are right, and it sees more than 7 of 10. At most 1 of 20 changes of lanes that it tells of before the roundabout was none.
+
+```test
+id: TC-APP-470
+title: Share of the lanes in a roundabout that are right
+verifies: SYS-324, SWR-APP-618, SWR-APP-619
+level: unit
+status: passed
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -5678,3 +5702,4 @@ status: passed
 | 1.123 | 2026-12-29 | WP-128, D-238: section 25 with TC-APP-429 to TC-APP-454 is new, for the practice drives, and passes. TC-APP-455 is a real drive with a phone in a car, and waits (WP-247). |
 | 1.124 | 2026-12-29 | WP-245, D-240: TC-APP-456 to TC-APP-463 are new and pass, for the changes of lanes of a practice drive and the turn signals of the car. TC-APP-464 is the same in a real car, and waits. TC-APP-439, TC-APP-441 and TC-APP-443 follow the map that comes late, the longer film and the new line of the sheet. |
 | 1.126 | 2026-12-30 | WP-245, D-242: TC-APP-467 is new and passes, for who gives way where they come in on a main road beside the others. TC-APP-437 also has the question about a lane of their own, and TC-APP-449 a main road that begins or has a gap. TC-APP-433 also has the slip roads beside a motorway. TC-APP-465 and TC-APP-466 are kept for the digital book. |
+| 1.127 | 2026-12-30 | WP-248, D-243: TC-APP-469 and TC-APP-470 are new and pass, for the lane in a roundabout with two. |

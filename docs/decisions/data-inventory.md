@@ -3,8 +3,8 @@ id: DATA-INV
 title: Data Inventory
 type: register
 status: living document
-version: 0.44
-date: 2026-12-29
+version: 0.45
+date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
 sources: D-019, D-021, D-027, D-037, D-038, D-040, D-043, D-102, D-103, D-110, D-149, D-238, D-240, A-001, ADR-003 to ADR-010, ADR-014

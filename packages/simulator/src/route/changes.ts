@@ -42,10 +42,9 @@ export function changesOf(
   roads: Roads,
   ways: readonly Way[],
   fixes: readonly Fix[],
-  felt: readonly Felt[],
+  turning: Turning | undefined,
 ): readonly Change[] | undefined {
   if (ways.every((way) => piecesOf(roads, way).length === 0)) return [];
-  const turning = turningOf(headingsOn(roads, ways, fixes), felt);
   const demands = turning === undefined ? surer : sure;
   const told = ways.flatMap((way, index) =>
     stretchesOf(roads, way, turning ?? headingsOf(fixes)).map((stretch) =>
@@ -55,6 +54,15 @@ export function changesOf(
   const known = told.filter((changes) => changes !== undefined);
   return known.length === 0 && told.length > 0 ? undefined : known.flat();
 }
+
+/** How the car turned over its ways, as the phone felt it, or nothing when it did not lie still in the car. */
+export const turningOn = (
+  roads: Roads,
+  ways: readonly Way[],
+  fixes: readonly Fix[],
+  felt: readonly Felt[],
+): Turning | undefined =>
+  felt.length === 0 ? undefined : turningOf(headingsOn(roads, ways, fixes), felt);
 
 /** Which way the car went at each moment of its ways, by the road and by the phone. */
 function headingsOn(roads: Roads, ways: readonly Way[], fixes: readonly Fix[]): readonly Heading[] {

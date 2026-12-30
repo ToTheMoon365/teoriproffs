@@ -3,13 +3,14 @@
 // takes the longest and is done once. What the two in the car say later of a
 // sign changes only what the drive met and how it went.
 import { assess, type Assessed } from './assessment.ts';
-import { changesOf, type Change } from './changes.ts';
+import { changesOf, turningOn, type Change } from './changes.ts';
 import { heldOf, type Held } from './held.ts';
 import { staysOf, wayOf, type Fix, type Stay, type Way } from './match.ts';
 import { asksForSign, noticesOf, type Notice } from './notices.ts';
 import type { Roads } from './pack.ts';
 import { partsOf, type Part } from './parts.ts';
-import { placesOf, type Place, type Signs } from './places.ts';
+import { placesOf, ringsOn, type Place, type SaidLane, type Signs, type Took } from './places.ts';
+import { ringLanesOf, type RingLanes } from './ringLanes.ts';
 import type { Felt } from './turning.ts';
 
 /** Where a drive went. */
@@ -21,6 +22,8 @@ export interface Followed {
   readonly parts: readonly Part[];
   /** Where it changed lanes, or nothing when the phone could not tell although there were lanes to change. */
   readonly changes: readonly Change[] | undefined;
+  /** How it went through each roundabout with two lanes, in the inner one and in the outer one, and how likely each of them is. */
+  readonly ringLanes: readonly RingLanes[];
 }
 
 export type Ask =
@@ -50,17 +53,28 @@ export function followDrive(
 ): Followed {
   const stays = staysOf(roads, fixes);
   const ways = wayOf(roads, fixes, stays);
+  const turning = turningOn(roads, ways, fixes, felt);
   return {
     ways,
     stays,
     parts: partsOf(roads, ways, stays),
-    changes: changesOf(roads, ways, fixes, felt),
+    changes: changesOf(roads, ways, fixes, turning),
+    ringLanes: ringLanesOf(roads, ways, fixes, turning, ringsOn(roads, ways)),
   };
 }
 
-export function judgeDrive(roads: Roads, followed: Followed, signs?: Signs): Drive {
-  const { ways, stays, changes } = followed;
-  const places = placesOf(roads, ways, stays, signs, changes);
+/** What a drive met and how it went. The two in the car may have said whether a sign stands somewhere, and which lane they took in a roundabout. */
+export function judgeDrive(
+  roads: Roads,
+  followed: Followed,
+  signs?: Signs,
+  lanes: SaidLane = () => undefined,
+): Drive {
+  const { ways, stays, changes, ringLanes } = followed;
+  const places = placesOf(roads, ways, stays, signs, changes, (ring) => {
+    const both = ringLanes.find(({ way, from }) => way === ring.way && from === ring.from);
+    return both && tookOf(both, lanes(ring));
+  });
   const held = heldOf(roads, ways, places);
   const all = noticesOf(roads, ways, places, held);
   const notices = all.filter((notice) => !asksForSign(notice));
@@ -74,6 +88,15 @@ export function judgeDrive(roads: Roads, followed: Followed, signs?: Signs): Dri
     ),
     areas: assess(roads, ways, places, notices, held),
   };
+}
+
+/** How sure the phone has to be of a lane in a roundabout, or the app says that it guesses. */
+const sure = 0.9;
+
+function tookOf({ inner, outer }: RingLanes, said: Took['lane'] | undefined): Took {
+  const lane = said ?? (inner.share > outer.share ? 'inner' : 'outer');
+  const { share, ...way } = lane === 'inner' ? inner : outer;
+  return { lane, ...way, by: said !== undefined ? 'them' : share >= sure ? 'phone' : 'habit' };
 }
 
 /** One question for each street is enough. */

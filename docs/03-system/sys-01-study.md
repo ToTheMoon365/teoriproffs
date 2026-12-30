@@ -4,8 +4,8 @@ title: System Requirements - Study and Practice
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.26
-date: 2026-12-29
+version: 1.29
+date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -3118,6 +3118,40 @@ verification: test
 rationale: Whoever comes in on a main road gives way, but not without changing lanes (trafikförordningen 3 kap. 21 §). An early version of the app said that they had to give way where they had a lane of their own.
 ```
 
+### SYS-323 Lane in a roundabout
+
+When a practice drive went through a roundabout with two lanes, the system shall show which of them the car took around it, the lanes that it came from and left in where the map has them, and whether those in the car, the phone or only the habit of most people says so.
+
+```req
+id: SYS-323
+title: Lane in a roundabout
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-230, D-243
+verification: test
+rationale: The PO asked to see it, and most of all in the roundabouts with two lanes. One takes the lane for where one is going in good time (trafikförordningen 3 kap. 25 §), and whoever sees it again can talk about it. A guess that looks like the truth teaches the wrong thing.
+```
+
+### SYS-324 Lanes in a roundabout that are right
+
+On made-up drives with the errors of a phone, at least 9 of 10 of the lanes in a roundabout that the system says the phone saw shall be right.
+
+```req
+id: SYS-324
+title: Lanes in a roundabout that are right
+type: quality
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-243
+verification: test
+rationale: A lane that the phone saw wrongly makes the learner doubt all the rest. No open data has a roundabout with two lanes, so a test in a real car has to show how it is there.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -3150,3 +3184,4 @@ rationale: Whoever comes in on a main road gives way, but not without changing l
 | 1.25 | 2026-12-29 | Change request for D-149, D-238 and D-239: section 10 adds the practice drives, SYS-295 to SYS-317: the recording and the yes before it, what a drive met, how it went and what to practise, the way from a place to its lesson, and the signs of the road authority. The PO's merge baselines them (WP-128). |
 | 1.26 | 2026-12-29 | Change request for D-240: SYS-318 to SYS-321 are new, for the changes of lanes of a practice drive and the turn signals of the car that drives it once more. SYS-295 also records how the car turns. The PO's merge baselines them (WP-245). |
 | 1.28 | 2026-12-30 | Change request for D-242: SYS-322 is new, for who gives way where they come in on a main road beside the others. The PO's merge baselines it (WP-245). |
+| 1.29 | 2026-12-30 | Change request for D-243: SYS-323 and SYS-324 are new, for the lane that they took in a roundabout with two. The PO's merge baselines them (WP-248). |

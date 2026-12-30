@@ -15,6 +15,7 @@ import {
   type Roads,
   type Spot,
 } from './pack.ts';
+import type { RingWay } from './ringLanes.ts';
 
 /** Who has to wait at a crossroads, for the learner who comes to it. */
 type Rule =
@@ -38,6 +39,13 @@ type Rule =
   /** The map does not say. A greater road meets a smaller one, and there one of them often has a sign. */
   | 'unknown';
 
+/** Which of the two lanes of a roundabout the car took. */
+export interface Took extends Omit<RingWay, 'share'> {
+  readonly lane: 'inner' | 'outer';
+  /** Who says so: the two in the car, the phone, or only what most people do. */
+  readonly by: 'them' | 'phone' | 'habit';
+}
+
 type Turn = 'right' | 'left' | 'straight' | 'back';
 
 /** How the roads of a crossroads lie: where one ends at another that goes on, where three meet in another way, where two cross, or nothing that one can say, such as where a road has a roadway for each way. */
@@ -48,6 +56,8 @@ export type Form = 'tee' | 'three' | 'four' | 'other';
  * they came in beside the others it is whether they had to give way.
  */
 export type Signs = (crossroads: Spot) => boolean | undefined;
+/** What they say of the lane that they took in a roundabout, or nothing while they have not said it. */
+export type SaidLane = (ring: Pick<At, 'at'>) => Took['lane'] | undefined;
 
 interface At {
   /** Which of the ways it is on, and where it begins and ends there, in metres from its start. */
@@ -67,6 +77,8 @@ export type Place =
       readonly turn: Turn;
       /** One lane or two around it, or so small that the map has it as a point. */
       readonly size: 'oneLane' | 'twoLanes' | 'small';
+      /** Where there are two lanes, the one that the car took. */
+      readonly took?: Took;
     })
   | (At & {
       readonly kind: 'crossroads';
@@ -156,20 +168,33 @@ export function placesOf(
   stays: readonly Stay[] = [],
   signs: Signs = () => undefined,
   changes: readonly Change[] = [],
+  tookIn: (ring: Ring) => Took | undefined = () => undefined,
 ): readonly Place[] {
   const drivesAbout = stays.flatMap((stay) => parkOf(ways, stay) ?? []);
   const found = ways.flatMap((_, index) => new Reader(roads, ways, index, signs).places());
   return [
     // Whoever practises in a car park often stands still there too, and that is one visit.
-    ...found.filter(
-      (place) => place.kind !== 'park' || !drivesAbout.some((about) => isOneVisit(place, about)),
-    ),
+    ...found
+      .filter(
+        (place) => place.kind !== 'park' || !drivesAbout.some((about) => isOneVisit(place, about)),
+      )
+      .map((place): Place => {
+        if (place.kind !== 'ring') return place;
+        const took = tookIn(place);
+        return took === undefined ? place : { ...place, took };
+      }),
     ...drivesAbout,
     ...changes.map((change) => changedOn(roads, ways[change.way]!, change)),
   ]
     .sort((one, other) => one.from - other.from)
     .sort((one, other) => one.at - other.at);
 }
+
+export type Ring = Extract<Place, { kind: 'ring' }>;
+
+/** The roundabouts that the map draws with their lanes. */
+export const ringsOn = (roads: Roads, ways: readonly Way[]): readonly Ring[] =>
+  ways.flatMap((_, index) => new Reader(roads, ways, index).rings());
 
 /** A change of lanes as a place of the drive. */
 function changedOn(roads: Roads, way: Way, change: Change): Place {
@@ -215,7 +240,7 @@ class Reader {
   private readonly index: number;
   private readonly said: Signs;
 
-  constructor(roads: Roads, ways: readonly Way[], index: number, said: Signs) {
+  constructor(roads: Roads, ways: readonly Way[], index: number, said: Signs = () => undefined) {
     this.roads = roads;
     this.way = ways[index]!;
     this.index = index;
@@ -243,9 +268,9 @@ class Reader {
     return (formApart(this.roads, this.way, from, to) ?? 0) <= metres.form;
   }
 
-  private rings(): readonly (Place & { kind: 'ring' })[] {
+  rings(): readonly Ring[] {
     const { roads, way } = this;
-    const found: (Place & { kind: 'ring' })[] = [];
+    const found: Ring[] = [];
     for (let i = 0; i < way.steps.length; i += 1) {
       if (!this.road(i).ring) continue;
       let last = i;
@@ -273,7 +298,7 @@ class Reader {
   }
 
   /** The roundabouts that the map draws as a point in a crossroads. */
-  private smallRings(): readonly (Place & { kind: 'ring' })[] {
+  private smallRings(): readonly Ring[] {
     const { roads, way } = this;
     return way.steps.slice(0, -1).flatMap((step, i) => {
       const { to: point, from: before } = roads.step(step);

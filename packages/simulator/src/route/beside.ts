@@ -69,7 +69,7 @@ export class Line {
   }
 }
 
-interface Corner {
+export interface Corner {
   readonly along: number;
   readonly x: number;
   readonly y: number;
@@ -90,7 +90,7 @@ function cornersOf(roads: Roads, way: Way, from: number, to: number): readonly C
 }
 
 /** One side of the line for every metre, as a soft curve through its corners. */
-function bent(corners: readonly Corner[], of: 'x' | 'y'): Float64Array {
+export function bent(corners: readonly Corner[], of: 'x' | 'y'): Float64Array {
   const slopes = corners.map((corner, i) => {
     const [before, after] = [corners[i - 1] ?? corner, corners[i + 1] ?? corner];
     const [back, ahead] = [corner.along - before.along, after.along - corner.along];

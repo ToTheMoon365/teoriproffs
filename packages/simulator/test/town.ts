@@ -49,7 +49,8 @@ const empty: RoadPack = {
 };
 const degree = new Roads(empty).placeOf(middle[0] + 1, middle[1] + 1);
 
-function earthOf([x, y]: Spot): readonly [north: number, east: number] {
+/** A place of a town as degrees. */
+export function earthOf([x, y]: Spot): readonly [north: number, east: number] {
   return [middle[0] + y / degree.y, middle[1] + x / degree.x];
 }
 
@@ -214,4 +215,15 @@ export function feltOn(
     const turned = angleAt(at + late) - angleAt(at + late - 0.2);
     return { at, turned: turned + zero / 5 };
   });
+}
+
+/** The same numbers from 0 to 1 for each seed. */
+export function numbers(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 2 ** 32;
+  };
 }

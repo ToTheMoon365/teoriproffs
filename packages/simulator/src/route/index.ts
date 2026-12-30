@@ -56,6 +56,15 @@ export {
   type Spot,
 } from './pack.ts';
 export { partsOf, type Ground, type Part } from './parts.ts';
-export { placesOf, type Form, type Place, type Signs } from './places.ts';
+export {
+  placesOf,
+  type Form,
+  type Place,
+  type Ring,
+  type SaidLane,
+  type Signs,
+  type Took,
+} from './places.ts';
+export { ringLaneWide } from './ringLanes.ts';
 export { signalsOf, type Signal } from './signals.ts';
 export type { Felt } from './turning.ts';

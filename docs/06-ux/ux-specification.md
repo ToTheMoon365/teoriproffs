@@ -3,8 +3,8 @@ id: UXS-001
 title: UX Specification
 type: specification
 status: draft
-version: 0.94
-date: 2026-12-29
+version: 0.96
+date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
