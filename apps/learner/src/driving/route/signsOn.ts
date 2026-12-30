@@ -36,7 +36,10 @@ const signs = {
   limit: { code: 'c31', picture: undefined, of: [] },
   ring: { code: 'd3', picture: 'ring', of: rings },
   motorway: { code: 'e1', picture: 'motorway', of: ['joins'], stands: isMotorway },
-  motorwayEnds: { code: 'e2', picture: 'motorway', of: ['leaves'], stands: isMotorway },
+  motorwayEnds: {
+    ...{ code: 'e2', picture: 'motorwayEnds', of: ['leaves', 'motorwayEnds'] },
+    stands: (place) => place.kind === 'motorwayEnds' || isMotorway(place),
+  },
   motorRoad: { code: 'e3', picture: undefined, of: [], at: ['motorRoad', 'begins'] },
   motorRoadEnds: { code: 'e4', picture: undefined, of: [], at: ['motorRoad', 'ends'] },
   town: { code: 'e5', picture: undefined, of: [], at: ['town', 'begins'] },

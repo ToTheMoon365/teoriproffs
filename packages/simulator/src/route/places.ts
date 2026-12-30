@@ -119,6 +119,8 @@ export type Place =
       readonly kind: 'fastRoad';
       readonly isMotorway: boolean;
     })
+  /** Where a motorway ends and they drive on along the road, so that its rules hold no longer: from its sign. */
+  | (At & { readonly kind: 'motorwayEnds' })
   /** The slip road on to such a road, and the one that leaves it, where they meet it, with the lane beside the road where one knows of it. */
   | (At & {
       readonly kind: 'joins' | 'leaves';
@@ -151,6 +153,8 @@ const metres = {
   island: 18,
   /** Shorter than this, a fast road is only a piece between two crossroads. */
   fast: 300,
+  /** How far before a roundabout or a crossroads the sign stands that a motorway ends, which the map draws until there (tools/roads/README.md). */
+  ends: 60,
   /** Shorter than this, a main road is only a crossroads of one. */
   main: 150,
   /** How far from the road a speed camera stands at most. */
@@ -696,7 +700,7 @@ class Reader {
     });
   }
 
-  /** Each stretch of motorway, or of a road that is built like one. */
+  /** Each stretch of motorway, or of a road that is built like one, with the slip roads on to it and off it. */
   fastRoads(): readonly Place[] {
     const { way } = this;
     const found: Place[] = [];
@@ -705,23 +709,66 @@ class Reader {
       let last = i;
       while (last + 1 < way.steps.length && isFast(this.road(last + 1))) last += 1;
       const [from, to] = [way.starts[i]!, way.starts[last + 1]!];
-      const isMotorway = way.steps
-        .slice(i, last + 1)
-        .some((_, k) => this.road(i + k).kind === 'motorway');
       if (to - from > metres.fast) {
-        const slip = (kind: 'joins' | 'leaves', at: number, by: number): Place[] =>
-          way.steps[by] !== undefined && isLink(this.road(by).kind)
-            ? [{ kind, isMotorway, ...this.at(at, at), name: this.road(i).name }]
-            : [];
+        const slip = (kind: 'joins' | 'leaves', on: number, by: number): Place[] => {
+          if (way.steps[by] === undefined || !isLink(this.road(by).kind)) return [];
+          const at = kind === 'joins' ? from : to;
+          const isMotorway = this.isMotorway(on);
+          return [{ kind, isMotorway, ...this.at(at, at), name: this.road(on).name }];
+        };
         found.push(
-          ...slip('joins', from, i - 1),
-          { kind: 'fastRoad', isMotorway, ...this.at(from, to), name: this.road(i).name },
-          ...slip('leaves', to, last + 1),
+          ...slip('joins', i, i - 1),
+          ...this.pieces(i, last),
+          ...slip('leaves', last, last + 1),
         );
       }
       i = last;
     }
     return found;
+  }
+
+  private isMotorway(step: number): boolean {
+    return this.way.steps[step] !== undefined && this.road(step).kind === 'motorway';
+  }
+
+  /**
+   * The pieces of a fast road that are a motorway and those that are not, and where a motorway ends. It has no end where
+   * a road for motor vehicles goes on from it: that one has a sign of its own and nearly the same rules
+   * (2 kap. 12 § vägmärkesförordningen, 9 kap. 2 § trafikförordningen).
+   */
+  private pieces(first: number, last: number): readonly Place[] {
+    const { steps, starts } = this.way;
+    const all: { isMotorway: boolean; from: number; to: number }[] = [];
+    for (let i = first; i <= last; i += 1) {
+      const [isMotorway, before] = [this.isMotorway(i), all.at(-1)];
+      if (before?.isMotorway === isMotorway) before.to = i;
+      else all.push({ isMotorway, from: i, to: i });
+    }
+    const lengthOf = ({ from, to }: { from: number; to: number }) =>
+      starts[to + 1]! - starts[from]!;
+    // A short piece of the other kind is no road of its own.
+    const long = all.filter((one) => lengthOf(one) > metres.fast);
+    const [longest] = [...all].sort((one, other) => lengthOf(other) - lengthOf(one));
+    const own: typeof all = [];
+    for (const one of long.length > 0 ? long : [{ ...longest!, from: first, to: last }]) {
+      const before = own.at(-1);
+      if (before?.isMotorway === one.isMotorway) before.to = one.to;
+      else own.push({ ...one });
+    }
+    return own.flatMap(({ isMotorway, from, to }): Place[] => {
+      const [begins, ends] = [starts[from]!, starts[to + 1]!];
+      const { name } = this.road(from);
+      const next = steps[to + 1] === undefined ? undefined : this.road(to + 1);
+      const isOver = isMotorway && next !== undefined && !isLink(next.kind) && !next.motorRoad;
+      const others = this.realArms(this.roads.step(steps[to]!).to).filter(
+        ({ road }) => this.roads.roads[road]!.kind !== 'motorway',
+      );
+      const sign = ends - (others.length > 1 ? metres.ends : 0);
+      return [
+        { kind: 'fastRoad', isMotorway, ...this.at(begins, ends), name },
+        ...(isOver ? [{ kind: 'motorwayEnds' as const, ...this.at(sign, sign), name }] : []),
+      ];
+    });
   }
 
   /** Each stretch of a main road, also over the crossroads in it. */

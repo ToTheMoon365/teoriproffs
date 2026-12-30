@@ -13,7 +13,7 @@ export const groups = [
   { id: 'turns', types: ['right', 'left'] },
   { id: 'lanes', types: ['changesLane'] },
   { id: 'slips', types: ['joins', 'leaves'] },
-  { id: 'great', types: ['motorway'] },
+  { id: 'great', types: ['motorway', 'motorwayEnds'] },
   { id: 'people', types: ['walkers', 'cyclists'] },
   { id: 'rail', types: ['rail'] },
   { id: 'along', types: ['busStop', 'hump', 'camera', 'park'] },

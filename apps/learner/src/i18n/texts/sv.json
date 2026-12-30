@@ -3056,6 +3056,7 @@
       "changesLane": "Filbyte",
       "joins": "Påfart",
       "motorway": "Motorväg",
+      "motorwayEnds": "Motorvägens slut",
       "leaves": "Avfart",
       "rail": "Järnväg",
       "busStop": "Hållplats",
@@ -3097,6 +3098,10 @@
     "place": {
       "title": "{{place}} på {{street}}",
       "passed": "Er väg är den blå linjen.",
+      "motorwayEnds": {
+        "slowed": "Farten gick från {{before}} till {{speed}} km/h de sista {{metres}} metrarna.",
+        "speed": "Ni körde {{speed}} km/h där den slutar."
+      },
       "lanes": {
         "left": "Till vänster, i {{speed}} km/h.",
         "right": "Till höger, i {{speed}} km/h.",
@@ -3203,6 +3208,8 @@
       "changesLane": "Ni får byta fil bara när det går utan fara och utan att hindra någon i onödan.",
       "laneSignal": "Blinka i god tid före bytet, och sluta så snart det är klart.",
       "motorway": "På motorvägen får ni inte stanna, backa eller vända. Gränsen är 110 om ingen skylt säger något annat.",
+      "motorwayEnds": "Reglerna för motorväg slutar här. Räkna med möten, korsningar och dem som går och cyklar.",
+      "nextLimit": "Farten ska vara nere när den nya gränsen börjar. Utan skylt är den 50 i tättbebyggt område och 70 utanför.",
       "leaves": "Välj rätt körfält i god tid, och kör in i avfartens fält så snart ni kan."
     },
     "story": {
@@ -3578,6 +3585,7 @@
       "changesLane": "Filbyte",
       "joins": "Påfart",
       "motorway": "Motorväg",
+      "motorwayEnds": "Tar slut",
       "leaves": "Avfart",
       "walkers": "Övergång",
       "cyclists": "Cykelpassage",
@@ -3813,6 +3821,18 @@
       "leaveSlow": {
         "title": "Titta på mätaren",
         "line": "Efter motorvägen känns farten lägre än den är."
+      },
+      "endSign": {
+        "title": "Skylten med det röda strecket",
+        "line": "Den säger att motorvägen tar slut. Står det ett antal meter under är det så långt kvar."
+      },
+      "endSlow": {
+        "title": "Sakta ner i tid",
+        "line": "Titta i backspegeln. Farten ska vara nere när den nya gränsen börjar."
+      },
+      "endMeet": {
+        "title": "Räkna med möten igen",
+        "line": "Nu kan bilar komma mot dig, och någon kan gå, cykla eller korsa vägen."
       },
       "walkSlow": {
         "title": "Sakta ner",

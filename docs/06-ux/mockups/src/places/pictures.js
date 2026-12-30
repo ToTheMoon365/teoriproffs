@@ -167,8 +167,42 @@
     };
   }
 
+  /**
+   * Where a motorway ends: its two roadways go together to a road with one lane for each way and nothing between them.
+   * The lane at the left ends, and those who come the other way lie close beside. In a take, `far`, the road is as long
+   * as in reality, and a small road crosses it after the end.
+   */
+  function motorwayEnds(far = false) {
+    const LW = 24.5, R = LW, y = (v) => (far ? v : v * 0.26 + 88), top = far ? -1900 : -700, foot = far ? 2100 : 660, own = [-190, top, far ? 330 : 230, foot], cross = far ? -880 : -520;
+    const path = (...parts) => parts.join(''), lane = [LW / 2, -LW / 2];
+    // My roadway, then the one of the others, and the road that both become. The left lane ends first, and the others come beside it after that.
+    const mine = path(`M${-LW - 8} ${foot}V${y(330)}C${-LW - 8} ${y(190)} -3 ${y(150)} -3 ${y(-40)}V${top}H${R + 6}V${y(-220)}C${R + 6} ${y(-120)} ${R + 17} ${y(-80)} ${R + 17} ${y(40)}V${foot}Z`);
+    const theirs = path(`M-132 ${foot}V${y(-60)}C-132 ${y(-330)} ${-R - 6} ${y(-330)} ${-R - 6} ${y(-600)}V${top}H3V${y(-420)}C3 ${y(-260)} -60 ${y(-210)} -60 ${y(40)}V${foot}Z`);
+    const inner = path(`M-60 ${foot}V${y(40)}C-60 ${y(-210)} 0 ${y(-260)} 0 ${y(-420)}`), left = path(`M${-LW - 1.5} ${foot}V${y(330)}C${-LW - 1.5} ${y(190)} 0 ${y(150)} 0 ${y(-40)}V${y(-420)}`), outer = path(`M-126 ${foot}V${y(-60)}C-126 ${y(-330)} ${-R} ${y(-330)} ${-R} ${y(-600)}V`), right = path(`M${R + 1.5} ${foot}V`);
+    const rail = (px, to) => `<path d="M${px} ${foot}V${to}" stroke="#1e2a3b" stroke-opacity=".16" stroke-width="4" transform="translate(3 3)"/><path d="M${px} ${foot}V${to}" stroke="${colour.rail}" stroke-width="3.4" stroke-linecap="round"/><path d="M${px} ${foot}V${to}" stroke="#eef1f4" stroke-width="1.2" stroke-linecap="round"/>`;
+    const others = way(line([lane[1], top], [lane[1], y(-640)]), cubic([lane[1], y(-640)], [lane[1], y(-380)], [-101, y(-330)], [-101, y(-60)], 60), line([-101, y(-60)], [-101, foot]));
+    const free = (px, py, r) => { const open = py < y(-300) ? R + 14 : R + 25; const beside = py < y(-600) ? -R - 14 : py < y(-60) ? -60 - 76 * ((py - y(-600)) / (y(-60) - y(-600))) - 12 : -146; return (px > open + r || px < beside - r) && abs(py - cross) > H + 14 + r; };
+    const over = `<rect x="${own[0]}" y="${cross - 15}" width="${own[2] - own[0]}" height="30" fill="${colour.road}"/>`;
+    const teethAt = `<g transform="translate(0 ${cross})"><g transform="rotate(-90)">${teeth(2.5, 13.5, R + 8)}</g><g transform="rotate(90)">${teeth(2.5, 13.5, R + 8)}</g></g>`;
+    return {
+      box: own, time: 8.4, still: 3.8, span: 232, wide: 300, follow: 4,
+      ground: () => {
+        seed = 15;
+        return ground(own) + `<g fill="${colour.kerb}" stroke="${colour.kerb}" stroke-width="5" stroke-linejoin="round"><path d="${mine}"/><path d="${theirs}"/><rect x="${own[0]}" y="${cross - 15}" width="${own[2] - own[0]}" height="30"/></g><path d="${mine}" fill="${colour.road}"/><path d="${theirs}" fill="${colour.road}"/>${over}` +
+          `<path d="${left}M${right.slice(1)}${cross + 24}M${R + 1.5} ${cross - 24}V${top}M${outer.slice(1)}${cross + 24}M${-R} ${cross - 24}V${top}" fill="none" stroke="#fff" stroke-width="2.2"/><path d="${inner}" fill="none" stroke="#fff" stroke-width="2.2"/>` +
+          dashes(`M0 ${foot}V${y(300)}`, far ? '21 63' : '14 28', 2) + dashes(`M-92 ${foot}V${y(-40)}`, far ? '21 63' : '14 28', 2) + `<path d="M0 ${y(-420)}V${cross + 24}M0 ${cross - 24}V${top}" stroke="${colour.road}" stroke-width="5"/>` + dashes(`M0 ${y(-420)}V${cross + 24}M0 ${cross - 24}V${top}`, '14 14', 2.2) +
+          teethAt + rail(-LW - 14, y(360)) + rail(-54, y(90)) + grove(own, free, far ? 170 : 70, far ? 200 : 84);
+      },
+      cross, others,
+      me: { on: way(line([lane[0], foot], [lane[0], top])), speed: far ? 188 : 150, from: 60, first: far ? 188 : 176, side: 90, zones: [{ from: foot - y(200), to: 9e3, speed: far ? 118 : 92 }] },
+      cars: [{ on: others, paint: 'yellow', speed: far ? 130 : 96, from: far ? 0 : 297, first: far ? 130 : 96 }],
+      signs: [['e2', R + 44, y(130), 40]],
+    };
+  }
+
   const street = { arms: 'NS' };
   const scenes = {
+    motorwayEnds: () => motorwayEnds(),
     joins: () => motorway('joins'),
     leaves: () => motorway('leaves'),
     ring: () => ring(false),
@@ -272,5 +306,5 @@
   };
   window.places = Object.keys(scenes);
   window.placeTest = { sceneOf, pose };
-  window.kit = { scenes, colour, paints, line, cubic, way, on, pose, nearest, drives, through, crossing, ring, motorway, forArm, teeth, zebra, squares, dashes, whole, middle, homes, stopAt, H, L, FAR, carOf, truckOf, busOf, trainOf, person, lightOf, signOf, house, out, box };
+  window.kit = { scenes, colour, paints, line, cubic, way, on, pose, nearest, drives, through, crossing, ring, motorway, motorwayEnds, forArm, teeth, zebra, squares, dashes, whole, middle, homes, stopAt, H, L, FAR, carOf, truckOf, busOf, trainOf, person, lightOf, signOf, house, out, box };
 })();

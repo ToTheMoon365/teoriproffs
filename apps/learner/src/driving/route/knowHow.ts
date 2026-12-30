@@ -113,6 +113,12 @@ export const stepsAt: Readonly<Record<Met, readonly Step[]>> = {
     step('neverStop', '9 kap. 1 §'),
     step('most110', '9 kap. 1 §'),
   ],
+  motorwayEnds: [
+    sign('endSign', '2 kap. 12 §'),
+    step('endSlow', '3 kap. 17 §'),
+    step('leaveSlow'),
+    step('endMeet', '9 kap. 1 §', '3 kap. 15 §'),
+  ],
   leaves: [
     step('leaveLane', '3 kap. 23 §'),
     step('looksRight', '3 kap. 43 §', '3 kap. 65 §'),
@@ -168,6 +174,7 @@ export const signsAt: Readonly<Record<Met, readonly string[]>> = {
   changesLane: [],
   joins: ['e1'],
   motorway: ['e1', 'e2'],
+  motorwayEnds: ['e2'],
   leaves: ['f7'],
   walkers: ['b3', 'a13'],
   cyclists: ['b8', 'a16'],

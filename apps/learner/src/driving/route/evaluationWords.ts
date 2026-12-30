@@ -6,6 +6,7 @@ import {
   type Notice,
   type Place,
   type Ring,
+  type Way,
 } from '@teoriproffs/simulator/route';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
@@ -115,6 +116,14 @@ export function ringLaneOf({ size, knownBy, took }: Ring, t: TFunction): string 
   );
 }
 
+/** Over how many metres before its end the app tells how they slowed down on a motorway. */
+const last = 300;
+/** How fast they drove at a place of the way, in km/h, or nothing before it began. */
+const speedAt = (way: Way | undefined, along: number): number | undefined => {
+  const there = way?.moments.filter((moment) => moment.along <= along).at(-1);
+  return there === undefined ? undefined : Math.round(3.6 * there.speed);
+};
+
 /** What the phone measured at a place, in one sentence. */
 export function factOf(round: Round, place: Place, t: TFunction): string {
   const way = round.ways[place.way];
@@ -146,6 +155,13 @@ export function factOf(round: Round, place: Place, t: TFunction): string {
       return joined === undefined
         ? t('driving.place.passed')
         : t('driving.look.joinedSlowly.line', joined);
+    }
+    case 'motorwayEnds': {
+      const [before, speed] = [speedAt(way, place.from - last), speedAt(way, place.from)];
+      if (before === undefined || speed === undefined) return t('driving.place.passed');
+      return before > speed
+        ? t('driving.place.motorwayEnds.slowed', { before, speed, metres: last })
+        : t('driving.place.motorwayEnds.speed', { speed });
     }
     case 'changesLane':
       return t(`driving.place.lanes.${place.side}`, { speed: place.speed });

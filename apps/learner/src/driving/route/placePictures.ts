@@ -27,6 +27,8 @@ import mainRoad from '../../../assets/places/mainRoad.webp';
 import mainRoadWide from '../../../assets/places/mainRoad-wide.webp';
 import motorway from '../../../assets/places/motorway.webp';
 import motorwayWide from '../../../assets/places/motorway-wide.webp';
+import motorwayEnds from '../../../assets/places/motorwayEnds.webp';
+import motorwayEndsWide from '../../../assets/places/motorwayEnds-wide.webp';
 import rail from '../../../assets/places/rail.webp';
 import railWide from '../../../assets/places/rail-wide.webp';
 import right from '../../../assets/places/right.webp';
@@ -66,6 +68,7 @@ export const placePictures: Readonly<Record<Met, ImageSourcePropType>> = {
   changesLane,
   joins,
   motorway,
+  motorwayEnds,
   leaves,
   rail,
   busStop,
@@ -93,6 +96,7 @@ export const largePictures: Readonly<Record<Met, ImageSourcePropType>> = {
   changesLane: changesLaneWide,
   joins: joinsWide,
   motorway: motorwayWide,
+  motorwayEnds: motorwayEndsWide,
   leaves: leavesWide,
   rail: railWide,
   busStop: busStopWide,

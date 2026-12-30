@@ -13,6 +13,7 @@ import {
   type Mark,
   type Notice,
   type Place,
+  type RoadKind,
   type Roads,
   type Way,
 } from '../src/route/index.ts';
@@ -638,6 +639,101 @@ describe('TC-APP-449 the rest of the road', () => {
     expect(places).toEqual([
       expect.objectContaining({ kind: 'fastRoad', isMotorway: false, name: 'Söderleden' }),
     ]);
+  });
+});
+
+describe('TC-APP-476 where a motorway ends', () => {
+  /** A drive east from the west end, at an even speed. */
+  const driveTo = (to: number) => {
+    const through = [
+      [0, 0],
+      [to, 0],
+    ] as const;
+    return tripOf(through, { kmh: 86 });
+  };
+  /** A road in pieces, each with its kind, one after another from the west. */
+  const roadOf = (
+    ...pieces: readonly (readonly [kind: RoadKind, to: number, motorRoad?: true])[]
+  ) =>
+    townOf({
+      spots: Object.fromEntries([
+        ['start', [0, 0]],
+        ...pieces.map(([, to]) => [String(to), [to, 0]] as const),
+      ]),
+      streets: pieces.map(([kind, to, motorRoad], i) => ({
+        ...{ name: `Väg ${String(i)}`, kind, limit: 90 },
+        through: [i === 0 ? 'start' : String(pieces[i - 1]?.[1]), String(to)],
+        is: [
+          ...(['motorway', 'motorwayLink', 'trunk'].includes(kind) ? (['oneWay'] as const) : []),
+          ...(motorRoad === true ? (['motorRoad'] as const) : []),
+        ],
+      })),
+    });
+  const metOn = (roads: Roads, to = 2100) =>
+    read(roads, driveTo(to)).places.map((place) => ({
+      kind: place.kind,
+      from: Math.round(place.from / 10) * 10,
+      ...('isMotorway' in place ? { isMotorway: place.isMotorway } : {}),
+    }));
+
+  it('is where they drive on along the road, and there its sign stands', () => {
+    expect(metOn(roadOf(['motorway', 1500], ['primary', 2100]))).toEqual([
+      { kind: 'fastRoad', from: 0, isMotorway: true },
+      { kind: 'motorwayEnds', from: 1500 },
+    ]);
+  });
+
+  it('is there too when the road goes on as one that is built like a motorway', () => {
+    expect(metOn(roadOf(['motorway', 1200], ['trunk', 2100]))).toEqual([
+      { kind: 'fastRoad', from: 0, isMotorway: true },
+      { kind: 'motorwayEnds', from: 1200 },
+      { kind: 'fastRoad', from: 1200, isMotorway: false },
+    ]);
+  });
+
+  it('is a bit before a crossroads, where its sign stands, for the map draws the motorway until there', () => {
+    const roads = townOf({
+      spots: { ...{ start: [0, 0], cross: [1500, 0], on: [2100, 0] }, south: [1500, -200] },
+      streets: [
+        { name: 'Vägen', kind: 'motorway', limit: 90, through: ['start', 'cross'], is: ['oneWay'] },
+        { name: 'Vägen', kind: 'primary', limit: 60, through: ['cross', 'on'] },
+        { name: 'Gatan', kind: 'tertiary', limit: 50, through: ['south', 'cross'] },
+      ],
+    });
+    expect(metOn(roads)).toContainEqual({ kind: 'motorwayEnds', from: 1440 });
+  });
+
+  it('is where the two roadways become one road, which is no crossroads', () => {
+    const roads = townOf({
+      spots: { start: [0, 0], ends: [1500, 0], on: [2100, 0], back: [0, 40] },
+      streets: [
+        { name: 'Vägen', kind: 'motorway', limit: 90, through: ['start', 'ends'], is: ['oneWay'] },
+        { name: 'Vägen', kind: 'motorway', limit: 90, through: ['ends', 'back'], is: ['oneWay'] },
+        { name: 'Vägen', kind: 'primary', limit: 70, through: ['ends', 'on'] },
+      ],
+    });
+    expect(metOn(roads)).toContainEqual({ kind: 'motorwayEnds', from: 1500 });
+  });
+
+  it('has no sign where a road for motor vehicles goes on from it, and none on a slip road or while they drive on it', () => {
+    // 2 kap. 12 § vägmärkesförordningen says so of the sign.
+    const goesOn = roadOf(['motorway', 1200], ['primary', 2100, true]);
+    const leaves = roadOf(['motorway', 1200], ['motorwayLink', 2100]);
+    const still = roadOf(['motorway', 2100]);
+    for (const roads of [goesOn, leaves, still]) {
+      expect(metOn(roads).map(({ kind }) => kind)).not.toContain('motorwayEnds');
+    }
+    expect(metOn(leaves)).toContainEqual({ kind: 'leaves', from: 1200, isMotorway: true });
+  });
+
+  it('is not at a short piece of the map that says something else', () => {
+    const roads = roadOf(['motorway', 900], ['trunk', 1000], ['motorway', 1700], ['primary', 2100]);
+    expect(metOn(roads)).toEqual([
+      { kind: 'fastRoad', from: 0, isMotorway: true },
+      { kind: 'motorwayEnds', from: 1700 },
+    ]);
+    const short = roadOf(['trunk', 700], ['motorway', 900], ['primary', 2100]);
+    expect(metOn(short)).toEqual([{ kind: 'fastRoad', from: 0, isMotorway: false }]);
   });
 });
 

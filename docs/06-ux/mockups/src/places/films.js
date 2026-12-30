@@ -77,6 +77,20 @@
         marks: [['car', 0, 8.6, 11.8]],
       };
     },
+    // The left lane and the middle between the roadways end. After that somebody comes close by the other way, and others wait where a small road crosses.
+    motorwayEnds: () => {
+      const scene = K.motorwayEnds(true), { cross, others } = scene, at = (y) => 2100 - y, meets = (y, t) => ({ on: others, speed: 128, first: 128, from: y + 1900 - 128 * t });
+      const right = way(line([330, cross - 7.5], [-190, cross - 7.5])), left = way(line([-190, cross + 8], [330, cross + 8]));
+      return {
+        scene, span: 290, leans: 1, time: 12.2,
+        me: { ...scene.me, from: at(560), first: 188, speed: 188, zones: [[90, 170], [-80, 150], [-250, 132], [-430, 116]].map(([y, speed]) => ({ from: at(y), to: 9e3, speed })) },
+        cars: [{ ...meets(-690, 8.4), paint: 'yellow' }, { ...meets(-800, 9.3), paint: 'white' }, { on: right, paint: 'red', speed: 46, from: 60, first: 30, late: 3.4, stops: [{ at: 330 - 61, until: 99 }] }],
+        people: [{ on: left, bike: true, speed: 34, from: 40, late: 4.4, stops: [{ at: 190 - 53, until: 99 }], coat: '#e0a12d' }],
+        steps: [['endSign', 0], ['endSlow', 2.5], ['leaveSlow', 5], ['endMeet', 7.5]],
+        looks: [['ahead', 0.5, 2.3], ['rear', 2.4, 3.3], ['ahead', 3.6, 7], ['right', 8.2, 9.3], ['left', 9.3, 10.2]],
+        marks: [['sign', 68.5, 100, 0.8, 2.4], ['car', 0, 7.3, 8.6], ['car', 2, 8.4, 9.6], ['person', 0, 9.3, 10.4]],
+      };
+    },
     // Out to overtake and back again. Somebody drives past in the lane beside first, so the learner looks once more before the car goes over.
     changesLane: () => {
       const [right, left] = [12.25, -12.25], over = (a, b, y) => cubic([a, y], [a, y - 130], [b, y - 220], [b, y - 350]);

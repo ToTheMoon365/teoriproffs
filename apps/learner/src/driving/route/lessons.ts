@@ -75,6 +75,10 @@ const rulesAt = {
   ],
   joins: [rule('driving.rules.fastRoad', '3 kap. 23 §')],
   motorway: [rule('driving.rules.motorway', '9 kap. 1 §')],
+  motorwayEnds: [
+    rule('driving.rules.motorwayEnds', '9 kap. 1 §'),
+    rule('driving.rules.nextLimit', '3 kap. 17 §'),
+  ],
   leaves: [rule('driving.rules.leaves', '3 kap. 23 §')],
   rail: [rule('driving.rules.rail', '2 kap. 7 §')],
   hump: [rule('driving.rules.hump', '3 kap. 14 §')],
@@ -164,7 +168,7 @@ function ringOf({ size }: Extract<Place, { kind: 'ring' }>) {
   return ({ oneLane: 'ring', twoLanes: 'ringTwo', small: 'ringSmall' } as const)[size];
 }
 
-/** The exercise about each moment. The simulator has none yet about traffic lights, humps, buses and car parks. */
+/** The exercise about each moment. The simulator has none yet about traffic lights, humps, buses, car parks and the end of a motorway. */
 export const exerciseAt: Readonly<Partial<Record<MomentKind, string>>> = {
   rightHand: 'no-signs',
   tRight: 'no-signs',
@@ -206,6 +210,7 @@ export const theoryAt: Readonly<Record<MomentKind, string>> = {
   changesLane: 'lanes',
   joins: 'motorways',
   motorway: 'motorways',
+  motorwayEnds: 'motorways',
   leaves: 'motorways',
   rail: 'emergency-vehicles-and-railways',
   busStop: 'interaction',
@@ -233,6 +238,7 @@ export function metsOf(place: Place): readonly Met[] {
     case 'changesLane':
     case 'joins':
     case 'leaves':
+    case 'motorwayEnds':
     case 'mainRoad':
     case 'rail':
     case 'hump':

@@ -30,6 +30,7 @@ const telling: readonly (readonly [MomentKind, number])[] = [
   ['rail', 8],
   ['joins', 8],
   ['leaves', 8],
+  ['motorwayEnds', 8],
   ['giveWay', 7],
   ['signals', 5],
   ['rightHand', 6],
@@ -54,6 +55,8 @@ const careFor = (kind: MomentKind) => telling[rankOf(kind)]?.[1] ?? 0;
 const mostCalm = 24;
 /** Places so near each other are one, in metres. */
 const together = 22;
+/** What a road is, which no place on it becomes one with. */
+const roads: ReadonlySet<Place['kind']> = new Set(['fastRoad', 'motorwayEnds', 'mainRoad']);
 
 /** One place while the others beside it come to it. */
 interface Found {
@@ -73,19 +76,18 @@ export function stopsOf(round: Round): readonly Stop[] {
       one.way === other.way ? one.from - other.from : one.way - other.way,
     );
   for (const { kind, place } of met) {
-    // A long road is met where it begins.
+    // A long road is met where it begins. The end of a motorway has a sign of its own, also when a roundabout is there.
     const isLong = kind === 'motorway' || kind === 'mainRoad';
-    const last = found
-      .filter(({ place: one }) => one.kind !== 'fastRoad' && one.kind !== 'mainRoad')
-      .at(-1);
-    if (!isLong && last?.way === place.way && place.from - last.until < together) {
+    const isAlone = isLong || kind === 'motorwayEnds';
+    const last = found.filter(({ place: one }) => !roads.has(one.kind)).at(-1);
+    if (!isAlone && last?.way === place.way && place.from - last.until < together) {
       last.places.push({ kind, place });
       last.until = Math.max(last.until, place.to);
     } else {
       const { way, from, to } = place;
       found.push({
         way,
-        along: isLong ? from : (from + to) / 2,
+        along: isAlone ? from : (from + to) / 2,
         until: to,
         place,
         places: [{ kind, place }],

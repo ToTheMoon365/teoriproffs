@@ -15,6 +15,7 @@ import leavesGround from '../../../assets/places/leaves-ground.webp';
 import leftGround from '../../../assets/places/left-ground.webp';
 import mainRoadGround from '../../../assets/places/mainRoad-ground.webp';
 import motorwayGround from '../../../assets/places/motorway-ground.webp';
+import motorwayEndsGround from '../../../assets/places/motorwayEnds-ground.webp';
 import parkGround from '../../../assets/places/park-ground.webp';
 import railGround from '../../../assets/places/rail-ground.webp';
 import rightGround from '../../../assets/places/right-ground.webp';
@@ -126,6 +127,7 @@ export const grounds: Readonly<Partial<Record<Met, ImageSourcePropType>>> = {
   joins: joinsGround,
   leaves: leavesGround,
   motorway: motorwayGround,
+  motorwayEnds: motorwayEndsGround,
   park: parkGround,
   rail: railGround,
   signals: signalsGround,

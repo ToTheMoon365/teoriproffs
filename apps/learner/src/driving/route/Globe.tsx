@@ -40,7 +40,7 @@ const telling: readonly Met[] = [
   ...(['ring', 'ringTwo', 'joins', 'signals', 'rightHand', 'walkers', 'left', 'giveWay'] as const),
   'changesLane',
   ...(['tRight', 'stop', 'rail', 'leaves', 'right', 'ringSmall', 'cyclists', 'mainRoad'] as const),
-  ...(['motorway', 'hump', 'busStop', 'park', 'camera'] as const),
+  ...(['motorwayEnds', 'motorway', 'hump', 'busStop', 'park', 'camera'] as const),
 ];
 
 const none = {
