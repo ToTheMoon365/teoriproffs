@@ -1,0 +1,12 @@
+kind: provision
+id: wikipedia-tomgang
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Tomgång'
+wording: |-
+  Tomgång kallas det låga varvtalet en förbränningsmotor ligger vid då den är igång men inte används.
+  […]
+  Tomgångskörning är förbjuden i flertalet kommuners lokala föreskrifter. Tomgångskörning definieras då vanligtvis som att ha fordonet på tomgång i mer än en minut, utom vid trafikljus och andra tillfälliga köer.
+source: https://sv.wikipedia.org/wiki/Tomg%C3%A5ng
+retrieved: 2026-12-30

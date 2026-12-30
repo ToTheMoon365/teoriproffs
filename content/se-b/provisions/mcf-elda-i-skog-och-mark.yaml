@@ -1,0 +1,11 @@
+kind: provision
+id: mcf-elda-i-skog-och-mark
+package: se-b
+name: 'Myndigheten för civilt försvar'
+number: '2026'
+section: 'Säkerhet vid eldning i skog och mark'
+short: 'MCF'
+wording: |-
+  När du parkerar bilen, tänk på att inte ställa den vid högt gräs. Katalysatorn under bilen blir mycket varm vid färd.
+source: https://www.mcf.se/sv/rad-till-privatpersoner/brandsakerhet/brandsakerhet-i-skog-mark-och-tradgard/sakerhet-vid-eldning-i-skog-och-mark/
+retrieved: 2026-12-30

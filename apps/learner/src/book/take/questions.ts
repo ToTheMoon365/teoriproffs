@@ -73,6 +73,9 @@ const sights: Readonly<Record<string, Frame>> = {
   'garage-door-shut': [0, 0.24, 1, 0.72],
   'city-street-in-spring': [0, 0.2, 1, 0.66],
   'car-to-be-washed': [0.1, 0.3, 0.98, 0.72],
+  'car-with-a-catalyst': [0, 0.28, 1, 0.7],
+  'long-goods-train': [0, 0.2, 1, 0.72],
+  'zone-three': [0.08, 0.26, 1, 0.7],
 };
 
 const sets = Object.fromEntries(

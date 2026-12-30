@@ -16,6 +16,7 @@ import carInHeavyRain from '../../assets/book/car-in-heavy-rain.webp';
 import carLeavingTheBend from '../../assets/book/car-leaving-the-bend.webp';
 import carSkidding from '../../assets/book/car-skidding.webp';
 import carToBeWashed from '../../assets/book/car-to-be-washed.webp';
+import carWithACatalyst from '../../assets/book/car-with-a-catalyst.webp';
 import childSeatInFront from '../../assets/book/child-seat-in-front.webp';
 import childrenAtTheDrive from '../../assets/book/children-at-the-drive.webp';
 import cityStreetInSpring from '../../assets/book/city-street-in-spring.webp';
@@ -39,6 +40,7 @@ import keepCrossingClear from '../../assets/book/keep-crossing-clear.webp';
 import leavingTheCar from '../../assets/book/leaving-the-car.webp';
 import limit80 from '../../assets/book/limit-80.webp';
 import longDownhill from '../../assets/book/long-downhill.webp';
+import longGoodsTrain from '../../assets/book/long-goods-train.webp';
 import longPlanks from '../../assets/book/long-planks.webp';
 import lorryAhead from '../../assets/book/lorry-ahead.webp';
 import missedDate from '../../assets/book/missed-date.webp';
@@ -65,6 +67,7 @@ import unpaidBill from '../../assets/book/unpaid-bill.webp';
 import wheelOnIce from '../../assets/book/wheel-on-ice.webp';
 import whiteVan from '../../assets/book/white-van.webp';
 import zeroDegrees from '../../assets/book/zero-degrees.webp';
+import zoneThree from '../../assets/book/zone-three.webp';
 
 export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'automatic-gear-lever': automaticGearLever,
@@ -82,6 +85,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'car-leaving-the-bend': carLeavingTheBend,
   'car-skidding': carSkidding,
   'car-to-be-washed': carToBeWashed,
+  'car-with-a-catalyst': carWithACatalyst,
   'child-seat-in-front': childSeatInFront,
   'children-at-the-drive': childrenAtTheDrive,
   'city-street-in-spring': cityStreetInSpring,
@@ -105,6 +109,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'leaving-the-car': leavingTheCar,
   'limit-80': limit80,
   'long-downhill': longDownhill,
+  'long-goods-train': longGoodsTrain,
   'long-planks': longPlanks,
   'lorry-ahead': lorryAhead,
   'missed-date': missedDate,
@@ -131,4 +136,5 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'wheel-on-ice': wheelOnIce,
   'white-van': whiteVan,
   'zero-degrees': zeroDegrees,
+  'zone-three': zoneThree,
 };

@@ -1,6 +1,7 @@
 // The lessons whose pictures follow the text (D-242). The words come from the release, so
 // a newer one can have more steps than its take has pictures, and then the last one stays.
 import { brakes } from './brakes';
+import { cleaner } from './cleaner';
 import { controls } from './controls';
 import { footprint } from './footprint';
 import { handling } from './handling';
@@ -31,6 +32,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-visibility': sight,
   'se-b-lesson-manoeuvring': slowly,
   'se-b-lesson-environmental-impact': footprint,
+  'se-b-lesson-environmental-requirements': cleaner,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

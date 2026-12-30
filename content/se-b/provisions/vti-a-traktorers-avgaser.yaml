@@ -1,0 +1,10 @@
+kind: provision
+id: vti-a-traktorers-avgaser
+package: se-b
+name: 'VTI'
+number: 'PM 2026:2'
+section: 'A-traktorers avgasutsläpp'
+wording: |-
+  Katalysator. Finns i både bensin- och dieselbilar, och har varit lagkrav sedan 1989. På bensinbilar används trevägskatalysator som konverterar kolmonoxid, kolväten och kväveoxider till koldioxid, kvävgas och vatten.
+source: https://www.diva-portal.org/smash/get/diva2:2031588/FULLTEXT01.pdf
+retrieved: 2026-12-30

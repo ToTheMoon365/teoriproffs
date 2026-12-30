@@ -1,0 +1,16 @@
+kind: provision
+id: transportstyrelsen-utslappsklasser
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Utsläppsklasser'
+wording: |-
+  De obligatoriska utsläppskraven för nya bilar har skärpts i omgångar sedan det infördes krav på avgasutsläpp. För lätta och tunga fordon gäller idag euro 6 för att registrera ett nytt fordon.
+  […]
+  Alla nya bilar – personbilar, lätta lastbilar och tunga fordon (över 3,5 ton) – klassas efter avgasutsläpp.
+  […]
+  Det är avgasutsläppen av koloxid (CO), kolväten (HC), kväveoxider (NOx) och partiklar som styr klassningen. Utsläpp av koldioxid (CO2) ingår inte.
+  […]
+  Om bilen är äldre än tolv år kan du hitta uppgifter i tjänsten Fordonsuppgifter - sök med registreringsnummer […].
+source: https://www.transportstyrelsen.se/sv/vagtrafik/miljo/luftkvaliet-i-tatorter/avgaser/
+retrieved: 2026-12-30
