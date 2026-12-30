@@ -4,7 +4,14 @@
 export { areaOf, wasJudged, type Area, type Assessed } from './assessment.ts';
 export { laneWide, middleOf, type Change } from './changes.ts';
 export { heldOf, type Held } from './held.ts';
-export { followDrive, judgeDrive, readDrive, type Drive, type Followed } from './drive.ts';
+export {
+  followDrive,
+  judgeDrive,
+  readDrive,
+  type Ask,
+  type Drive,
+  type Followed,
+} from './drive.ts';
 export {
   houseNumber,
   houseUses,

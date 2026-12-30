@@ -23,6 +23,12 @@ export interface Followed {
   readonly changes: readonly Change[] | undefined;
 }
 
+export type Ask =
+  /** Whether a sign stands where they came too fast for the right-hand rule. */
+  | Extract<Notice, { kind: 'couldNotStop' }>
+  /** Whether they had to give way where they came in beside the others, or had a lane of their own. */
+  | (Pick<Place, 'at' | 'name'> & { readonly kind: 'cameIn'; readonly place: Place });
+
 export interface Drive extends Followed {
   /** What it met. */
   readonly places: readonly Place[];
@@ -30,8 +36,8 @@ export interface Drive extends Followed {
   readonly held: readonly Held[];
   /** What to look at, the most dangerous first. */
   readonly notices: readonly Notice[];
-  /** Where they came too fast for the right-hand rule, and the map does not say whether a sign stands there. */
-  readonly asks: readonly Notice[];
+  /** What the map does not say and only the two in the car know, in the order they drove. */
+  readonly asks: readonly Ask[];
   /** How it went, area by area. */
   readonly areas: readonly Assessed[];
 }
@@ -63,14 +69,38 @@ export function judgeDrive(roads: Roads, followed: Followed, signs?: Signs): Dri
     places,
     held,
     notices,
-    asks: onceAStreet(all.filter(asksForSign)),
+    asks: [...onceAStreet(all.filter(asksForSign)), ...lanesAsked(places)].sort(
+      (one, other) => one.at - other.at,
+    ),
     areas: assess(roads, ways, places, notices, held),
   };
 }
 
 /** One question for each street is enough. */
-const onceAStreet = (asks: readonly Notice[]): readonly Notice[] =>
+const onceAStreet = <One extends Notice>(asks: readonly One[]): readonly One[] =>
   asks.filter(({ name }, i) => asks.findIndex((ask) => ask.name === name) === i);
+
+/** Closer to each other than this, in metres, two places of a drive are the same one. */
+const samePlace = 20;
+
+/**
+ * Where they came in beside the others and the map has neither a sign nor the lanes, each such place once. It asks where
+ * they turned, for the page of a drive has the turns and says there who gives way.
+ */
+function lanesAsked(places: readonly Place[]): readonly Ask[] {
+  const those = places.filter(
+    (place) =>
+      place.kind === 'crossroads' &&
+      place.beside &&
+      place.rule === 'unknown' &&
+      place.turn !== 'straight',
+  );
+  return those
+    .filter(
+      ({ x, y }, i) => those.findIndex((one) => Math.hypot(one.x - x, one.y - y) < samePlace) === i,
+    )
+    .map((place) => ({ kind: 'cameIn', place, at: place.at, name: place.name }));
+}
 
 export const readDrive = (roads: Roads, fixes: readonly Fix[], signs?: Signs): Drive =>
   judgeDrive(roads, followDrive(roads, fixes), signs);

@@ -314,15 +314,16 @@ function givesWay(place: Place): place is Place & { kind: 'crossroads' | 'ring' 
 const merges = (place: Place): boolean =>
   place.kind === 'crossroads' &&
   place.rule === 'giveWay' &&
-  place.turn === 'straight' &&
-  !place.arms.some((turn) => Math.abs(turn) > 0.6 && Math.abs(turn) < 2.5);
+  (place.beside ||
+    (place.turn === 'straight' &&
+      !place.arms.some((turn) => Math.abs(turn) > 0.6 && Math.abs(turn) < 2.5)));
 
 /** Whether they give way there only if the map lacks no sign. */
 const mayGiveWay = (place: Place): place is Place & { kind: 'crossroads' } =>
   place.kind === 'crossroads' && place.rule === 'noSign';
 
 /** Whether a thing to look at counts first when the two in the car have said that no sign stands there. */
-export const asksForSign = (notice: Notice): boolean =>
+export const asksForSign = (notice: Notice): notice is Notice & { kind: 'couldNotStop' } =>
   notice.kind === 'couldNotStop' && mayGiveWay(notice.place);
 
 /**

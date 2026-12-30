@@ -208,8 +208,11 @@ function pacesOn(
     if (place.kind !== 'crossroads') continue;
     const { kind } = roads.roadOf(stepAt(way, place.from - 5));
     const isSmall = ['street', 'residential', 'walkingSpeed', 'service', 'aisle'].includes(kind);
+    // Where a main road begins its sign stands there, although the map does not say who gives way.
+    const begins = roads.roadOf(stepAt(way, place.to + 5)).mainRoad;
     const mayWait =
-      ['noSign', 'giveWay', 'stop'].includes(place.rule) || (place.rule === 'unknown' && isSmall);
+      ['noSign', 'giveWay', 'stop'].includes(place.rule) ||
+      (place.rule === 'unknown' && isSmall && !begins);
     if (!mayWait) continue;
     const isBlind = slips.some(
       (slip) => slip.kind === 'blind' && place.from >= slip.from && place.from <= slip.to,

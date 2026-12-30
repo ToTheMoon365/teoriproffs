@@ -88,6 +88,21 @@ describe('TC-CMS-059 the file of an area', () => {
     expect(laned).toEqual([{ road: 1, lanes: { count: 2, right: 1, left: 0, halves: 2 } }]);
   });
 
+  it.each([
+    ['both ways and two lanes', { lanes: '2' }, [1, 1]],
+    ['both ways and a lane between them', { lanes: '1' }, [1, 1]],
+    ['both ways and a word for lanes', { lanes: 'two' }, [undefined, undefined]],
+    ['both ways and three lanes', { lanes: '3', 'lanes:forward': '2' }, [2, undefined]],
+    ['one way and one lane', { lanes: '1', oneway: 'yes' }, [1]],
+    ['one way and two lanes', { lanes: '2', oneway: 'yes' }, [2]],
+    ['no lanes on the map', {}, [undefined, undefined]],
+  ])('TC-CMS-061 knows how many lanes a road has with %s', (_, tags, expected) => {
+    const road = way(1, [1, 2], { highway: 'secondary', ...tags });
+    const points = [node(1, 57.66, 11.91), node(2, 57.67, 11.91)];
+    const all = new Roads(packOf({ osm3s: day, elements: [road, ...points] }, 'Test'));
+    expect(all.steps.map((_, step) => all.laneCount(step))).toEqual(expected);
+  });
+
   it('turns a street around that is drawn against its own way', () => {
     const all = new Roads(packOf(map, 'Test'));
     const [only] = all.steps.filter(({ road }) => road === 1);

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   noticesOf,
   placesOf,
+  readDrive,
   stepAt,
   stoppingDistance,
   wayOf,
@@ -235,6 +236,170 @@ describe('TC-APP-449 the rule at a crossroads', () => {
     expect(only(places, 'crossroads')).toEqual([
       expect.objectContaining({ rule: 'comesOut', turn: 'right', name: 'Skolgatan' }),
     ]);
+  });
+});
+
+describe('TC-APP-449 a main road', () => {
+  const [main, small] = [{ name: 'Stora vägen', kind: 'tertiary' }, { name: 'Skolgatan' }] as const;
+  const is = ['mainRoad'] as const;
+  const rulesOn = (streets: Parameters<typeof townOf>[0]['streets']) => {
+    const roads = townOf({ spots: { ...spots, near: [0, -70] }, streets });
+    return only(read(roads, tripOf(straight)).places, 'crossroads').map(({ rule }) => rule);
+  };
+
+  it('goes first before a smaller street that runs straight on into it', () => {
+    const rules = rulesOn([
+      { ...main, through: ['left', 'cross', 'above'], is },
+      { ...small, through: ['below', 'cross', 'right'] },
+    ]);
+    expect(rules).toEqual(['giveWay']);
+  });
+
+  it('does not say who gives way where it only begins', () => {
+    const rules = rulesOn([
+      { ...main, through: ['cross', 'above'], is },
+      { ...small, through: ['below', 'cross', 'right'] },
+      { name: 'Bygatan', through: ['left', 'cross'] },
+    ]);
+    expect(rules).toEqual(['unknown']);
+  });
+
+  it('does not say it either where the register has a gap in their own', () => {
+    // Their own road is the main road, and the map lacks its last 70 metres before a smaller one.
+    const rules = rulesOn([
+      { ...main, through: ['below', 'near'], is },
+      { ...main, through: ['near', 'cross'] },
+      { ...main, through: ['cross', 'above'], is },
+      { ...small, kind: 'secondary', through: ['left', 'cross', 'right'], is },
+    ]);
+    expect(rules).toEqual(['unknown']);
+  });
+});
+
+describe('TC-APP-467 a slip road that comes in beside a main road', () => {
+  type Count = 1 | 2 | 'unsaid';
+  /** What the map says of a road with so many lanes, or with lanes that it does not say. */
+  const laned = (count: Count) => ({
+    is: ['oneWay', 'mainRoad', ...(count === 1 ? (['oneLane'] as const) : [])] as const,
+    ...(count === 2 ? { lanes: [{ count, right: 0, left: 0, halves: 2 }] as const } : {}),
+  });
+  /** The main road goes to the right, and a slip road comes in from below. */
+  const slip = ({
+    limit = 70,
+    marks = {},
+    before = 1,
+    after = 2,
+  }: Pick<Parameters<typeof townOf>[0], 'marks'> & {
+    readonly limit?: number;
+    readonly before?: Count;
+    readonly after?: Count;
+  } = {}) => {
+    const main = { name: 'Stora vägen', kind: 'secondary', limit } as const;
+    const through = ['start', 'bend', 'cross'];
+    return townOf({
+      spots: { ...spots, start: [-50, -260], bend: [-14, -16] },
+      streets: [
+        { ...main, through: ['left', 'cross'], ...laned(before) },
+        { ...main, through: ['cross', 'right'], ...laned(after) },
+        { name: '', through, kind: 'secondaryLink', is: ['oneWay'] },
+      ],
+      marks,
+    });
+  };
+  const byTheSlip = [[-50, -260], [-14, -16], spots.cross, spots.right] as const;
+  const drive = (roads: Roads, says?: boolean) => {
+    const { places, asks, notices, areas } = readDrive(
+      roads,
+      tripOf(byTheSlip, { kmh: 38 }),
+      () => says,
+    );
+    const [place, ...others] = only(places, 'crossroads');
+    expect(others).toEqual([]);
+    return { ...must(place), asks: asks.map(({ kind }) => kind), notices, areas };
+  };
+
+  it('has a lane of its own where the road gets one more, so nobody gives way', () => {
+    expect(drive(slip())).toMatchObject({ rule: 'ownLane', beside: true, asks: [] });
+  });
+
+  it.each([
+    ['the road has as many lanes before it', { before: 2 }],
+    ['the map does not say its lanes before it', { before: 'unsaid' }],
+    ['the map does not say its lanes after it', { after: 'unsaid' }],
+    // A road in a town often gets a lane there for a turn.
+    ['the road is one of a town', { limit: 40 }],
+  ] as const)('is one that the app asks about where %s', (_, town) => {
+    const { rule, asks, notices } = drive(slip(town));
+    expect({ rule, asks, notices }).toEqual({ rule: 'unknown', asks: ['cameIn'], notices: [] });
+  });
+
+  it.each([
+    [true, 'giveWay'],
+    [false, 'ownLane'],
+  ] as const)('is as the two in the car say, whether they gave way: %s', (gave, rule) => {
+    const said = drive(slip({ limit: 40 }), gave);
+    expect(said).toMatchObject({ rule, asks: [], notices: [] });
+    // One looks over the shoulder and slips in, so nobody has to be able to stop there.
+    expect(said.areas.map(({ area }) => area)).not.toContain('giveWay');
+  });
+
+  it('has the sign that the map has, whatever the lanes say', () => {
+    const signed = slip({ marks: { bend: ['giveWayWith'] } });
+    expect(drive(signed)).toMatchObject({ rule: 'giveWay', asks: [], notices: [] });
+  });
+
+  it('is nothing to those who already drive on the road', () => {
+    const { places, asks } = readDrive(slip({ limit: 40 }), tripOf([spots.left, spots.right]));
+    expect(only(places, 'crossroads')).toEqual([
+      expect.objectContaining({ rule: 'mainRoad', beside: false }),
+    ]);
+    expect(asks).toEqual([]);
+  });
+});
+
+describe('TC-APP-467 two one-way roads that run together', () => {
+  /** One goes straight on to the north, and the other comes in from its left side. */
+  const spotsHere = { ...spots, aside: [-120, -260] } as const;
+  const main = { kind: 'secondary', is: ['oneWay', 'mainRoad'] } as const;
+  const drive = (
+    from: 'below' | 'aside',
+    names: readonly [ahead: string, below: string, aside: string],
+    kind: 'secondary' | 'secondaryLink' = 'secondary',
+  ) => {
+    const [ahead, below, aside] = names;
+    const roads = townOf({
+      spots: spotsHere,
+      streets: [
+        { ...main, name: ahead, through: ['cross', 'above'] },
+        { ...main, name: below, through: ['below', 'cross'] },
+        { ...main, name: aside, kind, through: ['aside', 'cross'] },
+      ],
+    });
+    const { places, asks } = readDrive(
+      roads,
+      tripOf([spotsHere[from], spots.cross, spots.above], { kmh: 38 }),
+    );
+    const [place] = only(places, 'crossroads');
+    return { beside: must(place).beside, rule: must(place).rule, asks: asks.length };
+  };
+  const [comesIn, goesOn] = [
+    { beside: true, rule: 'unknown', asks: 0 },
+    { beside: false, rule: 'mainRoad', asks: 0 },
+  ];
+
+  it.each([
+    ['bends', 'aside', ['', '', ''], comesIn],
+    ['goes straight on', 'below', ['', '', ''], goesOn],
+    ['has another name than the road ahead', 'below', ['Ringen', 'Bygatan', 'Ringen'], comesIn],
+    ['keeps its name, although it bends', 'aside', ['Ringen', 'Bygatan', 'Ringen'], goesOn],
+  ] as const)('the one comes in that %s, or goes on', (_, from, names, expected) => {
+    expect(drive(from, names)).toEqual(expected);
+  });
+
+  it('the slip road comes in, whatever its name is', () => {
+    const names = ['Ringen', 'Bygatan', 'Ringen'] as const;
+    expect(drive('below', names, 'secondaryLink')).toEqual(goesOn);
+    expect(drive('aside', names, 'secondaryLink')).toEqual(comesIn);
   });
 });
 
