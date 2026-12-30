@@ -3,12 +3,16 @@
 // Blender draws each one, and none of them comes from the simulator.
 import aBallRollsOut from '../../assets/book/a-ball-rolls-out.webp';
 import aBoySeventeenMetresAhead from '../../assets/book/a-boy-seventeen-metres-ahead.webp';
+import aCarAheadOnTheIce from '../../assets/book/a-car-ahead-on-the-ice.webp';
 import aCarOnTheSlipRoad from '../../assets/book/a-car-on-the-slip-road.webp';
+import aCarThatFillsTheMirror from '../../assets/book/a-car-that-fills-the-mirror.webp';
 import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncoming-car.webp';
 import aGiveWayLineAhead from '../../assets/book/a-give-way-line-ahead.webp';
 import aLorryThatMovesOut from '../../assets/book/a-lorry-that-moves-out.webp';
 import aMotorwayAtOneHundredAndTen from '../../assets/book/a-motorway-at-one-hundred-and-ten.webp';
+import aRedCarFarAhead from '../../assets/book/a-red-car-far-ahead.webp';
 import aTownAndACountryRoad from '../../assets/book/a-town-and-a-country-road.webp';
+import aTreeBesideTheCarAhead from '../../assets/book/a-tree-beside-the-car-ahead.webp';
 import alexIsCalling from '../../assets/book/alex-is-calling.webp';
 import anOlderManCrosses from '../../assets/book/an-older-man-crosses.webp';
 import automaticGearLever from '../../assets/book/automatic-gear-lever.webp';
@@ -18,6 +22,7 @@ import blueLampLit from '../../assets/book/blue-lamp-lit.webp';
 import borrowingACar from '../../assets/book/borrowing-a-car.webp';
 import boxOnTheShelf from '../../assets/book/box-on-the-shelf.webp';
 import brakeLampLit from '../../assets/book/brake-lamp-lit.webp';
+import brakeLampsInAQueue from '../../assets/book/brake-lamps-in-a-queue.webp';
 import busLeavingStop from '../../assets/book/bus-leaving-stop.webp';
 import carAgainstAPost from '../../assets/book/car-against-a-post.webp';
 import carAndCaravan from '../../assets/book/car-and-caravan.webp';
@@ -101,12 +106,16 @@ import zoneThree from '../../assets/book/zone-three.webp';
 export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-ball-rolls-out': aBallRollsOut,
   'a-boy-seventeen-metres-ahead': aBoySeventeenMetresAhead,
+  'a-car-ahead-on-the-ice': aCarAheadOnTheIce,
   'a-car-on-the-slip-road': aCarOnTheSlipRoad,
+  'a-car-that-fills-the-mirror': aCarThatFillsTheMirror,
   'a-cyclist-and-an-oncoming-car': aCyclistAndAnOncomingCar,
   'a-give-way-line-ahead': aGiveWayLineAhead,
   'a-lorry-that-moves-out': aLorryThatMovesOut,
   'a-motorway-at-one-hundred-and-ten': aMotorwayAtOneHundredAndTen,
+  'a-red-car-far-ahead': aRedCarFarAhead,
   'a-town-and-a-country-road': aTownAndACountryRoad,
+  'a-tree-beside-the-car-ahead': aTreeBesideTheCarAhead,
   'alex-is-calling': alexIsCalling,
   'an-older-man-crosses': anOlderManCrosses,
   'automatic-gear-lever': automaticGearLever,
@@ -116,6 +125,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'borrowing-a-car': borrowingACar,
   'box-on-the-shelf': boxOnTheShelf,
   'brake-lamp-lit': brakeLampLit,
+  'brake-lamps-in-a-queue': brakeLampsInAQueue,
   'bus-leaving-stop': busLeavingStop,
   'car-against-a-post': carAgainstAPost,
   'car-and-caravan': carAndCaravan,

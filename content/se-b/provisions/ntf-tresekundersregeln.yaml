@@ -1,0 +1,12 @@
+kind: provision
+id: ntf-tresekundersregeln
+package: se-b
+name: 'NTF'
+number: '2019'
+section: 'Tresekundersregeln'
+wording: |-
+  Håll alltid ett bra avstånd till framförvarande fordon och använd dig av 3-sekundersregeln; När fordonet framför passerar en viss punkt, till exempel ett träd, börjar du sakta räkna: ”Ettusenett, ettusentvå, ettusentre.” Passerar du själv samma punkt innan du räknat till tre, så ligger du för nära.
+
+  Att hålla ett bra avstånd ger dig inte bara större marginaler om föraren framför bromsar. Du sparar även bensin genom att du kan köra mjukare.
+source: https://ntf.se/media/qxclmhbg/handledning-seniorer_190311_web.pdf
+retrieved: 2026-12-30

@@ -1,0 +1,10 @@
+kind: provision
+id: trafikverket-upphinnandeolyckor
+package: se-b
+name: 'Trafikverket'
+number: '2025'
+section: 'Upphinnandeolyckor'
+wording: |-
+  En generell beskrivning är att det bakomvarande fordonet inte hinner anpassa sin hastighet på grund av att det håller för hög hastighet, har för kort avstånd till det framförvarande fordonet eller har för lång stoppsträcka.
+source: https://bransch.trafikverket.se/contentassets/e7bc1e3e3f434566a923bae23940e7a7/upphinnandeolyckor-kunskapsunderlag-digitalisering-vag.pdf
+retrieved: 2026-12-30
