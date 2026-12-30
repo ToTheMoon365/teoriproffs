@@ -38,6 +38,7 @@ import { slippery } from './slippery';
 import { slowly } from './slowly';
 import { speed } from './speed';
 import type { Take } from './take';
+import { squares } from './squares';
 import { standing } from './standing';
 import { stay } from './stay';
 import { travel } from './travel';
@@ -99,6 +100,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-priority-signs': waits,
   'se-b-lesson-prohibitory-signs': forbids,
   'se-b-lesson-mandatory-signs': must,
+  'se-b-lesson-information-signs': squares,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];
