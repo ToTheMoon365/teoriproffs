@@ -12,7 +12,6 @@ import blueLampLit from '../../assets/book/blue-lamp-lit.webp';
 import borrowingACar from '../../assets/book/borrowing-a-car.webp';
 import boxOnTheShelf from '../../assets/book/box-on-the-shelf.webp';
 import brakeLampLit from '../../assets/book/brake-lamp-lit.webp';
-import brakingOnSurfaces from '../../assets/book/braking-on-surfaces.webp';
 import busLeavingStop from '../../assets/book/bus-leaving-stop.webp';
 import carAgainstAPost from '../../assets/book/car-against-a-post.webp';
 import carAndCaravan from '../../assets/book/car-and-caravan.webp';
@@ -35,7 +34,6 @@ import emptyRoadAtStopSign from '../../assets/book/empty-road-at-stop-sign.webp'
 import engineBraking from '../../assets/book/engine-braking.webp';
 import foggedWindows from '../../assets/book/fogged-windows.webp';
 import footOnTheBrake from '../../assets/book/foot-on-the-brake.webp';
-import forcesInABend from '../../assets/book/forces-in-a-bend.webp';
 import fourTyres from '../../assets/book/four-tyres.webp';
 import frostOnTheRoad from '../../assets/book/frost-on-the-road.webp';
 import girlWithoutABelt from '../../assets/book/girl-without-a-belt.webp';
@@ -46,7 +44,6 @@ import hillStart from '../../assets/book/hill-start.webp';
 import icyBend from '../../assets/book/icy-bend.webp';
 import justBeforeACrest from '../../assets/book/just-before-a-crest.webp';
 import keepCrossingClear from '../../assets/book/keep-crossing-clear.webp';
-import kineticEnergy from '../../assets/book/kinetic-energy.webp';
 import leavingTheCar from '../../assets/book/leaving-the-car.webp';
 import limit80 from '../../assets/book/limit-80.webp';
 import longDownhill from '../../assets/book/long-downhill.webp';
@@ -70,7 +67,6 @@ import slowTriangle from '../../assets/book/slow-triangle.webp';
 import snowyNumberPlate from '../../assets/book/snowy-number-plate.webp';
 import steepStreet from '../../assets/book/steep-street.webp';
 import stopSignLine from '../../assets/book/stop-sign-line.webp';
-import stoppingDistance from '../../assets/book/stopping-distance.webp';
 import studdedTyreInSpring from '../../assets/book/studded-tyre-in-spring.webp';
 import suvOnIce from '../../assets/book/suv-on-ice.webp';
 import threePointTurn from '../../assets/book/three-point-turn.webp';
@@ -93,7 +89,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'borrowing-a-car': borrowingACar,
   'box-on-the-shelf': boxOnTheShelf,
   'brake-lamp-lit': brakeLampLit,
-  'braking-on-surfaces': brakingOnSurfaces,
   'bus-leaving-stop': busLeavingStop,
   'car-against-a-post': carAgainstAPost,
   'car-and-caravan': carAndCaravan,
@@ -116,7 +111,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'engine-braking': engineBraking,
   'fogged-windows': foggedWindows,
   'foot-on-the-brake': footOnTheBrake,
-  'forces-in-a-bend': forcesInABend,
   'four-tyres': fourTyres,
   'frost-on-the-road': frostOnTheRoad,
   'girl-without-a-belt': girlWithoutABelt,
@@ -127,7 +121,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'icy-bend': icyBend,
   'just-before-a-crest': justBeforeACrest,
   'keep-crossing-clear': keepCrossingClear,
-  'kinetic-energy': kineticEnergy,
   'leaving-the-car': leavingTheCar,
   'limit-80': limit80,
   'long-downhill': longDownhill,
@@ -151,7 +144,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'snowy-number-plate': snowyNumberPlate,
   'steep-street': steepStreet,
   'stop-sign-line': stopSignLine,
-  'stopping-distance': stoppingDistance,
   'studded-tyre-in-spring': studdedTyreInSpring,
   'suv-on-ice': suvOnIce,
   'three-point-turn': threePointTurn,

@@ -4,7 +4,7 @@ import preview from '../../dev/preview-release.json';
 import { drawnLessons } from '../../test/drawnLessons';
 import { must } from '../../test/must';
 
-import { chapterOf, type Chapter, type Passage } from './chapter';
+import { areLetters, chapterOf, type Chapter, type Passage } from './chapter';
 
 const passagesOf = ({ parts }: Chapter): readonly Passage[] =>
   parts.flatMap(({ opens, steps }) => [...opens, ...steps.flat()]);
@@ -84,8 +84,9 @@ describe.each(drawnLessons)('$name as a chapter of the book (S40, D-242)', ({ le
       const shots = must(take.scenes[name]);
       expect(shots.steps).toHaveLength(steps.length);
       steps.forEach((step, i) => {
-        const rows = step.flatMap((passage) => passage.rows);
-        expect(shots.steps[i]?.rows ?? []).toHaveLength(rows.length);
+        // One reads a table at once, so its rows share the picture of the step.
+        const letters = step.flatMap(({ rows }) => (areLetters(rows) ? rows : []));
+        expect(shots.steps[i]?.rows ?? []).toHaveLength(letters.length);
       });
     }
   });

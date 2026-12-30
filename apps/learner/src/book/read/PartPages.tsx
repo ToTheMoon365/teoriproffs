@@ -10,7 +10,7 @@ import type { Lamp } from '../take/lampShapes';
 
 import { AdviceCard } from './AdviceCard';
 import { BookText } from './BookText';
-import type { Part, Passage } from './chapter';
+import { areLetters, type Part, type Passage } from './chapter';
 import { KeyLine } from './KeyLine';
 import { LampRows } from './LampRows';
 import { LetterRows } from './LetterRows';
@@ -18,6 +18,7 @@ import type { Look } from './looks';
 import { usePage } from './page';
 import { SourceBox } from './SourceBox';
 import type { Room } from './spots';
+import { TableRows } from './TableRows';
 
 /** The room over a part, over the first one, over a step, and between the paragraphs of one, in dp. */
 const rooms = { part: 64, first: 40, step: 42, words: 14 } as const;
@@ -178,10 +179,12 @@ function PassageWords({
           style={{ marginTop: (title === undefined ? (isFirst ? 0 : rooms.words) : 10) * fit }}
         />
       ) : null}
-      {rows.length === 0 ? null : lamps === undefined ? (
+      {rows.length === 0 ? null : lamps !== undefined ? (
+        <LampRows id={rowsId} rows={rows} lamps={lamps} />
+      ) : areLetters(rows) ? (
         <LetterRows id={rowsId} rows={rows} look={look} />
       ) : (
-        <LampRows id={rowsId} rows={rows} lamps={lamps} />
+        <TableRows id={rowsId} rows={rows} look={look} />
       )}
       {signs.length === 0 ? null : <LessonSigns signs={signs} marginTop={18 * fit} />}
     </>

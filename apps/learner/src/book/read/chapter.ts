@@ -11,6 +11,10 @@ export interface NamedLine {
   readonly line: ShownText;
 }
 
+/** Whether the names are letters or short numbers, so that each fits in a round. */
+export const areLetters = (rows: readonly NamedLine[]): boolean =>
+  rows.every(({ name }) => name.text.length <= 3);
+
 /** Words to read, the one sentence to take along, or an advice that no provision demands (D-230). */
 export interface Passage {
   readonly kind: 'words' | 'key' | 'advice';

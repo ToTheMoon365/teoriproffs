@@ -3,7 +3,7 @@
 kind: lesson
 id: test-lesson-2-2
 package: test
-version: 2
+version: 3
 state: approved
 moment: test-moment-2-2
 title:
@@ -38,7 +38,7 @@ blocks:
         number: 2026:1
         section: 2 kap. 6 §
   - type: scene
-    scene: stopping-distance
+    scene: icy-bend
     alt:
       sv: Två sträckor på en testväg.
       en: Two distances on a test road.
@@ -231,43 +231,43 @@ origin:
   work: original
   ai: false
 verifications:
-  - version: 2
+  - version: 3
     language: sv
     against: Testförordningen (2026:1) 2 kap. 6 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 2
+  - version: 3
     language: en
     against: original
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 2
+  - version: 3
     language: en
     against: Testförordningen (2026:1) 2 kap. 6 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 2
+  - version: 3
     language: ar
     against: original
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 2
+  - version: 3
     language: ar
     against: Testförordningen (2026:1) 2 kap. 6 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 2
+  - version: 3
     language: so
     against: original
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 2
+  - version: 3
     language: so
     against: Testförordningen (2026:1) 2 kap. 6 §
     result: passed

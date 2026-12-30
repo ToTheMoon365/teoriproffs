@@ -471,8 +471,8 @@ function lesson(area: number, number: number): Input<'lesson'> {
     kind: 'lesson',
     id: `test-lesson-${a}-${n}`,
     package: testPackageId,
-    // It got its parts in version 2.
-    version: whole ? 2 : 1,
+    // It got its parts in version 2, and in version 3 a picture that the app keeps.
+    version: whole ? 3 : 1,
     state: 'approved',
     moment: `test-moment-${a}-${n}`,
     title: texts(`Lektionen om testmoment ${n}`, `The lesson on test moment ${n}`),
@@ -497,7 +497,7 @@ function lesson(area: number, number: number): Input<'lesson'> {
       whole
         ? {
             type: 'scene',
-            scene: 'stopping-distance',
+            scene: 'icy-bend',
             alt: texts('Två sträckor på en testväg.', 'Two distances on a test road.'),
             legend: [
               texts('Den första sträckan', 'The first distance'),
@@ -557,7 +557,7 @@ function lesson(area: number, number: number): Input<'lesson'> {
     check,
     sources: [source],
     origin: { work: 'original', ai: false },
-    verifications: verifications([source], whole ? 2 : 1),
+    verifications: verifications([source], whole ? 3 : 1),
   };
 }
 

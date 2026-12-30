@@ -49,6 +49,10 @@ const sights: Readonly<Record<string, Frame>> = {
   'electric-car-on-snow': [0.05, 0.3, 1, 0.76],
   'suv-on-ice': [0.1, 0.22, 1, 0.74],
   'wheel-on-ice': [0, 0.18, 1, 0.7],
+  'limit-80': [0, 0.3, 1, 0.7],
+  'ball-on-the-road': [0, 0.31, 1, 0.71],
+  'phone-in-the-car': [0, 0.29, 1, 0.69],
+  'icy-bend': [0, 0.3, 1, 0.7],
 };
 
 const sets = Object.fromEntries(
