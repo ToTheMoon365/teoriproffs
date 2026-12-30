@@ -19,6 +19,7 @@ import aCarBehindOnTheRoad from '../../assets/book/a-car-behind-on-the-road.webp
 import aCarBesideThatBlinks from '../../assets/book/a-car-beside-that-blinks.webp';
 import aCarBetweenConesOnIce from '../../assets/book/a-car-between-cones-on-ice.webp';
 import aCarByAWideShoulder from '../../assets/book/a-car-by-a-wide-shoulder.webp';
+import aCarCloseBehindALorry from '../../assets/book/a-car-close-behind-a-lorry.webp';
 import aCarCloseBehind from '../../assets/book/a-car-close-behind.webp';
 import aCarCloseToAZebra from '../../assets/book/a-car-close-to-a-zebra.webp';
 import aCarFromBehindWithItsLampsOn from '../../assets/book/a-car-from-behind-with-its-lamps-on.webp';
@@ -148,6 +149,7 @@ import anArmUpAndDown from '../../assets/book/an-arm-up-and-down.webp';
 import anArrowAndASolidLine from '../../assets/book/an-arrow-and-a-solid-line.webp';
 import anArrowDownToTheLeft from '../../assets/book/an-arrow-down-to-the-left.webp';
 import anElkSignWithAPlate from '../../assets/book/an-elk-sign-with-a-plate.webp';
+import anEmptySeatBesideTheDriver from '../../assets/book/an-empty-seat-beside-the-driver.webp';
 import anEveningInTown from '../../assets/book/an-evening-in-town.webp';
 import anExpressway from '../../assets/book/an-expressway.webp';
 import anOfficerAndAGreenLight from '../../assets/book/an-officer-and-a-green-light.webp';
@@ -185,8 +187,10 @@ import electricCarInTheCold from '../../assets/book/electric-car-in-the-cold.web
 import electricCarOnSnow from '../../assets/book/electric-car-on-snow.webp';
 import emptyMirror from '../../assets/book/empty-mirror.webp';
 import eyesOnTheSpeedometer from '../../assets/book/eyes-on-the-speedometer.webp';
+import fiveFriendsInARow from '../../assets/book/five-friends-in-a-row.webp';
 import fogAndASignWithEighty from '../../assets/book/fog-and-a-sign-with-eighty.webp';
 import footOnTheBrake from '../../assets/book/foot-on-the-brake.webp';
+import fourFriendsBesideACar from '../../assets/book/four-friends-beside-a-car.webp';
 import fourLanesWithNumbers from '../../assets/book/four-lanes-with-numbers.webp';
 import fourTyres from '../../assets/book/four-tyres.webp';
 import frostOnTheRoad from '../../assets/book/frost-on-the-road.webp';
@@ -238,6 +242,7 @@ import threeBloodSamples from '../../assets/book/three-blood-samples.webp';
 import threeMenOfDifferentAges from '../../assets/book/three-men-of-different-ages.webp';
 import threeThatComeTowardsYou from '../../assets/book/three-that-come-towards-you.webp';
 import threeWaysOut from '../../assets/book/three-ways-out.webp';
+import tooFastOnTheDisplay from '../../assets/book/too-fast-on-the-display.webp';
 import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp';
 import trainBusAndPlane from '../../assets/book/train-bus-and-plane.webp';
 import twoArrowsOnABlueSign from '../../assets/book/two-arrows-on-a-blue-sign.webp';
@@ -287,6 +292,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-car-between-cones-on-ice': aCarBetweenConesOnIce,
   'a-car-by-a-wide-shoulder': aCarByAWideShoulder,
   'a-car-close-behind': aCarCloseBehind,
+  'a-car-close-behind-a-lorry': aCarCloseBehindALorry,
   'a-car-close-to-a-zebra': aCarCloseToAZebra,
   'a-car-from-behind-with-its-lamps-on': aCarFromBehindWithItsLampsOn,
   'a-car-in-a-light-drizzle': aCarInALightDrizzle,
@@ -415,6 +421,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'an-arrow-and-a-solid-line': anArrowAndASolidLine,
   'an-arrow-down-to-the-left': anArrowDownToTheLeft,
   'an-elk-sign-with-a-plate': anElkSignWithAPlate,
+  'an-empty-seat-beside-the-driver': anEmptySeatBesideTheDriver,
   'an-evening-in-town': anEveningInTown,
   'an-expressway': anExpressway,
   'an-officer-and-a-green-light': anOfficerAndAGreenLight,
@@ -452,8 +459,10 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'electric-car-on-snow': electricCarOnSnow,
   'empty-mirror': emptyMirror,
   'eyes-on-the-speedometer': eyesOnTheSpeedometer,
+  'five-friends-in-a-row': fiveFriendsInARow,
   'fog-and-a-sign-with-eighty': fogAndASignWithEighty,
   'foot-on-the-brake': footOnTheBrake,
+  'four-friends-beside-a-car': fourFriendsBesideACar,
   'four-lanes-with-numbers': fourLanesWithNumbers,
   'four-tyres': fourTyres,
   'frost-on-the-road': frostOnTheRoad,
@@ -505,6 +514,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'three-men-of-different-ages': threeMenOfDifferentAges,
   'three-that-come-towards-you': threeThatComeTowardsYou,
   'three-ways-out': threeWaysOut,
+  'too-fast-on-the-display': tooFastOnTheDisplay,
   'trailer-on-the-motorway': trailerOnTheMotorway,
   'train-bus-and-plane': trainBusAndPlane,
   'two-arrows-on-a-blue-sign': twoArrowsOnABlueSign,

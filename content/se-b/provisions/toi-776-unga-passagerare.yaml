@@ -1,0 +1,14 @@
+kind: provision
+id: toi-776-unga-passagerare
+package: se-b
+name: 'TØI'
+number: 'Rapport 776/2005'
+section: 'Unga passagerare'
+wording: |-
+  Till exempel är olycksrisken speciellt hög när både förare och passagerare är unga män. […]
+
+  Ca en tredjedel av ungdomarna uppger att de aldrig eller sällan säger ifrån när de tycker föraren kör för fort eller riskfyllt. […] Mycket få ungdomar uppger att föraren har blivit irriterad om man har bett han eller henne om att köra lugnare. Likaledes uppger de flesta förarna att de inte blir irriterade om en passagerare skulle be dem om att köra lugnare. […]
+
+  I stort sett beundrar man personer som vågar säga ifrån; de uppfattas vara starka personer och trygga i sig själva.
+source: https://www.toi.no/getfile.php/13843-1134050639/Publikasjoner/T%C3%98I%20rapporter/2005/776-2005/sammendrag.pdf
+retrieved: 2026-12-30

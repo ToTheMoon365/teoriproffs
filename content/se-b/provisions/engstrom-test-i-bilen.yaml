@@ -1,0 +1,10 @@
+kind: provision
+id: engstrom-test-i-bilen
+package: se-b
+name: 'Engström, VTI'
+number: '2008'
+section: 'Testet i bilen'
+wording: |-
+  The comments were most often intended to goad the drivers into different actions, particularly to drive faster, but in only one third of those cases did the driver agree to do as the passengers wanted. Moreover, none of the comments made to mock the drivers and thereby get them to speed up had any effect.
+source: https://www.diva-portal.org/smash/get/diva2:201771/FULLTEXT01.pdf
+retrieved: 2026-12-30

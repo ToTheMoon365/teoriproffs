@@ -14,6 +14,7 @@ import { footprint } from './footprint';
 import { forbids } from './forbids';
 import { free } from './free';
 import { freeway } from './freeway';
+import { friends } from './friends';
 import { gaze } from './gaze';
 import { handling } from './handling';
 import { humble } from './humble';
@@ -115,6 +116,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-self-insight': humble,
   'se-b-lesson-alcohol-and-drugs': sober,
   'se-b-lesson-fatigue-and-stress': rested,
+  'se-b-lesson-group-pressure': friends,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

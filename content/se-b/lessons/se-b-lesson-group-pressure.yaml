@@ -1,0 +1,255 @@
+kind: lesson
+id: se-b-lesson-group-pressure
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-group-pressure
+title:
+  sv: 'Det är du som kör'
+intro:
+  sv: 'Vänner i bilen påverkar hur du kör. Både åt rätt och fel håll.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Du vill passa in'
+  - type: paragraph
+    text:
+      sv: 'Grupptryck är när du gör som de andra för att bli omtyckt.'
+    sources:
+      - { name: 'Engström, VTI', number: '2008', section: 'Grupptryck' }
+  - type: scene
+    scene: a-friend-who-says-faster
+    alt:
+      sv: 'Förarplatsen från sidan. Bredvid föraren sitter en vän med bälte. I pratbubblan finns två pilar framåt.'
+  - type: paragraph
+    title:
+      sv: 'Fler ger hårdare tryck'
+    text:
+      sv: 'Det växer ända till fyra eller fem personer. Så många ryms i bilen.'
+    sources:
+      - { name: 'Engström, VTI', number: '2008', section: 'Grupptryck' }
+  - type: paragraph
+    title:
+      sv: 'Osäker på dig själv?'
+    text:
+      sv: 'Med dåligt självförtroende är det svårare att säga nej.'
+    sources:
+      - { name: 'Engström, VTI', number: '2008', section: 'Grupptryck' }
+  - type: paragraph
+    title:
+      sv: 'Trycket kan vara bra'
+    text:
+      sv: 'Tar de nyckeln när du har druckit? Det är också grupptryck.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Grupptryck' }
+  - type: heading
+    text:
+      sv: 'Vem åker med?'
+  - type: paragraph
+    text:
+      sv: 'Unga krockar mer än dubbelt så ofta när de kör ensamma.'
+    sources:
+      - { name: 'Engström, VTI', number: '2008', section: 'Ensam eller med sällskap' }
+  - type: scene
+    scene: one-alone-and-two-together
+    alt:
+      sv: 'En person ensam bredvid ett torn av sju röda leksaksbilar. Två personer tillsammans bredvid ett torn av tre.'
+  - type: paragraph
+    title:
+      sv: 'En förälder lugnar'
+    text:
+      sv: 'Unga kör försiktigare när mamma eller pappa åker med.'
+    sources:
+      - { name: 'Engström, VTI', number: '2008', section: 'Vem som åker med' }
+  - type: paragraph
+    title:
+      sv: 'Unga män tillsammans'
+    text:
+      sv: 'När både föraren och de som åker med är unga män är risken störst.'
+    sources:
+      - { name: 'Engström, VTI', number: '2008', section: 'Vem som åker med' }
+      - { name: 'TØI', number: 'Rapport 776/2005', section: 'Unga passagerare' }
+  - type: heading
+    text:
+      sv: 'Så står du emot'
+  - type: paragraph
+    text:
+      sv: 'Du kan säga nej. I ett test lydde förarna bara var tredje gång.'
+    sources:
+      - { name: 'Engström, VTI', number: '2008', section: 'Testet i bilen' }
+  - type: scene
+    scene: three-cars-and-one-that-obeys
+    alt:
+      sv: 'Tre små bilar på en väg. Alla har en pratbubbla med två pilar framåt. Bara en av dem har kört ifrån de andra.'
+  - type: paragraph
+    title:
+      sv: 'Låt dem retas'
+    text:
+      sv: 'Ingen i testet körde fortare för att vännerna retades.'
+    sources:
+      - { name: 'Engström, VTI', number: '2008', section: 'Testet i bilen' }
+  - type: paragraph
+    title:
+      sv: 'Boten får du'
+    text:
+      sv: 'Det är den som kör som får betala. Inte den som ropade ”kör”.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '14 kap. 3 §' }
+  - type: paragraph
+    title:
+      sv: 'Få en vän på din sida'
+    text:
+      sv: 'Det räcker att en håller med dig. Då är det lättare att stå emot.'
+    sources:
+      - { name: 'Engström, VTI', number: '2008', section: 'Grupptryck' }
+  - type: paragraph
+    title:
+      sv: 'Säg det i förväg'
+    text:
+      sv: 'Säg innan ni åker att du kör lugnt. Då vet alla om det.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'När du åker med'
+  - type: paragraph
+    text:
+      sv: 'Var tredje ung säger aldrig eller sällan ifrån när det går för fort.'
+    sources:
+      - { name: 'TØI', number: 'Rapport 776/2005', section: 'Unga passagerare' }
+  - type: scene
+    scene: one-of-three-says-nothing
+    alt:
+      sv: 'Tre unga i rad. Två har en grön pratbubbla med en snigel. Den i mitten har en grå bubbla med tre prickar.'
+  - type: paragraph
+    title:
+      sv: 'Föraren blir sällan arg'
+    text:
+      sv: 'Många är rädda för bråk. Men nästan ingen förare blir irriterad.'
+    sources:
+      - { name: 'TØI', number: 'Rapport 776/2005', section: 'Unga passagerare' }
+  - type: paragraph
+    title:
+      sv: 'Du ses som stark'
+    text:
+      sv: 'De andra beundrar den som vågar. Hen uppfattas som trygg i sig själv.'
+    sources:
+      - { name: 'TØI', number: 'Rapport 776/2005', section: 'Unga passagerare' }
+  - type: paragraph
+    title:
+      sv: 'Säg hur det känns'
+    text:
+      sv: 'Säg: ”Jag blir rädd. Kan du köra lite lugnare?”'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'Du kör, du bestämmer.' }
+      - { sv: 'Fler vänner ger mer tryck.' }
+      - { sv: 'Grupptryck kan vara bra.' }
+      - { sv: 'Få en vän på din sida.' }
+      - { sv: 'Säg ifrån när du åker med.' }
+check:
+  - id: what-it-is
+    text:
+      sv: 'Vad är grupptryck?'
+    scene:
+      scene: four-friends-beside-a-car
+      alt:
+        sv: 'Fyra unga på rad framför en blå bil.'
+    options:
+      - id: a
+        text: { sv: 'Flera bilar i en kö' }
+      - id: b
+        text: { sv: 'Du gör som de andra' }
+        correct: true
+      - id: c
+        text: { sv: 'Stress av polisen' }
+    explanation:
+      sv: 'Du vill passa in och bli omtyckt.'
+    sources:
+      - { name: 'Engström, VTI', number: '2008', section: 'Grupptryck' }
+  - id: who-calms
+    text:
+      sv: 'Vem får unga att köra lugnast?'
+    scene:
+      scene: an-empty-seat-beside-the-driver
+      alt:
+        sv: 'Förarplatsen från sidan. Kvinnan vid ratten kör, och sätet bredvid är tomt.'
+    options:
+      - id: a
+        text: { sv: 'En förälder' }
+        correct: true
+      - id: b
+        text: { sv: 'En vän i samma ålder' }
+      - id: c
+        text: { sv: 'Ingen alls' }
+    explanation:
+      sv: 'Med mamma eller pappa kör de försiktigare.'
+    sources:
+      - { name: 'Engström, VTI', number: '2008', section: 'Vem som åker med' }
+  - id: they-want-you-to-overtake
+    text:
+      sv: 'Vännerna vill att du kör om. Du är osäker. Vad gör du?'
+    scene:
+      scene: a-car-close-behind-a-lorry
+      alt:
+        sv: 'En vit bil bakom en lastbil på en rak landsväg.'
+    options:
+      - id: a
+        text: { sv: 'Kör om snabbt' }
+      - id: b
+        text: { sv: 'Låter dem rösta' }
+      - id: c
+        text: { sv: 'Ligger kvar bakom' }
+        correct: true
+    explanation:
+      sv: 'Du kör, och det är du som får boten.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '14 kap. 3 §' }
+      - { name: 'Engström, VTI', number: '2008', section: 'Grupptryck' }
+  - id: a-friend-drives-too-fast
+    text:
+      sv: 'Din vän kör för fort. Vad gör du?'
+    scene:
+      scene: too-fast-on-the-display
+      alt:
+        sv: 'Bilens skärm visar 84 km/h bredvid en skylt med 70.'
+    options:
+      - id: a
+        text: { sv: 'Tittar bort' }
+      - id: b
+        text: { sv: 'Säger ifrån' }
+        correct: true
+      - id: c
+        text: { sv: 'Filmar det' }
+    explanation:
+      sv: 'Nästan ingen förare blir irriterad.'
+    sources:
+      - { name: 'TØI', number: 'Rapport 776/2005', section: 'Unga passagerare' }
+  - id: can-it-be-good
+    text:
+      sv: 'Kan grupptryck vara bra?'
+    scene:
+      scene: five-friends-in-a-row
+      alt:
+        sv: 'Fem unga vuxna på rad.'
+    options:
+      - id: a
+        text: { sv: 'Nej, aldrig' }
+      - id: b
+        text: { sv: 'Ja, alltid' }
+      - id: c
+        text: { sv: 'Ja, ibland' }
+        correct: true
+    explanation:
+      sv: 'Det beror på vad gruppen tycker är rätt.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Grupptryck' }
+sources:
+  - { name: 'Engström, VTI', number: '2008', section: 'Grupptryck' }
+  - { name: 'VTI', number: 'Rapport 936', section: 'Grupptryck' }
+  - { name: 'Engström, VTI', number: '2008', section: 'Ensam eller med sällskap' }
+  - { name: 'Engström, VTI', number: '2008', section: 'Vem som åker med' }
+  - { name: 'TØI', number: 'Rapport 776/2005', section: 'Unga passagerare' }
+  - { name: 'Engström, VTI', number: '2008', section: 'Testet i bilen' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '14 kap. 3 §' }
+origin: { work: original, ai: true }
