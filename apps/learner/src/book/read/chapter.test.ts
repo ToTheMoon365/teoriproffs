@@ -10,7 +10,8 @@ const passagesOf = ({ parts }: Chapter): readonly Passage[] =>
   parts.flatMap(({ opens, steps }) => [...opens, ...steps.flat()]);
 
 describe('the first chapter of the book (S40, D-242)', () => {
-  const chapter = chapterOf(must(drawnLessons[0]).lesson, 'sv');
+  const first = drawnLessons.find(({ lesson }) => lesson.id === 'se-b-lesson-controls');
+  const chapter = chapterOf(must(first).lesson, 'sv');
 
   it('has a part for each heading, in their order, and what to take along', () => {
     expect(chapter.title.text).toBe('Bakom ratten');

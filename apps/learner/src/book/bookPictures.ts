@@ -1,7 +1,6 @@
 // The pictures of the book by the name that a scene of a lesson or of its check gives (D-241).
 // The scenes whose pictures follow the text have theirs in take/ instead (D-242). A script of
 // Blender draws each one, and none of them comes from the simulator.
-import antiLockBrakes from '../../assets/book/anti-lock-brakes.webp';
 import aquaplaning from '../../assets/book/aquaplaning.webp';
 import automaticGearLever from '../../assets/book/automatic-gear-lever.webp';
 import backingOut from '../../assets/book/backing-out.webp';
@@ -26,12 +25,9 @@ import coolantBelowMin from '../../assets/book/coolant-below-min.webp';
 import crossroadsRightHandRule from '../../assets/book/crossroads-right-hand-rule.webp';
 import deerOnTheRoad from '../../assets/book/deer-on-the-road.webp';
 import electricCarAhead from '../../assets/book/electric-car-ahead.webp';
-import electricCarBraking from '../../assets/book/electric-car-braking.webp';
 import electricCarOnSnow from '../../assets/book/electric-car-on-snow.webp';
-import emergencyBraking from '../../assets/book/emergency-braking.webp';
 import emptyMirror from '../../assets/book/empty-mirror.webp';
 import emptyRoadAtStopSign from '../../assets/book/empty-road-at-stop-sign.webp';
-import engineBraking from '../../assets/book/engine-braking.webp';
 import foggedWindows from '../../assets/book/fogged-windows.webp';
 import footOnTheBrake from '../../assets/book/foot-on-the-brake.webp';
 import fourTyres from '../../assets/book/four-tyres.webp';
@@ -78,7 +74,6 @@ import whiteVan from '../../assets/book/white-van.webp';
 import zeroDegrees from '../../assets/book/zero-degrees.webp';
 
 export const bookPictures: Readonly<Partial<Record<string, number>>> = {
-  'anti-lock-brakes': antiLockBrakes,
   aquaplaning,
   'automatic-gear-lever': automaticGearLever,
   'backing-out': backingOut,
@@ -103,12 +98,9 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'crossroads-right-hand-rule': crossroadsRightHandRule,
   'deer-on-the-road': deerOnTheRoad,
   'electric-car-ahead': electricCarAhead,
-  'electric-car-braking': electricCarBraking,
   'electric-car-on-snow': electricCarOnSnow,
-  'emergency-braking': emergencyBraking,
   'empty-mirror': emptyMirror,
   'empty-road-at-stop-sign': emptyRoadAtStopSign,
-  'engine-braking': engineBraking,
   'fogged-windows': foggedWindows,
   'foot-on-the-brake': footOnTheBrake,
   'four-tyres': fourTyres,

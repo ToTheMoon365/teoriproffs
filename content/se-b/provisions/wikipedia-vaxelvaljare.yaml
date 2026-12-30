@@ -1,12 +1,14 @@
 kind: provision
 id: wikipedia-vaxelvaljare
 package: se-b
-name: Svenska Wikipedia
+name: 'Svenska Wikipedia'
 number: '2026'
-section: Växelväljare
+section: 'Växelväljare'
 wording: |-
-  Växelväljare kallas ofta växelspaken till automatiska växellådor. Den används för att välja mellan de körlägen som finns för automatlådan. Dessa är, i nämnda ordning, P för parkering, R (av engelskans reverse) för backning, N för neutral, samt D (av engelskans drive) för normal körning.
+  Växelväljare kallas ofta växelspaken till automatiska växellådor. Den används för att välja mellan de körlägen som finns för automatlådan. Dessa är, i nämnda ordning, P för parkering, R (av engelskans reverse) för backning, N för neutral, samt D (av engelskans drive) för normal körning. Utöver dessa standardlägen brukar det även följa numrerade lägen som kan användas för att hindra växellådan från att växla upp till en viss växel. Dessa lägen kan till exempel användas för motorbromsning […]
 
   Av säkerhetsskäl brukar det ofta krävas att bromspedalen trycks ned för att växelväljaren ska kunna flyttas från P-läget.
+
+  På moderna bilar med automatlådor […] kan föraren växla manuellt […]. Detta förekommer ibland i kombination med knappar eller spakar bakom ratten för upp- eller nedväxling.
 source: https://sv.wikipedia.org/wiki/V%C3%A4xelv%C3%A4ljare
-retrieved: 2026-12-29
+retrieved: 2026-12-30

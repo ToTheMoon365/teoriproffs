@@ -1,0 +1,12 @@
+kind: provision
+id: wikipedia-motorbromsning
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Motorbromsning'
+wording: |-
+  Vid motorbromsning används motorn istället för, eller tillsammans med färdbromsen för att minska ett fordons hastighet. Motorbromsning spar på färdbromsen och minskar risken för överhettning av bromsarna i långa nedförsbackar […]
+
+  Bromseffekten blir större ju högre varvtal motorn har.
+source: https://sv.wikipedia.org/wiki/Motorbromsning
+retrieved: 2026-12-30
