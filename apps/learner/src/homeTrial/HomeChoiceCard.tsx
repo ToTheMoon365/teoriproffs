@@ -47,7 +47,11 @@ export function HomeChoiceCard() {
               onPress={() => {
                 homeChoice.set({ home: id });
               }}
-              style={({ pressed }) => [styles.home, { gap: 6 * fit }, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.home,
+                { gap: 6 * fit, minHeight: 96 * fit },
+                pressed && styles.pressed,
+              ]}
               testID={`home-choice-${id}`}
             >
               <View style={[styles.frame, { borderRadius: 20 * fit }, on && styles.on]}>

@@ -10,10 +10,18 @@ import { colours } from '../design/tokens';
 import { useHomeChoice } from './choice';
 import { homeView, type TrialProps } from './facts';
 
-const MistHome = lazy(async () => ({ default: (await import('./mist/MistHome')).MistHome }));
-const PlanetHome = lazy(async () => ({
-  default: (await import('./planet/PlanetHome')).PlanetHome,
-}));
+/* eslint-disable @typescript-eslint/no-require-imports -- a require waits until its Home shows, also under Jest, which has no import() */
+const MistHome = lazy(() =>
+  Promise.resolve({
+    default: (require('./mist/MistHome') as typeof import('./mist/MistHome')).MistHome,
+  }),
+);
+const PlanetHome = lazy(() =>
+  Promise.resolve({
+    default: (require('./planet/PlanetHome') as typeof import('./planet/PlanetHome')).PlanetHome,
+  }),
+);
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 export function HomeTrial({ today, ...facts }: TrialProps & { today: ReactNode }) {
   const { home, stage } = useHomeChoice();

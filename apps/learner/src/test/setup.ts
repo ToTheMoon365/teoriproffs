@@ -215,8 +215,8 @@ function mockReanimated() {
     };
   }
   const useSharedValue = <T>(initial: T) => useRef(hold(initial)).current;
-  const { Image, ScrollView } =
-    jest.requireActual<Record<'Image' | 'ScrollView', unknown>>('react-native');
+  const { Image, ScrollView, Text } =
+    jest.requireActual<Record<'Image' | 'ScrollView' | 'Text', unknown>>('react-native');
   const createAnimatedComponent = (component: unknown) => component;
   const curve = (t: number) => t;
   // A straight line through two points, clamped to the second range, as the
@@ -237,7 +237,7 @@ function mockReanimated() {
   };
   return {
     __esModule: true,
-    default: { View, Image, ScrollView, createAnimatedComponent },
+    default: { View, Image, ScrollView, Text, createAnimatedComponent },
     createAnimatedComponent,
     useSharedValue,
     makeMutable: hold,

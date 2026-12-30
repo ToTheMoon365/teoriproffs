@@ -144,7 +144,7 @@ function Card({
         onPress={onPress}
         style={({ pressed }) => [
           styles.card,
-          { borderRadius: 28 * fit },
+          { borderRadius: 28 * fit, minHeight: 96 * fit },
           pressed && styles.pressed,
         ]}
         testID={`choose-${place}`}

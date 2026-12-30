@@ -38,9 +38,9 @@ import { useFoot } from '../useFoot';
 import { usePhoneBack } from '../usePhoneBack';
 
 import { ChoosePlace } from './ChoosePlace';
+import { placeCount, stagesAt } from './planet';
 import type { Growth } from './planetPictures';
-import { placeCount } from './planetScene';
-import { PlanetWorld, stagesAt } from './PlanetWorld';
+import { PlanetWorld } from './PlanetWorld';
 
 /** How far a finger goes from one place to the next, in dp of the stage. */
 const placeWide = 233;
@@ -65,7 +65,7 @@ const groundsRound = [...grounds, '#29588e'];
 const wordsRound = [...words, '#ffffff'];
 
 /** Where the car was when Home last showed it, and whether it has driven up to its first place. */
-const kept = { at: 0, arrived: false, level: 0 };
+const kept = { at: 0, arrived: false };
 
 /** A place between two whole ones that changes only in the middle, for the colours. */
 function sharpened(at: number): number {
@@ -187,7 +187,9 @@ export function PlanetHome({
     'worklet';
     at.set(
       withSpring(to, { ...spring, velocity: speed }, (done) => {
-        if (done === true && back.get()) turnRound(false);
+        if (done !== true) return;
+        if (back.get()) turnRound(false);
+        scheduleOnRN(setNearest, to);
       }),
     );
   };
@@ -231,6 +233,7 @@ export function PlanetHome({
   }
   const tap = useTapGesture({
     enabled: !choosing,
+    testID: 'planet-tap',
     maxDistance: 12,
     onActivate: (event) => {
       'worklet';
@@ -329,7 +332,7 @@ export function PlanetHome({
         </Animated.View>
         <GestureDetector gesture={gestures}>
           <View
-            style={[styles.turn, { bottom: foot.top + 8 * fit }]}
+            style={[styles.turn, { bottom: foot.top + 8 * fit, minHeight: 200 * fit }]}
             accessible
             accessibilityRole="adjustable"
             accessibilityLabel="Kör till en annan plats"

@@ -58,9 +58,9 @@ if (__DEV__) {
   /* eslint-disable @typescript-eslint/no-require-imports -- an import would put them into every build */
   const { TesterRow: Row } = require('../tester/TesterRow') as typeof import('../tester/TesterRow');
   TesterRow = Row;
-  const trial =
+  const { HomeChoiceCard: Choice } =
     require('../homeTrial/HomeChoiceCard') as typeof import('../homeTrial/HomeChoiceCard');
-  HomeChoiceCard = trial.HomeChoiceCard;
+  HomeChoiceCard = Choice;
   /* eslint-enable @typescript-eslint/no-require-imports */
 }
 

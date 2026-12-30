@@ -6,82 +6,12 @@
 // stage, and the lengths of the planet are metres.
 import { Skia } from '@shopify/react-native-skia';
 
-import { mod, smooth } from '../stage';
-
 /** The part of the stage that a picture of the planet covers. It is wider than the stage, so that a turned picture still reaches its sides. */
 export const planetBox = { x: -48, y: 340, width: 489, height: 405 } as const;
 
 /** The car stands still on the screen, and the planet turns under it. */
 const carBox = { x: 34, y: 490, width: 126, height: 90 } as const;
 const cells = { across: 8, width: 378, height: 270 } as const;
-
-/** How many places the planet has: the next step, and the six parts. */
-export const placeCount = 7;
-
-/** A colour as three numbers from 0 to 1. */
-type Rgb = readonly [number, number, number];
-const rgb = (hex: string): Rgb => [
-  parseInt(hex.slice(1, 3), 16) / 255,
-  parseInt(hex.slice(3, 5), 16) / 255,
-  parseInt(hex.slice(5, 7), 16) / 255,
-];
-const sky = (high: string, middle: string, low: string, sun: string) => ({
-  high: rgb(high),
-  middle: rgb(middle),
-  low: rgb(low),
-  sun: rgb(sun),
-});
-
-/** The sky of each place, in the colour of its part: from the top, and the light of its sun. */
-const skies = [
-  sky('#a5ccf4', '#d9e9f8', '#fff3df', '#fff0d6'),
-  sky('#cbe3a6', '#e6f2cd', '#fdfbe8', '#fff6db'),
-  sky('#fcdc83', '#feebb4', '#fff8e3', '#fff4d2'),
-  sky('#93d6de', '#c9ecee', '#f3fbf4', '#fff8e8'),
-  sky('#bdabeb', '#dfd5f4', '#fbf1ec', '#ffeee2'),
-  sky('#f8ab8d', '#fdd2b4', '#fff1d6', '#ffe3c0'),
-  sky('#84b3ec', '#bcd7f6', '#eef6fe', '#fff6ea'),
-] as const;
-
-/** The sky between two places. `at` counts the places, and goes on past the last. */
-export function skyAt(at: number) {
-  'worklet';
-  const here = Math.floor(at);
-  const share = smooth(0.15, 0.85, at - here);
-  const from = skies[mod(here, placeCount)] ?? skies[0];
-  const to = skies[mod(here + 1, placeCount)] ?? skies[0];
-  const between = (a: Rgb, b: Rgb): number[] => [
-    a[0] + (b[0] - a[0]) * share,
-    a[1] + (b[1] - a[1]) * share,
-    a[2] + (b[2] - a[2]) * share,
-  ];
-  return {
-    high: between(from.high, to.high),
-    middle: between(from.middle, to.middle),
-    low: between(from.low, to.low),
-    sun: between(from.sun, to.sun),
-  };
-}
-
-/** How long the road is from one place to the next, and between two spokes of a wheel that look the same, in metres. */
-const road = 12.03;
-const spokes = 0.415;
-
-/**
- * The cell of the car's picture. Its wheels roll as far as the road goes by.
- *
- * @param at Where the car is, in places.
- * @param heading 0 as it drives on, 1 as it drives back, and between them, or between 1 and 2, as it turns round.
- */
-export function poseOf(at: number, heading: number): number {
-  'worklet';
-  const roll = Math.floor(mod((Math.abs(at) * road) / spokes, 1) * 8);
-  const turnedBy = mod(heading, 2);
-  const step = (share: number) => Math.min(10, Math.max(0, Math.floor(share * 12 - 0.5)));
-  if (turnedBy === 0) return roll;
-  if (turnedBy < 1) return 8 + step(turnedBy);
-  return turnedBy === 1 ? 19 + roll : 27 + step(turnedBy - 1);
-}
 
 const source = `
 uniform shader a0; uniform shader b0;

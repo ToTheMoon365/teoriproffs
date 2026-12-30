@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import { readPicture, unpack } from '../pictures';
-import { mod, smooth } from '../stage';
+import { mod } from '../stage';
 
 import { carPicture, lap, lapPictures, perPlace, type Growth } from './planetPictures';
 
@@ -42,32 +42,6 @@ const ready: Record<Growth, (SkImage | null)[]> = {
   green: [...none],
 };
 let readyCar: SkImage | undefined;
-
-/** The two pictures nearest to where the car is, how far each is turned, and how much of the second shows. */
-export function around(
-  pictures: Lap,
-  at: number,
-): { a: SkImage | null; b: SkImage | null; turnA: number; turnB: number; share: number } {
-  'worklet';
-  const f = mod(at * perPlace, lap);
-  const i = Math.floor(f);
-  let below = 0;
-  while (below < lap && pictures[mod(i - below, lap)] === null) below += 1;
-  let above = 1;
-  while (above < lap && pictures[mod(i + above, lap)] === null) above += 1;
-  const a = pictures[mod(i - below, lap)] ?? null;
-  const b = pictures[mod(i + above, lap)] ?? null;
-  const one = (2 * Math.PI) / lap;
-  const toA = f - i + below;
-  const toB = above - (f - i);
-  return {
-    a,
-    b,
-    turnA: -toA * one,
-    turnB: toB * one,
-    share: a === null || b === null ? 0 : smooth(0.3, 0.7, toA / (toA + toB)),
-  };
-}
 
 const nextFrame = () =>
   new Promise<void>((resolve) => {

@@ -21,9 +21,9 @@ import { settingsColours } from '../settings/settingsLook';
 import { inks, type NewHomeProps } from './newHome';
 
 /** How far the greeting stands under the phone's own bar, in dp at a fit of 1. */
-export const greetingTop = 5;
+const greetingTop = 5;
 /** The height of its row, and of the picture in it. */
-export const greetingHeight = 44;
+const greetingHeight = 44;
 
 type GreetingProps = Pick<NewHomeProps, 'view' | 'onOpen' | 'onProgress' | 'onSettings' | 'tag'>;
 

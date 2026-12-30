@@ -23,7 +23,8 @@ import beside from '../../../assets/homeTrial/mist/turned.webp';
 import { readPicture, unpack } from '../pictures';
 import { stageSize, useStage } from '../stage';
 
-import { carAt, mistEffect, wideLand } from './mistScene';
+import { mistEffect } from './mistShader';
+import { carAt, wideLand } from './road';
 
 /** What moves in the land. */
 export interface MistMotion {

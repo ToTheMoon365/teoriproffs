@@ -101,8 +101,9 @@ if (__DEV__) {
   /* eslint-disable @typescript-eslint/no-require-imports -- an import would put them into every build */
   const { TestTag: Tag } = require('../tester/TestTag') as typeof import('../tester/TestTag');
   TestTag = Tag;
-  const trial = require('../homeTrial/HomeTrial') as typeof import('../homeTrial/HomeTrial');
-  HomeTrial = trial.HomeTrial;
+  const { HomeTrial: Trial } =
+    require('../homeTrial/HomeTrial') as typeof import('../homeTrial/HomeTrial');
+  HomeTrial = Trial;
   /* eslint-enable @typescript-eslint/no-require-imports */
 }
 

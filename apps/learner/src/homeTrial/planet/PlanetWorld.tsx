@@ -11,9 +11,9 @@ import {
 
 import { useStage } from '../stage';
 
-import type { Growth } from './planetPictures';
-import { planetBox, planetEffect, poseOf, skyAt } from './planetScene';
-import { around, nothing, useLap } from './useLap';
+import { around, halfAt, poseOf, skyAt, stagesAt } from './planet';
+import { planetBox, planetEffect } from './planetShader';
+import { nothing, useLap } from './useLap';
 
 /** What moves on the planet. */
 export interface PlanetMotion {
@@ -26,16 +26,6 @@ export interface PlanetMotion {
   zoom: SharedValue<number>;
   /** How far the planet has grown, from 0 to 1. */
   grown: SharedValue<number>;
-}
-
-/** How far the planet has grown when it looks as in the pictures `half`. */
-const halfAt = 0.55;
-
-/** The two stages that the planet stands between at `level`, or one of them when it stands on it. */
-export function stagesAt(level: number): { low: Growth | undefined; high: Growth | undefined } {
-  if (level <= 0) return { low: 'white', high: undefined };
-  if (level >= 1) return { low: undefined, high: 'green' };
-  return level <= halfAt ? { low: 'white', high: 'half' } : { low: 'half', high: 'green' };
 }
 
 const box = rect(planetBox.x, planetBox.y, planetBox.width, planetBox.height);

@@ -70,7 +70,7 @@ export interface HomeView {
   line: string;
   /** What the button says. */
   start: string;
-  /** Whether the button leads to a page of its own, so that the car can drive there. A locked step and an exam open a sheet over Home. */
+  /** Whether the button leads to a page of its own, so that the car can drive there. A locked step and the start of an exam open a sheet over Home. */
   leaves: boolean;
   /** What is written at the flag, where the road ends, or nothing without a day for the test. */
   goal: string | undefined;
@@ -121,10 +121,16 @@ function questionOf(step: PlanStep | undefined, next: NextStep, title: string): 
   }
 }
 
+/** Whether the step is an exam, whose start opens in a sheet over Home. */
+function isExam({ planStep, next }: TrialProps): boolean {
+  return (planStep ?? next).kind === 'exam';
+}
+
 /** The line under the question: what the step is, and how long it takes. */
-function lineOf({ step, planStep, next, plan, finished, exam }: TrialProps): string {
+function lineOf(props: TrialProps): string {
+  const { step, planStep, plan, finished, exam } = props;
   if (step.locked === true) return 'Ingår i Hela vägen';
-  if (planStep?.kind === 'exam' || (planStep === undefined && next.kind === 'exam')) {
+  if (isExam(props)) {
     return exam.inProgress
       ? 'Fortsätt ditt prov'
       : `Ett helt prov: ${String(exam.questions)} frågor på ${String(exam.minutes)} minuter`;
@@ -175,10 +181,7 @@ export function homeView(props: TrialProps, stage: Stage, now = new Date()): Hom
     question: questionOf(planStep, next, step.title),
     line: lineOf(props),
     start: step.locked === true ? 'Öppna' : exam.inProgress ? 'Fortsätt' : 'Börja',
-    leaves:
-      step.locked !== true &&
-      planStep?.kind !== 'exam' &&
-      !(planStep === undefined && next.kind === 'exam'),
+    leaves: step.locked !== true && (exam.inProgress || !isExam(props)),
     goal: goalOf(testDay),
     level: levelOf(props.known, stage),
     lines: {

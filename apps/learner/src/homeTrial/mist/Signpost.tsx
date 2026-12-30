@@ -194,7 +194,7 @@ function Board({
         onPressIn={push(1)}
         onPressOut={push(0)}
         onPress={onPress}
-        style={styles.fill}
+        style={{ height: board.height * scale }}
         testID={`signpost-${place}`}
       >
         <Animated.View style={[styles.fill, pushStyle]}>
