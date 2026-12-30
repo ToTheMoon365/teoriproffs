@@ -3,7 +3,13 @@
 // that opens its theory, its film and its exercise. A press lets the map grow to
 // the full screen, where the car drives the way again. Without a drive it is an
 // example that nobody drove.
-import type { Notice } from '@teoriproffs/simulator/route';
+import {
+  isSlip,
+  type Moment,
+  type Notice,
+  type Ring,
+  type Slip,
+} from '@teoriproffs/simulator/route';
 import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import Ellipsis from 'lucide-react-native/icons/ellipsis';
 import { useCallback, useMemo, useState, type ComponentType } from 'react';
@@ -75,8 +81,15 @@ if (__DEV__) {
 const look = partColours.drive;
 /** How high the map is on the page in dp, and the most of the screen that it takes. */
 const sizes = { map: 352, share: 0.42 };
-/** The film shows a change of lanes from so many seconds before it, and a roundabout from so many metres, for one often waits before it. */
-const before = { lanes: 5, rings: 135 };
+/** The film shows a change of lanes from so many seconds before it, and a roundabout and a slip road from so many metres, for one often waits before them. */
+const before = { lanes: 5, rings: 135, slips: 150 };
+/** Whether the car is so near a roundabout or a slip road that the film of it begins. */
+const isBefore =
+  (place: Ring | Slip) =>
+  ({ along }: Moment): boolean =>
+    isSlip(place)
+      ? along >= (place.lane?.over?.from ?? place.from) - before.slips
+      : along >= place.from - before.rings;
 /** The clock of the example, which nobody drove. */
 const exampleBegan = new Date(2026, 11, 28, 16, 1, 30).getTime();
 
@@ -149,18 +162,17 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
   });
   const [heights, setHeights] = useState({ bar: 0, card: 300 });
   const { playsFrom } = film;
-  /** Shows a change of lanes or a roundabout on the map in full screen, and from there one goes to the others. */
+  /** Shows a change of lanes, a roundabout or a slip road on the map in full screen, and from there one goes to the others. */
   const seesOnMap = useCallback(
     (second: number) => {
-      const ring = round?.places.find(
-        ({ kind, at }) => kind === 'ring' && Math.round(at) === Math.round(second),
+      const place = round?.places.find(
+        (one): one is Ring | Slip =>
+          (one.kind === 'ring' || isSlip(one)) && Math.round(one.at) === Math.round(second),
       );
-      const comes =
-        ring &&
-        round?.ways[ring.way]?.moments.find(({ along }) => along >= ring.from - before.rings);
+      const comes = place && round?.ways[place.way]?.moments.find(isBefore(place));
       setShown(undefined);
       setTilted(true);
-      setChosen(ring === undefined ? 'lanes' : 'rings');
+      setChosen(place === undefined ? 'lanes' : isSlip(place) ? 'slips' : 'rings');
       grows();
       playsFrom(comes?.at ?? Math.max(second - before.lanes, 0));
     },

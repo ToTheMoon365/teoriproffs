@@ -177,7 +177,7 @@ describe('TC-APP-441 the play of a drive on the map', () => {
   test('begins anew when the car is home, whether it drove there or a finger took it there', () => {
     const { ride, heard, passes } = film();
     ride.play(true, null);
-    passes(165);
+    passes(180);
     expect(heard.rests).toBe(1);
     expect(heard.second).toBeGreaterThan(1100);
     // The map has risen to the whole drive. One more press, and it all comes again.

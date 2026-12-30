@@ -36,6 +36,7 @@ export {
   wayOf,
   type Fix,
   type Moment,
+  type Run,
   type Stay,
   type Way,
 } from './match.ts';

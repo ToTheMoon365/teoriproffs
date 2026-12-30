@@ -18,6 +18,7 @@ import { spotsOf } from '../route/drawing';
 
 import { calmOn, glide, type Calm, type Known } from './calm';
 import { knownAround, rightIn, ringedOn, softlyAround, spotThrough, type Ringed } from './rings';
+import { knownAtSlip, rightAtSlip, slippedOn, type Slipped } from './slips';
 
 /** One of the ways of the drive, in the middle of its roads. The phone may have lost the car between two of them. */
 export interface FilmWay {
@@ -41,9 +42,10 @@ export interface Laned {
   readonly changes: readonly Change[];
 }
 
-/** A piece of the way on which one sees the lanes: around changes of lanes, or through a roundabout. */
-export type Shown = Laned | Ringed;
+/** A piece of the way on which one sees the lanes: around changes of lanes, through a roundabout, or at a slip road. */
+export type Shown = Laned | Ringed | Slipped;
 const isRinged = (piece: Shown): piece is Ringed => 'round' in piece;
+const isSlipped = (piece: Shown): piece is Slipped => 'slip' in piece;
 
 /** How far before the first change and after the last one the lanes show, in metres, and over how many metres the car comes into the lane that the phone knows. */
 const shows = { around: 260, softly: 90 };
@@ -51,13 +53,17 @@ const shows = { around: 260, softly: 90 };
 const each = 5;
 const eachAround = 2;
 
-/** Every piece of the ways on which one sees the lanes, the roundabouts among them, in the order of the drive. No two lie over each other. */
+/** Every piece of the ways on which one sees the lanes, by its kind and in the order of the drive. No two lie over each other. */
 export function shownOn(
   roads: Roads,
   ways: readonly Way[],
   places: readonly Place[],
   changes: readonly Change[] = [],
-): { readonly laned: readonly Laned[]; readonly ringed: readonly Ringed[] } {
+): {
+  readonly laned: readonly Laned[];
+  readonly ringed: readonly Ringed[];
+  readonly slipped: readonly Slipped[];
+} {
   const laned = [...lanedOn(roads, ways, changes)];
   const ringed = ringedOn(roads, ways, places).map((ring) => {
     let { from, to } = ring;
@@ -74,7 +80,34 @@ export function shownOn(
     });
     return { ...ring, from, to };
   });
-  return { laned, ringed };
+  const all = apart([...laned, ...ringed, ...slippedOn(roads, ways, places)]);
+  return {
+    laned: all.filter((piece): piece is Laned => !isRinged(piece) && !isSlipped(piece)),
+    ringed: all.filter(isRinged),
+    slipped: all.filter(isSlipped),
+  };
+}
+
+/** What a piece is about, and has to show. */
+function aboutIn(piece: Shown): { readonly from: number; readonly to: number } {
+  if (isRinged(piece)) return piece.ring;
+  if (isSlipped(piece)) return piece.within;
+  return { from: piece.changes[0]?.from ?? piece.from, to: piece.changes.at(-1)?.to ?? piece.to };
+}
+
+/** The pieces in the order of the drive. Where two lie over each other, they share what lies between the two things that they are about. */
+function apart(pieces: readonly Shown[]): readonly Shown[] {
+  const all = [...pieces].sort((one, other) =>
+    one.way === other.way ? one.from - other.from : one.way - other.way,
+  );
+  all.forEach((piece, i) => {
+    const before = all[i - 1];
+    if (before?.way !== piece.way || before.to <= piece.from) return;
+    const middle = (aboutIn(before).to + aboutIn(piece).from) / 2;
+    all[i - 1] = { ...before, to: Math.min(before.to, middle) };
+    all[i] = { ...piece, from: Math.max(piece.from, middle) };
+  });
+  return all;
 }
 
 /** The pieces of road around the changes of lanes. Two changes near each other are on one. */
@@ -140,10 +173,17 @@ export const calmIn = (roads: Roads, way: Way, pieces: readonly Shown[] = []): C
   calmOn(
     roads,
     way,
-    pieces.flatMap((piece) =>
-      isRinged(piece) ? knownAround(roads, way, piece) : knownAmong(piece),
-    ),
+    pieces.flatMap((piece) => {
+      if (isRinged(piece)) return knownAround(roads, way, piece);
+      return isSlipped(piece) ? knownAtSlip(roads, way, piece) : knownAmong(piece);
+    }),
   );
+
+/** How far to the right of the line of its way the car drives in a roundabout and at a slip road. Elsewhere it is as on any road. */
+const insideOf = (piece: Shown, along: number): number | undefined => {
+  if (isRinged(piece)) return rightIn(piece, along);
+  return isSlipped(piece) ? rightAtSlip(piece, along) : undefined;
+};
 
 /** Every time that the car goes over to another lane, for a driver always shows that (3 kap. 65 § trafikförordningen). */
 export const movesOn = (calms: readonly Calm[]): readonly Signal[] =>
@@ -199,8 +239,7 @@ const spotIn = (roads: Roads, way: Way, piece: Shown, along: number): Spot =>
 
 /** Where the car drives at a place on a piece, seen from above. */
 function beside(roads: Roads, way: Way, piece: Shown, calm: Calm, along: number): Spot {
-  const inside = isRinged(piece) ? rightIn(piece, along) : undefined;
-  const right = inside ?? softly(piece, along) * calm.at(along);
+  const right = insideOf(piece, along) ?? softly(piece, along) * calm.at(along);
   const [here, before, after] = [
     spotIn(roads, way, piece, along),
     spotIn(roads, way, piece, along - 2),
@@ -242,13 +281,10 @@ export function wayIn(
   const aside: number[] = [];
   for (const along of new Set(corners)) {
     const piece = pieces.find(({ from, to }) => along >= from && along <= to);
-    const inside = piece !== undefined && isRinged(piece) ? rightIn(piece, along) : undefined;
+    const inside = piece === undefined ? undefined : insideOf(piece, along);
     line.push(piece === undefined ? pointOn(roads, way, along) : spotIn(roads, way, piece, along));
-    aside.push(
-      inside === undefined || piece === undefined || !isRinged(piece)
-        ? calm.at(along)
-        : inside + growsBy(piece.round.radius, soft),
-    );
+    const grows = piece !== undefined && isRinged(piece) ? growsBy(piece.round.radius, soft) : 0;
+    aside.push(inside === undefined ? calm.at(along) : inside + grows);
   }
   return {
     line: line.flatMap(({ x, y }) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]),

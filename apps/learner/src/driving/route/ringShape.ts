@@ -121,7 +121,8 @@ const rightOf = (corner: Corner): Spot => beside(corner, corner.edge);
 const leftOf = (corner: Corner): Spot => beside(corner, corner.edge - corner.wide);
 const closed = (spots: readonly Spot[]): string => `${lineThrough(spots)}Z`;
 
-function partOf({ corners, count, lines }: Strip, isAround: boolean): RingPart {
+function partOf({ corners, lines }: Strip, isAround: boolean): RingPart {
+  const count = Math.round(corners[0]?.lanes ?? 1);
   const [right, left] = [corners.map(rightOf), corners.map(leftOf)];
   return {
     asphalt: isAround

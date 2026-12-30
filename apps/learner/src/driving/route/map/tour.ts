@@ -7,7 +7,7 @@ import { laneWide } from '@teoriproffs/simulator/route';
 
 import type { Softness, Track } from '../../../simulator/world/round/track';
 
-import type { LaneRoad, RingRoad } from './track';
+import type { LaneRoad, RingRoad, SlipRoad } from './track';
 
 export interface Shot {
   /** The second of the drive, and how far the car has come, in metres. */
@@ -23,7 +23,7 @@ export interface Shot {
   readonly y: number;
 }
 
-/** A piece of the way on which the car changes lanes, once or a few times. */
+/** A piece of the way on which the car changes lanes, once or a few times, or comes on to a great road or leaves it. */
 export interface LaneScene {
   /** From where to where it goes over, in metres of the way. */
   readonly changes: readonly { readonly from: number; readonly to: number }[];
@@ -78,8 +78,10 @@ const paces = {
 } as const;
 /** How far around a place it is calm, in metres, and by how much of itself the speed changes in a second. */
 const calm = { before: 42, after: 14, changes: 1.4 };
-/** On so many pieces of road the film of a whole drive comes down to the lanes at most, and to so many roundabouts. */
-const mostScenes = { lanes: 6, rings: 10 };
+/** On so many pieces of road the film of a whole drive comes down to the lanes at most, and to so many roundabouts and slip roads. */
+const mostScenes = { lanes: 6, rings: 10, slips: 8 };
+/** Where the car stays in the lane beside a great road, one sees so much of it past the slip road, in metres. */
+const stays = 60;
 /** The car is many times larger on the map than on the road, and takes the bends of the road as softly as a car of that size. */
 export const wideBends: Softness = { reach: 4, times: 4 };
 /** How many degrees a second one turns at most where the way bends, and the car itself, as the way is over so many metres to each side, and how slowly the car goes there at least. */
@@ -143,16 +145,24 @@ export class Tour {
       const speed = Math.max(((other - one) * steps.second) / 2, 1);
       return Math.min(Math.max(Math.log2((metres * sees.dp) / speed), sees.far), sees.near);
     });
-    // The road lies still in the picture while the car goes over from one lane to the next.
+    // The road lies still in the picture while the car goes over from one lane to the next. Two scenes near each other share the time between them.
     const near = new Float32Array(count);
     const aside = this.along.map((at) => way.aside(at));
-    for (const { changes, middle } of scenes.lanes) {
-      const [first, last] = [changes[0], changes.at(-1)];
-      if (first === undefined || last === undefined) continue;
-      const [begins, ends] = [this.timeOf(first.from), this.timeOf(last.to)];
+    const roads = scenes.lanes
+      .flatMap(({ changes, middle }) => {
+        const [first, last] = [changes[0], changes.at(-1)];
+        if (first === undefined || last === undefined) return [];
+        return [{ begins: this.timeOf(first.from), ends: this.timeOf(last.to), middle }];
+      })
+      .sort((one, other) => one.begins - other.begins);
+    let shared = 0;
+    roads.forEach(({ begins, ends, middle }, i) => {
+      const until = (ends + (roads[i + 1]?.begins ?? Infinity)) / 2;
       fills(near, 1, begins - lanes.comes, ends + lanes.goes);
-      fills(aside, middle, begins - lanes.still, ends + lanes.still);
-    }
+      const [from, to] = [begins - lanes.still, ends + lanes.still];
+      fills(aside, middle, Math.max(from, shared), Math.min(to, until));
+      shared = until;
+    });
     const nears = blurred(near, soft.lanes);
     const asides = blurred(aside, soft.aside);
     // So does a roundabout while the car goes around it. Two near each other share the time between them.
@@ -268,6 +278,17 @@ export function scenesOn(
       middle: ((halves - count) / 2) * laneWide,
     }));
 }
+
+/** The slip roads that the film comes down to, in the order of the way. */
+export const slipScenesOn = (
+  roads: readonly SlipRoad[],
+  way: Track,
+  most = mostScenes.slips,
+): readonly LaneScene[] =>
+  roads.slice(0, most).map(({ way: of, along, over, middle }) => {
+    const { from, to } = over ?? { from: along, to: along + stays };
+    return { changes: [{ from: way.on(of, from), to: way.on(of, to) }], middle };
+  });
 
 /** When the film has come to each step of the way. It speeds up and slows down as softly as it can. */
 function timesOn(way: Track, places: readonly number[], scenes: Scenes): Float32Array {

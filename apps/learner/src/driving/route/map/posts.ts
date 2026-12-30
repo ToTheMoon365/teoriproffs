@@ -9,7 +9,7 @@ import type { Track as Way } from '../../../simulator/world/round/track';
 import { metresOfDp, radians, type Ground } from './ground';
 import { plateOf } from './pictures';
 import { spotOf, standOf, type Stand } from './stand';
-import type { Degrees, LaneRoad, RingRoad, TrackStop } from './track';
+import type { Asphalt, Degrees, TrackStop } from './track';
 
 /** In dp: how high a post is and how wide, how large a sign is on it, and how far from the middle of the way it stands. */
 const sizes = { post: 34, wide: 2.6, sign: 46, aside: 20, ring: 40 };
@@ -66,7 +66,7 @@ export class Posts {
   async sets(
     stops: readonly TrackStop[],
     way: Way,
-    asphalt: { readonly lanes: readonly LaneRoad[]; readonly rings: readonly RingRoad[] },
+    asphalt: Asphalt,
     ground: Ground,
     placeOf: (x: number, y: number) => Degrees,
   ): Promise<void> {

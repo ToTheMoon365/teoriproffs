@@ -2,20 +2,24 @@
 // (EP-024): degrees in place of the metres of the area, and the way for its film.
 import {
   laneWide,
+  pointOn,
   ringLaneWide,
   signalsOf,
   type Lanes,
   type Roads,
+  type Run,
   type Spot,
   type Way,
 } from '@teoriproffs/simulator/route';
 
 import { armsOf, type Ringed } from '../../film/rings';
+import type { Slipped } from '../../film/slips';
 import { calmIn, inLanes, movesOn, shownOn, wayIn } from '../../film/way';
 import type { Round } from '../round';
 
+import { smooth } from './strips';
 import { wideBends } from './tour';
-import type { Degrees, RingRoad, RoadPiece, Track } from './track';
+import type { Degrees, LanePlace, RingRoad, RoadPiece, SlipRoad, Track } from './track';
 
 export function trackOf(
   round: Pick<Round, 'roads' | 'ways' | 'places' | 'parts' | 'notices' | 'trace' | 'changes'>,
@@ -23,9 +27,9 @@ export function trackOf(
   said = '',
 ): Track {
   const { roads, ways, places, parts, notices, trace, changes } = round;
-  const { laned, ringed } = shownOn(roads, ways, places, changes);
+  const { laned, ringed, slipped } = shownOn(roads, ways, places, changes);
   const shown = ways.map((_, i) =>
-    [...laned, ...ringed]
+    [...laned, ...ringed, ...slipped]
       .filter(({ way }) => way === i)
       .sort((one, other) => one.from - other.from),
   );
@@ -60,6 +64,7 @@ export function trackOf(
       const way = ways[ring.way];
       return way === undefined ? [] : [ringRoadOf(roads, way, ring)];
     }),
+    slips: slipped.map((slip) => slipRoadOf(roads, slip)),
     signals: signalsOf(roads, ways, places, movesOn(calms)),
     earth: { at: [zero.east, zero.north], metre: [one.east - zero.east, one.north - zero.north] },
     inks,
@@ -102,6 +107,76 @@ export function ringRoadOf(roads: Roads, way: Way, ringed: Ringed): RingRoad {
     }),
   };
 }
+
+/** One sees the great road so far past the place where a slip road meets it, and a slip road is so wide, in metres. */
+const slips = { past: 170, wide: ringLaneWide };
+/** The lane beside a great road begins or ends as a wedge, and one sees it from place to place, in metres. Where the two roads part it has the width of a slip road bit by bit. */
+const beside = { wedge: 45, each: 2, parts: 20 };
+
+/** A slip road with its great road, and with the lane beside it. */
+export function slipRoadOf(roads: Roads, slipped: Slipped): SlipRoad {
+  const { way, slip, lane, meeting } = slipped;
+  const { great, parts, apartAt, leftsAt, mapped } = meeting;
+  const isOn = slip.kind === 'joins';
+  const [from, to] = isOn
+    ? [slip.from - slips.past, slipped.to]
+    : [slipped.from, slip.from + slips.past];
+  // The lane beside it is a road of its own, so the great road has one lane less there.
+  const isBeside = (along: number) =>
+    mapped !== undefined && (along - slip.from) * (along - mapped.ends) < 0;
+  const own: RoadPiece[] = [];
+  great.steps.forEach((step, i) => {
+    const [begins, ends] = [great.starts[i] ?? 0, great.starts[i + 1] ?? 0];
+    const [first, last] = [Math.max(begins, from), Math.min(ends, to)];
+    if (last <= first) return;
+    const lanes = roads.lanesOf(step);
+    const less = lanes !== undefined && isBeside((begins + ends) / 2) ? 1 : 0;
+    const piece = sizeOf(
+      lanes && { ...lanes, count: lanes.count - less, halves: lanes.halves - 2 * less },
+      undefined,
+      true,
+    );
+    const before = own.at(-1);
+    if (before?.wide === piece.wide && before.edge === piece.edge) {
+      own[own.length - 1] = { ...before, to: last };
+    } else own.push({ from: first, to: last, ...piece });
+  });
+
+  const stays = mapped?.stays ?? false;
+  /** How far to the right of the line of the way the middle of the lane lies. */
+  const middleAt = (along: number) => -leftsAt(along)[0] - apartAt(along);
+  const places: LanePlace[] = [];
+  const [first, last] = isOn
+    ? [slipped.from, Math.min(lane.to, slipped.to)]
+    : [Math.max(lane.from, slipped.from), slipped.to];
+  for (let along = first; along <= last; along += beside.each) {
+    /** How far it is in on the lane from the end that is no slip road, and from where the two roads part. */
+    const [inside, past] = isOn
+      ? [lane.to - along, along - parts]
+      : [along - lane.from, parts - along];
+    const whole = smooth((past + beside.parts) / (2 * beside.parts));
+    const wide = slips.wide + whole * (laneWide - slips.wide);
+    const middle = past < 0 ? smooth(1 + past / beside.parts) * middleAt(parts) : middleAt(along);
+    const seen = stays ? 1 : smooth(inside / beside.wedge);
+    const left = middle - wide / 2;
+    places.push([along, rounded(left + wide * seen), rounded(wide * seen), past < 0 ? 0 : 1]);
+  }
+  const there = own.find((piece) => slip.from >= piece.from && slip.from <= piece.to);
+  const goesOn = stays || (isOn ? lane.to > slipped.to : lane.from < slipped.from);
+  return {
+    ...{ way, from: slipped.from, to: slipped.to, along: slip.from, joins: isOn, goesOn },
+    ...{ line: flat(cornersOn(roads, great, from, to)), begins: from, own, lane: places },
+    over: lane.over && { from: lane.over.from, to: lane.over.to },
+    middle: there === undefined ? 0 : there.edge - there.wide / 2 + laneWide / 2,
+  };
+}
+
+/** The corners of some steps of the map from one place to another. */
+const cornersOn = (roads: Roads, run: Run, from: number, to: number): readonly Spot[] => [
+  pointOn(roads, run, from),
+  ...run.starts.filter((at) => at > from && at < to).map((at) => pointOn(roads, run, at)),
+  pointOn(roads, run, to),
+];
 
 /** How wide a road is and where its line lies, by its lanes for each way where the map has them, or else as such a road usually is. */
 function sizeOf(

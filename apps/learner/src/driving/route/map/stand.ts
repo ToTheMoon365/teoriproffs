@@ -5,7 +5,7 @@ import { laneWide } from '@teoriproffs/simulator/route';
 
 import type { Track as Way } from '../../../simulator/world/round/track';
 
-import type { LaneRoad, RingRoad, TrackStop } from './track';
+import type { Asphalt, RingRoad, SlipRoad, TrackStop } from './track';
 
 export interface Stand {
   /** Where the car passes it, in metres along the drive. That of a roundabout it passes where it drives in. */
@@ -27,11 +27,14 @@ const outside = 1.4;
 /** Whether the sign of a place is that of a roundabout, with one lane or with two. */
 export const isRing = ({ picture }: Pick<TrackStop, 'picture'>): boolean =>
   picture === 'ring' || picture === 'ringTwo';
+/** Whether it is that of a slip road. */
+export const isSlip = ({ picture }: Pick<TrackStop, 'picture'>): boolean =>
+  picture === 'joins' || picture === 'leaves';
 
 export function standOf(
   stop: Pick<TrackStop, 'picture' | 'way' | 'along'>,
   way: Way,
-  { lanes, rings }: { readonly lanes: readonly LaneRoad[]; readonly rings: readonly RingRoad[] },
+  { lanes, rings, slips }: Asphalt,
 ): Stand {
   const along = way.on(stop.way, stop.along);
   const isOn = (piece: { readonly from: number; readonly to: number }) =>
@@ -53,9 +56,10 @@ export function standOf(
   const side = isLeft ? -1 : 1;
   const road = lanes.find((one) => one.way === stop.way && isOn(one));
   const piece = own.flatMap((one) => one.own).find(isOn);
+  const slip = slips.find((one) => one.way === stop.way && isOn(one));
   const asphalt =
     road === undefined
-      ? piece
+      ? (piece ?? (slip && asphaltAt(slip, stop.along)))
       : { edge: (road.halves / 2) * laneWide, wide: road.count * laneWide };
   const right = way.aside(along);
   return {
@@ -68,6 +72,15 @@ export function standOf(
         : outside + (isLeft ? right - asphalt.edge + asphalt.wide : asphalt.edge - right),
     island: undefined,
   };
+}
+
+/** The asphalt at a slip road, beside the line of the way: the lane, and the great road with it where the car is on that. */
+function asphaltAt({ own, lane, along: meets, joins }: SlipRoad, along: number) {
+  const [, edge, wide] = lane.find(([at]) => at >= along) ?? lane.at(-1) ?? [0, 0, 0];
+  const great = own.find(({ from, to }) => along >= from && along <= to);
+  if (great === undefined || (joins ? along < meets : along > meets)) return { edge, wide };
+  const right = Math.max(great.edge, edge);
+  return { edge: right, wide: right - great.edge + great.wide };
 }
 
 /** Where it stands: so many metres beside the way if it may, or in the middle of its island. */

@@ -1,6 +1,7 @@
 // The film of a drive on the map (EP-024), without drawing it: where the car is
 // and how one sees it at each picture, on the way of the example.
 import { describe, expect, test } from '@jest/globals';
+import { isSlip } from '@teoriproffs/simulator/route';
 
 import { Track as Way } from '../../../simulator/world/round/track';
 import { must } from '../../../test/must';
@@ -8,7 +9,7 @@ import { noAnswers } from '../../record/answers';
 import { follow, judged } from '../round';
 import { stopsOf } from '../stops';
 
-import { ringScenesOn, scenesOn, shortest, Tour, wideBends } from './tour';
+import { ringScenesOn, scenesOn, shortest, slipScenesOn, Tour, wideBends } from './tour';
 import { trackOf } from './trackOf';
 
 const round = judged(follow(undefined), noAnswers);
@@ -17,8 +18,15 @@ const way = new Way(track.ways, wideBends);
 const calm = stopsOf(round)
   .filter((stop) => stop.calm)
   .map((stop) => way.on(stop.way, stop.along));
-const scenes = { lanes: scenesOn(track.lanes, way), rings: ringScenesOn(track.rings, way) };
-const tour = new Tour(way, calm, 57.65, scenes);
+const scenes = {
+  lanes: scenesOn(track.lanes, way),
+  slips: slipScenesOn(track.slips, way),
+  rings: ringScenesOn(track.rings, way),
+};
+const tour = new Tour(way, calm, 57.65, {
+  lanes: [...scenes.lanes, ...scenes.slips],
+  rings: scenes.rings,
+});
 /** Every picture of the film, as many a second as a phone draws. */
 const rate = 60;
 const shots = Array.from({ length: Math.floor(tour.lasts * rate) }, (_, i) => tour.at(i / rate));
@@ -28,10 +36,10 @@ const changes = (of: (shot: (typeof shots)[number]) => number) =>
 const most = (numbers: readonly number[]) => Math.max(...numbers.map(Math.abs));
 
 describe('TC-APP-441 the film of a drive on the map', () => {
-  test('takes some two minutes and a half for a drive of 19 minutes, and shows all of it', () => {
+  test('takes less than three minutes for a drive of 19 minutes, and shows all of it', () => {
     expect(round.lasted / 60).toBeGreaterThan(18);
     expect(tour.lasts).toBeGreaterThan(60);
-    expect(tour.lasts).toBeLessThan(155);
+    expect(tour.lasts).toBeLessThan(170);
     expect(tour.at(0).along).toBe(0);
     expect(tour.at(tour.lasts).along).toBeCloseTo(way.long, 0);
   });
@@ -126,6 +134,29 @@ describe('TC-APP-441 the film of a drive on the map', () => {
     expect(comesTo()).toEqual([1, 2, 3, 4, 5, 6]);
     expect(comesTo(drives.length)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
     expect(comesTo(0)).toEqual([]);
+  });
+
+  test('TC-APP-475 comes down to each slip road, where the car goes over between the lane and the road', () => {
+    const { slips } = scenes;
+    expect(slips).toHaveLength(round.places.filter(isSlip).length);
+    for (const [i, { changes: all, middle }] of slips.entries()) {
+      const [{ from, to }] = [must(all[0])];
+      const during = shots.filter(({ along }) => along >= from && along <= to);
+      expect(during.length / rate).toBeGreaterThan(1.5);
+      for (const { zoom } of during) expect(zoom).toBeGreaterThan(17.9);
+      // The great road lies still in the picture, with its middle and that of the lane beside it in the middle.
+      const { over } = must(track.slips[i]);
+      if (over === undefined) continue;
+      const [first, last] = [must(during[0]), must(during.at(-1))];
+      const right = ({ along, x, y }: (typeof shots)[number]) => {
+        const [line, one] = [way.beside(along, 0), way.beside(along, 1)];
+        return (x - line.x) * (one.x - line.x) + (y - line.y) * (one.y - line.y);
+      };
+      expect(right(first)).toBeCloseTo(middle, 0);
+      expect(right(last)).toBeCloseTo(middle, 0);
+    }
+    expect(slipScenesOn(track.slips, way, 1)).toEqual(slips.slice(0, 1));
+    expect(slipScenesOn(track.slips, way, 0)).toEqual([]);
   });
 
   test('TC-APP-468 comes down to each roundabout, which lies still in the picture while the car goes around it', () => {

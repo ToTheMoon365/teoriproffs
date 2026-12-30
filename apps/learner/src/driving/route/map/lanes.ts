@@ -1,8 +1,8 @@
-// The asphalt of a road where the drive changed lanes, and of the roundabouts
-// that it went through (EP-024): as wide as it is, with its two edges and the
-// broken lines between the lanes. From high above a road is only a line, so all
-// of it comes when one is near, and at its ends it goes over into the road of the
-// map. It lies under the way of the car.
+// The asphalt of a road where the drive changed lanes, of the roundabouts that it
+// went through and of the slip roads (EP-024): as wide as it is, with its two
+// edges and the broken lines between the lanes. From high above a road is only a
+// line, so all of it comes when one is near, and at its ends it goes over into the
+// road of the map. It lies under the way of the car.
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapView } from 'maplibre-gl';
 
 import type { Track as Way } from '../../../simulator/world/round/track';
@@ -10,8 +10,8 @@ import type { Track as Way } from '../../../simulator/world/round/track';
 import type { Ground } from './ground';
 import { mapInks } from './mapStyle';
 import { drawn, programOf, rgbOf } from './paint';
-import { smooth, stripOfLanes, stripsOfRing, type Strip } from './strips';
-import type { Degrees, LaneRoad, RingRoad } from './track';
+import { smooth, stripOfLanes, stripsOfRing, stripsOfSlip, type Strip } from './strips';
+import type { Asphalt, Degrees, RingRoad } from './track';
 
 /** From which zoom one begins to see them, and from which they are all there. */
 const shows = { from: 16.7, to: 17.5 };
@@ -22,9 +22,9 @@ const rounds = { green: 0, rim: 1, asphalt: 2, lines: 3 } as const;
 
 const parts = [
   ['spot', 2],
-  // How far to the left of the right edge of the road, how far along, how much of it shows, and how wide the road is.
+  // How far from the edge that its lanes are measured from, how far along, how much of it shows, and how wide the road is.
   ['place', 4],
-  // The number of its lanes, whether the line at its edge shows, and the broken line: so much paint, and so much from one piece of it to the next.
+  // How many lanes it has, whether the line at its edge shows, whole or broken, and the broken line: so much paint, and so much from one piece of it to the next.
   ['lines', 4],
 ] as const;
 
@@ -63,7 +63,8 @@ void main() {
     float piece = mod(y, marks.w);
     float along = fwidth(y);
     float dash = smoothstep(0.0, along, piece) * (1.0 - smoothstep(marks.z, marks.z + along, piece));
-    float edges = max(line(x, 0.1), line(x - wide, 0.1)) * smoothstep(0.4, 0.8, marks.y);
+    float edges = max(line(x, 0.1), line(x - wide, 0.1));
+    edges *= max(smoothstep(0.4, 0.8, marks.y), smoothstep(0.4, 0.8, -marks.y) * dash);
     much *= max(edges, line(x - number * lane, 0.11) * isBetween * dash) * 0.94;
     seen = vec4(paint * much, much);
     return;
@@ -86,10 +87,9 @@ export class LaneLayer implements CustomLayerInterface {
   /** Where the corners of each strip begin, and how many it has. A roundabout has its strips together, and what is green in it. */
   private pieces: readonly Drawn[] = [];
 
-  /** The pieces of road and the roundabouts of another drive. */
+  /** The pieces of road, the roundabouts and the slip roads of another drive. */
   draws(
-    roads: readonly LaneRoad[],
-    rings: readonly RingRoad[],
+    { lanes: roads, rings, slips }: Asphalt,
     way: Way,
     ground: Ground,
     placeOf: (x: number, y: number) => Degrees,
@@ -100,10 +100,10 @@ export class LaneLayer implements CustomLayerInterface {
     };
     const begins = () => numbers.length / drawn(parts);
     const stripped = (strip: Strip): Part => {
-      const { corners, count, dashes, lines } = strip;
+      const { corners, from, dashes, lines } = strip;
       const first = begins();
       const more = sizes.shoulder + sizes.rim;
-      corners.forEach(({ x, y, right, along, edge, wide, much }, i) => {
+      corners.forEach(({ x, y, right, along, edge, wide, lanes, much }, i) => {
         const [one = 1, other = 1] = lines[i] ?? [];
         for (const [left, shown] of [
           [-more, one],
@@ -113,8 +113,8 @@ export class LaneLayer implements CustomLayerInterface {
           corner(
             x + right.x * by,
             y + right.y * by,
-            ...[left, along, much, wide],
-            ...[count, shown, ...dashes],
+            ...[from === 'right' ? left : wide - left, along, much, wide],
+            ...[lanes, shown, ...dashes],
           );
         }
       });
@@ -137,6 +137,7 @@ export class LaneLayer implements CustomLayerInterface {
         const strips = stripsOfRing(ring, way);
         return { strips: strips.map(stripped), green: islandOf(ring, strips.at(-1)) };
       }),
+      ...slips.map((slip) => ({ strips: stripsOfSlip(slip, way).map(stripped), green: undefined })),
     ];
     [this.numbers, this.ground] = [Float32Array.from(numbers), ground];
     this.isFresh = true;

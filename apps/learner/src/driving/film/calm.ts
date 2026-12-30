@@ -4,6 +4,7 @@
 // is in good time in the lane from which it turns (3 kap. 25 § trafikförordningen),
 // and goes over to the right one only where that is of use for a while (7 §).
 import {
+  laneWide,
   middleOf,
   turnBetween,
   type Road,
@@ -14,7 +15,7 @@ import {
 /** What the driver sees of the roads. */
 type Land = Pick<Roads, 'lanesOf' | 'roadOf' | 'step' | 'spot'>;
 
-/** The car is in a lane from one place to another, in metres of the way. The lanes are counted from the right. */
+/** The car is in a lane from one place to another, in metres of the way. The lanes are counted from the right. Number 0 is one beside the road that the map does not have. */
 export interface Known {
   readonly lane: number;
   readonly from: number;
@@ -165,6 +166,7 @@ export function calmOn(
     const there = known.find(({ from, to, goes }) => along >= (goes?.from ?? from) && along < to);
     const end = endOf(i);
     const wants = () => {
+      if (there?.lane === 0) return (all[0] ?? outer) + laneWide;
       if (there !== undefined) return all[Math.min(there.lane, all.length) - 1] ?? outer;
       if (end !== undefined && end.side !== 'on' && end.at - along <= metres.turn + 0.01) {
         return (end.side === 'left' ? all.at(-1) : all[0]) ?? outer;

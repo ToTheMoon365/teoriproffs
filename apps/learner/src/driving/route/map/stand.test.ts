@@ -7,7 +7,7 @@ import { noAnswers } from '../../record/answers';
 import { follow, judged } from '../round';
 import { stopsOf } from '../stops';
 
-import { isRing, spotOf, standOf } from './stand';
+import { isRing, isSlip, spotOf, standOf } from './stand';
 import { wideBends } from './tour';
 import { trackOf } from './trackOf';
 
@@ -40,7 +40,7 @@ describe('TC-APP-468 the sign of a roundabout', () => {
 
   test('stands beside the way where the map has only a point', () => {
     const [stop] = rings;
-    const { island, least } = standOf(must(stop), way, { lanes: [], rings: [] });
+    const { island, least } = standOf(must(stop), way, { lanes: [], rings: [], slips: [] });
     expect([island, least]).toEqual([undefined, 0]);
   });
 });
@@ -59,5 +59,22 @@ describe('TC-APP-460 the signs where one sees the lanes', () => {
     const edge = (road.halves / 2) * 3.5;
     expect(right('walkers')).toBeGreaterThan(edge + 1);
     expect(right('braking')).toBeLessThan(edge - road.count * 3.5 - 1);
+  });
+});
+
+describe('TC-APP-475 the sign of a slip road', () => {
+  test('stands to the right of the lane, outside the asphalt', () => {
+    const slips = stops.filter(isSlip);
+    expect(slips).toHaveLength(track.slips.length);
+    for (const stop of slips) {
+      const slip = must(track.slips.find(({ along }) => Math.abs(along - stop.along) < 1));
+      const [, edge] = must(slip.lane.find(([at]) => at >= stop.along) ?? slip.lane.at(-1));
+      const stand = standOf(stop, way, track);
+      const at = way.on(stop.way, stop.along);
+      const [x, y] = spotOf(stand, beside);
+      const [one, other] = [way.beside(at, 0), way.beside(at, 1)];
+      const right = (x - one.x) * (other.x - one.x) + (y - one.y) * (other.y - one.y);
+      expect(right).toBeGreaterThan(edge + 1);
+    }
   });
 });

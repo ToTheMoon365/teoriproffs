@@ -14,10 +14,10 @@ import { Flight, type Look } from './flight';
 import { Ground, metresOfDp } from './ground';
 import { handsOn } from './hands';
 import { LaneLayer } from './lanes';
-import { isRing } from './stand';
-import { ringScenesOn, scenesOn, shortest, Tour, wideBends, type Shot } from './tour';
+import { isRing, isSlip } from './stand';
+import { ringScenesOn, scenesOn, shortest, slipScenesOn, Tour, wideBends, type Shot } from './tour';
+import type { Asphalt, Degrees, Seat, Track, TrackStop } from './track';
 import { Trail } from './trail';
-import type { Degrees, LaneRoad, RingRoad, Seat, Track, TrackStop } from './track';
 
 interface RideEvents {
   /** Where the car is, in seconds of the drive. */
@@ -68,9 +68,8 @@ export class Ride {
   private ground = new Ground([0, 0]);
   private earth: Track['earth'] = { at: [0, 0], metre: [0, 0] };
   private stops: readonly TrackStop[] = [];
-  /** Where the drive changed lanes. */
-  private laned: readonly LaneRoad[] = [];
-  private rings: readonly RingRoad[] = [];
+  /** Where one sees the lanes of the drive. */
+  private asphalt: Asphalt = { lanes: [], rings: [], slips: [] };
   /** Where the car signals, in metres of the whole way, and since when it does. */
   private signals: readonly Omit<Track['signals'][number], 'way'>[] = [];
   private blinker: { side: Seat['signals']; since: number } = { side: undefined, since: 0 };
@@ -135,7 +134,7 @@ export class Ride {
     this.of = track.of;
     this.earth = track.earth;
     this.way = new Way(track.ways, wideBends);
-    [this.stops, this.laned, this.rings] = [[], track.lanes, track.rings];
+    [this.stops, this.asphalt] = [[], track];
     this.signals = track.signals.map(({ way, from, to, side: of }) => ({
       ...{ from: this.way.on(way, from), to: this.way.on(way, to), side: of },
     }));
@@ -144,14 +143,14 @@ export class Ride {
     const middle = this.way.spot(this.way.long / 2);
     this.ground = new Ground(this.placeOf(middle.x, middle.y));
     this.trail.draws(track, this.way, this.ground, this.placeOf);
-    this.lanes.draws(track.lanes, track.rings, this.way, this.ground, this.placeOf);
+    this.lanes.draws(track, this.way, this.ground, this.placeOf);
     this.shows(stops, few);
     if (!this.isOut) return;
     if (this.isOn && this.flight === undefined) this.softens();
     else this.wakes();
   }
 
-  /** The signs that stand along the way, all of them or those of one kind. Whoever looks for the changes of lanes or for the roundabouts sees the lanes at each of them, and for another kind at none. */
+  /** The signs that stand along the way, all of them or those of one kind. Whoever looks for the changes of lanes, for the roundabouts or for the slip roads sees the lanes at each of them, and for another kind at none. */
   shows(stops: readonly TrackStop[], few: boolean): void {
     if (this.way.long === 0) return;
     this.stops = stops;
@@ -159,9 +158,13 @@ export class Ride {
     const calm = stops.filter((stop) => stop.calm).map((stop) => this.way.on(stop.way, stop.along));
     const most = (are: (stop: TrackStop) => boolean, all: readonly unknown[]) =>
       few ? (stops.some(are) ? all.length : 0) : undefined;
+    const { lanes, rings, slips } = this.asphalt;
     this.tour = new Tour(this.way, calm, this.ground.at[1], {
-      lanes: scenesOn(this.laned, this.way, most(isChange, this.laned)),
-      rings: ringScenesOn(this.rings, this.way, most(isRing, this.rings)),
+      lanes: [
+        ...scenesOn(lanes, this.way, most(isChange, lanes)),
+        ...slipScenesOn(slips, this.way, most(isSlip, slips)),
+      ],
+      rings: ringScenesOn(rings, this.way, most(isRing, rings)),
     });
     this.time = this.isOut ? this.tour.time(second) : 0;
     this.stands();
@@ -176,8 +179,8 @@ export class Ride {
 
   private stands(): void {
     if (this.way.long === 0) return;
-    const asphalt = { lanes: this.laned, rings: this.rings };
-    void this.car?.posts.sets(this.stops, this.way, asphalt, this.ground, this.placeOf).then(() => {
+    const { stops, way, asphalt, ground, placeOf } = this;
+    void this.car?.posts.sets(stops, way, asphalt, ground, placeOf).then(() => {
       this.map.triggerRepaint();
     });
   }
