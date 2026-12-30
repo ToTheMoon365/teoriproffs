@@ -50,15 +50,18 @@ describe('TC-APP-460 the signs where one sees the lanes', () => {
     const road = must(track.lanes[0]);
     const along = (road.from + road.to) / 2;
     const at = way.on(road.way, along);
-    const right = (picture: 'walkers' | 'braking') => {
-      const stand = standOf({ picture, way: road.way, along }, way, track);
+    const right = (picture: 'walkers' | 'braking' | 'limit-60', practise = false) => {
+      const stand = standOf({ picture, practise, way: road.way, along }, way, track);
       const [x, y] = spotOf(stand, beside);
       const [one, other] = [way.beside(at, 0), way.beside(at, 1)];
       return (x - one.x) * (other.x - one.x) + (y - one.y) * (other.y - one.y);
     };
     const edge = (road.halves / 2) * 3.5;
     expect(right('walkers')).toBeGreaterThan(edge + 1);
-    expect(right('braking')).toBeLessThan(edge - road.count * 3.5 - 1);
+    expect(right('limit-60')).toBeGreaterThan(edge + 1);
+    // They drove too fast there, or braked hard.
+    expect(right('limit-60', true)).toBeLessThan(edge - road.count * 3.5 - 1);
+    expect(right('braking', true)).toBeLessThan(edge - road.count * 3.5 - 1);
   });
 });
 

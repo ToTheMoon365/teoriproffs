@@ -1,22 +1,23 @@
 // The signs of a drive on their posts beside the way (EP-024), as they stand
-// along a real road. They grow as the car comes near, and the one that it passes
-// stands out, with a ring on the way where it was.
+// along a real road, also two or three on one post. They grow as the car comes
+// near, and the post that it passes stands out, with a ring on the way where it was.
 import type { Map as MapView } from 'maplibre-gl';
 import * as THREE from 'three';
 
 import type { Track as Way } from '../../../simulator/world/round/track';
 
 import { metresOfDp, radians, type Ground } from './ground';
-import { plateOf } from './pictures';
+import { postOf } from './pictures';
+import { leadOf, stacksOf, type Plates } from './stack';
 import { spotOf, standOf, type Stand } from './stand';
 import type { Asphalt, Degrees, TrackStop } from './track';
 
-/** In dp: how high a post is and how wide, how large a sign is on it, and how far from the middle of the way it stands. */
-const sizes = { post: 34, wide: 2.6, sign: 46, aside: 20, ring: 40 };
+/** In dp: how high a post is and how wide, how far from the middle of the way it stands, and how large the ring is. */
+const sizes = { post: 34, wide: 2.6, aside: 20, ring: 40 };
 /** How far ahead of the car the signs stand up, and how far behind it they are gone, in dp. */
 const seen = { ahead: 1900, whole: 1300, behind: 900 };
-/** How near the car the sign that it passes stands out, in dp before and after it, and by how much it grows. That of a roundabout does so when the car drives in, for it goes slowly there. */
-const near = { before: 120, after: 46, grows: 1.5, atRing: { before: 14, after: 76 } };
+/** How near the car the sign that it passes stands out, in dp before and after it, and by how much it grows, or two or three on one post. That of a roundabout does so when the car drives in, for it goes slowly there. */
+const near = { before: 120, after: 46, grows: [1.5, 1.32, 1.2], atRing: { before: 14, after: 76 } };
 /** The post of a sign on a small island is shorter, so that the sign hides no car behind it: how far it is to the edge of the island, in metres, where the post is as short as it gets and where it has all of its length. */
 const low = { from: 4.8, to: 7.4, post: 0.25 };
 /** One sees through a sign that the car is behind: from how many dp between it and the middle of the car, down to how many, and how much of the sign is left then. */
@@ -29,17 +30,25 @@ const spring = { pulls: 190, holds: 17 };
 const rings = 0.9;
 
 interface Post {
-  readonly stop: TrackStop;
+  /** Its signs from the top down, and where each is. */
+  readonly stops: readonly TrackStop[];
+  readonly plates: Plates;
   /** Where it stands, in metres from the middle of the ground, and how much of its post it has. */
   readonly at: Stand;
   readonly tall: number;
   readonly stands: THREE.Group;
   readonly plate: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  /** How large its sign is beside the others, and how fast that changes. */
+  /** How large its signs are beside those of the others, and how fast that changes. */
   size: number;
   grows: number;
-  /** Where its sign is in the picture, in dp from the top left corner, and how large. */
-  spot?: readonly [x: number, y: number, size: number];
+  /** Where each of its signs is in the picture, in dp from the top left corner, and how large. */
+  spots?: readonly (readonly [x: number, y: number, size: number])[];
+}
+
+/** The signs of a post as one picture. */
+interface Drawn {
+  readonly texture: THREE.Texture;
+  readonly plates: Plates;
 }
 
 export class Posts {
@@ -55,7 +64,7 @@ export class Posts {
   private passes: Post | undefined;
   private readonly ring = ringOf();
   private rung = rings;
-  private readonly textures = new Map<string, Promise<THREE.Texture>>();
+  private readonly drawn = new Map<string, Promise<Drawn>>();
   private asked = 0;
 
   constructor() {
@@ -71,39 +80,48 @@ export class Posts {
     placeOf: (x: number, y: number) => Degrees,
   ): Promise<void> {
     const asked = (this.asked += 1);
-    const textures = await Promise.all(stops.map((stop) => this.textureOf(stop)));
+    const stacks = stacksOf(stops);
+    const drawn = await Promise.all(stacks.map((stack) => this.drawnOf(stack)));
     if (asked !== this.asked) return;
-    for (const { stands } of this.all) this.scene.remove(stands);
+    for (const { stands, plate } of this.all) {
+      this.scene.remove(stands);
+      plate.geometry.dispose();
+      plate.material.dispose();
+    }
     this.passes = undefined;
     this.ground = ground;
     this.carAt = (far) => {
       const { x, y } = way.spot(far);
       return ground.spot(placeOf(x, y));
     };
-    this.all = stops.map((stop, i) => {
-      const at = standOf(stop, way, asphalt);
+    this.all = stacks.map((stack, i) => {
+      const { texture, plates } = drawn[i]!;
+      const at = standOf(leadOf(stack), way, asphalt);
       const tall = low.post + (1 - low.post) * part(at.island ?? low.to, low.from, low.to);
-      const sign = signOf(textures[i]!, tall);
+      const sign = signOf(texture, plates, tall);
       this.scene.add(sign.stands);
       return {
-        ...{ stop, ...sign, tall, size: 1, grows: 0 },
+        ...{ stops: stack, plates, ...sign, tall, size: 1, grows: 0 },
         at: { ...at, from: ground.spot(placeOf(...at.from)) },
       };
     });
   }
 
-  private async textureOf({ picture, practise }: TrackStop): Promise<THREE.Texture> {
-    const name = `${picture}-${String(practise)}`;
-    const before = this.textures.get(name);
+  /** The signs of a post as they lie on it. Many posts have the same. */
+  private async drawnOf(stack: readonly TrackStop[]): Promise<Drawn> {
+    const pictures = stack.map(({ picture }) => picture);
+    const practise = stack.some((stop) => stop.practise);
+    const name = `${pictures.join('+')}-${String(practise)}`;
+    const before = this.drawn.get(name);
     if (before !== undefined) return before;
-    const made = plateOf(picture, practise).then((paper) => {
+    const made = postOf(pictures, practise).then(({ paper, plates }) => {
       const texture = new THREE.CanvasTexture(paper);
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.premultiplyAlpha = true;
       texture.anisotropy = 4;
-      return texture;
+      return { texture, plates };
     });
-    this.textures.set(name, made);
+    this.drawn.set(name, made);
     return made;
   }
 
@@ -116,7 +134,7 @@ export class Posts {
       return away(post) < before && away(post) > -after;
     };
     const [next] = this.all
-      .filter((post) => post.stop.tells && isNear(post))
+      .filter((post) => post.stops.some(({ tells }) => tells) && isNear(post))
       .sort((one, other) => Math.abs(away(one)) - Math.abs(away(other)));
     if (next !== this.passes) {
       this.passes = next;
@@ -125,7 +143,7 @@ export class Posts {
     this.rung = Math.min(this.rung + passed, rings);
     let still = this.rung >= rings;
     for (const post of this.all) {
-      const goal = post === this.passes ? near.grows : 1;
+      const goal = post === this.passes ? (near.grows[post.stops.length - 1] ?? 1) : 1;
       // Small steps, so that the spring is the same on every phone.
       for (let left = passed; left > 0; left -= 0.008) {
         const time = Math.min(left, 0.008);
@@ -164,7 +182,7 @@ export class Posts {
       const stands =
         has * part(-away, -seen.ahead, -seen.whole) * part(away, -seen.behind, -seen.behind + 200);
       post.stands.visible = stands > 0.01;
-      delete post.spot;
+      delete post.spots;
       if (!post.stands.visible) continue;
       const [x, y] = spotOf(post.at, sizes.aside * dp);
       const size = stands * post.size * dp;
@@ -172,14 +190,23 @@ export class Posts {
       post.stands.rotation.z = -turn;
       post.stands.scale.setScalar(size);
       post.plate.rotation.x = tilt;
-      const top = seenAt(x, y, middleOf(post.tall) * size);
-      const wide = (sizes.sign / 2) * post.size;
+      const lowest = seenAt(x, y, middleOf(post.plates, post.tall) * size);
+      const spots = post.plates.each.map(
+        ({ middle, high }) =>
+          [
+            lowest.x,
+            lowest.y - (lowestOf(post.plates).middle - middle) * post.size,
+            (Math.max(high, post.plates.wide) / 2) * post.size,
+          ] as const,
+      );
       const isBehind = car.away > seenAt(x, y, 0).away;
-      const between = Math.hypot(car.x - top.x, car.y - top.y) - wide;
+      const between = Math.min(
+        ...spots.map(([across, down, wide]) => Math.hypot(car.x - across, car.y - down) - wide),
+      );
       post.plate.material.opacity = isBehind
         ? clears.left + (1 - clears.left) * part(between, clears.to, clears.from)
         : 1;
-      if (top.away > 0) post.spot = [top.x, top.y, wide];
+      if (lowest.away > 0) post.spots = spots;
     }
     const { passes, rung } = this;
     ring.visible = passes !== undefined && rung < rings;
@@ -188,7 +215,9 @@ export class Posts {
       ring.position.set(...passes.at.from, 0);
       ring.scale.setScalar(sizes.ring * dp * (0.25 + 0.75 * (1 - (1 - share) ** 3)));
       ring.material.opacity = (1 - share) ** 1.5 * 0.9 * has;
-      ring.material.color.set(passes.stop.practise ? '#e0730f' : '#ffffff');
+      ring.material.color.set(
+        passes.stops.some(({ practise }) => practise) ? '#e0730f' : '#ffffff',
+      );
     }
     return true;
   }
@@ -196,11 +225,12 @@ export class Posts {
   /** The sign that a finger met, by its number. */
   hit(x: number, y: number): number | undefined {
     const [first] = this.all
-      .flatMap(({ stop, spot }) => {
-        if (spot === undefined) return [];
-        const away = Math.hypot(spot[0] - x, spot[1] - y);
-        return away < Math.max(spot[2], 22) ? [{ id: stop.id, away }] : [];
-      })
+      .flatMap(({ stops, spots = [] }) =>
+        spots.flatMap(([across, down, size], i) => {
+          const away = Math.hypot(across - x, down - y);
+          return away < Math.max(size, 22) ? [{ id: stops[i]!.id, away }] : [];
+        }),
+      )
       .sort((one, other) => one.away - other.away);
     return first?.id;
   }
@@ -215,26 +245,33 @@ function part(value: number, from: number, to: number): number {
 const post = new THREE.PlaneGeometry(sizes.wide, sizes.post)
   .rotateX(Math.PI / 2)
   .translate(0, 0, sizes.post / 2);
-const sign = new THREE.PlaneGeometry(sizes.sign, sizes.sign);
 const dark = new THREE.CircleGeometry(6, 20);
 const flat = { transparent: true, depthTest: false, depthWrite: false, toneMapped: false } as const;
 const steel = new THREE.MeshBasicMaterial({ color: '#7d8896', side: THREE.DoubleSide, ...flat });
 const shade = new THREE.MeshBasicMaterial({ color: '#0e1c34', opacity: 0.24, ...flat });
 
-/** How high over the ground the middle of a sign is, on a post of which so much is left. */
-const middleOf = (tall: number) => sizes.post * tall + sizes.sign / 2 - 2;
+const lowestOf = ({ each }: Plates) => each.at(-1)!;
+/** How high over the ground the middle of the lowest sign is, on a post of which so much is left. */
+const middleOf = (plates: Plates, tall: number) =>
+  sizes.post * tall + lowestOf(plates).high / 2 - 2;
 
-/** A sign on so much of its post, one dp a metre, with its foot at the origin. */
-function signOf(texture: THREE.Texture, tall: number): Pick<Post, 'stands' | 'plate'> {
+/** The signs on so much of their post, one dp a metre, with its foot at the origin. The camera has the lowest one in the same place as one that stands alone, and the others above it. */
+function signOf(
+  texture: THREE.Texture,
+  plates: Plates,
+  tall: number,
+): Pick<Post, 'stands' | 'plate'> {
   const stands = new THREE.Group();
+  const { wide, high } = plates;
+  const up = lowestOf(plates).middle - high / 2;
   const plate = new THREE.Mesh(
-    sign,
+    new THREE.PlaneGeometry(wide, high).translate(0, up, 0),
     new THREE.MeshBasicMaterial({ map: texture, premultipliedAlpha: true, ...flat }),
   );
   const foot = new THREE.Mesh(dark, shade);
   const stem = new THREE.Mesh(post, steel);
   stem.scale.z = tall;
-  plate.position.z = middleOf(tall);
+  plate.position.z = middleOf(plates, tall);
   stands.add(foot, stem, plate);
   stands.traverse((one) => {
     one.frustumCulled = false;

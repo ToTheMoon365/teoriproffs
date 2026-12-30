@@ -27,12 +27,15 @@ const outside = 1.4;
 /** Whether the sign of a place is that of a roundabout, with one lane or with two. */
 export const isRing = ({ picture }: Pick<TrackStop, 'picture'>): boolean =>
   picture === 'ring' || picture === 'ringTwo';
+/** Whether it is about the car itself: it drove too fast there, or braked hard. */
+export const isOfCar = ({ picture, practise }: Pick<TrackStop, 'picture' | 'practise'>): boolean =>
+  practise && (picture === 'braking' || picture.startsWith('limit'));
 /** Whether it is that of a slip road. */
 export const isSlip = ({ picture }: Pick<TrackStop, 'picture'>): boolean =>
   picture === 'joins' || picture === 'leaves';
 
 export function standOf(
-  stop: Pick<TrackStop, 'picture' | 'way' | 'along'>,
+  stop: Pick<TrackStop, 'picture' | 'way' | 'along' | 'practise'>,
   way: Way,
   { lanes, rings, slips }: Asphalt,
 ): Stand {
@@ -49,8 +52,8 @@ export function standOf(
     const on = { along: way.on(ring.way, begins), from: middle, island: radius - wide / 2 };
     return { ...on, aside: [0, 0], least: 0 };
   }
-  // What is about the car itself, and no place, stands on the other side of the way.
-  const isLeft = stop.picture === 'braking' || stop.picture.startsWith('limit');
+  // Signs stand on the right (2 kap. 3 § vägmärkesförordningen). What is about the car itself, and no sign, stands on the other side of the way.
+  const isLeft = isOfCar(stop);
   const { x, y } = way.spot(along);
   const angle = way.angle(along, 6);
   const side = isLeft ? -1 : 1;

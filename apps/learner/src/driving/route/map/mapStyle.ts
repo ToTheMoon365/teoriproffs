@@ -153,6 +153,23 @@ export function wayWideAt(zoom: number): number {
   return wide + part * (wider - wide);
 }
 
+/** How large the signs are on the flat map, from zoom to zoom. */
+const signSizes: Zooms = [
+  [11, 0.68],
+  [17, 0.72],
+  [19, 1.05],
+];
+
+/** The same at one zoom. */
+export function signSizeAt(zoom: number): number {
+  const next = Math.max(
+    signSizes.findIndex(([at]) => at > zoom),
+    1,
+  );
+  const [[from, size] = [0, 0], [to, larger] = [1, 0]] = [signSizes[next - 1], signSizes[next]];
+  const part = Math.min(Math.max((zoom - from) / (to - from), 0), 1);
+  return size + part * (larger - size);
+}
 const fonts = { strong: ['Map Strong', 'sans-serif'], plain: ['Map Plain', 'sans-serif'] };
 const halo = { 'text-halo-color': 'rgba(255, 255, 255, 0.94)', 'text-halo-width': 1.7 };
 
@@ -510,7 +527,7 @@ export function styleOf(
         minzoom: 14,
         layout: {
           'icon-image': ['get', 'picture'],
-          'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.68, 17, 0.72, 19, 1.05],
+          'icon-size': ['interpolate', ['linear'], ['zoom'], ...signSizes.flat()],
           'icon-padding': 1,
           'symbol-sort-key': ['get', 'rank'],
         },

@@ -14,9 +14,10 @@ import type { Picture } from '../signs';
 import { groundColours } from '../grounds';
 
 import { MapCar } from './car';
-import { styleOf, wayWideAt } from './mapStyle';
-import { bringPictures } from './pictures';
+import { signSizeAt, styleOf, wayWideAt } from './mapStyle';
+import { bringPictures, stackHigh } from './pictures';
 import { Ride } from './ride';
+import { leadOf, stacksOf } from './stack';
 import { TileFile } from './tiles';
 import type { Degrees, Track, TrackStop } from './track';
 
@@ -238,14 +239,23 @@ export class Chart {
       .map((feature) => {
         const [east = 0, north = 0] = (feature.geometry as { coordinates: number[] }).coordinates;
         const at = this.map.project([east, north]);
-        return { feature, away: Math.hypot(at.x - x, at.y - y) };
+        return { feature, down: y - at.y, away: Math.hypot(at.x - x, at.y - y) };
       })
       .sort((one, other) => one.away - other.away);
     if (first === undefined) return false;
-    const id = Number(first.feature.properties.id);
-    if (first.feature.layer.id === 'pins') this.events.notice(id);
-    else this.events.place(id);
+    const { feature, down } = first;
+    if (feature.layer.id === 'pins') this.events.notice(Number(feature.properties.id));
+    else this.events.place(this.signAt(feature.properties, down));
     return true;
+  }
+
+  /** Which sign of a post on the flat map a finger met, so many dp under the middle of them all. */
+  private signAt({ ids, picture }: Record<string, unknown>, down: number): number {
+    const all = String(ids).split(' ').map(Number);
+    const high = stackHigh(String(picture).split('+') as Picture[]);
+    const share = down / (high * signSizeAt(this.map.getZoom())) + 0.5;
+    const index = Math.min(Math.max(Math.floor(share * all.length), 0), all.length - 1);
+    return all[index] ?? 0;
   }
 
   stop(): void {
@@ -464,15 +474,20 @@ export class Chart {
     );
   }
 
-  /** The signs of what they met. Where two have no room, the one that tells most stays. */
+  /** The signs of what they met, post by post. Where two posts have no room, the one that tells most stays. */
   private signs(): void {
     const { stops, few } = this.props;
     this.map.setLayerZoomRange('places', few ? 0 : signsFrom, 24);
     this.fills(
       'places',
-      stops.map(({ id, picture, rank, at }) =>
-        pointOf(at, { id, picture, rank: rank * 1000 + id }),
-      ),
+      stacksOf(stops).map((stack) => {
+        const { id, rank, at } = leadOf(stack);
+        return pointOf(at, {
+          ids: stack.map((one) => one.id).join(' '),
+          picture: stack.map(({ picture }) => picture).join('+'),
+          rank: rank * 1000 + id,
+        });
+      }),
     );
   }
 
