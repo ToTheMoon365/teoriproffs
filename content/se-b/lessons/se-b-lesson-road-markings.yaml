@@ -1,0 +1,220 @@
+kind: lesson
+id: se-b-lesson-road-markings
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-road-markings
+title:
+  sv: 'Linjerna säger vad du får'
+intro:
+  sv: 'Titta på vägen, inte bara på skyltarna. Linjerna talar också.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Längre streck, större fara'
+  - type: paragraph
+    text:
+      sv: 'Korta streck med långa mellanrum: vanlig mittlinje.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 4 §' }
+  - type: scene
+    scene: a-road-with-short-lines
+    alt:
+      sv: 'En vit bil kör på en landsväg. Mittlinjen har korta streck på ett grönt band. En röd bil kommer emot.'
+  - type: paragraph
+    title:
+      sv: 'Långa streck: varning'
+    text:
+      sv: 'Det är olämpligt att köra över. Snart kan linjen bli hel.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 4 §' }
+  - type: paragraph
+    title:
+      sv: 'Hel linje: kör inte över'
+    text:
+      sv: 'Inte ens med ett hjul. Runt ett hinder får du, försiktigt.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 11 §' }
+  - type: paragraph
+    title:
+      sv: 'Två linjer: din sida gäller'
+    text:
+      sv: 'Är linjen närmast dig streckad får du köra över.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 7 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 11 §' }
+  - type: heading
+    text:
+      sv: 'Här väntar du'
+  - type: paragraph
+    text:
+      sv: 'Trianglar tvärs över: väjningslinje. Vänta bakom dem.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 8 §' }
+  - type: scene
+    scene: a-row-of-white-triangles
+    alt:
+      sv: 'En vit bil står bakom en rad vita trianglar vid en korsning. En röd bil kör på den andra vägen.'
+  - type: paragraph
+    title:
+      sv: 'Bred linje: stopplinje'
+    text:
+      sv: 'Stanna här vid stopp och rött ljus.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 8 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 19 §' }
+  - type: paragraph
+    title:
+      sv: 'Stor triangel: var redo'
+    text:
+      sv: 'Snart ska du väja eller stanna.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 9 §' }
+  - type: heading
+    text:
+      sv: 'Pilar och snedstreck'
+  - type: paragraph
+    text:
+      sv: 'Pilen visar vart fältet passar.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 9 §' }
+  - type: scene
+    scene: lanes-with-white-arrows
+    alt:
+      sv: 'Två körfält före en korsning. I det vänstra pekar pilarna rakt fram och i det högra åt höger. En vit bil kör i det vänstra fältet.'
+  - type: paragraph
+    title:
+      sv: 'Hel linje bredvid pilen'
+    text:
+      sv: 'Då måste du köra dit pilen visar.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 9 §' }
+  - type: paragraph
+    title:
+      sv: 'Böjd pil: byt fält nu'
+    text:
+      sv: 'Byt så snart det är säkert.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 9 §' }
+  - type: paragraph
+    title:
+      sv: 'Snedstreck: kör inte där'
+    text:
+      sv: 'Spärrområde. Håll alla hjul utanför.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 11 §' }
+  - type: remember
+    points:
+      - { sv: 'Långa streck: större fara.' }
+      - { sv: 'Hel linje: kör inte över.' }
+      - { sv: 'Trianglar: vänta bakom.' }
+      - { sv: 'Hel linje vid pilen: följ pilen.' }
+      - { sv: 'Snedstreck: håll dig utanför.' }
+check:
+  - id: long-lines
+    text:
+      sv: 'Vad säger mittlinjen?'
+    scene:
+      scene: long-lines-between-two-cars
+      alt:
+        sv: 'En väg med en mittlinje av långa streck och korta mellanrum. En vit och en blå bil möts.'
+    options:
+      - id: a
+        text: { sv: 'Vägen är enkelriktad' }
+      - id: b
+        text: { sv: 'Det är tryggt att köra om' }
+      - id: c
+        text: { sv: 'Kör helst inte över' }
+        correct: true
+    explanation:
+      sv: 'Varningslinje: långa streck, korta mellanrum.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 4 §' }
+  - id: two-lines
+    text:
+      sv: 'Du kör den vita bilen. Får du köra över?'
+    scene:
+      scene: a-solid-line-beside-a-broken-one
+      alt:
+        sv: 'En vit bil kör på en väg med två mittlinjer. Den närmaste är hel och den andra är streckad.'
+    options:
+      - id: a
+        text: { sv: 'Nej' }
+        correct: true
+      - id: b
+        text: { sv: 'Ja, om ingen kommer' }
+      - id: c
+        text: { sv: 'Ja, i högst 50' }
+    explanation:
+      sv: 'Linjen på din sida är hel.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 7 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 11 §' }
+  - id: the-triangles
+    text:
+      sv: 'Vad betyder trianglarna?'
+    scene:
+      scene: white-triangles-across-the-lane
+      alt:
+        sv: 'En vit bil kör mot en rad vita trianglar före en korsning. En gul bil kommer från vänster.'
+    options:
+      - id: a
+        text: { sv: 'Du kör först' }
+      - id: b
+        text: { sv: 'Vänta om någon kommer' }
+        correct: true
+      - id: c
+        text: { sv: 'Du måste alltid stanna' }
+    explanation:
+      sv: 'Väjningslinje: vänta bakom den.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 8 §' }
+  - id: the-arrow
+    text:
+      sv: 'Vart måste den vita bilen köra?'
+    scene:
+      scene: an-arrow-and-a-solid-line
+      alt:
+        sv: 'En vit bil kör i det högra av två fält. En hel linje skiljer fälten åt, och pilen i fältet pekar åt höger.'
+    options:
+      - id: a
+        text: { sv: 'Rakt fram' }
+      - id: b
+        text: { sv: 'Åt höger' }
+        correct: true
+      - id: c
+        text: { sv: 'Åt vänster' }
+    explanation:
+      sv: 'Hel linje vid pilen: då måste du följa den.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 9 §' }
+  - id: round-the-car
+    text:
+      sv: 'Bilen framför är trasig. Får du köra runt den?'
+    scene:
+      scene: a-broken-car-at-a-solid-line
+      alt:
+        sv: 'En röd bil står still med varningsblinkers. Mittlinjen är hel. En vit bil kommer bakom.'
+    options:
+      - id: a
+        text: { sv: 'Nej, linjen är hel' }
+      - id: b
+        text: { sv: 'Ja, du har förtur' }
+      - id: c
+        text: { sv: 'Ja, försiktigt' }
+        correct: true
+    explanation:
+      sv: 'Runt ett hinder får du köra över en hel linje.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 11 §' }
+sources:
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 4 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 6 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 11 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 7 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 8 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 19 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '4 kap. 9 §' }
+origin: { work: original, ai: true }

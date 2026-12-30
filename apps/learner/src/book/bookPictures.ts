@@ -4,6 +4,7 @@
 import aBallRollsOut from '../../assets/book/a-ball-rolls-out.webp';
 import aBendAndASignWithEighty from '../../assets/book/a-bend-and-a-sign-with-eighty.webp';
 import aBoySeventeenMetresAhead from '../../assets/book/a-boy-seventeen-metres-ahead.webp';
+import aBrokenCarAtASolidLine from '../../assets/book/a-broken-car-at-a-solid-line.webp';
 import aBumpIntoAParkedCar from '../../assets/book/a-bump-into-a-parked-car.webp';
 import aBusAtItsStop from '../../assets/book/a-bus-at-its-stop.webp';
 import aBusOnABlueSign from '../../assets/book/a-bus-on-a-blue-sign.webp';
@@ -92,6 +93,7 @@ import aSignWithAStroke from '../../assets/book/a-sign-with-a-stroke.webp';
 import aSignWithAWindsock from '../../assets/book/a-sign-with-a-windsock.webp';
 import aSignWithAnElk from '../../assets/book/a-sign-with-an-elk.webp';
 import aSignWithBlackStripes from '../../assets/book/a-sign-with-black-stripes.webp';
+import aSolidLineBesideABrokenOne from '../../assets/book/a-solid-line-beside-a-broken-one.webp';
 import aSolidLineBetweenLanes from '../../assets/book/a-solid-line-between-lanes.webp';
 import aSparkInTheDark from '../../assets/book/a-spark-in-the-dark.webp';
 import aStopSignAndALine from '../../assets/book/a-stop-sign-and-a-line.webp';
@@ -121,6 +123,7 @@ import aYellowSquareByTheRoad from '../../assets/book/a-yellow-square-by-the-roa
 import alexIsCalling from '../../assets/book/alex-is-calling.webp';
 import anAmbulanceBehindYou from '../../assets/book/an-ambulance-behind-you.webp';
 import anArmUpAndDown from '../../assets/book/an-arm-up-and-down.webp';
+import anArrowAndASolidLine from '../../assets/book/an-arrow-and-a-solid-line.webp';
 import anArrowDownToTheLeft from '../../assets/book/an-arrow-down-to-the-left.webp';
 import anElkSignWithAPlate from '../../assets/book/an-elk-sign-with-a-plate.webp';
 import anEveningInTown from '../../assets/book/an-evening-in-town.webp';
@@ -180,6 +183,7 @@ import leavingTheCar from '../../assets/book/leaving-the-car.webp';
 import limit80 from '../../assets/book/limit-80.webp';
 import longDownhill from '../../assets/book/long-downhill.webp';
 import longGoodsTrain from '../../assets/book/long-goods-train.webp';
+import longLinesBetweenTwoCars from '../../assets/book/long-lines-between-two-cars.webp';
 import longPlanks from '../../assets/book/long-planks.webp';
 import lorryAhead from '../../assets/book/lorry-ahead.webp';
 import mapWithThreePlaces from '../../assets/book/map-with-three-places.webp';
@@ -232,6 +236,7 @@ import twoWaysRound from '../../assets/book/two-ways-round.webp';
 import tyreInSnow from '../../assets/book/tyre-in-snow.webp';
 import unpaidBill from '../../assets/book/unpaid-bill.webp';
 import wheelOnIce from '../../assets/book/wheel-on-ice.webp';
+import whiteTrianglesAcrossTheLane from '../../assets/book/white-triangles-across-the-lane.webp';
 import whiteVan from '../../assets/book/white-van.webp';
 import womanWhoLooksAway from '../../assets/book/woman-who-looks-away.webp';
 import zeroDegrees from '../../assets/book/zero-degrees.webp';
@@ -241,6 +246,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-ball-rolls-out': aBallRollsOut,
   'a-bend-and-a-sign-with-eighty': aBendAndASignWithEighty,
   'a-boy-seventeen-metres-ahead': aBoySeventeenMetresAhead,
+  'a-broken-car-at-a-solid-line': aBrokenCarAtASolidLine,
   'a-bump-into-a-parked-car': aBumpIntoAParkedCar,
   'a-bus-at-its-stop': aBusAtItsStop,
   'a-bus-on-a-blue-sign': aBusOnABlueSign,
@@ -329,6 +335,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-sign-with-a-windsock': aSignWithAWindsock,
   'a-sign-with-an-elk': aSignWithAnElk,
   'a-sign-with-black-stripes': aSignWithBlackStripes,
+  'a-solid-line-beside-a-broken-one': aSolidLineBesideABrokenOne,
   'a-solid-line-between-lanes': aSolidLineBetweenLanes,
   'a-spark-in-the-dark': aSparkInTheDark,
   'a-stop-sign-and-a-line': aStopSignAndALine,
@@ -358,6 +365,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'alex-is-calling': alexIsCalling,
   'an-ambulance-behind-you': anAmbulanceBehindYou,
   'an-arm-up-and-down': anArmUpAndDown,
+  'an-arrow-and-a-solid-line': anArrowAndASolidLine,
   'an-arrow-down-to-the-left': anArrowDownToTheLeft,
   'an-elk-sign-with-a-plate': anElkSignWithAPlate,
   'an-evening-in-town': anEveningInTown,
@@ -417,6 +425,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'limit-80': limit80,
   'long-downhill': longDownhill,
   'long-goods-train': longGoodsTrain,
+  'long-lines-between-two-cars': longLinesBetweenTwoCars,
   'long-planks': longPlanks,
   'lorry-ahead': lorryAhead,
   'map-with-three-places': mapWithThreePlaces,
@@ -469,6 +478,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'tyre-in-snow': tyreInSnow,
   'unpaid-bill': unpaidBill,
   'wheel-on-ice': wheelOnIce,
+  'white-triangles-across-the-lane': whiteTrianglesAcrossTheLane,
   'white-van': whiteVan,
   'woman-who-looks-away': womanWhoLooksAway,
   'zero-degrees': zeroDegrees,
