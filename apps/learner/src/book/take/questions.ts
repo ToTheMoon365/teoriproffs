@@ -45,6 +45,10 @@ const sights: Readonly<Record<string, Frame>> = {
   'girl-without-a-belt': [0, 0.29, 0.94, 0.68],
   'child-seat-in-front': [0.05, 0.28, 0.95, 0.68],
   'heavy-snow': [0.02, 0.33, 0.98, 0.74],
+  'car-leaving-the-bend': [0, 0.3, 1, 0.68],
+  'electric-car-on-snow': [0.05, 0.3, 1, 0.76],
+  'suv-on-ice': [0.1, 0.22, 1, 0.74],
+  'wheel-on-ice': [0, 0.18, 1, 0.7],
 };
 
 const sets = Object.fromEntries(

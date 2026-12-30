@@ -1,0 +1,11 @@
+kind: provision
+id: unece-13h-5-2-6
+package: se-b
+name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning'
+number: 'EUT L 60, 24.2.2023, s. 1'
+section: 'punkt 5.2.6'
+short: 'Unece 13-H'
+wording: |-
+  Färdbromssystemet ska verka på samtliga hjul på fordonet och ska fördela sin verkan på lämpligt sätt mellan axlarna.
+source: https://eur-lex.europa.eu/legal-content/SV/TXT/HTML/?uri=CELEX:42023X0401
+retrieved: 2026-12-30

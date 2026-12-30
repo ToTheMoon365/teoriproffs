@@ -26,7 +26,6 @@ import clearWindows from '../../assets/book/clear-windows.webp';
 import coolantBelowMin from '../../assets/book/coolant-below-min.webp';
 import crossroadsRightHandRule from '../../assets/book/crossroads-right-hand-rule.webp';
 import deerOnTheRoad from '../../assets/book/deer-on-the-road.webp';
-import drivenWheels from '../../assets/book/driven-wheels.webp';
 import electricCarAhead from '../../assets/book/electric-car-ahead.webp';
 import electricCarBraking from '../../assets/book/electric-car-braking.webp';
 import electricCarOnSnow from '../../assets/book/electric-car-on-snow.webp';
@@ -69,7 +68,6 @@ import sellingACar from '../../assets/book/selling-a-car.webp';
 import skid from '../../assets/book/skid.webp';
 import slowTriangle from '../../assets/book/slow-triangle.webp';
 import snowyNumberPlate from '../../assets/book/snowy-number-plate.webp';
-import stabilityControl from '../../assets/book/stability-control.webp';
 import steepStreet from '../../assets/book/steep-street.webp';
 import stopSignLine from '../../assets/book/stop-sign-line.webp';
 import stoppingDistance from '../../assets/book/stopping-distance.webp';
@@ -78,7 +76,6 @@ import suvOnIce from '../../assets/book/suv-on-ice.webp';
 import threePointTurn from '../../assets/book/three-point-turn.webp';
 import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp';
 import tyreInSnow from '../../assets/book/tyre-in-snow.webp';
-import understeerOversteer from '../../assets/book/understeer-oversteer.webp';
 import unpaidBill from '../../assets/book/unpaid-bill.webp';
 import wheelOnIce from '../../assets/book/wheel-on-ice.webp';
 import whiteVan from '../../assets/book/white-van.webp';
@@ -110,7 +107,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'coolant-below-min': coolantBelowMin,
   'crossroads-right-hand-rule': crossroadsRightHandRule,
   'deer-on-the-road': deerOnTheRoad,
-  'driven-wheels': drivenWheels,
   'electric-car-ahead': electricCarAhead,
   'electric-car-braking': electricCarBraking,
   'electric-car-on-snow': electricCarOnSnow,
@@ -153,7 +149,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   skid,
   'slow-triangle': slowTriangle,
   'snowy-number-plate': snowyNumberPlate,
-  'stability-control': stabilityControl,
   'steep-street': steepStreet,
   'stop-sign-line': stopSignLine,
   'stopping-distance': stoppingDistance,
@@ -162,7 +157,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'three-point-turn': threePointTurn,
   'trailer-on-the-motorway': trailerOnTheMotorway,
   'tyre-in-snow': tyreInSnow,
-  'understeer-oversteer': understeerOversteer,
   'unpaid-bill': unpaidBill,
   'wheel-on-ice': wheelOnIce,
   'white-van': whiteVan,

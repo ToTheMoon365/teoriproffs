@@ -1,0 +1,12 @@
+kind: provision
+id: wikipedia-framhjulsdrift
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Framhjulsdrift'
+wording: |-
+  Framhjulsdrift är en teknik för framdrivning av framförallt personbilar där de främre hjulen är drivande.
+
+  […] ökad kursstabilitet, eftersom framdrivningen blir dragande istället för skjutande, samt i många fall bättre framkomlighet tack vare mer tyngd över drivhjulen.
+source: https://sv.wikipedia.org/wiki/Framhjulsdrift
+retrieved: 2026-12-30

@@ -5,105 +5,191 @@ version: 1
 state: draft
 moment: se-b-moment-handling
 title:
-  sv: 'Så styr bilen'
+  sv: 'När bilen inte lyder'
+intro:
+  sv: 'Ratten bestämmer bara så länge däcken greppar vägen. Här lär du dig vad som händer när greppet tar slut, vad hjulen som driver betyder och vad antisladden klarar.'
 blocks:
   - type: heading
     text:
-      sv: 'När bilen glider i en kurva'
+      sv: 'Greppet kan ta slut i kurvan'
+  - type: paragraph
+    text:
+      sv: 'Kör du för fort in i en kurva orkar däcken inte svänga bilen. Då händer en av två saker.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Understyrning' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Överstyrning' }
   - type: scene
     scene: understeer-oversteer
     alt:
-      sv: 'En hal kurva sedd uppifrån med tre bilar. En följer kurvan (1), en glider rakt fram ut ur kurvan (2) och en sladdar med bakänden utåt (3).'
-    legend:
-      - { sv: 'Däcken greppar: bilen följer kurvan' }
-      - { sv: 'Understyrd: bilen går för rakt fram' }
-      - { sv: 'Överstyrd: bakänden glider ut' }
+      sv: 'En vinterväg svänger åt vänster. En vit bil följer vägen genom kurvan, och ett grönt spår visar var den kör.'
   - type: paragraph
+    title:
+      sv: 'Understyrd: bilen går rakt fram'
     text:
-      sv: 'Kör du för fort in i en kurva räcker greppet inte till. Då svänger bilen mindre än du styr (2) eller mer än du styr (3).'
+      sv: 'Framhjulen tappar greppet. Du vrider på ratten, men bilen svänger mindre än du vill.'
     sources:
-      - { name: Svenska Wikipedia, number: '2026', section: 'Understyrning' }
-      - { name: Svenska Wikipedia, number: '2026', section: 'Överstyrning' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Understyrning' }
   - type: paragraph
+    title:
+      sv: 'Överstyrd: bakänden glider ut'
     text:
-      sv: 'Sänk därför farten före kurvan, inte i den. I skarpa kurvor och när det är halt ska du köra särskilt sakta.'
+      sv: 'Bakhjulen tappar greppet. Bilen svänger mer än du vill och kan börja snurra. Det är det som kallas sladd.'
     sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 15 §' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Överstyrning' }
+  - type: paragraph
+    title:
+      sv: 'Om bilen glider'
+    text:
+      sv: 'Trampa ner kopplingen, eller släpp gasen om bilen är en automat. Titta dit du vill och styr mjukt åt det hållet.'
+    advice: true
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Halt väglag och vattenplaning' }
+  - type: paragraph
+    title:
+      sv: 'Sakta ner före kurvan'
+    text:
+      sv: 'Då har däcken allt sitt grepp kvar till att svänga. I skarpa kurvor och när det är halt ska du köra särskilt sakta.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Överstyrning' }
   - type: heading
     text:
-      sv: 'Vilka hjul driver bilen?'
+      sv: 'Drivhjulen gör skillnad'
+  - type: paragraph
+    text:
+      sv: 'Motorn driver framhjulen, bakhjulen eller alla fyra. När det är halt märker du skillnaden.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Framhjulsdrift' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Bakhjulsdrift' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Allhjulsdrift' }
   - type: scene
     scene: driven-wheels
     alt:
-      sv: 'Tre genomskinliga bilar bredvid varandra. De gröna hjulen driver bilen: framhjulen (1), bakhjulen (2) eller alla fyra (3).'
-    legend:
-      - { sv: 'Framhjulsdrift' }
-      - { sv: 'Bakhjulsdrift' }
-      - { sv: 'Fyrhjulsdrift' }
+      sv: 'En genomskinlig bil snett framifrån. Framhjulen och motorn mellan dem är gröna.'
   - type: paragraph
+    title:
+      sv: 'Framhjulsdrift'
     text:
-      sv: 'När det är halt märks det vilka hjul som driver:'
-    rows:
-      - {
-          name: { sv: 'Framhjulsdrift (1)' },
-          value: { sv: 'Blir oftare understyrd och går för rakt fram' },
-        }
-      - {
-          name: { sv: 'Bakhjulsdrift (2)' },
-          value: { sv: 'Blir oftare överstyrd, särskilt om du gasar i en kurva' },
-        }
-      - { name: { sv: 'Fyrhjulsdrift (3)' }, value: { sv: 'Kommer lättast iväg när det är halt' } }
+      sv: 'Framhjulen drar bilen. När greppet tar slut går den oftare rakt fram i kurvan.'
     sources:
-      - { name: Svenska Wikipedia, number: '2026', section: 'Understyrning' }
-      - { name: Svenska Wikipedia, number: '2026', section: 'Överstyrning' }
-      - { name: Svenska Wikipedia, number: '2026', section: 'Allhjulsdrift' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Framhjulsdrift' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Understyrning' }
   - type: paragraph
+    title:
+      sv: 'Bakhjulsdrift'
     text:
-      sv: 'Alla bilar bromsar med alla fyra hjulen. Fyrhjulsdrift hjälper dig alltså iväg, men den gör inte att du stannar fortare.'
-    advice: true
-  - type: paragraph
-    text:
-      sv: 'Många elbilar har bakhjulsdrift och mycket kraft direkt. Gasa mjukt när det är halt.'
+      sv: 'Bakhjulen skjuter på. Gasar du i en kurva kan de tappa greppet, så att bilen sladdar. Många elbilar är byggda så, och de har mycket kraft direkt. Gasa mjukt.'
     sources:
-      - { name: Svenska Wikipedia, number: '2026', section: 'Bakhjulsdrift' }
-      - { name: VTI, number: '2026', section: 'Däckslitage hos elfordon' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Överstyrning' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Bakhjulsdrift' }
+      - { name: 'VTI', number: '2026', section: 'Däckslitage hos elfordon' }
+  - type: paragraph
+    title:
+      sv: 'Fyrhjulsdrift'
+    text:
+      sv: 'Alla fyra hjulen driver, så du kommer lättare iväg när det är halt. Men du märker inte halkan lika tydligt, och då är det lätt att köra för fort.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Allhjulsdrift' }
+      - { name: 'Vi Bilägare', number: '2017', section: 'Högre skaderisk med 4WD' }
+      - {
+          name: 'SVT Nyheter',
+          number: '2024',
+          section: 'Fyrhjulsdrift ökar risken för olyckor på vinterväglag',
+        }
+  - type: paragraph
+    title:
+      sv: 'Alla bilar bromsar med fyra hjul'
+    text:
+      sv: 'Därför stannar en bil med fyrhjulsdrift inte fortare än andra. Håll samma avstånd som alla andra.'
+    sources:
+      - {
+          name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+          number: 'EUT L 60, 24.2.2023, s. 1',
+          section: 'punkt 5.2.6',
+        }
+      - { name: 'Vi Bilägare', number: '2017', section: 'Högre skaderisk med 4WD' }
   - type: heading
     text:
-      sv: 'Antisladd'
+      sv: 'Antisladden bromsar åt dig'
+  - type: paragraph
+    text:
+      sv: 'Den märker när bilen börjar glida. På bråkdelen av en sekund bromsar den ett eller flera hjul, så att bilen vrids rätt.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Elektronisk stabilitetskontroll' }
+      - { name: 'NTF', number: '2026', section: 'Skyddssystem' }
   - type: scene
     scene: stability-control
     alt:
-      sv: 'En bil uppifrån har börjat sladda i en kurva. Systemet bromsar ett av hjulen (1), och bilen vrids tillbaka mot rätt väg (2).'
-    legend:
-      - { sv: 'Systemet bromsar ett enda hjul' }
-      - { sv: 'Bilen vrids tillbaka åt rätt håll' }
+      sv: 'En genomskinlig bil i en vinterkurva. Bakänden har glidit ut, och det högra framhjulet lyser grönt. En grön pil visar hur bilen vrids tillbaka.'
+  - type: paragraph
+    title:
+      sv: 'Glider bakänden ut'
+    text:
+      sv: 'Då bromsar systemet framhjulet på kurvans utsida, och bakänden kommer tillbaka.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Elektronisk stabilitetskontroll' }
+  - type: paragraph
+    title:
+      sv: 'Går bilen rakt fram'
+    text:
+      sv: 'Då bromsar det bakhjulet på kurvans insida, och bilen svänger in.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Elektronisk stabilitetskontroll' }
+  - type: paragraph
+    title:
+      sv: 'Utan grepp hjälper det inte'
+    text:
+      sv: 'Det måste finnas grepp att bromsa mot. Är det mycket halt, eller är däcken dåliga, hjälper systemet nästan inte alls.'
+    sources:
+      - { name: 'VTI', number: '2026', section: 'Vinterdäck' }
+      - { name: 'NTF', number: '2026', section: 'Skyddssystem' }
   - type: paragraph
     text:
-      sv: 'Antisladd märker när bilen börjar sladda och bromsar enskilda hjul åt dig.'
+      sv: 'Farten är alltid ditt ansvar, också med antisladd.'
+    key: true
     sources:
-      - { name: NTF, number: '2026', section: 'Skyddssystem' }
-  - type: paragraph
-    text:
-      sv: 'Men det behövs grepp för att bromsa ett hjul. Är det mycket halt, eller är däcken dåliga, hjälper systemet nästan inte alls. Farten är alltid ditt ansvar.'
-    sources:
-      - { name: VTI, number: '2026', section: 'Vinterdäck' }
-      - { name: NTF, number: '2026', section: 'Skyddssystem' }
+      - { name: 'NTF', number: '2026', section: 'Skyddssystem' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
   - type: heading
     text:
-      sv: 'Last och däck ändrar bilen'
+      sv: 'Last och luft ändrar bilen'
   - type: paragraph
     text:
-      sv: 'Tung last, fel lufttryck och slitna däck gör att bilen styr och bromsar sämre. Kör lugnare när bilen är lastad.'
-    advice: true
+      sv: 'Samma bil svänger olika bra beroende på var lasten ligger och hur mycket luft det är i däcken.'
     sources:
-      - { name: Trafikverket, number: '2026', section: 'Lasta bilen säkert' }
-      - { name: NTF, number: '2026', section: 'Däcktryck' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Understyrning' }
+      - { name: 'NTF', number: '2026', section: 'Däcktryck' }
+  - type: scene
+    scene: load-and-air
+    alt:
+      sv: 'En genomskinlig bil från sidan. Tunga lådor ligger längst bak, bakänden sjunker och framhjulen är röda.'
+  - type: paragraph
+    title:
+      sv: 'Tungt längst bak'
+    text:
+      sv: 'Då trycker framhjulen mindre mot vägen, och bilen svänger sämre.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Understyrning' }
+  - type: paragraph
+    title:
+      sv: 'Tungt lågt och nära mitten'
+    text:
+      sv: 'Lägg det tyngsta så lågt och så nära bilens mitt du kan.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Lasta bilen säkert' }
+  - type: paragraph
+    title:
+      sv: 'Rätt luft i däcken'
+    text:
+      sv: 'Skiljer trycket mycket mellan däcken kan bilen bli ostadig när du väjer eller bromsar hårt. Öka trycket när du har tung last.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Däcktryck' }
   - type: remember
     points:
-      - { sv: 'Sänk farten före kurvan, inte i den.' }
-      - { sv: 'Understyrd: bilen går för rakt fram. Överstyrd: den sladdar.' }
+      - { sv: 'Sakta ner före kurvan, inte i den.' }
+      - { sv: 'Understyrd: bilen går rakt fram. Överstyrd: bakänden glider ut.' }
       - { sv: 'Fyrhjulsdrift hjälper dig iväg, men inte att stanna.' }
-      - { sv: 'Antisladd fungerar bara när däcken har grepp.' }
+      - { sv: 'Antisladden behöver grepp för att fungera.' }
 check:
   - id: straight-on-in-the-bend
     text:
@@ -111,7 +197,7 @@ check:
     scene:
       scene: car-leaving-the-bend
       alt:
-        sv: 'En bil bakifrån i en isig vänsterkurva. Den går rakt fram mot snökanten fast framhjulen är vridna åt vänster.'
+        sv: 'En vit bil snett framifrån i en hal vänsterkurva. Den går rakt fram ut i snön.'
     options:
       - id: a
         text: { sv: 'Överstyrning' }
@@ -130,7 +216,7 @@ check:
     scene:
       scene: electric-car-on-snow
       alt:
-        sv: 'En vit elbil i en hal kurva. Snön sprutar från bakhjulen.'
+        sv: 'En vit elbil bakifrån i en hal kurva. Snön sprutar från bakhjulen.'
     options:
       - id: a
         text: { sv: 'Bakhjulen tappar greppet, och bilen sladdar' }
@@ -150,7 +236,7 @@ check:
     scene:
       scene: suv-on-ice
       alt:
-        sv: 'En stor bil bromsar på en isig väg fram mot en stoppskylt.'
+        sv: 'En stor blå bil bakifrån på en isig väg. Längre fram står en stoppskylt.'
     options:
       - id: a
         text: { sv: 'Ja, alltid' }
@@ -163,13 +249,14 @@ check:
       sv: 'Fyrhjulsdrift betyder att motorn driver alla hjul. Det hjälper dig att komma iväg, men på is är bromssträckan lika lång.'
     sources:
       - { name: Svenska Wikipedia, number: '2026', section: 'Allhjulsdrift' }
+      - { name: Vi Bilägare, number: '2017', section: 'Högre skaderisk med 4WD' }
   - id: limits-of-stability-control
     text:
       sv: 'Varför kan antisladd inte alltid rädda dig på is?'
     scene:
       scene: wheel-on-ice
       alt:
-        sv: 'Ett framhjul på blank is.'
+        sv: 'Ett framhjul på blank is, som speglar hjulet.'
     options:
       - id: a
         text: { sv: 'Systemet stängs av när det är kallt' }
@@ -183,14 +270,29 @@ check:
     sources:
       - { name: VTI, number: '2026', section: 'Vinterdäck' }
 sources:
-  - { name: Svenska Wikipedia, number: '2026', section: 'Understyrning' }
-  - { name: Svenska Wikipedia, number: '2026', section: 'Överstyrning' }
-  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 15 §' }
-  - { name: Svenska Wikipedia, number: '2026', section: 'Allhjulsdrift' }
-  - { name: Svenska Wikipedia, number: '2026', section: 'Bakhjulsdrift' }
-  - { name: VTI, number: '2026', section: 'Däckslitage hos elfordon' }
-  - { name: NTF, number: '2026', section: 'Skyddssystem' }
-  - { name: VTI, number: '2026', section: 'Vinterdäck' }
-  - { name: Trafikverket, number: '2026', section: 'Lasta bilen säkert' }
-  - { name: NTF, number: '2026', section: 'Däcktryck' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Understyrning' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Överstyrning' }
+  - { name: 'NTF', number: '2026', section: 'Halt väglag och vattenplaning' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Framhjulsdrift' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Bakhjulsdrift' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Allhjulsdrift' }
+  - { name: 'VTI', number: '2026', section: 'Däckslitage hos elfordon' }
+  - { name: 'Vi Bilägare', number: '2017', section: 'Högre skaderisk med 4WD' }
+  - {
+      name: 'SVT Nyheter',
+      number: '2024',
+      section: 'Fyrhjulsdrift ökar risken för olyckor på vinterväglag',
+    }
+  - {
+      name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+      number: 'EUT L 60, 24.2.2023, s. 1',
+      section: 'punkt 5.2.6',
+    }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Elektronisk stabilitetskontroll' }
+  - { name: 'NTF', number: '2026', section: 'Skyddssystem' }
+  - { name: 'VTI', number: '2026', section: 'Vinterdäck' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - { name: 'NTF', number: '2026', section: 'Däcktryck' }
+  - { name: 'Trafikverket', number: '2026', section: 'Lasta bilen säkert' }
 origin: { work: original, ai: true }

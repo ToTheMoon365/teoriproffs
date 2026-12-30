@@ -1,0 +1,12 @@
+kind: provision
+id: vi-bilagare-fyrhjulsdrift
+package: se-b
+name: 'Vi Bilägare'
+number: '2017'
+section: 'Högre skaderisk med 4WD'
+wording: |-
+  Fyrhjulsdrivna bilar har definitivt lättare att ta sig fram på vintern, enligt Folksams tester. Men försäkringsbolaget menar att det sker på bekostnad av säkerheten.
+
+  […] en fyrhjulsdriven bil inte bromsar mer effektivt än en tvåhjulsdriven, säger Matteo Rizzi [trafikforskare på Folksam].
+source: https://www.vibilagare.se/nyheter/hogre-skaderisk-med-4wd
+retrieved: 2026-12-30
