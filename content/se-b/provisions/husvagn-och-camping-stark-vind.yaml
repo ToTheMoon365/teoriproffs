@@ -1,0 +1,10 @@
+kind: provision
+id: husvagn-och-camping-stark-vind
+package: se-b
+name: 'Husvagn & Camping'
+number: '2026'
+section: 'Stark vind'
+wording: |-
+  Tänk också på att det inte bara är starka sidvindar som kan förekomma vid broar och viadukter som kan leda till att husvagnsekipaget blir instabilt och börjar ”slingra”, utan även den turbulens som uppstår när lastbilar/bussar och husbilar/husvagnsekipage kör om varandra. Anpassa därför alltid hastigheten till den aktuella trafiksituationen. […] Både husvagns- och husbilsresenärer bör undvika omkörningar i stark vind. Var uppmärksam på varningsskylten ”sidvind” och vindstrutarna på motorvägsbroar.
+source: https://www.husvagnochcamping.se/artiklar/artikel/20260707/sa-kor-du-pa-autobahn/
+retrieved: 2026-12-30

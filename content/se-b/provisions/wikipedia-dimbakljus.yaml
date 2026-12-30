@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-dimbakljus
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Dimbakljus'
+wording: |-
+  När det bakomvarande fordonet kommer ifatt det egna fordonet så pass att inga siktproblem föreligger ska dimbakljuset släckas, för att tändas på nytt när det bakomvarande fordonet eventuellt har kört förbi.
+source: https://sv.wikipedia.org/wiki/Dimbakljus
+retrieved: 2026-12-30

@@ -5,6 +5,7 @@ import aBallRollsOut from '../../assets/book/a-ball-rolls-out.webp';
 import aBoySeventeenMetresAhead from '../../assets/book/a-boy-seventeen-metres-ahead.webp';
 import aBusAtItsStop from '../../assets/book/a-bus-at-its-stop.webp';
 import aCarAheadOnTheIce from '../../assets/book/a-car-ahead-on-the-ice.webp';
+import aCarFromBehindWithItsLampsOn from '../../assets/book/a-car-from-behind-with-its-lamps-on.webp';
 import aCarOnTheSlipRoad from '../../assets/book/a-car-on-the-slip-road.webp';
 import aCarThatFillsTheMirror from '../../assets/book/a-car-that-fills-the-mirror.webp';
 import aCarThatHasRunOffTheRoad from '../../assets/book/a-car-that-has-run-off-the-road.webp';
@@ -17,8 +18,12 @@ import aManWhoBreathes from '../../assets/book/a-man-who-breathes.webp';
 import aMeetingFarAway from '../../assets/book/a-meeting-far-away.webp';
 import aMotorwayAtOneHundredAndTen from '../../assets/book/a-motorway-at-one-hundred-and-ten.webp';
 import aParkedCarThatIndicates from '../../assets/book/a-parked-car-that-indicates.webp';
+import aPloughAhead from '../../assets/book/a-plough-ahead.webp';
+import aQueueInTheSnow from '../../assets/book/a-queue-in-the-snow.webp';
 import aRedCarFarAhead from '../../assets/book/a-red-car-far-ahead.webp';
+import aRoadInTheDuskFog from '../../assets/book/a-road-in-the-dusk-fog.webp';
 import aRoadOverACrest from '../../assets/book/a-road-over-a-crest.webp';
+import aSignWithAWindsock from '../../assets/book/a-sign-with-a-windsock.webp';
 import aSparkInTheDark from '../../assets/book/a-spark-in-the-dark.webp';
 import aTownAndACountryRoad from '../../assets/book/a-town-and-a-country-road.webp';
 import aTractorByAFieldRoad from '../../assets/book/a-tractor-by-a-field-road.webp';
@@ -123,6 +128,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-boy-seventeen-metres-ahead': aBoySeventeenMetresAhead,
   'a-bus-at-its-stop': aBusAtItsStop,
   'a-car-ahead-on-the-ice': aCarAheadOnTheIce,
+  'a-car-from-behind-with-its-lamps-on': aCarFromBehindWithItsLampsOn,
   'a-car-on-the-slip-road': aCarOnTheSlipRoad,
   'a-car-that-fills-the-mirror': aCarThatFillsTheMirror,
   'a-car-that-has-run-off-the-road': aCarThatHasRunOffTheRoad,
@@ -135,8 +141,12 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-meeting-far-away': aMeetingFarAway,
   'a-motorway-at-one-hundred-and-ten': aMotorwayAtOneHundredAndTen,
   'a-parked-car-that-indicates': aParkedCarThatIndicates,
+  'a-plough-ahead': aPloughAhead,
+  'a-queue-in-the-snow': aQueueInTheSnow,
   'a-red-car-far-ahead': aRedCarFarAhead,
+  'a-road-in-the-dusk-fog': aRoadInTheDuskFog,
   'a-road-over-a-crest': aRoadOverACrest,
+  'a-sign-with-a-windsock': aSignWithAWindsock,
   'a-spark-in-the-dark': aSparkInTheDark,
   'a-town-and-a-country-road': aTownAndACountryRoad,
   'a-tractor-by-a-field-road': aTractorByAFieldRoad,

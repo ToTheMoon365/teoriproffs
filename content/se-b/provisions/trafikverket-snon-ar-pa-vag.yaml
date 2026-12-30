@@ -1,0 +1,10 @@
+kind: provision
+id: trafikverket-snon-ar-pa-vag
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Snön är på väg'
+wording: |-
+  Undvik onödiga resor om du kan. […] Vi uppmanar alla trafikanter att undvika att ge sig ut om det inte är nödvändigt, eftersom väglaget kan bli besvärligt med drivsnö, halka, nedsatt sikt och snörök. […] Kör långsammare, håll avstånd och undvik omkörningar. Se till att bilen är utrustad för vinterväglag och kör bara med vinterdäck. Ha varma kläder, reflexväst, filt och laddad mobil med dig. Vid stopp, stanna så långt ut mot vägrenen som möjligt så att plog- och räddningsfordon kan komma fram.
+source: https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-01/snon-ar-pa-vag--maste-du-ge-dig-ut-i-trafiken/
+retrieved: 2026-12-30

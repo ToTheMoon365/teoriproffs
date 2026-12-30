@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-vindstrut
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Vindstrut'
+wording: |-
+  En vindstrut är ett enkelt meteorologiskt instrument som består av en tygstrut på ett stativ, och som anger vindriktningen. […] Vindstruten kan även ge en indikation på hur mycket det blåser (ju hårdare vind, desto mer utsträckt strut). […] En vindstrut finns på varningsmärket för farlig sidvind.
+source: https://sv.wikipedia.org/wiki/Vindstrut
+retrieved: 2026-12-30

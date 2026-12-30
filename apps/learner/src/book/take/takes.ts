@@ -26,6 +26,7 @@ import { travel } from './travel';
 import { tyres } from './tyres';
 import { vehicleChecks } from './vehicleChecks';
 import { vehicles } from './vehicles';
+import { weather } from './weather';
 
 const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-controls': controls,
@@ -53,6 +54,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-anticipation': clues,
   'se-b-lesson-first-aid': rescue,
   'se-b-lesson-darkness': night,
+  'se-b-lesson-winter-and-weather': weather,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

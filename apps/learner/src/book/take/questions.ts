@@ -125,6 +125,11 @@ const sights: Readonly<Record<string, Frame>> = {
   'a-meeting-far-away': [0, 0.27, 1, 0.67],
   'somebody-at-the-roadside': [0.17, 0.3, 0.93, 0.62],
   'an-evening-in-town': [0, 0.24, 1, 0.64],
+  'a-plough-ahead': [0, 0.31, 1, 0.73],
+  'a-road-in-the-dusk-fog': [0, 0.27, 1, 0.67],
+  'a-car-from-behind-with-its-lamps-on': [0, 0.34, 1, 0.74],
+  'a-sign-with-a-windsock': [0, 0.25, 1, 0.65],
+  'a-queue-in-the-snow': [0, 0.31, 1, 0.73],
 };
 
 const sets = Object.fromEntries(

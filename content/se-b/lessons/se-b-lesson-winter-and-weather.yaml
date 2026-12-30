@@ -1,0 +1,262 @@
+kind: lesson
+id: se-b-lesson-winter-and-weather
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-winter-and-weather
+title:
+  sv: 'När vädret tar över'
+intro:
+  sv: 'Snö, dimma och blåst gör en väg du kan till en helt annan. Då bestämmer vädret, inte klockan.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Måste du köra?'
+  - type: paragraph
+    text:
+      sv: 'Den säkraste resan i snöoväder är den som du skjuter upp.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Snön är på väg' }
+  - type: scene
+    scene: a-road-in-a-snowstorm
+    alt:
+      sv: 'Utsikten från förarplatsen i snöoväder. Snön yr mot rutan, och framför syns bara baklyktorna på en bil.'
+  - type: paragraph
+    title:
+      sv: 'Packa för ett stopp'
+    text:
+      sv: 'Ta med varma kläder, filt, reflexväst och en laddad mobil.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Snön är på väg' }
+  - type: paragraph
+    title:
+      sv: 'Välj den stora vägen'
+    text:
+      sv: 'Den plogas först, och där får du snabbast hjälp.'
+    sources:
+      - { name: 'Trafikverket', number: '2025', section: 'Smart vintertrafikant' }
+  - type: heading
+    text:
+      sv: 'Snö på vägen'
+  - type: paragraph
+    text:
+      sv: 'Kör långsammare, håll långt avstånd och låt bli att köra om.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Snön är på väg' }
+      - { name: 'Trafikverket', number: '2025', section: 'Smart vintertrafikant' }
+  - type: scene
+    scene: a-snowy-road-with-room-ahead
+    alt:
+      sv: 'En isig väg mellan snöiga fält, sedd bakifrån. En vit bil håller ett mycket långt avstånd till en gul bil.'
+  - type: paragraph
+    title:
+      sv: 'Gasa och bromsa mjukt'
+    text:
+      sv: 'Halkan kommer utan förvarning. Mjuka rörelser behåller greppet.'
+    sources:
+      - { name: 'Trafikverket', number: '2025', section: 'Smart vintertrafikant' }
+      - { name: 'Trafikverket', number: '2026', section: 'Mörker och halka' }
+  - type: paragraph
+    title:
+      sv: 'Vänta bakom plogbilen'
+    text:
+      sv: 'Plogens vinge kan vara dold av snö. Du släpps förbi när det går.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Vinterväghållning' }
+      - { name: 'Trafikverket', number: '2025', section: 'Smart vintertrafikant' }
+  - type: paragraph
+    text:
+      sv: 'Blir det stopp? Ställ dig långt ut vid kanten så att plogbilen kommer fram.'
+    advice: true
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Snön är på väg' }
+      - { name: 'Trafikverket', number: '2025', section: 'Smart vintertrafikant' }
+  - type: heading
+    text:
+      sv: 'När vägen försvinner'
+  - type: paragraph
+    text:
+      sv: 'I dimma och snöfall ser du bara en kort bit. Sänk farten direkt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Vi syns i trafiken' }
+  - type: scene
+    scene: a-car-in-the-dusk-fog
+    alt:
+      sv: 'Utsikten från förarplatsen i dimma. Vägen syns en kort bit, och en bil framför håller på att försvinna i det grå.'
+  - type: paragraph
+    title:
+      sv: 'Helljuset bländar dig själv'
+    text:
+      sv: 'Ljuset studsar på dropparna och flingorna. Ha halvljus eller dimljus.'
+    sources:
+      - { name: 'Engelska Wikipedia', number: '2026', section: 'Automotive lighting' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+  - type: paragraph
+    title:
+      sv: 'Dimljus i stället för halvljus'
+    text:
+      sv: 'Bara i dimma och kraftig nederbörd, och aldrig samtidigt med halvljuset.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+  - type: paragraph
+    title:
+      sv: 'Dimbakljuset syns långt'
+    text:
+      sv: 'Tänd i tät dimma och tätt snöfall. Släck när någon ligger bakom.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 72 §' }
+      - { name: 'Trafikverket', number: '2026', section: 'Vinterväghållning' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Dimbakljus' }
+  - type: heading
+    text:
+      sv: 'När det blåser från sidan'
+  - type: paragraph
+    text:
+      sv: 'På en bro kan vinden plötsligt knuffa bilen i sidled.'
+    sources:
+      - { name: 'Husvagn & Camping', number: '2026', section: 'Stark vind' }
+  - type: scene
+    scene: a-bridge-in-the-wind
+    alt:
+      sv: 'En vit bil på en bro över vatten, sedd bakifrån. Orange pilar visar vinden från höger, och en röd pil visar hur bilen trycks åt vänster.'
+  - type: paragraph
+    title:
+      sv: 'Skylten varnar för sidvind'
+    text:
+      sv: 'Struten visar varifrån det blåser. Ju rakare den står, desto hårdare.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Vindstrut' }
+  - type: paragraph
+    title:
+      sv: 'Vänta med att köra om'
+    text:
+      sv: 'Vinden virvlar runt bussar och lastbilar. Har du släp kan det börja slingra.'
+    sources:
+      - { name: 'Husvagn & Camping', number: '2026', section: 'Stark vind' }
+  - type: paragraph
+    text:
+      sv: 'Sänk farten och håll båda händerna på ratten.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'Res inte i onödan, och packa för ett stopp.' }
+      - { sv: 'Mjuk gas och broms, långt avstånd.' }
+      - { sv: 'Kör inte om plogbilen.' }
+      - { sv: 'Halvljus eller dimljus i dimma, inte helljus.' }
+      - { sv: 'Lägre fart och två händer när det blåser.' }
+check:
+  - id: behind-the-plough
+    text:
+      sv: 'Du kommer ikapp en plogbil. Vad gör du?'
+    scene:
+      scene: a-plough-ahead
+      alt:
+        sv: 'En vit bil bakom en orange plogbil på en snöig väg. Snön yr runt plogbilen.'
+    options:
+      - id: a
+        text: { sv: 'Kör om snabbt' }
+      - id: b
+        text: { sv: 'Väntar bakom den' }
+        correct: true
+      - id: c
+        text: { sv: 'Lägger mig tätt bakom' }
+    explanation:
+      sv: 'Plogens vinge kan vara dold av snö. Du släpps förbi när det går.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Vinterväghållning' }
+      - { name: 'Trafikverket', number: '2025', section: 'Smart vintertrafikant' }
+  - id: the-lamp-that-hides-the-road
+    text:
+      sv: 'Det är dimma och mörkt. Vilket ljus gör sikten sämre?'
+    scene:
+      scene: a-road-in-the-dusk-fog
+      alt:
+        sv: 'Utsikten från förarplatsen i dimma. Bara en kort bit av vägen syns.'
+    options:
+      - id: a
+        text: { sv: 'Helljus' }
+        correct: true
+      - id: b
+        text: { sv: 'Halvljus' }
+      - id: c
+        text: { sv: 'Dimljus' }
+    explanation:
+      sv: 'Ljuset studsar på dropparna i luften och bländar dig själv.'
+    sources:
+      - { name: 'Engelska Wikipedia', number: '2026', section: 'Automotive lighting' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+  - id: the-rear-fog-lamp
+    text:
+      sv: 'När får du ha dimbakljuset tänt?'
+    scene:
+      scene: a-car-from-behind-with-its-lamps-on
+      alt:
+        sv: 'En vit bil sedd bakifrån på en landsväg, med baklyktorna tända.'
+    options:
+      - id: a
+        text: { sv: 'Så fort det är mörkt' }
+      - id: b
+        text: { sv: 'När någon kör för nära' }
+      - id: c
+        text: { sv: 'I dimma och tät snö' }
+        correct: true
+    explanation:
+      sv: 'Annars bländar du den som kör bakom dig.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 72 §' }
+  - id: the-sign-with-a-windsock
+    text:
+      sv: 'Vad varnar skylten för?'
+    scene:
+      scene: a-sign-with-a-windsock
+      alt:
+        sv: 'En landsväg från förarplatsen. Till höger står en varningsskylt med en vindstrut.'
+    options:
+      - id: a
+        text: { sv: 'En flygplats' }
+      - id: b
+        text: { sv: 'Stark vind från sidan' }
+        correct: true
+      - id: c
+        text: { sv: 'Tät dimma' }
+    explanation:
+      sv: 'Här blåser det ofta hårt från sidan. Sänk farten och håll i ratten med båda händerna.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+  - id: stuck-in-the-snow
+    text:
+      sv: 'Kön står still i snön. Var ställer du bilen?'
+    scene:
+      scene: a-queue-in-the-snow
+      alt:
+        sv: 'En kö av bilar står still på en snöig väg. Till höger finns plats vid kanten.'
+    options:
+      - id: a
+        text: { sv: 'Mitt i körfältet' }
+      - id: b
+        text: { sv: 'Tätt bakom bilen framför' }
+      - id: c
+        text: { sv: 'Långt ut vid kanten' }
+        correct: true
+    explanation:
+      sv: 'Då kommer plogbilen och ambulansen fram.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Snön är på väg' }
+      - { name: 'Trafikverket', number: '2025', section: 'Smart vintertrafikant' }
+sources:
+  - { name: 'Trafikverket', number: '2026', section: 'Snön är på väg' }
+  - { name: 'Trafikverket', number: '2025', section: 'Smart vintertrafikant' }
+  - { name: 'Trafikverket', number: '2026', section: 'Mörker och halka' }
+  - { name: 'Trafikverket', number: '2026', section: 'Vinterväghållning' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Vi syns i trafiken' }
+  - { name: 'Engelska Wikipedia', number: '2026', section: 'Automotive lighting' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 72 §' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Dimbakljus' }
+  - { name: 'Husvagn & Camping', number: '2026', section: 'Stark vind' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Vindstrut' }
+origin: { work: original, ai: true }
