@@ -48,6 +48,16 @@ permissions:
   expo-sqlite:
     skills: false
 
+# Skia's own native part is some 750 MB, one package for each platform. Only
+# the two trials of Home draw with Skia (WP-257), in Expo Go, which brings the
+# native part itself. No build of ours has the trials, so nobody needs to
+# download it. Remove these lines when a page of a release draws with Skia.
+overrides:
+  '@shopify/react-native-skia>react-native-skia-android': '-'
+  '@shopify/react-native-skia>react-native-skia-apple-ios': '-'
+  '@shopify/react-native-skia>react-native-skia-apple-macos': '-'
+  '@shopify/react-native-skia>react-native-skia-apple-tvos': '-'
+
 # One version of each dependency that several packages share.
 catalog:
   '@types/node': ^26.6.12
