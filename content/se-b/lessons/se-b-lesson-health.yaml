@@ -14,7 +14,7 @@ blocks:
       sv: 'Ser du bra nog?'
   - type: paragraph
     text:
-      sv: 'Innan du övningskör ska en optiker eller läkare intyga din syn.'
+      sv: 'En optiker eller läkare ska intyga din syn innan du övningskör.'
     sources:
       - { name: 'Transportstyrelsen', number: '2025', section: 'Regler om körkort och syn' }
   - type: scene
@@ -32,7 +32,7 @@ blocks:
     title:
       sv: 'Kod 01.06'
     text:
-      sv: 'Står den på körkortet måste du ha glasögon eller linser varje gång du kör.'
+      sv: 'Står den på körkortet måste du alltid köra med glasögon eller linser.'
     sources:
       - { name: 'Transportstyrelsen', number: '2026', section: 'Villkor på körkortet' }
   - type: paragraph
