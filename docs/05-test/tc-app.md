@@ -4,7 +4,7 @@ title: Test Cases - Learner App (APP)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.127
+version: 1.128
 date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the learner app. Unit tests of the core run with Vitest, component tests with Jest and jest-expo, and system tests as Maestro flows on the Android emulator and the reference device. The [test plan](test-plan.md) describes the levels, the test package, the test learners and the environments.
 
-This file has 448 test cases: 126 unit, 197 component, 12 integration, 100 system, 6 review, 7 analysis.
+This file has 458 test cases: 131 unit, 201 component, 12 integration, 101 system, 6 review, 7 analysis.
 
 ## 1. Practice
 
@@ -5250,7 +5250,7 @@ status: passed
 
 ### TC-APP-441 The drive once more
 
-Press "Se rundan" before the map is drawn and after, stop it with a finger, go to the next place and the one before, and choose the roundabouts alone. Measure the film of a drive of 19 minutes. Expected: the button is there from the start. Pressed too early it shows that it waits, a second press takes it back, and the film starts when the map is drawn. The car drives the way again in less than two and a quarter minutes, calmly past each place and quickly in between, never backwards and without a jerk, and begins again from the start when it is home. With one kind chosen, the map and the film have only that kind.
+Press "Se rundan" before the map is drawn and after, stop it with a finger, go to the next place and the one before, and choose the roundabouts alone. Measure the film of a drive of 19 minutes. Expected: the button is there from the start. Pressed too early it shows that it waits, a second press takes it back, and the film starts when the map is drawn. The car drives the way again in less than three minutes, calmly past each place and quickly in between, never backwards and without a jerk, and begins again from the start when it is home. With one kind chosen, the map and the film have only that kind.
 
 ```test
 id: TC-APP-441
@@ -5334,12 +5334,12 @@ status: passed
 
 ### TC-APP-448 Way of a drive
 
-Follow drives over small towns with a phone that stands nearer to another street, waits at a light, loses the car, or is away for a while. Expected: the way is the one that the car took, it stands still while the car waits, and it has a gap where the phone knew nothing.
+Follow drives over small towns with a phone that stands nearer to another street, waits at a light, loses the car, is away for a while, or gives no speed for a second and then leaps to where the car is. Expected: the way is the one that the car took, it stands still while the car waits, and it has a gap where the phone knew nothing. The missing speed lies between the one before and the one after.
 
 ```test
 id: TC-APP-448
 title: Way of a drive
-verifies: SWR-APP-553
+verifies: SWR-APP-553, SWR-APP-637
 level: unit
 status: passed
 ```
@@ -5406,7 +5406,7 @@ status: passed
 
 ### TC-APP-454 What the phone keeps of a drive
 
-Open a drive twice, change the rules of the judging, the day of the map and an answer about a sign, and keep the maps of 22 drives. Expected: the second time the phone has what it found and the picture of the map at once. After each change it reads the drive again. The 20 newest drives have their pictures.
+Open a drive twice, change the rules of the judging, the day of the map and an answer about a sign, and keep the maps of 22 drives. Expected: the second time the phone has what it found and the picture of the map at once. After each change it reads the drive again. The 20 newest drives have their large pictures.
 
 ```test
 id: TC-APP-454
@@ -5572,6 +5572,126 @@ level: unit
 status: passed
 ```
 
+### TC-APP-468 Roundabout on the map
+
+Look at the roundabouts of the example from near by, with one lane, with two, with two on only a part of the way around, and with one that the map has as a point. Let the film go through them, and give a drive 13 roundabouts, two of them with two lanes. Expected: each has its form, its lanes, its island and the roads that meet it, and its sign stands on the island. The car drives in the middle of its lane, from the one that it came in. The film comes down until the roundabout fills the picture, and it lies still while the car goes around it. Of the 13 it comes down to ten, with both of those that have two lanes. The one that is only a point has nothing to come down to.
+
+```test
+id: TC-APP-468
+title: Roundabout on the map
+verifies: SWR-APP-620, SWR-APP-621, SYS-311, SYS-323
+level: unit
+status: passed
+```
+
+### TC-APP-471 Roundabout from above, and their word for the lane
+
+Open a roundabout with two lanes from the page of the example, press the other lane, press "Se rondellen på kartan", and open the same roundabout on another drive. Do it with a lane that the phone saw, one that the map knows, and a guess. Expected: the card and the sheet show the roundabout from above with its lanes and the way of the car. A guess has a broken line, and the sheet says who says the lane. The press puts it right there, on the map and in the list, on that drive only, and the last word counts. The map opens with the roundabouts chosen, and the car drives there from well before it.
+
+```test
+id: TC-APP-471
+title: Roundabout from above, and their word for the lane
+verifies: SWR-APP-622, SWR-APP-623, SWR-APP-624, SYS-307, SYS-323
+level: component
+status: passed
+```
+
+### TC-APP-472 Roundabouts and slip roads in a real car
+
+Drive through at least 20 roundabouts with two lanes, and on to and off a motorway at least five times each, with the phone in its holder. Let the supervisor write down after each which lane it was and about where the car went over. Expected: at least 9 of 10 of the lanes that the app says the phone saw are right, and each place where it says that the car went over lies in the half of the lane where it was.
+
+```test
+id: TC-APP-472
+title: Roundabouts and slip roads in a real car
+verifies: SYS-323, SYS-324, SYS-325, SWR-APP-628
+level: system
+status: approved
+```
+
+### TC-APP-473 How many lanes a roundabout has
+
+Drive through a roundabout of which the map does not say how many lanes it has, with a street with two lanes and without one. Open its sheet, press the other answer, and open another drive through it from the other side. Let the car of the film drive where nobody knows its lane: beside a lane that soon ends, before a turn, and where the road gets a lane more. Expected: the app guesses two lanes with such a street and else one, and says that it guesses. Their answer changes the roundabout, its film and the page about its type on every drive there. The car keeps its lane, is in the one for its turn in good time, and signals each time that it goes over.
+
+```test
+id: TC-APP-473
+title: How many lanes a roundabout has
+verifies: SWR-APP-625, SWR-APP-627, SYS-307, SYS-323
+level: component
+status: passed
+```
+
+### TC-APP-474 Where the car goes over at a slip road
+
+Join and leave a motorway drawn by hand with a phone that felt how the car turned, with one that felt nothing and with one whose places wander, with the lane on the map and without it, in a lane that goes on with the road, and where the motorway begins with the slip road. Expected: the engine gives the lane and where the car went over, also where the map lacks the lane. With a poor phone it gives where a calm driver goes over, as a guess, and only in a lane of the map. Nobody goes over where the lane goes on or where the motorway begins. The turn signal is on until the car is over.
+
+```test
+id: TC-APP-474
+title: Where the car goes over at a slip road
+verifies: SWR-APP-628, SYS-325
+level: unit
+status: passed
+```
+
+### TC-APP-475 Slip road on the map
+
+Let the film go on to a motorway and off it. Expected: the map has the lanes of the road, the lane beside it and the broken line between them, and none of it lies over another piece that one sees from near by. The film comes down for more than a second and a half, with the road still in the picture. The car goes from the lane into the right one of the road, or the other way, without a leap and with its signal to the right side.
+
+```test
+id: TC-APP-475
+title: Slip road on the map
+verifies: SWR-APP-621, SWR-APP-629, SYS-321, SYS-325
+level: unit
+status: passed
+```
+
+### TC-APP-476 End of a motorway
+
+Drive from a motorway straight on along the road, on to one that is built like it, up to a roundabout and a crossroads, and where the two roadways become one road. Drive also off it by a slip road, and on where a road for motor vehicles goes on from it. Expected: the first four have the end of the motorway as a place, where its sign stands. The others have none.
+
+```test
+id: TC-APP-476
+title: End of a motorway
+verifies: SWR-APP-630, SYS-301
+level: unit
+status: passed
+```
+
+### TC-APP-477 Signs along the way
+
+Drive past signs that somebody has photographed: on both sides of the road, beside the next road, on two photographs, just inside a roundabout, at another way out of it, and one of another limit than the map has. Drive also past places without a photograph: after a roundabout, after a crossroads and where a limit changes. Put a limit, a main road and a warning beside each other, and two signs for the end of one motorway. Then press a sign and the logo on the map. Expected: the learner has the signs that are for them, each once and where it stands. Without a photograph a sign stands 40 metres after the roundabout or the crossroads, never before it or in it, and a limit after a crossroads has none. Signs beside each other share a post, at most three, in the order of real ones. The end of the motorway has its first sign only. The sign opens in Vägmärken, and its picture is the official one. The logo is there only with such signs, and leads to Mapillary.
+
+```test
+id: TC-APP-477
+title: Signs along the way
+verifies: SWR-APP-575, SWR-APP-631, SWR-APP-632, SWR-APP-633, SWR-APP-634, SWR-APP-635, SYS-314
+level: component
+status: passed
+```
+
+### TC-APP-478 Outer lane that leads out
+
+Drive through a roundabout whose outer lane leads out at the first road, past that road and out at it, with and without a word of those in the car. Expected: whoever drives past is in the inner lane, and the map says it. Of whoever leaves there it says nothing. Their word goes before the map.
+
+```test
+id: TC-APP-478
+title: Outer lane that leads out
+verifies: SWR-APP-626, SYS-323
+level: unit
+status: passed
+```
+
+### TC-APP-479 Small maps of the drives
+
+Open S35 with three drives, let the map of the last one come, then the small ones, and open the page again. Do it with drives outside the maps and on a phone that cannot draw a map, and keep the maps of 60 drives. Expected: the phone draws one map at a time, first the large one, then the small ones with the newest first. The second time all of them are there at once and nothing is drawn. A drive without a map has its way alone, and the page names who made the map as soon as one is there. All 60 have their small map, and the large ones are still there.
+
+```test
+id: TC-APP-479
+title: Small maps of the drives
+verifies: SWR-APP-636, SWR-APP-582, SYS-299
+level: component
+status: passed
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -5703,3 +5823,4 @@ status: passed
 | 1.124 | 2026-12-29 | WP-245, D-240: TC-APP-456 to TC-APP-463 are new and pass, for the changes of lanes of a practice drive and the turn signals of the car. TC-APP-464 is the same in a real car, and waits. TC-APP-439, TC-APP-441 and TC-APP-443 follow the map that comes late, the longer film and the new line of the sheet. |
 | 1.126 | 2026-12-30 | WP-245, D-242: TC-APP-467 is new and passes, for who gives way where they come in on a main road beside the others. TC-APP-437 also has the question about a lane of their own, and TC-APP-449 a main road that begins or has a gap. TC-APP-433 also has the slip roads beside a motorway. TC-APP-465 and TC-APP-466 are kept for the digital book. |
 | 1.127 | 2026-12-30 | WP-248, D-243: TC-APP-469 and TC-APP-470 are new and pass, for the lane in a roundabout with two. |
+| 1.128 | 2026-12-30 | WP-248 and WP-250, D-243 to D-245: TC-APP-468, TC-APP-471 and TC-APP-473 to TC-APP-479 are new and pass, for the roundabouts, the slip roads, the end of a motorway, the signs along the way and the small maps. TC-APP-472 is the same in a real car and waits. TC-APP-448 also has a speed that the phone missed, and TC-APP-441 gives the film three minutes. |

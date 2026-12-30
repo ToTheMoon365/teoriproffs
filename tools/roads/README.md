@@ -9,6 +9,7 @@ The phone finds out by itself what a practice drive held: the roundabouts, the c
 | `official.ts` | Puts the main roads and the signs of Trafikverket's register into the open map of an area, before the two above read it |
 | `picture.ts` | Reads the pictures of that register |
 | `rings.ts` | Puts into the open map how many lanes a roundabout has, where the map does not say it |
+| `signs.ts` | Gathers where the signs beside the roads of an area stand, from what photographs show |
 | `land.ts` | `landOf({ houses, trees, green })` turns the houses, the trees and the green land of the open map into what the film of a drive shows around the streets |
 | `town.ts` | `townOf(map)` says where a town is, from the houses of the open map. Sweden's open map has no borders of the built-up areas |
 | `drive.ts` | `driven(roads, stops, …)` drives through real streets as a learner does, with the mistakes that one asks for, and says what a phone would say of it, some metres wrong |
@@ -17,6 +18,7 @@ The phone finds out by itself what a practice drive held: the roundabouts, the c
 | `example.ts` | Makes the example that the app shows before the first drive, `apps/learner/src/driving/route/example.json` |
 | `roads.test.ts` | Tests the file, and that at least 97 of 100 places of 16 made-up rounds are found |
 | `rings.test.ts` | Tests what the tool says of the lanes of a roundabout, and that it says nothing where it is not sure |
+| `signs.test.ts` | Tests that each sign is there once, as somebody last saw it |
 | `land.test.ts` | Tests what stands around the roads, and that the phone finds what is near a drive |
 
 ## The map
@@ -50,7 +52,7 @@ A real drive needs the map of the whole area around it. The files go to `apps/le
 pnpm roads:area <the area's name> <roads.json> <houses.json> <trees.json> <green.json>
 ```
 
-It makes `<area>.json` with the roads, and `<area>-land.bin` with what the film of a drive shows around them. The film reads the second file itself, and only when somebody opens it. Without the trees and the green land the tool makes only the roads, and the film then shows the streets alone.
+It makes `<area>.json` with the roads, and `<area>-land.bin` with what the film of a drive shows around them. [Where a sign stands](#where-a-sign-stands) comes after it, as `<area>-signs.json`. The film reads the second file itself, and only when somebody opens it. Without the trees and the green land the tool makes only the roads, and the film then shows the streets alone.
 
 A road without a name is called by the number on its signs, such as E4 and väg 40 (`names.ts`). A number that only the authority uses, such as F 846, stands on no sign, so the app does not say it.
 
@@ -106,12 +108,47 @@ The [open map service](https://nvdbpakarta.trafikverket.se/) of the register ans
 
 | Service, under `https://geo-netinfo.trafikverket.se/MapService/wms.axd/` | Layers |
 |---|---|
-| `NetInfoRoad_1_3` | `Huvudled`, `Stopplikt` and `Vajningsplikt`, which the tool reads. Also `AntalKorfalt2`, the lanes |
-| `NetInfo_1_10` | Not read yet: `Vagbredd`, `Cirkulationsplats`, `Hastighetsgrans`, `Motorvag`, `Motortrafikled`, `PlankorsningVagJarnvag`, `Farthinder`, `TattbebyggtOmrade`, `GangfartsOmrade`, `ATK_Matplats` and more |
+| `NetInfoRoad_1_3` | `Huvudled`, `Stopplikt` and `Vajningsplikt`, which the tool reads. Not read yet: `AntalKorfalt2`, the lanes, `ForbudMotOmkorning`, `Kollektivkorfalt` and `Cykelgata` |
+| `NetInfo_1_10` | Not read yet: `Vagbredd`, `Cirkulationsplats`, `Hastighetsgrans`, `Motorvag`, `Motortrafikled`, `PlankorsningVagJarnvag`, `Farthinder`, `TattbebyggtOmrade`, `GangfartsOmrade`, `Gagata`, `ATK_Matplats`, `ForbudMotTrafik`, `ForbjudenFardriktning`, `Svangmojlighet`, `GCMpassage` and more |
 
-`GetFeatureInfo` on a point with a colour gives the line or the sign itself with the day from which it holds.
+`GetFeatureInfo` on a point with a colour gives the line or the sign itself with the day from which it holds. No layer says where the sign of a rule stands.
 
 A wrong sign teaches a wrong rule, so the tool leaves out what it is not sure of. A sign gets a place only where it is clear which road it is on, that one may drive there to the crossing, and that this road can be the one that gives way: not a main road before a road that is none, and not the road that goes on where another ends. A road is outside a built-up area only where every road of the area is at least 40 metres away. In the region of the pilot, 254 of 266 signs agreed with what people had drawn at the same place in the open map, road and kind, and the tool left out 137 of 891. The register does not hold every sign of a municipality either, so no page may say that a road lacks a sign.
+
+## Where a sign stands
+
+The register says where a rule holds, and not where its sign stands. A main road begins on a map where two lines meet, often in a roundabout, while its sign stands on the road after it. So the app asks photographs (D-244). [Mapillary](https://www.mapillary.com/) has millions of them, which people took as they drove, and has found the signs on them: the kind, the place, the way that the sign faces and when somebody last saw it.
+
+```sh
+node tools/roads/signs.ts <the area's file, without its ending> <a folder that keeps the answers>
+```
+
+It writes `<area>-signs.json` beside the map of the area. The tool wants a key of an app at Mapillary, which costs nothing. It reads it from `MAPILLARY_TOKEN` or from `~/.config/teoriproffs/mapillary`, and never writes it anywhere. The [terms](https://www.mapillary.com/terms) want the logo of Mapillary with a link to its home page wherever its data shows, so the map of a drive has both.
+
+- **It is a witness and no register.** Nobody drives with a camera everywhere, so a sign that is on no photograph may still stand there.
+- **A photograph gets old.** Where it says another limit than the map, or a main road where the map has none, the map is right. The app takes the newest of two photographs of one post.
+- **Some kinds are wrong in Sweden.** We looked at some of each kind on the photographs. Those that Mapillary calls `limited-access-road`, `living-street`, `end-of-living-street`, `one-way-straight`, `camera--g2` and `advisory-maximum-speed-limit` were other signs, so the tool leaves them out.
+
+Where nobody has photographed a sign, the engine shows one only where the rules want it and where the photographs of the region say that it usually stands there (`packages/simulator/src/route/roadSigns.ts`). The rules let a sign that is said again after a crossroads stand at most 40 metres after it in a built-up area and 100 metres outside (TSFS 2019:74, chapter 1, section 18). This is what the photographs of the region since 2015 show, in metres after the place:
+
+| Place | Sign | Photographed | One in ten before | Half before | Nine in ten before |
+|---|---|---|---|---|---|
+| Out of a roundabout | Limit | 12 of 17, 71 % | 11 | 33 | 55 |
+| Out of a roundabout | Main road | 21 of 26, 81 % | 16 | 46 | 83 |
+| Along the road, where it changes | Limit | 75 of 95, 79 % | -25 | 0 | 28 |
+| Along the road, where it changes | Main road | 10 of 19, 53 % | 0 | 32 | 94 |
+| Straight on over a crossroads | Another limit | 15 of 35, 43 % | 0 | 61 | 102 |
+| Straight on over a crossroads | A main road that goes on | 328 of 445, 74 % | 6 | 46 | 148 |
+| Straight on over a crossroads | A main road that begins | 28 of 34, 82 % | 16 | 50 | 140 |
+| After a turn at a crossroads | Another limit | 63 of 119, 53 % | 11 | 45 | 111 |
+| After a turn at a crossroads | A main road that begins | 257 of 329, 78 % | 5 | 41 | 140 |
+| Where a slip road on to a motorway begins | Motorway | 17 of 35, 49 % | -1 | 18 | 57 |
+| Where a motorway or its slip road ends | End of the motorway | 25 of 45, 56 % | -249 | -72 | -22 |
+| The border of a built-up area | Built-up area, and its end | 9 of 108, 8 % | – | – | – |
+
+So a limit after a crossroads and the signs of a built-up area show only where somebody photographed them. The others stand 40 metres after the place, and along the road where the map lets the rule begin.
+
+Signs of one place share a post. On 36 photographed posts the order from the top was a warning, the limit, what else is forbidden, what is ordered, the signs of the road, and the sign of a main road lowest. The limit was over the main road on all seven posts with both. At most three signs belong in one set (TSFS 2019:74, advice to chapter 1, section 3 of vägmärkesförordningen).
 
 ## Who gives way where a road comes in beside a main road
 
@@ -183,6 +220,19 @@ A holder shakes the phone some tens of times a second. A phone that is asked sel
 
 So the app asks every 2 ms, and takes what the phone gives.
 
+## The lane beside a fast road
+
+Whoever joins a motorway goes over once from the lane beside it, and whoever leaves one drives into such a lane. So here the engine knows that it happened, and asks only where (`packages/simulator/src/route/slipLanes.ts`). It weighs every way to have gone over by the path of the car. When those that fit do not agree to within some 20 metres, the car of the film goes over where a calm driver does, and the engine says that it guesses.
+
+The open map does not always have that lane. In Sweden, on roads with a roadway for each way and a limit from 70 km/h (2026-12-30):
+
+| Slip road | Places | The road has a lane more beside it | As many lanes as before |
+|---|---|---|---|
+| On to the road | 2,528 | 1,595, 63 % | 847, 34 % |
+| Off the road | 3,003 | 1,051, 35 % | 1,860, 62 % |
+
+Half of those lanes are shorter than 96 metres on the way on and 92 metres on the way off, and nine of ten are shorter than 300 metres. Where the map has no such lane, the path of the car shows it, because the car had a road under it.
+
 ## The lanes of a roundabout
 
 Whoever comes to a roundabout with two lanes has to choose one in good time. The open map has 4,153 roundabouts in Sweden (2026-12-30), and it does not say how many lanes most of them have. So `rings.ts` looks for it in this order, piece by piece of the way around:
@@ -203,7 +253,18 @@ How often that is right was measured in all of Sweden, where the open map has th
 | The guess of two lanes | 560 of 648 roundabouts, 86 % |
 | The guess of one lane | 921 of 1,127 roundabouts, 82 % |
 
-In the region of the pilot the open map knew 175 pieces of 316, and the streets told 5 more.
+In the region of the pilot the open map knew 175 pieces of 316, and the streets told 5 more. For 28 of the 51 roundabouts that lacked their lanes, one could count them on photographs of [Mapillary](#where-a-sign-stands), and their pieces went into the file of point 1. Two more were on photographs where one could not count them, and nobody had photographed the other 21.
+
+Eight of the 90 roundabouts there have two lanes only on a part of the way around, up to a road where the outer lane leads out. Whoever drives past that road is in the inner lane, so there the map tells which lane it was.
+
+A lane on the way in that only turns right seems to say that the roundabout has one lane less. All of Sweden says that it does not help: with such lanes left out, the guess is right for 83.3 per cent of the roundabouts, and with them for 83.4. This is how often the piece after a way in has two lanes or more:
+
+| The way in | Two lanes or more |
+|---|---|
+| One lane | 954 of 3,718, 26 % |
+| Two lanes, none of them only for a turn to the right | 159 of 181, 88 % |
+| Two lanes, one of them only for a turn to the right | 62 of 88, 70 % |
+| Two lanes without arrows on the map | 1,038 of 1,132, 92 % |
 
 Trafikverket's register does not help. It has the lanes (`AntalKorfalt2`) of few roundabouts. It knows how wide many of them are (`Vagbredd`), but a random 200 of all of Sweden showed that this says too little: of the pieces that are 7 to 8 metres wide about half have one lane and half have two, and even the narrow and the wide ones were right for only 287 of 347 pieces.
 

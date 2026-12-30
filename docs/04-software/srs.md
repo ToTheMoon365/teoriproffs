@@ -3,7 +3,7 @@ id: SRS-001
 title: Software Requirements Specification
 type: specification
 status: approved
-version: 1.63
+version: 1.64
 date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -26,10 +26,10 @@ Each file holds the requirements of one subsystem and has its own change log.
 
 | File | Subsystem | IDs | Requirements |
 |---|---|---|---|
-| [swr-app.md](swr-app.md) | Learner app (APP) | SWR-APP-001 to SWR-APP-609 and SWR-APP-615 to SWR-APP-619, without SWR-APP-388 | 613 |
+| [swr-app.md](swr-app.md) | Learner app (APP) | SWR-APP-001 to SWR-APP-609 and SWR-APP-615 to SWR-APP-637, without SWR-APP-388 | 631 |
 | [swr-api.md](swr-api.md) | Backend (API) | SWR-API-001 to SWR-API-110 | 110 |
 | [swr-ai.md](swr-ai.md) | AI services (AI) | SWR-AI-001 to SWR-AI-026 | 26 |
-| [swr-cms.md](swr-cms.md) | Content system (CMS) | SWR-CMS-001 to SWR-CMS-091, SWR-CMS-094 to SWR-CMS-099 and SWR-CMS-104 | 98 |
+| [swr-cms.md](swr-cms.md) | Content system (CMS) | SWR-CMS-001 to SWR-CMS-091, SWR-CMS-094 to SWR-CMS-099, SWR-CMS-104 and SWR-CMS-105 | 99 |
 | [swr-adm.md](swr-adm.md) | Admin (ADM) | SWR-ADM-001 to SWR-ADM-029 | 29 |
 | [swr-web.md](swr-web.md) | Web pages (WEB) | SWR-WEB-001 to SWR-WEB-023 | 23 |
 
@@ -147,8 +147,8 @@ ADR-001, section 5, allocates each system requirement to subsystems. Writing the
 | SYS-291 | – | CMS, APP | SYS-291 came after ADR-001 (D-231). The content holds the numbers of the statistics with their source, the content build checks that they fit together, and the app shows them on the page of a place. |
 | SYS-286 | – | CMS, APP | SYS-286 came after ADR-001 (D-227). The content says which roads of a crossing one can walk and cycle over and who does, the content build plays it by the rules, and the app shows it with the engine on the device (ADR-013). |
 | SYS-182, SYS-257 to SYS-259, SYS-262, SYS-263, SYS-265 to SYS-271, SYS-273, SYS-279 to SYS-281, SYS-290 | – | CMS, APP | These came after ADR-001 (D-212, D-220, D-226). The content says which road out a drive asks for and what kind of traffic comes, or what happens on the motorway or the country road, and the app lets the engine drive on the device, with the teacher who sees and speaks (ADR-013). |
-| SYS-295 to SYS-297, SYS-299, SYS-300, SYS-302 to SYS-304, SYS-306 to SYS-314, SYS-316, SYS-320, SYS-321 | – | APP | These came after ADR-001 (D-149, D-238, D-240). The app records a drive, and the engine on the device finds what it held and how it went (ADR-014). |
-| SYS-298, SYS-301, SYS-305, SYS-315, SYS-317 to SYS-319, SYS-322 to SYS-324 | – | CMS, APP | These came after ADR-001 (D-238 to D-243). The tools make the map of an area with the signs of the register and the lanes of the roads, and the app reads a drive over it on the device (ADR-014). |
+| SYS-295 to SYS-297, SYS-299, SYS-300, SYS-302 to SYS-304, SYS-306 to SYS-313, SYS-316, SYS-320, SYS-321, SYS-325 | – | APP | These came after ADR-001 (D-149, D-238, D-240, D-245). The app records a drive, and the engine on the device finds what it held and how it went (ADR-014). |
+| SYS-298, SYS-301, SYS-305, SYS-314, SYS-315, SYS-317 to SYS-319, SYS-322 to SYS-324 | – | CMS, APP | These came after ADR-001 (D-238 to D-244). The tools make the map of an area with the signs of the register and of photographs, and with the lanes of the roads, and the app reads a drive over it on the device (ADR-014). |
 | SYS-241, SYS-242, SYS-282 to SYS-285 | – | APP | These came after ADR-001 (D-209, D-222, D-225). The engine drives each step of an introduction, and the app has its words, shows it before the first try and keeps on the device that the learner has seen it (ADR-013). |
 
 ## 6. Verification methods
@@ -157,7 +157,7 @@ The methods are the same as in the SyRS, section 6. Every requirement gets at le
 
 ## 7. Summary
 
-899 software requirements, of which 18 are deprecated: SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195, SWR-APP-385, SWR-WEB-003, SWR-WEB-010, SWR-API-017 to SWR-API-019, SWR-API-021, SWR-API-023, SWR-API-027 to SWR-API-029, SWR-API-050 and SWR-API-051. Of the 881 in force, 752 are for the pilot, 111 for the public launch and 18 for later. 519 are must, 350 should and 12 could. Every system requirement in force from SYS-001 to SYS-179, SYS-202, SYS-205 to SYS-235 and SYS-295 to SYS-321 has at least one software requirement.
+918 software requirements, of which 18 are deprecated: SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195, SWR-APP-385, SWR-WEB-003, SWR-WEB-010, SWR-API-017 to SWR-API-019, SWR-API-021, SWR-API-023, SWR-API-027 to SWR-API-029, SWR-API-050 and SWR-API-051. Of the 900 in force, 771 are for the pilot, 111 for the public launch and 18 for later. 524 are must, 364 should and 12 could. Every system requirement in force from SYS-001 to SYS-179, SYS-202, SYS-205 to SYS-235 and SYS-295 to SYS-325 has at least one software requirement.
 
 ## Change log
 
@@ -227,3 +227,4 @@ The methods are the same as in the SyRS, section 6. Every requirement gets at le
 | 1.61 | 2026-12-29 | WP-128, D-238 and D-239: SWR-APP-543 to SWR-APP-593 and SWR-CMS-095 to SWR-CMS-098 are new, for the practice drives and the maps that they are read over. Section 5 allocates the new SYS-295 to SYS-317. The document map and the summary count them. |
 | 1.62 | 2026-12-29 | WP-245, D-240: SWR-APP-594 to SWR-APP-609 and SWR-CMS-099 are new, for the changes of lanes of a practice drive. Section 5 allocates the new SYS-318 to SYS-321. The document map and the summary count them. |
 | 1.63 | 2026-12-30 | WP-245, D-242: SWR-APP-615 to SWR-APP-617 are new, for who gives way on the way in to a main road and for the slip roads as a kind of place. WP-248, D-243: SWR-APP-618, SWR-APP-619 and SWR-CMS-104 are new, for the lane in a roundabout with two. Section 5 allocates the new SYS-322 to SYS-324. The document map and the summary count them. |
+| 1.64 | 2026-12-30 | WP-248, D-243: SWR-APP-620 to SWR-APP-627 are new, for the roundabouts of a practice drive on the map and from above. WP-250, D-244, D-245: SWR-APP-628 to SWR-APP-637 and SWR-CMS-105 are new, for the slip roads, the end of a motorway, the signs that photographs show, the small maps and the speed. Section 5 allocates the new SYS-325, and SYS-314 to the tools too. The document map and the summary count them. |

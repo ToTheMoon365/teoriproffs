@@ -31,7 +31,7 @@ const [bump, fifty, sixty] = [
   'regulatory--maximum-speed-limit-60--g1',
 ];
 
-describe('TC-APP-477 the signs of an area', () => {
+describe('TC-CMS-065 the signs of an area', () => {
   it('have the codes of signs that Vägmärken has', () => {
     const own = new Set(Object.values(codes).map((code) => code.replace(/-.*$/u, '')));
     for (const code of own) {

@@ -3,7 +3,7 @@ id: TP-001
 title: Test Plan
 type: plan
 status: approved
-version: 1.69
+version: 1.70
 date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -29,7 +29,7 @@ Each file holds the test cases of one subsystem and has its own change log.
 | [tc-adm.md](tc-adm.md) | Admin | 8 |
 | [tc-web.md](tc-web.md) | Web pages | 9 |
 
-The 617 test cases verify all 881 software requirements in force and 283 of the 305 system requirements in force. The others are about the simulator and the lessons with scenes: SYS-183, SYS-189 to SYS-192, SYS-196 to SYS-201, SYS-204, SYS-238, SYS-245 to SYS-249, SYS-260, SYS-261, SYS-264 and SYS-274, which get their test cases with the work packages that build them (D-144 to D-146, D-209 to D-235). TC-APP-104, TC-APP-115, TC-APP-135, TC-APP-147, TC-APP-154, TC-APP-302, TC-API-014, TC-API-016, TC-API-018, TC-API-019 and TC-API-030 verify only deprecated requirements and are not run. A test case lists in `verifies` every software requirement that it tests. It also lists a system requirement when passing the test case shows that the system requirement is met. For a system requirement that several subsystems share, that is usually a system test.
+The 628 test cases verify all 900 software requirements in force and 284 of the 306 system requirements in force. The others are about the simulator and the lessons with scenes: SYS-183, SYS-189 to SYS-192, SYS-196 to SYS-201, SYS-204, SYS-238, SYS-245 to SYS-249, SYS-260, SYS-261, SYS-264 and SYS-274, which get their test cases with the work packages that build them (D-144 to D-146, D-209 to D-235). TC-APP-104, TC-APP-115, TC-APP-135, TC-APP-147, TC-APP-154, TC-APP-302, TC-API-014, TC-API-016, TC-API-018, TC-API-019 and TC-API-030 verify only deprecated requirements and are not run. A test case lists in `verifies` every software requirement that it tests. It also lists a system requirement when passing the test case shows that the system requirement is met. For a system requirement that several subsystems share, that is usually a system test.
 
 A test case may verify requirements of other subsystems, for example an app test that also checks the API's part. It is kept in the file of the subsystem whose behaviour it drives.
 
@@ -181,3 +181,4 @@ An error in the content that a learner reports follows the error report flow of 
 | 1.66 | 2026-12-29 | 613 test cases with TC-APP-456 to TC-APP-464 and TC-CMS-061, for the changes of lanes of a practice drive (WP-245, D-240). TC-APP-464 is a test in a real car and waits. |
 | 1.68 | 2026-12-30 | 614 test cases with TC-APP-467, for who gives way where they come in on a main road beside the others (WP-245, D-242). |
 | 1.69 | 2026-12-30 | 617 test cases with TC-APP-469, TC-APP-470 and TC-CMS-064, for the lane in a roundabout with two (WP-248, D-243). |
+| 1.70 | 2026-12-30 | 628 test cases with TC-APP-468, TC-APP-471 to TC-APP-479 and TC-CMS-065, for the roundabouts, the slip roads, the signs and the small maps of a practice drive (WP-248, WP-250, D-243 to D-245). TC-APP-472 is a test in a real car and waits. |

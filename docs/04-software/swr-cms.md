@@ -4,7 +4,7 @@ title: Software Requirements - Content System (CMS)
 type: specification
 part of: SRS-001
 status: approved
-version: 1.32
+version: 1.33
 date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -1693,6 +1693,23 @@ verification: test
 rationale: Whoever comes to a roundabout with two lanes has to choose one, and the open map says how many there are in less than half of them. How often the pieces and the streets are right was measured in all of Sweden, and the width in Trafikverket's register was wrong too often to go by (tools/roads/README.md).
 ```
 
+### SWR-CMS-105 Signs from photographs
+
+The tools shall gather, for a whole area at a time, the road signs that Mapillary has found on photographs of its roads, each once with its code in Vägmärken, its place, the way that it faces and the month when somebody last saw it, into a file of its own that git ignores.
+
+```req
+id: SWR-CMS-105
+title: Signs from photographs
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-314
+sources: D-244
+verification: test
+rationale: A sign on a photograph has a place, which the register lacks. The file is apart from the open map, which has another licence, and tells where somebody drives. Kinds that turned out to be other signs in Sweden are left out (tools/roads/README.md).
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -1729,3 +1746,4 @@ rationale: Whoever comes to a roundabout with two lanes has to choose one, and t
 | 1.29 | 2026-12-29 | WP-245, D-240: SWR-CMS-099 is new, for the lanes of the roads in the map of an area, and is verified, because TC-CMS-061 passes. |
 | 1.31 | 2026-12-30 | WP-245, D-242: SWR-CMS-099 also marks a road that has one lane for each way, so that the app can tell it from one of which the map says nothing. It stays verified, because TC-CMS-061 passes. |
 | 1.32 | 2026-12-30 | WP-248, D-243: SWR-CMS-104 is new, for the lanes of the roundabouts in the map of an area, and is verified, because TC-CMS-064 passes. SWR-CMS-100 to SWR-CMS-103 are kept for the digital book. |
+| 1.33 | 2026-12-30 | WP-250, D-244: SWR-CMS-105 is new, for the signs that photographs show beside the roads of an area, and is verified, because TC-CMS-065 passes. |
