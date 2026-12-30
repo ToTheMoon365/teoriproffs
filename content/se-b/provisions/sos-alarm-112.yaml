@@ -1,0 +1,10 @@
+kind: provision
+id: sos-alarm-112
+package: se-b
+name: 'SOS Alarm'
+number: '2026'
+section: 'Nödnumret 112'
+wording: |-
+  Nödnumret 112 ska användas vid akuta nödsituationer då det är fara för liv, egendom eller miljö. […] När du ringer oss tar vi snabbt reda på din situation och avgör vilken typ av hjälp du behöver. Det kan till exempel handla om ambulans, räddningstjänst, polis eller sjö- och fjällräddning. […] SOS-operatören ställer frågor till dig för att du vid behov ska få rätt hjälp till rätt plats så snabbt som möjligt. Under samtalet organiseras nödvändiga hjälpinsatser parallellt. Våra frågor fördröjer alltså inte hjälpen. […] Du kan hitta dina koordinater på olika sätt, bland annat högst upp på skärmen när du öppnar 112-appen.
+source: https://www.sosalarm.se/112-och-andra-viktiga-nummer/viktiga-nummer/112/
+retrieved: 2026-12-30

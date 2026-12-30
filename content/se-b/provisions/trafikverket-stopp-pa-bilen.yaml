@@ -1,0 +1,12 @@
+kind: provision
+id: trafikverket-stopp-pa-bilen
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Om du får stopp på bilen'
+wording: |-
+  Ungefär fyra personer per år får sätta livet till när de får motorstopp, punktering eller liknande på motorvägar och mötesfria 2+1-vägar. […] Sätt på varningsblinkers. Sätt ut varningstriangel på ett avstånd av minst 100 meter, gärna längre, så att andra trafikanter varnas. Var försiktig när du sätter ut varningstriangeln. Gå vid sidan av vägen, utanför räcket om det finns ett. Varningstriangel ska alltid sättas ut där den högsta tillåtna hastigheten är högre än 50 km/timmen.
+
+  Det är inte säkert att vara kvar i bilen eller att vara på vägen. Gå bort från vägen, utanför räcket om det finns ett.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/om-du-far-stopp-pa-bilen--varna-lamna-och-larma
+retrieved: 2026-12-30

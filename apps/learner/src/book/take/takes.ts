@@ -14,6 +14,7 @@ import { margins } from './margins';
 import { meeting } from './meeting';
 import { owning } from './owning';
 import { pace } from './pace';
+import { rescue } from './rescue';
 import { safety } from './safety';
 import { sight } from './sight';
 import { slippery } from './slippery';
@@ -49,6 +50,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-speed-and-risk': pace,
   'se-b-lesson-safety-margins': margins,
   'se-b-lesson-anticipation': clues,
+  'se-b-lesson-first-aid': rescue,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

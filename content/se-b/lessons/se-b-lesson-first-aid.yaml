@@ -1,0 +1,237 @@
+kind: lesson
+id: se-b-lesson-first-aid
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-first-aid
+title:
+  sv: 'Först på plats'
+intro:
+  sv: 'Du kan rädda liv innan ambulansen kommer. Det viktigaste är att göra allt i rätt ordning.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Gör platsen säker'
+  - type: paragraph
+    text:
+      sv: 'Stanna och se dig om. Vad är farligt, och hur många är skadade?'
+    sources:
+      - { name: '1177', number: '2026', section: 'Hjärt-lungräddning' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - type: scene
+    scene: a-crash-ahead
+    alt:
+      sv: 'En landsväg sedd bakifrån. En gul bil har kört av mot räcket och det ryker från motorn. En vit bil har stannat bakom med varningsblinkers.'
+  - type: paragraph
+    title:
+      sv: 'Varna långt bakom'
+    text:
+      sv: 'Slå på varningsblinkers. Ställ triangeln minst 100 meter bort.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Om du får stopp på bilen' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 57 §' }
+  - type: paragraph
+    title:
+      sv: 'Lämna vägen'
+    text:
+      sv: 'Stå inte kvar i bilen eller på vägen. Gå bakom räcket om det finns ett.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Om du får stopp på bilen' }
+  - type: paragraph
+    text:
+      sv: 'Får man köra fortare än 50 är triangeln ett krav.'
+    key: true
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 57 §' }
+  - type: heading
+    text:
+      sv: 'Ring 112'
+  - type: paragraph
+    text:
+      sv: 'Ring när det är fara för liv, egendom eller miljö.'
+    sources:
+      - { name: 'SOS Alarm', number: '2026', section: 'Nödnumret 112' }
+  - type: scene
+    scene: calling-112
+    alt:
+      sv: 'En man står i gräset vid vägen och ringer. Siffrorna 112 lyser framför honom, och den gula bilen står bakom.'
+  - type: paragraph
+    title:
+      sv: 'Säg vad och var'
+    text:
+      sv: 'Vad har hänt, och var är du? 112-appen visar din position.'
+    sources:
+      - { name: 'SOS Alarm', number: '2026', section: 'Nödnumret 112' }
+  - type: paragraph
+    title:
+      sv: 'Sätt på högtalaren'
+    text:
+      sv: 'Då har du händerna fria och får hjälp steg för steg.'
+    sources:
+      - { name: '1177', number: '2026', section: 'Hjärt-lungräddning' }
+  - type: heading
+    text:
+      sv: 'Rädda i rätt ordning'
+  - type: paragraph
+    text:
+      sv: 'Svarar inte personen? Skaka i axlarna, ropa och ring 112 direkt.'
+    sources:
+      - { name: '1177', number: '2026', section: 'Hjärt-lungräddning' }
+  - type: scene
+    scene: the-order-of-first-aid
+    alt:
+      sv: 'En kvinna sitter på knä i gräset bredvid en man som ligger på rygg. Hon lutar sig över honom och känner efter om han andas.'
+  - type: paragraph
+    title:
+      sv: 'Minns L-ABC'
+    text:
+      sv: 'Börja med det farligaste. I dag säger man ofta L-ABCDE, i samma ordning.'
+    rows:
+      - {
+          name: { sv: 'L' },
+          value: { sv: 'Livsfara. Flytta den som ligger på vägen eller nära eld' },
+        }
+      - { name: { sv: 'A' }, value: { sv: 'Andning. Lyft hakan och böj huvudet bakåt' } }
+      - { name: { sv: 'B' }, value: { sv: 'Blödning. Tryck hårt på såret' } }
+      - { name: { sv: 'C' }, value: { sv: 'Cirkulation. Benen högt och en filt över' } }
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'LABC' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Första hjälpen' }
+      - { name: '1177', number: '2026', section: 'Hjärt-lungräddning' }
+      - { name: '1177', number: '2026', section: 'Stoppa blödning' }
+      - { name: '1177', number: '2026', section: 'Chock' }
+  - type: paragraph
+    title:
+      sv: 'Andas personen normalt?'
+    text:
+      sv: 'Lägg personen i stabilt sidoläge. Då hålls luftvägen öppen. Stanna kvar.'
+    sources:
+      - { name: '1177', number: '2026', section: 'Hjärt-lungräddning' }
+  - type: paragraph
+    title:
+      sv: 'Andas personen inte?'
+    text:
+      sv: 'Tryck 30 gånger mitt på bröstet och blås in 2 gånger. Fortsätt så tills ambulansen tar över.'
+    sources:
+      - { name: '1177', number: '2026', section: 'Hjärt-lungräddning' }
+  - type: paragraph
+    text:
+      sv: 'Tryck utan att blåsa kan också rädda liv.'
+    key: true
+    sources:
+      - { name: '1177', number: '2026', section: 'Hjärt-lungräddning' }
+  - type: remember
+    points:
+      - { sv: 'Se dig om, varna och ring 112.' }
+      - { sv: 'Triangeln minst 100 meter bort.' }
+      - { sv: 'L-ABC: livsfara, andning, blödning, cirkulation.' }
+      - { sv: 'Andas normalt: stabilt sidoläge.' }
+      - { sv: 'Andas inte: 30 tryck och 2 inblåsningar.' }
+check:
+  - id: first-at-the-accident
+    text:
+      sv: 'Du kommer först till en olycka. Vad gör du först?'
+    scene:
+      scene: a-car-that-has-run-off-the-road
+      alt:
+        sv: 'Utsikten från förarplatsen. En gul bil har kört av vägen till höger och det ryker från motorn.'
+    options:
+      - id: a
+        text: { sv: 'Drar ut alla ur bilen' }
+      - id: b
+        text: { sv: 'Ser mig om efter faror' }
+        correct: true
+      - id: c
+        text: { sv: 'Kör förbi' }
+    explanation:
+      sv: 'Först måste du veta vad som är farligt och hur många som är skadade.'
+    sources:
+      - { name: '1177', number: '2026', section: 'Hjärt-lungräddning' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - id: how-far-the-triangle
+    text:
+      sv: 'Hur långt bort ska triangeln stå på en motorväg?'
+    scene:
+      scene: a-triangle-on-the-road
+      alt:
+        sv: 'En varningstriangel står på vägen. Långt framför står två bilar.'
+    options:
+      - id: a
+        text: { sv: '10 meter' }
+      - id: b
+        text: { sv: '30 meter' }
+      - id: c
+        text: { sv: 'Minst 100 meter' }
+        correct: true
+    explanation:
+      sv: 'I 110 kör en bil 100 meter på drygt tre sekunder. Gärna ännu längre bort.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Om du får stopp på bilen' }
+  - id: unconscious-and-breathing
+    text:
+      sv: 'Han är medvetslös men andas normalt. Vad gör du?'
+    scene:
+      scene: a-man-who-breathes
+      alt:
+        sv: 'En kvinna sitter på knä bredvid en man som ligger på rygg i gräset.'
+    options:
+      - id: a
+        text: { sv: 'Stabilt sidoläge' }
+        correct: true
+      - id: b
+        text: { sv: 'Hjärt-lungräddning' }
+      - id: c
+        text: { sv: 'Ger honom vatten' }
+    explanation:
+      sv: 'I sidoläge hålls luftvägen öppen. Stanna kvar och kontrollera andningen.'
+    sources:
+      - { name: '1177', number: '2026', section: 'Hjärt-lungräddning' }
+  - id: unconscious-not-breathing
+    text:
+      sv: 'Hon andas inte. Vad gör du när du har ringt 112?'
+    scene:
+      scene: a-woman-who-does-not-breathe
+      alt:
+        sv: 'En man sitter på knä bredvid en kvinna som ligger på rygg i gräset.'
+    options:
+      - id: a
+        text: { sv: 'Stabilt sidoläge' }
+      - id: b
+        text: { sv: '30 tryck, 2 inblåsningar' }
+        correct: true
+      - id: c
+        text: { sv: '2 tryck, 30 inblåsningar' }
+    explanation:
+      sv: 'Fortsätt utan avbrott tills ambulansen tar över eller hon vaknar.'
+    sources:
+      - { name: '1177', number: '2026', section: 'Hjärt-lungräddning' }
+  - id: a-heavy-bleeding
+    text:
+      sv: 'Det blöder kraftigt från benet. Vad gör du?'
+    scene:
+      scene: a-first-aid-kit
+      alt:
+        sv: 'En grön förbandslåda med ett vitt kors står öppen med förband och kompresser.'
+    options:
+      - id: a
+        text: { sv: 'Sköljer såret' }
+      - id: b
+        text: { sv: 'Väntar på ambulansen' }
+      - id: c
+        text: { sv: 'Trycker hårt på såret' }
+        correct: true
+    explanation:
+      sv: 'En stor blödning kan snabbt bli livshotande. Släpp inte trycket.'
+    sources:
+      - { name: '1177', number: '2026', section: 'Stoppa blödning' }
+sources:
+  - { name: '1177', number: '2026', section: 'Hjärt-lungräddning' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - { name: 'Trafikverket', number: '2026', section: 'Om du får stopp på bilen' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 57 §' }
+  - { name: 'SOS Alarm', number: '2026', section: 'Nödnumret 112' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'LABC' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Första hjälpen' }
+  - { name: '1177', number: '2026', section: 'Stoppa blödning' }
+  - { name: '1177', number: '2026', section: 'Chock' }
+origin: { work: original, ai: true }
