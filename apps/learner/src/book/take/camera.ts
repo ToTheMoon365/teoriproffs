@@ -1,8 +1,8 @@
-// How the picture of a lesson goes from one thing to the next (D-242): in one soft glide
-// that the finger does not drive, so that it never jerks and never rests half way, and
-// while one reads it stands still. Everything is reckoned before the glide begins, and the
-// phone's own drawing runs it.
-import type { Frame, Shot, Take, TakeSet } from './take';
+// What one sees of the pictures of a lesson on the way from one shot to the next (D-242).
+// One number says how far it has come: 0 at the first shot, 1 at the one after it, and so
+// on. What each picture and the camera do follows from that number alone. So the way can
+// turn back at any point, and nothing is drawn anew for it: the phone's own drawing runs it.
+import type { Frame, Shot, Take } from './take';
 
 /** Where the camera looks: the point of the place in the middle of the picture, from 0 to 1, and how close. */
 export interface Pose {
@@ -20,35 +20,41 @@ export interface Sight {
   readonly foot: number;
 }
 
-/** How much of something one sees at some shares of a glide, from its beginning, 0, to its end, 1. */
+/** What something is at some points of the way, and in a straight line between them. */
 export interface Track {
   readonly at: readonly number[];
   readonly value: readonly number[];
 }
 
-/** A place with its pictures through a glide. The higher its level, the nearer it lies to the reader. */
-export interface Layer {
-  readonly set: string;
-  readonly level: number;
+/** One thing in a pile: the next one comes over it, and only then it goes. */
+interface Piled {
+  readonly key: string;
+  /** How much of it one sees, from 0 to 1. */
   readonly on: Track;
-  /** The way of its camera, at even shares of the glide. */
-  readonly poses: readonly Pose[];
-  readonly pictures: readonly {
-    readonly name: string;
-    readonly level: number;
-    readonly on: Track;
-  }[];
+}
+
+/** A picture of a place. One that shows just a part of the place has the whole of it below. */
+export interface Card extends Piled {
+  readonly pictures: readonly string[];
+}
+
+/** The shots in one place that follow each other. One camera sees them all. */
+export interface Stay extends Piled {
+  readonly set: string;
+  readonly cards: readonly Card[];
+  /** The way of the camera, in dp from the middle of the window, and how close it is. */
+  readonly camera: { readonly x: Track; readonly y: Track; readonly zoom: Track };
 }
 
 /** The height of every picture of a place by its width. */
 export const tall = 1.25;
 /** How much of the width is left beside what must be in sight, together. */
 const beside = 0.06;
-/** How close a new place is when it comes, and the last one when it goes, against where they rest. */
-/** When in a glide to another place one no longer sees the place before. */
-export const gone = 0.5;
-const push = { comes: 0.96, goes: 1.04 } as const;
-const samples = 24;
+/**
+ * How much there is of a picture whose turn is the next one. Nobody sees it, but the phone
+ * has drawn it once before it comes, and does not stop for that in the middle of a scroll.
+ */
+const ready = 0.004;
 
 /** Where the camera stands to have a part of a place in sight, as large as there is room for. */
 export function poseOf([x0, y0, x1, y1]: Frame, { width, height, top, foot }: Sight): Pose {
@@ -67,123 +73,87 @@ export function poseOf([x0, y0, x1, y1]: Frame, { width, height, top, foot }: Si
   };
 }
 
-const between = (from: number, to: number, share: number): number => from + (to - from) * share;
-
-/** Off and to rest as softly as a camera on rails, from 0 to 1. */
-export const soft = (share: number): number => {
-  const s = Math.min(Math.max(share, 0), 1);
-  return s * s * s * (s * (6 * s - 15) + 10);
-};
-
-/** Where the camera is on its way: a way closer goes towards one point of the picture, as a real one does. */
-export function poseBetween(from: Pose, to: Pose, share: number): Pose {
-  const closer = Math.log(to.zoom / from.zoom);
-  const zoom = from.zoom * Math.exp(closer * share);
-  const way =
-    Math.abs(closer) < 0.05 ? share : (1 / from.zoom - 1 / zoom) / (1 / from.zoom - 1 / to.zoom);
-  return { x: between(from.x, to.x, way), y: between(from.y, to.y, way), zoom };
-}
-
-/** How long a glide takes, in milliseconds: longer the farther the camera goes, and never in a hurry. */
-export function lengthOf(from: Shot, to: Shot, sight: Sight): number {
-  if (from.set !== to.set) return 900;
+/** How far the camera goes from one shot to the next, against the width of the window. In a new place it stands at once. */
+export function farBetween(from: Shot, to: Shot, sight: Sight): number {
+  if (from.set !== to.set) return 0;
   const [a, b] = [poseOf(from.sees, sight), poseOf(to.sees, sight)];
-  const far = Math.abs(Math.log(b.zoom / a.zoom)) + Math.hypot(b.x - a.x, b.y - a.y) * a.zoom;
-  if (far === 0 && from.picture === to.picture) return 0;
-  return Math.round(between(480, 1400, Math.min(far / 0.9, 1)));
+  return Math.abs(Math.log(b.zoom / a.zoom)) + Math.hypot(b.x - a.x, b.y - a.y) * a.zoom;
 }
 
-const stays = (much: number): Track => ({ at: [0, 1], value: [much, much] });
-const goes = (from: number, to: number, begins: number, ends: number): Track => {
-  const at = Array.from({ length: 9 }, (_, i) => between(begins, ends, i / 8));
-  const value = at.map((_, i) => between(from, to, i / 8));
-  return {
-    at: [...(begins > 0 ? [0] : []), ...at, ...(ends < 1 ? [1] : [])],
-    value: [...(begins > 0 ? [from] : []), ...value, ...(ends < 1 ? [to] : [])],
-  };
-};
+/** One sees it from the turn to its first shot until what comes after its last one lies over it. */
+function pile(first: number, last: number, { comes, goes }: { comes: boolean; goes: boolean }) {
+  const points: (readonly [at: number, value: number])[] = [
+    ...(comes && first > 1 ? [[first - 1.01, 0] as const] : []),
+    ...(comes ? [[first - 1, ready] as const] : []),
+    [first, 1],
+    ...(goes ? [[last + 0.99, 1] as const, [last + 1, 0] as const] : [[last + 1, 1] as const]),
+  ];
+  return { at: points.map(([at]) => at), value: points.map(([, value]) => value) };
+}
 
-/** How each picture of a place comes and goes as the camera goes from one of them to another. */
-function picturesOf(
-  { pictures, base }: TakeSet,
-  names: readonly string[],
-  from: string,
-  to: string,
-): Layer['pictures'] {
-  const isWhole = (name: string) => pictures[name]?.frame === undefined;
-  return names.map((name) => {
-    // The whole place lies under the others all the time.
-    if (name === base) return { name, level: 0, on: stays(1) };
-    if (name !== from && name !== to) return { name, level: 1, on: stays(0) };
-    if (from === to) return { name, level: 2, on: stays(1) };
-    if (name === to)
-      return isWhole(name)
-        ? { name, level: 3, on: goes(0, 1, 0, 0.9) }
-        : { name, level: 3, on: goes(0, 1, from === base ? 0.15 : 0.35, 1) };
-    // What comes covers it, or else it leaves the whole place in sight before that one is there.
-    const isCovered = to !== base && isWhole(to);
-    return { name, level: 2, on: isCovered ? stays(1) : goes(1, 0, 0, to === base ? 0.9 : 0.6) };
+/** The lists of what follows each other and is the same thing. */
+function groupsOf<T>(all: readonly T[], same: (a: T, b: T) => boolean) {
+  const starts = all.flatMap((each, i) => {
+    const before = all[i - 1];
+    return before !== undefined && same(before, each) ? [] : [i];
   });
+  return starts.map((first, i) => ({ first, last: (starts[i + 1] ?? all.length) - 1 }));
 }
 
-/**
- * What one sees through a glide from one shot to another. At its beginning that is just the
- * first one, and at its end just the other, so that one glide can follow the other.
- *
- * @param names the pictures of each place that the phone holds, also those that wait for their turn.
- */
-export function layersOf(
-  take: Take,
-  names: Readonly<Record<string, readonly string[]>>,
-  from: Shot,
-  to: Shot,
-  sight: Sight,
-): readonly Layer[] {
-  const [first, last] = [poseOf(from.sees, sight), poseOf(to.sees, sight)];
-  const way = (a: Pose, b: Pose) =>
-    Array.from({ length: samples + 1 }, (_, i) => poseBetween(a, b, i / samples));
-  const closer = (pose: Pose, by: number): Pose => ({ ...pose, zoom: pose.zoom * by });
-  return Object.entries(names).flatMap(([set, wanted]): Layer[] => {
+/** The pile of what one sees through some shots, the lowest first. */
+export function pileOf(take: Take, shots: readonly Shot[], sight: Sight): readonly Stay[] {
+  const { width } = sight;
+  /** Each key by how often it has come before, so that a picture that comes back has one of its own. */
+  const times = new Map<string, number>();
+  const keyOf = (name: string) => {
+    const time = (times.get(name) ?? 0) + 1;
+    times.set(name, time);
+    return `${name} ${String(time)}`;
+  };
+  return groupsOf(shots, (a, b) => a.set === b.set).flatMap(({ first, last }): Stay[] => {
+    const inside = shots.slice(first, last + 1);
+    const { set = '' } = shots[first] ?? {};
     const place = take.sets[set];
     if (place === undefined) return [];
-    const [isFrom, isTo] = [set === from.set, set === to.set];
-    const pictures = picturesOf(
-      place,
-      wanted,
-      isFrom ? from.picture : to.picture,
-      isTo ? to.picture : from.picture,
-    );
-    if (isFrom && isTo) return [{ set, level: 2, on: stays(1), poses: way(first, last), pictures }];
-    if (isTo)
-      return [
-        {
-          set,
-          level: 2,
-          on: goes(0, 1, 0.42, 1),
-          poses: way(closer(last, push.comes), last),
-          pictures,
+    const poses = inside.map(({ sees }) => poseOf(sees, sight));
+    const camera = (of: (pose: Pose) => number): Track => ({
+      at: poses.map((_pose, i) => first + i),
+      value: poses.map(of),
+    });
+    const groups = groupsOf(inside, (a, b) => a.picture === b.picture);
+    return [
+      {
+        key: keyOf(set),
+        set,
+        on: pile(first, last, { comes: first > 0, goes: last < shots.length - 1 }),
+        camera: {
+          x: camera(({ x, zoom }) => (0.5 - x) * width * zoom),
+          y: camera(({ y, zoom }) => (0.5 - y) * width * tall * zoom),
+          zoom: camera(({ zoom }) => zoom),
         },
-      ];
-    if (isFrom)
-      return [
-        {
-          set,
-          level: 1,
-          // Two places never lie over each other: the one goes before the other comes.
-          on: goes(1, 0, 0, gone),
-          poses: way(first, closer(first, push.goes)),
-          pictures,
-        },
-      ];
-    return [{ set, level: 0, on: stays(0), poses: [last, last], pictures }];
+        cards: groups.map((group, i) => {
+          const { picture = '' } = inside[group.first] ?? {};
+          const isPart = place.pictures[picture]?.frame !== undefined;
+          return {
+            key: keyOf(`${set}/${picture}`),
+            pictures: isPart ? [place.base, picture] : [picture],
+            on: pile(first + group.first, first + group.last, {
+              comes: i > 0,
+              goes: i < groups.length - 1,
+            }),
+          };
+        }),
+      },
+    ];
   });
 }
 
-/** What a track is at a share of a glide. */
-export function valueAt({ at, value }: Track, share: number): number {
-  const after = at.findIndex((each) => each >= share);
+/** What a track is at a point of the way. */
+export function valueAt({ at, value }: Track, point: number): number {
+  const after = at.findIndex((each) => each >= point);
   if (after === -1) return value.at(-1) ?? 0;
   if (after === 0) return value[0] ?? 0;
   const [from = 0, to = 0] = [at[after - 1], at[after]];
-  return between(value[after - 1] ?? 0, value[after] ?? 0, (share - from) / (to - from));
+  const [before = 0, then = 0] = [value[after - 1], value[after]];
+  return before + ((then - before) * (point - from)) / (to - from);
 }

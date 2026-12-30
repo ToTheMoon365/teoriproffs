@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { drawnLessons, shotsOf } from '../../test/drawnLessons';
 import { must } from '../../test/must';
 
-import { layersOf, lengthOf, poseBetween, poseOf, soft, tall, valueAt, type Sight } from './camera';
+import { farBetween, pileOf, poseOf, tall, valueAt, type Sight } from './camera';
 import type { Shot } from './take';
 import { takeOf } from './takes';
 
@@ -36,152 +36,95 @@ describe('the camera of a lesson (D-242)', () => {
       }
   });
 
-  it('goes from one pose to the other without a step', () => {
-    const from = { x: 0.3, y: 0.4, zoom: 2.5 };
-    const to = { x: 0.7, y: 0.5, zoom: 4 };
-    expect(poseBetween(from, to, 0)).toEqual(from);
-    const there = poseBetween(from, to, 1);
-    expect(there.x).toBeCloseTo(to.x, 6);
-    expect(there.y).toBeCloseTo(to.y, 6);
-    expect(there.zoom).toBeCloseTo(to.zoom, 6);
-    let last = from;
-    for (let step = 1; step <= 100; step += 1) {
-      const now = poseBetween(from, to, step / 100);
-      expect(Math.abs(now.x - last.x) * now.zoom).toBeLessThan(0.04);
-      expect(Math.abs(now.zoom / last.zoom - 1)).toBeLessThan(0.03);
-      last = now;
-    }
-  });
-
-  it('goes towards one point of the picture when it comes closer, as a real camera does', () => {
-    const [from, to] = [
-      { x: 0.5, y: 0.5, zoom: 1 },
-      { x: 0.7, y: 0.4, zoom: 4 },
-    ];
-    // The point that both have at the same place of the window.
-    const point = (0.7 * 4 - 0.5) / (4 - 1);
-    for (const share of [0.2, 0.5, 0.8]) {
-      const { x, zoom } = poseBetween(from, to, share);
-      expect((point - x) * zoom).toBeCloseTo(point - 0.5, 6);
-    }
-  });
-
-  it('takes longer for a longer way, and is never in a hurry', () => {
+  it('goes far when it comes much closer, and stands still between two shots of the same thing', () => {
     const sight = must(phones[1]);
     const shots = shotsOf(must(takeOf('se-b-lesson-controls')));
-    const lengths = shots.flatMap((from) =>
-      shots.filter((to) => to !== from).map((to) => lengthOf(from, to, sight)),
-    );
-    for (const length of lengths.filter((each) => each > 0))
-      expect(length).toBeGreaterThanOrEqual(480);
-    expect(Math.max(...lengths)).toBeLessThanOrEqual(1400);
-    const [near, far] = [must(shots[0]), must(shots.find(({ picture }) => picture === 'head'))];
-    expect(lengthOf(near, near, sight)).toBe(0);
-    expect(lengthOf(near, far, sight)).toBeGreaterThan(700);
-  });
-
-  it('begins and rests softly', () => {
-    expect([soft(-1), soft(0), soft(0.5), soft(1), soft(2)]).toEqual([0, 0, 0.5, 1, 1]);
-    expect(soft(0.05)).toBeLessThan(0.01);
+    const near = must(shots[0]);
+    const seat = shots.filter(({ set }) => set === 'seat');
+    const head = must(seat.find(({ picture }) => picture === 'head'));
+    expect(farBetween(near, near, sight)).toBe(0);
+    expect(farBetween(must(seat[0]), head, sight)).toBeGreaterThan(0.3);
+    // In a new place the camera stands from the beginning.
+    expect(farBetween(must(shots.find(({ set }) => set !== head.set)), head, sight)).toBe(0);
   });
 });
 
-describe.each(drawnLessons)('the pictures of a glide in $name (D-242)', ({ take }) => {
+describe.each(drawnLessons)('the pictures of $name, one after the other (D-242)', ({ take }) => {
   const sight = must(phones[1]);
   /** Each scene with all its shots, in the order that one reads them. */
-  const scenes = Object.entries(take.scenes).map(([scene, shots]) => ({
-    scene,
-    all: shotsOf({ ...take, scenes: { [scene]: shots } }),
-  }));
-  const namesOf = (all: readonly Shot[]) =>
-    Object.fromEntries(
-      [...new Set(all.map(({ set }) => set))].map((set) => [
-        set,
-        [
-          ...new Set([
-            must(take.sets[set]).base,
-            ...all.filter((shot) => shot.set === set).map(({ picture }) => picture),
-          ]),
-        ],
-      ]),
-    );
-  /** From each shot to each other one, because who scrolls fast goes past some. */
-  const glides = (all: readonly Shot[]) =>
-    all.flatMap((from) =>
-      all.map((to) => ({ from, to, layers: layersOf(take, namesOf(all), from, to, sight) })),
-    );
+  const scenes = Object.entries(take.scenes).map(([scene, shots]) => {
+    const all = shotsOf({ ...take, scenes: { [scene]: shots } });
+    return { scene, all, pile: pileOf(take, all, sight) };
+  });
 
-  /** What one sees at a share of a glide: the nearest place that is there, and its nearest picture. */
-  const seenAt = (layers: ReturnType<typeof layersOf>, share: number) => {
-    const layer = must(
-      [...layers].sort((a, b) => b.level - a.level).find(({ on }) => valueAt(on, share) > 0.99),
-    );
-    const pictures = [...layer.pictures].sort((a, b) => b.level - a.level);
-    const there = must(pictures.find(({ on }) => valueAt(on, share) > 0.99));
-    // Nothing else may lie over it, half gone or half there.
-    const over = [
-      ...pictures.filter(({ level, on }) => level > there.level && valueAt(on, share) > 0.01),
-      ...layers.filter(({ level, on }) => level > layer.level && valueAt(on, share) > 0.01),
-    ];
-    return { set: layer.set, picture: there.name, over };
-  };
+  /** What one sees at a point, the nearest first, and how much there is of each. */
+  const seenAt = (pile: ReturnType<typeof pileOf>, point: number) =>
+    pile
+      .flatMap(({ set, on, cards }) =>
+        cards.map((card) => ({
+          set,
+          picture: must(card.pictures.at(-1)),
+          much: Math.min(valueAt(on, point), valueAt(card.on, point)),
+        })),
+      )
+      .reverse()
+      .filter(({ much }) => much > 0);
+  const nameOf = ({ set, picture }: Shot) => ({ set, picture });
+
+  it.each(scenes)('are just the one of its shot at each point of $scene', ({ all, pile }) => {
+    all.forEach((shot, i) => {
+      const [whole, ...waiting] = seenAt(pile, i).sort((a, b) => b.much - a.much);
+      expect(whole).toEqual({ ...nameOf(shot), much: 1 });
+      // The next one is there already, for the phone and not for the eye.
+      for (const { much } of waiting) expect(much).toBeLessThan(0.01);
+      expect(waiting.length).toBeLessThanOrEqual(1);
+    });
+  });
 
   it.each(scenes)(
-    'begin with just the one shot of $scene and end with just the other',
-    ({ all }) => {
-      for (const { from, to, layers } of glides(all)) {
-        expect(seenAt(layers, 0)).toEqual({ set: from.set, picture: from.picture, over: [] });
-        expect(seenAt(layers, 1)).toEqual({ set: to.set, picture: to.picture, over: [] });
-      }
+    'come over the one before, which is whole till then, in $scene',
+    ({ all, pile }) => {
+      all.forEach((shot, i) => {
+        for (const share of [0.1, 0.5, 0.9]) {
+          const [over, under] = seenAt(pile, i + share);
+          const next = all[i + 1];
+          if (next === undefined || (next.set === shot.set && next.picture === shot.picture))
+            continue;
+          // One that waits may lie over both.
+          const [comes, below] =
+            must(over).much < 0.01 ? seenAt(pile, i + share).slice(1) : [over, under];
+          expect(must(comes)).toMatchObject(nameOf(next));
+          expect(must(comes).much).toBeCloseTo(share, 1);
+          expect(must(below)).toEqual({ ...nameOf(shot), much: 1 });
+        }
+      });
     },
   );
 
-  it.each(scenes)('begin where the last glide of $scene ended', ({ all }) => {
-    for (const { from, to, layers } of glides(all)) {
-      const poseAt = (shot: Shot, last: boolean) =>
-        must(must(layers.find(({ set }) => set === shot.set)).poses.at(last ? -1 : 0));
-      for (const [seen, rest] of [
-        [poseAt(from, false), poseOf(from.sees, sight)],
-        [poseAt(to, true), poseOf(to.sees, sight)],
-      ] as const) {
-        expect(seen.x).toBeCloseTo(rest.x, 6);
-        expect(seen.y).toBeCloseTo(rest.y, 6);
-        expect(seen.zoom).toBeCloseTo(rest.zoom, 6);
-      }
-    }
-  });
+  it.each(scenes)(
+    'are seen from where the camera stands for each shot of $scene',
+    ({ all, pile }) => {
+      all.forEach((shot, i) => {
+        const { x, y, zoom } = poseOf(shot.sees, sight);
+        const { camera } = must(
+          pile.find((stay) => stay.set === shot.set && valueAt(stay.on, i) === 1),
+        );
+        expect(valueAt(camera.zoom, i)).toBeCloseTo(zoom, 6);
+        expect(valueAt(camera.x, i)).toBeCloseTo((0.5 - x) * sight.width * zoom, 6);
+        expect(valueAt(camera.y, i)).toBeCloseTo((0.5 - y) * sight.width * tall * zoom, 6);
+      });
+    },
+  );
 
-  it.each(scenes)('never let the page shine through a place of $scene', ({ all }) => {
-    for (const { from, to, layers } of glides(all).filter(
-      (glide) => glide.from.set === glide.to.set,
-    ))
-      for (let share = 0; share <= 1; share += 0.05) {
-        const { on, pictures } = must(layers.find(({ set }) => set === from.set));
-        expect(valueAt(on, share)).toBe(1);
-        const base = must(pictures.find(({ name }) => name === must(take.sets[to.set]).base));
-        expect(valueAt(base.on, share)).toBe(1);
-      }
-  });
-
-  it('let one place go before the other comes, so that one never sees both', () => {
-    const all = scenes.flatMap((scene) => scene.all);
-    for (const { from, to, layers } of glides(all).filter(
-      (glide) => glide.from.set !== glide.to.set,
-    ))
-      for (let share = 0; share <= 1; share += 0.05) {
-        const seen = (set: string) =>
-          valueAt(must(layers.find((each) => each.set === set)).on, share);
-        expect(Math.min(seen(from.set), seen(to.set))).toBeLessThan(0.17);
-      }
-  });
-
-  it.each(scenes)('go on tracks of $scene that only grow', ({ all }) => {
-    for (const { layers } of glides(all))
-      for (const { on, pictures } of layers)
-        for (const { at } of [on, ...pictures.map((picture) => picture.on)]) {
-          expect([at[0], at.at(-1)]).toEqual([0, 1]);
+  it.each(scenes)(
+    'go on tracks of $scene that only grow, and have keys of their own',
+    ({ pile }) => {
+      const keys = pile.flatMap(({ key, cards }) => [key, ...cards.map((card) => card.key)]);
+      expect(new Set(keys).size).toBe(keys.length);
+      for (const { on, cards } of pile)
+        for (const { at } of [on, ...cards.map((card) => card.on)])
           for (let i = 1; i < at.length; i += 1)
             expect(must(at[i])).toBeGreaterThan(must(at[i - 1]));
-        }
-  });
+    },
+  );
 });

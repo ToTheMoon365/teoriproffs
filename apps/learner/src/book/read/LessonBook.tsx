@@ -22,6 +22,7 @@ import { bookColours } from '../bookColours';
 import { BookStage } from '../take/BookStage';
 import { Melt } from '../take/StagePicture';
 import type { Take } from '../take/take';
+import { useTurns } from '../take/turns';
 
 import { BookText } from './BookText';
 import type { Chapter } from './chapter';
@@ -94,6 +95,13 @@ export function LessonBook({
     if (shots === undefined || id === undefined) return undefined;
     return spotOf({ id, part, shots, isCover: i === 0, places, room });
   });
+  const stageSight = {
+    width,
+    height: room.stage,
+    top: insets.top + 34 * fit,
+    foot: room.stage * 0.88,
+  };
+  const points = useTurns(spots, { scroll, sight: stageSight, still });
   /** What the picture of the cover shows, for screen readers. */
   const cover = spots[0] === undefined ? undefined : chapter.parts[0]?.scene?.alt.text;
 
@@ -187,6 +195,8 @@ export function LessonBook({
                   margin={margin}
                   room={room}
                   hasSlot={from + i > 0 && take.scenes[part.scene?.name ?? ''] !== undefined}
+                  point={points[from + i]}
+                  shots={spots[from + i]?.steps}
                   lamps={take.lamps[part.scene?.name ?? '']}
                   provisions={provisions}
                   onOpenProvision={onOpenProvision}
@@ -244,28 +254,22 @@ export function LessonBook({
           </View>
         </Animated.ScrollView>
         <Strips scroll={scroll} nights={nights} width={width} deep={head + 18 * fit} sky={high} />
-        {spots.map((spot, i) =>
-          spot === undefined || !sight.near.includes(i) ? null : (
+        {spots.map((spot, i) => {
+          const point = points[i];
+          return spot === undefined || point === undefined || !sight.near.includes(i) ? null : (
             <BookStage
               // The parts of a chapter never change places.
               key={i}
               take={take}
-              first={spot.first}
-              turns={spot.turns}
+              picture={spot}
+              point={point}
               scroll={scroll}
-              place={sight.place}
               stand={spot.stand}
-              sight={{
-                width,
-                height: room.stage,
-                top: insets.top + 34 * fit,
-                foot: room.stage * 0.88,
-              }}
+              sight={stageSight}
               window={window}
-              still={still}
             />
-          ),
-        )}
+          );
+        })}
         <View style={styles.bar} pointerEvents="box-none">
           <BookBar kind="back" scrolled={false} clear tone={sight.isDark ? 'dark' : 'light'}>
             <ReadLine parts={stretches} scroll={scroll} look={look} />
@@ -320,7 +324,6 @@ function useSight(
     };
   }, [scroll, key]);
   return {
-    place,
     isDark: nights.some(
       ({ from, to }) =>
         place >= from + high * 0.6 - head / 2 && place < to - high * 0.55 - head / 2,

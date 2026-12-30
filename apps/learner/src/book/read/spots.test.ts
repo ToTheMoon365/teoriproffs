@@ -63,6 +63,16 @@ describe('the picture of a part on its page (D-242)', () => {
     });
   });
 
+  it('has its words beside it: each step knows its shots, also those of its rows', () => {
+    const { steps, turns } = must(spot(places));
+    expect(steps).toHaveLength(gears.steps.length);
+    expect(steps[0]).toEqual([1, 5]);
+    expect(steps.at(-1)).toEqual([turns.length, turns.length]);
+    steps.forEach(([first], i) => {
+      if (i > 0) expect(first).toBe(must(steps[i - 1])[1] + 1);
+    });
+  });
+
   it('waits for its place, but the cover has its picture at once', () => {
     expect(spot({})).toBeUndefined();
     expect(spot({}, true)).toMatchObject({ stand: { rests: 0 }, first: shots.opens[0], turns: [] });

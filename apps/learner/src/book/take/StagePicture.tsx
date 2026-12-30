@@ -1,43 +1,30 @@
 // The picture of a take as one sees it (D-242): the places that the camera moves in, and
 // no frame. Its edges melt into the page. The lesson and its check both have one.
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, Image, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { layersOf, tall, type Layer, type Sight, type Track } from './camera';
-import type { Glide } from './glide';
+import { pileOf, tall, type Card, type Sight, type Stay, type Track } from './camera';
 import type { Shot, Take, TakeSet } from './take';
 
-const along = (share: Animated.Value, { at, value }: Track) =>
-  share.interpolate({ inputRange: [...at], outputRange: [...value], extrapolate: 'clamp' });
-
-/** The pictures of each place that some shots need, so that the phone holds just those. */
-export function namesOf(take: Take, shots: readonly Shot[]): Readonly<Record<string, string[]>> {
-  const sets = [...new Set(shots.map(({ set }) => set))];
-  return Object.fromEntries(
-    sets.map((set) => [
-      set,
-      [
-        ...new Set([
-          take.sets[set]?.base ?? '',
-          ...shots.flatMap((shot) => (shot.set === set ? [shot.picture] : [])),
-        ]),
-      ],
-    ]),
-  );
-}
+/** What a track is at the point that the picture has come to. One that never changes is a plain number. */
+const along = (point: Animated.Value, { at, value }: Track) =>
+  value.every((each) => each === value[0])
+    ? (value[0] ?? 0)
+    : point.interpolate({ inputRange: [...at], outputRange: [...value], extrapolate: 'clamp' });
 
 export function StagePicture({
   take,
-  names,
-  glide: { from, to, share },
+  shots,
+  point,
   sight,
   ground,
   melts = { top: 22, foot: 0.24 },
 }: {
   take: Take;
-  /** The pictures that it holds, also those that wait for their turn. */
-  names: Readonly<Record<string, readonly string[]>>;
-  glide: Glide;
+  /** What it shows, one after the other, also what waits for its turn. */
+  shots: readonly Shot[];
+  /** How far it has come: 0 at the first shot, 1 at the next, and so on. */
+  point: Animated.Value;
   sight: Sight;
   /** The colour of the page, which its edges melt into. */
   ground: string;
@@ -48,85 +35,102 @@ export function StagePicture({
   const foot = Math.round(height * melts.foot);
   return (
     <View style={[styles.window, { width, height, backgroundColor: ground }]}>
-      <View style={StyleSheet.absoluteFill}>
-        {layersOf(take, names, from, to, sight).map((layer) => {
-          const set = take.sets[layer.set];
-          return set === undefined ? null : (
-            <Place
-              key={layer.set}
-              set={set}
-              layer={layer}
-              share={share}
-              width={width}
-              height={height}
-              ground={ground}
-            />
-          );
-        })}
-      </View>
+      {pileOf(take, shots, sight).map((stay) => {
+        const set = take.sets[stay.set];
+        return set === undefined ? null : (
+          <Place
+            key={stay.key}
+            set={set}
+            stay={stay}
+            point={point}
+            width={width}
+            height={height}
+            ground={ground}
+          />
+        );
+      })}
       <Melt colour={ground} width={width} top={0} deep={sight.top + melts.top} stops={fromPage} />
       <Melt colour={ground} width={width} top={height - foot} deep={foot} stops={toPage} />
     </View>
   );
 }
 
+/** A place and its pictures under one camera. It comes and goes as one thing. */
 function Place({
   set,
-  layer: { level, on, poses, pictures },
-  share,
+  stay: { on, camera, cards },
+  point,
   width,
   height,
   ground,
 }: {
   set: TakeSet;
-  layer: Layer;
-  share: Animated.Value;
+  stay: Stay;
+  point: Animated.Value;
   width: number;
   height: number;
   ground: string;
 }) {
   const high = width * tall;
-  const at = poses.map((_, i) => i / (poses.length - 1));
-  const way = (of: (pose: (typeof poses)[number]) => number) =>
-    along(share, { at, value: poses.map(of) });
-  const camera = {
+  const world = {
+    width,
+    height: high,
+    top: (height - high) / 2,
     transform: [
-      { translateX: way(({ x, zoom }) => (0.5 - x) * width * zoom) },
-      { translateY: way(({ y, zoom }) => (0.5 - y) * high * zoom) },
-      { scale: way(({ zoom }) => zoom) },
+      { translateX: along(point, camera.x) },
+      { translateY: along(point, camera.y) },
+      { scale: along(point, camera.zoom) },
     ],
   };
   return (
     <Animated.View
-      style={[styles.fills, { opacity: along(share, on), zIndex: level, backgroundColor: ground }]}
+      style={[styles.fills, { opacity: along(point, on), backgroundColor: ground }]}
+      needsOffscreenAlphaCompositing
     >
-      <Animated.View
-        style={[styles.world, { width, height: high, top: (height - high) / 2 }, camera]}
-      >
-        {pictures.map(({ name, level: nearer, on: seen }) => {
-          const picture = set.pictures[name];
-          if (picture === undefined) return null;
-          const [x0, y0, x1, y1] = picture.frame ?? [0, 0, 1, 1];
-          return (
-            <Animated.Image
-              key={name}
-              source={picture.source}
-              fadeDuration={0}
-              resizeMethod="scale"
-              accessible={false}
-              style={{
-                position: 'absolute',
-                left: x0 * width,
-                top: y0 * high,
-                width: (x1 - x0) * width,
-                height: (y1 - y0) * high,
-                zIndex: nearer,
-                opacity: along(share, seen),
-              }}
-            />
-          );
-        })}
+      <Animated.View style={[styles.world, world]}>
+        {cards.map((card) => (
+          <CardPictures key={card.key} set={set} card={card} point={point} width={width} />
+        ))}
       </Animated.View>
+    </Animated.View>
+  );
+}
+
+function CardPictures({
+  set,
+  card: { pictures, on },
+  point,
+  width,
+}: {
+  set: TakeSet;
+  card: Card;
+  point: Animated.Value;
+  width: number;
+}) {
+  const high = width * tall;
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, { opacity: along(point, on) }]}>
+      {pictures.map((name) => {
+        const picture = set.pictures[name];
+        if (picture === undefined) return null;
+        const [x0, y0, x1, y1] = picture.frame ?? [0, 0, 1, 1];
+        return (
+          <Image
+            key={name}
+            source={picture.source}
+            fadeDuration={0}
+            resizeMethod="scale"
+            accessible={false}
+            style={{
+              position: 'absolute',
+              left: x0 * width,
+              top: y0 * high,
+              width: (x1 - x0) * width,
+              height: (y1 - y0) * high,
+            }}
+          />
+        );
+      })}
     </Animated.View>
   );
 }

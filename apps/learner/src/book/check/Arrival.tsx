@@ -2,8 +2,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated } from 'react-native';
 
-import { soft } from '../take/camera';
-
 /** Give it a key of its own for each thing that arrives. */
 export function Arrival({ still, children }: { still: boolean; children: ReactNode }) {
   const [here] = useState(() => new Animated.Value(still ? 1 : 0));
@@ -13,7 +11,6 @@ export function Arrival({ still, children }: { still: boolean; children: ReactNo
       toValue: 1,
       delay: 140,
       duration: 460,
-      easing: soft,
       useNativeDriver: true,
       isInteraction: false,
     });

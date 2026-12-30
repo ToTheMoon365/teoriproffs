@@ -1,7 +1,7 @@
 // A part of a chapter (D-242): its number and title, the words that open it, the room of
 // its picture, and what one reads beside the picture, one thing at a time.
 import type { Provision } from '@teoriproffs/content-schema';
-import { StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 
 import { useFit } from '../../design/fit';
 import { useLanguage } from '../../i18n/LanguageProvider';
@@ -20,6 +20,11 @@ import { SourceBox } from './SourceBox';
 import type { Room } from './spots';
 import { TableRows } from './TableRows';
 
+/**
+ * How much there is of the words that the picture does not show. The ones that it does show
+ * stand out, and they come forward as it turns to them, so that one sees that they are one.
+ */
+const aside = 0.72;
 /** The room over a part, over the first one, over a step, and between the paragraphs of one, in dp. */
 const rooms = { part: 64, first: 40, step: 42, words: 14 } as const;
 
@@ -32,6 +37,8 @@ export function PartPages({
   margin,
   room,
   hasSlot,
+  point,
+  shots,
   lamps,
   provisions,
   onOpenProvision,
@@ -46,6 +53,9 @@ export function PartPages({
   room: Room;
   /** Whether its picture has a room of its own here. The one of the first part stands on the cover. */
   hasSlot: boolean;
+  /** How far its picture has come through its shots, and the first and the last shot of each step. */
+  point: Animated.Value | undefined;
+  shots: readonly (readonly [first: number, last: number])[] | undefined;
   /** The lamps that its rows explain, in their order. */
   lamps: readonly Lamp[] | undefined;
   provisions: readonly Provision[];
@@ -61,6 +71,16 @@ export function PartPages({
       .flat()
       .reduce((sum, { rows }) => sum + rows.length, 0),
   );
+  /** The words of a step come forward with its picture, and stand back with it. */
+  const forward = (i: number) => {
+    const [first, last] = shots?.[i] ?? [0, 0];
+    if (point === undefined || first === 0) return 1;
+    return point.interpolate({
+      inputRange: [first - 1, first, last + 0.001, last + 1],
+      outputRange: [aside, 1, 1, aside],
+      extrapolate: 'clamp',
+    });
+  };
   return (
     <View onLayout={put(id)} style={{ paddingBottom: 24 * fit }} testID={`part-${String(number)}`}>
       <View
@@ -110,13 +130,14 @@ export function PartPages({
         />
       ) : null}
       {part.steps.map((step, i) => (
-        <View
+        <Animated.View
           key={step[0]?.text.text ?? i}
           onLayout={put(`${id}.s${String(i)}`)}
           // A margin, so that its place is that of its title.
           style={{
             paddingHorizontal: margin,
             marginTop: (hasSlot && i === 0 ? 26 : rooms.step) * fit,
+            opacity: forward(i),
           }}
         >
           {step.map((passage, j) => (
@@ -131,7 +152,7 @@ export function PartPages({
               lamps={lamps?.slice(before[i])}
             />
           ))}
-        </View>
+        </Animated.View>
       ))}
       <View onLayout={put(`${id}.foot`)} style={{ paddingHorizontal: margin }}>
         <SourceBox

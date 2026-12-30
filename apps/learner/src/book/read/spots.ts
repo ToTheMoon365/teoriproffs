@@ -1,16 +1,16 @@
 // Where the pictures of a chapter stand on its page (D-242), and where along the scroll
 // each turns to its next shot: as the words that it shows come to where one reads.
 import type { Stand } from '../take/BookStage';
-import type { Turn } from '../take/glide';
 import type { SceneShots, Shot, Take } from '../take/take';
+import type { Turning } from '../take/turns';
 
 import type { Part } from './chapter';
 import { placeOf, type Places } from './page';
 
-export interface Spot {
+export interface Spot extends Turning {
   readonly stand: Stand;
-  readonly first: Shot;
-  readonly turns: readonly Turn[];
+  /** The first and the last shot of each step, 0 for none, so that its words and its picture come as one. */
+  readonly steps: readonly (readonly [first: number, last: number])[];
 }
 
 /** The room of the picture and of the words under it, in dp. */
@@ -66,7 +66,7 @@ export function spotOf({
   const foot = placeOf(places, `${id}.foot`);
   if (rests === undefined || foot === undefined)
     return isCover
-      ? { stand: { rests: 0, leaves: Number.MAX_SAFE_INTEGER }, first, turns: [] }
+      ? { stand: { rests: 0, leaves: Number.MAX_SAFE_INTEGER }, first, turns: [], steps: [] }
       : undefined;
 
   const marks: (readonly [shot: Shot, id: string])[] = [
@@ -82,13 +82,20 @@ export function spotOf({
     }),
   ];
   const reads = lineOf(room) * room.window;
-  const turns = marks.flatMap(([shot, mark]) => {
+  const found = marks.flatMap(([shot, mark]) => {
     const place = placeOf(places, mark);
-    return place === undefined ? [] : [{ shot, at: place - reads }];
+    return place === undefined ? [] : [{ mark, turn: { shot, at: place - reads } }];
+  });
+  const steps = part.steps.map((_, i) => {
+    const mine = found.flatMap(({ mark }, j) =>
+      `${mark}.`.startsWith(`${id}.s${String(i)}.`) ? [j + 1] : [],
+    );
+    return [mine[0] ?? 0, mine.at(-1) ?? 0] as const;
   });
   return {
     stand: { rests, leaves: Math.max(foot - room.stage - lastWords, rests + 1) },
     first,
-    turns,
+    turns: found.map(({ turn }) => turn),
+    steps,
   };
 }

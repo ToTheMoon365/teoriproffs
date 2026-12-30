@@ -13,9 +13,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFit } from '../../design/fit';
 import type { ShownText } from '../../i18n/contentText';
 import { day } from '../read/looks';
-import { useGlideTo } from '../take/glide';
-import { Melt, namesOf, StagePicture } from '../take/StagePicture';
+import { Melt, StagePicture } from '../take/StagePicture';
 import type { Shot, Take } from '../take/take';
+import { useGlideTo } from '../take/turns';
 
 import type { PageScroll } from './pageScroll';
 
@@ -129,8 +129,7 @@ function Picture({
   sight,
   still,
 }: PagePicture & { sight: Parameters<typeof useGlideTo>[1]['sight']; still: boolean }) {
-  const glide = useGlideTo(shot, { first, sight, still, unseen });
-  const held = [glide.from, glide.to, ...(next === undefined ? [] : [next])];
+  const { from, to, point } = useGlideTo(shot, { first, sight, still, unseen });
   return (
     <View
       accessible={alt !== undefined}
@@ -143,8 +142,8 @@ function Picture({
     >
       <StagePicture
         take={take}
-        names={namesOf(take, held)}
-        glide={glide}
+        shots={[from, to, ...(next === undefined ? [] : [next])]}
+        point={point}
         sight={sight}
         ground={day.ground}
         melts={{ top: 0, foot: 0.14 }}
