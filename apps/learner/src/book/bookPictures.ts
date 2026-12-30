@@ -2,6 +2,7 @@
 // The scenes whose pictures follow the text have theirs in take/ instead (D-242). A script of
 // Blender draws each one, and none of them comes from the simulator.
 import aBallRollsOut from '../../assets/book/a-ball-rolls-out.webp';
+import aBendAndASignWithEighty from '../../assets/book/a-bend-and-a-sign-with-eighty.webp';
 import aBoySeventeenMetresAhead from '../../assets/book/a-boy-seventeen-metres-ahead.webp';
 import aBumpIntoAParkedCar from '../../assets/book/a-bump-into-a-parked-car.webp';
 import aBusAtItsStop from '../../assets/book/a-bus-at-its-stop.webp';
@@ -16,6 +17,7 @@ import aCarThatDrivesAway from '../../assets/book/a-car-that-drives-away.webp';
 import aCarThatFillsTheMirror from '../../assets/book/a-car-that-fills-the-mirror.webp';
 import aCarThatHasRunOffTheRoad from '../../assets/book/a-car-that-has-run-off-the-road.webp';
 import aCarThatWantsToPass from '../../assets/book/a-car-that-wants-to-pass.webp';
+import aCountryRoadWithoutASign from '../../assets/book/a-country-road-without-a-sign.webp';
 import aCrashFromBehind from '../../assets/book/a-crash-from-behind.webp';
 import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncoming-car.webp';
 import aDeerRunsIntoTheWood from '../../assets/book/a-deer-runs-into-the-wood.webp';
@@ -43,6 +45,7 @@ import aSignWithAnElk from '../../assets/book/a-sign-with-an-elk.webp';
 import aSolidLineBetweenLanes from '../../assets/book/a-solid-line-between-lanes.webp';
 import aSparkInTheDark from '../../assets/book/a-spark-in-the-dark.webp';
 import aTownAndACountryRoad from '../../assets/book/a-town-and-a-country-road.webp';
+import aTownWithoutASpeedSign from '../../assets/book/a-town-without-a-speed-sign.webp';
 import aTractorByAFieldRoad from '../../assets/book/a-tractor-by-a-field-road.webp';
 import aTramFromTheLeft from '../../assets/book/a-tram-from-the-left.webp';
 import aTreeBesideTheCarAhead from '../../assets/book/a-tree-beside-the-car-ahead.webp';
@@ -77,6 +80,7 @@ import carWithARoofBox from '../../assets/book/car-with-a-roof-box.webp';
 import caughtBetweenTheBarriers from '../../assets/book/caught-between-the-barriers.webp';
 import childSeatInFront from '../../assets/book/child-seat-in-front.webp';
 import childrenAtTheDrive from '../../assets/book/children-at-the-drive.webp';
+import childrenWithABall from '../../assets/book/children-with-a-ball.webp';
 import cityStreetInSpring from '../../assets/book/city-street-in-spring.webp';
 import coolantBelowMin from '../../assets/book/coolant-below-min.webp';
 import crossroadsRightHandRule from '../../assets/book/crossroads-right-hand-rule.webp';
@@ -139,6 +143,7 @@ import threeThatComeTowardsYou from '../../assets/book/three-that-come-towards-y
 import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp';
 import trainBusAndPlane from '../../assets/book/train-bus-and-plane.webp';
 import twoCarsAfterAHardCrash from '../../assets/book/two-cars-after-a-hard-crash.webp';
+import twoCarsBehindYou from '../../assets/book/two-cars-behind-you.webp';
 import twoLanesAndASign from '../../assets/book/two-lanes-and-a-sign.webp';
 import twoLanesInATown from '../../assets/book/two-lanes-in-a-town.webp';
 import twoLanesThatMeet from '../../assets/book/two-lanes-that-meet.webp';
@@ -155,6 +160,7 @@ import zoneThree from '../../assets/book/zone-three.webp';
 
 export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-ball-rolls-out': aBallRollsOut,
+  'a-bend-and-a-sign-with-eighty': aBendAndASignWithEighty,
   'a-boy-seventeen-metres-ahead': aBoySeventeenMetresAhead,
   'a-bump-into-a-parked-car': aBumpIntoAParkedCar,
   'a-bus-at-its-stop': aBusAtItsStop,
@@ -169,6 +175,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-car-that-fills-the-mirror': aCarThatFillsTheMirror,
   'a-car-that-has-run-off-the-road': aCarThatHasRunOffTheRoad,
   'a-car-that-wants-to-pass': aCarThatWantsToPass,
+  'a-country-road-without-a-sign': aCountryRoadWithoutASign,
   'a-crash-from-behind': aCrashFromBehind,
   'a-cyclist-and-an-oncoming-car': aCyclistAndAnOncomingCar,
   'a-deer-runs-into-the-wood': aDeerRunsIntoTheWood,
@@ -196,6 +203,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-solid-line-between-lanes': aSolidLineBetweenLanes,
   'a-spark-in-the-dark': aSparkInTheDark,
   'a-town-and-a-country-road': aTownAndACountryRoad,
+  'a-town-without-a-speed-sign': aTownWithoutASpeedSign,
   'a-tractor-by-a-field-road': aTractorByAFieldRoad,
   'a-tram-from-the-left': aTramFromTheLeft,
   'a-tree-beside-the-car-ahead': aTreeBesideTheCarAhead,
@@ -230,6 +238,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'caught-between-the-barriers': caughtBetweenTheBarriers,
   'child-seat-in-front': childSeatInFront,
   'children-at-the-drive': childrenAtTheDrive,
+  'children-with-a-ball': childrenWithABall,
   'city-street-in-spring': cityStreetInSpring,
   'coolant-below-min': coolantBelowMin,
   'crossroads-right-hand-rule': crossroadsRightHandRule,
@@ -292,6 +301,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'trailer-on-the-motorway': trailerOnTheMotorway,
   'train-bus-and-plane': trainBusAndPlane,
   'two-cars-after-a-hard-crash': twoCarsAfterAHardCrash,
+  'two-cars-behind-you': twoCarsBehindYou,
   'two-lanes-and-a-sign': twoLanesAndASign,
   'two-lanes-in-a-town': twoLanesInATown,
   'two-lanes-that-meet': twoLanesThatMeet,
