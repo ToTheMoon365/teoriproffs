@@ -1,0 +1,14 @@
+kind: provision
+id: ntf-barn-i-bil
+package: se-b
+name: 'NTF'
+number: '2026'
+section: 'Barn i bil'
+wording: |-
+  Från födseln och fram till cirka 6-9 månaders ålder använder barnet ett babyskydd.
+
+  När barnet kan sitta stadigt utan stöd för huvudet är det dags att byta till en bakåtvänd bilbarnstol.
+
+  Ett framåtvänt bilbarnskydd är aktuellt först när barnet vuxit ur den bakåtvända stolen och tidigast vid fyra års ålder.
+source: https://ntf.se/konsumentupplysning/barn-i-bil/
+retrieved: 2026-12-30

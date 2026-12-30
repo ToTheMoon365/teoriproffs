@@ -1,16 +1,20 @@
 kind: provision
 id: trafikverket-balte
 package: se-b
-name: Trafikverket
+name: 'Trafikverket'
 number: '2026'
-section: Bälte
+section: 'Bälte'
 wording: |-
   Bilbältet minskar risken för att dödas eller skadas svårt med 40-50 procent!
 
-  När du har spänt fast dig är det viktigt att du efterspänner bilbältet och ser till att höftbandet löper över höften.
+  När du har spänt fast dig är det viktigt att du efterspänner bilbältet och ser till att höftbandet löper över höften. Bilbältet ska fånga upp kroppen så mjukt som möjligt vid en krock. Det ska samtidigt se till att kroppen inte kastas ur bilen eller slår i inredningen eller inträngande delar.
+
+  Bilbältet ska ligga an mot axeln, så nära halsen som möjligt. Höftbandet ska löpa över höften, inte över magen.
+
+  Många bilar är i dag försedda med bilbälten som har en justerbar övre fästpunkt. Den ska justeras så att bilbältet sitter komfortabelt.
 
   Om du har tjocka ytterkläder är det bra om du kan ha bilbältet under dem.
 
   Placera den nedre delen av säkerhetsbältet under magen, lågt mot höften. Bältet får inte ligga ovanpå magen, då kan det bli farligt för både dig och ditt ofödda barn.
 source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/sakerhet-i-bil/balte/
-retrieved: 2026-12-29
+retrieved: 2026-12-30

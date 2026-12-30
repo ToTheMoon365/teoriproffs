@@ -41,6 +41,10 @@ const sights: Readonly<Record<string, Frame>> = {
   'long-planks': [0.16, 0.31, 0.88, 0.64],
   'car-and-caravan': [0, 0.32, 1, 0.68],
   'trailer-on-the-motorway': [0.02, 0.32, 1, 0.7],
+  'no-belt-yet': [0.05, 0.28, 0.9, 0.68],
+  'girl-without-a-belt': [0, 0.29, 0.94, 0.68],
+  'child-seat-in-front': [0.05, 0.28, 0.95, 0.68],
+  'heavy-snow': [0.02, 0.33, 0.98, 0.74],
 };
 
 const sets = Object.fromEntries(

@@ -1,12 +1,20 @@
 kind: provision
 id: trafikverket-barn-i-bil
 package: se-b
-name: Trafikverket
+name: 'Trafikverket'
 number: '2026'
-section: Barn som färdas i bil
+section: 'Barn som färdas i bil'
 wording: |-
+  I relation till sin kroppsstorlek har små barn betydligt större och tyngre huvud. Dessutom är nackens muskulatur och ligament ännu inte färdigutvecklade.
+
+  En bakåtvänd bilbarnstol ger ett robust skydd för barnet genom en synkroniserad uppbromsning av huvud och kropp, varvid nacken skyddas.
+
+  Det är viktigt att barn använder ett bilbarnskydd ända upp till de är 135-140 cm och 10-12 års ålder. När barnet har vuxit ur den bakåtvända bilbarnstolen, kan de använda bilens bälte tillsammans med en bältesstol eller en bälteskudde som lyfter upp barnet så att höftbältet ligger mot höften och det övre bältet ligger bekvämt över axel.
+
   Vår rekommendation är att barn ska sitta bakåtvänt till minst fyra-fem års ålder, gärna längre.
+
+  Barn som är kortare än 135 centimeter ska använda en särskild skyddsanordning, babyskydd, bilbarnstol eller bältesstol/-kudde.
 
   Barnet ska vara minst 140 centimeter vid placering framför en aktiv krockkudde om inte biltillverkaren har andra rekommendationer.
 source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/sakerhet-i-bil/barn-i-bil/
-retrieved: 2026-12-29
+retrieved: 2026-12-30

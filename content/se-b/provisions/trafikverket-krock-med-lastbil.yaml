@@ -1,0 +1,10 @@
+kind: provision
+id: trafikverket-krock-med-lastbil
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Krocksäkerhet hos lastbilar'
+wording: |-
+  För att en personbilsförare ska kunna överleva en frontalkrock med en lastbil, behöver kupén i personbilen hållas intakt. Det är inte möjligt att garantera i dag, även för modernt utrustade bilar.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/sakerhet-i-bil/krocksakerhet/krocksakerhet-hos-lastbilar/
+retrieved: 2026-12-30

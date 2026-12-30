@@ -1,10 +1,14 @@
 kind: provision
 id: wikipedia-deformationszon
 package: se-b
-name: Svenska Wikipedia
+name: 'Svenska Wikipedia'
 number: '2026'
-section: Deformationszon
+section: 'Deformationszon'
 wording: |-
   Deformationszoner är de delarna av en bils kaross som är utvecklade att ge efter vid en kollision, så att händelseförloppet blir längre utdraget i tid.
+
+  Idén bakom en deformationszon är att en kollision ska ta längre tid. Accelerationen (hastighetsändringstakten) blir då lägre, och de åkande blir inte utsatta för g-krafter som människan inte tål.
+
+  Därför är säkerhetsbälten nödvändiga, så att de åkande hålls kvar i sina stolar. Annars åker de på grund av tröghetslagen med oförändrad hastighet framåt tills de slår i till exempel vindrutan.
 source: https://sv.wikipedia.org/wiki/Deformationszon
-retrieved: 2026-12-29
+retrieved: 2026-12-30

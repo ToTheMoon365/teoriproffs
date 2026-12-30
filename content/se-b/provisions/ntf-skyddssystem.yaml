@@ -1,13 +1,27 @@
 kind: provision
 id: ntf-skyddssystem
 package: se-b
-name: NTF
+name: 'NTF'
 number: '2026'
-section: Skyddssystem
+section: 'Skyddssystem'
 wording: |-
+  Bilbältet är den viktigaste säkerhetsdetaljen i bilen, både fram och bak.
+
+  Axelbandet ska ligga över bröstet, nära halsen, för att skydda skelettet bäst. Höftbandet ska sitta över höften och låren – inte magen, då det kan orsaka inre skador vid krock. Sträck bältet efter att du spänt det – ju närmare kroppen, desto bättre skydd. Under ytterkläderna – tjocka kläder kan göra att bältet hamnar fel.
+
+  Den som sitter obältad i baksätet kan vid en kollision kastas framåt med en kraft på flera ton – tillräckligt för att döda den som sitter framför, även i låg hastighet.
+
+  Används inte bältet kan krockkudden i värsta fall orsaka skada.
+
+  Justera huvudstödet – huvudet ska helst inte sticka upp för mycket över kanten. Minska avståndet mellan huvudet och huvudstödet genom att räta upp stolsryggen.
+
   Förarstödssystem är till för att minska risken för olyckor eller minska skadorna om en olycka ändå sker.
 
   De fungerar dock bara under rätt förutsättningar – till exempel krävs synliga vägmarkeringar, fungerande sensorer och god sikt. Snö, dimma, mörker eller smuts kan göra att systemen inte aktiveras. Därför kan du aldrig helt lita på att tekniken griper in.
+
+  Kom ihåg: du som förare har alltid det yttersta ansvaret.
+
+  Automatisk nödbromsning är beroende av sensorer. Om de blockeras av smuts, is eller snö kommer systemet att berätta att det inte fungerar. Så var noga med att sensorer och vindruta är rena innan du åker i väg.
 
   Antisladdsystem är ett system som känner av om bilen börjar sladda. Genom att bromsa enskilda hjul stabiliseras bilen och sladden förhindras.
 
@@ -17,4 +31,4 @@ wording: |-
 
   När däcken rullar kan du som förare styra bilen trots att du bromsar kraftigt. Du kan alltså väja för ett hinder på vägen och samtidigt bromsa hårt.
 source: https://ntf.se/konsumentupplysning/bil/skyddssystem/
-retrieved: 2026-12-29
+retrieved: 2026-12-30

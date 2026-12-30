@@ -1,7 +1,6 @@
 // The pictures of the book by the name that a scene of a lesson or of its check gives (D-241).
 // The scenes whose pictures follow the text have theirs in take/ instead (D-242). A script of
 // Blender draws each one, and none of them comes from the simulator.
-import airbag from '../../assets/book/airbag.webp';
 import antiLockBrakes from '../../assets/book/anti-lock-brakes.webp';
 import aquaplaning from '../../assets/book/aquaplaning.webp';
 import automaticGearLever from '../../assets/book/automatic-gear-lever.webp';
@@ -21,16 +20,13 @@ import carCoveredInIce from '../../assets/book/car-covered-in-ice.webp';
 import carInHeavyRain from '../../assets/book/car-in-heavy-rain.webp';
 import carLeavingTheBend from '../../assets/book/car-leaving-the-bend.webp';
 import carSkidding from '../../assets/book/car-skidding.webp';
-import childSeat from '../../assets/book/child-seat.webp';
 import childSeatInFront from '../../assets/book/child-seat-in-front.webp';
 import childrenAtTheDrive from '../../assets/book/children-at-the-drive.webp';
 import clearWindows from '../../assets/book/clear-windows.webp';
 import coolantBelowMin from '../../assets/book/coolant-below-min.webp';
 import crossroadsRightHandRule from '../../assets/book/crossroads-right-hand-rule.webp';
-import crumpleZones from '../../assets/book/crumple-zones.webp';
 import deerOnTheRoad from '../../assets/book/deer-on-the-road.webp';
 import drivenWheels from '../../assets/book/driven-wheels.webp';
-import driverAssistance from '../../assets/book/driver-assistance.webp';
 import electricCarAhead from '../../assets/book/electric-car-ahead.webp';
 import electricCarBraking from '../../assets/book/electric-car-braking.webp';
 import electricCarOnSnow from '../../assets/book/electric-car-on-snow.webp';
@@ -69,7 +65,6 @@ import phoneInTheCar from '../../assets/book/phone-in-the-car.webp';
 import pressureGauge from '../../assets/book/pressure-gauge.webp';
 import redLightAhead from '../../assets/book/red-light-ahead.webp';
 import reversingWithChildren from '../../assets/book/reversing-with-children.webp';
-import seatBelt from '../../assets/book/seat-belt.webp';
 import sellingACar from '../../assets/book/selling-a-car.webp';
 import skid from '../../assets/book/skid.webp';
 import slowTriangle from '../../assets/book/slow-triangle.webp';
@@ -90,7 +85,6 @@ import whiteVan from '../../assets/book/white-van.webp';
 import zeroDegrees from '../../assets/book/zero-degrees.webp';
 
 export const bookPictures: Readonly<Partial<Record<string, number>>> = {
-  airbag,
   'anti-lock-brakes': antiLockBrakes,
   aquaplaning,
   'automatic-gear-lever': automaticGearLever,
@@ -110,16 +104,13 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'car-in-heavy-rain': carInHeavyRain,
   'car-leaving-the-bend': carLeavingTheBend,
   'car-skidding': carSkidding,
-  'child-seat': childSeat,
   'child-seat-in-front': childSeatInFront,
   'children-at-the-drive': childrenAtTheDrive,
   'clear-windows': clearWindows,
   'coolant-below-min': coolantBelowMin,
   'crossroads-right-hand-rule': crossroadsRightHandRule,
-  'crumple-zones': crumpleZones,
   'deer-on-the-road': deerOnTheRoad,
   'driven-wheels': drivenWheels,
-  'driver-assistance': driverAssistance,
   'electric-car-ahead': electricCarAhead,
   'electric-car-braking': electricCarBraking,
   'electric-car-on-snow': electricCarOnSnow,
@@ -158,7 +149,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'pressure-gauge': pressureGauge,
   'red-light-ahead': redLightAhead,
   'reversing-with-children': reversingWithChildren,
-  'seat-belt': seatBelt,
   'selling-a-car': sellingACar,
   skid,
   'slow-triangle': slowTriangle,

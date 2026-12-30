@@ -3,6 +3,7 @@
 import { controls } from './controls';
 import { load } from './load';
 import { owning } from './owning';
+import { safety } from './safety';
 import type { Take } from './take';
 import { tyres } from './tyres';
 import { vehicleChecks } from './vehicleChecks';
@@ -15,6 +16,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-owning-a-car': owning,
   'se-b-lesson-vehicle-types': vehicles,
   'se-b-lesson-load-and-trailers': load,
+  'se-b-lesson-safety-systems': safety,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];
