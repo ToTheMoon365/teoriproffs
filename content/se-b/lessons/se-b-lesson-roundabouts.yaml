@@ -1,0 +1,243 @@
+kind: lesson
+id: se-b-lesson-roundabouts
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-roundabouts
+title:
+  sv: 'Lugnt genom rondellen'
+intro:
+  sv: 'Väj på väg in. Blinka på väg ut. Däremellan håller du dig lugn.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Väj när du kör in'
+  - type: paragraph
+    text:
+      sv: 'Alla som kör runt går före dig.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 22 §' }
+  - type: scene
+    scene: a-roundabout
+    alt:
+      sv: 'En rondell med fyra vägar. En vit bil är på väg in. En gul och en blå bil kör redan runt.'
+  - type: paragraph
+    title:
+      sv: 'Titta åt vänster'
+    text:
+      sv: 'Därifrån kommer bilarna, för i en rondell kör alla motsols.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 13 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 22 §' }
+  - type: paragraph
+    title:
+      sv: 'Rulla in i en lucka'
+    text:
+      sv: 'Sakta ner i god tid. Då slipper du ofta stanna helt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 5 §' }
+      - { name: 'Vi Bilägare', number: '2026', section: 'Så kör du i en rondell' }
+  - type: heading
+    text:
+      sv: 'Välj rätt fält'
+  - type: paragraph
+    text:
+      sv: 'Följ skylt och pilar. Annars väljer du som i en korsning.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Fordons plats på väg' }
+      - { name: 'NTF', number: '2026', section: 'Kapitel 8. Regler' }
+  - type: scene
+    scene: a-roundabout-with-two-lanes
+    alt:
+      sv: 'En stor rondell med två körfält. En vit bil är på väg in.'
+  - type: paragraph
+    title:
+      sv: 'Till höger: höger fält'
+    text:
+      sv: 'Håll dig ytterst. Ta första avfarten.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Kapitel 8. Regler' }
+  - type: paragraph
+    title:
+      sv: 'Rakt fram: höger fält'
+    text:
+      sv: 'Ligg kvar ytterst tills du är framme vid din avfart.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Kapitel 8. Regler' }
+  - type: paragraph
+    title:
+      sv: 'Till vänster: vänster fält'
+    text:
+      sv: 'Kör runt närmast rondellen. Byt ut igen i god tid före din avfart.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Kapitel 8. Regler' }
+      - { name: 'Vi Bilägare', number: '2026', section: 'Så kör du i en rondell' }
+  - type: heading
+    text:
+      sv: 'Blinka när du kör ut'
+  - type: paragraph
+    text:
+      sv: 'På vägen in behöver du inte blinka. På vägen ut blinkar du alltid höger.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Fordons plats på väg' }
+      - { name: 'NTF', number: '2026', section: 'Kapitel 8. Regler' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - type: scene
+    scene: on-the-way-out
+    alt:
+      sv: 'En vit bil kör runt i en rondell och ska ut längre fram.'
+  - type: paragraph
+    title:
+      sv: 'För tidigt lurar andra'
+    text:
+      sv: 'De tror att du tar avfarten före.'
+    sources:
+      - { name: 'Vi Bilägare', number: '2026', section: 'Så kör du i en rondell' }
+  - type: paragraph
+    title:
+      sv: 'Vänta till avfarten före'
+    text:
+      sv: 'Blinka när du har kört förbi den. Då förstår alla.'
+    sources:
+      - { name: 'Vi Bilägare', number: '2026', section: 'Så kör du i en rondell' }
+  - type: heading
+    text:
+      sv: 'Se upp när du kör ut'
+  - type: paragraph
+    text:
+      sv: 'Precis där du svänger ut kan någon vara på väg över.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - type: scene
+    scene: a-zebra-at-the-way-out
+    alt:
+      sv: 'En vit bil kör ut ur en rondell mot ett övergångsställe. En kvinna och en cyklist är på väg över.'
+  - type: paragraph
+    title:
+      sv: 'Någon till fots: väj'
+    text:
+      sv: 'Vid ett övergångsställe utan ljus går den som ska över före dig.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - type: paragraph
+    title:
+      sv: 'En cyklist: släpp över'
+    text:
+      sv: 'Kör sakta ut, så att den som är på väg över hinner förbi.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 a §' }
+  - type: remember
+    points:
+      - { sv: 'Väj för alla som kör runt.' }
+      - { sv: 'Titta åt vänster först.' }
+      - { sv: 'Ska du åt vänster: ta vänster fält.' }
+      - { sv: 'Blinka alltid höger på vägen ut.' }
+      - { sv: 'Släpp över gående och cyklister.' }
+check:
+  - id: who-gives-way
+    text:
+      sv: 'Du ska in i rondellen. Vem väjer?'
+    scene:
+      scene: two-cars-in-a-roundabout
+      alt:
+        sv: 'En vit bil är på väg in i en rondell. En gul bil kör redan runt och kommer från vänster.'
+    options:
+      - id: a
+        text: { sv: 'Du' }
+        correct: true
+      - id: b
+        text: { sv: 'Den gula bilen' }
+      - id: c
+        text: { sv: 'Den som är sist framme' }
+    explanation:
+      sv: 'Den som kör in väjer för alla som kör runt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 22 §' }
+  - id: which-way-round
+    text:
+      sv: 'Åt vilket håll kör du runt?'
+    scene:
+      scene: two-ways-round
+      alt:
+        sv: 'En vit bil vid infarten till en rondell. Pil 1 går till höger runt rondellen och pil 2 till vänster.'
+    options:
+      - id: a
+        text: { sv: 'Som pil 1' }
+        correct: true
+      - id: b
+        text: { sv: 'Som pil 2' }
+      - id: c
+        text: { sv: 'Den kortaste vägen' }
+    explanation:
+      sv: 'I en rondell kör alla motsols.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 13 §' }
+  - id: to-the-left
+    text:
+      sv: 'Du ska åt vänster, och ingen skylt finns. Vilket fält?'
+    scene:
+      scene: two-lanes-into-a-roundabout
+      alt:
+        sv: 'Infarten till en rondell med två körfält. Det vänstra har siffran 1 och det högra siffran 2.'
+    options:
+      - id: a
+        text: { sv: 'Fält 1' }
+        correct: true
+      - id: b
+        text: { sv: 'Fält 2' }
+      - id: c
+        text: { sv: 'Det som är tomt' }
+    explanation:
+      sv: 'Du väljer som i en korsning: vänster fält.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Kapitel 8. Regler' }
+  - id: when-to-signal
+    text:
+      sv: 'Du ska ut vid 2. När blinkar du höger?'
+    scene:
+      scene: three-ways-out
+      alt:
+        sv: 'En vit bil kör runt i en rondell och är på väg mot avfart 1. Längre fram ligger avfart 2 och 3.'
+    options:
+      - id: a
+        text: { sv: 'Redan nu' }
+      - id: b
+        text: { sv: 'När du har passerat 1' }
+        correct: true
+      - id: c
+        text: { sv: 'När du har kört ut' }
+    explanation:
+      sv: 'Blinkar du nu tror andra att du ska ut vid 1.'
+    sources:
+      - { name: 'Vi Bilägare', number: '2026', section: 'Så kör du i en rondell' }
+  - id: somebody-crosses
+    text:
+      sv: 'Du kör ut. Vad gör du här?'
+    scene:
+      scene: a-woman-at-the-way-out
+      alt:
+        sv: 'En vit bil kör ut ur en rondell. En kvinna är på väg ut på övergångsstället framför den.'
+    options:
+      - id: a
+        text: { sv: 'Kör, du är på väg ut' }
+      - id: b
+        text: { sv: 'Tutar och kör' }
+      - id: c
+        text: { sv: 'Stannar och väntar' }
+        correct: true
+    explanation:
+      sv: 'Hon ska över på övergångsstället. Du väjer.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 22 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 13 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 5 §' }
+  - { name: 'Vi Bilägare', number: '2026', section: 'Så kör du i en rondell' }
+  - { name: 'NTF', number: '2026', section: 'Fordons plats på väg' }
+  - { name: 'NTF', number: '2026', section: 'Kapitel 8. Regler' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 a §' }
+origin: { work: original, ai: true }
