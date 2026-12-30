@@ -756,7 +756,7 @@ status: passed
 
 ### TC-CMS-064 Lanes of the roundabouts
 
-Give the tool roundabouts whose lanes the open map has in part: a narrow one and a wide one, one whose width says nothing, one with other pieces that agree and one whose pieces do not, a large one and a small one between streets with two lanes, and what the register answers near a place. Expected: each piece gets its lanes from the width first, then from the other pieces, then from the streets of a large one. What the map has stays as it is, and what nobody knows stays without lanes. The width comes from the line that lies nearest, and from none that lies too far away.
+Give the tool roundabouts whose lanes the open map has in part: one with other pieces that agree and one whose pieces do not, a large one and a small one between streets with two lanes, and one where somebody has said the lanes of a piece. Expected: what somebody has said goes first, also where the map says something else. The other pieces get their lanes from those that agree, and then from the streets of a large one. What the map has stays as it is, and what nobody knows stays without lanes.
 
 ```test
 id: TC-CMS-064

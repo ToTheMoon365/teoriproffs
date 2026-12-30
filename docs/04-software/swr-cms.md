@@ -1678,7 +1678,7 @@ rationale: The engine has to know where there is a lane to change to, and the ma
 
 ### SWR-CMS-104 Lanes of the roundabouts
 
-The tools shall give each piece of a roundabout whose lanes the open map does not have the lanes that its width in Trafikverket's register, the other pieces of the roundabout or its streets give it, in that order, and shall leave it without lanes where none of them settles it.
+The tools shall give each piece of a roundabout the lanes that somebody who was there has said, or else those that the open map, the other pieces of the roundabout or its streets give it, in that order, and shall leave it without lanes where none of them settles it.
 
 ```req
 id: SWR-CMS-104
@@ -1690,7 +1690,7 @@ phase: pilot
 parents: SYS-323, SYS-324
 sources: D-239, D-243
 verification: test
-rationale: Whoever comes to a roundabout with two lanes has to choose one, and the open map says how many there are in about half of them. How often each of the three is right was measured where the map knows it (tools/roads/README.md).
+rationale: Whoever comes to a roundabout with two lanes has to choose one, and the open map says how many there are in less than half of them. How often the pieces and the streets are right was measured in all of Sweden, and the width in Trafikverket's register was wrong too often to go by (tools/roads/README.md).
 ```
 
 ## Change log

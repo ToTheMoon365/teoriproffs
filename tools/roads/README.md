@@ -25,7 +25,7 @@ The map is OpenStreetMap under the [ODbL](https://opendatacommons.org/licenses/o
 
 ```sh
 node tools/roads/official.ts <roads.json> <roads-nvdb.json> <a folder for the pictures>
-node tools/roads/rings.ts <roads-nvdb.json> <roads-rings.json> <a folder for the answers>
+node tools/roads/rings.ts <roads-nvdb.json> <roads-rings.json> [<said.json>]
 pnpm roads:example <roads-rings.json> <houses.json> <trees.json> <green.json>
 pnpm exec prettier --write apps/learner/src/driving/route/example.json
 ```
@@ -99,7 +99,7 @@ Trafikverket's register of the roads (NVDB) is the source of truth for the signs
 
 ```sh
 node tools/roads/official.ts <roads.json> <roads-nvdb.json> <a folder for the pictures>
-node tools/roads/rings.ts <roads-nvdb.json> <roads-rings.json> <a folder for the answers>
+node tools/roads/rings.ts <roads-nvdb.json> <roads-rings.json> [<said.json>]
 ```
 
 The [open map service](https://nvdbpakarta.trafikverket.se/) of the register answers without an account and without a fee, and its data is CC0. The tool asks it for pictures of a whole area (WMS 1.1.1, `GetMap`), which takes a few hundred questions for 80 by 80 kilometres, and keeps them in the folder, so that the next run asks for nothing:
@@ -107,7 +107,7 @@ The [open map service](https://nvdbpakarta.trafikverket.se/) of the register ans
 | Service, under `https://geo-netinfo.trafikverket.se/MapService/wms.axd/` | Layers |
 |---|---|
 | `NetInfoRoad_1_3` | `Huvudled`, `Stopplikt` and `Vajningsplikt`, which the tool reads. Also `AntalKorfalt2`, the lanes |
-| `NetInfo_1_10` | `Vagbredd`, the width, which the tool reads for the roundabouts. Not read yet: `Cirkulationsplats`, `Hastighetsgrans`, `Motorvag`, `Motortrafikled`, `PlankorsningVagJarnvag`, `Farthinder`, `TattbebyggtOmrade`, `GangfartsOmrade`, `ATK_Matplats` and more |
+| `NetInfo_1_10` | Not read yet: `Vagbredd`, `Cirkulationsplats`, `Hastighetsgrans`, `Motorvag`, `Motortrafikled`, `PlankorsningVagJarnvag`, `Farthinder`, `TattbebyggtOmrade`, `GangfartsOmrade`, `ATK_Matplats` and more |
 
 `GetFeatureInfo` on a point with a colour gives the line or the sign itself with the day from which it holds.
 
@@ -185,21 +185,27 @@ So the app asks every 2 ms, and takes what the phone gives.
 
 ## The lanes of a roundabout
 
-Whoever comes to a roundabout with two lanes has to choose one in good time. The open map has 4,153 roundabouts in Sweden (2026-12-30), and it does not say how many lanes most of them have. So `rings.ts` looks for it in this order, piece by piece of the way around, and leaves alone what the map has:
+Whoever comes to a roundabout with two lanes has to choose one in good time. The open map has 4,153 roundabouts in Sweden (2026-12-30), and it does not say how many lanes most of them have. So `rings.ts` looks for it in this order, piece by piece of the way around:
 
-1. The register knows how wide many roads are, under `Vagbredd` in the service `NetInfo_1_10`. Up to 6.5 metres is one lane, and from 9.3 metres it is two. A width in between says nothing.
-2. The other pieces of the same roundabout, when all of them that are known say the same.
-3. The streets, for a roundabout whose line has a radius from 20 metres: it has two lanes when a street with two leads in and another one with two leads out.
+1. Somebody who was there. A file outside the repository can have the lanes of a piece by its number in the open map, such as `{"4711": 2}`.
+2. The open map itself.
+3. The other pieces of the same roundabout, when all of them that are known say the same.
+4. The streets, for a roundabout whose line has a radius from 20 metres: it has two lanes when a street with two leads in and another one with two leads out.
 
-What is left stays without lanes, and the phone then treats it as one of which the map says nothing. How often that is right was measured where the open map has the lanes itself:
+What is left stays without lanes. There the phone guesses, and says that it does: two lanes when a street with two leads in, and else one (`packages/simulator/src/route/places.ts`). The two in the car answer with one press, and their word holds each time they drive there.
 
-| What tells | Where | Right |
-|---|---|---|
-| The width | The region of the pilot | 54 of 57 |
-| All the other pieces, when they agree | Sweden, 848 roundabouts with all their pieces known | 99 % |
-| The streets | Sweden, large ones with two lanes in and out | 94 % |
+How often that is right was measured in all of Sweden, where the open map has the lanes itself:
 
-In the region of the pilot the open map knew 175 pieces of 316. The tool found 64 more, and left 77.
+| What tells | Right |
+|---|---|
+| All the other pieces, when they agree | 4,753 of 4,785 pieces, 99 % |
+| The streets of a large one | 292 of 301 roundabouts, 97 % |
+| The guess of two lanes | 560 of 648 roundabouts, 86 % |
+| The guess of one lane | 921 of 1,127 roundabouts, 82 % |
+
+In the region of the pilot the open map knew 175 pieces of 316, and the streets told 5 more.
+
+Trafikverket's register does not help. It has the lanes (`AntalKorfalt2`) of few roundabouts. It knows how wide many of them are (`Vagbredd`), but a random 200 of all of Sweden showed that this says too little: of the pieces that are 7 to 8 metres wide about half have one lane and half have two, and even the narrow and the wide ones were right for only 287 of 347 pieces.
 
 ### Which lane they took
 
