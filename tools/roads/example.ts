@@ -34,10 +34,12 @@ const slips: readonly Slip[] = [
   { kind: 'fast', from: 950, to: 1700, over: 9 },
   { kind: 'late', at: 8515, to: 12 },
 ];
-/** On the fast road home they overtake: out to the left lane, and back again. */
+/** On the fast road home they overtake: out to the left lane, and back again. Then they take the left lane before a roundabout, and the inner one in it. */
 const changes: readonly Change[] = [
   { from: 7560, to: 7665, lane: 2 },
-  { from: 7890, to: 7995, lane: 1 },
+  { from: 7890, to: 7995 },
+  { from: 8660, to: 8690, lane: 2 },
+  { from: 8744, to: 8790 },
 ];
 /** A phone of today in a holder. */
 const phone = { wrong: 2.5, lasts: 240, shakes: 0.25 };

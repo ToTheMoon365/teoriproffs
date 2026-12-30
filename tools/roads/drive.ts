@@ -2,9 +2,11 @@
 // real streets, driven as a learner drives, and what a phone would say of it
 // once a second, some metres wrong. A real drive never comes here (EP-024).
 import {
+  laneWide,
   middleOf,
   placesOf,
   pointOn,
+  ringLaneWide,
   stepAt,
   turnBetween,
   type Felt,
@@ -29,11 +31,11 @@ export type Slip =
   /** Brakes late and hard there, down to a speed in km/h. */
   | { readonly kind: 'late'; readonly at: number; readonly to: number };
 
-/** Goes over to another lane, which counts from the right, in so many metres of the way. */
+/** Goes over to another lane, which counts from the right, between two places of the way, and stays there until the next one. Without a lane it goes back to where it drives else. */
 export interface Change {
   readonly from: number;
   readonly to: number;
-  readonly lane: number;
+  readonly lane?: number;
 }
 
 /** How wrong a phone is: how far its places are off, in metres, for how long they are wrong in the same way, in seconds, and how much each one shakes. */
@@ -287,25 +289,23 @@ function pathOf(roads: Roads, way: Way, changes: readonly Change[]): Path {
   const leftIn = (along: number, lane?: number) => {
     const step = stepAt(way, along);
     const lanes = roads.lanesOf(step);
-    if (lanes !== undefined) return middleOf(lanes, lane ?? lanes.right + 1);
-    return roads.roadOf(step).oneWay ? 0 : -1.7;
+    const { oneWay, ring } = roads.roadOf(step);
+    if (lanes === undefined) return oneWay ? 0 : -1.7;
+    return middleOf(lanes, lane ?? lanes.right + 1) * (ring ? ringLaneWide / laneWide : 1);
   };
-  const left = [
-    ...softly(
-      metres.map((along) => leftIn(along)),
-      12,
-    ),
-  ];
+  const drives = metres.map((along) => leftIn(along));
   changes.forEach(({ from, to, lane }, i) => {
+    if (lane === undefined) return;
     const until = changes[i + 1]?.to ?? to;
     // Over to the lane on this change, and back from it on the next.
     for (let along = from; along <= until; along += 1) {
       const goes = Math.min((along - from) / (to - from), 1);
       const comes = Math.max((along - (changes[i + 1]?.from ?? Infinity)) / (to - from), 0);
       const part = glide(goes) - glide(Math.min(comes, 1));
-      left[along] = (left[along] ?? 0) + part * (leftIn(along, lane) - leftIn(along));
+      drives[along] = (drives[along] ?? 0) + part * (leftIn(along, lane) - leftIn(along));
     }
   });
+  const left = softly(drives, 12);
   return metres.map((i) => {
     const [before, after] = [Math.max(i - 2, 0), Math.min(i + 2, metres.length - 1)];
     const [east, north] = [(x[after] ?? 0) - (x[before] ?? 0), (y[after] ?? 0) - (y[before] ?? 0)];
@@ -340,6 +340,23 @@ function poseOn(path: Path, along: number): { x: number; y: number; angle: numbe
   return { ...at(along), angle: Math.atan2(after.y - before.y, after.x - before.x) };
 }
 
+/** How fast the car itself goes at each moment: so far on its own path from a second before to a second after. In the inner lane of a roundabout that is less than on the line of the map. */
+function speedsOn(path: Path, moments: readonly Moment[]): readonly number[] {
+  const gone = [0];
+  path.slice(1).forEach(({ x, y }, i) => {
+    const before = path[i] ?? { x, y };
+    gone.push((gone[i] ?? 0) + Math.hypot(x - before.x, y - before.y));
+  });
+  const goneAt = (along: number) => {
+    const [one, other] = [gone[Math.floor(along)] ?? 0, gone[Math.ceil(along)] ?? 0];
+    return one + (along - Math.floor(along)) * (other - one);
+  };
+  return moments.map((moment, i) => {
+    const [before, after] = [moments[i - 1] ?? moment, moments[i + 1] ?? moment];
+    return (goneAt(after.along) - goneAt(before.along)) / Math.max(after.at - before.at, 1);
+  });
+}
+
 /** What a phone says of a way. Its error wanders slowly: it is wrong in the same way for a while. */
 function heard(
   roads: Roads,
@@ -351,7 +368,9 @@ function heard(
   const keeps = Math.exp(-1 / lasts);
   const bell = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
   let [errorEast, errorNorth] = [0, 0];
-  return way.moments.map(({ at, along, speed }): Fix => {
+  const goes = speedsOn(path, way.moments);
+  return way.moments.map(({ at, along }, i): Fix => {
+    const speed = goes[i] ?? 0;
     errorEast = errorEast * keeps + bell() * wrong * Math.sqrt(1 - keeps ** 2);
     errorNorth = errorNorth * keeps + bell() * wrong * Math.sqrt(1 - keeps ** 2);
     const { x, y, angle } = poseOn(path, along);
@@ -360,7 +379,7 @@ function heard(
       x + errorEast + bell() * shakes,
       y + errorNorth + bell() * shakes,
     );
-    const said = Math.max(0, speed + bell() * 0.18);
+    const said = Math.max(0, speed + bell() * (speed > 0 ? 0.18 : 0.08));
     const heading = 90 - (angle * 180) / Math.PI + bell() * 0.6;
     return {
       at,

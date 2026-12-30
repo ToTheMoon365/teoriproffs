@@ -316,8 +316,8 @@ describe('the page of a drive', () => {
     // Whoever waits at a red light drives right, and the page says so.
     expect(screen.getByText('2 stopp vid trafikljus räknas inte.')).toBeOnTheScreen();
     expect(labelsOf(/^practise-\d/u)).toEqual([
-      'Över hastighetsgränsen. Bildradiogatan, 45 sekunder. Som mest 40 km/h där gränsen är 30.',
-      'Hård inbromsning. Från 67 till 22 km/h på ett par sekunder. Vad hände?',
+      'Över hastighetsgränsen. Bildradiogatan, 44 sekunder. Som mest 40 km/h där gränsen är 30.',
+      'Hård inbromsning. Från 65 till 24 km/h på ett par sekunder. Vad hände?',
     ]);
     expect(labelsOf(/^met-/u)).toEqual([
       'Rondell. 6 gånger. Gick bra',
@@ -397,13 +397,13 @@ describe('the page of a drive', () => {
     expect(steps.getAllByText(/ kap\. /u).map(({ props }) => String(props.children))).toEqual(
       ['15', '22', '65', '61'].map((section) => `3 kap. ${section} §`),
     );
-    expect(labelsOf(/^place-1$/u)).toEqual(['Musikvägen. Andra utfarten. Som lägst 17 km/h.']);
+    expect(labelsOf(/^place-1$/u)).toEqual(['Musikvägen. Andra utfarten. Som lägst 14 km/h.']);
     expectAccessible();
     await press('place-1');
     await wait(400);
     header('Rondell på Musikvägen');
     const sheet = within(screen.getByTestId('place-sheet'));
-    expect(sheet.getByText('Andra utfarten. Som lägst 17 km/h.')).toBeOnTheScreen();
+    expect(sheet.getByText('Andra utfarten. Som lägst 14 km/h.')).toBeOnTheScreen();
     expectAccessible();
     // The street itself, as they came to it, shows a sign that the map lacks.
     const opens = jest.spyOn(Linking, 'openURL').mockResolvedValue();
@@ -575,12 +575,12 @@ describe('the page of a drive', () => {
     header('Över hastighetsgränsen');
     const sheet = within(screen.getByTestId('place-sheet'));
     expect(
-      sheet.getByText('Bildradiogatan, 45 sekunder. Som mest 40 km/h där gränsen är 30.'),
+      sheet.getByText('Bildradiogatan, 44 sekunder. Som mest 40 km/h där gränsen är 30.'),
     ).toBeOnTheScreen();
     // The curve shows the same as the words: how fast, and for how long.
     const curve = within(screen.getByTestId('over-limit', { includeHiddenElements: true }));
     expect(curve.getByText('40 km/h', { includeHiddenElements: true })).toBeTruthy();
-    expect(curve.getByText('45 sekunder', { includeHiddenElements: true })).toBeTruthy();
+    expect(curve.getByText('44 sekunder', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByText('3 kap. 17 §')).toBeOnTheScreen();
     await press('place-wrong');
     await wait(400);
