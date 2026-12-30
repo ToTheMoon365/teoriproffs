@@ -25,6 +25,7 @@ import aCountryRoadWithoutASign from '../../assets/book/a-country-road-without-a
 import aCrashFromBehind from '../../assets/book/a-crash-from-behind.webp';
 import aCrestAhead from '../../assets/book/a-crest-ahead.webp';
 import aCrossingWithoutGates from '../../assets/book/a-crossing-without-gates.webp';
+import aCyclistAndABlueSign from '../../assets/book/a-cyclist-and-a-blue-sign.webp';
 import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncoming-car.webp';
 import aCyclistBehindAParkedCar from '../../assets/book/a-cyclist-behind-a-parked-car.webp';
 import aCyclistOnYourRight from '../../assets/book/a-cyclist-on-your-right.webp';
@@ -39,11 +40,14 @@ import aLaneForBuses from '../../assets/book/a-lane-for-buses.webp';
 import aLevelCrossingAhead from '../../assets/book/a-level-crossing-ahead.webp';
 import aLightThatBlinks from '../../assets/book/a-light-that-blinks.webp';
 import aLorryThatMovesOut from '../../assets/book/a-lorry-that-moves-out.webp';
+import aManAlongTheRoad from '../../assets/book/a-man-along-the-road.webp';
+import aManRoundTheCorner from '../../assets/book/a-man-round-the-corner.webp';
 import aManWhoBreathes from '../../assets/book/a-man-who-breathes.webp';
 import aMeetingFarAway from '../../assets/book/a-meeting-far-away.webp';
 import aMotorwayAtOneHundredAndTen from '../../assets/book/a-motorway-at-one-hundred-and-ten.webp';
 import aParkedCarThatIndicates from '../../assets/book/a-parked-car-that-indicates.webp';
 import aPloughAhead from '../../assets/book/a-plough-ahead.webp';
+import aQueueAfterAZebra from '../../assets/book/a-queue-after-a-zebra.webp';
 import aQueueInTheSnow from '../../assets/book/a-queue-in-the-snow.webp';
 import aQueueOverTheTrack from '../../assets/book/a-queue-over-the-track.webp';
 import aRedCarFarAhead from '../../assets/book/a-red-car-far-ahead.webp';
@@ -68,6 +72,7 @@ import aWayInBehindYou from '../../assets/book/a-way-in-behind-you.webp';
 import aWhiteTramInFront from '../../assets/book/a-white-tram-in-front.webp';
 import aWomanAtTheWayOut from '../../assets/book/a-woman-at-the-way-out.webp';
 import aWomanWhoDoesNotBreathe from '../../assets/book/a-woman-who-does-not-breathe.webp';
+import aWomanWhoIsAboutToGo from '../../assets/book/a-woman-who-is-about-to-go.webp';
 import aYellowCarBeforeACrossing from '../../assets/book/a-yellow-car-before-a-crossing.webp';
 import aYellowCarBesideYou from '../../assets/book/a-yellow-car-beside-you.webp';
 import aYellowCarThatMeetsYou from '../../assets/book/a-yellow-car-that-meets-you.webp';
@@ -207,6 +212,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-crash-from-behind': aCrashFromBehind,
   'a-crest-ahead': aCrestAhead,
   'a-crossing-without-gates': aCrossingWithoutGates,
+  'a-cyclist-and-a-blue-sign': aCyclistAndABlueSign,
   'a-cyclist-and-an-oncoming-car': aCyclistAndAnOncomingCar,
   'a-cyclist-behind-a-parked-car': aCyclistBehindAParkedCar,
   'a-cyclist-on-your-right': aCyclistOnYourRight,
@@ -221,11 +227,14 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-level-crossing-ahead': aLevelCrossingAhead,
   'a-light-that-blinks': aLightThatBlinks,
   'a-lorry-that-moves-out': aLorryThatMovesOut,
+  'a-man-along-the-road': aManAlongTheRoad,
+  'a-man-round-the-corner': aManRoundTheCorner,
   'a-man-who-breathes': aManWhoBreathes,
   'a-meeting-far-away': aMeetingFarAway,
   'a-motorway-at-one-hundred-and-ten': aMotorwayAtOneHundredAndTen,
   'a-parked-car-that-indicates': aParkedCarThatIndicates,
   'a-plough-ahead': aPloughAhead,
+  'a-queue-after-a-zebra': aQueueAfterAZebra,
   'a-queue-in-the-snow': aQueueInTheSnow,
   'a-queue-over-the-track': aQueueOverTheTrack,
   'a-red-car-far-ahead': aRedCarFarAhead,
@@ -250,6 +259,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-white-tram-in-front': aWhiteTramInFront,
   'a-woman-at-the-way-out': aWomanAtTheWayOut,
   'a-woman-who-does-not-breathe': aWomanWhoDoesNotBreathe,
+  'a-woman-who-is-about-to-go': aWomanWhoIsAboutToGo,
   'a-yellow-car-before-a-crossing': aYellowCarBeforeACrossing,
   'a-yellow-car-beside-you': aYellowCarBesideYou,
   'a-yellow-car-that-meets-you': aYellowCarThatMeetsYou,

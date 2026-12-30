@@ -1,0 +1,252 @@
+kind: lesson
+id: se-b-lesson-pedestrians-and-cyclists
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-pedestrians-and-cyclists
+title:
+  sv: 'Släpp över den som går'
+intro:
+  sv: 'Den som går eller cyklar har ingen plåt runt sig. Därför är det ofta du som väntar.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Vid övergångsstället'
+  - type: paragraph
+    text:
+      sv: 'Utan trafikljus väntar du på den som är på väg ut.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - type: scene
+    scene: a-zebra-without-lights
+    alt:
+      sv: 'En vit bil kör mot ett övergångsställe. En kvinna står vid kanten och ska gå över.'
+  - type: paragraph
+    title:
+      sv: 'Står någon vid kanten?'
+    text:
+      sv: 'Sakta ner tidigt. Då ser hon att du tänker vänta.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 5 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - type: paragraph
+    title:
+      sv: 'Vänta på alla'
+    text:
+      sv: 'Går en hel grupp över väntar du på den sista också.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - type: paragraph
+    title:
+      sv: 'Stanna inte på strecken'
+    text:
+      sv: 'Är det kö framför väntar du före övergångsstället.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 62 §' }
+  - type: heading
+    text:
+      sv: 'När du har svängt'
+  - type: paragraph
+    text:
+      sv: 'Har du grönt kan de som går över också ha grönt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 60 §' }
+  - type: scene
+    scene: a-zebra-round-the-corner
+    alt:
+      sv: 'En vit bil blinkar höger i en korsning med trafikljus. Runt hörnet ska en man gå över.'
+  - type: paragraph
+    title:
+      sv: 'Sväng sakta'
+    text:
+      sv: 'Runt hörnet går den gående först.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 60 §' }
+  - type: paragraph
+    title:
+      sv: 'Grönt ljus räcker inte'
+    text:
+      sv: 'Är någon kvar på övergångsstället väntar du ändå.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 60 §' }
+  - type: heading
+    text:
+      sv: 'Där cyklar korsar'
+  - type: paragraph
+    text:
+      sv: 'Det finns två slag, och de ser nästan likadana ut.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 a §' }
+  - type: scene
+    scene: a-cycle-track-over-the-road
+    alt:
+      sv: 'En vit bil kör mot en plats där en cykelbana korsar vägen. En cyklist närmar sig.'
+  - type: paragraph
+    title:
+      sv: 'Cykelöverfart: du väntar'
+    text:
+      sv: 'Blå skylt med en cykel, och hajtänder på vägen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 a §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+  - type: paragraph
+    title:
+      sv: 'Cykelpassage: kör lugnt'
+    text:
+      sv: 'Här saknas skylten. Den som redan är ute ska hinna över.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - type: paragraph
+    title:
+      sv: 'Har du svängt? Vänta'
+    text:
+      sv: 'Efter en sväng eller en rondell släpper du alltid fram cyklisten.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - type: heading
+    text:
+      sv: 'Där det saknas streck'
+  - type: paragraph
+    text:
+      sv: 'Hänsynen gäller också när det inte finns någon markering.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 58 §' }
+  - type: scene
+    scene: a-way-over-the-pavement
+    alt:
+      sv: 'En vit bil är på väg ut från en parkering, över en trottoar.'
+  - type: paragraph
+    title:
+      sv: 'Över trottoaren'
+    text:
+      sv: 'Där väntar du på alla som går.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 58 §' }
+  - type: paragraph
+    title:
+      sv: 'Någon går längs vägen'
+    text:
+      sv: 'Ge gott om plats och tid.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 58 §' }
+  - type: paragraph
+    title:
+      sv: 'Spårvagn vid hållplats'
+    text:
+      sv: 'Kliver folk av i gatan? Stanna och släpp förbi dem. Samma vid buss.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 58 §' }
+  - type: remember
+    points:
+      - { sv: 'Den som är på väg ut går först.' }
+      - { sv: 'Stanna före strecken, inte på.' }
+      - { sv: 'Sväng sakta, titta runt hörnet.' }
+      - { sv: 'Cykelöverfart: du väntar.' }
+      - { sv: 'Folk som kliver av: stanna.' }
+check:
+  - id: somebody-at-the-kerb
+    text:
+      sv: 'Kvinnan ska just gå ut. Vem väntar?'
+    scene:
+      scene: a-woman-who-is-about-to-go
+      alt:
+        sv: 'En kvinna är på väg ut på ett övergångsställe utan trafikljus. En vit bil närmar sig.'
+    options:
+      - id: a
+        text: { sv: 'Du' }
+        correct: true
+      - id: b
+        text: { sv: 'Kvinnan' }
+      - id: c
+        text: { sv: 'Den som är sist fram' }
+    explanation:
+      sv: 'Hon är på väg ut. Då väntar du.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - id: a-queue-after-the-zebra
+    text:
+      sv: 'Kön står still. Var väntar du?'
+    scene:
+      scene: a-queue-after-a-zebra
+      alt:
+        sv: 'Bilar står i kö på andra sidan ett övergångsställe. En vit bil närmar sig.'
+    options:
+      - id: a
+        text: { sv: 'Tätt bakom kön' }
+      - id: b
+        text: { sv: 'Före övergångsstället' }
+        correct: true
+      - id: c
+        text: { sv: 'På övergångsstället' }
+    explanation:
+      sv: 'Du får inte bli stående på strecken.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 62 §' }
+  - id: after-the-turn
+    text:
+      sv: 'Du svänger på grönt. Vad gör du?'
+    scene:
+      scene: a-man-round-the-corner
+      alt:
+        sv: 'En vit bil svänger höger på grönt ljus. En man är på väg ut på övergångsstället runt hörnet.'
+    options:
+      - id: a
+        text: { sv: 'Kör, du har grönt' }
+      - id: b
+        text: { sv: 'Tutar lätt' }
+      - id: c
+        text: { sv: 'Väntar på mannen' }
+        correct: true
+    explanation:
+      sv: 'Efter en sväng väntar du på den som går.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 60 §' }
+  - id: a-blue-sign-with-a-cycle
+    text:
+      sv: 'Vad betyder skylten för dig?'
+    scene:
+      scene: a-cyclist-and-a-blue-sign
+      alt:
+        sv: 'En blå skylt med en cykel och hajtänder på vägen. En cyklist är på väg att korsa vägen framför den vita bilen.'
+    options:
+      - id: a
+        text: { sv: 'Cyklisten kör först' }
+        correct: true
+      - id: b
+        text: { sv: 'Cyklisten ska vänta' }
+      - id: c
+        text: { sv: 'Bilar får inte köra här' }
+    explanation:
+      sv: 'Det är en cykelöverfart. Du väntar.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 a §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+  - id: somebody-along-the-road
+    text:
+      sv: 'Någon går längs vägen. Hur kör du?'
+    scene:
+      scene: a-man-along-the-road
+      alt:
+        sv: 'En man går längs kanten på en smal landsväg. En vit bil närmar sig.'
+    options:
+      - id: a
+        text: { sv: 'Nära, men sakta' }
+      - id: b
+        text: { sv: 'Med gott om plats' }
+        correct: true
+      - id: c
+        text: { sv: 'Som vanligt, och tutar' }
+    explanation:
+      sv: 'Den som går ska få plats och tid.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 58 §' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 5 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 62 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 60 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 a §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 58 §' }
+origin: { work: original, ai: true }

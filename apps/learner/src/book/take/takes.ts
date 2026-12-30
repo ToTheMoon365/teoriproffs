@@ -39,6 +39,7 @@ import { turning } from './turning';
 import { tyres } from './tyres';
 import { vehicleChecks } from './vehicleChecks';
 import { vehicles } from './vehicles';
+import { walkers } from './walkers';
 import { weather } from './weather';
 
 const takes: Readonly<Record<string, Take>> = {
@@ -81,6 +82,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-meeting-and-overtaking': overtaking,
   'se-b-lesson-no-overtaking': stay,
   'se-b-lesson-stopping-and-parking': standing,
+  'se-b-lesson-pedestrians-and-cyclists': walkers,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];
