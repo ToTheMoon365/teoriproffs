@@ -154,6 +154,7 @@ function Land({ drive, result, side }: { drive: number; result: Result; side: nu
 
 const trackOf = (lines: Result['lines']): Track => ({
   of: String(lines[0]?.points[0]),
+  said: '',
   lines,
   ways: [],
   earth: { at: [0, 0], metre: [0, 0] },

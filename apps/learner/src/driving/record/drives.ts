@@ -80,6 +80,11 @@ export function drives(): SQLiteDatabase {
       east REAL NOT NULL,
       stands INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS rings (
+      north REAL NOT NULL,
+      east REAL NOT NULL,
+      lanes INTEGER NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS results (
       drive INTEGER PRIMARY KEY,
       by INTEGER NOT NULL,

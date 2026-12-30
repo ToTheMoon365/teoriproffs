@@ -2,7 +2,7 @@
 // drawn by hand, so that the right answer is known.
 import { describe, expect, it } from 'vitest';
 
-import { followDrive, judgeDrive, type Fix, type Roads } from '../src/route/index.ts';
+import { followDrive, judgeDrive, type Fix, type Roads, type Said } from '../src/route/index.ts';
 import { must } from './must.ts';
 import { goesOver, noErrors, passOf, ringTown, type Errors, type Lanes } from './ring-passes.ts';
 import { townOf, tripOf } from './town.ts';
@@ -15,10 +15,10 @@ const turns = ['straight', 'left', 'back'] as const;
 
 const ringOf = (
   { fixes, felt }: ReturnType<typeof passOf>,
-  said?: 'inner' | 'outer',
+  said: Said = {},
   roads: Roads = ringTown,
 ) => {
-  const { places } = judgeDrive(roads, followDrive(roads, fixes, felt), undefined, () => said);
+  const { places } = judgeDrive(roads, followDrive(roads, fixes, felt), said);
   return must(places.flatMap((place) => (place.kind === 'ring' ? [place] : []))[0]);
 };
 
@@ -69,31 +69,86 @@ describe('TC-APP-469 the lane in a roundabout with two lanes', () => {
 
   it('believes the two in the car before the phone', () => {
     const pass = passOf('left', inner, gyroscope);
-    expect(ringOf(pass, 'outer').took).toMatchObject({ lane: 'outer', by: 'them' });
-    expect(ringOf(pass, 'inner').took).toMatchObject({ lane: 'inner', by: 'them', came: 2 });
+    const says = (lane: 'inner' | 'outer') => ringOf(pass, { ringLane: () => lane }).took;
+    expect(says('outer')).toMatchObject({ lane: 'outer', by: 'them' });
+    expect(says('inner')).toMatchObject({ lane: 'inner', by: 'them', came: 2 });
+  });
+});
+
+describe('TC-APP-473 how many lanes a roundabout has', () => {
+  const spots = {
+    ...({ south: [0, -14], east: [14, 0], north: [0, 14], west: [-14, 0] } as const),
+    ...({ farSouth: [0, -300], farNorth: [0, 300] } as const),
+  };
+  const inTwo = { count: 2, right: 0, left: 0, halves: 2 };
+  const inOne = { ...inTwo, count: 1, halves: 1 };
+  /** The same roundabout as the map knows it, and with so many lanes on the road from the north, to it and from it. */
+  const around = (is: readonly ('oneLane' | 'twoLanes')[], to = inOne, from = inOne): Roads =>
+    townOf({
+      spots,
+      streets: [
+        {
+          ...{ name: '', through: ['south', 'east', 'north', 'west', 'south'] },
+          is: ['oneWay', 'ring', ...is],
+        },
+        { name: 'Södra vägen', through: ['farSouth', 'south'] },
+        { name: 'Norra vägen', through: ['farNorth', 'north'], lanes: [to, from] },
+      ],
+    });
+  const [two, one, unknown] = [around(['twoLanes']), around(['oneLane']), around([])];
+  const { south, east, north, west, farSouth, farNorth } = spots;
+  const there = { fixes: tripOf([farSouth, south, east, north, farNorth], { kmh: 22 }), felt: [] };
+  const back = { fixes: tripOf([farNorth, north, west, south, farSouth], { kmh: 22 }), felt: [] };
+  const lane: Said = { ringLane: () => 'inner' };
+
+  it('comes from the map', () => {
+    expect(ringOf(there, {}, two)).toMatchObject({ size: 'twoLanes', knownBy: 'map' });
+    expect(ringOf(there, lane, one)).toMatchObject({ size: 'oneLane', knownBy: 'map' });
+    expect(ringOf(there, lane, one).took).toBeUndefined();
+    // The streets change nothing of what the map says.
+    expect(ringOf(there, {}, around(['oneLane'], inTwo))).toMatchObject({ size: 'oneLane' });
   });
 
-  it('has no lane to tell of where there is one, or where the map does not say how many', () => {
-    const spots = {
-      ...({ south: [0, -14], east: [14, 0], north: [0, 14], west: [-14, 0] } as const),
-      ...({ farSouth: [0, -300], farNorth: [0, 300] } as const),
-    };
-    const through = [spots.farSouth, spots.south, spots.east, spots.north, spots.farNorth];
-    for (const flag of [['oneLane'], []] as const) {
-      const roads = townOf({
-        spots,
-        streets: [
-          {
-            ...{ name: '', through: ['south', 'east', 'north', 'west', 'south'] },
-            is: ['oneWay', 'ring', ...flag],
-          },
-          { name: 'Södra vägen', through: ['farSouth', 'south'] },
-          { name: 'Norra vägen', through: ['farNorth', 'north'] },
-        ],
-      });
-      const ring = ringOf({ fixes: tripOf(through, { kmh: 22 }), felt: [] }, 'inner', roads);
-      expect(ring.size).toBe('oneLane');
+  it('is a guess where the map does not say it: two when a street with two leads in, or else one', () => {
+    const guessed = ringOf(there, {}, around([], inTwo));
+    expect(guessed).toMatchObject({ size: 'twoLanes', knownBy: undefined });
+    expect(guessed.took).toMatchObject({ lane: 'outer' });
+    for (const roads of [unknown, around([], inOne, inTwo)]) {
+      const ring = ringOf(there, lane, roads);
+      expect(ring).toMatchObject({ size: 'oneLane', knownBy: undefined });
       expect(ring.took).toBeUndefined();
+    }
+  });
+
+  it('is what the two in the car say, before the map, and then it has a lane that they took', () => {
+    const [guessedOne, guessedTwo] = [unknown, around([], inTwo)];
+    for (const roads of [one, guessedOne, guessedTwo]) {
+      const ring = ringOf(there, { ringCount: () => 2 }, roads);
+      expect(ring).toMatchObject({ size: 'twoLanes', knownBy: 'them' });
+      expect(ring.took).toMatchObject({ lane: 'outer', came: undefined });
+      expect(ringOf(there, { ringCount: () => 2, ...lane }, roads).took).toMatchObject({
+        ...{ lane: 'inner', by: 'them' },
+      });
+    }
+    for (const roads of [two, guessedOne, guessedTwo]) {
+      const ring = ringOf(there, { ringCount: () => 1, ...lane }, roads);
+      expect(ring).toMatchObject({ size: 'oneLane', knownBy: 'them' });
+      expect(ring.took).toBeUndefined();
+    }
+  });
+
+  it('is asked by the middle of the roundabout, which is the same from every side', () => {
+    for (const drive of [there, back]) {
+      const { middle } = ringOf(drive, {}, two);
+      // The places of an area count from its first point, which is the south one.
+      expect([middle.x, middle.y].map(Math.round)).toEqual([0, 14]);
+      const asked: (typeof middle)[] = [];
+      const ringCount = (at: typeof middle) => {
+        asked.push(at);
+        return undefined;
+      };
+      ringOf(drive, { ringCount }, two);
+      expect(asked).toEqual([middle]);
     }
   });
 });

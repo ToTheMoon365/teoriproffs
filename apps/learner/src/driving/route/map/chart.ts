@@ -154,16 +154,20 @@ export class Chart {
   update(props: ChartProps): void {
     const before = this.props;
     this.props = props;
-    if (props.open || props.track.of !== before.track.of) this.drawing?.();
-    if (props.track.of !== before.track.of) {
+    const isOther = props.track.of !== before.track.of;
+    const isNew = isOther || props.track.said !== before.track.said;
+    if (props.open || isNew) this.drawing?.();
+    if (isNew) {
       this.ride.draws(props.track, props.stops, props.few);
       this.draws();
+    }
+    if (isOther) {
       this.looks(0);
       return;
     }
     const wasOn = this.ride.isOn;
-    const isOther = JSON.stringify(props.stops) !== JSON.stringify(before.stops);
-    if (isOther || props.few !== before.few) {
+    const hasOthers = JSON.stringify(props.stops) !== JSON.stringify(before.stops);
+    if (!isNew && (hasOthers || props.few !== before.few)) {
       this.ride.shows(props.stops, props.few);
       this.signs();
       // One kind of sign is looked for on the whole drive.

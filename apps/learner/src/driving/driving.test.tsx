@@ -19,7 +19,7 @@ import { createGestureController } from 'react-native-gesture-handler/jest-utils
 
 import * as releases from '../content/releases';
 import { deleteStoresFromDevice } from '../store/StoreProvider';
-import { expectAccessible } from '../test/accessibility';
+import { accessibilityProblems, expectAccessible } from '../test/accessibility';
 import { clearStoredChoices, deleteStore, setDeviceLanguage } from '../test/device';
 import { holdPedal, letGoOfPedal } from '../test/drives';
 import { must } from '../test/must';
@@ -58,6 +58,7 @@ import { exerciseAt, theoryAt } from './route/lessons';
 import { placePictures } from './route/placePictures';
 import { exampleFelt, exampleFixes, follow, judged } from './route/round';
 import * as signsOn from './route/signsOn';
+import { stopsOf } from './route/stops';
 
 const appDirectory = './app';
 const testRelease = releaseOfTestPackage();
@@ -1061,6 +1062,62 @@ describe('the map of a drive', () => {
     expect(screen.getByTestId('ring-lane-inner')).not.toBeChecked();
     expect(sheet.getByText('Tack! Nu visar kartan er fil.')).toBeOnTheScreen();
     expect(sheet.getByText(/^Yttre filen\. Andra utfarten\./u)).toBeOnTheScreen();
+  });
+
+  it('TC-APP-473 asks how many lanes a roundabout has where the map does not know, and takes their word', async () => {
+    const { id } = must(
+      stopsOf(judged(follow(undefined), noAnswers)).find(({ places }) =>
+        places.some(({ place }) => place.kind === 'ring' && place.knownBy === undefined),
+      ),
+    );
+    await open('/driving/round');
+    await mapSays(({ onPlace }) => onPlace(id));
+    await wait(400);
+    header('Rondell på Marconigatan');
+    const sheet = within(screen.getByTestId('place-sheet'));
+    expect(sheet.getByText('Hur många körfält har rondellen?')).toBeOnTheScreen();
+    expect(sheet.getByText(/^Troligen ett körfält\. Andra utfarten\./u)).toBeOnTheScreen();
+    expect(
+      sheet.getByText('Kartan vet inte, så appen gissar. Ert svar gäller varje gång ni kör här.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId('ring-count-one')).toBeChecked();
+    expect(screen.getByTestId('ring-count-two')).not.toBeChecked();
+    expect(screen.queryByTestId('ring-lane-inner')).toBeNull();
+    expect(screen.queryByTestId('ring-count-wrong')).toBeNull();
+    expect(accessibilityProblems(screen.getByTestId('place-sheet'))).toEqual([]);
+
+    // With two lanes it has another name, and there is a lane that they took.
+    await press('ring-count-two');
+    await wait(400);
+    header('Rondell med två körfält på Marconigatan');
+    expect(screen.queryByTestId('ring-count-two')).toBeNull();
+    expect(sheet.getByText('Vilken fil hade ni i rondellen?')).toBeOnTheScreen();
+    expect(mapTold().track.said).toMatch(/t[io]-/u);
+
+    // One press takes it back.
+    expect(sheet.getByText('Rondellen har bara ett körfält')).toBeOnTheScreen();
+    await press('ring-count-wrong');
+    await wait(400);
+    header('Rondell på Marconigatan');
+    expect(sheet.getByText(/^Andra utfarten\./u)).toBeOnTheScreen();
+    expect(screen.queryByTestId('ring-lane-inner')).toBeNull();
+    expect(sheet.queryByText('Hur många körfält har rondellen?')).toBeNull();
+    expect(sheet.getByText('Rondellen har två körfält')).toBeOnTheScreen();
+  });
+
+  it('TC-APP-473 lets the page go with a roundabout to its other type', async () => {
+    await open('/driving/moment?kind=ringTwo');
+    await press('place-1');
+    await wait(400);
+    expectAccessible();
+    await press('ring-count-wrong');
+    await wait(400);
+    header('Rondell på Näsetvägen');
+    await press('place-close');
+    await wait(400);
+    header('Rondell med ett körfält');
+    // It is the only type now, so there is nothing to choose from.
+    expect(screen.queryByTestId('type-ringTwo')).toBeNull();
   });
 
   it('TC-APP-468 shows a roundabout on the map from well before it', async () => {

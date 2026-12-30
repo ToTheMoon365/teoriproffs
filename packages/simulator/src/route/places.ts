@@ -56,6 +56,8 @@ export type Form = 'tee' | 'three' | 'four' | 'other';
  * they came in beside the others it is whether they had to give way.
  */
 export type Signs = (crossroads: Spot) => boolean | undefined;
+/** What they say of how many lanes a roundabout has, by its middle, or nothing while they have not said it. */
+export type SaidCount = (middle: Spot) => 1 | 2 | undefined;
 /** What they say of the lane that they took in a roundabout, or nothing while they have not said it. */
 export type SaidLane = (ring: Pick<At, 'at'>) => Took['lane'] | undefined;
 
@@ -75,8 +77,12 @@ export type Place =
       readonly kind: 'ring';
       readonly exit: number;
       readonly turn: Turn;
+      /** The middle of the whole roundabout, by which one knows it from every side. */
+      readonly middle: Spot;
       /** One lane or two around it, or so small that the map has it as a point. */
       readonly size: 'oneLane' | 'twoLanes' | 'small';
+      /** Who says so, the map or the two in the car. Where nobody knows, the size is a guess. */
+      readonly knownBy: 'map' | 'them' | undefined;
       /** Where there are two lanes, the one that the car took. */
       readonly took?: Took;
     })
@@ -168,7 +174,7 @@ export function placesOf(
   stays: readonly Stay[] = [],
   signs: Signs = () => undefined,
   changes: readonly Change[] = [],
-  tookIn: (ring: Ring) => Took | undefined = () => undefined,
+  asSaid: (ring: Ring) => Ring = (ring) => ring,
 ): readonly Place[] {
   const drivesAbout = stays.flatMap((stay) => parkOf(ways, stay) ?? []);
   const found = ways.flatMap((_, index) => new Reader(roads, ways, index, signs).places());
@@ -178,11 +184,7 @@ export function placesOf(
       .filter(
         (place) => place.kind !== 'park' || !drivesAbout.some((about) => isOneVisit(place, about)),
       )
-      .map((place): Place => {
-        if (place.kind !== 'ring') return place;
-        const took = tookIn(place);
-        return took === undefined ? place : { ...place, took };
-      }),
+      .map((place) => (place.kind === 'ring' ? asSaid(place) : place)),
     ...drivesAbout,
     ...changes.map((change) => changedOn(roads, ways[change.way]!, change)),
   ]
@@ -191,6 +193,11 @@ export function placesOf(
 }
 
 export type Ring = Extract<Place, { kind: 'ring' }>;
+
+function centreOf(spots: readonly Spot[]): Spot {
+  const sum = spots.reduce((all, { x, y }) => ({ x: all.x + x, y: all.y + y }), { x: 0, y: 0 });
+  return { x: sum.x / spots.length, y: sum.y / spots.length };
+}
 
 /** The roundabouts that the map draws with their lanes. */
 export const ringsOn = (roads: Roads, ways: readonly Way[]): readonly Ring[] =>
@@ -287,14 +294,38 @@ class Reader {
           turnBetween(this.bearing(from - 45, from - 15), this.bearing(to + 15, to + 45)),
         );
         const name = this.nameOf(last + 1, i - 1);
-        const size = way.steps.slice(i, last + 1).some((step) => roads.roadOf(step).twoLanes)
-          ? 'twoLanes'
-          : 'oneLane';
-        found.push({ kind: 'ring', exit, turn, size, ...this.at(from, to), name });
+        const inside = way.steps.slice(i, last + 1);
+        const points = roads.around(inside[0]!) ?? inside.map((step) => roads.step(step).from);
+        const isKnown = (is: 'oneLane' | 'twoLanes') =>
+          inside.some((step) => roads.roadOf(step)[is]);
+        const isTwo = isKnown('twoLanes') || (!isKnown('oneLane') && this.hasTwoInto(points));
+        found.push({
+          ...{ kind: 'ring', exit, turn, middle: centreOf(points.map((one) => roads.spot(one))) },
+          size: isTwo ? 'twoLanes' : 'oneLane',
+          knownBy: isKnown('twoLanes') || isKnown('oneLane') ? 'map' : undefined,
+          ...this.at(from, to),
+          name,
+        });
       }
       i = last;
     }
     return found;
+  }
+
+  /**
+   * Whether a street with two lanes leads into a roundabout, which then most often has two lanes too. That is right for
+   * 83 of 100 roundabouts in Sweden whose lanes the map knows (tools/roads/README.md).
+   */
+  private hasTwoInto(points: readonly number[]): boolean {
+    const { roads } = this;
+    const isIn = (step: number, point: number) =>
+      roads.step(step).to === point && !roads.roadOf(step).ring;
+    return points.some((point) =>
+      roads
+        .arms(point)
+        .flatMap(({ to }) => roads.from(to).filter((step) => isIn(step, point)))
+        .some((step) => (roads.laneCount(step) ?? 1) > 1),
+    );
   }
 
   /** The roundabouts that the map draws as a point in a crossroads. */
@@ -316,7 +347,7 @@ class Reader {
           kind: 'ring' as const,
           exit: passed.length + 1,
           turn: turnOf(turned),
-          size: 'small' as const,
+          ...{ middle: roads.spot(point), size: 'small' as const, knownBy: 'map' as const },
           ...this.at(along - metres.smallRing, along + metres.smallRing),
           name: this.nameOf(i + 1, i),
         },

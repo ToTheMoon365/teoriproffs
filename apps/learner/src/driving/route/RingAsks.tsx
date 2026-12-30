@@ -1,7 +1,8 @@
-// Which lane they took in a roundabout with two lanes (EP-024). The phone often
-// sees it, and else the app guesses what most people do and says that it does. The
-// two in the car were there, so one press puts it right.
-import type { Took } from '@teoriproffs/simulator/route';
+// What the app asks about a roundabout (EP-024): how many lanes it has where the
+// map does not know it, and which of two they took. The phone often sees the lane,
+// and else the app guesses what most people do and says that it does. The two in
+// the car were there, so one press puts it right.
+import type { Ring, Took } from '@teoriproffs/simulator/route';
 import Check from 'lucide-react-native/icons/check';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -14,55 +15,139 @@ import { colours, minTouchSize } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 
 const look = partColours.drive;
-/** The inner lane is the left one, as one sees it from the car. */
-const lanes = ['inner', 'outer'] as const satisfies readonly Took['lane'][];
 
-export function RingLane({
-  took: { lane: took, by },
+/** One question at a time: first how many lanes there are, and then which one they took. */
+export function RingAsk({
+  ring,
+  onCount,
+  onLane,
+}: {
+  ring: Ring;
+  onCount: (ring: Ring, lanes: 1 | 2) => void;
+  onLane: (ring: Ring, lane: Took['lane']) => void;
+}) {
+  if (ring.knownBy === undefined) {
+    return (
+      <RingCount
+        size={ring.size}
+        onSay={(lanes) => {
+          onCount(ring, lanes);
+        }}
+      />
+    );
+  }
+  return ring.took === undefined ? null : (
+    <RingLane
+      took={ring.took}
+      onSay={(lane) => {
+        onLane(ring, lane);
+      }}
+    />
+  );
+}
+
+/** Which lane they took. The inner lane is the left one, as one sees it from the car. */
+function RingLane({
+  took: { lane, by },
   onSay,
 }: {
   took: Took;
   onSay: (lane: Took['lane']) => void;
 }) {
   const { t } = useTranslation();
+  return (
+    <Halves
+      asks={t('driving.place.ringLane.asks')}
+      answers={(['inner', 'outer'] as const).map((id) => ({
+        id,
+        text: t(`driving.place.ringLane.${id}`),
+      }))}
+      chosen={lane}
+      guessed={by === 'habit'}
+      line={t(`driving.place.ringLane.by.${by}`)}
+      onSay={onSay}
+      testID="ring-lane"
+    />
+  );
+}
+
+/** How many lanes there are around a roundabout that the map does not know, with the guess of the app. */
+function RingCount({ size, onSay }: { size: Ring['size']; onSay: (lanes: 1 | 2) => void }) {
+  const { t } = useTranslation();
+  return (
+    <Halves
+      asks={t('driving.place.ringCount.asks')}
+      answers={(['one', 'two'] as const).map((id) => ({
+        id,
+        text: t(`driving.place.ringCount.${id}`),
+      }))}
+      chosen={size === 'twoLanes' ? 'two' : 'one'}
+      guessed
+      line={t('driving.place.ringCount.line')}
+      onSay={(id) => {
+        onSay(id === 'two' ? 2 : 1);
+      }}
+      testID="ring-count"
+    />
+  );
+}
+
+/** A question with two answers beside each other, and a line about them. */
+function Halves<Id extends string>({
+  asks,
+  answers,
+  chosen,
+  guessed,
+  line,
+  onSay,
+  testID,
+}: {
+  asks: string;
+  answers: readonly { readonly id: Id; readonly text: string }[];
+  chosen: Id;
+  /** The app only guesses the chosen one. Then it is broken, as the way in the picture is. */
+  guessed: boolean;
+  line: string;
+  onSay: (id: Id) => void;
+  testID: string;
+}) {
   const fit = useFit();
   return (
     <View style={{ gap: 8 * fit }}>
-      <AppText style={styles.asks}>{t('driving.place.ringLane.asks')}</AppText>
+      <AppText style={styles.asks}>{asks}</AppText>
       <View style={[styles.both, { gap: 8 * fit }]} accessibilityRole="radiogroup">
-        {lanes.map((lane) => {
-          const isChosen = lane === took;
+        {answers.map(({ id, text }) => {
+          const isChosen = id === chosen;
           return (
             <Pressable
-              key={lane}
+              key={id}
               accessibilityRole="radio"
               accessibilityState={{ checked: isChosen }}
               onPress={() => {
-                onSay(lane);
+                onSay(id);
               }}
               style={({ pressed }) => [
-                styles.lane,
+                styles.answer,
                 {
                   minHeight: (minTouchSize + 4) * fit,
                   borderRadius: 16 * fit,
                   paddingHorizontal: 16 * fit,
                 },
                 isChosen && styles.chosen,
-                // What the app only guesses is broken, as the way in the picture is.
-                isChosen && by === 'habit' && styles.guessed,
+                isChosen && guessed && styles.guessed,
                 pressed && styles.pressed,
               ]}
-              testID={`ring-lane-${lane}`}
+              testID={`${testID}-${id}`}
             >
-              <AppText style={styles.grows}>{t(`driving.place.ringLane.${lane}`)}</AppText>
-              {isChosen && by !== 'habit' ? (
+              <AppText style={styles.grows}>{text}</AppText>
+              {isChosen && !guessed ? (
                 <Icon icon={Check} colour={look.ink} size={20} strokeWidth={2.6} />
               ) : null}
             </Pressable>
           );
         })}
       </View>
-      <AppText style={styles.by}>{t(`driving.place.ringLane.by.${by}`)}</AppText>
+      <AppText style={styles.line}>{line}</AppText>
     </View>
   );
 }
@@ -74,7 +159,7 @@ const styles = StyleSheet.create({
   both: {
     flexDirection: 'row',
   },
-  lane: {
+  answer: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -96,7 +181,7 @@ const styles = StyleSheet.create({
   grows: {
     flex: 1,
   },
-  by: {
+  line: {
     color: colours.mutedText,
     fontSize: 14,
     lineHeight: 20,

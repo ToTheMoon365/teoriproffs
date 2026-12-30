@@ -15,13 +15,11 @@ import {
   type LandPack,
   type Notice,
   type RoadPack,
-  type SaidLane,
-  type Signs,
   type Slice,
   type Spot,
 } from '@teoriproffs/simulator/route';
 
-import { isSameRing, sameCrossroads, type Answers } from '../record/answers';
+import { isSameRing, samePlace, type Answers } from '../record/answers';
 import { feltOf, fixesOf } from '../record/drives';
 
 import { areaOf } from './areas';
@@ -148,15 +146,23 @@ export function follow(drive: number | undefined): Followable {
 export const nameOf = ({ kind, at }: Notice): string => `${kind}-${String(Math.round(at))}`;
 
 /** What a drive met and how it went, as the two in the car say that it was. */
-export function judged(way: Followable, { signs, denied, lanes }: Answers): Round {
-  const seen = signs.map(({ north, east, stands }) => ({
-    ...way.roads.placeOf(north, east),
-    stands,
-  }));
-  const saw: Signs = ({ x, y }) =>
-    seen.find((sign) => Math.hypot(sign.x - x, sign.y - y) < sameCrossroads)?.stands;
-  const took: SaidLane = (ring) => lanes.find((one) => isSameRing(one, ring))?.lane;
-  const round = { ...way, ...judgeDrive(way.roads, way, saw, took) };
+export function judged(way: Followable, { signs, rings, denied, lanes }: Answers): Round {
+  /** Finds what they said of a place, by where it is in the area. */
+  const saidAt = <Said extends { readonly north: number; readonly east: number }>(
+    all: readonly Said[],
+  ) => {
+    const said = all.map((one) => ({ one, ...way.roads.placeOf(one.north, one.east) }));
+    return ({ x, y }: Spot) => said.find((at) => Math.hypot(at.x - x, at.y - y) < samePlace)?.one;
+  };
+  const [sign, counted] = [saidAt(signs), saidAt(rings)];
+  const round = {
+    ...way,
+    ...judgeDrive(way.roads, way, {
+      signs: (crossroads) => sign(crossroads)?.stands,
+      ringCount: (middle) => counted(middle)?.lanes,
+      ringLane: (ring) => lanes.find((one) => isSameRing(one, ring))?.lane,
+    }),
+  };
   return believed(
     round,
     round.notices.filter((notice) => denied.includes(nameOf(notice))),

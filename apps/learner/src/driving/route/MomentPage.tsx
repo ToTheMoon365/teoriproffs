@@ -66,7 +66,7 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
   const [foot, setFoot] = useState(0);
   const [isPast, setPast] = useState(false);
   const { lineOf } = useMomentWords();
-  const { round, denies, takes } = useRound(drive);
+  const { round, denies, counts, takes } = useRound(drive);
   /** The type that the page is about. */
   const [kind, setKind] = useState(first);
   const [scrolled, setScrolled] = useState(false);
@@ -179,6 +179,11 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
           onWrong={(notice) => {
             denies(notice);
             setShown(undefined);
+          }}
+          onCount={(ring, lanes) => {
+            counts(ring, lanes);
+            // The page goes with the roundabout to its other type.
+            setKind(lanes === 2 ? 'ringTwo' : 'ring');
           }}
           onLane={takes}
         />

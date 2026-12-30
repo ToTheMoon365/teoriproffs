@@ -5,7 +5,7 @@ import {
   slowestAt,
   type Notice,
   type Place,
-  type Took,
+  type Ring,
 } from '@teoriproffs/simulator/route';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
@@ -83,8 +83,10 @@ export function useGroupName(): (id: GroupId, kinds: readonly MomentKind[]) => s
 
 /** What a place is called. A crossroads says its form and its rule, such as "T-korsning med högerregeln". */
 export function nameOfPlace(kind: MomentKind, place: Place | undefined, t: TFunction): string {
-  // One lane is what a roundabout usually has, and beside its street there is no room for it.
-  if (kind === 'ring') return t('driving.place.ring');
+  // One lane is what a roundabout usually has, and beside its street there is no room for it. A guess is no name either.
+  if (kind === 'ring' || (place?.kind === 'ring' && place.knownBy === undefined)) {
+    return t('driving.place.ring');
+  }
   if (place?.kind === 'crossroads') {
     const rule = kind === 'tRight' ? 'rightHand' : kind;
     if (rule === 'rightHand' || rule === 'giveWay' || rule === 'stop') {
@@ -101,9 +103,17 @@ export const streetFirst = (name: string): string => name.charAt(0).toUpperCase(
 const stood = 3;
 const exits = ['first', 'second', 'third', 'fourth'] as const;
 
-/** The lane that they took in a roundabout with two lanes. Where the app only guesses it, it says so. */
-export const ringLaneOf = ({ lane, by }: Took, t: TFunction): string =>
-  t(by === 'habit' ? `driving.place.ringLane.maybe.${lane}` : `driving.place.ringLane.${lane}`);
+/** The lane that they took in a roundabout with two lanes. Where the app only guesses it, or how many lanes there are, it says so. */
+export function ringLaneOf({ size, knownBy, took }: Ring, t: TFunction): string | undefined {
+  if (knownBy === undefined) {
+    return t(`driving.place.ringCount.maybe.${size === 'twoLanes' ? 'two' : 'one'}`);
+  }
+  if (took === undefined) return undefined;
+  const { lane, by } = took;
+  return t(
+    by === 'habit' ? `driving.place.ringLane.maybe.${lane}` : `driving.place.ringLane.${lane}`,
+  );
+}
 
 /** What the phone measured at a place, in one sentence. */
 export function factOf(round: Round, place: Place, t: TFunction): string {
@@ -124,8 +134,12 @@ export function factOf(round: Round, place: Place, t: TFunction): string {
         : t('driving.place.waited', { count: place.waited });
     case 'ring': {
       const exit = exits[place.exit - 1] ?? 'later';
-      const lane = place.took === undefined ? [] : [`${ringLaneOf(place.took, t)}.`];
-      return [...lane, t(`driving.place.exits.${exit}`), ...speed].join(' ');
+      const lane = ringLaneOf(place, t);
+      return [
+        ...(lane === undefined ? [] : [`${lane}.`]),
+        t(`driving.place.exits.${exit}`),
+        ...speed,
+      ].join(' ');
     }
     case 'joins': {
       const joined = way && joinedAt(round.roads, way, place, round.held);

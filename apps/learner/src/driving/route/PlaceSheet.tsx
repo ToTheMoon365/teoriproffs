@@ -29,6 +29,7 @@ import { Doors } from './Doors';
 import { factOf, nameOfPlace, streetFirst } from './evaluationWords';
 import {
   laws,
+  metsOf,
   momentOf,
   pictureOfNotice,
   reasons,
@@ -43,7 +44,7 @@ import { OverLimit } from './OverLimit';
 import { widest } from './pageWidth';
 import { PlaceMap, type Marked } from './PlaceMap';
 import { PlacePicture } from './PlacePicture';
-import { RingLane } from './RingLane';
+import { RingAsk } from './RingAsks';
 import type { Round } from './round';
 import { pictureOf, type Met } from './signs';
 import { streetViewOf } from './streetView';
@@ -63,6 +64,7 @@ export function PlaceSheet({
   onClose,
   onSee,
   onWrong,
+  onCount,
   onLane,
 }: {
   round: Round;
@@ -72,7 +74,8 @@ export function PlaceSheet({
   onSee: (second: number) => void;
   /** The two in the car say that a thing to look at is not right. */
   onWrong: (notice: Notice) => void;
-  /** They say which lane they took in a roundabout. */
+  /** They say how many lanes there are around a roundabout, and which of two they took. */
+  onCount: (ring: Ring, lanes: 1 | 2) => void;
   onLane: (ring: Ring, lane: Took['lane']) => void;
 }) {
   const { t } = useTranslation();
@@ -89,7 +92,7 @@ export function PlaceSheet({
   }
   if (last === undefined) return null;
   // What they say of a place while its sheet is open is in the round at once.
-  const kept = last.kind === 'place' ? { ...last, place: placeNow(round, last.place) } : last;
+  const kept = last.kind === 'place' ? placeNow(round, last) : last;
 
   const notice = kept.kind === 'notice' ? kept.notice : undefined;
   const { title, line } =
@@ -162,14 +165,7 @@ export function PlaceSheet({
           <OverLimit round={round} notice={notice} width={room[0]} />
         ) : null}
         {braked ? <Reasons chosen={why} onChoose={setWhy} /> : null}
-        {ring?.took === undefined ? null : (
-          <RingLane
-            took={ring.took}
-            onSay={(lane) => {
-              onLane(ring, lane);
-            }}
-          />
-        )}
+        {ring === undefined ? null : <RingAsk {...{ ring, onCount, onLane }} />}
         {rules.map(({ words, law, sections }) => (
           <RuleLine key={words} words={t(words)} law={law} sections={sections} />
         ))}
@@ -186,6 +182,15 @@ export function PlaceSheet({
               onWrong(notice);
             }}
             testID="place-wrong"
+          />
+        )}
+        {ring === undefined || ring.size === 'small' || ring.knownBy === undefined ? null : (
+          <Choice
+            text={t(`driving.place.ringCount.${ring.size === 'twoLanes' ? 'hasOne' : 'hasTwo'}`)}
+            onPress={() => {
+              onCount(ring, ring.size === 'twoLanes' ? 1 : 2);
+            }}
+            testID="ring-count-wrong"
           />
         )}
       </View>
@@ -333,14 +338,18 @@ export function RuleLine({
   );
 }
 
-/** The same place as the round has it now. */
-const placeNow = (round: Round, place: Place): Place =>
-  round.places.find(({ kind, at }) => kind === place.kind && at === place.at) ?? place;
+type ShownPlace = Extract<Shown, { kind: 'place' }>;
+
+/** The same place as the round has it now. A roundabout is of another type once they have said how many lanes it has. */
+function placeNow(round: Round, { met, place }: ShownPlace): ShownPlace {
+  const now = round.places.find(({ kind, at }) => kind === place.kind && at === place.at) ?? place;
+  return { kind: 'place', met: now.kind === 'ring' ? (metsOf(now)[0] ?? met) : met, place: now };
+}
 
 /** The words of a place: what it is, on which street, and what the phone measured there. */
 function placeWords(
   round: Round,
-  { met, place }: Extract<Shown, { kind: 'place' }>,
+  { met, place }: ShownPlace,
   t: TFunction,
 ): { title: string; line: string } {
   const [name, fact] = [nameOfPlace(met, place, t), factOf(round, place, t)];

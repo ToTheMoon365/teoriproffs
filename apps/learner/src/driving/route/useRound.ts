@@ -8,6 +8,7 @@ import {
   isSameRing,
   keepDenied,
   keepLane,
+  keepRing,
   keepSign,
   noAnswers,
 } from '../record/answers';
@@ -64,6 +65,13 @@ export function useRound(drive: number | undefined) {
     setAnswers({ ...answers, denied: [...answers.denied, name] });
     if (drive !== undefined) keepDenied(drive, name);
   };
+  /** They say how many lanes there are around a roundabout, on this drive and on every other through it. */
+  const counts = ({ middle }: Ring, lanes: 1 | 2) => {
+    if (way === undefined) return;
+    const ring = { ...way.roads.earthOf(middle), lanes };
+    setAnswers({ ...answers, rings: [ring, ...answers.rings] });
+    if (drive !== undefined) keepRing(ring);
+  };
   /** They say which lane they took in a roundabout. */
   const takes = ({ at }: Ring, lane: Took['lane']) => {
     const said = { at, lane };
@@ -71,5 +79,5 @@ export function useRound(drive: number | undefined) {
     setAnswers({ ...answers, lanes: [said, ...others] });
     if (drive !== undefined) keepLane(drive, said);
   };
-  return { round, sees, denies, takes };
+  return { round, sees, denies, counts, takes };
 }

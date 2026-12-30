@@ -91,7 +91,7 @@ const habits = {
   far: { right: 0.93, other: 0.6 },
 } as const;
 
-/** How the car went through each roundabout with two lanes. */
+/** How the car went through each roundabout, if it has two lanes. The map does not know that of all of them. */
 export function ringLanesOf(
   roads: Roads,
   ways: readonly Way[],
@@ -102,7 +102,7 @@ export function ringLanesOf(
   const headings = new Map(fixes.map(({ at, heading }) => [at, heading]));
   return rings.flatMap((ring) => {
     const way = ways[ring.way];
-    if (ring.size !== 'twoLanes' || way === undefined) return [];
+    if (way === undefined) return [];
     const seen = seenAt(roads, way, ring, headings, turning);
     const stories = weighed(storiesOf(lanesAround(roads, way, ring), ring.turn), seen);
     const wayIn = (lane: Story['ring']): RingWay => {

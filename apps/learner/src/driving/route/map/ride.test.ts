@@ -283,6 +283,34 @@ describe('TC-APP-441 the play of a drive on the map', () => {
     expect(sees().padding.bottom).toBeCloseTo(199.7, 1);
   });
 
+  test('TC-APP-471 stays where it is when they say which lane they took, and the car goes over to it', () => {
+    const { ride, passes, sees } = film();
+    const seats = carOn(ride);
+    const { at } = must(round.places.find((one) => one.kind === 'ring' && one.took !== undefined));
+    ride.play(true, at - 2);
+    passes(4);
+    ride.play(false, null);
+    passes(2);
+    const [stood, seen] = [must(seats.at(-1)), sees()];
+    const other = judged(follow(undefined), { ...noAnswers, lanes: [{ at, lane: 'outer' }] });
+    ride.draws(trackOf(other, 'example', 'outer'), signsOf(stopsOf(other)), false);
+    const after = passes(2);
+    const stands = must(seats.at(-1));
+    const [east, north] = [0, 1].map(
+      (i) => (must(stands.at[i]) - must(stood.at[i])) / must(track.earth.metre[i]),
+    );
+    // Over to the other lane, and hardly on along the way.
+    expect(Math.hypot(must(east), must(north))).toBeGreaterThan(3);
+    expect(Math.hypot(must(east), must(north))).toBeLessThan(7);
+    expect(Math.abs(stands.along - stood.along)).toBeLessThan(4);
+    // The map goes there softly, and as near as it was.
+    expect(Math.max(...flows([seen, ...after]))).toBeLessThan(20);
+    expect(Math.abs(sees().zoom - seen.zoom)).toBeLessThan(0.2);
+    // The car of another drive has not begun to drive.
+    ride.draws(trackOf(round, 'another'), stops, false);
+    expect(ride.isOn).toBe(false);
+  });
+
   describe('comes down to what one looks for, and not to it for another kind', () => {
     const nearest = (at: number, shows: (ride: Ride) => void) => {
       const { ride, passes } = film();

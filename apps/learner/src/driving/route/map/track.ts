@@ -9,8 +9,9 @@ import type { Picture } from '../signs';
 export type Degrees = [east: number, north: number];
 
 export interface Track {
-  /** Which drive it is. The web part gets a new copy of all its properties each time, and tells drives apart by this. */
+  /** Which drive it is, and in short what the two in the car have said of it. The web part gets a new copy of all its properties each time, and tells by these whether it has to draw the way again. */
   readonly of: string;
+  readonly said: string;
   /** The way in the parts that the page counts, over them where they drove too fast, and under them the drives before. */
   readonly lines: readonly {
     readonly ground: Ground | 'over' | 'before';

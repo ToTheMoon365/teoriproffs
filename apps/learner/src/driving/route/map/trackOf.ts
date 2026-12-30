@@ -20,6 +20,7 @@ import type { Degrees, RingRoad, RoadPiece, Track } from './track';
 export function trackOf(
   round: Pick<Round, 'roads' | 'ways' | 'places' | 'parts' | 'notices' | 'trace' | 'changes'>,
   of: string,
+  said = '',
 ): Track {
   const { roads, ways, places, parts, notices, trace, changes } = round;
   const { laned, ringed } = shownOn(roads, ways, places, changes);
@@ -37,7 +38,7 @@ export function trackOf(
   ];
   const [zero, one] = [roads.earthOf({ x: 0, y: 0 }), roads.earthOf({ x: 1, y: 1 })];
   return {
-    of,
+    ...{ of, said },
     lines:
       // Outside the maps of the app the phone's own places are all that there is.
       ways.length === 0

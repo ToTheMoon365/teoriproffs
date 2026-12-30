@@ -1,6 +1,6 @@
 // One roundabout from above (EP-024): its lanes, the way that they took through
 // it from below, and the car just before it, in its lane. Where the app only
-// guesses which lane that was, the way is a broken line.
+// guesses which lane that was, or that there are two, the way is a broken line.
 import { useMemo } from 'react';
 import { type Place } from '@teoriproffs/simulator/route';
 import { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
@@ -98,12 +98,15 @@ export function RingMap({
           d={drives}
           stroke={mapColours.driven}
           strokeWidth={sizes.way / scale}
-          {...(ring.took?.by === 'habit' ? { strokeDasharray: dashed(dashes.guess) } : {})}
+          {...(isGuess(ring) ? { strokeDasharray: dashed(dashes.guess) } : {})}
         />
       </G>
     </Cut>
   );
 }
+
+const isGuess = ({ took, knownBy }: Ring): boolean =>
+  took !== undefined && (took.by === 'habit' || knownBy === undefined);
 
 const nameOf = (part: number, ink: Ink): string => `${ink}-${String(part)}`;
 const inkOf = ({ fades }: RingPart, i: number, ink: Ink): string =>

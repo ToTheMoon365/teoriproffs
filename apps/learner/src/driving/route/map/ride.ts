@@ -61,6 +61,8 @@ export class Ride {
   readonly trail = new Trail();
   readonly lanes = new LaneLayer();
   car: MapCar | undefined;
+  /** Which drive it is. */
+  private of = '';
   private way = new Way([]);
   private tour = new Tour(this.way, [], 0);
   private ground = new Ground([0, 0]);
@@ -127,9 +129,10 @@ export class Ride {
     }
   }
 
-  /** Another drive. */
+  /** The way of a drive. When the two in the car have said something of the drive that is there, the car stays where it is. */
   draws(track: Track, stops: readonly TrackStop[], few: boolean): void {
-    this.halts();
+    if (track.of !== this.of) this.halts();
+    this.of = track.of;
     this.earth = track.earth;
     this.way = new Way(track.ways, wideBends);
     [this.stops, this.laned, this.rings] = [[], track.lanes, track.rings];
@@ -143,6 +146,9 @@ export class Ride {
     this.trail.draws(track, this.way, this.ground, this.placeOf);
     this.lanes.draws(track.lanes, track.rings, this.way, this.ground, this.placeOf);
     this.shows(stops, few);
+    if (!this.isOut) return;
+    if (this.isOn && this.flight === undefined) this.softens();
+    else this.wakes();
   }
 
   /** The signs that stand along the way, all of them or those of one kind. Whoever looks for the changes of lanes or for the roundabouts sees the lanes at each of them, and for another kind at none. */

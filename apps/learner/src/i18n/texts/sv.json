@@ -3104,6 +3104,18 @@
         "signal": "Bilen visar hur man blinkar. Telefonen ser inte om ni gjorde det."
       },
       "seeRing": "Se rondellen på kartan",
+      "ringCount": {
+        "asks": "Hur många körfält har rondellen?",
+        "one": "Ett körfält",
+        "two": "Två körfält",
+        "maybe": {
+          "one": "Troligen ett körfält",
+          "two": "Troligen två körfält"
+        },
+        "line": "Kartan vet inte, så appen gissar. Ert svar gäller varje gång ni kör här.",
+        "hasOne": "Rondellen har bara ett körfält",
+        "hasTwo": "Rondellen har två körfält"
+      },
       "ringLane": {
         "asks": "Vilken fil hade ni i rondellen?",
         "inner": "Inre filen",

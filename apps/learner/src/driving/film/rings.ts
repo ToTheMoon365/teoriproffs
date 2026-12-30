@@ -68,7 +68,7 @@ export function ringedOn(
       to: Math.min(ring.to + shows.after, way.moments.at(-1)?.along ?? Infinity),
       ring,
       round,
-      lanes: ring.size === 'twoLanes' ? 2 : roads.laneCount(step),
+      lanes: ring.size === 'twoLanes' ? 2 : ring.knownBy === undefined ? undefined : 1,
     });
   }
   return found;
@@ -76,18 +76,9 @@ export function ringedOn(
 
 /** The whole roundabout that a step is in, or nothing where the map does not lead around it. */
 function roundOf(roads: Roads, step: number): Round | undefined {
-  const points: number[] = [];
-  let next: number | undefined = step;
-  while (next !== undefined && roads.step(next).from !== points[0]) {
-    const { from, to } = roads.step(next);
-    // The map leads into another roundabout.
-    if (points.includes(from)) return undefined;
-    points.push(from);
-    next = roads.from(to).find((one) => roads.roadOf(one).ring);
-  }
-  if (next === undefined) return undefined;
+  const points = roads.around(step);
+  if (points === undefined || points.length < 4) return undefined;
   const corners = points.map((point) => roads.spot(point));
-  if (corners.length < 4) return undefined;
   const middle = middleOfLine(corners);
   const away = ({ x, y }: Spot) => Math.hypot(x - middle.x, y - middle.y);
   const radius = corners.reduce((sum, corner) => sum + away(corner), 0) / corners.length;

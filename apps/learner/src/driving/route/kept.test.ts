@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test } from '@jest/globals';
 
 import { deleteStoresFromDevice } from '../../store/StoreProvider';
 import { must } from '../../test/must';
-import { answersOf, keepDenied, keepLane, keepSign } from '../record/answers';
+import { answersOf, keepDenied, keepLane, keepRing, keepSign } from '../record/answers';
 import {
   closeDrives,
   drives,
@@ -71,6 +71,19 @@ test('TC-APP-471 Their last word of a roundabout counts, on its own drive', () =
     [879, 'outer'],
   ]);
   expect(lanesOf(2)).toEqual([[879, 'inner']]);
+});
+
+test('TC-APP-473 Their last word on how many lanes a roundabout has counts on every drive', () => {
+  const [north, east] = [57.6, 11.9];
+  keepRing({ north, east, lanes: 1 });
+  keepRing({ north: north + 0.001, east, lanes: 1 });
+  found();
+  // On a new map its middle can lie a few metres away.
+  keepRing({ north: north + 0.0001, east, lanes: 2 });
+  for (const drive of [1, 2]) {
+    expect(answersOf(drive).rings.map(({ lanes }) => lanes)).toEqual([1, 2]);
+  }
+  expect(keptResult(exampleDrive)).toBeUndefined();
 });
 
 test('TC-APP-432 Nothing of a drive is left on the phone when they have deleted it', () => {

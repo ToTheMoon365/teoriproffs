@@ -9,7 +9,16 @@ import { staysOf, wayOf, type Fix, type Stay, type Way } from './match.ts';
 import { asksForSign, noticesOf, type Notice } from './notices.ts';
 import type { Roads } from './pack.ts';
 import { partsOf, type Part } from './parts.ts';
-import { placesOf, ringsOn, type Place, type SaidLane, type Signs, type Took } from './places.ts';
+import {
+  placesOf,
+  ringsOn,
+  type Place,
+  type Ring,
+  type SaidCount,
+  type SaidLane,
+  type Signs,
+  type Took,
+} from './places.ts';
 import { ringLanesOf, type RingLanes } from './ringLanes.ts';
 import type { Felt } from './turning.ts';
 
@@ -22,7 +31,7 @@ export interface Followed {
   readonly parts: readonly Part[];
   /** Where it changed lanes, or nothing when the phone could not tell although there were lanes to change. */
   readonly changes: readonly Change[] | undefined;
-  /** How it went through each roundabout with two lanes, in the inner one and in the outer one, and how likely each of them is. */
+  /** How it went through each roundabout if that has two lanes, in the inner one and in the outer one, and how likely each of them is. */
   readonly ringLanes: readonly RingLanes[];
 }
 
@@ -31,6 +40,13 @@ export type Ask =
   | Extract<Notice, { kind: 'couldNotStop' }>
   /** Whether they had to give way where they came in beside the others, or had a lane of their own. */
   | (Pick<Place, 'at' | 'name'> & { readonly kind: 'cameIn'; readonly place: Place });
+
+/** What the two in the car say of a drive. Each of them answers nothing while they have not said it. */
+export interface Said {
+  readonly signs?: Signs;
+  readonly ringCount?: SaidCount;
+  readonly ringLane?: SaidLane;
+}
 
 export interface Drive extends Followed {
   /** What it met. */
@@ -63,18 +79,12 @@ export function followDrive(
   };
 }
 
-/** What a drive met and how it went. The two in the car may have said whether a sign stands somewhere, and which lane they took in a roundabout. */
-export function judgeDrive(
-  roads: Roads,
-  followed: Followed,
-  signs?: Signs,
-  lanes: SaidLane = () => undefined,
-): Drive {
+/** What a drive met and how it went. What the two in the car say goes before the map and the phone. */
+export function judgeDrive(roads: Roads, followed: Followed, said: Said = {}): Drive {
   const { ways, stays, changes, ringLanes } = followed;
-  const places = placesOf(roads, ways, stays, signs, changes, (ring) => {
-    const both = ringLanes.find(({ way, from }) => way === ring.way && from === ring.from);
-    return both && tookOf(both, lanes(ring));
-  });
+  const places = placesOf(roads, ways, stays, said.signs, changes, (ring) =>
+    ringAsSaid(ring, ringLanes, said),
+  );
   const held = heldOf(roads, ways, places);
   const all = noticesOf(roads, ways, places, held);
   const notices = all.filter((notice) => !asksForSign(notice));
@@ -88,6 +98,23 @@ export function judgeDrive(
     ),
     areas: assess(roads, ways, places, notices, held),
   };
+}
+
+/** A roundabout with as many lanes as they say, and with the lane that they took where it has two. */
+function ringAsSaid(
+  ring: Ring,
+  ringLanes: readonly RingLanes[],
+  { ringCount, ringLane }: Said,
+): Ring {
+  if (ring.size === 'small') return ring;
+  const count = ringCount?.(ring.middle);
+  const counted: Ring =
+    count === undefined
+      ? ring
+      : { ...ring, size: count === 2 ? 'twoLanes' : 'oneLane', knownBy: 'them' };
+  const both = ringLanes.find(({ way, from }) => way === ring.way && from === ring.from);
+  if (counted.size !== 'twoLanes' || both === undefined) return counted;
+  return { ...counted, took: tookOf(both, ringLane?.(ring)) };
 }
 
 /** How sure the phone has to be of a lane in a roundabout, or the app says that it guesses. */
@@ -126,4 +153,4 @@ function lanesAsked(places: readonly Place[]): readonly Ask[] {
 }
 
 export const readDrive = (roads: Roads, fixes: readonly Fix[], signs?: Signs): Drive =>
-  judgeDrive(roads, followDrive(roads, fixes), signs);
+  judgeDrive(roads, followDrive(roads, fixes), signs === undefined ? {} : { signs });

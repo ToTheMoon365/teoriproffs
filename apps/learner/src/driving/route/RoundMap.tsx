@@ -17,6 +17,15 @@ import type { Stop } from './stops';
 
 type MapProps = ComponentProps<typeof DriveMap>;
 
+/** What the two in the car have said that changes the way on the map: whether they were too fast somewhere, how many lanes a roundabout has, and which one they took. */
+const saidOf = ({ notices, asks, places }: Round): string =>
+  [
+    ...[notices.length, asks.length],
+    ...places.map((place) =>
+      place.kind === 'ring' ? place.size.charAt(0) + (place.took?.lane.charAt(0) ?? '') : '',
+    ),
+  ].join('-');
+
 export function RoundMap({
   round,
   name,
@@ -46,12 +55,8 @@ export function RoundMap({
   onNotice: (notice: Notice) => void;
 }) {
   const fit = useFit();
-  // Which signs the drive has, and its lane in a roundabout, can change with what the two in the car say.
-  const lanes = round.places.map((place) =>
-    place.kind === 'ring' ? place.took?.lane.charAt(0) : '',
-  );
-  const of = [name, round.notices.length, round.asks.length, lanes.join('')].join('-');
-  const track = useMemo(() => trackOf(round, of), [round, of]);
+  const said = saidOf(round);
+  const track = useMemo(() => trackOf(round, name, said), [round, name, said]);
   const signs = useMemo(
     () =>
       stops.map(({ id, picture, rank, practise, tells, calm, way, along, at }): TrackStop => ({

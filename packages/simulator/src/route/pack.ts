@@ -341,6 +341,20 @@ export class Roads {
     return this.lanesOf(step)?.count ?? (this.roadOf(step).oneLane ? 1 : undefined);
   }
 
+  /** The points around the whole roundabout that a step is in, in the way that one drives, or nothing where the map does not lead around it. */
+  around(step: number): readonly number[] | undefined {
+    const points: number[] = [];
+    let next: number | undefined = step;
+    while (next !== undefined && this.step(next).from !== points[0]) {
+      const { from, to } = this.step(next);
+      // The map leads into another roundabout.
+      if (points.includes(from)) return undefined;
+      points.push(from);
+      next = this.from(to).find((one) => this.roadOf(one).ring);
+    }
+    return next === undefined ? undefined : points;
+  }
+
   /** Where on the earth a place of the area is, in degrees. */
   earthOf({ x, y }: Spot): Place {
     return {

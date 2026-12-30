@@ -23,7 +23,7 @@ import { partColours } from '../../home/parts';
 
 import { Credit } from './Credit';
 import { nameOfPlace, ringLaneOf, streetFirst, useGroupName } from './evaluationWords';
-import { isIn, type GroupId } from './groups';
+import type { GroupId } from './groups';
 import type { MomentKind } from './lessons';
 import { mapColours } from './mapColours';
 import { momentAt } from './momentAt';
@@ -293,15 +293,14 @@ function Told({
     if (stop !== undefined) {
       const [most, ...others] = stop.kinds;
       const also = others.map((kind) => t(`driving.met.${kind}`));
-      // A roundabout is that first, and then it has one lane or two.
-      const isRing = isIn('rings', most);
       const there = stop.places.find(({ kind }) => kind === most)?.place;
-      const took = there?.kind === 'ring' ? there.took : undefined;
+      // A roundabout is that first, and then it has one lane or two, as far as one knows.
+      const ring = there?.kind === 'ring' ? there : undefined;
       return {
-        title: isRing ? t('driving.groups.rings') : nameOfPlace(most, there, t),
+        title: ring === undefined ? nameOfPlace(most, there, t) : t('driving.groups.rings'),
         line: [
-          ...(isRing ? [t(`driving.types.${most}`)] : []),
-          ...(took === undefined ? [] : [ringLaneOf(took, t)]),
+          ring?.knownBy === undefined ? '' : t(`driving.types.${most}`),
+          (ring && ringLaneOf(ring, t)) ?? '',
           streetFirst(stop.name),
           ...also,
         ]

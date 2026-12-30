@@ -104,7 +104,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
   const [drive, setDrive] = useState<Drive | undefined>(() =>
     recordedDrives().find((one) => one.id === id),
   );
-  const { round, denies, sees, takes } = useRound(id);
+  const { round, denies, sees, counts, takes } = useRound(id);
   const number = id ?? exampleDrive;
   const film = useFilm();
   /** Whether the page has scrolled past its map, and how far down that is. */
@@ -511,6 +511,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
               denies(notice);
               setShown(undefined);
             }}
+            onCount={counts}
             onLane={takes}
           />
           <SignSheet

@@ -42,6 +42,19 @@ describe('TC-APP-468 a roundabout from near by', () => {
     }
   });
 
+  test('TC-APP-473 has the lanes that the map or the two in the car say, and none where nobody knows', () => {
+    const lanesOf = (now: readonly Place[]) => ringedOn(roads, ways, now).map(({ lanes }) => lanes);
+    expect(lanesOf(places)).toEqual([1, 1, 1, 2, undefined, undefined]);
+    const { ring } = must(all[4]);
+    const says = (lanes: 1 | 2) =>
+      judged(follow(undefined), {
+        ...noAnswers,
+        rings: [{ ...roads.earthOf(ring.middle), lanes }],
+      }).places;
+    expect(lanesOf(says(2))).toEqual([1, 1, 1, 2, 2, undefined]);
+    expect(lanesOf(says(1))).toEqual([1, 1, 1, 2, 1, undefined]);
+  });
+
   test('is a piece of the way that never lies over the next one', () => {
     all.forEach((one, i) => {
       expect(one.from).toBeLessThan(one.ring.from);

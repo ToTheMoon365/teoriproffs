@@ -11,6 +11,7 @@ export {
   type Ask,
   type Drive,
   type Followed,
+  type Said,
 } from './drive.ts';
 export {
   houseNumber,
@@ -61,6 +62,7 @@ export {
   type Form,
   type Place,
   type Ring,
+  type SaidCount,
   type SaidLane,
   type Signs,
   type Took,
