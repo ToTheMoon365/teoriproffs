@@ -9,6 +9,7 @@ import aBusAtItsStop from '../../assets/book/a-bus-at-its-stop.webp';
 import aBusThatComesOut from '../../assets/book/a-bus-that-comes-out.webp';
 import aCarAboutToTurnLeft from '../../assets/book/a-car-about-to-turn-left.webp';
 import aCarAheadOnTheIce from '../../assets/book/a-car-ahead-on-the-ice.webp';
+import aCarAndAMotorcycleInARing from '../../assets/book/a-car-and-a-motorcycle-in-a-ring.webp';
 import aCarAtTheEdgeInTheDark from '../../assets/book/a-car-at-the-edge-in-the-dark.webp';
 import aCarBehindOnTheRoad from '../../assets/book/a-car-behind-on-the-road.webp';
 import aCarBesideThatBlinks from '../../assets/book/a-car-beside-that-blinks.webp';
@@ -64,6 +65,7 @@ import aManWithoutABelt from '../../assets/book/a-man-without-a-belt.webp';
 import aMarkBeforeTheRailway from '../../assets/book/a-mark-before-the-railway.webp';
 import aMeetingFarAway from '../../assets/book/a-meeting-far-away.webp';
 import aMotorwayAtOneHundredAndTen from '../../assets/book/a-motorway-at-one-hundred-and-ten.webp';
+import aNoParkingSignWithTimes from '../../assets/book/a-no-parking-sign-with-times.webp';
 import aParkedCarThatIndicates from '../../assets/book/a-parked-car-that-indicates.webp';
 import aPhoneInTheHand from '../../assets/book/a-phone-in-the-hand.webp';
 import aPloughAhead from '../../assets/book/a-plough-ahead.webp';
@@ -71,14 +73,17 @@ import aQueueAfterAZebra from '../../assets/book/a-queue-after-a-zebra.webp';
 import aQueueInTheSnow from '../../assets/book/a-queue-in-the-snow.webp';
 import aQueueOverTheTrack from '../../assets/book/a-queue-over-the-track.webp';
 import aRedCarFarAhead from '../../assets/book/a-red-car-far-ahead.webp';
+import aRedCrossOnBlue from '../../assets/book/a-red-cross-on-blue.webp';
 import aRoadByAWood from '../../assets/book/a-road-by-a-wood.webp';
 import aRoadInTheDuskFog from '../../assets/book/a-road-in-the-dusk-fog.webp';
 import aRoadOverACrest from '../../assets/book/a-road-over-a-crest.webp';
+import aSeventySignBeforeACrossing from '../../assets/book/a-seventy-sign-before-a-crossing.webp';
 import aSignOnAFastRoad from '../../assets/book/a-sign-on-a-fast-road.webp';
 import aSignWithACross from '../../assets/book/a-sign-with-a-cross.webp';
 import aSignWithAStroke from '../../assets/book/a-sign-with-a-stroke.webp';
 import aSignWithAWindsock from '../../assets/book/a-sign-with-a-windsock.webp';
 import aSignWithAnElk from '../../assets/book/a-sign-with-an-elk.webp';
+import aSignWithBlackStripes from '../../assets/book/a-sign-with-black-stripes.webp';
 import aSolidLineBetweenLanes from '../../assets/book/a-solid-line-between-lanes.webp';
 import aSparkInTheDark from '../../assets/book/a-spark-in-the-dark.webp';
 import aStopSignAndALine from '../../assets/book/a-stop-sign-and-a-line.webp';
@@ -226,6 +231,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-bus-that-comes-out': aBusThatComesOut,
   'a-car-about-to-turn-left': aCarAboutToTurnLeft,
   'a-car-ahead-on-the-ice': aCarAheadOnTheIce,
+  'a-car-and-a-motorcycle-in-a-ring': aCarAndAMotorcycleInARing,
   'a-car-at-the-edge-in-the-dark': aCarAtTheEdgeInTheDark,
   'a-car-behind-on-the-road': aCarBehindOnTheRoad,
   'a-car-beside-that-blinks': aCarBesideThatBlinks,
@@ -281,6 +287,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-mark-before-the-railway': aMarkBeforeTheRailway,
   'a-meeting-far-away': aMeetingFarAway,
   'a-motorway-at-one-hundred-and-ten': aMotorwayAtOneHundredAndTen,
+  'a-no-parking-sign-with-times': aNoParkingSignWithTimes,
   'a-parked-car-that-indicates': aParkedCarThatIndicates,
   'a-phone-in-the-hand': aPhoneInTheHand,
   'a-plough-ahead': aPloughAhead,
@@ -288,14 +295,17 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-queue-in-the-snow': aQueueInTheSnow,
   'a-queue-over-the-track': aQueueOverTheTrack,
   'a-red-car-far-ahead': aRedCarFarAhead,
+  'a-red-cross-on-blue': aRedCrossOnBlue,
   'a-road-by-a-wood': aRoadByAWood,
   'a-road-in-the-dusk-fog': aRoadInTheDuskFog,
   'a-road-over-a-crest': aRoadOverACrest,
+  'a-seventy-sign-before-a-crossing': aSeventySignBeforeACrossing,
   'a-sign-on-a-fast-road': aSignOnAFastRoad,
   'a-sign-with-a-cross': aSignWithACross,
   'a-sign-with-a-stroke': aSignWithAStroke,
   'a-sign-with-a-windsock': aSignWithAWindsock,
   'a-sign-with-an-elk': aSignWithAnElk,
+  'a-sign-with-black-stripes': aSignWithBlackStripes,
   'a-solid-line-between-lanes': aSolidLineBetweenLanes,
   'a-spark-in-the-dark': aSparkInTheDark,
   'a-stop-sign-and-a-line': aStopSignAndALine,

@@ -11,6 +11,7 @@ import { duties } from './duties';
 import { eco } from './eco';
 import { energy } from './energy';
 import { footprint } from './footprint';
+import { forbids } from './forbids';
 import { free } from './free';
 import { freeway } from './freeway';
 import { gaze } from './gaze';
@@ -95,6 +96,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-motorways': freeway,
   'se-b-lesson-warning-signs': triangles,
   'se-b-lesson-priority-signs': waits,
+  'se-b-lesson-prohibitory-signs': forbids,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];
