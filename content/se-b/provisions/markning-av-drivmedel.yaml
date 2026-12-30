@@ -1,0 +1,18 @@
+kind: provision
+id: markning-av-drivmedel
+package: se-b
+name: 'Fuel Identifiers'
+number: '2018'
+section: 'Ny märkning av drivmedel'
+wording: |-
+  Märkningen är helt enkelt ett visuellt hjälpmedel för att underlätta för kunden att välja rätt drivmedel till fordonet. Kunden behöver bara matcha symbolen på drivmedelspumpen med en symbol på fordonet, som kan ha flera.
+  […]
+  Formen på symbolen för drivmedel av bensintyp är en cirkel med beteckningen ”EX” (där X anger maximal etanolhalt i bensin).
+  […]
+  Formen på symbolen för drivmedel av dieseltyp är en kvadrat med beteckningen ”BX” […].
+  […]
+  Formen på symbolen för gasformiga drivmedel är en kvadrat på högkant med beteckningen ”CNG”, ”LNG”, ”LPG” eller ”H2”. (CNG avser i Sverige fordonsgas som kan vara biogas, naturgas eller kombinationer av dessa.
+  […]
+  Nej, lagstiftningen omfattar endast märkning av nya fordon tagna i trafik första gången senast fr.o.m. den 12 oktober 2018.
+source: https://www.fuel-identifiers.eu/wp-content/uploads/2021/02/QA-consumers-SE.pdf
+retrieved: 2026-12-30

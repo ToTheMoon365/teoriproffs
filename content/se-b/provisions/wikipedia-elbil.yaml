@@ -1,0 +1,16 @@
+kind: provision
+id: wikipedia-elbil
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Elbil'
+wording: |-
+  Räckvidden beror på hur mycket energi i kilowattimmar (kWh) som kan lagras i batteripaketet och på den aktuella bilens energiåtgång, som i sin tur beror på främst på färdhastighet, men även på backighet, luftmotstånd, rullmotstånd och andra energiförluster.
+  […]
+  Batteritemperaturen påverkar räckvidden då batteriets interna motstånd ökar vid lägre temperatur vilket minskar räckvidden, detta tillsammans med snö eller slask kan ge avsevärt kortare räckvidd. Klimatanläggningens uppvärmning drar också mer energi vid kallt väder.
+  […]
+  Snabbladdning används på laddstationer under längre resor där bilens räckvidd inte är tillräcklig.
+  […]
+  När laddnivån är över 80 procent brukar de flesta bilar ladda långsammare vilket gör att det inte är rekommenderat att ladda mer än så under långfärd om färdtid är prioriterat […].
+source: https://sv.wikipedia.org/wiki/Elbil
+retrieved: 2026-12-30

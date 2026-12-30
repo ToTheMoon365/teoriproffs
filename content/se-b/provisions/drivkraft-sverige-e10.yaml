@@ -1,0 +1,17 @@
+kind: provision
+id: drivkraft-sverige-e10
+package: se-b
+name: 'Drivkraft Sverige'
+number: 'augusti 2024'
+section: 'E10 Frågor och svar'
+wording: |-
+  En bensinpump märkt med E10 innehåller upp till 10 vol-% etanol. En bensinpump märkt med E5 innehåller upp till 5 vol-% etanol.
+  […]
+  På pumpen och pumphandtaget finns det symboler som visar om det är E5 eller E10 bensin. Det är små runda ringar med vit botten där det står E5 alternativt E10. I bilar producerade efter oktober 2018 finns en rund symbol med E10 vid tanklocket. […] Om det finns en E10 symbol kan du tanka såväl E5 som E10.
+  […]
+  Vad gör jag om min bil endast kan tankas med max 5% etanol, E5 bensin?
+  Då skall du endast tanka E5 bensin.
+  […]
+  Vanligast är att bensin 98 är E5 kvalitet.
+source: https://drivkraftsverige.se/wp-content/uploads/2024/08/E10.Fragorochsvar_Aug-2024.pdf
+retrieved: 2026-12-30

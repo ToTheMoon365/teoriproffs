@@ -1,0 +1,12 @@
+kind: provision
+id: wikipedia-hybridbil
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Hybridbil'
+wording: |-
+  Den energi som finns i bilens rörelse kan till en del återvinnas vid inbromsning genom att låta elmaskinen bromsa bilen. Elmaskinen fungerar då som generator som ger elektricitet som lagras i batteriet. Elektriciteten används sedan för att accelerera bilen igen.
+  […]
+  Det vanliga är att hybridbilar är helt självförsörjande när det gäller batteriladdning. All laddning sköts av förbränningsmotorn via generatorn samt eventuellt tillskott vid inbromsning (genom att elmotorn utnyttjas som generator vid motorbromsning). En sådan bil tankas som en vanlig bil.
+source: https://sv.wikipedia.org/wiki/Hybridbil
+retrieved: 2026-12-30

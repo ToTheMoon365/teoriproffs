@@ -1,0 +1,22 @@
+kind: provision
+id: trafikverket-elfordon
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Elfordon – så funkar det'
+wording: |-
+  Elbilar drivs enbart av el och laddar sitt batteri från elnätet.
+
+  Laddhybrider är fordon som kan ladda batteriet från elnätet men som också har ett annat drivmedel till exempel diesel eller bensin.
+  […]
+  Elhybrider drivs främst av en förbränningsmotor samt av en elmotor med ett mindre batteri som laddas med bromsenergi. Elhybridfordon är inte laddbara från elnätet.
+
+  Vätgas/bränslecellsfordon är elfordon som har en bränslecell och ett mindre batteri istället för förbränningsmotor. Vätgasfordon kan inte laddas från elnätet utan tankas med vätgas.
+  […]
+  Laddhybrider har ett mindre batteri som räcker till några mils körning och går sedan över till ett annat drivmedel, vanligen bensin. Laddhybrider har låg klimatpåverkan när de går på el och samma klimatpåverkan som en vanlig bensin- eller dieselbil när elen i batteriet är slut.
+  […]
+  Att snabbladdning kostar mer beror på att den som säljer snabbladdning behöver täcka de fasta kostnaderna som följer av att tillhandahålla höga effekter.
+  […]
+  Laddbox eller laddstation hemma är ett säkrare alternativ för normalladdning än att belasta ordinarie eluttag.
+source: https://www.trafikverket.se/om-oss/skydda-klimat-miljo-och-halsa-i-vart-arbete/elfordon--sa-funkar-det/
+retrieved: 2026-12-30

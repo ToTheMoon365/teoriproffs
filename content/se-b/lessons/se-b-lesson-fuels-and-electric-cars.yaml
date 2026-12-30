@@ -1,0 +1,315 @@
+kind: lesson
+id: se-b-lesson-fuels-and-electric-cars
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-fuels-and-electric-cars
+title:
+  sv: 'El, bensin eller gas?'
+intro:
+  sv: 'Det du tankar avgör vad bilen släpper ut. Här lär du dig att välja, tanka och ladda rätt.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Bensin kommer ur berget'
+  - type: paragraph
+    text:
+      sv: 'Bensin och diesel görs av råolja. När de brinner får luften koldioxid som legat i berget i miljoner år.'
+    sources:
+      - { name: 'Konsumentverket', number: '2025', section: 'Drivmedlet påverkar klimatet' }
+  - type: scene
+    scene: oil-in-the-rock
+    alt:
+      sv: 'Ett snitt genom marken. Djupt ner i berget ligger svart råolja, och en pump på gräset hämtar upp den. En bil bredvid släpper ut koldioxid.'
+  - type: paragraph
+    title:
+      sv: 'Förnybart går i kretslopp'
+    text:
+      sv: 'Växten tar upp koldioxid när den växer och släpper den när bränslet brinner.'
+    sources:
+      - { name: 'Konsumentverket', number: '2025', section: 'Drivmedlet påverkar klimatet' }
+  - type: paragraph
+    title:
+      sv: 'Tre förnybara bränslen'
+    text:
+      sv: 'De görs av växter och rester.'
+    rows:
+      - { name: { sv: 'HVO100' }, value: { sv: 'Diesel av tallolja och raps' } }
+      - { name: { sv: 'E85' }, value: { sv: 'Mest etanol av majs och vete' } }
+      - { name: { sv: 'Fordonsgas' }, value: { sv: 'Mest biogas av matrester' } }
+    sources:
+      - { name: 'Konsumentverket', number: '2025', section: 'Drivmedlet påverkar klimatet' }
+  - type: paragraph
+    text:
+      sv: 'Förnybart släpper ut mindre, men aldrig noll.'
+    key: true
+    sources:
+      - { name: 'Konsumentverket', number: '2025', section: 'Drivmedlet påverkar klimatet' }
+  - type: heading
+    text:
+      sv: 'Märket visar vad bilen tål'
+  - type: paragraph
+    text:
+      sv: 'Samma märke sitter på pumpen och vid bilens tanklock. Är de lika tankar du rätt.'
+    sources:
+      - { name: 'Fuel Identifiers', number: '2018', section: 'Ny märkning av drivmedel' }
+      - { name: 'Drivkraft Sverige', number: 'augusti 2024', section: 'E10 Frågor och svar' }
+  - type: scene
+    scene: label-by-the-fuel-cap
+    alt:
+      sv: 'Tankluckan på en vit bil står öppen. På luckans insida sitter ringarna E5 och E10, och på pumpens handtag sitter ringen E10.'
+  - type: paragraph
+    title:
+      sv: 'Formen visar sorten'
+    text:
+      sv: 'Varje sort har sin egen form.'
+    rows:
+      - { name: { sv: 'E10' }, value: { sv: 'Rund är bensin' } }
+      - { name: { sv: 'B7' }, value: { sv: 'Fyrkant är diesel' } }
+      - { name: { sv: 'CNG' }, value: { sv: 'På högkant är fordonsgas' } }
+    sources:
+      - { name: 'Fuel Identifiers', number: '2018', section: 'Ny märkning av drivmedel' }
+  - type: paragraph
+    title:
+      sv: 'Vanlig 95 är E10'
+    text:
+      sv: 'Den har upp till tio procent etanol. Står det bara E5 vid tanklocket tar du E5, som oftast heter 98.'
+    sources:
+      - { name: 'Drivkraft Sverige', number: 'augusti 2024', section: 'E10 Frågor och svar' }
+  - type: paragraph
+    text:
+      sv: 'Bilar från före hösten 2018 kan sakna märket. Då står det rätta bränslet i instruktionsboken.'
+    advice: true
+    sources:
+      - { name: 'Fuel Identifiers', number: '2018', section: 'Ny märkning av drivmedel' }
+  - type: heading
+    text:
+      sv: 'Elbilen har inget avgasrör'
+  - type: paragraph
+    text:
+      sv: 'Motorn går bara på el från batteriet. Därför kommer det inga avgaser när du kör.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Elfordon – så funkar det' }
+  - type: scene
+    scene: inside-an-electric-car
+    alt:
+      sv: 'En elbil som man ser rakt igenom. Batteriet ligger platt i golvet, och motorn sitter vid bakhjulen.'
+  - type: paragraph
+    title:
+      sv: 'Motorn laddar när du bromsar'
+    text:
+      sv: 'Då blir den en generator. Farten blir el som går tillbaka till batteriet.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Hybridbil' }
+  - type: paragraph
+    title:
+      sv: 'Kyla och fart kortar räckvidden'
+    text:
+      sv: 'Ett kallt batteri ger mindre, och värmen i kupén drar el. Hög fart drar också mer.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Elbil' }
+  - type: paragraph
+    title:
+      sv: 'Vätgasbilen gör sin egen el'
+    text:
+      sv: 'En bränslecell gör vätgasen till el. Ur röret kommer bara vattenånga.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Elfordon – så funkar det' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Bränslecell' }
+  - type: heading
+    text:
+      sv: 'Ladda hemma i en laddbox'
+  - type: paragraph
+    text:
+      sv: 'Den är gjord för långa laddningar. Låt ett elföretag sätta upp den.'
+    sources:
+      - { name: 'Elsäkerhetsverket', number: '2026', section: 'Installation av elbilsladdare' }
+      - { name: 'Brandskyddsföreningen', number: '2026', section: 'Ladda din elbil säkert' }
+  - type: scene
+    scene: charging-at-home
+    alt:
+      sv: 'En vit elbil står vid ett rött hus. En kabel går från bilen till laddboxen på väggen.'
+  - type: paragraph
+    title:
+      sv: 'Vägguttaget är ett reservhjul'
+    text:
+      sv: 'Det är inte gjort för så mycket ström i så många timmar. Det kan bli varmt och börja brinna.'
+    sources:
+      - { name: 'Brandskyddsföreningen', number: '2026', section: 'Ladda din elbil säkert' }
+      - { name: 'Elsäkerhetsverket', number: '2026', section: 'Installation av elbilsladdare' }
+  - type: paragraph
+    title:
+      sv: 'Undvik skarvsladden'
+    text:
+      sv: 'Den kan skadas på marken och få in fukt och smuts. Då blir den varm.'
+    sources:
+      - { name: 'Brandskyddsföreningen', number: '2026', section: 'Ladda din elbil säkert' }
+  - type: paragraph
+    title:
+      sv: 'Snabbladda när resan är lång'
+    text:
+      sv: 'Det går fort men kostar mer. De flesta bilar laddar saktare efter 80 procent.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Elfordon – så funkar det' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Elbil' }
+  - type: paragraph
+    title:
+      sv: 'Två kontakter'
+    text:
+      sv: 'De är standard i hela EU.'
+    rows:
+      - { name: { sv: 'Typ 2' }, value: { sv: 'Hemma och på jobbet' } }
+      - { name: { sv: 'CCS' }, value: { sv: 'Snabbladdning' } }
+    sources:
+      - { name: 'Brandskyddsföreningen', number: '2026', section: 'Ladda din elbil säkert' }
+  - type: heading
+    text:
+      sv: 'Hybriden har två motorer'
+  - type: paragraph
+    text:
+      sv: 'En bensinmotor och en elmotor delar på jobbet.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Hybridbil' }
+      - { name: 'Trafikverket', number: '2026', section: 'Elfordon – så funkar det' }
+  - type: scene
+    scene: inside-a-hybrid
+    alt:
+      sv: 'En hybridbil som man ser rakt igenom. Fram sitter en bensinmotor, bak en elmotor och under baksätet ett litet batteri.'
+  - type: paragraph
+    title:
+      sv: 'Elhybriden har ingen sladd'
+    text:
+      sv: 'Du bara tankar. Bensinmotorn och bromsningen laddar batteriet.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Hybridbil' }
+      - { name: 'Trafikverket', number: '2026', section: 'Elfordon – så funkar det' }
+  - type: paragraph
+    title:
+      sv: 'Laddhybriden har en sladd'
+    text:
+      sv: 'Den går några mil på el. Sedan tar bensinmotorn vid.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Elfordon – så funkar det' }
+  - type: paragraph
+    title:
+      sv: 'Utan laddning är den en bensinbil'
+    text:
+      sv: 'När batteriet är tomt påverkar den klimatet lika mycket som en vanlig bil.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Elfordon – så funkar det' }
+  - type: remember
+    points:
+      - { sv: 'Förnybart bränsle släpper ut mindre än bensin och diesel.' }
+      - { sv: 'Märket på pumpen ska finnas vid tanklocket.' }
+      - { sv: 'Kyla och hög fart kortar elbilens räckvidd.' }
+      - { sv: 'Ladda i en laddbox, inte med skarvsladd.' }
+      - { sv: 'Laddhybriden är bara ren när du laddar den.' }
+check:
+  - id: which-fuel-is-renewable
+    text:
+      sv: 'Vilket av bränslena är förnybart?'
+    scene:
+      scene: fuel-pump
+      alt:
+        sv: 'En bränslepump med tre handtag i olika färger.'
+    options:
+      - id: a
+        text: { sv: 'Bensin E5' }
+      - id: b
+        text: { sv: 'Diesel B7' }
+      - id: c
+        text: { sv: 'HVO100' }
+        correct: true
+    explanation:
+      sv: 'HVO100 görs av till exempel tallolja och slaktavfall, helt utan råolja. Bensin och vanlig diesel är till största delen fossila.'
+    sources:
+      - { name: 'Konsumentverket', number: '2025', section: 'Drivmedlet påverkar klimatet' }
+  - id: only-e5-by-the-cap
+    text:
+      sv: 'Vid tanklocket sitter bara märket E5. Vad ska du tanka?'
+    scene:
+      scene: only-e5-by-the-cap
+      alt:
+        sv: 'En öppen tanklucka på en bil. På luckans insida sitter en rund ring med E5.'
+    options:
+      - id: a
+        text: { sv: 'Bensin märkt E10' }
+      - id: b
+        text: { sv: 'Bensin märkt E5' }
+        correct: true
+      - id: c
+        text: { sv: 'Diesel märkt B7' }
+    explanation:
+      sv: 'Siffran visar hur många procent etanol bilen tål. E10 har upp till tio procent och passar bara när det står E10 vid locket.'
+    sources:
+      - { name: 'Drivkraft Sverige', number: 'augusti 2024', section: 'E10 Frågor och svar' }
+      - { name: 'Fuel Identifiers', number: '2018', section: 'Ny märkning av drivmedel' }
+  - id: shorter-range-in-january
+    text:
+      sv: 'Varför kommer elbilen kortare en kall dag i januari?'
+    scene:
+      scene: electric-car-in-the-cold
+      alt:
+        sv: 'En vit elbil kör på en snöig väg mellan granar.'
+    options:
+      - id: a
+        text: { sv: 'Motorn måste varmköras först' }
+      - id: b
+        text: { sv: 'Batteriet ger mindre och värmen drar el' }
+        correct: true
+      - id: c
+        text: { sv: 'Bilen laddar inte när den bromsar' }
+    explanation:
+      sv: 'Kylan gör att batteriet ger mindre. Samtidigt går det åt el till att värma kupén.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Elbil' }
+  - id: charging-every-night
+    text:
+      sv: 'Du ska ladda elbilen hemma varje natt. Vad är säkrast?'
+    scene:
+      scene: electric-car-at-home
+      alt:
+        sv: 'En vit elbil står på uppfarten vid ett rött hus.'
+    options:
+      - id: a
+        text: { sv: 'Ett vanligt vägguttag' }
+      - id: b
+        text: { sv: 'En skarvsladd från garaget' }
+      - id: c
+        text: { sv: 'En laddbox' }
+        correct: true
+    explanation:
+      sv: 'Laddboxen är gjord för hög effekt i många timmar. Ett vägguttag eller en skarvsladd kan bli varm och börja brinna.'
+    sources:
+      - { name: 'Brandskyddsföreningen', number: '2026', section: 'Ladda din elbil säkert' }
+      - { name: 'Elsäkerhetsverket', number: '2026', section: 'Installation av elbilsladdare' }
+  - id: a-plug-in-hybrid-never-charged
+    text:
+      sv: 'Du har en laddhybrid men laddar den aldrig. Hur påverkar den klimatet?'
+    scene:
+      scene: plug-in-hybrid
+      alt:
+        sv: 'En laddhybrid som man ser rakt igenom, med en motor fram, en motor bak och ett batteri i golvet.'
+    options:
+      - id: a
+        text: { sv: 'Som en bensinbil' }
+        correct: true
+      - id: b
+        text: { sv: 'Som en elbil' }
+      - id: c
+        text: { sv: 'Inte alls' }
+    explanation:
+      sv: 'När elen är slut går den på bensin som en vanlig bil. Det är laddningen som gör den ren.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Elfordon – så funkar det' }
+sources:
+  - { name: 'Konsumentverket', number: '2025', section: 'Drivmedlet påverkar klimatet' }
+  - { name: 'Fuel Identifiers', number: '2018', section: 'Ny märkning av drivmedel' }
+  - { name: 'Drivkraft Sverige', number: 'augusti 2024', section: 'E10 Frågor och svar' }
+  - { name: 'Trafikverket', number: '2026', section: 'Elfordon – så funkar det' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Hybridbil' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Elbil' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Bränslecell' }
+  - { name: 'Elsäkerhetsverket', number: '2026', section: 'Installation av elbilsladdare' }
+  - { name: 'Brandskyddsföreningen', number: '2026', section: 'Ladda din elbil säkert' }
+origin: { work: original, ai: true }

@@ -24,12 +24,15 @@ import coolantBelowMin from '../../assets/book/coolant-below-min.webp';
 import crossroadsRightHandRule from '../../assets/book/crossroads-right-hand-rule.webp';
 import deerOnTheRoad from '../../assets/book/deer-on-the-road.webp';
 import electricCarAhead from '../../assets/book/electric-car-ahead.webp';
+import electricCarAtHome from '../../assets/book/electric-car-at-home.webp';
+import electricCarInTheCold from '../../assets/book/electric-car-in-the-cold.webp';
 import electricCarOnSnow from '../../assets/book/electric-car-on-snow.webp';
 import emptyMirror from '../../assets/book/empty-mirror.webp';
 import emptyRoadAtStopSign from '../../assets/book/empty-road-at-stop-sign.webp';
 import footOnTheBrake from '../../assets/book/foot-on-the-brake.webp';
 import fourTyres from '../../assets/book/four-tyres.webp';
 import frostOnTheRoad from '../../assets/book/frost-on-the-road.webp';
+import fuelPump from '../../assets/book/fuel-pump.webp';
 import garageDoorShut from '../../assets/book/garage-door-shut.webp';
 import girlWithoutABelt from '../../assets/book/girl-without-a-belt.webp';
 import gravelBend from '../../assets/book/gravel-bend.webp';
@@ -49,9 +52,11 @@ import motorcycleParked from '../../assets/book/motorcycle-parked.webp';
 import newCar from '../../assets/book/new-car.webp';
 import noBeltYet from '../../assets/book/no-belt-yet.webp';
 import oneBrakeLampOut from '../../assets/book/one-brake-lamp-out.webp';
+import onlyE5ByTheCap from '../../assets/book/only-e5-by-the-cap.webp';
 import parkingExit from '../../assets/book/parking-exit.webp';
 import phoneInTheCar from '../../assets/book/phone-in-the-car.webp';
 import planetAndCar from '../../assets/book/planet-and-car.webp';
+import plugInHybrid from '../../assets/book/plug-in-hybrid.webp';
 import pressureGauge from '../../assets/book/pressure-gauge.webp';
 import redLightAhead from '../../assets/book/red-light-ahead.webp';
 import sellingACar from '../../assets/book/selling-a-car.webp';
@@ -93,12 +98,15 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'crossroads-right-hand-rule': crossroadsRightHandRule,
   'deer-on-the-road': deerOnTheRoad,
   'electric-car-ahead': electricCarAhead,
+  'electric-car-at-home': electricCarAtHome,
+  'electric-car-in-the-cold': electricCarInTheCold,
   'electric-car-on-snow': electricCarOnSnow,
   'empty-mirror': emptyMirror,
   'empty-road-at-stop-sign': emptyRoadAtStopSign,
   'foot-on-the-brake': footOnTheBrake,
   'four-tyres': fourTyres,
   'frost-on-the-road': frostOnTheRoad,
+  'fuel-pump': fuelPump,
   'garage-door-shut': garageDoorShut,
   'girl-without-a-belt': girlWithoutABelt,
   'gravel-bend': gravelBend,
@@ -118,9 +126,11 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'new-car': newCar,
   'no-belt-yet': noBeltYet,
   'one-brake-lamp-out': oneBrakeLampOut,
+  'only-e5-by-the-cap': onlyE5ByTheCap,
   'parking-exit': parkingExit,
   'phone-in-the-car': phoneInTheCar,
   'planet-and-car': planetAndCar,
+  'plug-in-hybrid': plugInHybrid,
   'pressure-gauge': pressureGauge,
   'red-light-ahead': redLightAhead,
   'selling-a-car': sellingACar,

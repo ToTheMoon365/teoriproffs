@@ -3,6 +3,7 @@
 import { brakes } from './brakes';
 import { cleaner } from './cleaner';
 import { controls } from './controls';
+import { energy } from './energy';
 import { footprint } from './footprint';
 import { handling } from './handling';
 import { load } from './load';
@@ -33,6 +34,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-manoeuvring': slowly,
   'se-b-lesson-environmental-impact': footprint,
   'se-b-lesson-environmental-requirements': cleaner,
+  'se-b-lesson-fuels-and-electric-cars': energy,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

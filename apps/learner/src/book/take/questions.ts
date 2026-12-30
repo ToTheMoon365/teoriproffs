@@ -76,6 +76,11 @@ const sights: Readonly<Record<string, Frame>> = {
   'car-with-a-catalyst': [0, 0.28, 1, 0.7],
   'long-goods-train': [0, 0.2, 1, 0.72],
   'zone-three': [0.08, 0.26, 1, 0.7],
+  'fuel-pump': [0, 0.26, 1, 0.72],
+  'only-e5-by-the-cap': [0.1, 0.32, 0.9, 0.66],
+  'electric-car-in-the-cold': [0, 0.28, 1, 0.7],
+  'electric-car-at-home': [0.02, 0.32, 1, 0.68],
+  'plug-in-hybrid': [0, 0.33, 1, 0.67],
 };
 
 const sets = Object.fromEntries(
