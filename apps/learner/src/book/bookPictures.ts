@@ -17,6 +17,7 @@ import aCarOnTheSlipRoad from '../../assets/book/a-car-on-the-slip-road.webp';
 import aCarThatDrivesAway from '../../assets/book/a-car-that-drives-away.webp';
 import aCarThatFillsTheMirror from '../../assets/book/a-car-that-fills-the-mirror.webp';
 import aCarThatHasRunOffTheRoad from '../../assets/book/a-car-that-has-run-off-the-road.webp';
+import aCarThatIsPast from '../../assets/book/a-car-that-is-past.webp';
 import aCarThatWantsToPass from '../../assets/book/a-car-that-wants-to-pass.webp';
 import aCountryRoadWithoutASign from '../../assets/book/a-country-road-without-a-sign.webp';
 import aCrashFromBehind from '../../assets/book/a-crash-from-behind.webp';
@@ -50,14 +51,18 @@ import aSparkInTheDark from '../../assets/book/a-spark-in-the-dark.webp';
 import aStopSignAndALine from '../../assets/book/a-stop-sign-and-a-line.webp';
 import aTownAndACountryRoad from '../../assets/book/a-town-and-a-country-road.webp';
 import aTownWithoutASpeedSign from '../../assets/book/a-town-without-a-speed-sign.webp';
+import aTractorAndACarBehind from '../../assets/book/a-tractor-and-a-car-behind.webp';
 import aTractorByAFieldRoad from '../../assets/book/a-tractor-by-a-field-road.webp';
 import aTramFromTheLeft from '../../assets/book/a-tram-from-the-left.webp';
 import aTreeBesideTheCarAhead from '../../assets/book/a-tree-beside-the-car-ahead.webp';
 import aTriangleOnTheRoad from '../../assets/book/a-triangle-on-the-road.webp';
+import aVanOnYourSide from '../../assets/book/a-van-on-your-side.webp';
 import aWayInBehindYou from '../../assets/book/a-way-in-behind-you.webp';
 import aWomanAtTheWayOut from '../../assets/book/a-woman-at-the-way-out.webp';
 import aWomanWhoDoesNotBreathe from '../../assets/book/a-woman-who-does-not-breathe.webp';
+import aYellowCarBesideYou from '../../assets/book/a-yellow-car-beside-you.webp';
 import aYellowCarThatMeetsYou from '../../assets/book/a-yellow-car-that-meets-you.webp';
+import aYellowCarThatTurnsLeft from '../../assets/book/a-yellow-car-that-turns-left.webp';
 import alexIsCalling from '../../assets/book/alex-is-calling.webp';
 import anAmbulanceBehindYou from '../../assets/book/an-ambulance-behind-you.webp';
 import anArmUpAndDown from '../../assets/book/an-arm-up-and-down.webp';
@@ -184,6 +189,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-car-that-drives-away': aCarThatDrivesAway,
   'a-car-that-fills-the-mirror': aCarThatFillsTheMirror,
   'a-car-that-has-run-off-the-road': aCarThatHasRunOffTheRoad,
+  'a-car-that-is-past': aCarThatIsPast,
   'a-car-that-wants-to-pass': aCarThatWantsToPass,
   'a-country-road-without-a-sign': aCountryRoadWithoutASign,
   'a-crash-from-behind': aCrashFromBehind,
@@ -217,14 +223,18 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-stop-sign-and-a-line': aStopSignAndALine,
   'a-town-and-a-country-road': aTownAndACountryRoad,
   'a-town-without-a-speed-sign': aTownWithoutASpeedSign,
+  'a-tractor-and-a-car-behind': aTractorAndACarBehind,
   'a-tractor-by-a-field-road': aTractorByAFieldRoad,
   'a-tram-from-the-left': aTramFromTheLeft,
   'a-tree-beside-the-car-ahead': aTreeBesideTheCarAhead,
   'a-triangle-on-the-road': aTriangleOnTheRoad,
+  'a-van-on-your-side': aVanOnYourSide,
   'a-way-in-behind-you': aWayInBehindYou,
   'a-woman-at-the-way-out': aWomanAtTheWayOut,
   'a-woman-who-does-not-breathe': aWomanWhoDoesNotBreathe,
+  'a-yellow-car-beside-you': aYellowCarBesideYou,
   'a-yellow-car-that-meets-you': aYellowCarThatMeetsYou,
+  'a-yellow-car-that-turns-left': aYellowCarThatTurnsLeft,
   'alex-is-calling': alexIsCalling,
   'an-ambulance-behind-you': anAmbulanceBehindYou,
   'an-arm-up-and-down': anArmUpAndDown,
