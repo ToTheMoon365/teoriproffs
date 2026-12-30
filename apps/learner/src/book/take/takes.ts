@@ -39,6 +39,7 @@ import type { Take } from './take';
 import { standing } from './standing';
 import { stay } from './stay';
 import { travel } from './travel';
+import { triangles } from './triangles';
 import { turning } from './turning';
 import { tyres } from './tyres';
 import { vehicleChecks } from './vehicleChecks';
@@ -91,6 +92,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-lights': beams,
   'se-b-lesson-in-the-car': ride,
   'se-b-lesson-motorways': freeway,
+  'se-b-lesson-warning-signs': triangles,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

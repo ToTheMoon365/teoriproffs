@@ -58,6 +58,7 @@ import aManAlongTheRoad from '../../assets/book/a-man-along-the-road.webp';
 import aManRoundTheCorner from '../../assets/book/a-man-round-the-corner.webp';
 import aManWhoBreathes from '../../assets/book/a-man-who-breathes.webp';
 import aManWithoutABelt from '../../assets/book/a-man-without-a-belt.webp';
+import aMarkBeforeTheRailway from '../../assets/book/a-mark-before-the-railway.webp';
 import aMeetingFarAway from '../../assets/book/a-meeting-far-away.webp';
 import aMotorwayAtOneHundredAndTen from '../../assets/book/a-motorway-at-one-hundred-and-ten.webp';
 import aParkedCarThatIndicates from '../../assets/book/a-parked-car-that-indicates.webp';
@@ -70,6 +71,9 @@ import aRedCarFarAhead from '../../assets/book/a-red-car-far-ahead.webp';
 import aRoadByAWood from '../../assets/book/a-road-by-a-wood.webp';
 import aRoadInTheDuskFog from '../../assets/book/a-road-in-the-dusk-fog.webp';
 import aRoadOverACrest from '../../assets/book/a-road-over-a-crest.webp';
+import aSignOnAFastRoad from '../../assets/book/a-sign-on-a-fast-road.webp';
+import aSignWithACross from '../../assets/book/a-sign-with-a-cross.webp';
+import aSignWithAStroke from '../../assets/book/a-sign-with-a-stroke.webp';
 import aSignWithAWindsock from '../../assets/book/a-sign-with-a-windsock.webp';
 import aSignWithAnElk from '../../assets/book/a-sign-with-an-elk.webp';
 import aSolidLineBetweenLanes from '../../assets/book/a-solid-line-between-lanes.webp';
@@ -97,6 +101,7 @@ import aYellowSignByTheRoad from '../../assets/book/a-yellow-sign-by-the-road.we
 import alexIsCalling from '../../assets/book/alex-is-calling.webp';
 import anAmbulanceBehindYou from '../../assets/book/an-ambulance-behind-you.webp';
 import anArmUpAndDown from '../../assets/book/an-arm-up-and-down.webp';
+import anElkSignWithAPlate from '../../assets/book/an-elk-sign-with-a-plate.webp';
 import anEveningInTown from '../../assets/book/an-evening-in-town.webp';
 import anExpressway from '../../assets/book/an-expressway.webp';
 import anOfficerAndAGreenLight from '../../assets/book/an-officer-and-a-green-light.webp';
@@ -265,6 +270,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-man-round-the-corner': aManRoundTheCorner,
   'a-man-who-breathes': aManWhoBreathes,
   'a-man-without-a-belt': aManWithoutABelt,
+  'a-mark-before-the-railway': aMarkBeforeTheRailway,
   'a-meeting-far-away': aMeetingFarAway,
   'a-motorway-at-one-hundred-and-ten': aMotorwayAtOneHundredAndTen,
   'a-parked-car-that-indicates': aParkedCarThatIndicates,
@@ -277,6 +283,9 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-road-by-a-wood': aRoadByAWood,
   'a-road-in-the-dusk-fog': aRoadInTheDuskFog,
   'a-road-over-a-crest': aRoadOverACrest,
+  'a-sign-on-a-fast-road': aSignOnAFastRoad,
+  'a-sign-with-a-cross': aSignWithACross,
+  'a-sign-with-a-stroke': aSignWithAStroke,
   'a-sign-with-a-windsock': aSignWithAWindsock,
   'a-sign-with-an-elk': aSignWithAnElk,
   'a-solid-line-between-lanes': aSolidLineBetweenLanes,
@@ -304,6 +313,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'alex-is-calling': alexIsCalling,
   'an-ambulance-behind-you': anAmbulanceBehindYou,
   'an-arm-up-and-down': anArmUpAndDown,
+  'an-elk-sign-with-a-plate': anElkSignWithAPlate,
   'an-evening-in-town': anEveningInTown,
   'an-expressway': anExpressway,
   'an-officer-and-a-green-light': anOfficerAndAGreenLight,

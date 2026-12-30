@@ -5,265 +5,301 @@ version: 1
 state: draft
 moment: se-b-moment-warning-signs
 title:
-  sv: 'Varningsmärken'
+  sv: 'Gul trekant: se upp'
+intro:
+  sv: 'En varningsskylt säger att något farligt kommer, och vad det är.'
 blocks:
-  - type: picture
-    file: media/sign-a1-1.svg
+  - type: heading
+    text:
+      sv: 'Så läser du skylten'
+  - type: paragraph
+    text:
+      sv: 'Röd kant, gul botten, spetsen uppåt. Bilden visar faran.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 4 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+  - type: scene
+    scene: a-bend-sign
     alt:
-      sv: 'Märket Varning för farlig kurva: en triangel med röd kant, gul botten och spetsen uppåt. En svart pil visar att vägen svänger åt vänster.'
+      sv: 'Utsikten från bilen. Till höger står en gul trekant med röd kant. En svart pil svänger åt vänster, precis som vägen längre fram.'
+  - type: paragraph
+    title:
+      sv: 'Sänk farten före faran'
+    text:
+      sv: 'Du ska kunna stanna på den del av vägen som du ser.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - type: paragraph
+    title:
+      sv: 'Strecket: annan fara'
+    text:
+      sv: 'Faran står på skylten under, till exempel vatten på vägen.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+  - type: heading
+    text:
+      sv: 'Hur långt är det kvar?'
   - type: paragraph
     text:
-      sv: 'Ett varningsmärke varnar för en fara längre fram. Märket visar också vilken sorts fara det är.'
+      sv: 'Skylten sitter en bit före faran, så att du hinner sänka farten.'
     sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 4 §' }
-  - type: paragraph
-    text:
-      sv: 'Varning för farlig kurva (A1) visar att en farlig kurva kommer och åt vilket håll den svänger.'
-    sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-  - type: paragraph
-    text:
-      sv: 'Anpassa farten efter faran som märket varnar för. Du ska behålla kontrollen över bilen och kunna stanna på den del av vägen som du kan se framför dig, och framför varje hinder som går att förutse.'
-    sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 14 §' }
-  - type: paragraph
-    text:
-      sv: 'Märket sitter en bit före faran, på det avstånd där det gör mest nytta både på dagen och på natten.'
-    sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 4 §' }
-  - type: paragraph
-    text:
-      sv: 'Hur långt före faran märket sitter beror på den högsta tillåtna hastigheten. Vid 50 km/h eller lägre sitter det som regel 5–75 meter före, vid 60 eller 70 km/h 50–200 meter, vid 80 eller 90 km/h 150–250 meter och vid mer än 90 km/h 200–400 meter före.'
-    sources:
-      - name: Transportstyrelsens föreskrifter och allmänna råd om vägmärken och andra anordningar
-        number: TSFS 2019:74
-        section: 2 kap. 2 §
-  - type: paragraph
-    text:
-      sv: 'Sitter märket längre före faran än så, står avståndet på en tilläggstavla.'
-    sources:
-      - name: Transportstyrelsens föreskrifter och allmänna råd om vägmärken och andra anordningar
-        number: TSFS 2019:74
-        section: 2 kap. 2 §
-  - type: paragraph
-    text:
-      sv: 'Gäller faran en längre sträcka, står sträckans längd på en tilläggstavla. Märket kan också vara upprepat längs sträckan.'
-    sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 4 §' }
-  - type: picture
-    file: media/sign-a15-1.svg
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 4 §' }
+  - type: scene
+    scene: a-sign-before-the-road-work
     alt:
-      sv: 'Märket Varning för barn: två barn som går hand i hand.'
+      sv: 'En vit bil kör mot en skylt som varnar för vägarbete. En bit längre fram står koner och en avspärrning.'
+  - type: paragraph
+    title:
+      sv: 'Högre fart, längre bit'
+    text:
+      sv: 'Så här långt före brukar den sitta.'
+    rows:
+      - { name: { sv: 'Högst 50' }, value: { sv: '5–75 meter' } }
+      - { name: { sv: '60 eller 70' }, value: { sv: '50–200 meter' } }
+      - { name: { sv: '80 eller 90' }, value: { sv: '150–250 meter' } }
+      - { name: { sv: 'Över 90' }, value: { sv: '200–400 meter' } }
+    sources:
+      - {
+          name: 'Transportstyrelsens föreskrifter och allmänna råd om vägmärken och andra anordningar',
+          number: 'TSFS 2019:74',
+          section: '2 kap. 2 §',
+        }
+  - type: paragraph
+    title:
+      sv: 'Ett tal under'
+    text:
+      sv: 'Så långt är det kvar till faran.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 30 §' }
+  - type: paragraph
+    title:
+      sv: 'Två tal under'
+    text:
+      sv: 'Faran börjar vid det första och slutar vid det andra.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 4 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 30 §' }
+  - type: heading
+    text:
+      sv: 'Sex att känna igen'
   - type: paragraph
     text:
-      sv: 'Varning för barn (A15) varnar för en sträcka där barn ofta går över vägen eller är på eller vid vägen.'
+      sv: 'Barn är ofta på vägen här, eller bredvid den. Sakta ner i god tid.'
     sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-  - type: picture
-    file: media/sign-a19-1.svg
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - type: scene
+    scene: a-sign-for-children
     alt:
-      sv: 'Märket Varning för djur, med en älg.'
+      sv: 'En skylt med två barn som går. Längre fram går en flicka och en pojke mot en boll som ligger på vägen.'
+  - type: paragraph
+    title:
+      sv: 'Djur'
+    text:
+      sv: 'Stor risk för djur på vägen. Skylten kan visa fler djur än älgen.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+  - type: paragraph
+    title:
+      sv: 'Vägarbete'
+    text:
+      sv: 'Här arbetar någon på vägen. Var beredd på att stanna.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - type: paragraph
+    title:
+      sv: 'Kryss: högerregeln'
+    text:
+      sv: 'I korsningen väjer du för den som kommer från höger.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+  - type: paragraph
+    title:
+      sv: 'Slirig väg'
+    text:
+      sv: 'Vägen kan vara hal även om det varken är snö eller is.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+  - type: paragraph
+    title:
+      sv: 'Mötande trafik'
+    text:
+      sv: 'Enkelriktat tar slut. Nu kan du möta bilar på samma väg.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+  - type: heading
+    text:
+      sv: 'Före järnvägen'
   - type: paragraph
     text:
-      sv: 'Varning för djur (A19) varnar för en plats eller sträcka där det finns en särskild risk för djur på eller vid vägen. Märket kan också ha andra symboler än den här älgen.'
+      sv: 'Först varnar en trekant. Sen räknar du ner till spåret.'
     sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-  - type: picture
-    file: media/sign-a20-1.svg
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+  - type: scene
+    scene: a-level-crossing-ahead
     alt:
-      sv: 'Märket Varning för vägarbete: en person som skottar.'
+      sv: 'En skylt visar en bom över ett spår. Längre fram korsar en järnväg vägen, och bommen är öppen.'
   - type: paragraph
+    title:
+      sv: 'Bom eller staket'
     text:
-      sv: 'Varning för vägarbete (A20) varnar för en sträcka där det pågår vägarbete eller ett liknande arbete.'
+      sv: 'Båda bilderna betyder att det finns bommar. Den med bom är ny.'
     sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-  - type: picture
-    file: media/sign-a28-1.svg
-    alt:
-      sv: 'Märket Varning för vägkorsning: ett svart kryss, format som ett X.'
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+      - {
+          name: 'Vägmärkesförordningen',
+          number: '2007:90',
+          section: 'övergångsbestämmelser till 2026:2156',
+        }
   - type: paragraph
+    title:
+      sv: 'Loket: inga bommar'
     text:
-      sv: 'Varning för vägkorsning (A28) står före en korsning där högerregeln gäller. Där har du väjningsplikt mot fordon som kommer från höger, när era färdvägar korsar varandra, om inget annat gäller.'
+      sv: 'Här måste du själv se och höra om tåget kommer.'
     sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 18 §' }
-  - type: picture
-    file: media/sign-a40-1.svg
-    alt:
-      sv: 'Märket Varning för annan fara: ett svart, lodrätt streck.'
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 7 §' }
   - type: paragraph
+    title:
+      sv: 'Tre streck, två, ett'
     text:
-      sv: 'Varning för annan fara (A40) varnar för en fara som inget annat varningsmärke kan visa. Vilken fara det är står på en tilläggstavla.'
+      sv: 'Varje streck är en tredjedel av sträckan som är kvar.'
     sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-  - type: picture
-    file: media/sign-a35-1.svg
-    alt:
-      sv: 'Märket Varning för järnvägskorsning med bommar: en svart grind.'
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
   - type: paragraph
+    title:
+      sv: 'Krysset: här går spåret'
     text:
-      sv: 'Varning för järnvägskorsning med bommar (A35) står före en korsning med järnväg eller spårväg där det finns bommar.'
+      sv: 'Kryssmärket sitter precis före spåret. Tåget kör alltid först.'
     sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-  - type: picture
-    file: media/sign-a36-1.svg
-    alt:
-      sv: 'Märket Varning för järnvägskorsning utan bommar: ett ånglok.'
-  - type: paragraph
-    text:
-      sv: 'Varning för järnvägskorsning utan bommar (A36) står före en järnvägskorsning där det inte finns några bommar.'
-    sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-  - type: picture
-    file: media/sign-a38-1.svg
-    alt:
-      sv: 'Märket Avstånd till plankorsning: en hög, gul skylt med tre röda, snedställda markeringar.'
-  - type: paragraph
-    text:
-      sv: 'Avstånd till plankorsning (A38) visar avståndet till plankorsningen i tredjedelar.'
-    sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-  - type: paragraph
-    text:
-      sv: 'Utanför tättbebyggt område sitter märket med tre markeringar under varningsmärket för korsningen, till exempel A35 eller A36.'
-    sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-  - type: paragraph
-    text:
-      sv: 'Märket med två markeringar visar att två tredjedelar av avståndet är kvar. Märket med en markering visar den sista tredjedelen.'
-    sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-  - type: paragraph
-    text:
-      sv: 'Kryssmärket (A39) sitter som regel omedelbart före en plankorsning. Det visar en korsning med järnväg eller spårväg, med ett eller flera spår.'
-    sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 7 §' }
+  - type: remember
+    points:
+      - { sv: 'Gul trekant: sakta ner i tid.' }
+      - { sv: 'Streck: läs skylten under.' }
+      - { sv: 'Svart kryss: högerregeln.' }
+      - { sv: 'Två tal: början och slutet.' }
+      - { sv: 'Tre streck, två, ett: spåret.' }
 check:
-  - id: distance-at-50
+  - id: the-stroke
     text:
-      sv: 'Den högsta tillåtna hastigheten på vägen är 50 km/h. Var sitter ett varningsmärke som regel?'
-    options:
-      - id: a
-        text: { sv: '200–400 meter före faran' }
-      - id: b
-        text: { sv: '5–75 meter före faran' }
-        correct: true
-      - id: c
-        text: { sv: 'Precis där faran är' }
-    explanation:
-      sv: 'Där den högsta tillåtna hastigheten är 50 km/h eller lägre sitter ett varningsmärke som regel 5–75 meter före faran.'
-    sources:
-      - name: Transportstyrelsens föreskrifter och allmänna råd om vägmärken och andra anordningar
-        number: TSFS 2019:74
-        section: 2 kap. 2 §
-  - id: other-danger
-    text:
-      sv: 'Vad betyder det här märket?'
-    picture:
-      file: media/sign-a40-1.svg
+      sv: 'Vad betyder den här skylten?'
+    scene:
+      scene: a-sign-with-a-stroke
       alt:
-        sv: 'Ett varningsmärke med ett svart, lodrätt streck.'
+        sv: 'En gul trekant med röd kant och ett svart, lodrätt streck.'
     options:
       - id: a
-        text: { sv: 'Varning för en vägkorsning där högerregeln gäller' }
+        text: { sv: 'Stopp längre fram' }
       - id: b
-        text: { sv: 'Stopp, du får inte köra vidare' }
-      - id: c
-        text: { sv: 'Varning för en fara som inget annat varningsmärke kan visa' }
+        text: { sv: 'En annan fara' }
         correct: true
-    explanation:
-      sv: 'Märket Varning för annan fara varnar för en fara som inget annat varningsmärke kan visa. Vilken fara det är står på en tilläggstavla.'
-    sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-  - id: last-third
-    text:
-      sv: 'På väg mot en plankorsning ser du märket Avstånd till plankorsning med en markering. Vad betyder det?'
-    options:
-      - id: a
-        text: { sv: 'Att den sista tredjedelen av avståndet är kvar' }
-        correct: true
-      - id: b
-        text: { sv: 'Att en kilometer är kvar' }
       - id: c
-        text: { sv: 'Att korsningen har ett enda spår' }
+        text: { sv: 'Vägen blir smal' }
     explanation:
-      sv: 'Märket visar avståndet till plankorsningen i tredjedelar. Märket med en markering visar den sista tredjedelen av avståndet.'
+      sv: 'Vilken fara det är står på skylten under.'
     sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-  - id: crossing-right-hand-rule
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+  - id: how-far-at-90
     text:
-      sv: 'Du ser det här märket före en korsning. Vad gäller i korsningen?'
-    picture:
-      file: media/sign-a28-1.svg
+      sv: 'Gränsen är 90. Hur långt före faran sitter skylten?'
+    scene:
+      scene: a-sign-on-a-fast-road
       alt:
-        sv: 'Ett varningsmärke med ett svart kryss, format som ett X.'
+        sv: 'En skylt som varnar för vägarbete vid en landsväg. Vägarbetet syns långt borta.'
     options:
       - id: a
-        text: { sv: 'Du har företräde framför alla som kommer från sidorna' }
+        text: { sv: '5–75 meter' }
       - id: b
-        text: { sv: 'Högerregeln: du har väjningsplikt mot fordon som kommer från höger' }
-        correct: true
+        text: { sv: 'Alltid 500 meter' }
       - id: c
+        text: { sv: '150–250 meter' }
+        correct: true
+    explanation:
+      sv: 'Ju högre fart, desto längre före.'
+    sources:
+      - {
+          name: 'Transportstyrelsens föreskrifter och allmänna råd om vägmärken och andra anordningar',
+          number: 'TSFS 2019:74',
+          section: '2 kap. 2 §',
+        }
+  - id: where-it-begins
+    text:
+      sv: 'Var börjar risken för älg?'
+    scene:
+      scene: an-elk-sign-with-a-plate
+      alt:
+        sv: 'En skylt som varnar för älg. Under den står 200–800 m.'
+    options:
+      - id: a
+        text: { sv: 'Om 200 meter' }
+        correct: true
+      - id: b
+        text: { sv: 'Direkt vid skylten' }
+      - id: c
+        text: { sv: 'Om 800 meter' }
+    explanation:
+      sv: 'Första talet är början, andra är slutet.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 30 §' }
+  - id: the-black-cross
+    text:
+      sv: 'Vad gäller i korsningen längre fram?'
+    scene:
+      scene: a-sign-with-a-cross
+      alt:
+        sv: 'En gul trekant med ett svart kryss. Längre fram korsar en annan väg.'
+    options:
+      - id: a
         text: { sv: 'Du har stopplikt' }
+      - id: b
+        text: { sv: 'Högerregeln' }
+        correct: true
+      - id: c
+        text: { sv: 'Alla väjer för dig' }
     explanation:
-      sv: 'Märket Varning för vägkorsning står före en korsning där högerregeln gäller. Där har du väjningsplikt mot fordon som kommer från höger, när era färdvägar korsar varandra, om inget annat gäller.'
+      sv: 'Det svarta krysset betyder högerregeln.'
     sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 18 §' }
-  - id: length-of-stretch
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+  - id: one-mark-left
     text:
-      sv: 'Ett varningsmärke varnar för en fara längs en längre sträcka. Var ser du hur lång sträckan är?'
+      sv: 'Hur långt är det kvar till järnvägen?'
+    scene:
+      scene: a-mark-before-the-railway
+      alt:
+        sv: 'En smal, gul skylt med ett rött, snett streck. Längre fram korsar en järnväg vägen.'
     options:
       - id: a
-        text: { sv: 'I symbolen på märket' }
+        text: { sv: 'En kilometer' }
       - id: b
-        text: { sv: 'Det står ingenstans' }
+        text: { sv: 'Hundra meter' }
       - id: c
-        text: { sv: 'På en tilläggstavla' }
+        text: { sv: 'En tredjedel av sträckan' }
         correct: true
     explanation:
-      sv: 'Gäller faran en längre sträcka, står sträckans längd på en tilläggstavla.'
+      sv: 'Ett streck är den sista tredjedelen.'
     sources:
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 4 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
 sources:
-  - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 4 §' }
-  - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 5 §' }
-  - name: Transportstyrelsens föreskrifter och allmänna råd om vägmärken och andra anordningar
-    number: TSFS 2019:74
-    section: 2 kap. 2 §
-  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 14 §' }
-  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 18 §' }
-origin:
-  work: original
-  ai: true
-verifications:
-  - version: 1
-    language: sv
-    against: Vägmärkesförordningen (2007:90) 2 kap. 4 §
-    result: passed
-    verifier: { kind: agent, name: fact-checker, model: claude-opus-5-5 }
-    at: 2026-12-21T07:29:00Z
-  - version: 1
-    language: sv
-    against: Vägmärkesförordningen (2007:90) 2 kap. 5 §
-    result: passed
-    verifier: { kind: agent, name: fact-checker, model: claude-opus-5-5 }
-    at: 2026-12-21T07:29:00Z
-  - version: 1
-    language: sv
-    against: Transportstyrelsens föreskrifter och allmänna råd om vägmärken och andra anordningar (TSFS 2019:74) 2 kap. 2 §
-    result: passed
-    verifier: { kind: agent, name: fact-checker, model: claude-opus-5-5 }
-    at: 2026-12-21T07:29:00Z
-  - version: 1
-    language: sv
-    against: Trafikförordningen (1998:1276) 3 kap. 14 §
-    result: passed
-    verifier: { kind: agent, name: fact-checker, model: claude-opus-5-5 }
-    at: 2026-12-21T07:29:00Z
-  - version: 1
-    language: sv
-    against: Trafikförordningen (1998:1276) 3 kap. 18 §
-    result: passed
-    verifier: { kind: agent, name: fact-checker, model: claude-opus-5-5 }
-    at: 2026-12-21T07:29:00Z
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 4 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 5 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - {
+      name: 'Transportstyrelsens föreskrifter och allmänna råd om vägmärken och andra anordningar',
+      number: 'TSFS 2019:74',
+      section: '2 kap. 2 §',
+    }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 30 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+  - {
+      name: 'Vägmärkesförordningen',
+      number: '2007:90',
+      section: 'övergångsbestämmelser till 2026:2156',
+    }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 7 §' }
+origin: { work: original, ai: true }
