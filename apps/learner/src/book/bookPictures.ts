@@ -12,15 +12,18 @@ import aCarAheadOnTheIce from '../../assets/book/a-car-ahead-on-the-ice.webp';
 import aCarAtTheEdgeInTheDark from '../../assets/book/a-car-at-the-edge-in-the-dark.webp';
 import aCarBehindOnTheRoad from '../../assets/book/a-car-behind-on-the-road.webp';
 import aCarBesideThatBlinks from '../../assets/book/a-car-beside-that-blinks.webp';
+import aCarByAWideShoulder from '../../assets/book/a-car-by-a-wide-shoulder.webp';
 import aCarCloseBehind from '../../assets/book/a-car-close-behind.webp';
 import aCarCloseToAZebra from '../../assets/book/a-car-close-to-a-zebra.webp';
 import aCarFromBehindWithItsLampsOn from '../../assets/book/a-car-from-behind-with-its-lamps-on.webp';
 import aCarInALightDrizzle from '../../assets/book/a-car-in-a-light-drizzle.webp';
+import aCarInTheAccelerationLane from '../../assets/book/a-car-in-the-acceleration-lane.webp';
 import aCarInTheNextLane from '../../assets/book/a-car-in-the-next-lane.webp';
 import aCarInTheRain from '../../assets/book/a-car-in-the-rain.webp';
 import aCarInThickFog from '../../assets/book/a-car-in-thick-fog.webp';
 import aCarOnTheHardShoulder from '../../assets/book/a-car-on-the-hard-shoulder.webp';
 import aCarOnTheSlipRoad from '../../assets/book/a-car-on-the-slip-road.webp';
+import aCarPastItsExit from '../../assets/book/a-car-past-its-exit.webp';
 import aCarThatComesOut from '../../assets/book/a-car-that-comes-out.webp';
 import aCarThatDrivesAway from '../../assets/book/a-car-that-drives-away.webp';
 import aCarThatFillsTheMirror from '../../assets/book/a-car-that-fills-the-mirror.webp';
@@ -95,6 +98,7 @@ import alexIsCalling from '../../assets/book/alex-is-calling.webp';
 import anAmbulanceBehindYou from '../../assets/book/an-ambulance-behind-you.webp';
 import anArmUpAndDown from '../../assets/book/an-arm-up-and-down.webp';
 import anEveningInTown from '../../assets/book/an-evening-in-town.webp';
+import anExpressway from '../../assets/book/an-expressway.webp';
 import anOfficerAndAGreenLight from '../../assets/book/an-officer-and-a-green-light.webp';
 import anOfficerFromTheSide from '../../assets/book/an-officer-from-the-side.webp';
 import anOlderManCrosses from '../../assets/book/an-older-man-crosses.webp';
@@ -174,6 +178,7 @@ import somebodyAtTheRoadside from '../../assets/book/somebody-at-the-roadside.we
 import steepStreet from '../../assets/book/steep-street.webp';
 import studdedTyreInSpring from '../../assets/book/studded-tyre-in-spring.webp';
 import suvOnIce from '../../assets/book/suv-on-ice.webp';
+import threeAtTheSlipRoad from '../../assets/book/three-at-the-slip-road.webp';
 import threeThatComeTowardsYou from '../../assets/book/three-that-come-towards-you.webp';
 import threeWaysOut from '../../assets/book/three-ways-out.webp';
 import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp';
@@ -214,15 +219,18 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-car-at-the-edge-in-the-dark': aCarAtTheEdgeInTheDark,
   'a-car-behind-on-the-road': aCarBehindOnTheRoad,
   'a-car-beside-that-blinks': aCarBesideThatBlinks,
+  'a-car-by-a-wide-shoulder': aCarByAWideShoulder,
   'a-car-close-behind': aCarCloseBehind,
   'a-car-close-to-a-zebra': aCarCloseToAZebra,
   'a-car-from-behind-with-its-lamps-on': aCarFromBehindWithItsLampsOn,
   'a-car-in-a-light-drizzle': aCarInALightDrizzle,
+  'a-car-in-the-acceleration-lane': aCarInTheAccelerationLane,
   'a-car-in-the-next-lane': aCarInTheNextLane,
   'a-car-in-the-rain': aCarInTheRain,
   'a-car-in-thick-fog': aCarInThickFog,
   'a-car-on-the-hard-shoulder': aCarOnTheHardShoulder,
   'a-car-on-the-slip-road': aCarOnTheSlipRoad,
+  'a-car-past-its-exit': aCarPastItsExit,
   'a-car-that-comes-out': aCarThatComesOut,
   'a-car-that-drives-away': aCarThatDrivesAway,
   'a-car-that-fills-the-mirror': aCarThatFillsTheMirror,
@@ -297,6 +305,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'an-ambulance-behind-you': anAmbulanceBehindYou,
   'an-arm-up-and-down': anArmUpAndDown,
   'an-evening-in-town': anEveningInTown,
+  'an-expressway': anExpressway,
   'an-officer-and-a-green-light': anOfficerAndAGreenLight,
   'an-officer-from-the-side': anOfficerFromTheSide,
   'an-older-man-crosses': anOlderManCrosses,
@@ -376,6 +385,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'steep-street': steepStreet,
   'studded-tyre-in-spring': studdedTyreInSpring,
   'suv-on-ice': suvOnIce,
+  'three-at-the-slip-road': threeAtTheSlipRoad,
   'three-that-come-towards-you': threeThatComeTowardsYou,
   'three-ways-out': threeWaysOut,
   'trailer-on-the-motorway': trailerOnTheMotorway,

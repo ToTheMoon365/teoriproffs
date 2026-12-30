@@ -12,6 +12,7 @@ import { eco } from './eco';
 import { energy } from './energy';
 import { footprint } from './footprint';
 import { free } from './free';
+import { freeway } from './freeway';
 import { gaze } from './gaze';
 import { handling } from './handling';
 import { intent } from './intent';
@@ -89,6 +90,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-signals-to-others': intent,
   'se-b-lesson-lights': beams,
   'se-b-lesson-in-the-car': ride,
+  'se-b-lesson-motorways': freeway,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];
