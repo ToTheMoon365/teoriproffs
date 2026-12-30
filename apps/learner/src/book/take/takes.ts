@@ -6,6 +6,7 @@ import { handling } from './handling';
 import { load } from './load';
 import { owning } from './owning';
 import { safety } from './safety';
+import { sight } from './sight';
 import { slippery } from './slippery';
 import { speed } from './speed';
 import type { Take } from './take';
@@ -25,6 +26,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-laws-of-motion': speed,
   'se-b-lesson-braking': brakes,
   'se-b-lesson-road-surface': slippery,
+  'se-b-lesson-visibility': sight,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

@@ -4,7 +4,6 @@
 import automaticGearLever from '../../assets/book/automatic-gear-lever.webp';
 import backingOut from '../../assets/book/backing-out.webp';
 import ballOnTheRoad from '../../assets/book/ball-on-the-road.webp';
-import blindSpots from '../../assets/book/blind-spots.webp';
 import blueLampLit from '../../assets/book/blue-lamp-lit.webp';
 import borrowingACar from '../../assets/book/borrowing-a-car.webp';
 import boxOnTheShelf from '../../assets/book/box-on-the-shelf.webp';
@@ -18,7 +17,6 @@ import carLeavingTheBend from '../../assets/book/car-leaving-the-bend.webp';
 import carSkidding from '../../assets/book/car-skidding.webp';
 import childSeatInFront from '../../assets/book/child-seat-in-front.webp';
 import childrenAtTheDrive from '../../assets/book/children-at-the-drive.webp';
-import clearWindows from '../../assets/book/clear-windows.webp';
 import coolantBelowMin from '../../assets/book/coolant-below-min.webp';
 import crossroadsRightHandRule from '../../assets/book/crossroads-right-hand-rule.webp';
 import deerOnTheRoad from '../../assets/book/deer-on-the-road.webp';
@@ -26,7 +24,6 @@ import electricCarAhead from '../../assets/book/electric-car-ahead.webp';
 import electricCarOnSnow from '../../assets/book/electric-car-on-snow.webp';
 import emptyMirror from '../../assets/book/empty-mirror.webp';
 import emptyRoadAtStopSign from '../../assets/book/empty-road-at-stop-sign.webp';
-import foggedWindows from '../../assets/book/fogged-windows.webp';
 import footOnTheBrake from '../../assets/book/foot-on-the-brake.webp';
 import fourTyres from '../../assets/book/four-tyres.webp';
 import frostOnTheRoad from '../../assets/book/frost-on-the-road.webp';
@@ -73,7 +70,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'automatic-gear-lever': automaticGearLever,
   'backing-out': backingOut,
   'ball-on-the-road': ballOnTheRoad,
-  'blind-spots': blindSpots,
   'blue-lamp-lit': blueLampLit,
   'borrowing-a-car': borrowingACar,
   'box-on-the-shelf': boxOnTheShelf,
@@ -87,7 +83,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'car-skidding': carSkidding,
   'child-seat-in-front': childSeatInFront,
   'children-at-the-drive': childrenAtTheDrive,
-  'clear-windows': clearWindows,
   'coolant-below-min': coolantBelowMin,
   'crossroads-right-hand-rule': crossroadsRightHandRule,
   'deer-on-the-road': deerOnTheRoad,
@@ -95,7 +90,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'electric-car-on-snow': electricCarOnSnow,
   'empty-mirror': emptyMirror,
   'empty-road-at-stop-sign': emptyRoadAtStopSign,
-  'fogged-windows': foggedWindows,
   'foot-on-the-brake': footOnTheBrake,
   'four-tyres': fourTyres,
   'frost-on-the-road': frostOnTheRoad,

@@ -5,107 +5,203 @@ version: 1
 state: draft
 moment: se-b-moment-visibility
 title:
-  sv: 'Sikt och speglar'
+  sv: 'Se allt runt bilen'
+intro:
+  sv: 'Den du inte ser kan du inte väja för. Här lär du dig vad speglarna missar, i vilken ordning du tittar och hur du håller rutorna klara.'
 blocks:
   - type: heading
     text:
-      sv: 'Döda vinkeln'
+      sv: 'Speglarna visar inte allt'
+  - type: paragraph
+    text:
+      sv: 'Speglarna visar vägen bakom dig. Men bredvid och snett bakom bilen finns ett område som de missar. Det kallas döda vinkeln.'
+    sources:
+      - {
+          name: 'Föreskrifter nr 46 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+          number: 'EUT L 237, 8.8.2014, s. 24',
+          section: 'punkt 15.2.4',
+        }
   - type: scene
     scene: blind-spots
     alt:
-      sv: 'En bil uppifrån. Blå fält visar vad speglarna visar (1). Röda fält på båda sidor visar det som inte syns i speglarna (2). En bil är i det ena och en cyklist i det andra.'
-    legend:
-      - { sv: 'Det här syns i speglarna' }
-      - { sv: 'Döda vinkeln: syns inte i speglarna' }
+      sv: 'Bilen snett uppifrån på en gata med två körfält och en cykelbana. Gröna fält bakom bilen visar vad speglarna visar.'
   - type: paragraph
+    title:
+      sv: 'Det här visar speglarna'
     text:
-      sv: 'Bredvid och snett bakom bilen finns ett område som speglarna inte visar (2). Där kan det finnas en cyklist eller en hel bil.'
+      sv: 'Backspegeln visar vägen rakt bakom. Sidospeglarna visar det som är bredvid, men först en bit bakom bilen.'
     sources:
       - {
-          name: Föreskrifter nr 46 från Förenta nationernas ekonomiska kommission för Europa (Unece),
+          name: 'Föreskrifter nr 46 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
           number: 'EUT L 237, 8.8.2014, s. 24',
           section: 'punkt 15.2.4',
         }
   - type: paragraph
+    title:
+      sv: 'Här kan någon gömma sig'
     text:
-      sv: 'Titta därför över axeln innan du byter körfält, svänger eller startar från kanten.'
+      sv: 'I döda vinkeln kan det finnas en cyklist eller en hel bil, fast spegeln är tom.'
+    sources:
+      - {
+          name: 'Föreskrifter nr 46 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+          number: 'EUT L 237, 8.8.2014, s. 24',
+          section: 'punkt 15.2.4',
+        }
+  - type: paragraph
+    title:
+      sv: 'Vrid på huvudet'
+    text:
+      sv: 'Titta ut genom sidorutan, snett bakåt. Då ser du det som speglarna missar.'
     advice: true
   - type: paragraph
     text:
-      sv: 'Du får bara flytta dig i sidled när det inte blir fara eller onödigt hinder för andra.'
+      sv: 'Kameror hjälper till, men du måste titta själv.'
+    key: true
     sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 43 §' }
+      - { name: 'Trafikverket', number: '2026', section: 'Så går körprovet till' }
   - type: heading
     text:
-      sv: 'Speglarna först'
+      sv: 'Titta först, blinka sedan'
   - type: paragraph
     text:
-      sv: 'Titta i speglarna innan du:'
-    points:
-      - { sv: 'bromsar' }
-      - { sv: 'blinkar' }
-      - { sv: 'byter körfält eller svänger' }
-      - { sv: 'startar från kanten' }
-    advice: true
+      sv: 'Du får bara flytta dig i sidled när det går utan fara och utan att hindra andra i onödan. Därför tittar du innan du blinkar.'
     sources:
-      - { name: NTF, number: '2026', section: 'Titta i backspegeln' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 43 §' }
+  - type: scene
+    scene: look-before-signal
+    alt:
+      sv: 'Bilen snett uppifrån i höger körfält. En blå bil kör en bit bakom i samma körfält.'
   - type: paragraph
+    title:
+      sv: 'Samma ordning varje gång'
     text:
-      sv: 'Bromsar du när någon kör nära bakom dig kan du bli påkörd bakifrån. Börja då bromsa tidigt och mjukt.'
+      sv: 'Här byter bilen till vänster körfält. Gör likadant när du svänger, kör om eller startar.'
+    rows:
+      - { name: { sv: '1' }, value: { sv: 'Backspegeln: vem är bakom?' } }
+      - { name: { sv: '2' }, value: { sv: 'Sidospegeln: är det fritt?' } }
+      - { name: { sv: '3' }, value: { sv: 'Döda vinkeln: vrid på huvudet' } }
+      - { name: { sv: '4' }, value: { sv: 'Blinka i god tid' } }
+      - { name: { sv: '5' }, value: { sv: 'Byt körfält lugnt' } }
     advice: true
+  - type: paragraph
+    title:
+      sv: 'Blinkern ger ingen rätt'
+    text:
+      sv: 'Även när du har blinkat måste du vara säker på att det går utan fara.'
     sources:
-      - { name: NTF, number: '2026', section: 'Titta i backspegeln' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 66 §' }
   - type: heading
     text:
-      sv: 'Rena rutor'
+      sv: 'Titta bakåt innan du bromsar'
+  - type: paragraph
+    text:
+      sv: 'Då ser du om någon kör nära bakom dig. Så minskar du risken att bli påkörd bakifrån.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Titta i backspegeln' }
+  - type: scene
+    scene: mirror-before-braking
+    alt:
+      sv: 'Backspegeln från förarplatsen. I den syns en blå bil långt bakom.'
+  - type: paragraph
+    title:
+      sv: 'Ligger någon nära?'
+    text:
+      sv: 'Börja bromsa tidigt och mjukt, så hinner bilen bakom med.'
+    advice: true
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Titta i backspegeln' }
+  - type: paragraph
+    title:
+      sv: 'Bländas du i mörkret?'
+    text:
+      sv: 'Många backspeglar går att blända av. Vippa på spegeln, så försvagas ljuset.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Backspegel' }
+  - type: heading
+    text:
+      sv: 'Skrapa alla rutor'
+  - type: paragraph
+    text:
+      sv: 'Du ska se åt alla håll innan du kör. Dåligt skrapade rutor ger dålig sikt och ökar risken för olyckor.'
+    sources:
+      - { name: 'SVT Nyheter', number: '2017', section: 'Snöig bil ger höga böter' }
   - type: scene
     scene: clear-windows
     alt:
-      sv: 'Två bilar framifrån en vintermorgon. På den ena är alla rutor skrapade (1). På den andra finns bara ett litet titthål i isen (2).'
-    legend:
-      - { sv: 'Alla rutor är skrapade' }
-      - { sv: 'Ett titthål räcker inte' }
+      sv: 'Bilen framifrån en vintermorgon. Alla rutor är skrapade.'
   - type: paragraph
+    title:
+      sv: 'Ett titthål räcker inte'
     text:
-      sv: 'Skrapa alla rutor, speglar och lyktor innan du kör, och borsta av snön på taket. Genom ett titthål (2) ser du inte den som kommer från sidan.'
-    advice: true
+      sv: 'Du missar den som kommer från sidan. Du kan också dömas för vårdslöshet i trafik.'
     sources:
-      - { name: NTF, number: '2026', section: 'Rena rutor och strålkastare' }
+      - { name: 'SVT Nyheter', number: '2017', section: 'Snöig bil ger höga böter' }
   - type: paragraph
+    title:
+      sv: 'Borsta av taket'
+    text:
+      sv: 'Annars kan snö och is blåsa av och skada bilarna bakom dig.'
+    sources:
+      - { name: 'SVT Nyheter', number: '2017', section: 'Snöig bil ger höga böter' }
+  - type: paragraph
+    title:
+      sv: 'Rena lyktor och skyltar'
+    text:
+      sv: 'Ta bort snön från lyktorna och registreringsskylten, så att de syns.'
+    sources:
+      - { name: 'SVT Nyheter', number: '2017', section: 'Snöig bil ger höga böter' }
+      - { name: 'NTF', number: '2026', section: 'Rena rutor och strålkastare' }
+  - type: paragraph
+    title:
+      sv: 'Inga mörka rutor framtill'
     text:
       sv: 'Rutorna där du tittar ut ska släppa igenom minst 70 procent av ljuset, både framåt och åt sidorna.'
     sources:
       - {
-          name: Transportstyrelsens föreskrifter och allmänna råd om bilar och släpvagnar som dras av bilar,
+          name: 'Transportstyrelsens föreskrifter och allmänna råd om bilar och släpvagnar som dras av bilar',
           number: 'TSFS 2013:63',
           section: '31 kap. 10 §',
         }
   - type: heading
     text:
-      sv: 'Imma på rutan'
+      sv: 'Så blir du av med imman'
+  - type: paragraph
+    text:
+      sv: 'Imma kommer när varm och fuktig luft möter en kall ruta.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Imma' }
   - type: scene
     scene: fogged-windows
     alt:
-      sv: 'En vindruta från förarplatsen. Den är immig (1), men längst ner har luften från fläkten gjort den klar (2). Knappen för fläkten mot rutan lyser (3).'
-    legend:
-      - { sv: 'Imma' }
-      - { sv: 'Luften från fläkten gör rutan klar' }
-      - { sv: 'Knappen för vindrutan' }
+      sv: 'Utsikten från förarplatsen genom en immig vindruta. Vägen syns bara suddigt.'
   - type: paragraph
+    title:
+      sv: 'Fläkten mot rutan'
     text:
-      sv: 'Imma kommer när varm och fuktig luft kyls av, till exempel mot en kall ruta.'
-    sources:
-      - { name: Svenska Wikipedia, number: '2026', section: 'Imma' }
-  - type: paragraph
-    text:
-      sv: 'Rikta fläkten mot vindrutan (3) och slå på luftkonditioneringen, AC. Den torkar luften i bilen. Vänta med att köra tills du ser bra.'
+      sv: 'Tryck på knappen för vindrutan. Då blåser varm luft rakt på glaset.'
     advice: true
+  - type: paragraph
+    title:
+      sv: 'Slå på AC också'
+    text:
+      sv: 'AC:n kyler luften och tar bort fukt ur den. Då försvinner imman fortare.'
+    advice: true
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Luftkonditionering' }
+  - type: paragraph
+    text:
+      sv: 'Kör inte förrän du ser bra åt alla håll.'
+    key: true
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
   - type: remember
     points:
-      - { sv: 'Speglarna visar inte allt. Titta över axeln.' }
-      - { sv: 'Backspegeln först, sedan bromsen.' }
-      - { sv: 'Skrapa alla rutor, aldrig bara ett titthål.' }
-      - { sv: 'Imma: fläkt och AC mot rutan.' }
+      - { sv: 'Speglarna missar döda vinkeln. Vrid på huvudet.' }
+      - { sv: 'Backspegel, sidospegel, döda vinkeln. Blinka sedan.' }
+      - { sv: 'Titta bakåt innan du bromsar.' }
+      - { sv: 'Skrapa alla rutor och borsta av taket.' }
+      - { sv: 'Imma: fläkten mot rutan och AC på.' }
 check:
   - id: changing-lanes
     text:
@@ -137,7 +233,7 @@ check:
     scene:
       scene: red-light-ahead
       alt:
-        sv: 'En gata från förarplatsen. Trafiksignalen vid korsningen en bit fram visar rött.'
+        sv: 'Utsikten från förarplatsen. Trafiksignalen vid korsningen en bit fram visar rött.'
     options:
       - id: a
         text: { sv: 'I backspegeln' }
@@ -156,7 +252,7 @@ check:
     scene:
       scene: car-covered-in-ice
       alt:
-        sv: 'En bil framifrån en kall morgon. Alla rutor är vita av is.'
+        sv: 'Bilen framifrån en vintermorgon. Alla rutor är vita av is.'
     options:
       - id: a
         text: { sv: 'Ett hål framför ratten' }
@@ -176,7 +272,7 @@ check:
     scene:
       scene: misty-windscreen
       alt:
-        sv: 'En vindruta från förarplatsen. Hela rutan är immig, och vägen syns bara suddigt.'
+        sv: 'Utsikten från förarplatsen. Hela vindrutan är immig, och vägen syns bara suddigt.'
     options:
       - id: a
         text: { sv: 'Att torka med handen' }
@@ -189,20 +285,27 @@ check:
       sv: 'AC torkar luften, och fläkten blåser den torra luften mot rutan. Med handen blir rutan snart immig igen.'
     sources:
       - { name: Svenska Wikipedia, number: '2026', section: 'Imma' }
+      - { name: Svenska Wikipedia, number: '2026', section: 'Luftkonditionering' }
 sources:
   - {
-      name: Föreskrifter nr 46 från Förenta nationernas ekonomiska kommission för Europa (Unece),
+      name: 'Föreskrifter nr 46 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
       number: 'EUT L 237, 8.8.2014, s. 24',
       section: 'punkt 15.2.4',
     }
-  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 43 §' }
-  - { name: NTF, number: '2026', section: 'Titta i backspegeln' }
-  - { name: NTF, number: '2026', section: 'Rena rutor och strålkastare' }
+  - { name: 'Trafikverket', number: '2026', section: 'Så går körprovet till' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 43 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 66 §' }
+  - { name: 'NTF', number: '2026', section: 'Titta i backspegeln' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Backspegel' }
+  - { name: 'SVT Nyheter', number: '2017', section: 'Snöig bil ger höga böter' }
+  - { name: 'NTF', number: '2026', section: 'Rena rutor och strålkastare' }
   - {
-      name: Transportstyrelsens föreskrifter och allmänna råd om bilar och släpvagnar som dras av bilar,
+      name: 'Transportstyrelsens föreskrifter och allmänna råd om bilar och släpvagnar som dras av bilar',
       number: 'TSFS 2013:63',
       section: '31 kap. 10 §',
     }
-  - { name: Svenska Wikipedia, number: '2026', section: 'Imma' }
-  - { name: Trafikförordningen, number: '1998:1276', section: '2 kap. 1 §' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Imma' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Luftkonditionering' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
 origin: { work: original, ai: true }
