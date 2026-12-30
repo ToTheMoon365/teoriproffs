@@ -6,6 +6,7 @@ import aBendAndASignWithEighty from '../../assets/book/a-bend-and-a-sign-with-ei
 import aBoySeventeenMetresAhead from '../../assets/book/a-boy-seventeen-metres-ahead.webp';
 import aBumpIntoAParkedCar from '../../assets/book/a-bump-into-a-parked-car.webp';
 import aBusAtItsStop from '../../assets/book/a-bus-at-its-stop.webp';
+import aBusThatComesOut from '../../assets/book/a-bus-that-comes-out.webp';
 import aCarAboutToTurnLeft from '../../assets/book/a-car-about-to-turn-left.webp';
 import aCarAheadOnTheIce from '../../assets/book/a-car-ahead-on-the-ice.webp';
 import aCarCloseBehind from '../../assets/book/a-car-close-behind.webp';
@@ -24,6 +25,7 @@ import aDeerRunsIntoTheWood from '../../assets/book/a-deer-runs-into-the-wood.we
 import aFireEngineAtARedLight from '../../assets/book/a-fire-engine-at-a-red-light.webp';
 import aFirstAidKit from '../../assets/book/a-first-aid-kit.webp';
 import aGiveWayLineAhead from '../../assets/book/a-give-way-line-ahead.webp';
+import aGreenLightAndAQueue from '../../assets/book/a-green-light-and-a-queue.webp';
 import aGreenLightAndASign from '../../assets/book/a-green-light-and-a-sign.webp';
 import aGreenLightFarAhead from '../../assets/book/a-green-light-far-ahead.webp';
 import aLaneForBuses from '../../assets/book/a-lane-for-buses.webp';
@@ -44,6 +46,7 @@ import aSignWithAWindsock from '../../assets/book/a-sign-with-a-windsock.webp';
 import aSignWithAnElk from '../../assets/book/a-sign-with-an-elk.webp';
 import aSolidLineBetweenLanes from '../../assets/book/a-solid-line-between-lanes.webp';
 import aSparkInTheDark from '../../assets/book/a-spark-in-the-dark.webp';
+import aStopSignAndALine from '../../assets/book/a-stop-sign-and-a-line.webp';
 import aTownAndACountryRoad from '../../assets/book/a-town-and-a-country-road.webp';
 import aTownWithoutASpeedSign from '../../assets/book/a-town-without-a-speed-sign.webp';
 import aTractorByAFieldRoad from '../../assets/book/a-tractor-by-a-field-road.webp';
@@ -66,7 +69,6 @@ import borrowingACar from '../../assets/book/borrowing-a-car.webp';
 import boxOnTheShelf from '../../assets/book/box-on-the-shelf.webp';
 import brakeLampLit from '../../assets/book/brake-lamp-lit.webp';
 import brakeLampsInAQueue from '../../assets/book/brake-lamps-in-a-queue.webp';
-import busLeavingStop from '../../assets/book/bus-leaving-stop.webp';
 import carAgainstAPost from '../../assets/book/car-against-a-post.webp';
 import carAndCaravan from '../../assets/book/car-and-caravan.webp';
 import carCoveredInIce from '../../assets/book/car-covered-in-ice.webp';
@@ -83,14 +85,12 @@ import childrenAtTheDrive from '../../assets/book/children-at-the-drive.webp';
 import childrenWithABall from '../../assets/book/children-with-a-ball.webp';
 import cityStreetInSpring from '../../assets/book/city-street-in-spring.webp';
 import coolantBelowMin from '../../assets/book/coolant-below-min.webp';
-import crossroadsRightHandRule from '../../assets/book/crossroads-right-hand-rule.webp';
 import deerOnTheRoad from '../../assets/book/deer-on-the-road.webp';
 import electricCarAhead from '../../assets/book/electric-car-ahead.webp';
 import electricCarAtHome from '../../assets/book/electric-car-at-home.webp';
 import electricCarInTheCold from '../../assets/book/electric-car-in-the-cold.webp';
 import electricCarOnSnow from '../../assets/book/electric-car-on-snow.webp';
 import emptyMirror from '../../assets/book/empty-mirror.webp';
-import emptyRoadAtStopSign from '../../assets/book/empty-road-at-stop-sign.webp';
 import eyesOnTheSpeedometer from '../../assets/book/eyes-on-the-speedometer.webp';
 import fogAndASignWithEighty from '../../assets/book/fog-and-a-sign-with-eighty.webp';
 import footOnTheBrake from '../../assets/book/foot-on-the-brake.webp';
@@ -105,7 +105,6 @@ import gravelBend from '../../assets/book/gravel-bend.webp';
 import heavySnow from '../../assets/book/heavy-snow.webp';
 import icyBend from '../../assets/book/icy-bend.webp';
 import justBeforeACrest from '../../assets/book/just-before-a-crest.webp';
-import keepCrossingClear from '../../assets/book/keep-crossing-clear.webp';
 import kioskTwoKilometresAway from '../../assets/book/kiosk-two-kilometres-away.webp';
 import lampsThatComeCloser from '../../assets/book/lamps-that-come-closer.webp';
 import leavingTheCar from '../../assets/book/leaving-the-car.webp';
@@ -122,7 +121,6 @@ import newCar from '../../assets/book/new-car.webp';
 import noBeltYet from '../../assets/book/no-belt-yet.webp';
 import oneBrakeLampOut from '../../assets/book/one-brake-lamp-out.webp';
 import onlyE5ByTheCap from '../../assets/book/only-e5-by-the-cap.webp';
-import parkingExit from '../../assets/book/parking-exit.webp';
 import phoneInTheCar from '../../assets/book/phone-in-the-car.webp';
 import planetAndCar from '../../assets/book/planet-and-car.webp';
 import plugInHybrid from '../../assets/book/plug-in-hybrid.webp';
@@ -136,14 +134,15 @@ import slowTriangle from '../../assets/book/slow-triangle.webp';
 import snowyNumberPlate from '../../assets/book/snowy-number-plate.webp';
 import somebodyAtTheRoadside from '../../assets/book/somebody-at-the-roadside.webp';
 import steepStreet from '../../assets/book/steep-street.webp';
-import stopSignLine from '../../assets/book/stop-sign-line.webp';
 import studdedTyreInSpring from '../../assets/book/studded-tyre-in-spring.webp';
 import suvOnIce from '../../assets/book/suv-on-ice.webp';
 import threeThatComeTowardsYou from '../../assets/book/three-that-come-towards-you.webp';
 import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp';
 import trainBusAndPlane from '../../assets/book/train-bus-and-plane.webp';
 import twoCarsAfterAHardCrash from '../../assets/book/two-cars-after-a-hard-crash.webp';
+import twoCarsAtACrossing from '../../assets/book/two-cars-at-a-crossing.webp';
 import twoCarsBehindYou from '../../assets/book/two-cars-behind-you.webp';
+import twoCarsOnTheStreet from '../../assets/book/two-cars-on-the-street.webp';
 import twoLanesAndASign from '../../assets/book/two-lanes-and-a-sign.webp';
 import twoLanesInATown from '../../assets/book/two-lanes-in-a-town.webp';
 import twoLanesThatMeet from '../../assets/book/two-lanes-that-meet.webp';
@@ -164,6 +163,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-boy-seventeen-metres-ahead': aBoySeventeenMetresAhead,
   'a-bump-into-a-parked-car': aBumpIntoAParkedCar,
   'a-bus-at-its-stop': aBusAtItsStop,
+  'a-bus-that-comes-out': aBusThatComesOut,
   'a-car-about-to-turn-left': aCarAboutToTurnLeft,
   'a-car-ahead-on-the-ice': aCarAheadOnTheIce,
   'a-car-close-behind': aCarCloseBehind,
@@ -182,6 +182,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-fire-engine-at-a-red-light': aFireEngineAtARedLight,
   'a-first-aid-kit': aFirstAidKit,
   'a-give-way-line-ahead': aGiveWayLineAhead,
+  'a-green-light-and-a-queue': aGreenLightAndAQueue,
   'a-green-light-and-a-sign': aGreenLightAndASign,
   'a-green-light-far-ahead': aGreenLightFarAhead,
   'a-lane-for-buses': aLaneForBuses,
@@ -202,6 +203,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-sign-with-an-elk': aSignWithAnElk,
   'a-solid-line-between-lanes': aSolidLineBetweenLanes,
   'a-spark-in-the-dark': aSparkInTheDark,
+  'a-stop-sign-and-a-line': aStopSignAndALine,
   'a-town-and-a-country-road': aTownAndACountryRoad,
   'a-town-without-a-speed-sign': aTownWithoutASpeedSign,
   'a-tractor-by-a-field-road': aTractorByAFieldRoad,
@@ -224,7 +226,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'box-on-the-shelf': boxOnTheShelf,
   'brake-lamp-lit': brakeLampLit,
   'brake-lamps-in-a-queue': brakeLampsInAQueue,
-  'bus-leaving-stop': busLeavingStop,
   'car-against-a-post': carAgainstAPost,
   'car-and-caravan': carAndCaravan,
   'car-covered-in-ice': carCoveredInIce,
@@ -241,14 +242,12 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'children-with-a-ball': childrenWithABall,
   'city-street-in-spring': cityStreetInSpring,
   'coolant-below-min': coolantBelowMin,
-  'crossroads-right-hand-rule': crossroadsRightHandRule,
   'deer-on-the-road': deerOnTheRoad,
   'electric-car-ahead': electricCarAhead,
   'electric-car-at-home': electricCarAtHome,
   'electric-car-in-the-cold': electricCarInTheCold,
   'electric-car-on-snow': electricCarOnSnow,
   'empty-mirror': emptyMirror,
-  'empty-road-at-stop-sign': emptyRoadAtStopSign,
   'eyes-on-the-speedometer': eyesOnTheSpeedometer,
   'fog-and-a-sign-with-eighty': fogAndASignWithEighty,
   'foot-on-the-brake': footOnTheBrake,
@@ -263,7 +262,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'heavy-snow': heavySnow,
   'icy-bend': icyBend,
   'just-before-a-crest': justBeforeACrest,
-  'keep-crossing-clear': keepCrossingClear,
   'kiosk-two-kilometres-away': kioskTwoKilometresAway,
   'lamps-that-come-closer': lampsThatComeCloser,
   'leaving-the-car': leavingTheCar,
@@ -280,7 +278,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'no-belt-yet': noBeltYet,
   'one-brake-lamp-out': oneBrakeLampOut,
   'only-e5-by-the-cap': onlyE5ByTheCap,
-  'parking-exit': parkingExit,
   'phone-in-the-car': phoneInTheCar,
   'planet-and-car': planetAndCar,
   'plug-in-hybrid': plugInHybrid,
@@ -294,14 +291,15 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'snowy-number-plate': snowyNumberPlate,
   'somebody-at-the-roadside': somebodyAtTheRoadside,
   'steep-street': steepStreet,
-  'stop-sign-line': stopSignLine,
   'studded-tyre-in-spring': studdedTyreInSpring,
   'suv-on-ice': suvOnIce,
   'three-that-come-towards-you': threeThatComeTowardsYou,
   'trailer-on-the-motorway': trailerOnTheMotorway,
   'train-bus-and-plane': trainBusAndPlane,
   'two-cars-after-a-hard-crash': twoCarsAfterAHardCrash,
+  'two-cars-at-a-crossing': twoCarsAtACrossing,
   'two-cars-behind-you': twoCarsBehindYou,
+  'two-cars-on-the-street': twoCarsOnTheStreet,
   'two-lanes-and-a-sign': twoLanesAndASign,
   'two-lanes-in-a-town': twoLanesInATown,
   'two-lanes-that-meet': twoLanesThatMeet,

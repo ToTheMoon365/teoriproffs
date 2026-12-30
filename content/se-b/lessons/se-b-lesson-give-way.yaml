@@ -5,230 +5,247 @@ version: 1
 state: draft
 moment: se-b-moment-give-way
 title:
-  sv: 'Väjningsplikt och högerregeln'
+  sv: 'Vem kör först?'
+intro:
+  sv: 'Två bilar möts i en korsning. Reglerna säger vem som väntar, så att ingen behöver gissa.'
 blocks:
   - type: heading
     text:
-      sv: 'Vad väjningsplikt betyder'
-  - type: paragraph
-    text:
-      sv: 'Väjningsplikt betyder att du ska låta den andra köra först. Visa det tydligt: sakta ner i god tid eller stanna. Kör vidare först när det inte blir fara eller hinder för någon.'
-    sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 5 §' }
-  - type: heading
-    text:
       sv: 'Högerregeln'
+  - type: paragraph
+    text:
+      sv: 'Utan skyltar och ljus väjer du för den som kommer från höger.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
   - type: scene
-    scene: crossroads-right-hand-rule
+    scene: a-crossing-without-signs
     alt:
-      sv: 'En korsning mellan två villagator utan vägmärken och trafiksignaler. En ljus bil (1) kommer från höger och kör först. Din gröna bil (2) väntar.'
+      sv: 'En korsning utan skyltar och ljus. En vit bil kör fram mot den, och en gul bil kommer från höger.'
   - type: paragraph
+    title:
+      sv: 'Från höger: den kör först'
     text:
-      sv: 'När din väg korsar en annan bils väg ska du väja för den som kommer från höger. Den ljusa bilen (1) kör först, och du (2) väntar.'
+      sv: 'Även om din väg är bredare.'
     sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 18 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
   - type: paragraph
+    title:
+      sv: 'Från vänster: du kör först'
     text:
-      sv: 'Högerregeln gäller när inget annat är bestämt. En skylt, en trafiksignal eller en polis kan säga något annat, och då gäller det.'
+      sv: 'Men se efter att den andra väntar.'
     sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 18 §' }
-      - { name: Trafikförordningen, number: '1998:1276', section: '2 kap. 2 §' }
-      - { name: Trafikförordningen, number: '1998:1276', section: '2 kap. 3 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
   - type: paragraph
+    title:
+      sv: 'En cykel räknas också'
     text:
-      sv: 'Ser du ingen skylt i korsningen? Räkna då med högerregeln, och titta åt höger i god tid.'
-    advice: true
+      sv: 'Den är ett fordon. Kommer den på vägen från höger väjer du.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+      - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - type: paragraph
+    title:
+      sv: 'Visa att du väntar'
+    text:
+      sv: 'Sakta ner i god tid, eller stanna. Då förstår den andra dig.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 5 §' }
   - type: heading
     text:
-      sv: 'När du kör ut på en väg'
+      sv: 'Skylten ändrar regeln'
+  - type: paragraph
+    text:
+      sv: 'Ser du en av de här två väjer du åt båda håll.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 5 §' }
   - type: scene
-    scene: parking-exit
+    scene: a-road-that-meets-a-main-road
     alt:
-      sv: 'Din gröna bil (2) ska köra ut från en parkering. På vägen kommer en grå bil (1) från vänster, och den kör först.'
+      sv: 'En vit bil kör fram mot en större väg. En skylt och vita trianglar på vägen visar att den ska väja.'
   - type: paragraph
+    title:
+      sv: 'Triangeln: väjningsplikt'
     text:
-      sv: 'Här gäller inte högerregeln. Du ska väja för alla på vägen, från både vänster och höger, när du kommer från till exempel:'
-    points:
-      - { sv: 'en parkeringsplats, en fastighet eller en bensinstation' }
-      - { sv: 'en stig, en ägoväg eller en liknande utfartsväg' }
-      - { sv: 'en gågata, ett gångfartsområde eller en cykelgata' }
-      - { sv: 'en cykelbana eller terräng' }
+      sv: 'Du får rulla in, men bara när du inte är i vägen för någon.'
     sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 18 §' }
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 21 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 5 §' }
   - type: paragraph
+    title:
+      sv: 'Stopp: stå helt still'
     text:
-      sv: 'Samma sak gäller när du har korsat en gångbana eller en cykelbana för att komma ut på vägen.'
+      sv: 'Stanna vid linjen, även när vägen är tom. Sedan väjer du som vanligt.'
     sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 21 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 19 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
   - type: heading
     text:
-      sv: 'När du kör in på en huvudled'
-  - type: signs
-    signs: [se-b-sign-b4, se-b-sign-b1]
+      sv: 'Ut från en parkering'
   - type: paragraph
     text:
-      sv: 'När du svänger in på en huvudled från en annan väg ska du väja för alla fordon på den. Undantaget är om ditt körfält fortsätter som ett eget körfält på huvudleden.'
+      sv: 'Kommer du från sidan av vägen gäller inte högerregeln.'
     sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 21 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 21 §' }
+  - type: scene
+    scene: out-from-a-car-park
+    alt:
+      sv: 'En vit bil ska köra ut på en gata från en parkering. En bil kommer från vänster och en från höger.'
+  - type: paragraph
+    title:
+      sv: 'Du väjer för alla på vägen'
+    text:
+      sv: 'Samma sak från en bensinstation, en infart eller en gågata.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 21 §' }
+  - type: paragraph
+    title:
+      sv: 'Se efter på trottoaren'
+    text:
+      sv: 'Korsar du en gång- eller cykelbana väjer du också för alla på vägen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 21 §' }
   - type: heading
     text:
-      sv: 'Stopplikt'
+      sv: 'Lämna plats'
+  - type: paragraph
+    text:
+      sv: 'Ibland är det din tur, men lagen vill att du väntar ändå.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 20 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 45 §' }
   - type: scene
-    scene: stop-sign-line
+    scene: a-queue-beyond-a-crossing
     alt:
-      sv: 'Din gröna bil står still vid stopplinjen (2) bredvid en stoppskylt (1). En skåpbil och en personbil kör på den korsande vägen.'
-    legend:
-      - { sv: 'Skylten som säger att du har stopplikt' }
-      - { sv: 'Stopplinjen, där du ska stanna' }
+      sv: 'En korsning med grönt ljus. På andra sidan står en kö ända fram till korsningen.'
   - type: paragraph
+    title:
+      sv: 'Kö på andra sidan'
     text:
-      sv: 'Har du stopplikt ska du alltid stanna, även när vägen är tom. Stanna vid stopplinjen. Finns det ingen linje stannar du innan du kör in på den korsande vägen.'
+      sv: 'Kör inte in om du blir stående mitt i korsningen. Grönt ljus hjälper inte.'
     sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 19 §' }
-      - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 20 §' }
   - type: paragraph
+    title:
+      sv: 'Bussen blinkar ut'
     text:
-      sv: 'Sedan har du väjningsplikt. Kör först när det inte blir fara eller hinder för någon.'
+      sv: 'Är gränsen 50 eller lägre ska du sakta ner och släppa ut den.'
     sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 19 §' }
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 5 §' }
-  - type: heading
-    text:
-      sv: 'Stanna inte mitt i korsningen'
-  - type: scene
-    scene: keep-crossing-clear
-    alt:
-      sv: 'Trafiksignalen visar grönt, men bilarna (1) står still direkt efter korsningen. Din gröna bil (2) väntar vid stopplinjen före korsningen.'
-  - type: paragraph
-    text:
-      sv: 'Det är grönt, men kön (1) står still på andra sidan. Kör inte in då, för du kan bli stående mitt i korsningen och hindra de andra. Vänta (2) tills hela bilen får plats efter korsningen.'
-    sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 20 §' }
-  - type: heading
-    text:
-      sv: 'Bussen som ska köra ut'
-  - type: scene
-    scene: bus-leaving-stop
-    alt:
-      sv: 'En buss (1) blinkar åt vänster och ska köra ut från hållplatsen. Din gröna bil (2) kommer bakifrån och saktar ner så att bussen kan köra ut.'
-  - type: paragraph
-    text:
-      sv: 'Är högsta tillåtna hastighet 50 kilometer i timmen eller lägre? Då ska du sakta ner och låta bussen (1) köra ut när den blinkar från hållplatsen. Stanna om det behövs.'
-    sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 45 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 45 §' }
   - type: remember
     points:
-      - { sv: 'Väj tydligt: sakta ner i god tid.' }
-      - { sv: 'Utan skyltar och signaler gäller högerregeln.' }
-      - { sv: 'Kör du ut från en parkering eller en fastighet väjer du för alla.' }
-      - { sv: 'Vid stopplikt stannar du alltid.' }
-      - { sv: 'Kör inte in i korsningen om du inte får plats efter den.' }
+      - { sv: 'Inga skyltar: höger kör först.' }
+      - { sv: 'Triangel: väj åt båda håll.' }
+      - { sv: 'Stopp: stanna alltid.' }
+      - { sv: 'Ut på vägen: väj för alla.' }
+      - { sv: 'Kör aldrig in i en full korsning.' }
 check:
-  - id: give-way-right-hand-rule
+  - id: no-signs
     text:
-      sv: 'Du kommer till en korsning utan vägmärken och trafiksignaler och ska köra rakt fram. En bil kommer från höger på den korsande vägen och ska också köra rakt fram. Vem ska släppa fram den andra?'
+      sv: 'Inga skyltar. Vem kör först?'
     scene:
-      scene: crossroads-right-hand-rule
+      scene: two-cars-at-a-crossing
       alt:
-        sv: 'En korsning utan vägmärken och trafiksignaler. En ljus bil (1) kommer från höger, och din gröna bil (2) närmar sig korsningen.'
+        sv: 'En korsning utan skyltar och ljus. En vit bil kör fram mot den, och en gul bil kommer från höger.'
     options:
       - id: a
-        text: { sv: 'Bilen från höger ska släppa fram dig' }
+        text: { sv: 'Du' }
       - id: b
-        text: { sv: 'Du ska släppa fram bilen från höger' }
+        text: { sv: 'Den gula bilen' }
         correct: true
       - id: c
-        text: { sv: 'Den som kommer först till korsningen kör först' }
+        text: { sv: 'Den som är först fram' }
     explanation:
-      sv: 'När din väg korsar en annan bils väg har du väjningsplikt mot den som kommer från höger, om inget annat gäller. Det är högerregeln.'
+      sv: 'Den gula bilen kommer från höger.'
     sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 18 §' }
-  - id: give-way-from-a-car-park
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+  - id: an-empty-road
     text:
-      sv: 'Du kör ut på en väg från en parkering, och en bil kommer på vägen från vänster. Vem ska släppa fram den andra?'
+      sv: 'Vägen är tom. Var stannar du?'
     scene:
-      scene: parking-exit
+      scene: a-stop-sign-and-a-line
       alt:
-        sv: 'Din gröna bil (2) står vid utfarten från en parkering. En grå bil (1) kommer på vägen från vänster.'
+        sv: 'En vit bil kör fram mot en stoppskylt med en bred vit linje på vägen. Den andra vägen är tom.'
     options:
       - id: a
-        text: { sv: 'Bilen ska släppa fram dig, eftersom du kommer från höger' }
-      - id: b
-        text: { sv: 'Den som kommer först kör först' }
-      - id: c
-        text: { sv: 'Du ska släppa fram bilen' }
+        text: { sv: 'Vid linjen' }
         correct: true
+      - id: b
+        text: { sv: 'Där du ser bäst' }
+      - id: c
+        text: { sv: 'Du kan köra direkt' }
     explanation:
-      sv: 'Den som kör ut på en väg från en parkering har väjningsplikt mot alla fordon på vägen, oavsett från vilket håll de kommer. Högerregeln gäller inte här.'
+      sv: 'Stopplikt gäller alltid, även när det är tomt.'
     sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 18 §' }
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 21 §' }
-  - id: give-way-at-a-stop-sign
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 19 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+  - id: out-on-the-street
     text:
-      sv: 'Du kommer till en korsning med stopplikt. Vägen är tom åt båda håll. Vad gör du?'
+      sv: 'Du ska ut på gatan. Vem väjer du för?'
     scene:
-      scene: empty-road-at-stop-sign
+      scene: two-cars-on-the-street
       alt:
-        sv: 'En korsning från förarplatsen. Till höger står märket för stopplikt, och den korsande vägen är tom.'
+        sv: 'En vit bil ska köra ut på en gata från en parkering. En gul bil kommer från vänster och en blå från höger.'
     options:
       - id: a
-        text: { sv: 'Du saktar ner och kör vidare utan att stanna' }
+        text: { sv: 'Bara den blå bilen' }
       - id: b
-        text: { sv: 'Du stannar vid stopplinjen och kör sedan när det går' }
-        correct: true
+        text: { sv: 'Bara den gula bilen' }
       - id: c
-        text: { sv: 'Du stannar bara om det kommer någon' }
+        text: { sv: 'Båda bilarna' }
+        correct: true
     explanation:
-      sv: 'Har du stopplikt ska du stanna vid stopplinjen, även när ingen kommer. Sedan kör du när det inte blir fara eller hinder för någon.'
+      sv: 'Från en parkering väjer du åt båda håll.'
     sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 19 §' }
-  - id: not-blocking-intersections
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 21 §' }
+  - id: green-and-full
     text:
-      sv: 'Det är grönt, men bilarna står still direkt efter korsningen, och där finns bara plats för halva din bil. Vad gör du?'
+      sv: 'Grönt ljus, men kön står still. Vad gör du?'
     scene:
-      scene: keep-crossing-clear
+      scene: a-green-light-and-a-queue
       alt:
-        sv: 'Trafiksignalen visar grönt. Bilarna (1) står still efter korsningen, och din gröna bil (2) står före den.'
+        sv: 'En vit bil framför ett grönt ljus. På andra sidan korsningen står en kö.'
     options:
       - id: a
-        text: { sv: 'Du väntar före korsningen tills det finns plats efter den' }
-        correct: true
+        text: { sv: 'Kör in i korsningen' }
       - id: b
-        text: { sv: 'Du kör in i korsningen, eftersom det är grönt' }
+        text: { sv: 'Väntar före korsningen' }
+        correct: true
       - id: c
-        text: { sv: 'Du kör så långt fram det går och stannar i korsningen' }
+        text: { sv: 'Tutar på kön' }
     explanation:
-      sv: 'Du ska köra så att du inte i onödan hindrar trafiken på den korsande vägen om du skulle bli stående i korsningen. Vänta därför före korsningen tills hela bilen får plats efter den.'
+      sv: 'Du får inte bli stående i vägen för andra.'
     sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 20 §' }
-  - id: giving-way-to-a-bus
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 20 §' }
+  - id: the-bus-comes-out
     text:
-      sv: 'Du kör på en gata där högst 50 kilometer i timmen är tillåtet. En buss vid en hållplats blinkar för att köra ut. Vad gör du?'
+      sv: 'Gränsen är 50. Bussen blinkar ut. Vad gör du?'
     scene:
-      scene: bus-leaving-stop
+      scene: a-bus-that-comes-out
       alt:
-        sv: 'En buss (1) blinkar åt vänster vid en hållplats. Din gröna bil (2) kommer bakifrån.'
+        sv: 'En buss vid sin hållplats blinkar åt vänster. En vit bil kommer bakifrån. En skylt visar 50.'
     options:
       - id: a
-        text: { sv: 'Du kör förbi snabbt, innan bussen hinner ut' }
+        text: { sv: 'Kör förbi snabbt' }
       - id: b
-        text: { sv: 'Du tutar så att bussen väntar' }
+        text: { sv: 'Tutar och kör vidare' }
       - id: c
-        text: { sv: 'Du saktar ner och låter bussen köra ut' }
+        text: { sv: 'Saktar ner och väntar' }
         correct: true
     explanation:
-      sv: 'Där högst 50 kilometer i timmen är tillåtet ska du sakta ner och ge en buss som blinkar från hållplatsen möjlighet att köra ut. Om det behövs ska du stanna.'
+      sv: 'Vid 50 eller lägre ska du släppa ut bussen.'
     sources:
-      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 45 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 45 §' }
 sources:
-  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 5 §' }
-  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 18 §' }
-  - { name: Trafikförordningen, number: '1998:1276', section: '2 kap. 2 §' }
-  - { name: Trafikförordningen, number: '1998:1276', section: '2 kap. 3 §' }
-  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 21 §' }
-  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 19 §' }
-  - { name: Vägmärkesförordningen, number: '2007:90', section: '2 kap. 6 §' }
-  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 20 §' }
-  - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 45 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
+  - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 5 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 19 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 21 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 20 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 45 §' }
 origin: { work: original, ai: true }

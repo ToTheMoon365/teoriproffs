@@ -22,6 +22,7 @@ import { order } from './order';
 import { owning } from './owning';
 import { pace } from './pace';
 import { position } from './position';
+import { priority } from './priority';
 import { rescue } from './rescue';
 import { safety } from './safety';
 import { sight } from './sight';
@@ -69,6 +70,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-placement': position,
   'se-b-lesson-lanes': changing,
   'se-b-lesson-speed-rules': limits,
+  'se-b-lesson-give-way': priority,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];
