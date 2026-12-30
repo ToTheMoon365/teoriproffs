@@ -37,6 +37,10 @@ const sights: Readonly<Record<string, Frame>> = {
   'slow-triangle': [0.12, 0.28, 1, 0.74],
   'motorcycle-parked': [0.05, 0.32, 0.91, 0.68],
   'lorry-ahead': [0.02, 0.25, 1, 0.74],
+  'box-on-the-shelf': [0.1, 0.38, 0.91, 0.69],
+  'long-planks': [0.16, 0.31, 0.88, 0.64],
+  'car-and-caravan': [0, 0.32, 1, 0.68],
+  'trailer-on-the-motorway': [0.02, 0.32, 1, 0.7],
 };
 
 const sets = Object.fromEntries(

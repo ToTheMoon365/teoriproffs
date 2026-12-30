@@ -26,15 +26,13 @@ import turningBus from '../../../assets/book/take/who-turning-bus.webp';
 import twoTriangles from '../../../assets/book/take/who-two-triangles.webp';
 import widths from '../../../assets/book/take/who-widths.webp';
 
-import { inSingle, single } from './single';
-import type { Frame, Shot, Take } from './take';
-
-/** The same place with something else in it: what the scale weighs, or who drives on the road. */
-const inPlace = (set: string, picture: string, sees: Frame): Shot => ({ set, picture, sees });
+import { inPlace, inSingle, place, single } from './single';
+import type { Frame, Take } from './take';
 
 const scale: Frame = [0.14, 0.28, 0.92, 0.77];
 const large: Frame = [0, 0.29, 1, 0.73];
-const small: Frame = [0, 0.25, 1, 0.7];
+const small: Frame = [0, 0.3, 1, 0.7];
+const high: Frame = [0, 0.25, 1, 0.67];
 
 export const vehicles: Take = {
   sets: {
@@ -43,36 +41,10 @@ export const vehicles: Take = {
     trailer: single(trailer),
     slow: single(slow),
     not: single(not),
-    scale: {
-      base: 'kerb',
-      night: false,
-      pictures: {
-        kerb: { source: kerbWeight },
-        full: { source: fullWeight },
-        load: { source: load },
-      },
-    },
-    large: {
-      base: 'lorry80',
-      night: false,
-      pictures: {
-        lorry80: { source: lorry80 },
-        lorry90: { source: lorry90 },
-        bus90: { source: bus90 },
-        bus100: { source: bus100 },
-      },
-    },
-    small: {
-      base: 'mopedOne',
-      night: false,
-      pictures: {
-        mopedOne: { source: mopedOne },
-        tractor: { source: tractor },
-        aTractor: { source: aTractor },
-        mopedTwo: { source: mopedTwo },
-        scooter: { source: scooter },
-      },
-    },
+    // What the scale weighs, and who drives on the road.
+    scale: place({ kerb: kerbWeight, full: fullWeight, load }),
+    large: place({ lorry80, lorry90, bus90, bus100 }),
+    small: place({ mopedOne, tractor, aTractor, mopedTwo, scooter }),
     ahead: single(ahead),
     slowPlate: single(slowPlate),
     twoTriangles: single(twoTriangles),
@@ -118,7 +90,7 @@ export const vehicles: Take = {
           ...inPlace('small', 'mopedOne', small),
           rows: [
             inPlace('small', 'mopedOne', small),
-            inPlace('small', 'tractor', small),
+            inPlace('small', 'tractor', high),
             inPlace('small', 'aTractor', small),
             inPlace('small', 'mopedTwo', small),
             inPlace('small', 'scooter', small),
@@ -140,7 +112,7 @@ export const vehicles: Take = {
       opens: [inSingle('lengths', [0, 0.27, 1, 0.75])],
       steps: [
         inSingle('lengths', [0, 0.27, 1, 0.75]),
-        inSingle('widths', [0.05, 0.27, 0.95, 0.7]),
+        inSingle('widths', [0.05, 0.31, 0.95, 0.72]),
         inSingle('turningBus', [0, 0.22, 1, 0.88]),
       ],
     },

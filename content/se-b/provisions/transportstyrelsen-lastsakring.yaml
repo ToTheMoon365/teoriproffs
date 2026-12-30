@@ -1,11 +1,15 @@
 kind: provision
 id: transportstyrelsen-lastsakring
 package: se-b
-name: Transportstyrelsen
+name: 'Transportstyrelsen'
 number: '2026'
-section: Lastsäkring
+section: 'Lastsäkring'
 wording: |-
+  Det är enligt trafikförordningen föraren av fordonet som ansvarar för att lasten är säkrad på sådant sätt att den inte kan utgöra någon fara.
+
   Lasten inuti en bil kan röra sig framåt, bakåt och i sidled.
+
+  Undvik att ha tung last ovanför ryggstödet, även om det finns skyddsnät.
 
   Placera inga lösa föremål på hatthyllan. Om du gör en kraftig inbromsning, kan de komma farande som projektiler.
 
@@ -13,8 +17,10 @@ wording: |-
 
   Kolla i instruktionsboken vilken maxvikt som gäller för din bil – maxvikten är både lastens vikt och takboxens vikt tillsammans.
 
+  All last på släpkärran måste säkras så att den inte kan förskjutas eller falla av. Spännband med spännare rekommenderas.
+
   Placera lastens tyngdpunkt så lågt och nära bilens mitt som möjligt.
 
   Var noga med släpkärrans kultryck så att inte bilen eller kärran lyfter sig.
 source: https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/lasta-dra/lastsakring/
-retrieved: 2026-12-29
+retrieved: 2026-12-30

@@ -54,8 +54,6 @@ import keepCrossingClear from '../../assets/book/keep-crossing-clear.webp';
 import kineticEnergy from '../../assets/book/kinetic-energy.webp';
 import leavingTheCar from '../../assets/book/leaving-the-car.webp';
 import limit80 from '../../assets/book/limit-80.webp';
-import loadInTheCar from '../../assets/book/load-in-the-car.webp';
-import loadStickingOut from '../../assets/book/load-sticking-out.webp';
 import longDownhill from '../../assets/book/long-downhill.webp';
 import longPlanks from '../../assets/book/long-planks.webp';
 import lorryAhead from '../../assets/book/lorry-ahead.webp';
@@ -71,7 +69,6 @@ import phoneInTheCar from '../../assets/book/phone-in-the-car.webp';
 import pressureGauge from '../../assets/book/pressure-gauge.webp';
 import redLightAhead from '../../assets/book/red-light-ahead.webp';
 import reversingWithChildren from '../../assets/book/reversing-with-children.webp';
-import roofBox from '../../assets/book/roof-box.webp';
 import seatBelt from '../../assets/book/seat-belt.webp';
 import sellingACar from '../../assets/book/selling-a-car.webp';
 import skid from '../../assets/book/skid.webp';
@@ -84,7 +81,6 @@ import stoppingDistance from '../../assets/book/stopping-distance.webp';
 import studdedTyreInSpring from '../../assets/book/studded-tyre-in-spring.webp';
 import suvOnIce from '../../assets/book/suv-on-ice.webp';
 import threePointTurn from '../../assets/book/three-point-turn.webp';
-import trailerLoad from '../../assets/book/trailer-load.webp';
 import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp';
 import tyreInSnow from '../../assets/book/tyre-in-snow.webp';
 import understeerOversteer from '../../assets/book/understeer-oversteer.webp';
@@ -147,8 +143,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'kinetic-energy': kineticEnergy,
   'leaving-the-car': leavingTheCar,
   'limit-80': limit80,
-  'load-in-the-car': loadInTheCar,
-  'load-sticking-out': loadStickingOut,
   'long-downhill': longDownhill,
   'long-planks': longPlanks,
   'lorry-ahead': lorryAhead,
@@ -164,7 +158,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'pressure-gauge': pressureGauge,
   'red-light-ahead': redLightAhead,
   'reversing-with-children': reversingWithChildren,
-  'roof-box': roofBox,
   'seat-belt': seatBelt,
   'selling-a-car': sellingACar,
   skid,
@@ -177,7 +170,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'studded-tyre-in-spring': studdedTyreInSpring,
   'suv-on-ice': suvOnIce,
   'three-point-turn': threePointTurn,
-  'trailer-load': trailerLoad,
   'trailer-on-the-motorway': trailerOnTheMotorway,
   'tyre-in-snow': tyreInSnow,
   'understeer-oversteer': understeerOversteer,
