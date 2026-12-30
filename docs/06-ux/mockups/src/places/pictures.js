@@ -99,21 +99,26 @@
   const out = (more = 0) => FAR - 166 - more;
 
   function ring(two, small = false) {
-    const [Ro, Ri, island, h] = two ? [138, 78, 72, 56] : small ? [76, 27, 24, 29] : [108, 66, 57, 31], lanes = two ? [[93, 17.5], [123, 40.5]] : small ? [[52, 15]] : [[88, 17]];
-    const x = h + 28, y = sqrt(Ro * Ro - x * x) - 5, arm = `M${-h} -340L${-h} ${-(Ro + 58)}Q${-h} ${-(Ro + 12)} ${-x} ${-y}L${x} ${-y}Q${h} ${-(Ro + 12)} ${h} ${-(Ro + 58)}L${h} -340Z`;
+    const [Ro, Ri, island, h] = two ? [138, 78, 72, 56] : small ? [76, 27, 24, 29] : [108, 66, 57, 31];
+    /** The middle of each lane, where a car drives: how far out it goes around, how far from the middle of its road it lies there, first and beside the island in the road, and how many degrees from that road the two meet. */
+    const lanes = two ? [[93.5, 16, 16, 36], [123.5, 42.5, 42.5, 38]] : small ? [[51.5, 15.5, 17, 54]] : [[87, 16.5, 18, 38]];
+    // One sees farther in the picture of the large one, so its roads and its land are longer.
+    const far = two ? 480 : 340, more = far - 340, land = two ? [box[0], box[1], box[2], far - 10] : box;
+    const x = h + 28, y = sqrt(Ro * Ro - x * x) - 5, arm = `M${-h} ${-far}L${-h} ${-(Ro + 58)}Q${-h} ${-(Ro + 12)} ${-x} ${-y}L${x} ${-y}Q${h} ${-(Ro + 12)} ${h} ${-(Ro + 58)}L${h} ${-far}Z`;
     const turns = [0, 90, 180, 270], circle = `M${-Ro} 0A${Ro} ${Ro} 0 1 1 ${Ro} 0A${Ro} ${Ro} 0 1 1 ${-Ro} 0Z`;
     const all = (style) => `<path d="${circle}" ${style}/>${turns.map((t) => `<path d="${arm}" transform="rotate(${t})" ${style}/>`).join('')}`;
     const refuge = `<g fill="${colour.walk}" stroke="${colour.kerb}" stroke-width="2.4" stroke-linejoin="round"><path d="M${two ? -8 : -9} ${-(Ro + 10)}Q0 ${-(Ro + 5)} ${two ? 8 : 9} ${-(Ro + 10)}L${two ? 5 : 5.5} ${-(Ro + 45)}H${two ? -5 : -5.5}Z"/><path d="M-5 ${-(Ro + 71)}H5L2.4 ${-(Ro + 108)}Q0 ${-(Ro + 112)} -2.4 ${-(Ro + 108)}Z"/></g>`;
-    const armMarks = `${zebra(-h + 1, h - 1, -(Ro + 68), 20)}${refuge}<g transform="rotate(180)">${teeth(7, h + (two ? 6 : 5), Ro + 2.5)}${two ? dashes(`M29 ${Ro + 52}V340M-29 ${Ro + 52}V340`, '12 12') : ''}</g>${dashes(`M0 ${-(Ro + 124)}V-340`)}`;
+    const armMarks = `${zebra(-h + 1, h - 1, -(Ro + 68), 20)}${refuge}<g transform="rotate(180)">${teeth(7, h + (two ? 6 : 5), Ro + 2.5)}${two ? dashes(`M29 ${Ro + 52}V${far}M-29 ${Ro + 52}V${far}`, '12 12') : ''}</g>${dashes(`M0 ${-(Ro + 124)}V${-far}`)}`;
     /** From arm to arm in lane `n`, counted from the middle, and out in the lane that lies beside it. */
     const through = (from, to, n = 0) => {
-      const [R, lane] = lanes[n], deg = { N: 0, E: 90, S: 180, W: 270 }, a = 27, k = R * 0.3;
-      const away0 = Ro + 60, P = [-R * sin(rad(a)), -R * cos(rad(a))], g = [-cos(rad(a)), sin(rad(a))];
-      const into = [line([-lane, -FAR], [-lane, -away0]), cubic([-lane, -away0], [-lane, -away0 + 44], [P[0] - g[0] * k, P[1] - g[1] * k], P)].map((part) => part.map((p) => turned(p, deg[from])));
-      const Q = [-P[0], P[1]], f = [g[0], -g[1]], away = [cubic(Q, [Q[0] + f[0] * k, Q[1] + f[1] * k], [lane, -away0 + 44], [lane, -away0]), line([lane, -away0], [lane, -FAR])].map((part) => part.map((p) => turned(p, deg[to])));
+      const [R, first, lane, a] = lanes[n], deg = { N: 0, E: 90, S: 180, W: 270 }, k = R * 0.3;
+      const [away0, away1] = [Ro + 60, Ro + 112], P = [-R * sin(rad(a)), -R * cos(rad(a))], g = [-cos(rad(a)), sin(rad(a))];
+      const into = [line([-first, -FAR - more], [-first, -away1]), cubic([-first, -away1], [-first, -away1 + 20], [-lane, -away0 - 20], [-lane, -away0]), cubic([-lane, -away0], [-lane, -away0 + 44], [P[0] - g[0] * k, P[1] - g[1] * k], P)];
+      /** The way out is the way in, seen in a mirror and driven the other way. */
+      const away = into.map((part) => part.map(([px, py]) => [-px, py]).reverse()).reverse().map((part) => part.map((p) => turned(p, deg[to])));
       let [phi, end] = [deg[from] - a, deg[to] + a]; while (end > phi) end -= 360; if (phi - end < 1) end -= 360;
       const round1 = Array.from({ length: 61 }, (_, i) => turned([0, -R], phi + ((end - phi) * i) / 60));
-      return way(...into, round1, ...away);
+      return way(...into.map((part) => part.map((p) => turned(p, deg[from]))), round1, ...away);
     };
     const [me, other] = two ? [through('S', 'N', 1), through('S', 'N', 0)] : [through('S', 'N'), through('W', 'E')];
     const wait = nearest(me, two ? 40 : 18, Ro + 26);
@@ -121,10 +126,10 @@
     const third = two ? through('N', 'S', 0) : through('N', 'W');
     return {
       box, through, time: two ? 11 : 11.5, still: two ? 5.6 : 3.1, span: two ? 390 : small ? 250 : 300, wide: two ? 430 : 393,
-      ground: () => { seed = two ? 11 : 5; return ground(box) + all(`fill="${colour.walk}" stroke="${colour.walk}" stroke-width="34" stroke-linejoin="round"`) + all(`fill="${colour.kerb}" stroke="${colour.kerb}" stroke-width="5"`) + all(`fill="${colour.road}"`) + `${small ? `<circle r="${Ri}" fill="#fff"/><circle r="${island}" fill="${colour.paving}"/>` : `<circle r="${Ri}" fill="${colour.paving}" stroke="${colour.kerb}" stroke-width="2.5"/><circle r="${island}" fill="${colour.light}" stroke="${colour.kerb}" stroke-width="2"/>`}${two ? dashes(`M-108 0A108 108 0 1 1 108 0A108 108 0 1 1 -108 0`.replaceAll('108', '109'), '13 12') : ''}` + turns.map((t) => `<g transform="rotate(${t})">${armMarks}</g>`).join('') + grove([-island, -island, island, island], (px, py, r) => hypot(px, py) < island - r - 3, 4, 14) + grove(box, free, 26, 30); },
-      me: { on: me, speed: 62, from: two ? 96 : 140, stops: two ? [{ at: wait, until: 2.4 }] : [{ at: wait, until: 4.3 }], signals: [['right', nearest(me, ...(two ? [116, -30] : [84, -26])), nearest(me, lanes.at(-1)[1], -(Ro + 60))]] },
-      cars: two ? [{ on: other, paint: 'yellow', speed: 62, stops: [{ at: nearest(other, 17, Ro + 26), until: 2.5 }] }, { on: third, paint: 'white', speed: 60, from: 90, first: 50 }] : [{ on: other, paint: 'yellow', speed: 58, from: 150, first: 50 }, { on: third, paint: 'red', speed: 58, late: 4.6, stops: [{ at: nearest(third, -18, -(Ro + 26)), until: 7.4 }] }],
-      signs: [['d3+b1', two ? 78 : 54, Ro + 58, 32]],
+      ground: () => { seed = two ? 11 : 5; return ground(land) + all(`fill="${colour.walk}" stroke="${colour.walk}" stroke-width="34" stroke-linejoin="round"`) + all(`fill="${colour.kerb}" stroke="${colour.kerb}" stroke-width="5"`) + all(`fill="${colour.road}"`) + `${small ? `<circle r="${Ri}" fill="#fff"/><circle r="${island}" fill="${colour.paving}"/>` : `<circle r="${Ri}" fill="${colour.paving}" stroke="${colour.kerb}" stroke-width="2.5"/><circle r="${island}" fill="${colour.light}" stroke="${colour.kerb}" stroke-width="2"/>`}${two ? dashes(`M-108 0A108 108 0 1 1 108 0A108 108 0 1 1 -108 0`.replaceAll('108', '109'), '13 12') : ''}` + turns.map((t) => `<g transform="rotate(${t})">${armMarks}</g>`).join('') + grove([-island, -island, island, island], (px, py, r) => hypot(px, py) < island - r - 3, 4, 14) + grove(land, free, two ? 32 : 26, two ? 36 : 30); },
+      me: { on: me, speed: 62, from: two ? 96 + more : 140, stops: two ? [{ at: wait, until: 2.4 }] : [{ at: wait, until: 4.3 }], signals: [['right', nearest(me, ...(two ? [116, -30] : [84, -26])), nearest(me, lanes.at(-1)[1], -(Ro + 60))]] },
+      cars: two ? [{ on: other, paint: 'yellow', speed: 62, from: more, stops: [{ at: nearest(other, 17, Ro + 26), until: 2.5 }] }, { on: third, paint: 'white', speed: 60, from: 90 + more, first: 50 }] : [{ on: other, paint: 'yellow', speed: 58, from: 150, first: 50 }, { on: third, paint: 'red', speed: 58, late: 4.6, stops: [{ at: nearest(third, -18, -(Ro + 26)), until: 7.4 }] }],
+      signs: [['d3+b1', two ? 94 : 68, Ro + 58, 32]],
     };
   }
 
