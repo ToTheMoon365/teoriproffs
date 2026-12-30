@@ -3,10 +3,16 @@
 // that opens its theory, its film and its exercise. A press lets the map grow to
 // the full screen, where the car drives the way again. Without a drive it is an
 // example that nobody drove.
-import type { Notice } from '@teoriproffs/simulator/route';
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import {
+  isSlip,
+  type Moment,
+  type Notice,
+  type Ring,
+  type Slip,
+} from '@teoriproffs/simulator/route';
+import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import Ellipsis from 'lucide-react-native/icons/ellipsis';
-import { useMemo, useState, type ComponentType } from 'react';
+import { useCallback, useMemo, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Image,
@@ -43,11 +49,13 @@ import { PlaceSheet, type Shown } from './PlaceSheet';
 import { Player } from './Player';
 import { PlayPill } from './PlayPill';
 import { exampleDrive, keptResult } from './results';
+import { useRoadSigns } from './roadSigns';
 import { RoundMap } from './RoundMap';
 import { RoundMoment } from './RoundMoment';
 import { widest } from './pageWidth';
-import { SignSheet } from './SignSheet';
+import { asksOf, SignSheet } from './SignSheet';
 import { SignsMet } from './SignsMet';
+import { signPostsOf, type SignPost } from './signPosts';
 import { signsOn } from './signsOn';
 import { Speed } from './Speed';
 import { stopsIn, stopsOf, type Stop } from './stops';
@@ -75,21 +83,34 @@ if (__DEV__) {
 const look = partColours.drive;
 /** How high the map is on the page in dp, and the most of the screen that it takes. */
 const sizes = { map: 352, share: 0.42 };
+/** The film shows a change of lanes from so many seconds before it, and a roundabout and a slip road from so many metres, for one often waits before them. */
+const before = { lanes: 5, rings: 135, slips: 150 };
+/** Whether the car is so near a roundabout or a slip road that the film of it begins. */
+const isBefore =
+  (place: Ring | Slip) =>
+  ({ along }: Moment): boolean =>
+    isSlip(place)
+      ? along >= (place.lane?.over?.from ?? place.from) - before.slips
+      : along >= place.from - before.rings;
 /** The clock of the example, which nobody drove. */
 const exampleBegan = new Date(2026, 11, 28, 16, 1, 30).getTime();
 
 export function RoundPage() {
-  const { drive } = useLocalSearchParams<{ drive?: string }>();
+  const { drive, see } = useLocalSearchParams<{ drive?: string; see?: string }>();
   const id = drive === undefined ? undefined : Number(drive);
   return (
     <Fit>
-      <OneDrive key={drive ?? 'example'} id={id} />
+      <OneDrive
+        key={drive ?? 'example'}
+        id={id}
+        see={see === undefined ? undefined : Number(see)}
+      />
     </Fit>
   );
 }
 
-/** One drive by its number, or the example. */
-function OneDrive({ id }: { id: number | undefined }) {
+/** One drive by its number, or the example, and the second of a change of lanes that the page of the moment wants to show on the map. */
+function OneDrive({ id, see }: { id: number | undefined; see: number | undefined }) {
   const { t } = useTranslation();
   const { direction } = useLanguage();
   const router = useRouter();
@@ -98,7 +119,7 @@ function OneDrive({ id }: { id: number | undefined }) {
   const [drive, setDrive] = useState<Drive | undefined>(() =>
     recordedDrives().find((one) => one.id === id),
   );
-  const { round, denies, sees } = useRound(id);
+  const { round, denies, sees, counts, takes } = useRound(id);
   const number = id ?? exampleDrive;
   const film = useFilm();
   /** Whether the page has scrolled past its map, and how far down that is. */
@@ -119,8 +140,10 @@ function OneDrive({ id }: { id: number | undefined }) {
       },
     }),
   );
-  /** Whether the map stands there, after which the page has come to rest. */
-  const [drawn, setDrawn] = useState(false);
+  /** What stands at the top of the page when it has come to rest: the map, or the simple one where the phone cannot draw it. */
+  const [drawn, setDrawn] = useState<'map' | 'simple'>();
+  /** Whether they have pressed "Se rundan" before the map stands there. */
+  const [wants, setWants] = useState(false);
   const [shown, setShown] = useState<Shown>();
   const [moment, setMoment] = useState<DriveMoment>();
   const [opens, setOpens] = useState<'signs' | 'edit'>();
@@ -140,6 +163,30 @@ function OneDrive({ id }: { id: number | undefined }) {
     film.looks(undefined);
   });
   const [heights, setHeights] = useState({ bar: 0, card: 300 });
+  const { playsFrom } = film;
+  /** Shows a change of lanes, a roundabout or a slip road on the map in full screen, and from there one goes to the others. */
+  const seesOnMap = useCallback(
+    (second: number) => {
+      const place = round?.places.find(
+        (one): one is Ring | Slip =>
+          (one.kind === 'ring' || isSlip(one)) && Math.round(one.at) === Math.round(second),
+      );
+      const comes = place && round?.ways[place.way]?.moments.find(isBefore(place));
+      setShown(undefined);
+      setTilted(true);
+      setChosen(place === undefined ? 'lanes' : isSlip(place) ? 'slips' : 'rings');
+      grows();
+      playsFrom(comes?.at ?? Math.max(second - before.lanes, 0));
+    },
+    [round, grows, playsFrom],
+  );
+  useFocusEffect(
+    useCallback(() => {
+      if (see === undefined || drawn !== 'map') return;
+      router.setParams({ see: undefined });
+      seesOnMap(see);
+    }, [see, drawn, router, seesOnMap]),
+  );
 
   const practise = useMemo(() => toPractise(round?.notices ?? none), [round]);
   const pinned = useMemo(
@@ -163,6 +210,12 @@ function OneDrive({ id }: { id: number | undefined }) {
     () => (chosen === undefined ? stops : stopsIn(stops, chosen)),
     [stops, chosen],
   );
+  /** Those that stand by themselves, while one does not look for one main kind. */
+  const posts = useMemo(
+    () => (chosen !== undefined || round === undefined ? noPosts : signPostsOf(round, stops)),
+    [chosen, round, stops],
+  );
+  const { signOf, opens: opensSign } = useRoadSigns();
   const told = useMemo(() => looked.filter((stop) => stop.tells), [looked]);
   const covered = useMemo(
     () => ({ top: heights.bar, bottom: heights.card }),
@@ -181,6 +234,7 @@ function OneDrive({ id }: { id: number | undefined }) {
   const day = drive === undefined ? t('driving.example.line') : dayOf(drive.id);
   const name = drive === undefined ? t('driving.example.title') : drive.name;
   const hasMap = round !== undefined && round.ways.length > 0;
+  const mayPlay = (round === undefined ? kept !== undefined : hasMap) && drawn !== 'simple';
   // One sheet goes as the next one comes.
   const opensNotice = (notice: Notice) => {
     setMoment(undefined);
@@ -197,10 +251,21 @@ function OneDrive({ id }: { id: number | undefined }) {
       setShown({ kind: 'place', met: kind, place });
     }
   };
+  /** A sign that stands by itself opens in Vägmärken, and the way back leads here again. */
+  const opensPost = ({ sign: { code } }: SignPost) => {
+    if (film.plays) film.toggles();
+    const [kind = code] = code.split('-');
+    const known = signOf(kind);
+    if (known !== undefined) opensSign(known);
+  };
   /** Lets the car drive the way again, from the side, which shows it best. */
   const plays = () => {
     if (!film.plays) setTilted(true);
     film.toggles();
+  };
+  const opensFilm = () => {
+    grows();
+    plays();
   };
   const column = [
     styles.column,
@@ -293,6 +358,7 @@ function OneDrive({ id }: { id: number | undefined }) {
               tilted={tilted}
               pinned={pinned}
               stops={looked}
+              posts={posts}
               few={chosen !== undefined}
               top={mapTop}
               scrolled={down}
@@ -300,29 +366,42 @@ function OneDrive({ id }: { id: number | undefined }) {
               handle={film.map}
               onOpen={grows}
               onStop={opensStop}
+              onSign={opensPost}
               onNotice={opensNotice}
               onMoves={film.moves}
               onRests={film.rests}
               onFree={film.frees}
-              onDrawn={() => {
-                setDrawn(true);
+              onDrawn={(what) => {
+                setDrawn(what);
+                setWants(false);
+                if (wants && what === 'map') opensFilm();
               }}
-              whenDrawn={
-                hasMap ? (
-                  <PlayPill
-                    label={t('driving.film.open')}
-                    onPress={() => {
-                      grows();
-                      plays();
-                    }}
-                  />
-                ) : null
-              }
             >
               <Wave fit={fit} />
-              <Credit text={hasMap ? round.roads.credit : t('driving.noMap')} over={waveHigh} />
+              <Credit
+                text={hasMap ? round.roads.credit : t('driving.noMap')}
+                over={waveHigh}
+                signsBy={hasMap ? round.signsBy : undefined}
+                isNarrow
+              />
             </RoundMap>
           )}
+          {mayPlay && !full ? (
+            <Animated.View
+              entering={FadeIn.duration(180)}
+              style={[StyleSheet.absoluteFill, styles.onMap]}
+              pointerEvents="box-none"
+            >
+              <PlayPill
+                label={t('driving.film.open')}
+                waits={wants}
+                onPress={() => {
+                  if (drawn === 'map') opensFilm();
+                  else setWants(!wants);
+                }}
+              />
+            </Animated.View>
+          ) : null}
         </View>
 
         <View style={column}>
@@ -333,7 +412,7 @@ function OneDrive({ id }: { id: number | undefined }) {
           {lasted === undefined ? null : (
             <>
               <View style={{ marginTop: 6 * fit }}>
-                <Trip began={began} lasted={lasted} goes={drawn} />
+                <Trip began={began} lasted={lasted} goes={drawn !== undefined} />
               </View>
               <AppText style={[styles.muted, { marginTop: 4 * fit }]}>
                 {sizeOf({ metres: round?.length ?? drive?.metres ?? 0, lasted, id: began })}
@@ -350,7 +429,7 @@ function OneDrive({ id }: { id: number | undefined }) {
                 <WhiteCard>
                   <MomentRow
                     mark={<Mark of="asks" />}
-                    name={t('driving.sign.asks')}
+                    name={t(asksOf(round.asks[0]).asks)}
                     line={t('driving.sign.where', { count: round.asks.length })}
                     onPress={() => {
                       setOpens('signs');
@@ -403,6 +482,11 @@ function OneDrive({ id }: { id: number | undefined }) {
               <AppText style={[styles.unseen, { marginTop: 24 * fit }]}>
                 {t('driving.unseen')}
               </AppText>
+              {round.changes === undefined ? (
+                <AppText style={[styles.unseen, { marginTop: 8 * fit }]}>
+                  {t('driving.unseenLanes')}
+                </AppText>
+              ) : null}
             </View>
           </>
         ) : null}
@@ -456,10 +540,13 @@ function OneDrive({ id }: { id: number | undefined }) {
             onClose={() => {
               setShown(undefined);
             }}
+            onSee={seesOnMap}
             onWrong={(notice) => {
               denies(notice);
               setShown(undefined);
             }}
+            onCount={counts}
+            onLane={takes}
           />
           <SignSheet
             round={round}
@@ -497,6 +584,7 @@ function OneDrive({ id }: { id: number | undefined }) {
 /** One and the same list keeps the web part still. */
 const none: readonly Notice[] = [];
 const noStops: readonly Stop[] = [];
+const noPosts: readonly SignPost[] = [];
 
 const styles = StyleSheet.create({
   screen: {
@@ -517,6 +605,9 @@ const styles = StyleSheet.create({
   /** The map grows over everything that comes after it on the page. */
   over: {
     zIndex: 3,
+  },
+  onMap: {
+    zIndex: 4,
   },
   tilt: {
     color: look.ink,

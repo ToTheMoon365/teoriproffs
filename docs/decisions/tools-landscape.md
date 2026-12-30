@@ -3,8 +3,8 @@ id: TOOLS
 title: Tools Landscape
 type: register
 status: living document
-version: 1.33
-date: 2026-12-29
+version: 1.35
+date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
 sources: D-004, D-007, D-023, D-026, D-039, D-042, D-103, D-104, D-105, D-110, D-128, ADR-001 to ADR-014
@@ -164,9 +164,11 @@ ADR-013 decides how the simulator is drawn. ADR-014 decides how the app follows,
 | expo-gl | Hold | built in | The other way to draw with three | MIT License. three would share the app's own thread. The way back if a web view is too slow or too heavy. |
 | NVDB, Trafikverket's road database | Adopt | – | The main roads, the signs and the rules of real roads, for "Övningskörning" (D-239) | CC0. Its open map service (WMS) needs no account and has no fee. `tools/roads/official.ts` reads it for a whole area on a developer computer, and the app never calls it. |
 | OpenStreetMap | Adopt | – | The shapes of real roads, with their houses and trees, for "Övningskörning" | Open Database License, with a credit line on every map. `tools/roads/README.md` has the queries. |
+| Mapillary, by Meta | Adopt | – | Where the road signs stand, from photographs that people have taken on the roads, for "Övningskörning" (D-244) | Its [terms](https://www.mapillary.com/terms), read on 2026-12-30, let an app use the data without a fee, also for profit, and want the logo of Mapillary with a link to its home page where the data shows. `tools/roads/signs.ts` asks for a whole area on a developer computer with a key that stays outside the repository, and the app never calls it. The photographs themselves are not used in the app. |
 | osm2streets | Assess | – | Lanes and junctions from OpenStreetMap | Apache License 2.0. Its interface is not stable yet. |
 | expo-location | Adopt | built in | The place of the phone once a second during a practice drive (SWR-APP-546) | MIT License, version 58.0.24. It asks only while the app is open, so it needs no permission for the background. It brings `play-services-location`, which is under Google's Android Software Development Kit License. D-182 allows eight libraries under it, and this is not one of them, so `expo.autolinking.exclude` keeps its native part out of our own builds until the PO has decided (WP-247). Expo Go has it. |
 | expo-keep-awake | Adopt | built in | The screen stays on during a practice drive (SWR-APP-548) | MIT License, version 58.0.4, without dependencies. |
+| expo-sensors | Adopt | built in | How the car turns during a practice drive, from the gyroscope and the accelerometer (SWR-APP-594) | MIT License, version 58.0.5, by the makers of Expo. It asks the phone only and sends nothing. `expo.autolinking.exclude` keeps its native part out of our own builds, because no release has the pages (SWR-APP-591). Expo Go has it. An iPhone asks for the motion sensors in words that a release has to give (WP-247). |
 | maplibre-gl | Adopt | JS | Draws the map of a practice drive, flat and from the side (SWR-APP-573, SWR-APP-578) | BSD 3-Clause License, version 6.23. It runs in the web view that draws the simulator, with our own tiles and our own style, so it asks no server for anything. `@types/geojson` (MIT License) has the types of its data. |
 | @maplibre/geojson-vt, @maplibre/vt-pbf | Adopt | – | Make the tiles of an area from the open map, in `pnpm roads:tiles` | ISC License and MIT License. The app gets only the tiles that they make, and maplibre-gl has the same two inside it. |
 | MapLibre React Native, Mapbox, Google Maps in the app | Hold | no | A native map | MapLibre and Mapbox are not in Expo Go, and Google Maps fetches its pictures for the place where one drives (ADR-014). |
@@ -400,3 +402,5 @@ None at the moment. A requirement that needs a new technology decision adds a ro
 | 1.31 | 2026-12-26 | WP-102: Expo 58.1.0 gets a patch of three lines, the first of the project, for the web view of a DOM component. `pnpm-workspace.yaml` says why it is there and when it goes. |
 | 1.32 | 2026-12-29 | WP-128: Trafikverket's road database and OpenStreetMap are in use for the roads of a practice drive (D-239). |
 | 1.33 | 2026-12-29 | WP-128, ADR-014: `expo-location` 58.0.24, `expo-keep-awake` 58.0.4 and `maplibre-gl` 6.23 come to the learner app for the practice drives, and `@maplibre/geojson-vt` 7.1 and `@maplibre/vt-pbf` 4.3 to the tools. Section 4.6 also says what ADR-014 left out. |
+| 1.34 | 2026-12-29 | WP-245, D-240: `expo-sensors` 58.0.5 comes to the learner app, for how the car turns on a practice drive. |
+| 1.35 | 2026-12-30 | WP-250, D-244: Mapillary is in use for where the signs of a practice drive stand. |

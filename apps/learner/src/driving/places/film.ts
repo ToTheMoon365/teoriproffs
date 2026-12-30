@@ -6,6 +6,7 @@ import type { ImageSourcePropType } from 'react-native';
 
 import busStopGround from '../../../assets/places/busStop-ground.webp';
 import cameraGround from '../../../assets/places/camera-ground.webp';
+import changesLaneGround from '../../../assets/places/changesLane-ground.webp';
 import cyclistsGround from '../../../assets/places/cyclists-ground.webp';
 import giveWayGround from '../../../assets/places/giveWay-ground.webp';
 import humpGround from '../../../assets/places/hump-ground.webp';
@@ -14,6 +15,7 @@ import leavesGround from '../../../assets/places/leaves-ground.webp';
 import leftGround from '../../../assets/places/left-ground.webp';
 import mainRoadGround from '../../../assets/places/mainRoad-ground.webp';
 import motorwayGround from '../../../assets/places/motorway-ground.webp';
+import motorwayEndsGround from '../../../assets/places/motorwayEnds-ground.webp';
 import parkGround from '../../../assets/places/park-ground.webp';
 import railGround from '../../../assets/places/rail-ground.webp';
 import rightGround from '../../../assets/places/right-ground.webp';
@@ -121,9 +123,11 @@ export const grounds: Readonly<Partial<Record<Met, ImageSourcePropType>>> = {
   busStop: busStopGround,
   ringTwo: ringTwoGround,
   ringSmall: ringSmallGround,
+  changesLane: changesLaneGround,
   joins: joinsGround,
   leaves: leavesGround,
   motorway: motorwayGround,
+  motorwayEnds: motorwayEndsGround,
   park: parkGround,
   rail: railGround,
   signals: signalsGround,

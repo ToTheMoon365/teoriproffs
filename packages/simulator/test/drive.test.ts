@@ -215,7 +215,7 @@ describe('TC-APP-450 how it went', () => {
     // They saw a sign at the second street, and have not said anything of the first.
     const second = must(asked);
     const saw: Signs = ({ x, y }) =>
-      Math.hypot(x - second.x, y - second.y) < 60 ? true : undefined;
+      Math.hypot(x - second.place.x, y - second.place.y) < 60 ? true : undefined;
     const { asks, notices, places } = readDrive(roads, fixes, saw);
     expect([asks, notices]).toEqual([[], []]);
     expect(places.flatMap((place) => (place.kind === 'crossroads' ? [place.rule] : []))).toEqual([

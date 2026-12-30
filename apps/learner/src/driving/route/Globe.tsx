@@ -1,7 +1,7 @@
 // The last drive on a round map (EP-024), with the places that it met around it.
 // Their pictures tell without a word what the drive was. Until the web part has
 // drawn the map, and where the app has none, its way stands there alone.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -16,11 +16,11 @@ import type { Drive } from '../record/drives';
 
 import { keepMap, keptMap } from './keptMaps';
 import { Lens } from './Lens';
-import AreaMap, { type AreaMapProps } from './map/AreaMap';
-import type { Track } from './map/track';
+import { wayAlone } from './map/trackOf';
 import { exampleArea, type Result } from './results';
 import type { Met } from './signs';
 import { WayOf } from './SmallRoute';
+import { standsStill, WebMap } from './WebMap';
 
 /** How wide the map is, in dp, and its white edge. */
 export const mapWide = 244;
@@ -37,22 +37,17 @@ const around = [
 /** Which places stand there, those that say most of a drive first. */
 const telling: readonly Met[] = [
   ...(['ring', 'ringTwo', 'joins', 'signals', 'rightHand', 'walkers', 'left', 'giveWay'] as const),
+  'changesLane',
   ...(['tRight', 'stop', 'rail', 'leaves', 'right', 'ringSmall', 'cyclists', 'mainRoad'] as const),
-  ...(['motorway', 'hump', 'busStop', 'park', 'camera'] as const),
+  ...(['motorwayEnds', 'motorway', 'hump', 'busStop', 'park', 'camera'] as const),
 ];
-
-const none = {
-  pins: [],
-  stops: [],
-  covered: { top: 0, bottom: 0 },
-} satisfies Partial<AreaMapProps>;
-const nothing = () => Promise.resolve();
 
 export function Globe({
   drive,
   shape,
   result,
   scale,
+  onThere,
 }: {
   /** The number of the drive, by which the phone keeps its map. */
   drive: number;
@@ -62,6 +57,8 @@ export function Globe({
   result: Result | undefined;
   /** How much of its size it has on a narrow phone, up to 1. */
   scale: number;
+  /** The map stands there, or the phone cannot draw one. */
+  onThere: () => void;
 }) {
   const fit = useFit() * scale;
   const side = mapWide * fit;
@@ -78,7 +75,7 @@ export function Globe({
         <View style={[styles.map, { borderRadius: side / 2 }]}>
           <WayOf shape={shape} wide={2.6} />
           {result === undefined ? null : (
-            <Land key={result.area} drive={drive} result={result} side={side} />
+            <Land key={result.area} {...{ drive, result, side, onThere }} />
           )}
         </View>
       </View>
@@ -104,72 +101,70 @@ export function Globe({
   );
 }
 
-/** The map itself. The first time it comes softly over the way when it is drawn, and then the phone has it. */
-function Land({ drive, result, side }: { drive: number; result: Result; side: number }) {
+/** The map itself. The first time it comes softly over the way when it is drawn. Then its picture takes its place, so that the phone has the web part no longer than it needs it. */
+function Land({
+  drive,
+  result,
+  side,
+  onThere,
+}: {
+  drive: number;
+  result: Result;
+  side: number;
+  onThere: () => void;
+}) {
   const { area, lines } = result;
-  const [kept] = useState(() => keptMap(drive, 'round', result, { width: side, height: side }));
-  const [isLost, setLost] = useState(false);
+  const size = { width: side, height: side };
+  const [kept, setKept] = useState(() => keptMap(drive, 'round', result, size));
+  /** The picture stands there, or the phone cannot draw the map. */
+  const [isDone, setDone] = useState(kept !== undefined);
   const seen = useSharedValue(0);
   const comes = useAnimatedStyle(() => ({ opacity: seen.get() }));
   const card = useMemo(() => ({ width: side, height: side, isRound: true }), [side]);
-  const track = useMemo(() => trackOf(lines), [lines]);
-  if (kept !== undefined) {
-    return <Image source={{ uri: kept }} style={StyleSheet.absoluteFill} fadeDuration={0} />;
-  }
-  if (isLost) return null;
+  const track = useMemo(() => wayAlone(String(drive), lines), [drive, lines]);
+  useEffect(() => {
+    if (isDone) onThere();
+    // The page is told once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDone]);
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, comes]} pointerEvents="none">
-      <AreaMap
-        area={area === exampleArea ? undefined : area}
-        track={track}
-        {...none}
-        few={false}
-        card={card}
-        open={false}
-        tilted={false}
-        onReady={() => {
-          seen.set(withTiming(1, { duration: 320 }));
-          return Promise.resolve();
-        }}
-        onPicture={(picture) => {
-          keepMap(drive, 'round', result, { width: side, height: side }, picture);
-          return Promise.resolve();
-        }}
-        onLost={() => {
-          setLost(true);
-          return Promise.resolve();
-        }}
-        onPlace={nothing}
-        onNotice={nothing}
-        onOpen={nothing}
-        onMoves={nothing}
-        onRests={nothing}
-        onFree={nothing}
-        dom={{
-          style: styles.fills,
-          containerStyle: styles.fills,
-          scrollEnabled: false,
-          bounces: false,
-          overScrollMode: 'never',
-          onRenderProcessGone: () => {
-            setLost(true);
-          },
-          onContentProcessDidTerminate: () => {
-            setLost(true);
-          },
-        }}
-      />
-    </Animated.View>
+    <>
+      {isDone ? null : (
+        <Animated.View style={[StyleSheet.absoluteFill, comes]} pointerEvents="none">
+          <WebMap
+            {...standsStill}
+            area={area === exampleArea ? undefined : area}
+            track={track}
+            card={card}
+            onReady={() => {
+              seen.set(withTiming(1, { duration: 320 }));
+              return Promise.resolve();
+            }}
+            onPicture={(picture) => {
+              keepMap(drive, 'round', result, size, picture);
+              setKept(picture);
+              return Promise.resolve();
+            }}
+            onLost={() => {
+              setDone(true);
+              return Promise.resolve();
+            }}
+          />
+        </Animated.View>
+      )}
+      {kept === undefined ? null : (
+        <Image
+          source={{ uri: kept }}
+          style={StyleSheet.absoluteFill}
+          fadeDuration={0}
+          onLoadEnd={() => {
+            setDone(true);
+          }}
+        />
+      )}
+    </>
   );
 }
-
-const trackOf = (lines: Result['lines']): Track => ({
-  of: String(lines[0]?.points[0]),
-  lines,
-  ways: [],
-  earth: { at: [0, 0], metre: [0, 0] },
-  inks: [],
-});
 
 const styles = StyleSheet.create({
   edge: {
@@ -183,9 +178,5 @@ const styles = StyleSheet.create({
   },
   place: {
     position: 'absolute',
-  },
-  fills: {
-    flex: 1,
-    backgroundColor: 'transparent',
   },
 });

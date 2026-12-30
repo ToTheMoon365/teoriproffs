@@ -3053,8 +3053,10 @@
       "ringSmall": "Liten rondell",
       "walkers": "Övergångsställe",
       "cyclists": "Cykelpassage",
+      "changesLane": "Filbyte",
       "joins": "Påfart",
       "motorway": "Motorväg",
+      "motorwayEnds": "Motorvägens slut",
       "leaves": "Avfart",
       "rail": "Järnväg",
       "busStop": "Hållplats",
@@ -3096,6 +3098,44 @@
     "place": {
       "title": "{{place}} på {{street}}",
       "passed": "Er väg är den blå linjen.",
+      "motorwayEnds": {
+        "slowed": "Farten gick från {{before}} till {{speed}} km/h de sista {{metres}} metrarna.",
+        "speed": "Ni körde {{speed}} km/h där den slutar."
+      },
+      "lanes": {
+        "left": "Till vänster, i {{speed}} km/h.",
+        "right": "Till höger, i {{speed}} km/h.",
+        "see": "Se filbytet på kartan",
+        "signal": "Bilen visar hur man blinkar. Telefonen ser inte om ni gjorde det."
+      },
+      "seeRing": "Se rondellen på kartan",
+      "ringCount": {
+        "asks": "Hur många körfält har rondellen?",
+        "one": "Ett körfält",
+        "two": "Två körfält",
+        "maybe": {
+          "one": "Troligen ett körfält",
+          "two": "Troligen två körfält"
+        },
+        "line": "Kartan vet inte, så appen gissar. Ert svar gäller varje gång ni kör här.",
+        "hasOne": "Rondellen har bara ett körfält",
+        "hasTwo": "Rondellen har två körfält"
+      },
+      "ringLane": {
+        "asks": "Vilken fil hade ni i rondellen?",
+        "inner": "Inre filen",
+        "outer": "Yttre filen",
+        "maybe": {
+          "inner": "Troligen inre filen",
+          "outer": "Troligen yttre filen"
+        },
+        "by": {
+          "phone": "Telefonen såg det på er väg. Blev det fel? Tryck på den andra.",
+          "map": "Den yttre filen leder ut vid en avfart före er. Blev det fel? Tryck på den andra.",
+          "habit": "Telefonen är osäker och gissar. Därför är linjen streckad. Tryck på den fil som ni hade.",
+          "them": "Tack! Nu visar kartan er fil."
+        }
+      },
       "metres": "{{metres}} m",
       "speed": "{{speed}} km/h",
       "speeds": "{{from}} → {{to}} km/h",
@@ -3157,13 +3197,20 @@
       "busStands": "Kör sakta förbi en buss som har stannat för passagerare.",
       "camera": "Gränsen gäller hela vägen, inte bara vid kameran.",
       "mainRoad": "Den som kör in på huvudleden väjer för er som redan är på den.",
+      "ringLane": "Välj fil i god tid: höger fil om ni ska åt höger, vänster fil om ni ska åt vänster. Rakt fram tar ni den som passar bäst.",
       "ringLanes": "Ska ni byta fil i rondellen ger ni tecken med blinkers innan.",
+      "ownLane": "Ni kom in i en egen fil. Utan väjningsskylt har ni då ingen väjningsplikt.",
+      "comesIn": "Går er fil vidare som en egen fil, utan väjningsskylt, har ni ingen väjningsplikt. Annars väjer ni för dem på huvudleden.",
       "rightPlace": "Håll nära högra kanten före svängen.",
       "rightCycles": "Korsar en cykelpassage gatan ni svänger in på kör ni sakta och släpper fram dem som cyklar.",
       "walkersCalm": "Kör så att ni aldrig blir stående på övergångsstället.",
       "cyclists": "Vid en cykelpassage utan trafikljus anpassar ni farten så att ingen som är ute på den hamnar i fara.",
       "cyclistsFirst": "Vid en cykelöverfart väjer ni för den som är ute på den eller just ska dit.",
+      "changesLane": "Ni får byta fil bara när det går utan fara och utan att hindra någon i onödan.",
+      "laneSignal": "Blinka i god tid före bytet, och sluta så snart det är klart.",
       "motorway": "På motorvägen får ni inte stanna, backa eller vända. Gränsen är 110 om ingen skylt säger något annat.",
+      "motorwayEnds": "Reglerna för motorväg slutar här. Räkna med möten, korsningar och dem som går och cyklar.",
+      "nextLimit": "Farten ska vara nere när den nya gränsen börjar. Utan skylt är den 50 i tättbebyggt område och 70 utanför.",
       "leaves": "Välj rätt körfält i god tid, och kör in i avfartens fält så snart ni kan."
     },
     "story": {
@@ -3220,7 +3267,7 @@
       "title": "Får appen spela in era körningar?",
       "what": {
         "title": "Var ni kör och hur fort",
-        "line": "En gång i sekunden, bara medan ni kör."
+        "line": "Och hur bilen svänger. Bara medan ni kör."
       },
       "where": {
         "title": "Körningen stannar i telefonen",
@@ -3304,8 +3351,15 @@
       "yes": "Ja, det fanns en skylt",
       "no": "Nej, ingen skylt",
       "left": "{{count}} kvar",
-      "where_one": "Kartan är inte säker på en korsning.",
-      "where_other": "Kartan är inte säker på {{count}} korsningar."
+      "where_one": "Kartan är inte säker på en plats.",
+      "where_other": "Kartan är inte säker på {{count}} platser."
+    },
+    "ownLane": {
+      "asks": "Hade ni en egen fil?",
+      "title": "Hade ni en egen fil här?",
+      "line": "Kartan visar ingen väjningsskylt.",
+      "yes": "Ja, en egen fil",
+      "no": "Nej, vi skulle väja"
     },
     "advice": "Råd",
     "scene": {
@@ -3473,6 +3527,7 @@
     },
     "onTheRound": "På er runda",
     "unseen": "Speglar, blinkers och placering ser inte telefonen. Det ser handledaren.",
+    "unseenLanes": "Filbytena kunde appen inte se den här gången. De syns bäst när telefonen sitter fast i en hållare.",
     "moment": {
       "times_one": "{{count}} gång",
       "times_other": "{{count}} gånger",
@@ -3507,6 +3562,7 @@
       "rings": "Rondell",
       "crossings": "Korsning",
       "turns": "Sväng",
+      "lanes": "Filbyte",
       "great": "Motorväg",
       "people": "Gående och cyklister",
       "rail": "Järnväg",
@@ -3527,8 +3583,10 @@
       "mainRoad": "Huvudled",
       "right": "Höger",
       "left": "Vänster",
+      "changesLane": "Filbyte",
       "joins": "Påfart",
       "motorway": "Motorväg",
+      "motorwayEnds": "Tar slut",
       "leaves": "Avfart",
       "walkers": "Övergång",
       "cyclists": "Cykelpassage",
@@ -3725,6 +3783,22 @@
         "title": "Håll avstånd",
         "line": "Så långt att du hinner stanna om bilen framför bromsar."
       },
+      "laneLine": {
+        "title": "Kolla linjen",
+        "line": "Är linjen mellan filerna heldragen får du inte byta."
+      },
+      "laneFree": {
+        "title": "Byt när det är fritt",
+        "line": "Blinkern räcker inte. Du ska vara säker på att ingen hamnar i fara eller hindras i onödan."
+      },
+      "laneOff": {
+        "title": "Blinkers av",
+        "line": "Så snart du är i den nya filen."
+      },
+      "laneBack": {
+        "title": "Tillbaka till höger",
+        "line": "Så snart det går utan fara. Är gränsen 70 eller lägre får du välja den fil som passar din väg."
+      },
       "laneRight": {
         "title": "Håll till höger",
         "line": "Kör i höger fil när du inte kör om."
@@ -3748,6 +3822,18 @@
       "leaveSlow": {
         "title": "Titta på mätaren",
         "line": "Efter motorvägen känns farten lägre än den är."
+      },
+      "endSign": {
+        "title": "Skylten med det röda strecket",
+        "line": "Den säger att motorvägen tar slut. Står det ett antal meter under är det så långt kvar."
+      },
+      "endSlow": {
+        "title": "Sakta ner i tid",
+        "line": "Titta i backspegeln. Farten ska vara nere när den nya gränsen börjar."
+      },
+      "endMeet": {
+        "title": "Räkna med möten igen",
+        "line": "Nu kan bilar komma mot dig, och någon kan gå, cykla eller korsa vägen."
       },
       "walkSlow": {
         "title": "Sakta ner",
@@ -3844,29 +3930,65 @@
       "openSign": "Läs mer i Vägmärken",
       "places_one": "Här mötte ni den",
       "places_other": "Här mötte ni dem",
+      "changes": "Här bytte ni fil",
       "learn": "Se och öva",
       "film": "Se filmen"
     },
+    "signsBy": "Skyltarna på fotona kommer från {{name}}",
     "signsMet": {
       "title": "Skyltar ni mötte",
-      "line": "Efter kartan. Tryck på en skylt och läs om den.",
+      "line": "Efter kartan och foton från vägen. Tryck på en skylt och läs om den.",
       "names": {
-        "rail": "Järnväg",
-        "giveWay": "Väjningsplikt",
-        "stop": "Stopplikt",
-        "walkers": "Övergångsställe",
-        "mainRoad": "Huvudled",
-        "limit": "Högst {{limit}}",
-        "ring": "Rondell",
-        "motorway": "Motorväg",
-        "motorwayEnds": "Motorväg upphör",
-        "motorRoad": "Motortrafikled",
-        "motorRoadEnds": "Motortrafikled upphör",
-        "town": "Tättbebyggt område",
-        "townEnds": "Tättbebyggt område upphör",
-        "busStop": "Busshållplats",
-        "camera": "Fartkamera",
-        "exit": "Avfart"
+        "a1": "Varning för farlig kurva",
+        "a2": "Varning för flera farliga kurvor",
+        "a3": "Varning för nedförslutning",
+        "a4": "Varning för stigning",
+        "a5": "Varning för avsmalnande väg",
+        "a8": "Varning för ojämn väg",
+        "a9": "Varning för farthinder",
+        "a10": "Varning för slirig väg",
+        "a11": "Varning för stenskott",
+        "a13": "Varning för övergångsställe",
+        "a15": "Varning för barn",
+        "a16": "Varning för cyklande",
+        "a18": "Varning för ridande",
+        "a19": "Varning för djur",
+        "a22": "Varning för trafikljus",
+        "a25": "Varning för mötande trafik",
+        "a28": "Varning för vägkorsning",
+        "a29": "Varning för korsning där de andra väntar",
+        "a30": "Varning för rondell",
+        "a34": "Varning för kö",
+        "a35": "Varning för järnväg med bommar",
+        "a36": "Varning för järnväg utan bommar",
+        "a39": "Järnväg",
+        "a40": "Varning för annan fara",
+        "b1": "Väjningsplikt",
+        "b2": "Stopplikt",
+        "b3": "Övergångsställe",
+        "b4": "Huvudled",
+        "b5": "Huvudled upphör",
+        "b6": "Väjningsplikt mot mötande",
+        "b7": "Mötande har väjningsplikt",
+        "b8": "Cykelöverfart",
+        "c25": "Förbud mot sväng",
+        "c26": "Förbud mot U-sväng",
+        "c27": "Förbud mot omkörning",
+        "c28": "Slut på förbud mot omkörning",
+        "c31": "Högst {{limit}}",
+        "d3": "Rondell",
+        "e1": "Motorväg",
+        "e2": "Motorväg upphör",
+        "e3": "Motortrafikled",
+        "e4": "Motortrafikled upphör",
+        "e5": "Tättbebyggt område",
+        "e6": "Tättbebyggt område upphör",
+        "e9": "Gångfartsområde",
+        "e16": "Enkelriktad trafik",
+        "e17": "Återvändsväg",
+        "e22": "Busshållplats",
+        "e24": "Fartkamera",
+        "f7": "Avfart"
       }
     }
   }

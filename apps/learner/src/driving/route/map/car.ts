@@ -22,8 +22,22 @@ import type { Seat } from './track';
 const car = { long: 4.6, wide: 1.86, seat: [-0.13, 0.36, 0.43], colour: '#5a97cf' } as const;
 /** How long it is on the map at least, in dp: seen from above, and more the more the map leans. */
 const sizes = { flat: 28, leaning: 15 };
-/** The lamps at its back: how far from the middle, how high and how large they shine, in metres. */
-const lamps = { ahead: -2.24, aside: 0.66, high: 0.93, wide: 1.5 };
+/** The lamps on one side: how far ahead of the middle, to the side and up each one is, and how large it shines, in metres. */
+const lamps = {
+  brakes: [{ at: [-2.24, 0.66, 0.93], wide: 1.5 }],
+  signals: [
+    { at: [2.12, 0.84, 0.95], wide: 2.7 },
+    { at: [-2.24, 0.84, 1.05], wide: 2.7 },
+    { at: [0.76, 1.14, 1.07], wide: 1.2 },
+  ],
+} as const;
+/** The colour of a lamp and that of its middle, and how strong the soft light round its core is. */
+const shines = {
+  brakes: { colour: [255, 34, 20], middle: [255, 34, 20], around: 0.49 },
+  signals: { colour: [255, 142, 16], middle: [255, 226, 150], around: 0.66 },
+} as const;
+/** How much of a lamp is its core. */
+const core = 0.3;
 /** The way to the sun when the map looks to the north. */
 const sunWay = new THREE.Vector3(-0.55, -0.5, 0.86).normalize();
 /** The wheels turn slower than the car drives, or one would not see that they turn. */
@@ -43,17 +57,18 @@ export class MapCar implements CustomLayerInterface {
   private readonly camera = new THREE.PerspectiveCamera();
   private readonly sun = new THREE.DirectionalLight(skies.day.sunColour, skies.day.sunPower);
   private readonly shadow = shadowOf();
-  private readonly brakes = [1, -1].map((side) => lampOf(side));
+  private readonly brakes = [...lampsOf('brakes', 1), ...lampsOf('brakes', -1)];
+  private readonly signals = { left: lampsOf('signals', 1), right: lampsOf('signals', -1) };
   private renderer: THREE.WebGLRenderer | undefined;
   private seat: Seat | undefined;
 
   private constructor(map: MapView, vehicle: Vehicle) {
     this.map = map;
     this.vehicle = vehicle;
-    const { scene, camera, sun, shadow, brakes } = this;
+    const { scene, camera, sun, shadow, brakes, signals } = this;
     camera.matrixAutoUpdate = false;
     vehicle.detail(0, false);
-    vehicle.object.add(...brakes);
+    vehicle.object.add(...brakes, ...signals.left, ...signals.right);
     scene.add(vehicle.object, shadow, sun, sun.target);
     scene.environmentIntensity = skies.day.env;
   }
@@ -80,10 +95,13 @@ export class MapCar implements CustomLayerInterface {
   stands(seat: Seat | undefined): void {
     this.seat = seat;
     if (seat !== undefined) {
-      const { bearing, along, steer, brakes } = seat;
+      const { bearing, along, steer, brakes, signals } = seat;
       this.vehicle.object.rotation.z = this.shadow.rotation.z = Math.PI / 2 - radians(bearing);
       this.vehicle.roll(along * wheels, steer);
       for (const lamp of this.brakes) lamp.visible = brakes;
+      for (const side of ['left', 'right'] as const) {
+        for (const lamp of this.signals[side]) lamp.visible = side === signals;
+      }
     }
     this.map.triggerRepaint();
   }
@@ -192,25 +210,30 @@ function shadowOf(): THREE.Mesh {
   );
 }
 
-/** A brake light on one side of the car, 1 to the left. */
-function lampOf(side: number): THREE.Sprite {
+/** The lamps of one kind on one side of the car, 1 to the left. */
+function lampsOf(kind: keyof typeof lamps, side: 1 | -1): readonly THREE.Sprite[] {
   const size = 32;
-  const red = new Uint8Array(size * size * 4);
+  const { colour, middle, around } = shines[kind];
+  const light = new Uint8Array(size * size * 4);
   for (let i = 0; i < size * size; i += 1) {
     const [x, y] = [(i % size) + 0.5 - size / 2, Math.floor(i / size) + 0.5 - size / 2];
     const away = Math.min(Math.hypot(x, y) / (size / 2), 1);
-    const shines = Math.max(1 - away, 0) ** 2 + (away < 0.3 ? 0.5 : 0);
-    red.set([255, 34, 20, Math.round(255 * Math.min(shines, 1))], i * 4);
+    const strong = away < core ? 1 : around * ((1 - away) / (1 - core)) ** 2;
+    const inside = Math.max(1 - away / core, 0);
+    const tint = colour.map((one, c) => one + (middle[c]! - one) * inside);
+    light.set([...tint, 255 * strong].map(Math.round), i * 4);
   }
-  const texture = new THREE.DataTexture(red, size, size, THREE.RGBAFormat);
+  const texture = new THREE.DataTexture(light, size, size, THREE.RGBAFormat);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.minFilter = texture.magFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
-  const lamp = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: texture, depthWrite: false, toneMapped: false }),
-  );
-  lamp.position.set(lamps.ahead, lamps.aside * side, lamps.high);
-  lamp.scale.setScalar(lamps.wide);
-  lamp.renderOrder = 9;
-  return lamp;
+  const material = new THREE.SpriteMaterial({ map: texture, depthWrite: false, toneMapped: false });
+  return lamps[kind].map(({ at: [ahead, aside, high], wide }) => {
+    const lamp = new THREE.Sprite(material);
+    lamp.position.set(ahead, aside * side, high);
+    lamp.scale.setScalar(wide);
+    lamp.renderOrder = 9;
+    lamp.visible = false;
+    return lamp;
+  });
 }

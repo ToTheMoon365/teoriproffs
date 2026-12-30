@@ -130,9 +130,19 @@ The first deer runs when the car is 92 to 104 metres away (SWR-APP-540). No anim
 | Call | Gives |
 |---|---|
 | `new Roads(pack)` | The roads of an area, ready to search |
-| `wayOf(roads, fixes)` | The way that the car took. A phone is some metres wrong, so the nearest road is often not the right one. This takes the way that fits the whole drive the best (a hidden Markov model) |
-| `placesOf(roads, ways)` | What they met: roundabouts with the exit, crossroads with who gives way, crossings, rails, fast roads and car parks |
-| `noticesOf(roads, ways, places)` | What to practise, the most dangerous first: so fast towards a crossroads with the right-hand rule that the car could not have stopped, faster than the limit of the map, a stop sign without a stop, and a hard brake |
+| `followDrive(roads, fixes, felt, standing)` | Where the drive went, from the places of the phone, how it felt the car turn, and the signs that somebody has photographed |
+| `judgeDrive(roads, followed, said)` | What the drive met and how it went. What the two in the car say goes before the map and the phone |
+
+A drive has, among other things:
+
+| Part | What it is |
+|---|---|
+| `ways` | The way that the car took. A phone is some metres wrong, so the nearest road is often not the right one. The engine takes the way that fits the whole drive the best (a hidden Markov model) |
+| `changes` | Where the car changed lanes, on a road with a roadway for each way. It needs how the phone felt the car turn, or a receiver that knows its headings well, and there is nothing when the phone could not tell |
+| `places` | What they met: roundabouts with the exit, crossroads with who gives way, crossings, rails, slip roads, fast roads with their end, and car parks. A roundabout with two lanes has the one that the car took, and a slip road the lane beside the road and where the car went over. Each says whether the phone saw it, or whether it is a guess |
+| `signs` | The signs that it went past, each where it stands: by a photograph, or by the rules where one can be sure |
+| `notices` | What to practise, the most dangerous first: so fast towards a crossroads with the right-hand rule that the car could not have stopped, faster than the limit of the map, a stop sign without a stop, and a hard brake |
+| `asks` | What the map does not say and only the two in the car know |
 
 A map can lack a sign. Trafikverket's own check of 2021 found that 15.5 percent of the give-way rules were missing in the national road database. So `sure` says whether the right-hand rule is likely there, the engine says what the map has and never that somebody broke a rule, and the app lets the two in the car say that it is wrong.
 

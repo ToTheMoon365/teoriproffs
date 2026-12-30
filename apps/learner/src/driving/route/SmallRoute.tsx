@@ -1,27 +1,13 @@
-// The way of a drive as a small picture (EP-024), by which one knows it again
-// in the list.
-import { StyleSheet, View } from 'react-native';
+// The way of a drive alone (EP-024). It stands on a map until that is drawn, and
+// where the app has none.
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-import { useFit } from '../../design/fit';
 import { mixColours, partColours } from '../../home/parts';
 import type { Drive } from '../record/drives';
 
 const look = partColours.drive;
-/** The side of the picture, in dp, and how much of it is air on each side, in hundredths. */
-const size = 68;
+/** How much of the picture is air on each side, in hundredths. */
 const air = 22;
-
-export function SmallRoute({ shape }: { shape: Drive['shape'] }) {
-  const fit = useFit();
-  return (
-    <View
-      style={[styles.ground, { width: size * fit, height: size * fit, borderRadius: 20 * fit }]}
-    >
-      <WayOf shape={shape} />
-    </View>
-  );
-}
 
 /** The way on the light blue of the door, as wide as this in hundredths. It fills the view that it lies in. */
 export function WayOf({ shape, wide = 5 }: { shape: Drive['shape']; wide?: number }) {
@@ -59,9 +45,3 @@ function softly(spots: readonly Spot[]): string {
   return `M${write(first)}${bends.join('')}L${write(last)}`;
 }
 const inside = (part: number) => air + (part * (100 - 2 * air)) / 100;
-
-const styles = StyleSheet.create({
-  ground: {
-    overflow: 'hidden',
-  },
-});

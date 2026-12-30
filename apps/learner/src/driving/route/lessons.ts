@@ -51,6 +51,7 @@ const rulesAt = {
   mainRoad: [rule('driving.rules.mainRoad', '3 kap. 21 §')],
   ring: [rule('driving.rules.ring', '3 kap. 22 §')],
   ringTwo: [
+    rule('driving.rules.ringLane', '3 kap. 25 §'),
     rule('driving.rules.ring', '3 kap. 22 §'),
     rule('driving.rules.ringLanes', '3 kap. 65 §'),
   ],
@@ -68,8 +69,16 @@ const rulesAt = {
     rule('driving.rules.cyclists', '3 kap. 61 §'),
     rule('driving.rules.cyclistsFirst', '3 kap. 61 a §'),
   ],
+  changesLane: [
+    rule('driving.rules.changesLane', '3 kap. 43 §'),
+    rule('driving.rules.laneSignal', '3 kap. 65 §'),
+  ],
   joins: [rule('driving.rules.fastRoad', '3 kap. 23 §')],
   motorway: [rule('driving.rules.motorway', '9 kap. 1 §')],
+  motorwayEnds: [
+    rule('driving.rules.motorwayEnds', '9 kap. 1 §'),
+    rule('driving.rules.nextLimit', '3 kap. 17 §'),
+  ],
   leaves: [rule('driving.rules.leaves', '3 kap. 23 §')],
   rail: [rule('driving.rules.rail', '2 kap. 7 §')],
   hump: [rule('driving.rules.hump', '3 kap. 14 §')],
@@ -81,8 +90,22 @@ const rulesAt = {
   park: [rule('driving.rules.park', '3 kap. 21 §')],
 } as const satisfies Readonly<Record<Met, readonly Rule[]>>;
 
+/**
+ * What holds for whoever comes in on a main road beside the others: with a lane of their own, and where the map does not
+ * say that. A sign goes before the rule (2 kap. 2 §).
+ */
+export const comingIn = {
+  ownLane: rule('driving.rules.ownLane', '3 kap. 21 §', '2 kap. 2 §'),
+  unknown: rule('driving.rules.comesIn', '3 kap. 21 §', '2 kap. 2 §'),
+} as const;
+
 /** The rules at a place that they met, two at most. Where people walk over the road at the lights, green is not all. */
-export function rulesOfPlace(met: Met, place: Place) {
+export function rulesOfPlace(met: Met, place: Place): readonly Rule[] {
+  if (place.kind === 'crossroads' && place.beside) {
+    const { rule: waits } = place;
+    if (waits === 'ownLane' || waits === 'unknown')
+      return [comingIn[waits], rulesAt.changesLane[0]];
+  }
   if (met !== 'signals' || place.kind !== 'lights' || !place.walkers) return rulesAt[met];
   return [rulesAt.signals[0], rule('driving.rules.green', '3 kap. 60 §')];
 }
@@ -130,6 +153,10 @@ export function pictureOfMoment({
   return worst === undefined ? 'limit-50' : pictureOfNotice(worst);
 }
 
+/** The picture of a place that they met. That of a change of lanes points to its side. */
+export const pictureOfPlace = (kind: Met, place: Place): Picture =>
+  place.kind === 'changesLane' && place.side === 'right' ? 'changesLaneRight' : kind;
+
 /** Who the learner waits for where the car could not have stopped. */
 export function waitsAt({ place }: Extract<Notice, { kind: 'couldNotStop' }>) {
   if (place.kind === 'ring') return 'ring';
@@ -141,7 +168,7 @@ function ringOf({ size }: Extract<Place, { kind: 'ring' }>) {
   return ({ oneLane: 'ring', twoLanes: 'ringTwo', small: 'ringSmall' } as const)[size];
 }
 
-/** The exercise about each moment. The simulator has none yet about traffic lights, humps, buses and car parks. */
+/** The exercise about each moment. The simulator has none yet about traffic lights, humps, buses, car parks and the end of a motorway. */
 export const exerciseAt: Readonly<Partial<Record<MomentKind, string>>> = {
   rightHand: 'no-signs',
   tRight: 'no-signs',
@@ -155,6 +182,7 @@ export const exerciseAt: Readonly<Partial<Record<MomentKind, string>>> = {
   ringSmall: 'one-lane',
   walkers: 'walkers',
   cyclists: 'ring-walkers',
+  changesLane: 'changing-lanes',
   joins: 'joining',
   motorway: 'keeping-right',
   leaves: 'leaving',
@@ -179,8 +207,10 @@ export const theoryAt: Readonly<Record<MomentKind, string>> = {
   ringSmall: 'roundabouts',
   walkers: 'pedestrians-and-cyclists',
   cyclists: 'pedestrians-and-cyclists',
+  changesLane: 'lanes',
   joins: 'motorways',
   motorway: 'motorways',
+  motorwayEnds: 'motorways',
   leaves: 'motorways',
   rail: 'emergency-vehicles-and-railways',
   busStop: 'interaction',
@@ -205,8 +235,10 @@ export function metsOf(place: Place): readonly Met[] {
       return [ringOf(place)];
     case 'walkers':
     case 'cyclists':
+    case 'changesLane':
     case 'joins':
     case 'leaves':
+    case 'motorwayEnds':
     case 'mainRoad':
     case 'rail':
     case 'hump':
@@ -262,7 +294,7 @@ export interface DriveMoment extends Tally {
   readonly notices: readonly Notice[];
 }
 
-/** The moments in the order of the page: the speed, the crossroads and the turns, the roundabouts, the people, the great roads and the rest. */
+/** The moments in the order of the page: the speed, the crossroads and the turns, the roundabouts, the people, the changes of lanes, the great roads and the rest. */
 const inOrder: readonly MomentKind[] = ['speed', 'braking', ...met];
 
 /** Which areas of the assessment say how each kind went. */

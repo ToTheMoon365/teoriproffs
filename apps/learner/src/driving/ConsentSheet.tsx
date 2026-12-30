@@ -25,7 +25,7 @@ interface Row {
   readonly line: string;
 }
 
-/** Asks once whether the app may record where they drive and how fast, before the phone itself asks. */
+/** Asks once whether the app may record where they drive, how fast and how the car turns, before the phone itself asks. */
 export function ConsentSheet({
   open,
   onClose,

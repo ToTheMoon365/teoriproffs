@@ -2,8 +2,17 @@
 // places it met and what the driving was like there. It runs on the phone,
 // because a route never leaves it.
 export { areaOf, wasJudged, type Area, type Assessed } from './assessment.ts';
+export { laneWide, middleOf, type Change } from './changes.ts';
 export { heldOf, type Held } from './held.ts';
-export { followDrive, judgeDrive, readDrive, type Drive, type Followed } from './drive.ts';
+export {
+  followDrive,
+  judgeDrive,
+  readDrive,
+  type Ask,
+  type Drive,
+  type Followed,
+  type Said,
+} from './drive.ts';
 export {
   houseNumber,
   houseUses,
@@ -27,6 +36,7 @@ export {
   wayOf,
   type Fix,
   type Moment,
+  type Run,
   type Stay,
   type Way,
 } from './match.ts';
@@ -40,6 +50,7 @@ export {
   roadKinds,
   Roads,
   turnBetween,
+  type Lanes,
   type Mark,
   type Road,
   type RoadKind,
@@ -47,4 +58,30 @@ export {
   type Spot,
 } from './pack.ts';
 export { partsOf, type Ground, type Part } from './parts.ts';
-export { placesOf, type Form, type Place, type Signs } from './places.ts';
+export {
+  isSlip,
+  placesOf,
+  slipsOn,
+  type Form,
+  type Place,
+  type Ring,
+  type SaidCount,
+  type SaidLane,
+  type Signs,
+  type Slip,
+  type SlipLane,
+  type Took,
+} from './places.ts';
+export { ringLaneWide } from './ringLanes.ts';
+export { type RoadSign } from './roadSigns.ts';
+export { signalsOf, type Signal } from './signals.ts';
+export { leftAtSlip, meetingOf, slipLaneOf, type Meeting } from './slipLanes.ts';
+export {
+  facedBy,
+  passedOn,
+  standingIn,
+  type Passed,
+  type SignPack,
+  type Standing,
+} from './standing.ts';
+export type { Felt } from './turning.ts';

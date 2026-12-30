@@ -19,17 +19,17 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { PlaceLens } from '../places/PlaceLens';
 
 import { DoorRow, useWaysOn } from './Doors';
-import { factOf, isAbout, useMomentWords } from './evaluationWords';
+import { factOf, isAbout, streetFirst, useMomentWords } from './evaluationWords';
 import { Glow } from './Glow';
 import { groups } from './groups';
 import { momentsOf, type DriveMoment } from './lessons';
 import { Mark } from './MomentRow';
 import { noticeWords } from './noticeWords';
 import { widest } from './pageWidth';
-import { PlaceMap } from './PlaceMap';
+import { PlacePicture } from './PlacePicture';
 import { PlaceSheet, type Shown } from './PlaceSheet';
 import type { Round } from './round';
-import { met, metPictures, type Met } from './signs';
+import { met, type Met } from './signs';
 import { SignsHere } from './SignsHere';
 import { useRound } from './useRound';
 
@@ -66,7 +66,7 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
   const [foot, setFoot] = useState(0);
   const [isPast, setPast] = useState(false);
   const { lineOf } = useMomentWords();
-  const { round, denies } = useRound(drive);
+  const { round, denies, counts, takes } = useRound(drive);
   /** The type that the page is about. */
   const [kind, setKind] = useState(first);
   const [scrolled, setScrolled] = useState(false);
@@ -166,10 +166,26 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
           onClose={() => {
             setShown(undefined);
           }}
+          onSee={(second) => {
+            setShown(undefined);
+            router.dismissTo({
+              pathname: '/driving/round',
+              params: {
+                ...(drive === undefined ? {} : { drive: String(drive) }),
+                see: String(Math.round(second)),
+              },
+            });
+          }}
           onWrong={(notice) => {
             denies(notice);
             setShown(undefined);
           }}
+          onCount={(ring, lanes) => {
+            counts(ring, lanes);
+            // The page goes with the roundabout to its other type.
+            setKind(lanes === 2 ? 'ringTwo' : 'ring');
+          }}
+          onLane={takes}
         />
       )}
     </View>
@@ -205,7 +221,9 @@ function Places({
         accessibilityRole="header"
         style={[headStyle, styles.column, { paddingHorizontal: pageMargin * fit }]}
       >
-        {t('driving.about.places', { count: cards.length })}
+        {kind === 'changesLane'
+          ? t('driving.about.changes')
+          : t('driving.about.places', { count: cards.length })}
       </AppText>
       <FlatList
         horizontal
@@ -221,7 +239,7 @@ function Places({
           gap: 14 * fit,
         }}
         renderItem={({ item: { place, notice }, index }) => {
-          const street = place.name === '' ? t('driving.place.unnamed') : place.name;
+          const street = place.name === '' ? t('driving.place.unnamed') : streetFirst(place.name);
           const fact = notice === undefined ? factOf(round, place, t) : noticeWords(notice, t).line;
           return (
             <Pressable
@@ -242,12 +260,10 @@ function Places({
               testID={`${notice === undefined ? 'place' : 'notice'}-${String(index + 1)}`}
             >
               <View style={[styles.cut, { borderRadius: 26 * fit }]} pointerEvents="none">
-                <PlaceMap
+                <PlacePicture
                   round={round}
-                  way={place.way}
-                  from={place.from}
-                  to={place.to}
-                  picture={metPictures[kind]}
+                  met={kind}
+                  place={place}
                   room={[card.width, card.height]}
                 />
               </View>

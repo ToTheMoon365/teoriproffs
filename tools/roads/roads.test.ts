@@ -12,6 +12,9 @@ import { tellDrive } from './look.ts';
 import { packOf, type OpenMap } from './pack.ts';
 import { townOf } from './town.ts';
 
+/** A phone that lies loosely in the car, and is as wrong as a street is wide. */
+const phone = { wrong: 5, lasts: 25, shakes: 0.8 };
+
 const day = { timestamp_osm_base: '2026-12-28T09:00:00Z' };
 const node = (id: number, lat: number, lon: number, tags = {}) =>
   ({ type: 'node', id, lat, lon, tags }) as const;
@@ -53,6 +56,51 @@ describe('TC-CMS-059 the file of an area', () => {
       expect.objectContaining({ kind: 'secondary', name: 'Skolgatan', oneWay: true }),
       expect.objectContaining({ kind: 'aisle', name: '', limit: undefined }),
     ]);
+  });
+
+  it('calls a road without a name by the number on its signs, and not by one that only the authority knows', () => {
+    const named = (tags: Readonly<Record<string, string>>) => {
+      const road = way(1, [1, 2], { highway: 'primary', ...tags });
+      const points = [node(1, 57.66, 11.91), node(2, 57.67, 11.91)];
+      const pack = packOf({ osm3s: day, elements: [road, ...points] }, 'Test');
+      return new Roads(pack).roads[0]?.name;
+    };
+    expect(named({ ref: 'E 4;40' })).toBe('E4');
+    expect(named({ ref: '40;47' })).toBe('väg 40');
+    expect(named({ ref: '40', name: 'Storgatan' })).toBe('Storgatan');
+    expect(named({ ref: 'F 846' })).toBe('');
+  });
+
+  it('TC-CMS-061 has the lanes of a road that has more than one for a way, each for its own way', () => {
+    const wide = {
+      ...map,
+      elements: map.elements.map((one) =>
+        one.id === 2 && one.type === 'way'
+          ? { ...one, tags: { ...one.tags, lanes: '2', 'turn:lanes:backward': 'through|right' } }
+          : one,
+      ),
+    };
+    const all = new Roads(packOf(wide, 'Test'));
+    const laned = all.steps.flatMap(({ road }, step) => {
+      const lanes = all.lanesOf(step);
+      return lanes === undefined ? [] : [{ road, lanes }];
+    });
+    expect(laned).toEqual([{ road: 1, lanes: { count: 2, right: 1, left: 0, halves: 2 } }]);
+  });
+
+  it.each([
+    ['both ways and two lanes', { lanes: '2' }, [1, 1]],
+    ['both ways and a lane between them', { lanes: '1' }, [1, 1]],
+    ['both ways and a word for lanes', { lanes: 'two' }, [undefined, undefined]],
+    ['both ways and three lanes', { lanes: '3', 'lanes:forward': '2' }, [2, undefined]],
+    ['one way and one lane', { lanes: '1', oneway: 'yes' }, [1]],
+    ['one way and two lanes', { lanes: '2', oneway: 'yes' }, [2]],
+    ['no lanes on the map', {}, [undefined, undefined]],
+  ])('TC-CMS-061 knows how many lanes a road has with %s', (_, tags, expected) => {
+    const road = way(1, [1, 2], { highway: 'secondary', ...tags });
+    const points = [node(1, 57.66, 11.91), node(2, 57.67, 11.91)];
+    const all = new Roads(packOf({ osm3s: day, elements: [road, ...points] }, 'Test'));
+    expect(all.steps.map((_, step) => all.laneCount(step))).toEqual(expected);
   });
 
   it('turns a street around that is drawn against its own way', () => {
@@ -160,7 +208,7 @@ describe('the analysis of a drive', () => {
         { north: 57.6586, east: 11.92425, stands: 0 },
         { north: 57.6555, east: 11.9262, stands: 0 },
       ],
-      { seed: 3, slips: [], wrong: 5 },
+      { seed: 3, slips: [], phone },
     );
     if (drive === undefined) throw new Error('The example has no road between the two places.');
     const near = new Roads(pack, drive.fixes);
@@ -179,10 +227,11 @@ describe('the analysis of a drive', () => {
         { north: 57.6586, east: 11.92425, stands: 0 },
         { north: 57.6555, east: 11.9262, stands: 0 },
       ],
-      { seed: 3, slips: [], wrong: 5 },
+      { seed: 3, slips: [], phone },
     );
     const told = tellDrive(pack, drive?.fixes ?? []);
     expect(told[1]).toMatch(/^\d+:\d\d [a-zA-Z]+/u);
+    expect(told).toContain('Changes of lanes:');
     expect(told.at(-1)).toMatch(/^\d+ m .+, (?:no )?main road, /u);
     expect(told.join('\n')).not.toMatch(/57\.6|11\.9/u);
   });
@@ -201,7 +250,7 @@ describe('the analysis of a drive', () => {
         };
       });
       // The streets of the example do not lead from everywhere to everywhere.
-      const drive = driven(roads, stops, { seed, slips: [], wrong: 5 });
+      const drive = driven(roads, stops, { seed, slips: [], phone });
       if (drive === undefined) continue;
       const found = [...placesOf(roads, wayOf(roads, drive.fixes))];
       for (const place of placesOf(roads, [drive.way])) {

@@ -6,31 +6,49 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-import { readDrive, Roads, type Fix, type Road, type RoadPack } from '@teoriproffs/simulator/route';
+import {
+  followDrive,
+  judgeDrive,
+  Roads,
+  type Felt,
+  type Fix,
+  type Road,
+  type RoadPack,
+} from '@teoriproffs/simulator/route';
 
-/** The drive in lines: what they met and when, and then where the kind of the road changed. */
-export function tellDrive(pack: RoadPack, fixes: readonly Fix[]): readonly string[] {
+/** The drive in lines: what they met and when, where they changed lanes, and then where the kind of the road changed. */
+export function tellDrive(
+  pack: RoadPack,
+  fixes: readonly Fix[],
+  felt: readonly Felt[] = [],
+): readonly string[] {
   const roads = new Roads(pack, fixes);
-  const { places, ways } = readDrive(roads, fixes);
+  const { places, ways, changes } = judgeDrive(roads, followDrive(roads, fixes, felt));
   const from = fixes[0]?.at ?? 0;
   const clock = (at: number) => {
     const seconds = Math.round(at - from);
     return `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, '0')}`;
   };
+  const roadAt = ({ way: index, from: along }: { readonly way: number; readonly from: number }) => {
+    const way = ways[index];
+    const step = way?.steps[way.starts.findLastIndex((start) => start <= along)];
+    return step === undefined ? '' : ` on ${tellRoad(roads.roadOf(step))}`;
+  };
   const met = places.map((place) => {
-    const way = ways[place.way];
-    const step = way?.steps[way.starts.findLastIndex((start) => start <= place.from)];
     const rule = place.kind === 'crossroads' ? ` (${place.rule}, ${place.turn})` : '';
-    const road = step === undefined ? '' : ` on ${tellRoad(roads.roadOf(step))}`;
-    return `${clock(place.at)} ${place.kind}${rule}${road}`;
+    return `${clock(place.at)} ${place.kind}${rule}${roadAt(place)}`;
   });
+  const lanes = changes?.map(
+    (change) =>
+      `${clock(change.at)} to the ${change.side}, lane ${String(change.left)} to ${String(change.took)} of ${String(change.lanes.count)} from the right, in ${String(change.lasted)} s${roadAt(change)}`,
+  ) ?? ['The phone could not tell.'];
   const kinds = ways.flatMap(({ steps, starts }) => {
     const told = steps.map((step) => tellRoad(roads.roadOf(step)));
     return told.flatMap((road, i) =>
       road === told[i - 1] ? [] : [`${String(Math.round(starts[i] ?? 0))} m ${road}`],
     );
   });
-  return ['What they met:', ...met, 'The roads:', ...kinds];
+  return ['What they met:', ...met, 'Changes of lanes:', ...lanes, 'The roads:', ...kinds];
 }
 
 const tellRoad = ({ name, limit, mainRoad, town, motorRoad, kind }: Road): string =>
@@ -49,5 +67,6 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.a
   if (map === undefined || sent === undefined) {
     throw new Error('Say which map and which drive: node tools/roads/look.ts <map> <drive>');
   }
-  console.log(tellDrive(map as RoadPack, (sent as { fixes: Fix[] }).fixes).join('\n'));
+  const { fixes, felt } = sent as { fixes: Fix[]; felt?: Felt[] };
+  console.log(tellDrive(map as RoadPack, fixes, felt).join('\n'));
 }

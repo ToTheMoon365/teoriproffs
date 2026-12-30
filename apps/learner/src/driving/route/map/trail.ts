@@ -8,6 +8,7 @@ import { groundColours } from '../grounds';
 
 import { Ground, metresOfDp } from './ground';
 import { mapInks } from './mapStyle';
+import { drawn, programOf, rgbOf } from './paint';
 import type { Degrees, Track } from './track';
 
 /** Half as wide as the way is, and how far its glow reaches, in dp. */
@@ -21,7 +22,7 @@ const parts = [
   ['along', 1],
   ['ink', 3],
 ] as const;
-const size = parts.reduce((sum, [, count]) => sum + count, 0);
+const size = drawn(parts);
 
 const vertex = `#version 300 es
 in vec2 spot; in vec3 side; in float along; in vec3 ink;
@@ -101,35 +102,11 @@ export class Trail implements CustomLayerInterface {
   onAdd(map: MapView, context: WebGLRenderingContext | WebGL2RenderingContext): void {
     const gl = context as WebGL2RenderingContext;
     [this.map, this.gl] = [map, gl];
-    const program = gl.createProgram();
-    for (const [kind, code] of [
-      [gl.VERTEX_SHADER, vertex],
-      [gl.FRAGMENT_SHADER, fragment],
-    ] as const) {
-      const shader = gl.createShader(kind)!;
-      gl.shaderSource(shader, code);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-    }
-    parts.forEach(([name], i) => {
-      gl.bindAttribLocation(program, i, name);
-    });
-    gl.linkProgram(program);
-    if (gl.getProgramParameter(program, gl.LINK_STATUS) !== true) {
-      throw new Error(gl.getProgramInfoLog(program) ?? 'The way has no program.');
-    }
-    this.program = program;
-    this.buffer = gl.createBuffer();
-    this.corners = gl.createVertexArray();
-    gl.bindVertexArray(this.corners);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-    let from = 0;
-    parts.forEach(([, count], i) => {
-      gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, count, gl.FLOAT, false, size * 4, from * 4);
-      from += count;
-    });
-    gl.bindVertexArray(null);
+    ({
+      program: this.program,
+      buffer: this.buffer,
+      corners: this.corners,
+    } = programOf(gl, vertex, fragment, parts));
   }
 
   render(
@@ -166,9 +143,4 @@ export class Trail implements CustomLayerInterface {
     }
     gl.bindVertexArray(null);
   }
-}
-
-function rgbOf(colour: string): readonly number[] {
-  const number = Number.parseInt(colour.slice(1), 16);
-  return [16, 8, 0].map((by) => ((number >> by) & 255) / 255);
 }

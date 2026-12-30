@@ -49,9 +49,12 @@ export const marks = [
 ] as const;
 export type Mark = (typeof marks)[number];
 
-/** What a road is, as bits of one number. `town` is a road with houses along it, and `twoLanes` has two lanes or more for each way. */
+/**
+ * What a road is, as bits of one number. `town` is a road with houses along it, and `twoLanes` has two lanes or more for
+ * each way. `oneLane` has one for each way because the map says so. Many a road has neither, and then nobody knows.
+ */
 export const roadFlags = {
-  ...{ oneWay: 1, ring: 2, mainRoad: 4, town: 8, twoLanes: 16, motorRoad: 32 },
+  ...{ oneWay: 1, ring: 2, mainRoad: 4, town: 8, twoLanes: 16, motorRoad: 32, oneLane: 64 },
 } as const;
 
 /** What stands beside a road, and not on it. */
@@ -79,6 +82,11 @@ export interface RoadPack {
   readonly parks: string;
   /** What stands beside the roads: its kind, and then its place as a step like those of the points. */
   readonly beside?: string;
+  /**
+   * The lanes of the roads that have more than one for a way: the road as a step from the one before, and then for each
+   * way along it, first as it is written, how many there are and how they lie (Lanes). A way without them has four zeros.
+   */
+  readonly lanes?: string;
   /** Whether Trafikverket's register says where the built-up areas are. Otherwise the houses and the limits tell about where. */
   readonly knowsTowns?: boolean;
   /** The houses, the trees and the green land around the roads, for the film of a drive. */
@@ -102,6 +110,17 @@ export interface Step {
   readonly bearing: number;
 }
 
+/** The lanes of a road for one way along it. */
+export interface Lanes {
+  /** How many there are. */
+  readonly count: number;
+  /** How many of them only lead on to the road, off it or into a turn, at the right and at the left. */
+  readonly right: number;
+  readonly left: number;
+  /** How many halves of a lane lie to the right of the line of the map. */
+  readonly halves: number;
+}
+
 export interface Road {
   readonly kind: RoadKind;
   readonly oneWay: boolean;
@@ -111,9 +130,12 @@ export interface Road {
   /** A road for motor vehicles (motortrafikled). */
   readonly motorRoad: boolean;
   readonly twoLanes: boolean;
+  readonly oneLane: boolean;
   /** In km/h, or nothing where the map does not say. */
   readonly limit: number | undefined;
   readonly name: string;
+  /** Its lanes as it is written and against that, where the map says that there is more than one. */
+  readonly lanes: readonly [as: Lanes | undefined, against: Lanes | undefined];
 }
 
 /** One road out of a point, whichever way one may drive on it. */
@@ -199,10 +221,11 @@ export class Roads {
       return false;
     };
     const lines = numbersIn(pack.roads);
+    const lanes = lanesIn(numbersIn(pack.lanes ?? ''));
     const roads: Road[] = [];
     const steps: Step[] = [];
     const used = within === undefined ? undefined : new Uint8Array(count);
-    for (let i = 0; i < lines.length;) {
+    for (let i = 0, each = 0; i < lines.length; each += 1) {
       const [kind, flags, limit, name, length] = [
         lines[i]!,
         lines[i + 1]!,
@@ -233,8 +256,10 @@ export class Roads {
         town: (flags & roadFlags.town) > 0,
         motorRoad: (flags & roadFlags.motorRoad) > 0,
         twoLanes: (flags & roadFlags.twoLanes) > 0,
+        oneLane: (flags & roadFlags.oneLane) > 0,
         limit: limit === 0 ? undefined : limit,
         name: pack.names[name] ?? '',
+        lanes: lanes.get(each) ?? noLanes,
       });
       let point = lines[i]!;
       if (used !== undefined) used[point] = 1;
@@ -293,6 +318,11 @@ export class Roads {
     return this.out[point] ?? [];
   }
 
+  /** The steps that lead to a point. */
+  to(point: number): readonly number[] {
+    return this.into[point] ?? [];
+  }
+
   marksAt(point: number): readonly Mark[] {
     return this.marked.get(point) ?? [];
   }
@@ -304,6 +334,30 @@ export class Roads {
 
   roadOf(step: number): Road {
     return this.roads[this.steps[step]!.road]!;
+  }
+
+  /** The lanes for whoever drives a step, where the map says that there is more than one. */
+  lanesOf(step: number): Lanes | undefined {
+    return this.roadOf(step).lanes[this.steps[step]!.with ? 0 : 1];
+  }
+
+  /** How many lanes there are for whoever drives a step, or nothing where the map does not say. */
+  laneCount(step: number): number | undefined {
+    return this.lanesOf(step)?.count ?? (this.roadOf(step).oneLane ? 1 : undefined);
+  }
+
+  /** The points around the whole roundabout that a step is in, in the way that one drives, or nothing where the map does not lead around it. */
+  around(step: number): readonly number[] | undefined {
+    const points: number[] = [];
+    let next: number | undefined = step;
+    while (next !== undefined && this.step(next).from !== points[0]) {
+      const { from, to } = this.step(next);
+      // The map leads into another roundabout.
+      if (points.includes(from)) return undefined;
+      points.push(from);
+      next = this.from(to).find((one) => this.roadOf(one).ring);
+    }
+    return next === undefined ? undefined : points;
   }
 
   /** Where on the earth a place of the area is, in degrees. */
@@ -387,6 +441,23 @@ export class Roads {
       else if (there.at(-1) !== step) there.push(step);
     }
   }
+}
+
+const noLanes: Road['lanes'] = [undefined, undefined];
+
+/** The lanes by the number of their road in the file. */
+function lanesIn(list: readonly number[]): ReadonlyMap<number, Road['lanes']> {
+  const all = new Map<number, Road['lanes']>();
+  let road = 0;
+  for (let i = 0; i < list.length; i += 9) {
+    road += list[i]!;
+    const at = (k: number): Lanes | undefined => {
+      const [count, right, left, halves] = [list[k]!, list[k + 1]!, list[k + 2]!, list[k + 3]!];
+      return count === 0 ? undefined : { count, right, left, halves };
+    };
+    all.set(road, [at(i + 1), at(i + 5)]);
+  }
+  return all;
 }
 
 /** The sides of a square of an area, in millionths of a degree: some 330 metres north, and half of that east. */

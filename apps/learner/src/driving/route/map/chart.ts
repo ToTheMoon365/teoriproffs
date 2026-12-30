@@ -14,9 +14,10 @@ import type { Picture } from '../signs';
 import { groundColours } from '../grounds';
 
 import { MapCar } from './car';
-import { styleOf, wayWideAt } from './mapStyle';
-import { bringPictures } from './pictures';
+import { signSizeAt, styleOf, wayWideAt } from './mapStyle';
+import { bringPictures, stackHigh } from './pictures';
 import { Ride } from './ride';
+import { leadOf, stacksOf } from './stack';
 import { TileFile } from './tiles';
 import type { Degrees, Track, TrackStop } from './track';
 
@@ -34,6 +35,8 @@ export interface ChartProps {
     readonly height: number;
     /** Whether it is a round one, which shows the drive from straight above. */
     readonly isRound?: boolean;
+    /** Whether one sees it so small that no word on it could be read. It is drawn twice as large. */
+    readonly isSmall?: boolean;
     /** How much the drive leaves free above and below, where the page has things on the map. */
     readonly free?: { readonly top: number; readonly bottom: number };
   };
@@ -59,9 +62,11 @@ const opens = 420;
 /** How far the map leans back, so that its pins stand on it, and how far from the side, in degrees. */
 const leans = { back: 42, side: 58 };
 /** The least air around the drive, in dp. On the page a pin has room above, and the button of the film below. */
-const air = { side: 34, top: 62, bottom: 68, round: 36 };
+const air = { side: 34, top: 62, bottom: 68, round: 36, small: 30 };
 /** How long the way takes to draw itself, and how long it waits for the page to show the map, in milliseconds. */
 const comes = { after: 260, for: 1_500 };
+/** So many dots the picture of a small map has for each dp that it is drawn on. */
+const small = 1.5;
 /** From which zoom the signs of the road show. From farther up they would only lie on each other. */
 const signsFrom = 14;
 /** How long one step of the zoom takes, in milliseconds, and how much of it the film takes, which follows a finger too. */
@@ -96,7 +101,8 @@ export class Chart {
         this.houses();
       },
     });
-    // The way lies under the houses and the names of the streets.
+    // The lanes lie on the ground, under every way. The way lies under the houses and the names of the streets.
+    map.addLayer(this.ride.lanes, 'way-glow');
     map.addLayer(this.ride.trail, 'towers');
     map.on('click', ({ point }) => {
       this.hit(point.x, point.y);
@@ -121,7 +127,7 @@ export class Chart {
     );
     const map = new MapView({
       container,
-      style: styleOf(tiles.head.bounds, tiles.head.zooms),
+      style: styleOf(tiles.head.bounds, tiles.head.zooms, props.card.isSmall),
       bounds: boundsOf(props),
       attributionControl: false,
       minZoom: 7,
@@ -134,7 +140,7 @@ export class Chart {
     bringPictures(map);
     await new Promise((loaded) => map.once('load', loaded));
     const chart = new Chart(map, props, events);
-    chart.ride.draws(props.track, props.stops);
+    chart.ride.draws(props.track, props.stops, props.few);
     chart.looks(0);
     await new Promise((idle) => map.once('idle', idle));
     void chart.fetchesCar();
@@ -153,16 +159,21 @@ export class Chart {
   update(props: ChartProps): void {
     const before = this.props;
     this.props = props;
-    if (props.open || props.track.of !== before.track.of) this.drawing?.();
-    if (props.track.of !== before.track.of) {
-      this.ride.draws(props.track, props.stops);
+    const isOther = props.track.of !== before.track.of;
+    const isNew = isOther || props.track.said !== before.track.said;
+    if (props.open || isNew) this.drawing?.();
+    if (isNew) {
+      this.ride.draws(props.track, props.stops, props.few);
       this.draws();
+    }
+    if (isOther) {
       this.looks(0);
       return;
     }
     const wasOn = this.ride.isOn;
-    if (JSON.stringify(props.stops) !== JSON.stringify(before.stops)) {
-      this.ride.shows(props.stops);
+    const hasOthers = JSON.stringify(props.stops) !== JSON.stringify(before.stops);
+    if (!isNew && (hasOthers || props.few !== before.few)) {
+      this.ride.shows(props.stops, props.few);
       this.signs();
       // One kind of sign is looked for on the whole drive.
       if (props.few && props.open && before.open && !wasOn) this.looks(opens);
@@ -232,14 +243,23 @@ export class Chart {
       .map((feature) => {
         const [east = 0, north = 0] = (feature.geometry as { coordinates: number[] }).coordinates;
         const at = this.map.project([east, north]);
-        return { feature, away: Math.hypot(at.x - x, at.y - y) };
+        return { feature, down: y - at.y, away: Math.hypot(at.x - x, at.y - y) };
       })
       .sort((one, other) => one.away - other.away);
     if (first === undefined) return false;
-    const id = Number(first.feature.properties.id);
-    if (first.feature.layer.id === 'pins') this.events.notice(id);
-    else this.events.place(id);
+    const { feature, down } = first;
+    if (feature.layer.id === 'pins') this.events.notice(Number(feature.properties.id));
+    else this.events.place(this.signAt(feature.properties, down));
     return true;
+  }
+
+  /** Which sign of a post on the flat map a finger met, so many dp under the middle of them all. */
+  private signAt({ ids, picture }: Record<string, unknown>, down: number): number {
+    const all = String(ids).split(' ').map(Number);
+    const high = stackHigh(String(picture).split('+') as Picture[]);
+    const share = down / (high * signSizeAt(this.map.getZoom())) + 0.5;
+    const index = Math.min(Math.max(Math.floor(share * all.length), 0), all.length - 1);
+    return all[index] ?? 0;
   }
 
   stop(): void {
@@ -247,12 +267,18 @@ export class Chart {
     this.map.remove();
   }
 
+  /** Tells when the map has drawn all that it has. */
+  rests(done: () => void): void {
+    this.map.once('idle', done);
+    this.map.triggerRepaint();
+  }
+
   /** The map on its card as it is now, as a picture that the app keeps for the next time. */
   async picture(): Promise<string> {
     const { map } = this;
     const { width, height } = this.props.card;
     const from = map.getPixelRatio();
-    const to = Math.min(from, 2);
+    const to = this.props.card.isSmall === true ? small : Math.min(from, 2);
     const paper = document.createElement('canvas');
     [paper.width, paper.height] = [Math.round(width * to), Math.round(height * to)];
     // What the graphics chip drew is there only until the browser has shown it.
@@ -410,7 +436,7 @@ export class Chart {
       const middle = [(left + most) / 2, (least + low) / 2] as const;
       const reach = Math.max(...spots.map(({ x, y }) => Math.hypot(x - middle[0], y - middle[1])));
       const larger = isRound
-        ? (wide / 2 - air.round) / Math.max(reach, 1)
+        ? (wide / 2 - (card.isSmall === true ? air.small : air.round)) / Math.max(reach, 1)
         : Math.min(wide / Math.max(most - left, 1), high / Math.max(low - least, 1));
       const { x, y } = this.map.project(this.map.getCenter());
       this.map.jumpTo({
@@ -458,15 +484,20 @@ export class Chart {
     );
   }
 
-  /** The signs of what they met. Where two have no room, the one that tells most stays. */
+  /** The signs of what they met, post by post. Where two posts have no room, the one that tells most stays. */
   private signs(): void {
     const { stops, few } = this.props;
     this.map.setLayerZoomRange('places', few ? 0 : signsFrom, 24);
     this.fills(
       'places',
-      stops.map(({ id, picture, rank, at }) =>
-        pointOf(at, { id, picture, rank: rank * 1000 + id }),
-      ),
+      stacksOf(stops).map((stack) => {
+        const { id, rank, at } = leadOf(stack);
+        return pointOf(at, {
+          ids: stack.map((one) => one.id).join(' '),
+          picture: stack.map(({ picture }) => picture).join('+'),
+          rank: rank * 1000 + id,
+        });
+      }),
     );
   }
 

@@ -24,7 +24,7 @@ import { partOfDrive, partOfRingFilm, underControls, type Part } from '../fromAb
 import { Ride, type Goes, type RideState } from '../ride';
 
 import type { Act, Cast } from './act';
-import { blinks } from './actors';
+import { blinks } from './blinks';
 import { Band } from './band';
 import { Film } from './film';
 import { FilmShots } from './film-shots';

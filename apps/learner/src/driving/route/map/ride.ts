@@ -5,6 +5,7 @@
 // (chase.ts).
 import { LngLat, MercatorCoordinate, type Map as MapView } from 'maplibre-gl';
 
+import { blinks } from '../../../simulator/world/blinks';
 import { Track as Way } from '../../../simulator/world/round/track';
 
 import type { MapCar } from './car';
@@ -12,9 +13,11 @@ import { Chase } from './chase';
 import { Flight, type Look } from './flight';
 import { Ground, metresOfDp } from './ground';
 import { handsOn } from './hands';
-import { shortest, Tour, wideBends, type Shot } from './tour';
+import { LaneLayer } from './lanes';
+import { isRing, isSlip } from './stand';
+import { ringScenesOn, scenesOn, shortest, slipScenesOn, Tour, wideBends, type Shot } from './tour';
+import type { Asphalt, Degrees, Seat, Track, TrackStop } from './track';
 import { Trail } from './trail';
-import type { Degrees, Seat, Track, TrackStop } from './track';
 
 interface RideEvents {
   /** Where the car is, in seconds of the drive. */
@@ -56,12 +59,20 @@ const wheels = { axles: 2.7, most: 0.55 };
 
 export class Ride {
   readonly trail = new Trail();
+  readonly lanes = new LaneLayer();
   car: MapCar | undefined;
+  /** Which drive it is. */
+  private of = '';
   private way = new Way([]);
   private tour = new Tour(this.way, [], 0);
   private ground = new Ground([0, 0]);
   private earth: Track['earth'] = { at: [0, 0], metre: [0, 0] };
   private stops: readonly TrackStop[] = [];
+  /** Where one sees the lanes of the drive. */
+  private asphalt: Asphalt = { lanes: [], rings: [], slips: [] };
+  /** Where the car signals, in metres of the whole way, and since when it does. */
+  private signals: readonly Omit<Track['signals'][number], 'way'>[] = [];
+  private blinker: { side: Seat['signals']; since: number } = { side: undefined, since: 0 };
   /** When in the film it is, in seconds, how fast it goes, from 0 to 1, and whether it shall go. */
   private time = 0;
   private goes = 0;
@@ -117,27 +128,44 @@ export class Ride {
     }
   }
 
-  /** Another drive. */
-  draws(track: Track, stops: readonly TrackStop[]): void {
-    this.halts();
+  /** The way of a drive. When the two in the car have said something of the drive that is there, the car stays where it is. */
+  draws(track: Track, stops: readonly TrackStop[], few: boolean): void {
+    if (track.of !== this.of) this.halts();
+    this.of = track.of;
     this.earth = track.earth;
     this.way = new Way(track.ways, wideBends);
-    this.stops = [];
+    [this.stops, this.asphalt] = [[], track];
+    this.signals = track.signals.map(({ way, from, to, side: of }) => ({
+      ...{ from: this.way.on(way, from), to: this.way.on(way, to), side: of },
+    }));
     // The map of all drives, and that of one outside the maps of the app, have no film.
     if (this.way.long === 0) return;
     const middle = this.way.spot(this.way.long / 2);
     this.ground = new Ground(this.placeOf(middle.x, middle.y));
     this.trail.draws(track, this.way, this.ground, this.placeOf);
-    this.shows(stops);
+    this.lanes.draws(track, this.way, this.ground, this.placeOf);
+    this.shows(stops, few);
+    if (!this.isOut) return;
+    if (this.isOn && this.flight === undefined) this.softens();
+    else this.wakes();
   }
 
-  /** The signs that stand along the way, all of them or those of one kind. */
-  shows(stops: readonly TrackStop[]): void {
+  /** The signs that stand along the way, all of them or those of one kind. Whoever looks for the changes of lanes, for the roundabouts or for the slip roads sees the lanes at each of them, and for another kind at none. */
+  shows(stops: readonly TrackStop[], few: boolean): void {
     if (this.way.long === 0) return;
     this.stops = stops;
     const second = this.tour.at(this.time).second;
     const calm = stops.filter((stop) => stop.calm).map((stop) => this.way.on(stop.way, stop.along));
-    this.tour = new Tour(this.way, calm, this.ground.at[1]);
+    const most = (are: (stop: TrackStop) => boolean, all: readonly unknown[]) =>
+      few ? (stops.some(are) ? all.length : 0) : undefined;
+    const { lanes, rings, slips } = this.asphalt;
+    this.tour = new Tour(this.way, calm, this.ground.at[1], {
+      lanes: [
+        ...scenesOn(lanes, this.way, most(isChange, lanes)),
+        ...slipScenesOn(slips, this.way, most(isSlip, slips)),
+      ],
+      rings: ringScenesOn(rings, this.way, most(isRing, rings)),
+    });
     this.time = this.isOut ? this.tour.time(second) : 0;
     this.stands();
   }
@@ -151,7 +179,8 @@ export class Ride {
 
   private stands(): void {
     if (this.way.long === 0) return;
-    void this.car?.posts.sets(this.stops, this.way, this.ground, this.placeOf).then(() => {
+    const { stops, way, asphalt, ground, placeOf } = this;
+    void this.car?.posts.sets(stops, way, asphalt, ground, placeOf).then(() => {
       this.map.triggerRepaint();
     });
   }
@@ -339,7 +368,7 @@ export class Ride {
     near.is = towards(near.is, near.shall, passed * 13);
 
     const shot = tour.at(this.time);
-    this.car?.stands(this.seat(shot));
+    this.car?.stands(this.seat(shot, now));
     this.trail.far = shot.along;
     const dp = metresOfDp(this.map, this.ground.at[1]);
     let moves = false;
@@ -450,10 +479,9 @@ export class Ride {
   }
 
   /** What one sees at a moment of the film. */
-  private look({ along, zoom, bearing }: Shot): Look {
+  private look({ zoom, bearing, ...middle }: Shot): Look {
     const { covered } = this.props;
-    const spot = this.way.spot(along);
-    const { x, y } = MercatorCoordinate.fromLngLat(new LngLat(...this.placeOf(spot.x, spot.y)));
+    const { x, y } = MercatorCoordinate.fromLngLat(new LngLat(...this.placeOf(middle.x, middle.y)));
     return {
       x,
       y,
@@ -473,7 +501,14 @@ export class Ride {
     return [at[0] + x * metre[0], at[1] + y * metre[1]];
   };
 
-  private seat({ along, second, heading }: Shot): Seat {
+  /** The side whose turn signal shines. It blinks while the car drives, and stays lit while the car stands in the film. */
+  private shines(along: number, now: number): Seat['signals'] {
+    const on = this.signals.find(({ from, to }) => along >= from && along < to)?.side;
+    if (on !== this.blinker.side) this.blinker = { side: on, since: now };
+    return this.plays && !blinks((now - this.blinker.since) / 1000) ? undefined : on;
+  }
+
+  private seat({ along, second, heading }: Shot, now: number): Seat {
     const { way } = this;
     const { x, y } = way.spot(along);
     const turns = way.angle(along + 3.5, 3.5) - way.angle(along - 3.5, 3.5);
@@ -486,9 +521,13 @@ export class Ride {
       along,
       steer: Math.min(Math.max(steer, -wheels.most), wheels.most),
       brakes: 2 * is! - was! - becomes! > braking,
+      signals: this.shines(along, now),
     };
   }
 }
+
+const isChange = ({ picture }: TrackStop): boolean =>
+  picture === 'changesLane' || picture === 'changesLaneRight';
 
 /** A number on its way to another, a part of what is left each time, until it is there. */
 function towards(from: number, to: number, part: number): number {

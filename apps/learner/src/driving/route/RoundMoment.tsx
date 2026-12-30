@@ -10,7 +10,7 @@ import { useFit } from '../../design/fit';
 import { pageMargin } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 
-import { factOf, isAbout, useMomentWords } from './evaluationWords';
+import { factOf, isAbout, streetFirst, useMomentWords } from './evaluationWords';
 import { pictureOfMoment, type DriveMoment } from './lessons';
 import { Mark, MomentRow } from './MomentRow';
 import { MomentSheet } from './MomentSheet';
@@ -103,7 +103,7 @@ export function RoundMoment({
           <MomentRow
             key={`place-${String(place.at)}`}
             mark={<Mark of={wasJudged(round, place) ? 'well' : 'place'} />}
-            name={place.name === '' ? t('driving.place.unnamed') : place.name}
+            name={place.name === '' ? t('driving.place.unnamed') : streetFirst(place.name)}
             line={factOf(round, place, t)}
             onPress={() => {
               opens(place);

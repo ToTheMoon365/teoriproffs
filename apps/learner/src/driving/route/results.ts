@@ -3,9 +3,9 @@
 // it, because to read a drive over the map takes it a second or two. It reads a
 // drive again when the rules of the judging or the map of the area have changed.
 import { answersOf, noAnswers } from '../record/answers';
-import { drives } from '../record/drives';
+import { drives, measured } from '../record/drives';
 
-import { packOf } from './areas';
+import { dayOf, packOf, signsOf } from './areas';
 import { momentsOf, toPractise, pictureOfNotice, type Tally } from './lessons';
 import type { Degrees, Track } from './map/track';
 import { trackOf } from './map/trackOf';
@@ -13,7 +13,7 @@ import { exampleDay, follow, judged, type Round } from './round';
 import type { Picture } from './signs';
 
 /** One more each time that the rules of the judging change what it can say. */
-const judging = 5;
+const judging = 13;
 /** How far a line may lie from the way on the map of all drives, in metres. */
 const thin = 7;
 
@@ -60,7 +60,8 @@ export function keptResult(drive: number): Result | undefined {
   );
   if (row === undefined) return undefined;
   const result = JSON.parse(row.found) as Result;
-  const day = result.area === exampleArea ? exampleDay : packOf(result.area)?.day;
+  const { area } = result;
+  const day = area === exampleArea ? exampleDay : dayOf(packOf(area), signsOf(area));
   return day === result.day ? result : undefined;
 }
 
@@ -76,11 +77,13 @@ export function keepResult(drive: number, round: Round): Result | undefined {
   return result;
 }
 
-/** Reads a drive over the map, or the example. That takes a phone a second or two. */
-export const readResult = (drive: number): Result | undefined =>
-  drive === exampleDrive
-    ? keepResult(drive, judged(follow(undefined), noAnswers))
-    : keepResult(drive, judged(follow(drive), answersOf(drive)));
+/** Reads a drive over the map, or the example. That takes a phone a second or two. Then it knows how long the way was, too. */
+export function readResult(drive: number): Result | undefined {
+  if (drive === exampleDrive) return keepResult(drive, judged(follow(undefined), noAnswers));
+  const way = follow(drive);
+  measured(drive, way.length);
+  return keepResult(drive, judged(way, answersOf(drive)));
+}
 
 /** A line with only the corners that one sees from far above (Douglas and Peucker). */
 function thinned(points: readonly Degrees[]): readonly Degrees[] {

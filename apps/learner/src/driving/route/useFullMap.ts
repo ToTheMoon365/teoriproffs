@@ -1,6 +1,6 @@
 // The map of a page in full screen (EP-024). It grows over the page, and the way
 // back of the phone closes it before it leaves the page.
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { BackHandler, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 
 export function useFullMap(onClose?: () => void) {
@@ -12,6 +12,9 @@ export function useFullMap(onClose?: () => void) {
     setFull(false);
     onClose?.();
   };
+  const opens = useCallback(() => {
+    setFull(true);
+  }, []);
   const goesBack = useEffectEvent(closes);
   useEffect(() => {
     if (!full) return undefined;
@@ -26,9 +29,7 @@ export function useFullMap(onClose?: () => void) {
   return {
     full,
     screen,
-    opens: () => {
-      setFull(true);
-    },
+    opens,
     closes,
     onLayout: ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
       setScreen({ width: layout.width, height: layout.height });

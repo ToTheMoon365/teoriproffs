@@ -6,6 +6,8 @@ import path from 'node:path';
 
 import { describe, expect, test } from 'vitest';
 
+import faces from '../../apps/learner/src/driving/route/signFaces.json' with { type: 'json' };
+
 import { boards, townBoards } from './boards.ts';
 
 const root = path.join(import.meta.dirname, '../..');
@@ -80,5 +82,11 @@ describe('TC-APP-401 the signs beside the roads of the simulator', () => {
     const signs = read('apps/learner/src/simulator/motorwaySigns.ts');
     const name = sign.includes(' ') ? `'${sign}'` : sign;
     expect(signs.includes(`  ${name}: \`${board}\`,\n`)).toBe(true);
+  });
+});
+
+describe('TC-APP-477 the signs along the way of a drive', () => {
+  test.each(Object.entries(faces))('%s is the picture of the content', (sign, face) => {
+    expect(face === read(`content/se-b/media/sign-${sign}-1.svg`).trim()).toBe(true);
   });
 });

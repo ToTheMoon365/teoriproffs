@@ -4,8 +4,8 @@ title: System Requirements - Study and Practice
 type: specification
 part of: SYRS-001
 status: approved
-version: 1.25
-date: 2026-12-29
+version: 1.30
+date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -2644,7 +2644,7 @@ A practice drive is a drive on real roads with a supervisor beside the learner, 
 
 ### SYS-295 Recording of a practice drive
 
-The system shall record where a practice drive goes and how fast, once a second, from the first place that is known to within 25 metres until those in the car say that they have arrived.
+The system shall record where a practice drive goes and how fast, once a second, and how the car turns, from the first place that is known to within 25 metres until those in the car say that they have arrived.
 
 ```req
 id: SYS-295
@@ -2654,9 +2654,9 @@ status: approved
 priority: must
 phase: pilot
 parents: STK-072
-sources: D-149, D-238
+sources: D-149, D-238, D-240
 verification: test
-rationale: Everything that the system says of a drive rests on where the car was at each moment. A phone that has just begun to look for its place can be a street wrong.
+rationale: Everything that the system says of a drive rests on where the car was at each moment. A phone that has just begun to look for its place can be a street wrong. How the car turns tells a change of lanes, which the places alone cannot (SYS-318).
 ```
 
 ### SYS-296 Yes before the first recording
@@ -2746,7 +2746,7 @@ rationale: The drive belongs to those who drove it.
 
 ### SYS-301 What a drive met
 
-After a practice drive in an area that the system has a map of, the system shall show the way on the map with every roundabout, crossroads, set of traffic lights, crossing for those who walk or cycle, railway, slip road, motorway, main road, bus stop, hump, speed camera and car park that the drive met.
+After a practice drive in an area that the system has a map of, the system shall show the way on the map with every roundabout, crossroads, set of traffic lights, crossing for those who walk or cycle, railway, slip road, motorway with its end, main road, bus stop, hump, speed camera and car park that the drive met.
 
 ```req
 id: SYS-301
@@ -2756,7 +2756,7 @@ status: approved
 priority: must
 phase: pilot
 parents: STK-072
-sources: D-149, D-238
+sources: D-149, D-238, D-245
 verification: test
 rationale: The learner drove past many of them without a thought. To see them again is where the learning begins.
 ```
@@ -2967,7 +2967,7 @@ rationale: The PO asked to see how a drive is divided between them, because a le
 
 ### SYS-314 Road signs on the way
 
-The system shall show the road signs that stand along the way of a practice drive by the map, with how many times the drive met each one or for how far it held.
+The system shall show the road signs that stand along the way of a practice drive, each where it stands as far as the map, photographs of the road and the rules for signs say it, with how many times the drive met each one or for how far it held.
 
 ```req
 id: SYS-314
@@ -2977,7 +2977,7 @@ status: approved
 priority: should
 phase: pilot
 parents: STK-072
-sources: D-238, D-239
+sources: D-238, D-239, D-244
 verification: test
 rationale: A sign that the learner has driven past is easier to learn than one in a list.
 ```
@@ -3033,6 +3033,142 @@ verification: test
 rationale: A phone in a car loses its connection between the towns, and a map that is fetched on the way would tell its owner where they drive.
 ```
 
+### SYS-318 Changes of lanes
+
+On a road with a roadway for each way and at least two lanes for the way of the car, the system shall show where the car changed lanes on a practice drive, and to which side.
+
+```req
+id: SYS-318
+title: Changes of lanes
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-240
+verification: test
+rationale: The PO asked to see it. Whoever sees again where they went over can talk about the look, the signal and the room that it takes (trafikförordningen 3 kap. 43 § and 65 §).
+```
+
+### SYS-319 Changes of lanes that are right
+
+On made-up drives with the errors of a phone, the system shall find at least 9 of 10 changes of lanes, with at most 1 of 20 that it tells of being none.
+
+```req
+id: SYS-319
+title: Changes of lanes that are right
+type: quality
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-240
+verification: test
+rationale: A change that was none makes the learner doubt all the rest. On real drives in open data the system found 30 of 37, and 1 of the 31 that it told of was none (tools/roads/README.md). A test in a real car has to show how it is on Swedish roads.
+```
+
+### SYS-320 When it cannot tell a change
+
+When a practice drive went on such a road and the phone cannot tell where the car changed lanes, the system shall say so, and what helps.
+
+```req
+id: SYS-320
+title: When it cannot tell a change
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-240
+verification: test
+rationale: A phone that somebody holds, or that knows its place badly, is as wrong as a lane is wide. Without a word the learner would think that the app forgot it, or that they never changed lanes.
+```
+
+### SYS-321 How one signals
+
+When the system shows a practice drive once more, the car shall show its turn signal in good time before each change of lanes, turn, slip road and way out of a roundabout, and no longer than it takes.
+
+```req
+id: SYS-321
+title: How one signals
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-225, D-230, D-240
+verification: test
+rationale: The PO asked for it. One signals in good time before one turns or moves to the side, and stops when it is done (trafikförordningen 3 kap. 65 §). The car shows how one does it, because the phone does not see the indicator (SYS-308).
+```
+
+### SYS-322 Who gives way on the way in
+
+Where those in the car came in on a main road beside the others who drive there, the system shall say who gives way only by a sign, by a lane that goes on as their own, or by the answer of those in the car.
+
+```req
+id: SYS-322
+title: Who gives way on the way in
+type: functional
+status: approved
+priority: must
+phase: pilot
+parents: STK-072
+sources: D-230, D-242
+verification: test
+rationale: Whoever comes in on a main road gives way, but not without changing lanes (trafikförordningen 3 kap. 21 §). An early version of the app said that they had to give way where they had a lane of their own.
+```
+
+### SYS-323 Lane in a roundabout
+
+When a practice drive went through a roundabout with two lanes, the system shall show which of them the car took around it, the lanes that it came from and left in where the map has them, and whether those in the car, the phone or only the habit of most people says so.
+
+```req
+id: SYS-323
+title: Lane in a roundabout
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-230, D-243
+verification: test
+rationale: The PO asked to see it, and most of all in the roundabouts with two lanes. One takes the lane for where one is going in good time (trafikförordningen 3 kap. 25 §), and whoever sees it again can talk about it. A guess that looks like the truth teaches the wrong thing.
+```
+
+### SYS-324 Lanes in a roundabout that are right
+
+On made-up drives with the errors of a phone, at least 9 of 10 of the lanes in a roundabout that the system says the phone saw shall be right.
+
+```req
+id: SYS-324
+title: Lanes in a roundabout that are right
+type: quality
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-243
+verification: test
+rationale: A lane that the phone saw wrongly makes the learner doubt all the rest. No open data has a roundabout with two lanes, so a test in a real car has to show how it is there.
+```
+
+### SYS-325 Slip road with its lane
+
+When a practice drive joined a road from a lane beside it, or left one by such a lane, the system shall show that lane and where the car went over between the two.
+
+```req
+id: SYS-325
+title: Slip road with its lane
+type: functional
+status: approved
+priority: should
+phase: pilot
+parents: STK-072
+sources: D-230, D-245
+verification: test
+rationale: The PO asked for the slip roads as for the roundabouts. A driver speeds up in the lane beside the road, leaves it as soon as that can be done without danger, and drives into the lane that leads off at once (trafikförordningen 3 kap. 23 §). Whoever sees where it was can talk about it.
+```
+
 ## Change log
 
 | Version | Date | Change |
@@ -3063,3 +3199,7 @@ rationale: A phone in a car loses its connection between the towns, and a map th
 | 1.23 | 2026-12-27 | Change request for D-231: SYS-291 is new, for how many died at a place in one year, and in which accidents (WP-196). |
 | 1.24 | 2026-12-28 | Change request for D-230, D-234 and D-235: SYS-292, SYS-293 and SYS-294 are new, for overtaking and the left turn on a country road, and for how dangerous it is what an exercise is about. The PO's merge baselines them (WP-194, WP-198). |
 | 1.25 | 2026-12-29 | Change request for D-149, D-238 and D-239: section 10 adds the practice drives, SYS-295 to SYS-317: the recording and the yes before it, what a drive met, how it went and what to practise, the way from a place to its lesson, and the signs of the road authority. The PO's merge baselines them (WP-128). |
+| 1.26 | 2026-12-29 | Change request for D-240: SYS-318 to SYS-321 are new, for the changes of lanes of a practice drive and the turn signals of the car that drives it once more. SYS-295 also records how the car turns. The PO's merge baselines them (WP-245). |
+| 1.28 | 2026-12-30 | Change request for D-242: SYS-322 is new, for who gives way where they come in on a main road beside the others. The PO's merge baselines it (WP-245). |
+| 1.29 | 2026-12-30 | Change request for D-243: SYS-323 and SYS-324 are new, for the lane that they took in a roundabout with two. The PO's merge baselines them (WP-248). |
+| 1.30 | 2026-12-30 | Change request for D-244 and D-245: SYS-325 is new, for the lane of a slip road. SYS-301 also has the end of a motorway, and SYS-314 says where a sign stands. The PO's merge baselines them (WP-250). |

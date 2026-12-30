@@ -2,8 +2,10 @@
 // Where somebody drove and how fast is personal, and a speed over the limit at
 // a place can be data about an offence. So nothing here goes to the server, to
 // the sync or to a log, and each drive can be deleted.
-import type { Fix } from '@teoriproffs/simulator/route';
+import type { Felt, Fix } from '@teoriproffs/simulator/route';
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
+
+import { parts, sumLasts, type Row } from './turns';
 
 /** What the phone said of its place at a moment of a drive. */
 export interface Heard {
@@ -50,6 +52,12 @@ export function drives(): SQLiteDatabase {
       heading REAL,
       PRIMARY KEY (drive, ms)
     ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS turns (
+      drive INTEGER NOT NULL,
+      ms INTEGER NOT NULL,
+      felt TEXT NOT NULL,
+      PRIMARY KEY (drive, ms)
+    ) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS rounds (
       drive INTEGER PRIMARY KEY,
       name TEXT,
@@ -61,10 +69,21 @@ export function drives(): SQLiteDatabase {
       notice TEXT NOT NULL,
       PRIMARY KEY (drive, notice)
     ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS lanes (
+      drive INTEGER NOT NULL,
+      at REAL NOT NULL,
+      lane TEXT NOT NULL,
+      PRIMARY KEY (drive, at)
+    ) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS signs (
       north REAL NOT NULL,
       east REAL NOT NULL,
       stands INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS rings (
+      north REAL NOT NULL,
+      east REAL NOT NULL,
+      lanes INTEGER NOT NULL
     );
     CREATE TABLE IF NOT EXISTS results (
       drive INTEGER PRIMARY KEY,
@@ -96,9 +115,18 @@ export function keep(drive: number, heard: Heard): void {
   );
 }
 
+/** Keeps some sums of how the car turned, the first of which ended at a time since 1970. */
+export function keepTurns(drive: number, { ms, felt }: Row): void {
+  drives().runSync('INSERT OR IGNORE INTO turns (drive, ms, felt) VALUES (?, ?, ?)', [
+    drive,
+    ms - drive,
+    felt.join(' '),
+  ]);
+}
+
 /** Deletes a drive with all its places. */
 export function forget(drive: number): void {
-  for (const table of ['places', 'rounds', 'denied', 'results', 'pictures']) {
+  for (const table of ['places', 'turns', 'rounds', 'denied', 'lanes', 'results', 'pictures']) {
     drives().runSync(`DELETE FROM ${table} WHERE drive = ?`, [drive]);
   }
 }
@@ -204,6 +232,21 @@ export function fixesOf(drive: number): readonly Fix[] {
     // Android says exactly 0 when it does not know, and nobody drives exactly north.
     heading: heading === null || heading === 0 ? undefined : heading,
   }));
+}
+
+/** How the phone felt the car turn during a drive, or nothing on a drive from before the app asked it. */
+export function feltOf(drive: number): readonly Felt[] {
+  return drives()
+    .getAllSync<{
+      ms: number;
+      felt: string;
+    }>('SELECT ms, felt FROM turns WHERE drive = ? ORDER BY ms', [drive])
+    .flatMap(({ ms, felt }) =>
+      felt.split(' ').map((turned, i) => ({
+        at: (ms + i * sumLasts) / 1000,
+        turned: Number(turned) / parts,
+      })),
+    );
 }
 
 /** Whether the car clearly went on between two places, although the phone gave no speed. */

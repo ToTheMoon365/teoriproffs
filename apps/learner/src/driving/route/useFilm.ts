@@ -38,6 +38,8 @@ export function useFilm() {
   const [plays, setPlays] = useState(false);
   /** Whether a finger has taken the map away from the car. */
   const [free, setFree] = useState(false);
+  /** Whether a finger has put the car where it stands. What the map said before that may still be on its way. */
+  const isPut = useRef(false);
   /** The car is home, and the map rises to the whole drive. */
   const rests = useCallback(() => {
     setPlays(false);
@@ -45,23 +47,37 @@ export function useFilm() {
   }, [clock]);
   const moves = useCallback(
     (second: number) => {
-      clock.set(second);
+      if (!isPut.current) clock.set(second);
     },
     [clock],
   );
   /** Puts the car at a second, where the finger is, or takes it away. */
   const looks = (second: number | undefined) => {
+    isPut.current = true;
     setPlays(false);
     clock.set(second);
     map.current?.tell({ kind: 'seek', second: second ?? null });
   };
+  const drives = useCallback((on: boolean, from: number | undefined) => {
+    isPut.current = false;
+    setPlays(on);
+    map.current?.tell({ kind: 'play', on, from: from ?? null });
+  }, []);
   /** Lets the car drive on from where it stands, or lets it stop. */
   const toggles = () => {
-    setPlays(!plays);
-    map.current?.tell({ kind: 'play', on: !plays, from: clock.now() ?? null });
+    drives(!plays, clock.now());
   };
+  /** Lets the car drive from a second, such as a little before a place. */
+  const playsFrom = useCallback(
+    (second: number) => {
+      clock.set(second);
+      drives(true, second);
+    },
+    [clock, drives],
+  );
   /** Flies to a second of the drive. A car that drives goes on from there. */
   const goes = (second: number) => {
+    isPut.current = false;
     clock.set(second);
     map.current?.tell({ kind: 'go', second });
   };
@@ -83,6 +99,7 @@ export function useFilm() {
     frees: setFree,
     looks,
     toggles,
+    playsFrom,
     goes,
     zooms,
     sees,
