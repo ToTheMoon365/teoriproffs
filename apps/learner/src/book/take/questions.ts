@@ -155,6 +155,11 @@ const sights: Readonly<Record<string, Frame>> = {
   'a-car-that-wants-to-pass': [0, 0.33, 1, 0.74],
   'a-car-on-the-hard-shoulder': [0, 0.33, 1, 0.74],
   'a-car-close-behind': [0, 0.33, 1, 0.74],
+  'two-lanes-in-a-town': [0, 0.35, 1, 0.76],
+  'a-solid-line-between-lanes': [0, 0.31, 1, 0.73],
+  'a-lane-for-buses': [0, 0.29, 1, 0.71],
+  'a-car-in-the-next-lane': [0, 0.32, 1, 0.75],
+  'two-lanes-that-meet': [0, 0.3, 1, 0.72],
 };
 
 const sets = Object.fromEntries(

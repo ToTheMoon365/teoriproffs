@@ -9,6 +9,7 @@ import aCarAboutToTurnLeft from '../../assets/book/a-car-about-to-turn-left.webp
 import aCarAheadOnTheIce from '../../assets/book/a-car-ahead-on-the-ice.webp';
 import aCarCloseBehind from '../../assets/book/a-car-close-behind.webp';
 import aCarFromBehindWithItsLampsOn from '../../assets/book/a-car-from-behind-with-its-lamps-on.webp';
+import aCarInTheNextLane from '../../assets/book/a-car-in-the-next-lane.webp';
 import aCarOnTheHardShoulder from '../../assets/book/a-car-on-the-hard-shoulder.webp';
 import aCarOnTheSlipRoad from '../../assets/book/a-car-on-the-slip-road.webp';
 import aCarThatDrivesAway from '../../assets/book/a-car-that-drives-away.webp';
@@ -23,6 +24,7 @@ import aFirstAidKit from '../../assets/book/a-first-aid-kit.webp';
 import aGiveWayLineAhead from '../../assets/book/a-give-way-line-ahead.webp';
 import aGreenLightAndASign from '../../assets/book/a-green-light-and-a-sign.webp';
 import aGreenLightFarAhead from '../../assets/book/a-green-light-far-ahead.webp';
+import aLaneForBuses from '../../assets/book/a-lane-for-buses.webp';
 import aLightThatBlinks from '../../assets/book/a-light-that-blinks.webp';
 import aLorryThatMovesOut from '../../assets/book/a-lorry-that-moves-out.webp';
 import aManWhoBreathes from '../../assets/book/a-man-who-breathes.webp';
@@ -38,6 +40,7 @@ import aRoadInTheDuskFog from '../../assets/book/a-road-in-the-dusk-fog.webp';
 import aRoadOverACrest from '../../assets/book/a-road-over-a-crest.webp';
 import aSignWithAWindsock from '../../assets/book/a-sign-with-a-windsock.webp';
 import aSignWithAnElk from '../../assets/book/a-sign-with-an-elk.webp';
+import aSolidLineBetweenLanes from '../../assets/book/a-solid-line-between-lanes.webp';
 import aSparkInTheDark from '../../assets/book/a-spark-in-the-dark.webp';
 import aTownAndACountryRoad from '../../assets/book/a-town-and-a-country-road.webp';
 import aTractorByAFieldRoad from '../../assets/book/a-tractor-by-a-field-road.webp';
@@ -137,6 +140,8 @@ import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp
 import trainBusAndPlane from '../../assets/book/train-bus-and-plane.webp';
 import twoCarsAfterAHardCrash from '../../assets/book/two-cars-after-a-hard-crash.webp';
 import twoLanesAndASign from '../../assets/book/two-lanes-and-a-sign.webp';
+import twoLanesInATown from '../../assets/book/two-lanes-in-a-town.webp';
+import twoLanesThatMeet from '../../assets/book/two-lanes-that-meet.webp';
 import twoSecondsAtNinety from '../../assets/book/two-seconds-at-ninety.webp';
 import twoWaysOnAMap from '../../assets/book/two-ways-on-a-map.webp';
 import twoWaysPastAnIsland from '../../assets/book/two-ways-past-an-island.webp';
@@ -157,6 +162,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-car-ahead-on-the-ice': aCarAheadOnTheIce,
   'a-car-close-behind': aCarCloseBehind,
   'a-car-from-behind-with-its-lamps-on': aCarFromBehindWithItsLampsOn,
+  'a-car-in-the-next-lane': aCarInTheNextLane,
   'a-car-on-the-hard-shoulder': aCarOnTheHardShoulder,
   'a-car-on-the-slip-road': aCarOnTheSlipRoad,
   'a-car-that-drives-away': aCarThatDrivesAway,
@@ -171,6 +177,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-give-way-line-ahead': aGiveWayLineAhead,
   'a-green-light-and-a-sign': aGreenLightAndASign,
   'a-green-light-far-ahead': aGreenLightFarAhead,
+  'a-lane-for-buses': aLaneForBuses,
   'a-light-that-blinks': aLightThatBlinks,
   'a-lorry-that-moves-out': aLorryThatMovesOut,
   'a-man-who-breathes': aManWhoBreathes,
@@ -186,6 +193,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-road-over-a-crest': aRoadOverACrest,
   'a-sign-with-a-windsock': aSignWithAWindsock,
   'a-sign-with-an-elk': aSignWithAnElk,
+  'a-solid-line-between-lanes': aSolidLineBetweenLanes,
   'a-spark-in-the-dark': aSparkInTheDark,
   'a-town-and-a-country-road': aTownAndACountryRoad,
   'a-tractor-by-a-field-road': aTractorByAFieldRoad,
@@ -285,6 +293,8 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'train-bus-and-plane': trainBusAndPlane,
   'two-cars-after-a-hard-crash': twoCarsAfterAHardCrash,
   'two-lanes-and-a-sign': twoLanesAndASign,
+  'two-lanes-in-a-town': twoLanesInATown,
+  'two-lanes-that-meet': twoLanesThatMeet,
   'two-seconds-at-ninety': twoSecondsAtNinety,
   'two-ways-on-a-map': twoWaysOnAMap,
   'two-ways-past-an-island': twoWaysPastAnIsland,

@@ -1,0 +1,246 @@
+kind: lesson
+id: se-b-lesson-lanes
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-lanes
+title:
+  sv: 'Byt körfält säkert'
+intro:
+  sv: 'Välj fält i god tid, och byt bara när du vet att det är tomt bredvid dig.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Välj fält i tid'
+  - type: paragraph
+    text:
+      sv: 'Normalt kör du i fältet längst till höger. I stan får du ofta välja.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 7 §' }
+  - type: scene
+    scene: two-lanes-with-arrows
+    alt:
+      sv: 'En gata med två körfält åt varje håll. En vit bil kör i det högra. Pilar på vägen visar vart fälten leder.'
+  - type: paragraph
+    title:
+      sv: '70 eller lägre: välj själv'
+    text:
+      sv: 'Har du två målade fält åt ditt håll tar du det som passar dit du ska.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 7 §' }
+  - type: paragraph
+    title:
+      sv: 'Byt inte i onödan'
+    text:
+      sv: 'Där byter du bara för att köra om, stanna, parkera eller inför en sväng.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 9 §' }
+  - type: heading
+    text:
+      sv: 'Linjen bestämmer'
+  - type: paragraph
+    text:
+      sv: 'Håll hela bilen inom ett fält. Linjen visar om du får byta.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 9 §' }
+  - type: scene
+    scene: a-line-between-two-lanes
+    alt:
+      sv: 'Två körfält åt samma håll med en streckad linje mellan. En vit bil kör i det högra.'
+  - type: paragraph
+    title:
+      sv: 'Streckad: du får byta'
+    text:
+      sv: 'Om det går utan fara, och utan att du hindrar någon i onödan.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 43 §' }
+  - type: paragraph
+    title:
+      sv: 'Heldragen: byt inte'
+    text:
+      sv: 'Kör vidare, även om fältet är fel.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 9 §' }
+  - type: paragraph
+    title:
+      sv: 'Bussens fält: bara korsa'
+    text:
+      sv: 'Du får köra tvärs över det, men inte följa med i det.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 10 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+  - type: heading
+    text:
+      sv: 'Se först, blinka sedan'
+  - type: paragraph
+    text:
+      sv: 'Blinkern visar vad du vill. Den ger dig ingen förtur.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 66 §' }
+  - type: scene
+    scene: a-car-about-to-change-lane
+    alt:
+      sv: 'Två körfält åt samma håll. En vit bil kör i det högra, och en gul bil kommer bakifrån i det vänstra.'
+  - type: paragraph
+    title:
+      sv: 'Fem steg till vänster'
+    text:
+      sv: 'Samma ordning varje gång. Är det inte tomt börjar du om.'
+    rows:
+      - { name: { sv: '1' }, value: { sv: 'Backspegeln' } }
+      - { name: { sv: '2' }, value: { sv: 'Sidospegeln' } }
+      - { name: { sv: '3' }, value: { sv: 'Döda vinkeln' } }
+      - { name: { sv: '4' }, value: { sv: 'Blinka' } }
+      - { name: { sv: '5' }, value: { sv: 'Byt mjukt' } }
+    advice: true
+  - type: heading
+    text:
+      sv: 'Två fält blir ett'
+  - type: paragraph
+    text:
+      sv: 'Ingen har förtur. Ni ska anpassa er efter varandra.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 44 §' }
+  - type: scene
+    scene: two-lanes-become-one
+    alt:
+      sv: 'En väg där två körfält blir ett. En skylt visar det. En vit bil kör i det högra fältet och tre bilar i det vänstra.'
+  - type: paragraph
+    title:
+      sv: 'Varannan bil, som ett blixtlås'
+    text:
+      sv: 'Lagen kräver det inte, men det är snabbt och fungerar.'
+    sources:
+      - { name: 'Vi Bilägare', number: '2026', section: 'Blixtlåsprincipen' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 44 §' }
+  - type: paragraph
+    title:
+      sv: 'Släpp in den som blinkar'
+    text:
+      sv: 'Ser du att någon vill in ska du anpassa farten så att det blir lätt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 43 §' }
+  - type: paragraph
+    title:
+      sv: 'Tät kö: ligg kvar'
+    text:
+      sv: 'Är det kö i alla fält får bara den längst till höger byta. Andra får det inför en korsning eller ett stopp.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 9 §' }
+  - type: remember
+    points:
+      - { sv: '70 eller lägre: välj fält som passar.' }
+      - { sv: 'Heldragen linje: byt inte.' }
+      - { sv: 'Bussens fält får du bara korsa.' }
+      - { sv: 'Spegel, spegel, döda vinkeln, blinka.' }
+      - { sv: 'Två blir ett: varannan bil.' }
+check:
+  - id: which-lane
+    text:
+      sv: 'Gränsen är 50. Vilket fält får du ta?'
+    scene:
+      scene: two-lanes-in-a-town
+      alt:
+        sv: 'En gata med två målade körfält åt varje håll. En vit bil kör i det högra.'
+    options:
+      - id: a
+        text: { sv: 'Bara det högra' }
+      - id: b
+        text: { sv: 'Det som passar bäst' }
+        correct: true
+      - id: c
+        text: { sv: 'Bara det vänstra' }
+    explanation:
+      sv: 'Du väljer själv när gränsen är 70 eller lägre.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 7 §' }
+  - id: a-solid-line
+    text:
+      sv: 'Du vill byta till vänster fält. Får du det här?'
+    scene:
+      scene: a-solid-line-between-lanes
+      alt:
+        sv: 'Två körfält åt samma håll med en heldragen linje mellan. En vit bil i det högra fältet blinkar vänster.'
+    options:
+      - id: a
+        text: { sv: 'Ja, om du blinkar' }
+      - id: b
+        text: { sv: 'Ja, om det är tomt' }
+      - id: c
+        text: { sv: 'Nej' }
+        correct: true
+    explanation:
+      sv: 'Linjen är heldragen, och då får du inte byta.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 9 §' }
+  - id: the-bus-lane
+    text:
+      sv: 'Får du köra i bussens fält?'
+    scene:
+      scene: a-lane-for-buses
+      alt:
+        sv: 'En gata där det högra körfältet är till för bussar. En buss kör där, och en vit bil kör i fältet bredvid.'
+    options:
+      - id: a
+        text: { sv: 'Bara för att korsa det' }
+        correct: true
+      - id: b
+        text: { sv: 'Ja, om det är tomt' }
+      - id: c
+        text: { sv: 'Ja, om det är kö' }
+    explanation:
+      sv: 'Fältet är till för bussar och andra i linjetrafik.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 10 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+  - id: a-car-beside-you
+    text:
+      sv: 'Du blinkar vänster. Vem kör först?'
+    scene:
+      scene: a-car-in-the-next-lane
+      alt:
+        sv: 'En vit bil i höger körfält blinkar vänster. En gul bil kör snett bakom i det vänstra.'
+    options:
+      - id: a
+        text: { sv: 'Du, som blinkar' }
+      - id: b
+        text: { sv: 'Den gula bilen' }
+        correct: true
+      - id: c
+        text: { sv: 'Den som kör fortast' }
+    explanation:
+      sv: 'Blinkern ger ingen förtur. Vänta på en lucka.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 66 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 43 §' }
+  - id: two-become-one
+    text:
+      sv: 'Två fält blir ett. Vem har förtur?'
+    scene:
+      scene: two-lanes-that-meet
+      alt:
+        sv: 'En väg där två körfält blir ett. En vit bil kör i det högra fältet och två bilar i det vänstra.'
+    options:
+      - id: a
+        text: { sv: 'Den till vänster' }
+      - id: b
+        text: { sv: 'Den till höger' }
+      - id: c
+        text: { sv: 'Ingen av er' }
+        correct: true
+    explanation:
+      sv: 'Ni ska ta hänsyn till varandra och anpassa er.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 44 §' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 7 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 9 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 43 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 10 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 66 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 44 §' }
+  - { name: 'Vi Bilägare', number: '2026', section: 'Blixtlåsprincipen' }
+origin: { work: original, ai: true }
