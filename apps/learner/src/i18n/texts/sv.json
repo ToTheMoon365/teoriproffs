@@ -1205,7 +1205,7 @@
     "startReading": "Börja läsa",
     "chapterOf": "Kapitel {{number}} · {{name}}",
     "takeCheck": "Gör kontrollen",
-    "readingTime": "{{minutes}} minuters läsning",
+    "readingTime": "{{minutes}} min läsning",
     "sources": "Källor",
     "sourceCount_one": "Källor, {{count}} källa",
     "sourceCount_other": "Källor, {{count}} källor",

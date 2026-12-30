@@ -9,12 +9,16 @@ import aBusAtItsStop from '../../assets/book/a-bus-at-its-stop.webp';
 import aBusThatComesOut from '../../assets/book/a-bus-that-comes-out.webp';
 import aCarAboutToTurnLeft from '../../assets/book/a-car-about-to-turn-left.webp';
 import aCarAheadOnTheIce from '../../assets/book/a-car-ahead-on-the-ice.webp';
+import aCarAtTheEdgeInTheDark from '../../assets/book/a-car-at-the-edge-in-the-dark.webp';
 import aCarBehindOnTheRoad from '../../assets/book/a-car-behind-on-the-road.webp';
 import aCarBesideThatBlinks from '../../assets/book/a-car-beside-that-blinks.webp';
 import aCarCloseBehind from '../../assets/book/a-car-close-behind.webp';
 import aCarCloseToAZebra from '../../assets/book/a-car-close-to-a-zebra.webp';
 import aCarFromBehindWithItsLampsOn from '../../assets/book/a-car-from-behind-with-its-lamps-on.webp';
+import aCarInALightDrizzle from '../../assets/book/a-car-in-a-light-drizzle.webp';
 import aCarInTheNextLane from '../../assets/book/a-car-in-the-next-lane.webp';
+import aCarInTheRain from '../../assets/book/a-car-in-the-rain.webp';
+import aCarInThickFog from '../../assets/book/a-car-in-thick-fog.webp';
 import aCarOnTheHardShoulder from '../../assets/book/a-car-on-the-hard-shoulder.webp';
 import aCarOnTheSlipRoad from '../../assets/book/a-car-on-the-slip-road.webp';
 import aCarThatComesOut from '../../assets/book/a-car-that-comes-out.webp';
@@ -32,6 +36,7 @@ import aCrossingWithoutGates from '../../assets/book/a-crossing-without-gates.we
 import aCyclistAndABlueSign from '../../assets/book/a-cyclist-and-a-blue-sign.webp';
 import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncoming-car.webp';
 import aCyclistBehindAParkedCar from '../../assets/book/a-cyclist-behind-a-parked-car.webp';
+import aCyclistInTheHighBeam from '../../assets/book/a-cyclist-in-the-high-beam.webp';
 import aCyclistOnYourRight from '../../assets/book/a-cyclist-on-your-right.webp';
 import aDeerRunsIntoTheWood from '../../assets/book/a-deer-runs-into-the-wood.webp';
 import aFireEngineAtARedLight from '../../assets/book/a-fire-engine-at-a-red-light.webp';
@@ -201,12 +206,16 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-bus-that-comes-out': aBusThatComesOut,
   'a-car-about-to-turn-left': aCarAboutToTurnLeft,
   'a-car-ahead-on-the-ice': aCarAheadOnTheIce,
+  'a-car-at-the-edge-in-the-dark': aCarAtTheEdgeInTheDark,
   'a-car-behind-on-the-road': aCarBehindOnTheRoad,
   'a-car-beside-that-blinks': aCarBesideThatBlinks,
   'a-car-close-behind': aCarCloseBehind,
   'a-car-close-to-a-zebra': aCarCloseToAZebra,
   'a-car-from-behind-with-its-lamps-on': aCarFromBehindWithItsLampsOn,
+  'a-car-in-a-light-drizzle': aCarInALightDrizzle,
   'a-car-in-the-next-lane': aCarInTheNextLane,
+  'a-car-in-the-rain': aCarInTheRain,
+  'a-car-in-thick-fog': aCarInThickFog,
   'a-car-on-the-hard-shoulder': aCarOnTheHardShoulder,
   'a-car-on-the-slip-road': aCarOnTheSlipRoad,
   'a-car-that-comes-out': aCarThatComesOut,
@@ -224,6 +233,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-cyclist-and-a-blue-sign': aCyclistAndABlueSign,
   'a-cyclist-and-an-oncoming-car': aCyclistAndAnOncomingCar,
   'a-cyclist-behind-a-parked-car': aCyclistBehindAParkedCar,
+  'a-cyclist-in-the-high-beam': aCyclistInTheHighBeam,
   'a-cyclist-on-your-right': aCyclistOnYourRight,
   'a-deer-runs-into-the-wood': aDeerRunsIntoTheWood,
   'a-fire-engine-at-a-red-light': aFireEngineAtARedLight,
