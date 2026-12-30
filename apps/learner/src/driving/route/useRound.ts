@@ -1,6 +1,6 @@
 // The drive of a page (EP-024): the app follows it over the map once, and then
 // reads it again each time that the two in the car say something of it.
-import type { Notice } from '@teoriproffs/simulator/route';
+import type { Ask, Notice } from '@teoriproffs/simulator/route';
 import { useEffect, useMemo, useState } from 'react';
 
 import { answersOf, keepDenied, keepSign, noAnswers } from '../record/answers';
@@ -36,10 +36,10 @@ export function useRound(drive: number | undefined) {
     if (drive !== undefined && round !== undefined) keepResult(drive, round);
   }, [drive, round]);
 
-  /** They say whether a sign stands at the crossroads of a thing to look at. */
-  const sees = (notice: Notice, stands: boolean) => {
-    if (way === undefined || !('place' in notice)) return;
-    const sign = { ...way.roads.earthOf(notice.place), stands };
+  /** They say whether a sign stands at a crossroads, or whether they had to give way where they came in beside the others. */
+  const sees = ({ place }: Pick<Ask, 'place'>, stands: boolean) => {
+    if (way === undefined) return;
+    const sign = { ...way.roads.earthOf(place), stands };
     setAnswers({ ...answers, signs: [sign, ...answers.signs] });
     if (drive !== undefined) keepSign(sign);
   };

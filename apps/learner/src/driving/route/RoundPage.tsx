@@ -46,7 +46,7 @@ import { exampleDrive, keptResult } from './results';
 import { RoundMap } from './RoundMap';
 import { RoundMoment } from './RoundMoment';
 import { widest } from './pageWidth';
-import { SignSheet } from './SignSheet';
+import { asksOf, SignSheet } from './SignSheet';
 import { SignsMet } from './SignsMet';
 import { signsOn } from './signsOn';
 import { Speed } from './Speed';
@@ -389,7 +389,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
                 <WhiteCard>
                   <MomentRow
                     mark={<Mark of="asks" />}
-                    name={t('driving.sign.asks')}
+                    name={t(asksOf(round.asks[0]).asks)}
                     line={t('driving.sign.where', { count: round.asks.length })}
                     onPress={() => {
                       setOpens('signs');

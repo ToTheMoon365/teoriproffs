@@ -31,7 +31,7 @@ import { filmContent, filmSays, filmTold } from '../test/round';
 import { releaseOfTestPackage, wait } from '../test/situations';
 import { told } from '../test/world';
 
-import type { RoadPack } from '@teoriproffs/simulator/route';
+import { marks, type RoadPack } from '@teoriproffs/simulator/route';
 import type { LinkState, ReplayOrders, ReplayState } from './chapters';
 import {
   closeDrives,
@@ -148,6 +148,13 @@ function takeBacks() {
     await wait(500);
   };
 }
+const goesTo = async (drive: number) => {
+  await act(async () => {
+    router.replace({ pathname: '/driving/round', params: { drive: String(drive) } });
+    await Promise.resolve();
+  });
+  await wait(600);
+};
 const labelsOf = (id: RegExp) =>
   screen.getAllByTestId(id).map(({ props }) => String(props.accessibilityLabel));
 
@@ -331,7 +338,8 @@ describe('the page of a drive', () => {
       'Rondell med ett körfält, 5 av 5 gick bra',
       'Rondell med två körfält, 1 av 1 gick bra',
       'Trafikljus, 6 gånger',
-      'Väjningsplikt, 1 av 1 gick bra',
+      // They came in beside the others, where no phone knows whether they gave way.
+      'Väjningsplikt, 1 gång',
       'Högerregeln, 1 gång',
       'T-korsning med högerregeln, 2 gånger',
       'Huvudled, 4,4 km',
@@ -630,13 +638,6 @@ describe('the page of a drive', () => {
     await wait(400);
     await press('place-wrong');
     await wait(400);
-    const goesTo = async (drive: number) => {
-      await act(async () => {
-        router.replace({ pathname: '/driving/round', params: { drive: String(drive) } });
-        await Promise.resolve();
-      });
-      await wait(600);
-    };
     await goesTo(second);
     header('10 mars 2027');
     expect(screen.queryByTestId('ask-signs')).toBeNull();
@@ -893,6 +894,53 @@ describe('the map of a drive', () => {
     await mapSays(({ onNotice }) => onNotice(1));
     await wait(400);
     header('Hård inbromsning');
+  });
+
+  it('TC-APP-437 asks whether they had a lane of their own, and tells the rule that holds there', async () => {
+    // On a map without its lights nobody knows who gives way where they come in beside the others on Sisjövägen.
+    const pack = example.pack as unknown as RoadPack;
+    const pairs = pack.marks.match(/\d+ \d+/gu) ?? [];
+    const dark = pairs.filter((pair) => !/signals/iu.test(must(marks[Number(pair.split(' ')[1])])));
+    const area = { file: 'example', pack: { ...pack, marks: dark.join(' ') } };
+    jest.spyOn(areas, 'areaOf').mockReturnValue(area);
+    const [first, second] = [drove(new Date(2027, 2, 9, 6)), drove(new Date(2027, 2, 10, 6))];
+    const told = 'Ni kom in i en egen fil. Utan väjningsskylt har ni då ingen väjningsplikt.';
+    const either =
+      'Går er fil vidare som en egen fil, utan väjningsskylt, har ni ingen väjningsplikt. Annars väjer ni för dem på huvudleden.';
+    /** The sheet of that turn, six kilometres from the start, says so. */
+    const saysThere = async (words: string) => {
+      const turns = mapTold().stops.filter(({ picture }) => picture === 'right');
+      const turn = must(turns.find(({ along }) => along > 6000 && along < 6100));
+      await mapSays(({ onPlace }) => onPlace(turn.id));
+      await wait(400);
+      header('Högersväng på Sisjövägen');
+      const sheet = within(screen.getByTestId('place-sheet'));
+      expect(sheet.getByText(words)).toBeOnTheScreen();
+      expect(sheet.getByText(/^3 kap\. 21 §/u)).toBeOnTheScreen();
+      expect(sheet.getByText('3 kap. 43 §')).toBeOnTheScreen();
+      await press('place-close');
+      await wait(400);
+    };
+
+    await open(`/driving/round?drive=${String(first)}`);
+    await saysThere(either);
+    await press('ask-signs');
+    await wait(400);
+    header('Fanns det en skylt här?');
+    await press('sign-yes');
+    await wait(400);
+    header('Hade ni en egen fil här?');
+    const question = within(screen.getByTestId('sign-sheet'));
+    expect(question.getByText('Kartan visar ingen väjningsskylt.')).toBeOnTheScreen();
+    expect(question.getByText(either)).toBeOnTheScreen();
+    await press('sign-yes');
+    await wait(400);
+    expect(screen.queryByTestId('ask-signs')).toBeNull();
+    await saysThere(told);
+    // The next drive there knows it.
+    await goesTo(second);
+    expect(screen.queryByTestId('ask-signs')).toBeNull();
+    await saysThere(told);
   });
 
   it.each([

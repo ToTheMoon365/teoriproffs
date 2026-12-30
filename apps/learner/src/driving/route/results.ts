@@ -13,7 +13,7 @@ import { exampleDay, follow, judged, type Round } from './round';
 import type { Picture } from './signs';
 
 /** One more each time that the rules of the judging change what it can say. */
-const judging = 8;
+const judging = 9;
 /** How far a line may lie from the way on the map of all drives, in metres. */
 const thin = 7;
 

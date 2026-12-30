@@ -132,7 +132,8 @@ export function factOf(round: Round, place: Place, t: TFunction): string {
         ...(place.kind === 'crossroads' && place.rule === 'signed'
           ? [t('driving.place.signed')]
           : []),
-        ...(place.kind === 'crossroads' && place.rule === 'noSign'
+        ...(place.kind === 'crossroads' &&
+        (place.rule === 'noSign' || (place.beside && place.rule === 'unknown'))
           ? [t('driving.place.noSign')]
           : []),
         ...speed,

@@ -3165,6 +3165,8 @@
       "camera": "Gränsen gäller hela vägen, inte bara vid kameran.",
       "mainRoad": "Den som kör in på huvudleden väjer för er som redan är på den.",
       "ringLanes": "Ska ni byta fil i rondellen ger ni tecken med blinkers innan.",
+      "ownLane": "Ni kom in i en egen fil. Utan väjningsskylt har ni då ingen väjningsplikt.",
+      "comesIn": "Går er fil vidare som en egen fil, utan väjningsskylt, har ni ingen väjningsplikt. Annars väjer ni för dem på huvudleden.",
       "rightPlace": "Håll nära högra kanten före svängen.",
       "rightCycles": "Korsar en cykelpassage gatan ni svänger in på kör ni sakta och släpper fram dem som cyklar.",
       "walkersCalm": "Kör så att ni aldrig blir stående på övergångsstället.",
@@ -3313,8 +3315,15 @@
       "yes": "Ja, det fanns en skylt",
       "no": "Nej, ingen skylt",
       "left": "{{count}} kvar",
-      "where_one": "Kartan är inte säker på en korsning.",
-      "where_other": "Kartan är inte säker på {{count}} korsningar."
+      "where_one": "Kartan är inte säker på en plats.",
+      "where_other": "Kartan är inte säker på {{count}} platser."
+    },
+    "ownLane": {
+      "asks": "Hade ni en egen fil?",
+      "title": "Hade ni en egen fil här?",
+      "line": "Kartan visar ingen väjningsskylt.",
+      "yes": "Ja, en egen fil",
+      "no": "Nej, vi skulle väja"
     },
     "advice": "Råd",
     "scene": {
