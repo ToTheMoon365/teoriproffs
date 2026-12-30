@@ -43,12 +43,14 @@ import heavySnow from '../../assets/book/heavy-snow.webp';
 import icyBend from '../../assets/book/icy-bend.webp';
 import justBeforeACrest from '../../assets/book/just-before-a-crest.webp';
 import keepCrossingClear from '../../assets/book/keep-crossing-clear.webp';
+import kioskTwoKilometresAway from '../../assets/book/kiosk-two-kilometres-away.webp';
 import leavingTheCar from '../../assets/book/leaving-the-car.webp';
 import limit80 from '../../assets/book/limit-80.webp';
 import longDownhill from '../../assets/book/long-downhill.webp';
 import longGoodsTrain from '../../assets/book/long-goods-train.webp';
 import longPlanks from '../../assets/book/long-planks.webp';
 import lorryAhead from '../../assets/book/lorry-ahead.webp';
+import mapWithThreePlaces from '../../assets/book/map-with-three-places.webp';
 import missedDate from '../../assets/book/missed-date.webp';
 import mistyWindscreen from '../../assets/book/misty-windscreen.webp';
 import motorcycleParked from '../../assets/book/motorcycle-parked.webp';
@@ -72,6 +74,8 @@ import stopSignLine from '../../assets/book/stop-sign-line.webp';
 import studdedTyreInSpring from '../../assets/book/studded-tyre-in-spring.webp';
 import suvOnIce from '../../assets/book/suv-on-ice.webp';
 import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp';
+import trainBusAndPlane from '../../assets/book/train-bus-and-plane.webp';
+import twoWaysOnAMap from '../../assets/book/two-ways-on-a-map.webp';
 import tyreInSnow from '../../assets/book/tyre-in-snow.webp';
 import unpaidBill from '../../assets/book/unpaid-bill.webp';
 import wheelOnIce from '../../assets/book/wheel-on-ice.webp';
@@ -122,12 +126,14 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'icy-bend': icyBend,
   'just-before-a-crest': justBeforeACrest,
   'keep-crossing-clear': keepCrossingClear,
+  'kiosk-two-kilometres-away': kioskTwoKilometresAway,
   'leaving-the-car': leavingTheCar,
   'limit-80': limit80,
   'long-downhill': longDownhill,
   'long-goods-train': longGoodsTrain,
   'long-planks': longPlanks,
   'lorry-ahead': lorryAhead,
+  'map-with-three-places': mapWithThreePlaces,
   'missed-date': missedDate,
   'misty-windscreen': mistyWindscreen,
   'motorcycle-parked': motorcycleParked,
@@ -151,6 +157,8 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'studded-tyre-in-spring': studdedTyreInSpring,
   'suv-on-ice': suvOnIce,
   'trailer-on-the-motorway': trailerOnTheMotorway,
+  'train-bus-and-plane': trainBusAndPlane,
+  'two-ways-on-a-map': twoWaysOnAMap,
   'tyre-in-snow': tyreInSnow,
   'unpaid-bill': unpaidBill,
   'wheel-on-ice': wheelOnIce,

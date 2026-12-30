@@ -1,0 +1,18 @@
+kind: provision
+id: trafikanalys-klimateffektivitet
+package: se-b
+name: 'Trafikanalys'
+number: 'Rapport 2022:1'
+section: 'Utsläpp per personkilometer'
+wording: |-
+  Tabell 3.7. Faktorer avseende totala växthusgasutsläpp […] per personkilometer med olika färdsätt sett ur ett well-to-wheel perspektiv, åren 2011 och 2019.
+
+  kg CO2/pkm WTW, 2019:
+  Personbil 0,145
+  Buss 0,038
+  Tåg 0,002
+  Tunnelbana 0,0048
+  Spårväg 0,0052
+  Flyg 0,125
+source: https://www.trafa.se/globalassets/rapporter/2022/rapport-2022_1-transporternas-energi--och-klimateffektivitet.pdf
+retrieved: 2026-12-30

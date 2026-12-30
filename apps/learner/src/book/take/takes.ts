@@ -15,6 +15,7 @@ import { slippery } from './slippery';
 import { slowly } from './slowly';
 import { speed } from './speed';
 import type { Take } from './take';
+import { travel } from './travel';
 import { tyres } from './tyres';
 import { vehicleChecks } from './vehicleChecks';
 import { vehicles } from './vehicles';
@@ -37,6 +38,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-environmental-requirements': cleaner,
   'se-b-lesson-fuels-and-electric-cars': energy,
   'se-b-lesson-eco-driving': eco,
+  'se-b-lesson-travel-choices': travel,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

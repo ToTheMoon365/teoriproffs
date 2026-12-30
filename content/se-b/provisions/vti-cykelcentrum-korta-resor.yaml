@@ -1,0 +1,12 @@
+kind: provision
+id: vti-cykelcentrum-korta-resor
+package: se-b
+name: 'VTI Cykelcentrum'
+number: '2022'
+section: 'Höga priser ger bränsle till en grön omställning'
+wording: |-
+  Potentialen är stor för många fler att enkelt ställa om till cykling i vardagen. Drygt en tredjedel av alla bilresor i Sverige är kortare än 5 km.
+  […]
+  Det innebär att många invånare i Sverige skulle kunna ställa bilen och använda hållbara färdsätt som att cykla eller gå. Det bidrar inte bara till minskade klimatgasutsläpp, utan även bättre hälsa genom fysisk aktivitet, minskat buller och luftföroreningar.
+source: https://cykelcentrum.vti.se/arkiv/nyhetsarkiv/nyheter/2022-03-16-hoga-priser-ger-bransle-till-en-gron-omstallning
+retrieved: 2026-12-30

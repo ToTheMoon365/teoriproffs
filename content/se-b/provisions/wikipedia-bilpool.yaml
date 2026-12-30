@@ -1,0 +1,13 @@
+kind: provision
+id: wikipedia-bilpool
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Bilpool'
+wording: |-
+  En bilpool är en inrättning där många personer delar på en eller flera bilar och delar på kostnaderna för bilens fasta kostnader, så kallad bildelning.
+  […]
+  I de flesta fall får man betala en fast månadsavgift och sedan tillkommer timpris för den tid man använder bilen samt kilometeravgift.
+  Bland fördelarna med bilpool ingår att skatter och avgifter delas på flera personer.
+source: https://sv.wikipedia.org/wiki/Bilpool
+retrieved: 2026-12-30

@@ -1,0 +1,16 @@
+kind: provision
+id: vti-planera-resan
+package: se-b
+name: 'VTI'
+number: '2026'
+section: 'Kallstarter och ruttval'
+wording: |-
+  Cold starts are the leading cause of harmful emissions from cars due to the engine and after-treatment systems operating below the optimal temperatures.
+  […]
+  The most efficient ways you can reduce the cold start emissions includes avoiding unnecessary trips […]. Planning the longest distances at the beginning of the trip can further reduce the total cold start emissions of your trip.
+
+  Studies have found that modern petrol cars release the same amount of harmful emissions in the first 30 seconds after a cold start as during a 300 kilometre drive.
+  […]
+  Avoiding stops is therefore one of the best ways to save fuel. It also saves time. You can reduce the number of stops through good route planning […].
+source: https://www.vti.se/en/research/research-areas/research-unit/environment/fuel-consumption-and-environmental-impact
+retrieved: 2026-12-30

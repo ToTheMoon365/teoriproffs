@@ -86,6 +86,10 @@ const sights: Readonly<Record<string, Frame>> = {
   'road-with-ninety': [0, 0.28, 1, 0.74],
   'car-with-a-roof-box': [0.04, 0.36, 0.96, 0.68],
   'car-in-the-snow-with-a-post': [0.02, 0.33, 0.98, 0.64],
+  'kiosk-two-kilometres-away': [0, 0.32, 1, 0.7],
+  'train-bus-and-plane': [0.02, 0.36, 0.98, 0.67],
+  'two-ways-on-a-map': [0, 0.34, 1, 0.68],
+  'map-with-three-places': [0, 0.36, 1, 0.67],
 };
 
 const sets = Object.fromEntries(
