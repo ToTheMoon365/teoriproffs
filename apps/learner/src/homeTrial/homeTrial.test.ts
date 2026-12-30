@@ -51,8 +51,9 @@ describe('how far the picture has come', () => {
     expect(levelOf(1, 'own')).toBe(1);
   });
 
-  it('shows the first day and the ready day whatever the learner knows', () => {
+  it('shows the first day, halfway and the ready day whatever the learner knows', () => {
     expect(levelOf(0.7, 'first day')).toBe(0);
+    expect(levelOf(0.7, 'halfway')).toBe(0.5);
     expect(levelOf(0.1, 'ready')).toBe(1);
   });
 });

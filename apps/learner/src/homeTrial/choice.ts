@@ -7,8 +7,8 @@ import { useSyncExternalStore } from 'react';
 /** Today's Home, the road where the mist lifts, or the learner's own planet. */
 export type HomeId = 'today' | 'mist' | 'planet';
 
-/** What the picture shows: how far the learner has come, the first day, or the day when the learner is ready. */
-export type Stage = 'own' | 'first day' | 'ready';
+/** What the picture shows: how far the learner has come, the first day, halfway, or the day when the learner is ready. */
+export type Stage = 'own' | 'first day' | 'halfway' | 'ready';
 
 interface HomeChoice {
   home: HomeId;

@@ -21,8 +21,9 @@ const homes: readonly { id: HomeId; name: string; picture: number }[] = [
 ];
 
 const stages: readonly { id: Stage; name: string }[] = [
-  { id: 'first day', name: 'Dag ett' },
   { id: 'own', name: 'Din nivå' },
+  { id: 'first day', name: 'Dag ett' },
+  { id: 'halfway', name: 'Halvvägs' },
   { id: 'ready', name: 'Provklar' },
 ];
 

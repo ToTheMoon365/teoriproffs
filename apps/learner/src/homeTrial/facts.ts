@@ -90,10 +90,11 @@ function helloAt(hour: number, name: string): string {
 }
 
 /** The question over a step: the question of its moment, or the name of a moment that has none. */
-function questionOf(step: PlanStep | undefined, next: NextStep, title: string): string {
-  switch (step?.kind) {
+function questionOf({ planStep, next, step: { title }, exam }: TrialProps): string {
+  if (exam.inProgress) return 'Ditt prov pågår';
+  switch (planStep?.kind) {
     case 'moment':
-      return momentQuestions[step.moment] ?? title;
+      return momentQuestions[planStep.moment] ?? title;
     case 'checks':
       return 'Minns du det här?';
     case 'mistakes':
@@ -132,7 +133,7 @@ function lineOf(props: TrialProps): string {
   if (step.locked === true) return 'Ingår i Hela vägen';
   if (isExam(props)) {
     return exam.inProgress
-      ? 'Fortsätt ditt prov'
+      ? 'Tiden går även om du väntar'
       : `Ett helt prov: ${String(exam.questions)} frågor på ${String(exam.minutes)} minuter`;
   }
   const minutes =
@@ -165,20 +166,28 @@ function goalOf(testDay: TestDay): string | undefined {
 const readyAt = 0.9;
 
 export function levelOf(known: number, stage: Stage): number {
-  if (stage === 'first day') return 0;
-  return stage === 'ready' ? 1 : Math.min(1, Math.max(0, known / readyAt));
+  switch (stage) {
+    case 'first day':
+      return 0;
+    case 'halfway':
+      return 0.5;
+    case 'ready':
+      return 1;
+    case 'own':
+      return Math.min(1, Math.max(0, known / readyAt));
+  }
 }
 
 /** Everything that a new Home says. */
 export function homeView(props: TrialProps, stage: Stage, now = new Date()): HomeView {
-  const { learner, testDay, book, planStep, next, step, signs, situations, exam, weakest } = props;
+  const { learner, testDay, book, step, signs, situations, exam, weakest } = props;
   const understood = book.chapters.reduce((sum, chapter) => sum + chapter.understood, 0);
   const of = (done: number, total: number, first: string, rest: string) =>
     done === 0 ? `${String(total)} ${first}` : `${String(done)} av ${String(total)} ${rest}`;
   return {
     hello: helloAt(now.getHours(), learner.name),
     learner,
-    question: questionOf(planStep, next, step.title),
+    question: questionOf(props),
     line: lineOf(props),
     start: step.locked === true ? 'Öppna' : exam.inProgress ? 'Fortsätt' : 'Börja',
     leaves: step.locked !== true && (exam.inProgress || !isExam(props)),
