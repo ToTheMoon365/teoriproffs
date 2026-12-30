@@ -1,0 +1,219 @@
+kind: lesson
+id: se-b-lesson-mandatory-signs
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-mandatory-signs
+title:
+  sv: 'Blå och rund: gör så här'
+intro:
+  sv: 'Röd ring säger nej. Blå rund skylt säger vad du ska göra.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Följ pilen'
+  - type: paragraph
+    text:
+      sv: 'Du får bara köra dit pilen pekar. Här måste du svänga höger.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+  - type: scene
+    scene: a-blue-arrow-to-the-right
+    alt:
+      sv: 'En blå, rund skylt med en vit pil åt höger före en korsning. Vägen åt höger är grön och vägen åt vänster är röd.'
+  - type: paragraph
+    title:
+      sv: 'Två pilar: välj en'
+    text:
+      sv: 'Kör rakt fram eller till höger.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+  - type: paragraph
+    title:
+      sv: 'Snett ner: kör förbi här'
+    text:
+      sv: 'Passera på den sida som pilen visar.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+  - type: paragraph
+    title:
+      sv: 'Två pilar ner'
+    text:
+      sv: 'Då väljer du sida själv.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+  - type: heading
+    text:
+      sv: 'Pilar i en ring'
+  - type: paragraph
+    text:
+      sv: 'Cirkulationsplats: kör in åt höger. De som är inne kör först.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 22 §' }
+  - type: scene
+    scene: the-signs-at-a-roundabout
+    alt:
+      sv: 'Två skyltar på samma stolpe före en cirkulationsplats: en triangel med spetsen nedåt och en blå skylt med tre pilar i en ring.'
+  - type: paragraph
+    title:
+      sv: 'Två skyltar, två svar'
+    text:
+      sv: 'Triangeln säger att du väntar. Pilarna säger åt vilket håll.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+  - type: heading
+    text:
+      sv: 'Banor för andra'
+  - type: paragraph
+    text:
+      sv: 'Bilden visar vem banan är till för. Du får bara köra över den.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 6 §' }
+  - type: scene
+    scene: a-cycle-path-by-the-road
+    alt:
+      sv: 'En blå, rund skylt med en cykel. Bredvid vägen går en egen bana, och där cyklar en kvinna.'
+  - type: paragraph
+    title:
+      sv: 'Två bilder ihop'
+    text:
+      sv: 'Gående och cyklister delar banan.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+  - type: paragraph
+    title:
+      sv: 'Streck mellan: var sin del'
+    text:
+      sv: 'Skylten visar vem som ska vara på vilken sida.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+  - type: paragraph
+    title:
+      sv: 'Rött streck: banan slutar'
+    text:
+      sv: 'Nu kan cyklisterna komma ut på vägen. Ge dem plats.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 6 §' }
+  - type: paragraph
+    title:
+      sv: 'Buss: kör inte här'
+    text:
+      sv: 'Bara för linjetrafik, och för cyklar om fältet ligger till höger.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '8 kap. 2 §' }
+  - type: remember
+    points:
+      - { sv: 'Blå och rund: du måste.' }
+      - { sv: 'Pil åt sidan: kör dit.' }
+      - { sv: 'Pil snett ner: kör förbi där.' }
+      - { sv: 'Pilar i en ring: runt åt höger.' }
+      - { sv: 'Bilden visar vem banan är till för.' }
+check:
+  - id: two-arrows
+    text:
+      sv: 'Vart får du köra?'
+    scene:
+      scene: two-arrows-on-a-blue-sign
+      alt:
+        sv: 'En blå, rund skylt med en pil rakt fram och en pil åt höger före en korsning.'
+    options:
+      - id: a
+        text: { sv: 'Bara rakt fram' }
+      - id: b
+        text: { sv: 'Rakt fram eller höger' }
+        correct: true
+      - id: c
+        text: { sv: 'Åt alla håll' }
+    explanation:
+      sv: 'Skylten har två pilar. Välj en av dem.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+  - id: past-the-work
+    text:
+      sv: 'Var kör du förbi hindret?'
+    scene:
+      scene: an-arrow-down-to-the-left
+      alt:
+        sv: 'Koner och en avspärrning i körfältet. På en blå, rund skylt pekar en pil snett ner åt vänster.'
+    options:
+      - id: a
+        text: { sv: 'Till höger' }
+      - id: b
+        text: { sv: 'Där det är tomt' }
+      - id: c
+        text: { sv: 'Till vänster' }
+        correct: true
+    explanation:
+      sv: 'Pilen visar vilken sida du ska välja.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+  - id: already-inside
+    text:
+      sv: 'Vem kör först?'
+    scene:
+      scene: a-car-in-the-roundabout
+      alt:
+        sv: 'En röd bil kör i en cirkulationsplats. Vid infarten sitter en triangel och en blå skylt med pilar i en ring.'
+    options:
+      - id: a
+        text: { sv: 'Du' }
+      - id: b
+        text: { sv: 'Den röda bilen' }
+        correct: true
+      - id: c
+        text: { sv: 'Den som är snabbast' }
+    explanation:
+      sv: 'Den som redan är inne kör först.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 22 §' }
+  - id: the-side-of-the-bicycle
+    text:
+      sv: 'På vilken sida av banan ska man cykla?'
+    scene:
+      scene: a-sign-with-a-line-between
+      alt:
+        sv: 'En blå, rund skylt med ett streck i mitten. Till vänster syns gående, till höger en cykel. Banan bredvid vägen har en linje i mitten.'
+    options:
+      - id: a
+        text: { sv: 'Till vänster' }
+      - id: b
+        text: { sv: 'Till höger' }
+        correct: true
+      - id: c
+        text: { sv: 'Var som helst' }
+    explanation:
+      sv: 'Cykeln sitter till höger på skylten.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+  - id: the-lane-with-a-bus
+    text:
+      sv: 'Får du köra i fältet längst till höger?'
+    scene:
+      scene: a-bus-on-a-blue-sign
+      alt:
+        sv: 'En blå, rund skylt med en buss vid en gata. Körfältet längst till höger är tomt.'
+    options:
+      - id: a
+        text: { sv: 'Ja, om det är tomt' }
+      - id: b
+        text: { sv: 'Ja, om du har bråttom' }
+      - id: c
+        text: { sv: 'Nej' }
+        correct: true
+    explanation:
+      sv: 'Fältet är för bussar i linjetrafik.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '8 kap. 2 §' }
+sources:
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 10 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 22 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 6 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '8 kap. 2 §' }
+origin: { work: original, ai: true }

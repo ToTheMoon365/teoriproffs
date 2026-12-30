@@ -21,6 +21,7 @@ import { limits } from './limits';
 import { load } from './load';
 import { margins } from './margins';
 import { meeting } from './meeting';
+import { must } from './must';
 import { night } from './night';
 import { order } from './order';
 import { overtaking } from './overtaking';
@@ -97,6 +98,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-warning-signs': triangles,
   'se-b-lesson-priority-signs': waits,
   'se-b-lesson-prohibitory-signs': forbids,
+  'se-b-lesson-mandatory-signs': must,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];
