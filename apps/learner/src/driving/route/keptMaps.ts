@@ -7,12 +7,11 @@ import { drives } from '../record/drives';
 import type { Result } from './results';
 
 /** One more each time that the map looks different (map/mapStyle.ts and map/trail.ts), so that the phone draws it again. */
-const looks = 1;
-/** So many drives have pictures, the newest of them. */
-const most = 20;
-
-/** Round on the page of all drives, or on the page of its drive. */
-export type MapPlace = 'round' | 'page';
+const looks = 3;
+/** Round on top of the page of all drives, small in the list there, or on the page of its drive. */
+export type MapPlace = 'round' | 'small' | 'page';
+/** So many drives have pictures, the newest of them. The small ones take little room, and a long list has them all. */
+const most: Readonly<Record<MapPlace, number>> = { round: 20, small: 300, page: 20 };
 export interface MapSize {
   readonly width: number;
   readonly height: number;
@@ -36,6 +35,15 @@ export function keptMap(
   return row?.picture;
 }
 
+/** Whether the phone has the picture, without reading it. */
+export function hasMap(drive: number, place: MapPlace, result: Result, size: MapSize): boolean {
+  const rows = drives().getAllSync(
+    'SELECT drive FROM pictures WHERE drive = ? AND place = ? AND by = ?',
+    [drive, place, madeBy(result, size)],
+  );
+  return rows.length > 0;
+}
+
 export function keepMap(
   drive: number,
   place: MapPlace,
@@ -48,7 +56,7 @@ export function keepMap(
     [drive, place, madeBy(result, size), picture],
   );
   drives().runSync(
-    'DELETE FROM pictures WHERE drive NOT IN (SELECT DISTINCT drive FROM pictures ORDER BY drive DESC LIMIT ?)',
-    [most],
+    'DELETE FROM pictures WHERE place = ? AND drive NOT IN (SELECT drive FROM pictures WHERE place = ? ORDER BY drive DESC LIMIT ?)',
+    [place, place, most[place]],
   );
 }

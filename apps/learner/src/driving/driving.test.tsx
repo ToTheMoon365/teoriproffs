@@ -145,13 +145,13 @@ async function open(initialUrl: string) {
   await wait(600);
 }
 
-/** Puts the example on the phone as a drive that began then. */
-function drove(began: Date): number {
+/** Puts the example on the phone as a drive that began then, or a drive so many degrees north of it. */
+function drove(began: Date, farther = 0): number {
   const drive = began.getTime();
   for (const { at, north, east, accuracy, speed, heading } of exampleFixes()) {
     keep(drive, {
       ms: at * 1000,
-      north,
+      north: north + farther,
       east,
       accuracy,
       speed: speed ?? null,
@@ -720,8 +720,8 @@ describe('the map of a drive', () => {
     jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
     const drive = drove(new Date(2027, 2, 10, 8));
     const draws = () =>
-      mapSays(async ({ onPicture }) => {
-        await onPicture?.('data:image/jpeg;base64,AAAA');
+      mapSays(async ({ onPicture, track }) => {
+        await onPicture?.('data:image/jpeg;base64,AAAA', track.of);
       });
     const opensIt = async () => {
       await press(`drive-${String(drive)}`);
@@ -744,6 +744,80 @@ describe('the map of a drive', () => {
     expect(mapTold().still).toBe(true);
     forget(drive);
     expect(kept()).toHaveLength(0);
+  });
+
+  describe('in the list of the earlier drives', () => {
+    /** The app has a map where the example is, and none farther north. */
+    beforeEach(() => {
+      const pack = example.pack as unknown as RoadPack;
+      jest
+        .spyOn(areas, 'areaOf')
+        .mockImplementation(([first]) =>
+          must(first).north > 58 ? undefined : { file: 'example', pack },
+        );
+    });
+    const gives = (picture: string) =>
+      mapSays(async ({ onPicture, track }) => {
+        await onPicture?.(picture, track.of);
+      });
+    const seen = (picture: string) =>
+      screen.root?.queryAll(
+        ({ props }) => (props.source as { uri?: string } | undefined)?.uri === picture,
+      )[0];
+    const draws = () => screen.queryByTestId('draws-small-maps', { includeHiddenElements: true });
+    const opensList = async () => {
+      await open('/driving');
+      // The phone reads one drive after the other.
+      await wait(2000);
+    };
+
+    it('TC-APP-479 draws the small maps one after the other, and has them at once the next time', async () => {
+      const [first, second] = [3, 4, 5].map((day) => drove(new Date(2027, 2, day, 7)));
+      await opensList();
+      // The large map of the last drive comes first. Its picture takes its place, so the phone never draws two maps at a time.
+      expect(mapTold().card.isSmall).toBeUndefined();
+      await gives('data:,last');
+      expect(draws()).toBeNull();
+      await fireEvent(must(seen('data:,last')), 'loadEnd');
+      expect(draws()).not.toBeNull();
+      expect(mapTold()).toMatchObject({ card: { isSmall: true }, track: { of: String(second) } });
+      await gives('data:,second');
+      expect(seen('data:,second')).toBeDefined();
+      expect(mapTold().track.of).toBe(String(first));
+      await gives('data:,first');
+      // Then there is nothing more to draw, and the web part goes.
+      expect(draws()).toBeNull();
+      expect(seen('data:,first')).toBeDefined();
+      expectAccessible();
+      await screen.unmount();
+
+      await opensList();
+      expect(mapTold).toThrow('No map');
+      for (const name of ['last', 'second', 'first']) expect(seen(`data:,${name}`)).toBeDefined();
+    });
+
+    it('TC-APP-479 shows only the way where the app has no map, and names whose map the others are', async () => {
+      drove(new Date(2027, 2, 6, 7));
+      drove(new Date(2027, 2, 7, 7), 1);
+      drove(new Date(2027, 2, 8, 7), 1);
+      await opensList();
+      // The last drive has no map, so the first of the list that has one is drawn at once.
+      expect(mapTold().track.of).toBe(String(new Date(2027, 2, 6, 7).getTime()));
+      expect(screen.getByText('© OpenStreetMap contributors, Trafikverket')).toBeOnTheScreen();
+      await gives('data:,only');
+      expect(draws()).toBeNull();
+      expectAccessible();
+    });
+
+    it('TC-APP-479 has the way alone on a phone that cannot draw a map', async () => {
+      letMapDraw(false);
+      drove(new Date(2027, 2, 6, 9));
+      drove(new Date(2027, 2, 7, 9));
+      await opensList();
+      expect(draws()).toBeNull();
+      expect(mapTold).toThrow('No map');
+      expect(labelsOf(/^drive-\d/u)).toHaveLength(2);
+    });
   });
 
   it('TC-APP-477 shows a sign that somebody photographed, with who found it, and opens it among the road signs', async () => {

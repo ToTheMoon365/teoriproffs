@@ -36,8 +36,8 @@ export interface AreaMapProps extends ChartProps {
   /** A picture of the finished map stands there already, so nothing draws itself. */
   readonly still?: boolean;
   readonly onReady: () => Promise<void>;
-  /** The finished map as a picture, for the app to keep. */
-  readonly onPicture?: (picture: string) => Promise<void>;
+  /** The finished map of a drive as a picture, for the app to keep. When it gets another drive it draws that one, and gives its picture too. */
+  readonly onPicture?: (picture: string, of: string) => Promise<void>;
   readonly onPlace: (id: number) => Promise<void>;
   readonly onNotice: (index: number) => Promise<void>;
   /** A finger on the map of the page that met nothing. */
@@ -69,6 +69,17 @@ export default function AreaMap({ ref = null, ...props }: AreaMapProps) {
   const box = useRef<HTMLDivElement>(null);
   const chart = useRef<Chart | null>(null);
   const latest = useRef(props);
+  /** Gives the finished map to the app as a picture. */
+  const gives = (made: Chart) => {
+    const { still, open, onPicture, track } = latest.current;
+    if (chart.current !== made || open || still === true || onPicture === undefined) return;
+    made
+      .picture()
+      .then((picture) => onPicture(picture, track.of))
+      .catch((error: unknown) => {
+        console.warn('The map gave no picture:', error);
+      });
+  };
 
   useDOMImperativeHandle(
     ref,
@@ -87,8 +98,16 @@ export default function AreaMap({ ref = null, ...props }: AreaMapProps) {
   );
 
   useEffect(() => {
+    const { track } = latest.current;
     latest.current = props;
-    chart.current?.update(props);
+    const made = chart.current;
+    if (made === null) return;
+    made.update(props);
+    if (props.track.of !== track.of) {
+      made.rests(() => {
+        gives(made);
+      });
+    }
   });
 
   useEffect(() => {
@@ -115,15 +134,9 @@ export default function AreaMap({ ref = null, ...props }: AreaMapProps) {
         if (__DEV__) Object.assign(window, { chart: made });
         made.update(latest.current);
         void latest.current.onReady();
-        made.comes(latest.current.still === true, () => {
-          const { still, open, onPicture } = latest.current;
-          if (left || open || still === true || onPicture === undefined) return;
-          made
-            .picture()
-            .then(onPicture)
-            .catch((error: unknown) => {
-              console.warn('The map gave no picture:', error);
-            });
+        const { still, card } = latest.current;
+        made.comes(still === true || card.isSmall === true, () => {
+          gives(made);
         });
       })
       .catch((error: unknown) => {

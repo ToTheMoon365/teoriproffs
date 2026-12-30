@@ -15,7 +15,7 @@ import {
   rename,
 } from '../record/drives';
 
-import { keepMap, keptMap } from './keptMaps';
+import { hasMap, keepMap, keptMap } from './keptMaps';
 import { exampleDrive, keptResult, readResult } from './results';
 
 const size = { width: 244, height: 244 };
@@ -57,6 +57,19 @@ test('TC-APP-454 The 20 newest drives have the pictures of their maps', () => {
   // A map that looks different or has another size is drawn again.
   expect(keptMap(22, 'round', { ...result, day: '2020-01-01' }, size)).toBeUndefined();
   expect(keptMap(22, 'round', result, { ...size, width: 300 })).toBeUndefined();
+});
+
+test('TC-APP-479 A long list has all its small maps, and they take no room from the large ones', () => {
+  const result = found();
+  keepMap(1, 'round', result, size, 'data:,');
+  const small = { width: 72, height: 72 };
+  for (let drive = 1; drive <= 60; drive += 1) keepMap(drive, 'small', result, small, 'data:,');
+  const all = Array.from({ length: 60 }, (_, i) => hasMap(i + 1, 'small', result, small));
+  expect(all).not.toContain(false);
+  expect(hasMap(1, 'round', result, size)).toBe(true);
+  // On another phone, and over a new map of the area, they are drawn again.
+  expect(hasMap(1, 'small', result, { width: 80, height: 80 })).toBe(false);
+  expect(hasMap(1, 'small', { ...result, day: '2020-01-01' }, small)).toBe(false);
 });
 
 test('TC-APP-471 Their last word of a roundabout counts, on its own drive', () => {

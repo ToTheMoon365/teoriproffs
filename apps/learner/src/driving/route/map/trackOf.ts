@@ -71,6 +71,13 @@ export function trackOf(
   };
 }
 
+/** The way of a drive alone, for a map on which nothing drives. */
+export const wayAlone = (of: string, lines: Track['lines']): Track => ({
+  ...{ of, said: '', lines, ways: [] },
+  earth: { at: [0, 0], metre: [0, 0] },
+  ...{ lanes: [], rings: [], slips: [], signals: [], inks: [] },
+});
+
 /** How wide the way around a roundabout with one lane is, in metres, and so where the map does not say how many it has. */
 const oneLaneWide = 6;
 

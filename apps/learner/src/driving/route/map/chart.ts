@@ -35,6 +35,8 @@ export interface ChartProps {
     readonly height: number;
     /** Whether it is a round one, which shows the drive from straight above. */
     readonly isRound?: boolean;
+    /** Whether one sees it so small that no word on it could be read. It is drawn twice as large. */
+    readonly isSmall?: boolean;
     /** How much the drive leaves free above and below, where the page has things on the map. */
     readonly free?: { readonly top: number; readonly bottom: number };
   };
@@ -60,9 +62,11 @@ const opens = 420;
 /** How far the map leans back, so that its pins stand on it, and how far from the side, in degrees. */
 const leans = { back: 42, side: 58 };
 /** The least air around the drive, in dp. On the page a pin has room above, and the button of the film below. */
-const air = { side: 34, top: 62, bottom: 68, round: 36 };
+const air = { side: 34, top: 62, bottom: 68, round: 36, small: 30 };
 /** How long the way takes to draw itself, and how long it waits for the page to show the map, in milliseconds. */
 const comes = { after: 260, for: 1_500 };
+/** So many dots the picture of a small map has for each dp that it is drawn on. */
+const small = 1.5;
 /** From which zoom the signs of the road show. From farther up they would only lie on each other. */
 const signsFrom = 14;
 /** How long one step of the zoom takes, in milliseconds, and how much of it the film takes, which follows a finger too. */
@@ -123,7 +127,7 @@ export class Chart {
     );
     const map = new MapView({
       container,
-      style: styleOf(tiles.head.bounds, tiles.head.zooms),
+      style: styleOf(tiles.head.bounds, tiles.head.zooms, props.card.isSmall),
       bounds: boundsOf(props),
       attributionControl: false,
       minZoom: 7,
@@ -263,12 +267,18 @@ export class Chart {
     this.map.remove();
   }
 
+  /** Tells when the map has drawn all that it has. */
+  rests(done: () => void): void {
+    this.map.once('idle', done);
+    this.map.triggerRepaint();
+  }
+
   /** The map on its card as it is now, as a picture that the app keeps for the next time. */
   async picture(): Promise<string> {
     const { map } = this;
     const { width, height } = this.props.card;
     const from = map.getPixelRatio();
-    const to = Math.min(from, 2);
+    const to = this.props.card.isSmall === true ? small : Math.min(from, 2);
     const paper = document.createElement('canvas');
     [paper.width, paper.height] = [Math.round(width * to), Math.round(height * to)];
     // What the graphics chip drew is there only until the browser has shown it.
@@ -426,7 +436,7 @@ export class Chart {
       const middle = [(left + most) / 2, (least + low) / 2] as const;
       const reach = Math.max(...spots.map(({ x, y }) => Math.hypot(x - middle[0], y - middle[1])));
       const larger = isRound
-        ? (wide / 2 - air.round) / Math.max(reach, 1)
+        ? (wide / 2 - (card.isSmall === true ? air.small : air.round)) / Math.max(reach, 1)
         : Math.min(wide / Math.max(most - left, 1), high / Math.max(low - least, 1));
       const { x, y } = this.map.project(this.map.getCenter());
       this.map.jumpTo({

@@ -173,10 +173,19 @@ export function signSizeAt(zoom: number): number {
 const fonts = { strong: ['Map Strong', 'sans-serif'], plain: ['Map Plain', 'sans-serif'] };
 const halo = { 'text-halo-color': 'rgba(255, 255, 255, 0.94)', 'text-halo-width': 1.7 };
 
+/** What a small map leaves out: the words and the arrows, which one could not read, and the soft shore, which would only be spots. */
+const tooFine: ReadonlySet<string> = new Set([
+  ...['one-way', 'small-name', 'middle-name', 'great-name', 'road-numbers', 'lake-names', 'names'],
+  'shore',
+]);
+/** A small map is drawn larger than one sees it, so that it has the woods and the roads of a nearer one. The way and its two ends are then so many times as large, and nothing glows around it. */
+const small = { way: 1.9, ends: 1.24, glow: 0 };
+
 /** The layers of the map, from the ground up. */
 export function styleOf(
   bounds: readonly [south: number, west: number, north: number, east: number],
   zooms: readonly [least: number, most: number],
+  isSmall = false,
 ): StyleSpecification {
   const [south, west, north, east] = bounds;
   const area = { source: 'area' } as const;
@@ -274,6 +283,8 @@ export function styleOf(
       },
     })),
   );
+  const [by, glow] = isSmall ? [small.way, small.glow] : [1, 0.34];
+  const wide = wayWide.map(([zoom, size]) => [zoom, size * by] as const);
   const way = (id: string, colour: ExpressionSpecification | string, more: number, over: boolean) =>
     ({
       id,
@@ -281,7 +292,7 @@ export function styleOf(
       source: 'way',
       filter: [over ? '==' : '!=', ['get', 'ground'], 'over'],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': colour, 'line-width': grows(wayWide, more) },
+      paint: { 'line-color': colour, 'line-width': grows(wide, more * by) },
     }) as LayerSpecification;
   /** What lies under the way and around it. */
   const soft = (
@@ -302,7 +313,7 @@ export function styleOf(
       'line-translate': [0, down],
     },
   });
-  return {
+  const style: StyleSpecification = {
     version: 8,
     sources: {
       area: {
@@ -358,8 +369,8 @@ export function styleOf(
           'fill-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.2, 1],
         },
       },
-      soft('way-glow', groundColours.town, { more: 17, blur: 15, down: 0, opacity: 0.34 }),
-      soft('way-shadow', groundColours.motorway, { more: 5, blur: 6, down: 3, opacity: 0.34 }),
+      soft('way-glow', groundColours.town, { more: 17, blur: 15, down: 0, opacity: glow }),
+      soft('way-shadow', groundColours.motorway, { more: 5, blur: 6, down: 3, opacity: glow }),
       way('way-edge', '#ffffff', 3.6, false),
       way(
         'way',
@@ -516,6 +527,7 @@ export function styleOf(
         source: 'ends',
         layout: {
           'icon-image': ['get', 'picture'],
+          'icon-size': isSmall ? small.ends : 1,
           'icon-allow-overlap': true,
         },
       },
@@ -545,4 +557,5 @@ export function styleOf(
       },
     ],
   };
+  return isSmall ? { ...style, layers: style.layers.filter(({ id }) => !tooFine.has(id)) } : style;
 }
