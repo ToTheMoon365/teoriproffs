@@ -114,7 +114,7 @@ const slips = { past: 170, wide: ringLaneWide };
 const beside = { wedge: 45, each: 2, parts: 20 };
 
 /** A slip road with its great road, and with the lane beside it. */
-export function slipRoadOf(roads: Roads, slipped: Slipped): SlipRoad {
+function slipRoadOf(roads: Roads, slipped: Slipped): SlipRoad {
   const { way, slip, lane, meeting } = slipped;
   const { great, parts, apartAt, leftsAt, mapped } = meeting;
   const isOn = slip.kind === 'joins';

@@ -28,7 +28,7 @@ const outside = 1.4;
 export const isRing = ({ picture }: Pick<TrackStop, 'picture'>): boolean =>
   picture === 'ring' || picture === 'ringTwo';
 /** Whether it is about the car itself: it drove too fast there, or braked hard. */
-export const isOfCar = ({ picture, practise }: Pick<TrackStop, 'picture' | 'practise'>): boolean =>
+const isOfCar = ({ picture, practise }: Pick<TrackStop, 'picture' | 'practise'>): boolean =>
   practise && (picture === 'braking' || picture.startsWith('limit'));
 /** Whether it is that of a slip road. */
 export const isSlip = ({ picture }: Pick<TrackStop, 'picture'>): boolean =>

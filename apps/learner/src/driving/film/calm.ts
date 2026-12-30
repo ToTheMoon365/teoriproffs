@@ -25,7 +25,7 @@ export interface Known {
 }
 
 /** Where the car goes over from one place beside the line of its road to another, in metres of the way. */
-export interface Shift {
+interface Shift {
   readonly from: number;
   readonly to: number;
   /** How far to the right it comes, in metres, and less than nothing to the left. */
