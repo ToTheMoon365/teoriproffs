@@ -90,6 +90,11 @@ const sights: Readonly<Record<string, Frame>> = {
   'train-bus-and-plane': [0.02, 0.36, 0.98, 0.67],
   'two-ways-on-a-map': [0, 0.34, 1, 0.68],
   'map-with-three-places': [0, 0.36, 1, 0.67],
+  'eyes-on-the-speedometer': [0, 0.34, 1, 0.74],
+  'road-through-a-village': [0, 0.24, 1, 0.62],
+  'woman-who-looks-away': [0, 0.33, 1, 0.72],
+  'two-seconds-at-ninety': [0, 0.3, 1, 0.74],
+  'alex-is-calling': [0, 0.3, 1, 0.7],
 };
 
 const sets = Object.fromEntries(

@@ -1,6 +1,7 @@
 // The pictures of the book by the name that a scene of a lesson or of its check gives (D-241).
 // The scenes whose pictures follow the text have theirs in take/ instead (D-242). A script of
 // Blender draws each one, and none of them comes from the simulator.
+import alexIsCalling from '../../assets/book/alex-is-calling.webp';
 import automaticGearLever from '../../assets/book/automatic-gear-lever.webp';
 import backingOut from '../../assets/book/backing-out.webp';
 import ballOnTheRoad from '../../assets/book/ball-on-the-road.webp';
@@ -31,6 +32,7 @@ import electricCarInTheCold from '../../assets/book/electric-car-in-the-cold.web
 import electricCarOnSnow from '../../assets/book/electric-car-on-snow.webp';
 import emptyMirror from '../../assets/book/empty-mirror.webp';
 import emptyRoadAtStopSign from '../../assets/book/empty-road-at-stop-sign.webp';
+import eyesOnTheSpeedometer from '../../assets/book/eyes-on-the-speedometer.webp';
 import footOnTheBrake from '../../assets/book/foot-on-the-brake.webp';
 import fourTyres from '../../assets/book/four-tyres.webp';
 import frostOnTheRoad from '../../assets/book/frost-on-the-road.webp';
@@ -65,6 +67,7 @@ import plugInHybrid from '../../assets/book/plug-in-hybrid.webp';
 import pressureGauge from '../../assets/book/pressure-gauge.webp';
 import redLightAhead from '../../assets/book/red-light-ahead.webp';
 import redLightFarAhead from '../../assets/book/red-light-far-ahead.webp';
+import roadThroughAVillage from '../../assets/book/road-through-a-village.webp';
 import roadWithNinety from '../../assets/book/road-with-ninety.webp';
 import sellingACar from '../../assets/book/selling-a-car.webp';
 import slowTriangle from '../../assets/book/slow-triangle.webp';
@@ -75,15 +78,18 @@ import studdedTyreInSpring from '../../assets/book/studded-tyre-in-spring.webp';
 import suvOnIce from '../../assets/book/suv-on-ice.webp';
 import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp';
 import trainBusAndPlane from '../../assets/book/train-bus-and-plane.webp';
+import twoSecondsAtNinety from '../../assets/book/two-seconds-at-ninety.webp';
 import twoWaysOnAMap from '../../assets/book/two-ways-on-a-map.webp';
 import tyreInSnow from '../../assets/book/tyre-in-snow.webp';
 import unpaidBill from '../../assets/book/unpaid-bill.webp';
 import wheelOnIce from '../../assets/book/wheel-on-ice.webp';
 import whiteVan from '../../assets/book/white-van.webp';
+import womanWhoLooksAway from '../../assets/book/woman-who-looks-away.webp';
 import zeroDegrees from '../../assets/book/zero-degrees.webp';
 import zoneThree from '../../assets/book/zone-three.webp';
 
 export const bookPictures: Readonly<Partial<Record<string, number>>> = {
+  'alex-is-calling': alexIsCalling,
   'automatic-gear-lever': automaticGearLever,
   'backing-out': backingOut,
   'ball-on-the-road': ballOnTheRoad,
@@ -114,6 +120,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'electric-car-on-snow': electricCarOnSnow,
   'empty-mirror': emptyMirror,
   'empty-road-at-stop-sign': emptyRoadAtStopSign,
+  'eyes-on-the-speedometer': eyesOnTheSpeedometer,
   'foot-on-the-brake': footOnTheBrake,
   'four-tyres': fourTyres,
   'frost-on-the-road': frostOnTheRoad,
@@ -148,6 +155,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'pressure-gauge': pressureGauge,
   'red-light-ahead': redLightAhead,
   'red-light-far-ahead': redLightFarAhead,
+  'road-through-a-village': roadThroughAVillage,
   'road-with-ninety': roadWithNinety,
   'selling-a-car': sellingACar,
   'slow-triangle': slowTriangle,
@@ -158,11 +166,13 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'suv-on-ice': suvOnIce,
   'trailer-on-the-motorway': trailerOnTheMotorway,
   'train-bus-and-plane': trainBusAndPlane,
+  'two-seconds-at-ninety': twoSecondsAtNinety,
   'two-ways-on-a-map': twoWaysOnAMap,
   'tyre-in-snow': tyreInSnow,
   'unpaid-bill': unpaidBill,
   'wheel-on-ice': wheelOnIce,
   'white-van': whiteVan,
+  'woman-who-looks-away': womanWhoLooksAway,
   'zero-degrees': zeroDegrees,
   'zone-three': zoneThree,
 };

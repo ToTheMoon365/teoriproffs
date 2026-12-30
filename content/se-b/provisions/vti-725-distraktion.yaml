@@ -1,0 +1,12 @@
+kind: provision
+id: vti-725-distraktion
+package: se-b
+name: 'VTI'
+number: 'Rapport 725'
+section: 'Litteraturöversikt'
+wording: |-
+  Distraktion anses vara en bidragande olycksorsak för 22–24 % av alla olyckor (Klauer, Dingus et al., 2006). Distraktion kan komma från andra trafikanters beteende, väder, skyltar, system i bilen eller saker man väljer att själv göra i bilen som att äta, lyssna på radio, prata i mobiltelefon eller med passagerare i bilen.
+  […]
+  Blickar bort från vägen som är längre än 2s mer än fördubblar risken för en olycka.
+source: https://www.diva-portal.org/smash/get/diva2:670593/FULLTEXT01.pdf
+retrieved: 2026-12-30

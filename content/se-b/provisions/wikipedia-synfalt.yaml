@@ -1,0 +1,14 @@
+kind: provision
+id: wikipedia-synfalt
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Synfält'
+wording: |-
+  Människans maximala statiska synfält är ungefär 180° horisontellt genom centrum, då bägge ögonen används.
+  […]
+  Det perifera synfältet registrerar och reagerar på rörelse och lockar blicken till de saker som rör sig i blickomfånget. Denna registreringsförmåga fungerar bra, om endast ett rörligt objekt uppträder inom det totala synfältet. Där ett stort antal rörliga objekt uppträder samtidigt, hinner hjärnan inte med att registrera dem alla. Endast rörliga objekt inom cirka 7 grader från centrum registreras då. Därför är det viktigt att bilförare ständigt scannar med blicken höger - vänster - höger för att på det sättet fånga upp allt väsentligt som uppträder i trafikmiljön.
+  […]
+  Människans synfält brukar indelas i foveola inom 0,6 graders radie från centrum samt fovea inom 2,5 graders radie från centrum. Det är "platsen för ögats skarpa seende".
+source: https://sv.wikipedia.org/wiki/Synf%C3%A4lt
+retrieved: 2026-12-30
