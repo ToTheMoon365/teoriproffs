@@ -130,10 +130,13 @@ function ringAsSaid(
   const counted: Ring =
     count === undefined
       ? ring
-      : { ...ring, size: count === 2 ? 'twoLanes' : 'oneLane', knownBy: 'them' };
+      : {
+          ...ring,
+          ...{ size: count === 2 ? 'twoLanes' : 'oneLane', knownBy: 'them', outerEnds: undefined },
+        };
   const both = ringLanes.find(({ way, from }) => way === ring.way && from === ring.from);
   if (counted.size !== 'twoLanes' || both === undefined) return counted;
-  return { ...counted, took: tookOf(both, ringLane?.(ring)) };
+  return { ...counted, took: tookOf(both, ringLane?.(ring), counted.outerEnds !== undefined) };
 }
 
 /** A slip road with the lane beside the great road, where one knows of it. */
@@ -145,10 +148,16 @@ function withLane(slip: Slip, slipLanes: readonly SlipLaneAt[]): Slip {
 /** How sure the phone has to be of a lane in a roundabout, or the app says that it guesses. */
 const sure = 0.9;
 
-function tookOf({ inner, outer }: RingLanes, said: Took['lane'] | undefined): Took {
+function tookOf(
+  { inner, outer }: RingLanes,
+  said: Took['lane'] | undefined,
+  outerEnds: boolean,
+): Took {
   const lane = said ?? (inner.share > outer.share ? 'inner' : 'outer');
   const { share, ...way } = lane === 'inner' ? inner : outer;
-  return { lane, ...way, by: said !== undefined ? 'them' : share >= sure ? 'phone' : 'habit' };
+  if (said !== undefined) return { lane, ...way, by: 'them' };
+  if (share < sure) return { lane, ...way, by: 'habit' };
+  return { lane, ...way, by: outerEnds && lane === 'inner' ? 'map' : 'phone' };
 }
 
 /** One question for each street is enough. */

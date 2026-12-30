@@ -89,6 +89,8 @@ const habits = {
   out: { inner: 0.65, outer: 0.07 },
   /** To have been in the right lane already well before, for whoever comes in from the right one and from another one. */
   far: { right: 0.93, other: 0.6 },
+  /** To drive on in the roundabout from its outer lane where that leads out. */
+  ends: 0.02,
 } as const;
 
 /** How the car went through each roundabout, if it has two lanes. The map does not know that of all of them. */
@@ -104,7 +106,7 @@ export function ringLanesOf(
     const way = ways[ring.way];
     if (way === undefined) return [];
     const seen = seenAt(roads, way, ring, headings, turning);
-    const stories = weighed(storiesOf(lanesAround(roads, way, ring), ring.turn), seen);
+    const stories = weighed(storiesOf(lanesAround(roads, way, ring), ring), seen);
     const wayIn = (lane: Story['ring']): RingWay => {
       const those = stories.filter(({ story }) => story.ring === lane);
       const share = those.reduce((sum, one) => sum + one.share, 0);
@@ -193,7 +195,7 @@ interface Story {
   readonly habit: number;
 }
 
-function storiesOf(lanes: Lanes, turn: Ring['turn']): readonly Story[] {
+function storiesOf(lanes: Lanes, { turn, outerEnds }: Ring): readonly Story[] {
   const numbers = (of: readonly number[] | undefined) =>
     of === undefined || of.length < 2 ? [undefined] : of.map((_, i) => i + 1);
   /** The share of the lane furthest to the left, and the others have the rest. */
@@ -213,7 +215,7 @@ function storiesOf(lanes: Lanes, turn: Ring['turn']): readonly Story[] {
           const toRight = habits.far[near === 1 ? 'right' : 'other'];
           const habit =
             (near === undefined ? 1 : shares(near, lanes.near, habits.left[turn])) *
-            (ring === 2 ? inner : 1 - inner) *
+            (ring === 2 ? inner : (1 - inner) * (outerEnds === undefined ? 1 : habits.ends)) *
             (out === undefined
               ? 1
               : shares(out, lanes.out, habits.out[ring === 2 ? 'inner' : 'outer'])) *

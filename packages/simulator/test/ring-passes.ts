@@ -1,7 +1,7 @@
 // Made-up drives through a roundabout with two lanes that is drawn by hand
 // (EP-024), so that the lanes are known: a driver who does not hold the middle of
 // the lane, and a phone that is as wrong as a real one (tools/roads/README.md).
-import { laneWide, ringLaneWide, type Felt, type Fix } from '../src/route/index.ts';
+import { laneWide, ringLaneWide, type Felt, type Fix, type Roads } from '../src/route/index.ts';
 
 import { must } from './must.ts';
 import { earthOf, townOf } from './town.ts';
@@ -30,21 +30,39 @@ const ends: Readonly<Record<Turn | 'south', Spot>> = {
 const two = { count: 2, right: 0, left: 0, halves: 2 } as const;
 const names = Array.from({ length: ring.pieces }, (_, i) => `r${String(i)}`);
 
-/** The town around it, where every road has a roadway for each way with two lanes. */
-export const ringTown = townOf({
-  spots: {
-    ...ends,
-    ...Object.fromEntries(names.map((name, i) => [name, onRing(i)])),
-  },
-  streets: [
-    { name: '', through: [...names, 'r0'], is: ['oneWay', 'ring', 'twoLanes'], lanes: [two] },
-    { name: 'Vägen in', through: ['south', 'r0'], is: ['oneWay'], lanes: [two] },
-    ...(['right', 'straight', 'left', 'back'] as const).map((turn) => {
-      const through = [must(names[exits[turn]]), turn];
-      return { name: `Vägen ${turn}`, through, is: ['oneWay'], lanes: [two] } as const;
-    }),
-  ],
-});
+/** The town around it, where every road has a roadway for each way with two lanes. The roundabout can have only one lane from one of its pieces to another. */
+export const ringTownWith = ({
+  single: [from, to] = [ring.pieces, ring.pieces],
+}: {
+  readonly single?: readonly [from: number, to: number];
+} = {}): Roads => {
+  const around = [...names, 'r0'];
+  const pieces = [
+    { through: around.slice(0, from + 1), count: 'twoLanes' },
+    { through: around.slice(from, to + 1), count: 'oneLane' },
+    { through: around.slice(to), count: 'twoLanes' },
+  ] as const;
+  return townOf({
+    spots: {
+      ...ends,
+      ...Object.fromEntries(names.map((name, i) => [name, onRing(i)])),
+    },
+    streets: [
+      ...pieces
+        .filter(({ through }) => through.length > 1)
+        .map(({ through, count }) => ({
+          ...{ name: '', through, is: ['oneWay', 'ring', count] as const },
+          ...(count === 'twoLanes' ? { lanes: [two] as const } : {}),
+        })),
+      { name: 'Vägen in', through: ['south', 'r0'], is: ['oneWay'], lanes: [two] },
+      ...(['right', 'straight', 'left', 'back'] as const).map((turn) => {
+        const through = [must(names[exits[turn]]), turn];
+        return { name: `Vägen ${turn}`, through, is: ['oneWay'], lanes: [two] } as const;
+      }),
+    ],
+  });
+};
+export const ringTown = ringTownWith();
 
 /** The lanes of a drive through it, counted from the right: well before it, just before it, around it and after it. */
 export interface Lanes {

@@ -4,7 +4,15 @@ import { describe, expect, it } from 'vitest';
 
 import { followDrive, judgeDrive, type Fix, type Roads, type Said } from '../src/route/index.ts';
 import { must } from './must.ts';
-import { goesOver, noErrors, passOf, ringTown, type Errors, type Lanes } from './ring-passes.ts';
+import {
+  goesOver,
+  noErrors,
+  passOf,
+  ringTown,
+  ringTownWith,
+  type Errors,
+  type Lanes,
+} from './ring-passes.ts';
 import { townOf, tripOf } from './town.ts';
 
 /** From the right lane over to the left one before it, in the inner lane, and out to the right again. */
@@ -72,6 +80,48 @@ describe('TC-APP-469 the lane in a roundabout with two lanes', () => {
     const says = (lane: 'inner' | 'outer') => ringOf(pass, { ringLane: () => lane }).took;
     expect(says('outer')).toMatchObject({ lane: 'outer', by: 'them' });
     expect(says('inner')).toMatchObject({ lane: 'inner', by: 'them', came: 2 });
+  });
+});
+
+describe('TC-APP-478 the outer lane that leads out of a roundabout', () => {
+  /** The same roundabout, where the outer lane leads out at the first road, and the map has a second lane again from one of the pieces. */
+  const mixed = ringTownWith({ single: [4, 22] });
+  const silent = (pass: ReturnType<typeof passOf>) => ({
+    fixes: pass.fixes.map((fix): Fix => ({ ...fix, heading: undefined })),
+    felt: [],
+  });
+
+  it('leaves only the inner one to whoever drives on, so that nobody has to guess', () => {
+    for (const turn of turns) {
+      // The phone says nothing here, and most people who drive straight on take the outer lane.
+      const { took, outerEnds, size, from, to } = ringOf(silent(passOf(turn, inner)), {}, mixed);
+      expect(size).toBe('twoLanes');
+      expect(took).toMatchObject({ lane: 'inner', came: 2, by: 'map' });
+      expect(outerEnds).toBeGreaterThan(from);
+      expect(outerEnds).toBeLessThan(to);
+    }
+  });
+
+  it('says nothing of whoever leaves with it', () => {
+    const ring = ringOf(passOf('right', outer), {}, mixed);
+    expect(ring.outerEnds).toBeUndefined();
+    expect(ring.took).toMatchObject({ lane: 'outer', by: 'phone' });
+  });
+
+  it('is what the map says, and the two in the car know better', () => {
+    const pass = silent(passOf('left', inner));
+    const says = (said: Said) => ringOf(pass, said, mixed);
+    expect(says({ ringLane: () => 'outer' }).took).toMatchObject({ lane: 'outer', by: 'them' });
+    // With two lanes all the way around there is nothing that ends.
+    const counted = says({ ringCount: () => 2 });
+    expect(counted).toMatchObject({ knownBy: 'them', outerEnds: undefined });
+    expect(ringOf(silent(passOf('left', inner))).outerEnds).toBeUndefined();
+  });
+
+  it('ends only where a road leads out', () => {
+    // Here the second lane ends between two roads.
+    const ends = ringTownWith({ single: [6, 22] });
+    expect(ringOf(passOf('left', inner), {}, ends).outerEnds).toBeUndefined();
   });
 });
 

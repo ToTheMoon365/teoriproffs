@@ -43,8 +43,8 @@ type Rule =
 /** Which of the two lanes of a roundabout the car took. */
 export interface Took extends Omit<RingWay, 'share'> {
   readonly lane: 'inner' | 'outer';
-  /** Who says so: the two in the car, the phone, or only what most people do. */
-  readonly by: 'them' | 'phone' | 'habit';
+  /** Who says so: the two in the car, the map, because the outer lane led out before, the phone, or only what most people do. */
+  readonly by: 'them' | 'map' | 'phone' | 'habit';
 }
 
 /** The lane beside a great road that one only drives in to come on to the road or to leave it, in metres of the way. */
@@ -95,6 +95,8 @@ export type Place =
       readonly size: 'oneLane' | 'twoLanes' | 'small';
       /** Who says so, the map or the two in the car. Where nobody knows, the size is a guess. */
       readonly knownBy: 'map' | 'them' | undefined;
+      /** Where the outer lane led out of it before the car left, so that only the inner one goes on: in metres of the way. */
+      readonly outerEnds?: number | undefined;
       /** Where there are two lanes, the one that the car took. */
       readonly took?: Took;
     })
@@ -343,11 +345,10 @@ class Reader {
       let last = i;
       while (last + 1 < way.steps.length && this.road(last + 1).ring) last += 1;
       // Each road out of the ring that the learner passed, and the one it took.
-      let exit = 1;
-      for (let k = i; k < last; k += 1) {
-        const { to } = roads.steps[way.steps[k]!]!;
-        if (roads.arms(to).some(({ road, out }) => out && !roads.roads[road]!.ring)) exit += 1;
-      }
+      const passed = way.steps.slice(i, last).map((step) => {
+        const { to } = roads.step(step);
+        return roads.arms(to).some(({ road, out }) => out && !roads.roads[road]!.ring);
+      });
       const [from, to] = [way.starts[i]!, way.starts[last + 1]!];
       if (i > 0 && last + 1 < way.steps.length) {
         const turn = turnOf(
@@ -359,10 +360,20 @@ class Reader {
         const isKnown = (is: 'oneLane' | 'twoLanes') =>
           inside.some((step) => roads.roadOf(step)[is]);
         const isTwo = isKnown('twoLanes') || (!isKnown('oneLane') && this.hasTwoInto(points));
+        const [exit, middle] = [
+          1 + passed.filter(Boolean).length,
+          centreOf(points.map((one) => roads.spot(one))),
+        ];
+        // The outer lane leads out where the map has two lanes before a road out, and one after it.
+        const ends = passed.findIndex((leadsOut, k) => {
+          const [before, after] = [inside[k]!, inside[k + 1]!].map((one) => roads.laneCount(one));
+          return leadsOut && before !== undefined && before > 1 && after === 1;
+        });
         found.push({
-          ...{ kind: 'ring', exit, turn, middle: centreOf(points.map((one) => roads.spot(one))) },
+          ...{ kind: 'ring', exit, turn, middle },
           size: isTwo ? 'twoLanes' : 'oneLane',
           knownBy: isKnown('twoLanes') || isKnown('oneLane') ? 'map' : undefined,
+          outerEnds: ends < 0 ? undefined : way.starts[i + ends + 1],
           ...this.at(from, to),
           name,
         });
