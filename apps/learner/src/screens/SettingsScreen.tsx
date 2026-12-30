@@ -52,10 +52,15 @@ import { useToday } from '../today';
  * production build.
  */
 let TesterRow: ComponentType | undefined;
+/** The choice between today's Home and the two new ones that the PO tries (WP-257), in the same way. */
+let HomeChoiceCard: ComponentType | undefined;
 if (__DEV__) {
-  /* eslint-disable @typescript-eslint/no-require-imports -- an import would put the row into every build */
+  /* eslint-disable @typescript-eslint/no-require-imports -- an import would put them into every build */
   const { TesterRow: Row } = require('../tester/TesterRow') as typeof import('../tester/TesterRow');
   TesterRow = Row;
+  const trial =
+    require('../homeTrial/HomeChoiceCard') as typeof import('../homeTrial/HomeChoiceCard');
+  HomeChoiceCard = trial.HomeChoiceCard;
   /* eslint-enable @typescript-eslint/no-require-imports */
 }
 
@@ -143,6 +148,7 @@ function Settings({ growth }: { growth: GrowingPage }) {
   const pageStyle = useAnimatedStyle(() => ({ opacity: letsThrough(growth) ? 0 : 1 }));
 
   const cards: { id: string; card: ReactNode }[] = [
+    ...(HomeChoiceCard === undefined ? [] : [{ id: 'homes', card: <HomeChoiceCard /> }]),
     ...(release === undefined ? [] : [{ id: 'way', card: <WayCard release={release} /> }]),
     ...(nobody ? [] : [{ id: 'study', card: <StudyCard learner={learner} release={release} /> }]),
     { id: 'sound', card: <SoundCard /> },

@@ -95,10 +95,14 @@ import { UpdateNotice } from '../updates/UpdateNotice';
  * __DEV__ branch from a production build.
  */
 let TestTag: ComponentType | undefined;
+/** The two new Homes that the PO tries before choosing one (WP-257), only in a development build. */
+let HomeTrial: typeof import('../homeTrial/HomeTrial').HomeTrial | undefined;
 if (__DEV__) {
-  /* eslint-disable @typescript-eslint/no-require-imports -- an import would put the tag into every build */
+  /* eslint-disable @typescript-eslint/no-require-imports -- an import would put them into every build */
   const { TestTag: Tag } = require('../tester/TestTag') as typeof import('../tester/TestTag');
   TestTag = Tag;
+  const trial = require('../homeTrial/HomeTrial') as typeof import('../homeTrial/HomeTrial');
+  HomeTrial = trial.HomeTrial;
   /* eslint-enable @typescript-eslint/no-require-imports */
 }
 
@@ -522,7 +526,38 @@ function Hub({ release }: { release: InstalledRelease }) {
     ];
   });
 
-  return (
+  // The popups and the start of an exam lie over Home, whichever Home it is.
+  const popups = (
+    <>
+      {facts.firstResult !== undefined &&
+      facts.standing.kind === 'score' &&
+      facts.plan !== undefined ? (
+        <FirstResult
+          open={launched && focused && !firstClosed}
+          onClose={() => {
+            keepFirstResultSeen(answers.account);
+            setFirstClosed(true);
+          }}
+          answers={likelyScoreFrom}
+          score={facts.standing}
+          areas={facts.plan.plan.likely.areas.map((area) => {
+            const named = release.definition.testAreas.find(({ id }) => id === area.testArea);
+            return {
+              id: area.testArea,
+              name: named === undefined ? area.testArea : textIn(named.name, language).text,
+              share: area.expectedShare,
+            };
+          })}
+          uneven={facts.firstResult.uneven}
+          goal={facts.plan.plan.goal.minutes}
+        />
+      ) : null}
+      <FreeVersionPrompt release={release} open={launched && focused && offer === 'free tier'} />
+      <LastDaysPrompt release={release} open={launched && focused} />
+      {examStart.sheet}
+    </>
+  );
+  const home = (
     <View style={[styles.hub, { direction }]} testID="home">
       <Animated.ScrollView
         onScroll={onScroll}
@@ -587,32 +622,7 @@ function Hub({ release }: { release: InstalledRelease }) {
         }}
         tag={TestTag === undefined ? undefined : <TestTag />}
       />
-      {facts.firstResult !== undefined &&
-      facts.standing.kind === 'score' &&
-      facts.plan !== undefined ? (
-        <FirstResult
-          open={launched && focused && !firstClosed}
-          onClose={() => {
-            keepFirstResultSeen(answers.account);
-            setFirstClosed(true);
-          }}
-          answers={likelyScoreFrom}
-          score={facts.standing}
-          areas={facts.plan.plan.likely.areas.map((area) => {
-            const named = release.definition.testAreas.find(({ id }) => id === area.testArea);
-            return {
-              id: area.testArea,
-              name: named === undefined ? area.testArea : textIn(named.name, language).text,
-              share: area.expectedShare,
-            };
-          })}
-          uneven={facts.firstResult.uneven}
-          goal={facts.plan.plan.goal.minutes}
-        />
-      ) : null}
-      <FreeVersionPrompt release={release} open={launched && focused && offer === 'free tier'} />
-      <LastDaysPrompt release={release} open={launched && focused} />
-      {examStart.sheet}
+      {popups}
       {/* The foot: a white sheet on the bottom edge, over which the doors pass (C38). */}
       <View
         style={[
@@ -674,6 +684,45 @@ function Hub({ release }: { release: InstalledRelease }) {
         )}
       </View>
     </View>
+  );
+  if (HomeTrial === undefined || offer === 'nothing') return home;
+  const weakest = facts.standing.kind === 'score' ? facts.standing.weakest : undefined;
+  const weakArea = release.definition.testAreas.find(({ id }) => id === weakest);
+  return (
+    <HomeTrial
+      today={home}
+      learner={{ name: answers.name, picture: answers.picture, test: answers.test }}
+      testDay={testDayOf(answers.test)}
+      standing={facts.standing}
+      book={book}
+      known={(share + ring) / 2}
+      plan={facts.plan}
+      step={step}
+      planStep={planNext?.step}
+      next={next}
+      finished={session?.finished === true}
+      planLine={planToday?.line ?? lineOf('plan')}
+      signs={facts.signs}
+      situations={facts.situations}
+      exam={{
+        questions: examFormat.questions,
+        minutes: examFormat.timeLimitMinutes,
+        inProgress: facts.plan?.examInProgress !== undefined,
+      }}
+      weakest={weakArea === undefined ? undefined : textIn(weakArea.name, language).text}
+      locks={locks}
+      inView={launched && focused}
+      openPart={openPart}
+      openProgress={() => {
+        if (progress === 'open') router.push('/progress');
+        else explainLock({ what: 'progress', target: { pathname: '/progress' } });
+      }}
+      openSettings={() => {
+        router.push('/settings');
+      }}
+      tag={TestTag === undefined ? undefined : <TestTag />}
+      popups={popups}
+    />
   );
 }
 
