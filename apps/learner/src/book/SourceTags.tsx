@@ -47,6 +47,7 @@ export function SourceTags({ sources, provisions, onOpen, onFeedback = false }: 
       minWidth: minTouchSize * fit,
       borderRadius: (tagHeight / 2) * fit,
       gap: 6 * fit,
+      paddingVertical: 5 * fit,
       paddingStart: 9 * fit,
       paddingEnd: 11 * fit,
     },
@@ -103,6 +104,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
+    // A long name goes on to a second line and never out of the page.
+    maxWidth: '100%',
     backgroundColor: bookColours.tint,
   },
   onFeedback: {

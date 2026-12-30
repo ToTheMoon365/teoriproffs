@@ -1,0 +1,20 @@
+kind: provision
+id: energimyndigheten-nio-steg
+package: se-b
+name: 'Energimyndigheten'
+number: 'ET2012:57'
+section: 'Nio steg'
+wording: |-
+  Nio steg i konsten att köra sparsamt
+
+  1. Kör med framförhållning – undvik stopp
+  2. Växla upp tidigt och kör på så hög växel som möjligt
+  3. Kör med jämnt gaspådrag och håll hastighetsgränserna
+  4. Motorbromsa
+  5. Kör inte på tomgång
+  6. Rulla i medlut och håll jämnt gaspådrag i motlut
+  7. Använd motorvärmare
+  8. Serva bilen regelbundet och kontrollera däcktrycket vid minst varannan tankning
+  9. Ta bort takboxen och annat som ökar bilens rullmotstånd
+source: https://www.energimyndigheten.se/contentassets/9174f17706a9415390df8476191aafc9/kom-langre-som-medveten-bilist.pdf
+retrieved: 2026-12-30

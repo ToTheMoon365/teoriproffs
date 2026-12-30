@@ -1,0 +1,14 @@
+kind: provision
+id: transportstyrelsen-sparsam-korning
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Sparsam körning'
+wording: |-
+  Med sparsam körning kan du som privatbilist spara flera tusenlappar per år genom att till exempel köra med rätt lufttryck i däcken, hålla hastighetsgränserna och ta bort takräcke och takbox när de inte behövs.
+
+  Bränsleförbrukningen påverkas av den hastighet du håller. Ju fortare du kör, desto mer bränsle går det åt. För varje 10 km/h högre hastighet över 70–75 km/h du kör, så ökar bränsleförbrukningen med 0,5–1,0 deciliter per mil.
+  […]
+  Körteknik för en lägre bränsleförbrukning ingår i den helhetsbedömning som trafikinspektören gör av körningen.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/miljo/klimat-och-energi/sparsam-korning/
+retrieved: 2026-12-30

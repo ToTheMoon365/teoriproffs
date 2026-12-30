@@ -13,10 +13,12 @@ import carAgainstAPost from '../../assets/book/car-against-a-post.webp';
 import carAndCaravan from '../../assets/book/car-and-caravan.webp';
 import carCoveredInIce from '../../assets/book/car-covered-in-ice.webp';
 import carInHeavyRain from '../../assets/book/car-in-heavy-rain.webp';
+import carInTheSnowWithAPost from '../../assets/book/car-in-the-snow-with-a-post.webp';
 import carLeavingTheBend from '../../assets/book/car-leaving-the-bend.webp';
 import carSkidding from '../../assets/book/car-skidding.webp';
 import carToBeWashed from '../../assets/book/car-to-be-washed.webp';
 import carWithACatalyst from '../../assets/book/car-with-a-catalyst.webp';
+import carWithARoofBox from '../../assets/book/car-with-a-roof-box.webp';
 import childSeatInFront from '../../assets/book/child-seat-in-front.webp';
 import childrenAtTheDrive from '../../assets/book/children-at-the-drive.webp';
 import cityStreetInSpring from '../../assets/book/city-street-in-spring.webp';
@@ -34,6 +36,7 @@ import fourTyres from '../../assets/book/four-tyres.webp';
 import frostOnTheRoad from '../../assets/book/frost-on-the-road.webp';
 import fuelPump from '../../assets/book/fuel-pump.webp';
 import garageDoorShut from '../../assets/book/garage-door-shut.webp';
+import gearLeverFromAbove from '../../assets/book/gear-lever-from-above.webp';
 import girlWithoutABelt from '../../assets/book/girl-without-a-belt.webp';
 import gravelBend from '../../assets/book/gravel-bend.webp';
 import heavySnow from '../../assets/book/heavy-snow.webp';
@@ -59,6 +62,8 @@ import planetAndCar from '../../assets/book/planet-and-car.webp';
 import plugInHybrid from '../../assets/book/plug-in-hybrid.webp';
 import pressureGauge from '../../assets/book/pressure-gauge.webp';
 import redLightAhead from '../../assets/book/red-light-ahead.webp';
+import redLightFarAhead from '../../assets/book/red-light-far-ahead.webp';
+import roadWithNinety from '../../assets/book/road-with-ninety.webp';
 import sellingACar from '../../assets/book/selling-a-car.webp';
 import slowTriangle from '../../assets/book/slow-triangle.webp';
 import snowyNumberPlate from '../../assets/book/snowy-number-plate.webp';
@@ -87,10 +92,12 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'car-and-caravan': carAndCaravan,
   'car-covered-in-ice': carCoveredInIce,
   'car-in-heavy-rain': carInHeavyRain,
+  'car-in-the-snow-with-a-post': carInTheSnowWithAPost,
   'car-leaving-the-bend': carLeavingTheBend,
   'car-skidding': carSkidding,
   'car-to-be-washed': carToBeWashed,
   'car-with-a-catalyst': carWithACatalyst,
+  'car-with-a-roof-box': carWithARoofBox,
   'child-seat-in-front': childSeatInFront,
   'children-at-the-drive': childrenAtTheDrive,
   'city-street-in-spring': cityStreetInSpring,
@@ -108,6 +115,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'frost-on-the-road': frostOnTheRoad,
   'fuel-pump': fuelPump,
   'garage-door-shut': garageDoorShut,
+  'gear-lever-from-above': gearLeverFromAbove,
   'girl-without-a-belt': girlWithoutABelt,
   'gravel-bend': gravelBend,
   'heavy-snow': heavySnow,
@@ -133,6 +141,8 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'plug-in-hybrid': plugInHybrid,
   'pressure-gauge': pressureGauge,
   'red-light-ahead': redLightAhead,
+  'red-light-far-ahead': redLightFarAhead,
+  'road-with-ninety': roadWithNinety,
   'selling-a-car': sellingACar,
   'slow-triangle': slowTriangle,
   'snowy-number-plate': snowyNumberPlate,

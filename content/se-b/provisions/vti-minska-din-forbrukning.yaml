@@ -1,0 +1,20 @@
+kind: provision
+id: vti-minska-din-forbrukning
+package: se-b
+name: 'VTI'
+number: '2026'
+section: 'Minska bränsle och utsläpp'
+wording: |-
+  Cold starts are the leading cause of harmful emissions from cars due to the engine and after-treatment systems operating below the optimal temperatures.
+  […]
+  If you anticipate a traffic light simply release the accelerator pedal and reduce the speed slowly. Hopefully that it will turn green before you get there.
+  […]
+  If you are driving a car with a manual gearbox, then shift to a lower gear to decelerate using the engine before applying the foot brake. If you have an automatic transmission, release the accelerator pedal. A car that is engine braking consumes no fuel.
+  […]
+  When you start the car from a standstill, the car draws large amounts of fuel and it takes time to get up to the same speed again. Avoiding stops is therefore one of the best ways to save fuel.
+  […]
+  The recommendation is to turn it off [the air conditioning] when it is not necessary […].
+
+  However, it may be more fuel efficient to use the vehicle’s air conditioning system than to travel with the windows down as this creates drag on the vehicle, increasing fuel consumption and emissions, especially at high speed.
+source: https://www.vti.se/en/research/research-areas/research-unit/environment/fuel-consumption-and-environmental-impact
+retrieved: 2026-12-30

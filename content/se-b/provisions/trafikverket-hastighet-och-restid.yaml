@@ -1,0 +1,10 @@
+kind: provision
+id: trafikverket-hastighet-och-restid
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Hastighet och restid'
+wording: |-
+  Kör du 100 km/tim i en mil på en väg som är skyltad med 90 km/tim så vinner du bara cirka 40 sekunder. På tio mil har du alltså sparat knappt sju minuter. Samtidigt har du mer än fördubblat risken att dö om det händer en olycka. Du har dessutom ökat bränslekostnaden och ditt utsläpp av koldioxid.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/hastighet-och-restid/
+retrieved: 2026-12-30

@@ -1,0 +1,12 @@
+kind: provision
+id: wikipedia-luftmotstand
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Luftmotstånd'
+wording: |-
+  Strömningsmotståndet är även proportionellt mot kroppens tvärsnittsyta samt mot kvadraten på kroppens hastighet. […] Utöver detta har kroppens geometriska utformning stor betydelse […].
+
+  Strömningsmotståndet ökar kvadratiskt med ökande hastighet vilket innebär att till exempel motståndskraften ökar med en faktor fyra om hastigheten fördubblas.
+source: https://sv.wikipedia.org/wiki/Luftmotst%C3%A5nd
+retrieved: 2026-12-30
