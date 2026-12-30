@@ -3,13 +3,16 @@
 // Blender draws each one, and none of them comes from the simulator.
 import aBallRollsOut from '../../assets/book/a-ball-rolls-out.webp';
 import aBoySeventeenMetresAhead from '../../assets/book/a-boy-seventeen-metres-ahead.webp';
+import aBumpIntoAParkedCar from '../../assets/book/a-bump-into-a-parked-car.webp';
 import aBusAtItsStop from '../../assets/book/a-bus-at-its-stop.webp';
 import aCarAboutToTurnLeft from '../../assets/book/a-car-about-to-turn-left.webp';
 import aCarAheadOnTheIce from '../../assets/book/a-car-ahead-on-the-ice.webp';
 import aCarFromBehindWithItsLampsOn from '../../assets/book/a-car-from-behind-with-its-lamps-on.webp';
 import aCarOnTheSlipRoad from '../../assets/book/a-car-on-the-slip-road.webp';
+import aCarThatDrivesAway from '../../assets/book/a-car-that-drives-away.webp';
 import aCarThatFillsTheMirror from '../../assets/book/a-car-that-fills-the-mirror.webp';
 import aCarThatHasRunOffTheRoad from '../../assets/book/a-car-that-has-run-off-the-road.webp';
+import aCrashFromBehind from '../../assets/book/a-crash-from-behind.webp';
 import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncoming-car.webp';
 import aDeerRunsIntoTheWood from '../../assets/book/a-deer-runs-into-the-wood.webp';
 import aFireEngineAtARedLight from '../../assets/book/a-fire-engine-at-a-red-light.webp';
@@ -27,6 +30,7 @@ import aPloughAhead from '../../assets/book/a-plough-ahead.webp';
 import aQueueInTheSnow from '../../assets/book/a-queue-in-the-snow.webp';
 import aQueueOverTheTrack from '../../assets/book/a-queue-over-the-track.webp';
 import aRedCarFarAhead from '../../assets/book/a-red-car-far-ahead.webp';
+import aRoadByAWood from '../../assets/book/a-road-by-a-wood.webp';
 import aRoadInTheDuskFog from '../../assets/book/a-road-in-the-dusk-fog.webp';
 import aRoadOverACrest from '../../assets/book/a-road-over-a-crest.webp';
 import aSignWithAWindsock from '../../assets/book/a-sign-with-a-windsock.webp';
@@ -127,6 +131,7 @@ import suvOnIce from '../../assets/book/suv-on-ice.webp';
 import threeThatComeTowardsYou from '../../assets/book/three-that-come-towards-you.webp';
 import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp';
 import trainBusAndPlane from '../../assets/book/train-bus-and-plane.webp';
+import twoCarsAfterAHardCrash from '../../assets/book/two-cars-after-a-hard-crash.webp';
 import twoLanesAndASign from '../../assets/book/two-lanes-and-a-sign.webp';
 import twoSecondsAtNinety from '../../assets/book/two-seconds-at-ninety.webp';
 import twoWaysOnAMap from '../../assets/book/two-ways-on-a-map.webp';
@@ -141,13 +146,16 @@ import zoneThree from '../../assets/book/zone-three.webp';
 export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-ball-rolls-out': aBallRollsOut,
   'a-boy-seventeen-metres-ahead': aBoySeventeenMetresAhead,
+  'a-bump-into-a-parked-car': aBumpIntoAParkedCar,
   'a-bus-at-its-stop': aBusAtItsStop,
   'a-car-about-to-turn-left': aCarAboutToTurnLeft,
   'a-car-ahead-on-the-ice': aCarAheadOnTheIce,
   'a-car-from-behind-with-its-lamps-on': aCarFromBehindWithItsLampsOn,
   'a-car-on-the-slip-road': aCarOnTheSlipRoad,
+  'a-car-that-drives-away': aCarThatDrivesAway,
   'a-car-that-fills-the-mirror': aCarThatFillsTheMirror,
   'a-car-that-has-run-off-the-road': aCarThatHasRunOffTheRoad,
+  'a-crash-from-behind': aCrashFromBehind,
   'a-cyclist-and-an-oncoming-car': aCyclistAndAnOncomingCar,
   'a-deer-runs-into-the-wood': aDeerRunsIntoTheWood,
   'a-fire-engine-at-a-red-light': aFireEngineAtARedLight,
@@ -165,6 +173,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-queue-in-the-snow': aQueueInTheSnow,
   'a-queue-over-the-track': aQueueOverTheTrack,
   'a-red-car-far-ahead': aRedCarFarAhead,
+  'a-road-by-a-wood': aRoadByAWood,
   'a-road-in-the-dusk-fog': aRoadInTheDuskFog,
   'a-road-over-a-crest': aRoadOverACrest,
   'a-sign-with-a-windsock': aSignWithAWindsock,
@@ -265,6 +274,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'three-that-come-towards-you': threeThatComeTowardsYou,
   'trailer-on-the-motorway': trailerOnTheMotorway,
   'train-bus-and-plane': trainBusAndPlane,
+  'two-cars-after-a-hard-crash': twoCarsAfterAHardCrash,
   'two-lanes-and-a-sign': twoLanesAndASign,
   'two-seconds-at-ninety': twoSecondsAtNinety,
   'two-ways-on-a-map': twoWaysOnAMap,

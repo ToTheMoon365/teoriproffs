@@ -1,0 +1,10 @@
+kind: provision
+id: polisen-kontakt
+package: se-b
+name: 'Polisen'
+number: '2026'
+section: 'Kontakt'
+wording: |-
+  Ring alltid 112 vid pågående brott. Ring 114 14 för att komma i kontakt med polisen.
+source: https://polisen.se/kontakt/
+retrieved: 2026-12-30
