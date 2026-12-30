@@ -21,6 +21,8 @@ import aCarThatIsPast from '../../assets/book/a-car-that-is-past.webp';
 import aCarThatWantsToPass from '../../assets/book/a-car-that-wants-to-pass.webp';
 import aCountryRoadWithoutASign from '../../assets/book/a-country-road-without-a-sign.webp';
 import aCrashFromBehind from '../../assets/book/a-crash-from-behind.webp';
+import aCrestAhead from '../../assets/book/a-crest-ahead.webp';
+import aCrossingWithoutGates from '../../assets/book/a-crossing-without-gates.webp';
 import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncoming-car.webp';
 import aCyclistOnYourRight from '../../assets/book/a-cyclist-on-your-right.webp';
 import aDeerRunsIntoTheWood from '../../assets/book/a-deer-runs-into-the-wood.webp';
@@ -56,10 +58,13 @@ import aTractorByAFieldRoad from '../../assets/book/a-tractor-by-a-field-road.we
 import aTramFromTheLeft from '../../assets/book/a-tram-from-the-left.webp';
 import aTreeBesideTheCarAhead from '../../assets/book/a-tree-beside-the-car-ahead.webp';
 import aTriangleOnTheRoad from '../../assets/book/a-triangle-on-the-road.webp';
+import aVanCloseToAZebra from '../../assets/book/a-van-close-to-a-zebra.webp';
 import aVanOnYourSide from '../../assets/book/a-van-on-your-side.webp';
 import aWayInBehindYou from '../../assets/book/a-way-in-behind-you.webp';
+import aWhiteTramInFront from '../../assets/book/a-white-tram-in-front.webp';
 import aWomanAtTheWayOut from '../../assets/book/a-woman-at-the-way-out.webp';
 import aWomanWhoDoesNotBreathe from '../../assets/book/a-woman-who-does-not-breathe.webp';
+import aYellowCarBeforeACrossing from '../../assets/book/a-yellow-car-before-a-crossing.webp';
 import aYellowCarBesideYou from '../../assets/book/a-yellow-car-beside-you.webp';
 import aYellowCarThatMeetsYou from '../../assets/book/a-yellow-car-that-meets-you.webp';
 import aYellowCarThatTurnsLeft from '../../assets/book/a-yellow-car-that-turns-left.webp';
@@ -193,6 +198,8 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-car-that-wants-to-pass': aCarThatWantsToPass,
   'a-country-road-without-a-sign': aCountryRoadWithoutASign,
   'a-crash-from-behind': aCrashFromBehind,
+  'a-crest-ahead': aCrestAhead,
+  'a-crossing-without-gates': aCrossingWithoutGates,
   'a-cyclist-and-an-oncoming-car': aCyclistAndAnOncomingCar,
   'a-cyclist-on-your-right': aCyclistOnYourRight,
   'a-deer-runs-into-the-wood': aDeerRunsIntoTheWood,
@@ -228,10 +235,13 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-tram-from-the-left': aTramFromTheLeft,
   'a-tree-beside-the-car-ahead': aTreeBesideTheCarAhead,
   'a-triangle-on-the-road': aTriangleOnTheRoad,
+  'a-van-close-to-a-zebra': aVanCloseToAZebra,
   'a-van-on-your-side': aVanOnYourSide,
   'a-way-in-behind-you': aWayInBehindYou,
+  'a-white-tram-in-front': aWhiteTramInFront,
   'a-woman-at-the-way-out': aWomanAtTheWayOut,
   'a-woman-who-does-not-breathe': aWomanWhoDoesNotBreathe,
+  'a-yellow-car-before-a-crossing': aYellowCarBeforeACrossing,
   'a-yellow-car-beside-you': aYellowCarBesideYou,
   'a-yellow-car-that-meets-you': aYellowCarThatMeetsYou,
   'a-yellow-car-that-turns-left': aYellowCarThatTurnsLeft,
