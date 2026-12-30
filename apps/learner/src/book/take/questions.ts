@@ -95,6 +95,11 @@ const sights: Readonly<Record<string, Frame>> = {
   'woman-who-looks-away': [0, 0.33, 1, 0.72],
   'two-seconds-at-ninety': [0, 0.3, 1, 0.74],
   'alex-is-calling': [0, 0.3, 1, 0.7],
+  'a-give-way-line-ahead': [0, 0.2, 1, 0.6],
+  'a-cyclist-and-an-oncoming-car': [0, 0.22, 1, 0.62],
+  'a-ball-rolls-out': [0, 0.24, 1, 0.64],
+  'an-older-man-crosses': [0, 0.24, 1, 0.64],
+  'a-lorry-that-moves-out': [0, 0.16, 1, 0.58],
 };
 
 const sets = Object.fromEntries(

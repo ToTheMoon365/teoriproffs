@@ -9,6 +9,7 @@ import { footprint } from './footprint';
 import { gaze } from './gaze';
 import { handling } from './handling';
 import { load } from './load';
+import { meeting } from './meeting';
 import { owning } from './owning';
 import { safety } from './safety';
 import { sight } from './sight';
@@ -41,6 +42,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-eco-driving': eco,
   'se-b-lesson-travel-choices': travel,
   'se-b-lesson-attention': gaze,
+  'se-b-lesson-interaction': meeting,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

@@ -1,0 +1,12 @@
+kind: provision
+id: wikipedia-aldrande
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Åldrande'
+wording: |-
+  Synen brukar försämras med stigande ålder på grund av förändringar i linsen (den blir stelare och tjockare), på grund av att man får färre nervceller, på grund av att pupillen reagerar långsammare, och på grund av ögontorrhet.
+  […]
+  Ju äldre en person är, desto mer oljud har personen utsatts för. Detta och rena åldersförändringar påverkar hörseln. Balans-, smak- och luktsinnena försämras.
+source: https://sv.wikipedia.org/wiki/%C3%85ldrande
+retrieved: 2026-12-30

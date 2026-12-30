@@ -1,7 +1,12 @@
 // The pictures of the book by the name that a scene of a lesson or of its check gives (D-241).
 // The scenes whose pictures follow the text have theirs in take/ instead (D-242). A script of
 // Blender draws each one, and none of them comes from the simulator.
+import aBallRollsOut from '../../assets/book/a-ball-rolls-out.webp';
+import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncoming-car.webp';
+import aGiveWayLineAhead from '../../assets/book/a-give-way-line-ahead.webp';
+import aLorryThatMovesOut from '../../assets/book/a-lorry-that-moves-out.webp';
 import alexIsCalling from '../../assets/book/alex-is-calling.webp';
+import anOlderManCrosses from '../../assets/book/an-older-man-crosses.webp';
 import automaticGearLever from '../../assets/book/automatic-gear-lever.webp';
 import backingOut from '../../assets/book/backing-out.webp';
 import ballOnTheRoad from '../../assets/book/ball-on-the-road.webp';
@@ -89,7 +94,12 @@ import zeroDegrees from '../../assets/book/zero-degrees.webp';
 import zoneThree from '../../assets/book/zone-three.webp';
 
 export const bookPictures: Readonly<Partial<Record<string, number>>> = {
+  'a-ball-rolls-out': aBallRollsOut,
+  'a-cyclist-and-an-oncoming-car': aCyclistAndAnOncomingCar,
+  'a-give-way-line-ahead': aGiveWayLineAhead,
+  'a-lorry-that-moves-out': aLorryThatMovesOut,
   'alex-is-calling': alexIsCalling,
+  'an-older-man-crosses': anOlderManCrosses,
   'automatic-gear-lever': automaticGearLever,
   'backing-out': backingOut,
   'ball-on-the-road': ballOnTheRoad,
