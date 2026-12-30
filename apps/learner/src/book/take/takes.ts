@@ -4,6 +4,7 @@ import { brakes } from './brakes';
 import { cleaner } from './cleaner';
 import { clues } from './clues';
 import { controls } from './controls';
+import { country } from './country';
 import { eco } from './eco';
 import { energy } from './energy';
 import { footprint } from './footprint';
@@ -55,6 +56,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-first-aid': rescue,
   'se-b-lesson-darkness': night,
   'se-b-lesson-winter-and-weather': weather,
+  'se-b-lesson-rural-roads': country,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

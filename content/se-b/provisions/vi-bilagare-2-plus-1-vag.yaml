@@ -1,0 +1,10 @@
+kind: provision
+id: vi-bilagare-2-plus-1-vag
+package: se-b
+name: 'Vi Bilägare'
+number: '2026'
+section: '2+1-vägen fyller 25'
+wording: |-
+  Men med facit i hand har den nya vägtypen gjort sitt jobb. Enligt Statens väg- och transportforskningsinstitut minskar antalet dödsolyckor med 76 procent på 2+1-vägar jämfört med vanliga landsvägar, samtidigt som de kostar en tiondel så mycket att bygga.
+source: https://www.vibilagare.se/nyheter/gick-fran-dodsfalla-till-succe-nu-firar-vagtypen-25-ar
+retrieved: 2026-12-30

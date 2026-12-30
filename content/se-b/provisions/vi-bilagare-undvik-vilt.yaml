@@ -1,0 +1,10 @@
+kind: provision
+id: vi-bilagare-undvik-vilt
+package: se-b
+name: 'Vi Bilägare'
+number: '2026'
+section: 'Undvik vilt'
+wording: |-
+  Och kom ihåg att om ett vilt skymtar till eller springer över vägen finns ofta fler i närheten. Kommer en kommer fler. […] Försommaren är också olycksdrabbad. När den ett år gamla kalven stöts bort av älgkon, driver fjolårskalven vilsekommen omkring. […] Bromsa i första hand, styr i andra. […] Om kollisionen inte går att undvika, styr mot bakkroppen av älgen. Den tunga framkroppen kan då förhoppningsvis hamna utanför den kritiska vindrutezonen.
+source: https://www.vibilagare.se/reportage/sa-undviker-du-att-kollidera-med-vilt-28657
+retrieved: 2026-12-30

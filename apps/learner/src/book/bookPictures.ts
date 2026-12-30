@@ -4,12 +4,14 @@
 import aBallRollsOut from '../../assets/book/a-ball-rolls-out.webp';
 import aBoySeventeenMetresAhead from '../../assets/book/a-boy-seventeen-metres-ahead.webp';
 import aBusAtItsStop from '../../assets/book/a-bus-at-its-stop.webp';
+import aCarAboutToTurnLeft from '../../assets/book/a-car-about-to-turn-left.webp';
 import aCarAheadOnTheIce from '../../assets/book/a-car-ahead-on-the-ice.webp';
 import aCarFromBehindWithItsLampsOn from '../../assets/book/a-car-from-behind-with-its-lamps-on.webp';
 import aCarOnTheSlipRoad from '../../assets/book/a-car-on-the-slip-road.webp';
 import aCarThatFillsTheMirror from '../../assets/book/a-car-that-fills-the-mirror.webp';
 import aCarThatHasRunOffTheRoad from '../../assets/book/a-car-that-has-run-off-the-road.webp';
 import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncoming-car.webp';
+import aDeerRunsIntoTheWood from '../../assets/book/a-deer-runs-into-the-wood.webp';
 import aFirstAidKit from '../../assets/book/a-first-aid-kit.webp';
 import aGiveWayLineAhead from '../../assets/book/a-give-way-line-ahead.webp';
 import aGreenLightFarAhead from '../../assets/book/a-green-light-far-ahead.webp';
@@ -24,6 +26,7 @@ import aRedCarFarAhead from '../../assets/book/a-red-car-far-ahead.webp';
 import aRoadInTheDuskFog from '../../assets/book/a-road-in-the-dusk-fog.webp';
 import aRoadOverACrest from '../../assets/book/a-road-over-a-crest.webp';
 import aSignWithAWindsock from '../../assets/book/a-sign-with-a-windsock.webp';
+import aSignWithAnElk from '../../assets/book/a-sign-with-an-elk.webp';
 import aSparkInTheDark from '../../assets/book/a-spark-in-the-dark.webp';
 import aTownAndACountryRoad from '../../assets/book/a-town-and-a-country-road.webp';
 import aTractorByAFieldRoad from '../../assets/book/a-tractor-by-a-field-road.webp';
@@ -111,8 +114,10 @@ import steepStreet from '../../assets/book/steep-street.webp';
 import stopSignLine from '../../assets/book/stop-sign-line.webp';
 import studdedTyreInSpring from '../../assets/book/studded-tyre-in-spring.webp';
 import suvOnIce from '../../assets/book/suv-on-ice.webp';
+import threeThatComeTowardsYou from '../../assets/book/three-that-come-towards-you.webp';
 import trailerOnTheMotorway from '../../assets/book/trailer-on-the-motorway.webp';
 import trainBusAndPlane from '../../assets/book/train-bus-and-plane.webp';
+import twoLanesAndASign from '../../assets/book/two-lanes-and-a-sign.webp';
 import twoSecondsAtNinety from '../../assets/book/two-seconds-at-ninety.webp';
 import twoWaysOnAMap from '../../assets/book/two-ways-on-a-map.webp';
 import tyreInSnow from '../../assets/book/tyre-in-snow.webp';
@@ -127,12 +132,14 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-ball-rolls-out': aBallRollsOut,
   'a-boy-seventeen-metres-ahead': aBoySeventeenMetresAhead,
   'a-bus-at-its-stop': aBusAtItsStop,
+  'a-car-about-to-turn-left': aCarAboutToTurnLeft,
   'a-car-ahead-on-the-ice': aCarAheadOnTheIce,
   'a-car-from-behind-with-its-lamps-on': aCarFromBehindWithItsLampsOn,
   'a-car-on-the-slip-road': aCarOnTheSlipRoad,
   'a-car-that-fills-the-mirror': aCarThatFillsTheMirror,
   'a-car-that-has-run-off-the-road': aCarThatHasRunOffTheRoad,
   'a-cyclist-and-an-oncoming-car': aCyclistAndAnOncomingCar,
+  'a-deer-runs-into-the-wood': aDeerRunsIntoTheWood,
   'a-first-aid-kit': aFirstAidKit,
   'a-give-way-line-ahead': aGiveWayLineAhead,
   'a-green-light-far-ahead': aGreenLightFarAhead,
@@ -147,6 +154,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-road-in-the-dusk-fog': aRoadInTheDuskFog,
   'a-road-over-a-crest': aRoadOverACrest,
   'a-sign-with-a-windsock': aSignWithAWindsock,
+  'a-sign-with-an-elk': aSignWithAnElk,
   'a-spark-in-the-dark': aSparkInTheDark,
   'a-town-and-a-country-road': aTownAndACountryRoad,
   'a-tractor-by-a-field-road': aTractorByAFieldRoad,
@@ -234,8 +242,10 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'stop-sign-line': stopSignLine,
   'studded-tyre-in-spring': studdedTyreInSpring,
   'suv-on-ice': suvOnIce,
+  'three-that-come-towards-you': threeThatComeTowardsYou,
   'trailer-on-the-motorway': trailerOnTheMotorway,
   'train-bus-and-plane': trainBusAndPlane,
+  'two-lanes-and-a-sign': twoLanesAndASign,
   'two-seconds-at-ninety': twoSecondsAtNinety,
   'two-ways-on-a-map': twoWaysOnAMap,
   'tyre-in-snow': tyreInSnow,

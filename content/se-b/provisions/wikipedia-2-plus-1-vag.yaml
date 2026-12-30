@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-2-plus-1-vag
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: '2+1-väg'
+wording: |-
+  En 2+1-väg är en vägtyp som har omväxlande ett eller två körfält i en given riktning. I många fall har vägtypen även ett mitträcke, då oftast av stålvajrar. Den har mestadels tre körfält på varje given plats, dock två vid de ställen där två körfält i ena körriktningen övergår till ett och tvärtom i den andra körriktningen.
+source: https://sv.wikipedia.org/wiki/2%2B1-v%C3%A4g
+retrieved: 2026-12-30

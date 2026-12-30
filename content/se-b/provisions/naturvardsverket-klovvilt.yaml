@@ -1,0 +1,10 @@
+kind: provision
+id: naturvardsverket-klovvilt
+package: se-b
+name: 'Naturvårdsverket'
+number: '2026'
+section: 'Klövvilt i trafiken'
+wording: |-
+  Risken för att möta vilt på vägarna finns året om och dygnet runt. Var särskilt uppmärksam i gryning och skymning då viltet ofta är i rörelse. Var även uppmärksam på viltvarningsskyltar, på omgivningen och håll hastighetsbegränsningarna. Tänk på att viltstängsel inte garanterar att det inte finns vilt längs körstäckan.
+source: https://www.naturvardsverket.se/data-och-statistik/vilt/trafikolyckor-klovvilt
+retrieved: 2026-12-30
