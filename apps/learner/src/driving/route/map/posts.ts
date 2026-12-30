@@ -8,14 +8,19 @@ import type { Track as Way } from '../../../simulator/world/round/track';
 
 import { metresOfDp, radians, type Ground } from './ground';
 import { plateOf } from './pictures';
-import type { Degrees, TrackStop } from './track';
+import { spotOf, standOf, type Stand } from './stand';
+import type { Degrees, LaneRoad, RingRoad, TrackStop } from './track';
 
 /** In dp: how high a post is and how wide, how large a sign is on it, and how far from the middle of the way it stands. */
 const sizes = { post: 34, wide: 2.6, sign: 46, aside: 20, ring: 40 };
 /** How far ahead of the car the signs stand up, and how far behind it they are gone, in dp. */
 const seen = { ahead: 1900, whole: 1300, behind: 900 };
-/** How near the car the sign that it passes stands out, in dp before and after it, and by how much it grows. */
-const near = { before: 120, after: 46, grows: 1.5 };
+/** How near the car the sign that it passes stands out, in dp before and after it, and by how much it grows. That of a roundabout does so when the car drives in, for it goes slowly there. */
+const near = { before: 120, after: 46, grows: 1.5, atRing: { before: 14, after: 76 } };
+/** The post of a sign on a small island is shorter, so that the sign hides no car behind it: how far it is to the edge of the island, in metres, where the post is as short as it gets and where it has all of its length. */
+const low = { from: 4.8, to: 7.4, post: 0.25 };
+/** One sees through a sign that the car is behind: from how many dp between it and the middle of the car, down to how many, and how much of the sign is left then. */
+const clears = { from: 30, to: 8, left: 0.2 };
 /** From how far up the signs have no room on the ground, as the zoom of the map. */
 const room = { none: 13.7, all: 14.7 };
 /** How the sign grows: as a spring that swings once. */
@@ -25,12 +30,11 @@ const rings = 0.9;
 
 interface Post {
   readonly stop: TrackStop;
-  /** How far along the drive it is, where the way is there, and which way is to the right, in metres. */
-  readonly along: number;
-  readonly foot: readonly [x: number, y: number];
-  readonly right: readonly [x: number, y: number];
+  /** Where it stands, in metres from the middle of the ground, and how much of its post it has. */
+  readonly at: Stand;
+  readonly tall: number;
   readonly stands: THREE.Group;
-  readonly plate: THREE.Mesh;
+  readonly plate: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   /** How large its sign is beside the others, and how fast that changes. */
   size: number;
   grows: number;
@@ -46,6 +50,8 @@ export class Posts {
   private all: readonly Post[] = [];
   private ground: Ground | undefined;
   private far = 0;
+  /** Where the car is on the ground. */
+  private carAt: (far: number) => readonly [x: number, y: number] = () => [0, 0];
   private passes: Post | undefined;
   private readonly ring = ringOf();
   private rung = rings;
@@ -60,6 +66,7 @@ export class Posts {
   async sets(
     stops: readonly TrackStop[],
     way: Way,
+    asphalt: { readonly lanes: readonly LaneRoad[]; readonly rings: readonly RingRoad[] },
     ground: Ground,
     placeOf: (x: number, y: number) => Degrees,
   ): Promise<void> {
@@ -69,23 +76,18 @@ export class Posts {
     for (const { stands } of this.all) this.scene.remove(stands);
     this.passes = undefined;
     this.ground = ground;
+    this.carAt = (far) => {
+      const { x, y } = way.spot(far);
+      return ground.spot(placeOf(x, y));
+    };
     this.all = stops.map((stop, i) => {
-      const along = way.on(stop.way, stop.along);
-      const { x, y } = way.spot(along);
-      const angle = way.angle(along, 6);
-      const { stands, plate } = standOf(textures[i]!);
-      this.scene.add(stands);
-      // What is about the car itself, and no place, stands on the other side of the way.
-      const side = stop.picture === 'braking' || stop.picture.startsWith('limit') ? -1 : 1;
+      const at = standOf(stop, way, asphalt);
+      const tall = low.post + (1 - low.post) * part(at.island ?? low.to, low.from, low.to);
+      const sign = signOf(textures[i]!, tall);
+      this.scene.add(sign.stands);
       return {
-        stop,
-        along,
-        foot: ground.spot(placeOf(x, y)),
-        right: [Math.sin(angle) * side, -Math.cos(angle) * side] as const,
-        stands,
-        plate,
-        size: 1,
-        grows: 0,
+        ...{ stop, ...sign, tall, size: 1, grows: 0 },
+        at: { ...at, from: ground.spot(placeOf(...at.from)) },
       };
     });
   }
@@ -108,9 +110,13 @@ export class Posts {
   /** The car has come so far, in metres. Says whether something still moves. */
   moves(far: number, passed: number, dp: number): boolean {
     this.far = far;
-    const away = ({ along }: Post) => (along - far) / dp;
+    const away = ({ at }: Post) => (at.along - far) / dp;
+    const isNear = (post: Post) => {
+      const { before, after } = post.at.island === undefined ? near : near.atRing;
+      return away(post) < before && away(post) > -after;
+    };
     const [next] = this.all
-      .filter((post) => post.stop.tells && away(post) < near.before && away(post) > -near.after)
+      .filter((post) => post.stop.tells && isNear(post))
       .sort((one, other) => Math.abs(away(one)) - Math.abs(away(other)));
     if (next !== this.passes) {
       this.passes = next;
@@ -143,35 +149,43 @@ export class Posts {
     camera.projectionMatrix.copy(whole);
     camera.projectionMatrixInverse.copy(whole).invert();
     const { clientWidth, clientHeight } = map.getCanvas();
-    const top = new THREE.Vector4();
+    /** Where something is in the picture, in dp from its top left corner, and how far away. */
+    const seenAt = (x: number, y: number, up: number) => {
+      const { x: east, y: north, w } = new THREE.Vector4(x, y, up, 1).applyMatrix4(whole);
+      return {
+        x: ((east / w + 1) / 2) * clientWidth,
+        y: ((1 - north / w) / 2) * clientHeight,
+        away: w,
+      };
+    };
+    const car = seenAt(...this.carAt(this.far), 0);
     for (const post of this.all) {
-      const away = (post.along - this.far) / dp;
+      const away = (post.at.along - this.far) / dp;
       const stands =
         has * part(-away, -seen.ahead, -seen.whole) * part(away, -seen.behind, -seen.behind + 200);
       post.stands.visible = stands > 0.01;
       delete post.spot;
       if (!post.stands.visible) continue;
-      const aside = sizes.aside * dp;
-      const [x, y] = [post.foot[0] + post.right[0] * aside, post.foot[1] + post.right[1] * aside];
+      const [x, y] = spotOf(post.at, sizes.aside * dp);
       const size = stands * post.size * dp;
       post.stands.position.set(x, y, 0);
       post.stands.rotation.z = -turn;
       post.stands.scale.setScalar(size);
       post.plate.rotation.x = tilt;
-      top.set(x, y, (sizes.post + sizes.sign / 2) * size, 1).applyMatrix4(whole);
-      if (top.w > 0) {
-        post.spot = [
-          ((top.x / top.w + 1) / 2) * clientWidth,
-          ((1 - top.y / top.w) / 2) * clientHeight,
-          (sizes.sign / 2) * post.size,
-        ];
-      }
+      const top = seenAt(x, y, middleOf(post.tall) * size);
+      const wide = (sizes.sign / 2) * post.size;
+      const isBehind = car.away > seenAt(x, y, 0).away;
+      const between = Math.hypot(car.x - top.x, car.y - top.y) - wide;
+      post.plate.material.opacity = isBehind
+        ? clears.left + (1 - clears.left) * part(between, clears.to, clears.from)
+        : 1;
+      if (top.away > 0) post.spot = [top.x, top.y, wide];
     }
     const { passes, rung } = this;
     ring.visible = passes !== undefined && rung < rings;
     if (passes !== undefined && ring.visible) {
       const share = rung / rings;
-      ring.position.set(passes.foot[0], passes.foot[1], 0);
+      ring.position.set(...passes.at.from, 0);
       ring.scale.setScalar(sizes.ring * dp * (0.25 + 0.75 * (1 - (1 - share) ** 3)));
       ring.material.opacity = (1 - share) ** 1.5 * 0.9 * has;
       ring.material.color.set(passes.stop.practise ? '#e0730f' : '#ffffff');
@@ -207,16 +221,20 @@ const flat = { transparent: true, depthTest: false, depthWrite: false, toneMappe
 const steel = new THREE.MeshBasicMaterial({ color: '#7d8896', side: THREE.DoubleSide, ...flat });
 const shade = new THREE.MeshBasicMaterial({ color: '#0e1c34', opacity: 0.24, ...flat });
 
-/** A sign on its post, one dp a metre, with its foot at the origin. */
-function standOf(texture: THREE.Texture): { stands: THREE.Group; plate: THREE.Mesh } {
+/** How high over the ground the middle of a sign is, on a post of which so much is left. */
+const middleOf = (tall: number) => sizes.post * tall + sizes.sign / 2 - 2;
+
+/** A sign on so much of its post, one dp a metre, with its foot at the origin. */
+function signOf(texture: THREE.Texture, tall: number): Pick<Post, 'stands' | 'plate'> {
   const stands = new THREE.Group();
   const plate = new THREE.Mesh(
     sign,
     new THREE.MeshBasicMaterial({ map: texture, premultipliedAlpha: true, ...flat }),
   );
-  plate.position.z = sizes.post + sizes.sign / 2 - 2;
   const foot = new THREE.Mesh(dark, shade);
   const stem = new THREE.Mesh(post, steel);
+  stem.scale.z = tall;
+  plate.position.z = middleOf(tall);
   stands.add(foot, stem, plate);
   stands.traverse((one) => {
     one.frustumCulled = false;

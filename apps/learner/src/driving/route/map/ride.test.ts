@@ -177,7 +177,7 @@ describe('TC-APP-441 the play of a drive on the map', () => {
   test('begins anew when the car is home, whether it drove there or a finger took it there', () => {
     const { ride, heard, passes } = film();
     ride.play(true, null);
-    passes(140);
+    passes(165);
     expect(heard.rests).toBe(1);
     expect(heard.second).toBeGreaterThan(1100);
     // The map has risen to the whole drive. One more press, and it all comes again.
@@ -283,20 +283,32 @@ describe('TC-APP-441 the play of a drive on the map', () => {
     expect(sees().padding.bottom).toBeCloseTo(199.7, 1);
   });
 
-  test('TC-APP-460 comes down to the lanes for whoever looks for the changes of lanes, and not for another kind', () => {
-    const { at } = must(round.changes?.[0]);
-    const nearest = (shows: (ride: Ride) => void) => {
+  describe('comes down to what one looks for, and not to it for another kind', () => {
+    const nearest = (at: number, shows: (ride: Ride) => void) => {
       const { ride, passes } = film();
       shows(ride);
       ride.play(true, at - 4);
       return Math.max(...passes(8).map(({ zoom }) => zoom));
     };
-    const looksFor = (group: 'lanes' | 'rings') => (ride: Ride) => {
+    const looksFor = (group: 'lanes' | 'rings' | 'people') => (ride: Ride) => {
       ride.shows(signsOf(stopsIn(stopsOf(round), group)), true);
     };
-    expect(nearest(() => undefined)).toBeGreaterThan(18);
-    expect(nearest(looksFor('lanes'))).toBeGreaterThan(18);
-    expect(nearest(looksFor('rings'))).toBeLessThan(17);
+
+    test('TC-APP-460 at a change of lanes', () => {
+      const { at } = must(round.changes?.[0]);
+      expect(nearest(at, () => undefined)).toBeGreaterThan(18);
+      expect(nearest(at, looksFor('lanes'))).toBeGreaterThan(18);
+      expect(nearest(at, looksFor('people'))).toBeLessThan(17);
+    });
+
+    test('TC-APP-468 at a roundabout', () => {
+      const { at } = must(
+        round.places.find((one) => one.kind === 'ring' && one.took !== undefined),
+      );
+      expect(nearest(at, () => undefined)).toBeGreaterThan(17.5);
+      expect(nearest(at, looksFor('rings'))).toBeGreaterThan(17.5);
+      expect(nearest(at, looksFor('people'))).toBeLessThan(17);
+    });
   });
 
   describe('TC-APP-459 at a change of lanes', () => {

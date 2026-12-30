@@ -20,6 +20,7 @@ export interface Track {
   readonly ways: readonly FilmWay[];
   readonly earth: { readonly at: Degrees; readonly metre: Degrees };
   readonly lanes: readonly LaneRoad[];
+  readonly rings: readonly RingRoad[];
   /** Where the car shows its turn signal, and to which side. */
   readonly signals: readonly Signal[];
   /** What kind of road each part of a way is, and after them where it was too fast. */
@@ -42,6 +43,40 @@ export interface LaneRoad {
   readonly halves: number;
   /** From where to where on the way the car went over, in metres. */
   readonly changes: readonly { readonly from: number; readonly to: number }[];
+}
+
+/** A road as wide as it is: how far to the right of its line its right edge lies, in metres, and how many lanes lie beside each other. */
+export interface RoadPiece {
+  readonly from: number;
+  readonly to: number;
+  readonly edge: number;
+  readonly wide: number;
+  readonly count: number;
+}
+
+/** A roundabout that the car drove through, which the map shows from near by with its lanes. */
+export interface RingRoad {
+  /** Which way it is on, from where to where on that one sees it, and where the roundabout itself begins and ends there, in metres from its start. */
+  readonly way: number;
+  readonly from: number;
+  readonly to: number;
+  readonly begins: number;
+  readonly ends: number;
+  /** Its middle, how far away from that its line is, and the line itself, metre by metre around to where it began: the metres east and north of each place. */
+  readonly middle: readonly [x: number, y: number];
+  readonly radius: number;
+  readonly line: readonly number[];
+  /** How many lanes there are around it, or 0 where the map does not say, and how wide they are together. */
+  readonly lanes: number;
+  readonly wide: number;
+  /** The road that the car came on and left on, in pieces with the same lanes. */
+  readonly own: readonly RoadPiece[];
+  /** The other roads that meet it, from it and outwards. */
+  readonly arms: readonly (Omit<RoadPiece, 'from' | 'to'> & {
+    readonly line: readonly number[];
+    readonly leaves: boolean;
+    readonly comes: boolean;
+  })[];
 }
 
 /** A place that the drive met, with the sign that stands there. */

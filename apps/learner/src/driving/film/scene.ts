@@ -25,7 +25,8 @@ import { metsOf, waitsAt } from '../route/lessons';
 import type { Round } from '../route/round';
 import { metPictures, type Met } from '../route/signs';
 
-import { lanedOn, wayIn, widthOf, type FilmWay } from './way';
+import { widthOf } from './calm';
+import { lanedOn, wayIn, type FilmWay } from './way';
 
 /** A line or a list of places: the metres east and north of one after the other. */
 type Line = readonly number[];

@@ -30,35 +30,48 @@ interface Shown {
   readonly signal?: Pick<Signal, 'from' | 'to' | 'side'>;
 }
 
-/** Where on each way the turn signal is on, in the order of the drive. */
+/** Where on each way the turn signal is on, in the order of the drive. The film may also show the car going over to another lane where no place is, and that is signalled too. */
 export function signalsOf(
   roads: Roads,
   ways: readonly Way[],
   places: readonly Place[],
+  moves: readonly Signal[] = [],
 ): readonly Signal[] {
   return ways.flatMap((way, index) => {
     let past = -Infinity;
-    return places
-      .filter((place) => place.way === index)
-      .flatMap((place) => shownAt(roads, way, place) ?? [])
-      .sort((one, other) => one.at.from - other.at.from)
-      .flatMap(({ at, signal }) => {
-        const from = signal === undefined ? 0 : Math.max(signal.from, past);
-        past = Math.max(past, at.to + metres.past);
+    const shown = [
+      ...places.filter((place) => place.way === index).map((place) => shownAt(roads, way, place)),
+      ...moves.filter((move) => move.way === index).map((move) => changes(move, move.side)),
+    ];
+    const all: Signal[] = [];
+    for (const { at, signal } of shown
+      .filter((one) => one !== undefined)
+      .sort((one, other) => one.at.from - other.at.from)) {
+      if (signal !== undefined) {
         // Two of them may lie so near each other that the second comes at once.
-        return signal === undefined
-          ? []
-          : [{ way: index, ...signal, from: Math.min(from, Math.max(at.from, signal.from)) }];
-      });
+        const from = Math.min(Math.max(signal.from, past), Math.max(at.from, signal.from));
+        const last = all.at(-1);
+        if (last?.side === signal.side && from <= last.to) {
+          all[all.length - 1] = { ...last, to: Math.max(last.to, signal.to) };
+        } else all.push({ way: index, ...signal, from });
+      }
+      past = Math.max(past, at.to + metres.past);
+    }
+    return all;
   });
 }
+
+const changes = (at: Shown['at'], side: Signal['side']): Shown => ({
+  at,
+  signal: { from: at.from - metres.before.lanes, to: at.to, side },
+});
 
 function shownAt(roads: Roads, way: Way, place: Place): Shown | undefined {
   const { from, to } = place;
   const { before, after } = metres;
   switch (place.kind) {
     case 'changesLane':
-      return { at: place, signal: { from: from - before.lanes, to, side: place.side } };
+      return changes(place, place.side);
     case 'joins':
       return {
         at: place,

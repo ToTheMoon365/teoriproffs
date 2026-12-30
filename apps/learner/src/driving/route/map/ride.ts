@@ -14,9 +14,10 @@ import { Flight, type Look } from './flight';
 import { Ground, metresOfDp } from './ground';
 import { handsOn } from './hands';
 import { LaneLayer } from './lanes';
-import { scenesOn, shortest, Tour, wideBends, type Shot } from './tour';
+import { isRing } from './stand';
+import { ringScenesOn, scenesOn, shortest, Tour, wideBends, type Shot } from './tour';
 import { Trail } from './trail';
-import type { Degrees, LaneRoad, Seat, Track, TrackStop } from './track';
+import type { Degrees, LaneRoad, RingRoad, Seat, Track, TrackStop } from './track';
 
 interface RideEvents {
   /** Where the car is, in seconds of the drive. */
@@ -67,6 +68,7 @@ export class Ride {
   private stops: readonly TrackStop[] = [];
   /** Where the drive changed lanes. */
   private laned: readonly LaneRoad[] = [];
+  private rings: readonly RingRoad[] = [];
   /** Where the car signals, in metres of the whole way, and since when it does. */
   private signals: readonly Omit<Track['signals'][number], 'way'>[] = [];
   private blinker: { side: Seat['signals']; since: number } = { side: undefined, since: 0 };
@@ -130,7 +132,7 @@ export class Ride {
     this.halts();
     this.earth = track.earth;
     this.way = new Way(track.ways, wideBends);
-    [this.stops, this.laned] = [[], track.lanes];
+    [this.stops, this.laned, this.rings] = [[], track.lanes, track.rings];
     this.signals = track.signals.map(({ way, from, to, side: of }) => ({
       ...{ from: this.way.on(way, from), to: this.way.on(way, to), side: of },
     }));
@@ -139,18 +141,22 @@ export class Ride {
     const middle = this.way.spot(this.way.long / 2);
     this.ground = new Ground(this.placeOf(middle.x, middle.y));
     this.trail.draws(track, this.way, this.ground, this.placeOf);
-    this.lanes.draws(track.lanes, this.way, this.ground, this.placeOf);
+    this.lanes.draws(track.lanes, track.rings, this.way, this.ground, this.placeOf);
     this.shows(stops, few);
   }
 
-  /** The signs that stand along the way, all of them or those of one kind. Whoever looks for the changes of lanes sees the lanes at each of them, and for another kind at none. */
+  /** The signs that stand along the way, all of them or those of one kind. Whoever looks for the changes of lanes or for the roundabouts sees the lanes at each of them, and for another kind at none. */
   shows(stops: readonly TrackStop[], few: boolean): void {
     if (this.way.long === 0) return;
     this.stops = stops;
     const second = this.tour.at(this.time).second;
     const calm = stops.filter((stop) => stop.calm).map((stop) => this.way.on(stop.way, stop.along));
-    const scenes = few ? (stops.some(isChange) ? this.laned.length : 0) : undefined;
-    this.tour = new Tour(this.way, calm, this.ground.at[1], scenesOn(this.laned, this.way, scenes));
+    const most = (are: (stop: TrackStop) => boolean, all: readonly unknown[]) =>
+      few ? (stops.some(are) ? all.length : 0) : undefined;
+    this.tour = new Tour(this.way, calm, this.ground.at[1], {
+      lanes: scenesOn(this.laned, this.way, most(isChange, this.laned)),
+      rings: ringScenesOn(this.rings, this.way, most(isRing, this.rings)),
+    });
     this.time = this.isOut ? this.tour.time(second) : 0;
     this.stands();
   }
@@ -164,7 +170,8 @@ export class Ride {
 
   private stands(): void {
     if (this.way.long === 0) return;
-    void this.car?.posts.sets(this.stops, this.way, this.ground, this.placeOf).then(() => {
+    const asphalt = { lanes: this.laned, rings: this.rings };
+    void this.car?.posts.sets(this.stops, this.way, asphalt, this.ground, this.placeOf).then(() => {
       this.map.triggerRepaint();
     });
   }
@@ -463,10 +470,9 @@ export class Ride {
   }
 
   /** What one sees at a moment of the film. */
-  private look({ along, aside, zoom, bearing }: Shot): Look {
+  private look({ zoom, bearing, ...middle }: Shot): Look {
     const { covered } = this.props;
-    const spot = this.way.beside(along, aside);
-    const { x, y } = MercatorCoordinate.fromLngLat(new LngLat(...this.placeOf(spot.x, spot.y)));
+    const { x, y } = MercatorCoordinate.fromLngLat(new LngLat(...this.placeOf(middle.x, middle.y)));
     return {
       x,
       y,

@@ -68,7 +68,7 @@ export function LaneMap({
     const wide = (right * lane) / scale / long;
     return { x: here.x + (other.y - one.y) * wide, y: here.y - (other.x - one.x) * wide };
   };
-  const drives = (along: number) => (rightOn(piece, along, 0) - middle) / laneWide;
+  const drives = (along: number) => (rightOn(piece, along) - middle) / laneWide;
   const line = (rightAt: (along: number) => number) => {
     const corners = Array.from({ length: Math.ceil((to - from) / shows.each) + 1 }, (_, i) =>
       Math.min(from + i * shows.each, to),

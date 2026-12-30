@@ -1,8 +1,8 @@
-// The lanes of a road where the drive changed lanes (EP-024): the asphalt as
-// wide as it is, with its two edges and the broken lines between the lanes. From
-// high above a road is only a line, so they come when one is near, and at both
-// ends they go over into the road of the map. They lie under the way of the car.
-import { laneWide } from '@teoriproffs/simulator/route';
+// The asphalt of a road where the drive changed lanes, and of the roundabouts
+// that it went through (EP-024): as wide as it is, with its two edges and the
+// broken lines between the lanes. From high above a road is only a line, so all
+// of it comes when one is near, and at its ends it goes over into the road of the
+// map. It lies under the way of the car.
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapView } from 'maplibre-gl';
 
 import type { Track as Way } from '../../../simulator/world/round/track';
@@ -10,54 +10,66 @@ import type { Track as Way } from '../../../simulator/world/round/track';
 import type { Ground } from './ground';
 import { mapInks } from './mapStyle';
 import { drawn, programOf, rgbOf } from './paint';
-import type { Degrees, LaneRoad } from './track';
+import { smooth, stripOfLanes, stripsOfRing, type Strip } from './strips';
+import type { Degrees, LaneRoad, RingRoad } from './track';
 
 /** From which zoom one begins to see them, and from which they are all there. */
 const shows = { from: 16.7, to: 17.5 };
-/** In metres: the asphalt beside the outer lanes, over how much of the road the ends fade, and how often there is a corner. */
-const sizes = { shoulder: 0.9, ends: 70, every: 2 };
+/** The asphalt beside the outer lanes, and its rim, in metres. */
+const sizes = { shoulder: 0.9, rim: 0.4 };
+/** What each round of the drawing adds, for all strips at once: what is green, the rim of the asphalt, the asphalt and its lines. */
+const rounds = { green: 0, rim: 1, asphalt: 2, lines: 3 } as const;
 
 const parts = [
   ['spot', 2],
-  // How far to the left of the right edge of the road, how far along, how much of it shows, and the number of the lanes.
+  // How far to the left of the right edge of the road, how far along, how much of it shows, and how wide the road is.
   ['place', 4],
+  // The number of its lanes, whether the line at its edge shows, and the broken line: so much paint, and so much from one piece of it to the next.
+  ['lines', 4],
 ] as const;
 
 const vertex = `#version 300 es
-in vec2 spot; in vec4 place;
+in vec2 spot; in vec4 place; in vec4 lines;
 uniform mat4 whole;
-out vec4 there;
+out vec4 there, marks;
 void main() {
-  there = place;
+  there = place; marks = lines;
   gl_Position = whole * vec4(spot, 0.0, 1.0);
 }`;
-// The lines are as the road has them: three metres of paint every twelve.
 const fragment = `#version 300 es
 precision highp float;
-in vec4 there;
+in vec4 there, marks;
 uniform float shows;
-uniform vec3 asphalt, edge, paint;
+uniform int now;
+uniform vec3 green, asphalt, rim, paint;
 out vec4 seen;
-const float lane = ${laneWide.toFixed(2)};
 float line(float away, float half_) {
   float soft = fwidth(there.x);
   return (1.0 - smoothstep(half_ - soft * 0.4, half_ + soft * 0.6, abs(away))) * min(1.0, 3.0 * half_ / soft);
 }
 void main() {
-  float x = there.x, y = there.y, wide = there.w * lane;
-  float out_ = max(-x, x - wide) - ${sizes.shoulder.toFixed(2)};
+  float x = there.x, y = there.y, wide = there.w;
+  float much = there.z * shows;
+  if (now == ${String(rounds.green)}) {
+    seen = vec4(green * much, much);
+    return;
+  }
   float soft = fwidth(there.x);
-  float road = 1.0 - smoothstep(-soft, 0.0, out_);
-  float rim = smoothstep(-0.22 - soft, -0.22, out_);
-  float number = floor(x / lane + 0.5);
-  float isBetween = step(0.5, number) * step(number, there.w - 0.5);
-  float piece = mod(y, 12.0);
-  float along = fwidth(y);
-  float dash = smoothstep(0.0, along, piece) * (1.0 - smoothstep(3.0, 3.0 + along, piece));
-  float white = max(max(line(x, 0.1), line(x - wide, 0.1)), line(x - number * lane, 0.11) * isBetween * dash);
-  vec3 colour = mix(mix(asphalt, edge, rim), paint, white * 0.94);
-  float much = road * there.z * shows;
-  seen = vec4(colour * much, much);
+  float beside = max(-x, x - wide) - ${sizes.shoulder.toFixed(2)};
+  if (now == ${String(rounds.lines)}) {
+    float lane = wide / marks.x;
+    float number = floor(x / lane + 0.5);
+    float isBetween = step(0.5, number) * step(number, marks.x - 0.5);
+    float piece = mod(y, marks.w);
+    float along = fwidth(y);
+    float dash = smoothstep(0.0, along, piece) * (1.0 - smoothstep(marks.z, marks.z + along, piece));
+    float edges = max(line(x, 0.1), line(x - wide, 0.1)) * smoothstep(0.4, 0.8, marks.y);
+    much *= max(edges, line(x - number * lane, 0.11) * isBetween * dash) * 0.94;
+    seen = vec4(paint * much, much);
+    return;
+  }
+  much *= 1.0 - smoothstep(-soft, 0.0, beside + (now == ${String(rounds.asphalt)} ? 0.22 : 0.0));
+  seen = vec4((now == ${String(rounds.asphalt)} ? asphalt : rim) * much, much);
 }`;
 
 export class LaneLayer implements CustomLayerInterface {
@@ -71,36 +83,62 @@ export class LaneLayer implements CustomLayerInterface {
   private ground: Ground | undefined;
   private numbers = new Float32Array();
   private isFresh = false;
-  /** Where the corners of each piece of road begin, and how many it has. */
-  private pieces: readonly (readonly [first: number, count: number])[] = [];
+  /** Where the corners of each strip begin, and how many it has. A roundabout has its strips together, and what is green in it. */
+  private pieces: readonly Drawn[] = [];
 
-  /** The pieces of road of another drive. */
+  /** The pieces of road and the roundabouts of another drive. */
   draws(
     roads: readonly LaneRoad[],
+    rings: readonly RingRoad[],
     way: Way,
     ground: Ground,
     placeOf: (x: number, y: number) => Degrees,
   ): void {
     const numbers: number[] = [];
-    const pieces: [number, number][] = [];
-    for (const { way: of, from, to, count, halves } of roads) {
-      const [begins, ends] = [way.on(of, from), way.on(of, to)];
-      const steps = Math.max(Math.ceil((ends - begins) / sizes.every), 1);
-      const wide = count * laneWide;
-      // The line of the map lies so far to the left of the right edge.
-      const line = (halves / 2) * laneWide;
-      pieces.push([numbers.length / drawn(parts), 2 * (steps + 1)]);
-      for (let i = 0; i <= steps; i += 1) {
-        const along = Math.min(begins + i * sizes.every, ends);
-        const much = smooth(Math.min(along - begins, ends - along) / sizes.ends);
-        for (const left of [-sizes.shoulder - 0.4, wide + sizes.shoulder + 0.4]) {
-          const { x, y } = way.beside(along, line - left);
-          const [east, north] = ground.spot(placeOf(x, y));
-          numbers.push(east, north, left, along, much, count);
+    const corner = (x: number, y: number, ...more: readonly number[]) => {
+      numbers.push(...ground.spot(placeOf(x, y)), ...more);
+    };
+    const begins = () => numbers.length / drawn(parts);
+    const stripped = (strip: Strip): Part => {
+      const { corners, count, dashes, lines } = strip;
+      const first = begins();
+      const more = sizes.shoulder + sizes.rim;
+      corners.forEach(({ x, y, right, along, edge, wide, much }, i) => {
+        const [one = 1, other = 1] = lines[i] ?? [];
+        for (const [left, shown] of [
+          [-more, one],
+          [wide + more, other],
+        ] as const) {
+          const by = edge - left;
+          corner(
+            x + right.x * by,
+            y + right.y * by,
+            ...[left, along, much, wide],
+            ...[count, shown, ...dashes],
+          );
         }
+      });
+      return [first, 2 * corners.length];
+    };
+    /** The island in the middle, as a fan from its middle. */
+    const islandOf = ({ middle: [x, y] }: RingRoad, around: Strip | undefined): Part => {
+      const first = begins();
+      const rest = [0, 0, 0, 0, 0, 0] as const;
+      corner(x, y, 0, 0, 1, ...rest.slice(1));
+      for (const { x: cx, y: cy, right, edge, wide } of around?.corners ?? []) {
+        const by = edge - wide;
+        corner(cx + right.x * by, cy + right.y * by, 0, 0, 1, ...rest.slice(1));
       }
-    }
-    [this.numbers, this.pieces, this.ground] = [Float32Array.from(numbers), pieces, ground];
+      return [first, begins() - first];
+    };
+    this.pieces = [
+      ...roads.map((road) => ({ strips: [stripped(stripOfLanes(road, way))], green: undefined })),
+      ...rings.map((ring) => {
+        const strips = stripsOfRing(ring, way);
+        return { strips: strips.map(stripped), green: islandOf(ring, strips.at(-1)) };
+      }),
+    ];
+    [this.numbers, this.ground] = [Float32Array.from(numbers), ground];
     this.isFresh = true;
     this.map?.triggerRepaint();
   }
@@ -135,21 +173,31 @@ export class LaneLayer implements CustomLayerInterface {
     gl.bindVertexArray(this.corners!);
     gl.uniformMatrix4fv(at('whole'), false, ground.whole(defaultProjectionData.mainMatrix));
     gl.uniform1f(at('shows'), much);
+    gl.uniform3fv(at('green'), rgbOf(mapInks.park));
     gl.uniform3fv(at('asphalt'), rgbOf(mapInks.asphalt));
-    gl.uniform3fv(at('edge'), rgbOf(mapInks.asphaltEdge));
+    gl.uniform3fv(at('rim'), rgbOf(mapInks.asphaltEdge));
     gl.uniform3fv(at('paint'), rgbOf(mapInks.paint));
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.STENCIL_TEST);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    for (const [first, count] of pieces) gl.drawArrays(gl.TRIANGLE_STRIP, first, count);
+    for (const { strips, green } of pieces) {
+      if (green !== undefined) {
+        gl.uniform1i(at('now'), rounds.green);
+        gl.drawArrays(gl.TRIANGLE_FAN, ...green);
+      }
+      for (const round of [rounds.rim, rounds.asphalt, rounds.lines]) {
+        gl.uniform1i(at('now'), round);
+        for (const strip of strips) gl.drawArrays(gl.TRIANGLE_STRIP, ...strip);
+      }
+    }
     gl.bindVertexArray(null);
   }
 }
 
-/** Softly from 0 to 1. */
-function smooth(part: number): number {
-  const held = Math.min(Math.max(part, 0), 1);
-  return held * held * (3 - 2 * held);
+type Part = readonly [first: number, count: number];
+interface Drawn {
+  readonly strips: readonly Part[];
+  readonly green: Part | undefined;
 }
