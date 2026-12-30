@@ -3,6 +3,7 @@
 // Blender draws each one, and none of them comes from the simulator.
 import aBallRollsOut from '../../assets/book/a-ball-rolls-out.webp';
 import aBendAndASignWithEighty from '../../assets/book/a-bend-and-a-sign-with-eighty.webp';
+import aBoxOfMedicine from '../../assets/book/a-box-of-medicine.webp';
 import aBoySeventeenMetresAhead from '../../assets/book/a-boy-seventeen-metres-ahead.webp';
 import aBrokenCarAtASolidLine from '../../assets/book/a-broken-car-at-a-solid-line.webp';
 import aBumpIntoAParkedCar from '../../assets/book/a-bump-into-a-parked-car.webp';
@@ -48,6 +49,7 @@ import aCrashFromBehind from '../../assets/book/a-crash-from-behind.webp';
 import aCrestAhead from '../../assets/book/a-crest-ahead.webp';
 import aCrossedOutLicence from '../../assets/book/a-crossed-out-licence.webp';
 import aCrossingWithoutGates from '../../assets/book/a-crossing-without-gates.webp';
+import aCupOfCoffeeAndACarKey from '../../assets/book/a-cup-of-coffee-and-a-car-key.webp';
 import aCyclistAndABlueSign from '../../assets/book/a-cyclist-and-a-blue-sign.webp';
 import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncoming-car.webp';
 import aCyclistBehindAParkedCar from '../../assets/book/a-cyclist-behind-a-parked-car.webp';
@@ -60,6 +62,7 @@ import aFirstAidKit from '../../assets/book/a-first-aid-kit.webp';
 import aGirlByAMeasure from '../../assets/book/a-girl-by-a-measure.webp';
 import aGiveWayLineAhead from '../../assets/book/a-give-way-line-ahead.webp';
 import aGiveWaySignWithAPlate from '../../assets/book/a-give-way-sign-with-a-plate.webp';
+import aGlassOfBeerAndACarKey from '../../assets/book/a-glass-of-beer-and-a-car-key.webp';
 import aGreenArrowAtASlipRoad from '../../assets/book/a-green-arrow-at-a-slip-road.webp';
 import aGreenLightAndAQueue from '../../assets/book/a-green-light-and-a-queue.webp';
 import aGreenLightAndASign from '../../assets/book/a-green-light-and-a-sign.webp';
@@ -85,6 +88,7 @@ import aParkedCarThatIndicates from '../../assets/book/a-parked-car-that-indicat
 import aParkingSignWithADisc from '../../assets/book/a-parking-sign-with-a-disc.webp';
 import aPhoneInTheHand from '../../assets/book/a-phone-in-the-hand.webp';
 import aPloughAhead from '../../assets/book/a-plough-ahead.webp';
+import aPoliceControlInAStreet from '../../assets/book/a-police-control-in-a-street.webp';
 import aQueueAfterAZebra from '../../assets/book/a-queue-after-a-zebra.webp';
 import aQueueInTheSnow from '../../assets/book/a-queue-in-the-snow.webp';
 import aQueueOverTheTrack from '../../assets/book/a-queue-over-the-track.webp';
@@ -225,6 +229,7 @@ import studdedTyreInSpring from '../../assets/book/studded-tyre-in-spring.webp';
 import suvOnIce from '../../assets/book/suv-on-ice.webp';
 import theEndOfAMainRoad from '../../assets/book/the-end-of-a-main-road.webp';
 import threeAtTheSlipRoad from '../../assets/book/three-at-the-slip-road.webp';
+import threeBloodSamples from '../../assets/book/three-blood-samples.webp';
 import threeMenOfDifferentAges from '../../assets/book/three-men-of-different-ages.webp';
 import threeThatComeTowardsYou from '../../assets/book/three-that-come-towards-you.webp';
 import threeWaysOut from '../../assets/book/three-ways-out.webp';
@@ -260,6 +265,7 @@ import zoneThree from '../../assets/book/zone-three.webp';
 export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-ball-rolls-out': aBallRollsOut,
   'a-bend-and-a-sign-with-eighty': aBendAndASignWithEighty,
+  'a-box-of-medicine': aBoxOfMedicine,
   'a-boy-seventeen-metres-ahead': aBoySeventeenMetresAhead,
   'a-broken-car-at-a-solid-line': aBrokenCarAtASolidLine,
   'a-bump-into-a-parked-car': aBumpIntoAParkedCar,
@@ -305,6 +311,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-crest-ahead': aCrestAhead,
   'a-crossed-out-licence': aCrossedOutLicence,
   'a-crossing-without-gates': aCrossingWithoutGates,
+  'a-cup-of-coffee-and-a-car-key': aCupOfCoffeeAndACarKey,
   'a-cyclist-and-a-blue-sign': aCyclistAndABlueSign,
   'a-cyclist-and-an-oncoming-car': aCyclistAndAnOncomingCar,
   'a-cyclist-behind-a-parked-car': aCyclistBehindAParkedCar,
@@ -317,6 +324,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-girl-by-a-measure': aGirlByAMeasure,
   'a-give-way-line-ahead': aGiveWayLineAhead,
   'a-give-way-sign-with-a-plate': aGiveWaySignWithAPlate,
+  'a-glass-of-beer-and-a-car-key': aGlassOfBeerAndACarKey,
   'a-green-arrow-at-a-slip-road': aGreenArrowAtASlipRoad,
   'a-green-light-and-a-queue': aGreenLightAndAQueue,
   'a-green-light-and-a-sign': aGreenLightAndASign,
@@ -342,6 +350,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-parking-sign-with-a-disc': aParkingSignWithADisc,
   'a-phone-in-the-hand': aPhoneInTheHand,
   'a-plough-ahead': aPloughAhead,
+  'a-police-control-in-a-street': aPoliceControlInAStreet,
   'a-queue-after-a-zebra': aQueueAfterAZebra,
   'a-queue-in-the-snow': aQueueInTheSnow,
   'a-queue-over-the-track': aQueueOverTheTrack,
@@ -482,6 +491,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'suv-on-ice': suvOnIce,
   'the-end-of-a-main-road': theEndOfAMainRoad,
   'three-at-the-slip-road': threeAtTheSlipRoad,
+  'three-blood-samples': threeBloodSamples,
   'three-men-of-different-ages': threeMenOfDifferentAges,
   'three-that-come-towards-you': threeThatComeTowardsYou,
   'three-ways-out': threeWaysOut,

@@ -1,0 +1,14 @@
+kind: provision
+id: transportstyrelsen-trafikfarliga-lakemedel
+package: se-b
+name: 'Transportstyrelsen'
+number: '2025'
+section: 'Trafikfarliga läkemedel'
+wording: |-
+  Enligt trafikbrottslagen är det du själv som har ansvaret för att vara uppmärksam på hur läkemedel inverkar på ditt uppträdande i trafiken. […] Du är också skyldig att själv bedöma om ditt läkemedel gör dig till en sämre förare. […]
+
+  Läs noga den utförliga bipacksedel som finns i läkemedelsförpackningen. Där finns utförlig och nyanserad information om läkemedels farlighet i trafiken. […]
+
+  Avstå från att köra bil om du känner dig trött eller yr, reagerar långsammare än vanligt […]. Avstå även om andra tycker att ditt omdöme har försämrats.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/korkort/har-korkort/villkor-och-medicinska-krav/trafikfarliga-lakemedel/
+retrieved: 2026-12-30

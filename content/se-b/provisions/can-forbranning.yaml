@@ -1,0 +1,10 @@
+kind: provision
+id: can-forbranning
+package: se-b
+name: 'CAN'
+number: '2026'
+section: 'Förbränning'
+wording: |-
+  Alkohol förbränns huvudsakligen av levern. Förbränningen går inte snabbare för att man badar bastu, dricker kaffe eller liknande.
+source: https://www.can.se/fakta/alkohol/
+retrieved: 2026-12-30

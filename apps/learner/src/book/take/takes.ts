@@ -41,6 +41,7 @@ import { shines } from './shines';
 import { sight } from './sight';
 import { slippery } from './slippery';
 import { slowly } from './slowly';
+import { sober } from './sober';
 import { speed } from './speed';
 import type { Take } from './take';
 import { squares } from './squares';
@@ -111,6 +112,7 @@ const takes: Readonly<Record<string, Take>> = {
   'se-b-lesson-traffic-signals': shines,
   'se-b-lesson-experience': novice,
   'se-b-lesson-self-insight': humble,
+  'se-b-lesson-alcohol-and-drugs': sober,
 };
 
 export const takeOf = (lesson: string): Take | undefined => takes[lesson];

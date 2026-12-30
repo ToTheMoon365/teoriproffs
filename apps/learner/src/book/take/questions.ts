@@ -270,6 +270,11 @@ const sights: Readonly<Record<string, Frame>> = {
   'a-car-between-cones-on-ice': [0, 0.3, 1, 0.72],
   'a-car-stopped-close-behind': [0, 0.33, 1, 0.75],
   'two-people-in-a-car': [0, 0.27, 1, 0.69],
+  'a-police-control-in-a-street': [0, 0.33, 1, 0.75],
+  'a-cup-of-coffee-and-a-car-key': [0, 0.28, 1, 0.7],
+  'three-blood-samples': [0, 0.3, 1, 0.72],
+  'a-box-of-medicine': [0, 0.32, 1, 0.74],
+  'a-glass-of-beer-and-a-car-key': [0, 0.27, 1, 0.69],
 };
 
 const sets = Object.fromEntries(

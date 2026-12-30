@@ -1,0 +1,10 @@
+kind: provision
+id: trafikverket-alkohol-olyckor
+package: se-b
+name: 'Trafikverket'
+number: '2023'
+section: 'Alkohol i dödsolyckor'
+wording: |-
+  Med alkohol eller andra droger i kroppen är du en livsfarlig bilförare. Av de motorfordonsförare som dör i trafikolyckor har cirka 20 procent alkohol i kroppen. Vid singelolyckor är det cirka 35 procent.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/alkohol-och-narkotika-i-vagtrafiken/alkohol---sa-paverkar-den/
+retrieved: 2026-12-30

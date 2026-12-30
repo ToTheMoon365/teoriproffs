@@ -1,0 +1,16 @@
+kind: provision
+id: folkhalsomyndigheten-standardglas
+package: se-b
+name: 'Folkhälsomyndigheten'
+number: 'Ansvarsfull servering'
+section: 'Standardglas'
+wording: |-
+  Ett standardglas motsvarar 12 gram alkohol
+  Exempel på dessa är:
+  • 50 cl folköl
+  • 33 cl starköl
+  • 12–15 cl vin
+  • 8 cl starkvin
+  • 4 cl starksprit
+source: https://www.folkhalsomyndigheten.se/contentassets/31e58e8a85ac45afbfdea7b6c9ffc7cb/ansvarsfull-alkoholservering-utbildningsmaterial.pdf
+retrieved: 2026-12-30
