@@ -30,11 +30,15 @@ export interface Moment {
   readonly heard?: Spot;
 }
 
-/** A way that the drive took without a gap: its steps, and where the car was when. */
-export interface Way {
+/** Steps of the map, one after the other. */
+export interface Run {
   readonly steps: readonly number[];
   /** How far from the start each step begins, and one more for the end. */
   readonly starts: readonly number[];
+}
+
+/** A way that the drive took without a gap: its steps, and where the car was when. */
+export interface Way extends Run {
   readonly moments: readonly Moment[];
 }
 
@@ -51,15 +55,15 @@ export interface Stay {
 }
 
 /** Which step of the way a place on it is on, in metres from its start. */
-export function stepAt({ steps, starts }: Way, along: number): number {
+export function stepAt({ steps, starts }: Run, along: number): number {
   let i = steps.length - 1;
   while (i > 0 && starts[i]! > along) i -= 1;
   return steps[i]!;
 }
 
 /** Where a place on the way is, in metres. */
-export function pointOn(roads: Roads, way: Way, along: number): Spot {
-  const far = Math.min(Math.max(along, 0), way.starts.at(-1)!);
+export function pointOn(roads: Roads, way: Run, along: number): Spot {
+  const far = Math.min(Math.max(along, way.starts[0]!), way.starts.at(-1)!);
   let i = way.steps.length - 1;
   while (i > 0 && way.starts[i]! > far) i -= 1;
   const { from, to, length } = roads.steps[way.steps[i]!]!;

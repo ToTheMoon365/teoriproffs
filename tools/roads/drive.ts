@@ -3,10 +3,14 @@
 // once a second, some metres wrong. A real drive never comes here (EP-024).
 import {
   laneWide,
+  leftAtSlip,
+  meetingOf,
   middleOf,
   placesOf,
   pointOn,
   ringLaneWide,
+  slipLaneOf,
+  slipsOn,
   stepAt,
   turnBetween,
   type Felt,
@@ -294,6 +298,15 @@ function pathOf(roads: Roads, way: Way, changes: readonly Change[]): Path {
     return middleOf(lanes, lane ?? lanes.right + 1) * (ring ? ringLaneWide / laneWide : 1);
   };
   const drives = metres.map((along) => leftIn(along));
+  // On to a great road and off it by the lane beside it, as a calm driver does.
+  for (const slip of slipsOn(roads, [way])) {
+    const meeting = meetingOf(roads, way, slip);
+    const lane = meeting && slipLaneOf(way, slip, meeting);
+    if (meeting === undefined || lane === undefined) continue;
+    for (let along = Math.ceil(lane.from); along <= lane.to; along += 1) {
+      drives[along] = leftAtSlip(slip, lane, meeting, along);
+    }
+  }
   changes.forEach(({ from, to, lane }, i) => {
     if (lane === undefined) return;
     const until = changes[i + 1]?.to ?? to;

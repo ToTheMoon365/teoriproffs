@@ -4,7 +4,7 @@
 // the start. The two are woven into one path, forwards and then backwards over
 // the drive, so that each second knows of what came after it (a Kalman filter
 // and the smoother of Bryson and Frazier).
-import type { Moment, Way } from './match.ts';
+import type { Moment, Run } from './match.ts';
 import { turnBetween, type Roads } from './pack.ts';
 import type { Turning } from './turning.ts';
 
@@ -35,7 +35,7 @@ export class Line {
   private readonly x: Float64Array;
   private readonly y: Float64Array;
 
-  constructor(roads: Roads, way: Way, from: number, to: number) {
+  constructor(roads: Roads, way: Run, from: number, to: number) {
     const corners = cornersOf(roads, way, from - metres.beyond, to + metres.beyond);
     this.from = corners[0]!.along;
     this.x = softened(bent(corners, 'x'));
@@ -75,7 +75,7 @@ export interface Corner {
   readonly y: number;
 }
 
-function cornersOf(roads: Roads, way: Way, from: number, to: number): readonly Corner[] {
+function cornersOf(roads: Roads, way: Run, from: number, to: number): readonly Corner[] {
   const corners: Corner[] = [];
   const add = (point: number, along: number) => {
     const isNew = corners.length === 0 || along - corners.at(-1)!.along >= 0.5;

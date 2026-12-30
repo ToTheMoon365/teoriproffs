@@ -61,9 +61,9 @@ export function signalsOf(
   });
 }
 
-const changes = (at: Shown['at'], side: Signal['side']): Shown => ({
-  at,
-  signal: { from: at.from - metres.before.lanes, to: at.to, side },
+const changes = ({ way, from, to }: Shown['at'], side: Signal['side']): Shown => ({
+  at: { way, from, to },
+  signal: { from: from - metres.before.lanes, to, side },
 });
 
 function shownAt(roads: Roads, way: Way, place: Place): Shown | undefined {
@@ -73,15 +73,17 @@ function shownAt(roads: Roads, way: Way, place: Place): Shown | undefined {
     case 'changesLane':
       return changes(place, place.side);
     case 'joins':
+    case 'leaves': {
+      const side = place.kind === 'joins' ? 'left' : 'right';
+      const over = place.lane?.over;
+      if (over !== undefined) return changes({ ...place, from: over.from, to: over.to }, side);
+      // Nobody goes over to the side where the lane that leads on goes on with the road.
+      if (place.kind === 'joins' && place.lane !== undefined) return { at: place };
       return {
         at: place,
-        signal: { from: from - before.lanes, to: to + after.slip, side: 'left' },
+        signal: { from: from - before.lanes, to: to + after.slip, side },
       };
-    case 'leaves':
-      return {
-        at: place,
-        signal: { from: from - before.lanes, to: to + after.slip, side: 'right' },
-      };
+    }
     case 'ring': {
       // Whoever leaves at the first road to the right shows it before the roundabout already.
       const isFirst = place.exit === 1 && place.turn === 'right';

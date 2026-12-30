@@ -318,6 +318,11 @@ export class Roads {
     return this.out[point] ?? [];
   }
 
+  /** The steps that lead to a point. */
+  to(point: number): readonly number[] {
+    return this.into[point] ?? [];
+  }
+
   marksAt(point: number): readonly Mark[] {
     return this.marked.get(point) ?? [];
   }

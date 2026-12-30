@@ -3,7 +3,7 @@
 // car parks and what else stands along the road. The map says it, and not the
 // street: a sign may be missing on the map. So a place says whether the map is
 // sure of it, and the app counts nothing that the map only guesses (EP-024).
-import type { Change } from './changes.ts';
+import type { Change, Over } from './changes.ts';
 import { fastestOn, formApart } from './fits.ts';
 import { pointOn, stepAt, type Moment, type Stay, type Way } from './match.ts';
 import {
@@ -44,6 +44,17 @@ export interface Took extends Omit<RingWay, 'share'> {
   readonly lane: 'inner' | 'outer';
   /** Who says so: the two in the car, the phone, or only what most people do. */
   readonly by: 'them' | 'phone' | 'habit';
+}
+
+/** The lane beside a great road that one only drives in to come on to the road or to leave it, in metres of the way. */
+export interface SlipLane {
+  readonly from: number;
+  readonly to: number;
+  /**
+   * Where the car went over between it and the road, how fast it went there, in km/h, and whether the phone saw that or
+   * only most people do so. Nothing where the lane goes on with the road, so that nobody has to go over.
+   */
+  readonly over?: Over & { readonly speed: number; readonly by: 'phone' | 'habit' };
 }
 
 type Turn = 'right' | 'left' | 'straight' | 'back';
@@ -108,8 +119,12 @@ export type Place =
       readonly kind: 'fastRoad';
       readonly isMotorway: boolean;
     })
-  /** The slip road on to such a road, and the one that leaves it, where they meet it. */
-  | (At & { readonly kind: 'joins' | 'leaves'; readonly isMotorway: boolean })
+  /** The slip road on to such a road, and the one that leaves it, where they meet it, with the lane beside the road where one knows of it. */
+  | (At & {
+      readonly kind: 'joins' | 'leaves';
+      readonly isMotorway: boolean;
+      readonly lane?: SlipLane;
+    })
   /** Where the car went over to the lane beside, and how fast it went there, in km/h. */
   | (At & Change & { readonly kind: 'changesLane'; readonly speed: number })
   /** A stretch of a main road that the map is sure of. */
@@ -193,6 +208,7 @@ export function placesOf(
 }
 
 export type Ring = Extract<Place, { kind: 'ring' }>;
+export type Slip = Extract<Place, { kind: 'joins' | 'leaves' }>;
 
 function centreOf(spots: readonly Spot[]): Spot {
   const sum = spots.reduce((all, { x, y }) => ({ x: all.x + x, y: all.y + y }), { x: 0, y: 0 });
@@ -202,6 +218,13 @@ function centreOf(spots: readonly Spot[]): Spot {
 /** The roundabouts that the map draws with their lanes. */
 export const ringsOn = (roads: Roads, ways: readonly Way[]): readonly Ring[] =>
   ways.flatMap((_, index) => new Reader(roads, ways, index).rings());
+
+/** The slip roads on to the great roads and off them. */
+export const slipsOn = (roads: Roads, ways: readonly Way[]): readonly Slip[] =>
+  ways.flatMap((_, index) => new Reader(roads, ways, index).fastRoads().filter(isSlip));
+
+export const isSlip = (place: Place): place is Slip =>
+  place.kind === 'joins' || place.kind === 'leaves';
 
 /** A change of lanes as a place of the drive. */
 function changedOn(roads: Roads, way: Way, change: Change): Place {
@@ -318,13 +341,8 @@ class Reader {
    */
   private hasTwoInto(points: readonly number[]): boolean {
     const { roads } = this;
-    const isIn = (step: number, point: number) =>
-      roads.step(step).to === point && !roads.roadOf(step).ring;
     return points.some((point) =>
-      roads
-        .arms(point)
-        .flatMap(({ to }) => roads.from(to).filter((step) => isIn(step, point)))
-        .some((step) => (roads.laneCount(step) ?? 1) > 1),
+      roads.to(point).some((step) => !roads.roadOf(step).ring && (roads.laneCount(step) ?? 1) > 1),
     );
   }
 
@@ -679,7 +697,7 @@ class Reader {
   }
 
   /** Each stretch of motorway, or of a road that is built like one. */
-  private fastRoads(): readonly Place[] {
+  fastRoads(): readonly Place[] {
     const { way } = this;
     const found: Place[] = [];
     for (let i = 0; i < way.steps.length; i += 1) {

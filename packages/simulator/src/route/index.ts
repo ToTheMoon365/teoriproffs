@@ -58,15 +58,20 @@ export {
 } from './pack.ts';
 export { partsOf, type Ground, type Part } from './parts.ts';
 export {
+  isSlip,
   placesOf,
+  slipsOn,
   type Form,
   type Place,
   type Ring,
   type SaidCount,
   type SaidLane,
   type Signs,
+  type Slip,
+  type SlipLane,
   type Took,
 } from './places.ts';
 export { ringLaneWide } from './ringLanes.ts';
 export { signalsOf, type Signal } from './signals.ts';
+export { leftAtSlip, meetingOf, slipLaneOf, type Meeting } from './slipLanes.ts';
 export type { Felt } from './turning.ts';

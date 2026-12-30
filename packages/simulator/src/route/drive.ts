@@ -10,16 +10,20 @@ import { asksForSign, noticesOf, type Notice } from './notices.ts';
 import type { Roads } from './pack.ts';
 import { partsOf, type Part } from './parts.ts';
 import {
+  isSlip,
   placesOf,
   ringsOn,
+  slipsOn,
   type Place,
   type Ring,
   type SaidCount,
   type SaidLane,
   type Signs,
+  type Slip,
   type Took,
 } from './places.ts';
 import { ringLanesOf, type RingLanes } from './ringLanes.ts';
+import { slipLanesOf, type SlipLaneAt } from './slipLanes.ts';
 import type { Felt } from './turning.ts';
 
 /** Where a drive went. */
@@ -33,6 +37,8 @@ export interface Followed {
   readonly changes: readonly Change[] | undefined;
   /** How it went through each roundabout if that has two lanes, in the inner one and in the outer one, and how likely each of them is. */
   readonly ringLanes: readonly RingLanes[];
+  /** The lanes by which it came on to a great road and left it, and where it went over between the two. */
+  readonly slipLanes: readonly SlipLaneAt[];
 }
 
 export type Ask =
@@ -76,15 +82,16 @@ export function followDrive(
     parts: partsOf(roads, ways, stays),
     changes: changesOf(roads, ways, fixes, turning),
     ringLanes: ringLanesOf(roads, ways, fixes, turning, ringsOn(roads, ways)),
+    slipLanes: slipLanesOf(roads, ways, fixes, turning, slipsOn(roads, ways)),
   };
 }
 
 /** What a drive met and how it went. What the two in the car say goes before the map and the phone. */
 export function judgeDrive(roads: Roads, followed: Followed, said: Said = {}): Drive {
-  const { ways, stays, changes, ringLanes } = followed;
+  const { ways, stays, changes, ringLanes, slipLanes } = followed;
   const places = placesOf(roads, ways, stays, said.signs, changes, (ring) =>
     ringAsSaid(ring, ringLanes, said),
-  );
+  ).map((place) => (isSlip(place) ? withLane(place, slipLanes) : place));
   const held = heldOf(roads, ways, places);
   const all = noticesOf(roads, ways, places, held);
   const notices = all.filter((notice) => !asksForSign(notice));
@@ -115,6 +122,12 @@ function ringAsSaid(
   const both = ringLanes.find(({ way, from }) => way === ring.way && from === ring.from);
   if (counted.size !== 'twoLanes' || both === undefined) return counted;
   return { ...counted, took: tookOf(both, ringLane?.(ring)) };
+}
+
+/** A slip road with the lane beside the great road, where one knows of it. */
+function withLane(slip: Slip, slipLanes: readonly SlipLaneAt[]): Slip {
+  const there = slipLanes.find(({ way, from }) => way === slip.way && from === slip.from);
+  return there === undefined ? slip : { ...slip, lane: there.lane };
 }
 
 /** How sure the phone has to be of a lane in a roundabout, or the app says that it guesses. */
