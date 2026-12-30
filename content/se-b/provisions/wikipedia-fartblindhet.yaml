@@ -1,0 +1,11 @@
+kind: provision
+id: wikipedia-fartblindhet
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Fartblindhet'
+wording: |-
+  Vid bilkörning i hög hastighet sker en tillvänjning, där upplevelsen av den höga hastigheten trubbas av. Fartblindhet kan utgöra en trafiksäkerhetsrisk, särskilt när en fordonsförare lämnar en väg med hög hastighet och kommer in i tätbebyggt område.
+  Ett besläktat fenomen är tunnelseende, som innebär att avsökningsområdet för förarens uppmärksamhet blir smalare och gör det svårare att upptäcka det som sker vid sidan av vägen.
+source: https://sv.wikipedia.org/wiki/Fartblindhet
+retrieved: 2026-12-30

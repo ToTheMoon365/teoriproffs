@@ -1,12 +1,14 @@
 kind: provision
 id: trafikverket-krockvald
 package: se-b
-name: Trafikverket
+name: 'Trafikverket'
 number: '2026'
-section: Hastighet och krockvåld
+section: 'Hastighet och krockvåld'
 wording: |-
-  Vid en frontalkollision mellan två moderna bilar som båda kör i max 80 km/tim är det sannolikt att förarna överlever.
-
+  Vid en frontalkollision mellan två moderna bilar som båda kör i max 80 km/tim är det sannolikt att förarna överlever. Vid hastigheter över 80 km/tim leder frontalkollisioner ofta till dödliga eller allvarliga skador även med moderna fordon.
+  […]
+  Bilden visar att krocka kan jämföras med konsekvensen av att bilen skulle falla nedför en höjd. Att frontalkrock i 90 km/tim motsvarar ett fritt fall från tionde våningen.
+  […]
   Att exempelvis bli påkörd av en bil i 50 km/tim när du går eller cyklar motsvarar ett fall från tredje våningen.
 source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/hastighet-och-krockvald/
-retrieved: 2026-12-29
+retrieved: 2026-12-30

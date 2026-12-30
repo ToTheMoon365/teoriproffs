@@ -2,9 +2,13 @@
 // The scenes whose pictures follow the text have theirs in take/ instead (D-242). A script of
 // Blender draws each one, and none of them comes from the simulator.
 import aBallRollsOut from '../../assets/book/a-ball-rolls-out.webp';
+import aBoySeventeenMetresAhead from '../../assets/book/a-boy-seventeen-metres-ahead.webp';
+import aCarOnTheSlipRoad from '../../assets/book/a-car-on-the-slip-road.webp';
 import aCyclistAndAnOncomingCar from '../../assets/book/a-cyclist-and-an-oncoming-car.webp';
 import aGiveWayLineAhead from '../../assets/book/a-give-way-line-ahead.webp';
 import aLorryThatMovesOut from '../../assets/book/a-lorry-that-moves-out.webp';
+import aMotorwayAtOneHundredAndTen from '../../assets/book/a-motorway-at-one-hundred-and-ten.webp';
+import aTownAndACountryRoad from '../../assets/book/a-town-and-a-country-road.webp';
 import alexIsCalling from '../../assets/book/alex-is-calling.webp';
 import anOlderManCrosses from '../../assets/book/an-older-man-crosses.webp';
 import automaticGearLever from '../../assets/book/automatic-gear-lever.webp';
@@ -38,6 +42,7 @@ import electricCarOnSnow from '../../assets/book/electric-car-on-snow.webp';
 import emptyMirror from '../../assets/book/empty-mirror.webp';
 import emptyRoadAtStopSign from '../../assets/book/empty-road-at-stop-sign.webp';
 import eyesOnTheSpeedometer from '../../assets/book/eyes-on-the-speedometer.webp';
+import fogAndASignWithEighty from '../../assets/book/fog-and-a-sign-with-eighty.webp';
 import footOnTheBrake from '../../assets/book/foot-on-the-brake.webp';
 import fourTyres from '../../assets/book/four-tyres.webp';
 import frostOnTheRoad from '../../assets/book/frost-on-the-road.webp';
@@ -95,9 +100,13 @@ import zoneThree from '../../assets/book/zone-three.webp';
 
 export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'a-ball-rolls-out': aBallRollsOut,
+  'a-boy-seventeen-metres-ahead': aBoySeventeenMetresAhead,
+  'a-car-on-the-slip-road': aCarOnTheSlipRoad,
   'a-cyclist-and-an-oncoming-car': aCyclistAndAnOncomingCar,
   'a-give-way-line-ahead': aGiveWayLineAhead,
   'a-lorry-that-moves-out': aLorryThatMovesOut,
+  'a-motorway-at-one-hundred-and-ten': aMotorwayAtOneHundredAndTen,
+  'a-town-and-a-country-road': aTownAndACountryRoad,
   'alex-is-calling': alexIsCalling,
   'an-older-man-crosses': anOlderManCrosses,
   'automatic-gear-lever': automaticGearLever,
@@ -131,6 +140,7 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'empty-mirror': emptyMirror,
   'empty-road-at-stop-sign': emptyRoadAtStopSign,
   'eyes-on-the-speedometer': eyesOnTheSpeedometer,
+  'fog-and-a-sign-with-eighty': fogAndASignWithEighty,
   'foot-on-the-brake': footOnTheBrake,
   'four-tyres': fourTyres,
   'frost-on-the-road': frostOnTheRoad,
