@@ -75,8 +75,8 @@ if (__DEV__) {
 const look = partColours.drive;
 /** How high the map is on the page in dp, and the most of the screen that it takes. */
 const sizes = { map: 352, share: 0.42 };
-/** The film shows a change of lanes from so many seconds before it. */
-const beforeChange = 5;
+/** The film shows a change of lanes from so many seconds before it, and a roundabout from so many metres, for one often waits before it. */
+const before = { lanes: 5, rings: 135 };
 /** The clock of the example, which nobody drove. */
 const exampleBegan = new Date(2026, 11, 28, 16, 1, 30).getTime();
 
@@ -104,7 +104,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
   const [drive, setDrive] = useState<Drive | undefined>(() =>
     recordedDrives().find((one) => one.id === id),
   );
-  const { round, denies, sees } = useRound(id);
+  const { round, denies, sees, takes } = useRound(id);
   const number = id ?? exampleDrive;
   const film = useFilm();
   /** Whether the page has scrolled past its map, and how far down that is. */
@@ -149,23 +149,29 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
   });
   const [heights, setHeights] = useState({ bar: 0, card: 300 });
   const { playsFrom } = film;
-  /** Shows a change of lanes on the map in full screen, and from there one goes to the others. */
-  const seesChange = useCallback(
+  /** Shows a change of lanes or a roundabout on the map in full screen, and from there one goes to the others. */
+  const seesOnMap = useCallback(
     (second: number) => {
+      const ring = round?.places.find(
+        ({ kind, at }) => kind === 'ring' && Math.round(at) === Math.round(second),
+      );
+      const comes =
+        ring &&
+        round?.ways[ring.way]?.moments.find(({ along }) => along >= ring.from - before.rings);
       setShown(undefined);
       setTilted(true);
-      setChosen('lanes');
+      setChosen(ring === undefined ? 'lanes' : 'rings');
       grows();
-      playsFrom(Math.max(second - beforeChange, 0));
+      playsFrom(comes?.at ?? Math.max(second - before.lanes, 0));
     },
-    [grows, playsFrom],
+    [round, grows, playsFrom],
   );
   useFocusEffect(
     useCallback(() => {
       if (see === undefined || drawn !== 'map') return;
       router.setParams({ see: undefined });
-      seesChange(see);
-    }, [see, drawn, router, seesChange]),
+      seesOnMap(see);
+    }, [see, drawn, router, seesOnMap]),
   );
 
   const practise = useMemo(() => toPractise(round?.notices ?? none), [round]);
@@ -500,11 +506,12 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
             onClose={() => {
               setShown(undefined);
             }}
-            onSee={seesChange}
+            onSee={seesOnMap}
             onWrong={(notice) => {
               denies(notice);
               setShown(undefined);
             }}
+            onLane={takes}
           />
           <SignSheet
             round={round}

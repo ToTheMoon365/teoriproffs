@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test } from '@jest/globals';
 
 import { deleteStoresFromDevice } from '../../store/StoreProvider';
 import { must } from '../../test/must';
-import { keepDenied, keepSign } from '../record/answers';
+import { answersOf, keepDenied, keepLane, keepSign } from '../record/answers';
 import {
   closeDrives,
   drives,
@@ -59,6 +59,20 @@ test('TC-APP-454 The 20 newest drives have the pictures of their maps', () => {
   expect(keptMap(22, 'round', result, { ...size, width: 300 })).toBeUndefined();
 });
 
+test('TC-APP-471 Their last word of a roundabout counts, on its own drive', () => {
+  keepLane(1, { at: 878.2, lane: 'inner' });
+  keepLane(1, { at: 212, lane: 'inner' });
+  // A new map can move the time a little.
+  keepLane(1, { at: 879, lane: 'outer' });
+  keepLane(2, { at: 879, lane: 'inner' });
+  const lanesOf = (drive: number) => answersOf(drive).lanes.map(({ at, lane }) => [at, lane]);
+  expect(lanesOf(1)).toEqual([
+    [212, 'inner'],
+    [879, 'outer'],
+  ]);
+  expect(lanesOf(2)).toEqual([[879, 'inner']]);
+});
+
 test('TC-APP-432 Nothing of a drive is left on the phone when they have deleted it', () => {
   const [gone, stays] = [Date.parse('2027-03-10T10:00:00Z'), Date.parse('2027-03-11T10:00:00Z')];
   const result = found();
@@ -71,6 +85,7 @@ test('TC-APP-432 Nothing of a drive is left on the phone when they have deleted 
     recordedDrives();
     rename(drive, 'Till mormor');
     keepDenied(drive, 'fast 12');
+    keepLane(drive, { at: 878, lane: 'inner' });
     keepMap(drive, 'page', result, size, 'data:,');
     drives().runSync('INSERT INTO results (drive, by, found) VALUES (?, 1, ?)', [drive, '{}']);
   }
@@ -82,7 +97,7 @@ test('TC-APP-432 Nothing of a drive is left on the phone when they have deleted 
     )
     .map(({ name }) => name);
   expect(tables).toEqual(
-    expect.arrayContaining(['places', 'rounds', 'denied', 'results', 'pictures']),
+    expect.arrayContaining(['places', 'rounds', 'denied', 'lanes', 'results', 'pictures']),
   );
   const rowsOf = (drive: number) =>
     tables.map((table) => ({

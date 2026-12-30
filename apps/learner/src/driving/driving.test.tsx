@@ -1039,6 +1039,51 @@ describe('the map of a drive', () => {
     },
   );
 
+  it('TC-APP-471 shows a roundabout with its lanes, and takes their word for the one that they took', async () => {
+    await open('/driving/moment?kind=ringTwo');
+    expect(labelsOf(/^place-1$/u)).toEqual([
+      'Näsetvägen. Inre filen. Andra utfarten. Ni stannade.',
+    ]);
+    await press('place-1');
+    await wait(400);
+    const sheet = within(screen.getByTestId('place-sheet'));
+    expect(sheet.getByText('Vilken fil hade ni i rondellen?')).toBeOnTheScreen();
+    expect(screen.getByTestId('ring-lane-inner')).toBeChecked();
+    expect(sheet.getByText(/^Telefonen såg det på er väg\./u)).toBeOnTheScreen();
+    // The lane comes first, before who gives way and the turn signal.
+    expect(sheet.getAllByText(/ kap\. /u).map(({ props }) => String(props.children))).toEqual(
+      ['25', '22', '65'].map((section) => `3 kap. ${section} §`),
+    );
+    expectAccessible();
+    await press('ring-lane-outer');
+    await wait(400);
+    expect(screen.getByTestId('ring-lane-outer')).toBeChecked();
+    expect(screen.getByTestId('ring-lane-inner')).not.toBeChecked();
+    expect(sheet.getByText('Tack! Nu visar kartan er fil.')).toBeOnTheScreen();
+    expect(sheet.getByText(/^Yttre filen\. Andra utfarten\./u)).toBeOnTheScreen();
+  });
+
+  it('TC-APP-468 shows a roundabout on the map from well before it', async () => {
+    await open('/driving/moment?kind=ringTwo');
+    await press('place-1');
+    await wait(400);
+    takeOrders();
+    await press('see-ring');
+    await wait(600);
+    pageIs('/driving/round');
+    const { places, ways } = judged(follow(undefined), noAnswers);
+    const ring = must(places.find((place) => place.kind === 'ring' && place.took !== undefined));
+    const [order] = takeOrders();
+    expect(order).toMatchObject({ kind: 'play', on: true });
+    const from = order?.kind === 'play' ? (order.from ?? 0) : 0;
+    const there = must(must(ways[ring.way]).moments.find(({ at }) => at >= from));
+    // One often waits before a roundabout, so it is some way before it and not some seconds.
+    expect(ring.from - there.along).toBeGreaterThan(110);
+    expect(ring.from - there.along).toBeLessThan(136);
+    expect(mapTold()).toMatchObject({ open: true, tilted: true, few: true });
+    expect(screen.getByTestId('kind-rings')).toBeSelected();
+  });
+
   it('TC-APP-439 gives way to the simple map when the phone cannot draw it', async () => {
     await open('/driving/round');
     await mapSays(({ onLost }) => onLost());

@@ -3103,6 +3103,21 @@
         "see": "Se filbytet på kartan",
         "signal": "Bilen visar hur man blinkar. Telefonen ser inte om ni gjorde det."
       },
+      "seeRing": "Se rondellen på kartan",
+      "ringLane": {
+        "asks": "Vilken fil hade ni i rondellen?",
+        "inner": "Inre filen",
+        "outer": "Yttre filen",
+        "maybe": {
+          "inner": "Troligen inre filen",
+          "outer": "Troligen yttre filen"
+        },
+        "by": {
+          "phone": "Telefonen såg det på er väg. Blev det fel? Tryck på den andra.",
+          "habit": "Telefonen är osäker och gissar. Därför är linjen streckad. Tryck på den fil som ni hade.",
+          "them": "Tack! Nu visar kartan er fil."
+        }
+      },
       "metres": "{{metres}} m",
       "speed": "{{speed}} km/h",
       "speeds": "{{from}} → {{to}} km/h",
@@ -3164,6 +3179,7 @@
       "busStands": "Kör sakta förbi en buss som har stannat för passagerare.",
       "camera": "Gränsen gäller hela vägen, inte bara vid kameran.",
       "mainRoad": "Den som kör in på huvudleden väjer för er som redan är på den.",
+      "ringLane": "Välj fil i god tid: höger fil om ni ska åt höger, vänster fil om ni ska åt vänster. Rakt fram tar ni den som passar bäst.",
       "ringLanes": "Ska ni byta fil i rondellen ger ni tecken med blinkers innan.",
       "ownLane": "Ni kom in i en egen fil. Utan väjningsskylt har ni då ingen väjningsplikt.",
       "comesIn": "Går er fil vidare som en egen fil, utan väjningsskylt, har ni ingen väjningsplikt. Annars väjer ni för dem på huvudleden.",

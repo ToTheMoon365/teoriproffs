@@ -1,9 +1,16 @@
 // The drive of a page (EP-024): the app follows it over the map once, and then
 // reads it again each time that the two in the car say something of it.
-import type { Ask, Notice } from '@teoriproffs/simulator/route';
+import type { Ask, Notice, Ring, Took } from '@teoriproffs/simulator/route';
 import { useEffect, useMemo, useState } from 'react';
 
-import { answersOf, keepDenied, keepSign, noAnswers } from '../record/answers';
+import {
+  answersOf,
+  isSameRing,
+  keepDenied,
+  keepLane,
+  keepSign,
+  noAnswers,
+} from '../record/answers';
 import { measured } from '../record/drives';
 
 import { keepResult } from './results';
@@ -57,5 +64,12 @@ export function useRound(drive: number | undefined) {
     setAnswers({ ...answers, denied: [...answers.denied, name] });
     if (drive !== undefined) keepDenied(drive, name);
   };
-  return { round, sees, denies };
+  /** They say which lane they took in a roundabout. */
+  const takes = ({ at }: Ring, lane: Took['lane']) => {
+    const said = { at, lane };
+    const others = answers.lanes.filter((one) => !isSameRing(one, said));
+    setAnswers({ ...answers, lanes: [said, ...others] });
+    if (drive !== undefined) keepLane(drive, said);
+  };
+  return { round, sees, denies, takes };
 }

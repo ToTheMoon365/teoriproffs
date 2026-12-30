@@ -2,7 +2,7 @@
 // phone measured there, the rule with its provision, and the theory, the film and
 // the exercise about it. The two in the car have the last word, because a map can
 // lack a sign.
-import type { Notice, Place } from '@teoriproffs/simulator/route';
+import type { Notice, Place, Ring, Took } from '@teoriproffs/simulator/route';
 import type { TFunction } from 'i18next';
 import Check from 'lucide-react-native/icons/check';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
@@ -31,7 +31,6 @@ import {
   laws,
   momentOf,
   pictureOfNotice,
-  pictureOfPlace,
   reasons,
   rulesOf,
   rulesOfPlace,
@@ -42,8 +41,9 @@ import {
 import { noticeWords } from './noticeWords';
 import { OverLimit } from './OverLimit';
 import { widest } from './pageWidth';
-import { LaneMap } from './LaneMap';
 import { PlaceMap, type Marked } from './PlaceMap';
+import { PlacePicture } from './PlacePicture';
+import { RingLane } from './RingLane';
 import type { Round } from './round';
 import { pictureOf, type Met } from './signs';
 import { streetViewOf } from './streetView';
@@ -63,28 +63,33 @@ export function PlaceSheet({
   onClose,
   onSee,
   onWrong,
+  onLane,
 }: {
   round: Round;
   shown: Shown | undefined;
   onClose: () => void;
-  /** Shows a change of lanes on the map of the drive, where the car goes over once more. */
+  /** Shows a change of lanes or a roundabout on the map of the drive, where the car drives there once more. */
   onSee: (second: number) => void;
   /** The two in the car say that a thing to look at is not right. */
   onWrong: (notice: Notice) => void;
+  /** They say which lane they took in a roundabout. */
+  onLane: (ring: Ring, lane: Took['lane']) => void;
 }) {
   const { t } = useTranslation();
   const watch = useWatch(round);
   const fit = useFit();
   const { width } = useWindowDimensions();
   // The sheet keeps what it is about while it goes out.
-  const [kept, setKept] = useState(shown);
+  const [last, setLast] = useState(shown);
   /** Why they braked, once they have said it. */
   const [why, setWhy] = useState<MomentKind>();
-  if (shown !== undefined && shown !== kept) {
-    setKept(shown);
+  if (shown !== undefined && shown !== last) {
+    setLast(shown);
     setWhy(undefined);
   }
-  if (kept === undefined) return null;
+  if (last === undefined) return null;
+  // What they say of a place while its sheet is open is in the round at once.
+  const kept = last.kind === 'place' ? { ...last, place: placeNow(round, last.place) } : last;
 
   const notice = kept.kind === 'notice' ? kept.notice : undefined;
   const { title, line } =
@@ -96,8 +101,11 @@ export function PlaceSheet({
     Math.min(width / fit, widest) - 2 * pageMargin,
     braked ? high.braked : high.place,
   ] as const;
-  const change =
-    kept.kind === 'place' && kept.place.kind === 'changesLane' ? kept.place : undefined;
+  const place = kept.kind === 'place' ? kept.place : undefined;
+  const change = place?.kind === 'changesLane' ? place : undefined;
+  const ring = place?.kind === 'ring' ? place : undefined;
+  /** What the map of the drive shows from near by. */
+  const onMap = change ?? ring;
   return (
     <Sheet
       open={shown !== undefined}
@@ -105,25 +113,20 @@ export function PlaceSheet({
       title={title}
       line={line}
       art={
-        change === undefined ? (
-          <PlaceMap
+        kept.kind === 'place' ? (
+          <PlacePicture
             round={round}
-            {...(kept.kind === 'place' ? spanOf(kept.place) : spanOfNotice(kept.notice))}
-            marked={notice === undefined ? undefined : markedOf(notice, t)}
-            picture={
-              kept.kind === 'place'
-                ? pictureOf(pictureOfPlace(kept.met, kept.place))
-                : braked
-                  ? undefined
-                  : pictureOf(pictureOfNotice(kept.notice))
-            }
+            met={kept.met}
+            place={kept.place}
+            part={spanOf(kept.place)}
             room={room}
           />
         ) : (
-          <LaneMap
+          <PlaceMap
             round={round}
-            change={change}
-            picture={pictureOf(pictureOfPlace('changesLane', change))}
+            {...spanOfNotice(kept.notice)}
+            marked={markedOf(kept.notice, t)}
+            picture={braked ? undefined : pictureOf(pictureOfNotice(kept.notice))}
             room={room}
           />
         )
@@ -140,15 +143,15 @@ export function PlaceSheet({
             },
           }
         : {})}
-      {...(change === undefined
+      {...(onMap === undefined
         ? {}
         : {
             action: {
-              label: t('driving.place.lanes.see'),
+              label: t(ring === undefined ? 'driving.place.lanes.see' : 'driving.place.seeRing'),
               onPress: () => {
-                onSee(change.at);
+                onSee(onMap.at);
               },
-              testID: 'see-change',
+              testID: ring === undefined ? 'see-change' : 'see-ring',
             },
           })}
       quiet={{ label: t('driving.close'), onPress: onClose, testID: 'place-close' }}
@@ -159,6 +162,14 @@ export function PlaceSheet({
           <OverLimit round={round} notice={notice} width={room[0]} />
         ) : null}
         {braked ? <Reasons chosen={why} onChoose={setWhy} /> : null}
+        {ring?.took === undefined ? null : (
+          <RingLane
+            took={ring.took}
+            onSay={(lane) => {
+              onLane(ring, lane);
+            }}
+          />
+        )}
         {rules.map(({ words, law, sections }) => (
           <RuleLine key={words} words={t(words)} law={law} sections={sections} />
         ))}
@@ -321,6 +332,10 @@ export function RuleLine({
     </View>
   );
 }
+
+/** The same place as the round has it now. */
+const placeNow = (round: Round, place: Place): Place =>
+  round.places.find(({ kind, at }) => kind === place.kind && at === place.at) ?? place;
 
 /** The words of a place: what it is, on which street, and what the phone measured there. */
 function placeWords(

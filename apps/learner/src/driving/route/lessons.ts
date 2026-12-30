@@ -51,6 +51,7 @@ const rulesAt = {
   mainRoad: [rule('driving.rules.mainRoad', '3 kap. 21 §')],
   ring: [rule('driving.rules.ring', '3 kap. 22 §')],
   ringTwo: [
+    rule('driving.rules.ringLane', '3 kap. 25 §'),
     rule('driving.rules.ring', '3 kap. 22 §'),
     rule('driving.rules.ringLanes', '3 kap. 65 §'),
   ],

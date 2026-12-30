@@ -1,6 +1,12 @@
 // What the app says of a moment of a drive (EP-024): how it went where it can
 // judge that, and otherwise how often they met it or how far they drove there.
-import { joinedAt, slowestAt, type Notice, type Place } from '@teoriproffs/simulator/route';
+import {
+  joinedAt,
+  slowestAt,
+  type Notice,
+  type Place,
+  type Took,
+} from '@teoriproffs/simulator/route';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
@@ -95,6 +101,10 @@ export const streetFirst = (name: string): string => name.charAt(0).toUpperCase(
 const stood = 3;
 const exits = ['first', 'second', 'third', 'fourth'] as const;
 
+/** The lane that they took in a roundabout with two lanes. Where the app only guesses it, it says so. */
+export const ringLaneOf = ({ lane, by }: Took, t: TFunction): string =>
+  t(by === 'habit' ? `driving.place.ringLane.maybe.${lane}` : `driving.place.ringLane.${lane}`);
+
 /** What the phone measured at a place, in one sentence. */
 export function factOf(round: Round, place: Place, t: TFunction): string {
   const way = round.ways[place.way];
@@ -114,7 +124,8 @@ export function factOf(round: Round, place: Place, t: TFunction): string {
         : t('driving.place.waited', { count: place.waited });
     case 'ring': {
       const exit = exits[place.exit - 1] ?? 'later';
-      return [t(`driving.place.exits.${exit}`), ...speed].join(' ');
+      const lane = place.took === undefined ? [] : [`${ringLaneOf(place.took, t)}.`];
+      return [...lane, t(`driving.place.exits.${exit}`), ...speed].join(' ');
     }
     case 'joins': {
       const joined = way && joinedAt(round.roads, way, place, round.held);

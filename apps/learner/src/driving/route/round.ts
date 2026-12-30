@@ -15,12 +15,13 @@ import {
   type LandPack,
   type Notice,
   type RoadPack,
+  type SaidLane,
   type Signs,
   type Slice,
   type Spot,
 } from '@teoriproffs/simulator/route';
 
-import { sameCrossroads, type Answers } from '../record/answers';
+import { isSameRing, sameCrossroads, type Answers } from '../record/answers';
 import { feltOf, fixesOf } from '../record/drives';
 
 import { areaOf } from './areas';
@@ -147,14 +148,15 @@ export function follow(drive: number | undefined): Followable {
 export const nameOf = ({ kind, at }: Notice): string => `${kind}-${String(Math.round(at))}`;
 
 /** What a drive met and how it went, as the two in the car say that it was. */
-export function judged(way: Followable, { signs, denied }: Answers): Round {
+export function judged(way: Followable, { signs, denied, lanes }: Answers): Round {
   const seen = signs.map(({ north, east, stands }) => ({
     ...way.roads.placeOf(north, east),
     stands,
   }));
   const saw: Signs = ({ x, y }) =>
     seen.find((sign) => Math.hypot(sign.x - x, sign.y - y) < sameCrossroads)?.stands;
-  const round = { ...way, ...judgeDrive(way.roads, way, saw) };
+  const took: SaidLane = (ring) => lanes.find((one) => isSameRing(one, ring))?.lane;
+  const round = { ...way, ...judgeDrive(way.roads, way, saw, took) };
   return believed(
     round,
     round.notices.filter((notice) => denied.includes(nameOf(notice))),

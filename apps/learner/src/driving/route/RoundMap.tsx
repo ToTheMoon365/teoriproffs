@@ -46,8 +46,11 @@ export function RoundMap({
   onNotice: (notice: Notice) => void;
 }) {
   const fit = useFit();
-  // Which signs the drive has can change with what the two in the car say.
-  const of = `${name}-${String(round.notices.length)}-${String(round.asks.length)}`;
+  // Which signs the drive has, and its lane in a roundabout, can change with what the two in the car say.
+  const lanes = round.places.map((place) =>
+    place.kind === 'ring' ? place.took?.lane.charAt(0) : '',
+  );
+  const of = [name, round.notices.length, round.asks.length, lanes.join('')].join('-');
   const track = useMemo(() => trackOf(round, of), [round, of]);
   const signs = useMemo(
     () =>

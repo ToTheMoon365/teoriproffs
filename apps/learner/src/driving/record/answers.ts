@@ -1,7 +1,10 @@
 // What the two in the car have said of their drives (EP-024). A map can lack a
 // sign and have an old limit, and they were there. So their word counts: that a
-// thing to practise was not right, on its drive, and whether a sign stands at a
-// crossroads, on every drive through it. It stays on the phone, as the drives do.
+// thing to practise was not right, and which lane they took in a roundabout, on
+// its drive, and whether a sign stands at a crossroads, on every drive through
+// it. It stays on the phone, as the drives do.
+import type { Took } from '@teoriproffs/simulator/route';
+
 import { drives, metresBetween } from './drives';
 
 /** A crossroads, and whether a sign stands there. */
@@ -11,16 +14,28 @@ export interface SeenSign {
   readonly stands: boolean;
 }
 
+/** The lane that they took in a roundabout, and when they were there, in seconds from the start of the drive. */
+export interface TookLane {
+  readonly at: number;
+  readonly lane: Took['lane'];
+}
+
 export interface Answers {
   readonly signs: readonly SeenSign[];
   /** The things to practise that were not right, by their names (nameOf in round.ts). */
   readonly denied: readonly string[];
+  readonly lanes: readonly TookLane[];
 }
 
-export const noAnswers: Answers = { signs: [], denied: [] };
+export const noAnswers: Answers = { signs: [], denied: [], lanes: [] };
 
 /** How near each other two places of the same crossroads are, in metres. */
 export const sameCrossroads = 20;
+
+/** No two roundabouts of a drive are so near each other, in seconds. A new map can move the time of one a little. */
+const sameRing = 3;
+export const isSameRing = (one: Pick<TookLane, 'at'>, other: Pick<TookLane, 'at'>): boolean =>
+  Math.abs(one.at - other.at) < sameRing;
 
 export function answersOf(drive: number): Answers {
   return {
@@ -33,7 +48,14 @@ export function answersOf(drive: number): Answers {
     denied: drives()
       .getAllSync<{ notice: string }>('SELECT notice FROM denied WHERE drive = ?', [drive])
       .map(({ notice }) => notice),
+    lanes: drives().getAllSync<TookLane>('SELECT at, lane FROM lanes WHERE drive = ?', [drive]),
   };
+}
+
+/** Their last word of a roundabout is the one that counts. */
+export function keepLane(drive: number, { at, lane }: TookLane): void {
+  drives().runSync('DELETE FROM lanes WHERE drive = ? AND ABS(at - ?) < ?', [drive, at, sameRing]);
+  drives().runSync('INSERT INTO lanes (drive, at, lane) VALUES (?, ?, ?)', [drive, at, lane]);
 }
 
 export function keepDenied(drive: number, notice: string): void {
