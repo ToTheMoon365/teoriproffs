@@ -49,11 +49,13 @@ import { PlaceSheet, type Shown } from './PlaceSheet';
 import { Player } from './Player';
 import { PlayPill } from './PlayPill';
 import { exampleDrive, keptResult } from './results';
+import { useRoadSigns } from './roadSigns';
 import { RoundMap } from './RoundMap';
 import { RoundMoment } from './RoundMoment';
 import { widest } from './pageWidth';
 import { asksOf, SignSheet } from './SignSheet';
 import { SignsMet } from './SignsMet';
+import { signPostsOf, type SignPost } from './signPosts';
 import { signsOn } from './signsOn';
 import { Speed } from './Speed';
 import { stopsIn, stopsOf, type Stop } from './stops';
@@ -208,6 +210,12 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
     () => (chosen === undefined ? stops : stopsIn(stops, chosen)),
     [stops, chosen],
   );
+  /** Those that stand by themselves, while one does not look for one main kind. */
+  const posts = useMemo(
+    () => (chosen !== undefined || round === undefined ? noPosts : signPostsOf(round, stops)),
+    [chosen, round, stops],
+  );
+  const { signOf, opens: opensSign } = useRoadSigns();
   const told = useMemo(() => looked.filter((stop) => stop.tells), [looked]);
   const covered = useMemo(
     () => ({ top: heights.bar, bottom: heights.card }),
@@ -242,6 +250,13 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
     if (place !== undefined && kind !== 'speed' && kind !== 'braking') {
       setShown({ kind: 'place', met: kind, place });
     }
+  };
+  /** A sign that stands by itself opens in Vägmärken, and the way back leads here again. */
+  const opensPost = ({ sign: { code } }: SignPost) => {
+    if (film.plays) film.toggles();
+    const [kind = code] = code.split('-');
+    const known = signOf(kind);
+    if (known !== undefined) opensSign(known);
   };
   /** Lets the car drive the way again, from the side, which shows it best. */
   const plays = () => {
@@ -343,6 +358,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
               tilted={tilted}
               pinned={pinned}
               stops={looked}
+              posts={posts}
               few={chosen !== undefined}
               top={mapTop}
               scrolled={down}
@@ -350,6 +366,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
               handle={film.map}
               onOpen={grows}
               onStop={opensStop}
+              onSign={opensPost}
               onNotice={opensNotice}
               onMoves={film.moves}
               onRests={film.rests}
@@ -361,7 +378,12 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
               }}
             >
               <Wave fit={fit} />
-              <Credit text={hasMap ? round.roads.credit : t('driving.noMap')} over={waveHigh} />
+              <Credit
+                text={hasMap ? round.roads.credit : t('driving.noMap')}
+                over={waveHigh}
+                signsBy={hasMap ? round.signsBy : undefined}
+                isNarrow
+              />
             </RoundMap>
           )}
           {mayPlay && !full ? (
@@ -562,6 +584,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
 /** One and the same list keeps the web part still. */
 const none: readonly Notice[] = [];
 const noStops: readonly Stop[] = [];
+const noPosts: readonly SignPost[] = [];
 
 const styles = StyleSheet.create({
   screen: {

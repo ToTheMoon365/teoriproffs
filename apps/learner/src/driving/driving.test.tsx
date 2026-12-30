@@ -33,10 +33,12 @@ import { told } from '../test/world';
 
 import {
   marks,
+  pointOn,
   roadKinds,
   stepAt,
   type RoadKind,
   type RoadPack,
+  type SignPack,
 } from '@teoriproffs/simulator/route';
 import type { LinkState, ReplayOrders, ReplayState } from './chapters';
 import { noAnswers } from './record/answers';
@@ -57,8 +59,30 @@ import { signsAt } from './route/knowHow';
 import { exerciseAt, theoryAt } from './route/lessons';
 import { placePictures } from './route/placePictures';
 import { exampleFelt, exampleFixes, follow, judged } from './route/round';
-import * as signsOn from './route/signsOn';
 import { stopsOf } from './route/stops';
+
+/** The test package has signs of its own, and the first of them is the one with this code here. */
+function hasSign(code: string): void {
+  const [first, ...others] = testRelease.roadSigns;
+  const sign = { ...must(first), id: `test-sign-${code}` };
+  jest
+    .spyOn(releases, 'bundledReleases')
+    .mockReturnValue([{ ...testRelease, roadSigns: [sign, ...others] }]);
+}
+
+/** A sign that somebody photographed on the way of the example, so many metres along it, with its face to the car. */
+function photographed(code: string, along: number): SignPack {
+  const { roads, ways } = follow(undefined);
+  const [here, next] = [along, along + 5].map((far) => pointOn(roads, must(ways[0]), far));
+  const { north, east } = roads.earthOf(must(here));
+  const [up, right] = [must(next).y - must(here).y, must(next).x - must(here).x];
+  const faces = (Math.round((Math.atan2(right, up) * 180) / Math.PI) + 540) % 360;
+  const place = [north, east].map((degrees) => Math.round(degrees * 1e6));
+  return {
+    ...{ area: 'Test', day: '2027-03-01', credit: 'Mapillary', codes: [code] },
+    signs: [0, ...place, faces, 2508].join(' '),
+  };
+}
 
 const appDirectory = './app';
 const testRelease = releaseOfTestPackage();
@@ -483,9 +507,9 @@ describe('the page of a drive', () => {
   });
 
   it('TC-APP-436 opens a sign that they met in its own sheet among the road signs', async () => {
-    jest.spyOn(signsOn, 'codeOf').mockReturnValue('01');
+    hasSign('d3');
     await open('/driving/round');
-    await press('way-sign-ring');
+    await press('way-sign-d3');
     await wait(600);
     pageIs('/signs/group');
     expect(screen.getByTestId('sign-sheet')).toBeOnTheScreen();
@@ -720,6 +744,40 @@ describe('the map of a drive', () => {
     expect(mapTold().still).toBe(true);
     forget(drive);
     expect(kept()).toHaveLength(0);
+  });
+
+  it('TC-APP-477 shows a sign that somebody photographed, with who found it, and opens it among the road signs', async () => {
+    const pack = example.pack as unknown as RoadPack;
+    jest.spyOn(areas, 'areaOf').mockReturnValue({ file: 'example', pack });
+    jest.spyOn(areas, 'signsOf').mockReturnValue(photographed('a19', 400));
+    hasSign('a19');
+    // The app follows a drive once, so this one is no other test's.
+    const drive = drove(new Date(2027, 2, 12, 8));
+    await open(`/driving/round?drive=${String(drive)}`);
+    expect(labelsOf(/^way-sign-a/u)).toEqual(['Varning för djur, 1 gång']);
+    // Whoever shows the signs of Mapillary shows its logo, with the way to its home page.
+    const opens = jest.spyOn(Linking, 'openURL').mockResolvedValue();
+    await fireEvent.press(
+      screen.getByRole('link', { name: 'Skyltarna på fotona kommer från Mapillary' }),
+    );
+    expect(opens).toHaveBeenCalledWith('https://www.mapillary.com');
+    await press('play-pill');
+    await wait(500);
+    expectAccessible();
+    const post = must(mapTold().stops.find(({ picture }) => picture === 'sign-a19'));
+    expect(post.along).toBeCloseTo(400, -1);
+    await mapSays(({ onPlace }) => onPlace(post.id));
+    await wait(600);
+    pageIs('/signs/group');
+    expect(screen.getByTestId('sign-sheet')).toBeOnTheScreen();
+  });
+
+  it('TC-APP-477 names nobody where the app has no signs from photographs', async () => {
+    await open('/driving/round');
+    expect(screen.queryByTestId('signs-by')).toBeNull();
+    // Where a limit begins along the road the map knows, and there its sign stands.
+    expect(mapTold().stops.map(({ picture }) => picture)).toContain('limit-80');
+    expect(mapTold().stops.some(({ picture }) => picture.startsWith('sign-'))).toBe(false);
   });
 
   it('TC-APP-439 opens in full screen, and the way back closes it first', async () => {

@@ -71,7 +71,7 @@ interface DriveMapProps {
   under?: (now: 'waits' | 'lost') => ReactNode;
   /** The map stands there, or the simple one because the phone cannot draw it, and the page has come to rest. */
   onDrawn?: (what: 'map' | 'simple') => void;
-  /** What always stands on the map of the page, such as who made it. */
+  /** What always stands on the map of the page, such as who made it. A finger goes through what takes none itself. */
   children: ReactNode;
 }
 
@@ -219,7 +219,10 @@ export function DriveMap({
           />
         </Animated.View>
       )}
-      <Animated.View style={[StyleSheet.absoluteFill, rests]} pointerEvents="none">
+      <Animated.View
+        style={[StyleSheet.absoluteFill, rests]}
+        pointerEvents={full ? 'none' : 'box-none'}
+      >
         {children}
       </Animated.View>
     </View>

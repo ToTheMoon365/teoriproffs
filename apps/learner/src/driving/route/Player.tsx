@@ -129,8 +129,8 @@ export function Player({
       }}
       testID="full-map"
     >
-      <View style={{ width: across * fit, height: 14 * fit }} pointerEvents="none">
-        <Credit text={round.roads.credit} />
+      <View style={{ width: across * fit, height: 14 * fit }} pointerEvents="box-none">
+        <Credit text={round.roads.credit} signsBy={round.signsBy} />
       </View>
       <ScrollView
         ref={row}

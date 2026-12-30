@@ -4,6 +4,8 @@
 // grey of the road.
 import { limitPicture, signPictures } from '../../simulator/signPictures';
 
+import { faceOf, isFace, type Face } from './signFaces';
+
 const { B1, B2, B3, B4, D3 } = signPictures;
 
 /** What a drive can meet, in the order of the page: the crossroads and the turns, the roundabouts, the people, the changes of lanes, the great roads, and what else stands along the road. */
@@ -79,13 +81,67 @@ const turns =
 /** Over to the lane on the right. */
 const changesLaneRight = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#4d5866"/><g transform="translate(100) scale(-1 1)">${toTheLeft}</g></svg>`;
 
-/** What a picture shows: a kind of place, a limit, a hard brake, both turns, or a change of lanes to the right. */
-export type Picture = Met | 'braking' | 'turns' | 'changesLaneRight' | `limit-${string}`;
+/** What a picture shows: a kind of place, a limit, a hard brake, both turns, a change of lanes to the right, a sign by its code, or that a motorway ends in so many metres. */
+export type Picture =
+  | Met
+  | 'braking'
+  | 'turns'
+  | 'changesLaneRight'
+  | `limit-${string}`
+  | `sign-${string}`
+  | `endsIn-${string}`;
+
+/** The signs that a kind of place has as its picture. */
+const ofPlaces = {
+  ...({ a9: 'hump', a39: 'rail', b1: 'giveWay', b2: 'stop', b3: 'walkers' } as const),
+  ...({ b4: 'mainRoad', d3: 'ring', e1: 'motorway', e2: 'motorwayEnds', e22: 'busStop' } as const),
+  ...({ e24: 'camera', f7: 'leaves' } as const),
+} satisfies Readonly<Record<string, Met>>;
+const isOfPlace = (code: string): code is keyof typeof ofPlaces => code in ofPlaces;
+
+/** The signs that the app knows, by their codes in vägmärkesförordningen. */
+export type SignCode = Face | keyof typeof ofPlaces | 'c31';
+export const isSignCode = (code: string): code is SignCode =>
+  isFace(code) || isOfPlace(code) || code === 'c31';
+
+/** The picture of a sign by its code, such as b1, c31-50 and c25-right. One that tells of the end of a motorway some hundred metres before it says how many. */
+export function pictureOfSign(sign: string, ahead?: number): Picture {
+  if (sign === 'e2' && ahead !== undefined) {
+    return `endsIn-${String(Math.max(Math.round(ahead / 100), 1) * 100)}`;
+  }
+  if (isOfPlace(sign)) return ofPlaces[sign];
+  return sign.startsWith('c31-') ? `limit-${sign.slice(4)}` : `sign-${sign}`;
+}
+
+/** The code of the sign on a picture, or nothing where it shows no sign, such as the lights or the arrow of a turn. */
+export function codeOfPicture(picture: Picture): string | undefined {
+  if (picture.startsWith('limit-')) return 'c31';
+  if (picture.startsWith('sign-')) return picture.slice('sign-'.length).replace(/-.*$/u, '');
+  if (picture.startsWith('endsIn-')) return 'e2';
+  if (picture === 'ringTwo' || picture === 'ringSmall') return 'd3';
+  // An exit has an arrow here, and not its sign.
+  return Object.entries(ofPlaces).find(([, met]) => met === picture && met !== 'leaves')?.[0];
+}
+
+/** The sign that a motorway ends, with the plate under it that says how far away that is, white on the green of the sign. */
+function endsIn(metres: string): string {
+  const { motorwayEnds } = metPictures;
+  const parts = motorwayEnds.slice(motorwayEnds.indexOf('>') + 1);
+  const plate = [
+    '<rect x="0.5" y="466" width="340.2" height="124" rx="20" fill="#ffffff"/>',
+    '<rect x="9" y="474.500" width="323.2" height="107" rx="12" fill="#008065"/>',
+    '<text x="170.6" y="559" text-anchor="middle" font-family="Arial, Roboto, sans-serif"',
+    ` font-size="86" font-weight="700" fill="#ffffff">${metres} m</text>`,
+  ].join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 341.2 590.5">${parts.replace('</svg>', plate)}</svg>`;
+}
 
 export function pictureOf(picture: Picture): string {
   if (picture === 'braking') return braking;
   if (picture === 'turns') return turns;
   if (picture === 'changesLaneRight') return changesLaneRight;
-  const [, limit] = /^limit-(\d+)$/u.exec(picture) ?? [];
-  return limit === undefined ? metPictures[picture as Met] : limitPicture(Number(limit));
+  const [, of, name = ''] = /^(limit|sign|endsIn)-(.+)$/u.exec(picture) ?? [];
+  if (of === 'limit') return limitPicture(Number(name));
+  if (of === 'endsIn') return endsIn(name);
+  return of === 'sign' ? (faceOf(name) ?? '') : metPictures[picture as Met];
 }
