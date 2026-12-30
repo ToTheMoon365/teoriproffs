@@ -1,11 +1,9 @@
 // The pictures of the book by the name that a scene of a lesson or of its check gives (D-241).
 // The scenes whose pictures follow the text have theirs in take/ instead (D-242). A script of
 // Blender draws each one, and none of them comes from the simulator.
-import aquaplaning from '../../assets/book/aquaplaning.webp';
 import automaticGearLever from '../../assets/book/automatic-gear-lever.webp';
 import backingOut from '../../assets/book/backing-out.webp';
 import ballOnTheRoad from '../../assets/book/ball-on-the-road.webp';
-import blackIce from '../../assets/book/black-ice.webp';
 import blindSpots from '../../assets/book/blind-spots.webp';
 import blueLampLit from '../../assets/book/blue-lamp-lit.webp';
 import borrowingACar from '../../assets/book/borrowing-a-car.webp';
@@ -34,7 +32,6 @@ import fourTyres from '../../assets/book/four-tyres.webp';
 import frostOnTheRoad from '../../assets/book/frost-on-the-road.webp';
 import girlWithoutABelt from '../../assets/book/girl-without-a-belt.webp';
 import gravelBend from '../../assets/book/gravel-bend.webp';
-import gravelRoad from '../../assets/book/gravel-road.webp';
 import heavySnow from '../../assets/book/heavy-snow.webp';
 import hillStart from '../../assets/book/hill-start.webp';
 import icyBend from '../../assets/book/icy-bend.webp';
@@ -58,7 +55,6 @@ import pressureGauge from '../../assets/book/pressure-gauge.webp';
 import redLightAhead from '../../assets/book/red-light-ahead.webp';
 import reversingWithChildren from '../../assets/book/reversing-with-children.webp';
 import sellingACar from '../../assets/book/selling-a-car.webp';
-import skid from '../../assets/book/skid.webp';
 import slowTriangle from '../../assets/book/slow-triangle.webp';
 import snowyNumberPlate from '../../assets/book/snowy-number-plate.webp';
 import steepStreet from '../../assets/book/steep-street.webp';
@@ -74,11 +70,9 @@ import whiteVan from '../../assets/book/white-van.webp';
 import zeroDegrees from '../../assets/book/zero-degrees.webp';
 
 export const bookPictures: Readonly<Partial<Record<string, number>>> = {
-  aquaplaning,
   'automatic-gear-lever': automaticGearLever,
   'backing-out': backingOut,
   'ball-on-the-road': ballOnTheRoad,
-  'black-ice': blackIce,
   'blind-spots': blindSpots,
   'blue-lamp-lit': blueLampLit,
   'borrowing-a-car': borrowingACar,
@@ -107,7 +101,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'frost-on-the-road': frostOnTheRoad,
   'girl-without-a-belt': girlWithoutABelt,
   'gravel-bend': gravelBend,
-  'gravel-road': gravelRoad,
   'heavy-snow': heavySnow,
   'hill-start': hillStart,
   'icy-bend': icyBend,
@@ -131,7 +124,6 @@ export const bookPictures: Readonly<Partial<Record<string, number>>> = {
   'red-light-ahead': redLightAhead,
   'reversing-with-children': reversingWithChildren,
   'selling-a-car': sellingACar,
-  skid,
   'slow-triangle': slowTriangle,
   'snowy-number-plate': snowyNumberPlate,
   'steep-street': steepStreet,

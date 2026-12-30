@@ -1,0 +1,14 @@
+kind: provision
+id: wikipedia-blixthalka
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Blixthalka'
+wording: |-
+  Blixthalka, även kallad ishalka och svarthalka, är svår halka som framför allt uppstår vid underkylt regn. […] Glattisen är ofta genomskinlig vilket gör den svår att se.
+
+  Detta gör att bilförare lätt kan förväxla blixthalka med våt vägbana, då de båda väglagen kan ha snarlikt utseende
+
+  Förhöjd risk finns även på broar. Där kan sval luft cirkulera både över och under körbanan, vilket kyler ned denna mycket snabbare än på intilliggande vägavsnitt.
+source: https://sv.wikipedia.org/wiki/Blixthalka
+retrieved: 2026-12-30

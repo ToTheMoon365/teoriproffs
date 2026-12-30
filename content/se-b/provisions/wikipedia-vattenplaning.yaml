@@ -1,14 +1,20 @@
 kind: provision
 id: wikipedia-vattenplaning
 package: se-b
-name: Svenska Wikipedia
+name: 'Svenska Wikipedia'
 number: '2026'
-section: Vattenplaning
+section: 'Vattenplaning'
 wording: |-
   Vattenfilmen gör att väggreppet upphör, vilket omöjliggör att styra, bromsa eller accelerera fordonet.
 
   Mönster hos gummidäck är utformade för att vattnet mellan däck och vägbana ska trängas undan, och bevara väggreppet. Vattenplaning uppstår när ett däck möter mer vatten än det kan tränga undan. […] Däcket glider sedan ovanpå en vattenfilm med liten eller ingen kontakt med vägbanan.
 
   Risken för vattenplaning ökar med ökande hastighet, ökande vattendjup och minskande mönsterdjup (slitna däck).
+
+  Speciellt ogynnsamt är slitna vägbanor med "hjulspår" […]
+
+  För att ge bra friktion vid fuktig vägbana bör mönsterdjupet vara minst 3 mm.
+
+  Den enskilt viktigaste faktorn för vattenplaning är hastigheten, där en fart under cirka 50 km/h minskar risken för vattenplaning även vid stora vattenmängder på vägbanan.
 source: https://sv.wikipedia.org/wiki/Vattenplaning
-retrieved: 2026-12-29
+retrieved: 2026-12-30

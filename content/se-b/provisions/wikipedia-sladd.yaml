@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-sladd
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Sladd (trafik)'
+wording: |-
+  En sladd är i trafiksammanhang när ett fordon förlorar greppet på ett eller flera hjul eftersom friktionen mot vägen är mindre än den aktuella sidkraften.
+source: https://sv.wikipedia.org/wiki/Sladd_(trafik)
+retrieved: 2026-12-30
