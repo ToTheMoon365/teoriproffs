@@ -17,13 +17,14 @@ import { calm, native, unseen } from '../part/motion';
 
 import type { Place } from './layout';
 
-/** The coloured tile of a sign, from which the colour of its page spreads, and the thing on it, which flies there. */
+/** The coloured tile of a sign, from which the colour of its page spreads, and the thing on it. */
 export interface Tile {
   /** Its middle on the screen, and half its width. */
   x: number;
   y: number;
   half: number;
-  thing: ImageSourcePropType;
+  /** The picture of the thing when that flies to the page, or undefined while it is painted on the sign. */
+  thing: ImageSourcePropType | undefined;
   /** How large the picture of the thing is there, and how much narrower its sign makes it, which leans. */
   side: number;
   wide: number;
@@ -46,8 +47,10 @@ export interface Opening {
   colour: string;
   page: string;
   tile?: Tile;
-  /** Whether it grows only once there is a page, since a popup may come instead. */
+  /** Whether a popup may come instead of a page. */
   waits?: boolean;
+  /** How far it gives way under the finger, from 0 to 1. It stays so until its page is there. */
+  held?: Animated.Value;
   /** Its words, which go with the card while this is 1 and stand on the post while it is 0. */
   words?: Animated.Value;
 }
@@ -56,17 +59,14 @@ export interface Opening {
 export const grown = native(0);
 
 /**
- * In ms: the way to the page is calm, and the way back a little quicker. A
- * page that was not ready in time shows (`page`) when the card has all but
- * come to rest, at `restAt` of the way there. At `landsAt` of it the page goes
- * on from the thing that has flown there, so that nothing halts between them.
- * Home takes a touch again at `backAt` of the way back.
+ * In ms: the way to the page is calm, and the way back a little quicker. At
+ * `landsAt` of the way there the page goes on from the thing that has flown
+ * there, so that nothing halts between them. Home takes a touch again at
+ * `backAt` of the way back.
  */
 export const times = {
   there: 780,
-  restAt: 0.86,
   landsAt: 0.92,
-  page: 220,
   back: 640,
   backAt: 0.7,
 } as const;
@@ -155,6 +155,43 @@ export function cardStyles(opening: Opening) {
   };
 }
 
+/**
+ * The soft shadow round the card, in dp of its frame, as its pictures are
+ * drawn: how far it reaches, and how much of the corners lies in the picture of
+ * the upper edge.
+ */
+const shade = { reach: 104, corner: 40 } as const;
+
+/**
+ * The shadow of a card lies round its frame: the upper edge, the sides, which
+ * grow with the card, and the lower edge, which is the upper one turned over.
+ */
+export function shadeStyles(opening: Opening) {
+  const { width, height } = opening.screen;
+  const { reach, corner } = shade;
+  const wide = { left: -reach, width: width + 2 * reach };
+  const edge = (at: number) => inCard(opening, at).edge;
+  const sides = height - 2 * corner;
+  return {
+    upper: { ...wide, top: -reach, height: reach + corner },
+    sides: {
+      ...wide,
+      top: corner,
+      height: sides,
+      transform: [
+        { translateY: follows((at) => edge(at) / 2) },
+        { scaleY: follows((at) => Math.max(0, sides + edge(at)) / sides) },
+      ],
+    },
+    lower: {
+      ...wide,
+      top: height - corner,
+      height: reach + corner,
+      transform: [{ translateY: follows(edge) }, { scaleY: -1 }],
+    },
+  };
+}
+
 /** The soft disc that spreads the colour of the page over the card: how wide its picture is in dp, and how much of it is solid. */
 const disc = { width: 256, solid: 0.6 } as const;
 
@@ -212,10 +249,12 @@ export const directionLeft = (words: Animated.Value) =>
     outputRange: places.map((at) => 1 - eased(0, 0.08, at)),
   });
 
-/** How much shows of the card, which comes out from under its sign, and of the page's colour all over it. */
+/** How much shows of the card, which comes out from under its sign, and of the page's colour all over it, which only a sign spreads from its tile. */
 export const cardShown = follows((at) => eased(0, 0.05, at));
 export const colourShown = (tile: boolean) =>
-  follows((at) => (tile ? eased(spread.from, spread.to, at) : eased(0, spread.to, at)));
+  follows((at) => eased(tile ? spread.from : 0, spread.to, at));
+/** The shadow comes softly as the card leaves its post. */
+export const shadeShown = follows((at) => eased(0, 0.3, at));
 /** How much shows of the page in its card. */
 export const pageShown = follows((at) => Math.max(unseen, eased(page.from, page.to, at)));
 /** How much shows of the greeting and the buttons, which make room for the page. */

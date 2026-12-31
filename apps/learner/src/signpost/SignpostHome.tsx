@@ -41,6 +41,8 @@ import {
   colourShown,
   directionLeft,
   restShown,
+  shadeShown,
+  shadeStyles,
   spreadStyle,
   stands,
   wordStyle,
@@ -61,11 +63,20 @@ import {
   homeInView,
   homeStaysUnder,
   isReady,
+  isWaiting,
+  letGo,
   makeAhead,
   onWayBack,
   openFrom,
 } from './opening';
-import { flyingThings, groundPicture, postPicture, signPictures, spreadPicture } from './pictures';
+import {
+  flyingThings,
+  groundPicture,
+  postPicture,
+  shadePictures,
+  signPictures,
+  spreadPicture,
+} from './pictures';
 import { comingStyle, comingTime, postShown, signStyle, turnedBy } from './turning';
 
 /** The blue of the signs as the light of the sketch shows it, which the card has as it comes out from under its sign. */
@@ -79,14 +90,26 @@ const back = { stiffness: 62, damping: 13, mass: 1 } as const;
 /** How far a sign gives way under the finger, in dp of the sketch. */
 const gives = 8;
 
-/** The pages that are made ahead, each behind its sign, with the names of their routes. */
-const pagesAhead: readonly (readonly [sign: Sign, route: string])[] = [
-  ['signs', 'signs/index'],
+/**
+ * The pages that are made ahead, each behind its sign or the button of the
+ * plan, with the names of their routes. A page that is made while its card
+ * grows makes the card halt, for a tenth of a second at a time on a new phone.
+ */
+const pagesAhead: readonly (readonly [thing: Sign | 'plan', route: string])[] = [
   ['book', 'book/index'],
+  ['signs', 'signs/index'],
   ['practice', 'practice/index'],
+  ['exam', 'exam/index'],
+  ['sim', 'simulator/index'],
+  ['drive', 'driving/index'],
+  ['plan', 'plan'],
 ];
-/** In ms: how long Home has been at rest before a page is made ahead, and how long the next one waits for that. */
-const quiet = { first: 600, next: 500 } as const;
+/**
+ * In ms: how long Home has been at rest before a page is made ahead, and how
+ * long the next one waits for that. A page that has just closed is made again
+ * almost at once.
+ */
+const quiet = { first: 600, next: 500, again: 60 } as const;
 
 /** What the phone moves of every sign: whether its words go with its card, whether its thing flies, and how far it gives way under the finger. */
 const words = perSign();
@@ -205,20 +228,18 @@ function Signpost({
       colour: signBlue,
       page: partColours[thing].pill,
       words: words[thing],
+      held: held[thing],
       tile: tileOf(thing),
     };
   }
 
-  /** The tile of a sign whose thing flies to its page. */
-  function tileOf(sign: Sign): Tile | undefined {
-    const thing = flyingThings[sign];
-    if (thing === undefined) return undefined;
+  function tileOf(sign: Sign): Tile {
     const { tile, side } = layout.signs[sign];
     return {
       x: tile.x,
       y: tile.y,
       half: drawnTile.half * signScale * tile.large,
-      thing,
+      thing: flyingThings[sign],
       side: drawnTile.thing * signScale * tile.large,
       wide: tile.wide,
       flies: flies[sign],
@@ -227,12 +248,13 @@ function Signpost({
     };
   }
   const opening = aimed === undefined || still ? undefined : openingOf(aimed);
-  const onTouch = usePagesAhead(here && inView && !still && homeStaysUnder, (sign, route) => {
-    const from = openingOf(sign);
-    if (locks[sign] !== 'open' || isReady(from)) return;
+  const onTouch = usePagesAhead(here && inView && !still && homeStaysUnder, (thing, route) => {
+    const from = openingOf(thing);
+    if (locks[thing] !== 'open' || isReady(from)) return false;
     makeAhead(from, route, () => {
-      prepare(sign);
+      prepare(thing);
     });
+    return true;
   });
 
   /** Makes a thing ready under the finger. While a page is on its way, Home takes no touch. */
@@ -261,8 +283,15 @@ function Signpost({
   return (
     <GestureDetector gesture={turning}>
       <Animated.View
-        onTouchStart={onTouch}
-        onTouchEnd={onTouch}
+        onTouchStart={() => {
+          onTouch(true);
+        }}
+        onTouchEnd={() => {
+          onTouch(false);
+        }}
+        onTouchCancel={() => {
+          onTouch(false);
+        }}
         style={[styles.fill, { opacity: shownWhile(covered) }]}
       >
         <Image
@@ -403,10 +432,15 @@ function perSign(): Readonly<Record<Sign, Animated.Value>> {
  * Makes the pages behind the signs ahead, one by one while Home rests, so that
  * each is there as soon as a finger opens it. A finger on Home comes first.
  *
+ * @param make Makes a page, or says that there is nothing to make.
  * @returns Tells that a finger touches Home, or has let go of it.
  */
-function usePagesAhead(may: boolean, make: (sign: Sign, route: string) => void): () => void {
-  const touched = useRef(0);
+function usePagesAhead(
+  may: boolean,
+  make: (thing: Sign | 'plan', route: string) => boolean,
+): (isDown: boolean) => void {
+  const touched = useRef({ isDown: false, at: 0 });
+  const hasBegun = useRef(false);
   const makes = useRef(make);
   useEffect(() => {
     makes.current = make;
@@ -417,24 +451,29 @@ function usePagesAhead(may: boolean, make: (sign: Sign, route: string) => void):
     let timer: ReturnType<typeof setTimeout>;
     const wait = (long: number) => {
       timer = setTimeout(() => {
-        const more = quiet.first - (Date.now() - touched.current);
+        const { isDown, at } = touched.current;
+        const more = quiet.first - (isDown ? 0 : Date.now() - at);
         if (more > 0) {
           wait(more);
           return;
         }
-        const [next] = left.splice(0, 1);
-        if (next === undefined) return;
-        makes.current(...next);
+        // The pages that stand ready already take no time.
+        for (;;) {
+          const [next] = left.splice(0, 1);
+          if (next === undefined) return;
+          if (makes.current(...next)) break;
+        }
         wait(quiet.next);
       }, long);
     };
-    wait(quiet.first);
+    wait(hasBegun.current ? quiet.again : quiet.first);
+    hasBegun.current = true;
     return () => {
       clearTimeout(timer);
     };
   }, [may]);
-  return () => {
-    touched.current = Date.now();
+  return (isDown) => {
+    touched.current = { isDown, at: Date.now() };
   };
 }
 
@@ -576,10 +615,10 @@ function SignOnPost({
     held: held[sign],
     gives: gives * scale,
   });
-  const hold = (toValue: 0 | 1) => {
+  const hold = () => {
     Animated.timing(held[sign], {
-      toValue,
-      duration: toValue === 1 ? 130 : 420,
+      toValue: 1,
+      duration: 130,
       easing: Easing.bezier(0.25, 0.46, 0.45, 0.94),
       useNativeDriver: true,
     }).start();
@@ -648,13 +687,17 @@ function SignOnPost({
         accessibilityLabel={label}
         hitSlop={{ top: signSlop * scale, bottom: signSlop * scale }}
         onPressIn={() => {
-          hold(1);
+          hold();
           onPressIn();
         }}
         onPressOut={() => {
-          hold(0);
+          if (!isWaiting()) letGo(held[sign]);
         }}
-        onPress={onPress}
+        onPress={() => {
+          onPress();
+          // It stays pressed until its page is there.
+          if (isWaiting()) hold();
+        }}
         style={styles.fill}
         testID={`sign-${sign}`}
       />
@@ -662,36 +705,61 @@ function SignOnPost({
   );
 }
 
+/** What the soft shadow of a card is drawn of. */
+const shadowOf = [
+  ['sides', shadePictures.sides],
+  ['upper', shadePictures.edge],
+  ['lower', shadePictures.edge],
+] as const;
+
 /** The card that comes out from under a sign or a button, takes the colour of the page and grows with it. */
 function Card({ opening }: { opening: Opening }) {
   const { tile } = opening;
   const [style] = useState(() => cardStyles(opening));
   const [spreads] = useState(() => (tile === undefined ? undefined : spreadStyle(opening, tile)));
+  const [shade] = useState(() => shadeStyles(opening));
+  const { width, height, transform } = style.frame;
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={[styles.at, styles.card, style.frame, { opacity: cardShown }]}
-    >
-      <Animated.View style={[styles.fill, styles.clip, style.edge]}>
-        <View style={[styles.fill, { backgroundColor: opening.colour }]} />
-        {spreads === undefined ? null : (
-          <Animated.View style={[styles.fill, style.inside]}>
-            <Animated.Image
-              source={spreadPicture}
-              fadeDuration={0}
-              tintColor={opening.page}
-              style={[styles.at, spreads]}
-            />
-          </Animated.View>
-        )}
-        <Animated.View
-          style={[
-            styles.fill,
-            { backgroundColor: opening.page, opacity: colourShown(tile !== undefined) },
-          ]}
-        />
+    <>
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.at, styles.card, { width, height, transform, opacity: shadeShown }]}
+      >
+        {shadowOf.map(([part, source]) => (
+          <Animated.Image
+            key={part}
+            source={source}
+            resizeMode="stretch"
+            fadeDuration={0}
+            style={[styles.at, shade[part]]}
+          />
+        ))}
       </Animated.View>
-    </Animated.View>
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.at, styles.card, styles.clip, style.frame, { opacity: cardShown }]}
+      >
+        <Animated.View style={[styles.fill, styles.clip, style.edge]}>
+          <View style={[styles.fill, { backgroundColor: opening.colour }]} />
+          {spreads === undefined ? null : (
+            <Animated.View style={[styles.fill, style.inside]}>
+              <Animated.Image
+                source={spreadPicture}
+                fadeDuration={0}
+                tintColor={opening.page}
+                style={[styles.at, spreads]}
+              />
+            </Animated.View>
+          )}
+          <Animated.View
+            style={[
+              styles.fill,
+              { backgroundColor: opening.page, opacity: colourShown(tile !== undefined) },
+            ]}
+          />
+        </Animated.View>
+      </Animated.View>
+    </>
   );
 }
 
@@ -812,7 +880,7 @@ const styles = StyleSheet.create({
   middle: { alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.55 },
   // The card lies over every other sign, and under the words of its own and under the buttons.
-  card: { left: 0, top: 0, overflow: 'hidden', zIndex: 1 },
+  card: { left: 0, top: 0, zIndex: 1 },
   lifted: { zIndex: 2 },
   front: { zIndex: 3 },
   head: { flexDirection: 'row', alignItems: 'center' },

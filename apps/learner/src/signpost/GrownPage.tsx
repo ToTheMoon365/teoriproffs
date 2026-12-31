@@ -27,7 +27,7 @@ import { ArrivalContext, type Arrival } from '../part/arrival';
 import { afterDrawing } from '../part/motion';
 
 import { fly } from './FlightLayer';
-import { always, cardStyles, pageShown, stands, times, type Opening } from './growth';
+import { always, cardStyles, pageShown, stands, type Opening } from './growth';
 import {
   covered,
   goBack,
@@ -39,7 +39,6 @@ import {
   pageGone,
   pageStands,
   standsReady,
-  untilRest,
   type Route,
 } from './opening';
 
@@ -70,12 +69,7 @@ export function pageLayout({
   const opening = openingOf(route);
   if (opening === undefined || !homeStaysUnder) return children;
   return (
-    <GrownPage
-      opening={opening}
-      name={route.name}
-      page={route.key ?? ''}
-      navigation={navigation as Navigation}
-    >
+    <GrownPage opening={opening} page={route.key ?? ''} navigation={navigation as Navigation}>
       {children}
     </GrownPage>
   );
@@ -83,12 +77,6 @@ export function pageLayout({
 
 /** Takes the page back into its sign and then closes it, or undefined on a page that did not come out of one. */
 const Leave = createContext<((close: () => void) => void) | undefined>(undefined);
-
-/** How long each page took to make the last time, in ms, and what the first time counts on. */
-const making = new Map<string, number>();
-const firstTime = 150;
-/** In ms: the card has begun to grow before the page is made. */
-const soonest = 16;
 
 /** The way of one page: the page hears of it through `arrival`, and `rest` and `leave` tell of it. */
 function newWay(opening: Opening) {
@@ -100,7 +88,7 @@ function newWay(opening: Opening) {
   const arrival: Arrival = {
     stands: tile === undefined ? always : stands(tile.flies),
     lands: (landing) => {
-      if (tile === undefined) return () => undefined;
+      if (tile?.thing === undefined) return () => undefined;
       const stop = fly(opening, tile, landing);
       landings += 1;
       return () => {
@@ -109,8 +97,8 @@ function newWay(opening: Opening) {
       };
     },
     onRest: (then) => {
+      resting.add(then);
       if (rested) then();
-      else resting.add(then);
       return () => {
         resting.delete(then);
       };
@@ -127,9 +115,9 @@ function newWay(opening: Opening) {
     /** Whether the page has said where the thing of its sign lands. */
     lands: () => landings > 0,
     rest: () => {
+      if (rested) return;
       rested = true;
       for (const then of resting) then();
-      resting.clear();
     },
     leave: (done: () => void) => {
       if (rested && order !== undefined) order(done);
@@ -140,8 +128,6 @@ function newWay(opening: Opening) {
 
 interface GrownPageProps {
   opening: Opening;
-  /** The name of the page. */
-  name: string;
   /** The key of the page, by which its opening is known. */
   page: string;
   navigation: Navigation;
@@ -175,7 +161,6 @@ function PageApart({ children }: { children: ReactElement }) {
 
 function PageInCard({
   opening,
-  name,
   page,
   navigation,
   children,
@@ -184,36 +169,38 @@ function PageInCard({
   const [ahead] = useState(() => madeAhead(page));
   const [way] = useState(() => newWay(opening));
   const [style] = useState(() => cardStyles(opening));
-  // A page that was not made ahead shows only when it is there.
-  const [shown] = useState(() => new Animated.Value(ahead ? 1 : 0, { useNativeDriver: true }));
-  const [layer] = useState(() => Animated.multiply(pageShown, shown));
-  // The phone takes a while to build the views of such a page, and the card
-  // would halt meanwhile. So it is made while the card grows, to be ready when
-  // the card has all but come to rest. It is made in one go: in a transition,
-  // the navigator's own updates would make React begin the page again and again.
-  const [begun, setBegun] = useState(ahead);
   /** Whether the page is on its way, and the phone moves one picture of it. */
   const [moves, setMoves] = useState(true);
-  const made = useRef(0);
-  /** Whether a finger has opened the page, the thing of its sign has landed, its card fills the screen, all of it shows, and it is on its way back. */
-  const now = useRef({ opened: !ahead, landed: false, rests: false, shows: ahead, leaves: false });
+  /** Whether a finger has opened the page, the thing of its sign has landed, its card fills the screen, and it is on its way back. */
+  const now = useRef({ opened: !ahead, landed: false, rests: false, leaves: false });
 
   /** The page goes on by itself once the thing has landed, and is the whole screen once its card is there. */
   const settle = useCallback(() => {
-    const { landed, rests, shows, leaves } = now.current;
-    if (!landed || !shows || leaves) return;
+    const { landed, rests, leaves } = now.current;
+    if (!landed || leaves) return;
     way.rest();
     if (!rests) return;
     covered.setValue(1);
     setMoves(false);
   }, [way]);
 
-  // A page that was made ahead waits behind its sign until a finger opens it.
+  // The card grows once its page is on the screen. A page that was made ahead
+  // waits behind its sign until a finger opens it.
   const whenApart = useRef(onApart);
   useEffect(() => {
-    if (!ahead) return undefined;
-    const free = standsReady(opening);
     let stop: (() => void) | undefined;
+    const stands = () => {
+      stop = afterDrawing(() => {
+        pageStands(opening);
+      });
+    };
+    if (!ahead) {
+      stands();
+      return () => {
+        stop?.();
+      };
+    }
+    const free = standsReady(opening);
     const open = () => {
       if (now.current.opened) return;
       free();
@@ -222,9 +209,7 @@ function PageInCard({
         return;
       }
       now.current.opened = true;
-      stop = afterDrawing(() => {
-        pageStands(opening);
-      });
+      stands();
     };
     if (navigation.isFocused()) open();
     const forget = navigation.addListener('focus', open);
@@ -234,39 +219,6 @@ function PageInCard({
       stop?.();
     };
   }, [ahead, opening, navigation]);
-
-  // A page that was not is made while its card grows.
-  useEffect(() => {
-    if (ahead) return undefined;
-    pageStands(opening);
-    const wait = untilRest() - (making.get(name) ?? firstTime);
-    const begin = setTimeout(
-      () => {
-        made.current = Date.now();
-        setBegun(true);
-      },
-      Math.max(soonest, wait),
-    );
-    return () => {
-      clearTimeout(begin);
-    };
-  }, [ahead, opening, name]);
-  useEffect(() => {
-    if (ahead || !begun) return undefined;
-    making.set(name, Date.now() - made.current);
-    return afterDrawing(() => {
-      if (now.current.leaves) return;
-      Animated.timing(shown, {
-        toValue: 1,
-        duration: times.page,
-        useNativeDriver: true,
-      }).start(({ finished }) => {
-        if (!finished) return;
-        now.current.shows = true;
-        settle();
-      });
-    });
-  }, [ahead, begun, name, shown, settle]);
 
   useEffect(
     () =>
@@ -314,13 +266,11 @@ function PageInCard({
       <Animated.View pointerEvents="box-none" style={[styles.edge, style.edge]}>
         <Animated.View
           renderToHardwareTextureAndroid={moves}
-          style={[styles.page, style.inside, { opacity: layer }]}
+          style={[styles.page, style.inside, { opacity: pageShown }]}
         >
-          {begun ? (
-            <Leave value={leave}>
-              <ArrivalContext value={way.arrival}>{children}</ArrivalContext>
-            </Leave>
-          ) : null}
+          <Leave value={leave}>
+            <ArrivalContext value={way.arrival}>{children}</ArrivalContext>
+          </Leave>
         </Animated.View>
       </Animated.View>
     </Animated.View>

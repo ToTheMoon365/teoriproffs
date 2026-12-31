@@ -32,6 +32,9 @@ export function fly(opening: Opening, tile: Tile, landing: Landing): () => void 
   };
 }
 
+/** Whether the page of a sign has said where its thing lands. */
+export const canFly = ({ thing }: Opening): boolean => flying.has(thing);
+
 export function FlightLayer() {
   const things = useSyncExternalStore(
     (changed) => {

@@ -2,29 +2,26 @@
 // next page grows out of, and the navigator asks for each new page. A page
 // that the learner opens in another way has nothing to grow out of.
 //
-// While Home rests, it makes a page behind its sign ahead (`makeAhead`). Such
-// a page is there as soon as a finger opens it, and lies in its card all the
-// way. A page that is not ready is made while its card grows, and shows when
-// it is there.
+// While Home rests, it makes the pages behind its signs ahead (`makeAhead`), so
+// that each is there as soon as a finger opens it. A card never grows without
+// its page: when that is not ready, the sign stays pressed until it is. So
+// every way is the same, and nothing is built on the way, which would halt it.
 //
 // On Android, Home stays drawn under the page. An iPhone has the swipe back
 // only for an ordinary page, so there the page opens when the card fills the
 // screen, and closes as every other page.
-import { Animated, Platform } from 'react-native';
+import { Animated, Easing, Platform } from 'react-native';
 
 import { calm } from '../part/motion';
 
+import { canFly } from './FlightLayer';
 import { grown, times, type Opening } from './growth';
 
 /** Whether Home stays drawn under the page that grows out of it. */
 export const homeStaysUnder = Platform.OS !== 'ios';
 
-/**
- * In ms: Home answers the finger before a page is made that was not there; the
- * most that a card waits for a page that was made ahead; a page that never
- * comes is not waited for; and when an iPhone opens its page.
- */
-const time = { first: 32, ready: 160, patience: 1500, iphone: 420, iphoneRest: 700 } as const;
+/** In ms: a page that never comes is not waited for, and an iPhone opens its page while the card grows. */
+const time = { patience: 1500, iphone: 420, iphoneRest: 700 } as const;
 
 /** A page as the navigator knows it. */
 export interface Route {
@@ -44,14 +41,12 @@ const ahead = new Map<string, Expected>();
 const pages = new Map<string, { opening: Opening; ahead: boolean } | undefined>();
 /** The things on Home whose page stands ready, with what that page grows out of. */
 const ready = new Map<string, Opening>();
-/** The card that waits for its page, and starts at once when that is there. */
-let waiting: { opening: Opening; start: ReturnType<typeof setTimeout> } | undefined;
-/** When the card on its way has all but come to rest, and a halt does not show. */
-let atRest = 0;
+/** What waits for its page, and grows as soon as that is on the screen. */
+let waiting: Opening | undefined;
 /** Until when Home takes no touch, since its card is on the way back. */
 let backUntil = 0;
-/** The words that go with the card. */
-let lifted: Animated.Value | undefined;
+/** The sign that left its post last, whose words and thing go with the card. */
+let lifted: Opening | undefined;
 /** Puts Home in order once its card should be back in its sign. */
 let order: ReturnType<typeof setTimeout> | undefined;
 /** Who hears that the thing of the sign has landed on the page, and that the card has come to rest. */
@@ -107,13 +102,29 @@ export function isReady({ thing, screen: { width, height } }: Opening): boolean 
   return screen?.width === width && screen.height === height;
 }
 
-function grow({ words, tile }: Opening, flies: boolean): void {
-  atRest = Date.now() + times.there * times.restAt;
+/** A sign swings back once the finger has let go of it, or its page has come. */
+export function letGo(held: Animated.Value): void {
+  Animated.timing(held, {
+    toValue: 0,
+    duration: 420,
+    easing: Easing.bezier(0.25, 0.46, 0.45, 0.94),
+    useNativeDriver: true,
+  }).start();
+}
+
+function grow(opening: Opening): void {
+  const { words, tile, held } = opening;
+  const flies = canFly(opening);
+  if (held !== undefined) letGo(held);
   grown.setValue(0);
-  if (lifted !== words) lifted?.setValue(0);
+  if (lifted?.thing !== opening.thing) {
+    // The words and the thing of another sign stay with it.
+    lifted?.words?.setValue(0);
+    lifted?.tile?.flies.setValue(0);
+  }
   words?.setValue(1);
   tile?.flies.setValue(flies ? 1 : 0);
-  lifted = words;
+  lifted = opening;
   clearTimeout(touchDown);
   touchDown = setTimeout(() => {
     for (const { lands } of landing) lands();
@@ -137,17 +148,15 @@ export function onLanding(hears: Landing): () => void {
   };
 }
 
-/** How long it is until the card on its way has all but come to rest, in ms. */
-export const untilRest = (): number => atRest - Date.now();
-
 /** Whether the last page is still on its way back into its sign. */
 export const onWayBack = (): boolean => Date.now() < backUntil;
 
+/** Whether a finger has opened something whose page is not there yet. */
+export const isWaiting = (): boolean => waiting !== undefined;
+
 /**
- * Opens a page out of its sign. The card grows as soon as a page that was made
- * ahead is on the screen, or else at once, and `open` makes the page meanwhile.
- * What may be a popup instead, such as the next step of the plan, waits until
- * there is a page (`pageStands`).
+ * Opens a page out of its sign: `open` asks the navigator for it, and the card
+ * grows as soon as the page is on the screen (`pageStands`).
  *
  * @param noPage Home stands as before, because no page came.
  */
@@ -155,45 +164,35 @@ export function openFrom(opening: Opening, open: () => void, noPage: () => void)
   clearTimeout(order);
   const waits = opening.waits === true;
   if (homeStaysUnder || !waits) expected = { opening, until: Date.now() + time.patience };
-  if (waits) {
-    open();
+  if (homeStaysUnder) waiting = opening;
+  else if (!waits) {
+    grow(opening);
+    setTimeout(open, time.iphone);
+    setTimeout(rest, time.iphone + time.iphoneRest);
     return;
   }
+  open();
   setTimeout(() => {
     // The card never stays over Home without a page.
     if (expected?.opening !== opening) return;
-    expected = undefined;
+    expected = waiting = undefined;
+    if (opening.held !== undefined) letGo(opening.held);
     rest();
     noPage();
   }, time.patience);
-  if (homeStaysUnder && isReady(opening)) {
-    waiting = { opening, start: setTimeout(begin, time.ready) };
-    open();
-    return;
-  }
-  grow(opening, false);
-  setTimeout(open, homeStaysUnder ? time.first : time.iphone);
-  if (!homeStaysUnder) setTimeout(rest, time.iphone + time.iphoneRest);
-}
-
-/** The card that waits for its page grows, and the thing on it flies along. */
-function begin(): void {
-  if (waiting === undefined) return;
-  clearTimeout(waiting.start);
-  const { opening } = waiting;
-  waiting = undefined;
-  grow(opening, true);
 }
 
 /** Whether Home opens the page behind this thing now. Another page may open the same one. */
 export const opensNow = ({ thing }: Opening): boolean =>
   holds(expected) && expected.opening.thing === thing;
 
-/** There is a page, and its card grows now when it has waited for that. */
-export function pageStands(opening: Opening): void {
-  if (expected?.opening.thing === opening.thing) expected = undefined;
-  if (waiting !== undefined) begin();
-  else if (opening.waits === true) grow(opening, false);
+/** The page of a thing is on the screen, and its card grows now. */
+export function pageStands({ thing }: Opening): void {
+  if (expected?.opening.thing === thing) expected = undefined;
+  if (waiting?.thing !== thing) return;
+  const opening = waiting;
+  waiting = undefined;
+  grow(opening);
 }
 
 /** The page goes back into its sign in its card, with the thing of the sign when it `flies`, and closes when it is there. */
@@ -207,7 +206,9 @@ export function goBack({ tile }: Opening, flies: boolean, close: () => void): vo
     duration: times.back,
     easing: calm,
     useNativeDriver: true,
-  }).start(close);
+  }).start(() => {
+    close();
+  });
 }
 
 /** The page has closed. When it did not go back by itself, its card is gone too. */
