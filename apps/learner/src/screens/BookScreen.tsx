@@ -357,6 +357,7 @@ function Chapter({
           onPress={onToggle}
           onPressIn={sink.onPressIn}
           onPressOut={sink.onPressOut}
+          style={{ minHeight: 64 * fit }}
           testID={`chapter-head-${chapter.id}`}
         >
           <Phone.View
