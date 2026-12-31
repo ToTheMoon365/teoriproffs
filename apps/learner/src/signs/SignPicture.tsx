@@ -6,18 +6,14 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { ContentImage } from '../content/ContentImage';
-import { aspectRatioOf, imageXml } from '../content/images';
+import { aspectRatioOf, frameCorner, imageXml } from '../content/images';
 import { useFit } from '../design/fit';
 import type { ShownText } from '../i18n/contentText';
 
 /** The ground of a sign: warm and a little darker than the page, so that a white frame and a white car show. */
 export const signGround = '#f1ece2';
 
-/**
- * The share of its room that a sign rounds its corners with. The official
- * pictures of the blue plates paint small corners outside their white frame,
- * which the rounding takes away.
- */
+/** The share of its room that a sign rounds its corners with, when its picture has no frame that says it. */
 const cornerShare = 0.05;
 
 interface SignPictureProps {
@@ -29,10 +25,23 @@ interface SignPictureProps {
   testID?: string;
 }
 
-export function SignPicture({ sign, room: [width, height], alt, testID }: SignPictureProps) {
-  const fit = useFit();
+/** How large a sign gets in its room, in dp at a fit of 1. */
+export function signSize(
+  sign: SignPictureProps['sign'],
+  [width, height]: SignPictureProps['room'],
+): { width: number; height: number } {
   const xml = imageXml(sign.package, sign.image);
   const ratio = xml === undefined ? 1 : aspectRatioOf(xml);
+  const wide = Math.min(width, height * ratio);
+  return { width: wide, height: wide / ratio };
+}
+
+export function SignPicture({ sign, room, alt, testID }: SignPictureProps) {
+  const fit = useFit();
+  const { width, height } = signSize(sign, room);
+  const frame = frameCorner(imageXml(sign.package, sign.image) ?? '');
+  const corner =
+    frame === undefined ? cornerShare * Math.min(...room) : frame * Math.min(width, height);
   return (
     <ContentImage
       packageId={sign.package}
@@ -41,8 +50,8 @@ export function SignPicture({ sign, room: [width, height], alt, testID }: SignPi
       style={[
         styles.sign,
         {
-          width: Math.min(width, height * ratio) * fit,
-          borderRadius: cornerShare * Math.min(width, height) * fit,
+          width: width * fit,
+          borderRadius: corner * fit,
         },
       ]}
       testID={testID}
