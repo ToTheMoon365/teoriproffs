@@ -9,7 +9,6 @@ import { LanguageProvider } from '../i18n/LanguageProvider';
 import { setDeviceLanguage } from '../test/device';
 import { expectRoundPresses, hold } from '../test/press';
 
-import { FoldRow } from './FoldRow';
 import { PressGround } from './PressGround';
 import { colours } from './tokens';
 import { BarRow, CardRow, WhiteCard } from './WhiteCard';
@@ -39,7 +38,6 @@ describe('the ground of a press', () => {
         </WhiteCard>
         <WhiteCard title="Dina prov" padded>
           <BarRow name={<View />} meter={<View />} spoken="1 dec" onPress={open} testID="bar" />
-          <FoldRow open={false} more="Visa alla" fewer="Visa färre" onToggle={open} testID="fold" />
         </WhiteCard>
       </LanguageProvider>,
     );
@@ -49,7 +47,6 @@ describe('the ground of a press', () => {
       ['row', 8],
       // The rows of a padded card start 16 dp in from its sides.
       ['bar', -8],
-      ['fold', -8],
     ] as const) {
       await hold(screen.getByTestId(testID));
       expect(firstOf(testID)).toMatchObject({

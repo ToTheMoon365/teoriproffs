@@ -30,6 +30,7 @@ import { Foot } from '../part/Foot';
 import { groundOf } from '../part/ground';
 import { PageBar } from '../part/PageBar';
 import { Parts } from '../part/Parts';
+import { useWaits } from '../part/useWaits';
 import { AnswerPanel } from '../practice/AnswerPanel';
 import { EndOfSession } from '../practice/EndOfSession';
 import { explanationOf } from '../practice/explanation';
@@ -131,6 +132,7 @@ function Session({
   const [note, showNote] = useShortNote();
   const [barHeight, setBarHeight] = useState(0);
   const turnOver = useTurnOver(fromCard);
+  const waits = useWaits(!fromCard);
   const shown = useQuestionLanguage(question);
   /** The question before, while its card goes off, and whether the next one lies under the one that shows. */
   const [before, setBefore] = useState<Asked>();
@@ -281,6 +283,7 @@ function Session({
         suit={practiceSuit}
         pages={[following, asked, before].filter((one) => one !== undefined)}
         number={asked.number}
+        waits={waits}
         onRest={() => {
           setBefore(undefined);
         }}

@@ -111,3 +111,27 @@ export function passingOf(number: number, at: Animated.Value, width: number) {
 }
 
 export type Passing = ReturnType<typeof passingOf>;
+
+/**
+ * How what lies over the foot of the page goes with its question, such as the
+ * explanation in the review of an exam: it rises as the answers of the question
+ * come, and goes out before those of the next one.
+ */
+export function risingOf(number: number, at: Animated.Value) {
+  const far = Animated.subtract(number, at);
+  return {
+    /** How far down it still is, as a share of its height. */
+    down: far.interpolate(
+      way(
+        (by) => 1 - eased(0.35, 1, by),
+        () => 0,
+      ),
+    ),
+    opacity: far.interpolate(
+      way(
+        () => 1,
+        (by) => 1 - eased(0, 0.3, by),
+      ),
+    ),
+  };
+}

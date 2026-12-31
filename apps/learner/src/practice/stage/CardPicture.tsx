@@ -7,7 +7,7 @@
 // that nobody takes them for the situation.
 import type { StoredQuestion } from '@teoriproffs/local-store';
 import { useTranslation } from 'react-i18next';
-import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { ContentImage } from '../../content/ContentImage';
 import { aspectOf, pictureOf } from '../../content/images';
@@ -23,22 +23,48 @@ const wideFrom = 1.3;
 const ground = 16 / 9;
 /** The most room that it takes, in heights of the window, so that the question shows under it on a wide screen too. */
 const most = 0.36;
+/** In dp at a fit of 1: how low it may be in a review, still enough to know a picture again, and only a band of the hills. */
+const least = { picture: 112, hills: 60 } as const;
+
+/** How wide a picture is against its height, or undefined for one that does not fill the card. */
+function wideOf(question: StoredQuestion): number | undefined {
+  const media = pictureOf(question);
+  const aspect = media === undefined ? undefined : aspectOf(question.package, media.file);
+  return aspect !== undefined && aspect >= wideFrom ? aspect : undefined;
+}
+
+/**
+ * How high the picture of a question is, in dp, and how low it may be.
+ *
+ * @param width The width of the card.
+ * @param window The height of the window.
+ */
+export function heightsOf(
+  question: StoredQuestion,
+  width: number,
+  window: number,
+  fit: number,
+): { usual: number; least: number } {
+  const usual = Math.min(most * window, width / (wideOf(question) ?? ground));
+  const low = pictureOf(question) === undefined ? least.hills : least.picture;
+  return { usual, least: Math.min(usual, low * fit) };
+}
 
 interface CardPictureProps {
   question: StoredQuestion;
   language: Language;
   suit: Suit;
-  /** The corners of the card, in dp. */
+  /** Its height and the corners of the card, in dp. */
+  height: number;
   round: number;
   onOpen: () => void;
 }
 
-export function CardPicture({ question, language, suit, round, onOpen }: CardPictureProps) {
+export function CardPicture({ question, language, suit, height, round, onOpen }: CardPictureProps) {
   const { t } = useTranslation();
   const fit = useFit();
-  const { height } = useWindowDimensions();
   const frame = {
-    maxHeight: most * height,
+    height,
     borderTopLeftRadius: round,
     borderTopRightRadius: round,
     backgroundColor: suit.look.tint,
@@ -49,7 +75,7 @@ export function CardPicture({ question, language, suit, round, onOpen }: CardPic
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={[styles.picture, frame, { aspectRatio: ground }]}
+        style={[styles.picture, frame]}
         testID="question-placeholder"
       >
         <Image source={suit.hills} fadeDuration={0} style={styles.whole} />
@@ -57,19 +83,13 @@ export function CardPicture({ question, language, suit, round, onOpen }: CardPic
     );
   }
   const alt = media.alt === undefined ? undefined : textIn(media.alt, language);
-  const aspect = aspectOf(question.package, media.file) ?? 0;
-  const fills = aspect >= wideFrom;
   return (
     <Pressable
       accessibilityRole="imagebutton"
       accessibilityLabel={alt?.text ?? t('practice.image')}
       accessibilityHint={t('practice.openImage')}
       onPress={onOpen}
-      style={[
-        styles.picture,
-        frame,
-        { aspectRatio: fills ? aspect : ground, padding: fills ? 0 : 14 * fit },
-      ]}
+      style={[styles.picture, frame, { padding: wideOf(question) === undefined ? 14 * fit : 0 }]}
       testID="question-media"
     >
       <ContentImage

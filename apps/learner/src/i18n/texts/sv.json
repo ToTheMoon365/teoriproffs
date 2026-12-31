@@ -803,7 +803,13 @@
       },
       "areas": "Områden",
       "tookOf": "{{minutes}} av {{limit}} minuter",
-      "weakest": "{{percent}} % rätt. Öva här först."
+      "weakest": "{{percent}} % rätt. Öva här först.",
+      "answers": "Dina svar",
+      "rightCount_one": "{{count}} rätt",
+      "rightCount_other": "{{count}} rätt",
+      "openIt": "Tryck på en fråga för att se förklaringen.",
+      "notScored_one": "{{count}} av frågorna räknas inte.",
+      "notScored_other": "{{count}} av frågorna räknas inte."
     },
     "answers": {
       "wrongOf": "Fel {{number}} av {{total}}",

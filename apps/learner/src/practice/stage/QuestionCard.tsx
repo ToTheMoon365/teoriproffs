@@ -37,11 +37,15 @@ interface QuestionCardProps {
   /** The round tool at its upper corner. */
   corner: ReactNode;
   language: Language;
+  /** The height of its picture, in dp. */
+  picture: number;
   passing: Passing;
   /** How it comes out of a card of Övning, as the first question of a session. */
   turning: Turning | undefined;
   /** Tells where it lies: how far down, and how high it is, in dp. */
   onLies: (card: { y: number; height: number }) => void;
+  /** Tells how much of it is not its picture, with the air over the card, in dp. */
+  onWords: (height: number) => void;
   onOpenImage: () => void;
 }
 
@@ -51,21 +55,24 @@ export function QuestionCard({
   area,
   corner,
   language,
+  picture,
   passing,
   turning,
   onLies,
+  onWords,
   onOpenImage,
 }: QuestionCardProps) {
   const fit = useFit();
   const text = textIn(question.text, language);
   const round = { borderRadius: size.round * fit };
   const air = size.air * fit;
+  const over = 16 * fit;
   return (
     <View
       onLayout={({ nativeEvent: { layout } }) => {
         onLies(layout);
       }}
-      style={{ marginHorizontal: pageMargin * fit, marginTop: 16 * fit }}
+      style={{ marginHorizontal: pageMargin * fit, marginTop: over }}
     >
       <Animated.View
         pointerEvents="none"
@@ -95,6 +102,7 @@ export function QuestionCard({
             question={question}
             language={language}
             suit={suit}
+            height={picture}
             round={round.borderRadius}
             onOpen={onOpenImage}
           />
@@ -107,6 +115,9 @@ export function QuestionCard({
             {corner}
           </View>
           <View
+            onLayout={({ nativeEvent }) => {
+              onWords(over + nativeEvent.layout.height);
+            }}
             style={{
               paddingTop: 14 * fit,
               paddingBottom: 18 * fit,

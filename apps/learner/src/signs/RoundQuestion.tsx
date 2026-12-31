@@ -21,7 +21,7 @@ import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
 import type { Language } from '../i18n/languages';
 import { move, native } from '../part/motion';
-import { AnswerCard, type OptionState } from '../practice/PartQuestion';
+import { AnswerCard, type OptionState } from '../practice/AnswerCard';
 
 import { SignPicture } from './SignPicture';
 import { AskedSign, turnTime } from './stage/AskedSign';

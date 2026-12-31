@@ -1,36 +1,53 @@
-// A question in the colours of its part, in practice (S07), in an exam (S12)
-// and in its review (S15).
+// A question on its card, in practice (S07), in an exam (S12) and in its review
+// (S15).
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import type { StoredQuestion } from '@teoriproffs/local-store';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { useState } from 'react';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { useState, type ComponentProps } from 'react';
+import { Text } from 'react-native';
 
-import * as images from '../content/images';
-import { partColours } from '../home/parts';
-import { LanguageProvider } from '../i18n/LanguageProvider';
-import type { Language } from '../i18n/languages';
-import { clearStoredChoices, setDeviceLanguage } from '../test/device';
+import * as images from '../../content/images';
+import { LanguageProvider } from '../../i18n/LanguageProvider';
+import type { Language } from '../../i18n/languages';
+import { clearStoredChoices, setDeviceLanguage } from '../../test/device';
 import {
   fixtureImages,
   questionWithImage,
   questionWithImageOptions,
   questionWithTwoOptions,
-} from '../test/questions';
+} from '../../test/questions';
 
-import { PartQuestion } from './PartQuestion';
+import { QuestionStage, type Asked } from './QuestionStage';
+import { examSuit, practiceSuit } from './suits';
+
+const page: Omit<ComponentProps<typeof QuestionStage>, 'pages' | 'number' | 'suit'> = {
+  corner: () => null,
+  notice: undefined,
+  width: 390,
+  onSelect: () => undefined,
+  onOpenImage: () => undefined,
+  onScrolled: () => undefined,
+};
+
+const asked = (question: StoredQuestion, more: Partial<Asked> = {}): Asked => ({
+  number: 1,
+  question,
+  language: 'sv',
+  selected: undefined,
+  answered: undefined,
+  ...more,
+});
 
 /** The question with the selection kept in state, as the session keeps it. */
 function Selectable({ question, language }: { question: StoredQuestion; language: Language }) {
   const [selected, setSelected] = useState<string>();
   return (
-    <PartQuestion
-      question={question}
-      language={language}
-      look={partColours.practice}
-      selected={selected}
-      answered={undefined}
+    <QuestionStage
+      {...page}
+      suit={practiceSuit}
+      pages={[asked(question, { language, selected })]}
+      number={1}
       onSelect={setSelected}
-      onOpenImage={() => undefined}
     />
   );
 }
@@ -47,14 +64,11 @@ async function renderQuestion(question: StoredQuestion, language: Language = 'sv
 async function renderAnswered(answered: string | undefined, onOpenImage = jest.fn()) {
   await render(
     <LanguageProvider>
-      <PartQuestion
-        question={questionWithImage}
-        language="sv"
-        look={partColours.exam}
-        selected={undefined}
-        answered={answered}
-        revealed
-        onSelect={() => undefined}
+      <QuestionStage
+        {...page}
+        suit={examSuit}
+        pages={[asked(questionWithImage, { answered, revealed: true })]}
+        number={1}
         onOpenImage={onOpenImage}
       />
     </LanguageProvider>,
@@ -97,6 +111,10 @@ describe('question screen (SWR-APP-003)', () => {
       screen.getByRole('header', { name: 'Ska du hålla ett längre avstånd när det regnar?' }),
     ).toBeOnTheScreen();
     expect(screen.queryByTestId('question-media')).not.toBeOnTheScreen();
+    // Hills of paper keep the place of its picture, and screen readers skip them.
+    expect(
+      screen.getByTestId('question-placeholder', { includeHiddenElements: true }),
+    ).toBeTruthy();
     expect(screen.getAllByRole('radio')).toHaveLength(2);
   });
 
@@ -119,6 +137,56 @@ describe('question screen (SWR-APP-003)', () => {
       name: 'من يجب أن يفسح الطريق لمن عند التقاطع في الصورة؟',
     });
     expect(text).toHaveStyle({ writingDirection: 'rtl' });
+  });
+});
+
+describe('questions beside the one that shows (WP-258)', () => {
+  it('lets only the one that shows take a tap and be read', async () => {
+    const select = jest.fn();
+    await render(
+      <LanguageProvider>
+        <QuestionStage
+          {...page}
+          suit={practiceSuit}
+          pages={[asked(questionWithImage), asked(questionWithTwoOptions, { number: 2 })]}
+          number={1}
+          onSelect={select}
+        />
+      </LanguageProvider>,
+    );
+
+    // Screen readers find the four options of the first question only.
+    expect(screen.getAllByRole('radio')).toHaveLength(4);
+    const beside = screen.getByTestId(`question-${questionWithTwoOptions.id}`, {
+      includeHiddenElements: true,
+    });
+    expect(beside).toHaveProp('pointerEvents', 'none');
+    const [option] = within(beside).getAllByRole('radio', { includeHiddenElements: true });
+    if (option === undefined) throw new Error('It has no option.');
+    // A finger that was down as the question changed.
+    await fireEvent.press(option);
+    expect(select).not.toHaveBeenCalled();
+  });
+
+  it('puts what stands over the foot with each question, and shows that of the one that shows', async () => {
+    await render(
+      <LanguageProvider>
+        <QuestionStage
+          {...page}
+          suit={examSuit}
+          pages={[
+            asked(questionWithImage, { answered: 'a', revealed: true }),
+            asked(questionWithTwoOptions, { number: 2, revealed: true }),
+          ]}
+          number={1}
+          over={{ foot: 60, panel: ({ number }) => <Text>{`Förklaring ${String(number)}`}</Text> }}
+        />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByText('Förklaring 1')).toBeOnTheScreen();
+    expect(screen.queryByText('Förklaring 2')).toBeNull();
+    expect(screen.getByText('Förklaring 2', { includeHiddenElements: true })).toBeTruthy();
   });
 });
 
@@ -160,6 +228,14 @@ describe('feedback marks (SWR-APP-005)', () => {
     expect(screen.getByTestId('option-a-wrong', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByTestId('option-b-right', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByTestId('option-c-closed', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('lets the own answer stand first in a review, and then the right one', async () => {
+    await renderAnswered('c');
+
+    expect(
+      screen.getAllByRole('radio').map((option) => option.props.accessibilityLabel as string),
+    ).toEqual(['Den som kör fortast, Ditt svar', 'Du, Rätt svar', 'Bilen från höger', 'Ingen']);
   });
 
   it('marks only the correct option when the answer was right', async () => {

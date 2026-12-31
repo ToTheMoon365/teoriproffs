@@ -9,17 +9,9 @@
 import type { StoredExam } from '@teoriproffs/local-store';
 import { useLocalSearchParams, useNavigation, usePreventRemove, useRouter } from 'expo-router';
 import Flag from 'lucide-react-native/icons/flag';
-import {
-  startTransition,
-  useDeferredValue,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from 'react';
+import { useDeferredValue, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Animated, StyleSheet, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
 import { AppText } from '../../design/AppText';
@@ -28,16 +20,14 @@ import { Icon } from '../../design/Icon';
 import { RoundTool } from '../../design/RoundTool';
 import { ShortNote, useShortNote } from '../../design/ShortNote';
 import { colours, pageMargin } from '../../design/tokens';
-import type { Language } from '../../i18n/languages';
-import { useLanguage } from '../../i18n/LanguageProvider';
 import { Foot } from '../../part/Foot';
-import { afterDrawing, move, native, soft, type Shown } from '../../part/motion';
+import { afterDrawing, type Shown } from '../../part/motion';
 import { Parts } from '../../part/Parts';
 import { examQuestionsInTurn } from '../../practice/optionOrder';
 import { LanguageButton, useQuestionLanguage } from '../../practice/QuestionLanguageSwitch';
-import { passTime } from '../../practice/stage/passing';
 import { QuestionStage, type Asked } from '../../practice/stage/QuestionStage';
 import { examSuit } from '../../practice/stage/suits';
+import { useLying } from '../../practice/stage/useLying';
 import { ReadAloudButton } from '../../readAloud/ReadAloudButton';
 import { readAloudTexts } from '../../readAloud/texts';
 import { useStore } from '../../store/StoreProvider';
@@ -50,11 +40,7 @@ import { useExamSession } from '../useExamSession';
 
 import { Overview } from './Overview';
 import { SessionBar } from './SessionBar';
-
-/** In ms: a question goes out as the overview comes up in its place, and comes in again. */
-const time = { away: 170, back: 260, up: 420 } as const;
-/** In ms: the questions beside the one that shows are made ready once it has come to rest. */
-const readyAfter = passTime + 90;
+import { useOverview } from './useOverview';
 
 interface RunningExamProps {
   initial: StoredExam;
@@ -90,9 +76,7 @@ export function RunningExam({
   onEnded,
 }: RunningExamProps) {
   const { t } = useTranslation();
-  const { language } = useLanguage();
   const fit = useFit();
-  const still = useReducedMotion();
   const { width } = useSafeAreaFrame();
   const db = useStore();
   const router = useRouter();
@@ -101,9 +85,6 @@ export function RunningExam({
   useExamPage(exam.id);
   const [questions] = useState(() => examQuestionsInTurn(db, initial));
   const [index, setIndex] = useState(() => firstOpen(initial));
-  /** The places of the questions that lie on the stage, and the language of the one that goes. */
-  const [lying, setLying] = useState<readonly number[]>([index]);
-  const [left, setLeft] = useState<{ place: number; language: Language }>();
   const [overview, setOverview] = useState(false);
   const [sheet, setSheet] = useState<'leave' | 'submit'>();
   const [scrolled, setScrolled] = useState(false);
@@ -130,6 +111,7 @@ export function RunningExam({
   const questionId = exam.questionIds[index] ?? '';
   const question = questions.get(questionId);
   const now = useQuestionLanguage(question);
+  const { lying, goes } = useLying(index, now.language, waits);
   const answered = exam.questionIds.filter((id) => exam.answers[id] !== undefined).length;
   const endStudy = useStudyActivity({
     package: exam.package,
@@ -137,7 +119,7 @@ export function RunningExam({
     id: exam.id,
     questions: answered,
   });
-  const { front, up, ready } = useOverview(overview, still);
+  const { front, up, sheet: ready } = useOverview(overview);
   // The overview follows the answers when nothing else is going on.
   const examInOverview = useDeferredValue(exam);
   const indexInOverview = useDeferredValue(index);
@@ -146,22 +128,8 @@ export function RunningExam({
   );
   const [next] = toAnswer;
 
-  useEffect(() => {
-    if (waits) return undefined;
-    const timer = setTimeout(() => {
-      // A tap goes before it.
-      startTransition(() => {
-        setLying([index - 1, index, index + 1]);
-      });
-    }, readyAfter);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [index, waits]);
-
   function go(to: number) {
-    setLeft({ place: index, language: now.language });
-    setLying([index, to]);
+    goes(to);
     setIndex(to);
     setOverview(false);
     setNotice(undefined);
@@ -193,7 +161,7 @@ export function RunningExam({
     waits: index === 0,
     testID: 'previous',
   };
-  const pages = [...new Set([index, ...lying])].flatMap((place): Asked[] => {
+  const pages = lying.flatMap(({ place, language }): Asked[] => {
     const id = exam.questionIds[place];
     const one = id === undefined ? undefined : questions.get(id);
     if (id === undefined || one === undefined) return [];
@@ -201,7 +169,7 @@ export function RunningExam({
       {
         number: place + 1,
         question: one,
-        language: place === index ? now.language : place === left?.place ? left.language : language,
+        language,
         selected: exam.answers[id],
         answered: undefined,
       },
@@ -398,50 +366,6 @@ function useOver({ submitted, ended }: { submitted: boolean; ended: boolean }, t
     called.current = true;
     over();
   }, [submitted, ended]);
-}
-
-/** The overview comes up in the place of the question. It is made out of sight once the learner has read for a moment, so that it comes at once. */
-function useOverview(open: boolean, still: boolean) {
-  const [values] = useState(() => {
-    const comes = native(0);
-    const goes = (first: number, last: number) =>
-      comes.interpolate({ inputRange: [0, 1], outputRange: [first, last] });
-    return {
-      front: native(1),
-      comes,
-      up: {
-        opacity: comes.interpolate({
-          inputRange: [0, 0.4],
-          outputRange: [0, 1],
-          extrapolate: 'clamp',
-        }),
-        transform: [{ translateY: goes(26, 0) }, { scale: goes(0.97, 1) }],
-      },
-    };
-  });
-  const { front, comes } = values;
-  const [ready, setReady] = useState(false);
-  if (open && !ready) setReady(true);
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      startTransition(() => {
-        setReady(true);
-      });
-    }, 1600);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, []);
-  const was = useRef(false);
-  useEffect(() => {
-    if (was.current === open) return undefined;
-    was.current = open;
-    return afterDrawing(() => {
-      move(front, open ? 0 : 1, still ? 0 : open ? time.away : time.back).start();
-      move(comes, open ? 1 : 0, still ? 0 : open ? time.up : time.away, soft).start();
-    });
-  }, [open, still, front, comes]);
-  return { front, up: values.up, ready };
 }
 
 /** The flag at the corner of a question, to see it again before the exam is handed in. */
