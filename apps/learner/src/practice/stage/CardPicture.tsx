@@ -6,16 +6,13 @@
 // when its picture comes. The hills have no sign, no car and no crossing, so
 // that nobody takes them for the situation.
 import type { StoredQuestion } from '@teoriproffs/local-store';
-import Maximize2 from 'lucide-react-native/icons/maximize-2';
 import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ContentImage } from '../../content/ContentImage';
 import { aspectOf, pictureOf } from '../../content/images';
 import { useFit } from '../../design/fit';
-import { Icon } from '../../design/Icon';
 import { Pressable } from '../../design/Pressable';
-import { colours } from '../../design/tokens';
 import { textIn } from '../../i18n/contentText';
 import type { Language } from '../../i18n/languages';
 
@@ -62,7 +59,6 @@ export function CardPicture({ question, language, suit, round, onOpen }: CardPic
   const alt = media.alt === undefined ? undefined : textIn(media.alt, language);
   const aspect = aspectOf(question.package, media.file) ?? 0;
   const fills = aspect >= wideFrom;
-  const zoom = 36 * fit;
   return (
     <Pressable
       accessibilityRole="imagebutton"
@@ -83,20 +79,6 @@ export function CardPicture({ question, language, suit, round, onOpen }: CardPic
         style={styles.image}
         testID="question-image"
       />
-      <View
-        style={[
-          styles.zoom,
-          {
-            end: 12 * fit,
-            bottom: 12 * fit,
-            width: zoom,
-            height: zoom,
-            borderRadius: zoom / 2,
-          },
-        ]}
-      >
-        <Icon icon={Maximize2} colour={colours.text} size={17} />
-      </View>
     </Pressable>
   );
 }
@@ -105,10 +87,4 @@ const styles = StyleSheet.create({
   picture: { width: '100%', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   whole: { width: '100%', height: '100%' },
   image: { height: '100%', maxWidth: '100%' },
-  zoom: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.92)',
-  },
 });

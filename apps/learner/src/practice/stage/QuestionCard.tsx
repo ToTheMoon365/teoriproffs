@@ -1,7 +1,9 @@
 // The card with a question (S07, S12, S15, WP-258), as from the deck of Övning:
 // white, on one in the colour of its part and a navy one. Its picture lies at
-// the top from edge to edge. Then come what it is about, where that helps, and
-// the question. The learner saves or marks it at its upper corner with one tap.
+// the top from edge to edge, and nothing covers it (the PO, 2027-01-01): what
+// the question is about lies on one corner of the card, half outside it, and on
+// the other the tool with which the learner saves or marks it. Then comes the
+// question.
 import type { StoredQuestion } from '@teoriproffs/local-store';
 import type { ReactNode } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
@@ -11,16 +13,17 @@ import { ContentText } from '../../design/ContentText';
 import { useFit } from '../../design/fit';
 import { fullLines } from '../../design/lineBreaks';
 import { colours, pageMargin } from '../../design/tokens';
-import { textIn, type ShownText } from '../../i18n/contentText';
+import { textIn } from '../../i18n/contentText';
 import type { Language } from '../../i18n/languages';
 
+import { AreaMark, type CardArea } from './AreaMark';
 import { CardPicture } from './CardPicture';
 import type { Passing } from './passing';
 import type { Suit } from './suits';
 import type { Turning } from './turnOver';
 
-/** In dp at a fit of 1: the corners of the card, and the air round it for its shadow and the cards under it. */
-const size = { round: 28, air: 26 } as const;
+/** In dp at a fit of 1: the corners of the card, the air round it for its shadow and the cards under it, and how far in from its edges the middle of a round lies on a corner. */
+const size = { round: 28, air: 26, corner: 9 } as const;
 /** The lowest card, in navy, as in the deck of Övning. */
 const lowest = '#3d4b60';
 /** How the two cards under it lean. A card this high leans less than one of the deck, so that its corners stay on the page. */
@@ -29,8 +32,8 @@ const leans = ['-2.4deg', '-1.2deg'] as const;
 interface QuestionCardProps {
   question: StoredQuestion;
   suit: Suit;
-  /** The name of its test area, where that helps. */
-  area: ShownText | undefined;
+  /** What it is about, where the learner may know that. */
+  area: CardArea | undefined;
   /** The round tool at its upper corner. */
   corner: ReactNode;
   language: Language;
@@ -62,7 +65,7 @@ export function QuestionCard({
       onLayout={({ nativeEvent: { layout } }) => {
         onLies(layout);
       }}
-      style={{ marginHorizontal: pageMargin * fit, marginVertical: 16 * fit }}
+      style={{ marginHorizontal: pageMargin * fit, marginTop: 16 * fit }}
     >
       <Animated.View
         pointerEvents="none"
@@ -95,25 +98,21 @@ export function QuestionCard({
             round={round.borderRadius}
             onOpen={onOpenImage}
           />
-          <View style={[styles.corner, { top: 12 * fit, end: 12 * fit }]}>{corner}</View>
+          {area === undefined ? null : (
+            <View style={[styles.corner, { top: size.corner * fit, start: size.corner * fit }]}>
+              <AreaMark area={area} />
+            </View>
+          )}
+          <View style={[styles.corner, { top: size.corner * fit, end: size.corner * fit }]}>
+            {corner}
+          </View>
           <View
             style={{
               paddingTop: 14 * fit,
               paddingBottom: 18 * fit,
               paddingHorizontal: 22 * fit,
-              gap: 6 * fit,
             }}
           >
-            {area === undefined ? null : (
-              <ContentText
-                language={area.language}
-                numberOfLines={2}
-                style={[styles.area, { color: suit.look.ink }]}
-                testID="question-area"
-              >
-                {area.text}
-              </ContentText>
-            )}
             <ContentText
               language={text.language}
               accessibilityRole="header"
@@ -149,8 +148,14 @@ const styles = StyleSheet.create({
     backgroundColor: colours.surface,
     boxShadow: '0 8px 22px rgba(30, 42, 72, 0.16)',
   },
-  corner: { position: 'absolute' },
-  area: { fontSize: 14, lineHeight: 18, fontWeight: '600' },
+  // Without a size, so that what it holds lies with its middle there.
+  corner: {
+    position: 'absolute',
+    width: 0,
+    height: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   // So large that all the answers show under it on the phone too.
   question: {
     fontSize: 19,

@@ -4,21 +4,23 @@
 // itself, so that nothing jumps as they change.
 import type { StoredQuestion } from '@teoriproffs/local-store';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { Animated, ScrollView, StyleSheet, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { useFit } from '../../design/fit';
-import { colours, pageMargin, spacing } from '../../design/tokens';
-import { textIn, type ShownText } from '../../i18n/contentText';
+import { colours, pageMargin } from '../../design/tokens';
+import { textIn } from '../../i18n/contentText';
 import type { Language } from '../../i18n/languages';
 import { afterDrawing, even, move, native } from '../../part/motion';
 import { AnswerCard, answerState } from '../PartQuestion';
 
+import type { CardArea } from './AreaMark';
 import type { TurnOver } from './CardTurns';
 import { passingOf, passTime } from './passing';
 import { CardNotice, QuestionCard } from './QuestionCard';
 import type { Suit } from './suits';
 import type { Turning } from './turnOver';
+import { useAnswersInView } from './useAnswersInView';
 
 /** A question as the learner has it before them. */
 export interface Asked {
@@ -46,8 +48,8 @@ interface QuestionStageProps {
   onRest?: () => void;
   /** The card of Övning that turns into the first question, until that has come to rest. */
   turnOver?: TurnOver | undefined;
-  /** The name of a test area on the card, or undefined where that says nothing new, or too much. */
-  areaOf?: ((testArea: string, language: Language) => ShownText | undefined) | undefined;
+  /** What a question of a test area is about, on its card. An exam does not say it. */
+  areaOf?: (testArea: string, language: Language) => CardArea;
   /** The round tool at the upper corner of a card, such as Spara. */
   corner: (question: StoredQuestion) => ReactNode;
   notice: string | undefined;
@@ -78,7 +80,6 @@ export function QuestionStage({
   const fit = useFit();
   const [first] = useState(waits ? number - 1 : number);
   const [at] = useState(() => native(first));
-  const [high, setHigh] = useState(0);
   const rest = useRef(onRest);
   useEffect(() => {
     rest.current = onRest;
@@ -112,7 +113,6 @@ export function QuestionStage({
   return (
     <View
       onLayout={({ nativeEvent }) => {
-        setHigh(nativeEvent.layout.height);
         lies.current.top = nativeEvent.layout.y;
         land();
       }}
@@ -127,7 +127,6 @@ export function QuestionStage({
             asked={one}
             at={at}
             shows={shows}
-            high={high}
             under={under}
             notice={shows ? notice : undefined}
             onScrolled={onScrolled}
@@ -144,18 +143,11 @@ export function QuestionStage({
   );
 }
 
-/** Where an option stands on its page, in dp. */
-interface Stretch {
-  y: number;
-  height: number;
-}
-
 function QuestionPage({
   asked,
   suit,
   at,
   shows,
-  high,
   areaOf,
   corner,
   notice,
@@ -172,8 +164,6 @@ function QuestionPage({
   at: Animated.Value;
   /** Whether it is the question that shows, and not the one that goes or comes. */
   shows: boolean;
-  /** How high the stage is, in dp. */
-  high: number;
   /** How the first question of a session comes out of its card, and what hears where it lies. */
   turning: Turning | undefined;
   onLies: (card: { y: number; height: number }) => void;
@@ -186,11 +176,16 @@ function QuestionPage({
   const ifShown = <With extends unknown[]>(then: (...what: With) => void) =>
     shows ? then : () => undefined;
   const [passing] = useState(() => passingOf(asked.number, at, width));
-  const { scroll, ...stands } = useAnswersInView(
-    question.options.filter(({ id, correct }) => correct || id === answered),
-    (answered !== undefined || revealed) && under > 0 ? high - under : undefined,
+  const { scroll, air, ...stands } = useAnswersInView({
+    options: question.options.map(({ id }) => id),
+    marked: question.options
+      .filter(({ id, correct }) => correct || id === answered)
+      .map(({ id }) => id),
+    answered: answered !== undefined || revealed,
+    under,
+    fade: fade * fit,
     still,
-  );
+  });
   return (
     // The question before lies over this one, out of sight. A scroll view on Android
     // lets a finger through to what it holds even so, but a view round it does not.
@@ -198,6 +193,9 @@ function QuestionPage({
       pointerEvents={shows ? 'auto' : 'none'}
       accessibilityElementsHidden={!shows}
       importantForAccessibility={shows ? 'auto' : 'no-hide-descendants'}
+      onLayout={({ nativeEvent }) => {
+        stands.pageAt(nativeEvent.layout.height);
+      }}
       style={StyleSheet.absoluteFill}
       testID={`question-${question.id}`}
     >
@@ -222,7 +220,10 @@ function QuestionPage({
           language={language}
           passing={passing}
           turning={turning}
-          onLies={onLies}
+          onLies={(card) => {
+            stands.cardAt(card);
+            onLies(card);
+          }}
           onOpenImage={ifShown(onOpenImage)}
         />
         <Animated.View
@@ -232,7 +233,11 @@ function QuestionPage({
           accessibilityRole="radiogroup"
           accessibilityLabel={textIn(question.text, language).text}
           style={[
-            { gap: 10 * fit, paddingHorizontal: pageMargin * fit, marginTop: spacing.s * fit },
+            {
+              gap: air.between * fit,
+              paddingHorizontal: pageMargin * fit,
+              marginTop: air.under * fit,
+            },
             turning === undefined ? passing.answers : turning.answers,
           ]}
         >
@@ -257,43 +262,6 @@ function QuestionPage({
       </ScrollView>
     </View>
   );
-}
-
-/**
- * Lets the page go so far up that the learner sees their own answer and the
- * right one over the feedback, without a finger.
- *
- * @param marked The options that must show.
- * @param room How high the page is over the feedback, in dp, or undefined before the answer.
- */
-function useAnswersInView(
-  marked: readonly { id: string }[],
-  room: number | undefined,
-  still: boolean,
-) {
-  const fit = useFit();
-  const scroll = useRef<ScrollViewInstance>(null);
-  const answers = useRef(0);
-  const options = useRef(new Map<string, Stretch>());
-  const ids = marked.map(({ id }) => id).join(' ');
-  useEffect(() => {
-    if (room === undefined || room <= 0) return;
-    const lowest = ids.split(' ').reduce((low, id) => {
-      const at = options.current.get(id);
-      return at === undefined ? low : Math.max(low, at.y + at.height);
-    }, 0);
-    const over = answers.current + lowest + 14 * fit - room;
-    if (over > 0) scroll.current?.scrollTo({ y: over, animated: !still });
-  }, [ids, room, still, fit]);
-  return {
-    scroll,
-    answersAt: (y: number) => {
-      answers.current = y;
-    },
-    optionAt: (id: string, { y, height }: Stretch) => {
-      options.current.set(id, { y, height });
-    },
-  };
 }
 
 const styles = StyleSheet.create({

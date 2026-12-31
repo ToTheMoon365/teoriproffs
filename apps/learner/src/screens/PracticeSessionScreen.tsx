@@ -45,6 +45,7 @@ import { CardTurns, useTurnOver } from '../practice/stage/CardTurns';
 import { QuestionStage, type Asked } from '../practice/stage/QuestionStage';
 import { practiceSuit } from '../practice/stage/suits';
 import { SaveToggle } from '../practice/SaveToggle';
+import { areaThing } from '../practice/things';
 import { usePracticeSession } from '../practice/usePracticeSession';
 import { useStartPractice } from '../practice/useStartPractice';
 import { useStudyPackage } from '../practice/useStudyPackage';
@@ -284,8 +285,10 @@ function Session({
           setBefore(undefined);
         }}
         turnOver={turnOver}
-        // An area's own session has its name at the top already (the PO, 2026-12-22).
-        areaOf={scope.kind === 'area' ? undefined : areaName}
+        areaOf={(id, shownIn) => ({
+          thing: areaThing(id).small,
+          name: areaName(id, shownIn).text,
+        })}
         corner={({ id }) => (
           <SaveToggle
             on="picture"
