@@ -23,10 +23,15 @@ import { UpdatesProvider } from '../src/updates/UpdatesProvider';
 // read the time before that. No release contains it (SWR-APP-335).
 /** The pages that grow out of a sign on the Home that the PO tries (WP-258), only in a development build. */
 let signpost: typeof import('../src/signpost/GrownPage') | undefined;
+/** What flies between that Home and its pages. */
+let FlightLayer: typeof import('../src/signpost/FlightLayer').FlightLayer | undefined;
 if (__DEV__) {
   /* eslint-disable @typescript-eslint/no-require-imports -- an import would put them into every build */
   const { startTester } = require('../src/tester/start') as typeof import('../src/tester/start');
   signpost = require('../src/signpost/GrownPage') as typeof import('../src/signpost/GrownPage');
+  const flight =
+    require('../src/signpost/FlightLayer') as typeof import('../src/signpost/FlightLayer');
+  FlightLayer = flight.FlightLayer;
   /* eslint-enable @typescript-eslint/no-require-imports */
   startTester();
 }
@@ -63,6 +68,7 @@ export default function RootLayout() {
                       <StudyClockProvider>
                         <LockProvider>
                           <Navigator />
+                          {FlightLayer === undefined ? null : <FlightLayer />}
                         </LockProvider>
                         <ExamPrompt />
                         <StartPrompts />

@@ -7,7 +7,10 @@ import post from '../../assets/signpost/post.webp';
 import practice from '../../assets/signpost/practice.webp';
 import signs from '../../assets/signpost/signs.webp';
 import sim from '../../assets/signpost/simulator.webp';
+import spread from '../../assets/signpost/spread.webp';
 import book from '../../assets/signpost/theory.webp';
+import openBook from '../../assets/signpost/things/book.webp';
+import elk from '../../assets/signpost/things/signs.webp';
 
 import type { Sign } from './layout';
 
@@ -20,6 +23,13 @@ export const signPictures: Readonly<Record<Sign, ImageSourcePropType>> = {
   sim,
   drive,
 };
+/** The things that fly from their signs to their pages. Every other thing is painted on its sign. */
+export const flyingThings: Readonly<Partial<Record<Sign, ImageSourcePropType>>> = {
+  book: openBook,
+  signs: elk,
+};
+/** A white disc with a soft edge, which spreads the colour of a page over its card. */
+export const spreadPicture: ImageSourcePropType = spread;
 export const postPicture: ImageSourcePropType = post;
 /** Soft colours that go down into the milk white of the app. */
 export const groundPicture: ImageSourcePropType = ground;

@@ -24,6 +24,7 @@ import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-cont
 import type { Lock as LockOf } from '../access/locks';
 import { AppText } from '../design/AppText';
 import { Unfitted } from '../design/fit';
+import { goGreen } from '../design/GoButton';
 import { choiceHaptic } from '../design/haptics';
 import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
@@ -40,24 +41,56 @@ import {
   colourShown,
   directionLeft,
   restShown,
+  spreadStyle,
+  stands,
   wordStyle,
   type Opening,
+  type Tile,
 } from './growth';
-import { layoutOf, signs, signSlop, type Place, type Sign, type SignPlace } from './layout';
-import { covered, homeInView, onWayBack, openFrom } from './opening';
-import { groundPicture, postPicture, signPictures } from './pictures';
+import {
+  drawnTile,
+  layoutOf,
+  signs,
+  signSlop,
+  type Place,
+  type Sign,
+  type SignPlace,
+} from './layout';
+import {
+  covered,
+  homeInView,
+  homeStaysUnder,
+  isReady,
+  makeAhead,
+  onWayBack,
+  openFrom,
+} from './opening';
+import { flyingThings, groundPicture, postPicture, signPictures, spreadPicture } from './pictures';
 import { comingStyle, comingTime, postShown, signStyle, turnedBy } from './turning';
 
 /** The blue of the signs as the light of the sketch shows it, which the card has as it comes out from under its sign. */
 const signBlue = '#205589';
-/** The green of the button, from its upper edge to its lower. White reads on it at 4.5 to 1. */
-const green = { upper: '#06886c', lower: '#00775d', middle: '#038065' } as const;
 /** The corner of a sign, in dp of the sketch. */
 const signRound = 5;
 /** In dp: how far a finger goes to the side before it turns the signs, and up or down before it does not. */
 const finger = { along: 10, aside: 18 } as const;
 /** How the signs go back when the finger lets go. */
 const back = { stiffness: 62, damping: 13, mass: 1 } as const;
+/** How far a sign gives way under the finger, in dp of the sketch. */
+const gives = 8;
+
+/** The pages that are made ahead, each behind its sign, with the names of their routes. */
+const pagesAhead: readonly (readonly [sign: Sign, route: string])[] = [
+  ['signs', 'signs/index'],
+  ['book', 'book/index'],
+];
+/** In ms: how long Home has been at rest before a page is made ahead, and how long the next one waits for that. */
+const quiet = { first: 600, next: 1200 } as const;
+
+/** What the phone moves of every sign: whether its words go with its card, whether its thing flies, and how far it gives way under the finger. */
+const words = perSign();
+const flies = perSign();
+const held = perSign();
 
 /** What a page can grow out of on Home. */
 type Thing = Sign | 'plan' | 'start';
@@ -84,6 +117,8 @@ interface SignpostHomeProps {
   /** Whether Home is in view, with the launch screen gone. */
   inView: boolean;
   open: (part: Part) => void;
+  /** Makes the page of a part, which nobody sees yet. */
+  prepare: (part: Part) => void;
   openSettings: () => void;
   tag?: ReactNode;
   popups: ReactNode;
@@ -111,6 +146,7 @@ function Signpost({
   planColour,
   inView,
   open,
+  prepare,
   openSettings,
   tag,
 }: Omit<SignpostHomeProps, 'popups'>) {
@@ -122,11 +158,8 @@ function Signpost({
   const layout = layoutOf({ width, height }, bars);
   const { scale, signScale } = layout;
   const greeting = t(`home.signpost.${greetingAt(useHour())}`);
-  const come = useComing(inView, still);
+  const { come, here } = useComing(inView, still);
   const { turning, turned } = useTurning(still, width);
-
-  // Whether the words of each sign go with the card.
-  const [words] = useState(standing);
 
   // The thing under the finger, whose card stands ready under it.
   const [aimed, setAimed] = useState<Thing>();
@@ -142,29 +175,64 @@ function Signpost({
     const screen = { width, height };
     if (thing === 'plan') {
       const from = layout.plan;
-      return { from, round: from.height / 2, screen, colour: colours.surface, page: planColour };
+      return {
+        thing,
+        from,
+        round: from.height / 2,
+        screen,
+        colour: colours.surface,
+        page: planColour,
+      };
     }
     if (thing === 'start') {
       const from = layout.start;
       return {
+        thing,
         from,
         round: from.height / 2,
         screen,
-        colour: green.middle,
+        colour: goGreen.middle,
         page: colours.background,
         waits: true,
       };
     }
     return {
+      thing,
       from: layout.signs[thing].under,
       round: signRound * signScale,
       screen,
       colour: signBlue,
       page: partColours[thing].pill,
       words: words[thing],
+      tile: tileOf(thing),
+    };
+  }
+
+  /** The tile of a sign whose thing flies to its page. */
+  function tileOf(sign: Sign): Tile | undefined {
+    const thing = flyingThings[sign];
+    if (thing === undefined) return undefined;
+    const { tile, side } = layout.signs[sign];
+    return {
+      x: tile.x,
+      y: tile.y,
+      half: drawnTile.half * signScale * tile.large,
+      thing,
+      side: drawnTile.thing * signScale * tile.large,
+      wide: tile.wide,
+      flies: flies[sign],
+      held: held[sign],
+      gives: side * gives * signScale,
     };
   }
   const opening = aimed === undefined || still ? undefined : openingOf(aimed);
+  const onTouch = usePagesAhead(here && inView && !still && homeStaysUnder, (sign, route) => {
+    const from = openingOf(sign);
+    if (locks[sign] !== 'open' || isReady(from)) return;
+    makeAhead(from, route, () => {
+      prepare(sign);
+    });
+  });
 
   /** Makes a thing ready under the finger. While a page is on its way, Home takes no touch. */
   function aim(thing: Thing): boolean {
@@ -191,7 +259,11 @@ function Signpost({
 
   return (
     <GestureDetector gesture={turning}>
-      <Animated.View style={[styles.fill, { opacity: shownWhile(covered) }]}>
+      <Animated.View
+        onTouchStart={onTouch}
+        onTouchEnd={onTouch}
+        style={[styles.fill, { opacity: shownWhile(covered) }]}
+      >
         <Image
           source={groundPicture}
           resizeMode="stretch"
@@ -218,7 +290,6 @@ function Signpost({
                 come={come}
                 turned={turned}
                 screen={{ width, height }}
-                words={words[sign]}
                 lifted={aimed === sign}
                 locked={locks[sign] === 'locked'}
                 label={labelOf(sign, t(`home.parts.${sign}`))}
@@ -314,16 +385,55 @@ function Signpost({
   );
 }
 
-/** The words of every sign, as they stand on the post. */
-function standing(): Readonly<Record<Sign, Animated.Value>> {
-  const word = () => new Animated.Value(0, { useNativeDriver: true });
+/** A value for every sign, which is 0 as the sign stands on the post. */
+function perSign(): Readonly<Record<Sign, Animated.Value>> {
+  const value = () => new Animated.Value(0, { useNativeDriver: true });
   return {
-    book: word(),
-    signs: word(),
-    practice: word(),
-    exam: word(),
-    sim: word(),
-    drive: word(),
+    book: value(),
+    signs: value(),
+    practice: value(),
+    exam: value(),
+    sim: value(),
+    drive: value(),
+  };
+}
+
+/**
+ * Makes the pages behind the signs ahead, one by one while Home rests, so that
+ * each is there as soon as a finger opens it. A finger on Home comes first.
+ *
+ * @returns Tells that a finger touches Home, or has let go of it.
+ */
+function usePagesAhead(may: boolean, make: (sign: Sign, route: string) => void): () => void {
+  const touched = useRef(0);
+  const makes = useRef(make);
+  useEffect(() => {
+    makes.current = make;
+  });
+  useEffect(() => {
+    if (!may) return undefined;
+    const left = [...pagesAhead];
+    let timer: ReturnType<typeof setTimeout>;
+    const wait = (long: number) => {
+      timer = setTimeout(() => {
+        const more = quiet.first - (Date.now() - touched.current);
+        if (more > 0) {
+          wait(more);
+          return;
+        }
+        const [next] = left.splice(0, 1);
+        if (next === undefined) return;
+        makes.current(...next);
+        wait(quiet.next);
+      }, long);
+    };
+    wait(quiet.first);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [may]);
+  return () => {
+    touched.current = Date.now();
   };
 }
 
@@ -354,8 +464,9 @@ function useHour(): number {
   return hour;
 }
 
-/** How far the signpost has come, from 0 to 1: once as the app opens, and at once after that. */
-function useComing(inView: boolean, still: boolean): Animated.Value {
+/** How far the signpost has come, from 0 to 1, and whether it is here: once as the app opens, and at once after that. */
+function useComing(inView: boolean, still: boolean): { come: Animated.Value; here: boolean } {
+  const [here, setHere] = useState(arrived || still);
   const [come] = useState(
     () => new Animated.Value(arrived || still ? 1 : 0, { useNativeDriver: true }),
   );
@@ -368,9 +479,11 @@ function useComing(inView: boolean, still: boolean): Animated.Value {
       // Each thing that comes is soft by itself.
       easing: (share) => share,
       useNativeDriver: true,
-    }).start();
+    }).start(() => {
+      setHere(true);
+    });
   }, [inView, still, come]);
-  return come;
+  return { come, here };
 }
 
 /** Lets a finger turn the signs round the post. It holds them where they are, and they go back when it lets go. */
@@ -423,7 +536,6 @@ function SignOnPost({
   come,
   turned,
   screen: { width, height },
-  words,
   lifted,
   locked,
   label,
@@ -439,8 +551,6 @@ function SignOnPost({
   come: Animated.Value;
   turned: ReturnType<typeof turnedBy>;
   screen: Opening['screen'];
-  /** Whether it goes with its card. */
-  words: Animated.Value;
   /** Whether it lies over its card, while the finger is on it and after. */
   lifted: boolean;
   locked: boolean;
@@ -448,23 +558,25 @@ function SignOnPost({
   onPressIn: () => void;
   onPress: () => void;
 }) {
-  const [held] = useState(() => new Animated.Value(0));
   const { face, pivot, picture, square } = place;
+  const thing = flyingThings[sign];
+  const side = drawnTile.thing * scale;
   // The view of the picture has its middle on the pivot, and turns round it.
   const reach = Math.max(-picture.x, picture.x + picture.width);
   const rise = Math.max(-picture.y, picture.y + picture.height);
-  const gone = wordStyle(face, { width, height }, words);
+  const gone = wordStyle(face, { width, height }, words[sign]);
   const turning = signStyle({
     place,
     index,
     size: scale,
     come,
     turned,
-    direction: directionLeft(words),
-    held,
+    direction: directionLeft(words[sign]),
+    held: held[sign],
+    gives: gives * scale,
   });
   const hold = (toValue: 0 | 1) => {
-    Animated.timing(held, {
+    Animated.timing(held[sign], {
       toValue,
       duration: toValue === 1 ? 130 : 420,
       easing: Easing.bezier(0.25, 0.46, 0.45, 0.94),
@@ -494,6 +606,22 @@ function SignOnPost({
             },
           ]}
         />
+        {thing === undefined ? null : (
+          <Animated.Image
+            source={thing}
+            fadeDuration={0}
+            style={[
+              styles.at,
+              {
+                left: reach + square.x - side / 2,
+                top: rise + square.y - side / 2,
+                width: side,
+                height: side,
+                opacity: stands(flies[sign]),
+              },
+            ]}
+          />
+        )}
         {locked ? (
           <View
             style={[
@@ -535,7 +663,9 @@ function SignOnPost({
 
 /** The card that comes out from under a sign or a button, takes the colour of the page and grows with it. */
 function Card({ opening }: { opening: Opening }) {
+  const { tile } = opening;
   const [style] = useState(() => cardStyles(opening));
+  const [spreads] = useState(() => (tile === undefined ? undefined : spreadStyle(opening, tile)));
   return (
     <Animated.View
       pointerEvents="none"
@@ -543,8 +673,21 @@ function Card({ opening }: { opening: Opening }) {
     >
       <Animated.View style={[styles.fill, styles.clip, style.edge]}>
         <View style={[styles.fill, { backgroundColor: opening.colour }]} />
+        {spreads === undefined ? null : (
+          <Animated.View style={[styles.fill, style.inside]}>
+            <Animated.Image
+              source={spreadPicture}
+              fadeDuration={0}
+              tintColor={opening.page}
+              style={[styles.at, spreads]}
+            />
+          </Animated.View>
+        )}
         <Animated.View
-          style={[styles.fill, { backgroundColor: opening.page, opacity: colourShown }]}
+          style={[
+            styles.fill,
+            { backgroundColor: opening.page, opacity: colourShown(tile !== undefined) },
+          ]}
         />
       </Animated.View>
     </Animated.View>
@@ -682,8 +825,8 @@ const styles = StyleSheet.create({
   start: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: green.middle,
-    experimental_backgroundImage: `linear-gradient(180deg, ${green.upper}, ${green.lower})`,
+    backgroundColor: goGreen.middle,
+    experimental_backgroundImage: `linear-gradient(180deg, ${goGreen.upper}, ${goGreen.lower})`,
     boxShadow: '0 14px 26px -10px rgba(16, 52, 78, 0.55)',
   },
   words: { flex: 1, minWidth: 0, marginEnd: 8 },

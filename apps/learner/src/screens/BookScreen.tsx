@@ -28,9 +28,17 @@ import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { PartPage } from '../part/PartPage';
 import { Beginning, Standing } from '../part/Standing';
+import { useFresh } from '../part/useFresh';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { useStore } from '../store/StoreProvider';
 import { useSyncRevision } from '../sync/SyncProvider';
+
+/** The open book, and where the one on the sign of Home lies on it. */
+const theBook = {
+  source: openBook,
+  aspect: 640 / 416,
+  onHome: { x: -0.0087, y: -0.0195, side: 1.081 },
+};
 
 /**
  * S39 Boken (SWR-APP-047): Teoriproffs' own book of the package, from the
@@ -74,17 +82,14 @@ function Book({ release }: { release: InstalledRelease }) {
   const [moments] = useState(() => publishedMoments(db, packageId));
   const [withLessons] = useState(() => momentsWithLessons(db, packageId));
   // A check changes the state of its moment, and a lesson opened changes the
-  // lesson on top, so both are read again each time Boken comes into view.
-  // They are read in state and effects, not while rendering, because the
-  // React Compiler may reuse a value computed while rendering.
-  // useFocusEffect needs a stable callback.
-  const [checks, setChecks] = useState(() => latestChecks(db, packageId));
+  // lesson on top, so both are read again when Boken comes into view after
+  // that.
+  const checks = useFresh(useCallback(() => latestChecks(db, packageId), [db, packageId]));
   const [lastOpened, setLastOpened] = useState(() => lastLesson(packageId));
   useFocusEffect(
     useCallback(() => {
-      setChecks(latestChecks(db, packageId));
       setLastOpened(lastLesson(packageId));
-    }, [db, packageId]),
+    }, [packageId]),
   );
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
   // The moment whose state the dialog explains, while it is shown.
@@ -134,7 +139,7 @@ function Book({ release }: { release: InstalledRelease }) {
       <PartPage
         name={t('book.title')}
         title={t('book.heading')}
-        picture={{ source: openBook, aspect: 640 / 416 }}
+        picture={theBook}
         look={partColours.book}
         standing={
           understood === 0 ? (

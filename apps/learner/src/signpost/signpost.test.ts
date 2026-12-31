@@ -76,7 +76,14 @@ describe.each(screens)('the signpost on a screen of $width by $height', (screen)
   it('lets a card grow from its sign over the whole screen, and never back', () => {
     const cards = signs.map((sign) => layout.signs[sign].under);
     for (const from of [...cards, layout.plan, layout.start]) {
-      const opening = { from, round: 6, screen, colour: '#205589', page: '#dcebba' };
+      const opening = {
+        thing: 'sign',
+        from,
+        round: 6,
+        screen,
+        colour: '#205589',
+        page: '#dcebba',
+      };
       const edges = (at: number) => {
         const { scale, x, y, edge } = inCard(opening, at);
         const [width, height] = [screen.width * scale, screen.height * scale];

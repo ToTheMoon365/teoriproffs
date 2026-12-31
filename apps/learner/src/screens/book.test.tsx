@@ -24,7 +24,7 @@ import { CheckScreen } from './CheckScreen';
 import { LessonScreen } from './LessonScreen';
 import { ProvisionScreen } from './ProvisionScreen';
 import { PurchaseScreen } from './PurchaseScreen';
-import { SignGroupScreen } from './SignGroupScreen';
+import { SignGroupScreen } from './SignsScreen';
 import { SignInScreen } from './SignInScreen';
 import { StartScreen } from './StartScreen';
 

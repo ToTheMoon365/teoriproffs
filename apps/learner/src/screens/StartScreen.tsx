@@ -720,6 +720,9 @@ function Hub({ release }: { release: InstalledRelease }) {
       planColour={green.pill}
       inView={launched && focused}
       open={openPart}
+      prepare={(part) => {
+        router.prefetch(doorTarget(part, facts.situations.total > 0));
+      }}
       openSettings={() => {
         router.push('/settings');
       }}

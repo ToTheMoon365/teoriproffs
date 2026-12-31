@@ -5,8 +5,15 @@
 // over it, and the way on stands at the foot. The sign on Home grows into the
 // same colour, so that the page goes on from it.
 import { useRouter } from 'expo-router';
-import { createContext, useEffect, useRef, type ReactNode } from 'react';
-import { Platform, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { createContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Animated as Phone,
+  Image,
+  Platform,
+  StyleSheet,
+  View,
+  type ImageSourcePropType,
+} from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -23,18 +30,19 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 
+import contours from '../../assets/contours.webp';
 import { BookBar, PartTag } from '../book/BookBar';
 import { AppText } from '../design/AppText';
 import { Button } from '../design/Button';
-import { contours } from '../design/contours';
 import { useFit } from '../design/fit';
 import { colours, pageMargin, spacing } from '../design/tokens';
 import { unfoldEasing } from '../design/Unfold';
 import type { PartColours } from '../home/parts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { QuestionTop } from '../practice/QuestionTop';
+
+import { useArrival } from './arrival';
 
 /** In dp at a fit of 1: the bar at the top with its soft edge, the round corners of the sheet, the picture, the fade over the foot and its button. */
 const size = { bar: 58, soft: 16, corner: 30, picture: 186, fade: 34, button: 62 } as const;
@@ -52,8 +60,17 @@ interface PartPageProps {
   /** The name of the part, in its tag. */
   name: string;
   title: string;
-  /** The thing of the part beside the title, such as the open book, with how wide it is against its height. */
-  picture?: { source: ImageSourcePropType; aspect: number };
+  /**
+   * The thing of the part beside the title, such as the open book, with how
+   * wide it is against its height. On Home the same thing lies in a square,
+   * whose middle and side are given here from the middle of the picture, as
+   * shares of its width.
+   */
+  picture?: {
+    source: ImageSourcePropType;
+    aspect: number;
+    onHome: { x: number; y: number; side: number };
+  };
   look: PartColours;
   /** A round tool at the end of the bar, such as the search of the road signs. */
   tool?: ReactNode;
@@ -131,15 +148,53 @@ export function PartPage({
     opacity: interpolate(scrolled.get(), [0, size.soft], [0, 1], Extrapolation.CLAMP),
   }));
 
-  const landed = useSharedValue(still ? 1 : 0);
+  // The thing flies here from the sign on Home, and back from where the page has scrolled to.
+  const arrival = useArrival();
+  const [leftAt] = useState(() => new Phone.Value(0, { useNativeDriver: true }));
+  const high = picture === undefined ? 0 : wide / picture.aspect;
+  const from = { top: top + 30 * fit, side: 6 * fit };
+  const across = direction === 'rtl' ? from.side + wide / 2 : frame.width - from.side - wide / 2;
+  const down = from.top + high / 2;
+  const { source, onHome } = picture ?? {};
   useEffect(() => {
+    if (source === undefined || onHome === undefined) return undefined;
+    return arrival?.lands({
+      foot: { x: across, y: down },
+      square: { x: onHome.x * wide, y: onHome.y * wide, side: onHome.side * wide },
+      thing: (
+        <Image
+          source={source}
+          fadeDuration={0}
+          style={[
+            styles.picture,
+            { left: 1 - wide / 2, top: 1 - high / 2, width: wide, height: high },
+          ]}
+        />
+      ),
+      scrolled: leftAt,
+    });
+  }, [arrival, source, onHome, across, down, wide, high, leftAt]);
+  useEffect(
+    () =>
+      arrival?.onLeave((done) => {
+        leftAt.setValue(scrolled.get());
+        done();
+      }),
+    [arrival, leftAt, scrolled],
+  );
+
+  // A page that comes out of its sign is at rest in its card.
+  const comes = !still && arrival === undefined;
+  const landed = useSharedValue(comes ? 0 : 1);
+  useEffect(() => {
+    if (!comes) return;
     landed.set(
       withDelay(
         landing.wait,
         withTiming(1, { duration: landing.time, easing: Easing.bezier(0.2, 0.8, 0.2, 1) }),
       ),
     );
-  }, [landed]);
+  }, [comes, landed]);
   const sheet = useAnimatedStyle(() => ({
     transform: [{ translateY: (1 - landed.get()) * 40 * fit }],
   }));
@@ -172,45 +227,30 @@ export function PartPage({
             head.current = event.nativeEvent.layout.height;
           }}
         >
-          <View
-            style={StyleSheet.absoluteFill}
-            pointerEvents="none"
+          <Image
+            source={contours}
+            resizeMode="cover"
+            fadeDuration={0}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
-          >
-            <Svg
-              width="100%"
-              height="100%"
-              viewBox="0 0 390 330"
-              preserveAspectRatio="xMidYMin slice"
-            >
-              <Path
-                d={contours}
-                fill="none"
-                stroke="#ffffff"
-                // Behind a stage they step back, so that what stands there is all that shows.
-                strokeOpacity={stage === undefined ? 0.55 : 0.3}
-                strokeWidth={1.2}
-              />
-            </Svg>
-          </View>
+            // Behind a stage they step back, so that what stands there is all that shows.
+            style={[styles.contours, { opacity: stage === undefined ? 0.55 : 0.3 }]}
+          />
           {picture === undefined ? null : (
-            <Animated.Image
-              source={picture.source}
-              fadeDuration={0}
+            <Phone.View
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
               style={[
                 styles.picture,
-                {
-                  top: top + 30 * fit,
-                  end: 6 * fit,
-                  width: wide,
-                  height: wide / picture.aspect,
-                },
-                thing,
+                { top: from.top, end: from.side, opacity: arrival?.stands ?? 1 },
               ]}
-            />
+            >
+              <Animated.Image
+                source={picture.source}
+                fadeDuration={0}
+                style={[{ width: wide, height: high }, thing]}
+              />
+            </Phone.View>
           )}
           <View style={{ paddingHorizontal: pageMargin * fit }}>
             <AppText
@@ -315,6 +355,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: colours.surface,
   },
+  // The contour lines of the app (design/contours.ts), drawn once: the phone halts as it draws them.
+  contours: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   picture: { position: 'absolute' },
   tag: { alignItems: 'flex-start' },
   title: { fontSize: 26, lineHeight: 33, fontWeight: '600', letterSpacing: -0.3 },

@@ -93,12 +93,13 @@ interface Turning {
   turned: Moving;
   /** How much of its own direction the sign has, from 1 on the post to 0 as it faces the learner on the way to its page. */
   direction: Moving;
-  /** How far it gives way under the finger, from 0 to 1. */
+  /** How far it gives way under the finger, from 0 to 1, and how far that is, in dp. */
   held: Animated.Value;
+  gives: number;
 }
 
 /** How the picture of a sign is turned in its view. */
-export function signStyle({ place, index, size, come, turned, direction, held }: Turning) {
+export function signStyle({ place, index, size, come, turned, direction, held, gives }: Turning) {
   const from = coming.first + coming.apart * index;
   const own = along(
     come,
@@ -115,7 +116,7 @@ export function signStyle({ place, index, size, come, turned, direction, held }:
       {
         translateX: Animated.add(
           along(angle, -most, most, (share) => front * size * Math.sin((2 * share - 1) * most)),
-          held.interpolate({ inputRange: [0, 1], outputRange: [0, place.side * 8 * size] }),
+          held.interpolate({ inputRange: [0, 1], outputRange: [0, place.side * gives] }),
         ),
       },
       {

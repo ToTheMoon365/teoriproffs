@@ -110,6 +110,8 @@ const foot = { over: 2, height: 58, under: 18 } as const;
  * finds a sign of the least height, in dp.
  */
 const away = { size: 0.88, over: 0.46, least: 44 } as const;
+/** The coloured square of a sign and the picture of the thing on it, in dp of the sketch. */
+export const drawnTile = { half: 18.98, thing: 38.72 } as const;
 /** How far over and under a sign it still takes the touch, in dp of the sketch. */
 export const signSlop = 10;
 /** How little and how much the post may stretch. A phone that is lower still has smaller signs. */
@@ -131,6 +133,8 @@ export interface SignPlace {
   /** Its picture from straight in front and the middle of its coloured square, from the pivot. */
   picture: Place;
   square: Point;
+  /** Where the middle of that square is seen on the screen, how large it is there, and how much narrower, since the sign leans. */
+  tile: Point & { large: number; wide: number };
   /** Its own direction, in radians. */
   direction: number;
   /** The way that it points: 1 to the right and -1 to the left. */
@@ -193,6 +197,8 @@ export function layoutOf(
     const left = seen(upper.x, direction, size);
     const right = seen(upper.x + face.width * size, direction, size);
     const large = (left.large + right.large) / 2;
+    const middleOfTile = fromPivot(square);
+    const tile = seen(middleOfTile.x, direction, size);
     // How far its ends are over and under its middle.
     const lean = (Math.abs(left.large - right.large) / 2) * Math.abs(upper.y);
     const at = place(
@@ -210,7 +216,13 @@ export function layoutOf(
         width: picture.width * size,
         height: picture.height * size,
       },
-      square: fromPivot(square),
+      square: middleOfTile,
+      tile: {
+        x: screen.width / 2 + tile.x,
+        y: eyesAt + middleOfTile.y * tile.large,
+        large: tile.large,
+        wide: (seen(middleOfTile.x + 1, direction, size).x - tile.x) / tile.large,
+      },
       direction,
       side: square.x < middleOf(face) ? 1 : -1,
     };
