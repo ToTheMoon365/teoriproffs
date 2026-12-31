@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
-import { pageMargin, widestDigit } from '../design/tokens';
+import { pageMargin } from '../design/tokens';
 
-import { clockOf, formatClock } from './clock';
+import { clockOf } from './clock';
+import { ClockDigits } from './ClockDigits';
 import { useTimeLeft } from './timeLeft';
 import { timeLook } from './timeLook';
 
@@ -22,15 +22,9 @@ const lineHeight = 3;
  * without motion, sound or haptic (SWR-APP-250). A screen reader reads the
  * time in words when the learner moves to it, and does not announce each
  * second.
- *
- * The digits of the typeface differ in width, so each digit sits in a box as
- * wide as the widest one, and the clock stands still while it counts down
- * (ADR-012). The boxes grow with the text size of the phone, and the clock
- * reads from left to right in every language.
  */
 export function ExamClock({ startedAt, endsAt }: { startedAt: number; endsAt: number }) {
   const { t } = useTranslation();
-  const { fontScale } = useWindowDimensions();
   const fit = useFit();
   const left = useTimeLeft(endsAt);
   const share = Math.min(1, left / (endsAt - startedAt));
@@ -40,10 +34,6 @@ export function ExamClock({ startedAt, endsAt }: { startedAt: number; endsAt: nu
     minutes: t('exam.minutes', { count: clock.minutes }),
     seconds: t('exam.seconds', { count: clock.seconds }),
   });
-  const digitBox = { width: Math.ceil(widestDigit * fontSize * fit * fontScale) };
-  // The clock holds only ASCII digits and a colon. A character's place is its
-  // identity: the boxes stay, and only the digits in them change.
-  const characters = Array.from(formatClock(clock), (character, place) => ({ character, place }));
   const line = { share, mark, track };
   return (
     <View
@@ -64,20 +54,7 @@ export function ExamClock({ startedAt, endsAt }: { startedAt: number; endsAt: nu
       testID="remaining-time"
     >
       <Line {...line} toward="right" />
-      <View style={styles.time} testID="clock">
-        {characters.map(({ character, place }) => {
-          const separator = character === ':';
-          return (
-            <AppText
-              key={place}
-              style={[styles.digit, { color: ink }, !separator && digitBox]}
-              testID={separator ? undefined : 'clock-digit'}
-            >
-              {character}
-            </AppText>
-          );
-        })}
-      </View>
+      <ClockDigits clock={clock} size={fontSize} colour={ink} />
       <Line {...line} toward="left" />
     </View>
   );
@@ -121,15 +98,6 @@ const styles = StyleSheet.create({
     direction: 'ltr',
     alignItems: 'center',
     boxShadow: '0 1px 2px rgba(30, 42, 59, 0.05), 0 6px 18px rgba(30, 42, 59, 0.07)',
-  },
-  time: {
-    flexDirection: 'row',
-  },
-  digit: {
-    fontSize,
-    lineHeight: 34,
-    fontWeight: '600',
-    textAlign: 'center',
   },
   track: {
     flex: 1,

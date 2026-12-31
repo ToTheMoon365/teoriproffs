@@ -153,8 +153,7 @@ function Plan({ release }: { release: InstalledRelease }) {
   >(undefined);
 
   // Starts a step of the plan where the app has it, as Home's Börja does (D-172).
-  const examStart = useExamStart(release);
-  const start = useStartStep(release, facts?.examInProgress, examStart.open);
+  const start = useStartStep(release, facts?.examInProgress, useExamStart(release));
   const words = useStepText(facts ?? noPlanFacts, release.definition.examFormat.questions);
 
   function back() {
@@ -422,7 +421,6 @@ function Plan({ release }: { release: InstalledRelease }) {
         }}
         onChange={read}
       />
-      {examStart.sheet}
       <StepSheet
         row={sheet?.row}
         open={sheet?.open ?? false}

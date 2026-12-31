@@ -1,9 +1,9 @@
-// The card with a question of practice (S07, WP-258), as from the deck of
-// Övning: white, on a mint and a navy one. Its picture lies at the top from
-// edge to edge. Then come what it is about, when the session does not say so,
-// and the question. The learner saves it at its upper corner with one tap
-// (SWR-APP-006).
+// The card with a question (S07, S12, S15, WP-258), as from the deck of Övning:
+// white, on one in the colour of its part and a navy one. Its picture lies at
+// the top from edge to edge. Then come what it is about, where that helps, and
+// the question. The learner saves or marks it at its upper corner with one tap.
 import type { StoredQuestion } from '@teoriproffs/local-store';
+import type { ReactNode } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
 import { AppText } from '../../design/AppText';
@@ -11,47 +11,46 @@ import { ContentText } from '../../design/ContentText';
 import { useFit } from '../../design/fit';
 import { fullLines } from '../../design/lineBreaks';
 import { colours, pageMargin } from '../../design/tokens';
-import { partColours } from '../../home/parts';
 import { textIn, type ShownText } from '../../i18n/contentText';
 import type { Language } from '../../i18n/languages';
-import { SaveToggle } from '../SaveToggle';
 
 import { CardPicture } from './CardPicture';
 import type { Passing } from './passing';
+import type { Suit } from './suits';
 import type { Turning } from './turnOver';
-
-const look = partColours.practice;
 
 /** In dp at a fit of 1: the corners of the card, and the air round it for its shadow and the cards under it. */
 const size = { round: 28, air: 26 } as const;
-/** The cards under it, from the lowest, in the colours of the deck. A card this high leans less than one of the deck, so that its corners stay on the page. */
-const under = [
-  { colour: '#3d4b60', lean: '-2.4deg' },
-  { colour: '#4bcf9d', lean: '-1.2deg' },
-] as const;
+/** The lowest card, in navy, as in the deck of Övning. */
+const lowest = '#3d4b60';
+/** How the two cards under it lean. A card this high leans less than one of the deck, so that its corners stay on the page. */
+const leans = ['-2.4deg', '-1.2deg'] as const;
 
 interface QuestionCardProps {
   question: StoredQuestion;
-  /** The name of its test area, or undefined when the session practises only that area and says so itself. */
+  suit: Suit;
+  /** The name of its test area, where that helps. */
   area: ShownText | undefined;
+  /** The round tool at its upper corner. */
+  corner: ReactNode;
   language: Language;
   passing: Passing;
   /** How it comes out of a card of Övning, as the first question of a session. */
   turning: Turning | undefined;
   /** Tells where it lies: how far down, and how high it is, in dp. */
   onLies: (card: { y: number; height: number }) => void;
-  onSaved: (saved: boolean) => void;
   onOpenImage: () => void;
 }
 
 export function QuestionCard({
   question,
+  suit,
   area,
+  corner,
   language,
   passing,
   turning,
   onLies,
-  onSaved,
   onOpenImage,
 }: QuestionCardProps) {
   const fit = useFit();
@@ -69,13 +68,13 @@ export function QuestionCard({
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, turning === undefined ? passing.behind : turning.behind]}
       >
-        {under.map(({ colour, lean }) => (
+        {[lowest, suit.second].map((colour, place) => (
           <View
-            key={colour}
+            key={place}
             style={[
               StyleSheet.absoluteFill,
               round,
-              { backgroundColor: colour, transform: [{ rotate: lean }] },
+              { backgroundColor: colour, transform: [{ rotate: leans[place] ?? '0deg' }] },
             ]}
           />
         ))}
@@ -92,19 +91,11 @@ export function QuestionCard({
           <CardPicture
             question={question}
             language={language}
-            look={look}
+            suit={suit}
             round={round.borderRadius}
             onOpen={onOpenImage}
           />
-          <View style={[styles.corner, { top: 12 * fit, end: 12 * fit }]}>
-            <SaveToggle
-              on="picture"
-              packageId={question.package}
-              questionId={question.id}
-              ink={look.ink}
-              onChange={onSaved}
-            />
-          </View>
+          <View style={[styles.corner, { top: 12 * fit, end: 12 * fit }]}>{corner}</View>
           <View
             style={{
               paddingTop: 14 * fit,
@@ -117,7 +108,7 @@ export function QuestionCard({
               <ContentText
                 language={area.language}
                 numberOfLines={2}
-                style={[styles.area, { color: look.ink }]}
+                style={[styles.area, { color: suit.look.ink }]}
                 testID="question-area"
               >
                 {area.text}
@@ -156,7 +147,7 @@ export function CardNotice({ text }: { text: string }) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colours.surface,
-    boxShadow: '0 8px 22px rgba(16, 62, 72, 0.16)',
+    boxShadow: '0 8px 22px rgba(30, 42, 72, 0.16)',
   },
   corner: { position: 'absolute' },
   area: { fontSize: 14, lineHeight: 18, fontWeight: '600' },

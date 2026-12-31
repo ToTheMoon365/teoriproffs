@@ -19,6 +19,8 @@ interface PassRingProps {
    */
   pass?: number | undefined;
   look: PartColours;
+  /** The colour in which it fills, in place of that of its part, such as the one of a clock. */
+  colour?: string;
   /** What stands in the middle. */
   children?: ReactNode;
 }
@@ -27,14 +29,22 @@ interface PassRingProps {
 const reach = 0.28;
 
 /** A share as a ring round a thing (WP-258). A text beside it says the share, so screen readers skip it. */
-export function PassRing({ size, thick, share, pass, look, children }: PassRingProps) {
+export function PassRing({
+  size,
+  thick,
+  share,
+  pass,
+  look,
+  colour: own = look.line,
+  children,
+}: PassRingProps) {
   const out = reach * thick;
   const whole = size + 2 * out;
   const middle = whole / 2;
   const radius = (size - thick) / 2;
   const length = 2 * Math.PI * radius;
   const meaning = pass === undefined || share >= pass ? meaningColours.good : meaningColours.gap;
-  const colour = pass === undefined ? look.line : meaning.mark;
+  const colour = pass === undefined ? own : meaning.mark;
   const part = (to: number, stroke: string) => (
     <Circle
       cx={middle}

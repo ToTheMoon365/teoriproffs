@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
 const growing: ReadonlySet<string> = new Set(['progress', 'settings']);
 
 /** Whether a page was opened from another, which says so in its address. */
-function isFrom(page: 'home' | 'settings' | 'card', params: object | undefined): boolean {
+function isFrom(page: 'home' | 'settings' | 'card' | 'watch', params: object | undefined): boolean {
   return params !== undefined && 'from' in params && params.from === page;
 }
 
@@ -106,6 +106,7 @@ function fades(name: string, params: object | undefined): boolean {
     name === 'open-source' ||
     name === 'driving/drive' ||
     name === 'driving/film' ||
+    (name.startsWith('exam/') && name !== 'exam/index') ||
     (name === 'legal' && isFrom('settings', params))
   );
 }
@@ -120,8 +121,9 @@ function fades(name: string, params: object | undefined): boolean {
  * practice drive (S37), as the light goes out. Framsteg and the settings
  * opened from the head of Home make their own way in, because they grow out of
  * that head (C57), and so does a practice session, into whose first question a
- * card of Övning turns (S07). On Android all of these let the page below through, so that
- * it stays drawn under them.
+ * card of Övning turns (S07), and an exam, which has the stopwatch of Prov in the same
+ * place (S11). The other pages of an exam fade in. On Android all of these let
+ * the page below through, so that it stays drawn under them.
  */
 function Navigator() {
   const { direction } = useLanguage();
@@ -132,8 +134,10 @@ function Navigator() {
         {...(signpost === undefined ? {} : { screenLayout: signpost.pageLayout })}
         screenOptions={({ route }) => {
           const turns = route.name === 'practice/session' && isFrom('card', route.params);
+          const onWatch = route.name === 'exam/session' && isFrom('watch', route.params);
           const grows =
-            (growing.has(route.name) && isFrom('home', route.params)) || (turns && pageStaysUnder);
+            (growing.has(route.name) && isFrom('home', route.params)) ||
+            ((turns || onWatch) && pageStaysUnder);
           const fadesIn = fades(route.name, route.params) || turns;
           return {
             headerShown: false,

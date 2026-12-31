@@ -12,16 +12,9 @@
 import type { InstalledRelease } from '@teoriproffs/local-store';
 import { useFocusEffect, useRouter } from 'expo-router';
 import LayoutGrid from 'lucide-react-native/icons/layout-grid';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Animated,
-  BackHandler,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Animated, BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useExplainLock } from '../access/LockProvider';
@@ -45,6 +38,7 @@ import { useStore } from '../store/StoreProvider';
 import { clockOf, formatClock } from './clock';
 import { examLook as look } from './examLook';
 import { readExams, type ExamFacts } from './readExams';
+import { awayTime, clearsWatch } from './stage/bareWatch';
 import { ExamTable } from './stage/ExamTable';
 import { useWatch } from './stage/useWatch';
 import { ScoreInDial, TimeInDial, Watch, WatchOnSign } from './stage/Watch';
@@ -65,7 +59,7 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
   const db = useStore();
   const facts = useFresh(useCallback(() => readExams(db, release, offer), [db, release, offer]));
   const explainLock = useExplainLock();
-  const examStart = useExamStart(release);
+  const openExam = useExamStart(release);
   const test = useRealTest(facts.today);
   const fit = useFit();
   const { fontScale } = useWindowDimensions();
@@ -81,6 +75,11 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
   // The watch on the sign of Home flies here, and back again.
   const arrival = useArrival();
   const values = useWatch(arrival);
+  const { round, start } = useRoundWatch(openExam);
+  const [shown] = useState(() => ({
+    says: Animated.multiply(values.says, round),
+    words: Animated.multiply(values.words, round),
+  }));
   useEffect(
     () =>
       arrival?.lands({
@@ -174,83 +173,73 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
         accessibilityElementsHidden={chooses}
         importantForAccessibility={chooses ? 'no-hide-descendants' : 'auto'}
       >
-        <ScrollView
-          scrollEnabled={layout.height > screen.height + 1}
-          overScrollMode="never"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ height: layout.height }}
+        <View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={[styles.at, { left: screen.width / 2, top: middle }]}
         >
-          <View
-            pointerEvents="none"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={[styles.at, { left: screen.width / 2, top: middle }]}
+          <Animated.View
+            style={[styles.point, arrival === undefined ? null : { opacity: arrival.stands }]}
           >
-            <Animated.View
-              style={[styles.point, arrival === undefined ? null : { opacity: arrival.stands }]}
-            >
-              <Watch side={side} hand={arrival === undefined ? undefined : values.hand}>
-                <Animated.View style={[styles.point, { opacity: values.says }]}>
-                  {says.dial(side)}
-                </Animated.View>
-              </Watch>
-            </Animated.View>
-          </View>
-          {/* A tap on the watch opens what it says. */}
-          {latest === undefined || ongoing !== undefined ? null : (
-            <Pressable
-              accessible={false}
-              importantForAccessibility="no"
-              onPress={() => {
-                openResult(latest.id);
-              }}
-              style={[
-                styles.at,
-                {
-                  left: (screen.width - 0.76 * side) / 2,
-                  top: middle - 0.4 * side,
-                  width: 0.76 * side,
-                  height: 0.78 * side,
-                },
-              ]}
-              testID="exam-watch"
-            />
-          )}
-          <View style={[styles.words, { top: layout.words }]}>
-            <WatchWords {...says.words} shown={values.words} testID="exam-card" />
-          </View>
-        </ScrollView>
-        <Foot
-          over
-          look={look}
-          on
-          label={t(ongoing === undefined ? 'exam.start' : 'exam.continue')}
-          disabled={ongoing === undefined && !facts.ready}
-          onPress={() => {
-            examStart.open();
-          }}
-          quiet={
-            ongoing !== undefined
-              ? undefined
-              : free
-                ? { label: t('exam.page.unlock'), onPress: unlock, testID: 'exam-unlock-link' }
-                : left.length === 0
-                  ? undefined
-                  : {
-                      label: t('exam.page.practise', { count: left.length }),
-                      onPress: () => {
-                        router.push({
-                          pathname: '/practice/session',
-                          params: scopeParams({ kind: 'exam', questions: left }),
-                        });
-                      },
-                      testID: 'exam-practise',
-                    }
-          }
-          testID="exam-page-start"
-        />
+            <Watch side={side} hand={arrival === undefined ? undefined : values.hand}>
+              <Animated.View style={[styles.dial, { opacity: shown.says }]}>
+                {says.dial(side)}
+              </Animated.View>
+            </Watch>
+          </Animated.View>
+        </View>
+        {/* A tap on the watch opens what it says. */}
+        {latest === undefined || ongoing !== undefined ? null : (
+          <Pressable
+            accessible={false}
+            importantForAccessibility="no"
+            onPress={() => {
+              openResult(latest.id);
+            }}
+            style={[
+              styles.at,
+              {
+                left: (screen.width - 0.76 * side) / 2,
+                top: middle - 0.4 * side,
+                width: 0.76 * side,
+                height: 0.78 * side,
+              },
+            ]}
+            testID="exam-watch"
+          />
+        )}
+        <WatchWords {...says.words} layout={layout} shown={shown.words} testID="exam-card" />
+        <Animated.View style={[styles.foot, { opacity: round }]} pointerEvents="box-none">
+          <Foot
+            look={look}
+            on
+            label={t(ongoing === undefined ? 'exam.stage.take' : 'exam.continue')}
+            disabled={ongoing === undefined && !facts.ready}
+            onPress={start}
+            quiet={
+              ongoing !== undefined
+                ? undefined
+                : free
+                  ? { label: t('exam.page.unlock'), onPress: unlock, testID: 'exam-unlock-link' }
+                  : left.length === 0
+                    ? undefined
+                    : {
+                        label: t('exam.page.practise', { count: left.length }),
+                        onPress: () => {
+                          router.push({
+                            pathname: '/practice/session',
+                            params: scopeParams({ kind: 'exam', questions: left }),
+                          });
+                        },
+                        testID: 'exam-practise',
+                      }
+            }
+            testID="exam-page-start"
+          />
+        </Animated.View>
       </Animated.View>
-      <View style={styles.top} pointerEvents="box-none">
+      <Animated.View style={[styles.top, { opacity: round }]} pointerEvents="box-none">
         <PageBar
           look={look}
           testID="exam"
@@ -275,17 +264,46 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
             )
           }
         />
-      </View>
-      {examStart.sheet}
+      </Animated.View>
       {test.sheet}
     </View>
   );
 }
 
+/**
+ * An exam opens over the page with the same watch in the same place: all that
+ * stands round it goes out, and comes in again when the learner is back.
+ */
+function useRoundWatch(openExam: ReturnType<typeof useExamStart>) {
+  const [round] = useState(() => native(1));
+  const away = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (!away.current) return;
+      away.current = false;
+      move(round, 1, time.back).start();
+    }, [round]),
+  );
+  return {
+    /** How much shows of all that stands round the watch. */
+    round,
+    start: () => {
+      if (away.current) return;
+      openExam({
+        onWatch: () => {
+          away.current = true;
+          clearsWatch();
+          move(round, 0, awayTime).start();
+        },
+      });
+    },
+  };
+}
+
 /** What the watch and the words under it say: the exam in progress, the latest one, or that the first one waits. */
 function useExamSays({ offered, ongoing, exams, ready }: ExamFacts): {
   dial: (side: number) => ReactNode;
-  words: Omit<Parameters<typeof WatchWords>[0], 'shown' | 'testID'>;
+  words: Omit<Parameters<typeof WatchWords>[0], 'layout' | 'shown' | 'testID'>;
 } {
   const { t } = useTranslation();
   const { language } = useLanguage();
@@ -368,5 +386,6 @@ const styles = StyleSheet.create({
   at: { position: 'absolute' },
   // Everything of the watch is placed from the middle of its dial.
   point: { position: 'absolute', left: -1, top: -1, width: 2, height: 2 },
-  words: { position: 'absolute', start: 0, end: 0 },
+  dial: { position: 'absolute', left: 0, top: 0, width: 2, height: 2 },
+  foot: { position: 'absolute', bottom: 0, start: 0, end: 0 },
 });

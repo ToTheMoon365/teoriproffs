@@ -94,7 +94,7 @@ function Practice({
   const offer = useOffer();
   const explainLock = useExplainLock();
   const countWord = useCountWord();
-  const examStart = useExamStart(release);
+  const openExam = useExamStart(release);
   const fit = useFit();
   const { fontScale } = useWindowDimensions();
   const screen = useSafeAreaFrame();
@@ -172,7 +172,7 @@ function Practice({
   function start() {
     if (!rests || inFront === undefined) return;
     if (inFront.start === 'exam') {
-      examStart.open();
+      openExam();
       return;
     }
     turns.start(inFront.start, {
@@ -312,7 +312,6 @@ function Practice({
           }
         />
       </Animated.View>
-      {examStart.sheet}
     </View>
   );
 }

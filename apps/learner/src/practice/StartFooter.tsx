@@ -33,22 +33,19 @@ export function StartFooter({ release, page, offered, over, testID }: StartFoote
   const { t } = useTranslation();
   const { language } = useLanguage();
   const offer = useOffer();
-  const examStart = useExamStart(release);
+  const openExam = useExamStart(release);
   const practise = useStartPractice(release.package);
   const { start, card } = page;
   if (start === 'exam') {
     return (
-      <>
-        <BookFooter
-          label={t(examOfferOf(release, offer).free ? 'exam.page.startFree' : 'exam.page.start')}
-          onPress={() => {
-            examStart.open();
-          }}
-          over={over}
-          testID={`${testID}-exam`}
-        />
-        {examStart.sheet}
-      </>
+      <BookFooter
+        label={t(examOfferOf(release, offer).free ? 'exam.page.startFree' : 'exam.page.start')}
+        onPress={() => {
+          openExam();
+        }}
+        over={over}
+        testID={`${testID}-exam`}
+      />
     );
   }
   return (

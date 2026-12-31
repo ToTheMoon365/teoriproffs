@@ -20,9 +20,10 @@ interface FootProps extends Way {
   look: PartColours;
   on?: boolean;
   disabled?: boolean;
+  white?: boolean;
   feel?: Feel;
-  /** A quiet way more under the button, such as another round. */
-  quiet?: Way;
+  /** A quiet way more under the button, such as another round. One that waits only keeps its room. */
+  quiet?: Way & { waits?: boolean };
   /** Whether it lies over the foot of the page. Otherwise it stands under what the page holds. */
   over?: boolean;
 }
@@ -48,11 +49,15 @@ export function Foot({ look, quiet, over = false, ...button }: FootProps) {
       {quiet === undefined ? null : (
         <Pressable
           accessibilityRole="button"
+          disabled={quiet.waits}
+          accessibilityElementsHidden={quiet.waits}
+          importantForAccessibility={quiet.waits === true ? 'no-hide-descendants' : 'auto'}
           onPress={quiet.onPress}
           style={({ pressed }) => [
             styles.quiet,
             { minHeight: minTouchSize * fit, paddingHorizontal: 24 * fit },
             pressed && styles.pressed,
+            quiet.waits === true && styles.waits,
           ]}
           testID={quiet.testID}
         >
@@ -67,5 +72,6 @@ const styles = StyleSheet.create({
   over: { position: 'absolute', start: 0, end: 0, bottom: 0 },
   quiet: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.5 },
+  waits: { opacity: 0 },
   label: { fontSize: 16, lineHeight: 22, fontWeight: '600' },
 });

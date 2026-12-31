@@ -1,15 +1,14 @@
-// The questions of a session (S07, WP-258): the one that shows, on its card
-// with its answers under it, and the next one, which lies ready under it from
-// the answer on, so that it comes at once. Each scrolls by itself, so that
-// nothing jumps as they change.
+// The questions of a session (S07) and of an exam (S12, S15), WP-258: the one
+// that shows, on its card with its answers under it, and those beside it, which
+// go, come or lie ready under it, so that they come at once. Each scrolls by
+// itself, so that nothing jumps as they change.
 import type { StoredQuestion } from '@teoriproffs/local-store';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { useFit } from '../../design/fit';
 import { colours, pageMargin, spacing } from '../../design/tokens';
-import { partColours } from '../../home/parts';
 import { textIn, type ShownText } from '../../i18n/contentText';
 import type { Language } from '../../i18n/languages';
 import { afterDrawing, even, move, native } from '../../part/motion';
@@ -18,13 +17,12 @@ import { AnswerCard, answerState } from '../PartQuestion';
 import type { TurnOver } from './CardTurns';
 import { passingOf, passTime } from './passing';
 import { CardNotice, QuestionCard } from './QuestionCard';
+import type { Suit } from './suits';
 import type { Turning } from './turnOver';
-
-const look = partColours.practice;
 
 /** A question as the learner has it before them. */
 export interface Asked {
-  /** Which question of the session it is, counted from 1. */
+  /** Which question it is, counted from 1. They lie under each other in this order. */
   number: number;
   question: StoredQuestion;
   /** The content language in which it shows. */
@@ -32,24 +30,31 @@ export interface Asked {
   /** The option that the learner has chosen, and the one that they have answered with. */
   selected: string | undefined;
   answered: string | undefined;
+  /** Whether the right answer shows although the learner gave none, as in the review of an exam. */
+  revealed?: boolean;
 }
 
 interface QuestionStageProps {
-  /** The question that shows, with the one before it until that has gone, or with the next one once that is ready. */
-  asked: Asked;
-  before: Asked | undefined;
-  coming: Asked | undefined;
-  onGone: () => void;
+  suit: Suit;
+  /** The question that shows, and those beside it, which go, come or lie ready. */
+  pages: readonly Asked[];
+  /** The number of the one that shows. */
+  number: number;
+  /** Whether that one waits out of sight, before it comes up as every other. */
+  waits?: boolean;
+  /** Called once the one that shows has come to rest, and the one before it has gone. */
+  onRest?: () => void;
   /** The card of Övning that turns into the first question, until that has come to rest. */
-  turnOver: TurnOver | undefined;
-  /** The name of a test area, or undefined when the session practises only one and says so itself. */
-  areaOf: (testArea: string, language: Language) => ShownText | undefined;
+  turnOver?: TurnOver | undefined;
+  /** The name of a test area on the card, or undefined where that says nothing new, or too much. */
+  areaOf?: ((testArea: string, language: Language) => ShownText | undefined) | undefined;
+  /** The round tool at the upper corner of a card, such as Spara. */
+  corner: (question: StoredQuestion) => ReactNode;
   notice: string | undefined;
   width: number;
   /** The room that the feedback takes at the foot of the page, in dp. */
-  under: number;
+  under?: number;
   onSelect: (optionId: string) => void;
-  onSaved: (saved: boolean) => void;
   onOpenImage: () => void;
   /** Tells whether the question has scrolled under the bar. */
   onScrolled: (scrolled: boolean) => void;
@@ -59,35 +64,37 @@ interface QuestionStageProps {
 const fade = 22;
 
 export function QuestionStage({
-  asked,
-  before,
-  coming,
-  onGone,
+  pages,
+  number,
+  waits = false,
+  onRest,
   notice,
   onScrolled,
   turnOver,
+  under = 0,
   ...page
 }: QuestionStageProps) {
   const still = useReducedMotion();
   const fit = useFit();
-  const { number } = asked;
-  const [at] = useState(() => native(number));
+  const [first] = useState(waits ? number - 1 : number);
+  const [at] = useState(() => native(first));
   const [high, setHigh] = useState(0);
-  const gone = useRef(onGone);
+  const rest = useRef(onRest);
   useEffect(() => {
-    gone.current = onGone;
+    rest.current = onRest;
   });
-  const last = useRef(number);
+  const last = useRef(first);
   useEffect(() => {
-    if (last.current === number) return undefined;
+    if (waits || last.current === number) return undefined;
+    // A question further away takes the place at once.
+    const beside = Math.abs(last.current - number) === 1;
     last.current = number;
     return afterDrawing(() => {
-      move(at, number, still ? 0 : passTime, even).start(() => {
-        gone.current();
+      move(at, number, still || !beside ? 0 : passTime, even).start(() => {
+        rest.current?.();
       });
     });
-  }, [at, number, still]);
-  // They lie over each other as in a deck: the one that shows over the next one, and the one that goes over both.
+  }, [at, number, still, waits]);
   // The card turns once both have been laid out: this stage on its page, and the card on the stage.
   const lies = useRef<{ top?: number; card?: { y: number; height: number } }>({});
   const land = () => {
@@ -100,7 +107,8 @@ export function QuestionStage({
       y: top + card.y + card.height / 2,
     });
   };
-  const pages = [coming, asked, before].filter((one) => one !== undefined);
+  // They lie as in a deck: each over the next one, so that a card goes off over what comes, and comes back over it.
+  const lying = [...pages].sort((one, other) => other.number - one.number);
   return (
     <View
       onLayout={({ nativeEvent }) => {
@@ -110,8 +118,8 @@ export function QuestionStage({
       }}
       style={styles.stage}
     >
-      {pages.map((one) => {
-        const shows = one === asked;
+      {lying.map((one) => {
+        const shows = one.number === number;
         return (
           <QuestionPage
             key={one.number}
@@ -120,6 +128,7 @@ export function QuestionStage({
             at={at}
             shows={shows}
             high={high}
+            under={under}
             notice={shows ? notice : undefined}
             onScrolled={onScrolled}
             turning={turnOver?.turning}
@@ -142,22 +151,24 @@ interface Stretch {
 }
 
 function QuestionPage({
-  asked: { number, question, language, selected, answered },
+  asked,
+  suit,
   at,
   shows,
   high,
   areaOf,
+  corner,
   notice,
   width,
   under,
   onSelect,
-  onSaved,
   onOpenImage,
   onScrolled,
   turning,
   onLies,
-}: Omit<QuestionStageProps, 'asked' | 'before' | 'coming' | 'onGone' | 'turnOver'> & {
+}: Omit<QuestionStageProps, 'pages' | 'number' | 'waits' | 'onRest' | 'turnOver' | 'under'> & {
   asked: Asked;
+  under: number;
   at: Animated.Value;
   /** Whether it is the question that shows, and not the one that goes or comes. */
   shows: boolean;
@@ -169,14 +180,15 @@ function QuestionPage({
 }) {
   const fit = useFit();
   const still = useReducedMotion();
+  const { question, language, answered, revealed = false } = asked;
   // A finger that is down as the question changes comes up on the one that goes,
   // and its answer must not go to the one that comes.
   const ifShown = <With extends unknown[]>(then: (...what: With) => void) =>
     shows ? then : () => undefined;
-  const [passing] = useState(() => passingOf(number, at, width));
+  const [passing] = useState(() => passingOf(asked.number, at, width));
   const { scroll, ...stands } = useAnswersInView(
     question.options.filter(({ id, correct }) => correct || id === answered),
-    answered !== undefined && under > 0 ? high - under : undefined,
+    (answered !== undefined || revealed) && under > 0 ? high - under : undefined,
     still,
   );
   return (
@@ -204,12 +216,13 @@ function QuestionPage({
         {notice === undefined ? null : <CardNotice text={notice} />}
         <QuestionCard
           question={question}
-          area={areaOf(question.testArea, language)}
+          suit={suit}
+          area={areaOf?.(question.testArea, language)}
+          corner={corner(question)}
           language={language}
           passing={passing}
           turning={turning}
           onLies={onLies}
-          onSaved={ifShown(onSaved)}
           onOpenImage={ifShown(onOpenImage)}
         />
         <Animated.View
@@ -234,8 +247,8 @@ function QuestionPage({
                 packageId={question.package}
                 option={option}
                 language={language}
-                look={look}
-                state={answerState(option, selected, answered)}
+                look={suit.look}
+                state={answerState(option, asked)}
                 onSelect={ifShown(onSelect)}
               />
             </View>

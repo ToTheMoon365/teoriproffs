@@ -10,14 +10,17 @@ import turned8 from '../../../assets/exam/turned-8.webp';
 import turned11 from '../../../assets/exam/turned-11.webp';
 import turned15 from '../../../assets/exam/turned-15.webp';
 import turned19 from '../../../assets/exam/turned-19.webp';
+import small from '../../../assets/exam/watch-small.webp';
 import picture from '../../../assets/exam/watch.webp';
 import { meaningColours } from '../../design/tokens';
 import { Drawn } from '../../part/Drawn';
-import { unseen } from '../../part/motion';
+import { unseen, type Shown } from '../../part/motion';
 import { PassRing } from '../../part/PassRing';
 import { examLook as look } from '../examLook';
+import { useTimeLeft } from '../timeLeft';
+import { timeLook } from '../timeLook';
 
-import { dial, drawn } from './watchLayout';
+import { dial, drawn, type ClockPlace } from './watchLayout';
 
 /** The watch with its hand, from how it stands on the sign until it faces the learner. */
 const turning: readonly ImageSourcePropType[] = [
@@ -91,6 +94,117 @@ export function WatchOnSign({ side, grown }: { side: number; grown: Animated.Val
         );
       })}
     </>
+  );
+}
+
+/** When its small picture lies under the large one, and the large one goes, in shares of the way to the bar. */
+const change = { comes: 0.5, there: 0.7, goes: 0.74, gone: 0.96 } as const;
+
+/** The watch between the middle of a page and the bar, where it is the clock of an exam. */
+export function WatchOnWay({
+  side,
+  from,
+  clock,
+  fly,
+  shown,
+  children,
+}: {
+  side: number;
+  /** The middle of its dial on the page. */
+  from: { x: number; y: number };
+  clock: ClockPlace;
+  /** Where it is, from 0 in the middle of the page to 1 in the bar. */
+  fly: Animated.Value;
+  shown: Shown;
+  /** What its dial says. */
+  children?: ReactNode;
+}) {
+  const goes = (first: number, last: number) =>
+    fly.interpolate({ inputRange: [0, 1], outputRange: [first, last] });
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.at, { left: from.x, top: from.y }]}
+    >
+      <Animated.View
+        style={[
+          styles.point,
+          {
+            opacity: shown,
+            transform: [
+              { translateX: goes(0, clock.x - from.x) },
+              { translateY: goes(0, clock.y - from.y) },
+              { scale: goes(1, clock.side / side) },
+            ],
+          },
+        ]}
+      >
+        <Animated.Image
+          source={small}
+          fadeDuration={0}
+          style={[
+            styles.at,
+            place(side),
+            {
+              opacity: fly.interpolate({
+                inputRange: [0, change.comes, change.there],
+                outputRange: [unseen, unseen, 1],
+                extrapolate: 'clamp',
+              }),
+            },
+          ]}
+        />
+        <Animated.Image
+          source={picture}
+          fadeDuration={0}
+          style={[
+            styles.at,
+            place(side),
+            {
+              opacity: fly.interpolate({
+                inputRange: [0, change.goes, change.gone],
+                outputRange: [1, 1, 0],
+                extrapolate: 'clamp',
+              }),
+            },
+          ]}
+        />
+        {children}
+      </Animated.View>
+    </View>
+  );
+}
+
+/** The ring in the dial of the small watch, in shares of its side, and how many steps it goes in while the time runs. */
+const smallRing = { size: 0.6, thick: 0.075, steps: 180 } as const;
+
+/** The time left of an exam as a ring in the dial of the watch in the bar, in the colours of its clock (SWR-APP-250). */
+export function ClockRing({
+  clock: { x, y, side },
+  startedAt,
+  endsAt,
+}: {
+  clock: ClockPlace;
+  startedAt: number;
+  endsAt: number;
+}) {
+  const share = Math.min(1, useTimeLeft(endsAt) / (endsAt - startedAt));
+  const size = smallRing.size * side;
+  return (
+    <View
+      pointerEvents="none"
+      style={[styles.at, { left: x - size / 2, top: y - size / 2, width: size, height: size }]}
+    >
+      <PassRing
+        size={size}
+        thick={smallRing.thick * side}
+        share={Math.ceil(share * smallRing.steps) / smallRing.steps}
+        look={look}
+        colour={timeLook(share).mark}
+      />
+    </View>
   );
 }
 
@@ -189,4 +303,6 @@ function Figure({
 
 const styles = StyleSheet.create({
   at: { position: 'absolute' },
+  // Everything of the watch is placed from the middle of its dial.
+  point: { position: 'absolute', left: -1, top: -1, width: 2, height: 2 },
 });

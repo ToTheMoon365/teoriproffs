@@ -769,6 +769,11 @@
       "toPass_one": "{{count}} rätt till godkänt",
       "toPass_other": "{{count}} rätt till godkänt",
       "latest": "Senaste provet, {{day}}",
+      "take": "Gör ett prov",
+      "like": "Som det riktiga provet",
+      "normalTime": "Ordinarie provtid",
+      "extendedTime": "Förlängd provtid",
+      "next": "Nästa fråga",
       "running": "Provet pågår",
       "noneYet": "Här samlas dina prov"
     },

@@ -1,55 +1,92 @@
 import type { ReactNode } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
+import { fullLines } from '../../design/lineBreaks';
 import { colours, pageMargin } from '../../design/tokens';
+import type { Shown } from '../../part/motion';
+
+import type { WatchLayout } from './watchLayout';
 
 interface WatchWordsProps {
+  layout: WatchLayout;
   name: string;
   /** What stands before the name, such as the check of an exam that the learner passed. */
   mark?: ReactNode;
   line: string;
+  /** What the learner needs to know besides, in smaller words. */
+  more?: string | undefined;
   /** What screen readers hear in place of the name, with what the dial says. */
   spoken?: string;
-  shown: Animated.AnimatedInterpolation<number> | Animated.AnimatedMultiplication | Animated.Value;
+  shown: Shown;
   testID: string;
 }
 
-/** What stands under the stopwatch of Prov (S33, WP-258): one name, and one line about it. */
-export function WatchWords({ name, mark, line, spoken, shown, testID }: WatchWordsProps) {
+/** What stands under the stopwatch of Prov (S33, S11, S14, WP-258): one name, and one line about it. */
+export function WatchWords({
+  layout,
+  name,
+  mark,
+  line,
+  more,
+  spoken,
+  shown,
+  testID,
+}: WatchWordsProps) {
   const fit = useFit();
   return (
     <Animated.View
-      style={[styles.words, { paddingHorizontal: pageMargin * fit, opacity: shown }]}
+      style={[styles.words, { top: layout.words, height: layout.room, opacity: shown }]}
       testID={testID}
     >
-      <View
-        accessible
-        accessibilityRole="header"
-        accessibilityLabel={spoken ?? name}
-        style={[styles.name, { gap: 9 * fit }]}
+      <ScrollView
+        alwaysBounceVertical={false}
+        overScrollMode="never"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.middle, { paddingHorizontal: pageMargin * fit }]}
       >
-        {mark}
-        <AppText
-          numberOfLines={2}
-          adjustsFontSizeToFit
-          minimumFontScale={0.75}
-          style={styles.title}
-          testID={`${testID}-name`}
+        <View
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={spoken ?? name}
+          style={[styles.name, { gap: 9 * fit }]}
         >
-          {name}
+          {mark}
+          <AppText
+            numberOfLines={2}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+            style={styles.title}
+            testID={`${testID}-name`}
+          >
+            {name}
+          </AppText>
+        </View>
+        <AppText
+          {...fullLines}
+          style={[styles.line, { marginTop: 4 * fit }]}
+          testID={`${testID}-line`}
+        >
+          {line}
         </AppText>
-      </View>
-      <AppText style={[styles.line, { marginTop: 4 * fit }]} testID={`${testID}-line`}>
-        {line}
-      </AppText>
+        {more === undefined ? null : (
+          <AppText
+            {...fullLines}
+            style={[styles.more, { marginTop: 14 * fit }]}
+            testID={`${testID}-more`}
+          >
+            {more}
+          </AppText>
+        )}
+      </ScrollView>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  words: { alignItems: 'center' },
+  words: { position: 'absolute', start: 0, end: 0 },
+  middle: { alignItems: 'center' },
   name: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   title: {
     flexShrink: 1,
@@ -60,4 +97,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   line: { color: colours.mutedText, fontSize: 16.5, lineHeight: 24, textAlign: 'center' },
+  more: { color: colours.mutedText, fontSize: 14, lineHeight: 20, textAlign: 'center' },
 });

@@ -23,7 +23,6 @@ import { answerHaptic } from '../design/haptics';
 import { MessageScreen } from '../design/MessageScreen';
 import { ShortNote, useShortNote } from '../design/ShortNote';
 import { pageStaysUnder } from '../home/homeFrame';
-import { partColours } from '../home/parts';
 import { areaNameIn, type ShownText } from '../i18n/contentText';
 import type { Language } from '../i18n/languages';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -44,6 +43,8 @@ import {
 } from '../practice/session';
 import { CardTurns, useTurnOver } from '../practice/stage/CardTurns';
 import { QuestionStage, type Asked } from '../practice/stage/QuestionStage';
+import { practiceSuit } from '../practice/stage/suits';
+import { SaveToggle } from '../practice/SaveToggle';
 import { usePracticeSession } from '../practice/usePracticeSession';
 import { useStartPractice } from '../practice/useStartPractice';
 import { useStudyPackage } from '../practice/useStudyPackage';
@@ -51,7 +52,7 @@ import { ReadAloudButton } from '../readAloud/ReadAloudButton';
 import { readAloudTexts } from '../readAloud/texts';
 import { useStudyActivity } from '../studyTime/StudyClockProvider';
 
-const look = partColours.practice;
+const { look } = practiceSuit;
 
 /** In ms: the next question is put under this one once the feedback stands. */
 const readyAfter = 520;
@@ -276,24 +277,32 @@ function Session({
         )}
       </Animated.View>
       <QuestionStage
-        asked={asked}
-        before={before}
-        coming={following}
-        onGone={() => {
+        suit={practiceSuit}
+        pages={[following, asked, before].filter((one) => one !== undefined)}
+        number={asked.number}
+        onRest={() => {
           setBefore(undefined);
         }}
         turnOver={turnOver}
         // An area's own session has its name at the top already (the PO, 2026-12-22).
-        areaOf={scope.kind === 'area' ? () => undefined : areaName}
+        areaOf={scope.kind === 'area' ? undefined : areaName}
+        corner={({ id }) => (
+          <SaveToggle
+            on="picture"
+            packageId={release.package}
+            questionId={id}
+            ink={look.ink}
+            onChange={(saved) => {
+              const text = saved ? t('practice.savedNote') : t('practice.unsavedNote');
+              AccessibilityInfo.announceForAccessibility(text);
+              showNote({ text, icon: saved ? BookmarkCheck : Bookmark });
+            }}
+          />
+        )}
         notice={notice}
         width={width}
         under={answer === undefined ? 0 : Math.max(0, feedbackHeight - footerHeight)}
         onSelect={session.select}
-        onSaved={(saved) => {
-          const text = saved ? t('practice.savedNote') : t('practice.unsavedNote');
-          AccessibilityInfo.announceForAccessibility(text);
-          showNote({ text, icon: saved ? BookmarkCheck : Bookmark });
-        }}
         onOpenImage={() => {
           router.push({
             pathname: '/image',

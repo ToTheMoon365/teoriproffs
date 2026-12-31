@@ -11,8 +11,9 @@ import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
 import { colours, fontSizes, minTouchSize, spacing } from '../design/tokens';
-import { roundSize, roundTop } from '../signIn/stepLayout';
+import { roundSize } from '../signIn/stepLayout';
 
+import { barRoom } from './barPlaces';
 import { bookColours } from './bookColours';
 
 interface BookBarProps {
@@ -62,11 +63,11 @@ export function BookBar({
       style={[
         styles.bar,
         {
-          paddingTop: insets.top + (roundTop - (minTouchSize - roundSize) / 2) * fit,
-          paddingStart: (spacing.m - spacing.xs) * fit,
+          paddingTop: insets.top + barRoom.top * fit,
+          paddingStart: barRoom.start * fit,
           paddingEnd: spacing.l * fit,
           paddingBottom: spacing.xs * fit,
-          gap: spacing.s * fit,
+          gap: barRoom.gap * fit,
         },
         (clear || tone === 'dark') && styles.clear,
         scrolled && styles.scrolled,

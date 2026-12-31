@@ -87,9 +87,7 @@ export function PartQuestion({
             option={option}
             language={language}
             look={look}
-            state={
-              revealed ? closedState(option, answered) : answerState(option, selected, answered)
-            }
+            state={answerState(option, { selected, answered, revealed })}
             onSelect={onSelect}
           />
         ))}
@@ -98,18 +96,24 @@ export function PartQuestion({
   );
 }
 
-/** How an option stands before the learner has answered, and after it. */
+/**
+ * How an option stands before the learner has answered, and once the answer
+ * shows: the right one, the learner's wrong one, or closed.
+ */
 export function answerState(
   option: AnswerOption,
-  selected: string | undefined,
-  answered: string | undefined,
+  {
+    selected,
+    answered,
+    revealed = false,
+  }: {
+    selected: string | undefined;
+    answered: string | undefined;
+    /** Whether the answer shows although the learner gave none, as in the review of an exam (S15). */
+    revealed?: boolean;
+  },
 ): OptionState {
-  if (answered !== undefined) return closedState(option, answered);
-  return option.id === selected ? 'chosen' : 'open';
-}
-
-/** How an option stands once the answer shows: the right one, the learner's wrong one, or closed. */
-function closedState(option: AnswerOption, answered: string | undefined): OptionState {
+  if (answered === undefined && !revealed) return option.id === selected ? 'chosen' : 'open';
   if (option.correct) return 'right';
   return option.id === answered ? 'wrong' : 'closed';
 }

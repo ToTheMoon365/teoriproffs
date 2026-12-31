@@ -317,8 +317,8 @@ function Hub({ release }: { release: InstalledRelease }) {
   const planNext = usePlanNext(release, facts.plan, session, facts.started);
   const planToday = usePlanToday(session);
   // Every exam has the same start, over the page where it begins (SWR-APP-246).
-  const examStart = useExamStart(release);
-  const startStep = useStartStep(release, facts.plan?.examInProgress, examStart.open);
+  const openExam = useExamStart(release);
+  const startStep = useStartStep(release, facts.plan?.examInProgress, openExam);
   // Här står du shows while Home is in view, until the learner closes it (C44).
   const launched = useLaunched();
   const focused = useIsFocused();
@@ -462,7 +462,7 @@ function Hub({ release }: { release: InstalledRelease }) {
           }),
           why: t('home.next.exam'),
           start: () => {
-            examStart.open();
+            openExam();
           },
         };
     }
@@ -560,7 +560,6 @@ function Hub({ release }: { release: InstalledRelease }) {
       ) : null}
       <FreeVersionPrompt release={release} open={launched && focused && offer === 'free tier'} />
       <LastDaysPrompt release={release} open={launched && focused} />
-      {examStart.sheet}
     </>
   );
   const home = (

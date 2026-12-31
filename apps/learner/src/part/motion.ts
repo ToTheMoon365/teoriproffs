@@ -10,6 +10,10 @@ export const soft = Easing.bezier(0.22, 0.8, 0.24, 1);
 /** At one speed: what is soft at its ends by itself. */
 export const even = (share: number): number => share;
 
+/** How much shows of a thing: a value that the phone moves, or what follows one. */
+export type Shown =
+  Animated.Value | Animated.AnimatedInterpolation<number> | Animated.AnimatedMultiplication;
+
 /** So little shows of a thing that nobody sees it, but the phone has drawn it before it comes. */
 export const unseen = 0.004;
 

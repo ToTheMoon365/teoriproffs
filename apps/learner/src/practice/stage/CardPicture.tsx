@@ -10,16 +10,16 @@ import Maximize2 from 'lucide-react-native/icons/maximize-2';
 import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import noPicture from '../../../assets/practice/no-picture.webp';
 import { ContentImage } from '../../content/ContentImage';
 import { aspectOf, pictureOf } from '../../content/images';
 import { useFit } from '../../design/fit';
 import { Icon } from '../../design/Icon';
 import { Pressable } from '../../design/Pressable';
 import { colours } from '../../design/tokens';
-import type { PartColours } from '../../home/parts';
 import { textIn } from '../../i18n/contentText';
 import type { Language } from '../../i18n/languages';
+
+import type { Suit } from './suits';
 
 /** A picture at least this wide against its height fills the card. Another one, such as a sign, stands in the middle of a wide ground. */
 const wideFrom = 1.3;
@@ -30,13 +30,13 @@ const most = 0.36;
 interface CardPictureProps {
   question: StoredQuestion;
   language: Language;
-  look: PartColours;
+  suit: Suit;
   /** The corners of the card, in dp. */
   round: number;
   onOpen: () => void;
 }
 
-export function CardPicture({ question, language, look, round, onOpen }: CardPictureProps) {
+export function CardPicture({ question, language, suit, round, onOpen }: CardPictureProps) {
   const { t } = useTranslation();
   const fit = useFit();
   const { height } = useWindowDimensions();
@@ -44,7 +44,7 @@ export function CardPicture({ question, language, look, round, onOpen }: CardPic
     maxHeight: most * height,
     borderTopLeftRadius: round,
     borderTopRightRadius: round,
-    backgroundColor: look.tint,
+    backgroundColor: suit.look.tint,
   };
   const media = pictureOf(question);
   if (media === undefined) {
@@ -55,7 +55,7 @@ export function CardPicture({ question, language, look, round, onOpen }: CardPic
         style={[styles.picture, frame, { aspectRatio: ground }]}
         testID="question-placeholder"
       >
-        <Image source={noPicture} fadeDuration={0} style={styles.whole} />
+        <Image source={suit.hills} fadeDuration={0} style={styles.whole} />
       </View>
     );
   }

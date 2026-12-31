@@ -19,6 +19,8 @@ interface GoButtonProps {
   on?: boolean;
   /** Whether it waits, as Svara does until the learner has chosen. */
   disabled?: boolean;
+  /** Whether it is white, as a way on that leaves something undone, such as Hoppa över. */
+  white?: boolean;
   feel?: Feel;
   onPress: () => void;
   testID: string;
@@ -29,11 +31,13 @@ export function GoButton({
   label,
   on = false,
   disabled = false,
+  white = false,
   feel,
   onPress,
   testID,
 }: GoButtonProps) {
   const fit = useFit();
+  const ink = disabled ? styles.waiting : white ? styles.calm : styles.going;
   return (
     <Pressable
       accessibilityRole="button"
@@ -50,7 +54,7 @@ export function GoButton({
           paddingHorizontal: (on ? 52 : 28) * fit,
           paddingVertical: 8 * fit,
         },
-        disabled ? styles.waits : styles.goes,
+        disabled ? styles.waits : white ? styles.white : styles.goes,
         pressed && styles.pressed,
       ]}
       testID={testID}
@@ -59,7 +63,7 @@ export function GoButton({
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.75}
-        style={[styles.label, disabled ? styles.waiting : styles.going]}
+        style={[styles.label, ink]}
       >
         {label}
       </AppText>
@@ -68,7 +72,7 @@ export function GoButton({
           <Icon
             icon={ArrowRight}
             directional
-            colour={colours.onAccent}
+            colour={white ? colours.text : colours.onAccent}
             size={24}
             strokeWidth={2.2}
           />
@@ -86,9 +90,14 @@ const styles = StyleSheet.create({
     boxShadow: '0 14px 26px -10px rgba(16, 52, 78, 0.5)',
   },
   waits: { backgroundColor: 'rgba(30, 42, 59, 0.08)' },
+  white: {
+    backgroundColor: colours.surface,
+    boxShadow: '0 1px 2px rgba(30, 42, 59, 0.06), 0 12px 22px -12px rgba(16, 52, 78, 0.34)',
+  },
   pressed: { transform: [{ scale: 0.975 }] },
   label: { fontSize: 18, lineHeight: 24, fontWeight: '600', textAlign: 'center' },
   going: { color: colours.onAccent },
   waiting: { color: colours.mutedText },
+  calm: { color: colours.text },
   arrow: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
 });
