@@ -17,7 +17,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^1.20.0",
+    "@anthropic-ai/sdk": "^1.25.0",
     "@teoriproffs/test-package": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",
