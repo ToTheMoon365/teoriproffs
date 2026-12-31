@@ -9,9 +9,9 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 /** How long it takes to make room for something, in ms. */
-const unfoldTime = 240;
+const unfoldTime = 320;
 /** Slow at both ends, for what a page follows as it folds out. */
-export const unfoldEasing = Easing.bezier(0.33, 0, 0.2, 1);
+export const unfoldEasing = Easing.bezier(0.36, 0, 0.36, 1);
 
 /**
  * What comes in over something that already shows, such as why a purchase

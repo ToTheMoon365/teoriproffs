@@ -20,7 +20,7 @@ import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
 import { colours, fontSizes, minTouchSize, partSizes, spacing } from '../design/tokens';
-import { Unfold } from '../design/Unfold';
+import { Unfold, unfoldEasing } from '../design/Unfold';
 import { useSink } from '../design/useSink';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -169,7 +169,11 @@ function ArrowRing({ open, share }: { open: boolean; share: number }) {
   const radius = centre - 2;
   const length = 2 * Math.PI * radius;
   const turn = useAnimatedStyle(() => ({
-    transform: [{ rotate: withTiming(open ? '180deg' : '0deg', { duration: 240 }) }],
+    transform: [
+      {
+        rotate: withTiming(open ? '180deg' : '0deg', { duration: openTime, easing: unfoldEasing }),
+      },
+    ],
   }));
   return (
     <View style={[styles.middle, { width: size.ring * fit, height: size.ring * fit }]}>

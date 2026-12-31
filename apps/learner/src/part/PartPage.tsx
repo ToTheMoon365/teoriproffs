@@ -40,7 +40,7 @@ const size = { bar: 58, soft: 16, corner: 30, picture: 186, fade: 34, button: 62
 const landing = { wait: 60, time: 460 } as const;
 
 /** How long it takes to open something on the sheet, and for the page to follow, in ms. */
-export const openTime = 360;
+export const openTime = 520;
 
 /** Moves the page softly until a stretch of the sheet shows, from its upper edge on when it is longer than the page. */
 export const ShowStretch = createContext<(top: number, bottom: number) => void>(() => undefined);

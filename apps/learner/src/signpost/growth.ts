@@ -38,16 +38,16 @@ export const grown = new Animated.Value(0, { useNativeDriver: true });
  * `backAt` of the way back.
  */
 export const times = {
-  there: 600,
-  restAt: 0.76,
-  page: 160,
-  out: 150,
-  fade: 100,
-  back: 560,
+  there: 760,
+  restAt: 0.86,
+  page: 220,
+  out: 200,
+  fade: 130,
+  back: 720,
   backAt: 0.7,
 } as const;
-/** From rest and back to rest, and longest on the way into its place. */
-export const calm = Easing.bezier(0.38, 0, 0.18, 1);
+/** From rest and back to rest, as softly at both ends, and never quick between them. */
+export const calm = Easing.bezier(0.36, 0, 0.36, 1);
 
 /** The corners of the card on its way, and how far over the edges of the screen it ends, so that they go out of sight. */
 const card = { round: 14, roundAt: 0.4, over: 5 } as const;
