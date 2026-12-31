@@ -21,9 +21,12 @@ import { UpdatesProvider } from '../src/updates/UpdatesProvider';
 
 // A tester moves the day of a development build (SWR-APP-342), and nothing may
 // read the time before that. No release contains it (SWR-APP-335).
+/** The pages that grow out of a sign on the Home that the PO tries (WP-258), only in a development build. */
+let signpost: typeof import('../src/signpost/GrownPage') | undefined;
 if (__DEV__) {
-  /* eslint-disable @typescript-eslint/no-require-imports -- an import would put it into every build */
+  /* eslint-disable @typescript-eslint/no-require-imports -- an import would put them into every build */
   const { startTester } = require('../src/tester/start') as typeof import('../src/tester/start');
+  signpost = require('../src/signpost/GrownPage') as typeof import('../src/signpost/GrownPage');
   /* eslint-enable @typescript-eslint/no-require-imports */
   startTester();
 }
@@ -119,6 +122,7 @@ function Navigator() {
     <LocaleProvider direction={direction}>
       <StatusBar style="dark" />
       <Stack
+        {...(signpost === undefined ? {} : { screenLayout: signpost.pageLayout })}
         screenOptions={({ route }) => {
           const grows = growing.has(route.name) && isFrom('home', route.params);
           const fadesIn = fades(route.name, route.params);
@@ -132,6 +136,7 @@ function Navigator() {
                 : direction === 'rtl'
                   ? 'slide_from_left'
                   : 'slide_from_right',
+            ...signpost?.pageOptions(route),
           };
         }}
       />

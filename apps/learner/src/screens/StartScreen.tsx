@@ -1,4 +1,4 @@
-import { situationCounts, unevenRules } from '@teoriproffs/core';
+import { situationCounts, stepMinutes, unevenRules } from '@teoriproffs/core';
 import {
   latestChecks,
   lessonOf,
@@ -95,10 +95,20 @@ import { UpdateNotice } from '../updates/UpdateNotice';
  * __DEV__ branch from a production build.
  */
 let TestTag: ComponentType | undefined;
+/**
+ * Home as a signpost, which the PO tries before choosing it (WP-258), only in
+ * a development build. The tests are those of today's Home.
+ */
+let SignpostHome: typeof import('../signpost/SignpostHome').SignpostHome | undefined;
 if (__DEV__) {
-  /* eslint-disable @typescript-eslint/no-require-imports -- an import would put the tag into every build */
+  /* eslint-disable @typescript-eslint/no-require-imports -- an import would put them into every build */
   const { TestTag: Tag } = require('../tester/TestTag') as typeof import('../tester/TestTag');
   TestTag = Tag;
+  if (process.env.NODE_ENV !== 'test') {
+    const signpost =
+      require('../signpost/SignpostHome') as typeof import('../signpost/SignpostHome');
+    SignpostHome = signpost.SignpostHome;
+  }
   /* eslint-enable @typescript-eslint/no-require-imports */
 }
 
@@ -522,7 +532,38 @@ function Hub({ release }: { release: InstalledRelease }) {
     ];
   });
 
-  return (
+  // The popups and the start of an exam lie over Home, whichever Home it is.
+  const popups = (
+    <>
+      {facts.firstResult !== undefined &&
+      facts.standing.kind === 'score' &&
+      facts.plan !== undefined ? (
+        <FirstResult
+          open={launched && focused && !firstClosed}
+          onClose={() => {
+            keepFirstResultSeen(answers.account);
+            setFirstClosed(true);
+          }}
+          answers={likelyScoreFrom}
+          score={facts.standing}
+          areas={facts.plan.plan.likely.areas.map((area) => {
+            const named = release.definition.testAreas.find(({ id }) => id === area.testArea);
+            return {
+              id: area.testArea,
+              name: named === undefined ? area.testArea : textIn(named.name, language).text,
+              share: area.expectedShare,
+            };
+          })}
+          uneven={facts.firstResult.uneven}
+          goal={facts.plan.plan.goal.minutes}
+        />
+      ) : null}
+      <FreeVersionPrompt release={release} open={launched && focused && offer === 'free tier'} />
+      <LastDaysPrompt release={release} open={launched && focused} />
+      {examStart.sheet}
+    </>
+  );
+  const home = (
     <View style={[styles.hub, { direction }]} testID="home">
       <Animated.ScrollView
         onScroll={onScroll}
@@ -587,32 +628,7 @@ function Hub({ release }: { release: InstalledRelease }) {
         }}
         tag={TestTag === undefined ? undefined : <TestTag />}
       />
-      {facts.firstResult !== undefined &&
-      facts.standing.kind === 'score' &&
-      facts.plan !== undefined ? (
-        <FirstResult
-          open={launched && focused && !firstClosed}
-          onClose={() => {
-            keepFirstResultSeen(answers.account);
-            setFirstClosed(true);
-          }}
-          answers={likelyScoreFrom}
-          score={facts.standing}
-          areas={facts.plan.plan.likely.areas.map((area) => {
-            const named = release.definition.testAreas.find(({ id }) => id === area.testArea);
-            return {
-              id: area.testArea,
-              name: named === undefined ? area.testArea : textIn(named.name, language).text,
-              share: area.expectedShare,
-            };
-          })}
-          uneven={facts.firstResult.uneven}
-          goal={facts.plan.plan.goal.minutes}
-        />
-      ) : null}
-      <FreeVersionPrompt release={release} open={launched && focused && offer === 'free tier'} />
-      <LastDaysPrompt release={release} open={launched && focused} />
-      {examStart.sheet}
+      {popups}
       {/* The foot: a white sheet on the bottom edge, over which the doors pass (C38). */}
       <View
         style={[
@@ -674,6 +690,42 @@ function Hub({ release }: { release: InstalledRelease }) {
         )}
       </View>
     </View>
+  );
+  // The signs have their words in Swedish, and Home without any access is not drawn for them.
+  if (SignpostHome === undefined || offer === 'nothing' || language !== 'sv') return home;
+  return (
+    <SignpostHome
+      name={answers.name}
+      locks={locks}
+      labelOf={(part, name) =>
+        labelOf(part, name, `${lineOf(part)}${outcomeOf(part)?.word ?? ''}`, flagOf(part)?.text)
+      }
+      next={{
+        label: t(
+          step.locked === true
+            ? 'lock.open'
+            : facts.plan?.examInProgress === undefined
+              ? 'home.signpost.start'
+              : 'exam.continue',
+        ),
+        title: step.title,
+        minutes:
+          planNext === undefined || facts.plan === undefined
+            ? undefined
+            : Math.round(stepMinutes(planNext.step, facts.plan.plan.times)),
+        start: step.start,
+        // An exam has its start over Home, and asks before the learner leaves it.
+        grows: step.locked !== true && (planNext?.step ?? next).kind !== 'exam',
+      }}
+      planColour={green.pill}
+      inView={launched && focused}
+      open={openPart}
+      openSettings={() => {
+        router.push('/settings');
+      }}
+      tag={TestTag === undefined ? undefined : <TestTag />}
+      popups={popups}
+    />
   );
 }
 

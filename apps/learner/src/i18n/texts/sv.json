@@ -113,6 +113,22 @@
       "goal": "Ditt mål",
       "goalValue": "{{minutes}} min om dagen",
       "continue": "Fortsätt"
+    },
+    "signpost": {
+      "morning": "God morgon",
+      "day": "God dag",
+      "evening": "God kväll",
+      "night": "Hej",
+      "named": "{{greeting}}, {{name}}",
+      "start": "Börja här",
+      "signs": {
+        "book": "Teori",
+        "signs": "Skyltar",
+        "practice": "Övning",
+        "exam": "Prov",
+        "sim": "Simulator",
+        "drive": "Körning"
+      }
     }
   },
   "launch": {

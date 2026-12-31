@@ -1,1 +1,4 @@
-export { ExamScreen as default } from '../../src/screens/ExamScreen';
+import { ExamScreen } from '../../src/screens/ExamScreen';
+import { fromSign } from '../../src/signpost/fromSign';
+
+export default fromSign(ExamScreen);

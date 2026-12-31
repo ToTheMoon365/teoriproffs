@@ -1,1 +1,4 @@
-export { SimulatorScreen as default } from '../../src/screens/SimulatorScreen';
+import { SimulatorScreen } from '../../src/screens/SimulatorScreen';
+import { fromSign } from '../../src/signpost/fromSign';
+
+export default fromSign(SimulatorScreen);

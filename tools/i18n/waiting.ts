@@ -18,6 +18,7 @@ export const waitingForTranslation: readonly string[] = [
   'freeVersion.situations',
   'home.doors.simKnown',
   'home.doors.simSolved',
+  'home.signpost',
   'lock.situations',
   'purchase.goOn.sim',
   'purchase.part.sim',
