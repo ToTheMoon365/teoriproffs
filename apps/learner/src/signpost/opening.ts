@@ -30,6 +30,8 @@ let atRest: Promise<void> = Promise.resolve();
 let backUntil = 0;
 /** The words that go with the card. */
 let lifted: Animated.Value | undefined;
+/** Puts Home in order once its card should be back in its sign. */
+let order: ReturnType<typeof setTimeout> | undefined;
 
 /** How much of Home is hidden behind a page that covers all of it, so that the phone does not draw it. */
 export const covered = new Animated.Value(0, { useNativeDriver: true });
@@ -75,6 +77,7 @@ export const onWayBack = (): boolean => Date.now() < backUntil;
  * @param noPage Home stands as before, because no page came.
  */
 export function openFrom(opening: Opening, open: () => void, noPage: () => void): void {
+  clearTimeout(order);
   const waits = opening.waits === true;
   if (homeStaysUnder || !waits) expected = { opening, until: Date.now() + time.patience };
   if (waits) {
@@ -121,6 +124,12 @@ export function goBack(shown: Animated.Value, close: () => void): void {
 export function pageGone(key: string | undefined): void {
   if (key !== undefined) pages.delete(key);
   if (!onWayBack()) shrink(times.out);
+}
+
+/** Home is in view. Whatever stopped its card on the way back, Home is whole again once the card should be there. */
+export function homeInView(): void {
+  clearTimeout(order);
+  order = setTimeout(rest, times.out + times.back + 100);
 }
 
 /** Home as it stands, without a card. */

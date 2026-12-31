@@ -20,6 +20,7 @@ import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-cont
 import type { Lock as LockOf } from '../access/locks';
 import { AppText } from '../design/AppText';
 import { Unfitted } from '../design/fit';
+import { choiceHaptic } from '../design/haptics';
 import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
 import { colours } from '../design/tokens';
@@ -31,7 +32,7 @@ import { useUpdates } from '../updates/UpdatesProvider';
 import { greetingAt } from './greeting';
 import { cardShown, cardStyles, colourShown, restShown, wordStyle, type Opening } from './growth';
 import { layoutOf, signs, type Place, type Sign, type SignPlace } from './layout';
-import { covered, onWayBack, openFrom } from './opening';
+import { covered, homeInView, onWayBack, openFrom } from './opening';
 import { groundPicture, postPicture, signPictures } from './pictures';
 
 /** The blue of the signs as the light of the sketch shows it, which the card has as it comes out from under its sign. */
@@ -119,6 +120,7 @@ function Signpost({
   useFocusEffect(
     useCallback(() => {
       leaving.current = false;
+      homeInView();
     }, []),
   );
 
@@ -150,8 +152,11 @@ function Signpost({
   }
   const opening = aimed === undefined || still ? undefined : openingOf(aimed);
 
-  function aim(thing: Thing) {
-    if (!leaving.current && !onWayBack()) setAimed(thing);
+  /** Makes a thing ready under the finger. While a page is on its way, Home takes no touch. */
+  function aim(thing: Thing): boolean {
+    if (leaving.current || onWayBack()) return false;
+    setAimed(thing);
+    return true;
   }
 
   /** Opens the page of a thing out of it, or in the usual way with reduced motion. */
@@ -198,7 +203,8 @@ function Signpost({
             locked={locks[sign] === 'locked'}
             label={labelOf(sign, word)}
             onPressIn={() => {
-              aim(sign);
+              // The sign clicks as it gives way under the finger, and has the thud of every button as it opens.
+              if (aim(sign)) choiceHaptic();
             }}
             onPress={() => {
               // A locked part says in a popup why it is locked.
