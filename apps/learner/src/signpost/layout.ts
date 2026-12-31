@@ -80,7 +80,14 @@ const drawnMiddle = 196.5;
 
 /** From the phone's upper bar down to the post, and from the post down to its lower bar, in dp of the sketch. */
 const head = { over: 6, height: 48, under: 10 } as const;
-const foot = { over: 2, height: 66, under: 14 } as const;
+const foot = { over: 2, height: 58, under: 18 } as const;
+/**
+ * The signpost stands a step away from the learner, so that Home is calm to
+ * meet: this large against the sketch, with this share of the room that it
+ * leaves over it. On a small phone it comes closer, so that a finger still
+ * finds a sign of the least height, in dp.
+ */
+const away = { size: 0.78, over: 0.46, least: 46 } as const;
 /** How little and how much the post may stretch. A phone that is lower still has smaller signs. */
 const stretch = { least: 0.92, most: 1.14 } as const;
 /** The most that the signs grow, as on a tablet. */
@@ -101,8 +108,9 @@ export interface SignPlace {
 }
 
 interface Layout {
-  /** The size of everything against the sketch. */
+  /** The size of everything against the sketch, and that of the signs and their post. */
   scale: number;
+  signScale: number;
   post: Place;
   signs: Readonly<Record<Sign, SignPlace>>;
   /** The row of the greeting and the settings. */
@@ -132,24 +140,31 @@ export function layoutOf(
     stretch.most,
     Math.max(stretch.least, length / (drawnPost.height * scale)),
   );
-  const postHeight = drawnPost.height * scale * taller;
-  const postTop = from + Math.max(0, length - postHeight) / 2;
-  const down = (y: number) => postTop + (y - drawnPost.y) * scale * taller;
+  const size =
+    scale * Math.min(1, Math.max(away.size, away.least / (drawn.book.face.height * scale)));
+  const postHeight = drawnPost.height * size * taller;
+  const postTop = from + Math.max(0, length - postHeight) * away.over;
+  const down = (y: number) => postTop + (y - drawnPost.y) * size * taller;
+  const across = (x: number) => screen.width / 2 + (x - drawnMiddle) * size;
 
   const signPlace = (sign: Sign): SignPlace => {
     const { face, picture, square } = drawn[sign];
-    const x = left + face.x * scale;
     const middle = down(face.y + face.height / 2);
     return {
-      face: place(x, middle - (face.height * scale) / 2, face.width * scale, face.height * scale),
-      picture: place(
-        (picture.x - face.x) * scale,
-        (picture.y - face.y) * scale,
-        picture.width * scale,
-        picture.height * scale,
+      face: place(
+        across(face.x),
+        middle - (face.height * size) / 2,
+        face.width * size,
+        face.height * size,
       ),
-      square: { x: (square.x - face.x) * scale, y: (square.y - face.y) * scale },
-      post: (drawnMiddle - face.x) * scale,
+      picture: place(
+        (picture.x - face.x) * size,
+        (picture.y - face.y) * size,
+        picture.width * size,
+        picture.height * size,
+      ),
+      square: { x: (square.x - face.x) * size, y: (square.y - face.y) * size },
+      post: (drawnMiddle - face.x) * size,
       side: square.x < drawnMiddle ? 1 : -1,
     };
   };
@@ -159,7 +174,8 @@ export function layoutOf(
   const start = side + button + buttons.between * scale;
   return {
     scale,
-    post: place(left + drawnPost.x * scale, postTop, drawnPost.width * scale, postHeight),
+    signScale: size,
+    post: place(across(drawnPost.x), postTop, drawnPost.width * size, postHeight),
     signs: {
       book: signPlace('book'),
       signs: signPlace('signs'),

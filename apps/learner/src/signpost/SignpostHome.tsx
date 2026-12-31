@@ -44,7 +44,7 @@ const signRound = 6.3;
 /** How far the eye is from the post, in dp of the sketch, for the signs as they turn round it. */
 const eye = 868;
 /** In ms: the signs turn into their places one after another as the app opens. */
-const arrival = { each: 760, apart: 70 } as const;
+const arrival = { each: 1000, apart: 90 } as const;
 
 /** What a page can grow out of on Home. */
 type Thing = Sign | 'plan' | 'start';
@@ -107,7 +107,7 @@ function Signpost({
   const still = useReducedMotion();
   const updates = useUpdates();
   const layout = layoutOf({ width, height }, bars);
-  const { scale } = layout;
+  const { scale, signScale } = layout;
   const greeting = t(`home.signpost.${greetingAt(useHour())}`);
   const turns = useArrival(inView, still);
 
@@ -143,7 +143,7 @@ function Signpost({
     }
     return {
       from: layout.signs[thing].face,
-      round: signRound * scale,
+      round: signRound * signScale,
       screen,
       colour: signBlue,
       page: partColours[thing].pill,
@@ -196,7 +196,7 @@ function Signpost({
             key={sign}
             sign={sign}
             place={layout.signs[sign]}
-            scale={scale}
+            scale={signScale}
             turn={turns[index]}
             gone={wordStyle(layout.signs[sign].face, { width, height }, words[sign])}
             lifted={aimed === sign}
@@ -232,7 +232,7 @@ function Signpost({
             adjustsFontSizeToFit
             minimumFontScale={0.7}
             maxFontSizeMultiplier={1.15}
-            style={[styles.greeting, { marginStart: 24 * scale, fontSize: 27 * scale }]}
+            style={[styles.greeting, { marginStart: 24 * scale, fontSize: 24 * scale }]}
           >
             {name === '' ? greeting : t('home.signpost.named', { greeting, name })}
           </AppText>
@@ -246,14 +246,14 @@ function Signpost({
           >
             {({ pressed }) => (
               <View style={pressed && styles.pressed}>
-                <Icon icon={Settings} size={27 * scale} strokeWidth={1.9} />
+                <Icon icon={Settings} size={25 * scale} strokeWidth={1.9} />
               </View>
             )}
           </Pressable>
         </View>
         <PlanButton
           at={layout.plan}
-          size={29 * scale}
+          size={26 * scale}
           label={labelOf('plan', t('home.parts.plan'))}
           onPressIn={() => {
             aim('plan');
@@ -344,7 +344,7 @@ function useArrival(inView: boolean, still: boolean): readonly Animated.Value[] 
         Animated.timing(turn, {
           toValue: 1,
           duration: arrival.each,
-          easing: Easing.bezier(0.22, 0.9, 0.24, 1),
+          easing: Easing.bezier(0.3, 0.4, 0.3, 1),
           useNativeDriver: true,
         }),
       ),
@@ -386,7 +386,7 @@ function SignOnPost({
   const hold = (toValue: 0 | 1) => {
     Animated.timing(held, {
       toValue,
-      duration: toValue === 1 ? 90 : 260,
+      duration: toValue === 1 ? 130 : 420,
       easing: Easing.bezier(0.25, 0.46, 0.45, 0.94),
       useNativeDriver: true,
     }).start();
@@ -537,7 +537,7 @@ function StartButton({
 }: ButtonProps & { scale: number; next: NextOnHome }) {
   const { t } = useTranslation();
   const sink = useSink();
-  const line = { fontSize: 14.5 * scale, lineHeight: 19 * scale };
+  const line = { fontSize: 14 * scale, lineHeight: 18 * scale };
   return (
     <Animated.View style={[styles.at, box(at), sink.style]}>
       <Pressable
@@ -563,7 +563,7 @@ function StartButton({
               style={[
                 styles.onGreen,
                 styles.label,
-                { fontSize: 19.5 * scale, lineHeight: 24 * scale },
+                { fontSize: 18 * scale, lineHeight: 22 * scale },
               ]}
             >
               {next.label}
@@ -588,7 +588,7 @@ function StartButton({
           icon={ArrowRight}
           directional
           colour={colours.onAccent}
-          size={26 * scale}
+          size={24 * scale}
           strokeWidth={2.2}
         />
       </Pressable>

@@ -35,7 +35,7 @@ describe.each(screens)('the signpost on a screen of $width by $height', (screen)
 
   it('has signs of one length and height, and everything on the screen', () => {
     for (const face of faces) {
-      expect(face.width / layout.scale).toBeCloseTo(350, -1);
+      expect(face.width / layout.signScale).toBeCloseTo(350, -1);
       expect(face.height).toBeCloseTo(faces[0]?.height ?? 0, 0);
       // The least that a finger finds.
       expect(face.height).toBeGreaterThanOrEqual(43);
