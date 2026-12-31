@@ -140,6 +140,13 @@ export function wordStyle(from: Place, screen: Opening['screen'], words: Animate
   };
 }
 
+/** How much of its own direction a sign has: all of it on the post, and none as it faces the learner on the way to its page. */
+export const directionLeft = (words: Animated.Value) =>
+  Animated.multiply(grown, words).interpolate({
+    inputRange: places,
+    outputRange: places.map((at) => 1 - eased(0, 0.08, at)),
+  });
+
 /** How much shows of the card, which comes out from under its sign, and of the page's colour on it. */
 export const cardShown = follows((at) => eased(0, 0.05, at));
 export const colourShown = follows((at) => eased(0, 0.3, at));

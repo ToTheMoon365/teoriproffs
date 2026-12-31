@@ -4,7 +4,8 @@ import { describe, expect, it } from '@jest/globals';
 
 import { greetingAt } from './greeting';
 import { inCard } from './growth';
-import { layoutOf, signs, type Place } from './layout';
+import { layoutOf, signs, signSlop, type Place } from './layout';
+import { seen } from './turning';
 
 const bars = { top: 32, bottom: 24 };
 /** From a small phone to a tablet, in dp. */
@@ -33,12 +34,18 @@ describe.each(screens)('the signpost on a screen of $width by $height', (screen)
     expect(lower(layout.plan)).toBeLessThanOrEqual(screen.height - bars.bottom);
   });
 
-  it('has signs of one length and height, and everything on the screen', () => {
-    for (const face of faces) {
-      expect(face.width / layout.signScale).toBeCloseTo(350, -1);
-      expect(face.height).toBeCloseTo(faces[0]?.height ?? 0, 0);
-      // The least that a finger finds.
-      expect(face.height).toBeGreaterThanOrEqual(43);
+  it('has signs of one height, each as long as its name, and everything on the screen', () => {
+    const { book, signs: roadSigns, practice, exam, sim, drive } = layout.signs;
+    const lengths = [exam, practice, sim, roadSigns, drive, book].map(({ face }) => face.width);
+    expect(lengths).toEqual([...lengths].sort((one, other) => one - other));
+    for (const [index, face] of faces.entries()) {
+      // The end that is nearer is a little larger, so they differ by very little.
+      expect(face.height / (faces[0]?.height ?? 0)).toBeCloseTo(1, 1);
+      // The least that a finger finds, and no touch that two signs share.
+      const slop = signSlop * layout.signScale;
+      expect(face.height + 2 * slop).toBeGreaterThanOrEqual(48);
+      const next = faces[index + 1];
+      if (next !== undefined) expect(next.y - lower(face)).toBeGreaterThan(2 * slop);
     }
     for (const place of [...faces, layout.head, layout.plan, layout.start]) {
       expect(place.x).toBeGreaterThan(-0.01);
@@ -47,8 +54,28 @@ describe.each(screens)('the signpost on a screen of $width by $height', (screen)
     expect(layout.start.x).toBeGreaterThan(right(layout.plan));
   });
 
+  it('sees each sign turned round the post in its own direction', () => {
+    for (const sign of signs) {
+      const { face, under, pivot, picture, direction, side } = layout.signs[sign];
+      expect(under.height).toBeGreaterThan(0.3 * face.height);
+      expect(under.y + under.height / 2).toBeCloseTo(face.y + face.height / 2);
+      // The post holds every sign, whose tip reaches farther out than its other end.
+      expect(pivot.x).toBeGreaterThan(0);
+      expect(pivot.x).toBeLessThan(face.width);
+      expect(side * (face.width - 2 * pivot.x)).toBeGreaterThan(0);
+      // The end that is nearer is larger.
+      const [left, right] = [picture.x, picture.x + picture.width].map(
+        (x) => seen(x, direction, layout.signScale).large,
+      );
+      expect(Math.sign((left ?? 0) - (right ?? 0))).toBe(Math.sign(direction));
+    }
+    const directions = signs.map((sign) => layout.signs[sign].direction);
+    expect(new Set(directions).size).toBeGreaterThan(4);
+  });
+
   it('lets a card grow from its sign over the whole screen, and never back', () => {
-    for (const from of [...faces, layout.plan, layout.start]) {
+    const cards = signs.map((sign) => layout.signs[sign].under);
+    for (const from of [...cards, layout.plan, layout.start]) {
       const opening = { from, round: 6, screen, colour: '#205589', page: '#dcebba' };
       const edges = (at: number) => {
         const { scale, x, y, edge } = inCard(opening, at);

@@ -11,7 +11,7 @@ import book from '../../assets/signpost/theory.webp';
 
 import type { Sign } from './layout';
 
-/** The signs with their words, drawn in the sketch in 3D and in the typeface of Swedish road signs. */
+/** The signs with their words from straight in front, drawn in the sketch in 3D and in the typeface of Swedish road signs. */
 export const signPictures: Readonly<Record<Sign, ImageSourcePropType>> = {
   book,
   signs,

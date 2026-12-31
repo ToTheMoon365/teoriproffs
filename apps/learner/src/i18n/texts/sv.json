@@ -120,15 +120,7 @@
       "evening": "God kväll",
       "night": "Hej",
       "named": "{{greeting}}, {{name}}",
-      "start": "Börja här",
-      "signs": {
-        "book": "Teori",
-        "signs": "Skyltar",
-        "practice": "Övning",
-        "exam": "Prov",
-        "sim": "Simulator",
-        "drive": "Körning"
-      }
+      "start": "Börja här"
     }
   },
   "launch": {

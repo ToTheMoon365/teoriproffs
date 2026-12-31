@@ -4,6 +4,9 @@
 // greeting of the hour with the learner's name, and the settings. Under them
 // stand the plan, as a calendar, and one green button with the next step.
 //
+// As the app opens, the signpost comes from afar and its signs swing out, and
+// a finger turns them round the post (turning.ts).
+//
 // There is no door between Home and a page: the sign comes off the post, takes
 // the colour of its page and grows until it is the page (growth.ts).
 import { useFocusEffect } from 'expo-router';
@@ -14,6 +17,7 @@ import Settings from 'lucide-react-native/icons/settings';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, AppState, Easing, Image, StyleSheet, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -30,21 +34,30 @@ import { UpdateNotice } from '../updates/UpdateNotice';
 import { useUpdates } from '../updates/UpdatesProvider';
 
 import { greetingAt } from './greeting';
-import { cardShown, cardStyles, colourShown, restShown, wordStyle, type Opening } from './growth';
-import { layoutOf, signs, type Place, type Sign, type SignPlace } from './layout';
+import {
+  cardShown,
+  cardStyles,
+  colourShown,
+  directionLeft,
+  restShown,
+  wordStyle,
+  type Opening,
+} from './growth';
+import { layoutOf, signs, signSlop, type Place, type Sign, type SignPlace } from './layout';
 import { covered, homeInView, onWayBack, openFrom } from './opening';
 import { groundPicture, postPicture, signPictures } from './pictures';
+import { comingStyle, comingTime, postShown, signStyle, turnedBy } from './turning';
 
 /** The blue of the signs as the light of the sketch shows it, which the card has as it comes out from under its sign. */
 const signBlue = '#205589';
 /** The green of the button, from its upper edge to its lower. White reads on it at 4.5 to 1. */
 const green = { upper: '#06886c', lower: '#00775d', middle: '#038065' } as const;
-/** The corner of a sign and of its coloured square, in dp of the sketch. */
-const signRound = 6.3;
-/** How far the eye is from the post, in dp of the sketch, for the signs as they turn round it. */
-const eye = 868;
-/** In ms: the signs turn into their places one after another as the app opens. */
-const arrival = { each: 1000, apart: 90 } as const;
+/** The corner of a sign, in dp of the sketch. */
+const signRound = 5;
+/** In dp: how far a finger goes to the side before it turns the signs, and up or down before it does not. */
+const finger = { along: 10, aside: 18 } as const;
+/** How the signs go back when the finger lets go. */
+const back = { stiffness: 62, damping: 13, mass: 1 } as const;
 
 /** What a page can grow out of on Home. */
 type Thing = Sign | 'plan' | 'start';
@@ -76,7 +89,7 @@ interface SignpostHomeProps {
   popups: ReactNode;
 }
 
-/** The signs turn into their places once, as the app opens. */
+/** The signpost comes once, as the app opens. */
 let arrived = false;
 
 export function SignpostHome({ popups, ...home }: SignpostHomeProps) {
@@ -109,7 +122,8 @@ function Signpost({
   const layout = layoutOf({ width, height }, bars);
   const { scale, signScale } = layout;
   const greeting = t(`home.signpost.${greetingAt(useHour())}`);
-  const turns = useArrival(inView, still);
+  const come = useComing(inView, still);
+  const { turning, turned } = useTurning(still, width);
 
   // Whether the words of each sign go with the card.
   const [words] = useState(standing);
@@ -142,7 +156,7 @@ function Signpost({
       };
     }
     return {
-      from: layout.signs[thing].face,
+      from: layout.signs[thing].under,
       round: signRound * signScale,
       screen,
       colour: signBlue,
@@ -176,119 +190,127 @@ function Signpost({
   }
 
   return (
-    <Animated.View style={[styles.fill, { opacity: shownWhile(covered) }]}>
-      <Image
-        source={groundPicture}
-        resizeMode="stretch"
-        fadeDuration={0}
-        style={[styles.fill, { width, height }]}
-      />
-      <Image
-        source={postPicture}
-        resizeMode="stretch"
-        fadeDuration={0}
-        style={[styles.at, box(layout.post)]}
-      />
-      {signs.map((sign, index) => {
-        const word = t(`home.signpost.signs.${sign}`);
-        return (
-          <SignOnPost
-            key={sign}
-            sign={sign}
-            place={layout.signs[sign]}
-            scale={signScale}
-            turn={turns[index]}
-            gone={wordStyle(layout.signs[sign].face, { width, height }, words[sign])}
-            lifted={aimed === sign}
-            locked={locks[sign] === 'locked'}
-            label={labelOf(sign, word)}
+    <GestureDetector gesture={turning}>
+      <Animated.View style={[styles.fill, { opacity: shownWhile(covered) }]}>
+        <Image
+          source={groundPicture}
+          resizeMode="stretch"
+          fadeDuration={0}
+          style={[styles.fill, { width, height }]}
+        />
+        <Animated.View
+          style={[styles.fill, comingStyle(come, signScale, layout.eyes - height / 2)]}
+        >
+          <Animated.Image
+            source={postPicture}
+            resizeMode="stretch"
+            fadeDuration={0}
+            style={[styles.at, box(layout.post), { opacity: postShown(come) }]}
+          />
+          {signs.map((sign, index) => {
+            return (
+              <SignOnPost
+                key={sign}
+                sign={sign}
+                place={layout.signs[sign]}
+                scale={signScale}
+                index={index}
+                come={come}
+                turned={turned}
+                screen={{ width, height }}
+                words={words[sign]}
+                lifted={aimed === sign}
+                locked={locks[sign] === 'locked'}
+                label={labelOf(sign, t(`home.parts.${sign}`))}
+                onPressIn={() => {
+                  // The sign clicks as it gives way under the finger, and has the thud of every button as it opens.
+                  if (aim(sign)) choiceHaptic();
+                }}
+                onPress={() => {
+                  // A locked part says in a popup why it is locked.
+                  if (locks[sign] !== 'open') open(sign);
+                  else {
+                    go(sign, () => {
+                      open(sign);
+                    });
+                  }
+                }}
+              />
+            );
+          })}
+          {opening === undefined ? null : (
+            <Card key={`${String(aimed)} ${String(width)} ${String(height)}`} opening={opening} />
+          )}
+        </Animated.View>
+        <Animated.View
+          pointerEvents="box-none"
+          style={[styles.fill, styles.front, { opacity: restShown }]}
+        >
+          <View pointerEvents="box-none" style={[styles.at, styles.head, box(layout.head)]}>
+            <AppText
+              accessibilityRole="header"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              maxFontSizeMultiplier={1.15}
+              style={[styles.greeting, { marginStart: 24 * scale, fontSize: 24 * scale }]}
+            >
+              {name === '' ? greeting : t('home.signpost.named', { greeting, name })}
+            </AppText>
+            {tag}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('start.settings')}
+              onPress={openSettings}
+              style={[styles.middle, styles.gear, { marginEnd: 14 * scale, width: 48 * scale }]}
+              testID="settings"
+            >
+              {({ pressed }) => (
+                <View style={pressed && styles.pressed}>
+                  <Icon icon={Settings} size={25 * scale} strokeWidth={1.9} />
+                </View>
+              )}
+            </Pressable>
+          </View>
+          <PlanButton
+            at={layout.plan}
+            size={26 * scale}
+            label={labelOf('plan', t('home.parts.plan'))}
             onPressIn={() => {
-              // The sign clicks as it gives way under the finger, and has the thud of every button as it opens.
-              if (aim(sign)) choiceHaptic();
+              aim('plan');
             }}
             onPress={() => {
-              // A locked part says in a popup why it is locked.
-              if (locks[sign] !== 'open') open(sign);
-              else {
-                go(sign, () => {
-                  open(sign);
-                });
-              }
+              go('plan', () => {
+                open('plan');
+              });
             }}
           />
-        );
-      })}
-      {opening === undefined ? null : (
-        <Card key={`${String(aimed)} ${String(width)} ${String(height)}`} opening={opening} />
-      )}
-      <Animated.View
-        pointerEvents="box-none"
-        style={[styles.fill, styles.front, { opacity: restShown }]}
-      >
-        <View pointerEvents="box-none" style={[styles.at, styles.head, box(layout.head)]}>
-          <AppText
-            accessibilityRole="header"
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.7}
-            maxFontSizeMultiplier={1.15}
-            style={[styles.greeting, { marginStart: 24 * scale, fontSize: 24 * scale }]}
-          >
-            {name === '' ? greeting : t('home.signpost.named', { greeting, name })}
-          </AppText>
-          {tag}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('start.settings')}
-            onPress={openSettings}
-            style={[styles.middle, styles.gear, { marginEnd: 14 * scale, width: 48 * scale }]}
-            testID="settings"
-          >
-            {({ pressed }) => (
-              <View style={pressed && styles.pressed}>
-                <Icon icon={Settings} size={25 * scale} strokeWidth={1.9} />
-              </View>
-            )}
-          </Pressable>
-        </View>
-        <PlanButton
-          at={layout.plan}
-          size={26 * scale}
-          label={labelOf('plan', t('home.parts.plan'))}
-          onPressIn={() => {
-            aim('plan');
-          }}
-          onPress={() => {
-            go('plan', () => {
-              open('plan');
-            });
-          }}
-        />
-        <StartButton
-          at={layout.start}
-          scale={scale}
-          next={next}
-          onPressIn={() => {
-            if (next.grows) aim('start');
-          }}
-          onPress={() => {
-            if (next.grows) go('start', next.start);
-            else next.start();
-          }}
-        />
-        {updates.state === 'none' ? null : (
-          <View
-            style={[
-              styles.at,
-              styles.notice,
-              { left: layout.plan.x, right: layout.plan.x, bottom: height - layout.plan.y + 10 },
-            ]}
-          >
-            <UpdateNotice />
-          </View>
-        )}
+          <StartButton
+            at={layout.start}
+            scale={scale}
+            next={next}
+            onPressIn={() => {
+              if (next.grows) aim('start');
+            }}
+            onPress={() => {
+              if (next.grows) go('start', next.start);
+              else next.start();
+            }}
+          />
+          {updates.state === 'none' ? null : (
+            <View
+              style={[
+                styles.at,
+                styles.notice,
+                { left: layout.plan.x, right: layout.plan.x, bottom: height - layout.plan.y + 10 },
+              ]}
+            >
+              <UpdateNotice />
+            </View>
+          )}
+        </Animated.View>
       </Animated.View>
-    </Animated.View>
+    </GestureDetector>
   );
 }
 
@@ -332,25 +354,64 @@ function useHour(): number {
   return hour;
 }
 
-/** How far each sign has turned into its place, from 0 to 1: from the top down as the app opens, and at once after that. */
-function useArrival(inView: boolean, still: boolean): readonly Animated.Value[] {
-  const [turns] = useState(() => signs.map(() => new Animated.Value(arrived || still ? 1 : 0)));
+/** How far the signpost has come, from 0 to 1: once as the app opens, and at once after that. */
+function useComing(inView: boolean, still: boolean): Animated.Value {
+  const [come] = useState(
+    () => new Animated.Value(arrived || still ? 1 : 0, { useNativeDriver: true }),
+  );
   useEffect(() => {
     if (!inView || arrived || still) return;
     arrived = true;
-    Animated.stagger(
-      arrival.apart,
-      turns.map((turn) =>
-        Animated.timing(turn, {
-          toValue: 1,
-          duration: arrival.each,
-          easing: Easing.bezier(0.3, 0.4, 0.3, 1),
-          useNativeDriver: true,
-        }),
-      ),
-    ).start();
-  }, [inView, still, turns]);
-  return turns;
+    Animated.timing(come, {
+      toValue: 1,
+      duration: comingTime,
+      // Each thing that comes is soft by itself.
+      easing: (share) => share,
+      useNativeDriver: true,
+    }).start();
+  }, [inView, still, come]);
+  return come;
+}
+
+/** Lets a finger turn the signs round the post. It holds them where they are, and they go back when it lets go. */
+function useTurning(still: boolean, width: number) {
+  // How far the finger has gone, in dp, which the phone follows without JavaScript.
+  const [pulled] = useState(() => new Animated.Value(0, { useNativeDriver: true }));
+  const [follow] = useState(() =>
+    Animated.event([{ nativeEvent: { handlerData: { translationX: pulled } } }], {
+      useNativeDriver: true,
+    }),
+  );
+  const away = useRef(false);
+  const turning = usePanGesture({
+    enabled: !still,
+    useAnimated: true,
+    activeOffsetX: [-finger.along, finger.along],
+    failOffsetY: [-finger.aside, finger.aside],
+    onBegin: () => {
+      if (!away.current) return;
+      pulled.stopAnimation();
+      pulled.extractOffset();
+    },
+    onActivate: () => {
+      away.current = true;
+    },
+    onUpdate: follow,
+    onFinalize: () => {
+      if (!away.current) return;
+      pulled.flattenOffset();
+      Animated.spring(pulled, {
+        ...back,
+        toValue: 0,
+        restDisplacementThreshold: 0.3,
+        restSpeedThreshold: 0.3,
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (finished) away.current = false;
+      });
+    },
+  });
+  return { turning, turned: turnedBy(pulled, width) };
 }
 
 /** One sign. It gives way a little under the finger, to the side that it points at. */
@@ -358,8 +419,11 @@ function SignOnPost({
   sign,
   place,
   scale,
-  turn,
-  gone,
+  index,
+  come,
+  turned,
+  screen: { width, height },
+  words,
   lifted,
   locked,
   label,
@@ -369,9 +433,14 @@ function SignOnPost({
   sign: Sign;
   place: SignPlace;
   scale: number;
-  turn: Animated.Value | undefined;
-  /** How it goes with its card. */
-  gone: ReturnType<typeof wordStyle>;
+  /** Which one it is from the top of the post. */
+  index: number;
+  /** How far the signpost has come, and how far a finger has turned its signs. */
+  come: Animated.Value;
+  turned: ReturnType<typeof turnedBy>;
+  screen: Opening['screen'];
+  /** Whether it goes with its card. */
+  words: Animated.Value;
   /** Whether it lies over its card, while the finger is on it and after. */
   lifted: boolean;
   locked: boolean;
@@ -380,9 +449,20 @@ function SignOnPost({
   onPress: () => void;
 }) {
   const [held] = useState(() => new Animated.Value(0));
-  const { face, picture, square, post, side } = place;
-  // The picture turns round the post, so its frame reaches as far on both sides of it.
-  const reach = Math.max(post - picture.x, picture.x + picture.width - post);
+  const { face, pivot, picture, square } = place;
+  // The view of the picture has its middle on the pivot, and turns round it.
+  const reach = Math.max(-picture.x, picture.x + picture.width);
+  const rise = Math.max(-picture.y, picture.y + picture.height);
+  const gone = wordStyle(face, { width, height }, words);
+  const turning = signStyle({
+    place,
+    index,
+    size: scale,
+    come,
+    turned,
+    direction: directionLeft(words),
+    held,
+  });
   const hold = (toValue: 0 | 1) => {
     Animated.timing(held, {
       toValue,
@@ -391,34 +471,13 @@ function SignOnPost({
       useNativeDriver: true,
     }).start();
   };
-  const turning =
-    turn === undefined
-      ? undefined
-      : {
-          opacity: turn.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 1] }),
-          transform: [
-            { perspective: eye * scale },
-            {
-              translateX: held.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0, side * 8 * scale],
-              }),
-            },
-            {
-              rotateY: turn.interpolate({
-                inputRange: [0, 1],
-                outputRange: [`${String(side * 82)}deg`, '0deg'],
-              }),
-            },
-          ],
-        };
   return (
     <Animated.View style={[styles.at, box(face), lifted && styles.lifted, gone]}>
       <Animated.View
         pointerEvents="none"
         style={[
           styles.at,
-          { left: post - reach, top: picture.y, width: 2 * reach, height: picture.height },
+          { left: pivot.x - reach, top: pivot.y - rise, width: 2 * reach, height: 2 * rise },
           turning,
         ]}
       >
@@ -428,8 +487,8 @@ function SignOnPost({
           style={[
             styles.at,
             {
-              left: reach - post + picture.x,
-              top: 0,
+              left: reach + picture.x,
+              top: rise + picture.y,
               width: picture.width,
               height: picture.height,
             },
@@ -442,23 +501,23 @@ function SignOnPost({
               styles.middle,
               styles.lock,
               {
-                left: reach - post + square.x + 8 * scale,
-                top: square.y - picture.y + 8 * scale,
-                width: 22 * scale,
-                height: 22 * scale,
-                borderRadius: 11 * scale,
+                left: reach + square.x + 6 * scale,
+                top: rise + square.y + 6 * scale,
+                width: 19 * scale,
+                height: 19 * scale,
+                borderRadius: 9.5 * scale,
               },
             ]}
             testID={`sign-${sign}-lock`}
           >
-            <Icon icon={Lock} size={12.5 * scale} strokeWidth={2.4} />
+            <Icon icon={Lock} size={11 * scale} strokeWidth={2.4} />
           </View>
         ) : null}
       </Animated.View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
-        hitSlop={{ top: 10 * scale, bottom: 10 * scale }}
+        hitSlop={{ top: signSlop * scale, bottom: signSlop * scale }}
         onPressIn={() => {
           hold(1);
           onPressIn();
