@@ -67,6 +67,7 @@ export const waitingForTranslation: readonly string[] = [
   'simulator.tally',
   'simulator.unlockAll',
   'simulator.waysOver',
+  'practice.stage',
   'signs.page.ofSigns',
   'signs.stage',
 ];

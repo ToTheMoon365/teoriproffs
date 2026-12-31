@@ -548,7 +548,19 @@
     "tally": "{{right}} av {{total}} rätt",
     "notTranslated": "Frågan finns inte översatt än, så den visas på svenska.",
     "savedNote": "Sparad i Sparade frågor",
-    "unsavedNote": "Borttagen från Sparade frågor"
+    "unsavedNote": "Borttagen från Sparade frågor",
+    "stage": {
+      "choose": "Välj själv",
+      "holds": "{{questions}} i {{areas}}",
+      "passes": "Godkänt är {{pass}} %",
+      "weak": "Öva mer här.\nGodkänt är {{pass}} %.",
+      "strong": "Du når godkänt här.\nÖva så att det sitter.",
+      "mixed": "Appen väljer efter dina svar.",
+      "mistakes": "Frågor som du svarade fel på sist.\nSvara rätt, så försvinner de härifrån.",
+      "practiseMistakes": "Öva på dina fel",
+      "noMistakes": "Inga fel just nu",
+      "nothingYet": "Inga än"
+    }
   },
   "provision": {
     "swedishOnly": "Lagtexten finns bara på svenska.",

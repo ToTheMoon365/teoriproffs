@@ -83,9 +83,10 @@ const gives = 8;
 const pagesAhead: readonly (readonly [sign: Sign, route: string])[] = [
   ['signs', 'signs/index'],
   ['book', 'book/index'],
+  ['practice', 'practice/index'],
 ];
 /** In ms: how long Home has been at rest before a page is made ahead, and how long the next one waits for that. */
-const quiet = { first: 600, next: 1200 } as const;
+const quiet = { first: 600, next: 500 } as const;
 
 /** What the phone moves of every sign: whether its words go with its card, whether its thing flies, and how far it gives way under the finger. */
 const words = perSign();

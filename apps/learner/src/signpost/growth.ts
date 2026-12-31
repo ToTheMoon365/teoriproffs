@@ -282,9 +282,15 @@ const whileFlying = (flies: Animated.Value, still: number, flying: number, lande
     inputRange: [0, away.first, away.last - away.first, away.last, 1],
     outputRange: [still, flying, flying, landed, landed],
   });
+/** What may fly is drawn already while Home stands still, and out of sight. */
+const restsOnHome = grown.interpolate({
+  inputRange: [0, away.first, 1],
+  outputRange: [unseen, 0, 0],
+});
 /** How much shows of the thing in its tile and on the page, where it stands, and on its way between them. */
 export const stands = (flies: Animated.Value) => whileFlying(flies, 1, 0, 1);
-export const onWay = (flies: Animated.Value) => whileFlying(flies, unseen, 1, 0);
+export const onWay = (flies: Animated.Value) =>
+  Animated.add(whileFlying(flies, 0, 1, 0), restsOnHome);
 /** The small picture of the thing, as it is in its tile, gives way to the thing of the page as it grows. */
 export const largeShown = follows((at) => Math.max(unseen, eased(0.05, 0.15, at)));
 export const smallShown = follows((at) => 1 - eased(0.15, 0.32, at));

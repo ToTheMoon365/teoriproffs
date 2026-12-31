@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
 import { farthest, stride } from './rowPlaces';
@@ -9,16 +10,19 @@ export function RowList({
   front,
 }: {
   row: Pick<RowMoves, 'list' | 'follow'>;
-  /** The place that is in front. */
+  /** The place that is in front as the row begins. */
   front: number;
 }) {
+  // Only for the first drawing. A new offset later would throw the row to its
+  // place at rest in the middle of a swipe, and the finger would draw it back.
+  const [begins] = useState(() => ({ x: (front + farthest) * stride, y: 0 }));
   return (
     <View style={styles.row}>
       <Animated.ScrollView
         ref={list}
         horizontal
         pointerEvents="none"
-        contentOffset={{ x: (front + farthest) * stride, y: 0 }}
+        contentOffset={begins}
         scrollEnabled={false}
         showsHorizontalScrollIndicator={false}
         overScrollMode="never"

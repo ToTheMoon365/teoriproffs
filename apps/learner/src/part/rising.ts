@@ -6,7 +6,7 @@ import type { Animated } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { eased } from './eased';
-import { afterDrawing, even, move, native } from './motion';
+import { afterDrawing, even, move, native, unseen } from './motion';
 
 /** In ms: how long it takes to come up, row by row, and to go. */
 const time = { up: 540, away: 170 } as const;
@@ -57,6 +57,42 @@ export function growsUp(shown: Animated.Value, place: number, places: number) {
   return {
     opacity: shown.interpolate({ ...range, outputRange: from(0, 1) }),
     transform: [{ scale: shown.interpolate({ ...range, outputRange: from(0.55, 1) }) }],
+  };
+}
+
+/** By when a card that is dealt shows, in shares of its way, how much smaller it leaves the deck, and how it leans then. */
+const dealing = { shows: 0.22, size: 0.7, lean: -10 } as const;
+
+/**
+ * How the cards of a table are dealt from a deck to their places, one after
+ * another.
+ *
+ * @param from Where the middle of the deck is, from the middle of the card's own place, in dp.
+ */
+export function dealt(
+  shown: Animated.Value,
+  place: number,
+  places: number,
+  from: { x: number; y: number },
+) {
+  const { range, from: goes } = oneAfterAnother(place, places);
+  const lean = goes(dealing.lean, 0);
+  return {
+    // The phone has drawn them all before the first one goes.
+    opacity: shown.interpolate({
+      ...range,
+      outputRange: range.inputRange.map((_, part) =>
+        Math.max(unseen, eased(0, dealing.shows, part / parts)),
+      ),
+    }),
+    transform: [
+      { translateX: shown.interpolate({ ...range, outputRange: goes(from.x, 0) }) },
+      { translateY: shown.interpolate({ ...range, outputRange: goes(from.y, 0) }) },
+      {
+        rotate: shown.interpolate({ ...range, outputRange: lean.map((by) => `${String(by)}deg`) }),
+      },
+      { scale: shown.interpolate({ ...range, outputRange: goes(dealing.size, 1) }) },
+    ],
   };
 }
 
