@@ -8,6 +8,7 @@ import type { StoredRoadSign } from '@teoriproffs/local-store';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeOut, ReduceMotion } from 'react-native-reanimated';
 
 import { RightMark, WrongMark } from '../design/AnswerMarks';
 import { AppText } from '../design/AppText';
@@ -25,6 +26,9 @@ import { provisionsOf } from '../practice/legalBasis';
 import { SignPair } from './SignPair';
 
 const look = partColours.signs;
+
+/** It goes softly as the next sign turns round. */
+const goes = FadeOut.duration(180).reduceMotion(ReduceMotion.System);
 
 interface RoundFeedbackProps {
   sign: StoredRoadSign;
@@ -53,7 +57,7 @@ export function RoundFeedback({
   const right = sign.id === chosen.id;
   const meaning = textIn(sign.meaning, language);
   return (
-    <>
+    <Animated.View exiting={goes} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
       <RisingFeedback
         onHeight={onHeight}
         style={[
@@ -129,7 +133,7 @@ export function RoundFeedback({
           setLawOpen(false);
         }}
       />
-    </>
+    </Animated.View>
   );
 }
 

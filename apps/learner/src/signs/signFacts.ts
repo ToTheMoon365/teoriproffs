@@ -76,6 +76,24 @@ export function readSignFacts(db: Database, release: InstalledRelease, offer: Of
   return { all, open, groups, answers, records };
 }
 
+/** A sign on the road of Vägmärken, with its group. */
+export interface RowSign {
+  sign: StoredRoadSign;
+  group: SignGroup;
+}
+
+/** These signs with their groups, such as those that a search found. */
+export function inRow(
+  signs: readonly StoredRoadSign[],
+  { groups }: Pick<SignFacts, 'groups'>,
+): RowSign[] {
+  const byId = new Map(groups.map((group) => [group.category.id, group]));
+  return signs.flatMap((sign) => {
+    const group = byId.get(sign.category);
+    return group === undefined ? [] : [{ sign, group }];
+  });
+}
+
 /** A sign as the core's rounds ask about it. The Swedish name tells which signs have the same name. */
 export function toRoundSign({ id, category, name, similar }: StoredRoadSign): RoundSign {
   return { id, category, name: name.sv, similar };

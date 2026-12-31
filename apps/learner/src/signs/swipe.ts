@@ -1,19 +1,26 @@
-/** How far, in pages, a swipe carries the page before it changes to the next one. */
+/** How long the row would go on with the speed of the finger, in s, and how far of the way to the next sign is enough. */
+const goesOn = 0.18;
 const farEnough = 0.3;
-/** How fast, in pages a second, a short swipe changes the page. */
-const fastEnough = 1;
 
 /**
- * Where a swipe through the signs ends (S47): at the sign after or before
- * the one it began on, when the learner has carried the page far enough or
- * let it go fast enough in that direction, and otherwise back where it was.
- * A swipe never goes past the first or the last sign.
+ * Where the row of road signs comes to rest after a finger (S18, SWR-APP-281):
+ * at the sign after or before the one that it was at, when the finger has
+ * drawn it far enough or lets it go fast enough that way, and otherwise back
+ * at that one. A swipe never goes farther than one sign, however fast it is.
+ *
+ * @param from The place that the row was at.
+ * @param at Where the finger lets it go, in signs.
+ * @param speed How fast, in signs a second.
  */
-export function swipeTo(from: number, place: number, velocity: number, count: number): number {
+export function swipeTo(
+  from: number,
+  at: number,
+  speed: number,
+  first: number,
+  last: number,
+): number {
   'worklet';
-  const moved = place - from;
-  const on = moved > farEnough || (moved > 0 && velocity > fastEnough);
-  const back = moved < -farEnough || (moved < 0 && velocity < -fastEnough);
-  const to = on ? from + 1 : back ? from - 1 : from;
-  return Math.min(count - 1, Math.max(0, to));
+  const on = at + speed * goesOn - from;
+  const to = on > farEnough ? from + 1 : on < -farEnough ? from - 1 : from;
+  return Math.min(last, Math.max(first, to));
 }

@@ -878,6 +878,21 @@
   },
   "signs": {
     "none": "Paketet har inga vägmärken ännu.",
+    "stage": {
+      "known": "Du kan {{known}} av {{total}} skyltar",
+      "swipe": "Svep och lär dig en i taget",
+      "kinds": "Kategorier",
+      "practise_one": "Öva den här skylten",
+      "practise_other": "Öva de här {{count}}",
+      "practiseGroup": "Öva {{group}}",
+      "more": "Mer om skylten",
+      "mixed": "Blandat",
+      "mixedLine": "{{number}} skyltar, slumpvis",
+      "mixedAll": "Alla {{number}}, slumpvis",
+      "lesson": "Läs lektionen · {{minutes}}",
+      "firstTry": "rätt på första försöket",
+      "of": "av {{total}}"
+    },
     "unlockAll": "Lås upp alla {{number}} skyltar",
     "freeGroup": "{{group}} är fria att öva på",
     "count_one": "{{count}} skylt",

@@ -1,46 +1,50 @@
-// S44 The end of a round of road signs (D-189, D-196, SWR-APP-283), in the
-// pattern of the end of a practice session: how many signs the learner had
-// right at the first try and how many they know now, the signs of the round
-// with their new states, the missed ones first, and Din plan with the
-// minutes of today. A sign opens in its sheet (S47). Klar goes back to where
-// the round began, and Öva 10 till starts the next one.
+// S44 The end of a round of road signs (D-189, D-196, SWR-APP-283, WP-258): how
+// many signs the learner had right at the first try, how many they know now,
+// the signs of the round with the marks of their new states, the missed ones
+// first, and Din plan with the minutes of today. A sign opens along the road
+// with the others (SignViewer). Klar goes back to where the round began, and
+// Öva 10 till starts the next one.
 import { studiedActivities, type Database, type InstalledRelease } from '@teoriproffs/local-store';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { Offer } from '../access/offer';
 import { useOffer } from '../access/useAccess';
-import { BookBar, PartTag } from '../book/BookBar';
-import { BookFooter } from '../book/BookFooter';
-import { StateTally } from '../book/StateMarks';
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
-import { Pressable } from '../design/Pressable';
-import { colours, meaningColours, pageMargin, partSizes, spacing } from '../design/tokens';
-import { CardRow, WhiteCard } from '../design/WhiteCard';
+import { meaningColours, pageMargin, spacing } from '../design/tokens';
 import { PartDrawing } from '../home/PartDrawing';
 import { partColours } from '../home/parts';
 import { usePlanToday } from '../home/planNext';
-import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { learnerAnswers } from '../newLearner/answers';
 import { planOfToday } from '../plan/planFacts';
 import { sessionOf } from '../plan/planView';
-import { HeroCard, ProgressMeter } from '../practice/HeroCard';
 import { useStore } from '../store/StoreProvider';
 
 import { endStates, roundEndOf, type RoundEnd } from './roundEnd';
 import { readSignFacts } from './signFacts';
-import { SignPicture, signGround } from './SignPicture';
-import { SignSheet } from './SignSheet';
-import { SignCorner, useSignStateWord, useSignTally } from './SignState';
+import { signAspect } from './SignPicture';
+import { useSignTally } from './SignState';
+import { SignViewer } from './SignViewer';
+import { Foot } from './stage/Foot';
+import { signsGround } from './stage/ground';
+import { posterOf } from './stage/poster';
+import { comesUp, useRising } from './stage/rising';
+import { SignOnPoster } from './stage/SignOnPoster';
+import { SignsBar } from './stage/SignsBar';
+import { SoftRow } from './stage/SoftRow';
+import { Tally } from './stage/Tally';
+import { TryRing } from './stage/TryRing';
 
 const look = partColours.signs;
 
-/** How many signs stand in a row. */
-const columns = 5;
+/** The most room that the signs of the round take in height, in dp at a fit of 1. */
+const signsHigh = 150;
+/** In ms: how long the first signs take to come up, and how many of them do. */
+const comes = { time: 900, most: 20 } as const;
 
 interface EndOfRoundProps {
   release: InstalledRelease;
@@ -69,7 +73,7 @@ function readEnd(db: Database, release: InstalledRelease, offer: Offer, roundId:
 
 export function EndOfRound({ release, roundId, more, onDone, onGoOn, onPlan }: EndOfRoundProps) {
   const { t } = useTranslation();
-  const { direction } = useLanguage();
+  const { direction, language } = useLanguage();
   const db = useStore();
   const offer = useOffer();
   const fit = useFit();
@@ -82,93 +86,98 @@ export function EndOfRound({ release, roundId, more, onDone, onGoOn, onPlan }: E
     }, [db, release, offer, roundId]),
   );
   const [shown, setShown] = useState<string>();
+  /** How far down on the page the learner has come. */
+  const window = useWindowDimensions();
+  const [seen, setSeen] = useState(window.height);
   const { facts, end, minutes, session } = read;
   const planToday = usePlanToday(session);
   const line = useEndLine()(end);
-  const tally = useSignTally();
-  const figure = t('practice.sessionEnd.figure', { right: end.right, total: end.signs.length });
+  const tally = useSignTally()(
+    end.counts,
+    endStates.filter((state) => end.counts[state] > 0),
+  );
+  const total = end.signs.length;
+  const all = end.known === end.total;
+  const known = t('signs.page.knownSpoken', { known: end.known, total: end.total });
 
   return (
     <View style={[styles.screen, { direction }]} testID="round-end">
-      <BookBar kind="close" onPress={onDone} scrolled={false}>
-        <PartTag label={t('home.parts.signs')} pill={look.pill} ink={look.ink} />
-      </BookBar>
+      <SignsBar
+        kind="close"
+        onPress={onDone}
+        title={{ text: t('signs.end.title'), language }}
+        line={t('signs.end.subtitle', {
+          signs: t('signs.count', { count: total }),
+          minutes: t('practice.sessionEnd.minutes', { count: minutes }),
+        })}
+      />
       <ScrollView
+        overScrollMode="never"
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingHorizontal: pageMargin * fit,
           paddingTop: 14 * fit,
-          paddingBottom: spacing.l * fit,
+          paddingBottom: 24 * fit,
         }}
+        onScroll={({ nativeEvent: { contentOffset, layoutMeasurement } }) => {
+          setSeen(Math.max(seen, contentOffset.y + layoutMeasurement.height));
+        }}
+        scrollEventThrottle={64}
       >
-        <AppText accessibilityRole="header" style={styles.title}>
-          {t('signs.end.title')}
-        </AppText>
-        <AppText style={[styles.subtitle, { marginTop: spacing.xs * fit }]} testID="round-end-sub">
-          {t('signs.end.subtitle', {
-            signs: t('signs.count', { count: end.signs.length }),
-            minutes: t('practice.sessionEnd.minutes', { count: minutes }),
-          })}
-        </AppText>
-        <HeroCard
-          label={t('signs.end.firstTry')}
-          title={figure}
-          art={<PartDrawing part="signs" size={56 * fit} />}
-          meter={<ProgressMeter share={end.known / end.total} testID="round-end-known" />}
-          figure={t('practice.page.ofCount', { done: end.known, total: end.total })}
-          figureColour={end.known === end.total ? meaningColours.good.ink : colours.text}
-          line={line}
-          spoken={`${t('signs.end.firstTry')}: ${figure}. ${t('signs.page.knownSpoken', { known: end.known, total: end.total })} ${line}`}
-          look={look}
+        <View
+          accessible
+          accessibilityLabel={`${t('signs.end.firstTry')}: ${t('practice.sessionEnd.figure', { right: end.right, total })}. ${line} ${known}`}
+          style={styles.middle}
           testID="round-end-card"
-        />
-        <WhiteCard title={t('signs.end.signs')} padded>
-          <EndSigns end={end} onOpen={setShown} />
-          <StateTally
-            counts={tally(
-              end.counts,
-              endStates.filter((state) => end.counts[state] > 0),
-            )}
-            over={14}
-            testID="round-end-tally"
-          />
-          <View style={{ height: 6 * fit }} />
-        </WhiteCard>
+        >
+          <TryRing right={end.right} total={total} line={t('signs.stage.of', { total })} />
+          <AppText style={[styles.quiet, { marginTop: 10 * fit }]}>
+            {t('signs.stage.firstTry')}
+          </AppText>
+          <AppText style={[styles.gained, { marginTop: 12 * fit }]}>{line}</AppText>
+          <AppText style={[styles.quiet, all && styles.whole]} testID="round-end-known">
+            {known}
+          </AppText>
+        </View>
+        <View style={{ height: 18 * fit }} />
+        <Tally counts={tally} testID="round-end-tally" />
+        <EndSigns end={end} seen={seen} onOpen={setShown} />
         {planToday === undefined ? null : (
-          <WhiteCard>
-            <CardRow
-              ink={look.ink}
+          <View style={{ marginTop: 22 * fit }}>
+            <SoftRow
               art={
                 <View style={[styles.art, { borderRadius: 12 * fit }]}>
-                  <PartDrawing part="plan" size={44 * fit} share={planToday.today?.share ?? 0} />
+                  <PartDrawing part="plan" size={42 * fit} share={planToday.today?.share ?? 0} />
                 </View>
               }
-              name={t('home.parts.plan')}
+              title={t('home.parts.plan')}
               line={planToday.line}
               onPress={onPlan}
               testID="round-end-plan"
             />
-          </WhiteCard>
+          </View>
         )}
       </ScrollView>
-      <BookFooter
+      <Foot
         label={t('practice.sessionEnd.done')}
         onPress={onDone}
-        link={{
+        testID="round-done"
+        quiet={{
           label: more === undefined ? t('signs.end.again') : t('signs.end.more', { count: more }),
           onPress: onGoOn,
           testID: 'round-go-on',
         }}
-        testID="round-done"
       />
-      <SignSheet
+      <SignViewer
         signs={end.signs.map(({ sign }) => sign)}
         shown={shown}
-        onShow={setShown}
+        title={{ text: t('signs.end.signs'), language }}
+        line={t('signs.count', { count: total })}
+        facts={facts}
+        provisions={release.provisions}
         onClose={() => {
           setShown(undefined);
         }}
-        facts={facts}
-        provisions={release.provisions}
       />
     </View>
   );
@@ -184,79 +193,75 @@ function useEndLine(): (end: RoundEnd) => string {
   };
 }
 
-/** The signs of the round, five in a row, each with the symbol of its new state on its corner. */
-function EndSigns({ end, onOpen }: { end: RoundEnd; onOpen: (signId: string) => void }) {
-  const { language } = useLanguage();
+/** How far under what the learner sees the signs of a long round are drawn, in dp. */
+const ahead = 600;
+
+/** The signs of the round as on a poster, each with the mark of its new state, one after another. */
+function EndSigns({
+  end,
+  seen,
+  onOpen,
+}: {
+  end: RoundEnd;
+  /** How far down on the page the learner has come, in dp. */
+  seen: number;
+  onOpen: (signId: string) => void;
+}) {
   const fit = useFit();
-  const stateWord = useSignStateWord();
-  const rows = Array.from({ length: Math.ceil(end.signs.length / columns) }, (_, row) =>
-    end.signs.slice(row * columns, (row + 1) * columns),
+  const { width } = useWindowDimensions();
+  const { shown } = useRising(true, comes.time);
+  const { places, height } = posterOf(
+    end.signs.map(({ sign }) => signAspect(sign)),
+    { width: width - 2 * pageMargin * fit, height: signsHigh * fit },
+    fit,
   );
+  const together = Math.min(end.signs.length, comes.most);
   return (
-    <View style={{ gap: 12 * fit, marginTop: 4 * fit }} testID="round-end-signs">
-      {rows.map((row, index) => (
-        <View key={index} style={[styles.row, { gap: 12 * fit }]}>
-          {row.map(({ sign, state }) => {
-            const name = textIn(sign.name, language);
-            return (
-              <Pressable
-                key={sign.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${name.text}, ${stateWord(state)}`}
-                accessibilityLanguage={name.language}
-                onPress={() => {
-                  onOpen(sign.id);
-                }}
-                style={({ pressed }) => [
-                  styles.sign,
-                  { height: 56 * fit, borderRadius: 14 * fit },
-                  pressed && styles.pressed,
-                ]}
-                testID={`round-end-sign-${sign.id}`}
-              >
-                <SignPicture sign={sign} room={[42, 42]} />
-                <SignCorner state={state} size={20} out={5} />
-              </Pressable>
-            );
-          })}
-          {Array.from({ length: columns - row.length }, (_, place) => (
-            <View key={place} style={styles.empty} />
-          ))}
-        </View>
-      ))}
+    <View style={[styles.poster, { height, marginTop: spacing.s * fit }]} testID="round-end-signs">
+      {end.signs.map(({ sign, state }, index) => {
+        const place = places[index];
+        if (place === undefined || place.y > seen + ahead) return null;
+        const drawn = (
+          <SignOnPoster
+            key={sign.id}
+            sign={sign}
+            state={state}
+            place={place}
+            onPress={() => {
+              onOpen(sign.id);
+            }}
+            testID={`round-end-sign-${sign.id}`}
+          />
+        );
+        return index < together ? (
+          <Animated.View
+            key={sign.id}
+            pointerEvents="box-none"
+            style={[StyleSheet.absoluteFill, comesUp(shown, index, together)]}
+          >
+            {drawn}
+          </Animated.View>
+        ) : (
+          drawn
+        );
+      })}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colours.background,
-  },
-  title: {
-    fontSize: partSizes.page,
+  screen: { flex: 1, ...signsGround },
+  middle: { alignItems: 'center' },
+  quiet: { color: look.ink, fontSize: 14.5, lineHeight: 20, textAlign: 'center' },
+  gained: {
+    fontSize: 20,
+    lineHeight: 27,
     fontWeight: '600',
+    letterSpacing: -0.2,
+    textAlign: 'center',
   },
-  subtitle: {
-    color: colours.mutedText,
-  },
-  art: {
-    overflow: 'hidden',
-  },
-  row: {
-    flexDirection: 'row',
-  },
-  sign: {
-    flex: 1,
-    minWidth: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: signGround,
-  },
-  pressed: {
-    backgroundColor: colours.divider,
-  },
-  empty: {
-    flex: 1,
-  },
+  whole: { color: meaningColours.good.ink, fontWeight: '600' },
+  // The signs stand in the same order in every language.
+  poster: { direction: 'ltr' },
+  art: { overflow: 'hidden' },
 });

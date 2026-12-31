@@ -1,14 +1,14 @@
-// The search of S18 (D-189, D-196, SWR-APP-279): a sign by its name, by its
-// code such as C39, or by a word of its meaning, over the whole package and
-// without a connection. Each hit has its picture, its code and its group,
-// and how well the learner knows it, and opens in its sheet (S47). In the
-// free version, a sign that comes with Hela vägen has the lock on its corner
-// (SWR-APP-267).
+// The search of Vägmärken (D-189, D-196, SWR-APP-279, WP-258): a sign by its
+// name, by its code such as C39, or by a word of its meaning, over the whole
+// package and without a connection. Each hit has its picture, its code and its
+// group, and how well the learner knows it, and opens along the road with the
+// other hits (SignViewer). In the free version, a sign that comes with Hela
+// vägen has the lock on its corner (SWR-APP-267).
 import type { InstalledRelease, StoredRoadSign } from '@teoriproffs/local-store';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { Fragment, useCallback, useDeferredValue, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useCallback, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Keyboard, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccessGate } from '../access/AccessGate';
@@ -17,27 +17,27 @@ import { useExplainLock } from '../access/LockProvider';
 import { useOffer } from '../access/useAccess';
 import { BookBar } from '../book/BookBar';
 import { AppText } from '../design/AppText';
-import { ContentText } from '../design/ContentText';
 import { Fit, useFit } from '../design/fit';
 import { MessageScreen } from '../design/MessageScreen';
-import { Pressable } from '../design/Pressable';
 import { SearchField } from '../design/SearchField';
-import { colours, fontSizes, pageMargin, spacing } from '../design/tokens';
-import { Hairline, RowGround, WhiteCard } from '../design/WhiteCard';
+import { pageMargin, spacing } from '../design/tokens';
 import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { useFresh } from '../part/useFresh';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { findSigns, readSignFacts, type SignFacts } from '../signs/signFacts';
-import { SignTile } from '../signs/SignPicture';
-import { SignSheet } from '../signs/SignSheet';
+import { SignPicture } from '../signs/SignPicture';
 import { SignStateSymbol, useSignStateWord } from '../signs/SignState';
+import { SignViewer } from '../signs/SignViewer';
+import { signsGround } from '../signs/stage/ground';
+import { SoftRow } from '../signs/stage/SoftRow';
 import { useStore } from '../store/StoreProvider';
 
 const look = partColours.signs;
 
 /** How many hits the page draws at first, and how many more as the learner scrolls towards the last of them. */
-const drawn = 20;
+const drawn = 14;
 /** How near the last drawn hit the page draws more, in dp. */
 const nearEnd = 600;
 
@@ -63,26 +63,24 @@ function SignSearch({ release }: { release: InstalledRelease }) {
   const explainLock = useExplainLock();
   const insets = useSafeAreaInsets();
   const fit = useFit();
-  const [facts, setFacts] = useState(() => readSignFacts(db, release, offer));
-  useFocusEffect(
-    useCallback(() => {
-      setFacts(readSignFacts(db, release, offer));
-    }, [db, release, offer]),
+  const facts = useFresh(
+    useCallback(() => readSignFacts(db, release, offer), [db, release, offer]),
   );
   const [text, setText] = useState('');
   // The hits follow the field when nothing else is going on, so that it never waits for them.
   const search = useDeferredValue(text);
   const [most, setMost] = useState(drawn);
-  const [scrolled, setScrolled] = useState(false);
   const [shown, setShown] = useState<string>();
   const hits = findSigns(facts.all, search, language);
   const open = new Set(facts.open.map(({ id }) => id));
+  const mine = hits.filter(({ id }) => open.has(id));
 
   return (
     <View style={[styles.screen, { direction }]} testID="signs-search-page">
       <BookBar
         kind="back"
-        scrolled={scrolled}
+        clear
+        scrolled={false}
         onPress={() => {
           if (router.canGoBack()) router.back();
           else router.replace('/signs');
@@ -106,53 +104,55 @@ function SignSearch({ release }: { release: InstalledRelease }) {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        overScrollMode="never"
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingHorizontal: pageMargin * fit,
-          paddingTop: 14 * fit,
+          paddingTop: 10 * fit,
           paddingBottom: insets.bottom + spacing.l * fit,
+          gap: 8 * fit,
         }}
         onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
-          setScrolled(contentOffset.y > 0);
           const left = contentSize.height - layoutMeasurement.height - contentOffset.y;
           if (left < nearEnd && most < hits.length) setMost(most + drawn);
         }}
         scrollEventThrottle={32}
       >
-        <AppText accessibilityLiveRegion="polite" variant="muted" testID="signs-search-count">
+        <AppText
+          accessibilityLiveRegion="polite"
+          style={[styles.count, { marginBottom: 4 * fit }]}
+          testID="signs-search-count"
+        >
           {search.trim() === ''
             ? t('signs.search.hint')
             : hits.length === 0
               ? t('signs.search.none', { search: search.trim() })
               : t('signs.count', { count: hits.length })}
         </AppText>
-        {hits.length === 0 ? null : (
-          <WhiteCard>
-            {hits.slice(0, most).map((sign, index) => (
-              <Fragment key={sign.id}>
-                {index === 0 ? null : <Hairline start={78} />}
-                <Hit
-                  sign={sign}
-                  facts={facts}
-                  open={open.has(sign.id)}
-                  onPress={() => {
-                    if (open.has(sign.id)) setShown(sign.id);
-                    else explainLock({ what: 'signs', target: { pathname: '/signs' } });
-                  }}
-                />
-              </Fragment>
-            ))}
-          </WhiteCard>
-        )}
+        {hits.slice(0, most).map((sign) => (
+          <Hit
+            key={sign.id}
+            sign={sign}
+            facts={facts}
+            open={open.has(sign.id)}
+            onPress={() => {
+              Keyboard.dismiss();
+              if (open.has(sign.id)) setShown(sign.id);
+              else explainLock({ what: 'signs', target: { pathname: '/signs' } });
+            }}
+          />
+        ))}
       </ScrollView>
-      <SignSheet
-        signs={hits.filter(({ id }) => open.has(id))}
+      <SignViewer
+        signs={mine}
         shown={shown}
-        onShow={setShown}
+        title={{ text: `”${search.trim()}”`, language }}
+        line={t('signs.count', { count: mine.length })}
+        facts={facts}
+        provisions={release.provisions}
         onClose={() => {
           setShown(undefined);
         }}
-        facts={facts}
-        provisions={release.provisions}
       />
     </View>
   );
@@ -180,70 +180,33 @@ function Hit({ sign, facts, open, onPress }: HitProps) {
     .join(' · ');
   const spoken = `${name.text}, ${line}`;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={
-        open ? `${spoken}, ${stateWord(state)}` : t('access.lockedWholeWay', { name: spoken })
+    <SoftRow
+      art={
+        <View style={[styles.art, { width: 52 * fit, height: 50 * fit }]}>
+          <SignPicture sign={sign} room={[52, 48]} />
+          {open ? null : <LockCorner size={48 * fit} look={look} />}
+        </View>
+      }
+      title={name}
+      line={line}
+      // A sign without an answer has no mark.
+      end={open && state !== 'new' ? <SignStateSymbol state={state} size={21} /> : null}
+      spoken={
+        !open
+          ? t('access.lockedWholeWay', { name: spoken })
+          : state === 'new'
+            ? spoken
+            : `${spoken}, ${stateWord(state)}`
       }
       onPress={onPress}
-      style={[
-        styles.row,
-        {
-          minHeight: 72 * fit,
-          gap: 14 * fit,
-          paddingVertical: 8 * fit,
-          paddingStart: 12 * fit,
-          paddingEnd: 14 * fit,
-        },
-      ]}
       testID={`signs-hit-${sign.id}`}
-    >
-      {({ pressed }) => (
-        <>
-          <RowGround pressed={pressed} lines />
-          <SignTile sign={sign} room={[40, 40]} height={52} width={52} radius={13}>
-            {open ? null : <LockCorner size={52 * fit} look={look} />}
-          </SignTile>
-          <View style={styles.text}>
-            <ContentText language={name.language} style={[styles.name, !open && styles.muted]}>
-              {name.text}
-            </ContentText>
-            <AppText style={styles.line}>{line}</AppText>
-          </View>
-          {open ? <SignStateSymbol state={state} size={22} /> : null}
-        </>
-      )}
-    </Pressable>
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colours.background,
-  },
-  field: {
-    flex: 1,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  text: {
-    flex: 1,
-    minWidth: 0,
-  },
-  name: {
-    fontSize: fontSizes.body,
-    lineHeight: 21,
-    fontWeight: '600',
-  },
-  muted: {
-    color: colours.mutedText,
-  },
-  line: {
-    color: colours.mutedText,
-    fontSize: 14,
-    lineHeight: 19,
-  },
+  screen: { flex: 1, ...signsGround },
+  field: { flex: 1 },
+  count: { color: look.ink, fontSize: 15, lineHeight: 21, textAlign: 'center' },
+  art: { alignItems: 'center', justifyContent: 'center' },
 });

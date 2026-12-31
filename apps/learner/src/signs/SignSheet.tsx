@@ -1,332 +1,168 @@
-// S47 A road sign (D-189, D-196), in a sheet over its group, over the hits of
-// a search or over the end of a round: its picture, its code, what the
-// learner knows of it, its name, what it means, and the law behind it
-// (SWR-APP-281). Föregående, Nästa and a swipe go through the signs, which
-// move as the pages of the tour do, while the tile, the texts and the buttons
-// keep their places. Lätt att blanda ihop med names the signs that this
-// learner easily takes it for. One of them opens beside the sign, and the
-// law too: the sign moves aside, the sheet takes the height that they need,
-// and Klar brings the sign back (SWR-APP-282).
-import type { Provision } from '@teoriproffs/content-schema';
+// S47 The rest of a road sign (D-189, D-196, SWR-APP-281, WP-258), in a sheet
+// over the road, over the hits of a search or over the end of a round: its code
+// and its group, how well the learner knows it, what it means, aloud too, the
+// law behind it, and the signs that this learner easily takes it for. One of
+// those opens beside the sign, and the law too, and Klar goes back to the sign
+// (SWR-APP-282).
+import {
+  formatSourceReference,
+  type Provision,
+  type SourceReference,
+} from '@teoriproffs/content-schema';
 import type { StoredRoadSign } from '@teoriproffs/local-store';
-import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import { Fragment, useDeferredValue, useEffect, useState, type ReactNode } from 'react';
+import Scale from 'lucide-react-native/icons/scale';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import {
-  GestureDetector,
-  GestureHandlerRootView,
-  usePanGesture,
-} from 'react-native-gesture-handler';
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-} from 'react-native-reanimated';
+import { useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { scheduleOnRN } from 'react-native-worklets';
 
-import { BookFooter } from '../book/BookFooter';
+import { sourceGroups } from '../book/SourceLine';
 import { AppText } from '../design/AppText';
-import { Aside, skipped } from '../design/Aside';
+import { Aside } from '../design/Aside';
 import { ContentText } from '../design/ContentText';
 import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
-import { firstHalf, secondHalf, toPage } from '../design/pageMotion';
-import { Pressable } from '../design/Pressable';
+import { toPage } from '../design/pageMotion';
 import { mostSheetHeight, SheetFrame, sheetGround } from '../design/Sheet';
 import { colours, pageMargin, spacing } from '../design/tokens';
-import { Hairline, RowGround } from '../design/WhiteCard';
-import { StepFooter } from '../exam/StepFooter';
 import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
-import { LawLink } from '../practice/LawLink';
-import { provisionsOf } from '../practice/legalBasis';
+import { provisionOf, provisionsOf, rulesFirst } from '../practice/legalBasis';
 import { ProvisionWording } from '../practice/ProvisionWording';
 import { ReadAloudButton } from '../readAloud/ReadAloudButton';
 
-import { lookAlikes, type SignFacts } from './signFacts';
+import { lookAlikes, type RowSign, type SignFacts } from './signFacts';
 import { SignPair } from './SignPair';
-import { SignTile } from './SignPicture';
+import { SignPicture } from './SignPicture';
 import { inkOfSignState, SignStateSymbol, useSignStateWord } from './SignState';
-import { swipeTo } from './swipe';
+import { Foot } from './stage/Foot';
+import { SoftRow } from './stage/SoftRow';
 
 const look = partColours.signs;
 
-/** The height of the sheet of a sign, in dp at a fit of 1. It is the same for every sign, so that nothing jumps. */
-const signSheetHeight = 700;
-
-/** How far past the first and the last sign a swipe gives, in pages. */
-const give = 0.12;
+/** The least height of the sheet in dp at a fit of 1. What opens beside the sign has room in it, and scrolls when it is longer. */
+const least = 440;
 
 /** What opens beside the sign: another sign to compare it with, or the wording of the law. */
-type Beside =
-  | { kind: 'pair'; sign: StoredRoadSign; other: StoredRoadSign }
-  | { kind: 'law'; sign: StoredRoadSign };
+type Beside = { kind: 'pair'; other: StoredRoadSign } | { kind: 'law' };
 
 interface SignSheetProps {
-  /** The signs that Föregående, Nästa and a swipe go through, in their order. */
-  signs: readonly StoredRoadSign[];
-  /** The ID of the sign that shows, or undefined while the sheet is closed. */
-  shown: string | undefined;
-  onShow: (signId: string) => void;
-  onClose: () => void;
+  /** The sign that it is about, or undefined while it is closed. */
+  item: RowSign | undefined;
   facts: Pick<SignFacts, 'open' | 'answers' | 'records'>;
   /** The wording of the law in the release on the device. */
   provisions: readonly Provision[];
+  onClose: () => void;
 }
 
-export function SignSheet({ signs, shown, onShow, onClose, facts, provisions }: SignSheetProps) {
-  const open = shown !== undefined;
+export function SignSheet({ item, facts, provisions, onClose }: SignSheetProps) {
+  const open = item !== undefined;
   // The sheet keeps what it shows while it goes out, and opens with the sign itself.
-  const [kept, setKept] = useState(shown);
+  const [kept, setKept] = useState(item);
   const [beside, setBeside] = useState<Beside>();
+  if (open && kept !== item) setKept(item);
   const [wasOpen, setWasOpen] = useState(open);
-  if (open && kept !== shown) setKept(shown);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) setBeside(undefined);
   }
-  const at = signs.findIndex(({ id }) => id === kept);
+  const back = () => {
+    setBeside(undefined);
+  };
   return (
     <SheetFrame
       open={open}
       onClose={onClose}
-      onBack={
-        beside === undefined
-          ? onClose
-          : () => {
-              setBeside(undefined);
-            }
-      }
-      style={styles.frame}
+      onBack={beside === undefined ? onClose : back}
       testID="sign-sheet"
     >
-      {at < 0 ? null : (
-        <SignTray
-          signs={signs}
-          at={at}
-          onGo={(index) => {
-            const sign = signs[index];
-            if (sign !== undefined) onShow(sign.id);
-          }}
-          onClose={onClose}
+      {kept === undefined ? null : (
+        <Pages
+          key={kept.sign.id}
+          item={kept}
           beside={beside}
-          onBeside={setBeside}
           facts={facts}
           provisions={provisions}
+          onBeside={setBeside}
+          onDone={beside === undefined ? onClose : back}
         />
       )}
     </SheetFrame>
   );
 }
 
-interface SignTrayProps extends Pick<SignSheetProps, 'signs' | 'onClose' | 'facts' | 'provisions'> {
-  /** The place of the sign that shows, counted from 0. */
-  at: number;
-  onGo: (index: number) => void;
+interface PagesProps extends Pick<SignSheetProps, 'facts' | 'provisions'> {
+  item: RowSign;
   beside: Beside | undefined;
-  onBeside: (beside: Beside | undefined) => void;
+  onBeside: (beside: Beside) => void;
+  onDone: () => void;
 }
 
-/** The sign and what opens beside it, on one ground, over one foot. */
-function SignTray({
-  signs,
-  at,
-  onGo,
-  onClose,
-  beside,
-  onBeside,
-  facts,
-  provisions,
-}: SignTrayProps) {
+/** The sign, and what opens beside it, over one button. */
+function Pages({ item, beside, facts, provisions, onBeside, onDone }: PagesProps) {
   const { t } = useTranslation();
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const fit = useFit();
-  const reduceMotion = useReducedMotion();
-  const height = Math.min(signSheetHeight * fit, mostSheetHeight(window.height, insets.top, fit));
-  const [footHeight, setFootHeight] = useState(0);
+  const still = useReducedMotion();
+  const most = mostSheetHeight(window.height, insets.top, fit);
   // What stood beside the sign stays there, out of sight, so that it can leave as it came.
   const [last, setLast] = useState(beside);
   if (beside !== undefined && beside !== last) setLast(beside);
   /** The way from the sign, 0, to what opens beside it, 1. */
   const move = useSharedValue(0);
-  useEffect(() => {
-    move.set(toPage(beside === undefined ? 0 : 1, reduceMotion));
-  }, [beside, move, reduceMotion]);
-  /** How high what opens beside the sign is, with the foot. */
-  const besideHeight = useSharedValue(height);
-  const ground = useAnimatedStyle(() => {
-    const share = reduceMotion ? Math.round(move.get()) : move.get();
-    return {
-      transform: [{ translateY: share * Math.max(0, height - besideHeight.get()) }],
-    };
-  });
-  const halves = useAnimatedStyle(() => ({ opacity: firstHalf(move.get()) }));
-  const done = useAnimatedStyle(() => ({ opacity: secondHalf(move.get()) }));
   const onSign = beside === undefined;
-  const ends = at === signs.length - 1;
-
+  useEffect(() => {
+    move.set(toPage(onSign ? 0 : 1, still));
+  }, [onSign, move, still]);
+  const room = {
+    paddingTop: spacing.l * fit,
+    paddingHorizontal: pageMargin * fit,
+    paddingBottom: spacing.m * fit,
+  };
   return (
-    <View style={[styles.tray, { height }]}>
-      <Animated.View style={[sheetGround(fit), { height }, ground]}>
-        <Aside move={move} at={0} shown={onSign}>
-          <SignPager signs={signs} at={at} onGo={onGo} still={!onSign}>
-            {(sign, current) => (
-              <SignPage
-                sign={sign}
-                current={current}
-                facts={facts}
-                provisions={provisions}
-                foot={footHeight}
-                onBeside={onBeside}
-              />
-            )}
-          </SignPager>
+    <View style={[sheetGround(fit), { minHeight: Math.min(least * fit, most), maxHeight: most }]}>
+      <View style={styles.pages}>
+        <Aside move={move} at={0} shown={onSign} inFlow>
+          <ScrollView
+            contentContainerStyle={room}
+            overScrollMode="never"
+            alwaysBounceVertical={false}
+          >
+            <About item={item} facts={facts} provisions={provisions} onBeside={onBeside} />
+          </ScrollView>
         </Aside>
         {last === undefined ? null : (
           <Aside move={move} at={1} shown={!onSign}>
             <ScrollView
-              style={{ maxHeight: height - footHeight }}
-              contentContainerStyle={{
-                paddingTop: spacing.l * fit,
-                paddingHorizontal: pageMargin * fit,
-                paddingBottom: spacing.m * fit,
-              }}
-              alwaysBounceVertical={false}
+              contentContainerStyle={room}
               overScrollMode="never"
-              onContentSizeChange={(_, content) => {
-                besideHeight.set(content + footHeight);
-              }}
+              alwaysBounceVertical={false}
+              scrollsChildToFocus={false}
             >
-              <BesideSign beside={last} provisions={provisions} />
+              <BesideSign sign={item.sign} beside={last} provisions={provisions} />
             </ScrollView>
           </Aside>
         )}
-      </Animated.View>
-      <View
-        style={styles.foot}
-        onLayout={(event) => {
-          setFootHeight(event.nativeEvent.layout.height);
-        }}
-      >
-        <Animated.View {...skipped(onSign)} style={[!onSign && styles.untouched, halves]}>
-          <StepFooter
-            onPrevious={
-              at === 0
-                ? undefined
-                : () => {
-                    onGo(at - 1);
-                  }
-            }
-            next={{
-              label: ends ? t('practice.sessionEnd.done') : t('exam.next'),
-              onPress: () => {
-                if (ends) onClose();
-                else onGo(at + 1);
-              },
-              testID: 'sign-next',
-            }}
-          />
-        </Animated.View>
-        {last === undefined ? null : (
-          <Animated.View
-            {...skipped(!onSign)}
-            style={[styles.over, onSign && styles.untouched, done]}
-          >
-            <BookFooter
-              label={t('practice.sessionEnd.done')}
-              onPress={() => {
-                onBeside(undefined);
-              }}
-              testID="sign-beside-done"
-            />
-          </Animated.View>
-        )}
       </View>
+      <Foot
+        label={t('practice.sessionEnd.done')}
+        onPress={onDone}
+        testID={onSign ? 'sign-sheet-done' : 'sign-beside-done'}
+      />
     </View>
   );
 }
 
-interface SignPagerProps {
-  signs: readonly StoredRoadSign[];
-  at: number;
-  onGo: (index: number) => void;
-  /** Whether the pages stand still, because something else shows. */
-  still: boolean;
-  children: (sign: StoredRoadSign, current: boolean) => ReactNode;
-}
-
-/** The signs beside each other, where the learner swipes from one to the next. */
-function SignPager({ signs, at, onGo, still, children }: SignPagerProps) {
-  const { width } = useWindowDimensions();
-  const { direction } = useLanguage();
-  const reduceMotion = useReducedMotion();
-  const place = useSharedValue(at);
-  const from = useSharedValue(at);
-  useEffect(() => {
-    place.set(toPage(at, reduceMotion));
-  }, [at, place, reduceMotion]);
-  // First the sign itself, and then those beside it, out of sight.
-  const near = useDeferredValue(at, -2);
-  const count = signs.length;
-  // The next sign lies after this one in the direction of reading.
-  const pagesPerDp = (direction === 'rtl' ? 1 : -1) / width;
-
-  function settle(to: number) {
-    if (to === at) place.set(toPage(at, reduceMotion));
-    else onGo(to);
-  }
-
-  const swipe = usePanGesture({
-    enabled: !still,
-    activeOffsetX: [-12, 12],
-    failOffsetY: [-12, 12],
-    onActivate: () => {
-      'worklet';
-      from.set(place.get());
-    },
-    onUpdate: (event) => {
-      'worklet';
-      const moved = from.get() + event.translationX * pagesPerDp;
-      place.set(Math.min(count - 1 + give, Math.max(-give, moved)));
-    },
-    onDeactivate: (event) => {
-      'worklet';
-      scheduleOnRN(settle, swipeTo(at, place.get(), event.velocityX * pagesPerDp, count));
-    },
-  });
-
-  return (
-    // A window of its own needs its own root for the gestures on Android.
-    <GestureHandlerRootView style={styles.fill}>
-      <GestureDetector gesture={swipe}>
-        <View style={styles.fill} testID="sign-pages">
-          {signs.map((sign, index) =>
-            index === at || Math.abs(index - near) <= 1 ? (
-              <Aside key={sign.id} move={place} at={index} shown={index === at}>
-                {children(sign, index === at)}
-              </Aside>
-            ) : null,
-          )}
-        </View>
-      </GestureDetector>
-    </GestureHandlerRootView>
-  );
-}
-
-interface SignPageProps extends Pick<SignSheetProps, 'facts' | 'provisions'> {
-  sign: StoredRoadSign;
-  /** Whether it is the sign that shows, and not one beside it. */
-  current: boolean;
-  /** The height of the foot over the page. */
-  foot: number;
-  onBeside: (beside: Beside) => void;
-}
-
-function SignPage({ sign, current, facts, provisions, foot, onBeside }: SignPageProps) {
+/** Everything about the sign. */
+function About({
+  item: { sign, group },
+  facts,
+  provisions,
+  onBeside,
+}: Pick<PagesProps, 'item' | 'facts' | 'provisions' | 'onBeside'>) {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const fit = useFit();
@@ -337,44 +173,18 @@ function SignPage({ sign, current, facts, provisions, foot, onBeside }: SignPage
   const meaning = textIn(sign.meaning, language);
   const alikes = lookAlikes(sign, facts);
   return (
-    <ScrollView
-      contentContainerStyle={{
-        paddingTop: spacing.m * fit,
-        paddingHorizontal: pageMargin * fit,
-        paddingBottom: foot + spacing.m * fit,
-      }}
-      alwaysBounceVertical={false}
-      overScrollMode="never"
-      testID={`sign-page-${sign.id}`}
-    >
-      <View style={[styles.top, { minHeight: 40 * fit }]}>
-        <View style={[styles.chips, { gap: 10 * fit }]}>
-          <View
-            style={[
-              styles.code,
-              {
-                height: 28 * fit,
-                borderRadius: 14 * fit,
-                paddingHorizontal: 11 * fit,
-                backgroundColor: look.pill,
-              },
-            ]}
-          >
-            <AppText style={[styles.chipText, { color: look.ink }]}>{sign.code}</AppText>
-          </View>
-          <View style={[styles.state, { gap: 7 * fit }]}>
-            <SignStateSymbol state={state} size={20} />
-            <AppText
-              style={[styles.chipText, { color: inkOfSignState(state) }]}
-              testID={`sign-page-${sign.id}-state`}
-            >
-              {stateWord(state)}
-            </AppText>
-          </View>
+    <>
+      <View style={[styles.head, { gap: 14 * fit }]}>
+        <SignPicture sign={sign} room={[64, 64]} />
+        <View style={styles.fill}>
+          <ContentText language={name.language} accessibilityRole="header" style={styles.name}>
+            {name.text}
+          </ContentText>
+          <AppText style={styles.fact}>
+            {`${sign.code} · ${textIn(group.category.name, language).text}`}
+          </AppText>
         </View>
-        {/* The reading stops when the learner goes on to another sign. */}
         <ReadAloudButton
-          key={String(current)}
           texts={[name.text, meaning.text]}
           language={meaning.language}
           onNotice={setNotice}
@@ -385,107 +195,109 @@ function SignPage({ sign, current, facts, provisions, foot, onBeside }: SignPage
           accessibilityLiveRegion="polite"
           variant="muted"
           style={{ marginTop: spacing.s * fit }}
+          testID="read-aloud-notice"
         >
           {notice}
         </AppText>
       )}
-      <SignTile
-        sign={sign}
-        room={[220, 152]}
-        height={184}
-        radius={20}
-        style={{ marginTop: 12 * fit }}
-        testID={`sign-page-${sign.id}-picture`}
-      />
-      <ContentText
-        language={name.language}
-        accessibilityRole="header"
-        style={[styles.name, { marginTop: 16 * fit }]}
-      >
-        {name.text}
-      </ContentText>
-      <ContentText language={meaning.language} style={[styles.meaning, { marginTop: 4 * fit }]}>
+      <ContentText language={meaning.language} style={[styles.meaning, { marginTop: 14 * fit }]}>
         {meaning.text}
       </ContentText>
-      <LawLink
+      {/* A sign without an answer has no state to tell. */}
+      {state === 'new' ? null : (
+        <View style={[styles.state, { gap: 7 * fit, marginTop: 10 * fit }]}>
+          <SignStateSymbol state={state} size={18} />
+          <AppText style={[styles.stateWord, { color: inkOfSignState(state) }]} testID="sign-state">
+            {stateWord(state)}
+          </AppText>
+        </View>
+      )}
+      <Law
         sources={sign.sources}
         provisions={provisions}
-        ink={look.ink}
         onOpen={() => {
-          onBeside({ kind: 'law', sign });
+          onBeside({ kind: 'law' });
         }}
       />
       {alikes.length === 0 ? null : (
-        <View
-          style={[
-            styles.alikes,
-            { marginTop: 14 * fit, borderRadius: 20 * fit, paddingBottom: 4 * fit },
-          ]}
-          testID="sign-look-alikes"
-        >
-          <AppText
-            accessibilityRole="header"
-            style={[
-              styles.alikesHead,
-              { paddingHorizontal: 14 * fit, paddingTop: 12 * fit, paddingBottom: 4 * fit },
-            ]}
-          >
+        <View style={{ marginTop: 18 * fit, gap: 8 * fit }} testID="sign-look-alikes">
+          <AppText accessibilityRole="header" style={styles.alikes}>
             {t('signs.sheet.similar')}
           </AppText>
-          {alikes.map((other, index) => (
-            <Fragment key={other.id}>
-              {index === 0 ? null : <Hairline start={68} />}
-              <AlikeRow
-                sign={other}
-                onPress={() => {
-                  onBeside({ kind: 'pair', sign, other });
-                }}
-              />
-            </Fragment>
+          {alikes.map((other) => (
+            <SoftRow
+              key={other.id}
+              white
+              art={
+                <View style={[styles.art, { width: 44 * fit }]}>
+                  <SignPicture sign={other} room={[44, 42]} />
+                </View>
+              }
+              title={textIn(other.name, language)}
+              onPress={() => {
+                onBeside({ kind: 'pair', other });
+              }}
+              testID={`sign-look-alike-${other.id}`}
+            />
           ))}
         </View>
       )}
-    </ScrollView>
+    </>
   );
 }
 
-/** A sign that the learner easily takes this one for, which opens beside it. */
-function AlikeRow({ sign, onPress }: { sign: StoredRoadSign; onPress: () => void }) {
-  const { language } = useLanguage();
+/** The law behind the sign, whose wording opens beside it. */
+function Law({
+  sources: cited,
+  provisions,
+  onOpen,
+}: {
+  sources: readonly SourceReference[];
+  provisions: readonly Provision[];
+  onOpen: () => void;
+}) {
+  const { t } = useTranslation();
   const fit = useFit();
-  const name = textIn(sign.name, language);
+  const sources = rulesFirst(cited);
+  const first = sourceGroups(sources, provisions)[0];
+  const section = first?.sections[0]?.source.section;
+  if (first === undefined || section === undefined) return null;
+  if (!sources.some((source) => provisionOf(provisions, source) !== undefined)) return null;
+  const others = sources.length - 1;
+  const references = sources.map((source) => formatSourceReference(source));
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLanguage={name.language}
-      onPress={onPress}
-      style={[
-        styles.alike,
-        {
-          minHeight: 60 * fit,
-          gap: 12 * fit,
-          paddingHorizontal: 12 * fit,
-          paddingVertical: 8 * fit,
-        },
-      ]}
-      testID={`sign-look-alike-${sign.id}`}
-    >
-      {({ pressed }) => (
-        <>
-          <RowGround pressed={pressed} lines />
-          <SignTile sign={sign} room={[34, 34]} height={44} width={44} radius={11} />
-          <ContentText language={name.language} style={styles.alikeName}>
-            {name.text}
-          </ContentText>
-          <Icon icon={ChevronRight} directional colour={look.ink} size={20} />
-        </>
-      )}
-    </Pressable>
+    <View style={{ marginTop: 16 * fit }}>
+      <SoftRow
+        white
+        art={
+          <View style={[styles.art, { width: 44 * fit }]}>
+            <Icon icon={Scale} colour={look.ink} size={22} />
+          </View>
+        }
+        title={{ text: first.name, language: 'sv' }}
+        line={others === 0 ? section : `${section} ${t('practice.moreSources', { count: others })}`}
+        spoken={
+          others === 0
+            ? references.join('')
+            : t('practice.sourcesSpoken', { sources: references.join(', ') })
+        }
+        onPress={onOpen}
+        testID="practice-sources"
+      />
+    </View>
   );
 }
 
 /** The two signs side by side, or the wording of the law behind the sign. */
-function BesideSign({ beside, provisions }: { beside: Beside; provisions: readonly Provision[] }) {
+function BesideSign({
+  sign,
+  beside,
+  provisions,
+}: {
+  sign: StoredRoadSign;
+  beside: Beside;
+  provisions: readonly Provision[];
+}) {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const fit = useFit();
@@ -496,14 +308,14 @@ function BesideSign({ beside, provisions }: { beside: Beside; provisions: readon
           {t('signs.sheet.pair')}
         </AppText>
         <SignPair
-          signs={[{ sign: beside.sign }, { sign: beside.other }]}
+          signs={[{ sign }, { sign: beside.other }]}
           language={language}
           testID="sign-pair"
         />
       </>
     );
   }
-  const cited = provisionsOf(beside.sign.sources, provisions);
+  const cited = provisionsOf(sign.sources, provisions);
   const [first, ...more] = cited;
   return (
     <>
@@ -516,77 +328,14 @@ function BesideSign({ beside, provisions }: { beside: Beside; provisions: readon
 }
 
 const styles = StyleSheet.create({
-  // Where the sheet stands lower beside a sign, the dimmed screen over it can be pressed.
-  frame: {
-    pointerEvents: 'box-none',
-  },
-  tray: {
-    pointerEvents: 'box-none',
-  },
-  untouched: {
-    pointerEvents: 'none',
-  },
-  fill: {
-    flex: 1,
-  },
-  foot: {
-    position: 'absolute',
-    start: 0,
-    end: 0,
-    bottom: 0,
-    backgroundColor: colours.background,
-  },
-  over: {
-    ...StyleSheet.absoluteFill,
-  },
-  top: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  chips: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexShrink: 1,
-  },
-  code: {
-    justifyContent: 'center',
-  },
-  state: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexShrink: 1,
-  },
-  chipText: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: '600',
-  },
-  name: {
-    fontSize: 22,
-    lineHeight: 28,
-    fontWeight: '600',
-    alignSelf: 'stretch',
-  },
-  meaning: {
-    alignSelf: 'stretch',
-  },
-  alikes: {
-    backgroundColor: colours.surface,
-    boxShadow: '0 1px 2px rgba(30, 42, 59, 0.05), 0 6px 16px rgba(30, 42, 59, 0.06)',
-  },
-  alikesHead: {
-    fontSize: 15,
-    lineHeight: 20,
-    fontWeight: '600',
-  },
-  alike: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  alikeName: {
-    flex: 1,
-    fontSize: 15,
-    lineHeight: 20,
-  },
+  pages: { flexGrow: 1, flexShrink: 1, overflow: 'hidden' },
+  fill: { flex: 1, minWidth: 0 },
+  head: { flexDirection: 'row', alignItems: 'center' },
+  name: { fontSize: 20, lineHeight: 26, fontWeight: '600', letterSpacing: -0.2 },
+  fact: { color: look.ink, fontSize: 14, lineHeight: 20 },
+  meaning: { fontSize: 16.5, lineHeight: 25 },
+  state: { flexDirection: 'row', alignItems: 'center' },
+  stateWord: { fontSize: 14.5, lineHeight: 20, fontWeight: '600' },
+  alikes: { color: colours.text, fontSize: 15.5, lineHeight: 21, fontWeight: '600' },
+  art: { alignItems: 'center', justifyContent: 'center' },
 });

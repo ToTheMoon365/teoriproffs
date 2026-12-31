@@ -1,7 +1,8 @@
-// S19 A round of road signs (D-189, D-196): ten signs that the app chooses
-// (SWR-APP-272), each as a picture with four names or as a name with four
-// pictures (SWR-APP-273), with ten small parts at the top that show how far
-// the round has come. After each answer the feedback rises from the foot, and
+// S19 A round of road signs (D-189, D-196, WP-258): ten signs that the app
+// chooses (SWR-APP-272), or in Blandat every sign in no order (the PO,
+// 2026-12-31), each as a picture with four names or as a name with four
+// pictures (SWR-APP-273), with small parts at the top that show how far the
+// round has come. After each answer the feedback rises from the foot, and
 // a missed sign comes back until the learner has it right (SWR-APP-275). The
 // end of the round (S44) shows when no sign is left, or when the learner
 // closes a round with answers.
@@ -21,20 +22,16 @@ import {
 import { AccessGate } from '../access/AccessGate';
 import { LockedPage } from '../access/LockedPage';
 import { useOffer } from '../access/useAccess';
-import { BookBar } from '../book/BookBar';
-import { BookFooter } from '../book/BookFooter';
 import { AppText } from '../design/AppText';
-import { ContentText } from '../design/ContentText';
 import { Fit, useFit } from '../design/fit';
 import { answerHaptic } from '../design/haptics';
 import { MessageScreen } from '../design/MessageScreen';
-import { colours, pageMargin, spacing } from '../design/tokens';
+import { pageMargin, spacing } from '../design/tokens';
 import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
 import type { Language } from '../i18n/languages';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { LanguageButton, useQuestionLanguage } from '../practice/QuestionLanguageSwitch';
-import { QuestionTop, topType } from '../practice/QuestionTop';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { ReadAloudButton } from '../readAloud/ReadAloudButton';
 import { EndOfRound } from '../signs/EndOfRound';
@@ -42,6 +39,9 @@ import { RoundFeedback } from '../signs/RoundFeedback';
 import { RoundQuestion } from '../signs/RoundQuestion';
 import { roundParams, roundScopeOf, signsOf, type RoundScope } from '../signs/roundScope';
 import { canPractise, readSignFacts, type SignFacts } from '../signs/signFacts';
+import { Foot } from '../signs/stage/Foot';
+import { signsGround } from '../signs/stage/ground';
+import { SignsBar } from '../signs/stage/SignsBar';
 import { useSignRound } from '../signs/useSignRound';
 import { useStore } from '../store/StoreProvider';
 import { useStudyActivity } from '../studyTime/StudyClockProvider';
@@ -49,7 +49,9 @@ import { useStudyActivity } from '../studyTime/StudyClockProvider';
 const look = partColours.signs;
 
 /** The parts at the top that are still to come. */
-const restColour = '#e9e2d6';
+const restColour = 'rgba(107, 82, 16, 0.16)';
+/** The most signs that have a part each. A longer round has one line that fills. */
+const mostParts = 16;
 
 export function SignRoundScreen() {
   const { t } = useTranslation();
@@ -104,7 +106,8 @@ function Round({
   const { direction, language } = useLanguage();
   const fit = useFit();
   const { signs, group } = signsOf(scope, facts);
-  const round = useSignRound(release.package, facts, signs);
+  const mixed = scope.kind === 'mixed';
+  const round = useSignRound(release.package, facts, signs, mixed);
   const { question, answer } = round;
   const [ended, setEnded] = useState(false);
   const showsEnd = round.answered > 0 && (ended || question === undefined);
@@ -166,7 +169,7 @@ function Round({
       <EndOfRound
         release={release}
         roundId={round.roundId}
-        more={signs.length > signRoundSize ? signRoundSize : undefined}
+        more={!mixed && signs.length > signRoundSize ? signRoundSize : undefined}
         onDone={done}
         onGoOn={() => {
           router.replace({ pathname: '/signs/practice', params: { ...roundParams(scope) } });
@@ -193,45 +196,32 @@ function Round({
   const texts = reads.map((text) => textIn(text, shown.language));
   const title =
     group === undefined
-      ? { text: t('home.parts.signs'), language }
+      ? { text: t(mixed ? 'signs.stage.mixed' : 'home.parts.signs'), language }
       : textIn(group.category.name, language);
   return (
     <View style={[styles.screen, { direction }]} testID="sign-round">
-      <BookBar kind="close" label={t('practice.end')} onPress={close} scrolled={false}>
-        <QuestionTop
-          heading={
-            <>
-              <ContentText
-                language={title.language}
-                accessibilityRole="header"
-                numberOfLines={1}
-                style={topType.title}
-                testID="round-title"
-              >
-                {title.text}
-              </ContentText>
-              <AppText style={[topType.line, { color: look.ink }]} testID="round-progress">
-                {round.again ? t('signs.round.again', { progress }) : progress}
-              </AppText>
-            </>
-          }
-          tools={
-            <>
-              <LanguageButton
-                question={shown}
-                missing={t('signs.round.notTranslated')}
-                onMissing={setNotice}
-              />
-              <ReadAloudButton
-                key={`${sign.id}-${String(round.answered)}-${shown.language}-${answer?.id ?? ''}`}
-                texts={texts.map(({ text }) => text)}
-                language={spokenLanguage(texts, shown.language)}
-                onNotice={setNotice}
-              />
-            </>
-          }
-        />
-      </BookBar>
+      <SignsBar
+        kind="close"
+        label={t('practice.end')}
+        onPress={close}
+        title={title}
+        line={round.again ? t('signs.round.again', { progress }) : progress}
+        tools={
+          <>
+            <LanguageButton
+              question={shown}
+              missing={t('signs.round.notTranslated')}
+              onMissing={setNotice}
+            />
+            <ReadAloudButton
+              key={`${sign.id}-${String(round.answered)}-${shown.language}-${answer?.id ?? ''}`}
+              texts={texts.map(({ text }) => text)}
+              language={spokenLanguage(texts, shown.language)}
+              onNotice={setNotice}
+            />
+          </>
+        }
+      />
       <RoundParts number={round.number} size={round.size} line={scrolled} />
       <ScrollView
         ref={scroll}
@@ -239,17 +229,15 @@ function Round({
           setScrolled(event.nativeEvent.contentOffset.y > 0);
         }}
         scrollEventThrottle={32}
-        contentContainerStyle={{
-          paddingHorizontal: pageMargin * fit,
-          paddingTop: spacing.m * fit,
-          paddingBottom: spacing.l * fit + Math.max(0, shownFeedback),
-        }}
+        overScrollMode="never"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: spacing.m * fit + Math.max(0, shownFeedback) }}
       >
         {notice === undefined ? null : (
           <AppText
             accessibilityLiveRegion="polite"
             variant="muted"
-            style={{ marginBottom: spacing.s * fit }}
+            style={{ marginBottom: spacing.s * fit, marginHorizontal: pageMargin * fit }}
             testID="read-aloud-notice"
           >
             {notice}
@@ -282,7 +270,7 @@ function Round({
         }}
       >
         {answer === undefined ? (
-          <BookFooter
+          <Foot
             label={t('practice.answer')}
             disabled={round.selected === undefined}
             feel="none"
@@ -290,10 +278,10 @@ function Round({
             testID="answer"
           />
         ) : (
-          <BookFooter
+          <Foot
+            on
             label={t(round.last ? 'book.seeResult' : 'signs.round.next')}
             onPress={next}
-            onFeedback
             testID="next"
           />
         )}
@@ -307,7 +295,7 @@ function spokenLanguage(texts: readonly { language: Language }[], shown: Languag
   return texts[0]?.language ?? shown;
 }
 
-/** The small parts under the bar, one for each sign of the round, which fill as the round goes on. */
+/** The small parts under the bar, one for each sign of a short round, which fill as the round goes on. */
 function RoundParts({ number, size, line }: { number: number; size: number; line: boolean }) {
   const fit = useFit();
   return (
@@ -326,36 +314,57 @@ function RoundParts({ number, size, line }: { number: number; size: number; line
       ]}
       testID="round-parts"
     >
-      {Array.from({ length: size }, (_, place) => (
+      {size > mostParts ? (
         <View
-          key={place}
           style={[
             styles.part,
-            {
-              height: 6 * fit,
-              borderRadius: 3 * fit,
-              backgroundColor: place < number ? look.line : restColour,
-            },
+            { height: 6 * fit, borderRadius: 3 * fit, backgroundColor: restColour },
           ]}
-        />
-      ))}
+        >
+          <View
+            style={[
+              styles.gone,
+              {
+                minWidth: 6 * fit,
+                width: `${String((100 * number) / size)}%`,
+                borderRadius: 3 * fit,
+              },
+            ]}
+          />
+        </View>
+      ) : (
+        Array.from({ length: size }, (_, place) => (
+          <View
+            key={place}
+            style={[
+              styles.part,
+              {
+                height: 6 * fit,
+                borderRadius: 3 * fit,
+                backgroundColor: place < number ? look.line : restColour,
+              },
+            ]}
+          />
+        ))
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colours.background,
-  },
+  screen: { flex: 1, ...signsGround },
   parts: {
     flexDirection: 'row',
   },
   part: {
     flex: 1,
   },
+  gone: {
+    height: '100%',
+    backgroundColor: look.line,
+  },
   line: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colours.divider,
+    borderBottomColor: 'rgba(107, 82, 16, 0.2)',
   },
 });
