@@ -5,7 +5,7 @@ import shadow from '../../../assets/signs/shade.webp';
 import { useFit } from '../../design/fit';
 import { signAspect, SignPicture, signSize } from '../SignPicture';
 
-import { lean, plateOf, shade } from './standing';
+import { lean, plateOf, shade } from './plates';
 
 /** In dp at a fit of 1: the most room of the plate, how far its post goes on under that, and how thick the post is. */
 export const kindRoom = { plate: [84, 53], post: 20, thick: 4.6 } as const;

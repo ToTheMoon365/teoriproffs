@@ -12,14 +12,17 @@ import groundLines from '../../../assets/signs/ground.webp';
 import { Pressable } from '../../design/Pressable';
 import { textIn } from '../../i18n/contentText';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { eased } from '../../part/eased';
+import { RowList } from '../../part/RowList';
+import { angle, turnsRound } from '../../part/turning';
 import type { RowSign } from '../signFacts';
 import { signAspect } from '../SignPicture';
 
-import { farthest, keyAt, signAt } from './row';
+import { plateOf } from './plates';
+import { keyAt, signAt } from './row';
 import { SignOnPost } from './SignOnPost';
-import { eased, ground, landing, plateOf, stage, waysOf } from './standing';
-import { angle, turnsRound } from './turns';
-import { stride, type Moving, type Seen, type StageValues } from './useStage';
+import { ground, landing, stage, waysOf } from './standing';
+import type { Moving, Seen, StageValues } from './useStage';
 
 /** How much shows of the lines on the ground, which are never what the eye goes to. */
 const calmGround = 0.5;
@@ -44,7 +47,7 @@ interface SignStageProps {
 }
 
 export function SignStage({ moving, stands, home, width, foot, size, onFront }: SignStageProps) {
-  const { list, finger, values, follow, row, front, there, turn, seen, walk } = moving;
+  const { finger, values, row, front, there, turn, seen, walk } = moving;
   const ways = waysOf(size);
   const signs: { key: string; item: RowSign; index: number; role: Role }[] = [];
   for (let index = there.from; index <= there.to; index += 1) {
@@ -80,24 +83,7 @@ export function SignStage({ moving, stands, home, width, foot, size, onFront }: 
           />
         ))}
       </View>
-      {/* An empty list, which only says to the phone's native driver how far the row has gone. */}
-      <View style={styles.row}>
-        <Animated.ScrollView
-          ref={list}
-          horizontal
-          pointerEvents="none"
-          contentOffset={{ x: (front + farthest) * stride, y: 0 }}
-          scrollEnabled={false}
-          showsHorizontalScrollIndicator={false}
-          overScrollMode="never"
-          scrollEventThrottle={1}
-          onScroll={follow}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={styles.list}
-          contentContainerStyle={{ width: 2 * farthest * stride }}
-        />
-      </View>
+      <RowList row={moving} front={front} />
       <GestureDetector gesture={finger}>
         <View style={[StyleSheet.absoluteFill, styles.row]} testID="signs-row">
           {/* Screen readers have the button under its words. */}
@@ -341,7 +327,6 @@ const styles = StyleSheet.create({
   // The next sign stands to the right in every language, as the row goes.
   row: { direction: 'ltr' },
   at: { position: 'absolute' },
-  list: { position: 'absolute', width: 1, height: 1, opacity: 0 },
   // Everything of a sign is placed from its foot, round which it gets larger and smaller.
   foot: { left: -1, top: -1, width: 2, height: 2 },
 });

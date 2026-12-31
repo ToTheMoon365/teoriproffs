@@ -7,16 +7,15 @@ import { useTranslation } from 'react-i18next';
 import { Animated, StyleSheet, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { afterDrawing, even, move, native } from '../../part/motion';
+import { angle, turnsRound } from '../../part/turning';
+
 import { Ground } from './SignStage';
 import { SignOnPost } from './SignOnPost';
 import { stage } from './standing';
-import { angle, turnsRound } from './turns';
-import { afterDrawing, move, native } from './useStage';
 
 /** In ms: how long the sign takes to turn round. */
 export const turnTime = 520;
-/** At one speed: a turn is soft at its ends by itself. */
-const even = (share: number) => share;
 
 interface AskedSignProps {
   sign: StoredRoadSign;

@@ -4,19 +4,21 @@
 // rest of it. The page itself, the search and the end of a round show signs in
 // this same way.
 import type { Provision } from '@teoriproffs/content-schema';
-import { memo, useState } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View, type Animated } from 'react-native';
 
 import { useFit } from '../../design/fit';
 import { partColours } from '../../home/parts';
+import { Dots } from '../../part/Dots';
+import { rooms } from '../../part/rooms';
 import type { RowSign, SignFacts } from '../signFacts';
 import { SignSheet } from '../SignSheet';
 
-import { rooms, type SignsLayout } from './layout';
-import { keyAt, signAt, type Row } from './row';
+import type { SignsLayout } from './layout';
+import { keyAt, signAt } from './row';
 import { SignStage } from './SignStage';
 import { SignWords } from './SignWords';
-import type { Moving, StageValues } from './useStage';
+import type { Moving } from './useStage';
 
 const look = partColours.signs;
 /** The most signs that have a dot each. A longer row has none. */
@@ -54,9 +56,9 @@ export function RoadView({ moving, layout, width, facts, provisions, home }: Roa
           }}
         />
       </View>
-      <View style={[styles.dots, { height: rooms.dots * fit, gap: 7 * fit }]}>
+      <View style={[styles.dots, { height: rooms.dots * fit }]}>
         {row.signs.length > 2 && row.signs.length <= mostDots ? (
-          <Dots row={row} values={values} fit={fit} />
+          <Dots count={row.signs.length} at={values.at} shown={values.others} look={look} />
         ) : null}
       </View>
       <View style={{ height: layout.words }}>
@@ -86,52 +88,6 @@ export function RoadView({ moving, layout, width, facts, provisions, home }: Roa
   );
 }
 
-/** A dot for each sign of a short row, of which the one in front is full. They say that a finger goes on, and where. */
-const Dots = memo(function Dots({
-  row,
-  values: { at, others },
-  fit,
-}: {
-  row: Row;
-  values: StageValues;
-  fit: number;
-}) {
-  const count = row.signs.length;
-  const middle = Math.floor(count / 2);
-  const size = 6 * fit;
-  return row.signs.map(({ sign }, index) => (
-    <Animated.View
-      key={sign.id}
-      style={[
-        styles.dot,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          opacity: Animated.multiply(others, 1),
-        },
-      ]}
-    >
-      <Animated.View
-        style={[
-          StyleSheet.absoluteFill,
-          styles.full,
-          {
-            borderRadius: size / 2,
-            opacity: Animated.modulo(Animated.add(at, middle - index + count), count).interpolate({
-              inputRange: [middle - 1, middle, middle + 1],
-              outputRange: [0, 1, 0],
-              extrapolate: 'clamp',
-            }),
-          },
-        ]}
-      />
-    </Animated.View>
-  ));
-});
-
 const styles = StyleSheet.create({
-  dots: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', direction: 'ltr' },
-  dot: { backgroundColor: 'rgba(107, 82, 16, 0.2)' },
-  full: { backgroundColor: look.ink },
+  dots: { justifyContent: 'center' },
 });

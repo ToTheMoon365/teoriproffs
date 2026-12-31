@@ -1,22 +1,20 @@
-// The bar of every page of the road signs (S18, WP-258). It says where the
-// learner is, in one name with one line under it beside the round button, and
-// holds the tools of the page. No page has another title, so that its words
-// stand at few places.
+// The bar of a page behind a sign on Home (WP-258). It says where the learner
+// is, in one name with one line under it beside the round button, and holds
+// the tools of the page. No page has another title, so that its words stand at
+// few places.
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { BookBar } from '../../book/BookBar';
-import { AppText } from '../../design/AppText';
-import { ContentText } from '../../design/ContentText';
-import { useFit } from '../../design/fit';
-import { partColours } from '../../home/parts';
-import type { ShownText } from '../../i18n/contentText';
-import { QuestionTop } from '../../practice/QuestionTop';
+import { BookBar } from '../book/BookBar';
+import { AppText } from '../design/AppText';
+import { ContentText } from '../design/ContentText';
+import { useFit } from '../design/fit';
+import type { PartColours } from '../home/parts';
+import type { ShownText } from '../i18n/contentText';
+import { QuestionTop } from '../practice/QuestionTop';
 
-const look = partColours.signs;
-
-interface SignsBarProps {
+interface PageBarProps {
   kind?: 'back' | 'close';
   /** What screen readers call the round button, when that is not back or close. */
   label?: string;
@@ -24,9 +22,21 @@ interface SignsBarProps {
   title: ShownText;
   line: string;
   tools?: ReactNode;
+  look: PartColours;
+  /** The start of the test IDs of the name and of the line. */
+  testID: string;
 }
 
-export function SignsBar({ kind = 'back', label, onPress, title, line, tools }: SignsBarProps) {
+export function PageBar({
+  kind = 'back',
+  label,
+  onPress,
+  title,
+  line,
+  tools,
+  look,
+  testID,
+}: PageBarProps) {
   const fit = useFit();
   // Another name comes in softly. The one that the page opens with is just there.
   const [now, setNow] = useState({ name: title.text, soft: false });
@@ -39,7 +49,6 @@ export function SignsBar({ kind = 'back', label, onPress, title, line, tools }: 
             key={title.text}
             entering={now.soft ? FadeIn.duration(260) : undefined}
             style={{ paddingStart: 2 * fit }}
-            testID="signs-title"
           >
             <ContentText
               language={title.language}
@@ -48,11 +57,15 @@ export function SignsBar({ kind = 'back', label, onPress, title, line, tools }: 
               adjustsFontSizeToFit
               minimumFontScale={0.75}
               style={styles.title}
-              testID="round-title"
+              testID={`${testID}-title`}
             >
               {title.text}
             </ContentText>
-            <AppText numberOfLines={1} style={styles.line} testID="round-progress">
+            <AppText
+              numberOfLines={1}
+              style={[styles.line, { color: look.ink }]}
+              testID={`${testID}-line`}
+            >
               {line}
             </AppText>
           </Animated.View>
@@ -65,5 +78,5 @@ export function SignsBar({ kind = 'back', label, onPress, title, line, tools }: 
 
 const styles = StyleSheet.create({
   title: { fontSize: 19, lineHeight: 24, fontWeight: '600', letterSpacing: -0.2 },
-  line: { color: look.ink, fontSize: 13.5, lineHeight: 18 },
+  line: { fontSize: 13.5, lineHeight: 18 },
 });

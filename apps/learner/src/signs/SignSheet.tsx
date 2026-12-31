@@ -29,6 +29,8 @@ import { colours, pageMargin, spacing } from '../design/tokens';
 import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { Foot } from '../part/Foot';
+import { SoftRow } from '../part/SoftRow';
 import { provisionOf, provisionsOf, rulesFirst } from '../practice/legalBasis';
 import { ProvisionWording } from '../practice/ProvisionWording';
 import { ReadAloudButton } from '../readAloud/ReadAloudButton';
@@ -37,8 +39,6 @@ import { lookAlikes, type RowSign, type SignFacts } from './signFacts';
 import { SignPair } from './SignPair';
 import { SignPicture } from './SignPicture';
 import { inkOfSignState, SignStateSymbol, useSignStateWord } from './SignState';
-import { Foot } from './stage/Foot';
-import { SoftRow } from './stage/SoftRow';
 
 const look = partColours.signs;
 
@@ -148,6 +148,7 @@ function Pages({ item, beside, facts, provisions, onBeside, onDone }: PagesProps
         )}
       </View>
       <Foot
+        look={look}
         label={t('practice.sessionEnd.done')}
         onPress={onDone}
         testID={onSign ? 'sign-sheet-done' : 'sign-beside-done'}
@@ -227,6 +228,7 @@ function About({
           {alikes.map((other) => (
             <SoftRow
               key={other.id}
+              look={look}
               white
               art={
                 <View style={[styles.art, { width: 44 * fit }]}>
@@ -268,6 +270,7 @@ function Law({
   return (
     <View style={{ marginTop: 16 * fit }}>
       <SoftRow
+        look={look}
         white
         art={
           <View style={[styles.art, { width: 44 * fit }]}>

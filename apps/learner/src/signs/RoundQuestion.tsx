@@ -20,11 +20,11 @@ import { colours, fontSizes, pageMargin } from '../design/tokens';
 import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
 import type { Language } from '../i18n/languages';
+import { move, native } from '../part/motion';
 import { AnswerCard, type OptionState } from '../practice/PartQuestion';
 
 import { SignPicture } from './SignPicture';
 import { AskedSign, turnTime } from './stage/AskedSign';
-import { move, native } from './stage/useStage';
 
 const look = partColours.signs;
 

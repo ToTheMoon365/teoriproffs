@@ -12,7 +12,7 @@ import type { ContentRelease } from '@teoriproffs/content-schema';
 
 import { aspectRatioOf, frameCorner } from '../../apps/learner/src/content/images.ts';
 import { printOf } from '../../apps/learner/src/signs/print.ts';
-import { plateOf } from '../../apps/learner/src/signs/stage/standing.ts';
+import { plateOf } from '../../apps/learner/src/signs/stage/plates.ts';
 import { readDevelopmentRelease } from '../content/development.ts';
 import { previewReleaseFile } from '../content/preview.ts';
 

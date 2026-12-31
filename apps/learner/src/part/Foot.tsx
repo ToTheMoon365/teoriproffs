@@ -1,16 +1,14 @@
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText } from '../../design/AppText';
-import { useFit } from '../../design/fit';
-import { GoButton } from '../../design/GoButton';
-import { Pressable, type Feel } from '../../design/Pressable';
-import { minTouchSize, pageMargin } from '../../design/tokens';
-import { partColours } from '../../home/parts';
+import { AppText } from '../design/AppText';
+import { useFit } from '../design/fit';
+import { GoButton } from '../design/GoButton';
+import { Pressable, type Feel } from '../design/Pressable';
+import { minTouchSize, pageMargin } from '../design/tokens';
+import type { PartColours } from '../home/parts';
 
-import { rooms } from './layout';
-
-const look = partColours.signs;
+import { rooms } from './rooms';
 
 interface Way {
   label: string;
@@ -19,6 +17,7 @@ interface Way {
 }
 
 interface FootProps extends Way {
+  look: PartColours;
   on?: boolean;
   disabled?: boolean;
   feel?: Feel;
@@ -28,8 +27,8 @@ interface FootProps extends Way {
   over?: boolean;
 }
 
-/** The foot of a page of the road signs (S18, WP-258): the one way on, as on Home, and at most one quiet way more. */
-export function Foot({ quiet, over = false, ...button }: FootProps) {
+/** The foot of a page behind a sign on Home (WP-258): the one way on, as on Home, and at most one quiet way more. */
+export function Foot({ look, quiet, over = false, ...button }: FootProps) {
   const fit = useFit();
   const { bottom } = useSafeAreaInsets();
   return (
@@ -57,7 +56,7 @@ export function Foot({ quiet, over = false, ...button }: FootProps) {
           ]}
           testID={quiet.testID}
         >
-          <AppText style={styles.label}>{quiet.label}</AppText>
+          <AppText style={[styles.label, { color: look.ink }]}>{quiet.label}</AppText>
         </Pressable>
       )}
     </View>
@@ -68,5 +67,5 @@ const styles = StyleSheet.create({
   over: { position: 'absolute', start: 0, end: 0, bottom: 0 },
   quiet: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.5 },
-  label: { color: look.ink, fontSize: 16, lineHeight: 22, fontWeight: '600' },
+  label: { fontSize: 16, lineHeight: 22, fontWeight: '600' },
 });

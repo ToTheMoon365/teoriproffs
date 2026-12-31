@@ -9,9 +9,11 @@
 // every step by itself. A thing cannot change its width or height that way.
 // The size of the card is one scale, and its lower edge a frame that goes down
 // over it.
-import { Animated, Easing, type ImageSourcePropType } from 'react-native';
+import { Animated, type ImageSourcePropType } from 'react-native';
 
 import type { Landing } from '../part/arrival';
+import { eased } from '../part/eased';
+import { calm, native, unseen } from '../part/motion';
 
 import type { Place } from './layout';
 
@@ -51,7 +53,7 @@ export interface Opening {
 }
 
 /** How far the page has grown: 0 as the sign on the post, and 1 as the whole screen. */
-export const grown = new Animated.Value(0, { useNativeDriver: true });
+export const grown = native(0);
 
 /**
  * In ms: the way to the page is calm, and the way back a little quicker. A
@@ -68,8 +70,6 @@ export const times = {
   back: 640,
   backAt: 0.7,
 } as const;
-/** From rest and back to rest, and never quick between them. */
-export const calm = Easing.bezier(0.38, 0, 0.18, 1);
 
 /** The corners of the card on its way, and how far over the edges of the screen it ends, so that they go out of sight. */
 const card = { round: 14, roundAt: 0.4, over: 5 } as const;
@@ -81,18 +81,8 @@ const thingAt = 0.42;
 const straightAt = 0.22;
 /** Enough for a screen of 120 pictures a second. */
 const steps = 56;
-/**
- * So little shows of a thing that nobody sees it, but the phone has drawn it:
- * that takes a while the first time, and would halt whatever moves then.
- */
-const unseen = 0.004;
 
 const between = (from: number, to: number, at: number) => from + (to - from) * at;
-/** From 0 to 1 while `at` goes from `from` to `to`, without a corner at either end. */
-export function eased(from: number, to: number, at: number): number {
-  const share = Math.min(1, Math.max(0, (at - from) / (to - from)));
-  return share * share * (3 - 2 * share);
-}
 
 /** Where a card that is as large as the screen lies, once it has grown to `at`. */
 interface InCard {

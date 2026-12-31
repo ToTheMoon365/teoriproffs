@@ -2,6 +2,7 @@
 // that the learner practises next, those of a group, or those that a search
 // found. From three signs on, the row goes round: after the last one comes the
 // first again, so that a finger never comes to an end.
+import { farthest } from '../../part/rowPlaces';
 import type { RowSign } from '../signFacts';
 
 export interface Row {
@@ -17,9 +18,6 @@ export interface Range {
 }
 
 const goesRound = ({ signs }: Row): boolean => signs.length > 2;
-
-/** How far a row goes round, in signs, which is farther than anyone swipes. */
-export const farthest = 900;
 
 /** The places of the row that a finger can come to. */
 export const placesOf = (row: Row): Range =>

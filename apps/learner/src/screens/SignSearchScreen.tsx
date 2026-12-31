@@ -25,13 +25,13 @@ import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useFresh } from '../part/useFresh';
+import { groundOf } from '../part/ground';
+import { SoftRow } from '../part/SoftRow';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { findSigns, readSignFacts, type SignFacts } from '../signs/signFacts';
 import { SignPicture } from '../signs/SignPicture';
 import { SignStateSymbol, useSignStateWord } from '../signs/SignState';
 import { SignViewer } from '../signs/SignViewer';
-import { signsGround } from '../signs/stage/ground';
-import { SoftRow } from '../signs/stage/SoftRow';
 import { useStore } from '../store/StoreProvider';
 
 const look = partColours.signs;
@@ -181,6 +181,7 @@ function Hit({ sign, facts, open, onPress }: HitProps) {
   const spoken = `${name.text}, ${line}`;
   return (
     <SoftRow
+      look={look}
       art={
         <View style={[styles.art, { width: 52 * fit, height: 50 * fit }]}>
           <SignPicture sign={sign} room={[52, 48]} />
@@ -205,7 +206,7 @@ function Hit({ sign, facts, open, onPress }: HitProps) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, ...signsGround },
+  screen: { flex: 1, ...groundOf(look) },
   field: { flex: 1 },
   count: { color: look.ink, fontSize: 15, lineHeight: 21, textAlign: 'center' },
   art: { alignItems: 'center', justifyContent: 'center' },

@@ -1,67 +1,37 @@
 // What moves on the road of Vägmärken (S18, WP-258): the row as a finger draws
-// it past, one sign at a time; the sign in front as it turns round on its post
-// and has another sign on its back; and a sign on its way between the poster
-// of its group, or its sign on Home, and its post. The phone does all the
-// moving by itself. JavaScript only says when, and puts up the signs that come.
-//
-// A finger is followed on the phone's own thread (Reanimated), and the row
-// comes to rest as a soft spring that goes on with the speed of the finger.
-// That thread only rolls an empty list along (`scrollTo`). Everything that is
-// drawn follows the list with the native driver, so that no picture waits for
-// JavaScript or for a new layout.
+// it past, one sign at a time (useRow); the sign in front as it turns round on
+// its post and has another sign on its back; and a sign on its way between the
+// poster of its group, or its sign on Home, and its post. The phone does all
+// the moving by itself. JavaScript only says when, and puts up the signs that
+// come.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, type ScrollView } from 'react-native';
-import { usePanGesture } from 'react-native-gesture-handler';
-import {
-  Easing as Curve,
-  scrollTo,
-  useAnimatedReaction,
-  useAnimatedRef,
-  useReducedMotion,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import type { Animated } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { tickHaptic } from '../../design/haptics';
 import type { Arrival } from '../../part/arrival';
+import { afterDrawing, even, move, native, soft, unseen } from '../../part/motion';
+import { useRow } from '../../part/useRow';
 import type { RowSign } from '../signFacts';
-import { swipeTo } from '../swipe';
 
-import { around, farthest, keyAt, oneMore, placesOf, signAt, type Row } from './row';
+import { around, keyAt, oneMore, placesOf, signAt, type Row } from './row';
 
 /**
  * In ms: the words and the others go out, the sign turns round, the words come
- * back and the others come in; the row walks to the next sign after a tap; a
- * sign glides between the poster and its post; and a sign comes to rest after
- * its way from Home, or gets ready for its way back.
+ * back and the others come in; a sign glides between the poster and its post;
+ * and a sign comes to rest after its way from Home, or gets ready for its way
+ * back.
  */
 const time = {
   out: 160,
   turn: 520,
   words: 260,
   in: 480,
-  walk: 520,
   glide: 500,
   land: 760,
   leave: 160,
   leaveTurn: 380,
 } as const;
-const soft = Easing.bezier(0.22, 0.8, 0.24, 1);
-const calm = Easing.bezier(0.38, 0, 0.18, 1);
-/** At one speed: what turns is soft at its ends by itself. */
-const even = (share: number) => share;
-
-/** How the row comes to rest after a finger: a spring, and how much of the finger's speed it takes over, for each sign that is left and at least, in signs a second. */
-const settling = { stiffness: 86, damping: 18, mass: 1 } as const;
-const speeds = { forWay: 11, least: 0.6 } as const;
-/** How much the row gives past the next sign, and past the ends of a row that has them. */
-const give = 0.16;
-/** So near its place, in signs, the row has come to rest to the eye. */
-const nearly = 0.02;
-/** How far the empty list goes for a sign, in dp: so far that its whole points are finer than those of the screen. */
-export const stride = 1000;
 
 /**
  * How many signs stand on each side of the one in front: those that show are
@@ -72,26 +42,6 @@ const beside = { shows: 1, ready: 4 } as const;
 /** In ms: how long nothing has moved when one more sign is put up, and how much longer after a finger, whose spring is still on its last points. */
 const rest = 110;
 const comesToRest = 200;
-/** So little shows of a thing that nobody sees it, but the phone has drawn it before it comes. */
-export const unseen = 0.004;
-
-export const native = (value: number) => new Animated.Value(value, { useNativeDriver: true });
-export const move = (
-  value: Animated.Value,
-  toValue: number,
-  duration: number,
-  easing: (share: number) => number = calm,
-) => Animated.timing(value, { toValue, duration, easing, useNativeDriver: true });
-
-/** Calls `then` once what has been put up is on the screen. */
-export function afterDrawing(then: () => void): () => void {
-  let frame = requestAnimationFrame(() => {
-    frame = requestAnimationFrame(then);
-  });
-  return () => {
-    cancelAnimationFrame(frame);
-  };
-}
 
 /** A sign in front, by its row and its place there. */
 export interface Place {
@@ -137,25 +87,10 @@ export interface StageValues {
 export function useStage(start: Place, reach: number, home?: { item: RowSign; arrival: Arrival }) {
   const still = useReducedMotion();
   const comes = home !== undefined;
-  const list = useAnimatedRef<ScrollView>();
-  const [gone] = useState(() => native((start.at + farthest) * stride));
   const [others] = useState(() => native(comes ? unseen : 1));
   const [words] = useState(() => native(comes ? 0 : 1));
   const [spin] = useState(() => native(0));
   const [enter] = useState(() => native(comes ? 0 : 1));
-  const values = useMemo<StageValues>(
-    () => ({
-      at: Animated.subtract(Animated.divide(gone, stride), farthest),
-      others,
-      words,
-      spin,
-      enter,
-    }),
-    [gone, others, words, spin, enter],
-  );
-  const [follow] = useState(() =>
-    Animated.event([{ nativeEvent: { contentOffset: { x: gone } } }], { useNativeDriver: true }),
-  );
 
   const [standing, setStanding] = useState(start);
   const { row, at: front } = standing;
@@ -171,17 +106,6 @@ export function useStage(start: Place, reach: number, home?: { item: RowSign; ar
   /** When the row last moved, or will have moved. */
   const moved = useRef(0);
 
-  // How far the row has gone, in signs, and the place that it goes to.
-  const along = useSharedValue(start.at);
-  const goal = useSharedValue(start.at);
-  /** Where the row was as a finger took it, and the place that it was at or on its way to. */
-  const taken = useSharedValue({ at: start.at, place: start.at });
-  useAnimatedReaction(
-    () => along.get(),
-    (at, before) => {
-      if (at !== before) scrollTo(list, (at + farthest) * stride, 0, false);
-    },
-  );
   /** Another sign is the nearest to the front now, while the row still moves. */
   const passes = (now: number) => {
     moved.current = Date.now() + time.in;
@@ -193,71 +117,46 @@ export function useStage(start: Place, reach: number, home?: { item: RowSign; ar
         : { from: Math.min(range.from, shows.from), to: Math.max(range.to, shows.to) },
     );
   };
-  useAnimatedReaction(
-    () => Math.round(along.get()),
-    (now, before) => {
-      if (before === null || Math.abs(now - before) !== 1) return;
-      scheduleOnRN(passes, now);
-    },
-  );
   /** The row has come to rest with this sign in front. */
   const settles = (now: number) => {
     moved.current = Date.now() + comesToRest;
     setStanding((before) => (before.at === now ? before : { row: before.row, at: now }));
   };
-  useAnimatedReaction(
-    () => (Math.abs(along.get() - goal.get()) < nearly ? goal.get() : undefined),
-    (now, before) => {
-      if (now !== undefined && now !== before) scheduleOnRN(settles, now);
-    },
-  );
   const touches = () => {
     moved.current = Date.now() + 60_000;
   };
   const { from: first, to: last } = placesOf(row);
-  const finger = usePanGesture({
+  const {
+    list,
+    follow,
+    at,
+    finger,
+    jump,
+    walk: walkTo,
+    straighten,
+  } = useRow({
+    start: start.at,
+    first,
+    last,
+    reach,
     enabled: rests,
-    activeOffsetX: [-8, 8],
-    failOffsetY: [-20, 20],
-    onActivate: () => {
-      'worklet';
-      taken.set({ at: along.get(), place: Math.round(goal.get()) });
-      scheduleOnRN(touches);
-    },
-    onUpdate: ({ translationX }) => {
-      'worklet';
-      const { at, place } = taken.get();
-      const to = at - translationX / reach;
-      const least = Math.max(first, place - 1);
-      const most = Math.min(last, place + 1);
-      along.set(
-        to < least ? least - (least - to) * give : to > most ? most + (to - most) * give : to,
-      );
-    },
-    onDeactivate: ({ velocityX }) => {
-      'worklet';
-      const at = along.get();
-      const speed = -velocityX / reach;
-      const to = swipeTo(taken.get().place, at, speed, first, last);
-      const most = speeds.forWay * Math.abs(to - at) + speeds.least;
-      goal.set(to);
-      along.set(
-        still
-          ? to
-          : withSpring(to, { ...settling, velocity: Math.max(-most, Math.min(most, speed)) }),
-      );
-    },
+    onPass: passes,
+    onSettle: settles,
+    onTouch: touches,
   });
+  const values = useMemo<StageValues>(
+    () => ({ at, others, words, spin, enter }),
+    [at, others, words, spin, enter],
+  );
 
   /** Another sign is in front, which nobody sees yet, and only that one is there. */
   const put = useCallback(
     (to: Place) => {
       setStanding(to);
       setThere({ from: to.at, to: to.at });
-      goal.set(to.at);
-      along.set(to.at);
+      jump(to.at);
     },
-    [goal, along],
+    [jump],
   );
 
   /** Another sign is in front with those beside it, on a road that is out of sight. */
@@ -290,15 +189,9 @@ export function useStage(start: Place, reach: number, home?: { item: RowSign; ar
   const walk = useCallback(
     (by: -1 | 1) => {
       if (!rests) return;
-      const to = Math.min(last, Math.max(first, front + by));
-      goal.set(to);
-      along.set(
-        still
-          ? to
-          : withTiming(to, { duration: time.walk, easing: Curve.bezier(0.38, 0, 0.18, 1) }),
-      );
+      walkTo(Math.min(last, Math.max(first, front + by)));
     },
-    [rests, first, last, front, still, goal, along],
+    [rests, first, last, front, walkTo],
   );
 
   /** The sign in front turns round on its post and has a sign of another row on its back. */
@@ -436,7 +329,7 @@ export function useStage(start: Place, reach: number, home?: { item: RowSign; ar
       arrival?.onLeave((done) => {
         setRests(false);
         if (home === undefined || signAt(row, front)?.sign.id === home.item.sign.id) {
-          along.set(withTiming(front, { duration: time.leave }));
+          straighten(front, time.leave);
           move(others, unseen, time.leave).start();
           move(words, 0, time.leave).start();
           move(enter, 0, time.leave, even).start(done);
@@ -445,7 +338,7 @@ export function useStage(start: Place, reach: number, home?: { item: RowSign; ar
           setTurn({ front: 'leaves', other: { key: 'home', item: home.item } });
         }
       }),
-    [arrival, home, row, front, along, others, words, enter],
+    [arrival, home, row, front, straighten, others, words, enter],
   );
 
   // The next signs are put up one by one while nothing moves.

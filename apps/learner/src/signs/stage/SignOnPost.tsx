@@ -8,7 +8,8 @@ import shadow from '../../../assets/signs/shade.webp';
 import type { RowSign } from '../signFacts';
 import { SignFace, signAspect, SmallFace } from '../SignPicture';
 
-import { eyesAway, lean, plateOf, post, shade } from './standing';
+import { lean, plateOf, post, shade } from './plates';
+import { eyesAway } from './standing';
 
 /** A number or an angle that the phone moves, or one that stays. */
 type Moving<Value extends number | string> = Value | Animated.AnimatedInterpolation<Value>;

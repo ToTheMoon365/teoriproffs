@@ -24,13 +24,13 @@ import { colours, meaningColours, pageMargin } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 import { textIn } from '../../i18n/contentText';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { comesUp, growsUp } from '../../part/rising';
+import { softWhite, SoftRow } from '../../part/SoftRow';
 import { CoachDrawing } from '../../practice/PracticeDrawings';
 import type { SignGroup } from '../signFacts';
 import { SignPicture } from '../SignPicture';
 
 import { KindSign, kindRoom } from './KindSign';
-import { comesUp, growsUp } from './rising';
-import { softWhite, SoftRow } from './SoftRow';
 
 const look = partColours.signs;
 
@@ -124,6 +124,7 @@ export function KindsPage({
         {conversations === 0 ? null : (
           <Animated.View style={comesUp(shown, rows.length + 1, count)}>
             <SoftRow
+              look={look}
               art={<CoachDrawing size={38 * fit} colours={look} />}
               title={t('coach.conversations.title')}
               line={t('coach.conversations.roadSignCount', { count: conversations })}
@@ -134,7 +135,7 @@ export function KindsPage({
         )}
         {unlock === undefined ? null : (
           <Animated.View style={comesUp(shown, count - 1, count)}>
-            <SoftRow {...unlock} onPress={onUnlock} testID="signs-unlock" />
+            <SoftRow look={look} {...unlock} onPress={onUnlock} testID="signs-unlock" />
           </Animated.View>
         )}
       </ScrollView>

@@ -2,21 +2,20 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '../../design/AppText';
-import { ContentText } from '../../design/ContentText';
-import { useFit } from '../../design/fit';
-import { Icon } from '../../design/Icon';
-import { Pressable } from '../../design/Pressable';
-import { colours } from '../../design/tokens';
-import { partColours } from '../../home/parts';
-import type { ShownText } from '../../i18n/contentText';
+import { AppText } from '../design/AppText';
+import { ContentText } from '../design/ContentText';
+import { useFit } from '../design/fit';
+import { Icon } from '../design/Icon';
+import { Pressable } from '../design/Pressable';
+import { colours } from '../design/tokens';
+import type { PartColours } from '../home/parts';
+import type { ShownText } from '../i18n/contentText';
 
-const look = partColours.signs;
-
-/** The white of what can be pressed on the ground of the road signs, through which that ground shows. */
+/** The white of what can be pressed on the ground of a part, through which that ground shows. */
 export const softWhite = 'rgba(255, 255, 255, 0.62)';
 
 interface SoftRowProps {
+  look: PartColours;
   /** What stands before the words, such as a sign. */
   art?: ReactNode;
   /** The words: a text of the app, or one of the content in its language. */
@@ -34,8 +33,9 @@ interface SoftRowProps {
   testID: string;
 }
 
-/** A row that leads on from a page of the road signs (S18, WP-258): soft white on their ground. */
+/** A row that leads on from a page behind a sign on Home (WP-258): soft white on the ground of its part. */
 export function SoftRow({
+  look,
   art,
   title,
   line,
@@ -76,7 +76,9 @@ export function SoftRow({
             {words.text}
           </ContentText>
         )}
-        {line === undefined ? null : <AppText style={styles.line}>{line}</AppText>}
+        {line === undefined ? null : (
+          <AppText style={[styles.line, { color: look.ink }]}>{line}</AppText>
+        )}
       </View>
       {end === undefined ? (
         <Icon icon={ChevronRight} directional colour={look.ink} size={20} />
@@ -96,5 +98,5 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colours.surface, transform: [{ scale: 0.98 }] },
   words: { flex: 1, minWidth: 0 },
   title: { fontSize: 15.5, lineHeight: 20, fontWeight: '600' },
-  line: { color: look.ink, fontSize: 13.5, lineHeight: 18 },
+  line: { fontSize: 13.5, lineHeight: 18 },
 });

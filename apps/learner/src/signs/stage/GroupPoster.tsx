@@ -11,17 +11,20 @@ import { spokenTally } from '../../book/StateMarks';
 import { ContentText } from '../../design/ContentText';
 import { useFit } from '../../design/fit';
 import { colours, pageMargin } from '../../design/tokens';
+import { partColours } from '../../home/parts';
 import { textIn } from '../../i18n/contentText';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { comesUp } from '../../part/rising';
+import { SoftRow } from '../../part/SoftRow';
 import type { SignGroup } from '../signFacts';
 import { signAspect } from '../SignPicture';
 import { useSignTally } from '../SignState';
 
 import { posterOf } from './poster';
-import { comesUp } from './rising';
 import { SignOnPoster } from './SignOnPoster';
-import { SoftRow } from './SoftRow';
 import { Tally, tallyHeight } from './Tally';
+
+const look = partColours.signs;
 
 /** In dp at a fit of 1: the air at the top, the row of the lesson with a line of its words, the same words alone, how the learner stands, and the air over the signs. */
 const head = { over: 6, row: 40, line: 18, alone: 21, tally: tallyHeight, air: 14 } as const;
@@ -137,6 +140,7 @@ export function GroupPoster({
             </View>
           ) : (
             <SoftRow
+              look={look}
               title={lesson.title}
               line={about.text}
               height={aboutHigh}

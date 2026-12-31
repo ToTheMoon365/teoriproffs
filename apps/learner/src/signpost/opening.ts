@@ -12,7 +12,9 @@
 // screen, and closes as every other page.
 import { Animated, Platform } from 'react-native';
 
-import { calm, grown, times, type Opening } from './growth';
+import { calm } from '../part/motion';
+
+import { grown, times, type Opening } from './growth';
 
 /** Whether Home stays drawn under the page that grows out of it. */
 export const homeStaysUnder = Platform.OS !== 'ios';

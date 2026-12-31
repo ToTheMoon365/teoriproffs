@@ -1,16 +1,15 @@
-// A view that comes up over the page of the road signs and goes again (S18,
-// WP-258): the kinds of signs, and all signs of one kind. It is put up first
-// and moves then, so that nothing halts on its way.
+// A view that comes up over a page and goes again (WP-258), such as the kinds
+// of road signs, and all signs of one kind. It is put up first and moves then,
+// so that nothing halts on its way.
 import { useEffect, useRef, useState } from 'react';
 import type { Animated } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { eased } from './standing';
-import { afterDrawing, move, native } from './useStage';
+import { eased } from './eased';
+import { afterDrawing, even, move, native } from './motion';
 
 /** In ms: how long it takes to come up, row by row, and to go. */
 const time = { up: 540, away: 170 } as const;
-const even = (share: number) => share;
 
 /**
  * What shows, or what still goes away when that is nothing, and how far it has

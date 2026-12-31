@@ -34,16 +34,22 @@ import type { Offer } from '../access/offer';
 import { useAccess, useOffer } from '../access/useAccess';
 import { lessonAbout } from '../book/lessonAbout';
 import { readConversations } from '../coach/conversations';
-import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
 import { MessageScreen } from '../design/MessageScreen';
-import { Pressable } from '../design/Pressable';
 import { RoundTool } from '../design/RoundTool';
 import { colours } from '../design/tokens';
+import { partColours } from '../home/parts';
 import { inSentence, textIn, type ShownText } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useArrival } from '../part/arrival';
+import { BarPill } from '../part/BarPill';
+import { Foot } from '../part/Foot';
+import { groundOf } from '../part/ground';
+import { afterDrawing, move, native } from '../part/motion';
+import { PageBar } from '../part/PageBar';
+import { useRising } from '../part/rising';
+import { rooms } from '../part/rooms';
 import { useFresh } from '../part/useFresh';
 import { useStore } from '../store/StoreProvider';
 
@@ -59,18 +65,17 @@ import {
   type SignFacts,
   type SignGroup,
 } from './signFacts';
-import { Foot } from './stage/Foot';
 import { GroupPoster, posterFor, type OnPage } from './stage/GroupPoster';
-import { signsGround } from './stage/ground';
 import { KindsPage } from './stage/KindsPage';
-import { rooms, signsLayout } from './stage/layout';
+import { signsLayout } from './stage/layout';
+import { plateOf } from './stage/plates';
 import { RoadView } from './stage/RoadView';
 import { signAt, type Row } from './stage/row';
-import { useRising } from './stage/rising';
 import { SignOnPost } from './stage/SignOnPost';
-import { SignsBar } from './stage/SignsBar';
-import { apart, landing, plateOf } from './stage/standing';
-import { afterDrawing, move, native, useStage } from './stage/useStage';
+import { apart, landing } from './stage/standing';
+import { useStage } from './stage/useStage';
+
+const look = partColours.signs;
 
 /** Where the page begins: with the signs that come next, with all signs of a group, or with one of them. */
 export interface Beginning {
@@ -526,6 +531,7 @@ function Signs({ facts, card, next, conversations, from, release, provisions }: 
           style={[StyleSheet.absoluteFill, { opacity: foot }]}
         >
           <Foot
+            look={look}
             over
             on
             label={
@@ -547,16 +553,21 @@ function Signs({ facts, card, next, conversations, from, release, provisions }: 
         </Animated.View>
       ) : null}
       <View style={styles.top} pointerEvents="box-none">
-        <SignsBar
+        <PageBar
+          look={look}
+          testID="signs"
           title={name}
           line={line}
           onPress={back}
           tools={
             view.kind === 'next' ? (
-              <KindsTool
+              <BarPill
+                icon={LayoutGrid}
+                label={t('signs.stage.kinds')}
                 onPress={() => {
                   if (rests) go({ kind: 'kinds' });
                 }}
+                testID="signs-kinds"
               />
             ) : (
               <RoundTool
@@ -586,43 +597,7 @@ function homeOf(facts: SignFacts, arrival: ReturnType<typeof useArrival>) {
   return item === undefined ? undefined : { item, arrival };
 }
 
-/** The way to everything there is to practise, with its name, so that nobody has to look for it. */
-function KindsTool({ onPress }: { onPress: () => void }) {
-  const { t } = useTranslation();
-  const fit = useFit();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      hitSlop={6 * fit}
-      style={({ pressed }) => [
-        styles.kinds,
-        {
-          height: 40 * fit,
-          borderRadius: 20 * fit,
-          paddingStart: 13 * fit,
-          paddingEnd: 16 * fit,
-          gap: 8 * fit,
-        },
-        pressed && styles.pressed,
-      ]}
-      testID="signs-kinds"
-    >
-      <Icon icon={LayoutGrid} colour={colours.text} size={17} />
-      <AppText style={styles.kindsName}>{t('signs.stage.kinds')}</AppText>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  page: { flex: 1, ...signsGround },
+  page: { flex: 1, ...groundOf(look) },
   top: { position: 'absolute', top: 0, start: 0, end: 0 },
-  kinds: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colours.surface,
-    boxShadow: '0 1px 2px rgba(30, 42, 59, 0.06), 0 4px 12px rgba(30, 42, 59, 0.06)',
-  },
-  pressed: { backgroundColor: colours.pressed },
-  kindsName: { fontSize: 15, lineHeight: 20, fontWeight: '600' },
 });

@@ -17,16 +17,20 @@ import {
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useFit } from '../design/fit';
+import { partColours } from '../home/parts';
 import type { ShownText } from '../i18n/contentText';
+import { groundOf } from '../part/ground';
+import { PageBar } from '../part/PageBar';
+import { useRising } from '../part/rising';
+import { rooms } from '../part/rooms';
 
 import { inRow, type SignFacts } from './signFacts';
-import { signsGround } from './stage/ground';
-import { rooms, signsLayout } from './stage/layout';
+import { signsLayout } from './stage/layout';
 import { RoadView } from './stage/RoadView';
-import { useRising } from './stage/rising';
-import { SignsBar } from './stage/SignsBar';
 import { apart } from './stage/standing';
 import { useStage } from './stage/useStage';
+
+const look = partColours.signs;
 
 interface SignViewerProps {
   /** The signs along the road, in their order. */
@@ -66,7 +70,7 @@ export function SignViewer({ shown, onClose, ...page }: SignViewerProps) {
     <Animated.View
       style={[
         StyleSheet.absoluteFill,
-        signsGround,
+        styles.page,
         {
           // It is there before the signs under it have gone.
           opacity: up.interpolate({
@@ -126,12 +130,13 @@ function Viewer({
         />
       </ScrollView>
       <View style={styles.top} pointerEvents="box-none">
-        <SignsBar title={title} line={line} onPress={onClose} />
+        <PageBar look={look} title={title} line={line} onPress={onClose} testID="viewer" />
       </View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  page: groundOf(look),
   top: { position: 'absolute', top: 0, start: 0, end: 0 },
 });

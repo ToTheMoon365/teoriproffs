@@ -7,24 +7,18 @@
 // Everything here is a number that follows how far a sign is from the one in
 // front, in signs, so that the phone moves the row by itself (the native
 // driver), and nothing in 3D runs behind it.
-import type { StoredRoadSign } from '@teoriproffs/local-store';
+import { eased } from '../../part/eased';
+import type { Way } from '../../part/turning';
 
-/** A metre at the sign in front, in dp on a stage of size 1. The stage is drawn for a phone of 393 dp. */
-export const metre = 238;
-/** In metres: how far the eyes are from the sign in front, how high they are over the ground, and how high the middle of a sign is. */
+import { metre } from './plates';
+
+/** In metres: how far the eyes are from the sign in front, and how high they are over the ground. */
 const eyes = { away: 5, high: 1.38 } as const;
-const middle = 1;
 
 /** How far the eyes are from the plate of a sign, in dp, which gives it its perspective as it turns. */
 export const eyesAway = eyes.away * metre;
 /** The room of the stage over the foot of the sign in front and under it, in dp. */
 export const stage = { over: 366, under: 18, width: 393 } as const;
-
-/** From 0 to 1 while `at` goes from `from` to `to`, without a corner at either end. */
-export function eased(from: number, to: number, at: number): number {
-  const share = Math.min(1, Math.max(0, (at - from) / (to - from)));
-  return share * share * (3 - 2 * share);
-}
 
 /** How a sign stands. */
 interface Standing {
@@ -71,13 +65,6 @@ const reach = 2;
 const steps = 12;
 const places = Array.from({ length: 2 * reach * steps + 1 }, (_, place) => place / steps - reach);
 
-/** What the phone needs to follow a number that goes with how far a sign is from the front. */
-export interface Way<Value> {
-  inputRange: number[];
-  outputRange: Value[];
-  extrapolate: 'clamp';
-}
-
 function way<Value>(of: (stands: Standing, far: number) => Value): Way<Value> {
   return {
     inputRange: [...places],
@@ -103,65 +90,6 @@ export function waysOf(size: number) {
     over: way((_, far) => Math.max(0, 3 - Math.abs(far))),
   };
 }
-
-/** What stands on the ground by itself: a piece of the road, which leans back, or a police officer. Every other sign is on a post. */
-type Kind = 'post' | 'leans' | 'stands';
-
-/** A sign on its post, or on the ground, in dp on a stage of size 1. */
-export interface Plate {
-  kind: Kind;
-  width: number;
-  height: number;
-  /** How high over the ground its middle is, and how high its post goes: just under the edge of the plate, through which it would show on a faint sign. */
-  middle: number;
-  post: number;
-}
-
-/** How far a piece of the road leans back, in radians. */
-export const lean = 0.72;
-
-/** How large a sign is for its shape, so that a wide plate and a high one are both easy to see. */
-export function plateOf(
-  { category, code }: Pick<StoredRoadSign, 'category' | 'code'>,
-  aspect: number,
-): Plate {
-  const kind: Kind =
-    category === 'road-markings'
-      ? 'leans'
-      : category === 'signals' && /^[PV]/u.test(code)
-        ? 'stands'
-        : 'post';
-  const wide =
-    kind === 'stands'
-      ? Math.min(1.05, 1.42 * aspect)
-      : kind === 'leans'
-        ? aspect > 1.3
-          ? 1.42
-          : 1.12 * Math.min(1, aspect)
-        : aspect > 1.3
-          ? Math.min(1.12, 0.62 * aspect)
-          : aspect < 0.75
-            ? 1.02 * aspect
-            : 0.92 * Math.sqrt(Math.min(1, aspect));
-  const high = wide / aspect;
-  const at =
-    kind === 'post'
-      ? middle + (high > 1 ? 0.03 : 0)
-      : kind === 'stands'
-        ? high / 2
-        : (high / 2) * Math.cos(lean) + 0.03;
-  return {
-    kind,
-    width: wide * metre,
-    height: high * metre,
-    middle: at * metre,
-    post: kind === 'post' ? (at - high / 2) * metre + 8 : 0,
-  };
-}
-
-/** The post of a sign and the shadow at its foot, in dp: the picture of the shadow, and where in it the foot is. */
-export const post = 13.8;
-export const shade = { width: 220, height: 92, x: 46, y: 72 } as const;
 
 /**
  * The ground under the signs is one picture of contour lines that lies on it.
@@ -189,13 +117,4 @@ export const landing = {
   turn: -0.3,
   short: 0.27 * metre,
   square: { side: 305, x: 3.5, y: 47.6 },
-} as const;
-
-/** How a sign turns round on its post, from 0 to 1: away with its face, and then the other sign that is on its back towards the learner. */
-export const turning = {
-  steps: 24,
-  /** How far the one in front has turned at `share`, in radians, until it is seen from its edge. */
-  leaving: (share: number) => (Math.PI / 2) * Math.min(1, 2 * share) ** 1.6,
-  /** How far the one behind has left to turn. */
-  coming: (share: number) => (-Math.PI / 2) * Math.min(1, 2 - 2 * share) ** 1.6,
 } as const;

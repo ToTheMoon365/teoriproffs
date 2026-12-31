@@ -24,6 +24,7 @@ import { Animated, StyleSheet } from 'react-native';
 
 import { colours } from '../design/tokens';
 import { ArrivalContext, type Arrival } from '../part/arrival';
+import { afterDrawing } from '../part/motion';
 
 import { fly } from './FlightLayer';
 import { always, cardStyles, pageShown, stands, times, type Opening } from './growth';
@@ -324,16 +325,6 @@ function PageInCard({
       </Animated.View>
     </Animated.View>
   );
-}
-
-/** Calls `then` once the new page is on the screen: Android puts it up after one frame and draws it in the next. */
-function afterDrawing(then: () => void): () => void {
-  let frame = requestAnimationFrame(() => {
-    frame = requestAnimationFrame(then);
-  });
-  return () => {
-    cancelAnimationFrame(frame);
-  };
 }
 
 /** A page with its way back into its sign, which the navigator hears of only from within the page. */

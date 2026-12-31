@@ -20,6 +20,11 @@ import { partColours } from '../home/parts';
 import { usePlanToday } from '../home/planNext';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { learnerAnswers } from '../newLearner/answers';
+import { Foot } from '../part/Foot';
+import { groundOf } from '../part/ground';
+import { PageBar } from '../part/PageBar';
+import { comesUp, useRising } from '../part/rising';
+import { SoftRow } from '../part/SoftRow';
 import { planOfToday } from '../plan/planFacts';
 import { sessionOf } from '../plan/planView';
 import { useStore } from '../store/StoreProvider';
@@ -29,13 +34,8 @@ import { readSignFacts } from './signFacts';
 import { signAspect } from './SignPicture';
 import { useSignTally } from './SignState';
 import { SignViewer } from './SignViewer';
-import { Foot } from './stage/Foot';
-import { signsGround } from './stage/ground';
 import { posterOf } from './stage/poster';
-import { comesUp, useRising } from './stage/rising';
 import { SignOnPoster } from './stage/SignOnPoster';
-import { SignsBar } from './stage/SignsBar';
-import { SoftRow } from './stage/SoftRow';
 import { Tally } from './stage/Tally';
 import { TryRing } from './stage/TryRing';
 
@@ -102,7 +102,9 @@ export function EndOfRound({ release, roundId, more, onDone, onGoOn, onPlan }: E
 
   return (
     <View style={[styles.screen, { direction }]} testID="round-end">
-      <SignsBar
+      <PageBar
+        look={look}
+        testID="round-end"
         kind="close"
         onPress={onDone}
         title={{ text: t('signs.end.title'), language }}
@@ -145,6 +147,7 @@ export function EndOfRound({ release, roundId, more, onDone, onGoOn, onPlan }: E
         {planToday === undefined ? null : (
           <View style={{ marginTop: 22 * fit }}>
             <SoftRow
+              look={look}
               art={
                 <View style={[styles.art, { borderRadius: 12 * fit }]}>
                   <PartDrawing part="plan" size={42 * fit} share={planToday.today?.share ?? 0} />
@@ -159,6 +162,7 @@ export function EndOfRound({ release, roundId, more, onDone, onGoOn, onPlan }: E
         )}
       </ScrollView>
       <Foot
+        look={look}
         label={t('practice.sessionEnd.done')}
         onPress={onDone}
         testID="round-done"
@@ -250,7 +254,7 @@ function EndSigns({
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, ...signsGround },
+  screen: { flex: 1, ...groundOf(look) },
   middle: { alignItems: 'center' },
   quiet: { color: look.ink, fontSize: 14.5, lineHeight: 20, textAlign: 'center' },
   gained: {

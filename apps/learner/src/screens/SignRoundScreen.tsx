@@ -31,6 +31,9 @@ import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
 import type { Language } from '../i18n/languages';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { Foot } from '../part/Foot';
+import { groundOf } from '../part/ground';
+import { PageBar } from '../part/PageBar';
 import { LanguageButton, useQuestionLanguage } from '../practice/QuestionLanguageSwitch';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { ReadAloudButton } from '../readAloud/ReadAloudButton';
@@ -39,9 +42,6 @@ import { RoundFeedback } from '../signs/RoundFeedback';
 import { RoundQuestion } from '../signs/RoundQuestion';
 import { roundParams, roundScopeOf, signsOf, type RoundScope } from '../signs/roundScope';
 import { canPractise, readSignFacts, type SignFacts } from '../signs/signFacts';
-import { Foot } from '../signs/stage/Foot';
-import { signsGround } from '../signs/stage/ground';
-import { SignsBar } from '../signs/stage/SignsBar';
 import { useSignRound } from '../signs/useSignRound';
 import { useStore } from '../store/StoreProvider';
 import { useStudyActivity } from '../studyTime/StudyClockProvider';
@@ -200,7 +200,9 @@ function Round({
       : textIn(group.category.name, language);
   return (
     <View style={[styles.screen, { direction }]} testID="sign-round">
-      <SignsBar
+      <PageBar
+        look={look}
+        testID="round"
         kind="close"
         label={t('practice.end')}
         onPress={close}
@@ -271,6 +273,7 @@ function Round({
       >
         {answer === undefined ? (
           <Foot
+            look={look}
             label={t('practice.answer')}
             disabled={round.selected === undefined}
             feel="none"
@@ -279,6 +282,7 @@ function Round({
           />
         ) : (
           <Foot
+            look={look}
             on
             label={t(round.last ? 'book.seeResult' : 'signs.round.next')}
             onPress={next}
@@ -352,7 +356,7 @@ function RoundParts({ number, size, line }: { number: number; size: number; line
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, ...signsGround },
+  screen: { flex: 1, ...groundOf(look) },
   parts: {
     flexDirection: 'row',
   },
