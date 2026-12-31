@@ -18,6 +18,8 @@ interface PassRingProps {
    * Without it, the ring fills in the colour of its part.
    */
   pass?: number | undefined;
+  /** Whether the share is what is left of a round, as before the hand of a clock, and not what has been filled. */
+  rest?: boolean;
   look: PartColours;
   /** The colour in which it fills, in place of that of its part, such as the one of a clock. */
   colour?: string;
@@ -34,6 +36,7 @@ export function PassRing({
   thick,
   share,
   pass,
+  rest = false,
   look,
   colour: own = look.line,
   children,
@@ -56,7 +59,7 @@ export function PassRing({
       strokeLinecap="round"
       strokeDasharray={[length, length]}
       strokeDashoffset={length * (1 - Math.min(1, to))}
-      transform={`rotate(-90 ${String(middle)} ${String(middle)})`}
+      transform={`rotate(-90 ${String(middle)} ${String(middle)})${rest ? ` matrix(1 0 0 -1 0 ${String(whole)})` : ''}`}
     />
   );
   const at = (pass ?? 0) * 2 * Math.PI;

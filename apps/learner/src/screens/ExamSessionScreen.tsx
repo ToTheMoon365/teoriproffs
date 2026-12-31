@@ -21,7 +21,7 @@ import { RunningExam } from '../exam/stage/RunningExam';
 import { StartOfExam } from '../exam/stage/StartOfExam';
 import { TimeSheet } from '../exam/stage/TimeSheet';
 import { useExamWay } from '../exam/stage/useExamWay';
-import { ClockRing, TimeInDial, WatchOnWay } from '../exam/stage/Watch';
+import { ClockDisc, DiscOnWay, TimeInDial, WatchOnWay } from '../exam/stage/Watch';
 import { clockPlace, watchLayout } from '../exam/stage/watchLayout';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { learnerAnswers } from '../newLearner/answers';
@@ -159,6 +159,14 @@ function ExamOnWatch({
         fly={way.fly}
         shown={way.here}
       >
+        {exam === undefined ? null : (
+          <DiscOnWay
+            side={layout.side}
+            fly={way.fly}
+            startedAt={exam.startedAt}
+            endsAt={exam.endsAt}
+          />
+        )}
         {start === undefined || !way.waits ? null : (
           <Animated.View style={[styles.point, { opacity: way.start }]}>
             <TimeInDial
@@ -171,7 +179,7 @@ function ExamOnWatch({
       </WatchOnWay>
       {exam === undefined ? null : (
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: way.bar }]}>
-          <ClockRing clock={clock} startedAt={exam.startedAt} endsAt={exam.endsAt} />
+          <ClockDisc clock={clock} startedAt={exam.startedAt} endsAt={exam.endsAt} />
         </Animated.View>
       )}
       {start?.sheet}

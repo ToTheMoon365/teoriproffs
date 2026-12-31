@@ -20,6 +20,7 @@ import { examLook as look } from '../examLook';
 import { useTimeLeft } from '../timeLeft';
 import { timeLook } from '../timeLook';
 
+import { TimeDisc } from './TimeDisc';
 import { dial, drawn, type ClockPlace } from './watchLayout';
 
 /** The watch with its hand, from how it stands on the sign until it faces the learner. */
@@ -177,34 +178,59 @@ export function WatchOnWay({
   );
 }
 
-/** The ring in the dial of the small watch, in shares of its side, and how many steps it goes in while the time runs. */
-const smallRing = { size: 0.6, thick: 0.075, steps: 180 } as const;
+/** How wide the disc of the time is, which fills the dial, in shares of the side. */
+const discSize = 0.645;
 
-/** The time left of an exam as a ring in the dial of the watch in the bar, in the colours of its clock (SWR-APP-250). */
-export function ClockRing({
+interface TimeOfExam {
+  startedAt: number;
+  endsAt: number;
+}
+
+/** The time left of an exam in the dial of the watch in the bar (SWR-APP-250). */
+export function ClockDisc({
   clock: { x, y, side },
   startedAt,
   endsAt,
-}: {
-  clock: ClockPlace;
-  startedAt: number;
-  endsAt: number;
-}) {
+}: TimeOfExam & { clock: ClockPlace }) {
   const share = Math.min(1, useTimeLeft(endsAt) / (endsAt - startedAt));
-  const size = smallRing.size * side;
   return (
-    <View
-      pointerEvents="none"
-      style={[styles.at, { left: x - size / 2, top: y - size / 2, width: size, height: size }]}
-    >
-      <PassRing
-        size={size}
-        thick={smallRing.thick * side}
-        share={Math.ceil(share * smallRing.steps) / smallRing.steps}
-        look={look}
-        colour={timeLook(share).mark}
-      />
+    <View pointerEvents="none" style={[styles.at, { left: x, top: y }]}>
+      <TimeDisc size={discSize * side} share={share} />
     </View>
+  );
+}
+
+/** The same in the dial of the large watch, as it flies to the bar and back again. */
+export function DiscOnWay({
+  side,
+  fly,
+  startedAt,
+  endsAt,
+}: TimeOfExam & { side: number; fly: Animated.Value }) {
+  const share = Math.min(1, useTimeLeft(endsAt) / (endsAt - startedAt));
+  const size = discSize * side;
+  return (
+    <Animated.View
+      renderToHardwareTextureAndroid
+      style={[
+        styles.at,
+        {
+          left: 1 - size / 2,
+          top: 1 - size / 2,
+          width: size,
+          height: size,
+          // In the bar the small one lies over it, and then this one goes.
+          opacity: fly.interpolate({
+            inputRange: [0, 0.2, 0.98, 1],
+            outputRange: [unseen, 1, 1, 0],
+          }),
+        },
+      ]}
+    >
+      <View style={[styles.at, { left: size / 2, top: size / 2 }]}>
+        <TimeDisc size={size} share={share} />
+      </View>
+    </Animated.View>
   );
 }
 
@@ -265,7 +291,14 @@ export function TimeInDial({
 }) {
   return (
     <InRing side={side}>
-      <PassRing size={dial.ring * side} thick={dial.thick * side} share={share} look={look}>
+      <PassRing
+        size={dial.ring * side}
+        thick={dial.thick * side}
+        share={share}
+        rest
+        look={look}
+        colour={timeLook(share).mark}
+      >
         <Figure side={side} colour={look.ink} under={under}>
           {time}
         </Figure>
