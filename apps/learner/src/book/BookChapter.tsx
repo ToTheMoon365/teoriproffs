@@ -3,7 +3,7 @@
 // arrow in a ring that fills as they learn. A tap folds its moments out.
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ClipboardCheck from 'lucide-react-native/icons/clipboard-check';
-import { useCallback, useState, type ReactNode } from 'react';
+import { use, useCallback, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated as Phone, Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
@@ -24,6 +24,7 @@ import { Unfold } from '../design/Unfold';
 import { useSink } from '../design/useSink';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { openTime, ShowStretch } from '../part/PartPage';
 
 import type { BookChapter as Chapter, BookMoment } from './book';
 import { bookColours } from './bookColours';
@@ -73,8 +74,17 @@ export function BookChapter({ chapter, open, first, now, onToggle, ...actions }:
   const folded = useCallback(() => {
     setThere(false);
   }, []);
+  // The page follows as the chapter opens, so that its moments show.
+  const show = use(ShowStretch);
+  const place = useRef({ y: 0, head: 0 });
   return (
-    <View style={first ? null : styles.parted} testID={`chapter-${chapter.id}`}>
+    <View
+      style={first ? null : styles.parted}
+      onLayout={(event) => {
+        place.current.y = event.nativeEvent.layout.y;
+      }}
+      testID={`chapter-${chapter.id}`}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -88,6 +98,9 @@ export function BookChapter({ chapter, open, first, now, onToggle, ...actions }:
         onPressIn={sink.onPressIn}
         onPressOut={sink.onPressOut}
         style={{ minHeight: 80 * fit }}
+        onLayout={(event) => {
+          place.current.head = event.nativeEvent.layout.height;
+        }}
         testID={`chapter-head-${chapter.id}`}
       >
         <Phone.View
@@ -122,7 +135,15 @@ export function BookChapter({ chapter, open, first, now, onToggle, ...actions }:
         </Phone.View>
       </Pressable>
       <View style={{ marginHorizontal: -size.out * fit }}>
-        <Unfold open={open} onFolded={folded}>
+        <Unfold
+          open={open}
+          time={openTime}
+          onHeight={(height) => {
+            const { y, head } = place.current;
+            if (open && height > 0) show(y, y + head + height);
+          }}
+          onFolded={folded}
+        >
           {there ? (
             <View style={{ paddingHorizontal: size.out * fit, paddingBottom: 14 * fit }}>
               {chapter.moments.map((item) => (

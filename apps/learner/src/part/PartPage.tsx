@@ -3,12 +3,16 @@
 // thing to look at and where the learner stands. A white sheet with what the
 // part holds lies over it, and the way on stands at the foot. The sign on Home
 // grows into the same colour, so that the page goes on from it.
-import { useEffect, type ReactNode } from 'react';
+import { createContext, useEffect, useRef, type ReactNode } from 'react';
 import { Platform, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import Animated, {
+  cancelAnimation,
   Easing,
   Extrapolation,
   interpolate,
+  scrollTo,
+  useAnimatedReaction,
+  useAnimatedRef,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useReducedMotion,
@@ -25,6 +29,7 @@ import { Button } from '../design/Button';
 import { contours } from '../design/contours';
 import { useFit } from '../design/fit';
 import { colours, pageMargin, spacing } from '../design/tokens';
+import { unfoldEasing } from '../design/Unfold';
 import type { PartColours } from '../home/parts';
 import { useLanguage } from '../i18n/LanguageProvider';
 
@@ -33,6 +38,12 @@ const size = { bar: 58, soft: 16, corner: 30, picture: 186, fade: 34, button: 62
 
 /** In ms: the sheet and the picture come to rest as the page shows. */
 const landing = { wait: 60, time: 460 } as const;
+
+/** How long it takes to open something on the sheet, and for the page to follow, in ms. */
+export const openTime = 360;
+
+/** Moves the page softly until a stretch of the sheet shows, from its upper edge on when it is longer than the page. */
+export const ShowStretch = createContext<(top: number, bottom: number) => void>(() => undefined);
 
 interface PartPageProps {
   /** The name of the part, in its tag. */
@@ -73,9 +84,39 @@ export function PartPage({
 
   // The bar gets a ground of its own as soon as something goes under it.
   const scrolled = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((event) => {
-    scrolled.set(event.contentOffset.y);
+  const list = useAnimatedRef<Animated.ScrollView>();
+  const along = useSharedValue(-1);
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      scrolled.set(event.contentOffset.y);
+    },
+    // The finger is always the one that decides.
+    onBeginDrag: () => {
+      cancelAnimation(along);
+    },
   });
+  useAnimatedReaction(
+    () => along.get(),
+    (at, before) => {
+      if (at >= 0 && at !== before) scrollTo(list, 0, at, false);
+    },
+  );
+  const head = useRef(0);
+  const footHeight =
+    foot === undefined ? bottom : bottom + (size.button + spacing.m) * fit + size.fade * fit * 0.5;
+
+  function show(from: number, to: number) {
+    const now = scrolled.get();
+    const sheetTop = head.current - size.corner * fit;
+    const missing = sheetTop + to - (now + frame.height - footHeight);
+    const most = sheetTop + from - bar - now;
+    const by = Math.min(missing, most);
+    if (by <= 1) return;
+    along.set(now);
+    along.set(
+      still ? now + by : withTiming(now + by, { duration: openTime, easing: unfoldEasing }),
+    );
+  }
   const ground = useAnimatedStyle(() => ({
     opacity: interpolate(scrolled.get(), [0, size.soft], [0, 1], Extrapolation.CLAMP),
   }));
@@ -103,6 +144,7 @@ export function PartPage({
     <View style={[styles.page, { direction, backgroundColor: look.pill }]} testID={testID}>
       {Platform.OS === 'ios' ? <View style={styles.lower} /> : null}
       <Animated.ScrollView
+        ref={list}
         contentContainerStyle={styles.whole}
         onScroll={onScroll}
         scrollEventThrottle={16}
@@ -117,6 +159,9 @@ export function PartPage({
               experimental_backgroundImage: `linear-gradient(172deg, ${look.pill}, ${look.tint} 78%)`,
             },
           ]}
+          onLayout={(event) => {
+            head.current = event.nativeEvent.layout.height;
+          }}
         >
           <View
             style={StyleSheet.absoluteFill}
@@ -177,7 +222,7 @@ export function PartPage({
             sheet,
           ]}
         >
-          {children}
+          <ShowStretch value={show}>{children}</ShowStretch>
         </Animated.View>
       </Animated.ScrollView>
       <Animated.View
