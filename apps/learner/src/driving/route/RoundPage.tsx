@@ -33,6 +33,7 @@ import { colours, pageMargin, partSizes, spacing } from '../../design/tokens';
 import { WhiteCard } from '../../design/WhiteCard';
 import { partColours } from '../../home/parts';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { useRoadSigns } from '../../signs/useRoadSigns';
 import { forget, recordedDrives, rename, type Drive } from '../record/drives';
 
 import { Credit } from './Credit';
@@ -49,7 +50,6 @@ import { PlaceSheet, type Shown } from './PlaceSheet';
 import { Player } from './Player';
 import { PlayPill } from './PlayPill';
 import { exampleDrive, keptResult } from './results';
-import { useRoadSigns } from './roadSigns';
 import { RoundMap } from './RoundMap';
 import { RoundMoment } from './RoundMoment';
 import { widest } from './pageWidth';
