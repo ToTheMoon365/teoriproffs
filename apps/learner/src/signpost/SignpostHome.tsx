@@ -9,7 +9,7 @@
 //
 // There is no door between Home and a page: the sign comes off the post, takes
 // the colour of its page and grows until it is the page (growth.ts).
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useNavigation } from 'expo-router';
 import ArrowRight from 'lucide-react-native/icons/arrow-right';
 import CalendarIcon from 'lucide-react-native/icons/calendar';
 import Lock from 'lucide-react-native/icons/lock';
@@ -94,22 +94,26 @@ const gives = 8;
  * The pages that are made ahead, each behind its sign or the button of the
  * plan, with the names of their routes. A page that is made while its card
  * grows makes the card halt, for a tenth of a second at a time on a new phone.
+ *
+ * The navigator lays each new one before the others, and a page that opens
+ * takes away those before it (`useWayFor`). So the pages that the learner opens
+ * most are made last.
  */
 const pagesAhead: readonly (readonly [thing: Sign | 'plan', route: string])[] = [
-  ['book', 'book/index'],
-  ['signs', 'signs/index'],
-  ['practice', 'practice/index'],
-  ['exam', 'exam/index'],
-  ['sim', 'simulator/index'],
-  ['drive', 'driving/index'],
   ['plan', 'plan'],
+  ['drive', 'driving/index'],
+  ['sim', 'simulator/index'],
+  ['exam', 'exam/index'],
+  ['practice', 'practice/index'],
+  ['signs', 'signs/index'],
+  ['book', 'book/index'],
 ];
 /**
  * In ms: how long Home has been at rest before a page is made ahead, and how
  * long the next one waits for that. A page that has just closed is made again
  * almost at once.
  */
-const quiet = { first: 600, next: 500, again: 60 } as const;
+const quiet = { first: 600, next: 300, again: 60 } as const;
 
 /** What the phone moves of every sign: whether its words go with its card, whether its thing flies, and how far it gives way under the finger. */
 const words = perSign();
@@ -195,6 +199,8 @@ function Signpost({
     }, []),
   );
 
+  const clearWayFor = useWayFor();
+
   function openingOf(thing: Thing): Opening {
     const screen = { width, height };
     if (thing === 'plan') {
@@ -275,9 +281,16 @@ function Signpost({
     const from = openingOf(thing);
     // A second tap while Home gives way opens nothing more.
     leaving.current = from.waits !== true;
-    openFrom(from, openPage, () => {
-      leaving.current = false;
-    });
+    openFrom(
+      from,
+      () => {
+        clearWayFor(thing);
+        openPage();
+      },
+      () => {
+        leaving.current = false;
+      },
+    );
   }
 
   return (
@@ -474,6 +487,26 @@ function usePagesAhead(
   }, [may]);
   return (isDown) => {
     touched.current = { isDown, at: Date.now() };
+  };
+}
+
+/**
+ * Takes away the pages made ahead that lie before the page of a thing, so that
+ * this one keeps its place among the screens as it opens. Android goes on
+ * drawing what React takes out of a screen that has been moved, so an old title
+ * would show under the new one. Home makes the others again when it is back.
+ */
+function useWayFor(): (thing: Thing) => void {
+  const navigation = useNavigation();
+  return (thing) => {
+    const state = navigation.getState();
+    const page = pagesAhead.find(([behind]) => behind === thing)?.[1];
+    if (state === undefined || page === undefined) return;
+    const ahead = state.routes.slice(state.index + 1).map(({ name }) => name);
+    const routeNames = ahead.slice(0, Math.max(0, ahead.indexOf(page)));
+    if (routeNames.length > 0) {
+      navigation.dispatch({ type: 'REMOVE_ROUTES', payload: { routeNames } });
+    }
   };
 }
 
