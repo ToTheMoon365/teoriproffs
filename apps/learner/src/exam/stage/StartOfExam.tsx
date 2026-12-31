@@ -1,7 +1,7 @@
 // Before an exam (S11, SWR-APP-246, WP-258): the stopwatch with the time in its
-// dial, how many questions there are and what it takes to pass, and the two
-// rules that hold until it is handed in. The learner who needs more time
-// chooses it at the top (SWR-APP-022).
+// dial, how many questions there are and what it takes to pass, and what holds
+// until it is handed in. The learner who needs more time chooses it at the top
+// (SWR-APP-022).
 import Timer from 'lucide-react-native/icons/timer';
 import { useTranslation } from 'react-i18next';
 import { Animated, StyleSheet } from 'react-native';
@@ -14,6 +14,7 @@ import { PageBar } from '../../part/PageBar';
 import { examLook as look } from '../examLook';
 import type { ExamOffer } from '../examOffer';
 
+import type { Known } from './GoodToKnow';
 import type { WatchLayout } from './watchLayout';
 import { WatchWords } from './WatchWords';
 
@@ -27,6 +28,7 @@ interface StartOfExamProps {
   /** Why the plan has an exam now, and which step stands before it (D-170). */
   why: string | undefined;
   note: string | undefined;
+  rules: readonly Known[];
   shown: Shown;
   /** Opens the choice of time, when there is one. */
   onTime: (() => void) | undefined;
@@ -41,6 +43,7 @@ export function StartOfExam({
   minutes,
   why,
   note,
+  rules,
   shown,
   onTime,
   onStart,
@@ -48,6 +51,7 @@ export function StartOfExam({
 }: StartOfExamProps) {
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const said = [why, note].filter((text) => text !== undefined).join('\n');
   return (
     <>
       <WatchWords
@@ -58,7 +62,8 @@ export function StartOfExam({
             ? t('exam.stage.passWith', { passMark: format.passMark, scored: format.scored })
             : t('exam.tooFewQuestions')
         }
-        more={[why, t('exam.sheet.rules'), note].filter((text) => text !== undefined).join('\n')}
+        more={said === '' ? undefined : said}
+        known={rules}
         shown={shown}
         testID="exam-start"
       />

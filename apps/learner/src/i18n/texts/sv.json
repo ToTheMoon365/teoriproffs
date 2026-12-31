@@ -775,7 +775,32 @@
       "extendedTime": "Förlängd provtid",
       "next": "Nästa fråga",
       "running": "Provet pågår",
-      "noneYet": "Här samlas dina prov"
+      "noneYet": "Här samlas dina prov",
+      "short": "Ett kort prov att börja med",
+      "know": {
+        "right": "{{passMark}} rätt",
+        "rightLine": "så är du godkänd",
+        "trial_one": "{{count}} testfråga",
+        "trial_other": "{{count}} testfrågor",
+        "trialLine": "räknas inte med",
+        "mistakes": "Öva på felen",
+        "mistakesLine": "med förklaringar",
+        "unsure": "Osäker?",
+        "unsureLine": "Flagga och kom tillbaka",
+        "answers": "Rätt och fel",
+        "answersLine": "ser du efteråt",
+        "clock": "Tiden går",
+        "clockLine": "även utanför appen",
+        "best": "Bäst på",
+        "practise": "Öva mer på",
+        "even": "Lika bra",
+        "evenLine": "i alla områden",
+        "gain_one": "+{{count}} rätt",
+        "gain_other": "+{{count}} rätt",
+        "gainLine": "sedan förra",
+        "took": "{{minutes}} minuter",
+        "tookLine": "av {{limit}}"
+      }
     },
     "answers": {
       "wrongOf": "Fel {{number}} av {{total}}",

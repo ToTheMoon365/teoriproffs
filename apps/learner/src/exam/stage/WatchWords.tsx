@@ -7,6 +7,7 @@ import { fullLines } from '../../design/lineBreaks';
 import { colours, pageMargin } from '../../design/tokens';
 import type { Shown } from '../../part/motion';
 
+import { GoodToKnow, type Known } from './GoodToKnow';
 import type { WatchLayout } from './watchLayout';
 
 interface WatchWordsProps {
@@ -17,19 +18,22 @@ interface WatchWordsProps {
   line: string;
   /** What the learner needs to know besides, in smaller words. */
   more?: string | undefined;
+  /** What is good to know, each with its small thing. */
+  known?: readonly Known[];
   /** What screen readers hear in place of the name, with what the dial says. */
   spoken?: string;
   shown: Shown;
   testID: string;
 }
 
-/** What stands under the stopwatch of Prov (S33, S11, S14, WP-258): one name, and one line about it. */
+/** What stands under the stopwatch of Prov (S33, S11, S14, WP-258): one name, one line about it, and what is good to know. */
 export function WatchWords({
   layout,
   name,
   mark,
   line,
   more,
+  known,
   spoken,
   shown,
   testID,
@@ -73,11 +77,16 @@ export function WatchWords({
         {more === undefined ? null : (
           <AppText
             {...fullLines}
-            style={[styles.more, { marginTop: 14 * fit }]}
+            style={[styles.more, { marginTop: 10 * fit }]}
             testID={`${testID}-more`}
           >
             {more}
           </AppText>
+        )}
+        {known === undefined ? null : (
+          <View style={[styles.known, { marginTop: 20 * fit }]}>
+            <GoodToKnow known={known} />
+          </View>
         )}
       </ScrollView>
     </Animated.View>
@@ -87,6 +96,7 @@ export function WatchWords({
 const styles = StyleSheet.create({
   words: { position: 'absolute', start: 0, end: 0 },
   middle: { alignItems: 'center' },
+  known: { alignSelf: 'stretch' },
   name: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   title: {
     flexShrink: 1,

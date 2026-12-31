@@ -40,6 +40,7 @@ import { examLook as look } from './examLook';
 import { readExams, type ExamFacts } from './readExams';
 import { awayTime, clearsWatch } from './stage/bareWatch';
 import { ExamTable } from './stage/ExamTable';
+import { useGoodToKnow } from './stage/useGoodToKnow';
 import { useWatch } from './stage/useWatch';
 import { ScoreInDial, TimeInDial, Watch, WatchOnSign } from './stage/Watch';
 import { drawn, watchLayout } from './stage/watchLayout';
@@ -70,7 +71,7 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
   const { offered, ongoing, exams, left } = facts;
   const { format, free } = offered;
   const [latest] = exams;
-  const says = useExamSays(facts);
+  const says = useExamSays(facts, release);
 
   // The watch on the sign of Home flies here, and back again.
   const arrival = useArrival();
@@ -301,7 +302,10 @@ function useRoundWatch(openExam: ReturnType<typeof useExamStart>) {
 }
 
 /** What the watch and the words under it say: the exam in progress, the latest one, or that the first one waits. */
-function useExamSays({ offered, ongoing, exams, ready }: ExamFacts): {
+function useExamSays(
+  { offered, ongoing, exams, went, ready }: ExamFacts,
+  release: InstalledRelease,
+): {
   dial: (side: number) => ReactNode;
   words: Omit<Parameters<typeof WatchWords>[0], 'layout' | 'shown' | 'testID'>;
 } {
@@ -309,6 +313,7 @@ function useExamSays({ offered, ongoing, exams, ready }: ExamFacts): {
   const { language } = useLanguage();
   const { format, free } = offered;
   const [latest] = exams;
+  const known = useGoodToKnow(release.definition.testAreas);
   if (ongoing !== undefined) {
     return {
       dial: (side) => <RunningDial side={side} {...ongoing} />,
@@ -318,6 +323,7 @@ function useExamSays({ offered, ongoing, exams, ready }: ExamFacts): {
           answered: Object.keys(ongoing.answers).length,
           total: ongoing.questionIds.length,
         }),
+        known: known.rules(),
       },
     };
   }
@@ -338,6 +344,7 @@ function useExamSays({ offered, ongoing, exams, ready }: ExamFacts): {
         mark: passed ? <VerdictMark passed size={26} /> : undefined,
         line: ready ? line : t('exam.tooFewQuestions'),
         spoken: `${t(passed ? 'exam.passed' : 'exam.failed')}. ${t('exam.result.rightOf', { correct, scored })}.`,
+        ...(went === undefined ? {} : { known: known.after(went) }),
       },
     };
   }
@@ -351,9 +358,8 @@ function useExamSays({ offered, ongoing, exams, ready }: ExamFacts): {
     ),
     words: {
       name: t(free ? 'exam.page.freeExam' : 'exam.page.first'),
-      line: ready
-        ? t('exam.stage.passWith', { passMark: format.passMark, scored: format.scored })
-        : t('exam.tooFewQuestions'),
+      line: t(ready ? (free ? 'exam.stage.short' : 'exam.stage.like') : 'exam.tooFewQuestions'),
+      known: known.first(format),
     },
   };
 }

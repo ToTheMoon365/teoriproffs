@@ -6,10 +6,12 @@
 import type { AnswerEvent } from '@teoriproffs/core';
 import {
   answerEvents,
+  examOutcome,
   questionOutcomes,
   submittedExams,
   type AreaOutcome,
   type Database,
+  type InstalledRelease,
   type QuestionOutcome,
   type SubmittedExam,
 } from '@teoriproffs/local-store';
@@ -86,6 +88,30 @@ export function weakestFirst(
     const share = areaShare(a) - areaShare(b);
     return share === 0 ? place(a) - place(b) : share;
   });
+}
+
+/**
+ * What an exam says about the learner besides its score: its test areas with
+ * the weakest first (SWR-APP-212), the gain since the exam before
+ * (SWR-APP-252), and the time that it took.
+ *
+ * @param exams The learner's exams, the newest first, as `examsOf` gives them.
+ */
+export function wentOf(
+  db: Database,
+  release: InstalledRelease | undefined,
+  exams: readonly SubmittedExam[],
+  exam: SubmittedExam,
+) {
+  return {
+    areas: weakestFirst(
+      examOutcome(db, exam.id)?.areas ?? [],
+      (release?.definition.testAreas ?? []).map(({ id }) => id),
+    ),
+    gain: gainOf(exams, exam.id),
+    minutes: examMinutes(exam),
+    limit: exam.timeLimitMinutes,
+  };
 }
 
 /** The questions that the learner missed in an exam, answered wrong or not at all, in the exam's order. */

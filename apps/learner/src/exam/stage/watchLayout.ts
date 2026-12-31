@@ -17,7 +17,7 @@ export const dial = { ring: 0.532, thick: 0.041, figure: 0.17, under: 0.052 } as
 /** The most room that the watch takes, in shares of the screen, and the least and the most in dp at a fit of 1. */
 const sizes = { wide: 0.82, high: 0.42, least: 200, most: 440 } as const;
 /** In dp at a fit of 1: the air between the watch and its words, how high these are, and the foot with a quiet way under its button. */
-const under = { air: 24, words: 92, foot: 122 } as const;
+const under = { air: 24, words: 184, foot: 122 } as const;
 /** The share of the air on a tall phone that lies over the watch. */
 const over = 0.5;
 

@@ -6,7 +6,7 @@ import { readConversations } from '../coach/conversations';
 import { dateOf } from '../dates';
 
 import { examOfferOf, examQuestionsOf } from './examOffer';
-import { examsOf, readLeftToPractise } from './exams';
+import { examsOf, readLeftToPractise, wentOf } from './exams';
 
 /** What Prov (S33) shows of what is on the phone. */
 export function readExams(db: Database, release: InstalledRelease, offer: Offer) {
@@ -19,6 +19,8 @@ export function readExams(db: Database, release: InstalledRelease, offer: Offer)
     ongoing: ongoingExam(db),
     /** The learner's exams, the newest first. */
     exams,
+    /** What the latest one says about the learner. */
+    went: latest === undefined ? undefined : wentOf(db, release, exams, latest),
     /** The questions missed in the latest one that are left to practise. */
     left:
       latest === undefined

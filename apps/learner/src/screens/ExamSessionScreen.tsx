@@ -21,6 +21,7 @@ import { RunningExam } from '../exam/stage/RunningExam';
 import { StartOfExam } from '../exam/stage/StartOfExam';
 import { TimeSheet } from '../exam/stage/TimeSheet';
 import { useExamWay } from '../exam/stage/useExamWay';
+import { useGoodToKnow } from '../exam/stage/useGoodToKnow';
 import { ClockDisc, DiscOnWay, TimeInDial, WatchOnWay } from '../exam/stage/Watch';
 import { clockPlace, watchLayout } from '../exam/stage/watchLayout';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -98,6 +99,7 @@ function ExamOnWatch({
   const [exam, setExam] = useState(ongoing);
   const way = useExamWay({ fromWatch: from === 'watch', runs: exam !== undefined });
   const start = useStart(release);
+  const { rules } = useGoodToKnow([]);
 
   function leave() {
     way.leave(() => {
@@ -124,6 +126,7 @@ function ExamOnWatch({
             minutes={start.minutes}
             why={why}
             note={note}
+            rules={rules()}
             shown={way.start}
             onTime={start.onTime}
             onStart={() => {
