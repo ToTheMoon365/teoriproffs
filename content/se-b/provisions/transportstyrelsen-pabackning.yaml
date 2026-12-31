@@ -1,0 +1,10 @@
+kind: provision
+id: transportstyrelsen-pabackning
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Påbackningsolyckor'
+wording: |-
+  Trots att påbackningsolyckor ofta sker vid låg hastighet och på korta sträckor, är de rätt vanliga. Totalt utgör påbackningsolyckor hela 12 procent av alla trafikolyckor med fotgängare, medan motsvarande siffra i Frankrike och USA ligger på 7 procent. […] Parkeringsplatser i stadsområden är särskilt utsatta platser, där nästan hälften – 44 procent – av olyckorna inträffar […] Äldre fotgängare, särskilt kvinnor och de som använder hjälpmedel som rullatorer eller rullstolar, är särskilt utsatta. Barn under 17 år är också inblandade, framförallt på garageuppfarter.
+source: https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2024/sverige-sticker-ut-nar-det-galler-pabackningsolyckor/
+retrieved: 2026-12-30

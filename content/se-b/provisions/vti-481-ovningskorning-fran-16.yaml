@@ -1,0 +1,10 @@
+kind: provision
+id: vti-481-ovningskorning-fran-16
+package: se-b
+name: 'VTI'
+number: 'Rapport 481'
+section: 'Övningskörning från 16 år'
+wording: |-
+  Efter att ha tagit hänsyn till effekten av generell olyckstrend, skillnad i social bakgrund och att 16-årsgruppen tar körkort tidigare kvarstod en olycksminskning med ca 40 % i olycksrisk mellan före sänkningen och de som övningskört från 16 medan den minskat med ca 24 % när man jämför de som utnyttjat respektive inte utnyttjat den nya möjligheten efter reformens införande.
+source: https://www.str.se/globalassets/aktuellt/dokument/rapporter/privat-ovningskorning--en-undersokning-om-hur-den-utnyttjas-och-om-dess-for--och-nackdelar-for-trafiksakerheten.pdf
+retrieved: 2026-12-30

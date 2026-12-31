@@ -1,0 +1,12 @@
+kind: provision
+id: trafikverket-vilt
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Se upp för vilt'
+wording: |-
+  Under våren, när fjolårskalvarna stöts bort, och under hösten rör sig älgar och annat vilt mer än vanligt. Då är risken för viltolyckor större än under övriga delar av året. […] Var särskilt uppmärksam i gryning och skymning. […] Viltolycksremsa ska hängas på den sida av vägen där viltet försvann. […] Undantag är om kollisionen sker med vildsvin, björn, lo och varg. Då ska du fortsätta 200 meter. Där stannar du och märker ut platsen och ringer omedelbart polisen, innan du eventuellt åker vidare.
+
+  När djur, både vilt och tamdjur, körs på i trafiken måste man alltid ringa 112 och anmäla olyckan, det är olagligt att inte anmäla. […] Renar räknas som tamdjur och tillhör samebyar i våra nordligare län.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/se-upp-for-vilt-pa-vagarna/
+retrieved: 2026-12-30

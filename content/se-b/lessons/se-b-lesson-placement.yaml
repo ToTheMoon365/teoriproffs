@@ -1,0 +1,246 @@
+kind: lesson
+id: se-b-lesson-placement
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-placement
+title:
+  sv: 'Din plats på vägen'
+intro:
+  sv: 'Rätt plats gör dig lätt att förstå. Den ger dig också tid.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Längst till höger'
+  - type: paragraph
+    text:
+      sv: 'Kör i det högra körfältet, om inget annat gäller.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 7 §' }
+  - type: scene
+    scene: a-road-with-four-lanes
+    alt:
+      sv: 'En väg med fyra körfält och trafik åt båda hållen. En vit bil kör längst till höger.'
+  - type: paragraph
+    title:
+      sv: 'Fyra körfält: de två högra'
+    text:
+      sv: 'De två till vänster är mötets. Kör inte där, inte ens för att köra om.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 8 §' }
+  - type: paragraph
+    title:
+      sv: 'Tre körfält: aldrig det vänstra'
+    text:
+      sv: 'Det längst till vänster är mötets. Mittfältet får båda hållen använda.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 8 §' }
+  - type: heading
+    text:
+      sv: 'Refugen i mitten'
+  - type: paragraph
+    text:
+      sv: 'Refugen delar gatan i två. På fel sida möter du trafiken.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 13 §' }
+  - type: scene
+    scene: an-island-in-a-street
+    alt:
+      sv: 'En gata med en refug i mitten. En vit bil närmar sig refugen, och en person väntar på den.'
+  - type: paragraph
+    title:
+      sv: 'Kör till höger om den'
+    text:
+      sv: 'Så är det på en vanlig gata, där trafiken går åt båda hållen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 13 §' }
+  - type: paragraph
+    title:
+      sv: 'Ibland får du välja sida'
+    text:
+      sv: 'På en enkelriktad gata, om ingen skylt säger något annat.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 13 §' }
+  - type: heading
+    text:
+      sv: 'Vägrenen'
+  - type: paragraph
+    text:
+      sv: 'Remsan utanför kantlinjen är till för gående, cyklar, mopeder och långsamma fordon.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 12 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '7 kap. 1 §' }
+  - type: scene
+    scene: a-hard-shoulder
+    alt:
+      sv: 'En landsväg med bred vägren till höger. En person går där, och en cyklist och en moped kör där.'
+  - type: paragraph
+    title:
+      sv: 'Släpp förbi en stund'
+    text:
+      sv: 'Är linjen streckad får du köra ut tillfälligt, om det hjälper andra fram.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 12 §' }
+  - type: paragraph
+    title:
+      sv: 'Heldragen linje: nej'
+    text:
+      sv: 'Då får du inte köra bil på vägrenen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 12 §' }
+  - type: paragraph
+    title:
+      sv: 'Tillbaka in: du väjer'
+    text:
+      sv: 'Bilarna på körbanan går före.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 21 §' }
+  - type: paragraph
+    text:
+      sv: 'Backspegel, sidospegel, döda vinkeln. Blinka, kör sedan in.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Avståndet framåt'
+  - type: paragraph
+    text:
+      sv: 'Du ska hinna stanna om bilen framför bromsar.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 2 §' }
+  - type: scene
+    scene: a-gap-on-a-country-road
+    alt:
+      sv: 'En landsväg. En vit bil kör bakom en gul med ett stort avstånd mellan dem.'
+  - type: paragraph
+    title:
+      sv: 'Räkna till tre'
+    text:
+      sv: 'Börja när bilen framför kör förbi ett träd. Du ska inte vara där före tre.'
+    sources:
+      - { name: 'NTF', number: '2019', section: 'Tresekundersregeln' }
+  - type: paragraph
+    title:
+      sv: 'Lämna plats i luckan'
+    text:
+      sv: 'Avståndet ska också göra det lätt för andra att köra om dig.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 2 §' }
+  - type: paragraph
+    title:
+      sv: 'Någon ligger tätt bakom'
+    text:
+      sv: 'Lätta på gasen och öka avståndet framåt. Då kan du bromsa mjukt.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'Håll till höger.' }
+      - { sv: 'Kör aldrig i mötets körfält.' }
+      - { sv: 'Refug i mitten: kör till höger.' }
+      - { sv: 'Från vägrenen: du väjer.' }
+      - { sv: 'Räkna till tre bakom bilen framför.' }
+check:
+  - id: four-lanes
+    text:
+      sv: 'Trafik åt båda håll. Var får du köra?'
+    scene:
+      scene: four-lanes-with-numbers
+      alt:
+        sv: 'En väg med fyra körfält och trafik åt båda hållen. Fälten har siffrorna 1 till 4 från vänster.'
+    options:
+      - id: a
+        text: { sv: 'Bara i 4' }
+      - id: b
+        text: { sv: 'I 3 och 4' }
+        correct: true
+      - id: c
+        text: { sv: 'I 2, 3 och 4' }
+    explanation:
+      sv: 'De två till vänster om mitten är mötets.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 8 §' }
+  - id: an-island
+    text:
+      sv: 'Vilken väg tar du förbi refugen?'
+    scene:
+      scene: two-ways-past-an-island
+      alt:
+        sv: 'En gata med trafik åt båda hållen och en refug i mitten. Till vänster om den står siffran 1, till höger siffran 2.'
+    options:
+      - id: a
+        text: { sv: 'Väg 1' }
+      - id: b
+        text: { sv: 'Väg 2' }
+        correct: true
+      - id: c
+        text: { sv: 'Den som är ledig' }
+    explanation:
+      sv: 'Du passerar till höger när det är möte på gatan.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 13 §' }
+  - id: onto-the-shoulder
+    text:
+      sv: 'Bilen bakom vill om. Får du använda vägrenen?'
+    scene:
+      scene: a-car-that-wants-to-pass
+      alt:
+        sv: 'En vit bil på en landsväg med bred vägren och streckad kantlinje. En gul bil kör nära bakom.'
+    options:
+      - id: a
+        text: { sv: 'Ja, en kort stund' }
+        correct: true
+      - id: b
+        text: { sv: 'Ja, så länge du vill' }
+      - id: c
+        text: { sv: 'Nej, aldrig' }
+    explanation:
+      sv: 'Linjen är streckad, och det hjälper andra.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 12 §' }
+  - id: back-from-the-shoulder
+    text:
+      sv: 'Du vill in på körbanan igen. Vem väjer?'
+    scene:
+      scene: a-car-on-the-hard-shoulder
+      alt:
+        sv: 'En vit bil kör på vägrenen och blinkar vänster. En gul bil kommer bakifrån på körbanan.'
+    options:
+      - id: a
+        text: { sv: 'Den gula bilen' }
+      - id: b
+        text: { sv: 'Du' }
+        correct: true
+      - id: c
+        text: { sv: 'Den som är sist' }
+    explanation:
+      sv: 'Den som kommer från vägrenen väjer.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 21 §' }
+  - id: too-close-behind
+    text:
+      sv: 'Bilen bakom ligger för nära. Vad gör du?'
+    scene:
+      scene: a-car-close-behind
+      alt:
+        sv: 'En landsväg. En gul bil kör tätt bakom en vit bil. En blå bil kör framför.'
+    options:
+      - id: a
+        text: { sv: 'Bromsar till' }
+      - id: b
+        text: { sv: 'Ökar farten' }
+      - id: c
+        text: { sv: 'Ökar avståndet framåt' }
+        correct: true
+    explanation:
+      sv: 'Då kan du bromsa mjukt, och bilen bakom hinner med.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 2 §' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 7 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 8 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 13 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 12 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '7 kap. 1 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 21 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 2 §' }
+  - { name: 'NTF', number: '2019', section: 'Tresekundersregeln' }
+origin: { work: original, ai: true }

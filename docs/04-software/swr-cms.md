@@ -174,7 +174,7 @@ rationale: Otherwise the app cannot assemble an exam with one question per knowl
 
 ### SWR-CMS-010 Lessons
 
-The content schema shall store each moment's lesson with its title, its text in paragraphs, its pictures and animated scenes, and the source references of each paragraph, in every content language.
+The content schema shall store each moment's lesson with its title and its blocks in their order, in every content language: headings; paragraphs with their points, their rows, their source references and whether they are advice; pictures with their text alternatives and what their numbers stand for; road signs of the package; and what to remember.
 
 ```req
 id: SWR-CMS-010
@@ -184,9 +184,9 @@ status: implemented
 priority: must
 phase: pilot
 parents: SYS-043, SYS-215
-sources: D-011, D-146, D-152
+sources: D-011, D-152, D-241
 verification: test
-rationale: The book has one lesson for each moment, in Teoriproffs' own words, and each paragraph shows where its facts come from (D-152).
+rationale: The book has one lesson for each moment, in Teoriproffs' own words, and each paragraph shows where its facts come from (D-152). Every part has a form of its own, so that the lessons look alike and a screen reader knows what is a heading (D-241).
 ```
 
 ### SWR-CMS-011 Link from a question to theory
@@ -446,7 +446,7 @@ rationale: Three to five questions are enough to show that the learner has under
 
 ### SWR-CMS-060 Sources in a lesson
 
-The content checks shall reject a lesson with a paragraph that references no source.
+The content checks shall reject a lesson with a paragraph that references no source and is not marked as advice.
 
 ```req
 id: SWR-CMS-060
@@ -456,9 +456,9 @@ status: verified
 priority: must
 phase: pilot
 parents: SYS-215
-sources: D-037, D-152
+sources: D-037, D-152, D-230
 verification: test
-rationale: Every fact of a lesson can be checked (SYS-215).
+rationale: Every fact of a lesson can be checked (SYS-215). Advice is no fact, and the app says that it is advice (SWR-APP-611).
 ```
 
 ### SWR-CMS-061 Short name of a source
@@ -476,6 +476,74 @@ parents: SYS-109, SYS-215
 sources: D-160
 verification: test
 rationale: A lesson names each source in one short line under its paragraph (SWR-APP-186), so a long name, such as the name of UN/ECE Regulation No 121, needs a short one, such as "Unece 121" (D-160).
+```
+
+### SWR-CMS-100 Road signs of a lesson
+
+The content checks shall reject a release in which a lesson shows a road sign that the release does not contain.
+
+```req
+id: SWR-CMS-100
+title: Road signs of a lesson
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-043, SYS-041
+sources: D-241
+verification: test
+rationale: The row of the sign would be empty, and its tap would lead nowhere (SWR-APP-612).
+```
+
+### SWR-CMS-101 Pictures of the book in the app
+
+The checks of the repository shall fail when a lesson of car B names a picture of the book that the app does not have, or one that takes more than 130 kB.
+
+```req
+id: SWR-CMS-101
+title: Pictures of the book in the app
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-043
+sources: D-241, ADR-015
+verification: test
+rationale: The learner sees every picture, and the book of 60 moments stays under about 35 MB in the app (ADR-015).
+```
+
+### SWR-CMS-102 A picture for each check question
+
+The checks of the repository shall fail when a check question of a lesson of car B has no picture, or the same picture as another question of the same check.
+
+```req
+id: SWR-CMS-102
+title: A picture for each check question
+type: functional
+status: implemented
+priority: must
+phase: pilot
+parents: SYS-208
+sources: D-176, D-241
+verification: test
+rationale: The PO wants every question to have a picture that fits it. The check leaves out the lessons from before D-241 until they get their new form with their chapters, and then it is verified.
+```
+
+### SWR-CMS-103 Numbers that a picture has
+
+The checks of the repository shall fail when a text of a lesson of car B points at a number that no picture under the same heading has.
+
+```req
+id: SWR-CMS-103
+title: Numbers that a picture has
+type: functional
+status: verified
+priority: should
+phase: pilot
+parents: SYS-043
+sources: D-241
+verification: test
+rationale: A number in the text leads the eye to a place in the picture, so a wrong one makes the learner look in vain.
 ```
 
 ### SWR-CMS-067 Situation model
@@ -1744,6 +1812,7 @@ rationale: A sign on a photograph has a place, which the register lacks. The fil
 | 1.27 | 2026-12-28 | WP-198, D-235: SWR-CMS-094 is new, for the risks of the exercises, and is verified, because TC-CMS-058 passes. SWR-CMS-092 and SWR-CMS-093 are kept for the films. |
 | 1.28 | 2026-12-29 | WP-128, D-238 and D-239: section 10 with SWR-CMS-095 to SWR-CMS-098 is new, for the maps of real roads and the drives of a tester, and is verified, because TC-CMS-059 and TC-CMS-060 pass. |
 | 1.29 | 2026-12-29 | WP-245, D-240: SWR-CMS-099 is new, for the lanes of the roads in the map of an area, and is verified, because TC-CMS-061 passes. |
+| 1.30 | 2026-12-29 | WP-129, D-241: SWR-CMS-100 to SWR-CMS-103 are new, for the road signs, the pictures and the numbers of the lessons. SWR-CMS-100, SWR-CMS-101 and SWR-CMS-103 are verified, because TC-CMS-062 and TC-CMS-063 pass, and SWR-CMS-102 is implemented until the lessons from before D-241 have their new form. SWR-CMS-010 has the parts of a lesson, and SWR-CMS-060 lets advice stand without a source. |
 | 1.31 | 2026-12-30 | WP-245, D-242: SWR-CMS-099 also marks a road that has one lane for each way, so that the app can tell it from one of which the map says nothing. It stays verified, because TC-CMS-061 passes. |
 | 1.32 | 2026-12-30 | WP-248, D-243: SWR-CMS-104 is new, for the lanes of the roundabouts in the map of an area, and is verified, because TC-CMS-064 passes. SWR-CMS-100 to SWR-CMS-103 are kept for the digital book. |
 | 1.33 | 2026-12-30 | WP-250, D-244: SWR-CMS-105 is new, for the signs that photographs show beside the roads of an area, and is verified, because TC-CMS-065 passes. |

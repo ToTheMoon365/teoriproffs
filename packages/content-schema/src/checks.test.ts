@@ -110,6 +110,58 @@ describe('lessons and their checks (WP-129)', () => {
     ]);
   });
 
+  it('TC-CMS-062 lets advice stand without a source, and no other paragraph', () => {
+    // Block 6 of the example is advice, which no provision demands (D-230).
+    expect(problems(changed(lesson, ['blocks', 6, 'advice'], undefined))).toEqual([
+      'lesson-1: blocks[6].sources: paragraph 4 references no source (SWR-CMS-060)',
+    ]);
+    expect(problems(changed(lesson, ['blocks', 0, 'advice'], true))).toEqual([]);
+  });
+
+  it('TC-CMS-062 requires every part of a lesson in every language: headings, points, rows, the numbers of a picture and what to remember', () => {
+    const parts: [(string | number)[], string, string][] = [
+      [['blocks', 1, 'legend', 1], 'blocks[1].legend[1]', 'number 2 of block 2'],
+      [['blocks', 4, 'text'], 'blocks[4].text', 'the text of block 5'],
+      [['blocks', 5, 'points', 0], 'blocks[5].points[0]', 'point 1 of block 6'],
+      [['blocks', 5, 'rows', 0, 'name'], 'blocks[5].rows[0].name', 'the name of row 1 of block 6'],
+      [
+        ['blocks', 5, 'rows', 1, 'value'],
+        'blocks[5].rows[1].value',
+        'the value of row 2 of block 6',
+      ],
+      [['blocks', 8, 'points', 1], 'blocks[8].points[1]', 'point 2 of block 9'],
+    ];
+    for (const [path, at, what] of parts) {
+      expect(problems(changed(lesson, [...path, 'so'], undefined))).toEqual([
+        `lesson-1: ${at}.so: ${what} lacks Somali (SWR-CMS-013)`,
+      ]);
+    }
+  });
+
+  it('TC-CMS-062 rejects a list with one point, a row alone, and more than six road signs', () => {
+    const wrong: [(string | number)[], unknown, string][] = [
+      [['blocks', 5, 'points'], [{ sv: 'En' }], 'blocks[5].points: needs at least two points'],
+      [
+        ['blocks', 5, 'rows'],
+        [{ name: { sv: 'Ett' }, value: { sv: 'Två' } }],
+        'blocks[5].rows: needs at least two rows',
+      ],
+      [['blocks', 1, 'legend'], [], 'blocks[1].legend: needs at least one text'],
+      [['blocks', 7, 'signs'], [], 'blocks[7].signs: needs at least one road sign'],
+      [
+        ['blocks', 7, 'signs'],
+        ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'],
+        'blocks[7].signs: has more than six road signs',
+      ],
+      [['blocks', 8, 'points'], [{ sv: 'En' }], 'blocks[8].points: needs at least two points'],
+    ];
+    for (const [path, value, problem] of wrong) {
+      expect(problems(changed(lesson, path, value))).toEqual([
+        `lesson-1: ${problem} (SWR-CMS-010)`,
+      ]);
+    }
+  });
+
   it('TC-CMS-035 requires the lesson to list every source that a paragraph or a check question cites', () => {
     const cited = formatSourceReference(other);
     expect(problems(changed(lesson, ['blocks', 0, 'sources'], [other]))).toEqual([

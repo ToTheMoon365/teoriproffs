@@ -1,0 +1,13 @@
+kind: provision
+id: trafikverket-hastighet-trygghet
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Hastighet och trygghet'
+wording: |-
+  Om medelhastigheten sänks med 1 km/tim kan 15 liv räddas per år.
+  Att som cyklist eller gångtrafikant bli påkörd i 50 km/tim eller mer är direkt livshotande.
+  […]
+  Lägre fart ger kortare stoppsträcka. I 30 km/tim hinner du stanna för en trafikant 17 meter bort. 40 km/tim innebär kollision i 9 km/tim. 50 km/tim innebär kollision i 42 km/tim och kör du i 60 blir kollisionen också i 60 km/tim.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/hastighet-och-trygghet/
+retrieved: 2026-12-30

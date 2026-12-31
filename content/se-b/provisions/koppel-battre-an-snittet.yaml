@@ -1,0 +1,13 @@
+kind: provision
+id: koppel-battre-an-snittet
+package: se-b
+name: 'Koppel m.fl., forskning'
+number: '2023'
+section: 'Bättre än snittet'
+short: 'Koppel m.fl.'
+wording: |-
+  Results showed that the majority of participants rated themselves as far above the median, despite the statistical impossibility of more than 50% of participants being above the median.
+
+  […] Data was collected in Sweden (n = 80) and in the US (n = 81) […]. Among the Swedish participants, 77% ranked their safety as above average and 69% ranked their skill as above average.
+source: https://open.lnu.se/index.php/metapsychology/article/view/2932
+retrieved: 2026-12-30

@@ -1,0 +1,270 @@
+kind: lesson
+id: se-b-lesson-interaction
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-interaction
+title:
+  sv: 'Visa vad du tänker göra'
+intro:
+  sv: 'De andra kan inte läsa dina tankar. Men de ser vad din bil gör.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Låt bilen visa vad du vill'
+  - type: paragraph
+    text:
+      sv: 'Farten, blinkersen och bromsljuset är ditt språk. Använd dem tidigt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 5 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - type: scene
+    scene: showing-what-you-will-do
+    alt:
+      sv: 'En väg som möter en större väg, med väjningslinje och väjningsmärke. En vit bil kommer från vänster och en gul bil på den större vägen.'
+  - type: paragraph
+    title:
+      sv: 'Väj så att det syns'
+    text:
+      sv: 'Sänk farten i god tid, eller stanna. Då ser den andra att du väntar och kan köra tryggt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 5 §' }
+  - type: paragraph
+    title:
+      sv: 'Blinka i god tid'
+    text:
+      sv: 'Då vet alla vart du ska. Men det ger dig ingen rätt. Kolla först att det är fritt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 66 §' }
+  - type: paragraph
+    text:
+      sv: 'Backspegel, sidospegel och döda vinkeln först. Sedan blinkar du.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Släpp ut bussen'
+    text:
+      sv: 'Blinkar en buss för att lämna hållplatsen ska du sakta ner och släppa ut den. Det gäller där du får köra högst 50.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 45 §' }
+  - type: heading
+    text:
+      sv: 'Cyklisten har ingen plåt runt sig'
+  - type: paragraph
+    text:
+      sv: 'Den som går eller cyklar har inget som skyddar. Krockar ni blir följderna ofta allvarliga.'
+    sources:
+      - { name: 'Cykelfrämjandet', number: '2022', section: 'Högersvängsolyckor' }
+  - type: scene
+    scene: room-for-the-cyclist
+    alt:
+      sv: 'En väg sedd bakifrån. En vit bil ligger bakom en kvinna som cyklar längs den högra kanten.'
+  - type: paragraph
+    title:
+      sv: 'Håll ut när du kör om'
+    text:
+      sv: 'Du ska ha ett betryggande avstånd åt sidan. Cyklisten kan vingla till för en grop eller för vinden.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 33 §' }
+  - type: paragraph
+    text:
+      sv: 'Räcker inte platsen? Ligg kvar bakom tills det är fritt.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Se bakåt innan du svänger'
+    text:
+      sv: 'När du svänger höger kan en cyklist komma på insidan. Titta i spegeln och i döda vinkeln.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+  - type: heading
+    text:
+      sv: 'Ta extra hänsyn till barn och äldre'
+  - type: paragraph
+    text:
+      sv: 'Det säger lagen. Det gäller också personer med funktionsnedsättning.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
+  - type: scene
+    scene: children-and-older-people
+    alt:
+      sv: 'En äldre man med rollator går över gatan på ett övergångsställe. En vit bil står stilla. En flicka och en kvinna väntar på trottoaren.'
+  - type: paragraph
+    title:
+      sv: 'Efter bollen kommer barnet'
+    text:
+      sv: 'Ett barn kan rusa ut utan att se sig för. Sänk farten när du ser barn vid vägen.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Barns förutsättningar' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - type: paragraph
+    title:
+      sv: 'Barnet ser inte din bil'
+    text:
+      sv: 'Så här ser gatan ut på en meters höjd. Barn har också svårt att bedöma hur fort du kommer.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Barns förutsättningar' }
+  - type: paragraph
+    title:
+      sv: 'Äldre behöver mer tid'
+    text:
+      sv: 'Med åren blir syn, hörsel och balans sämre. Vänta tills han är helt över.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Åldrande' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - type: heading
+    text:
+      sv: 'Lastbilen ser inte allt'
+  - type: paragraph
+    text:
+      sv: 'Föraren har stora döda vinklar. Där kan en hel bil försvinna.'
+    sources:
+      - { name: 'Cykelfrämjandet', number: '2022', section: 'Högersvängsolyckor' }
+  - type: scene
+    scene: around-a-lorry
+    alt:
+      sv: 'En lång lastbil på en väg, sedd snett uppifrån.'
+  - type: paragraph
+    title:
+      sv: 'Ligg inte kvar i det röda'
+    text:
+      sv: 'Trots alla speglar ser föraren dåligt precis framför hytten och längs sidorna.'
+    sources:
+      - { name: 'Cykelfrämjandet', number: '2022', section: 'Högersvängsolyckor' }
+  - type: paragraph
+    title:
+      sv: 'Leta efter ansiktet i spegeln'
+    text:
+      sv: 'Ser du förarens ansikte i spegeln? Då kan föraren också se dig.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Den tar ut svängen'
+    text:
+      sv: 'Före en högersväng kan lastbilen hålla ut åt vänster. På insidan hamnar du i den döda vinkeln.'
+    sources:
+      - { name: 'Cykelfrämjandet', number: '2022', section: 'Högersvängsolyckor' }
+  - type: paragraph
+    text:
+      sv: 'Vänta bakom tills den har svängt.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'Sakta ner tidigt, så syns det att du väjer.' }
+      - { sv: 'Blinka i god tid, men se först till att det är fritt.' }
+      - { sv: 'Ge cyklisten gott om plats åt sidan.' }
+      - { sv: 'Efter bollen kan ett barn komma.' }
+      - { sv: 'Ligg inte kvar bredvid en lastbil.' }
+check:
+  - id: how-to-show-you-yield
+    text:
+      sv: 'Du har väjningsplikt. Hur visar du att du tänker vänta?'
+    scene:
+      scene: a-give-way-line-ahead
+      alt:
+        sv: 'Utsikten från förarplatsen i 50. Framme vid korsningen står ett väjningsmärke, och en blå bil kommer från vänster.'
+    options:
+      - id: a
+        text: { sv: 'Du tutar kort' }
+      - id: b
+        text: { sv: 'Du saktar ner i god tid' }
+        correct: true
+      - id: c
+        text: { sv: 'Du bromsar hårt vid linjen' }
+    explanation:
+      sv: 'Då ser den andra att du väntar. Bromsar du sent vet ingen om du tänker stanna.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 5 §' }
+  - id: cyclist-and-oncoming-car
+    text:
+      sv: 'Du vill köra om cyklisten. Vad gör du nu?'
+    scene:
+      scene: a-cyclist-and-an-oncoming-car
+      alt:
+        sv: 'Utsikten från förarplatsen i 50. En cyklist kör längs den högra kanten, och en bil kommer emot.'
+    options:
+      - id: a
+        text: { sv: 'Väntar bakom cyklisten' }
+        correct: true
+      - id: b
+        text: { sv: 'Kör om tätt intill' }
+      - id: c
+        text: { sv: 'Tutar så att hen flyttar sig' }
+    explanation:
+      sv: 'Du ska ha ett betryggande avstånd åt sidan när du kör om. Med mötande bil finns inte den platsen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 33 §' }
+  - id: ball-on-the-street
+    text:
+      sv: 'En boll rullar ut på gatan. Vad gör du?'
+    scene:
+      scene: a-ball-rolls-out
+      alt:
+        sv: 'Utsikten från förarplatsen i 30. Till vänster står parkerade bilar, och en röd boll rullar ut på gatan.'
+    options:
+      - id: a
+        text: { sv: 'Kör förbi bollen' }
+      - id: b
+        text: { sv: 'Väjer runt bollen' }
+      - id: c
+        text: { sv: 'Bromsar direkt' }
+        correct: true
+    explanation:
+      sv: 'Efter bollen kan ett barn komma. Barn kan rusa ut utan att se sig för.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Barns förutsättningar' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - id: he-walks-slowly
+    text:
+      sv: 'Mannen går långsamt. Vad gör du?'
+    scene:
+      scene: an-older-man-crosses
+      alt:
+        sv: 'Utsikten från förarplatsen. Bilen står stilla framför ett övergångsställe, där en äldre man går med rollator.'
+    options:
+      - id: a
+        text: { sv: 'Väntar tills han är över' }
+        correct: true
+      - id: b
+        text: { sv: 'Rullar sakta framåt' }
+      - id: c
+        text: { sv: 'Tutar kort' }
+    explanation:
+      sv: 'Äldre kan behöva mer tid. Lagen kräver att du visar dem särskild hänsyn.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - id: the-lorry-moves-left
+    text:
+      sv: 'Lastbilen blinkar höger men håller åt vänster. Vad gör du?'
+    scene:
+      scene: a-lorry-that-moves-out
+      alt:
+        sv: 'Utsikten från förarplatsen. Framför kör en lastbil nära mitten av vägen, med höger blinkers tänd. Vägen till höger ligger strax framför.'
+    options:
+      - id: a
+        text: { sv: 'Kör förbi till höger' }
+      - id: b
+        text: { sv: 'Väntar bakom den' }
+        correct: true
+      - id: c
+        text: { sv: 'Kör upp bredvid' }
+    explanation:
+      sv: 'Den behöver plats för att svänga. På insidan hamnar du i förarens döda vinkel.'
+    sources:
+      - { name: 'Cykelfrämjandet', number: '2022', section: 'Högersvängsolyckor' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 5 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 66 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 45 §' }
+  - { name: 'Cykelfrämjandet', number: '2022', section: 'Högersvängsolyckor' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 33 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
+  - { name: 'NTF', number: '2026', section: 'Barns förutsättningar' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Åldrande' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+origin: { work: original, ai: true }

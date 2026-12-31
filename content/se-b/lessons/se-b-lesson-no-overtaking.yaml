@@ -1,0 +1,241 @@
+kind: lesson
+id: se-b-lesson-no-overtaking
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-no-overtaking
+title:
+  sv: 'Här kör du inte om'
+intro:
+  sv: 'På några platser stannar du bakom, även när vägen är tom.'
+blocks:
+  - type: heading
+    text:
+      sv: 'I korsningen'
+  - type: paragraph
+    text:
+      sv: 'Strax före och i en korsning kör du inte om.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 39 §' }
+  - type: scene
+    scene: a-car-in-front-at-a-crossing
+    alt:
+      sv: 'En vit bil kör bakom en gul bil på väg mot en korsning på landet.'
+  - type: paragraph
+    title:
+      sv: 'Vänta tills du är igenom'
+    text:
+      sv: 'Håll dig bakom. Kör om när korsningen ligger bakom er.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 39 §' }
+  - type: paragraph
+    title:
+      sv: 'På huvudled får du'
+    text:
+      sv: 'Där väjer de som kommer från sidan. Du får också vid trafikljus.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 39 §' }
+  - type: paragraph
+    title:
+      sv: 'Cykel och moped: undantag'
+    text:
+      sv: 'Tvåhjulingar får du köra om även här, om det är utan fara.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 39 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 32 §' }
+  - type: heading
+    text:
+      sv: 'Vid spåren'
+  - type: paragraph
+    text:
+      sv: 'Vid spår gäller egna regler.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 35 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 39 §' }
+  - type: scene
+    scene: a-tram-in-front
+    alt:
+      sv: 'En vit bil kör bakom en spårvagn som går mitt i gatan.'
+  - type: paragraph
+    title:
+      sv: 'Spårvagn: kör om till höger'
+    text:
+      sv: 'Ligger spåret långt till höger får du köra om till vänster.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 35 §' }
+  - type: paragraph
+    title:
+      sv: 'Järnväg utan bommar: vänta'
+    text:
+      sv: 'Du får bara köra om där det finns bommar eller trafikljus.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 39 §' }
+  - type: heading
+    text:
+      sv: 'Där någon går över'
+  - type: paragraph
+    text:
+      sv: 'Vid övergångsställe och cykelpassage utan trafikljus kör du aldrig om.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 40 §' }
+  - type: scene
+    scene: a-van-before-a-zebra
+    alt:
+      sv: 'En skåpbil står framför ett övergångsställe. Den vita bilen kommer bakom.'
+  - type: paragraph
+    title:
+      sv: 'Bilen kan dölja ett barn'
+    text:
+      sv: 'Den framför kan ha stannat för någon som du inte ser.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 40 §' }
+  - type: paragraph
+    title:
+      sv: 'Kö i fältet bredvid'
+    text:
+      sv: 'Rulla så sakta att du kan stanna direkt om någon går ut.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 41 §' }
+  - type: heading
+    text:
+      sv: 'Där du inte ser'
+  - type: paragraph
+    text:
+      sv: 'Är sikten skymd lånar du aldrig mötets körfält.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 39 §' }
+  - type: scene
+    scene: a-tractor-before-a-crest
+    alt:
+      sv: 'En vit bil bakom en traktor på väg uppför ett backkrön.'
+  - type: paragraph
+    title:
+      sv: 'Krönet gömmer mötet'
+    text:
+      sv: 'Bilen på andra sidan syns först när det är för sent.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 39 §' }
+  - type: paragraph
+    title:
+      sv: 'Kurvan gömmer också'
+    text:
+      sv: 'Vänta tills du ser hela vägen fram.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 39 §' }
+  - type: paragraph
+    title:
+      sv: 'Två fält åt ditt håll?'
+    text:
+      sv: 'Då får du köra om. Ingen möter dig.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 39 §' }
+  - type: remember
+    points:
+      - { sv: 'Korsning: kör om efteråt.' }
+      - { sv: 'Spårvagn: kör om till höger.' }
+      - { sv: 'Övergångsställe: aldrig om.' }
+      - { sv: 'Krön och kurva: stanna bakom.' }
+      - { sv: 'Undantag: cykel och moped.' }
+check:
+  - id: before-a-crossing
+    text:
+      sv: 'Högerregeln gäller. Får du köra om här?'
+    scene:
+      scene: a-yellow-car-before-a-crossing
+      alt:
+        sv: 'En vit bil bakom en gul bil strax före en korsning utan skyltar.'
+    options:
+      - id: a
+        text: { sv: 'Ja, om det är tomt' }
+      - id: b
+        text: { sv: 'Nej, vänta tills efter' }
+        correct: true
+      - id: c
+        text: { sv: 'Ja, om du blinkar' }
+    explanation:
+      sv: 'Strax före och i korsningen är det förbjudet.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 39 §' }
+  - id: past-a-tram
+    text:
+      sv: 'Hur kör du om spårvagnen?'
+    scene:
+      scene: a-white-tram-in-front
+      alt:
+        sv: 'En spårvagn kör framför den vita bilen på ett spår mitt i gatan.'
+    options:
+      - id: a
+        text: { sv: 'Till höger' }
+        correct: true
+      - id: b
+        text: { sv: 'Till vänster' }
+      - id: c
+        text: { sv: 'Inte alls' }
+    explanation:
+      sv: 'Spårvagnen kör du om till höger.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 35 §' }
+  - id: before-the-rails
+    text:
+      sv: 'Här finns inga bommar. Får du köra om?'
+    scene:
+      scene: a-crossing-without-gates
+      alt:
+        sv: 'En vit bil bakom en gul bil strax före en järnvägskorsning utan bommar.'
+    options:
+      - id: a
+        text: { sv: 'Ja, om inget tåg syns' }
+      - id: b
+        text: { sv: 'Ja, om du tutar' }
+      - id: c
+        text: { sv: 'Nej' }
+        correct: true
+    explanation:
+      sv: 'Utan bommar är det förbjudet vid spåret.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 39 §' }
+  - id: before-a-zebra
+    text:
+      sv: 'Får du köra om skåpbilen här?'
+    scene:
+      scene: a-van-close-to-a-zebra
+      alt:
+        sv: 'En skåpbil framför ett övergångsställe utan trafikljus. En vit bil är bakom.'
+    options:
+      - id: a
+        text: { sv: 'Ja, om ingen går där' }
+      - id: b
+        text: { sv: 'Nej' }
+        correct: true
+      - id: c
+        text: { sv: 'Ja, i 30 km/tim' }
+    explanation:
+      sv: 'Någon kan vara skymd. Kör aldrig om här.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 40 §' }
+  - id: before-a-crest
+    text:
+      sv: 'Du kommer till ett krön. Vad gör du?'
+    scene:
+      scene: a-crest-ahead
+      alt:
+        sv: 'En vit bil bakom en traktor på väg uppför ett backkrön på en väg med ett körfält åt varje håll.'
+    options:
+      - id: a
+        text: { sv: 'Stannar kvar bakom' }
+        correct: true
+      - id: b
+        text: { sv: 'Kör om snabbt' }
+      - id: c
+        text: { sv: 'Kör om med helljus' }
+    explanation:
+      sv: 'Du ser inte om någon kommer emot.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 39 §' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 39 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 32 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 35 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 40 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 41 §' }
+origin: { work: original, ai: true }

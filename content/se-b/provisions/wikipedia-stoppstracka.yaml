@@ -1,0 +1,25 @@
+kind: provision
+id: wikipedia-stoppstracka
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Stoppsträcka
+wording: |-
+  Man räknar med att en nykter och utvilad bilist behöver ungefär en sekund för att reagera.
+
+  Bromssträckan under decelerationen beror bland annat på hastigheten, underlag, däck, bromsar, fordonets vikt.
+
+  Sträckan är starkt beroende av hastigheten; fördubblad hastighet innebär fyra gånger så lång bromssträcka […]
+
+  Förutsättning – Dubbade vinterdäck
+  Torr asfalt 90km/h – 41m
+  Våt asfalt 90km/h – 51m
+  Is 90km/h – 100m
+
+  Förutsättning – Sommardäck
+
+  Torr asfalt 90km/h – 40m
+
+  Is 90km/h – 150m
+source: https://sv.wikipedia.org/wiki/Stoppstr%C3%A4cka
+retrieved: 2026-12-29

@@ -1,0 +1,12 @@
+kind: provision
+id: msva-tvatta-bilen
+package: se-b
+name: 'MittSverige Vatten & Avfall'
+number: '2026'
+section: 'Tvätta bilen rätt'
+short: 'MSVA'
+wording: |-
+  Smutsvattnet innehåller olja, tungmetaller, asfalt och kemikalier från bilvårdsmedel som är skadliga för både människa och miljö […].
+  […] Saknar du tillgång till biltvätt eller gör-det-själv-hall, och du måste tvätta bilen hemma, tänk då på att tvätta bilen på gräsmattan eller där det finns grusunderlag. Då kan föroreningarna delvis fångas upp och brytas ned.
+source: https://msva.se/artiklar/tvatta-bilen-ratt
+retrieved: 2026-12-30

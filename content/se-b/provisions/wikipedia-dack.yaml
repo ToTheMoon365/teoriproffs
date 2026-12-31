@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-dack
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Däck
+wording: |-
+  Idag tillverkas de flesta däck av en flexibel elastomer, såsom gummi, förstärkt med en stomme av tyg eller (stål-)tråd.
+source: https://sv.wikipedia.org/wiki/D%C3%A4ck_(hjul)
+retrieved: 2026-12-29

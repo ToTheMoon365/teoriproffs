@@ -1,0 +1,14 @@
+kind: provision
+id: transportstyrelsen-medicinska-krav
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Medicinska krav'
+wording: |-
+  Om du har diabetes och använder något läkemedel för det, behöver du skicka in ett läkarintyg. […]
+
+  Det krävs att du har minst 0,5 i synskärpa när du ser med båda ögonen (binokulärt). […] Du får använda glasögon eller kontaktlinser.
+
+  Vid diagnosen epilepsi krävs oftast att du har varit anfallsfri det senaste året för körkort för moped klass I, motorcykel eller personbil.
+source: https://transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/medicinska-krav/
+retrieved: 2026-12-30

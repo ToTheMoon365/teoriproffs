@@ -3,7 +3,7 @@
 kind: lesson
 id: test-lesson-1-2
 package: test
-version: 1
+version: 3
 state: approved
 moment: test-moment-1-2
 title:
@@ -12,33 +12,91 @@ title:
   ar: The lesson on test moment 2 (بالعربية)
   so: The lesson on test moment 2 (af Soomaali)
 blocks:
+  - type: heading
+    text:
+      sv: Testpunkt 1
+      en: Test point 1
+      ar: Test point 1 (بالعربية)
+      so: Test point 1 (af Soomaali)
   - type: paragraph
     text:
       sv: Det första stycket om testmoment 2.
       en: The first paragraph on test moment 2.
       ar: The first paragraph on test moment 2. (بالعربية)
       so: The first paragraph on test moment 2. (af Soomaali)
+    points:
+      - sv: Den första testsaken
+        en: The first test thing
+        ar: The first test thing (بالعربية)
+        so: The first test thing (af Soomaali)
+      - sv: Den andra testsaken
+        en: The second test thing
+        ar: The second test thing (بالعربية)
+        so: The second test thing (af Soomaali)
     sources:
       - name: Testförordningen
         number: 2026:1
         section: 1 kap. 6 §
   - type: scene
-    scene: crossroads
+    scene: icy-bend
     alt:
-      sv: En korsning sedd ovanifrån.
-      en: A crossroads seen from above.
-      ar: A crossroads seen from above. (بالعربية)
-      so: A crossroads seen from above. (af Soomaali)
+      sv: Två sträckor på en testväg.
+      en: Two distances on a test road.
+      ar: Two distances on a test road. (بالعربية)
+      so: Two distances on a test road. (af Soomaali)
+    legend:
+      - sv: Den första sträckan
+        en: The first distance
+        ar: The first distance (بالعربية)
+        so: The first distance (af Soomaali)
+      - sv: Den andra sträckan
+        en: The second distance
+        ar: The second distance (بالعربية)
+        so: The second distance (af Soomaali)
   - type: paragraph
     text:
       sv: Det andra stycket om testmoment 2.
       en: The second paragraph on test moment 2.
       ar: The second paragraph on test moment 2. (بالعربية)
       so: The second paragraph on test moment 2. (af Soomaali)
+    rows:
+      - name:
+          sv: Testfart 1
+          en: Test speed 1
+          ar: Test speed 1 (بالعربية)
+          so: Test speed 1 (af Soomaali)
+        value:
+          sv: 10 meter
+          en: 10 metres
+          ar: 10 metres (بالعربية)
+          so: 10 metres (af Soomaali)
+      - name:
+          sv: Testfart 2
+          en: Test speed 2
+          ar: Test speed 2 (بالعربية)
+          so: Test speed 2 (af Soomaali)
+        value:
+          sv: 20 meter
+          en: 20 metres
+          ar: 20 metres (بالعربية)
+          so: 20 metres (af Soomaali)
+    advice: true
     sources:
       - name: Testförordningen
         number: 2026:1
         section: 1 kap. 6 §
+  - type: signs
+    signs: [ test-sign-01, test-sign-02 ]
+  - type: remember
+    points:
+      - sv: Den första testminnesregeln.
+        en: The first test rule to remember.
+        ar: The first test rule to remember. (بالعربية)
+        so: The first test rule to remember. (af Soomaali)
+      - sv: Den andra testminnesregeln.
+        en: The second test rule to remember.
+        ar: The second test rule to remember. (بالعربية)
+        so: The second test rule to remember. (af Soomaali)
 check:
   - id: test-check-1-2-1
     text:
@@ -77,6 +135,13 @@ check:
       - name: Testförordningen
         number: 2026:1
         section: 1 kap. 6 §
+    scene:
+      scene: limit-80
+      alt:
+        sv: En väg med en skylt.
+        en: A road with a sign.
+        ar: A road with a sign. (بالعربية)
+        so: A road with a sign. (af Soomaali)
   - id: test-check-1-2-2
     text:
       sv: Kontrollfråga 2 om testmoment 2?
@@ -114,6 +179,13 @@ check:
       - name: Testförordningen
         number: 2026:1
         section: 1 kap. 6 §
+    picture:
+      file: media/sign-z2.svg
+      alt:
+        sv: Testskylt 2.
+        en: Test sign 2.
+        ar: Test sign 2. (بالعربية)
+        so: Test sign 2. (af Soomaali)
   - id: test-check-1-2-3
     text:
       sv: Kontrollfråga 3 om testmoment 2?
@@ -159,43 +231,43 @@ origin:
   work: original
   ai: false
 verifications:
-  - version: 1
+  - version: 3
     language: sv
     against: Testförordningen (2026:1) 1 kap. 6 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 3
     language: en
     against: original
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 3
     language: en
     against: Testförordningen (2026:1) 1 kap. 6 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 3
     language: ar
     against: original
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 3
     language: ar
     against: Testförordningen (2026:1) 1 kap. 6 §
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 3
     language: so
     against: original
     result: passed
     verifier: { kind: agent, name: test-verifier, model: test-model }
     at: 2026-12-01T12:00:00Z
-  - version: 1
+  - version: 3
     language: so
     against: Testförordningen (2026:1) 1 kap. 6 §
     result: passed

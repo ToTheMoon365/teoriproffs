@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-labc
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'LABC'
+wording: |-
+  LABC är ett svenskt begrepp eller förkortning inom kategorin första hjälpen. Förkortningen är en minnesregel och talar om i vilken ordning man bör prioritera vid en olycka. […] L - livsfarligt läge, A - andning, B - blödning, C - cirkulation. […] Den drabbade befinner sig i omedelbar närhet av exempelvis risk för brand […], trafikerad vägbana […] och måste flyttas omedelbart för att förhindra ytterligare skada.
+source: https://sv.wikipedia.org/wiki/L-ABC
+retrieved: 2026-12-30

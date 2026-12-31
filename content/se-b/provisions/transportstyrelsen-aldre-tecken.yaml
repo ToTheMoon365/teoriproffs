@@ -1,0 +1,12 @@
+kind: provision
+id: transportstyrelsen-aldre-tecken
+package: se-b
+name: 'Transportstyrelsen'
+number: 'TS201846'
+section: 'Varningstecken'
+wording: |-
+  Exempel på varningstecken som kan innebära att föraren på grund av sjukdom inte klarar trafikens krav […]
+
+  Gör omotiverade hastighetsvariationer. Kör nära och över mittlinjen utan synbar anledning. […] Har svårt att hålla stabil kurs och glider fram och tillbaka över vägen.
+source: https://www.transportstyrelsen.se/globalassets/global/publikationer-och-rapporter/vag/trafikmedicin/produkter/aldre-och-bilkorning_2018-02-01_webb.pdf
+retrieved: 2026-12-30

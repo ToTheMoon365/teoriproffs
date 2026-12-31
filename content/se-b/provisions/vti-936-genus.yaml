@@ -1,0 +1,10 @@
+kind: provision
+id: vti-936-genus
+package: se-b
+name: 'VTI'
+number: 'Rapport 936'
+section: 'Män och kvinnor'
+wording: |-
+  Studier visar att det i allmänhet är vanligare att män (vanligtvis unga) bryter mot trafikregler jämfört med kvinnor (Forward & Lewin, 2006). Flera studier har också visat att unga män under 25 år har större tilltro till den egna körförmågan jämfört med andra grupper.
+source: https://www.str.se/globalassets/aktuellt/dokument/nyheter/r936.pdf
+retrieved: 2026-12-30

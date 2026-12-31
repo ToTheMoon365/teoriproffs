@@ -140,7 +140,7 @@ export function checkQuestion(id = 'check-1'): object {
   };
 }
 
-/** A lesson with two paragraphs, a picture, a scene and a check of three questions. */
+/** A lesson with a block of every kind and a check of three questions. */
 export function approvedLesson(id = 'lesson-1'): object {
   return {
     kind: 'lesson',
@@ -152,9 +152,31 @@ export function approvedLesson(id = 'lesson-1'): object {
     title: inAllLanguages('Give way'),
     blocks: [
       { type: 'paragraph', text: inAllLanguages('When to give way'), sources: [source] },
-      { type: 'scene', scene: 'crossroads', alt: inAllLanguages('A crossroads') },
+      {
+        type: 'scene',
+        scene: 'crossroads',
+        alt: inAllLanguages('A crossroads'),
+        legend: [inAllLanguages('The car from the right'), inAllLanguages('Your car')],
+      },
       { type: 'picture', file: 'media/sign-b1.svg', alt: inAllLanguages('Give way sign') },
       { type: 'paragraph', text: inAllLanguages('How to show it'), sources: [source] },
+      { type: 'heading', text: inAllLanguages('Where it holds') },
+      {
+        type: 'paragraph',
+        text: inAllLanguages('It holds here'),
+        points: [inAllLanguages('From a car park'), inAllLanguages('From a garden')],
+        rows: [
+          { name: inAllLanguages('From the right'), value: inAllLanguages('First') },
+          { name: inAllLanguages('From the left'), value: inAllLanguages('Second') },
+        ],
+        sources: [source],
+      },
+      { type: 'paragraph', text: inAllLanguages('Look twice'), advice: true },
+      { type: 'signs', signs: ['sign-1'] },
+      {
+        type: 'remember',
+        points: [inAllLanguages('Give way to the right'), inAllLanguages('Show it early')],
+      },
     ],
     check: ['check-1', 'check-2', 'check-3'].map(checkQuestion),
     sources: [source],

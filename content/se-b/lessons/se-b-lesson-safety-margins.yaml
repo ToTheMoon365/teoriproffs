@@ -1,0 +1,221 @@
+kind: lesson
+id: se-b-lesson-safety-margins
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-safety-margins
+title:
+  sv: 'Avstånd är tid'
+intro:
+  sv: 'Den som har plats runt bilen hinner rätta till ett misstag. Sitt eget, och de andras.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Räkna till tre'
+  - type: paragraph
+    text:
+      sv: 'Du ska hinna stanna även om bilen framför bromsar hårt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 2 §' }
+  - type: scene
+    scene: three-seconds-behind
+    alt:
+      sv: 'En väg sedd bakifrån. En gul bil kör just förbi ett träd vid vägkanten. En vit bil kommer en bit bakom.'
+  - type: paragraph
+    title:
+      sv: 'Välj ett träd'
+    text:
+      sv: 'Räkna när bilen framför är vid trädet: ettusenett, ettusentvå, ettusentre.'
+    sources:
+      - { name: 'NTF', number: '2019', section: 'Tresekundersregeln' }
+  - type: paragraph
+    title:
+      sv: 'Hann du inte till tre?'
+    text:
+      sv: 'Är du framme vid trädet tidigare ligger du för nära. Släpp gasen en stund.'
+    sources:
+      - { name: 'NTF', number: '2019', section: 'Tresekundersregeln' }
+  - type: paragraph
+    title:
+      sv: 'Tre sekunder växer med farten'
+    text:
+      sv: 'I 50 är det ungefär 40 meter, i 90 är det 75 och i 110 drygt 90.'
+    sources:
+      - { name: 'NTF', number: '2019', section: 'Tresekundersregeln' }
+  - type: paragraph
+    text:
+      sv: 'Polisen kollade på E6. Var tredje bil låg för nära.'
+    key: true
+    sources:
+      - { name: 'TV4 Nyheterna', number: '2025', section: 'Avstånd på E6' }
+  - type: heading
+    text:
+      sv: 'Ha plats runt hela bilen'
+  - type: paragraph
+    text:
+      sv: 'Går något fel behöver du någonstans att ta vägen. Se till att det finns luft åt alla håll.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
+  - type: scene
+    scene: room-round-the-car
+    alt:
+      sv: 'En gata sedd snett uppifrån. En vit bil har gröna fria fält framför sig, bakom sig och på båda sidor.'
+  - type: paragraph
+    title:
+      sv: 'För nära bakom dig?'
+    text:
+      sv: 'Öka ditt eget avstånd framåt. Då kan du bromsa mjukt, och bilen bakom hinner med.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'En dörr kan öppnas'
+    text:
+      sv: 'Håll en dörrs bredd till parkerade bilar. Någon kan vara på väg ut.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Släpp in den som kör om'
+    text:
+      sv: 'Luckan framför dig ska vara så stor att andra lätt kan köra om dig.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 2 §' }
+  - type: heading
+    text:
+      sv: 'Dåligt väder kräver mer'
+  - type: paragraph
+    text:
+      sv: 'På vintern räcker inte alltid tre sekunder. Då bör avståndet vara betydligt större.'
+    sources:
+      - { name: 'NTF', number: '2022', section: 'Tips inför jultrafiken' }
+  - type: scene
+    scene: margins-in-poor-conditions
+    alt:
+      sv: 'En isig väg mellan snöiga fält, sedd bakifrån. En vit bil håller ett mycket långt avstånd till en gul bil.'
+  - type: paragraph
+    title:
+      sv: 'Isen äter upp marginalen'
+    text:
+      sv: 'Från 90 bromsar du på 40 meter på torr väg. På is med dubbdäck blir det 100.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Stoppsträcka' }
+  - type: paragraph
+    title:
+      sv: 'Regnet gömmer faran'
+    text:
+      sv: 'I regn, dimma och mörker ser du faran senare. Sänk farten och öka avståndet.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - type: remember
+    points:
+      - { sv: 'Räkna till tre bakom bilen framför.' }
+      - { sv: 'I 90 är tre sekunder 75 meter.' }
+      - { sv: 'För nära bakom dig? Öka avståndet framåt.' }
+      - { sv: 'Håll en dörrs bredd till parkerade bilar.' }
+      - { sv: 'Is, snö och regn kräver mycket mer.' }
+check:
+  - id: one-second-behind
+    text:
+      sv: 'Du hinner bara räkna till ett innan du är vid trädet. Vad gör du?'
+    scene:
+      scene: a-tree-beside-the-car-ahead
+      alt:
+        sv: 'Utsikten från förarplatsen i 70. En gul bil kör nära framför och är just vid ett träd.'
+    options:
+      - id: a
+        text: { sv: 'Kör som förut' }
+      - id: b
+        text: { sv: 'Släpper gasen' }
+        correct: true
+      - id: c
+        text: { sv: 'Byter fil' }
+    explanation:
+      sv: 'Du ligger för nära. Tre sekunder är minsta avståndet på en torr väg.'
+    sources:
+      - { name: 'NTF', number: '2019', section: 'Tresekundersregeln' }
+  - id: three-seconds-at-ninety
+    text:
+      sv: 'Du kör i 90. Ungefär hur långt är tre sekunder?'
+    scene:
+      scene: a-red-car-far-ahead
+      alt:
+        sv: 'En landsväg från förarplatsen i 90. En röd bil kör långt framför.'
+    options:
+      - id: a
+        text: { sv: '25 meter' }
+      - id: b
+        text: { sv: '50 meter' }
+      - id: c
+        text: { sv: '75 meter' }
+        correct: true
+    explanation:
+      sv: 'I 90 kör du 25 meter varje sekund. Tre gånger 25 är 75.'
+    sources:
+      - { name: 'NTF', number: '2019', section: 'Tresekundersregeln' }
+  - id: somebody-close-behind
+    text:
+      sv: 'Bilen bakom ligger alldeles för nära. Vad gör du?'
+    scene:
+      scene: a-car-that-fills-the-mirror
+      alt:
+        sv: 'Backspegeln inifrån bilen. En bil fyller nästan hela spegeln.'
+    options:
+      - id: a
+        text: { sv: 'Bromsar till för att varna' }
+      - id: b
+        text: { sv: 'Ökar avståndet framåt' }
+        correct: true
+      - id: c
+        text: { sv: 'Kör fortare' }
+    explanation:
+      sv: 'Då kan du bromsa mjukt, och bilen bakom hinner reagera.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 2 §' }
+  - id: running-into-the-car-ahead
+    text:
+      sv: 'Varför kör man oftast på bilen framför?'
+    scene:
+      scene: brake-lamps-in-a-queue
+      alt:
+        sv: 'Utsikten från förarplatsen i 50. Framför står en kö av bilar med tända bromsljus.'
+    options:
+      - id: a
+        text: { sv: 'Avståndet är för kort' }
+        correct: true
+      - id: b
+        text: { sv: 'Bromsarna är dåliga' }
+      - id: c
+        text: { sv: 'Däcken är slitna' }
+    explanation:
+      sv: 'Den som ligger för nära eller kör för fort hinner inte stanna.'
+    sources:
+      - { name: 'Trafikverket', number: '2025', section: 'Upphinnandeolyckor' }
+  - id: three-seconds-on-ice
+    text:
+      sv: 'Det är is på vägen. Räcker tre sekunder?'
+    scene:
+      scene: a-car-ahead-on-the-ice
+      alt:
+        sv: 'En isig väg från förarplatsen i 50. En vit bil kör en bit framför.'
+    options:
+      - id: a
+        text: { sv: 'Ja, alltid' }
+      - id: b
+        text: { sv: 'Ja, med vinterdäck' }
+      - id: c
+        text: { sv: 'Nej, håll längre avstånd' }
+        correct: true
+    explanation:
+      sv: 'Bromssträckan blir mycket längre på is. Då bör avståndet vara betydligt större.'
+    sources:
+      - { name: 'NTF', number: '2022', section: 'Tips inför jultrafiken' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Stoppsträcka' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 2 §' }
+  - { name: 'NTF', number: '2019', section: 'Tresekundersregeln' }
+  - { name: 'TV4 Nyheterna', number: '2025', section: 'Avstånd på E6' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
+  - { name: 'NTF', number: '2022', section: 'Tips inför jultrafiken' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Stoppsträcka' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - { name: 'Trafikverket', number: '2025', section: 'Upphinnandeolyckor' }
+origin: { work: original, ai: true }

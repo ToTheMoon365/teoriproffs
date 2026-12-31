@@ -1,0 +1,243 @@
+kind: lesson
+id: se-b-lesson-emergency-vehicles-and-railways
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-emergency-vehicles-and-railways
+title:
+  sv: 'Blåljus och bommar'
+intro:
+  sv: 'Vissa fordon har fri väg. Här ser du vad du gör när de kommer.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Släpp fram blåljusen'
+  - type: paragraph
+    text:
+      sv: 'Utryckningsfordon med larm har fri väg. Stanna vid behov.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 5 §' }
+  - type: scene
+    scene: an-ambulance-behind-the-car
+    alt:
+      sv: 'En gata i en stad. En gul ambulans med blåljus kommer bakom en vit bil.'
+  - type: paragraph
+    title:
+      sv: 'Kör åt höger i tid'
+    text:
+      sv: 'Sakta in mjukt och välj en plats där det går att köra om. Tvärstanna inte.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 5 §' }
+      - { name: 'Vi Bilägare', number: '2012', section: 'Underlätta utryckningen' }
+  - type: paragraph
+    title:
+      sv: 'Stå kvar vid rött ljus'
+    text:
+      sv: 'Ambulansen får köra mot rött. Det får inte du. Ställ dig långt åt höger.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '11 kap. 11 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+      - { name: 'Vi Bilägare', number: '2012', section: 'Underlätta utryckningen' }
+  - type: paragraph
+    title:
+      sv: 'Det kan komma fler'
+    text:
+      sv: 'Titta i speglarna och döda vinkeln innan du kör ut igen.'
+    advice: true
+    sources:
+      - { name: 'Vi Bilägare', number: '2012', section: 'Underlätta utryckningen' }
+  - type: paragraph
+    title:
+      sv: 'Blått och rött: stanna'
+    text:
+      sv: 'Blinkar det blått och rött vill polisen stoppa dig. Kör in till kanten.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '7 kap. 2 §' }
+  - type: heading
+    text:
+      sv: 'Spårvagnen går först'
+  - type: paragraph
+    text:
+      sv: 'Den har fri väg, precis som tåget. Stanna om det behövs.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 5 §' }
+  - type: scene
+    scene: a-tram-in-a-crossing
+    alt:
+      sv: 'En korsning i en stad. En vit och blå spårvagn kommer från vänster, och en vit bil närmar sig spåret.'
+  - type: paragraph
+    title:
+      sv: 'Också från vänster'
+    text:
+      sv: 'Bilen från vänster väntar på dig. En spårvagn väntar bara vid en skylt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 5 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+  - type: heading
+    text:
+      sv: 'Tåget kan inte väja'
+  - type: paragraph
+    text:
+      sv: 'Det kan inte tvärstanna heller. Du måste kunna stanna i tid.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Plankorsningar' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 7 §' }
+  - type: scene
+    scene: a-level-crossing
+    alt:
+      sv: 'En landsväg med en järnvägskorsning. Bommarna är uppe och en vit bil närmar sig spåret.'
+  - type: paragraph
+    title:
+      sv: 'Sakta ner och titta'
+    text:
+      sv: 'Se åt båda håll och lyssna. Tåg är både tysta och snabba.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 7 §' }
+      - { name: 'Trafikverket', number: '2026', section: 'Plankorsningar' }
+  - type: paragraph
+    title:
+      sv: 'Rött, ljud eller bom: stanna'
+    text:
+      sv: 'Vänta tills det röda har slocknat och bommen är helt uppe.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 7 §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Nya vägmärken' }
+  - type: paragraph
+    title:
+      sv: 'Kör aldrig in i en kö'
+    text:
+      sv: 'Vänta före spåret tills du får plats på den andra sidan.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 7 §' }
+  - type: paragraph
+    title:
+      sv: 'Ingen bom, inget ljus'
+    text:
+      sv: 'Så är det vid cirka 2 900 korsningar. Stanna, titta och lyssna.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Plankorsningar' }
+  - type: paragraph
+    title:
+      sv: 'Fast mellan bommarna? Kör!'
+    text:
+      sv: 'Kör genom bommen. Den ger efter, och från 2027 visar en skylt vad du ska göra.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Nya vägmärken' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+  - type: remember
+    points:
+      - { sv: 'Larm bakom dig: åt höger i tid.' }
+      - { sv: 'Rött ljus gäller dig ändå.' }
+      - { sv: 'Spårvagnen har fri väg.' }
+      - { sv: 'Rött, ljud eller bom: stanna.' }
+      - { sv: 'Fast mellan bommarna: kör!' }
+check:
+  - id: an-ambulance-behind
+    text:
+      sv: 'En ambulans med larmet på kommer. Vad gör du?'
+    scene:
+      scene: an-ambulance-behind-you
+      alt:
+        sv: 'En gul ambulans med blåljus kommer bakom en vit bil på en gata.'
+    options:
+      - id: a
+        text: { sv: 'Tvärstannar' }
+      - id: b
+        text: { sv: 'Kör åt höger i tid' }
+        correct: true
+      - id: c
+        text: { sv: 'Kör ifrån den' }
+    explanation:
+      sv: 'Den har fri väg. Släpp förbi den där det går.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 5 §' }
+      - { name: 'Vi Bilägare', number: '2012', section: 'Underlätta utryckningen' }
+  - id: a-red-light
+    text:
+      sv: 'Du står vid rött. En brandbil vill fram. Vad gör du?'
+    scene:
+      scene: a-fire-engine-at-a-red-light
+      alt:
+        sv: 'En vit bil står vid ett rött ljus. En brandbil med blåljus kommer bakom.'
+    options:
+      - id: a
+        text: { sv: 'Kör ut i korsningen' }
+      - id: b
+        text: { sv: 'Backar undan' }
+      - id: c
+        text: { sv: 'Står kvar, långt åt höger' }
+        correct: true
+    explanation:
+      sv: 'Rött gäller dig. Brandbilen hittar en väg förbi.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+      - { name: 'Vi Bilägare', number: '2012', section: 'Underlätta utryckningen' }
+  - id: a-tram
+    text:
+      sv: 'Vem kör först?'
+    scene:
+      scene: a-tram-from-the-left
+      alt:
+        sv: 'En spårvagn kommer från vänster mot en korsning. Den vita bilen närmar sig spåret.'
+    options:
+      - id: a
+        text: { sv: 'Den vita bilen' }
+      - id: b
+        text: { sv: 'Spårvagnen' }
+        correct: true
+      - id: c
+        text: { sv: 'Den som kom först' }
+    explanation:
+      sv: 'Spårvagnen har fri väg, också från vänster.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 5 §' }
+  - id: a-queue
+    text:
+      sv: 'Kön står still. Vad gör du?'
+    scene:
+      scene: a-queue-over-the-track
+      alt:
+        sv: 'Bommarna är uppe. På andra sidan spåret står tre bilar i kö, och det finns ingen plats bakom dem.'
+    options:
+      - id: a
+        text: { sv: 'Väntar före spåret' }
+        correct: true
+      - id: b
+        text: { sv: 'Kör fram till kön' }
+      - id: c
+        text: { sv: 'Stannar på spåret' }
+    explanation:
+      sv: 'Kör inte in om du kan bli stående på spåret.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 7 §' }
+  - id: between-the-barriers
+    text:
+      sv: 'Bommarna har fällts. Vad gör du?'
+    scene:
+      scene: caught-between-the-barriers
+      alt:
+        sv: 'En vit bil står på spåret mellan två fällda bommar. Lamporna lyser rött.'
+    options:
+      - id: a
+        text: { sv: 'Lämnar bilen' }
+      - id: b
+        text: { sv: 'Backar och väntar' }
+      - id: c
+        text: { sv: 'Kör genom bommen' }
+        correct: true
+    explanation:
+      sv: 'Bommen ger efter. Tåget hinner inte stanna.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Nya vägmärken' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 5 §' }
+  - { name: 'Vi Bilägare', number: '2012', section: 'Underlätta utryckningen' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '11 kap. 11 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '7 kap. 2 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+  - { name: 'Trafikverket', number: '2026', section: 'Plankorsningar' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 7 §' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Nya vägmärken' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+origin: { work: original, ai: true }

@@ -1,0 +1,10 @@
+kind: provision
+id: trafikverket-effektsamband-buller
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Effektsamband för buller'
+wording: |-
+  Däck-vägbanebuller är den största ljudkällan vid hastigheter högre än 30-40 km/h för personbilar och ca 60-70 km/h för lastbilar.
+source: https://bransch.trafikverket.se/contentassets/6172806b6959485d895374173243047f/2026/effektsamband-och-riktvarden-buller.pdf
+retrieved: 2026-12-30

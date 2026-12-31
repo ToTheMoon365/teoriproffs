@@ -1,0 +1,10 @@
+kind: provision
+id: ntf-avstand-pa-vintern
+package: se-b
+name: 'NTF'
+number: '2022'
+section: 'Tips inför jultrafiken'
+wording: |-
+  Håll avstånd till framförvarande bil. Vid vinterväglag räcker inte alltid tresekundersregeln utan avståndet bör vara betydligt större.
+source: https://ntf.se/nyheter/2022/11-tips-infor-jul-och-nyarstrafiken/
+retrieved: 2026-12-30

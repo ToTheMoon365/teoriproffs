@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-grusvag
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Grusväg
+wording: |-
+  Vägtypen innebär också sämre väggrepp, vilket sänker säkerheten för trafikanter genom t.ex. längre bromssträcka och risken att förlora kontrollen över fordonet.
+source: https://sv.wikipedia.org/wiki/Grusv%C3%A4g
+retrieved: 2026-12-29

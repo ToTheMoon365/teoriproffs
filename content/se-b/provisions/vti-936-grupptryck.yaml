@@ -1,0 +1,10 @@
+kind: provision
+id: vti-936-grupptryck
+package: se-b
+name: 'VTI'
+number: 'Rapport 936'
+section: 'Grupptryck'
+wording: |-
+  Psykologiska faktorer som påverkar ungdomars risktagande är bland annat grupptryck från vänner. Passagerare i bil har studerats och man har funnit att det kan ha både en negativ och positiv effekt på förarens beteende. Anledningen till detta är vilken norm som råder bland kamraterna.
+source: https://www.str.se/globalassets/aktuellt/dokument/nyheter/r936.pdf
+retrieved: 2026-12-30

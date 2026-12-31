@@ -1,0 +1,10 @@
+kind: provision
+id: ntf-backspegeln
+package: se-b
+name: NTF
+number: '2026'
+section: Titta i backspegeln
+wording: |-
+  Håll avstånd till bilen framför dig och använd backspegeln innan du bromsar, så minskar du risken att bli påkörd bakifrån.
+source: https://ntf.se/media/qxclmhbg/handledning-seniorer_190311_web.pdf
+retrieved: 2026-12-29

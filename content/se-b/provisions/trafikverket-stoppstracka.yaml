@@ -1,0 +1,16 @@
+kind: provision
+id: trafikverket-stoppstracka
+package: se-b
+name: Trafikverket
+number: '2026'
+section: Hastighet och stoppsträcka
+wording: |-
+  Hastigheten påverkar den sammanlagda stoppsträckan som består av reaktionssträcka och bromssträcka.
+
+  Kör man i 30 km/tim hinner man stanna för ett hinder som befinner sig på cirka 17 meters avstånd.
+
+  Vid 50 km/tim kommer man att kollidera med hindret i 50 km/tim eftersom man inte ens hunnit börja bromsa. Bilen stannar vid 35 meter.
+
+  Med exempelvis slitna däck och is på vägen blir stoppsträckan betydligt längre.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/stoppstracka/
+retrieved: 2026-12-29

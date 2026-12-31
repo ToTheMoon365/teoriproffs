@@ -3,7 +3,6 @@ import {
   type Provision,
   type SourceReference,
 } from '@teoriproffs/content-schema';
-import Scale from 'lucide-react-native/icons/scale';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -15,6 +14,7 @@ import { minTouchSize, partSizes, spacing } from '../design/tokens';
 import { provisionOf } from '../practice/legalBasis';
 
 import { bookColours } from './bookColours';
+import { signOf } from './SourceLine';
 
 /** The height of a tag, which a larger target round it makes easy to tap. */
 const tagHeight = 30;
@@ -29,8 +29,9 @@ interface SourceTagsProps {
 
 /**
  * The sources of the explanation of a check (S41): each a tag with the scale,
- * the name of the law, by its short name where it has one as a lesson names
- * it (D-160), and the section. Screen readers hear the whole reference with its
+ * or the sign of information for a page that is no rule, the name of the law,
+ * by its short name where it has one as a lesson names it (D-160), and the
+ * section. Screen readers hear the whole reference with its
  * number. References are Swedish law, so they are written in Swedish in
  * every language. A tap opens the wording of the provision (S10), which a
  * release carries for every source that it cites (SWR-CMS-004).
@@ -46,6 +47,7 @@ export function SourceTags({ sources, provisions, onOpen, onFeedback = false }: 
       minWidth: minTouchSize * fit,
       borderRadius: (tagHeight / 2) * fit,
       gap: 6 * fit,
+      paddingVertical: 5 * fit,
       paddingStart: 9 * fit,
       paddingEnd: 11 * fit,
     },
@@ -58,7 +60,7 @@ export function SourceTags({ sources, provisions, onOpen, onFeedback = false }: 
         const provision = provisionOf(provisions, source);
         const content = (
           <>
-            <Icon icon={Scale} colour={bookColours.ink} size={15} />
+            <Icon icon={signOf([source])} colour={bookColours.ink} size={15} />
             <ContentText language="sv" style={styles.text}>
               {`${provision?.short ?? source.name} ${source.section}`}
             </ContentText>
@@ -102,6 +104,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
+    // A long name goes on to a second line and never out of the page.
+    maxWidth: '100%',
     backgroundColor: bookColours.tint,
   },
   onFeedback: {

@@ -1,0 +1,12 @@
+kind: provision
+id: vti-motorvarmare
+package: se-b
+name: 'VTI'
+number: 'notat 22-2014'
+section: 'Användning av motorvärmare'
+wording: |-
+  Sett till emissioner och bränsleförbrukning totalt för en start- och körsträcka kan de [kallstarterna] dock utgöra en betydande andel, speciellt för korta resor eftersom katalysatorer behöver komma upp i arbetstemperatur innan de fungerar optimalt […].
+  […]
+  Katalysatorns temperatur har betydelse för rening av avgaser. Den katalytiska reningen når full effekt först när den uppnått en arbetstemperatur som normalt brukar vara ca 300˚C […].
+source: https://vti.diva-portal.org/smash/get/diva2:725992/FULLTEXT01.pdf
+retrieved: 2026-12-30

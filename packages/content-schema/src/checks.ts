@@ -37,6 +37,7 @@ import {
   type ExamFormat,
   type FreeTier,
   type Lesson,
+  type LessonBlock,
   type LocalizedText,
   type Moment,
   type Provision,
@@ -205,10 +206,56 @@ function checkMoment(moment: Moment, report: Report): void {
   requireAllLanguages(moment.name, 'name', 'the name', 'SWR-CMS-013', report);
 }
 
+/** Every text of a block of a lesson, with its path in the block and its name in a problem. */
+function textsOfBlock(block: LessonBlock): { text: LocalizedText; path: string; what: string }[] {
+  const numbered = (texts: readonly LocalizedText[] | undefined, path: string, what: string) =>
+    (texts ?? []).map((text, index) => ({
+      text,
+      path: `${path}[${String(index)}]`,
+      what: `${what} ${String(index + 1)}`,
+    }));
+  switch (block.type) {
+    case 'heading':
+      return [{ text: block.text, path: 'text', what: 'the text' }];
+    case 'paragraph':
+      return [
+        ...(block.title === undefined
+          ? []
+          : [{ text: block.title, path: 'title', what: 'the title' }]),
+        { text: block.text, path: 'text', what: 'the text' },
+        ...numbered(block.points, 'points', 'point'),
+        ...(block.rows ?? []).flatMap(({ name, value }, index) => [
+          {
+            text: name,
+            path: `rows[${String(index)}].name`,
+            what: `the name of row ${String(index + 1)}`,
+          },
+          {
+            text: value,
+            path: `rows[${String(index)}].value`,
+            what: `the value of row ${String(index + 1)}`,
+          },
+        ]),
+      ];
+    case 'picture':
+      return [{ text: block.alt, path: 'alt', what: 'the text alternative' }];
+    case 'scene':
+      return [
+        { text: block.alt, path: 'alt', what: 'the text alternative' },
+        ...numbered(block.legend, 'legend', 'number'),
+      ];
+    case 'signs':
+      return [];
+    case 'remember':
+      return numbered(block.points, 'points', 'point');
+  }
+}
+
 /**
- * A lesson backs every paragraph with a source (SWR-CMS-060), and lists every
- * source of its paragraphs and check questions among its own, so that its
- * verifications cover each one (SWR-CMS-026). Its check has three to five
+ * A lesson backs every paragraph with a source (SWR-CMS-060), unless it says
+ * that the paragraph is advice (D-230), and lists every source of its
+ * paragraphs and check questions among its own, so that its verifications
+ * cover each one (SWR-CMS-026). Its check has three to five
  * questions (SWR-CMS-059), each with one right answer of two to five options
  * (SWR-CMS-058). From the state verified on, every text is in every language
  * (SWR-CMS-013).
@@ -233,7 +280,7 @@ function checkLesson(lesson: Lesson, report: Report): void {
     if (block.type !== 'paragraph') return;
     paragraph += 1;
     const path = `blocks[${String(index)}].sources`;
-    if (block.sources.length === 0) {
+    if (block.sources.length === 0 && block.advice !== true) {
       report(path, `paragraph ${String(paragraph)} references no source`, 'SWR-CMS-060');
     }
     requireListed(block.sources, path, `paragraph ${String(paragraph)}`);
@@ -269,19 +316,14 @@ function checkLesson(lesson: Lesson, report: Report): void {
 
   if (!mustBeComplete(lesson.state)) return;
   requireAllLanguages(lesson.title, 'title', 'the title', 'SWR-CMS-013', report);
+  if (lesson.intro !== undefined) {
+    requireAllLanguages(lesson.intro, 'intro', 'the introduction', 'SWR-CMS-013', report);
+  }
   lesson.blocks.forEach((block, index) => {
-    const at = `blocks[${String(index)}]`;
-    if (block.type === 'paragraph') {
-      requireAllLanguages(
-        block.text,
-        `${at}.text`,
-        `the text of block ${String(index + 1)}`,
-        'SWR-CMS-013',
-        report,
-      );
-    } else {
-      const what = `the text alternative of block ${String(index + 1)}`;
-      requireAllLanguages(block.alt, `${at}.alt`, what, 'SWR-CMS-013', report);
+    for (const { text, path, what } of textsOfBlock(block)) {
+      const at = `blocks[${String(index)}].${path}`;
+      const name = `${what} of block ${String(index + 1)}`;
+      requireAllLanguages(text, at, name, 'SWR-CMS-013', report);
     }
   });
   check.forEach((question, index) => {

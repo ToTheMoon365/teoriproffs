@@ -157,17 +157,32 @@ moment: se-b-moment-give-way
 title:
   sv: Väjningsplikt och högerregeln
 blocks:
+  - type: heading
+    text: { sv: Högerregeln }
+  - type: scene
+    scene: crossroads-right-hand-rule
+    alt:
+      sv: En korsning ovanifrån. En bil kommer från höger (1), och din bil väntar (2).
+    legend:
+      - { sv: Bilen från höger kör först }
+      - { sv: Du väntar }
   - type: paragraph
     text:
-      sv: När din väg korsar en annan bils väg ska du släppa fram bilen som kommer från höger.
+      sv: När din väg korsar en annan bils väg ska du släppa fram bilen som kommer från höger (1).
     sources:
       - name: Trafikförordningen
         number: 1998:1276
         section: 3 kap. 21 §
-  - type: scene
-    scene: crossroads-right-hand-rule
-    alt:
-      sv: En korsning ovanifrån. En bil kommer från höger, och din bil väntar.
+  - type: paragraph
+    text:
+      sv: Sakta ner i god tid, så ser den andra att du väntar.
+    advice: true
+  - type: signs
+    signs: [se-b-sign-a29]
+  - type: remember
+    points:
+      - { sv: Inga märken? Då gäller högerregeln. }
+      - { sv: Sakta ner före korsningen. }
 check:
   - id: give-way-from-a-car-park
     text:
@@ -192,8 +207,13 @@ origin: { work: original, ai: true }
 ```
 
 - `moment` is the ID of the moment that the lesson teaches. A moment has one lesson.
-- `blocks` are the lesson in order: a `paragraph` with the sources that back it, a `picture` from the media folder or a `scene`, each with its text alternative. A scene is a picture that the app draws and animates, named by a slug that the app knows, as the traffic simulator draws its situations (D-146). With reduced motion the app shows it still.
-- Every paragraph references at least one source: a provision, the course plan or a publication of an authority (SWR-CMS-060).
+- `blocks` are the lesson in order (D-241):
+  - a `heading` stands over the blocks that teach one thing;
+  - a `paragraph` has a few short sentences and the sources that back them, and may have `points` or `rows`, each a `name` with its `value`;
+  - a `scene` is a picture of the book, named by a slug that the app knows (ADR-015), and a `picture` is a file from the media folder. Each has its text alternative. The `legend` of a scene says what each number in it stands for;
+  - `signs` names up to six road signs of the package, which the app shows with their names and meanings from Vägmärken;
+  - `remember` closes the lesson with a few points.
+- Every paragraph references at least one source whose wording the package holds, or has `advice: true`, because no provision demands what it says (SWR-CMS-060, D-230).
 - `check` holds three to five questions (SWR-CMS-059). Each has an ID of its own that stays across versions, because the app stores the answers with it, two to five options with exactly one right, one explanation of the right answer, and its sources (SWR-CMS-058). Check questions stay apart from the question bank.
 - `sources` lists every source that a paragraph or a check question cites, so that the verification records cover each one (SWR-CMS-026).
 - From the state `verified` on, every text needs every content language of the package (SWR-CMS-013).
@@ -395,7 +415,7 @@ A provision matches a source reference of an item by its `name`, `number` and `s
 - Every released moment belongs to the package and to one of its test areas, and has a place in the plan that no other moment has and a place in the book that no other moment of its test area has (SWR-CMS-055).
 - The knowledge point of every released question belongs to a released moment, and no knowledge point belongs to two moments (SWR-CMS-011).
 - The moments name only goals of the package's course plan, each moment at least one (SWR-CMS-056), and every goal is covered by a moment (SWR-CMS-057).
-- Every released lesson belongs to the package and teaches a released moment, and no two lessons teach the same moment (SWR-CMS-010).
+- Every released lesson belongs to the package and teaches a released moment, and no two lessons teach the same moment (SWR-CMS-010). A lesson shows only released road signs (SWR-CMS-100).
 - Every released situation belongs to the package (SWR-CMS-067), its knowledge point to a released moment (SWR-CMS-074), and the situation to an exercise of the package, with a number of its own there (SWR-CMS-078).
 
 The package definition must also have a consistent exam format (SWR-CMS-005): the test areas add up to the number of questions, and neither the scored questions nor the pass mark exceed it. The pass mark may not exceed the scored questions either, because no one could pass.
@@ -404,7 +424,7 @@ A release holds the package definition, the released items with their `published
 
 `parseRelease(data)` reads a release that comes from outside the code, such as a file in the archive or in the app. It refuses a release in another format before it checks the shape, so an app that is older than the content build says what is wrong. The release command and the app's [local store](../local-store/) read releases only through it.
 
-`releaseFormat` grows with each change of the shape of a release. Format 2 added the category and meaning of each road sign and the road sign categories of the package, format 3 the free tier of the package, format 4 the moments, format 5 the lessons with their checks, format 6 the signs that are easily confused, and the description, the moment and the typical sign of each road sign category, format 7 the traffic situations, format 8 the places of the simulator with their exercises, format 9 the roundabouts and the drives, format 10 the drives on a motorway, and format 11 the drives on a country road. The local store replaces a release that it holds in another format, also with a lower number. The development releases in the app start the new format at number 1.
+`releaseFormat` grows with each change of the shape of a release. Format 2 added the category and meaning of each road sign and the road sign categories of the package, format 3 the free tier of the package, format 4 the moments, format 5 the lessons with their checks, format 6 the signs that are easily confused, and the description, the moment and the typical sign of each road sign category, format 7 the traffic situations, format 8 the places of the simulator with their exercises, format 9 the roundabouts and the drives, format 10 the drives on a motorway, format 11 the drives on a country road, format 12 the accident statistics of the places and the drives with overtaking, and format 13 the headings, points, rows, advice, road signs and what to remember of a lesson. The local store replaces a release that it holds in another format, also with a lower number. The development releases in the app start the new format at number 1.
 
 The command `pnpm content:release` runs the content checks on a package folder and builds its next release on top of the newest release in an archive folder:
 

@@ -1,0 +1,14 @@
+kind: provision
+id: wikipedia-abs
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Antiblockeringssystem'
+wording: |-
+  ABS […] eller låsningsfria bromsar är ett tekniskt system på motorfordon som förhindrar att hjulen låser sig vid inbromsning. Syftet och fördelarna med detta är dels att styrförmågan bibehålles vid hårda inbromsningar samt att bromssträckan förkortas.
+
+  Om något hjul visar tendens att låsas aktiveras magnetventiler i bromskretsen som minskar bromsverkan på det berörda hjulet. Inom något ögonblick kommer hjulet som var på väg att låsa sig att åter snurra snabbare, vilket gör att förloppet upprepas. Denna upprepade variation av bromskraften ger det karaktäristiska "darret" på bromspedalen när ABS-systemet aktiveras.
+
+  […] praktiska försök visar att ABS-bromsar ger kortare bromssträcka på praktiskt taget alla underlag.
+source: https://sv.wikipedia.org/wiki/Antiblockeringssystem
+retrieved: 2026-12-30

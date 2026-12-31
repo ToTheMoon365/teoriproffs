@@ -11,17 +11,25 @@ section: tabellen
 # function, its footnotes and the colour of column 5, and the footnotes.
 wording: |-
   Nr – Funktion – Fotnoter – Färg
+  2. Halvljus – Kontrollampa – Grön
   3. Helljus – Kontrollampa – Blå
   5. Körriktningsvisare – Kontrollampa – Grön
+  6. Varningsblinkers – Kontrollampa – Röd
+  7. Främre dimstrålkastare – Kontrollampa – Grön
   8. Bakre dimljus – Kontrollampa – Gul
   9. Bränslenivå – (20) – Kontrollampa – Gul
   10. Oljetryck – (7) (20) – Kontrollampa – Röd
   11. Motorns kylvätsketemperatur – (7) (20) – Kontrollampa – Röd
   12. Laddningstillstånd – (20) – Kontrollampa – Röd
   21. Säkerhetsbälte – Kontrollampa – Röd
+  22. Funktionsfel på krockkudde – Kontrollampa – Gul och/eller röd
   24. Passagerarkrockkudden avaktiverad – Kontrollampa – Gul
+  25. Funktionsfel i bromssystemet – Kontrollampa – I tillämpliga fall, se föreskrifter nr 13-H och 13
   26. Funktionsfel i ABS-systemet – (11) – Kontrollampa – Gul
+  28. Parkeringsbroms – (11) – Kontrollampa – I tillämpliga fall, se föreskrifter nr 13-H och 13
   30. Omborddiagnossystem för motorn eller funktionsfel i motorn – Kontrollampa – Gul
+  42a. Lågt däcktryck (inklusive felfunktion) – Kontrollampa – Gul
+  43. Elektronisk stabilitetskontroll – Kontrollampa – Gul
 
   (7) Det är tillåtet att kombinera symbolen för oljetryck och symbolen för kylvätsketemperatur i en enda kontrollampa.
 
@@ -29,4 +37,4 @@ wording: |-
 
   (20) Symbolen får visas med andra färger än de som anges i kolumn 5 för att framföra olika meddelanden, enligt den allmänna färgkodning som föreslås i punkt 5 i ISO-standard 2575-2004.
 source: https://eur-lex.europa.eu/legal-content/SV/TXT/HTML/?uri=CELEX:42016X0108(01)
-retrieved: 2026-12-21
+retrieved: 2026-12-29

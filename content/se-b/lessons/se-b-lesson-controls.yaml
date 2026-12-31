@@ -5,232 +5,561 @@ version: 1
 state: draft
 moment: se-b-moment-controls
 title:
-  sv: 'Kontrollamporna i bilen'
+  sv: 'Bakom ratten'
+intro:
+  sv: 'En bra förare hinner med mycket innan bilen rullar en enda meter. Här får du veta vad, och varför.'
 blocks:
+  - type: heading
+    text:
+      sv: 'Sitt rätt innan du kör'
   - type: paragraph
     text:
-      sv: 'En tänd kontrollampa visar att något i bilen är påslaget eller avslaget, att något fungerar eller inte, att något är i rätt eller fel läge, eller att ett fel har uppstått.'
+      sv: 'Den som körde bilen före dig kan ha varit både längre och kortare än du. När du sätter dig i bilen ställer du därför in allt efter din egen kropp: stolen, ratten, huvudstödet, bältet och speglarna.'
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 2.5
+      - { name: 'Trafikverket', number: '2026', section: 'Så går körprovet till' }
+  - type: scene
+    scene: drivers-seat
+    alt:
+      sv: 'En bil som är öppen från sidan. Föraren sitter upprätt med båda händerna på ratten, huvudet nära huvudstödet och bältet över axeln och höften.'
+  - type: paragraph
+    title:
+      sv: 'Stolen först'
+    text:
+      sv: 'Allt annat beror på hur du sitter. Sitt långt in i stolen och res upp ryggstödet, så att ryggen har stöd. Lutar du dig för långt bakåt kan du glida in under bältet i en krock.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Säten och huvudstöd' }
+      - { name: 'NTF', number: '2026', section: 'Bälte och huvudstöd' }
   - type: paragraph
     text:
-      sv: 'En kontrollampa ska bara lysa när den visar ett fel eller ett läge som den övervakar, eller vid en kontroll av att lampan fungerar.'
+      sv: 'Trampa ner kopplingen i botten, eller bromsen om bilen är en automat. Knät ska ändå vara lite böjt. Då har du kraft kvar att bromsa hårt.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Sedan ratten'
+    text:
+      sv: 'I ratten ligger en krockkudde. I en krock fylls den på ungefär 0,03 sekunder, snabbare än du hinner blinka. Den behöver plats framför dig, så sitt inte för nära.'
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.3.5
+      - { name: 'Trafikverket', number: '2026', section: 'Krockkudde' }
   - type: paragraph
     text:
-      sv: 'Internationella föreskrifter om bilars reglage och kontrollampor bestämmer vilken färg många kontrollampor ska ha.'
+      sv: 'Håll i ratten med axlarna kvar mot ryggstödet. Armarna ska vara lite böjda.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Högt huvudstöd'
+    text:
+      sv: 'Blir du påkörd bakifrån kastas huvudet fram och tillbaka. Då kan nacken skadas, också i låg fart. Höj huvudstödet tills överkanten är lika hög som hjässan, alltså toppen av ditt huvud. Sitt så att huvudet är nära stödet.'
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.4
+      - { name: 'Trafikverket', number: '2026', section: 'Säten och huvudstöd' }
+      - { name: 'NTF', number: '2026', section: 'Bälte och huvudstöd' }
+  - type: paragraph
+    title:
+      sv: 'Tätt bälte'
+    text:
+      sv: 'Dra bältet lågt över höfterna och se till att det inte är vridet. Sträck det sedan, så att det ligger tätt mot kroppen. Har du en tjock jacka ska bältet ligga under den. Alla i bilen ska ha bälte, också i baksätet.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Bälte' }
+      - { name: 'NTF', number: '2026', section: 'Bälte och huvudstöd' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 §' }
   - type: paragraph
     text:
-      sv: 'Kontrollampan för helljuset är blå.'
+      sv: 'Ett enda klick halverar nästan risken att dödas eller skadas svårt.'
+    key: true
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: tabellen
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.4
+      - { name: 'Trafikverket', number: '2026', section: 'Bälte' }
+  - type: paragraph
+    title:
+      sv: 'Speglarna sist'
+    text:
+      sv: 'Speglarna ställs in efter dina ögon. Därför blir de rätt först när du sitter rätt. I spegeln inne i bilen ska du se vägen bakom dig. I ytterspeglarna ska du se vägen längs bilens båda sidor.'
+    sources:
+      - {
+          name: 'Föreskrifter nr 46 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+          number: 'EUT L 237, 8.8.2014, s. 24',
+          section: 'punkt 15.2.4',
+        }
+      - { name: 'Trafikverket', number: '2026', section: 'Så går körprovet till' }
   - type: paragraph
     text:
-      sv: 'Kontrollampan för körriktningsvisarna är grön.'
+      sv: 'Kontrollera till sist att dörrarna är stängda. Allt det här ingår i körprovet. Förarprövaren ser efter att du ställer in stolen och ratten, justerar bältet, huvudstödet och speglarna, och att dörrarna är stängda.'
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: tabellen
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.4
+      - {
+          name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
+          number: 'TSFS 2012:43',
+          section: '17 §',
+        }
+  - type: heading
+    text:
+      sv: 'Färgen visar hur allvarligt det är'
   - type: paragraph
     text:
-      sv: 'Kontrollampan för säkerhetsbältet är röd.'
+      sv: 'När du slår på bilen tänds många lampor på en gång. Det är inget fel. Bilen prövar att de fungerar, och efter en kort stund slocknar de. En lampa som fortsätter att lysa vill säga dig något.'
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: tabellen
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.4
+      - {
+          name: 'Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+          number: 'EUT L 5, 8.1.2016, s. 9',
+          section: 'punkt 5.3.5',
+        }
+  - type: scene
+    scene: dashboard-lights
+    alt:
+      sv: 'Instrumentet framför föraren i mörker. Röda, gula, gröna och blå kontrollampor lyser runt hastigheten.'
+  - type: paragraph
+    title:
+      sv: 'Rött är fara'
+    text:
+      sv: 'Något viktigt är fel, till exempel bromsarna, oljetrycket eller motorns temperatur. En röd lampa betyder ofta att du måste göra något direkt, eller stanna.'
+    sources:
+      - {
+          name: 'Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+          number: 'EUT L 5, 8.1.2016, s. 9',
+          section: 'tabellen',
+        }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Instrumentbräda' }
   - type: paragraph
     text:
-      sv: 'Kontrollamporna för fel i ABS-systemet, för fel i motorn och för det bakre dimljuset är gula.'
+      sv: 'Stanna så fort det är säkert. Läs om lampan i instruktionsboken innan du kör igen.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Gult ska ses över'
+    text:
+      sv: 'Något fungerar inte som det ska, till exempel motorn, ABS eller trycket i ett däck. Du behöver oftast inte stanna direkt. Men låt någon se över bilen snart, för det som inte fungerar kan vara det som skulle ha hjälpt dig nästa gång.'
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: tabellen
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.4
+      - {
+          name: 'Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+          number: 'EUT L 5, 8.1.2016, s. 9',
+          section: 'tabellen',
+        }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Instrumentbräda' }
+  - type: paragraph
+    title:
+      sv: 'Grönt är på'
+    text:
+      sv: 'Grönt visar bara att du har något på, till exempel halvljuset, blinkersen eller det främre dimljuset. Inget är fel.'
+    sources:
+      - {
+          name: 'Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+          number: 'EUT L 5, 8.1.2016, s. 9',
+          section: 'tabellen',
+        }
+  - type: paragraph
+    title:
+      sv: 'Blått är helljus'
+    text:
+      sv: 'Blått betyder en enda sak: helljuset är på. Ser du den blå lampan när du möter någon ska du blända av, så att den andra föraren kan se.'
+    sources:
+      - {
+          name: 'Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+          number: 'EUT L 5, 8.1.2016, s. 9',
+          section: 'tabellen',
+        }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+  - type: paragraph
+    title:
+      sv: 'Bromslampan väger tyngst'
+    text:
+      sv: 'En röd ring med ett utropstecken i. Den kan lysa för att parkeringsbromsen är åtdragen. Lyser den fast bromsen är lossad är det fel på bromsarna, och då kan bilen ha svårt att stanna.'
+    sources:
+      - {
+          name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+          number: 'EUT L 60, 24.2.2023, s. 1',
+          section: 'punkt 5.2.21.1',
+        }
+      - {
+          name: 'Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+          number: 'EUT L 5, 8.1.2016, s. 9',
+          section: 'tabellen',
+        }
   - type: paragraph
     text:
-      sv: 'Kontrollampan som visar en avstängd krockkudde för passageraren är gul.'
+      sv: 'Kör aldrig vidare med röd bromslampa.'
+    key: true
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: tabellen
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.4
+      - { name: 'Fordonsförordningen', number: '2009:211', section: '2 kap. 1 §' }
+      - {
+          name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+          number: 'EUT L 60, 24.2.2023, s. 1',
+          section: 'punkt 5.2.21.1',
+        }
+  - type: heading
+    text:
+      sv: 'Tolv lampor att känna igen'
   - type: paragraph
     text:
-      sv: 'Kontrollamporna för oljetrycket, motorns kylvätsketemperatur och batteriets laddning är som regel röda.'
+      sv: 'Symbolerna ser likadana ut i alla nya bilar. Lär dig de här tolv, så förstår du vad nästan vilken bil som helst försöker säga. Instruktionsboken visar vilka din bil har.'
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: tabellen
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.4
+      - {
+          name: 'Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+          number: 'EUT L 5, 8.1.2016, s. 9',
+          section: 'tabellen',
+        }
+  - type: scene
+    scene: lamp-symbols
+    alt:
+      sv: 'Tolv kontrollampor med sina symboler: sex röda, fyra gula, en grön och en blå.'
+  - type: paragraph
+    title:
+      sv: 'Röda lampor'
+    text:
+      sv: 'De här betyder att något viktigt är fel.'
+    rows:
+      - {
+          name: { sv: 'Bromsarna' },
+          value: { sv: 'Parkeringsbromsen är åtdragen, eller så är det fel på bromsarna.' },
+        }
+      - {
+          name: { sv: 'Oljetrycket' },
+          value: { sv: 'Oljan når inte fram som den ska. Utan olja nöts motorn sönder.' },
+        }
+      - {
+          name: { sv: 'Laddningen' },
+          value: { sv: 'Batteriet laddas inte. Då räcker strömmen bara en stund till.' },
+        }
+      - { name: { sv: 'Kylvätskan' }, value: { sv: 'Motorn är för varm. Den behöver svalna.' } }
+      - { name: { sv: 'Bältet' }, value: { sv: 'Någon i bilen sitter utan bälte.' } }
+      - {
+          name: { sv: 'Krockkudden' },
+          value: { sv: 'Det är fel på en krockkudde. I en del bilar är lampan gul.' },
+        }
+    sources:
+      - {
+          name: 'Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+          number: 'EUT L 5, 8.1.2016, s. 9',
+          section: 'tabellen',
+        }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Instrumentbräda' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Motorolja' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Bilbatteri' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Kylarvätska' }
+  - type: paragraph
+    title:
+      sv: 'Gula lampor'
+    text:
+      sv: 'De här kan oftast vänta till verkstaden, men inte länge.'
+    rows:
+      - { name: { sv: 'Motorn' }, value: { sv: 'Bilens dator har hittat ett fel i motorn.' } }
+      - {
+          name: { sv: 'ABS' },
+          value:
+            { sv: 'ABS gör att du kan styra fast du bromsar hårt. Nu kanske den hjälpen saknas.' },
+        }
+      - {
+          name: { sv: 'Antisladden' },
+          value:
+            {
+              sv: 'Antisladden bromsar enskilda hjul om bilen börjar sladda. Nu kanske den inte gör det.',
+            },
+        }
+      - { name: { sv: 'Däcktrycket' }, value: { sv: 'Det är för lite luft i minst ett däck.' } }
+    sources:
+      - {
+          name: 'Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+          number: 'EUT L 5, 8.1.2016, s. 9',
+          section: 'tabellen',
+        }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Instrumentbräda' }
+      - { name: 'NTF', number: '2026', section: 'Skyddssystem' }
+  - type: paragraph
+    title:
+      sv: 'Gröna och blå lampor'
+    text:
+      sv: 'De här säger bara vad som är på.'
+    rows:
+      - { name: { sv: 'Halvljuset' }, value: { sv: 'Grön: halvljuset är på.' } }
+      - {
+          name: { sv: 'Helljuset' },
+          value: { sv: 'Blå: helljuset är på. Blända av när du möter någon.' },
+        }
+    sources:
+      - {
+          name: 'Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+          number: 'EUT L 5, 8.1.2016, s. 9',
+          section: 'tabellen',
+        }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+  - type: heading
+    text:
+      sv: 'Vem växlar, du eller bilen?'
   - type: paragraph
     text:
-      sv: 'Kontrollampan för bränslenivån är som regel gul.'
+      sv: 'En låg växel ger kraft att komma iväg. En hög växel ger fart. I en manuell bil är det du som byter växel. I en automat gör bilen det själv.'
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: tabellen
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.4
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Växellåda' }
+  - type: scene
+    scene: gears-and-brake
+    alt:
+      sv: 'En växelväljare med lägena P, R, N och D bredvid en växelspak med fem växlar och back, och förarens fötter vid pedalerna.'
+  - type: paragraph
+    title:
+      sv: 'Automaten växlar själv'
+    text:
+      sv: 'Du väljer bara vad bilen ska göra. Bokstäverna kommer från engelskan och sitter alltid i samma ordning.'
+    rows:
+      - { name: { sv: 'P' }, value: { sv: 'Parkering. Här står väljaren när du lämnar bilen.' } }
+      - { name: { sv: 'R' }, value: { sv: 'Reverse. Bilen backar.' } }
+      - { name: { sv: 'N' }, value: { sv: 'Neutral. Motorn driver inte hjulen.' } }
+      - { name: { sv: 'D' }, value: { sv: 'Drive. Bilen kör framåt och växlar själv.' } }
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Växelväljare' }
   - type: paragraph
     text:
-      sv: 'Dessa fyra lampor får också lysa i andra färger för att ge olika meddelanden, enligt en internationell standard för färgerna.'
+      sv: 'Håll foten på bromsen när du lägger i D eller R. Bilen kan börja rulla så fort du släpper den.'
+    advice: true
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: tabellen
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.4
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Växelväljare' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Växellåda' }
+  - type: paragraph
+    title:
+      sv: 'I en manuell bil växlar du'
+    text:
+      sv: 'Mönstret på spaken visar var växlarna ligger. Du startar på ettan, som är starkast, och växlar upp när farten ökar. Är växeln för hög för farten orkar inte motorn, och då stannar den. R är backen.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Växellåda' }
+  - type: paragraph
+    title:
+      sv: 'Vänster fot sköter kopplingen'
+    text:
+      sv: 'Kopplingen sitter mellan motorn och växellådan. När du trampar ner pedalen släpper de varandra, och då kan du byta växel. Släpp sedan upp den mjukt, så att motorn tar tag i hjulen lite i taget.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Koppling (bildel)' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Växellåda' }
   - type: paragraph
     text:
-      sv: 'För kontrollampor som föreskrifterna inte räknar upp får tillverkaren själv välja färg. Färgen ska följa den internationella standarden och får inte störa eller skymma märkningen av de kontrollampor, reglage och visare som föreskrifterna räknar upp.'
+      sv: 'Låt höger fot sköta både bromsen och gasen. Då kan du aldrig trampa på båda samtidigt.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Två pedaler i automat och elbil'
+    text:
+      sv: 'En automat har ingen koppling, och en elbil klarar sig ofta helt utan växlar. Elbilen får kraft direkt och kan accelerera snabbt, så gasa mjukt. När du släpper gasen kan motorn bromsa bilen och ladda batteriet samtidigt.'
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.4
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Växellåda' }
+      - { name: 'VTI', number: '2026', section: 'Däckslitage hos elfordon' }
+      - {
+          name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+          number: 'EUT L 60, 24.2.2023, s. 1',
+          section: 'punkt 5.2.22',
+        }
+  - type: paragraph
+    title:
+      sv: 'Automat på körprovet?'
+    text:
+      sv: 'Kör du upp med en automat gäller körkortet bara bilar med automat. Vill du köra manuellt längre fram gör du ett nytt körprov, med en manuell bil.'
+    sources:
+      - { name: 'Körkortslagen', number: '1998:488', section: '3 kap. 7 a §' }
+      - { name: 'Trafikverket', number: '2026', section: 'Så går körprovet till' }
+  - type: heading
+    text:
+      sv: 'Bilen ska stå kvar när du går'
+  - type: paragraph
+    text:
+      sv: 'En bil som börjar rulla utan förare kan ingen bromsa. Därför säger lagen att du ska hindra bilen från att rulla iväg när du har parkerat.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 50 §' }
+  - type: scene
+    scene: parked-on-a-hill
+    alt:
+      sv: 'Knappen för parkeringsbromsen lyser rött, växelväljaren står i P och bilnyckeln ligger bredvid. En bil är parkerad i en backe med framhjulen vridna mot kantstenen.'
+  - type: paragraph
+    title:
+      sv: 'Dra åt parkeringsbromsen'
+    text:
+      sv: 'Den håller bilen när den står still. I många nya bilar är den en knapp med ett P i en ring. I andra är den en spak eller en pedal.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Bromssystem' }
+  - type: paragraph
+    title:
+      sv: 'Lägg i P eller en växel'
+    text:
+      sv: 'Lägg i P i en automat, eller en växel i en manuell bil. Då är det två saker som håller bilen, om den ena skulle släppa.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Vrid hjulen i en backe'
+    text:
+      sv: 'Lutar gatan nedåt vrider du framhjulen mot kantstenen. Lutar den uppåt vrider du dem åt andra hållet. Om bromsen släpper rullar bilen in i kanten, och inte ut i trafiken.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Titta innan du öppnar dörren'
+    text:
+      sv: 'Du får inte öppna dörren så att någon kommer i fara, och en cyklist kan vara precis bredvid dig. Se efter i spegeln och över axeln innan du öppnar.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 50 §' }
+  - type: paragraph
+    title:
+      sv: 'Lås och ta nyckeln'
+    text:
+      sv: 'Lagen säger också att du ska göra det svårt för någon annan att ta bilen. Lås den och ta med dig nyckeln.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 50 §' }
+  - type: remember
+    points:
+      - { sv: 'Ställ in stolen, ratten, huvudstödet, bältet och speglarna innan du kör.' }
+      - { sv: 'Rött är fara, gult ska ses över, grönt är på och blått är helljus.' }
+      - { sv: 'Kör aldrig vidare med röd bromslampa.' }
+      - { sv: 'Bilen ska stå säkert och vara låst när du går.' }
 check:
+  - id: red-brake-lamp
+    text:
+      sv: 'Den röda lampan för bromsarna tänds när du kör, och parkeringsbromsen är lossad. Vad gör du?'
+    scene:
+      scene: brake-lamp-lit
+      alt:
+        sv: 'Du sitter bakom ratten med båda händerna på den. Instrumentet visar 70 kilometer i timmen, och en röd lampa med ett utropstecken i en ring lyser.'
+    options:
+      - id: a
+        text: { sv: 'Du kör vidare och bokar en verkstad nästa vecka' }
+      - id: b
+        text: { sv: 'Du stannar så fort det är säkert och kör inte vidare' }
+        correct: true
+      - id: c
+        text: { sv: 'Du drar åt parkeringsbromsen ett ögonblick så att lampan släcks' }
+    explanation:
+      sv: 'Den röda lampan visar ett fel som gör att bilen kanske inte bromsar som den ska. En bil får bara köras när den är säker.'
+    sources:
+      - {
+          name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+          number: 'EUT L 60, 24.2.2023, s. 1',
+          section: 'punkt 5.2.21.1',
+        }
+      - { name: Fordonsförordningen, number: '2009:211', section: '2 kap. 1 §' }
   - id: main-beam-colour
     text:
-      sv: 'Vilken färg har kontrollampan för helljuset?'
+      sv: 'En blå lampa lyser på instrumentet. Vad betyder det?'
+    scene:
+      scene: blue-lamp-lit
+      alt:
+        sv: 'Instrumentet ovanför ratten visar 80 kilometer i timmen. En blå lampa med en strålkastare och raka streck lyser.'
     options:
       - id: a
-        text: { sv: 'Grön' }
+        text: { sv: 'Halvljuset är på' }
       - id: b
-        text: { sv: 'Gul' }
+        text: { sv: 'Motorn är kall' }
       - id: c
-        text: { sv: 'Blå' }
+        text: { sv: 'Helljuset är på' }
         correct: true
     explanation:
-      sv: 'Kontrollampan för helljuset är blå.'
+      sv: 'Kontrollampan för helljuset är blå. Lampan för halvljuset är grön.'
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: tabellen
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.4
-  - id: yellow-lamp
+      - {
+          name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece),
+          number: 'EUT L 5, 8.1.2016, s. 9',
+          section: 'tabellen',
+        }
+  - id: before-moving-off
     text:
-      sv: 'Vilken av de här kontrollamporna är gul?'
+      sv: 'Du har lånat en bil. Vad gör du innan du kör?'
+    scene:
+      scene: borrowing-a-car
+      alt:
+        sv: 'En man räcker en bilnyckel till en kvinna. Bakom dem står en vit bil.'
     options:
       - id: a
-        text: { sv: 'Lampan för fel i ABS-systemet' }
+        text: { sv: 'Du ställer in stolen, ratten, huvudstödet, bältet och speglarna' }
         correct: true
       - id: b
-        text: { sv: 'Lampan för helljuset' }
+        text: { sv: 'Du ställer in speglarna när du har kommit ut på vägen' }
       - id: c
-        text: { sv: 'Lampan för körriktningsvisarna' }
+        text: { sv: 'Du kör som den är inställd, för den passar ägaren' }
     explanation:
-      sv: 'Kontrollampan för fel i ABS-systemet är gul. Lampan för helljuset är blå, och lampan för körriktningsvisarna är grön.'
+      sv: 'Du behöver sitta rätt, nå allt och se bra innan bilen rullar. På körprovet ingår det också.'
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: tabellen
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.4
-  - id: when-a-lamp-lights
+      - {
+          name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
+          number: 'TSFS 2012:43',
+          section: '17 §',
+        }
+      - { name: Trafikverket, number: '2026', section: 'Så går körprovet till' }
+  - id: leaving-the-car
     text:
-      sv: 'När ska en kontrollampa lysa?'
+      sv: 'Du ska parkera och gå från bilen. Vad måste du se till?'
+    scene:
+      scene: leaving-the-car
+      alt:
+        sv: 'En vit bil är parkerad i en backe med framhjulen vridna mot trottoaren. Föraren går därifrån på trottoaren.'
     options:
       - id: a
-        text: { sv: 'Hela tiden medan motorn är igång, så att du ser att lampan fungerar' }
+        text: { sv: 'Att bilen står i skugga' }
       - id: b
-        text: { sv: 'Bara när den visar ett fel eller ett tillstånd, eller vid en lampkontroll' }
+        text: { sv: 'Att den inte kan börja rulla och att ingen annan kan ta den' }
         correct: true
       - id: c
-        text: { sv: 'Bara när bilen står stilla, så att du inte störs medan du kör' }
+        text: { sv: 'Att varningsblinkern är på' }
     explanation:
-      sv: 'En kontrollampa ska bara lysa när den visar ett fel eller ett läge som den övervakar, eller vid en kontroll av att lampan fungerar.'
+      sv: 'När du lämnar bilen ska du hindra att den rullar och att någon annan använder den.'
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.3.5
-  - id: seat-belt-colour
+      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 50 §' }
+  - id: automatic-licence
     text:
-      sv: 'Vilken färg har kontrollampan för säkerhetsbältet?'
+      sv: 'Du gör körprovet med en automat. Vad får du köra sedan?'
+    scene:
+      scene: automatic-gear-lever
+      alt:
+        sv: 'Växelväljaren i en automat med lägena P, R, N och D. Läget D lyser grönt.'
     options:
       - id: a
-        text: { sv: 'Grön' }
+        text: { sv: 'Alla bilar med B-körkort' }
       - id: b
-        text: { sv: 'Blå' }
+        text: { sv: 'Bara elbilar' }
       - id: c
-        text: { sv: 'Röd' }
+        text: { sv: 'Bara bilar med automat, tills du har gjort ett körprov med manuell bil' }
         correct: true
     explanation:
-      sv: 'Kontrollampan för säkerhetsbältet är röd.'
+      sv: 'Körkortet får ett villkor om automat. Det försvinner när du har klarat ett körprov med en manuellt växlad bil.'
     sources:
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: tabellen
-      - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-        number: EUT L 5, 8.1.2016, s. 9
-        section: punkt 5.4
+      - { name: Körkortslagen, number: '1998:488', section: '3 kap. 7 a §' }
+      - { name: Trafikverket, number: '2026', section: 'Så går körprovet till' }
 sources:
-  - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-    number: EUT L 5, 8.1.2016, s. 9
-    section: punkt 2.5
-  - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-    number: EUT L 5, 8.1.2016, s. 9
-    section: punkt 5.3.5
-  - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-    number: EUT L 5, 8.1.2016, s. 9
-    section: punkt 5.4
-  - name: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)
-    number: EUT L 5, 8.1.2016, s. 9
-    section: tabellen
-origin:
-  work: original
-  ai: true
-verifications:
-  - version: 1
-    language: sv
-    against: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece) (EUT L 5, 8.1.2016, s. 9) punkt 2.5
-    result: passed
-    verifier: { kind: agent, name: fact-checker, model: claude-opus-5-5 }
-    at: 2026-12-21T07:45:00Z
-  - version: 1
-    language: sv
-    against: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece) (EUT L 5, 8.1.2016, s. 9) punkt 5.3.5
-    result: passed
-    verifier: { kind: agent, name: fact-checker, model: claude-opus-5-5 }
-    at: 2026-12-21T07:45:00Z
-  - version: 1
-    language: sv
-    against: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece) (EUT L 5, 8.1.2016, s. 9) punkt 5.4
-    result: passed
-    verifier: { kind: agent, name: fact-checker, model: claude-opus-5-5 }
-    at: 2026-12-21T07:45:00Z
-  - version: 1
-    language: sv
-    against: Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece) (EUT L 5, 8.1.2016, s. 9) tabellen
-    result: passed
-    verifier: { kind: agent, name: fact-checker, model: claude-opus-5-5 }
-    at: 2026-12-21T07:45:00Z
+  - { name: 'Trafikverket', number: '2026', section: 'Så går körprovet till' }
+  - { name: 'Trafikverket', number: '2026', section: 'Säten och huvudstöd' }
+  - { name: 'NTF', number: '2026', section: 'Bälte och huvudstöd' }
+  - { name: 'Trafikverket', number: '2026', section: 'Krockkudde' }
+  - { name: 'Trafikverket', number: '2026', section: 'Bälte' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 §' }
+  - {
+      name: 'Föreskrifter nr 46 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+      number: 'EUT L 237, 8.8.2014, s. 24',
+      section: 'punkt 15.2.4',
+    }
+  - {
+      name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B',
+      number: 'TSFS 2012:43',
+      section: '17 §',
+    }
+  - {
+      name: 'Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+      number: 'EUT L 5, 8.1.2016, s. 9',
+      section: 'punkt 5.3.5',
+    }
+  - {
+      name: 'Föreskrifter nr 121 från Förenta nationernas ekonomiska kommission för Europa (Unece)',
+      number: 'EUT L 5, 8.1.2016, s. 9',
+      section: 'tabellen',
+    }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Instrumentbräda' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+  - {
+      name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+      number: 'EUT L 60, 24.2.2023, s. 1',
+      section: 'punkt 5.2.21.1',
+    }
+  - { name: 'Fordonsförordningen', number: '2009:211', section: '2 kap. 1 §' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Motorolja' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Bilbatteri' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Kylarvätska' }
+  - { name: 'NTF', number: '2026', section: 'Skyddssystem' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Växellåda' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Växelväljare' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Koppling (bildel)' }
+  - { name: 'VTI', number: '2026', section: 'Däckslitage hos elfordon' }
+  - {
+      name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+      number: 'EUT L 60, 24.2.2023, s. 1',
+      section: 'punkt 5.2.22',
+    }
+  - { name: 'Körkortslagen', number: '1998:488', section: '3 kap. 7 a §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 50 §' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Bromssystem' }
+origin: { work: original, ai: true }

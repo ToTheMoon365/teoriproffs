@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-tunnelseende
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Tunnelseende'
+wording: |-
+  Vid bilkörning i hög hastighet kan ett slags tunnelseende uppstå då förarens fulla uppmärksamhet upptas av det som sker i bilens färdriktning, och föraren blir oförmögen att observera det som sker i utkanten av synfältet eller vid sidan av vägen.
+source: https://sv.wikipedia.org/wiki/Tunnelseende
+retrieved: 2026-12-30

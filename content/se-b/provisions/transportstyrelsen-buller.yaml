@@ -1,0 +1,12 @@
+kind: provision
+id: transportstyrelsen-buller
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Buller'
+wording: |-
+  Förutom att vi blir störda av buller kan det också påverka vår prestation, vår inlärning och sömn negativt. Under senare år har också flera studier pekat på att långvarig exponering för trafikbuller ökar risken för hjärt- och kärlsjukdomar.
+  Uppskattningar visar att nästan 20 procent av Sveriges befolkning (motsvarande 2 miljoner människor), är utsatta för trafikbuller där den ekvivalenta ljudnivån […] utomhus vid en bostads fasad överstiger 55 dBA. Vägtrafik är den klart dominerande källan följt av spårtrafik och flygtrafik.
+  […] Elbilar är tystare jämfört med konventionella fordon i de lägre hastigheterna då motorljudet är det som dominerar ljudet. Vid högre hastigheter blir istället ljudet från interaktionen mellan däck och vägbana det dominerade.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/miljo/buller/
+retrieved: 2026-12-30

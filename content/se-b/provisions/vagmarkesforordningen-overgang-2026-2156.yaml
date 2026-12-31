@@ -1,0 +1,12 @@
+kind: provision
+id: vagmarkesforordningen-overgang-2026-2156
+package: se-b
+name: 'Vägmärkesförordningen'
+number: '2007:90'
+section: 'övergångsbestämmelser till 2026:2156'
+wording: |-
+  1. Denna förordning träder i kraft den 5 januari 2027.
+
+  2. Vägmärken och andra anordningar enligt äldre bestämmelser som till storlek eller utformning strider mot denna förordning får användas tills vidare, dock längst till den 12 november 2041. I fråga om sådana vägmärken eller anordningar gäller äldre bestämmelser, om inte Transportstyrelsen föreskriver annat.
+source: https://data.riksdagen.se/dokument/sfs-2007-90
+retrieved: 2026-12-30

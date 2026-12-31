@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-servostyrning
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Servostyrning
+wording: |-
+  Servostyrning är ett hydrauliskt, elektrohydrauliskt eller elektriskt hjälpsystem i styrsystemet på fordon. Servon gör att det krävs mindre kraft att vrida på ratten […]
+source: https://sv.wikipedia.org/wiki/Servostyrning
+retrieved: 2026-12-29

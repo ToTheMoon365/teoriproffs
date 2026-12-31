@@ -1,0 +1,10 @@
+kind: provision
+id: vti-458-bil-nara-bakom
+package: se-b
+name: 'VTI'
+number: 'Rapport 458'
+section: 'Bil nära bakom'
+wording: |-
+  Dessa två dimensioner påverkar bilkörningen på så sätt att ett fordon nära bakom upplevs obehagligt och stressande och att ha en långsam bil framför anses som stressande. Båda dessa störande moment kan göra att man kör bilen fortare och hetsigare än vad man annars skulle ha gjort.
+source: https://www.diva-portal.org/smash/get/diva2:675198/FULLTEXT01.pdf
+retrieved: 2026-12-30

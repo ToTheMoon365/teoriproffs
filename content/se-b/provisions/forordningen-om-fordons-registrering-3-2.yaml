@@ -1,0 +1,11 @@
+kind: provision
+id: forordningen-om-fordons-registrering-3-2
+package: se-b
+name: Förordningen om fordons registrering och användning
+number: 2019:383
+section: 3 kap. 2 §
+short: SFS 2019:383
+wording: |-
+  Ett registreringsbevis ska innehålla tekniska uppgifter om fordonet. Det ska även innehålla uppgifter om fordonets registrerade ägare, en för handlingen unik behörighetskod och ett utrymme för anmälan eller ansökan till Transportstyrelsen.
+source: https://data.riksdagen.se/dokument/sfs-2019-383.text
+retrieved: 2026-12-29

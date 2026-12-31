@@ -1,0 +1,10 @@
+kind: provision
+id: trafikverket-smart-vintertrafikant
+package: se-b
+name: 'Trafikverket'
+number: '2025'
+section: 'Smart vintertrafikant'
+wording: |-
+  Öka avståndet till bilen framför och gasa och bromsa mjukt. Var beredd på att halkan kan komma snabbt och överraskande i trafiken. […] Välj i första hand större vägar – de plogas först och där får du hjälp snabbast om något skulle inträffa. […] Kör inte om plogbilen, den släpper förbi trafiken när det är lämpligt efter omständigheterna. Blir det stopp av någon anledning, stanna så långt ut mot vägrenen som möjligt. Det underlättar för plogbilar och utryckningsfordon.
+source: https://www.trafikverket.se/om-oss/nyheter/lansnyheter/vastra-gotaland/2025/smhi-varnar-for-besvarligt-vaderlage--ar-du-en-smart--vintertrafikant/
+retrieved: 2026-12-30

@@ -1,0 +1,10 @@
+kind: provision
+id: trafikverket-rorelseenergi
+package: se-b
+name: Trafikverket
+number: '2026'
+section: Trafiksäkerhetskonferens 2025
+wording: |-
+  Krockvåldet ökar snabbt med ökad hastighet, eftersom rörelseenergin ökar med kvadraten på hastigheten.
+source: https://www.trafikverket.se/om-oss/nyheter/lansnyheter/vastra-gotaland/2025/trafiksakerhetskonferens-2025---visste-du-att/
+retrieved: 2026-12-29

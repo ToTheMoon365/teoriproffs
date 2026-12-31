@@ -1,0 +1,19 @@
+kind: provision
+id: forordningen-om-fordons-registrering-3-1
+package: se-b
+name: Förordningen om fordons registrering och användning
+number: 2019:383
+section: 3 kap. 1 §
+short: SFS 2019:383
+wording: |-
+  Transportstyrelsen ska i samband med registreringen av ett fordon tilldela det ett registreringsnummer.
+
+  Registreringsnumret ska bestå av
+
+  1. tre bokstäver och tre siffror, eller
+
+  2. tre bokstäver, två siffror och en bokstav.
+
+  Transportstyrelsen ska utfärda ett registreringsbevis för varje registrerat fordon om det inte av särskilda skäl är obehövligt.
+source: https://data.riksdagen.se/dokument/sfs-2019-383.text
+retrieved: 2026-12-29

@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-bromssystem
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Bromssystem
+wording: |-
+  Färdbromsen är den broms man normalt använder under färd, till skillnad från parkeringsbromsen som används då fordonet står stilla. På en bil manövreras färdbromsen normalt med en pedal medan parkeringsbromsen dras åt med handen med hjälp av en spak, via en pedal till vänster om färdbromspedalen, eller ansätts rent elektriskt.
+source: https://sv.wikipedia.org/wiki/Bromssystem
+retrieved: 2026-12-29

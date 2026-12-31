@@ -1,0 +1,16 @@
+kind: provision
+id: transportstyrelsen-traktor
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Traktor'
+wording: |-
+  En traktor a är konstruerad för en hastighet av högst 40 km/timmen. En traktor b är konstruerad för en hastighet som överstiger 40 km/timmen.
+
+  Traktorer med en högsta hastighet av 40 km/h ska ha en skylt som talar om att de är långsamtgående fordon (LGF- skylt)
+
+  Traktor b får köras i högst 50 km/timmen.
+
+  Äldre traktorer och A-traktorer ska vara konstruerade för att kunna köra i högst 30 km/timmen.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/regler-for-olika-fordonsslag/traktor/
+retrieved: 2026-12-30

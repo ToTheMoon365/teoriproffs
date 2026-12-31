@@ -1,0 +1,10 @@
+kind: provision
+id: vti-246-livsstil
+package: se-b
+name: 'VTI'
+number: 'Särtryck 246'
+section: 'Livsstil och olyckor'
+wording: |-
+  Den svenska studien är en enkätstudie och visar att det finns speciella hög- och lågriskgrupper med avseende på livsstil. Typiska drag i den värst drabbade högriskgruppen är att de sällan deltar i sportaktiviteter, ofta dricker alkohol och blir berusade, ofta kör bil av andra orsaker än transportbehov och är mycket intresserade av bilar. De är dessutom ofta ”ute i svängen”. De flesta är män.
+source: https://www.diva-portal.org/smash/get/diva2:672674/FULLTEXT01.pdf
+retrieved: 2026-12-30

@@ -1,0 +1,257 @@
+kind: lesson
+id: se-b-lesson-attention
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-attention
+title:
+  sv: 'Låt blicken vandra'
+intro:
+  sv: 'Du ser bara en liten fläck skarpt åt gången. Därför måste ögonen jobba hela tiden.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Du ser skarpt bara i mitten'
+  - type: paragraph
+    text:
+      sv: 'Du ser ungefär 180 grader brett. Men skarpt ser du bara omkring 5 grader, mitt i.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Synfält' }
+  - type: scene
+    scene: what-the-eye-sees
+    alt:
+      sv: 'En stadsgata från förarplatsen. Bara en liten rund fläck, på bilen framför, är skarp. Allt annat är suddigt.'
+  - type: paragraph
+    title:
+      sv: 'Kanten märker rörelser'
+    text:
+      sv: 'Ut mot sidorna ser du suddigt. Men rör sig något där märker du det, och blicken dras dit.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Synfält' }
+  - type: paragraph
+    title:
+      sv: 'Flytta blicken dit'
+    text:
+      sv: 'Först då ser du vad det är: ett barn på cykel. Rör sig mycket på en gång missar du det som är långt från mitten.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Synfält' }
+  - type: paragraph
+    text:
+      sv: 'Sök av vägen hela tiden, fram och åt båda sidor.'
+    key: true
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Synfält' }
+  - type: heading
+    text:
+      sv: 'Titta långt fram'
+  - type: paragraph
+    text:
+      sv: 'Nya förare tittar ofta nära bilen. Erfarna förare ser faran snabbare.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 481', section: 'Om erfarenhet' }
+  - type: scene
+    scene: where-the-eyes-go
+    alt:
+      sv: 'En landsväg från förarplatsen. Ringar visar vart föraren tittar: nära bilen, långt fram, åt sidorna och i spegeln.'
+  - type: paragraph
+    title:
+      sv: 'Först långt fram'
+    text:
+      sv: 'Titta dit du ska vara om en stund. Då ser du traktorn i tid och kan släppa gasen.'
+    advice: true
+    sources:
+      - { name: 'VTI', number: 'Rapport 481', section: 'Om erfarenhet' }
+  - type: paragraph
+    title:
+      sv: 'Sedan åt sidorna'
+    text:
+      sv: 'Sök efter den som kan komma ut på vägen: en bil på en uppfart, ett barn i vägkanten.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Synfält' }
+  - type: paragraph
+    title:
+      sv: 'Och i backspegeln'
+    text:
+      sv: 'Nya förare glömmer den ofta. Titta alltid i spegeln innan du bromsar.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 481', section: 'Om erfarenhet' }
+      - { name: 'NTF', number: '2026', section: 'Titta i backspegeln' }
+  - type: heading
+    text:
+      sv: 'Se och bli sedd'
+  - type: paragraph
+    text:
+      sv: 'De andra måste också se dig. Därför ska ljuset vara tänt när du kör, även mitt på dagen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 69 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+  - type: scene
+    scene: seeing-and-being-seen
+    alt:
+      sv: 'En mörk bil på en skuggig skogsväg, först utan ljus och sedan med ljuset tänt.'
+  - type: paragraph
+    title:
+      sv: 'Ljuset gör att de märker dig'
+    text:
+      sv: 'I skuggan mellan träden försvinner en mörk bil. Med ljuset tänt syns den på långt håll.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+  - type: paragraph
+    title:
+      sv: 'Sök ögonkontakt'
+    text:
+      sv: 'Har ni sett på varandra vet ni båda att den andra är där. Vänta ändå tills du ser vad hon gör.'
+    advice: true
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - type: heading
+    text:
+      sv: 'Släpp mobilen'
+  - type: paragraph
+    text:
+      sv: 'Du får inte ha mobilen i handen när du kör. Distraktion bidrar till nästan var fjärde olycka.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 e §' }
+      - { name: 'VTI', number: 'Rapport 725', section: 'Litteraturöversikt' }
+  - type: scene
+    scene: a-message-while-driving
+    alt:
+      sv: 'Utsikten från förarplatsen i 90. I en hållare på instrumentbrädan lyser mobilen med ett nytt meddelande.'
+  - type: paragraph
+    title:
+      sv: 'Två sekunder är 50 meter'
+    text:
+      sv: 'Så långt kör du i 90 utan att se. Är blicken borta ännu längre mer än fördubblas olycksrisken.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 725', section: 'Litteraturöversikt' }
+  - type: paragraph
+    title:
+      sv: 'Vägen blir suddig'
+    text:
+      sv: 'När blicken är på mobilen ser du inte barnet och bollen på vägen. Du märker dem för sent.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Synfält' }
+  - type: paragraph
+    title:
+      sv: 'Den får inte störa dig'
+    text:
+      sv: 'Även i en hållare får du bara använda mobilen om det inte stör din körning.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 e §' }
+  - type: paragraph
+    text:
+      sv: 'Ställ in vägen och musiken före start. Behöver du mobilen stannar du på en säker plats.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'Skarpt ser du bara i mitten. Flytta blicken.' }
+      - { sv: 'Titta långt fram, åt sidorna och i spegeln.' }
+      - { sv: 'Ha ljuset tänt även på dagen.' }
+      - { sv: 'Två sekunder i 90 är 50 meter.' }
+      - { sv: 'Ha aldrig mobilen i handen när du kör.' }
+check:
+  - id: why-the-eyes-must-move
+    text:
+      sv: 'Varför ska blicken vandra hela tiden?'
+    scene:
+      scene: eyes-on-the-speedometer
+      alt:
+        sv: 'Utsikten från förarplatsen. Bara hastigheten på instrumentet är skarp. Vägen, ett barn och en bil är suddiga.'
+    options:
+      - id: a
+        text: { sv: 'Ögonen blir torra annars' }
+      - id: b
+        text: { sv: 'Du ser bara skarpt i mitten' }
+        correct: true
+      - id: c
+        text: { sv: 'Du orkar köra längre då' }
+    explanation:
+      sv: 'Runt om märker du att något rör sig, men inte vad det är. Därför måste du titta dit.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Synfält' }
+  - id: where-to-look-most
+    text:
+      sv: 'Var ska du helst ha blicken?'
+    scene:
+      scene: road-through-a-village
+      alt:
+        sv: 'En landsväg genom en by från förarplatsen. Långt fram kör en traktor, till höger står en bil på en uppfart och till vänster ett barn.'
+    options:
+      - id: a
+        text: { sv: 'Precis framför bilen' }
+      - id: b
+        text: { sv: 'På hastigheten' }
+      - id: c
+        text: { sv: 'Långt fram på vägen' }
+        correct: true
+    explanation:
+      sv: 'Då ser du faran tidigt och hinner göra något åt den. Nya förare tittar ofta för nära bilen.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 481', section: 'Om erfarenhet' }
+  - id: has-she-seen-you
+    text:
+      sv: 'Hur vet du att kvinnan har sett dig?'
+    scene:
+      scene: woman-who-looks-away
+      alt:
+        sv: 'En bil framför ett övergångsställe. En kvinna står på trottoaren och tittar åt ett annat håll.'
+    options:
+      - id: a
+        text: { sv: 'Hon tittar på dig' }
+        correct: true
+      - id: b
+        text: { sv: 'Hon står stilla' }
+      - id: c
+        text: { sv: 'Hon står vid övergångsstället' }
+    explanation:
+      sv: 'Utan ögonkontakt kan hon gå ut utan att ha sett dig. Du har väjningsplikt vid övergångsstället.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - id: two-seconds-at-ninety
+    text:
+      sv: 'Du kör i 90 och tittar bort i två sekunder. Hur långt hinner bilen?'
+    scene:
+      scene: two-seconds-at-ninety
+      alt:
+        sv: 'En bil bakifrån. Vägen framför den är svart, och på den står det 2 s.'
+    options:
+      - id: a
+        text: { sv: '10 meter' }
+      - id: b
+        text: { sv: '25 meter' }
+      - id: c
+        text: { sv: '50 meter' }
+        correct: true
+    explanation:
+      sv: 'I 90 kör du 25 meter varje sekund. Är blicken borta längre än två sekunder mer än fördubblas olycksrisken.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 725', section: 'Litteraturöversikt' }
+  - id: the-phone-rings
+    text:
+      sv: 'Mobilen ringer när du kör. Vad gör du?'
+    scene:
+      scene: alex-is-calling
+      alt:
+        sv: 'Utsikten från förarplatsen i 90. Mobilen i hållaren ringer.'
+    options:
+      - id: a
+        text: { sv: 'Håller den lågt och svarar' }
+      - id: b
+        text: { sv: 'Låter den ringa' }
+        correct: true
+      - id: c
+        text: { sv: 'Skriver ett kort svar' }
+    explanation:
+      sv: 'Du får inte ha mobilen i handen när du kör. Ring upp när du har stannat på en säker plats.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 e §' }
+sources:
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Synfält' }
+  - { name: 'VTI', number: 'Rapport 481', section: 'Om erfarenhet' }
+  - { name: 'NTF', number: '2026', section: 'Titta i backspegeln' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 69 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 10 e §' }
+  - { name: 'VTI', number: 'Rapport 725', section: 'Litteraturöversikt' }
+origin: { work: original, ai: true }

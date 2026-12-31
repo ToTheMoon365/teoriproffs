@@ -1,0 +1,275 @@
+kind: lesson
+id: se-b-lesson-environmental-requirements
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-environmental-requirements
+title:
+  sv: 'Regler för renare luft'
+intro:
+  sv: 'Bilen renar sina avgaser själv. Resten är regler: hur ren den måste vara och var du får köra.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Katalysatorn renar avgaserna'
+  - type: paragraph
+    text:
+      sv: 'Den sitter under bilen och gör om giftiga gaser till ofarliga.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Avgasrening' }
+      - { name: 'VTI', number: 'PM 2026:2', section: 'A-traktorers avgasutsläpp' }
+  - type: scene
+    scene: catalyst-under-the-car
+    alt:
+      sv: 'En bil som man ser rakt igenom. Avgasröret går från motorn under golvet till bilens bakdel, och mitt på röret sitter katalysatorn.'
+  - type: paragraph
+    title:
+      sv: 'Gift in, renare gas ut'
+    text:
+      sv: 'Kolmonoxid, kolväten och kväveoxider blir koldioxid, vatten och kvävgas.'
+    sources:
+      - { name: 'VTI', number: 'PM 2026:2', section: 'A-traktorers avgasutsläpp' }
+  - type: paragraph
+    title:
+      sv: 'Koldioxiden blir kvar'
+    text:
+      sv: 'Den släpper katalysatorn igenom. Bara mindre bränsle ger mindre koldioxid.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Avgasrening' }
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och hållbarhet' }
+  - type: paragraph
+    title:
+      sv: 'Kall katalysator renar dåligt'
+    text:
+      sv: 'Den renar för fullt först vid ungefär 300 grader. På korta resor står starten för en stor del av utsläppen.'
+    sources:
+      - { name: 'VTI', number: 'notat 22-2014', section: 'Användning av motorvärmare' }
+  - type: paragraph
+    title:
+      sv: 'Het nog att tända gräs'
+    text:
+      sv: 'Katalysatorn blir mycket varm när du kör. Parkera inte i högt gräs.'
+    sources:
+      - {
+          name: 'Myndigheten för civilt försvar',
+          number: '2026',
+          section: 'Säkerhet vid eldning i skog och mark',
+        }
+  - type: paragraph
+    text:
+      sv: 'Katalysatorn tar giftet men inte koldioxiden.'
+    key: true
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Avgasrening' }
+  - type: heading
+    text:
+      sv: 'Klassen visar hur ren bilen är'
+  - type: paragraph
+    text:
+      sv: 'Varje ny bil får en utsläppsklass. Kraven har skärpts steg för steg.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Utsläppsklasser' }
+  - type: scene
+    scene: emission-classes
+    alt:
+      sv: 'Tre bilar på en trappa med siffrorna 4, 5 och 6. Molnet bakom bilen är störst på det lägsta steget och borta på det högsta.'
+  - type: paragraph
+    title:
+      sv: 'Nya bilar måste klara Euro 6'
+    text:
+      sv: 'Ju högre siffra, desto hårdare är kraven på bilens avgaser.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Utsläppsklasser' }
+  - type: paragraph
+    title:
+      sv: 'Klassen mäter inte klimatet'
+    text:
+      sv: 'Kolmonoxid, kolväten, kväveoxider och partiklar räknas. Koldioxid räknas inte.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Utsläppsklasser' }
+  - type: paragraph
+    title:
+      sv: 'Så hittar du bilens klass'
+    text:
+      sv: 'Sök på registreringsnumret i Transportstyrelsens tjänst Fordonsuppgifter.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Utsläppsklasser' }
+  - type: heading
+    text:
+      sv: 'Stäng av motorn när du står'
+  - type: paragraph
+    text:
+      sv: 'På tomgång går motorn utan att du kommer någonstans. De flesta kommuner har regler mot det.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Tomgång' }
+  - type: scene
+    scene: engine-at-rest
+    alt:
+      sv: 'En vit bil står vid trottoaren med motorn igång. Bakom den växer ett grått moln.'
+  - type: paragraph
+    title:
+      sv: 'Ofta är gränsen en minut'
+    text:
+      sv: 'Så är det i Jönköping. Där får motorn gå i högst en minut när bilen står.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Tomgång' }
+      - { name: 'Jönköpings kommun', number: 'Ks/2025:460', section: '4 § Tomgångskörning' }
+  - type: paragraph
+    title:
+      sv: 'Kön är ett undantag'
+    text:
+      sv: 'Där är det trafiken som stoppar dig, så minuten gäller inte.'
+    sources:
+      - { name: 'Jönköpings kommun', number: 'Ks/2025:460', section: '4 § Tomgångskörning' }
+  - type: paragraph
+    title:
+      sv: 'Vid bommarna stänger du av direkt'
+    text:
+      sv: 'Så lyder regeln i Jönköping. Ett långt godståg tar tid.'
+    sources:
+      - { name: 'Jönköpings kommun', number: 'Ks/2025:460', section: '4 § Tomgångskörning' }
+  - type: paragraph
+    text:
+      sv: 'Stäng av när du vet att det dröjer, även där ingen regel finns.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Miljözoner stänger ute gamla bilar'
+  - type: paragraph
+    text:
+      sv: 'Kommunen får stänga ute fordon för luftens skull. Skylten står där zonen börjar.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Miljözoner' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+  - type: scene
+    scene: low-emission-zone
+    alt:
+      sv: 'En gata in mot stan. Vid infarten står den gula skylten för miljözon, och bakom den ligger husen.'
+  - type: paragraph
+    title:
+      sv: 'Siffran säger vem det gäller'
+    text:
+      sv: 'Zonen har tre klasser.'
+    rows:
+      - { name: { sv: '1' }, value: { sv: 'Tunga lastbilar och tunga bussar' } }
+      - { name: { sv: '2' }, value: { sv: 'Personbilar. Bensin minst Euro 5, diesel Euro 6' } }
+      - { name: { sv: '3' }, value: { sv: 'Bara el, vätgas och gas' } }
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 22 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 22 b §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Miljözoner' }
+  - type: paragraph
+    title:
+      sv: 'Laddhybriden får inte köra i trean'
+    text:
+      sv: 'Den har också en bensinmotor. Därför stannar du utanför, även på el.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 22 d §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Miljözoner' }
+  - type: signs
+    signs: [se-b-sign-e31, se-b-sign-e32]
+  - type: remember
+    points:
+      - { sv: 'Katalysatorn tar giftet men inte koldioxiden.' }
+      - { sv: 'Den renar bäst när den är varm. Parkera inte i högt gräs.' }
+      - { sv: 'Euroklassen mäter gifterna i avgaserna.' }
+      - { sv: 'Stäng av motorn när du står, även vid bommarna.' }
+      - { sv: 'I miljözon 3 får bilen bara gå på el, vätgas eller gas.' }
+check:
+  - id: what-the-catalyst-leaves
+    text:
+      sv: 'Vilken gas släpper katalysatorn igenom?'
+    scene:
+      scene: car-with-a-catalyst
+      alt:
+        sv: 'En bil som man ser rakt igenom. Mitt på avgasröret sitter katalysatorn.'
+    options:
+      - id: a
+        text: { sv: 'Kolmonoxid' }
+      - id: b
+        text: { sv: 'Koldioxid' }
+        correct: true
+      - id: c
+        text: { sv: 'Kväveoxid' }
+    explanation:
+      sv: 'Katalysatorn gör om kolmonoxid, kolväten och kväveoxider. Koldioxiden blir kvar och minskar bara när bilen drar mindre bränsle.'
+    sources:
+      - { name: 'VTI', number: 'PM 2026:2', section: 'A-traktorers avgasutsläpp' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Avgasrening' }
+  - id: the-cold-start
+    text:
+      sv: 'Det är en kall morgon och du startar bilen. När renar katalysatorn som bäst?'
+    scene:
+      scene: car-covered-in-ice
+      alt:
+        sv: 'En vit bil täckt av is står på snön en vintermorgon. Det är is på alla rutor.'
+    options:
+      - id: a
+        text: { sv: 'När den har blivit varm' }
+        correct: true
+      - id: b
+        text: { sv: 'Så fort motorn startar' }
+      - id: c
+        text: { sv: 'När du står på tomgång' }
+    explanation:
+      sv: 'Den renar för fullt först vid ungefär 300 grader. Därför smutsar bilen mest i början av resan.'
+    sources:
+      - { name: 'VTI', number: 'notat 22-2014', section: 'Användning av motorvärmare' }
+  - id: waiting-for-the-train
+    text:
+      sv: 'Bommarna är nere och ett långt godståg kör förbi. Vad är bäst för miljön?'
+    scene:
+      scene: long-goods-train
+      alt:
+        sv: 'En vit bil står framför fällda bommar. På spåret går ett godståg med containrar i flera färger.'
+    options:
+      - id: a
+        text: { sv: 'Lägga i friläge och låta motorn gå' }
+      - id: b
+        text: { sv: 'Hålla motorn varm med lite gas' }
+      - id: c
+        text: { sv: 'Stänga av motorn' }
+        correct: true
+    explanation:
+      sv: 'Ett långt tåg tar tid, och på tomgång smutsar motorn i onödan. I Jönköping är det en regel att stänga av direkt.'
+    sources:
+      - { name: 'Jönköpings kommun', number: 'Ks/2025:460', section: '4 § Tomgångskörning' }
+  - id: who-may-drive-in-three
+    text:
+      sv: 'Skylten visar miljözon klass 3. Vilken personbil får köra in?'
+    scene:
+      scene: zone-three
+      alt:
+        sv: 'Den gula skylten för miljözon klass 3 vid en gata som leder in mot stan.'
+    options:
+      - id: a
+        text: { sv: 'En bensinbil som klarar Euro 6' }
+      - id: b
+        text: { sv: 'En laddhybrid som kör på el' }
+      - id: c
+        text: { sv: 'En elbil' }
+        correct: true
+    explanation:
+      sv: 'I klass 3 får en personbil bara köra på el, vätgas eller gas. Laddhybriden har en bensinmotor också och får stanna utanför.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 22 d §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Miljözoner' }
+sources:
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Avgasrening' }
+  - { name: 'VTI', number: 'PM 2026:2', section: 'A-traktorers avgasutsläpp' }
+  - { name: 'Trafikverket', number: '2026', section: 'Hastighet och hållbarhet' }
+  - { name: 'VTI', number: 'notat 22-2014', section: 'Användning av motorvärmare' }
+  - {
+      name: 'Myndigheten för civilt försvar',
+      number: '2026',
+      section: 'Säkerhet vid eldning i skog och mark',
+    }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Utsläppsklasser' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Tomgång' }
+  - { name: 'Jönköpings kommun', number: 'Ks/2025:460', section: '4 § Tomgångskörning' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Miljözoner' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 22 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 22 b §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 22 d §' }
+origin: { work: original, ai: true }

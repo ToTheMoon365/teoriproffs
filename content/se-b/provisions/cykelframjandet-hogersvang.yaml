@@ -1,0 +1,14 @@
+kind: provision
+id: cykelframjandet-hogersvang
+package: se-b
+name: 'Cykelfrämjandet'
+number: '2022'
+section: 'Högersvängsolyckor'
+wording: |-
+  Olyckor med oskyddade trafikanter, och framförallt olyckor mellan motorfordon och oskyddade trafikanter, får ofta allvarliga följder.
+  […]
+  Speglar till trots så finns det stora områden runt lastbilen med dålig eller ingen sikt. Dessa ”döda vinklar” innefattar bland annat området närmast framför förarhytten (Figur 5) samt i en triangel bakåt längs sidan där chauffören varken ser genom sidorutan eller via speglarna (Figur 7).
+  […]
+  I en korsning kan ett tungt fordon behöva hålla ut och ta ut sin sväng för att svänga höger i en korsning. […] Lastbilen kan behöva köra längre fram innan svängen kan göras som en cyklist kan missuppfatta och tror att lastbilen ska rakt fram. När lastbilen har börjat svänga riskerar en cyklist att hamna i förarens döda vinkel som kan leda till ett tillbud/olycka.
+source: https://cykelframjandet.se/wp-content/uploads/2021/11/cykelframjandet-forebyggande-av-hogersvangsolyckor-2022.pdf
+retrieved: 2026-12-30

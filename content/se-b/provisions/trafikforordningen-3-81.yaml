@@ -1,0 +1,10 @@
+kind: provision
+id: trafikforordningen-3-81
+package: se-b
+name: Trafikförordningen
+number: 1998:1276
+section: 3 kap. 81 §
+wording: |-
+  Vid färd på väg får inte kedjor, rep, presenningar eller andra anordningar som tjänar till att hålla fast eller skydda lasten hänga lösa utanför ett fordon eller släpa på marken.
+source: https://data.riksdagen.se/dokument/sfs-1998-1276.text
+retrieved: 2026-12-29

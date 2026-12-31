@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-imma
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Imma
+wording: |-
+  Imma är ett fenomen som uppkommer då varm fuktig luft kyls av.
+source: https://sv.wikipedia.org/wiki/Imma
+retrieved: 2026-12-29

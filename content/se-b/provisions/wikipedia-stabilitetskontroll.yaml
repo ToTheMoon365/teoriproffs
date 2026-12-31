@@ -1,0 +1,14 @@
+kind: provision
+id: wikipedia-stabilitetskontroll
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Elektronisk stabilitetskontroll'
+wording: |-
+  Elektronisk stabilitetskontroll, oftast förkortat ESP (Electronic Stability Programme), är ett system i en bil eller annat fordon som bidrar till fordonets stabilitet, väghållning och säkerhet genom att bland annat hjälpa dess förare att undvika och ordna upp en sladd. En annan benämning är antisladdsystem.
+
+  Med denna information som underlag kan datorn blixtsnabbt avgöra om bilen håller på att få sladd eller spinn och agerar då genom att individuellt bromsa ett eller flera hjul och vid behov även minska gaspådraget så att bilen återtar rätt kurs […]. Allt sker på bråkdelar av en sekund och ofta utan att föraren har märkt att fordonet varit på väg att hamna i sladd eller spinn.
+
+  Överstyrning, vilket betyder att bilen vrids mer än föraren vill göra i en kurva (bakvagnen släpper), förhindras genom bromsning av det kurvyttre framhjulet. Understyrning, vilket betyder att bilen kör en större kurva än föraren vill (går rakt fram i en kurva), förhindras genom att bromsa det kurvinre bakhjulet.
+source: https://sv.wikipedia.org/wiki/Elektronisk_stabilitetskontroll
+retrieved: 2026-12-30

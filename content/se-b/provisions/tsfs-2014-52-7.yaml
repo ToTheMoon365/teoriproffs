@@ -1,0 +1,11 @@
+kind: provision
+id: tsfs-2014-52-7
+package: se-b
+name: Transportstyrelsens föreskrifter och allmänna råd om användning av bilbälten och av särskilda skyddsanordningar för barn
+short: 'TSFS 2014:52'
+number: 'TSFS 2014:52'
+section: '7 §'
+wording: |-
+  En särskild skyddsanordning för barn ska vara lämplig för användaren, installerad enligt anordningens monteringsanvisning och användas på det sätt som anordningen är avsedd för.
+source: https://www.transportstyrelsen.se/TSFS/TSFS%202014_52k.pdf
+retrieved: 2026-12-29

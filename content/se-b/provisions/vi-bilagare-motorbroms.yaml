@@ -1,0 +1,12 @@
+kind: provision
+id: vi-bilagare-motorbroms
+package: se-b
+name: 'Vi Bilägare'
+number: '2025'
+section: 'Motorbromsa i nedförsbacke'
+wording: |-
+  Grundregeln är att man ska använda samma växel i nedförslut som man skulle ha gjort om man kör uppåt.
+
+  Samtidigt vill man inte överhetta bromssystemet i långa utförsbackar. Då bör man i stället använda så kallad punktbromsning. När varvtalet blir för högt bromsar man relativt hårt en kort stund för att sedan släppa upp bromspedalen.
+source: https://www.vibilagare.se/bilfragan/motorbromsa-i-nedforsbacke-med-dieselbil
+retrieved: 2026-12-30

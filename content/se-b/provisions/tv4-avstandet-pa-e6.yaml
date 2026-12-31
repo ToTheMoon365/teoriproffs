@@ -1,0 +1,10 @@
+kind: provision
+id: tv4-avstandet-pa-e6
+package: se-b
+name: 'TV4 Nyheterna'
+number: '2025'
+section: 'Avstånd på E6'
+wording: |-
+  Enligt trafikpolisen ska det gå minst tre sekunder till framförvarande bil för att minska risken för olyckor. […] Resultatet visade att av 100 bilar höll 34 så kort avstånd att de skulle ha fått böter vid en kontroll och av dem låg 14 så nära att körkortet skulle ha dragits in.
+source: https://www.tv4.se/artikel/VFmtRuLxOmELqNGxo25mU/vanliga-misstaget-manga-goer-i-trafiken-blir-av-med-koerkortet-direkt
+retrieved: 2026-12-30

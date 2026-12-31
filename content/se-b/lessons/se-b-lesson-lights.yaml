@@ -1,0 +1,255 @@
+kind: lesson
+id: se-b-lesson-lights
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-lights
+title:
+  sv: 'Rätt ljus vid rätt tid'
+intro:
+  sv: 'Ljuset har två jobb. Du ska se, och du ska synas.'
+blocks:
+  - type: heading
+    text:
+      sv: 'På dagen'
+  - type: paragraph
+    text:
+      sv: 'Bilen ska ha ljus på sig hela tiden, också när solen skiner.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 68 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 69 §' }
+  - type: scene
+    scene: a-car-with-its-lights-by-day
+    alt:
+      sv: 'En vit bil möter dig på en landsväg mitt på dagen. Lyktorna lyser.'
+  - type: paragraph
+    title:
+      sv: 'Halvljus går alltid'
+    text:
+      sv: 'Det får du köra med dygnet runt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 69 §' }
+  - type: paragraph
+    title:
+      sv: 'Varselljus: bara i dagsljus'
+    text:
+      sv: 'Slå på halvljuset när det regnar, skymmer eller är mörkt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+  - type: paragraph
+    title:
+      sv: 'Baklyktorna kan vara släckta'
+    text:
+      sv: 'Med varselljus lyser ofta bara fronten. Då syns du dåligt bakifrån.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 68 §' }
+  - type: heading
+    text:
+      sv: 'I mörker'
+  - type: paragraph
+    text:
+      sv: 'Kör med helljus när du behöver se längre. Blända aldrig andra.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 67 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+  - type: scene
+    scene: a-meeting-in-the-dark
+    alt:
+      sv: 'En vit bil kör med helljus på en mörk landsväg. Långt fram kommer ett möte.'
+  - type: paragraph
+    title:
+      sv: 'Möte: blända av'
+    text:
+      sv: 'Gör det innan den andra bländas. En cyklist räknas också.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+      - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - type: paragraph
+    title:
+      sv: 'Nära bakom: halvljus'
+    text:
+      sv: 'Helljus bakom en bil bländar föraren genom speglarna.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+  - type: paragraph
+    title:
+      sv: 'Upplyst väg: halvljus'
+    text:
+      sv: 'Räcker gatlyktorna för att du ska se? Då får du inte ha helljus.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+  - type: heading
+    text:
+      sv: 'I dimma'
+  - type: paragraph
+    text:
+      sv: 'Dimman kastar tillbaka ljuset. Därför finns särskilda lampor.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 72 §' }
+  - type: scene
+    scene: a-car-in-the-fog
+    alt:
+      sv: 'En vit bil kör i tät dimma.'
+  - type: paragraph
+    title:
+      sv: 'Dimljus fram'
+    text:
+      sv: 'Får ersätta halvljuset i dimma och kraftigt regn. Ha aldrig båda på.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+  - type: paragraph
+    title:
+      sv: 'Dimbakljus'
+    text:
+      sv: 'Ett starkt rött ljus. Bara i dimma, kraftigt regn eller snö.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 72 §' }
+  - type: paragraph
+    title:
+      sv: 'Släck det när det lättar'
+    text:
+      sv: 'Annars bländas föraren bakom dig.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 72 §' }
+  - type: heading
+    text:
+      sv: 'När bilen står still'
+  - type: paragraph
+    text:
+      sv: 'Står du på vägen när det är mörkt ska bilen synas.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 74 §' }
+  - type: scene
+    scene: a-parked-car-in-the-dark
+    alt:
+      sv: 'En vit bil står vid kanten av en mörk väg.'
+  - type: paragraph
+    title:
+      sv: 'Parkeringsljus'
+    text:
+      sv: 'Ett svagt ljus fram och rött ljus bak. Halvljuset släcker du.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 74 §' }
+  - type: paragraph
+    title:
+      sv: 'När du slipper'
+    text:
+      sv: 'Om gatan är väl upplyst, eller om bilen står utanför vägen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 75 §' }
+  - type: remember
+    points:
+      - { sv: 'Halvljus går alltid.' }
+      - { sv: 'Blända av i tid, även för cyklister.' }
+      - { sv: 'Halvljus eller dimljus, aldrig båda.' }
+      - { sv: 'Dimbakljus bara i dimma och oväder.' }
+      - { sv: 'Parkeringsljus när du står i mörker.' }
+check:
+  - id: rain-by-day
+    text:
+      sv: 'Det regnar mitt på dagen. Vilket ljus har du?'
+    scene:
+      scene: a-car-in-the-rain
+      alt:
+        sv: 'En vit bil kör på en landsväg i regn, sedd bakifrån. Inga lampor lyser bak.'
+    options:
+      - id: a
+        text: { sv: 'Varselljus' }
+      - id: b
+        text: { sv: 'Halvljus' }
+        correct: true
+      - id: c
+        text: { sv: 'Parkeringsljus' }
+    explanation:
+      sv: 'I regn räcker inte varselljuset.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+  - id: a-cyclist-comes
+    text:
+      sv: 'Du kör med helljus och möter en cyklist. Vad gör du?'
+    scene:
+      scene: a-cyclist-in-the-high-beam
+      alt:
+        sv: 'En vit bil kör med helljus på en mörk väg. En cyklist kommer emot.'
+    options:
+      - id: a
+        text: { sv: 'Bländar av' }
+        correct: true
+      - id: b
+        text: { sv: 'Behåller helljuset' }
+      - id: c
+        text: { sv: 'Blinkar med helljuset' }
+    explanation:
+      sv: 'Cyklisten kan bländas, precis som en bilförare.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+      - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - id: never-together
+    text:
+      sv: 'Vilka två får aldrig lysa samtidigt?'
+    scene:
+      scene: a-car-in-thick-fog
+      alt:
+        sv: 'En vit bil kommer emot dig i tät dimma.'
+    options:
+      - id: a
+        text: { sv: 'Halvljus och baklyktor' }
+      - id: b
+        text: { sv: 'Dimljus och baklyktor' }
+      - id: c
+        text: { sv: 'Halvljus och dimljus' }
+        correct: true
+    explanation:
+      sv: 'Dimljuset ersätter halvljuset.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+  - id: light-drizzle
+    text:
+      sv: 'Det duggar lätt. Får du ha dimbakljuset på?'
+    scene:
+      scene: a-car-in-a-light-drizzle
+      alt:
+        sv: 'En vit bil kör i lätt duggregn, sedd bakifrån.'
+    options:
+      - id: a
+        text: { sv: 'Ja, då syns du bättre' }
+      - id: b
+        text: { sv: 'Nej' }
+        correct: true
+      - id: c
+        text: { sv: 'Ja, om det är mörkt' }
+    explanation:
+      sv: 'Bara i dimma, kraftigt regn eller snö.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 72 §' }
+  - id: stopped-in-the-dark
+    text:
+      sv: 'Du har stannat vid kanten av en mörk väg. Vilket ljus ska lysa?'
+    scene:
+      scene: a-car-at-the-edge-in-the-dark
+      alt:
+        sv: 'En vit bil står vid kanten av en mörk väg utan gatlyktor.'
+    options:
+      - id: a
+        text: { sv: 'Parkeringsljus' }
+        correct: true
+      - id: b
+        text: { sv: 'Halvljus' }
+      - id: c
+        text: { sv: 'Inget alls' }
+    explanation:
+      sv: 'Då syns bilen utan att blända.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 74 §' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 68 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 69 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 71 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 67 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+  - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 72 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 74 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 75 §' }
+origin: { work: original, ai: true }

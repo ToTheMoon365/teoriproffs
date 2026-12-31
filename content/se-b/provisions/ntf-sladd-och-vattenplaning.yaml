@@ -1,0 +1,12 @@
+kind: provision
+id: ntf-sladd-och-vattenplaning
+package: se-b
+name: NTF
+number: '2026'
+section: Halt väglag och vattenplaning
+wording: |-
+  Har du fått sladd gäller det att så snabbt som möjligt återfå väggreppet och häva sladden. Enklaste sättet är att frikoppla och styra med små rörelser i den riktning du vill att bilen ska gå.
+
+  Vattenplaning uppkommer när däcken inte hinner pressa bort vattnet på vägbanan. Hjulen flyter då som vattenskidor och både styr- och bromsförmågan förloras. Om du råkar ut för vattenplaning, släpp gasen och bromsen och undvik häftiga rattrörelser. Det är viktigt att hjulen står rakt framåt när de får väggrepp igen, annars kommer bilen att göra en häftig sväng.
+source: https://ntf.se/media/qxclmhbg/handledning-seniorer_190311_web.pdf
+retrieved: 2026-12-29

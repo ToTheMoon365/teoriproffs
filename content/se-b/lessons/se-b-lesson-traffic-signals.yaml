@@ -1,0 +1,219 @@
+kind: lesson
+id: se-b-lesson-traffic-signals
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-traffic-signals
+title:
+  sv: 'Läs ljusen rätt'
+intro:
+  sv: 'Signalen går före skylten. Men titta alltid själv också.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Rött, gult och grönt'
+  - type: paragraph
+    text:
+      sv: 'Rött: stanna vid linjen, eller vid signalen om linje saknas.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+  - type: scene
+    scene: a-red-light-in-town
+    alt:
+      sv: 'En trafiksignal lyser rött vid en korsning i en stad. En röd bil kör på den andra gatan.'
+  - type: paragraph
+    title:
+      sv: 'Rött och gult: vänta'
+    text:
+      sv: 'Stå kvar, grönt kommer strax.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+  - type: paragraph
+    title:
+      sv: 'Grönt: får du plats?'
+    text:
+      sv: 'Står kön still? Vänta vid linjen.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 20 §' }
+  - type: paragraph
+    title:
+      sv: 'Gult: stanna'
+    text:
+      sv: 'Kör bara vidare om du inte kan stanna utan fara.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+  - type: heading
+    text:
+      sv: 'Pilar i ljuset'
+  - type: paragraph
+    text:
+      sv: 'Grön pil: kör åt pilens håll, även när det är rött.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+  - type: scene
+    scene: a-green-arrow-beside-a-red-light
+    alt:
+      sv: 'En trafiksignal lyser rött. Bredvid lyser en grön pil åt höger. En grön bana svänger åt höger.'
+  - type: paragraph
+    title:
+      sv: 'Pil på det röda ljuset'
+    text:
+      sv: 'Här gäller rött bara vänstersväng.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+  - type: heading
+    text:
+      sv: 'Gult som blinkar'
+  - type: paragraph
+    text:
+      sv: 'Signalen är ur funktion. Då kör du extra försiktigt.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 5 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+  - type: scene
+    scene: an-amber-light-that-flashes
+    alt:
+      sv: 'En trafiksignal blinkar gult vid en korsning i en stad.'
+  - type: paragraph
+    title:
+      sv: 'Då gäller skyltarna'
+    text:
+      sv: 'Utan skylt gäller högerregeln.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 2 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+  - type: heading
+    text:
+      sv: 'Vita ljus för bussen'
+  - type: paragraph
+    text:
+      sv: 'Vita ljus gäller bussar och spårvagnar. S betyder stopp.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 9 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 12 §' }
+  - type: scene
+    scene: white-signals-for-the-bus
+    alt:
+      sv: 'Två signaler bredvid varandra. Den vänstra lyser rött och den högra visar ett vitt S.'
+  - type: paragraph
+    title:
+      sv: 'Lodrätt streck: bussen kör'
+    text:
+      sv: 'Den kan få köra medan du har rött.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 12 §' }
+  - type: remember
+    points:
+      - { sv: 'Rött: stanna vid linjen.' }
+      - { sv: 'Grönt: kör om du får plats.' }
+      - { sv: 'Gult: stanna om det går.' }
+      - { sv: 'Blinkande gult: skyltarna gäller.' }
+      - { sv: 'Vita ljus: buss och spårvagn.' }
+check:
+  - id: red-and-amber
+    text:
+      sv: 'Vad händer nu?'
+    scene:
+      scene: a-red-and-an-amber-light
+      alt:
+        sv: 'En trafiksignal lyser rött och gult samtidigt.'
+    options:
+      - id: a
+        text: { sv: 'Det blir rött' }
+      - id: b
+        text: { sv: 'Det blir grönt' }
+        correct: true
+      - id: c
+        text: { sv: 'Signalen är trasig' }
+    explanation:
+      sv: 'Rött och gult: grönt kommer strax.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+  - id: the-green-arrow
+    text:
+      sv: 'Du ska åt höger. Får du köra?'
+    scene:
+      scene: a-red-light-and-a-green-arrow
+      alt:
+        sv: 'En trafiksignal lyser rött. Bredvid lyser en grön pil åt höger.'
+    options:
+      - id: a
+        text: { sv: 'Ja' }
+        correct: true
+      - id: b
+        text: { sv: 'Nej, det är rött' }
+      - id: c
+        text: { sv: 'Nej, bara bussar får det' }
+    explanation:
+      sv: 'Den gröna pilen gäller även när det är rött.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+  - id: flashing-amber
+    text:
+      sv: 'Signalen blinkar gult. Vad gör du?'
+    scene:
+      scene: an-amber-light-and-a-yellow-car
+      alt:
+        sv: 'En trafiksignal blinkar gult. En gul bil kör över korsningen.'
+    options:
+      - id: a
+        text: { sv: 'Väntar på grönt' }
+      - id: b
+        text: { sv: 'Kör först' }
+      - id: c
+        text: { sv: 'Kör extra försiktigt' }
+        correct: true
+    explanation:
+      sv: 'Signalen är ur funktion. Titta efter skyltar.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 5 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+  - id: the-white-s
+    text:
+      sv: 'Vem ska stanna?'
+    scene:
+      scene: a-green-light-and-a-white-s
+      alt:
+        sv: 'Två signaler. Den vänstra lyser grönt och den högra visar ett vitt S.'
+    options:
+      - id: a
+        text: { sv: 'Du som kör bil' }
+      - id: b
+        text: { sv: 'Bussar och spårvagnar' }
+        correct: true
+      - id: c
+        text: { sv: 'Alla' }
+    explanation:
+      sv: 'S gäller bussar och spårvagnar.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 9 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 12 §' }
+  - id: the-queue
+    text:
+      sv: 'Det är grönt men kön står still. Vad gör du?'
+    scene:
+      scene: a-green-light-and-a-still-queue
+      alt:
+        sv: 'En trafiksignal lyser grönt. På andra sidan korsningen står en kö av bilar still.'
+    options:
+      - id: a
+        text: { sv: 'Kör ut i korsningen' }
+      - id: b
+        text: { sv: 'Tutar på kön' }
+      - id: c
+        text: { sv: 'Väntar vid linjen' }
+        correct: true
+    explanation:
+      sv: 'Stanna inte mitt i korsningen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 20 §' }
+sources:
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 6 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 20 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 5 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 2 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 9 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '3 kap. 12 §' }
+origin: { work: original, ai: true }

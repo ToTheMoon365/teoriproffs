@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-overtaking
+package: se-b
+name: 'Engelska Wikipedia'
+number: '2026'
+section: 'Overtaking'
+wording: |-
+  The Netherlands has ruled out overtaking on 95% of their single carriageway primary road network. Statistics from before 1990 showed that many fatal accidents in the Netherlands were due to unsafe overtaking actions, where the speed of oncoming traffic was underestimated.
+source: https://en.wikipedia.org/wiki/Overtaking
+retrieved: 2026-12-30

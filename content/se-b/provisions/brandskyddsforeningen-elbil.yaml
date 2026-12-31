@@ -1,0 +1,18 @@
+kind: provision
+id: brandskyddsforeningen-elbil
+package: se-b
+name: 'Brandskyddsföreningen'
+number: '2026'
+section: 'Ladda din elbil säkert'
+wording: |-
+  Anlita ett auktoriserat elinstallationsföretag som hjälper dig att installera en säker laddanläggning för din elbil.
+  […]
+  EU har bestämt att Typ 2-kontakten (Mennekes kontakt) är standard för normalladdning i EU samt att CCS-kontakten (Combined Charging System) är standard för snabbladdning.
+  […]
+  Vanliga vägguttag och motorvärmaruttag är inte dimensionerade för att belastas med hög effekt under så många timmar det krävs för att ladda en elbil.
+  […]
+  Ett vanligt vägguttag är att jämföras med ett reservhjul och ska användas i ”nödfall” och under kortare laddtid.
+
+  Undvik skarvsladdar då det finns risk för skador på kabeln om den ligger på marken samt en förhöjd risk för fuktinträngning och smuts som i sin tur kan orsaka varmgång och glappkontakt.
+source: https://www.brandskyddsforeningen.se/globalassets/artikelsidor/sakra-hemmet/goda-rad-blad/goda-rad-blad-pdf/goda_rad_elbilar-revidering-20260603.pdf
+retrieved: 2026-12-30

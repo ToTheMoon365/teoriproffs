@@ -1,0 +1,10 @@
+kind: provision
+id: transportstyrelsen-slapvagnsvikter
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Vikter för släpvagn'
+wording: |-
+  Om din bil får dra en släpvagn och i så fall hur tung släpvagnen får vara, framgår av bilens registreringsbevis.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/regler-for-olika-fordonsslag/slap/vikter/
+retrieved: 2026-12-30

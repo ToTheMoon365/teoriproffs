@@ -1,0 +1,17 @@
+kind: provision
+id: tsfs-2012-43-17
+package: se-b
+name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B'
+short: 'TSFS 2012:43'
+number: 'TSFS 2012:43'
+section: '17 §'
+wording: |-
+  Förarprövaren ska kontrollera att sökanden vid behov
+
+  – ställer in säte och ratt för att få en korrekt körställning,
+
+  – justerar bilbälte, huvudstöd och backspeglar, och
+
+  – kontrollerar att dörrarna är stängda.
+source: https://www.transportstyrelsen.se/TSFS/TSFS%202012_43k.pdf
+retrieved: 2026-12-29

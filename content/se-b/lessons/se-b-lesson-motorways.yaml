@@ -1,0 +1,266 @@
+kind: lesson
+id: se-b-lesson-motorways
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-motorways
+title:
+  sv: 'Motorväg: in, fram, ut'
+intro:
+  sv: 'Här går det fort. Det svåra är att komma in och ut på rätt sätt.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Vem får köra här?'
+  - type: paragraph
+    text:
+      sv: 'Motorfordon som klarar minst 40 kilometer i timmen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+  - type: scene
+    scene: a-motorway
+    alt:
+      sv: 'En vit bil kör på en motorväg med två körfält åt varje håll. En grön skylt visar att det är motorväg.'
+  - type: paragraph
+    title:
+      sv: 'Cykel, moped, traktor'
+    text:
+      sv: 'De är förbjudna, också när det är tomt på vägen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+      - { name: 'Lagen om vägtrafikdefinitioner', number: '2001:559', section: '2 §' }
+  - type: paragraph
+    title:
+      sv: 'Högst 110'
+    text:
+      sv: 'Om inget annat står. Trafikverket kan höja till 120.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+  - type: paragraph
+    title:
+      sv: 'Kör till höger'
+    text:
+      sv: 'Det högra körfältet är ditt. Det vänstra är för omkörning.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 7 §' }
+  - type: heading
+    text:
+      sv: 'In: få upp farten'
+  - type: paragraph
+    text:
+      sv: 'Accelerationsfältet är till för att du ska hinna få upp farten.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 23 §' }
+  - type: scene
+    scene: a-car-on-its-way-in
+    alt:
+      sv: 'En vit bil är på väg in på motorvägen genom en påfart. Bredvid kör en gul och en blå bil.'
+  - type: paragraph
+    title:
+      sv: 'Samma fart som de andra'
+    text:
+      sv: 'Öka tills du kör lika fort som bilarna du ska in bland.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 23 §' }
+  - type: paragraph
+    title:
+      sv: 'Hitta luckan tidigt'
+    text:
+      sv: 'Backspegel, sidospegel, döda vinkeln. Sen blinkar du.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Kör in så snart det går'
+    text:
+      sv: 'Vänta inte till slutet, men tvinga ingen att bromsa.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 23 §' }
+  - type: paragraph
+    title:
+      sv: 'Inget fält? Väj'
+    text:
+      sv: 'Utan accelerationsfält väjer du för alla på motorvägen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 21 §' }
+  - type: heading
+    text:
+      sv: 'Ut: byt fält i tid'
+  - type: paragraph
+    text:
+      sv: 'Ligg i höger körfält en bra stund före avfarten.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 23 §' }
+  - type: scene
+    scene: a-car-before-its-exit
+    alt:
+      sv: 'En vit bil kör i det högra körfältet och blinkar åt höger. Längre fram börjar ett fält som leder ut från motorvägen.'
+  - type: paragraph
+    title:
+      sv: 'Kör in direkt'
+    text:
+      sv: 'Retardationsfältet är till för att bromsa i. Kör in så fort det börjar.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 23 §' }
+  - type: paragraph
+    title:
+      sv: 'Titta på mätaren'
+    text:
+      sv: 'Efter en lång stund i hög fart känns 80 som att krypa.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Fartblindhet' }
+  - type: paragraph
+    title:
+      sv: 'Missade du avfarten?'
+    text:
+      sv: 'Kör till nästa. Du får varken backa eller vända.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+  - type: heading
+    text:
+      sv: 'Stanna bara på märkt plats'
+  - type: paragraph
+    text:
+      sv: 'Skylten visar parkering eller rastplats. Annars kör du vidare.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+  - type: scene
+    scene: a-rest-area
+    alt:
+      sv: 'En rastplats bredvid motorvägen. En vit bil står parkerad. Vid infarten står skyltarna för rastplats och parkering.'
+  - type: paragraph
+    title:
+      sv: 'Vägrenen är ingen paus'
+    text:
+      sv: 'Du får inte stanna där för att byta förare eller ringa.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+  - type: paragraph
+    title:
+      sv: 'Går bilen sönder?'
+    text:
+      sv: 'Varningsblinkers på. Ut ur bilen, och ställ er bakom räcket.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Om du får stopp på bilen' }
+  - type: paragraph
+    title:
+      sv: 'Motortrafikled'
+    text:
+      sv: 'Reglerna är desamma, men du kan möta bilar på samma väg.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 2 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '10 kap. 7 §' }
+  - type: remember
+    points:
+      - { sv: 'In: lika fort som trafiken.' }
+      - { sv: 'Ut: bromsa i avfartens fält.' }
+      - { sv: 'Missad avfart? Kör till nästa.' }
+      - { sv: 'Stanna bara på märkt plats.' }
+      - { sv: 'Aldrig vända, aldrig backa.' }
+check:
+  - id: who-may-go-in
+    text:
+      sv: 'Vem av de här får köra in på motorvägen?'
+    scene:
+      scene: three-at-the-slip-road
+      alt:
+        sv: 'En traktor, en moped och en motorcykel är på väg mot en motorväg.'
+    options:
+      - id: a
+        text: { sv: 'Traktorn' }
+      - id: b
+        text: { sv: 'Mopeden' }
+      - id: c
+        text: { sv: 'Motorcykeln' }
+        correct: true
+    explanation:
+      sv: 'Motorcykeln klarar minst 40 och är tillåten.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+      - { name: 'Lagen om vägtrafikdefinitioner', number: '2001:559', section: '2 §' }
+  - id: the-speed-in-the-lane
+    text:
+      sv: 'Du kör i accelerationsfältet. Hur fort?'
+    scene:
+      scene: a-car-in-the-acceleration-lane
+      alt:
+        sv: 'En vit bil kör i accelerationsfältet bredvid motorvägen. En röd och en gul bil kör i körfältet bredvid.'
+    options:
+      - id: a
+        text: { sv: 'Så sakta jag kan' }
+      - id: b
+        text: { sv: 'Lika fort som trafiken' }
+        correct: true
+      - id: c
+        text: { sv: 'Alltid 70' }
+    explanation:
+      sv: 'Då glider du in utan att någon bromsar.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 23 §' }
+  - id: a-missed-exit
+    text:
+      sv: 'Du har precis missat din avfart. Vad gör du?'
+    scene:
+      scene: a-car-past-its-exit
+      alt:
+        sv: 'En vit bil har kört förbi avfarten från motorvägen.'
+    options:
+      - id: a
+        text: { sv: 'Kör till nästa' }
+        correct: true
+      - id: b
+        text: { sv: 'Backar på vägrenen' }
+      - id: c
+        text: { sv: 'Vänder där det är glest' }
+    explanation:
+      sv: 'Backa och vända är förbjudet på motorväg.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+  - id: changing-drivers
+    text:
+      sv: 'Ni vill byta förare. Var stannar ni?'
+    scene:
+      scene: a-car-by-a-wide-shoulder
+      alt:
+        sv: 'En vit bil kör på en motorväg med bred vägren och räcke.'
+    options:
+      - id: a
+        text: { sv: 'På vägrenen' }
+      - id: b
+        text: { sv: 'På en rastplats' }
+        correct: true
+      - id: c
+        text: { sv: 'På påfarten' }
+    explanation:
+      sv: 'Bara märkta platser är tillåtna.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+  - id: an-expressway-is
+    text:
+      sv: 'Vad skiljer motortrafikleden från motorvägen?'
+    scene:
+      scene: an-expressway
+      alt:
+        sv: 'En vit bil kör på en väg med ett körfält åt varje håll. En grön skylt med en bil visar att det är motortrafikled.'
+    options:
+      - id: a
+        text: { sv: 'Där får du vända' }
+      - id: b
+        text: { sv: 'Där får du stanna' }
+      - id: c
+        text: { sv: 'Där kan du möta trafik' }
+        correct: true
+    explanation:
+      sv: 'Motorvägen har alltid skilda körbanor.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '10 kap. 7 §' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+  - { name: 'Lagen om vägtrafikdefinitioner', number: '2001:559', section: '2 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 7 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 23 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 21 §' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Fartblindhet' }
+  - { name: 'Trafikverket', number: '2026', section: 'Om du får stopp på bilen' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 2 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '10 kap. 7 §' }
+origin: { work: original, ai: true }

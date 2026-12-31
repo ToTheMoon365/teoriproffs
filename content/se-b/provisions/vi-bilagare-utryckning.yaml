@@ -1,0 +1,16 @@
+kind: provision
+id: vi-bilagare-utryckning
+package: se-b
+name: 'Vi Bilägare'
+number: '2012'
+section: 'Underlätta utryckningen'
+wording: |-
+  Man ska lämna fri väg, men man ska göra det på en lämplig plats. I stället för att stanna där det är som smalast kanske du ska gasa lite. […] Det man absolut inte ska göra är att bara bromsa och stanna, du måste ta dig åt sidan på något sätt. Annars är du en stoppkloss.
+
+  Vid rött ljus tycker jag att du ska stå still. Om det finns möjlighet kan du försöka flytta dig så långt som möjligt till höger, men inte passera det röda ljuset. Om du står still kan vi konstatera att korsningen är blockerad, gå över till mötande trafik och på det sättet komma förbi rödljuset.
+
+  Därför tycker jag att alla ska försöka hålla så långt åt höger som möjligt. Varför? Jo, all omkörning sker normalt till vänster.
+
+  Många gånger när man kommer till en korsning så ordnar trafikanter fri väg för det första fordonet och stänger sedan den fria vägen när nästa bil kommer. Håll uppsikt för att se om det kommer fler utryckningsfordon.
+source: https://www.vibilagare.se/reportage/sa-underlattar-du-utryckningen-36664
+retrieved: 2026-12-30

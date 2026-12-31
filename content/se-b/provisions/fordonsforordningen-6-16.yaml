@@ -1,0 +1,10 @@
+kind: provision
+id: fordonsforordningen-6-16
+package: se-b
+name: Fordonsförordningen
+number: 2009:211
+section: 6 kap. 16 §
+wording: |-
+  Om ett fordon vid en kontrollbesiktning är så bristfälligt att det inte kan användas utan uppenbar fara för trafiksäkerheten ska besiktningsorganet meddela körförbud för det.
+source: https://data.riksdagen.se/dokument/sfs-2009-211.text
+retrieved: 2026-12-29

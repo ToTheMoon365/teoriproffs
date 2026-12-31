@@ -1,0 +1,14 @@
+kind: provision
+id: svt-snoig-bil
+package: se-b
+name: 'SVT Nyheter'
+number: '2017'
+section: 'Snöig bil ger höga böter'
+wording: |-
+  Att inte skrapa rutorna ordentligt på bilen innan man ger sig ut på vintervägarna leder till dålig sikt och ökar risken för olyckor. Dessutom bryter du mot lagen och riskerar dagsböter för vårdslöshet i trafik.
+
+  Något som många inte känner till är att alla bilförare också är skyldiga till att ta bort snö och is från taket. Snö och isklumpar kan annars blåsa av och skada bilarna bakom.
+
+  Han påpekar att även bilens registreringsskylt och lyktor ska sopas av från snö och is så siffrorna syns tydligt och man har bra belysning.
+source: https://www.svt.se/nyheter/inrikes/snoig-bil-ge-hoga-boter
+retrieved: 2026-12-30

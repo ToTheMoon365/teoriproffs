@@ -4,10 +4,24 @@ package: se-b
 name: Trafikförordningen
 number: 1998:1276
 section: 4 kap. 20 §
-# The part of the section that the items cite: the introduction of the
-# second table, its first and last rows, and the paragraph on a lower limit
-# for the road.
+# The part of the section that the items cite: the first table, the
+# introduction of the second table with its rows 1, 6 and 9, and the paragraph
+# on a lower limit for the road.
 wording: |-
+  Vid färd på väg får följande fordon inte föras med högre hastighet än som anges nedan.
+
+  Fordon – Förutsättningar – Hastighet kilometer i timmen
+  1. Tung buss – Om samtliga som färdas i bussen och som är äldre än tre år har tillgång till en plats försedd med bilbälte – 100
+  2. Tung buss – 90
+  3. Tung lastbil – På motorväg eller motortrafikled – 90
+  4. Tung lastbil – 80
+  5. Ledbuss – Med fler än en ledad sektion – 60
+  6. Tung terrängvagn – 50
+  7. Motorredskap klass I – 50
+  8. Traktor b – 50
+  9. Moped klass I – 45
+  10. Traktor som utgörs av en ombyggd bil – 30
+
   Om det till ett motorfordon, ett motorredskap klass I eller en tung terrängvagn har kopplats ytterligare fordon, får fordonen på väg inte föras med högre hastighet än som anges nedan.
 
   Fordon – Förutsättningar – Hastighet kilometer i timmen
@@ -20,8 +34,10 @@ wording: |-
 
   d. släpvagnen är kopplad till en motorcykel – 80
 
+  6. Motorfordon, motorredskap klass I eller tung terrängvagn med en släpvagn i andra fall än 1, 4 eller 5 – Släpvagnen har en bruttovikt som inte överstiger dragfordonets bruttovikt – 40
+
   9. Motorfordon, motorredskap klass I eller tung terrängvagn med ett eller flera fordon i andra fall än 1-8 a – 30
 
   Om lägre hastighet är föreskriven för vägen än vad som framgår av första-tredje styckena, gäller den hastighetsbegränsningen.
 source: https://data.riksdagen.se/dokument/sfs-1998-1276.text
-retrieved: 2026-12-22
+retrieved: 2026-12-29

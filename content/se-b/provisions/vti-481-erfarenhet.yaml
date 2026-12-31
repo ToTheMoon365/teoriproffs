@@ -1,0 +1,12 @@
+kind: provision
+id: vti-481-erfarenhet
+package: se-b
+name: 'VTI'
+number: 'Rapport 481'
+section: 'Om erfarenhet'
+wording: |-
+  Det har i flera studier visat sig att erfarna förare uppfattar risksituationer snabbare än nybörjare […].
+  […]
+  I en jämförelse mellan nyblivna och erfarna förare visade de att nyblivna tittade närmare bilens front och mer till höger, tittade mer sällan i backspegeln och flyttade fokus oftare. De var också sämre på att utnyttja sitt perifera seende än de erfarna.
+source: https://www.diva-portal.org/smash/get/diva2:675219/FULLTEXT01.pdf
+retrieved: 2026-12-30

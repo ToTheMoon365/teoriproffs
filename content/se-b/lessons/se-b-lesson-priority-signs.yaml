@@ -1,0 +1,234 @@
+kind: lesson
+id: se-b-lesson-priority-signs
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-priority-signs
+title:
+  sv: 'Vem väntar? Läs skylten'
+intro:
+  sv: 'Skyltarna bestämmer vem som kör först och vem som väntar.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Vänta eller stanna'
+  - type: paragraph
+    text:
+      sv: 'Triangel med spetsen ner: vänta tills båda hållen är fria.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 5 §' }
+  - type: scene
+    scene: a-give-way-sign
+    alt:
+      sv: 'En triangel med spetsen nedåt, röd kant och gul botten. Längre fram ligger en rad vita trianglar på vägen, och en röd bil kör förbi på den andra vägen.'
+  - type: paragraph
+    title:
+      sv: 'Stopp: stå helt still'
+    text:
+      sv: 'Stanna vid linjen, även när vägen är tom. Vänta sedan på din tur.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 19 §' }
+  - type: paragraph
+    title:
+      sv: 'Du får veta i förväg'
+    text:
+      sv: 'Skylten under säger att ett stopp kommer om 200 meter.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 30 §' }
+  - type: paragraph
+    title:
+      sv: 'Formen räcker'
+    text:
+      sv: 'Snö på skylten? Se på formen. Åtta hörn är alltid stopp.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Huvudled'
+  - type: paragraph
+    text:
+      sv: 'Gul ruta: du kör på huvudled. Den som kör in på den väntar.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 21 §' }
+  - type: scene
+    scene: a-main-road-sign
+    alt:
+      sv: 'En gul ruta med vit kant. Den egna vägen är grön rakt fram. En röd bil står på sidovägen till höger och väntar.'
+  - type: paragraph
+    title:
+      sv: 'Parkera inte här'
+    text:
+      sv: 'Du får släppa av någon, men inte parkera bilen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 55 §' }
+      - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - type: paragraph
+    title:
+      sv: 'Strecket: nu slutar den'
+    text:
+      sv: 'Finns ingen ny skylt gäller högerregeln i nästa korsning.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+  - type: heading
+    text:
+      sv: 'Smal väg: vem först?'
+  - type: paragraph
+    text:
+      sv: 'Den röda pilen är den som väntar. Här pekar den åt ditt håll.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+  - type: scene
+    scene: a-narrow-bridge
+    alt:
+      sv: 'En rund skylt med röd kant, en svart pil ner och en röd pil upp. Längre fram kommer en röd bil över en smal bro.'
+  - type: paragraph
+    title:
+      sv: 'Blå skylt: du först'
+    text:
+      sv: 'Nu väntar den som möter dig. Se ändå att bilen stannar.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
+  - type: heading
+    text:
+      sv: 'Gående och cyklar'
+  - type: paragraph
+    text:
+      sv: 'Övergångsställe: vänta på den som går eller ska gå ut.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - type: scene
+    scene: a-pedestrian-crossing-sign
+    alt:
+      sv: 'En blå skylt med en gående i en vit triangel. En man är på väg ut på övergångsstället.'
+  - type: paragraph
+    title:
+      sv: 'Cykelöverfart'
+    text:
+      sv: 'Här gäller samma sak för cyklar. Vänta tills cyklisten är över.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 a §' }
+  - type: remember
+    points:
+      - { sv: 'Triangel ner: vänta.' }
+      - { sv: 'Åtta hörn: stanna alltid.' }
+      - { sv: 'Gul ruta: huvudled.' }
+      - { sv: 'Röd pil: den som väntar.' }
+      - { sv: 'Blå skylt med gående eller cykel: vänta.' }
+check:
+  - id: two-hundred-metres
+    text:
+      sv: 'Vad ska du göra om 200 meter?'
+    scene:
+      scene: a-give-way-sign-with-a-plate
+      alt:
+        sv: 'En triangel med spetsen nedåt. På skylten under står STOPP 200 m.'
+    options:
+      - id: a
+        text: { sv: 'Stanna' }
+        correct: true
+      - id: b
+        text: { sv: 'Köra först' }
+      - id: c
+        text: { sv: 'Svänga vänster' }
+    explanation:
+      sv: 'Skylten under varnar för ett stopp.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+  - id: the-red-arrow
+    text:
+      sv: 'Vem kör först?'
+    scene:
+      scene: a-car-on-its-way-to-the-bridge
+      alt:
+        sv: 'En rund skylt med röd kant och en röd pil upp. En gul bil närmar sig den smala bron från andra hållet.'
+    options:
+      - id: a
+        text: { sv: 'Du' }
+      - id: b
+        text: { sv: 'Den gula bilen' }
+        correct: true
+      - id: c
+        text: { sv: 'Den som är snabbast' }
+    explanation:
+      sv: 'Den röda pilen pekar åt ditt håll. Du väntar.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+  - id: parking-at-the-yellow-square
+    text:
+      sv: 'Får du parkera här?'
+    scene:
+      scene: a-yellow-square-by-the-road
+      alt:
+        sv: 'En gul ruta med vit kant vid en tom landsväg.'
+    options:
+      - id: a
+        text: { sv: 'Ja, om det finns plats' }
+      - id: b
+        text: { sv: 'Ja, i högst en timme' }
+      - id: c
+        text: { sv: 'Nej' }
+        correct: true
+    explanation:
+      sv: 'På huvudled är det förbjudet att parkera.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 55 §' }
+  - id: after-the-main-road
+    text:
+      sv: 'Vem väntar i korsningen?'
+    scene:
+      scene: the-end-of-a-main-road
+      alt:
+        sv: 'En gul ruta med ett svart streck över. I korsningen längre fram kommer en gul bil från höger.'
+    options:
+      - id: a
+        text: { sv: 'Du' }
+        correct: true
+      - id: b
+        text: { sv: 'Den gula bilen' }
+      - id: c
+        text: { sv: 'Ingen av er' }
+    explanation:
+      sv: 'Huvudleden är slut. Högerregeln gäller.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+  - id: the-bicycle-in-the-sign
+    text:
+      sv: 'Vem kör först?'
+    scene:
+      scene: a-cyclist-from-the-left
+      alt:
+        sv: 'En blå skylt med en cyklist i en vit triangel. En man cyklar ut på överfarten från vänster.'
+    options:
+      - id: a
+        text: { sv: 'Du' }
+      - id: b
+        text: { sv: 'Den som är snabbast' }
+      - id: c
+        text: { sv: 'Cyklisten' }
+        correct: true
+    explanation:
+      sv: 'Vid en cykelöverfart väntar du på cyklar.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 a §' }
+sources:
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 5 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 19 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 30 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 21 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 55 §' }
+  - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 18 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 61 a §' }
+origin: { work: original, ai: true }

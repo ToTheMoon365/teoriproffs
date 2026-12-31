@@ -1,0 +1,25 @@
+kind: provision
+id: eu-2019-2144-6
+package: se-b
+name: Europaparlamentets och rådets förordning (EU) 2019/2144 om typgodkännande av motorfordon
+short: EU 2019/2144
+number: EU 2019/2144
+section: artikel 6
+wording: |-
+  Motorfordon ska vara utrustade med följande avancerade fordonssystem:
+
+  Intelligent hastighetsstöd.
+
+  Installationshjälp för alkolås.
+
+  Varning med avseende på förartrötthet och förarens uppmärksamhet.
+
+  Avancerad distraktionsvarning för föraren.
+
+  Nödstoppssignal.
+
+  Backningsövervakning.
+
+  Registreringsapparat för händelsedata.
+source: https://eur-lex.europa.eu/eli/reg/2019/2144/oj
+retrieved: 2026-12-29

@@ -1,0 +1,14 @@
+kind: provision
+id: transportstyrelsen-miljozoner
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Miljözoner'
+wording: |-
+  Kommuner kan besluta om att vissa fordon stängs ute från särskilt miljökänsliga områden. Från och med den 1 januari 2020 kan kommuner införa miljözon klass 1, 2 eller 3 i sin kommun.
+  Miljözon är en åtgärd för att förbättra luftkvaliteten i områden.
+  […]
+  Miljözon klass 2 omfattar personbilar, lätta bussar och lätta lastbilar. För att få köra i miljözon klass 2 med ett fordon med gnisttänd motor (till exempel bensinmotor) behöver fordonet uppfylla kraven för euroklass Euro 5 eller Euro 6. För att få köra ett fordon med kompressionständ motor (dieselmotor) i miljözon klass 2 måste fordonen uppfylla Euro 6.
+  I miljözon klass 3 ställs högst krav. Där får endast elfordon, bränslecellsfordon och gasfordon köra, lätta som tunga fordon med tillägget att för gasfordon gäller utsläppskrav Euro VI. När det gäller tunga fordon får även laddhybrider köra om fordonet uppfyller utsläppskraven för Euro VI.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/miljo/miljozoner/
+retrieved: 2026-12-30

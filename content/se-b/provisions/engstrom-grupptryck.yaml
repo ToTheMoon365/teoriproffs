@@ -1,0 +1,14 @@
+kind: provision
+id: engstrom-grupptryck
+package: se-b
+name: 'Engström, VTI'
+number: '2008'
+section: 'Grupptryck'
+wording: |-
+  It has been shown that we conform to the social norms of a group, and we do so because we want to be liked and accepted by the group. […] Conformity will increase with an increasing number of members in the group, and this is true up to a certain point, which seems to be around four or five people. […]
+
+  Some studies support the notion that people with low self-esteem are more likely to conform because they have a strong need for approval, and, more than others, they fear rejection and punishment by the group. […]
+
+  To be able to resist conformity in action, it is important to have an ally in the group, someone who is also set on not doing the same things as the rest of the group.
+source: https://www.diva-portal.org/smash/get/diva2:201771/FULLTEXT01.pdf
+retrieved: 2026-12-30

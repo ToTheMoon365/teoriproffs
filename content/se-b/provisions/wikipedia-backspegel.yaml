@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-backspegel
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Backspegel'
+wording: |-
+  Den inre backspegeln är ofta avbländningsbar, vilket innebär att bländande ljus från en bakomliggande bil med starka strålkastare eller solen kan dämpas genom att spegelns reflektion minskas. […] Föraren bländar av spegeln genom att vippa den.
+source: https://sv.wikipedia.org/wiki/Backspegel
+retrieved: 2026-12-30

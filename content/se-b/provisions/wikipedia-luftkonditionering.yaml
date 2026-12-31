@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-luftkonditionering
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Luftkonditionering'
+wording: |-
+  Luftkonditionering, eller AC, A/C, är en teknisk process avsedd att kyla luft i ett utrymme genom att ta bort värme och fukt.
+source: https://sv.wikipedia.org/wiki/Luftkonditionering
+retrieved: 2026-12-30

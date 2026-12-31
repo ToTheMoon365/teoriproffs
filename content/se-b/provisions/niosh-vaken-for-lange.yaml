@@ -1,0 +1,14 @@
+kind: provision
+id: niosh-vaken-for-lange
+package: se-b
+name: 'NIOSH'
+number: '2020'
+section: 'Vaken för länge'
+wording: |-
+  Being awake for 17 hours is similar to having a blood alcohol concentration (BAC) of 0.05% (the level some countries use for drunk driving violations).
+
+  Being awake for 24 hours is similar to having a BAC of 0.10% (above the U.S. drunk driving level of 0.08).
+
+  (0.05% är 0,5 promille och 0.10% är 1,0 promille.)
+source: https://archive.cdc.gov/www_cdc_gov/niosh/emres/longhourstraining/impaired.html
+retrieved: 2026-12-30

@@ -1,0 +1,14 @@
+kind: provision
+id: wikipedia-overstyrning
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Överstyrning'
+wording: |-
+  Överstyrning: bilen svänger kraftigare än avsett och kan komma i rullning
+
+  Överstyrning innebär att fordonet har en tendens att svänga mer, i förhållande till rattutslaget vid förlorat väggrepp.
+
+  Överstyrning är vanligast hos bakhjulsdrivna bilar och märks i synnerhet vid gaspådrag i kurva. Detta beror på att bakdäcken måste hantera både sidkraften på grund av kurvtagning och motorns vridmoment samtidigt. Fenomenet kallas vanligen för att bilen får sladd […]
+source: https://sv.wikipedia.org/wiki/%C3%96verstyrning
+retrieved: 2026-12-30

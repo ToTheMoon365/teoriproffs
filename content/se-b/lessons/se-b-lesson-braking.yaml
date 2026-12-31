@@ -1,0 +1,321 @@
+kind: lesson
+id: se-b-lesson-braking
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-braking
+title:
+  sv: 'Våga bromsa hårt'
+intro:
+  sv: 'När något händer framför dig finns det ingen tid att fundera. Här lär du dig att stanna så fort bilen kan, att spara bromsarna i långa backar och att märka när de behöver hjälp.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Med ABS kan du bromsa och styra'
+  - type: paragraph
+    text:
+      sv: 'ABS betyder låsningsfria bromsar. Bilen känner när ett hjul börjar låsa sig och lättar på trycket, så att hjulet fortsätter att rulla.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Skyddssystem' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Antiblockeringssystem' }
+  - type: scene
+    scene: anti-lock-brakes
+    alt:
+      sv: 'En bil bromsar hårt på en väg där det ligger lådor. En grön pil visar hur den kommer runt dem.'
+  - type: paragraph
+    title:
+      sv: 'Låsta hjul glider rakt fram'
+    text:
+      sv: 'Ett hjul som har slutat rulla kan inte svänga bilen. Du vrider på ratten, men ingenting händer.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Skyddssystem' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Antiblockeringssystem' }
+  - type: paragraph
+    title:
+      sv: 'Hjul som rullar kan svänga'
+    text:
+      sv: 'Därför kan du trampa hårt och styra förbi hindret på samma gång.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Skyddssystem' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Antiblockeringssystem' }
+  - type: paragraph
+    title:
+      sv: 'Pedalen darrar'
+    text:
+      sv: 'Det känns konstigt, men det är ABS som arbetar. Fortsätt att trampa hårt.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Antiblockeringssystem' }
+  - type: heading
+    text:
+      sv: 'Nödbromsa hårt och snabbt'
+  - type: paragraph
+    text:
+      sv: 'Kör alltid så att du hinner stanna för det som går att förutse. Springer något ut ändå gäller bara en sak: att få stopp på bilen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - type: scene
+    scene: emergency-braking
+    alt:
+      sv: 'Förarens ben framför pedalerna. Högerfoten trampar bromspedalen i botten.'
+  - type: paragraph
+    title:
+      sv: 'Trampa i botten'
+    text:
+      sv: 'Tryck ner pedalen snabbt och så hårt du kan. Håll kvar tills bilen står still.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Manuell bil: kopplingen också'
+    text:
+      sv: 'Trampa ner båda pedalerna på samma gång, så stannar inte motorn. I en automat behöver du bara bromsa.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Titta dit du vill'
+    text:
+      sv: 'Titta på den fria vägen bredvid hindret, inte på hindret. Bilen följer dina ögon.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Bara när det behövs'
+    text:
+      sv: 'Stannar du snabbt får det inte bli farligt eller i onödan hindra andra. Någon kan köra nära bakom dig.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 43 §' }
+  - type: heading
+    text:
+      sv: 'Låt motorn bromsa i långa backar'
+  - type: paragraph
+    text:
+      sv: 'Bromsar du hela vägen ner blir bromsarna heta. De kan bli så heta att de tar mycket sämre, eller inte alls.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Bromsbelägg' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Motorbromsning' }
+  - type: scene
+    scene: engine-braking
+    alt:
+      sv: 'En bil på väg nerför en lång och brant backe. Bromsarna vid hjulen lyser röda av värme.'
+  - type: signs
+    signs: [se-b-sign-a3]
+  - type: paragraph
+    title:
+      sv: 'Släpp gasen, så håller motorn emot'
+    text:
+      sv: 'Det kallas motorbroms. Bromsarna får vila och blir inte för varma.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Motorbromsning' }
+  - type: paragraph
+    title:
+      sv: 'Växla ner innan backen börjar'
+    text:
+      sv: 'Ju lägre växel, desto mer bromsar motorn. Ta samma växel ner som du hade behövt för att köra upp.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Motorbromsning' }
+      - { name: 'Vi Bilägare', number: '2025', section: 'Motorbromsa i nedförsbacke' }
+  - type: paragraph
+    title:
+      sv: 'Automat'
+    text:
+      sv: 'I många automater kan du välja en låg växel med spaken eller med knappar vid ratten.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Växelväljare' }
+  - type: paragraph
+    title:
+      sv: 'Bromsa kort och hårt'
+    text:
+      sv: 'Går det ändå för fort? Bromsa ganska hårt en kort stund och släpp sedan upp, så hinner bromsarna svalna.'
+    sources:
+      - { name: 'Vi Bilägare', number: '2025', section: 'Motorbromsa i nedförsbacke' }
+  - type: heading
+    text:
+      sv: 'Elbilen bromsar när föraren släpper gasen'
+  - type: paragraph
+    text:
+      sv: 'När foten lämnar gasen blir motorn en generator. Bilen saktar ner, och energin går tillbaka till batteriet.'
+    sources:
+      - { name: 'VTI', number: '2026', section: 'Däckslitage hos elfordon' }
+  - type: scene
+    scene: electric-car-braking
+    alt:
+      sv: 'En genomskinlig elbil snett bakifrån. Gröna pilar går från motorn till batteriet i golvet, och bromsljusen lyser.'
+  - type: paragraph
+    title:
+      sv: 'Bromsljusen tänds ändå'
+    text:
+      sv: 'Bromsar motorn tydligt ska bromsljusen lysa, fast ingen trampar på bromsen.'
+    sources:
+      - {
+          name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+          number: 'EUT L 60, 24.2.2023, s. 1',
+          section: 'punkt 5.2.22',
+        }
+  - type: paragraph
+    title:
+      sv: 'Bensin och diesel: inga bromsljus'
+    text:
+      sv: 'När en sådan bil bara motorbromsar tänds ingenting. Håll så långt avstånd att du hinner stanna ändå.'
+    sources:
+      - {
+          name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+          number: 'EUT L 60, 24.2.2023, s. 1',
+          section: 'punkt 5.2.22',
+        }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 2 §' }
+  - type: heading
+    text:
+      sv: 'Fyra tecken på dåliga bromsar'
+  - type: paragraph
+    text:
+      sv: 'En bil får bara köras om den är säker. Lita därför aldrig på bromsar som varnar. Det finns fyra tecken att känna igen.'
+    sources:
+      - { name: 'Fordonsförordningen', number: '2009:211', section: '2 kap. 1 §' }
+  - type: scene
+    scene: brakes-that-warn
+    alt:
+      sv: 'Den röda bromslampan lyser i instrumentet.'
+  - type: paragraph
+    title:
+      sv: 'Den röda bromslampan lyser'
+    text:
+      sv: 'Kolla att parkeringsbromsen är lossad. Lyser lampan ändå är det fel på bromsarna. Stanna så snart det är säkert, och kör inte vidare.'
+    sources:
+      - {
+          name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+          number: 'EUT L 60, 24.2.2023, s. 1',
+          section: 'punkt 5.2.21.1',
+        }
+      - { name: 'Fordonsförordningen', number: '2009:211', section: '2 kap. 1 §' }
+  - type: paragraph
+    title:
+      sv: 'Pedalen är mjuk eller sjunker'
+    text:
+      sv: 'Då kan bromsvätskan läcka. Kör inte vidare, utan ring efter hjälp.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Bilen drar åt sidan'
+    text:
+      sv: 'Då bromsar hjulen olika hårt. Låt en verkstad titta på bilen direkt.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Det gnisslar eller skrapar'
+    text:
+      sv: 'Många bilar har ett litet metallbleck som skrapar när bromsbeläggen är slitna. Ljudet är alltså ett larm. Boka en verkstad innan beläggen tar slut.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Slitagevarnare för bromsbelägg' }
+  - type: remember
+    points:
+      - { sv: 'Med ABS: trampa hårt och styr undan.' }
+      - { sv: 'Darrar pedalen? Fortsätt att trampa.' }
+      - { sv: 'Låg växel före en lång nedförsbacke.' }
+      - { sv: 'En elbil kan bromsa utan att föraren rör pedalen.' }
+      - { sv: 'Röd bromslampa: kör inte vidare.' }
+check:
+  - id: shaking-pedal
+    text:
+      sv: 'Du nödbromsar, och bromspedalen börjar darra under foten. Vad gör du?'
+    scene:
+      scene: foot-on-the-brake
+      alt:
+        sv: 'En fot trampar på bromspedalen, som darrar.'
+    options:
+      - id: a
+        text: { sv: 'Du släpper upp pedalen' }
+      - id: b
+        text: { sv: 'Du fortsätter att trampa hårt' }
+        correct: true
+      - id: c
+        text: { sv: 'Du pumpar med pedalen' }
+    explanation:
+      sv: 'Det är ABS som arbetar. Trampa hårt hela tiden, så hindrar systemet hjulen från att låsa sig.'
+    sources:
+      - { name: NTF, number: '2026', section: 'Skyddssystem' }
+      - { name: Svenska Wikipedia, number: '2026', section: 'Antiblockeringssystem' }
+  - id: why-abs
+    text:
+      sv: 'Vad är den stora fördelen med ABS?'
+    scene:
+      scene: deer-on-the-road
+      alt:
+        sv: 'Utsikten från förarplatsen på en landsväg. Ett rådjur står på vägen framför bilen.'
+    options:
+      - id: a
+        text: { sv: 'Bilen stannar alltid på halva sträckan' }
+      - id: b
+        text: { sv: 'Du behöver inte trampa så hårt' }
+      - id: c
+        text: { sv: 'Du kan styra medan du bromsar hårt' }
+        correct: true
+    explanation:
+      sv: 'När hjulen rullar kan de svänga bilen. Bromssträckan på is är fortfarande lång.'
+    sources:
+      - { name: NTF, number: '2026', section: 'Skyddssystem' }
+  - id: long-downhill
+    text:
+      sv: 'Du ska köra nerför en lång och brant backe. Hur skyddar du bromsarna?'
+    scene:
+      scene: long-downhill
+      alt:
+        sv: 'Utsikten från förarplatsen högst upp i en lång backe. En skylt varnar för nedförsbacken.'
+    options:
+      - id: a
+        text: { sv: 'Du väljer en låg växel innan backen börjar' }
+        correct: true
+      - id: b
+        text: { sv: 'Du lägger i friläge och rullar' }
+      - id: c
+        text: { sv: 'Du bromsar lätt hela vägen ner' }
+    explanation:
+      sv: 'Motorn håller emot, så bromsarna slipper bli för heta. Med friläge försvinner den hjälpen.'
+    sources:
+      - { name: Svenska Wikipedia, number: '2026', section: 'Motorbromsning' }
+      - { name: Svenska Wikipedia, number: '2026', section: 'Bromsbelägg' }
+  - id: electric-car-ahead
+    text:
+      sv: 'En elbil framför dig saktar ner fast föraren inte rör bromspedalen. Hur kan det komma sig?'
+    scene:
+      scene: electric-car-ahead
+      alt:
+        sv: 'Utsikten från förarplatsen. Bilen framför är en elbil, och bromsljusen lyser.'
+    options:
+      - id: a
+        text: { sv: 'Något är fel på bilen' }
+      - id: b
+        text: { sv: 'Motorn bromsar när föraren släpper gasen' }
+        correct: true
+      - id: c
+        text: { sv: 'Batteriet är slut' }
+    explanation:
+      sv: 'En elbil tar tillbaka energi när föraren släpper gasen. Bromsar den tydligt ska bromsljusen tändas.'
+    sources:
+      - { name: VTI, number: '2026', section: 'Däckslitage hos elfordon' }
+      - {
+          name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+          number: 'EUT L 60, 24.2.2023, s. 1',
+          section: 'punkt 5.2.22',
+        }
+sources:
+  - { name: 'NTF', number: '2026', section: 'Skyddssystem' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Antiblockeringssystem' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 43 §' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Bromsbelägg' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Motorbromsning' }
+  - { name: 'Vi Bilägare', number: '2025', section: 'Motorbromsa i nedförsbacke' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Växelväljare' }
+  - { name: 'VTI', number: '2026', section: 'Däckslitage hos elfordon' }
+  - {
+      name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+      number: 'EUT L 60, 24.2.2023, s. 1',
+      section: 'punkt 5.2.22',
+    }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 2 §' }
+  - { name: 'Fordonsförordningen', number: '2009:211', section: '2 kap. 1 §' }
+  - {
+      name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning',
+      number: 'EUT L 60, 24.2.2023, s. 1',
+      section: 'punkt 5.2.21.1',
+    }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Slitagevarnare för bromsbelägg' }
+origin: { work: original, ai: true }

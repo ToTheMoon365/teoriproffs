@@ -1,0 +1,11 @@
+kind: provision
+id: forordningen-om-fordons-registrering-5-2
+package: se-b
+name: Förordningen om fordons registrering och användning
+number: 2019:383
+section: 5 kap. 2 §
+short: SFS 2019:383
+wording: |-
+  Den nya ägaren ska registreras från och med den dag som anges i anmälan. Om anmälan inte har kommit in till Transportstyrelsen inom tio dagar från den angivna dagen för ägarbytet, ska den nya ägaren registreras först från och med den dag anmälan kom in.
+source: https://data.riksdagen.se/dokument/sfs-2019-383.text
+retrieved: 2026-12-29

@@ -1,0 +1,12 @@
+kind: provision
+id: trafikverket-hastighet-och-hallbarhet
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Hastighet och hållbarhet'
+wording: |-
+  Sambandet mellan bränsleförbrukning och koldioxidutsläpp är tydligt och hastigheten har i sin tur stor betydelse för bränsleförbrukningen. Alltså, ju högre hastighet, desto större bränsleförbrukning och därmed desto mer utsläpp.
+  […]
+  Som en följd av användningen av fossila bränslen ökar halten av koldioxid i atmosfären och förstärker den naturliga växthuseffekten. Det medför att jordens medeltemperatur stiger.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag/hastighet-och-hallbarhet/
+retrieved: 2026-12-30

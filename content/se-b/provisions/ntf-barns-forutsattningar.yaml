@@ -1,0 +1,16 @@
+kind: provision
+id: ntf-barns-forutsattningar
+package: se-b
+name: 'NTF'
+number: '2026'
+section: 'Barns förutsättningar'
+wording: |-
+  Barn upp till 8-10 år är inte heller konsekventa. Ena dagen kan de visa upp ett trafiksäkert beteende, för att nästa dag plötsligt rusa ut i gatan efter en boll, helt utan att se sig för.
+  […]
+  ... har inte ett fullt utvecklat vidvinkelseende förrän de är 15-16 år.
+  […]
+  ... ser inte över bilar som vuxna gör. De är små och svårare att upptäcka i trafiken.
+  ... kan inte bedöma hastighet och avstånd till bilar som vuxna kan.
+  ... har inte simultankapacitet utan gör en sak i taget.
+source: https://ntf.se/bibliotek/informationspaket/for-skolbarnsforaldrar/kapitel-1-barns-forutsattningar
+retrieved: 2026-12-30

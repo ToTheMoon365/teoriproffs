@@ -1,0 +1,12 @@
+kind: provision
+id: wikipedia-slitagevarnare
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Slitagevarnare för bromsbelägg'
+wording: |-
+  Slitagevarnare för bromsbackar används för att varna användaren och/eller ägaren av ett fordon att bromsbacken behöver bytas ut.
+
+  Mekanisk: Ett metallbleck utformat för att skrapa mot bromsskivan och skapa oljud när slitaget har nått den nivå där varning är önskvärd.
+source: https://sv.wikipedia.org/wiki/Slitagevarnare_f%C3%B6r_bromsbel%C3%A4gg
+retrieved: 2026-12-30

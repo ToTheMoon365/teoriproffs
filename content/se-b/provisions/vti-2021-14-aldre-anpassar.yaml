@@ -1,0 +1,12 @@
+kind: provision
+id: vti-2021-14-aldre-anpassar
+package: se-b
+name: 'VTI'
+number: 'PM 2021:14'
+section: 'Äldre anpassar sig'
+wording: |-
+  Många äldre förare tenderar att anpassa sin körning och undviker exempelvis mörkerkörning, rusningstrafik och att köra vid sämre väder eller dåligt väglag […]
+
+  I jämförelse med yngre bilförare anses äldre köra mindre aggressivt och vara mindre benägna att ta risker
+source: https://www.diva-portal.org/smash/get/diva2:1603222/FULLTEXT01.pdf
+retrieved: 2026-12-30

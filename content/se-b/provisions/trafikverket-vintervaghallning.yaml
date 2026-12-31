@@ -1,0 +1,10 @@
+kind: provision
+id: trafikverket-vintervaghallning
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Vinterväghållning'
+wording: |-
+  Anpassa körsättet efter rådande väderförhållande och använd dimbakljus när det är tät dimma, kraftigt regn eller snöfall. […] Undvik att köra om plogbilar som tandemplogar. Tandemplogning innebär att två plogbilar kör i bredd i samma riktning, cirka tvåhundra meter efter varandra. […] Den ena plogbilens vinge är då i körbanan och kan vara dold av snö. Att köra om plogbilar som tandemplogar är förenat med livsfara.
+source: https://www.trafikverket.se/resa-och-trafik/underhall/sa-skotervi-vagar/vintervaghallning/
+retrieved: 2026-12-30

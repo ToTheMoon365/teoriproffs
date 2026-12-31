@@ -1,0 +1,241 @@
+kind: lesson
+id: se-b-lesson-speed-and-risk
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-speed-and-risk
+title:
+  sv: 'Varje km/h räknas'
+intro:
+  sv: 'Lite för fort känns som ingenting för dig. För den som står i vägen är det allt.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Farten avgör om du hinner'
+  - type: paragraph
+    text:
+      sv: 'Ett barn springer ut 17 meter framför bilen. Vad händer nu?'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och trygghet' }
+  - type: scene
+    scene: a-child-seventeen-metres-ahead
+    alt:
+      sv: 'Utsikten från förarplatsen. Ett barn och en boll är på gatan 17 meter fram. På instrumentet står ett frågetecken.'
+  - type: paragraph
+    title:
+      sv: 'I 30 stannar du i tid'
+    text:
+      sv: 'Bilen står still en bit före barnet.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och trygghet' }
+  - type: paragraph
+    title:
+      sv: 'I 50 kör du på i 42'
+    text:
+      sv: 'Du har bara hunnit bromsa bort 8 km/h när bilen är framme.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och trygghet' }
+  - type: paragraph
+    title:
+      sv: 'I 60 hinner du inte bromsa'
+    text:
+      sv: 'Farten är fortfarande 60. Att bli påkörd i 50 eller mer är direkt livshotande.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och trygghet' }
+  - type: paragraph
+    text:
+      sv: 'Bara 1 km/h lägre fart kan rädda 15 liv om året.'
+    key: true
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och trygghet' }
+  - type: heading
+    text:
+      sv: 'Flest dör på landsvägen'
+  - type: paragraph
+    text:
+      sv: 'Nästan tre av fyra som dog i trafiken 2025 dog utanför tätorten. Vanligast var vägar med 70 och 80.'
+    sources:
+      - { name: 'Trafikanalys', number: '2025', section: 'Vägtrafikskador' }
+  - type: scene
+    scene: where-people-die-in-traffic
+    alt:
+      sv: 'En liten stad och en landsväg som leder ut från den. Av tio nålar står tre i staden och sju längs landsvägen.'
+  - type: paragraph
+    title:
+      sv: 'Som från tionde våningen'
+    text:
+      sv: 'Så hård är en frontalkrock i 90. Över 80 blir skadorna ofta livsfarliga, även i en ny bil.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och krockvåld' }
+  - type: heading
+    text:
+      sv: 'Farten lurar dina ögon'
+  - type: paragraph
+    text:
+      sv: 'Ju fortare du kör, desto mindre märker du av det som händer vid sidan av vägen.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Fartblindhet' }
+  - type: scene
+    scene: how-speed-fools-the-eyes
+    alt:
+      sv: 'En landsväg från förarplatsen i 50. Till vänster går en man, och till höger står ett rådjur nära vägen. Allt är skarpt.'
+  - type: paragraph
+    title:
+      sv: 'I 90 försvinner rådjuret'
+    text:
+      sv: 'Du stirrar rakt fram, och sidorna blir suddiga. Det kallas tunnelseende.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Tunnelseende' }
+  - type: paragraph
+    title:
+      sv: 'Du slutar känna farten'
+    text:
+      sv: 'Efter en stund i hög fart känns 80 som att krypa. Det kallas fartblindhet, och är farligast när du kör in i en by.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Fartblindhet' }
+  - type: paragraph
+    text:
+      sv: 'Titta på mätaren när du lämnar en snabb väg. Lita inte på känslan.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Skylten är ett tak, inget mål'
+  - type: paragraph
+    text:
+      sv: 'Farten ska passa vägen, vädret, sikten och trafiken. Ofta är det långsammare än skylten.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - type: scene
+    scene: a-speed-that-fits
+    alt:
+      sv: 'En landsväg från förarplatsen i klart väder. Både skylten och instrumentet visar 80.'
+  - type: paragraph
+    title:
+      sv: 'Stanna på den väg du ser'
+    text:
+      sv: 'Du ska alltid kunna stanna på det gröna. Bakom skogen kan en bil stå still.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - type: paragraph
+    title:
+      sv: 'Här vill lagen ha låg fart'
+    text:
+      sv: 'Vid övergångsställen, vid bussar som släpper av, nära barn, i skarpa kurvor och i halka.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - type: paragraph
+    text:
+      sv: 'Att köra 90 i stället för 80 sparar bara 50 sekunder på en mil.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'I 30 hinner du stanna. I 50 gör du det inte.' }
+      - { sv: 'Flest dör på landsvägen.' }
+      - { sv: 'I hög fart missar du det vid sidan.' }
+      - { sv: 'Titta på mätaren när du lämnar en snabb väg.' }
+      - { sv: 'Du ska kunna stanna på den väg du ser.' }
+check:
+  - id: how-fast-with-a-child-ahead
+    text:
+      sv: 'Barnet är 17 meter fram. Från vilken fart hinner du stanna?'
+    scene:
+      scene: a-boy-seventeen-metres-ahead
+      alt:
+        sv: 'Utsikten från förarplatsen. Ett barn springer efter en boll 17 meter fram. På instrumentet står ett frågetecken.'
+    options:
+      - id: a
+        text: { sv: '30 km/h' }
+        correct: true
+      - id: b
+        text: { sv: '50 km/h' }
+      - id: c
+        text: { sv: '60 km/h' }
+    explanation:
+      sv: 'I 50 är farten fortfarande 42 när bilen når fram, och i 60 hinner du inte bromsa alls.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och trygghet' }
+  - id: what-high-speed-does-to-the-sight
+    text:
+      sv: 'Vad händer med synen när du kör fort?'
+    scene:
+      scene: a-motorway-at-one-hundred-and-ten
+      alt:
+        sv: 'En motorväg från förarplatsen i 110.'
+    options:
+      - id: a
+        text: { sv: 'Du ser bättre åt sidorna' }
+      - id: b
+        text: { sv: 'Du missar det vid sidan' }
+        correct: true
+      - id: c
+        text: { sv: 'Allt blir skarpare' }
+    explanation:
+      sv: 'Blicken låser sig rakt fram. Det kallas tunnelseende.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Tunnelseende' }
+  - id: leaving-the-motorway
+    text:
+      sv: 'Du har kört länge på motorvägen och kör av. Vad är risken?'
+    scene:
+      scene: a-car-on-the-slip-road
+      alt:
+        sv: 'En vit bil lämnar motorvägen på en avfart.'
+    options:
+      - id: a
+        text: { sv: 'Du kör långsammare än du tror' }
+      - id: b
+        text: { sv: 'Du kör fortare än du tror' }
+        correct: true
+      - id: c
+        text: { sv: 'Motorn blir för varm' }
+    explanation:
+      sv: 'Du har vant dig vid den höga farten. Det kallas fartblindhet. Titta på mätaren.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Fartblindhet' }
+  - id: fog-on-a-road-with-eighty
+    text:
+      sv: 'Skylten visar 80, men det är dimma. Hur fort får du köra?'
+    scene:
+      scene: fog-and-a-sign-with-eighty
+      alt:
+        sv: 'En landsväg i dimma från förarplatsen. Skylten visar 80, och vägen syns bara en kort bit.'
+    options:
+      - id: a
+        text: { sv: 'Alltid 80' }
+      - id: b
+        text: { sv: 'Lika fort som bilen framför' }
+      - id: c
+        text: { sv: 'Så att du kan stanna där du ser' }
+        correct: true
+    explanation:
+      sv: 'Farten ska passa sikten. Du ska kunna stanna på den del av vägen som du ser.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - id: where-most-people-die-in-traffic
+    text:
+      sv: 'Var dör flest i trafiken?'
+    scene:
+      scene: a-town-and-a-country-road
+      alt:
+        sv: 'En liten stad och en landsväg som leder ut från den, sedda snett uppifrån.'
+    options:
+      - id: a
+        text: { sv: 'I tätorten' }
+      - id: b
+        text: { sv: 'Utanför tätorten' }
+        correct: true
+      - id: c
+        text: { sv: 'Lika många på båda' }
+    explanation:
+      sv: 'Nästan tre av fyra som dog 2025 dog utanför tätorten. Vanligast var vägar med 70 och 80.'
+    sources:
+      - { name: 'Trafikanalys', number: '2025', section: 'Vägtrafikskador' }
+sources:
+  - { name: 'Trafikverket', number: '2026', section: 'Hastighet och trygghet' }
+  - { name: 'Trafikanalys', number: '2025', section: 'Vägtrafikskador' }
+  - { name: 'Trafikverket', number: '2026', section: 'Hastighet och krockvåld' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Fartblindhet' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Tunnelseende' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+origin: { work: original, ai: true }

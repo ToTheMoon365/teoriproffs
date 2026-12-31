@@ -1,0 +1,273 @@
+kind: lesson
+id: se-b-lesson-health
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-health
+title:
+  sv: 'Hela du ska må bra'
+intro:
+  sv: 'Bilen klarar inte resan själv. Den behöver dig, pigg och frisk.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Ser du bra nog?'
+  - type: paragraph
+    text:
+      sv: 'En optiker eller läkare ska intyga din syn innan du övningskör.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2025', section: 'Regler om körkort och syn' }
+  - type: scene
+    scene: a-chart-of-letters-by-the-road
+    alt:
+      sv: 'En vit bil kör mot en stor syntavla vid vägen. En av raderna är grön.'
+  - type: paragraph
+    title:
+      sv: 'Minst 0,5'
+    text:
+      sv: 'Så skarpt ska du se med båda ögonen. Glasögon och linser är okej.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Medicinska krav' }
+  - type: paragraph
+    title:
+      sv: 'Kod 01.06'
+    text:
+      sv: 'Står den på körkortet måste du alltid köra med glasögon eller linser.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Villkor på körkortet' }
+  - type: paragraph
+    title:
+      sv: 'Ser du sämre?'
+    text:
+      sv: 'Synen ändras sakta. Kolla den om skyltarna blir suddiga.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'När kroppen säger nej'
+  - type: paragraph
+    text:
+      sv: 'Är du för sjuk för att köra säkert får du inte köra. Det gäller alla.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 1 §' }
+  - type: scene
+    scene: a-heart-that-is-listened-to
+    alt:
+      sv: 'Ett stort rött hjärta med ett stetoskop, och en bilnyckel framför.'
+  - type: paragraph
+    title:
+      sv: 'Bara en dag sjuk?'
+    text:
+      sv: 'Lagen gäller även då. Med hög feber får bilen stå.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 1 §' }
+  - type: paragraph
+    title:
+      sv: 'Sjuk länge'
+    text:
+      sv: 'Med till exempel diabetes eller epilepsi kan du ofta köra ändå. Då kan du behöva lämna läkarintyg.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Villkor på körkortet' }
+  - type: paragraph
+    title:
+      sv: 'Efter en stroke'
+    text:
+      sv: 'Vänta ungefär sex månader. Kör först när läkaren har sagt ja.'
+    sources:
+      - { name: 'Transportstyrelsen', number: 'TS201846', section: 'Akut sjuk i bilen' }
+  - type: paragraph
+    title:
+      sv: 'Läkaren kan säga stopp'
+    text:
+      sv: 'Är du för sjuk för att ha körkort ska läkaren anmäla det. Lovar du att inte köra kan det räcka.'
+    sources:
+      - { name: 'Körkortslagen', number: '1998:488', section: '10 kap. 5 §' }
+  - type: heading
+    text:
+      sv: 'Att bli äldre'
+  - type: paragraph
+    text:
+      sv: 'Sverige har ingen övre åldersgräns för bil. Det är hälsan som avgör.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Äldre och bilkörning' }
+  - type: scene
+    scene: a-cake-with-eighty
+    alt:
+      sv: 'En tårta med ljusen 8 och 0. En liten vit bil står på tårtan.'
+  - type: paragraph
+    title:
+      sv: 'Ögat vill ha mer ljus'
+    text:
+      sv: 'En äldre förare ser sämre i mörker och bländas längre.'
+    sources:
+      - { name: 'Transportstyrelsen', number: 'TS201846', section: 'Synen när man blir äldre' }
+  - type: paragraph
+    title:
+      sv: 'Korsningar är svåra'
+    text:
+      sv: 'Mycket händer på en gång. Där krockar äldre oftare än yngre.'
+    sources:
+      - { name: 'VTI', number: 'PM 2021:14', section: 'Äldre förares olyckor' }
+  - type: paragraph
+    title:
+      sv: 'Många kör klokt'
+    text:
+      sv: 'Äldre tar färre risker. Många undviker mörker, rusning och halka.'
+    sources:
+      - { name: 'VTI', number: 'PM 2021:14', section: 'Äldre anpassar sig' }
+  - type: paragraph
+    title:
+      sv: 'Tecken på sjukdom'
+    text:
+      sv: 'Bilen glider över mittlinjen, eller farten går upp och ner utan skäl.'
+    sources:
+      - { name: 'Transportstyrelsen', number: 'TS201846', section: 'Varningstecken' }
+  - type: heading
+    text:
+      sv: 'Sjuk mitt i körningen'
+  - type: paragraph
+    text:
+      sv: 'Har du ont i bröstet? Det kan vara en hjärtinfarkt.'
+    sources:
+      - { name: 'Transportstyrelsen', number: 'TS201846', section: 'Akut sjuk i bilen' }
+  - type: scene
+    scene: a-driver-with-a-hand-on-the-chest
+    alt:
+      sv: 'En kvinna sitter vid ratten i en genomskuren bil. Hon håller ena handen mot bröstet.'
+  - type: paragraph
+    title:
+      sv: 'Kör åt sidan och stanna'
+    text:
+      sv: 'Gör det direkt, för du kan svimma. Ring sedan 112.'
+    sources:
+      - { name: 'Transportstyrelsen', number: 'TS201846', section: 'Akut sjuk i bilen' }
+      - { name: 'SOS Alarm', number: '2026', section: 'Nödnumret 112' }
+  - type: paragraph
+    title:
+      sv: 'Lågt blodsocker'
+    text:
+      sv: 'Det kan drabba den som har diabetes. I värsta fall svimmar man.'
+    sources:
+      - { name: 'Transportstyrelsen', number: 'TS201846', section: 'Akut sjuk i bilen' }
+  - type: paragraph
+    title:
+      sv: 'Fråga dig före start'
+    text:
+      sv: 'Ser jag bra? Mår jag bra? Är jag pigg? Kör bara med tre ja.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'Du behöver minst 0,5 i synskärpa.' }
+      - { sv: 'Kod 01.06: glasögon eller linser, alltid.' }
+      - { sv: 'För sjuk för att köra säkert? Kör inte.' }
+      - { sv: 'Ont i bröstet: stanna och ring 112.' }
+check:
+  - id: sharp-with-glasses
+    text:
+      sv: 'Du ser 0,3 utan glasögon och 0,9 med. Får du ta körkort för bil?'
+    scene:
+      scene: a-man-before-a-chart-of-letters
+      alt:
+        sv: 'En man står framför en syntavla.'
+    options:
+      - id: a
+        text: { sv: 'Nej, aldrig' }
+      - id: b
+        text: { sv: 'Ja, med glasögon' }
+        correct: true
+      - id: c
+        text: { sv: 'Ja, även utan glasögon' }
+    explanation:
+      sv: 'Du får nå 0,5 med glasögon eller linser.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Medicinska krav' }
+  - id: a-short-drive
+    text:
+      sv: 'Du har kod 01.06 och ska bara köra till affären. Vad gäller?'
+    scene:
+      scene: glasses-beside-a-car-key
+      alt:
+        sv: 'Ett par glasögon ligger bredvid en bilnyckel.'
+    options:
+      - id: a
+        text: { sv: 'De behövs bara i mörker' }
+      - id: b
+        text: { sv: 'De kan ligga i bilen' }
+      - id: c
+        text: { sv: 'Ha glasögon eller linser' }
+        correct: true
+    explanation:
+      sv: 'Koden gäller varje gång du kör.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Villkor på körkortet' }
+  - id: a-fever
+    text:
+      sv: 'Du har hög feber och är yr. Får du köra till jobbet?'
+    scene:
+      scene: tissues-a-mug-and-a-car-key
+      alt:
+        sv: 'En ask med näsdukar, en kopp och en bilnyckel.'
+    options:
+      - id: a
+        text: { sv: 'Nej' }
+        correct: true
+      - id: b
+        text: { sv: 'Ja, om det är nära' }
+      - id: c
+        text: { sv: 'Ja, om du kör sakta' }
+    explanation:
+      sv: 'Är du för sjuk för att köra säkert? Kör inte.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 1 §' }
+  - id: older-and-crashes
+    text:
+      sv: 'Var krockar äldre förare oftare än yngre?'
+    scene:
+      scene: an-older-man-beside-a-blue-car
+      alt:
+        sv: 'En äldre man står framför en blå bil.'
+    options:
+      - id: a
+        text: { sv: 'På raka vägar' }
+      - id: b
+        text: { sv: 'I korsningar' }
+        correct: true
+      - id: c
+        text: { sv: 'På parkeringar' }
+    explanation:
+      sv: 'Där ska man hinna se mycket på en gång.'
+    sources:
+      - { name: 'VTI', number: 'PM 2021:14', section: 'Äldre förares olyckor' }
+  - id: pain-in-the-chest
+    text:
+      sv: 'Du kör och får plötsligt ont mitt i bröstet. Vad gör du?'
+    scene:
+      scene: a-pocket-beside-the-road-ahead
+      alt:
+        sv: 'Från förarplatsen: en rak väg med en ficka till höger längre fram.'
+    options:
+      - id: a
+        text: { sv: 'Kör hem och vilar' }
+      - id: b
+        text: { sv: 'Kör vidare lite saktare' }
+      - id: c
+        text: { sv: 'Stannar vid sidan' }
+        correct: true
+    explanation:
+      sv: 'Du kan svimma. Stanna och ring 112.'
+    sources:
+      - { name: 'Transportstyrelsen', number: 'TS201846', section: 'Akut sjuk i bilen' }
+      - { name: 'SOS Alarm', number: '2026', section: 'Nödnumret 112' }
+sources:
+  - { name: 'Transportstyrelsen', number: '2025', section: 'Regler om körkort och syn' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Medicinska krav' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Villkor på körkortet' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 1 §' }
+  - { name: 'Transportstyrelsen', number: 'TS201846', section: 'Akut sjuk i bilen' }
+  - { name: 'Körkortslagen', number: '1998:488', section: '10 kap. 5 §' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Äldre och bilkörning' }
+  - { name: 'Transportstyrelsen', number: 'TS201846', section: 'Synen när man blir äldre' }
+  - { name: 'VTI', number: 'PM 2021:14', section: 'Äldre förares olyckor' }
+  - { name: 'VTI', number: 'PM 2021:14', section: 'Äldre anpassar sig' }
+  - { name: 'Transportstyrelsen', number: 'TS201846', section: 'Varningstecken' }
+  - { name: 'SOS Alarm', number: '2026', section: 'Nödnumret 112' }
+origin: { work: original, ai: true }

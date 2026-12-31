@@ -1,0 +1,10 @@
+kind: provision
+id: transportstyrelsen-a-traktor
+package: se-b
+name: Transportstyrelsen
+number: '2026'
+section: A-traktor
+wording: |-
+  En A-traktor får köras i högst 30 km/tim. Baksätet ska vara spärrat så att ingen kan sitta där. Den ska också ha en LGF-skylt baktill. Skylten visar andra trafikanter att fordonet går långsamt.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/regler-for-olika-fordonsslag/a-traktor/
+retrieved: 2026-12-29

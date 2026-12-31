@@ -1,0 +1,16 @@
+kind: provision
+id: gelia-motorvarmare
+package: se-b
+name: 'Gelia'
+number: '0909'
+section: 'Motor- och kupévärmare'
+wording: |-
+  Många har på motorvärmaren alldeles för länge, tre till fyra timmar är vanligt. Då kostar det mer än det smakar. Använd timer för att inte låta den gå för länge.
+
+  Rekommenderad inkopplingstid är:
+  -15°C eller kallare: cirka 1,5 timma innan avfärd
+  -15°C till +-0: cirka 1 timma innan avfärd
+  +-0°C till +10°C: cirka 20 minuter innan avfärd
+  +10°C eller varmare: använd inte motorvärmaren
+source: https://www.gelia.se/globalassets/gelia_sv/dokument/broschyr_info_gelia_pdf/gelia_motor-och-kupevarmare-0909-u-prod.pdf
+retrieved: 2026-12-30

@@ -1,0 +1,10 @@
+kind: provision
+id: trafikanalys-vagtrafikskador-2015
+package: se-b
+name: 'Trafikanalys'
+number: '2015'
+section: 'Vägtrafikskador'
+wording: |-
+  Vi vet från resvaneundersökningen att vi reser betydligt mindre nattetid än under övriga dygnet. Bara runt 5 procent av exponeringen i vägtrafiken mätt i km sker mellan klockan 22 och 06. Trots detta sker en betydande andel av dödsfallen i trafiken nattetid. Både män och kvinnor har en förhöjd risk nattetid och för samtliga är risken nattetid (22–06) drygt tre gånger så stor som övriga dygnet.
+source: https://www.trafa.se/globalassets/statistik/vagtrafik/vagtrafikskador/2009-2015/2015/vaegtrafikskador_2015.pdf
+retrieved: 2026-12-30

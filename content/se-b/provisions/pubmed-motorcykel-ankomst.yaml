@@ -1,0 +1,10 @@
+kind: provision
+id: pubmed-motorcykel-ankomst
+package: se-b
+name: 'PubMed'
+number: '2005'
+section: 'Motorcycle accident risk'
+wording: |-
+  Drivers adopt smaller safety margins when pulling out in front of motorcycles compared with cars. […] In experiment 1, the time to arrival of motorcycles was estimated to be significantly later than larger vehicles (a car and a van) for different approach speeds and viewing times. […] Drivers estimate motorcycles will reach them later than cars across a range of conditions. This could have safety implications.
+source: https://pubmed.ncbi.nlm.nih.gov/16127340/
+retrieved: 2026-12-30

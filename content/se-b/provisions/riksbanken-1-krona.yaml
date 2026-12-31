@@ -1,0 +1,10 @@
+kind: provision
+id: riksbanken-1-krona
+package: se-b
+name: Sveriges Riksbank
+number: '2026'
+section: 1-krona
+wording: |-
+  Tjocklek: 1,79 millimeter
+source: https://www.riksbank.se/sv/betalningar--kontanter/sedlar--mynt/mynt/giltiga-mynt/1-krona/
+retrieved: 2026-12-29

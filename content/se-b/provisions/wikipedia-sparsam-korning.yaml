@@ -1,0 +1,18 @@
+kind: provision
+id: wikipedia-sparsam-korning
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Sparsam körning'
+wording: |-
+  En modern motor har högre verkningsgrad på lägre varvtal och därför ska man växla upp tidigt. En tumregel för en modern bil med fyrcylindrig motor kan vara att undvika att överstiga 1500-2000 varv per minut. […] femmans växel fungerar oftast utmärkt för så låga hastigheter som 50 km/tim, men bara när man inte försöker accelerera eller köra uppför en backe.
+  […]
+  För att undvika att bromsa bort bilens rörelseenergi utnyttjar man i så stor utsträckning som möjligt motorbroms i de situationer där man kan förutse att man behöver sakta ner eller stanna längre fram. […] Anledningen till detta är att en modern bil med bränsleinsprutning stänger av bränsletillförseln till motorn så länge man motorbromsar med ett varvtal högre än tomgångsvarvtalet, och förbrukningen blir således noll.
+  […]
+  Det finns annat än bromspedalen som bromsar och därmed stjäl bränsle, hit hör bland annat dåligt pumpade eller alltför breda däck samt takboxar. Även onödig användning av AC […].
+  […]
+  Man kan även spara en hel del bränsle på att köra i lägre hastighet i motluten och låta medluten driva bilen helt eller hjälpa till med acceleration.
+  […]
+  Utbildning i EcoDriving i Australien gick ut på att lära privatbilister […] att minimera användning av AC, att kontrollera och hålla rätt däcklufttryck, att ta bort onödig vikt och reducera luftmotstånd, och att underhålla fordonet.
+source: https://sv.wikipedia.org/wiki/Sparsam_k%C3%B6rning
+retrieved: 2026-12-30

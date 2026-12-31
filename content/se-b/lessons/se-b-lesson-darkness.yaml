@@ -1,0 +1,265 @@
+kind: lesson
+id: se-b-lesson-darkness
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-darkness
+title:
+  sv: 'Ljuset bestämmer farten'
+intro:
+  sv: 'I mörker ser du bara så långt som ljuset når. Det du inte ser hinner du inte stanna för.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Hur långt ser du?'
+  - type: paragraph
+    text:
+      sv: 'Halvljuset lyser upp en kort bit av vägen. Allt bortom är svart.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Halvljus' }
+  - type: scene
+    scene: a-dark-road
+    alt:
+      sv: 'Utsikten från förarplatsen en mörk natt. Halvljuset lyser upp en kort bit av vägen, och skogen runt om är svart.'
+  - type: paragraph
+    title:
+      sv: 'Mörka kläder syns sent'
+    text:
+      sv: 'Du ser personen först på 20–30 meter. I 50 behöver du 35 meter för att stanna.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Säkerhet för gående' }
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och stoppsträcka' }
+  - type: paragraph
+    title:
+      sv: 'Reflexen syns långt bort'
+    text:
+      sv: 'Med reflex syns samma person på 125 meters håll.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Säkerhet för gående' }
+  - type: paragraph
+    text:
+      sv: 'Kör så att du kan stanna inom det du ser.'
+    key: true
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Vi syns i trafiken' }
+  - type: heading
+    text:
+      sv: 'Helljus och halvljus'
+  - type: paragraph
+    text:
+      sv: 'Halvljus är grunden. Räcker det inte för din fart ska du ha helljus.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 69 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+  - type: scene
+    scene: lamps-on-a-dark-road
+    alt:
+      sv: 'En vit bil på en mörk landsväg, sedd bakifrån och ovanifrån. Halvljuset lyser upp en kort bit av vägen framför den.'
+  - type: paragraph
+    title:
+      sv: 'Helljus på mörk väg'
+    text:
+      sv: 'Det når långt och ger dig tid. Använd det så länge ingen annan bländas.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Vi syns i trafiken' }
+  - type: paragraph
+    title:
+      sv: 'Blända av vid möte'
+    text:
+      sv: 'Byt till halvljus i god tid, innan den andra föraren bländas.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Vi syns i trafiken' }
+  - type: paragraph
+    title:
+      sv: 'Blända av bakom en bil'
+    text:
+      sv: 'Helljuset lyser in i speglarna. Byt till halvljus när du kommer nära.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+  - type: paragraph
+    text:
+      sv: 'Där gatljuset räcker får du inte ha helljus.'
+    key: true
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+  - type: heading
+    text:
+      sv: 'När du bländas'
+  - type: paragraph
+    text:
+      sv: 'Ett starkt ljus kan göra det omöjligt att se något annat.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Bländning' }
+  - type: scene
+    scene: dazzled-by-a-car
+    alt:
+      sv: 'Utsikten från förarplatsen i mörker. En bil kommer emot, och dess strålkastare bländar.'
+  - type: paragraph
+    title:
+      sv: 'Titta längs högerkanten'
+    text:
+      sv: 'Se långt fram längs vägkanten till höger. Dit når halvljuset bäst.'
+    advice: true
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Halvljus' }
+  - type: paragraph
+    title:
+      sv: 'Sänk farten'
+    text:
+      sv: 'Du ser sämre än du tror. Var beredd att stanna tills mötet är över.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Vi syns i trafiken' }
+  - type: paragraph
+    text:
+      sv: 'Håll rutan ren på båda sidor. Smuts gör bländningen värre.'
+    advice: true
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Vi syns i trafiken' }
+  - type: heading
+    text:
+      sv: 'Gatlampor lurar dig'
+  - type: paragraph
+    text:
+      sv: 'De flesta mörkerolyckor med gående sker under tända gatlampor.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Säkerhet för gående' }
+  - type: scene
+    scene: a-lit-street-at-night
+    alt:
+      sv: 'En gata på kvällen, sedd från förarplatsen. Gatlamporna är tända, och ett övergångsställe ligger längre fram.'
+  - type: paragraph
+    title:
+      sv: 'Du ser inte alla'
+    text:
+      sv: 'En mörk jacka mot en mörk gata syns dåligt, också under lampor.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Säkerhet för gående' }
+  - type: paragraph
+    title:
+      sv: 'Regn gör det mörkare'
+    text:
+      sv: 'En blöt väg blir svartare. Var beredd att stanna vid övergångsstället.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Säkerhet för gående' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Vi syns i trafiken' }
+  - type: remember
+    points:
+      - { sv: 'Kör så att du kan stanna inom det du ser.' }
+      - { sv: 'Mörka kläder syns på 20–30 meter, reflex på 125.' }
+      - { sv: 'Blända av innan någon annan bländas.' }
+      - { sv: 'Bländad: titta längs högerkanten och sänk farten.' }
+      - { sv: 'Gatlampor visar inte alla.' }
+check:
+  - id: where-to-look-at-a-meeting
+    text:
+      sv: 'Du bländas av en mötande bil. Vart tittar du?'
+    scene:
+      scene: lamps-that-come-closer
+      alt:
+        sv: 'Utsikten från förarplatsen i mörker. Två starka strålkastare kommer emot i det andra körfältet.'
+    options:
+      - id: a
+        text: { sv: 'Rakt mot ljuset' }
+      - id: b
+        text: { sv: 'Längs höger vägkant' }
+        correct: true
+      - id: c
+        text: { sv: 'Ner på mätaren' }
+    explanation:
+      sv: 'Dit når halvljuset bäst, och du slipper det starka ljuset.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Halvljus' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Bländning' }
+  - id: how-far-a-reflector-shows
+    text:
+      sv: 'På hur långt håll syns en reflex i halvljus?'
+    scene:
+      scene: a-spark-in-the-dark
+      alt:
+        sv: 'Utsikten från förarplatsen i mörker. Långt bort vid vägkanten lyser en liten vit prick.'
+    options:
+      - id: a
+        text: { sv: '25 meter' }
+      - id: b
+        text: { sv: '60 meter' }
+      - id: c
+        text: { sv: '125 meter' }
+        correct: true
+    explanation:
+      sv: 'Utan reflex syns mörka kläder först när du är 20–30 meter bort.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Säkerhet för gående' }
+  - id: when-to-dip
+    text:
+      sv: 'Du har helljus och får ett möte. När bländar du av?'
+    scene:
+      scene: a-meeting-far-away
+      alt:
+        sv: 'Utsikten från förarplatsen med helljus på en mörk väg. Långt bort syns två lyktor.'
+    options:
+      - id: a
+        text: { sv: 'Innan den andra bländas' }
+        correct: true
+      - id: b
+        text: { sv: 'När bilarna möts' }
+      - id: c
+        text: { sv: 'Om den andra blinkar' }
+    explanation:
+      sv: 'Gör det i god tid. En bländad förare ser varken dig eller vägen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Bländning' }
+  - id: the-speed-in-the-dark
+    text:
+      sv: 'Du kör med halvljus i mörker. Vad bestämmer farten?'
+    scene:
+      scene: somebody-at-the-roadside
+      alt:
+        sv: 'Utsikten från förarplatsen i mörker. En person i mörka kläder syns svagt vid vägkanten, i kanten av ljuset.'
+    options:
+      - id: a
+        text: { sv: 'Högsta tillåtna fart' }
+      - id: b
+        text: { sv: 'Bilen framför mig' }
+      - id: c
+        text: { sv: 'Hur långt jag ser' }
+        correct: true
+    explanation:
+      sv: 'Du ska kunna stanna på den del av vägen som du ser.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Vi syns i trafiken' }
+  - id: hurt-under-the-lamps
+    text:
+      sv: 'Varför skadas gående fast gatlamporna är tända?'
+    scene:
+      scene: an-evening-in-town
+      alt:
+        sv: 'En gata på kvällen, sedd från förarplatsen. Någon i mörka kläder närmar sig ett övergångsställe.'
+    options:
+      - id: a
+        text: { sv: 'Lamporna bländar dem' }
+      - id: b
+        text: { sv: 'Förarna tror att de ser alla' }
+        correct: true
+      - id: c
+        text: { sv: 'Bilarna har helljus' }
+    explanation:
+      sv: 'De gående ser bilen, men föraren har svårt att se dem.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Säkerhet för gående' }
+sources:
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Halvljus' }
+  - { name: 'Trafikverket', number: '2026', section: 'Säkerhet för gående' }
+  - { name: 'Trafikverket', number: '2026', section: 'Hastighet och stoppsträcka' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Vi syns i trafiken' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 69 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 70 §' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Bländning' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+origin: { work: original, ai: true }

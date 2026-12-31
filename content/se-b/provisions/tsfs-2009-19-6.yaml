@@ -1,0 +1,11 @@
+kind: provision
+id: tsfs-2009-19-6
+package: se-b
+name: Transportstyrelsens föreskrifter och allmänna råd om användning av däck m.m. avsedda för bilar och släpvagnar som dras av bilar
+short: 'TSFS 2009:19'
+number: 'TSFS 2009:19'
+section: '6 §'
+wording: |-
+  Däck, får inte visa tecken på brott eller separation och får inte ha hål, skåra eller annan skada, som blottlägger däckets armering.
+source: https://www.transportstyrelsen.se/TSFS/TSFS%202009_19k.pdf
+retrieved: 2026-12-29

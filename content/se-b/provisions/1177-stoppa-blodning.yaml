@@ -1,0 +1,10 @@
+kind: provision
+id: 1177-stoppa-blodning
+package: se-b
+name: '1177'
+number: '2026'
+section: 'Stoppa blödning'
+wording: |-
+  En stor blödning kan snabbt bli livshotande. Du behöver direkt försöka stoppa blödningen genom att sätta tryck på såret. Ring 112 så personen snabbt kan få vård. […] Kontrollera att platsen är säker innan du närmar dig personen som är skadad. […] Tryck hårt med dina händer direkt på såret med raka armar. […] Behåll trycket tills sjukvårdspersonal ber dig släppa. Låt den skadade ligga ner och försök hålla hen varm.
+source: https://www.1177.se/olyckor--skador/akuta-rad---forsta-hjalpen/stoppa-blodning/
+retrieved: 2026-12-30

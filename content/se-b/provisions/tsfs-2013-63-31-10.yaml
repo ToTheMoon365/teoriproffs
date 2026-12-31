@@ -1,0 +1,11 @@
+kind: provision
+id: tsfs-2013-63-31-10
+package: se-b
+name: Transportstyrelsens föreskrifter och allmänna råd om bilar och släpvagnar som dras av bilar
+short: 'TSFS 2013:63'
+number: 'TSFS 2013:63'
+section: '31 kap. 10 §'
+wording: |-
+  Ruta i bil ska i förarens siktfält ha en ljusgenomsläpplighet både framåt och åt båda sidorna på minst 70 procent.
+source: https://www.transportstyrelsen.se/TSFS/TSFS%202013_63k.pdf
+retrieved: 2026-12-29

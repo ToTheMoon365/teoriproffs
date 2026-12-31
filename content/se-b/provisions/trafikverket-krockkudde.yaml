@@ -1,0 +1,18 @@
+kind: provision
+id: trafikverket-krockkudde
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Krockkudde'
+wording: |-
+  Men krockkudden framför passagerarplatsen är livsfarlig om ett babyskydd eller en bakåtvänd bilbarnstol placeras där. Risken är stor att barnet skadas eller till och med dödas när krockkudden blåses upp med stor kraft.
+
+  Krockkudden är en del av bilens säkerhetssystem, men för att den ska vara effektiv måste bilbältet alltid användas. För en person som inte använder bilbältet kan krockkudden till och med vara en risk.
+
+  Krockkudden fylls på cirka 0,03 sekunder. Den uppblåsta krockkudden hindrar huvudet och bröstkorgen från att slå i ratten eller instrumentpanelen. Direkt efter uppblåsningen börjar krockkudden att tömmas på gas. Detta för att kroppen ska bromsas upp lagom mjukt.
+
+  För att krockkudden inte ska orsaka skada får du inte sitta för nära krockkudden eller ha fötterna på instrumentpanelen.
+
+  För att undvika riskerna måste du antingen koppla ur krockkudden eller se till att barn och kortvuxna alltid sitter i baksätet.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/sakerhet-i-bil/krockkudde/
+retrieved: 2026-12-30

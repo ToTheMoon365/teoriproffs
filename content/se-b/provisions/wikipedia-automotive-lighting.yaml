@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-automotive-lighting
+package: se-b
+name: 'Engelska Wikipedia'
+number: '2026'
+section: 'Automotive lighting'
+wording: |-
+  Front fog lights provide a wide, bar-shaped beam of light with a sharp cutoff at the top, and are generally aimed and mounted low. […] They are sometimes used in place of dipped-beam headlights, reducing glare from fog or falling snow […].
+source: https://en.wikipedia.org/wiki/Automotive_lighting
+retrieved: 2026-12-30

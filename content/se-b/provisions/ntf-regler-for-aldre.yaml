@@ -1,0 +1,12 @@
+kind: provision
+id: ntf-regler-for-aldre
+package: se-b
+name: 'NTF'
+number: '2026'
+section: 'Kapitel 8. Regler'
+wording: |-
+  Det finns inget krav på att ge tecken när man kör in i en cirkulationsplats, men det är ändå bra att göra för att tydligare visa var man ska.
+  Du placerar dig likadant i en cirkulationsplats som i en korsning. Vid vänstersväng placerar du dig i vänster körfält. Ska du köra rakt fram placerar du dig i höger körfält.
+  Ge tecken när du byter körfält inne i cirkulationsplatsen och blinka alltid till höger när du kör ut.
+source: https://ntf.se/bibliotek/informationspaket/for-aldre/kapitel-8-regler/
+retrieved: 2026-12-30

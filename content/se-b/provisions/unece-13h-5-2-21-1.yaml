@@ -1,0 +1,13 @@
+kind: provision
+id: unece-13h-5-2-21-1
+package: se-b
+name: 'FN-föreskrift nr 13-H – Enhetliga bestämmelser om godkännande av personbilar med avseende på bromsning'
+short: Unece 13-H
+number: 'EUT L 60, 24.2.2023, s. 1'
+section: punkt 5.2.21.1
+wording: |-
+  En röd varningssignal ska indikera ett fel på fordonets bromssystem, vilka definieras på annan plats i denna föreskrift och hindrar att den föreskrivna bromsverkan uppnås med färdbromsen och/eller hindrar funktionen för åtminstone en av två oberoende färdbromskretsar.
+
+  När så är tillämpligt ska en gul varningssignal indikera ett elektriskt detekterat fel på fordonets bromssystem, vilket inte indikeras av den röda varningssignalen
+source: https://eur-lex.europa.eu/legal-content/SV/TXT/HTML/?uri=CELEX:42023X0401
+retrieved: 2026-12-29

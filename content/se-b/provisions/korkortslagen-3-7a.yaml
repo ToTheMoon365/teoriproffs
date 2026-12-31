@@ -1,0 +1,14 @@
+kind: provision
+id: korkortslagen-3-7a
+package: se-b
+name: Körkortslagen
+number: 1998:488
+section: 3 kap. 7 a §
+wording: |-
+  Krav på innehav av körkortstillstånd gäller inte vid ett körprov, om sökanden redan har ett körkort med behörighet som utan något medicinskt skäl har villkorats till att avse automatväxlat fordon och körprovet ska ske med ett manuellt växlat fordon för vilket samma behörighet krävs.
+
+  Krav på innehav av körkortstillstånd gäller inte heller vid ett sådant särskilt körprov som avses i 2 kap. 7 a § för den som redan innehar behörighet B.
+
+  Vid sådana körprov som avses i denna paragraf tillämpas i övrigt bestämmelserna om körprov i 4 och 5 §§.
+source: https://data.riksdagen.se/dokument/sfs-1998-488.text
+retrieved: 2026-12-29

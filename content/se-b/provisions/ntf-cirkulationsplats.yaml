@@ -1,0 +1,10 @@
+kind: provision
+id: ntf-cirkulationsplats
+package: se-b
+name: 'NTF'
+number: '2026'
+section: 'Fordons plats på väg'
+wording: |-
+  Vid infart i en cirkulationsplats med flera körfält ska du välja det körfält som passar bäst för den fortsatta färden. Finns det anvisningar för körfältsval är du skyldig att följa dem. Inne i cirkulationen har du väjningsplikt mot fordon som redan befinner sig där. Kom ihåg att ge tecken när du byter körfält i rondellen, och att alltid blinka höger när du kör ut. Om du lämnar cirkulationsplatsen från vänster körfält räknas det som ett körfältsbyte – var då extra uppmärksam på bakomvarande fordon som fortsätter runt i cirkulationen.
+source: https://ntf.se/konsumentupplysning/lagar-och-regler-i-trafiken/fordonsforare/fordons-plats-pa-vag/
+retrieved: 2026-12-30

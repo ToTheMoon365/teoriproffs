@@ -1,0 +1,237 @@
+kind: lesson
+id: se-b-lesson-information-signs
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-information-signs
+title:
+  sv: 'Fyrkantig: så är det här'
+intro:
+  sv: 'Anvisningsskyltar berättar vad som gäller just här.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Vägens riktning'
+  - type: paragraph
+    text:
+      sv: 'Vit pil på blått: på den gatan kör alla åt pilens håll.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+  - type: scene
+    scene: a-one-way-street-ahead
+    alt:
+      sv: 'En gata som slutar vid en annan gata. En blå skylt med en vit pil åt höger sitter mitt emot. Vägen åt höger är grön och vägen åt vänster är röd.'
+  - type: paragraph
+    title:
+      sv: 'Pil uppåt: enkelriktat'
+    text:
+      sv: 'Alla kör åt samma håll som du.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+  - type: paragraph
+    title:
+      sv: 'Rött överst: återvändsväg'
+    text:
+      sv: 'Ingen genomfart. Du får vända.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+  - type: heading
+    text:
+      sv: 'Här får du parkera'
+  - type: paragraph
+    text:
+      sv: 'P utan skylt under: stå i högst 24 timmar på vanliga vardagar.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 49 a §' }
+  - type: scene
+    scene: a-parking-sign-and-a-free-space
+    alt:
+      sv: 'En blå skylt med ett vitt P. Vid kanten finns en ledig, grön parkeringsruta framför tre parkerade bilar.'
+  - type: paragraph
+    title:
+      sv: 'P-skiva på skylten'
+    text:
+      sv: 'Lägg en P-skiva i framrutan. Här får du stå i 2 timmar.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 30 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 49 a §' }
+  - type: paragraph
+    title:
+      sv: 'Ställ på nästa halvtimme'
+    text:
+      sv: 'Kommer du 10.10 ställer du in 10.30.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 49 a §' }
+  - type: paragraph
+    title:
+      sv: 'Gul fyrkant: hela området'
+    text:
+      sv: 'Förbudet gäller på alla gator tills en skylt säger att det är slut.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+  - type: heading
+    text:
+      sv: 'Grön: större väg'
+  - type: paragraph
+    text:
+      sv: 'Väg med bro över: motorväg. Där får du inte vända.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+  - type: scene
+    scene: a-motorway-begins
+    alt:
+      sv: 'En grön skylt med en väg under en bro. Två körfält går åt samma håll, och de som möter kör på en egen väg.'
+  - type: paragraph
+    title:
+      sv: 'Bil framifrån: motortrafikled'
+    text:
+      sv: 'Samma regler som på motorväg, men här kan du få möte.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 2 §' }
+  - type: heading
+    text:
+      sv: 'Här går folk först'
+  - type: paragraph
+    text:
+      sv: 'Gågata: du får bara korsa den. Vissa transporter får köra in.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '8 kap. 1 §' }
+  - type: scene
+    scene: a-street-for-walkers
+    alt:
+      sv: 'En gata av sten där fyra personer går. En blå skylt med vit kant visar en vuxen och ett barn.'
+  - type: paragraph
+    title:
+      sv: 'Gångfartsområde'
+    text:
+      sv: 'Kör i gångfart och vänta på alla som går. Parkera bara vid en P-skylt.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '8 kap. 1 §' }
+  - type: paragraph
+    title:
+      sv: 'Cykelgata: högst 30'
+    text:
+      sv: 'Kör i cyklisternas takt. Kommer du från en annan gata väntar du.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '8 kap. 1 a §' }
+  - type: remember
+    points:
+      - { sv: 'Blå pil: enkelriktat.' }
+      - { sv: 'Rött överst: återvändsväg.' }
+      - { sv: 'P: läs skylten under.' }
+      - { sv: 'Grön: motorväg eller motortrafikled.' }
+      - { sv: 'Gående på skylten: de går först.' }
+check:
+  - id: the-red-bar
+    text:
+      sv: 'Vad säger skylten?'
+    scene:
+      scene: a-red-bar-on-a-blue-sign
+      alt:
+        sv: 'En blå skylt med ett vitt, lodrätt streck och ett rött fält överst, vid en gata med hus.'
+    options:
+      - id: a
+        text: { sv: 'Vägarbete längre fram' }
+      - id: b
+        text: { sv: 'Du kan inte köra igenom' }
+        correct: true
+      - id: c
+        text: { sv: 'Stopplikt i korsningen' }
+    explanation:
+      sv: 'Återvändsväg: du får vända längre fram.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+  - id: ten-past-ten
+    text:
+      sv: 'Klockan är 10.10. Vad ställer du P-skivan på?'
+    scene:
+      scene: a-parking-sign-with-a-disc
+      alt:
+        sv: 'En blå skylt med P. På skylten under finns en P-skiva, 2 tim och 8–17.'
+    options:
+      - id: a
+        text: { sv: '10.00' }
+      - id: b
+        text: { sv: '10.10' }
+      - id: c
+        text: { sv: '10.30' }
+        correct: true
+    explanation:
+      sv: 'Ställ den på nästa halvtimme.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 49 a §' }
+  - id: not-on-an-expressway
+    text:
+      sv: 'Vem får inte köra här?'
+    scene:
+      scene: a-car-on-a-green-sign
+      alt:
+        sv: 'En grön skylt med en vit bil sedd framifrån, vid en bred väg.'
+    options:
+      - id: a
+        text: { sv: 'Motorcyklister' }
+      - id: b
+        text: { sv: 'Mopedister' }
+        correct: true
+      - id: c
+        text: { sv: 'Lastbilsförare' }
+    explanation:
+      sv: 'Mopeder är förbjudna på motortrafikled.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 2 §' }
+  - id: children-and-a-car
+    text:
+      sv: 'Hur fort får du köra här?'
+    scene:
+      scene: houses-and-a-child-on-a-sign
+      alt:
+        sv: 'En blå och vit skylt med hus, en bil, en gående och ett barn som leker. På gatan leker två barn.'
+    options:
+      - id: a
+        text: { sv: 'Högst 30' }
+      - id: b
+        text: { sv: 'I gångfart' }
+        correct: true
+      - id: c
+        text: { sv: 'Högst 50' }
+    explanation:
+      sv: 'Gångfartsområde: så fort som någon går.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '8 kap. 1 §' }
+  - id: through-the-street
+    text:
+      sv: 'Du vill köra genom gatan med bil. Får du det?'
+    scene:
+      scene: a-walker-and-a-child-on-a-sign
+      alt:
+        sv: 'En blå skylt med vit kant visar en vuxen och ett barn. Två personer går på gatan.'
+    options:
+      - id: a
+        text: { sv: 'Ja, i gångfart' }
+      - id: b
+        text: { sv: 'Ja, i högst 30' }
+      - id: c
+        text: { sv: 'Nej' }
+        correct: true
+    explanation:
+      sv: 'På en gågata får du bara köra tvärs över.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '8 kap. 1 §' }
+sources:
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 49 a §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 30 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 2 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '8 kap. 1 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '8 kap. 1 a §' }
+origin: { work: original, ai: true }

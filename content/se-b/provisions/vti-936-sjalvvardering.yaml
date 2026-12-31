@@ -1,0 +1,10 @@
+kind: provision
+id: vti-936-sjalvvardering
+package: se-b
+name: 'VTI'
+number: 'Rapport 936'
+section: 'Självvärdering'
+wording: |-
+  Att självvärderingsaspekten bör genomsyra förarutbildningen är av stor vikt också med tanke på att just ungdomar, speciellt unga män, många gånger har en övertro på den egna körförmågan (Nyberg & Henriksson, 2009).
+source: https://www.str.se/globalassets/aktuellt/dokument/nyheter/r936.pdf
+retrieved: 2026-12-30

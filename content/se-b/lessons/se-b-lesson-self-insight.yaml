@@ -1,0 +1,261 @@
+kind: lesson
+id: se-b-lesson-self-insight
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-self-insight
+title:
+  sv: 'Alla kan inte vara bäst'
+intro:
+  sv: 'De flesta tror att de kör bättre än andra. Det går inte ihop.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Bättre än de flesta?'
+  - type: paragraph
+    text:
+      sv: 'I en svensk studie trodde 77 av 100 att de kör säkrare än snittet.'
+    sources:
+      - { name: 'Koppel m.fl., forskning', number: '2023', section: 'Bättre än snittet' }
+  - type: scene
+    scene: a-hundred-cars-and-77-green
+    alt:
+      sv: 'Hundra små bilar i rader. En streckad linje delar dem mitt itu. 77 av bilarna är gröna.'
+  - type: paragraph
+    title:
+      sv: 'Så många ryms inte'
+    text:
+      sv: 'Bara 50 får plats i den bättre halvan. Minst 27 har fel.'
+    sources:
+      - { name: 'Koppel m.fl., forskning', number: '2023', section: 'Bättre än snittet' }
+  - type: paragraph
+    title:
+      sv: 'Unga män tror mest'
+    text:
+      sv: 'De ser sig som bättre än andra. Ändå är risken högst för dem.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Självvärdering' }
+      - { name: 'VTI', number: 'Rapport 481', section: 'Bedömning av egen förmåga' }
+      - { name: 'VTI', number: 'Rapport 936', section: 'Unga förares olyckor' }
+  - type: heading
+    text:
+      sv: 'Testet på halkbanan'
+  - type: paragraph
+    text:
+      sv: '58 elever övade på is. Hälften tränade teknik, hälften insikt.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Testet på halkbanan' }
+  - type: scene
+    scene: two-cars-on-an-icy-track
+    alt:
+      sv: 'En gul och en blå bil står på en isbana. Längre fram står en mjuk vägg av block.'
+  - type: paragraph
+    title:
+      sv: 'Teknikgruppen trodde mer'
+    text:
+      sv: 'De trodde att de skulle klara fler försök än de andra.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Testet på halkbanan' }
+  - type: paragraph
+    title:
+      sv: 'De klarade inte fler'
+    text:
+      sv: 'Resultatet blev lika. Bara tron på sig själv hade växt.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Testet på halkbanan' }
+  - type: heading
+    text:
+      sv: 'Så tänker en mogen förare'
+  - type: paragraph
+    text:
+      sv: 'Det hörs när något har gått fel.'
+    rows:
+      - { name: { sv: 'Omogen' }, value: { sv: '”Jag gör aldrig fel.”' } }
+      - { name: { sv: 'Mogen' }, value: { sv: '”Vad gör jag bättre?”' } }
+    sources:
+      - {
+          name: 'Transportstyrelsens föreskrifter om kursplan, behörighet B',
+          number: 'TSFS 2011:20',
+          section: '3 kap. 3 §',
+        }
+  - type: scene
+    scene: two-ways-to-think-after-a-mistake
+    alt:
+      sv: 'Samma man två gånger. Till vänster slår han ut med händerna under ett rött kryss. Till höger tänker han efter under en grön bock.'
+  - type: paragraph
+    title:
+      sv: 'Räknar med andras fel'
+    text:
+      sv: 'Hen lämnar plats, så att andras miss inte blir en krock.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
+  - type: paragraph
+    title:
+      sv: 'Känner sina gränser'
+    text:
+      sv: 'Trött, arg eller stressad? Då åker hen på ett annat sätt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 1 §' }
+  - type: heading
+    text:
+      sv: 'Lär dig av dina fel'
+  - type: paragraph
+    text:
+      sv: 'Förarens fel är av tre sorter.'
+    sources:
+      - { name: 'Uppsala universitet', number: '2008', section: 'Tre sorters fel' }
+  - type: scene
+    scene: a-cyclist-seen-too-late
+    alt:
+      sv: 'En vit bil har bromsat hårt för en cyklist som kom från höger. Bakom bilen syns svarta bromsspår.'
+  - type: paragraph
+    title:
+      sv: 'Vilken känner du igen?'
+    text:
+      sv: 'Två sker utan att du vill det. Den tredje är ett val.'
+    rows:
+      - { name: { sv: '1' }, value: { sv: 'Misstag: du gissar fel fart.' } }
+      - { name: { sv: '2' }, value: { sv: 'Slarv: du glömmer bältet.' } }
+      - { name: { sv: '3' }, value: { sv: 'Med flit: du kör för fort.' } }
+    sources:
+      - { name: 'Uppsala universitet', number: '2008', section: 'Tre sorters fel' }
+  - type: paragraph
+    title:
+      sv: 'Var det nära?'
+    text:
+      sv: 'Tänk efter: Vad såg du för sent? Vad gör du nästa gång?'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Fråga den som åkte med'
+    text:
+      sv: 'Andras ord gav nya förare en sannare bild av sig själva.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Återkoppling' }
+  - type: remember
+    points:
+      - { sv: 'Alla kan göra fel.' }
+      - { sv: 'Övning kan ge övertro.' }
+      - { sv: 'Lämna plats för andras fel.' }
+      - { sv: 'Känn dina gränser.' }
+      - { sv: 'Lär av det som var nära.' }
+check:
+  - id: safer-than-most
+    text:
+      sv: 'Hur många trodde att de kör säkrare än snittet?'
+    scene:
+      scene: a-hundred-small-cars
+      alt:
+        sv: 'Hundra små grå bilar i rader.'
+    options:
+      - id: a
+        text: { sv: 'Ungefär hälften' }
+      - id: b
+        text: { sv: 'Fler än tre av fyra' }
+        correct: true
+      - id: c
+        text: { sv: 'Nästan ingen' }
+    explanation:
+      sv: '77 av 100. Men bara 50 får plats.'
+    sources:
+      - { name: 'Koppel m.fl., forskning', number: '2023', section: 'Bättre än snittet' }
+  - id: who-is-mature
+    text:
+      sv: 'Vem har en mogen syn på sin körning?'
+    scene:
+      scene: a-woman-looks-at-a-dent
+      alt:
+        sv: 'En kvinna tittar fundersamt på en buckla på en vit bil.'
+    options:
+      - id: a
+        text: { sv: 'Den som aldrig gör fel' }
+      - id: b
+        text: { sv: 'Den som skyller på andra' }
+      - id: c
+        text: { sv: 'Den som ser sina fel' }
+        correct: true
+    explanation:
+      sv: 'Alla gör misstag. Den mogna vet det.'
+    sources:
+      - {
+          name: 'Transportstyrelsens föreskrifter om kursplan, behörighet B',
+          number: 'TSFS 2011:20',
+          section: '3 kap. 3 §',
+        }
+  - id: after-the-ice
+    text:
+      sv: 'Vad gav teknikträningen på isen?'
+    scene:
+      scene: a-car-between-cones-on-ice
+      alt:
+        sv: 'En vit bil kör mellan koner på is.'
+    options:
+      - id: a
+        text: { sv: 'Mer tro på sig själv' }
+        correct: true
+      - id: b
+        text: { sv: 'Fler klarade hindret' }
+      - id: c
+        text: { sv: 'Kortare bromssträcka' }
+    explanation:
+      sv: 'Bara tron växte, inte förmågan.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Testet på halkbanan' }
+  - id: that-was-close
+    text:
+      sv: 'Du hann precis stanna. Vad är klokast?'
+    scene:
+      scene: a-car-stopped-close-behind
+      alt:
+        sv: 'En vit bil har stannat nära bakom en gul bil. Bakom den syns svarta bromsspår.'
+    options:
+      - id: a
+        text: { sv: 'Glömma det snabbt' }
+      - id: b
+        text: { sv: 'Tänka igenom det' }
+        correct: true
+      - id: c
+        text: { sv: 'Skylla på den framför' }
+    explanation:
+      sv: 'Vad såg du för sent? Lär av det.'
+    sources:
+      - {
+          name: 'Transportstyrelsens föreskrifter om kursplan, behörighet B',
+          number: 'TSFS 2011:20',
+          section: '3 kap. 3 §',
+        }
+  - id: who-can-tell
+    text:
+      sv: 'Vem kan hjälpa dig att se dina vanor?'
+    scene:
+      scene: two-people-in-a-car
+      alt:
+        sv: 'En kvinna kör och en man sitter i baksätet.'
+    options:
+      - id: a
+        text: { sv: 'Ingen, du vet bäst' }
+      - id: b
+        text: { sv: 'Bara en polis' }
+      - id: c
+        text: { sv: 'Den som åker med' }
+        correct: true
+    explanation:
+      sv: 'Fråga: Hur kör jag, egentligen?'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Återkoppling' }
+sources:
+  - { name: 'Koppel m.fl., forskning', number: '2023', section: 'Bättre än snittet' }
+  - { name: 'VTI', number: 'Rapport 936', section: 'Självvärdering' }
+  - { name: 'VTI', number: 'Rapport 481', section: 'Bedömning av egen förmåga' }
+  - { name: 'VTI', number: 'Rapport 936', section: 'Unga förares olyckor' }
+  - { name: 'VTI', number: 'Rapport 936', section: 'Testet på halkbanan' }
+  - {
+      name: 'Transportstyrelsens föreskrifter om kursplan, behörighet B',
+      number: 'TSFS 2011:20',
+      section: '3 kap. 3 §',
+    }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 1 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 1 §' }
+  - { name: 'Uppsala universitet', number: '2008', section: 'Tre sorters fel' }
+  - { name: 'VTI', number: 'Rapport 936', section: 'Återkoppling' }
+origin: { work: original, ai: true }

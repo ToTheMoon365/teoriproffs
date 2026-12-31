@@ -1,0 +1,14 @@
+kind: provision
+id: trafikverket-alkohol-kroppen
+package: se-b
+name: 'Trafikverket'
+number: '2023'
+section: 'Alkohol, så påverkar den'
+wording: |-
+  När alkoholhalten i blodet ökar, minskar ögonens förmåga att samarbeta. Det leder i sin tur till sämre förmåga att bedöma avstånd. […] Redan vid mycket låga promillenivåer ökar bländningskänsligheten, och mörkerseendet blir sämre.
+
+  Reaktionstiden blir längre redan vid låga promillenivåer. Det gäller särskilt i situationer som är komplexa och där du snabbt måste välja vad du ska göra. […]
+
+  Hjärnan klarar inte av att ta in information från ett lika stort synfält som i nyktert tillstånd. Effekten blir något som kallas tunnelseende. Det innebär att du kan missa väsentlig information.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/alkohol-och-narkotika-i-vagtrafiken/alkohol---sa-paverkar-den/
+retrieved: 2026-12-30

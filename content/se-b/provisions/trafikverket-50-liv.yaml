@@ -1,0 +1,10 @@
+kind: provision
+id: trafikverket-50-liv
+package: se-b
+name: 'Trafikverket'
+number: '2026:063'
+section: 'Om alla höll gränsen'
+wording: |-
+  Om alla skulle följa hastighetsgränserna skulle cirka 50 liv räddas varje år.
+source: https://trafikverket.diva-portal.org/smash/get/diva2:2056448/FULLTEXT01.pdf
+retrieved: 2026-12-30

@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-forsta-hjalpen
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Första hjälpen'
+wording: |-
+  Det kan till exempel vara att arbeta efter minnesregeln L-ABCDE vilket är en förkortning av den prioritetsordning som gäller vid en insats. Sedan 2021 så är detta samma för sjukvården och allmänheten.
+source: https://sv.wikipedia.org/wiki/F%C3%B6rsta_hj%C3%A4lpen
+retrieved: 2026-12-30

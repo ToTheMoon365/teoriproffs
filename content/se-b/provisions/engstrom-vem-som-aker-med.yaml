@@ -1,0 +1,12 @@
+kind: provision
+id: engstrom-vem-som-aker-med
+package: se-b
+name: 'Engström, VTI'
+number: '2008'
+section: 'Vem som åker med'
+wording: |-
+  Young drivers aged 17–25 drove differently depending on who their passenger were. For example, they said they drove more carefully if a parent was a passenger. […] This observation indicates that parents, but not peers, inhibit reckless driving among young licensees. […]
+
+  The combination with the highest crash risk consisted of young male drivers with young male passengers.
+source: https://www.diva-portal.org/smash/get/diva2:201771/FULLTEXT01.pdf
+retrieved: 2026-12-30

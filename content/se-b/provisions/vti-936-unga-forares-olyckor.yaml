@@ -1,0 +1,12 @@
+kind: provision
+id: vti-936-unga-forares-olyckor
+package: se-b
+name: 'VTI'
+number: 'Rapport 936'
+section: 'Unga förares olyckor'
+wording: |-
+  Den olyckstyp som är vanligast är singelolyckor och den olycksplats som är vanligast är utanför tättbebyggt område. Olycksstatistik, som även tar hänsyn till väglag, väderlek och ljusförhållanden, visar att torrt väglag, uppehållsväder och dagsljus var vanligast.
+
+  […] Resultaten visar att män har en högre risk än kvinnor och att den yngre åldersgruppen, 18–19 år, har en högre risk än de i åldern 20–24 år. Ett undantag gäller den sista tidsperioden 2013/2014 där kvinnor i åldern 20–24 år har en högre risk än män i motsvarande ålder […].
+source: https://www.str.se/globalassets/aktuellt/dokument/nyheter/r936.pdf
+retrieved: 2026-12-30

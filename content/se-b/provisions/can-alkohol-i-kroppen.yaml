@@ -1,0 +1,10 @@
+kind: provision
+id: can-alkohol-i-kroppen
+package: se-b
+name: 'CAN'
+number: '2026'
+section: 'Alkohol i kroppen'
+wording: |-
+  Hur länge alkohol stannar i kroppen varierar mellan olika personer. I genomsnitt tar det cirka två timmar att förbränna ett standardglas alkohol för en person som väger 60 kg.
+source: https://can.se/fragor-och-svar
+retrieved: 2026-12-30

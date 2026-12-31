@@ -1,0 +1,10 @@
+kind: provision
+id: trafikverket-haller-gransen
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Hur många håller gränsen'
+wording: |-
+  Trafikverket genomför hastighetsmätningar på det statliga vägnätet. Hastigheten har stor betydelse för trafiksäkerheten; glädjande nog har medelhastigheten minskat årligen sedan 2018, dessutom håller allt fler trafikanter skyltad hastighet. (55 procent körde inom hastighetsgränsen 2025)
+source: https://bransch.trafikverket.se/for-dig-i-branschen/samarbete-med-branschen/Samarbeten-for-trafiksakerhet/tillsammans-for-nollvisionen/analys-over-trafiksakerheten/
+retrieved: 2026-12-30

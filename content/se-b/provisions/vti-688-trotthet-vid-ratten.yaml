@@ -1,0 +1,14 @@
+kind: provision
+id: vti-688-trotthet-vid-ratten
+package: se-b
+name: 'VTI'
+number: 'Rapport 688'
+section: 'Trötthet vid ratten'
+wording: |-
+  Troligtvis är förare medvetna om att de är sömniga, men kan inte avgöra när insomnandet sker. […]
+
+  Den stora utmaningen i förarstöden handlar sannolikt om att, utifrån en detektion, övertyga föraren om att det är stanna och sova eller/och inta koffein som är de enda vetenskapligt bevisade effektiva åtgärderna av varaktig karaktär. […]
+
+  Det framgår av litteraturen att åtgärder som att öppna ett fönster, sätta på radion eller ta en paus är vanligt. Tester i laboratorium visar att dessa tre föreslagna motåtgärder, inklusive motion i pausen, inte förbättrar den långsiktiga vakenheten.
+source: https://www.diva-portal.org/smash/get/diva2:670562/FULLTEXT01.pdf
+retrieved: 2026-12-30

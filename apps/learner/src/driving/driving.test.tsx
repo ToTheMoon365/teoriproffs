@@ -29,6 +29,7 @@ import * as toComputer from '../tester/toComputer';
 import { isHeard, letPhone, takePhoneAlong } from '../test/phone';
 import { filmContent, filmSays, filmTold } from '../test/round';
 import { releaseOfTestPackage, wait } from '../test/situations';
+import { plain } from '../test/tester';
 import { told } from '../test/world';
 
 import {
@@ -419,7 +420,7 @@ describe('the page of a drive', () => {
     // The knowledge stands on the page itself, step by step, each with its provision.
     const steps = within(screen.getByTestId('steps'));
     expect(steps.getByText('Släpp fram dem i rondellen')).toBeOnTheScreen();
-    expect(steps.getAllByText(/ kap\. /u).map(({ props }) => String(props.children))).toEqual(
+    expect(steps.getAllByText(/ kap\. /u).map(({ props }) => plain(props.children))).toEqual(
       ['15', '22', '65', '61'].map((section) => `3 kap. ${section} §`),
     );
     expect(labelsOf(/^place-1$/u)).toEqual(['Musikvägen. Andra utfarten. Som lägst 14 km/h.']);

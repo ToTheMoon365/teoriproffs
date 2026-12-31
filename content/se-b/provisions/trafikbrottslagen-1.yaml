@@ -1,0 +1,13 @@
+kind: provision
+id: trafikbrottslagen-1
+package: se-b
+name: 'Lagen om straff för vissa trafikbrott'
+number: '1951:649'
+section: '1 §'
+short: 'Trafikbrottslagen'
+wording: |-
+  Brister vägtrafikant, den som för spårvagn eller den som någon annanstans än på väg för motordrivet fordon i väsentlig mån i den omsorg och varsamhet som till förekommande av trafikolycka betingas av omständigheterna, döms för vårdslöshet i trafik till dagsböter.
+
+  Om någon vid förande av motordrivet fordon eller spårvagn gör sig skyldig till grov oaktsamhet eller visar uppenbar likgiltighet för andra människors liv eller egendom, döms för grov vårdslöshet i trafik till fängelse i högst två år.
+source: https://data.riksdagen.se/dokument/sfs-1951-649.text
+retrieved: 2026-12-30

@@ -1,0 +1,18 @@
+kind: provision
+id: transportstyrelsen-agarbyte
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Ägarbyte'
+wording: |-
+  Här kan du som privatperson anmäla ägarbyte på Mina sidor.
+
+  Anmälan görs på del 2, den gula delen, av registreringsbeviset.
+
+  Anmälan måste komma in till Transportstyrelsen inom 10 dagar från överlåtelsen. Annars kommer anmälans ankomstdag att registreras som datum för ägarbytet
+
+  Du som köper ett begagnat fordon har alltid ett ansvar att kontrollera fordonets bakgrund innan du genomför affären. Om den tidigare ägaren inte fullföljt sina kreditåtaganden så riskerar du att få betala fordonet två gånger.
+
+  I vår e-tjänst Söka fordonsuppgifter med registreringsnummer visas om ett fordon har sålts med kreditköp.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/aga-kopa-eller-salja-fordon/agarbyte/
+retrieved: 2026-12-30

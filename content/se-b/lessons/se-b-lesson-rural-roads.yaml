@@ -1,0 +1,289 @@
+kind: lesson
+id: se-b-lesson-rural-roads
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-rural-roads
+title:
+  sv: 'Lugn väg, snabba faror'
+intro:
+  sv: 'På landsvägen händer det länge ingenting. Så kommer ett möte, en sväng eller en älg.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Vägen som turas om'
+  - type: paragraph
+    text:
+      sv: 'På en 2+1-väg har du ibland två körfält, ibland ett. Ofta skiljer ett räcke dig från mötet.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: '2+1-väg' }
+  - type: scene
+    scene: a-road-with-three-lanes
+    alt:
+      sv: 'En väg med ett vajerräcke, sedd bakifrån. En vit och en gul bil har två körfält åt samma håll, och på andra sidan räcket kommer mötande bilar. Längre fram byter räcket sida.'
+  - type: paragraph
+    title:
+      sv: 'Räcket räddar liv'
+    text:
+      sv: 'Dödsolyckorna är 76 procent färre än på vanliga landsvägar.'
+    sources:
+      - { name: 'Vi Bilägare', number: '2026', section: '2+1-vägen fyller 25' }
+  - type: paragraph
+    title:
+      sv: 'Två körfält: nu kan du köra om'
+    text:
+      sv: 'Skylten säger när körfälten blir två. Kör sedan tillbaka till höger.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 17 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 37 §' }
+  - type: paragraph
+    title:
+      sv: 'Två blir ett: hjälps åt'
+    text:
+      sv: 'Där körfälten löper samman ska ni ta hänsyn till varandra.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 44 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 17 §' }
+  - type: paragraph
+    text:
+      sv: 'Hinner du inte om? Vänta till nästa sträcka.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Sväng av och sväng ut'
+  - type: paragraph
+    text:
+      sv: 'På landsväg går det fort. Blinka i god tid, så hinner alla förstå vad du ska göra.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - type: scene
+    scene: a-left-turn-on-a-country-road
+    alt:
+      sv: 'En vit bil blinkar vänster nära mittlinjen. En grön pil visar hur den svänger in på en liten väg.'
+  - type: paragraph
+    title:
+      sv: 'Faran kommer bakifrån'
+    text:
+      sv: 'När du saktar in för att svänga vänster kan bilen bakom hinna ikapp. Kolla bakåt extra noga.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+  - type: paragraph
+    text:
+      sv: 'Backspegel, sidospegel, döda vinkeln. Sedan blinkar du.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Motorcykeln är närmare än du tror'
+    text:
+      sv: 'Den är smal, och därför gissar vi att den kommer senare än en bil.'
+    sources:
+      - { name: 'PubMed', number: '2005', section: 'Motorcycle accident risk' }
+      - { name: 'Vi Bilägare', number: '2026', section: 'Nu börjar mc-säsongen' }
+  - type: paragraph
+    title:
+      sv: 'Ut på 90-väg: gasa upp'
+    text:
+      sv: 'Bilarna bakom kommer snabbt. Kom upp i fart, och håll koll i backspegeln.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 16 §' }
+  - type: heading
+    text:
+      sv: 'Om mot möte'
+  - type: paragraph
+    text:
+      sv: 'När du kör om är du i mötets körfält. Det måste vara fritt tillräckligt långt fram.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 36 §' }
+  - type: scene
+    scene: past-a-lorry
+    alt:
+      sv: 'En vit bil kör om en lastbil på en landsväg. Körfältet framför är grönt, och längst fram kommer en röd bil emot.'
+  - type: paragraph
+    title:
+      sv: 'Luckan krymper dubbelt så fort'
+    text:
+      sv: 'Kör ni båda i 90 försvinner 50 meter varje sekund.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Stoppsträcka' }
+  - type: paragraph
+    title:
+      sv: 'Ögat gissar för lågt'
+    text:
+      sv: 'Många har dött för att föraren trodde att mötet körde långsammare.'
+    sources:
+      - { name: 'Engelska Wikipedia', number: '2026', section: 'Overtaking' }
+  - type: paragraph
+    text:
+      sv: 'Tvekar du? Ligg kvar. Det kommer en ny chans.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Djur på vägen'
+  - type: paragraph
+    text:
+      sv: 'Djuren rör sig mest i gryning och skymning. Kommer ett, kommer det ofta fler.'
+    sources:
+      - { name: 'Naturvårdsverket', number: '2026', section: 'Klövvilt i trafiken' }
+      - { name: 'Vi Bilägare', number: '2026', section: 'Undvik vilt' }
+  - type: scene
+    scene: deer-at-dusk
+    alt:
+      sv: 'Utsikten från förarplatsen i skymning. Ett rådjur går över vägen och ett till väntar vid kanten, bredvid en varningsskylt med en älg.'
+  - type: paragraph
+    title:
+      sv: 'Maj och juni: vilsna älgar'
+    text:
+      sv: 'Älgkon stöter bort fjolårets kalv. Den irrar ensam, ofta nära vägen.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Se upp för vilt' }
+      - { name: 'Vi Bilägare', number: '2026', section: 'Undvik vilt' }
+  - type: paragraph
+    title:
+      sv: 'Bromsa först, styr sedan'
+    text:
+      sv: 'Hinner du inte stanna för en älg, styr mot bakkroppen. Framdelen är tyngst.'
+    sources:
+      - { name: 'Vi Bilägare', number: '2026', section: 'Undvik vilt' }
+  - type: paragraph
+    title:
+      sv: 'Kört på ett djur? Ring 112'
+    text:
+      sv: 'Ring även om det verkar oskadat, och märk ut platsen där det försvann.'
+    sources:
+      - { name: 'Jaktförordningen', number: '1987:905', section: '40 §' }
+      - { name: 'Polisen', number: '2026', section: 'Viltolyckor' }
+  - type: paragraph
+    text:
+      sv: 'Är det ett vildsvin, en björn, en varg eller ett lodjur? Kör 200 meter innan du stannar.'
+    advice: true
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Se upp för vilt' }
+  - type: remember
+    points:
+      - { sv: 'Kör om där du har två körfält.' }
+      - { sv: 'Vänstersväng: kolla bakåt extra noga.' }
+      - { sv: 'Motorcykeln är närmare än du tror.' }
+      - { sv: 'Tvekar du, kör inte om.' }
+      - { sv: 'Kört på ett djur: ring 112 och märk ut platsen.' }
+check:
+  - id: three-that-come
+    text:
+      sv: 'Vilket mötande fordon är svårast att bedöma?'
+    scene:
+      scene: three-that-come-towards-you
+      alt:
+        sv: 'En vit bil närmar sig en sidoväg till vänster. Emot kommer en motorcykel, en gul bil och en lastbil.'
+    options:
+      - id: a
+        text: { sv: 'Motorcykeln' }
+        correct: true
+      - id: b
+        text: { sv: 'Personbilen' }
+      - id: c
+        text: { sv: 'Lastbilen' }
+    explanation:
+      sv: 'Den är smal, och därför gissar vi att den kommer senare än en bil.'
+    sources:
+      - { name: 'PubMed', number: '2005', section: 'Motorcycle accident risk' }
+      - { name: 'Vi Bilägare', number: '2026', section: 'Nu börjar mc-säsongen' }
+  - id: the-sign-with-two-lanes
+    text:
+      sv: 'Vad betyder skylten?'
+    scene:
+      scene: two-lanes-and-a-sign
+      alt:
+        sv: 'En vit bil i vänster körfält och en gul i höger. Vid vägkanten står en skylt med två pilar som går ihop.'
+    options:
+      - id: a
+        text: { sv: 'Vägen får fler körfält' }
+      - id: b
+        text: { sv: 'Du får inte köra om' }
+      - id: c
+        text: { sv: 'Två körfält blir ett' }
+        correct: true
+    explanation:
+      sv: 'Där körfälten löper samman ska ni ta hänsyn till varandra.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 17 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 44 §' }
+  - id: who-to-watch-in-a-left-turn
+    text:
+      sv: 'Du ska svänga vänster. Vilken trafik nämner lagen särskilt?'
+    scene:
+      scene: a-car-about-to-turn-left
+      alt:
+        sv: 'En vit bil blinkar vänster på en landsväg, nära en liten sidoväg.'
+    options:
+      - id: a
+        text: { sv: 'Den på sidovägen' }
+      - id: b
+        text: { sv: 'Den bakom dig' }
+        correct: true
+      - id: c
+        text: { sv: 'Den på vägrenen' }
+    explanation:
+      sv: 'Du saktar in, och bilen bakom kommer fort. Mötande bilar får du inte heller hindra.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 24 §' }
+  - id: when-the-animals-move
+    text:
+      sv: 'När är risken för vilt störst?'
+    scene:
+      scene: a-sign-with-an-elk
+      alt:
+        sv: 'En landsväg från förarplatsen. Till höger står en varningsskylt med en älg.'
+    options:
+      - id: a
+        text: { sv: 'Mitt på dagen' }
+      - id: b
+        text: { sv: 'Mitt i natten' }
+      - id: c
+        text: { sv: 'I gryning och skymning' }
+        correct: true
+    explanation:
+      sv: 'Då är djuren ofta i rörelse.'
+    sources:
+      - { name: 'Naturvårdsverket', number: '2026', section: 'Klövvilt i trafiken' }
+      - { name: 'Trafikverket', number: '2026', section: 'Se upp för vilt' }
+  - id: after-the-deer
+    text:
+      sv: 'Du kör på ett rådjur. Det springer iväg. Vad gör du?'
+    scene:
+      scene: a-deer-runs-into-the-wood
+      alt:
+        sv: 'En vit bil har stannat vid vägkanten med varningsblinkers. Ett rådjur går mot skogen.'
+    options:
+      - id: a
+        text: { sv: 'Kör vidare' }
+      - id: b
+        text: { sv: 'Ringer 112 och märker ut' }
+        correct: true
+      - id: c
+        text: { sv: 'Letar efter djuret' }
+    explanation:
+      sv: 'Djuret kan vara skadat inuti. Polisen skickar en jägare som letar.'
+    sources:
+      - { name: 'Jaktförordningen', number: '1987:905', section: '40 §' }
+      - { name: 'Polisen', number: '2026', section: 'Viltolyckor' }
+sources:
+  - { name: 'Svenska Wikipedia', number: '2026', section: '2+1-väg' }
+  - { name: 'Vi Bilägare', number: '2026', section: '2+1-vägen fyller 25' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 17 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 37 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 44 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 65 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 26 §' }
+  - { name: 'PubMed', number: '2005', section: 'Motorcycle accident risk' }
+  - { name: 'Vi Bilägare', number: '2026', section: 'Nu börjar mc-säsongen' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 16 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 36 §' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Stoppsträcka' }
+  - { name: 'Engelska Wikipedia', number: '2026', section: 'Overtaking' }
+  - { name: 'Naturvårdsverket', number: '2026', section: 'Klövvilt i trafiken' }
+  - { name: 'Vi Bilägare', number: '2026', section: 'Undvik vilt' }
+  - { name: 'Trafikverket', number: '2026', section: 'Se upp för vilt' }
+  - { name: 'Jaktförordningen', number: '1987:905', section: '40 §' }
+  - { name: 'Polisen', number: '2026', section: 'Viltolyckor' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 24 §' }
+origin: { work: original, ai: true }

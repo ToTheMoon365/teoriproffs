@@ -1,0 +1,229 @@
+kind: lesson
+id: se-b-lesson-travel-choices
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-travel-choices
+title:
+  sv: 'Behöver du ta bilen?'
+intro:
+  sv: 'Den renaste milen är den du aldrig kör. Välj färdsätt först.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Kort väg? Ta cykeln'
+  - type: paragraph
+    text:
+      sv: 'Mer än var tredje bilresa är kortare än fem kilometer. Många av dem går att cykla eller gå.'
+    sources:
+      - {
+          name: 'VTI Cykelcentrum',
+          number: '2022',
+          section: 'Höga priser ger bränsle till en grön omställning',
+        }
+  - type: scene
+    scene: bicycle-for-the-short-way
+    alt:
+      sv: 'En kvinna cyklar förbi ett rött hus. En vit bil står kvar på uppfarten.'
+  - type: paragraph
+    title:
+      sv: 'Starten är värst'
+    text:
+      sv: 'En bensinbils första 30 sekunder ger lika mycket skadliga avgaser som 30 mil med varm motor.'
+    sources:
+      - { name: 'VTI', number: '2026', section: 'Kallstarter och ruttval' }
+  - type: paragraph
+    title:
+      sv: 'Cykeln släpper inte ut något'
+    text:
+      sv: 'Den låter inte heller, och du mår bra av att röra på dig.'
+    sources:
+      - {
+          name: 'VTI Cykelcentrum',
+          number: '2022',
+          section: 'Höga priser ger bränsle till en grön omställning',
+        }
+  - type: heading
+    text:
+      sv: 'Lång väg? Ta tåget'
+  - type: paragraph
+    text:
+      sv: 'Bilen släpper ut mest per person. Tåget släpper nästan inte ut något.'
+    sources:
+      - { name: 'Trafikanalys', number: 'Rapport 2022:1', section: 'Utsläpp per personkilometer' }
+  - type: scene
+    scene: train-for-the-long-way
+    alt:
+      sv: 'Ett tåg åker längs en sjö med skog bakom.'
+  - type: paragraph
+    title:
+      sv: 'En kilometer per person'
+    text:
+      sv: 'Koldioxid från källa till hjul.'
+    rows:
+      - { name: { sv: 'Bil' }, value: { sv: '145 gram' } }
+      - { name: { sv: 'Buss' }, value: { sv: '38 gram' } }
+      - { name: { sv: 'Tåg' }, value: { sv: '2 gram' } }
+    sources:
+      - { name: 'Trafikanalys', number: 'Rapport 2022:1', section: 'Utsläpp per personkilometer' }
+  - type: paragraph
+    text:
+      sv: 'Tåget är bäst för miljön på 30 mil.'
+    key: true
+    sources:
+      - { name: 'Trafikanalys', number: 'Rapport 2022:1', section: 'Utsläpp per personkilometer' }
+  - type: heading
+    text:
+      sv: 'Dela på bilen'
+  - type: paragraph
+    text:
+      sv: 'Åker ni två i stället för en halveras utsläppet per person.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Samåkning' }
+  - type: scene
+    scene: sharing-one-car
+    alt:
+      sv: 'En genomskinlig bil med fyra personer i.'
+  - type: paragraph
+    title:
+      sv: 'Fyll bilen'
+    text:
+      sv: 'Fråga vem mer som ska åt samma håll. Det ger färre bilar på vägen.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Samåkning' }
+  - type: paragraph
+    title:
+      sv: 'Gå med i en bilpool'
+    text:
+      sv: 'Flera delar på samma bil och på kostnaden. Du betalar när du kör.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Bilpool' }
+  - type: heading
+    text:
+      sv: 'Planera innan du kör'
+  - type: paragraph
+    text:
+      sv: 'Tänk efter innan du startar. Då kör du kortare och jämnare.'
+    sources:
+      - { name: 'VTI', number: '2026', section: 'Kallstarter och ruttval' }
+  - type: scene
+    scene: two-ways-to-choose
+    alt:
+      sv: 'En karta med två vägar till samma mål. Den ena går rakt genom staden med många trafikljus, den andra går runt.'
+  - type: paragraph
+    title:
+      sv: 'Välj vägen med få stopp'
+    text:
+      sv: 'Jämn fart drar minst. Därför kan en lite längre väg runt staden vara bättre än den genom.'
+    sources:
+      - { name: 'VTI', number: '2026', section: 'Kallstarter och ruttval' }
+      - { name: 'Energimyndigheten', number: 'ET2012:57', section: 'Nio steg' }
+  - type: paragraph
+    title:
+      sv: 'Gör allt på en tur'
+    text:
+      sv: 'Börja längst bort. Då är motorn varm när du gör resten.'
+    sources:
+      - { name: 'VTI', number: '2026', section: 'Kallstarter och ruttval' }
+  - type: remember
+    points:
+      - { sv: 'Gå eller cykla när det är nära.' }
+      - { sv: 'Tåget släpper ut minst på långa resor.' }
+      - { sv: 'Fler i bilen ger mindre utsläpp per person.' }
+      - { sv: 'Välj vägen med jämn fart och få stopp.' }
+      - { sv: 'Gör flera ärenden på samma tur.' }
+check:
+  - id: two-kilometres-to-the-kiosk
+    text:
+      sv: 'Du ska till en kiosk två kilometer bort. Vad är bäst för miljön?'
+    scene:
+      scene: kiosk-two-kilometres-away
+      alt:
+        sv: 'En kiosk vid en gata. En cykel står bredvid, och på gatan står det 2 km.'
+    options:
+      - id: a
+        text: { sv: 'Att cykla' }
+        correct: true
+      - id: b
+        text: { sv: 'Att köra bil med varm motor' }
+      - id: c
+        text: { sv: 'Att skjutsas av en granne' }
+    explanation:
+      sv: 'Cykeln släpper inte ut något. Korta bilturer är extra smutsiga, eftersom motorn inte hinner bli varm.'
+    sources:
+      - {
+          name: 'VTI Cykelcentrum',
+          number: '2022',
+          section: 'Höga priser ger bränsle till en grön omställning',
+        }
+      - { name: 'VTI', number: '2026', section: 'Kallstarter och ruttval' }
+  - id: three-hundred-kilometres
+    text:
+      sv: 'Du ska resa 30 mil. Vilket färdsätt släpper ut minst per person?'
+    scene:
+      scene: train-bus-and-plane
+      alt:
+        sv: 'En bil, en buss, ett tåg och ett flygplan som modeller.'
+    options:
+      - id: a
+        text: { sv: 'Bilen' }
+      - id: b
+        text: { sv: 'Flyget' }
+      - id: c
+        text: { sv: 'Tåget' }
+        correct: true
+    explanation:
+      sv: 'Tåget släpper ut ungefär 2 gram per person och kilometer. Bilen släpper ut 145 gram och flyget 125.'
+    sources:
+      - { name: 'Trafikanalys', number: 'Rapport 2022:1', section: 'Utsläpp per personkilometer' }
+  - id: which-way-to-choose
+    text:
+      sv: 'Två vägar tar lika lång tid. Vilken är bäst för miljön?'
+    scene:
+      scene: two-ways-on-a-map
+      alt:
+        sv: 'En karta med två vägar till samma mål.'
+    options:
+      - id: a
+        text: { sv: 'Den med många trafikljus' }
+      - id: b
+        text: { sv: 'Den där farten är jämn' }
+        correct: true
+      - id: c
+        text: { sv: 'Den där du växlar ofta' }
+    explanation:
+      sv: 'Varje stopp och varje ny start kostar bränsle. Jämn fart och få stopp ger minst utsläpp.'
+    sources:
+      - { name: 'VTI', number: '2026', section: 'Kallstarter och ruttval' }
+      - { name: 'Energimyndigheten', number: 'ET2012:57', section: 'Nio steg' }
+  - id: three-errands
+    text:
+      sv: 'Du har tre ärenden med bilen. Hur planerar du dem?'
+    scene:
+      scene: map-with-three-places
+      alt:
+        sv: 'En karta med ett hus och tre platser, en nära, en längre bort och en längst bort.'
+    options:
+      - id: a
+        text: { sv: 'Tre turer, en för varje ärende' }
+      - id: b
+        text: { sv: 'En tur, närmast först' }
+      - id: c
+        text: { sv: 'En tur, längst bort först' }
+        correct: true
+    explanation:
+      sv: 'En enda tur ger en enda kallstart. Börjar du längst bort blir motorn varm och är det till de andra ärendena.'
+    sources:
+      - { name: 'VTI', number: '2026', section: 'Kallstarter och ruttval' }
+sources:
+  - {
+      name: 'VTI Cykelcentrum',
+      number: '2022',
+      section: 'Höga priser ger bränsle till en grön omställning',
+    }
+  - { name: 'VTI', number: '2026', section: 'Kallstarter och ruttval' }
+  - { name: 'Trafikanalys', number: 'Rapport 2022:1', section: 'Utsläpp per personkilometer' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Samåkning' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Bilpool' }
+  - { name: 'Energimyndigheten', number: 'ET2012:57', section: 'Nio steg' }
+origin: { work: original, ai: true }

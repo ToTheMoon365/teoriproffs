@@ -1,0 +1,294 @@
+kind: lesson
+id: se-b-lesson-road-surface
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-road-surface
+title:
+  sv: 'När vägen blir hal'
+intro:
+  sv: 'Vatten, is, löv och grus gör samma sak: de tar greppet från däcken. Här lär du dig var det blir halt först, hur du kör då och vad du gör om bilen ändå börjar glida.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Bilen kan flyta på vatten'
+  - type: paragraph
+    text:
+      sv: 'Spåren i däcken trycker undan vattnet på vägen. Kör du för fort hinner de inte, och då flyter bilen ovanpå. Det kallas vattenplaning.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Halt väglag och vattenplaning' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Vattenplaning' }
+  - type: scene
+    scene: aquaplaning
+    alt:
+      sv: 'Ett hjul från sidan på en blöt väg. Det rullar i lagom fart, och däcket når ner till vägen.'
+  - type: paragraph
+    title:
+      sv: 'Lagom fart: däcket når vägen'
+    text:
+      sv: 'Vattnet pressas ut genom mönstret, och däcket kan greppa.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Vattenplaning' }
+  - type: paragraph
+    title:
+      sv: 'För fort: däcket flyter'
+    text:
+      sv: 'Nu är det vatten mellan däcket och vägen. Du kan varken styra eller bromsa.'
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Halt väglag och vattenplaning' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Vattenplaning' }
+  - type: paragraph
+    title:
+      sv: 'Lätt ratt? Släpp gasen'
+    text:
+      sv: 'Bromsa inte. Håll hjulen rakt fram och rör ratten så lite du kan, tills däcken får grepp igen.'
+    advice: true
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Halt väglag och vattenplaning' }
+  - type: paragraph
+    title:
+      sv: 'Det här ökar risken'
+    text:
+      sv: 'Farten betyder mest. Under ungefär 50 km/h minskar risken, även när det är mycket vatten på vägen.'
+    rows:
+      - { name: { sv: 'Hög fart' }, value: { sv: 'Vattnet hinner inte undan' } }
+      - { name: { sv: 'Djupt vatten' }, value: { sv: 'Ofta i vägens hjulspår' } }
+      - { name: { sv: 'Slitna däck' }, value: { sv: 'Mindre än 3 mm mönster' } }
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Vattenplaning' }
+  - type: heading
+    text:
+      sv: 'Isen som ser ut som en blöt väg'
+  - type: paragraph
+    text:
+      sv: 'Svarthalka är tunn och genomskinlig is. Den syns oftast inte, men vägen blir extremt hal. Den kommer när en kall och blöt väg fryser, oftast sent på kvällen eller tidigt på morgonen.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Mörker och halka' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Blixthalka' }
+  - type: scene
+    scene: black-ice
+    alt:
+      sv: 'En landsväg en kall morgon. Den går över en bro, genom skuggan av en skog och längs ett vattendrag. De tre platserna glänser av is.'
+  - type: paragraph
+    title:
+      sv: 'På bron'
+    text:
+      sv: 'Kall luft kommer åt bron både ovanifrån och underifrån. Därför fryser den före resten av vägen.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Mörker och halka' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Blixthalka' }
+  - type: paragraph
+    title:
+      sv: 'I skuggan'
+    text:
+      sv: 'Dit når solen inte. Där kan det vara halt fast vägen är torr runt om.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Mörker och halka' }
+  - type: paragraph
+    title:
+      sv: 'Vid vattnet'
+    text:
+      sv: 'Nära bäckar, åar och älvar är vägen också extra utsatt.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Mörker och halka' }
+  - type: paragraph
+    text:
+      sv: 'Risken ökar kraftigt när det är runt noll grader.'
+    key: true
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Mörker och halka' }
+  - type: heading
+    text:
+      sv: 'Vägen kan vara hal utan snö'
+  - type: paragraph
+    text:
+      sv: 'Det finns risk för halka året om. Så här ser den ut när det inte är vinter.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Mörker och halka' }
+  - type: scene
+    scene: gravel-road
+    alt:
+      sv: 'En väg genom en höstskog. Blöta löv täcker en del av den.'
+  - type: paragraph
+    title:
+      sv: 'Blöta löv'
+    text:
+      sv: 'På hösten klibbar löven ihop och blir hala. Det är svårt att se hur halt det är, så sakta ner i tid.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Mörker och halka' }
+  - type: paragraph
+    title:
+      sv: 'Frost'
+    text:
+      sv: 'Efter en klar och kall natt kan fukten i luften frysa på vägen, fast det inte har snöat.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Mörker och halka' }
+  - type: paragraph
+    title:
+      sv: 'Löst grus'
+    text:
+      sv: 'Däcken greppar sämre, och bilen behöver längre sträcka för att stanna. Sakta ner före kurvan, inte i den.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Grusväg' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - type: heading
+    text:
+      sv: 'Kör mjukt när det är halt'
+  - type: paragraph
+    text:
+      sv: 'När det är halt ska du köra särskilt sakta. Farten och avståndet är det viktigaste.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+      - { name: 'Trafikverket', number: '2026', section: 'Mörker och halka' }
+  - type: scene
+    scene: drive-softly
+    alt:
+      sv: 'Ett glas vatten står på instrumentbrädan framför föraren. Ytan är alldeles lugn.'
+  - type: paragraph
+    title:
+      sv: 'Tänk dig ett glas vatten'
+    text:
+      sv: 'Bromsa, gasa och styr så mjukt att det inte spiller. Då behåller däcken greppet.'
+    advice: true
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Mörker och halka' }
+  - type: paragraph
+    title:
+      sv: 'Håll längre avstånd'
+    text:
+      sv: 'På is kan bilen behöva mer än dubbelt så lång sträcka för att bromsa. Ge dig själv den tiden.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Mörker och halka' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Stoppsträcka' }
+  - type: heading
+    text:
+      sv: 'Om bilen ändå sladdar'
+  - type: paragraph
+    text:
+      sv: 'Ett eller flera hjul har tappat greppet, och bilen glider. Nu ska du få hjulen att greppa igen.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Sladd (trafik)' }
+      - { name: 'NTF', number: '2026', section: 'Halt väglag och vattenplaning' }
+  - type: scene
+    scene: skid
+    alt:
+      sv: 'En bil i en vinterkurva. Bakänden har glidit ut, och en röd pil visar åt vilket håll den går.'
+  - type: paragraph
+    title:
+      sv: 'Trampa ner kopplingen'
+    text:
+      sv: 'Då slipper hjulen driva bilen och får lättare grepp. I en automat släpper du bara gasen.'
+    advice: true
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Halt väglag och vattenplaning' }
+  - type: paragraph
+    title:
+      sv: 'Titta och styr dit du vill'
+    text:
+      sv: 'Vrid ratten lite i taget åt det hållet. Stora rörelser gör sladden värre.'
+    advice: true
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Halt väglag och vattenplaning' }
+  - type: paragraph
+    title:
+      sv: 'Styr rakt igen'
+    text:
+      sv: 'Räta upp ratten när bilen följer med. Annars kan den sladda åt andra hållet.'
+    advice: true
+    sources:
+      - { name: 'NTF', number: '2026', section: 'Halt väglag och vattenplaning' }
+  - type: remember
+    points:
+      - { sv: 'Mycket vatten på vägen: sakta ner innan du är i det.' }
+      - { sv: 'Broar, skugga och platser nära vatten fryser först.' }
+      - { sv: 'Runt noll grader ökar risken kraftigt.' }
+      - { sv: 'Bromsa, gasa och styr mjukt.' }
+      - { sv: 'Sladdar bilen: titta och styr dit du vill.' }
+check:
+  - id: light-steering-in-rain
+    text:
+      sv: 'Det regnar kraftigt. Ratten känns plötsligt lätt, och bilen svarar inte. Vad gör du?'
+    scene:
+      scene: car-in-heavy-rain
+      alt:
+        sv: 'Utsikten från förarplatsen i kraftigt regn. Vägen är täckt av vatten.'
+    options:
+      - id: a
+        text: { sv: 'Du bromsar hårt' }
+      - id: b
+        text: { sv: 'Du vrider på ratten tills bilen svänger' }
+      - id: c
+        text: { sv: 'Du släpper gasen och håller hjulen rakt fram' }
+        correct: true
+    explanation:
+      sv: 'Bilen flyter på vattnet. När farten sjunker får däcken grepp igen, och då ska hjulen peka rakt fram.'
+    sources:
+      - { name: NTF, number: '2026', section: 'Halt väglag och vattenplaning' }
+  - id: where-ice-comes-first
+    text:
+      sv: 'Det är tidig morgon och noll grader ute. Var blir vägen oftast hal först?'
+    scene:
+      scene: zero-degrees
+      alt:
+        sv: 'Utsikten från förarplatsen en kall morgon. Instrumentet visar 70 kilometer i timmen och noll grader ute.'
+    options:
+      - id: a
+        text: { sv: 'På en bro' }
+        correct: true
+      - id: b
+        text: { sv: 'På en rak väg i solen' }
+      - id: c
+        text: { sv: 'På en gata mellan hus' }
+    explanation:
+      sv: 'En bro kyls av både ovanifrån och underifrån. Därför fryser den fortare än vägen runt om.'
+    sources:
+      - { name: Trafikverket, number: '2026', section: 'Mörker och halka' }
+  - id: bend-on-gravel
+    text:
+      sv: 'Du kör på en grusväg och kommer till en skarp kurva. När saktar du ner?'
+    scene:
+      scene: gravel-bend
+      alt:
+        sv: 'Utsikten från förarplatsen på en smal grusväg, som svänger skarpt mellan träden.'
+    options:
+      - id: a
+        text: { sv: 'Inne i kurvan' }
+      - id: b
+        text: { sv: 'Före kurvan' }
+        correct: true
+      - id: c
+        text: { sv: 'Bara om någon kommer emot dig' }
+    explanation:
+      sv: 'Däcken har sämre grepp på grus. I skarpa kurvor ska farten vara låg, och bromsar du först inne i kurvan kan bilen glida.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 15 §' }
+      - { name: Svenska Wikipedia, number: '2026', section: 'Grusväg' }
+  - id: rear-end-slides
+    text:
+      sv: 'Det är halt, och bakänden börjar sladda åt höger. Hur styr du?'
+    scene:
+      scene: car-skidding
+      alt:
+        sv: 'En vit bil bakifrån på en snöig väg. Bakänden har glidit ut åt höger.'
+    options:
+      - id: a
+        text: { sv: 'Dit du vill att bilen ska gå' }
+        correct: true
+      - id: b
+        text: { sv: 'Rakt fram, och så bromsar du hårt' }
+      - id: c
+        text: { sv: 'Du släpper ratten' }
+    explanation:
+      sv: 'Titta dit du vill och styr med små rörelser åt det hållet. Bromsar du hårt får däcken ännu sämre grepp.'
+    sources:
+      - { name: NTF, number: '2026', section: 'Halt väglag och vattenplaning' }
+sources:
+  - { name: 'NTF', number: '2026', section: 'Halt väglag och vattenplaning' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Vattenplaning' }
+  - { name: 'Trafikverket', number: '2026', section: 'Mörker och halka' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Blixthalka' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Grusväg' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Stoppsträcka' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Sladd (trafik)' }
+origin: { work: original, ai: true }

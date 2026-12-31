@@ -1,0 +1,10 @@
+kind: provision
+id: svt-fyrhjulsdrift
+package: se-b
+name: 'SVT Nyheter'
+number: '2024'
+section: 'Fyrhjulsdrift ökar risken för olyckor på vinterväglag'
+wording: |-
+  Folksam och Chalmers har med data från Trafikverket konstaterat att olycksrisken ökar med 20-30 procent om man kör fyrhjulsdrift, jämfört med tvåhjulsdrift på snöiga och isiga vägar, för man inte märker halkan lika tydligt och kör fortare. Studien baseras på 40 000 polisrapporterade olyckor.
+source: https://www.svt.se/nyheter/lokalt/jamtland/fyrhjulsdrift-okar-risken-for-olyckor-pa-vintervaglag
+retrieved: 2026-12-30

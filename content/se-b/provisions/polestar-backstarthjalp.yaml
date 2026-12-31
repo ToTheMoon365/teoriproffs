@@ -1,0 +1,10 @@
+kind: provision
+id: polestar-backstarthjalp
+package: se-b
+name: 'Polestar'
+number: '2020'
+section: 'Backstarthjälp'
+wording: |-
+  Backstarthjälpen […] förhindrar att bilen rullar bakåt vid start i uppförsbacke. […] Funktionen innebär att pedaltrycket i bromssystemet finns kvar några sekunder under tiden foten flyttas från bromspedal till gaspedal. Den tillfälliga bromseffekten släpper efter några sekunder eller när föraren påbörjar ivägkörning.
+source: https://www.polestar.com/se/manual/polestar-1/2020/article/9c7fe0758a573b53c0a801517ab899a4/
+retrieved: 2026-12-30

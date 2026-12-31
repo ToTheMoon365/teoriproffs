@@ -1,0 +1,14 @@
+kind: provision
+id: vti-elfordon
+package: se-b
+name: VTI
+number: '2026'
+section: Däckslitage hos elfordon
+wording: |-
+  […] regenerativ bromsning, den teknik där motorn används som generator vid inbromsning så att energi återförs till batteriet.
+
+  Jämfört med fossildrivna fordon har elfordon också ett högre och mer direkt vridmoment och kan därför accelerera snabbt.
+
+  […] detta eftersom de är 15 till 20 procent tyngre, samt har mer kraft vid acceleration och inbromsning.
+source: https://www.vti.se/arkiv/nyhetsarkiv/nyheter/2022-05-19-dackslitage-hos-elfordon---anvandarnas-upplevelse
+retrieved: 2026-12-29

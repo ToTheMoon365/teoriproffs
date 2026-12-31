@@ -8,6 +8,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { Text } from 'react-native';
 
 import RootLayout from '../../app/_layout';
+import { bookFont } from '../book/read/bookType';
 
 import { useTypeface } from './fonts';
 import { fontFamily } from './tokens';
@@ -19,7 +20,7 @@ afterEach(() => {
 });
 
 describe('the typeface (ADR-012)', () => {
-  it('loads the weights 400 and 600 of Readex Pro as one family', async () => {
+  it('loads the weights 400 and 600 of Readex Pro as one family, and Literata for the titles of the book', async () => {
     await renderHook(() => useTypeface());
 
     expect(fonts).toHaveBeenLastCalledWith([
@@ -30,6 +31,7 @@ describe('the typeface (ADR-012)', () => {
           { path: expect.anything(), weight: 600 },
         ],
       },
+      { fontFamily: bookFont, fontDefinitions: [{ path: expect.anything(), weight: 600 }] },
     ]);
   });
 

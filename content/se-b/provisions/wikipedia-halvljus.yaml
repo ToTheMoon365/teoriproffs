@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-halvljus
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Halvljus'
+wording: |-
+  Halvljus används för att belysa vägen framför fordonet och för att bli sedd av andra trafikanter. I motsats till helljus, som ska lysa så långt som möjligt, är det belysta området framför bilen begränsat för att inte blända andra trafikanter. […] I länder med högertrafik vill man belysa så mycket av den högra vägrenen som möjligt och samtidigt undvika bländning av mötande fordon. Detta kallas asymmetriskt ljus […].
+source: https://sv.wikipedia.org/wiki/Halvljus
+retrieved: 2026-12-30

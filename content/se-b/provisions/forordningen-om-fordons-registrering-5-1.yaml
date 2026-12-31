@@ -1,0 +1,13 @@
+kind: provision
+id: forordningen-om-fordons-registrering-5-1
+package: se-b
+name: Förordningen om fordons registrering och användning
+number: 2019:383
+section: 5 kap. 1 §
+short: SFS 2019:383
+wording: |-
+  Om ett fordon har bytt ägare, ska den registrerade ägaren och den som har förvärvat fordonet anmäla ägarbytet till Transportstyrelsen.
+
+  Har endast förvärvaren anmält ägarbytet, ska den registrerade ägaren ges tillfälle att yttra sig över anmälan innan en ny ägare får registreras. Om endast den registrerade ägaren har anmält ägarbytet, ska förvärvaren enligt anmälan ges tillfälle att yttra sig innan en ny ägare får registreras.
+source: https://data.riksdagen.se/dokument/sfs-2019-383.text
+retrieved: 2026-12-29

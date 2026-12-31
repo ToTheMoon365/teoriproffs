@@ -33,10 +33,12 @@ import { formatSourceReference } from './sources.ts';
  * category (WP-154), format 7 the traffic situations (WP-102), format 8 the
  * places of the simulator with their exercises (WP-127), format 9 the
  * roundabouts and the drives (WP-103), format 10 the drives on a motorway
- * (WP-189), format 11 the drives on a country road (WP-190), and format 12
- * the accident statistics (WP-196) and the drives with overtaking (WP-194).
+ * (WP-189), format 11 the drives on a country road (WP-190), format 12 the
+ * accident statistics (WP-196) and the drives with overtaking (WP-194), and
+ * format 13 the headings, points, rows, advice, road signs and what to
+ * remember of a lesson (WP-129).
  */
-export const releaseFormat = 12;
+export const releaseFormat = 13;
 
 /** An item version in a release, with the time from which it is published (SWR-CMS-028). */
 export type Released<Item> = Item & { publishedAt: string };
@@ -216,7 +218,7 @@ export function buildRelease(
   problems.push(...checkMoments(definition, moments));
   problems.push(...checkMomentsOfQuestions(questions, moments));
   problems.push(...checkCoursePlan(definition, content.coursePlan, moments));
-  problems.push(...checkLessons(definition, lessons, moments));
+  problems.push(...checkLessons(definition, lessons, moments, roadSigns));
   problems.push(...checkSituations(definition, situations, moments));
   problems.push(...checkSimulatorPlaces(definition, situations));
   const provisions = citedProvisions(released, content.provisions, problems);
@@ -285,18 +287,26 @@ function stillPublished(
 
 /**
  * A lesson belongs to the package and teaches a released moment, and no two
- * lessons teach the same moment (SWR-CMS-010).
+ * lessons teach the same moment (SWR-CMS-010). A lesson shows only released
+ * road signs (SWR-CMS-100).
  */
 function checkLessons(
   definition: ContentPackage,
   lessons: Lesson[],
   moments: Moment[],
+  roadSigns: RoadSign[],
 ): ContentProblem[] {
   const problems: ContentProblem[] = [];
-  const report = (item: string, path: string, message: string): void => {
-    problems.push({ item, path, message, requirement: 'SWR-CMS-010' });
+  const report = (
+    item: string,
+    path: string,
+    message: string,
+    requirement = 'SWR-CMS-010',
+  ): void => {
+    problems.push({ item, path, message, requirement });
   };
   const released = new Set(moments.map(({ id }) => id));
+  const signs = new Set(roadSigns.map(({ id }) => id));
   const taught = new Map<string, string>();
   for (const lesson of lessons) {
     if (lesson.package !== definition.id) {
@@ -315,6 +325,14 @@ function checkLessons(
       report(lesson.id, 'moment', `teaches moment ${lesson.moment}, as lesson ${before} does`);
     }
     taught.set(lesson.moment, lesson.id);
+    lesson.blocks.forEach((block, index) => {
+      if (block.type !== 'signs') return;
+      for (const sign of block.signs) {
+        if (signs.has(sign)) continue;
+        const message = `shows road sign ${sign}, which the release does not have`;
+        report(lesson.id, `blocks[${String(index)}].signs`, message, 'SWR-CMS-100');
+      }
+    });
   }
   return problems;
 }

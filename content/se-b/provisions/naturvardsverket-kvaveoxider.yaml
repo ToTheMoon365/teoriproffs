@@ -1,0 +1,12 @@
+kind: provision
+id: naturvardsverket-kvaveoxider
+package: se-b
+name: 'Naturvårdsverket'
+number: '2026'
+section: 'Kväveoxider i luft'
+wording: |-
+  Biltrafiken är den största källan i de flesta tätorter […].
+  […] Kväveoxider är giftiga och irriterar luftvägarna och slemhinnor.
+  […] Nedfall av kväveföroreningar, både kväveoxider och ammoniak, leder till försurning och övergödning av mark och vatten.
+source: https://www.naturvardsverket.se/amnesomraden/luft/luftfororeningar-och-dess-effekter/fakta-om-kvaveoxider-i-luft/
+retrieved: 2026-12-30

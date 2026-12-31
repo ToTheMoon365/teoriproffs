@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-spolarvatska
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Spolarvätska
+wording: |-
+  Spolarvätska används för att tillsammans med vind- och bakrutetorkare hålla bilens rutor rena och säkerställa sikten vid körning. […] Allmänt ges rådet att blanda för en lägre temperatur än den förväntade, då frysning av spolsystemet helt omöjliggör spolning och kan vara ödesdiger.
+source: https://sv.wikipedia.org/wiki/Spolarv%C3%A4tska
+retrieved: 2026-12-29

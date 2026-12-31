@@ -1,0 +1,10 @@
+kind: provision
+id: vti-936-impuls
+package: se-b
+name: 'VTI'
+number: 'Rapport 936'
+section: 'Impulser'
+wording: |-
+  Man kan därför konstatera att ungdomar inte är färdigutvecklade när det gäller att reflektera över konsekvenser, att de lättare än vuxna reagerar känslomässigt och impulsivt snarare än logiskt och förnuftigt och att snabb njutning oftare är viktigare än långsiktig planering vilket i sin tur kan påverka deras beteende i trafiken.
+source: https://www.str.se/globalassets/aktuellt/dokument/nyheter/r936.pdf
+retrieved: 2026-12-30

@@ -1,0 +1,12 @@
+kind: provision
+id: transportstyrelsen-dack
+package: se-b
+name: Transportstyrelsen
+number: '2026'
+section: Däck
+wording: |-
+  De däck som har det största mönsterdjupet eller bedöms ha det bästa väggreppet bör vara monterade bak på fordonet för att minska risken för sladd vid bromsning och i svängar. […] Detta gäller både fram- och bakhjulsdrivna bilar.
+
+  Fel däcktryck kan påverka köregenskaper, bränsleförbrukning och däckens livslängd. Rätt däcktryck för däcken till din bil kan du hitta i bilens instruktionsbok.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/dack/
+retrieved: 2026-12-29

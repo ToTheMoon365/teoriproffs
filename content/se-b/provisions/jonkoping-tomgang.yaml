@@ -1,0 +1,16 @@
+kind: provision
+id: jonkoping-tomgang
+package: se-b
+name: 'Jönköpings kommun'
+number: 'Ks/2025:460'
+section: '4 § Tomgångskörning'
+wording: |-
+  En förbränningsmotor i ett stillastående motordrivet fordon får hållas igång utomhus i högst en minut.
+
+  Detta gäller inte:
+  1. om trafikförhållanden föranlett fordonet att stanna, t.ex. i trafikkö,
+  2. om motorn hålls igång för att i den mån det behövs för fordonets ändamålsenliga brukande driva annan anordning (på fordonet) än sådan som avser uppvärmning eller luftkonditionering.
+
+  Omedelbart tomgångskörningsförbud gäller dock fordon som stannats vid järnvägsövergång.
+source: https://www.jonkoping.se/download/18.3ff3a8f319b76eb2080275c2/1767855235409/Lokala%20f%C3%B6reskrifter%20f%C3%B6r%20att%20skydda%20m%C3%A4nniskors%20h%C3%A4lsa%20och%20milj%C3%B6.pdf
+retrieved: 2026-12-30

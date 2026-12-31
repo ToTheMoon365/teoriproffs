@@ -1,0 +1,10 @@
+kind: provision
+id: transportstyrelsen-elsparkcykel
+package: se-b
+name: Transportstyrelsen
+number: '2026'
+section: Elsparkcykel
+wording: |-
+  En elsparkcykel som går maximalt 20 km/tim och har en kontinuerlig märkeffekt på maximalt 250 watt, klassas som en cykel och får köras i allmän trafik.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/regler-for-olika-fordonsslag/elsparkcykel/
+retrieved: 2026-12-29

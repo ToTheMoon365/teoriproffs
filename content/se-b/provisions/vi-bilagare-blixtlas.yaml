@@ -1,0 +1,10 @@
+kind: provision
+id: vi-bilagare-blixtlas
+package: se-b
+name: 'Vi Bilägare'
+number: '2026'
+section: 'Blixtlåsprincipen'
+wording: |-
+  Blixtlåsprincipen är en snabb och fungerande metod när två körfält blir ett. Men såvitt vi känner till finns ingen lagtext som föreskriver kugghjuls- eller blixtlåsmetoden utan rekommenderas endast via tilläggstavlor.
+source: https://www.vibilagare.se/bilfragan/bilfragan-blixtlasprincipen-vid-farthinder
+retrieved: 2026-12-30

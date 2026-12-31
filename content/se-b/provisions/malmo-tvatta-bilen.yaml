@@ -1,0 +1,11 @@
+kind: provision
+id: malmo-tvatta-bilen
+package: se-b
+name: 'Malmö stad'
+number: '2026'
+section: 'Tvätta bilen'
+wording: |-
+  När du tvättar bilen bildas spillvatten som innehåller tungmetaller (kadmium, bly, nickel, krom, zink) och oljerester, vilket är skadligt för miljön. Tvättar du bilen direkt på gatan rinner förorenat tvättvatten rakt ner i dag- och spillvattenbrunnar som sedan går ut orenat i våra vattendrag och i naturen […].
+  […] I en biltvätt eller tvätthall renas vattnet i verksamhetens reningsverk och leds vidare till närmaste avloppsreningsverk för ytterligare rening […].
+source: https://malmo.se/Bo-och-leva/Bygga-och-bo/Utomhusmiljo/Tvatta-bilen.html
+retrieved: 2026-12-30

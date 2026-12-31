@@ -1,0 +1,10 @@
+kind: provision
+id: transportstyrelsen-lastbil
+package: se-b
+name: Transportstyrelsen
+number: '2026'
+section: Lastbil
+wording: |-
+  Lätt lastbil har en totalvikt på högst 3,5 ton. En tung lastbil har en totalvikt som överstiger 3,5 ton. Tung lastbil får köra högst 90 km/timmen på motorväg eller motortrafikled, 80 km/timmen på annan väg eller om lastbilen har släp. Lätt lastbil får köra den hastighet som gäller för vägen.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/regler-for-olika-fordonsslag/personbil-lastbil-och-buss/lastbil/
+retrieved: 2026-12-29

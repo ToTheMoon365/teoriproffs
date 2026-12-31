@@ -1,0 +1,299 @@
+kind: lesson
+id: se-b-lesson-eco-driving
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-eco-driving
+title:
+  sv: 'Kör jämnt, spara bränsle'
+intro:
+  sv: 'Samma bil och samma väg kan dra olika mycket. Skillnaden är du, och det bedöms på uppkörningen.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Titta långt fram och rulla'
+  - type: paragraph
+    text:
+      sv: 'Att få fart från noll drar mycket. Varje stopp du slipper sparar bränsle.'
+    sources:
+      - { name: 'VTI', number: '2026', section: 'Minska bränsle och utsläpp' }
+      - { name: 'Energimyndigheten', number: 'ET2012:57', section: 'Nio steg' }
+  - type: scene
+    scene: looking-far-ahead
+    alt:
+      sv: 'En vit bil på en gata. Längre fram lyser trafikljuset rött, och vägen dit är fri.'
+  - type: paragraph
+    title:
+      sv: 'Släpp gasen i tid'
+    text:
+      sv: 'Lyser det rött långt fram släpper du gasen nu. Ofta hinner det bli grönt.'
+    sources:
+      - { name: 'VTI', number: '2026', section: 'Minska bränsle och utsläpp' }
+  - type: paragraph
+    title:
+      sv: 'Motorbromsa'
+    text:
+      sv: 'Låt växeln ligga i när du släpper gasen. Då drar en modern motor inget alls. Med automat släpper du bara gasen.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Sparsam körning' }
+      - { name: 'VTI', number: '2026', section: 'Minska bränsle och utsläpp' }
+  - type: paragraph
+    title:
+      sv: 'Låt backen jobba'
+    text:
+      sv: 'Nedför släpper du gasen. Uppför håller du den jämn.'
+    sources:
+      - { name: 'Energimyndigheten', number: 'ET2012:57', section: 'Nio steg' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Sparsam körning' }
+  - type: heading
+    text:
+      sv: 'Växla upp tidigt'
+  - type: paragraph
+    text:
+      sv: 'På hög växel går motorn på lågt varvtal. Då drar den mindre.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Sparsam körning' }
+      - { name: 'Energimyndigheten', number: 'ET2012:57', section: 'Nio steg' }
+  - type: scene
+    scene: low-revs
+    alt:
+      sv: 'En varvräknare. Nålen står lågt, mellan 1 och 2, och under den syns att bilen går på femman i 50 km/h.'
+  - type: paragraph
+    title:
+      sv: 'Håll dig under 2 000 varv'
+    text:
+      sv: 'Det gäller de flesta bilar. På plan väg går femman ofta bra redan i 50.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Sparsam körning' }
+  - type: paragraph
+    title:
+      sv: 'Högt varv kostar'
+    text:
+      sv: 'Ligger du kvar på tvåan går motorn fort och drar mer.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Sparsam körning' }
+      - { name: 'Energimyndigheten', number: 'ET2012:57', section: 'Nio steg' }
+  - type: paragraph
+    text:
+      sv: 'Med automat ger du mjuk gas. Då växlar den själv upp tidigt.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Farten kostar'
+  - type: paragraph
+    text:
+      sv: 'Luften bromsar bilen. I dubbel fart bromsar den fyra gånger så mycket.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Luftmotstånd' }
+  - type: scene
+    scene: wind-against-the-car
+    alt:
+      sv: 'En vit bil från sidan. Luften strömmar över den och visas som blå band.'
+  - type: paragraph
+    title:
+      sv: 'Varje 10 km/h märks'
+    text:
+      sv: 'Över 70 drar bilen 0,5 till 1 deciliter mer per mil för varje 10 km/h.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Sparsam körning' }
+  - type: paragraph
+    title:
+      sv: 'Du vinner 40 sekunder'
+    text:
+      sv: 'Så lite vinner du på en mil om du kör 100 på en 90-väg. Risken att dö i en olycka mer än fördubblas.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och restid' }
+  - type: paragraph
+    text:
+      sv: 'Håll jämn fart och håll dig till hastighetsgränsen.'
+    key: true
+    sources:
+      - { name: 'Energimyndigheten', number: 'ET2012:57', section: 'Nio steg' }
+  - type: heading
+    text:
+      sv: 'Ta bort det som bromsar'
+  - type: paragraph
+    text:
+      sv: 'Allt som sticker ut, väger eller drar ström kostar bränsle.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Sparsam körning' }
+  - type: scene
+    scene: what-holds-the-car-back
+    alt:
+      sv: 'En genomskinlig bil från sidan, med en takbox på taket och saker i bagaget.'
+  - type: paragraph
+    title:
+      sv: 'Takboxen kostar även när den är tom'
+    text:
+      sv: 'Luften bromsar lika mycket ändå. Ta av box och räcke när du inte behöver dem.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Sparsam körning' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Luftmotstånd' }
+  - type: paragraph
+    title:
+      sv: 'Pumpa däcken'
+    text:
+      sv: 'Mjuka däck rullar trögt. Kolla trycket minst varannan gång du tankar.'
+    sources:
+      - { name: 'Energimyndigheten', number: 'ET2012:57', section: 'Nio steg' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Sparsam körning' }
+  - type: paragraph
+    title:
+      sv: 'Töm bagaget'
+    text:
+      sv: 'Onödig vikt gör att bilen drar mer.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Sparsam körning' }
+  - type: paragraph
+    title:
+      sv: 'Stäng av AC:n när det går'
+    text:
+      sv: 'Den tar motorkraft. I hög fart är den ändå bättre än öppen ruta.'
+    sources:
+      - { name: 'VTI', number: '2026', section: 'Minska bränsle och utsläpp' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Sparsam körning' }
+  - type: heading
+    text:
+      sv: 'Värm motorn före start'
+  - type: paragraph
+    text:
+      sv: 'En kall motor smutsar som mest. Med motorvärmare är den varm redan från start.'
+    sources:
+      - { name: 'VTI', number: '2026', section: 'Minska bränsle och utsläpp' }
+      - { name: 'Gelia', number: '0909', section: 'Motor- och kupévärmare' }
+  - type: scene
+    scene: engine-heater
+    alt:
+      sv: 'En vit bil står i snön. En sladd går från fronten till en stolpe med eluttag, och motorn är varm.'
+  - type: paragraph
+    title:
+      sv: 'Kallare ute, längre tid'
+    text:
+      sv: 'Vid plus tio behövs den inte.'
+    rows:
+      - { name: { sv: '0°' }, value: { sv: 'Ungefär en timme' } }
+      - { name: { sv: '−15' }, value: { sv: 'Ungefär en och en halv timme' } }
+    sources:
+      - { name: 'Gelia', number: '0909', section: 'Motor- och kupévärmare' }
+  - type: paragraph
+    title:
+      sv: 'Låt en timer sköta det'
+    text:
+      sv: 'Står den på hela natten kostar elen mer än du sparar.'
+    sources:
+      - { name: 'Gelia', number: '0909', section: 'Motor- och kupévärmare' }
+  - type: remember
+    points:
+      - { sv: 'Släpp gasen i tid och rulla fram.' }
+      - { sv: 'Växla upp tidigt och håll under 2 000 varv.' }
+      - { sv: 'Över 70 kostar varje 10 km/h.' }
+      - { sv: 'Ta av takboxen när du inte behöver den.' }
+      - { sv: 'Motorvärmare en timme när det är noll grader.' }
+check:
+  - id: red-light-far-ahead
+    text:
+      sv: 'Trafikljuset längre fram är rött. Hur sparar du mest bränsle?'
+    scene:
+      scene: red-light-far-ahead
+      alt:
+        sv: 'En vit bil på en gata. Längre fram lyser trafikljuset rött.'
+    options:
+      - id: a
+        text: { sv: 'Jag kör på och bromsar sent' }
+      - id: b
+        text: { sv: 'Jag släpper gasen redan nu' }
+        correct: true
+      - id: c
+        text: { sv: 'Jag lägger i friläge' }
+    explanation:
+      sv: 'När du släpper gasen med växeln i drar en modern motor inget bränsle. Ofta hinner det bli grönt så att du slipper stanna.'
+    sources:
+      - { name: 'VTI', number: '2026', section: 'Minska bränsle och utsläpp' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Sparsam körning' }
+  - id: which-gear-saves
+    text:
+      sv: 'Du håller 50 på en plan väg. Vilken växel sparar bränsle?'
+    scene:
+      scene: gear-lever-from-above
+      alt:
+        sv: 'En växelspak sedd uppifrån, med numren på växlarna.'
+    options:
+      - id: a
+        text: { sv: 'Den lägsta som går' }
+      - id: b
+        text: { sv: 'Den högsta som går' }
+        correct: true
+      - id: c
+        text: { sv: 'Växeln spelar ingen roll' }
+    explanation:
+      sv: 'På hög växel går motorn på lågt varvtal och drar mindre. Femman fungerar ofta bra redan vid 50.'
+    sources:
+      - { name: 'Energimyndigheten', number: 'ET2012:57', section: 'Nio steg' }
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Sparsam körning' }
+  - id: ten-more-on-the-road
+    text:
+      sv: 'Du kör 100 på en väg där gränsen är 90. Vad vinner du på en mil?'
+    scene:
+      scene: road-with-ninety
+      alt:
+        sv: 'En landsväg med ett vägmärke som visar 90.'
+    options:
+      - id: a
+        text: { sv: 'Ungefär 40 sekunder' }
+        correct: true
+      - id: b
+        text: { sv: 'Ungefär 4 minuter' }
+      - id: c
+        text: { sv: 'Ungefär 10 minuter' }
+    explanation:
+      sv: 'Du vinner cirka 40 sekunder. Bilen drar mer, och risken att dö vid en olycka mer än fördubblas.'
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Hastighet och restid' }
+  - id: empty-roof-box
+    text:
+      sv: 'Takboxen är tom men sitter kvar på taket. Vad händer med förbrukningen?'
+    scene:
+      scene: car-with-a-roof-box
+      alt:
+        sv: 'En vit bil med en svart takbox på taket.'
+    options:
+      - id: a
+        text: { sv: 'Den är som vanligt, för boxen är tom' }
+      - id: b
+        text: { sv: 'Den minskar' }
+      - id: c
+        text: { sv: 'Den ökar' }
+        correct: true
+    explanation:
+      sv: 'Boxen gör bilen större mot vinden, och luften bromsar lika mycket när den är tom.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Luftmotstånd' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Sparsam körning' }
+  - id: heater-at-zero
+    text:
+      sv: 'Det är noll grader. Hur länge ska motorvärmaren vara på innan du kör?'
+    scene:
+      scene: car-in-the-snow-with-a-post
+      alt:
+        sv: 'En vit bil står i snön bredvid en stolpe med eluttag.'
+    options:
+      - id: a
+        text: { sv: 'Ungefär 10 minuter' }
+      - id: b
+        text: { sv: 'Ungefär en timme' }
+        correct: true
+      - id: c
+        text: { sv: 'Hela natten' }
+    explanation:
+      sv: 'En timme räcker vid noll grader. Längre tid drar bara mer el.'
+    sources:
+      - { name: 'Gelia', number: '0909', section: 'Motor- och kupévärmare' }
+sources:
+  - { name: 'VTI', number: '2026', section: 'Minska bränsle och utsläpp' }
+  - { name: 'Energimyndigheten', number: 'ET2012:57', section: 'Nio steg' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Sparsam körning' }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Luftmotstånd' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Sparsam körning' }
+  - { name: 'Trafikverket', number: '2026', section: 'Hastighet och restid' }
+  - { name: 'Gelia', number: '0909', section: 'Motor- och kupévärmare' }
+origin: { work: original, ai: true }

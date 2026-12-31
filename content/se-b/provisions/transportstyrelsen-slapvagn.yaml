@@ -1,0 +1,20 @@
+kind: provision
+id: transportstyrelsen-slapvagn
+package: se-b
+name: Transportstyrelsen
+number: '2026'
+section: Köra med släpvagn
+wording: |-
+  Hur tung släpvagn du får dra avgörs både av bilens tekniska begränsningar och vilken körkortsbehörighet du har.
+
+  Kontrollera att kulan har gått in i handsken. Kulan får inte synas.
+
+  Är elkontakten ansluten? Fungerar alla lyktor och blinkrar?
+
+  Är lasten säkrad? Är den placerad så att kultrycket är rätt?
+
+  Är katastrofbromsvajern* rätt fastsatt i bilen?
+
+  Är släpvagnens parkeringsbroms lossad?
+source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/regler-for-olika-fordonsslag/slap/slapvagn-husvagn/
+retrieved: 2026-12-29

@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-bromsvatska
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Bromsvätska
+wording: |-
+  Bromsvätska kallas mediet i ett hydrauliskt bromssystem som används för att överföra kraft från exempelvis en bromspedal via en huvudbromscylinder till en eller flera slavcylindrar som i sin tur påverkar en mekanisk broms.
+source: https://sv.wikipedia.org/wiki/Bromsv%C3%A4tska
+retrieved: 2026-12-29

@@ -1,0 +1,250 @@
+kind: lesson
+id: se-b-lesson-speed-rules
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-speed-rules
+title:
+  sv: 'Så fort får du köra'
+intro:
+  sv: 'Gränsen är det högsta du får köra. Vägen avgör resten.'
+blocks:
+  - type: heading
+    text:
+      sv: 'När skylten saknas'
+  - type: paragraph
+    text:
+      sv: 'Då gäller en grundregel. Den beror på var du är.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 17 §' }
+  - type: scene
+    scene: a-road-into-a-town
+    alt:
+      sv: 'En väg som går från landet in i en tätort. En skylt med hus visar var tätorten börjar.'
+  - type: paragraph
+    title:
+      sv: 'I tätorten: 50'
+    text:
+      sv: 'Lagen säger tättbebyggt område. Det börjar vid skylten med hus.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 17 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+  - type: paragraph
+    title:
+      sv: 'På landet: 70'
+    text:
+      sv: 'Det kallas bashastighet. Motorvägen har en egen gräns: 110.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 17 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+  - type: paragraph
+    title:
+      sv: 'Skylten går alltid före'
+    text:
+      sv: 'Den kan ge 30 eller 40 i tätorten, och 80 till 110 på landet.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 17 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+  - type: heading
+    text:
+      sv: 'Stanna på det du ser'
+  - type: paragraph
+    text:
+      sv: 'Gränsen är inget mål. Du ska hinna stanna på det du ser.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - type: scene
+    scene: a-bend-behind-a-wood
+    alt:
+      sv: 'En väg som svänger bakom en skog. En vit bil är på väg in i kurvan. En gul bil står stilla längre fram.'
+  - type: paragraph
+    title:
+      sv: 'Du hinner stanna'
+    text:
+      sv: 'Skogen gömmer resten av vägen. Kurvan styr farten, inte skylten.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - type: paragraph
+    title:
+      sv: 'Du ser för sent'
+    text:
+      sv: 'Ser du kortare kör du saktare: i mörker, dimma och före backkrön.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - type: heading
+    text:
+      sv: 'Inte för sakta heller'
+  - type: paragraph
+    text:
+      sv: 'Du får inte hindra andra utan ett giltigt skäl.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 16 §' }
+  - type: scene
+    scene: a-slow-car-in-front
+    alt:
+      sv: 'En landsväg där gränsen är 80. Tre bilar ligger i kö bakom en vit bil.'
+  - type: paragraph
+    title:
+      sv: 'Fri väg: håll farten'
+    text:
+      sv: 'Är vägen fri och torr får du inte köra överdrivet långsamt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 16 §' }
+  - type: paragraph
+    title:
+      sv: 'Bromsa inte plötsligt'
+    text:
+      sv: 'Tvärbromsa bara när du måste. Bilen bakom ska hinna med.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 16 §' }
+  - type: heading
+    text:
+      sv: 'Här ska du sakta ner'
+  - type: paragraph
+    text:
+      sv: 'På vissa platser kräver lagen att du kör extra sakta.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - type: scene
+    scene: children-by-a-street
+    alt:
+      sv: 'En gata där tre barn leker på trottoaren. En vit bil kommer.'
+  - type: paragraph
+    title:
+      sv: 'Fler platser än du tror'
+    text:
+      sv: 'Lagen räknar upp femton. De här möter du ofta:'
+    rows:
+      - { name: { sv: 'Gående' }, value: { sv: 'övergångsställen' } }
+      - { name: { sv: 'Skymt' }, value: { sv: 'kurvor och backkrön' } }
+      - { name: { sv: 'Halt' }, value: { sv: 'is, snö och blöt väg' } }
+      - { name: { sv: 'Hinder' }, value: { sv: 'vägarbete och olyckor' } }
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - type: paragraph
+    title:
+      sv: 'Buss som har stannat'
+    text:
+      sv: 'Någon kan gå rakt ut. Tänk likadant vid spårvagn och skolskjuts.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - type: paragraph
+    title:
+      sv: 'Barn vid vägen'
+    text:
+      sv: 'Sakta ner direkt. Vänta inte tills någon springer ut.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - type: remember
+    points:
+      - { sv: 'Tätort utan skylt: 50.' }
+      - { sv: 'Landet utan skylt: 70.' }
+      - { sv: 'Du ska hinna stanna på det du ser.' }
+      - { sv: 'Kör inte sakta utan skäl.' }
+      - { sv: 'Barn vid vägen: sakta ner direkt.' }
+check:
+  - id: a-town
+    text:
+      sv: 'Du kör in i tätorten. Hur fort får du köra?'
+    scene:
+      scene: a-town-without-a-speed-sign
+      alt:
+        sv: 'En vit bil har kört in i en tätort. Bakom den står skylten med hus. Ingen skylt visar någon fart.'
+    options:
+      - id: a
+        text: { sv: '30 km/h' }
+      - id: b
+        text: { sv: '50 km/h' }
+        correct: true
+      - id: c
+        text: { sv: '70 km/h' }
+    explanation:
+      sv: 'Ingen skylt säger något annat. Då gäller 50.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 17 §' }
+  - id: a-country-road
+    text:
+      sv: 'Landsväg utan skylt. Hur fort får du köra?'
+    scene:
+      scene: a-country-road-without-a-sign
+      alt:
+        sv: 'En vit bil på en landsväg mellan granar. Ingen skylt visar någon fart.'
+    options:
+      - id: a
+        text: { sv: '50 km/h' }
+      - id: b
+        text: { sv: '70 km/h' }
+        correct: true
+      - id: c
+        text: { sv: '90 km/h' }
+    explanation:
+      sv: 'Det är bashastigheten utanför tätorten.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 17 §' }
+  - id: a-hidden-bend
+    text:
+      sv: 'Gränsen är 80. Vad styr din fart här?'
+    scene:
+      scene: a-bend-and-a-sign-with-eighty
+      alt:
+        sv: 'En vit bil på väg mot en kurva som en skog gömmer. En skylt visar 80.'
+    options:
+      - id: a
+        text: { sv: 'Skylten' }
+      - id: b
+        text: { sv: 'Den bit väg du ser' }
+        correct: true
+      - id: c
+        text: { sv: 'Bilen bakom dig' }
+    explanation:
+      sv: 'Du ska kunna stanna på den bit som syns.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - id: a-free-road
+    text:
+      sv: 'Fri och torr väg. Får du köra 50 på 80-vägen?'
+    scene:
+      scene: two-cars-behind-you
+      alt:
+        sv: 'En landsväg där gränsen är 80. Två bilar ligger bakom en vit bil.'
+    options:
+      - id: a
+        text: { sv: 'Ja, alltid' }
+      - id: b
+        text: { sv: 'Ja, om du varningsblinkar' }
+      - id: c
+        text: { sv: 'Nej, inte utan skäl' }
+        correct: true
+    explanation:
+      sv: 'Utan giltigt skäl får du inte hindra andra.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 16 §' }
+  - id: children-at-play
+    text:
+      sv: 'Barn leker vid gatan. Vad gör du?'
+    scene:
+      scene: children-with-a-ball
+      alt:
+        sv: 'Tre barn leker på trottoaren vid en gata. En vit bil kommer.'
+    options:
+      - id: a
+        text: { sv: 'Saktar ner direkt' }
+        correct: true
+      - id: b
+        text: { sv: 'Tutar och kör vidare' }
+      - id: c
+        text: { sv: 'Bromsar om de går ut' }
+    explanation:
+      sv: 'Du ska sakta ner redan på väg mot dem.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 17 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 12 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 14 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 15 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 16 §' }
+origin: { work: original, ai: true }

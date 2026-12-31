@@ -1,0 +1,245 @@
+kind: lesson
+id: se-b-lesson-risk-taking
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-risk-taking
+title:
+  sv: 'Spara kicken till banan'
+intro:
+  sv: 'Bilen tar dig dit du ska. Den är ingen leksak.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Vad är en kick?'
+  - type: paragraph
+    text:
+      sv: 'Spänning ger hjärnan en belöning. Den vill ha mer.'
+    sources:
+      - { name: 'Hjärnfonden', number: '2020', section: 'Tonårshjärnan' }
+  - type: scene
+    scene: a-small-roller-coaster
+    alt:
+      sv: 'En berg-och-dalbana med en loop. Tre små vagnar är på väg nerför den högsta backen.'
+  - type: paragraph
+    title:
+      sv: 'Hjärnans broms'
+    text:
+      sv: 'Pannloben säger stopp. Den blir färdig sist, vid 25 till 30 år.'
+    sources:
+      - { name: 'Hjärnfonden', number: '2020', section: 'Tonårshjärnan' }
+  - type: paragraph
+    title:
+      sv: 'Känslan väger tyngst'
+    text:
+      sv: 'Tills dess vinner känslan oftare. Därför tar unga större risker.'
+    sources:
+      - { name: 'Hjärnfonden', number: '2020', section: 'Tonårshjärnan' }
+  - type: heading
+    text:
+      sv: 'Kör du på impuls?'
+  - type: paragraph
+    text:
+      sv: 'Du handlar först och tänker sen. Du svänger av i sista stund.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Impulser' }
+  - type: scene
+    scene: a-car-that-leaves-too-late
+    alt:
+      sv: 'En motorväg med en avfart. En vit bil svänger plötsligt från vänster körfält mot avfarten, framför en gul bil.'
+  - type: paragraph
+    title:
+      sv: 'Andra hinner inte med'
+    text:
+      sv: 'Den bakom måste bromsa hårt. Byt fil bara när det är fritt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 43 §' }
+  - type: paragraph
+    title:
+      sv: 'Räkna till tre'
+    text:
+      sv: 'Får du en plötslig idé? Räkna till tre innan du gör något.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Bilen som leksak'
+  - type: paragraph
+    text:
+      sv: 'Den som kör för spänning eller nöje krockar oftare än andra.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Varför man kör' }
+  - type: scene
+    scene: a-car-with-a-wind-up-key
+    alt:
+      sv: 'En vit bil med en stor guldfärgad nyckel i ryggen, som en leksak man drar upp.'
+  - type: paragraph
+    title:
+      sv: 'Fortare och tätare'
+    text:
+      sv: 'De kör snabbare och med mindre marginaler än andra.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Varför man kör' }
+  - type: paragraph
+    title:
+      sv: 'Kör inte av dig ilskan'
+    text:
+      sv: 'Också den som kör för att bli av med ilska krockar oftare.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Varför man kör' }
+  - type: paragraph
+    title:
+      sv: 'Tävla inte på gatan'
+    text:
+      sv: 'Tävling på väg kräver tillstånd. Grov vårdslöshet kan ge fängelse.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 84 §' }
+      - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '1 §' }
+  - type: paragraph
+    title:
+      sv: 'Busa inte där folk bor'
+    text:
+      sv: 'Onödig och störande körning är förbjuden bland bostäder.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 8 §' }
+  - type: heading
+    text:
+      sv: 'Kick utan krock'
+  - type: paragraph
+    text:
+      sv: 'Unga som tycker att hänsyn är viktigt krockar mer sällan.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Varför man kör' }
+  - type: scene
+    scene: a-car-that-lets-somebody-cross
+    alt:
+      sv: 'En vit bil väntar framför ett övergångsställe där en äldre man går över.'
+  - type: paragraph
+    title:
+      sv: 'Kör fort på en bana'
+    text:
+      sv: 'På en bana möter du ingen. Där finns plats att köra fort.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Hitta en annan kick'
+    text:
+      sv: 'Spela fotboll, åk skateboard eller gör något annat du gillar.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Låt nyckeln ligga'
+    text:
+      sv: 'Är du arg eller uppspelt? Vänta tills det har gått över.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'Bilen är ingen leksak.' }
+      - { sv: 'Hjärnans broms blir klar sist.' }
+      - { sv: 'Tänk först, sväng sen.' }
+      - { sv: 'Tävla aldrig på gatan.' }
+      - { sv: 'Hänsyn ger färre krockar.' }
+check:
+  - id: on-impulse
+    text:
+      sv: 'Vad gör den som kör på impuls?'
+    scene:
+      scene: a-motorway-from-the-front
+      alt:
+        sv: 'Bilar på en motorväg, sedda framifrån. En vit bil kör i höger körfält.'
+    options:
+      - id: a
+        text: { sv: 'Håller låg fart' }
+      - id: b
+        text: { sv: 'Byter fil plötsligt' }
+        correct: true
+      - id: c
+        text: { sv: 'Planerar i god tid' }
+    explanation:
+      sv: 'Hen handlar först och tänker sen.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Impulser' }
+  - id: after-a-thrill
+    text:
+      sv: 'Hur kör den som jagar spänning?'
+    scene:
+      scene: a-roller-coaster
+      alt:
+        sv: 'En berg-och-dalbana, sedd från andra sidan.'
+    options:
+      - id: a
+        text: { sv: 'Med större avstånd' }
+      - id: b
+        text: { sv: 'Med mer hänsyn' }
+      - id: c
+        text: { sv: 'Med större risker' }
+        correct: true
+    explanation:
+      sv: 'Fortare och med mindre marginaler.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Varför man kör' }
+  - id: last-of-the-brain
+    text:
+      sv: 'Vilken del av hjärnan blir färdig sist?'
+    scene:
+      scene: a-model-of-a-brain
+      alt:
+        sv: 'En modell av en hjärna på en liten fot.'
+    options:
+      - id: a
+        text: { sv: 'Den som säger stopp' }
+        correct: true
+      - id: b
+        text: { sv: 'Den som ser' }
+      - id: c
+        text: { sv: 'Den som hör' }
+    explanation:
+      sv: 'Pannloben är klar vid 25 till 30 år.'
+    sources:
+      - { name: 'Hjärnfonden', number: '2020', section: 'Tonårshjärnan' }
+  - id: a-race-in-the-street
+    text:
+      sv: 'Två vänner vill tävla med sina bilar på gatan. Vad gäller?'
+    scene:
+      scene: two-cars-side-by-side
+      alt:
+        sv: 'Två bilar bredvid varandra på en tom gata.'
+    options:
+      - id: a
+        text: { sv: 'Det går om det är tomt' }
+      - id: b
+        text: { sv: 'Det kräver tillstånd' }
+        correct: true
+      - id: c
+        text: { sv: 'Det går under 50 km/h' }
+    explanation:
+      sv: 'Annars är det förbjudet.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 84 §' }
+  - id: angry-before-the-drive
+    text:
+      sv: 'Du är arg och vill köra av dig ilskan. Vad är bäst?'
+    scene:
+      scene: an-angry-woman-beside-a-car
+      alt:
+        sv: 'En kvinna står vid en blå bil. I tankebubblan finns ett rött trassel.'
+    options:
+      - id: a
+        text: { sv: 'Köra en snabb sväng' }
+      - id: b
+        text: { sv: 'Köra ut på landsväg' }
+      - id: c
+        text: { sv: 'Vänta med att köra' }
+        correct: true
+    explanation:
+      sv: 'Den som kör av sig ilskan krockar oftare.'
+    sources:
+      - { name: 'VTI', number: 'Särtryck 246', section: 'Varför man kör' }
+sources:
+  - { name: 'Hjärnfonden', number: '2020', section: 'Tonårshjärnan' }
+  - { name: 'VTI', number: 'Rapport 936', section: 'Impulser' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 43 §' }
+  - { name: 'VTI', number: 'Särtryck 246', section: 'Varför man kör' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 84 §' }
+  - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '1 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 8 §' }
+origin: { work: original, ai: true }

@@ -10,9 +10,9 @@ import { useFit } from '../../design/fit';
 import { Pressable } from '../../design/Pressable';
 import { colours } from '../../design/tokens';
 import { partColours } from '../../home/parts';
+import { useRoadSigns } from '../../signs/useRoadSigns';
 
 import { useMomentWords } from './evaluationWords';
-import { useRoadSigns } from './roadSigns';
 import { landSizes, OnPost, roomOf, SignLand } from './SignLand';
 import { pictureOf } from './signs';
 import { keyOf, pictureOn, type SignOnWay } from './signsOn';

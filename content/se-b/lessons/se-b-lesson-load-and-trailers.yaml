@@ -1,0 +1,318 @@
+kind: lesson
+id: se-b-lesson-load-and-trailers
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-load-and-trailers
+title:
+  sv: 'Last och släp'
+intro:
+  sv: 'Allt du tar med dig påverkar hur bilen kör, svänger och stannar. Här lär du dig att packa rätt, att märka ut det som sticker ut och att veta hur tungt släp du får dra.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Packa så att inget flyger'
+  - type: paragraph
+    text:
+      sv: 'När du bromsar hårt fortsätter allt löst framåt i samma fart som bilen hade. Det är du som kör som ansvarar för att lasten sitter som den ska.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 80 §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Lastsäkring' }
+  - type: scene
+    scene: load-in-the-car
+    alt:
+      sv: 'En genomskinlig bil med en förare och två barn, alla med bälte. I bagageutrymmet står tunga kartonger längst ner och lätta väskor ovanpå.'
+  - type: paragraph
+    title:
+      sv: 'Tungt längst ner, tätt mot ryggstödet'
+    text:
+      sv: 'Ställ det tyngsta på golvet, tätt mot ryggstödet. Lägg det lätta ovanpå. Lägg ner sådant som kan tippa.'
+    advice: true
+    sources:
+      - { name: 'Trafikverket', number: '2026', section: 'Lasta bilen säkert' }
+  - type: paragraph
+    title:
+      sv: 'Inget löst på hatthyllan'
+    text:
+      sv: 'En lös kartong på hatthyllan blir en projektil när du bromsar hårt. Den träffar dem som sitter framför.'
+    advice: true
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Lastsäkring' }
+  - type: paragraph
+    title:
+      sv: 'Du ska se ut'
+    text:
+      sv: 'Lasten får inte hindra din sikt eller vara i vägen när du kör. Den får inte heller skymma lyktor, bromsljus eller blinkers.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 78 §' }
+  - type: paragraph
+    title:
+      sv: 'Bara lätta saker på taket'
+    text:
+      sv: 'Tung last på taket gör bilen vinglig. Lägg det tunga i bagageutrymmet och det lätta i takboxen. Hur mycket taket tål står i instruktionsboken, och boxens egen vikt räknas med.'
+    advice: true
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Lastsäkring' }
+      - { name: 'Trafikverket', number: '2026', section: 'Lasta bilen säkert' }
+  - type: paragraph
+    text:
+      sv: 'Lasten får inte kunna skada någon, falla av eller göra bilen svår att köra.'
+    key: true
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 80 §' }
+  - type: heading
+    text:
+      sv: 'När lasten sticker ut'
+  - type: paragraph
+    text:
+      sv: 'Plankor och stegar är ofta längre än släpet. Då måste de som kör bakom se var lasten slutar.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 82 §' }
+  - type: scene
+    scene: load-sticking-out
+    alt:
+      sv: 'En bil med släp sedd snett bakifrån. Plankor sticker ut mer än en meter bakom släpet, och längst ut hänger en röd vimpel.'
+  - type: paragraph
+    title:
+      sv: 'Mer än en meter bakåt'
+    text:
+      sv: 'Då ska du märka ut lasten tydligt längst bak, till exempel med en röd vimpel. Last som sticker ut framåt ska också synas tydligt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 82 §' }
+  - type: paragraph
+    title:
+      sv: 'I mörker krävs ljus'
+    text:
+      sv: 'I mörker, skymning och gryning räcker det inte med en vimpel. Bakåt ska det sitta en röd lykta och röda reflexer, och framåt en vit lykta och vita reflexer.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 82 §' }
+  - type: paragraph
+    title:
+      sv: 'Högst 20 centimeter åt sidan'
+    text:
+      sv: 'Så mycket får lasten sticka ut på varje sida. Bil och last får ihop vara högst 2,6 meter breda.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 15 §' }
+  - type: heading
+    text:
+      sv: 'Så tungt släp får du dra'
+  - type: paragraph
+    text:
+      sv: 'Två saker sätter gränsen: ditt körkort och din bil. Körkortets gräns räknas alltid på totalvikten, alltså med full last, även när släpet är tomt.'
+    sources:
+      - { name: 'Körkortslagen', number: '1998:488', section: '2 kap. 5 §' }
+      - { name: 'Lagen om vägtrafikdefinitioner', number: '2001:559', section: '2 §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Köra med släpvagn' }
+  - type: scene
+    scene: trailer-weights
+    alt:
+      sv: 'En bil med släp. Ett grönt mått på marken visar vilken vikt som räknas: först bara släpets, sedan bilens och släpets tillsammans.'
+  - type: paragraph
+    title:
+      sv: 'Vanligt B, lätt släp'
+    text:
+      sv: 'Släpets totalvikt får vara högst 750 kilo. Då spelar bilens vikt ingen roll för körkortet.'
+    sources:
+      - { name: 'Körkortslagen', number: '1998:488', section: '2 kap. 5 §' }
+      - { name: 'Lagen om vägtrafikdefinitioner', number: '2001:559', section: '2 §' }
+  - type: paragraph
+    title:
+      sv: 'Vanligt B, tyngre släp'
+    text:
+      sv: 'Det går bra om bilen och släpet tillsammans har en totalvikt på högst 3 500 kilo.'
+    sources:
+      - { name: 'Körkortslagen', number: '1998:488', section: '2 kap. 5 §' }
+      - { name: 'Lagen om vägtrafikdefinitioner', number: '2001:559', section: '2 §' }
+  - type: paragraph
+    title:
+      sv: 'Utökat B'
+    text:
+      sv: 'Efter ett särskilt körprov får bilen och släpet tillsammans ha en totalvikt på högst 4 250 kilo.'
+    sources:
+      - { name: 'Körkortslagen', number: '1998:488', section: '2 kap. 7 a §' }
+  - type: paragraph
+    title:
+      sv: 'BE'
+    text:
+      sv: 'Med BE får släpet ha en totalvikt på högst 3 500 kilo. Bilens vikt räknas inte in.'
+    sources:
+      - { name: 'Körkortslagen', number: '1998:488', section: '2 kap. 5 §' }
+  - type: paragraph
+    title:
+      sv: 'Bilen har en egen gräns'
+    text:
+      sv: 'Titta i registreringsbeviset. Där står hur tungt släp just din bil får dra. En del bilar får inte dra något alls.'
+    advice: true
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Vikter för släpvagn' }
+  - type: heading
+    text:
+      sv: 'Balans på släpet'
+  - type: paragraph
+    text:
+      sv: 'Kultrycket är hur hårt släpet trycker på dragkroken. Det bestämmer du själv, med hur du lastar.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Lastsäkring' }
+  - type: scene
+    scene: trailer-load
+    alt:
+      sv: 'En bil med släp från sidan. En tung låda står mitt över släpets hjul.'
+  - type: paragraph
+    title:
+      sv: 'Tyngden över hjulen'
+    text:
+      sv: 'Ställ det tyngsta lågt och mitt över hjulen. Då trycker släpet lagom på kroken. Spänn fast lasten med spännband.'
+    advice: true
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Lastsäkring' }
+      - { name: 'Trafikverket', number: '2026', section: 'Lasta bilen säkert' }
+  - type: paragraph
+    title:
+      sv: 'För långt bak'
+    text:
+      sv: 'Då lyfter släpet bilens bakdel. Bakhjulen får sämre grepp, och släpet kan börja vingla.'
+    advice: true
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Lastsäkring' }
+  - type: paragraph
+    title:
+      sv: 'För långt fram'
+    text:
+      sv: 'Då trycks bilens bakdel ner och framhjulen får mindre grepp. Bilen svänger sämre, och ljuset pekar för högt.'
+    advice: true
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Lastsäkring' }
+  - type: heading
+    text:
+      sv: 'Innan du rullar iväg med släp'
+  - type: paragraph
+    text:
+      sv: 'Gå ett varv runt bilen och släpet innan du kör, varje gång.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Köra med släpvagn' }
+  - type: scene
+    scene: trailer-coupling
+    alt:
+      sv: 'Kopplingen mellan bil och släp på nära håll: kula, handske, vajer, elkontakt och parkeringsbroms.'
+  - type: paragraph
+    title:
+      sv: 'Fyra saker att se efter'
+    text:
+      sv: 'Titta och känn med handen.'
+    rows:
+      - { name: { sv: '1' }, value: { sv: 'Kulan sitter i handsken. Kulan får inte synas.' } }
+      - {
+          name: { sv: '2' },
+          value: { sv: 'Vajern är fäst i bilen. Den bromsar släpet om det lossnar.' },
+        }
+      - { name: { sv: '3' }, value: { sv: 'Elkontakten sitter i, och alla lyktor fungerar.' } }
+      - { name: { sv: '4' }, value: { sv: 'Släpets parkeringsbroms är lossad.' } }
+    sources:
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Köra med släpvagn' }
+  - type: paragraph
+    title:
+      sv: 'Aldrig mer än 80'
+    text:
+      sv: 'Med släp är 80 det högsta, också på motorväg. Har släpet inga bromsar gäller 80 bara om det väger högst 750 kilo och högst hälften av bilens tjänstevikt. Annars är gränsen 40.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 20 §' }
+  - type: remember
+    points:
+      - { sv: 'Tungt längst ner och tätt mot ryggstödet. Inget löst på hatthyllan.' }
+      - { sv: 'Mer än en meter bakåt: märk ut lasten.' }
+      - { sv: 'Vanligt B: släp upp till 750 kilo, eller bil och släp ihop upp till 3 500.' }
+      - { sv: 'Tyngden över släpets hjul.' }
+      - { sv: 'Högst 80 med släp.' }
+check:
+  - id: parcel-shelf
+    text:
+      sv: 'Vad är fel i den här lastningen?'
+    scene:
+      scene: box-on-the-shelf
+      alt:
+        sv: 'En genomskinlig bil med en förare och två barn. Kartonger står längst ner i bagageutrymmet med väskor ovanpå, och en kartong ligger löst på hatthyllan.'
+    options:
+      - id: a
+        text: { sv: 'De tunga lådorna står för långt ner' }
+      - id: b
+        text: { sv: 'Väskorna ligger ovanpå kartongerna' }
+      - id: c
+        text: { sv: 'Kartongen på hatthyllan är lös och kan flyga framåt' }
+        correct: true
+    explanation:
+      sv: 'Vid en hård inbromsning blir lösa saker farliga för dem som sitter i bilen. Tungt längst ner och lätt ovanpå är rätt.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 80 §' }
+      - { name: Transportstyrelsen, number: '2026', section: 'Lastsäkring' }
+  - id: long-planks
+    text:
+      sv: 'Plankorna på släpet sticker ut en och en halv meter bakåt. Det är mitt på dagen. Vad gäller?'
+    scene:
+      scene: long-planks
+      alt:
+        sv: 'En bil med släp sedd bakifrån i dagsljus. Plankor sticker ut långt bakom släpet, och ingenting märker ut dem.'
+    options:
+      - id: a
+        text: { sv: 'Du ska märka ut dem tydligt längst bak' }
+        correct: true
+      - id: b
+        text: { sv: 'Du behöver inte göra något när det är ljust' }
+      - id: c
+        text: { sv: 'Du får inte köra med dem alls' }
+    explanation:
+      sv: 'Last som sticker ut mer än en meter bakom fordonet ska vara tydligt utmärkt, även i dagsljus. I mörker krävs lykta och reflexer.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '3 kap. 82 §' }
+  - id: weights-with-b
+    text:
+      sv: 'Bilens totalvikt är 2 100 kilo och husvagnens är 1 300 kilo. Du har vanligt B. Får du köra?'
+    scene:
+      scene: car-and-caravan
+      alt:
+        sv: 'En röd bil drar en husvagn på en landsväg.'
+    options:
+      - id: a
+        text: { sv: 'Nej, släpet får väga högst 750 kilo' }
+      - id: b
+        text: { sv: 'Ja, tillsammans blir det 3 400 kilo' }
+        correct: true
+      - id: c
+        text: { sv: 'Ja, men bara när husvagnen är tom' }
+    explanation:
+      sv: 'Släpet får ha en totalvikt över 750 kilo när bil och släp tillsammans är högst 3 500 kilo. Här blir det 3 400 kilo.'
+    sources:
+      - { name: Körkortslagen, number: '1998:488', section: '2 kap. 5 §' }
+      - { name: Lagen om vägtrafikdefinitioner, number: '2001:559', section: '2 §' }
+  - id: trailer-on-the-motorway
+    text:
+      sv: 'Du drar ett släp på en motorväg med gränsen 110 km/h. Hur fort får du köra?'
+    scene:
+      scene: trailer-on-the-motorway
+      alt:
+        sv: 'En bil med släp kör på en motorväg. En skylt visar 110.'
+    options:
+      - id: a
+        text: { sv: '110 km/h' }
+      - id: b
+        text: { sv: '90 km/h' }
+      - id: c
+        text: { sv: '80 km/h' }
+        correct: true
+    explanation:
+      sv: 'Med släp är 80 km/h det högsta, också på en motorväg.'
+    sources:
+      - { name: Trafikförordningen, number: '1998:1276', section: '4 kap. 20 §' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 80 §' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Lastsäkring' }
+  - { name: 'Trafikverket', number: '2026', section: 'Lasta bilen säkert' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 78 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 82 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 15 §' }
+  - { name: 'Körkortslagen', number: '1998:488', section: '2 kap. 5 §' }
+  - { name: 'Lagen om vägtrafikdefinitioner', number: '2001:559', section: '2 §' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Köra med släpvagn' }
+  - { name: 'Körkortslagen', number: '1998:488', section: '2 kap. 7 a §' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Vikter för släpvagn' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '4 kap. 20 §' }
+origin: { work: original, ai: true }

@@ -1,0 +1,10 @@
+kind: provision
+id: hjarnfonden-stress
+package: se-b
+name: 'Hjärnfonden'
+number: '2026'
+section: 'Stress och hjärnan'
+wording: |-
+  Stress är en naturlig del av livet. I korta perioder kan stress hjälpa oss att fokusera, lösa problem och prestera.
+source: https://www.hjarnfonden.se/stress-och-hjarnan/
+retrieved: 2026-12-30

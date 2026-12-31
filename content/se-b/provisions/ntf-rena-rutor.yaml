@@ -1,0 +1,10 @@
+kind: provision
+id: ntf-rena-rutor
+package: se-b
+name: NTF
+number: '2026'
+section: Rena rutor och strålkastare
+wording: |-
+  Se till att hålla glasögonen, vindruta och strålkastare rena.
+source: https://ntf.se/media/qxclmhbg/handledning-seniorer_190311_web.pdf
+retrieved: 2026-12-29

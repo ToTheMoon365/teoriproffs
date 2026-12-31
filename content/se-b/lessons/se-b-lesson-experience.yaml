@@ -1,0 +1,249 @@
+kind: lesson
+id: se-b-lesson-experience
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-experience
+title:
+  sv: 'Dina två första år'
+intro:
+  sv: 'Nu kör du själv. Risken är störst nu, och körkortet är på prov.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Två år på prov'
+  - type: paragraph
+    text:
+      sv: 'Körkortet är på prov i två år från dagen du klarar provet.'
+    sources:
+      - { name: 'Körkortslagen', number: '1998:488', section: '3 kap. 18 §' }
+  - type: scene
+    scene: a-licence-and-two-years
+    alt:
+      sv: 'Ett körkort ligger framför två kalenderblad med siffrorna 1 och 2.'
+  - type: paragraph
+    title:
+      sv: 'Blir kortet återkallat?'
+    text:
+      sv: 'Då gör du om riskutbildningen, kunskapsprovet och körprovet.'
+    sources:
+      - { name: 'Körkortslagen', number: '1998:488', section: '5 kap. 15 §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Nytt körkort efter återkallelse' }
+  - type: paragraph
+    title:
+      sv: 'Så kan du förlora det'
+    text:
+      sv: 'Till exempel rattfylleri, eller att köra för fort eller mot rött.'
+    sources:
+      - { name: 'Körkortslagen', number: '1998:488', section: '5 kap. 3 §' }
+  - type: heading
+    text:
+      sv: 'Blicken behöver öva'
+  - type: paragraph
+    text:
+      sv: 'Nya förare tittar nära bilen och mindre ofta i spegeln.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 481', section: 'Om erfarenhet' }
+  - type: scene
+    scene: a-new-driver-looks-close
+    alt:
+      sv: 'En vit bil kör på en gata. Ett orange fält visar att föraren tittar nära bilen. Längre fram springer ett barn ut vid en parkerad bil.'
+  - type: paragraph
+    title:
+      sv: 'Titta långt fram'
+    text:
+      sv: 'Erfarna förare ser faran tidigare.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 481', section: 'Om erfarenhet' }
+  - type: paragraph
+    title:
+      sv: 'Öva mycket före provet'
+    text:
+      sv: 'Den som började vid 16 hade färre olyckor som ny förare.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 481', section: 'Övningskörning från 16 år' }
+  - type: paragraph
+    title:
+      sv: 'Vem sitter bredvid?'
+    text:
+      sv: 'Minst 24 år, godkänd och minst fem år med körkort.'
+    sources:
+      - { name: 'Körkortslagen', number: '1998:488', section: '4 kap. 5 §' }
+      - { name: 'Körkortslagen', number: '1998:488', section: '4 kap. 7 §' }
+  - type: heading
+    text:
+      sv: 'Bilen genom livet'
+  - type: paragraph
+    text:
+      sv: 'Så många bilresor gör vi i veckan i olika åldrar.'
+    rows:
+      - { name: { sv: 'Ung man' }, value: { sv: 'cirka 6' } }
+      - { name: { sv: 'Medelålders man' }, value: { sv: 'cirka 7' } }
+      - { name: { sv: '65 till 84 år' }, value: { sv: 'knappt 4' } }
+    sources:
+      - { name: 'Trafikanalys', number: 'PM 2018:9', section: 'Bilresor' }
+  - type: scene
+    scene: three-ages-and-their-cars
+    alt:
+      sv: 'Tre män i olika åldrar bredvid staplar av små bilar. Den unge har 6, den medelålders 7 och den äldre 4.'
+  - type: paragraph
+    title:
+      sv: 'Mer bil, mer utsläpp'
+    text:
+      sv: 'Personbilar står för 60 procent av utsläppen på vägen.'
+    sources:
+      - { name: 'Naturvårdsverket', number: '2026', section: 'Växthusgaser, inrikes transporter' }
+  - type: paragraph
+    text:
+      sv: 'Ta bussen eller cykeln ibland.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Störst risk i början'
+  - type: paragraph
+    text:
+      sv: 'Per kilometer är risken tio gånger större än när du övade.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 481', section: 'Risken efter körkortet' }
+  - type: scene
+    scene: a-low-step-and-a-high-one
+    alt:
+      sv: 'En vit bil står på en låg grön pall med siffran 1. En likadan bil står på en hög röd pall med siffran 10.'
+  - type: paragraph
+    title:
+      sv: '18 och 19: högst risk'
+    text:
+      sv: 'Från 20 år sjunker den.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Unga förares olyckor' }
+  - type: paragraph
+    title:
+      sv: 'Vanligast: ensam av vägen'
+    text:
+      sv: 'Oftast på landsväg, i dagsljus och på torr väg.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 936', section: 'Unga förares olyckor' }
+  - type: paragraph
+    title:
+      sv: 'Köp dig tid'
+    text:
+      sv: 'Håll långt avstånd och sänk farten när något är nytt.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'Prövotiden är två år.' }
+      - { sv: 'Återkallat kort: nya prov.' }
+      - { sv: 'Titta långt fram.' }
+      - { sv: 'Öva mycket före provet.' }
+      - { sv: 'Nytt läge: sänk farten.' }
+check:
+  - id: how-long
+    text:
+      sv: 'Hur länge är körkortet på prov?'
+    scene:
+      scene: a-licence-and-a-question-mark
+      alt:
+        sv: 'Ett körkort ligger framför en kalender med ett frågetecken.'
+    options:
+      - id: a
+        text: { sv: 'I ett år' }
+      - id: b
+        text: { sv: 'I två år' }
+        correct: true
+      - id: c
+        text: { sv: 'I fem år' }
+    explanation:
+      sv: 'Två år från dagen du klarar provet.'
+    sources:
+      - { name: 'Körkortslagen', number: '1998:488', section: '3 kap. 18 §' }
+  - id: taken-back
+    text:
+      sv: 'Kortet återkallas under prövotiden. Vad gäller?'
+    scene:
+      scene: a-crossed-out-licence
+      alt:
+        sv: 'Ett körkort med ett rött kryss över.'
+    options:
+      - id: a
+        text: { sv: 'Du får bara böter' }
+      - id: b
+        text: { sv: 'Du får nytt kort utan prov' }
+      - id: c
+        text: { sv: 'Du gör om proven' }
+        correct: true
+    explanation:
+      sv: 'Riskutbildning, kunskapsprov och körprov igen.'
+    sources:
+      - { name: 'Körkortslagen', number: '1998:488', section: '5 kap. 15 §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Nytt körkort efter återkallelse' }
+  - id: new-eyes
+    text:
+      sv: 'Vad gör nya förare ofta?'
+    scene:
+      scene: a-car-in-a-quiet-street
+      alt:
+        sv: 'En vit bil kör på en gata. En blå bil kommer emot.'
+    options:
+      - id: a
+        text: { sv: 'Tittar för nära bilen' }
+        correct: true
+      - id: b
+        text: { sv: 'Tittar för långt fram' }
+      - id: c
+        text: { sv: 'Tittar mest i spegeln' }
+    explanation:
+      sv: 'Titta långt fram och i backspegeln.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 481', section: 'Om erfarenhet' }
+  - id: most-trips
+    text:
+      sv: 'Vem gör flest bilresor?'
+    scene:
+      scene: three-men-of-different-ages
+      alt:
+        sv: 'Tre män: en ung, en medelålders och en äldre.'
+    options:
+      - id: a
+        text: { sv: 'Den unge' }
+      - id: b
+        text: { sv: 'Den medelålders' }
+        correct: true
+      - id: c
+        text: { sv: 'Den äldre' }
+    explanation:
+      sv: 'Cirka 7 i veckan. Äldre gör knappt 4.'
+    sources:
+      - { name: 'Trafikanalys', number: 'PM 2018:9', section: 'Bilresor' }
+  - id: most-risk
+    text:
+      sv: 'När är risken per kilometer störst?'
+    scene:
+      scene: a-car-alone-on-a-country-road
+      alt:
+        sv: 'En vit bil kör ensam på en landsväg.'
+    options:
+      - id: a
+        text: { sv: 'När du övar' }
+      - id: b
+        text: { sv: 'Efter tio år' }
+      - id: c
+        text: { sv: 'De två första åren' }
+        correct: true
+    explanation:
+      sv: 'Tio gånger större än när du övade.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 481', section: 'Risken efter körkortet' }
+sources:
+  - { name: 'Körkortslagen', number: '1998:488', section: '3 kap. 18 §' }
+  - { name: 'Körkortslagen', number: '1998:488', section: '5 kap. 15 §' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Nytt körkort efter återkallelse' }
+  - { name: 'Körkortslagen', number: '1998:488', section: '5 kap. 3 §' }
+  - { name: 'VTI', number: 'Rapport 481', section: 'Om erfarenhet' }
+  - { name: 'VTI', number: 'Rapport 481', section: 'Övningskörning från 16 år' }
+  - { name: 'Körkortslagen', number: '1998:488', section: '4 kap. 5 §' }
+  - { name: 'Körkortslagen', number: '1998:488', section: '4 kap. 7 §' }
+  - { name: 'Trafikanalys', number: 'PM 2018:9', section: 'Bilresor' }
+  - { name: 'Naturvårdsverket', number: '2026', section: 'Växthusgaser, inrikes transporter' }
+  - { name: 'VTI', number: 'Rapport 481', section: 'Risken efter körkortet' }
+  - { name: 'VTI', number: 'Rapport 936', section: 'Unga förares olyckor' }
+origin: { work: original, ai: true }

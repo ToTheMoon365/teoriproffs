@@ -1,0 +1,16 @@
+kind: provision
+id: wikipedia-understyrning
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Understyrning'
+wording: |-
+  Idealiskt ska fordonet följa den grönprickade linjen. Om fordonet understyr, förlorar framhjulen väggrepp och fordonet följer i stället den rödprickade linjen.
+
+  Understyrning innebär att fordonet svänger mindre än rattutslaget och strävar att gå rakt fram i en kurva.
+
+  Generellt sett är framhjulsdrivna bilar mer understyrda än bakhjulsdrivna. Bakhjulsdrivna bilar kan i stället vara överstyrda.
+
+  En bil som är tungt lastad bak, har lättare en tendens att understyra då framdäcken får mindre tryck/tyngd och därmed sämre kontakt med vägbanan.
+source: https://sv.wikipedia.org/wiki/Understyrning
+retrieved: 2026-12-30

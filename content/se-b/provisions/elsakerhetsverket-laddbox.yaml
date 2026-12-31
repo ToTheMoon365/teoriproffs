@@ -1,0 +1,12 @@
+kind: provision
+id: elsakerhetsverket-laddbox
+package: se-b
+name: 'Elsäkerhetsverket'
+number: '2026'
+section: 'Installation av elbilsladdare'
+wording: |-
+  En laddbox är en anslutningspunkt som är avsedd för laddningsbara bilar, till skillnad från vanliga vägguttag, så kallade Schukouttag, som är avsedda för allmänbruk. Elsäkerhetsverkets rekommendation är att inte använda det vanliga vägguttaget (Schukouttaget) då dessa inte är avsedda för regelbundet långvariga höga laster.
+  […]
+  Om du laddar din elbil i ett vanligt vägguttag, ett så kallat Schukouttag, kan det över tid finnas risk för brand.
+source: https://elsakerhetsverket.se/privatpersoner/din-elanlaggning/bygga-och-renovera/installation-av-elbilsladdare
+retrieved: 2026-12-30

@@ -1,0 +1,10 @@
+kind: provision
+id: engstrom-ensam-eller-inte
+package: se-b
+name: 'Engström, VTI'
+number: '2008'
+section: 'Ensam eller med sällskap'
+wording: |-
+  The results show that passengers had an overall protective effect, that is, the crash risk was higher for those who drove alone, regardless of their age or gender. […] Compared to driving with one passenger, driving alone was associated with 2.42, 2.95 and 4.40 times higher crash risks for the drivers who were aged 18–24, 25–64 and >65 years, respectively.
+source: https://www.diva-portal.org/smash/get/diva2:201771/FULLTEXT01.pdf
+retrieved: 2026-12-30

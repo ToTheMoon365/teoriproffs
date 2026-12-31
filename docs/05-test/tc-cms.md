@@ -96,7 +96,7 @@ status: passed
 
 ### TC-CMS-007 Lessons, links and video
 
-Validate lessons in every content language with their paragraphs, pictures, scenes and the sources of each paragraph, a release in which the knowledge point of a question belongs to no moment, one in which it belongs to two moments, and a question with a video and an explanation with a video block. Expected: the lessons and the video media validate, and both releases with a wrong link are rejected.
+Validate lessons in every content language with their blocks and the sources of each paragraph, a release in which the knowledge point of a question belongs to no moment, one in which it belongs to two moments, and a question with a video and an explanation with a video block. Expected: the lessons and the video media validate, and both releases with a wrong link are rejected.
 
 ```test
 id: TC-CMS-007
@@ -187,6 +187,30 @@ id: TC-CMS-035
 title: Sources in a lesson
 verifies: SWR-CMS-060, SYS-215
 level: unit
+status: passed
+```
+
+### TC-CMS-062 Parts of a lesson
+
+Validate a lesson with every part. Then take a language from each part: a heading, a point, a row, what a number stands for and what to remember. Take the mark of advice from a paragraph without a source. Give a list a single point, a table a single row, and a block seven road signs. Last, build a release in which a lesson shows a road sign that the release does not have. Expected: only the first lesson passes, and each message names the block, the part and the requirement.
+
+```test
+id: TC-CMS-062
+title: Parts of a lesson
+verifies: SWR-CMS-010, SWR-CMS-060, SWR-CMS-100
+level: unit
+status: passed
+```
+
+### TC-CMS-063 Lessons of car B with their pictures
+
+Read the lessons of car B that have the form of D-241, and the pictures of the book in the app. Expected: the app has each picture that a lesson or its check names, and none takes more than 130 kB. Every check question has a picture, and no two in a check have the same one. A text points only at a number that a picture under the same heading has.
+
+```test
+id: TC-CMS-063
+title: Lessons of car B with their pictures
+verifies: SWR-CMS-101, SWR-CMS-102, SWR-CMS-103
+level: integration
 status: passed
 ```
 
@@ -809,6 +833,7 @@ status: passed
 | 1.24 | 2026-12-28 | WP-198, D-235: TC-CMS-058 is new, for the risks of the exercises (SWR-CMS-094). It passes in the Vitest tests of packages/content-schema. TC-CMS-057 is kept for the films. |
 | 1.25 | 2026-12-29 | WP-128, D-238 and D-239: section 9 with TC-CMS-059 and TC-CMS-060 is new, for the map of an area and the drives of a tester (SWR-CMS-095 to SWR-CMS-098). They pass in the Vitest tests of tools/roads. |
 | 1.26 | 2026-12-29 | WP-245, D-240: TC-CMS-061 is new, for the lanes of the roads (SWR-CMS-099). It passes in the Vitest tests of tools/roads. |
+| 1.27 | 2026-12-29 | WP-129, D-241: TC-CMS-062 and TC-CMS-063 are new, for the parts of a lesson and the pictures of the lessons of car B. They pass in the Vitest tests of packages/content-schema and tools/content. |
 | 1.28 | 2026-12-30 | WP-245, D-242: TC-CMS-061 also has the mark of a road with one lane for each way. |
 | 1.29 | 2026-12-30 | WP-248, D-243: TC-CMS-064 is new and passes, for the lanes of the roundabouts (SWR-CMS-104). TC-CMS-062 and TC-CMS-063 are kept for the digital book. |
 | 1.30 | 2026-12-30 | WP-250, D-244: TC-CMS-065 is new and passes, for the signs from photographs (SWR-CMS-105). |

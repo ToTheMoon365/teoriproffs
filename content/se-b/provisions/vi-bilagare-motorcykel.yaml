@@ -1,0 +1,10 @@
+kind: provision
+id: vi-bilagare-motorcykel
+package: se-b
+name: 'Vi Bilägare'
+number: '2026'
+section: 'Nu börjar mc-säsongen'
+wording: |-
+  Det kan vara när en bilist skall svänga vänster och missar motorcykeln som är på väg om eller mot bilföraren, eller när bilföraren skall ut i en korsning och inte ser sin tvåhjulsburna medtrafikant, som tragedin anländer. Ibland är det också svårt att se hur fort det går, speciellt när det går för fort. Motorcykeln är ju bara en liten prick.
+source: https://www.vibilagare.se/opinion/kronika/nu-borjar-mc-sasongen-jag-vet-hur-ont-det-kan-gora
+retrieved: 2026-12-30

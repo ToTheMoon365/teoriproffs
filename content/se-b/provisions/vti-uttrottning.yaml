@@ -1,0 +1,10 @@
+kind: provision
+id: vti-uttrottning
+package: se-b
+name: 'VTI'
+number: '2013'
+section: 'Uttröttning, vad säger lagen?'
+wording: |-
+  För att underlätta för förare att inte utsätta sig själv och andra för farlig körning rekommenderar vi att man i möjligaste mån avstår att köra om man varit vaken 19 timmar eller mer och/eller sovit färre än 5 timmar den senaste sammanhängande sömnen. Vidare bör man undvika att förlägga körning under sen natt (mellan kl. 03-06) då de flesta personer befinner sig i botten av dygnsrytmen. […] Om det måste ske rekommenderas föraren att vara extremt uppmärksam på trötthetssignaler och genast stanna om man känner sig trött.
+source: https://www.diva-portal.org/smash/get/diva2:674209/FULLTEXT01.pdf
+retrieved: 2026-12-30

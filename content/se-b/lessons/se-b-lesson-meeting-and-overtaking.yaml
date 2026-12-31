@@ -1,0 +1,245 @@
+kind: lesson
+id: se-b-lesson-meeting-and-overtaking
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-meeting-and-overtaking
+title:
+  sv: 'Kör om, eller låt bli'
+intro:
+  sv: 'Två bilar och en smal väg. Någon måste vänta. Ibland är det du.'
+blocks:
+  - type: heading
+    text:
+      sv: 'När det blir trångt'
+  - type: paragraph
+    text:
+      sv: 'När ni möts håller båda till höger och ger varandra plats.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 30 §' }
+  - type: scene
+    scene: a-van-on-a-narrow-street
+    alt:
+      sv: 'En smal gata där en skåpbil står på den vita bilens sida. En gul bil kommer emot.'
+  - type: paragraph
+    title:
+      sv: 'Hindret är ditt: vänta'
+    text:
+      sv: 'Står det på din sida stannar du och släpper fram den andra.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 30 §' }
+  - type: paragraph
+    title:
+      sv: 'Hindret är deras: kör'
+    text:
+      sv: 'Men se först att den andra väntar.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 30 §' }
+  - type: heading
+    text:
+      sv: 'Någon kör om dig'
+  - type: paragraph
+    text:
+      sv: 'Vill bilen bakom köra om? Gör det lätt för den.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 38 §' }
+  - type: scene
+    scene: a-car-that-comes-past
+    alt:
+      sv: 'En gul bil kör ut för att köra om den vita bilen på en landsväg.'
+  - type: paragraph
+    title:
+      sv: 'Håll till höger, gasa inte'
+    text:
+      sv: 'Låt den andra komma förbi innan du ökar farten.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 38 §' }
+  - type: paragraph
+    title:
+      sv: 'Kör du sakta? Släpp förbi'
+    text:
+      sv: 'Är vägen smal eller krokig saktar du ner och kör åt sidan.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 38 §' }
+  - type: heading
+    text:
+      sv: 'Får du köra om?'
+  - type: paragraph
+    text:
+      sv: 'Bara när det kan ske utan fara. Fyra saker avgör.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 32 §' }
+  - type: scene
+    scene: a-tractor-in-front-of-you
+    alt:
+      sv: 'En vit bil bakom en traktor på en landsväg med ett körfält åt varje håll.'
+  - type: paragraph
+    title:
+      sv: 'Fritt långt fram'
+    text:
+      sv: 'Du lånar mötets körfält. Det ska vara tomt hela vägen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 36 §' }
+  - type: paragraph
+    title:
+      sv: 'Plats att köra in igen'
+    text:
+      sv: 'Du ska kunna komma tillbaka till höger utan fara.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 36 §' }
+  - type: paragraph
+    title:
+      sv: 'Ingen kör om dig'
+    text:
+      sv: 'Har bilen bakom redan börjat köra om får du vänta.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 32 §' }
+  - type: paragraph
+    title:
+      sv: 'Den framför svänger inte'
+    text:
+      sv: 'Ska den åt vänster kör du om till höger i stället.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 31 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 32 §' }
+  - type: paragraph
+    text:
+      sv: 'Osäker? Stanna kvar bakom.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Så kör du om'
+  - type: paragraph
+    text:
+      sv: 'Ge gott om plats i sidled. Kör sedan in till höger igen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 33 §' }
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 37 §' }
+  - type: scene
+    scene: five-steps-past-a-tractor
+    alt:
+      sv: 'En vit bil kör om en traktor i fem steg.'
+  - type: paragraph
+    title:
+      sv: 'Fem steg i ordning'
+    text:
+      sv: 'Titta först, blinka sedan.'
+    rows:
+      - { name: { sv: '1' }, value: { sv: 'Speglar och döda vinkeln' } }
+      - { name: { sv: '2' }, value: { sv: 'Blinka vänster' } }
+      - { name: { sv: '3' }, value: { sv: 'Kör om med gott om plats' } }
+      - { name: { sv: '4' }, value: { sv: 'Titta igen, blinka höger' } }
+      - { name: { sv: '5' }, value: { sv: 'Kör in, utan att tränga dig' } }
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'Hindret på din sida: vänta.' }
+      - { sv: 'Blir du omkörd: gasa inte.' }
+      - { sv: 'Kör om bara när allt är fritt.' }
+      - { sv: 'Titta, blinka, kör sedan ut.' }
+      - { sv: 'Osäker? Stanna kvar bakom.' }
+check:
+  - id: a-van-on-your-side
+    text:
+      sv: 'Skåpbilen står på din sida. Vem väntar?'
+    scene:
+      scene: a-van-on-your-side
+      alt:
+        sv: 'En vit bil närmar sig en skåpbil som står på dess sida av en smal gata. En gul bil kommer emot.'
+    options:
+      - id: a
+        text: { sv: 'Du' }
+        correct: true
+      - id: b
+        text: { sv: 'Den gula bilen' }
+      - id: c
+        text: { sv: 'Den som är sist fram' }
+    explanation:
+      sv: 'Hindret är på din sida. Då väntar du.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 30 §' }
+  - id: somebody-overtakes-you
+    text:
+      sv: 'Den gula bilen kör om dig. Vad gör du?'
+    scene:
+      scene: a-yellow-car-beside-you
+      alt:
+        sv: 'En gul bil är på väg förbi den vita bilen på en landsväg.'
+    options:
+      - id: a
+        text: { sv: 'Ökar farten' }
+      - id: b
+        text: { sv: 'Håller till höger' }
+        correct: true
+      - id: c
+        text: { sv: 'Kör närmare mitten' }
+    explanation:
+      sv: 'Håll till höger och öka inte farten.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 38 §' }
+  - id: the-car-behind-has-begun
+    text:
+      sv: 'Du vill köra om traktorn. Vad gör du?'
+    scene:
+      scene: a-tractor-and-a-car-behind
+      alt:
+        sv: 'En vit bil är bakom en traktor. En gul bil bakom den vita har redan kört ut för att köra om.'
+    options:
+      - id: a
+        text: { sv: 'Väntar på den gula' }
+        correct: true
+      - id: b
+        text: { sv: 'Kör ut före den gula' }
+      - id: c
+        text: { sv: 'Kör om till höger' }
+    explanation:
+      sv: 'Den gula har redan börjat. Då väntar du.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 32 §' }
+  - id: a-car-that-turns-left
+    text:
+      sv: 'Den gula ska svänga vänster. Hur kör du om?'
+    scene:
+      scene: a-yellow-car-that-turns-left
+      alt:
+        sv: 'En gul bil blinkar vänster nära vägens mitt. En vit bil kommer bakom.'
+    options:
+      - id: a
+        text: { sv: 'Till vänster' }
+      - id: b
+        text: { sv: 'Till höger' }
+        correct: true
+      - id: c
+        text: { sv: 'Inte alls' }
+    explanation:
+      sv: 'Den ska åt vänster. Kör om till höger.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 31 §' }
+  - id: back-to-the-right
+    text:
+      sv: 'Du är förbi. När kör du in till höger?'
+    scene:
+      scene: a-car-that-is-past
+      alt:
+        sv: 'En vit bil har passerat en traktor och är kvar i det vänstra körfältet.'
+    options:
+      - id: a
+        text: { sv: 'Efter 100 meter' }
+      - id: b
+        text: { sv: 'När traktorn blinkar' }
+      - id: c
+        text: { sv: 'Så snart det är säkert' }
+        correct: true
+    explanation:
+      sv: 'Så snart det går utan fara eller besvär.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 37 §' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 30 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 38 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 32 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 36 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 31 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 33 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 37 §' }
+origin: { work: original, ai: true }

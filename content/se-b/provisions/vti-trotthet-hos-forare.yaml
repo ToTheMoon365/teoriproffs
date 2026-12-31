@@ -1,0 +1,10 @@
+kind: provision
+id: vti-trotthet-hos-forare
+package: se-b
+name: 'VTI'
+number: '2026'
+section: 'Trötthet hos förare'
+wording: |-
+  I enkätstudier uppger till exempel 30 procent av förare i åldern 20 till 24 år att de somnat eller nästan somnat i samband med bilkörning under det senaste året. Att ha sovit för lite, att ha varit vaken för länge eller att köra sent på natten eller tidigt på morgonen ökar risken för en trötthetsrelaterad olycka.
+source: https://www.vti.se/forskning/trafikslag/vagtrafik/trotthet-hos-forare
+retrieved: 2026-12-30

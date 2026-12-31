@@ -1,0 +1,10 @@
+kind: provision
+id: trafikanalys-vagtrafikskador-2025
+package: se-b
+name: 'Trafikanalys'
+number: '2025'
+section: 'Vägtrafikskador'
+wording: |-
+  Av de 203 personer som omkom under 2025 omkom en majoritet (73 procent) i olyckor utanför tättbebyggt område. Vanligaste hastighetsgränserna på olycksvägarna var 70 km/h och 80 km/h (Figur 6).
+source: https://www.trafa.se/globalassets/statistik/vagtrafik/vagtrafikskador/2025/vagtrafikskador-2025.pdf
+retrieved: 2026-12-30

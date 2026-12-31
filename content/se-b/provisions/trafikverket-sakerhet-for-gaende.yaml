@@ -1,0 +1,12 @@
+kind: provision
+id: trafikverket-sakerhet-for-gaende
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Säkerhet för gående'
+wording: |-
+  Med reflex syns du som gående på ungefär 125 meters håll i mörker om du möter en bil med påslaget halvljus. Om du har mörka kläder och inga reflexer så ser inte en bilförare dig förrän hens bil är 20–30 meter bort. Om du har ljus klädsel så syns du på ungefär 60 meters håll.
+
+  […] De flesta mörkerolyckor där gående dödas eller skadas sker i tättbebyggda områden där gatubelysningen är tänd. Gatubelysningen gör att du själv ser, men det innebär inte att andra trafikanter ser dig. Det mänskliga ögat är anpassat för dagsljus och synförmågan försämras kraftigt i mörker. Framför allt blir det svårt att urskilja kontraster. Även på belysta gator blir kontrasterna sämre, och därför får bilförare svårare att upptäcka fotgängare. Tänk på att vägbanan blir mörkare när den är blöt. Då minskar gatubelysningens effekt.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/sakerhet-for-gaende/
+retrieved: 2026-12-30

@@ -1,0 +1,18 @@
+kind: provision
+id: wikipedia-vaxellada
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Växellåda
+wording: |-
+  Växellådans funktion är att ändra utväxling beroende på fart och kraftbehov. Detta sker vanligen med hjälp av olika kombinationer av kugghjul. Litet kugghjul till stort minskar varvtalet (farten) men ökar vridmomentet (dragkraften) och stort till litet ökar varvtalet men med mindre dragkraft som följd.
+
+  Elmotorers varvtal och rotationsriktning kan regleras direkt med styrning av strömtillförseln, vilket med vissa motorer kan eliminera behovet av mekanisk växel. […] Motorbromsning kan göras och överskottsenergi kan matas till strömkällan.
+
+  Beroende på fart, belastning, och liknande väljer föraren manuellt en passande växel för stunden. […] Detta har dock nackdelen att en ovan förare kan få motorstopp genom att välja en alltför hög växel, vilket belastar motorn med för högt moment vid lågt varvtal. Växellådan har även en backväxel […]
+
+  Därefter anbringas kraften gradvis genom att kopplingen successivt övergår från att ha varit frikopplad till att med en viss slirning till slut fast ihopkopplad. I bilar manövreras kopplingen med en pedal […]
+
+  Automatväxellådor behöver ingen kopplingspedal då den hydrauliska momentomvandlaren tillåter en viss slirning. Detta gör det både möjlighet, att med en lätt bromsning hålla fordonet stillastående på tomgång, trots att en växel är ilagd, och att byta växel under färd.
+source: https://sv.wikipedia.org/wiki/V%C3%A4xell%C3%A5da
+retrieved: 2026-12-29

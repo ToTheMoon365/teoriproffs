@@ -1,0 +1,264 @@
+kind: lesson
+id: se-b-lesson-stopping-and-parking
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-stopping-and-parking
+title:
+  sv: 'Stå rätt, inte i vägen'
+intro:
+  sv: 'En bil som står fel kan skymma ett barn eller stoppa en hel buss.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Stanna eller parkera?'
+  - type: paragraph
+    text:
+      sv: 'Det avgörs av varför du stannar.'
+    sources:
+      - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - type: scene
+    scene: a-car-at-the-kerb
+    alt:
+      sv: 'En vit bil står vid högra kanten av en gata.'
+  - type: paragraph
+    title:
+      sv: 'Stanna: någon kliver av'
+    text:
+      sv: 'Eller så lastar du. Sedan kör du.'
+    sources:
+      - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - type: paragraph
+    title:
+      sv: 'Parkera: du väntar'
+    text:
+      sv: 'Väntar du på någon har du parkerat, även om du sitter kvar.'
+    sources:
+      - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - type: paragraph
+    title:
+      sv: 'Höger sida, nära kanten'
+    text:
+      sv: 'På en enkelriktad gata får du stå på vänster sida också.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 52 §' }
+  - type: heading
+    text:
+      sv: 'Här får du inte ens stanna'
+  - type: paragraph
+    text:
+      sv: 'Här skymmer bilen sikten för andra, eller står i vägen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 47 §' }
+  - type: scene
+    scene: a-car-before-a-zebra
+    alt:
+      sv: 'En vit bil står vid kanten, en bit före ett övergångsställe.'
+  - type: paragraph
+    title:
+      sv: 'Övergångsställe: 10 meter'
+    text:
+      sv: 'Så långt före ska du stå. Det gäller cykelpassager också.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 53 §' }
+  - type: paragraph
+    title:
+      sv: 'Korsning: 10 meter'
+    text:
+      sv: 'Räkna från den andra vägens kant.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 53 §' }
+  - type: paragraph
+    title:
+      sv: 'Skymt krön eller kurva'
+    text:
+      sv: 'Där ser andra dig för sent. Stanna inte i en tunnel heller.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 53 §' }
+  - type: paragraph
+    title:
+      sv: 'Heldragen linje: 3 meter'
+    text:
+      sv: 'Så mycket plats ska andra ha mellan bilen och linjen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 53 §' }
+  - type: heading
+    text:
+      sv: 'Stanna ja, parkera nej'
+  - type: paragraph
+    text:
+      sv: 'Här får du släppa av någon, men sedan ska du köra vidare.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 55 §' }
+      - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - type: scene
+    scene: a-main-road-in-the-country
+    alt:
+      sv: 'En vit bil vid kanten av en huvudled på landet.'
+  - type: paragraph
+    title:
+      sv: 'Huvudled'
+    text:
+      sv: 'Gul ruta betyder huvudled. Där får du inte parkera.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 55 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+  - type: paragraph
+    title:
+      sv: 'Järnväg: 30 meter'
+    text:
+      sv: 'Parkera aldrig närmare spåret än så.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 55 §' }
+  - type: paragraph
+    title:
+      sv: 'Infarten ska vara fri'
+    text:
+      sv: 'Parkera inte bredvid en bil som redan står vid kanten heller.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 55 §' }
+  - type: paragraph
+    title:
+      sv: 'Busshållplats: bara av och på'
+    text:
+      sv: 'Utan linjer på vägen: 20 meter före skylten till 5 meter efter.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 54 §' }
+  - type: heading
+    text:
+      sv: 'Innan du går'
+  - type: paragraph
+    text:
+      sv: 'Bilen ska stå kvar, och dörren får inte bli en fara för någon.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 50 §' }
+  - type: scene
+    scene: a-parked-car-by-the-kerb
+    alt:
+      sv: 'En vit bil har parkerat vid kanten. En cyklist kommer bakifrån.'
+  - type: paragraph
+    title:
+      sv: 'Lås fast bilen'
+    text:
+      sv: 'Dra åt parkeringsbromsen. Lägg i en växel, eller P.'
+    advice: true
+  - type: paragraph
+    title:
+      sv: 'Titta innan du öppnar'
+    text:
+      sv: 'Öppna med handen längst från dörren. Då vrider du dig bakåt.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'Väntar du har du parkerat.' }
+      - { sv: 'Övergång och korsning: 10 meter.' }
+      - { sv: 'Järnväg: 30 meter.' }
+      - { sv: 'Huvudled: ingen parkering.' }
+      - { sv: 'Titta bakåt före dörren.' }
+check:
+  - id: before-a-zebra
+    text:
+      sv: 'Hur nära före övergångsstället får du stanna?'
+    scene:
+      scene: a-car-close-to-a-zebra
+      alt:
+        sv: 'En vit bil står vid kanten av en gata, före ett övergångsställe.'
+    options:
+      - id: a
+        text: { sv: '5 meter' }
+      - id: b
+        text: { sv: '10 meter' }
+        correct: true
+      - id: c
+        text: { sv: 'Precis intill' }
+    explanation:
+      sv: 'Minst 10 meter före ska du stå.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 53 §' }
+  - id: you-wait-in-the-car
+    text:
+      sv: 'Du sitter i bilen och väntar på en vän. Har du parkerat?'
+    scene:
+      scene: a-car-that-waits
+      alt:
+        sv: 'En vit bil står vid högra kanten av en gata.'
+    options:
+      - id: a
+        text: { sv: 'Ja' }
+        correct: true
+      - id: b
+        text: { sv: 'Nej, du sitter kvar' }
+      - id: c
+        text: { sv: 'Nej, om motorn är på' }
+    explanation:
+      sv: 'Den som väntar har parkerat, även i bilen.'
+    sources:
+      - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - id: along-a-main-road
+    text:
+      sv: 'Får du parkera längs den här vägen?'
+    scene:
+      scene: a-yellow-sign-by-the-road
+      alt:
+        sv: 'En landsväg med en gul, fyrkantig skylt på sned. En vit bil står vid kanten.'
+    options:
+      - id: a
+        text: { sv: 'Ja, på höger sida' }
+      - id: b
+        text: { sv: 'Ja, i tio minuter' }
+      - id: c
+        text: { sv: 'Nej' }
+        correct: true
+    explanation:
+      sv: 'Skylten visar huvudled. Där parkerar du inte.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 55 §' }
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+  - id: near-the-rails
+    text:
+      sv: 'Hur långt från spåret ska du minst parkera?'
+    scene:
+      scene: a-level-crossing-ahead
+      alt:
+        sv: 'En vit bil vid kanten av en väg. En bit fram går en järnväg över vägen.'
+    options:
+      - id: a
+        text: { sv: '10 meter' }
+      - id: b
+        text: { sv: '30 meter' }
+        correct: true
+      - id: c
+        text: { sv: '50 meter' }
+    explanation:
+      sv: 'Närmare än 30 meter är förbjudet.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 55 §' }
+  - id: a-door-to-open
+    text:
+      sv: 'Du ska kliva ur. Vad gör du först?'
+    scene:
+      scene: a-cyclist-behind-a-parked-car
+      alt:
+        sv: 'En vit bil har parkerat vid kanten. En cyklist är på väg förbi bakifrån.'
+    options:
+      - id: a
+        text: { sv: 'Tittar bakåt' }
+        correct: true
+      - id: b
+        text: { sv: 'Öppnar snabbt' }
+      - id: c
+        text: { sv: 'Tutar' }
+    explanation:
+      sv: 'Dörren får inte bli en fara för någon.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 50 §' }
+sources:
+  - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 52 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 47 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 53 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 55 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 6 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 54 §' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 50 §' }
+origin: { work: original, ai: true }

@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-bransleceller
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Bränslecell'
+wording: |-
+  Bränslecellsbilar är en typ av elbil, som får energi från en bränslecellsstack som matas med vätgas och syre. När en kemisk process mellan de båda ämnena uppstår bildas – enkelt förklarat – elektricitet som därefter lagras i batterier. Från avgasröret kommer ingenting annat än vattenånga.
+source: https://sv.wikipedia.org/wiki/Br%C3%A4nslecell
+retrieved: 2026-12-30

@@ -1,0 +1,18 @@
+kind: provision
+id: trafikverket-korprovet
+package: se-b
+name: Trafikverket
+number: '2026'
+section: Så går körprovet till
+wording: |-
+  När du sätter dig i bilen ska du ställa in din stol, huvudstöd, ratt, speglar och bälte.
+
+  En effektiv bromsning innebär att du ska få stopp på bilen på så kort sträcka som möjligt.
+
+  Kameran ska ses som ett komplement till den övriga uppsikten.
+
+  Jag har körkort för automatväxlad bil, hur gör jag om jag vill ha körkort för manuellt växlad bil?
+
+  Då behöver du boka ett körprov med manuell bil.
+source: https://www.trafikverket.se/korkort/ta-korkort/personbil-och-latt-lastbil/sa-gar-korprovet-till/
+retrieved: 2026-12-29

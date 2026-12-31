@@ -1,0 +1,270 @@
+kind: lesson
+id: se-b-lesson-alcohol-and-drugs
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-alcohol-and-drugs
+title:
+  sv: 'Kör eller drick'
+intro:
+  sv: 'Aldrig båda. Här är gränserna, och varför de finns.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Gränsen är 0,2'
+  - type: paragraph
+    text:
+      sv: 'Så mycket alkohol i blodet räcker för att du ska dömas.'
+    rows:
+      - { name: { sv: 'Rattfylleri' }, value: { sv: '0,2 promille' } }
+      - { name: { sv: 'Grovt rattfylleri' }, value: { sv: '1,0 promille' } }
+    sources:
+      - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '4 §' }
+      - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '4 a §' }
+  - type: scene
+    scene: a-meter-with-two-limits
+    alt:
+      sv: 'En rund mätare för promille. Grönt upp till 0,2, orange till 1,0 och sedan rött. Visaren står på noll.'
+  - type: paragraph
+    title:
+      sv: 'I utandningsluften'
+    text:
+      sv: 'Där går gränserna vid 0,10 och 0,50 milligram per liter.'
+    sources:
+      - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '4 §' }
+      - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '4 a §' }
+  - type: paragraph
+    title:
+      sv: 'Mindre kan också räcka'
+    text:
+      sv: 'Du döms även under 0,2 om du inte kan köra säkert.'
+    sources:
+      - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '4 §' }
+  - type: paragraph
+    title:
+      sv: 'Det kostar mer än böter'
+    text:
+      sv: 'Kortet dras in minst ett år, och du kan få fängelse.'
+    sources:
+      - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '4 §' }
+      - { name: 'Transportstyrelsen', number: '2026', section: 'Körkort och alkohol' }
+  - type: heading
+    text:
+      sv: 'Noll tar tid'
+  - type: paragraph
+    text:
+      sv: 'Så mycket räknas som ett glas.'
+    rows:
+      - { name: { sv: 'Starköl' }, value: { sv: '33 centiliter' } }
+      - { name: { sv: 'Vin' }, value: { sv: '12–15 centiliter' } }
+      - { name: { sv: 'Sprit' }, value: { sv: '4 centiliter' } }
+    sources:
+      - { name: 'Folkhälsomyndigheten', number: 'Ansvarsfull servering', section: 'Standardglas' }
+  - type: scene
+    scene: three-glasses-of-the-same-strength
+    alt:
+      sv: 'Tre glas i rad: ett ölglas med siffran 33, ett vinglas med 12–15 och ett litet glas med 4.'
+  - type: paragraph
+    title:
+      sv: 'Ett glas, två timmar'
+    text:
+      sv: 'Det blir 2 centiliter sprit i timmen, om du väger 60 kilo.'
+    sources:
+      - { name: 'CAN', number: '2026', section: 'Alkohol i kroppen' }
+      - { name: 'Folkhälsomyndigheten', number: 'Ansvarsfull servering', section: 'Standardglas' }
+  - type: paragraph
+    title:
+      sv: 'Inget skyndar på'
+    text:
+      sv: 'Kaffe, bastu och sömn hjälper inte. Bara tiden gör det.'
+    sources:
+      - { name: 'CAN', number: '2026', section: 'Förbränning' }
+      - { name: 'Trafikverket', number: '2023', section: 'Alkohol dagen efter' }
+  - type: paragraph
+    title:
+      sv: 'Låt bilen stå dagen efter'
+    text:
+      sv: 'Du kan köra sämre även när promillen är noll.'
+    sources:
+      - { name: 'Trafikverket', number: '2023', section: 'Alkohol dagen efter' }
+  - type: heading
+    text:
+      sv: 'Narkotika och medicin'
+  - type: paragraph
+    text:
+      sv: 'För narkotika är gränsen noll. Minsta spår i blodet räcker.'
+    sources:
+      - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '4 §' }
+  - type: scene
+    scene: a-blood-sample-and-a-zero
+    alt:
+      sv: 'Ett rör med ett blodprov bredvid siffran noll.'
+  - type: paragraph
+    title:
+      sv: 'Läs bipacksedeln'
+    text:
+      sv: 'Där står om medicinen gör dig till en sämre förare.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2025', section: 'Trafikfarliga läkemedel' }
+  - type: paragraph
+    title:
+      sv: 'Du avgör själv'
+    text:
+      sv: 'Inte läkaren. Är du trött, yr eller långsam? Kör inte.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2025', section: 'Trafikfarliga läkemedel' }
+  - type: heading
+    text:
+      sv: 'Därför är det livsfarligt'
+  - type: paragraph
+    text:
+      sv: 'Var femte förare som dör i trafiken har alkohol i kroppen. I singelolyckor var tredje.'
+    sources:
+      - { name: 'Trafikverket', number: '2023', section: 'Alkohol i dödsolyckor' }
+  - type: scene
+    scene: one-red-car-of-five
+    alt:
+      sv: 'Fem bilar i rad. En av dem är röd.'
+  - type: paragraph
+    title:
+      sv: 'Synfältet krymper'
+    text:
+      sv: 'Du missar det som sker vid sidan.'
+    sources:
+      - { name: 'Trafikverket', number: '2023', section: 'Alkohol, så påverkar den' }
+  - type: paragraph
+    title:
+      sv: 'Du bländas lättare'
+    text:
+      sv: 'Redan lite alkohol räcker. I mörker ser du ännu sämre.'
+    sources:
+      - { name: 'Trafikverket', number: '2023', section: 'Alkohol, så påverkar den' }
+  - type: paragraph
+    title:
+      sv: 'Du reagerar senare'
+    text:
+      sv: 'Då rullar bilen längre innan du bromsar, som bilen till höger.'
+    sources:
+      - { name: 'Trafikverket', number: '2023', section: 'Alkohol, så påverkar den' }
+  - type: paragraph
+    title:
+      sv: 'Har din vän druckit?'
+    text:
+      sv: 'Ta nyckeln. Ring efter skjuts, eller ta bussen tillsammans.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: '0,2 promille är rattfylleri.' }
+      - { sv: '1,0 promille är grovt.' }
+      - { sv: 'Ett glas tar två timmar.' }
+      - { sv: 'Narkotika: noll i blodet.' }
+      - { sv: 'Medicin: du avgör själv.' }
+check:
+  - id: the-limit
+    text:
+      sv: 'Var går gränsen för rattfylleri?'
+    scene:
+      scene: a-police-control-in-a-street
+      alt:
+        sv: 'En polis stoppar en vit bil på en gata. En polisbil står längre fram.'
+    options:
+      - id: a
+        text: { sv: '0,2 promille' }
+        correct: true
+      - id: b
+        text: { sv: '0,5 promille' }
+      - id: c
+        text: { sv: '1,0 promille' }
+    explanation:
+      sv: 'Vid 1,0 promille är det grovt.'
+    sources:
+      - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '4 §' }
+      - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '4 a §' }
+  - id: the-day-after
+    text:
+      sv: 'Du drack mycket i går kväll. Vad är klokast?'
+    scene:
+      scene: a-cup-of-coffee-and-a-car-key
+      alt:
+        sv: 'En kopp kaffe, en bilnyckel och en klocka.'
+    options:
+      - id: a
+        text: { sv: 'Dricka kaffe och köra' }
+      - id: b
+        text: { sv: 'Räkna ut timmarna' }
+      - id: c
+        text: { sv: 'Låta bilen stå' }
+        correct: true
+    explanation:
+      sv: 'Du kan köra sämre hela dagen efter.'
+    sources:
+      - { name: 'Trafikverket', number: '2023', section: 'Alkohol dagen efter' }
+  - id: drugs
+    text:
+      sv: 'Hur mycket narkotika får du ha i blodet?'
+    scene:
+      scene: three-blood-samples
+      alt:
+        sv: 'Tre rör med blodprov i ett ställ.'
+    options:
+      - id: a
+        text: { sv: '0,2 promille' }
+      - id: b
+        text: { sv: 'Ingenting alls' }
+        correct: true
+      - id: c
+        text: { sv: 'Lite, om du kör bra' }
+    explanation:
+      sv: 'Minsta spår är rattfylleri.'
+    sources:
+      - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '4 §' }
+  - id: who-decides
+    text:
+      sv: 'Du tar medicin. Vem avgör om du kan köra?'
+    scene:
+      scene: a-box-of-medicine
+      alt:
+        sv: 'En ask med medicin och en karta tabletter.'
+    options:
+      - id: a
+        text: { sv: 'Du själv' }
+        correct: true
+      - id: b
+        text: { sv: 'Läkaren' }
+      - id: c
+        text: { sv: 'Apoteket' }
+    explanation:
+      sv: 'Läs bipacksedeln och känn efter.'
+    sources:
+      - { name: 'Transportstyrelsen', number: '2025', section: 'Trafikfarliga läkemedel' }
+  - id: the-eyes
+    text:
+      sv: 'Vad händer med synen när du har druckit?'
+    scene:
+      scene: a-glass-of-beer-and-a-car-key
+      alt:
+        sv: 'Ett glas öl och en bilnyckel.'
+    options:
+      - id: a
+        text: { sv: 'Du ser skarpare' }
+      - id: b
+        text: { sv: 'Synfältet krymper' }
+        correct: true
+      - id: c
+        text: { sv: 'Du ser bättre i mörker' }
+    explanation:
+      sv: 'Du missar det som händer vid sidan av.'
+    sources:
+      - { name: 'Trafikverket', number: '2023', section: 'Alkohol, så påverkar den' }
+sources:
+  - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '4 §' }
+  - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '4 a §' }
+  - { name: 'Transportstyrelsen', number: '2026', section: 'Körkort och alkohol' }
+  - { name: 'Folkhälsomyndigheten', number: 'Ansvarsfull servering', section: 'Standardglas' }
+  - { name: 'CAN', number: '2026', section: 'Alkohol i kroppen' }
+  - { name: 'CAN', number: '2026', section: 'Förbränning' }
+  - { name: 'Trafikverket', number: '2023', section: 'Alkohol dagen efter' }
+  - { name: 'Transportstyrelsen', number: '2025', section: 'Trafikfarliga läkemedel' }
+  - { name: 'Trafikverket', number: '2023', section: 'Alkohol i dödsolyckor' }
+  - { name: 'Trafikverket', number: '2023', section: 'Alkohol, så påverkar den' }
+origin: { work: original, ai: true }

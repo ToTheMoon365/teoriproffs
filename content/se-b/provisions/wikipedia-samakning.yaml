@@ -1,0 +1,10 @@
+kind: provision
+id: wikipedia-samakning
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Samåkning'
+wording: |-
+  Samåkning innebär att två eller flera personer reser delar av eller hel sträcka i samma fordon. Samåkning ger minskad bränsleåtgång och mindre CO2-utsläpp per person samt mindre trängsel på vägar.
+source: https://sv.wikipedia.org/wiki/Sam%C3%A5kning
+retrieved: 2026-12-30

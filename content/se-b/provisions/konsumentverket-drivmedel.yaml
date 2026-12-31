@@ -1,0 +1,18 @@
+kind: provision
+id: konsumentverket-drivmedel
+package: se-b
+name: 'Konsumentverket'
+number: '2025'
+section: 'Drivmedlet påverkar klimatet'
+wording: |-
+  Alla bränslen bildar koldioxid vid förbränning. Men vid förbränning av produkter från biomassa kan koldioxid kvittas med den koldioxid växten tagit upp under växtperioden. Därför bidrar bränslen baserade på biomassa mindre till utsläppen av växthusgaser jämfört med fossila bränslen.
+  […]
+  Bensin och diesel är fossila, mineralbaserade drivmedel som tillverkats av råolja. Råoljan har bildats av förmultnade växtdelar som legat begravda i miljontals år djupt i berggrunden.
+  […]
+  E85 innehåller 75-85 procent etanol och 15 procent bensin. I Sverige görs 85 procent av etanolen av majs och vete (33 procent).
+  […]
+  Fordonsgas består i genomsnitt av 94 procent biogas och 6 procent fossil naturgas (år 2018). Biogas framställs av: slam från reningsverk, avfall från slakterier, matrester.
+  […]
+  HVO (Hydrogenerade vegetabiliska oljor) är ett drivmedel som blandas i diesel. Det säljs även som HVO100, alltså utan fossila komponenter. HVO görs till exempel på tallolja, slaktavfall eller rapsolja.
+source: https://www.konsumentverket.se/miljo-och-hallbarhet/drivmedlet-paverkar-klimatet/
+retrieved: 2026-12-30

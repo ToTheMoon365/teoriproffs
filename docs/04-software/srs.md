@@ -3,8 +3,8 @@ id: SRS-001
 title: Software Requirements Specification
 type: specification
 status: approved
-version: 1.64
-date: 2026-12-30
+version: 1.65
+date: 2026-12-31
 owner: Claude (senior systems engineer)
 approver: Product Owner
 sources: SYRS-001 v1.35, ADR-001 to ADR-014, D-107, D-151 to D-156, D-165, D-166, D-203, D-204, D-206 to D-224, D-226, D-238 to D-240
@@ -26,10 +26,10 @@ Each file holds the requirements of one subsystem and has its own change log.
 
 | File | Subsystem | IDs | Requirements |
 |---|---|---|---|
-| [swr-app.md](swr-app.md) | Learner app (APP) | SWR-APP-001 to SWR-APP-609 and SWR-APP-615 to SWR-APP-637, without SWR-APP-388 | 631 |
+| [swr-app.md](swr-app.md) | Learner app (APP) | SWR-APP-001 to SWR-APP-637, without SWR-APP-388 | 636 |
 | [swr-api.md](swr-api.md) | Backend (API) | SWR-API-001 to SWR-API-110 | 110 |
 | [swr-ai.md](swr-ai.md) | AI services (AI) | SWR-AI-001 to SWR-AI-026 | 26 |
-| [swr-cms.md](swr-cms.md) | Content system (CMS) | SWR-CMS-001 to SWR-CMS-091, SWR-CMS-094 to SWR-CMS-099, SWR-CMS-104 and SWR-CMS-105 | 99 |
+| [swr-cms.md](swr-cms.md) | Content system (CMS) | SWR-CMS-001 to SWR-CMS-091 and SWR-CMS-094 to SWR-CMS-105 | 103 |
 | [swr-adm.md](swr-adm.md) | Admin (ADM) | SWR-ADM-001 to SWR-ADM-029 | 29 |
 | [swr-web.md](swr-web.md) | Web pages (WEB) | SWR-WEB-001 to SWR-WEB-023 | 23 |
 
@@ -157,7 +157,7 @@ The methods are the same as in the SyRS, section 6. Every requirement gets at le
 
 ## 7. Summary
 
-918 software requirements, of which 18 are deprecated: SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195, SWR-APP-385, SWR-WEB-003, SWR-WEB-010, SWR-API-017 to SWR-API-019, SWR-API-021, SWR-API-023, SWR-API-027 to SWR-API-029, SWR-API-050 and SWR-API-051. Of the 900 in force, 771 are for the pilot, 111 for the public launch and 18 for later. 524 are must, 364 should and 12 could. Every system requirement in force from SYS-001 to SYS-179, SYS-202, SYS-205 to SYS-235 and SYS-295 to SYS-325 has at least one software requirement.
+927 software requirements, of which 18 are deprecated: SWR-APP-089, SWR-APP-099, SWR-APP-138, SWR-APP-172, SWR-APP-195, SWR-APP-385, SWR-WEB-003, SWR-WEB-010, SWR-API-017 to SWR-API-019, SWR-API-021, SWR-API-023, SWR-API-027 to SWR-API-029, SWR-API-050 and SWR-API-051. Of the 909 in force, 780 are for the pilot, 111 for the public launch and 18 for later. 532 are must, 365 should and 12 could. Every system requirement in force from SYS-001 to SYS-179, SYS-202, SYS-205 to SYS-235 and SYS-295 to SYS-325 has at least one software requirement.
 
 ## Change log
 
@@ -228,3 +228,4 @@ The methods are the same as in the SyRS, section 6. Every requirement gets at le
 | 1.62 | 2026-12-29 | WP-245, D-240: SWR-APP-594 to SWR-APP-609 and SWR-CMS-099 are new, for the changes of lanes of a practice drive. Section 5 allocates the new SYS-318 to SYS-321. The document map and the summary count them. |
 | 1.63 | 2026-12-30 | WP-245, D-242: SWR-APP-615 to SWR-APP-617 are new, for who gives way on the way in to a main road and for the slip roads as a kind of place. WP-248, D-243: SWR-APP-618, SWR-APP-619 and SWR-CMS-104 are new, for the lane in a roundabout with two. Section 5 allocates the new SYS-322 to SYS-324. The document map and the summary count them. |
 | 1.64 | 2026-12-30 | WP-248, D-243: SWR-APP-620 to SWR-APP-627 are new, for the roundabouts of a practice drive on the map and from above. WP-250, D-244, D-245: SWR-APP-628 to SWR-APP-637 and SWR-CMS-105 are new, for the slip roads, the end of a motorway, the signs that photographs show, the small maps and the speed. Section 5 allocates the new SYS-325, and SYS-314 to the tools too. The document map and the summary count them. |
+| 1.65 | 2026-12-31 | WP-129, D-241: SWR-APP-610 to SWR-APP-614 and SWR-CMS-100 to SWR-CMS-103, for the lessons of the book in their new form, come in beside the requirements of the practice drives. The document map and the summary count them all. |

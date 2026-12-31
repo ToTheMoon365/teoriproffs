@@ -1,0 +1,14 @@
+kind: provision
+id: transportstyrelsen-korkort-och-alkohol
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Körkort och alkohol'
+wording: |-
+  Transportstyrelsen kan återkalla ditt körkort om du är misstänkt för eller har gjort dig skyldig till rattfylleri. Ditt körkort kan också återkallas om du bedöms vara opålitlig i nykterhetshänseende eller om läkare diagnostiserat ett alkoholberoende.
+
+  Hur länge ditt körkort är återkallat beror på hur allvarlig orsaken för återkallelsen är.
+  Rattfylleri: minst 12 månader
+  Grovt eller upprepat rattfylleri: minst 24 månader.
+source: https://www.transportstyrelsen.se/sv/vagtrafik/korkort/har-korkort/villkor-och-medicinska-krav/korkort-och-alkohol/
+retrieved: 2026-12-30

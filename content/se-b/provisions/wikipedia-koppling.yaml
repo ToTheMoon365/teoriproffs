@@ -1,0 +1,12 @@
+kind: provision
+id: wikipedia-koppling
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Koppling (bildel)
+wording: |-
+  Koppling är en anordning som monteras mellan motorn och växellådan i manuellt växlade bilar.
+
+  När kopplingspedalen trampas ned minskas tryckplattans press mot lamellen gradvis och kopplingen börjar slira. När pedalen är fullt nedtrampad är motorn så gott som helt frikopplad från växellådan.
+source: https://sv.wikipedia.org/wiki/Koppling_(bildel)
+retrieved: 2026-12-29

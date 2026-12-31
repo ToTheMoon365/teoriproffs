@@ -1,0 +1,22 @@
+kind: provision
+id: trafikverket-halka
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Mörker och halka'
+wording: |-
+  Det viktigaste är att anpassa hastigheten efter väglaget och hålla ordentligt avstånd till bilen framför. Bromsa, gasa och kör mjukt. Då har du mycket bättre möjligheter att hantera plötslig halka […]
+
+  Det finns alltid en risk för halka oavsett årstid, men den ökar kraftigt när temperaturerna når nollan.
+
+  Frosthalka är vanligt på hösten när vi har klara och kalla nätter. Fenomenet uppstår på snöfria vägar när fukt i luften fryser på kall vägbana.
+
+  Svarthalka, även kallad blixthalka, är mycket förrädisk eftersom den oftast inte syns, men gör vägen extremt hal. Svarthalka uppstår när kalla blöta vägbanor fryser till.
+
+  Oftast blir det halt sent på kvällen eller tidigt på morgonen när temperaturen sjunker. Särskilt utsatta områden är broar, viadukter, vid vattendrag och i skuggiga partier av vägen.
+
+  Broar kyls ner snabbare än vanlig väg eftersom kall luft kommer åt både ovanifrån och underifrån.
+
+  Nedfallna höstlöv kan klibba ihop när de blir fuktiga och blir då hala. Det kan vara svårt att upptäcka med blotta ögat, så anpassa hastigheten efter underlaget.
+source: https://www.trafikverket.se/om-oss/nyheter/lansnyheter/stockholm/20262/2026-11/halka-i-bade-plus-och-minusgrader/
+retrieved: 2026-12-30

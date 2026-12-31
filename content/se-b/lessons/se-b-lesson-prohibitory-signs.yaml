@@ -1,0 +1,245 @@
+kind: lesson
+id: se-b-lesson-prohibitory-signs
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-prohibitory-signs
+title:
+  sv: 'Röd ring: förbjudet'
+intro:
+  sv: 'En rund skylt med röd kant säger vad du inte får göra.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Här får du inte köra'
+  - type: paragraph
+    text:
+      sv: 'Röd skylt med gult streck: kör inte in här. Du kan få möte.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+  - type: scene
+    scene: a-no-entry-sign
+    alt:
+      sv: 'En röd, rund skylt med ett gult streck vid en gata i en småstad. Hela gatan är röd, och en blå bil kommer emot.'
+  - type: paragraph
+    title:
+      sv: 'Tom ring: inga fordon'
+    text:
+      sv: 'Ingen får köra här, åt något håll. Cyklar räknas också.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+  - type: paragraph
+    title:
+      sv: 'Bil och mc i ringen'
+    text:
+      sv: 'Inga motorfordon. Cykel går bra, och moped klass II.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+  - type: paragraph
+    title:
+      sv: 'Bilden visar vem'
+    text:
+      sv: 'Här gäller det tung lastbil. Alla andra får köra vidare.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+  - type: heading
+    text:
+      sv: 'När slutar förbudet?'
+  - type: paragraph
+    text:
+      sv: 'De flesta förbud gäller till nästa korsning, om inget annat står.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 7 §' }
+  - type: scene
+    scene: a-prohibition-until-the-crossing
+    alt:
+      sv: 'En väg sedd från ovan. Från skylten fram till korsningen är vägkanten röd. Efter korsningen är den grön.'
+  - type: paragraph
+    title:
+      sv: 'Fart: till nästa skylt'
+    text:
+      sv: 'Gränsen gäller förbi korsningen, tills en ny skylt tar över.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+  - type: paragraph
+    title:
+      sv: 'Omkörning: till strecken'
+    text:
+      sv: 'Skylten med streck över säger att förbudet är slut.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+  - type: heading
+    text:
+      sv: 'Blå botten: stå inte här'
+  - type: paragraph
+    text:
+      sv: 'Ett streck: parkera inte. Du får stanna och släppa av någon.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+      - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - type: scene
+    scene: a-no-parking-sign
+    alt:
+      sv: 'En blå, rund skylt med röd kant och ett rött streck. En bil står vid kanten på ett rött fält.'
+  - type: paragraph
+    title:
+      sv: 'Kryss: stanna inte alls'
+    text:
+      sv: 'Du får inte ens släppa av någon här.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+      - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - type: paragraph
+    title:
+      sv: 'Vita streck: datumet'
+    text:
+      sv: 'Ett streck: inte på udda datum. Två: inte på jämna.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+  - type: heading
+    text:
+      sv: 'Läs skylten under'
+  - type: paragraph
+    text:
+      sv: 'Den säger när förbudet gäller, var det gäller eller för vem.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 30 §' }
+  - type: scene
+    scene: a-plate-under-the-sign
+    alt:
+      sv: 'En blå skylt med ett rött streck. Under den sitter en gul skylt med tre rader klockslag.'
+  - type: paragraph
+    title:
+      sv: 'När: siffrorna'
+    text:
+      sv: 'Då gäller förbudet:'
+    rows:
+      - { name: { sv: '8–17' }, value: { sv: 'Vanliga vardagar' } }
+      - { name: { sv: '(8–14)' }, value: { sv: 'Dag före helg, som lördag' } }
+      - { name: { sv: 'Röda 8–13' }, value: { sv: 'Söndag och helgdag' } }
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 30 §' }
+  - type: paragraph
+    title:
+      sv: 'Var: pilen'
+    text:
+      sv: 'Pil ner: här slutar det. Två pilar: det gäller åt båda hållen.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 30 §' }
+  - type: paragraph
+    title:
+      sv: 'För vem: bilden'
+    text:
+      sv: 'Skylten gäller bara det fordon som bilden visar.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 30 §' }
+  - type: remember
+    points:
+      - { sv: 'Gult streck på rött: kör inte in.' }
+      - { sv: 'Förbud: till nästa korsning.' }
+      - { sv: 'Fart: till nästa skylt.' }
+      - { sv: 'Rött kryss: stanna inte alls.' }
+      - { sv: 'Läs skylten under.' }
+check:
+  - id: who-may-go
+    text:
+      sv: 'Vem får köra här?'
+    scene:
+      scene: a-car-and-a-motorcycle-in-a-ring
+      alt:
+        sv: 'En rund skylt med röd kant, en bil, en motorcykel och ett rött streck över.'
+    options:
+      - id: a
+        text: { sv: 'Alla' }
+      - id: b
+        text: { sv: 'Den som cyklar' }
+        correct: true
+      - id: c
+        text: { sv: 'Den som bor här' }
+    explanation:
+      sv: 'Skylten förbjuder motorfordon, inte cykel.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+  - id: how-long-seventy
+    text:
+      sv: 'Hur länge gäller 70?'
+    scene:
+      scene: a-seventy-sign-before-a-crossing
+      alt:
+        sv: 'En skylt med 70 vid en landsväg. Längre fram kommer en korsning.'
+    options:
+      - id: a
+        text: { sv: 'Till nästa korsning' }
+      - id: b
+        text: { sv: 'I en kilometer' }
+      - id: c
+        text: { sv: 'Tills en ny skylt tar över' }
+        correct: true
+    explanation:
+      sv: 'Farten gäller även efter korsningen.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+  - id: dropping-a-friend
+    text:
+      sv: 'Får du stanna och släppa av en vän?'
+    scene:
+      scene: a-red-cross-on-blue
+      alt:
+        sv: 'En blå, rund skylt med röd kant och ett rött kryss vid en gata.'
+    options:
+      - id: a
+        text: { sv: 'Ja, i en minut' }
+      - id: b
+        text: { sv: 'Nej' }
+        correct: true
+      - id: c
+        text: { sv: 'Ja, om motorn är på' }
+    explanation:
+      sv: 'Rött kryss: du får inte stanna alls.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+      - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - id: tuesday-at-six
+    text:
+      sv: 'Det är tisdag och klockan är 18. Gäller förbudet?'
+    scene:
+      scene: a-no-parking-sign-with-times
+      alt:
+        sv: 'En blå skylt med ett rött streck. På skylten under står 8–17, (8–14) och 8–13 i rött.'
+    options:
+      - id: a
+        text: { sv: 'Nej, inte efter 17' }
+        correct: true
+      - id: b
+        text: { sv: 'Ja, hela dygnet' }
+      - id: c
+        text: { sv: 'Ja, till klockan 20' }
+    explanation:
+      sv: 'Svarta siffror: vanliga vardagar, 8–17.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 30 §' }
+  - id: black-stripes
+    text:
+      sv: 'Vad säger den här skylten?'
+    scene:
+      scene: a-sign-with-black-stripes
+      alt:
+        sv: 'En gul, rund skylt med två grå bilar och svarta streck över.'
+    options:
+      - id: a
+        text: { sv: 'Kör inte om här' }
+      - id: b
+        text: { sv: 'Omkörning är tillåten igen' }
+        correct: true
+      - id: c
+        text: { sv: 'Vägen är avstängd' }
+    explanation:
+      sv: 'Strecken över betyder: förbudet är slut.'
+    sources:
+      - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+sources:
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 8 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 7 §' }
+  - { name: 'Förordningen om vägtrafikdefinitioner', number: '2001:651', section: '2 §' }
+  - { name: 'Vägmärkesförordningen', number: '2007:90', section: '2 kap. 30 §' }
+origin: { work: original, ai: true }

@@ -1,0 +1,14 @@
+kind: provision
+id: wikipedia-friktion
+package: se-b
+name: Svenska Wikipedia
+number: '2026'
+section: Friktion
+wording: |-
+  En slät och jämn yta som på is ger mindre friktion än en skrovlig och knottrig yta som på betong.
+
+  I en bil gör friktionen till exempel att motorns kraft kan överföras till vägen via däcken.
+
+  Ett exempel på detta är friktionen mellan ett vägfordons bromstrumma och bromsbelägg, där friktionen och därmed bromsverkan kan avta snabbt när temperaturen stiger över en kritisk nivå.
+source: https://sv.wikipedia.org/wiki/Friktion
+retrieved: 2026-12-29

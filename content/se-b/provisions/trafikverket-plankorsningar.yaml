@@ -1,0 +1,12 @@
+kind: provision
+id: trafikverket-plankorsningar
+package: se-b
+name: 'Trafikverket'
+number: '2026'
+section: 'Plankorsningar'
+wording: |-
+  Tåg är tysta, snabba och har lång bromssträcka. Ta för vana att alltid stanna, titta och lyssna.
+
+  Det innebär att cirka 2 900 plankorsningar längs Trafikverkets spår inte har något aktivt skydd på trafikerade banor. Vid dessa järnvägsövergångar måste den som ska passera järnvägen vara uppmärksam och se sig noga för innan man korsar spåren. Tågen är snabba och tysta. Ett tåg kan heller inte väja eller tvärnita om någon plötsligt dyker upp på spåren.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-vid-jarnvag/sakerhet-vid-plankorsningar/
+retrieved: 2026-12-30

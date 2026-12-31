@@ -1,0 +1,294 @@
+kind: lesson
+id: se-b-lesson-fatigue-and-stress
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-fatigue-and-stress
+title:
+  sv: 'Pigg och lugn'
+intro:
+  sv: 'Är du inte det får bilen vänta. Så märker du det i tid.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Trött är som onykter'
+  - type: paragraph
+    text:
+      sv: 'Är du för trött får du inte köra. Det är som att ha druckit.'
+    rows:
+      - { name: { sv: 'Vaken 17 timmar' }, value: { sv: '0,5 promille' } }
+      - { name: { sv: 'Vaken 24 timmar' }, value: { sv: '1,0 promille' } }
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 1 §' }
+      - { name: 'NIOSH', number: '2020', section: 'Vaken för länge' }
+  - type: scene
+    scene: two-meters-for-hours-awake
+    alt:
+      sv: 'Två mätare för promille. Under den ena står 17 h, och visaren står på 0,5. Under den andra står 24 h, och visaren står på 1,0.'
+  - type: paragraph
+    title:
+      sv: 'Då ska du avstå'
+    text:
+      sv: 'Efter 19 timmar vaken, eller med mindre än 5 timmars sömn.'
+    sources:
+      - { name: 'VTI', number: '2013', section: 'Uttröttning, vad säger lagen?' }
+  - type: paragraph
+    title:
+      sv: 'Tre av tio unga'
+    text:
+      sv: 'Så många har somnat, eller nästan, vid ratten det senaste året.'
+    sources:
+      - { name: 'VTI', number: '2026', section: 'Trötthet hos förare' }
+  - type: paragraph
+    title:
+      sv: 'Natten är farligast'
+    text:
+      sv: 'Då är risken att dö tredubbel. Tröttast är du mellan 3 och 6.'
+    sources:
+      - { name: 'Trafikanalys', number: '2015', section: 'Vägtrafikskador' }
+      - { name: 'VTI', number: '2013', section: 'Uttröttning, vad säger lagen?' }
+  - type: heading
+    text:
+      sv: 'Kroppen säger till'
+  - type: paragraph
+    text:
+      sv: 'Gäspar du? Du märker att du är trött, men inte när du somnar.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 498', section: 'Min trötta resa' }
+      - { name: 'VTI', number: 'Rapport 688', section: 'Trötthet vid ratten' }
+  - type: scene
+    scene: a-driver-who-yawns
+    alt:
+      sv: 'Förarplatsen från sidan. Kvinnan vid ratten gäspar och blundar.'
+  - type: paragraph
+    title:
+      sv: 'Fryser du?'
+    text:
+      sv: 'En del fryser när de blir trötta. Det kan vara det första tecknet.'
+    sources:
+      - { name: 'VTI', number: 'Meddelande 933', section: 'Trötthet i fokus' }
+  - type: paragraph
+    title:
+      sv: 'Ögonen vill falla ihop'
+    text:
+      sv: 'Du har svårt att fästa blicken, och du missar en avfart.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 498', section: 'Min trötta resa' }
+  - type: paragraph
+    title:
+      sv: 'Bilen säger till'
+    text:
+      sv: 'Nya bilar varnar när du verkar trött. Då är det dags att stanna.'
+    sources:
+      - {
+          name: 'Europaparlamentets och rådets förordning (EU) 2019/2144 om typgodkännande av motorfordon',
+          number: 'EU 2019/2144',
+          section: 'artikel 6',
+        }
+      - { name: 'VTI', number: '2013', section: 'Uttröttning, vad säger lagen?' }
+  - type: paragraph
+    title:
+      sv: 'Hundra meter i blindo'
+    text:
+      sv: 'Så långt hinner bilen i 90 om du blundar i fyra sekunder.'
+    sources:
+      - { name: 'Svenska Wikipedia', number: '2026', section: 'Stoppsträcka' }
+  - type: heading
+    text:
+      sv: 'Stanna och sov'
+  - type: paragraph
+    text:
+      sv: 'Bara två saker hjälper på riktigt: att sova och att dricka kaffe.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 688', section: 'Trötthet vid ratten' }
+      - { name: 'VTI', number: 'Meddelande 933', section: 'Trötthet i fokus' }
+  - type: scene
+    scene: a-pillow-and-a-cup-of-coffee
+    alt:
+      sv: 'En kudde och en kopp kaffe, var och en med en grön bock.'
+  - type: paragraph
+    title:
+      sv: 'En kvart räcker långt'
+    text:
+      sv: 'Sov i 15 till 20 minuter. Drick gärna en kopp kaffe också.'
+    sources:
+      - { name: 'VTI', number: 'Meddelande 933', section: 'Trötthet i fokus' }
+  - type: paragraph
+    title:
+      sv: 'Det här räcker inte'
+    text:
+      sv: 'Frisk luft, radio och en promenad hjälper bara en liten stund.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 688', section: 'Trötthet vid ratten' }
+      - { name: 'VTI', number: 'Meddelande 933', section: 'Trötthet i fokus' }
+  - type: paragraph
+    title:
+      sv: 'Var får du stanna?'
+    text:
+      sv: 'På en rastplats. Aldrig på vägrenen längs en motorväg.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+  - type: paragraph
+    title:
+      sv: 'Lång resa?'
+    text:
+      sv: 'Planera in raster i förväg. Byt förare om ni är två.'
+    advice: true
+  - type: heading
+    text:
+      sv: 'Stress och känslor'
+  - type: paragraph
+    text:
+      sv: 'Lite stress skärper dig. Blir det för mycket kör du hetsigt.'
+    sources:
+      - { name: 'Hjärnfonden', number: '2026', section: 'Stress och hjärnan' }
+      - { name: 'VTI', number: 'Rapport 458', section: 'Bil nära bakom' }
+  - type: scene
+    scene: a-hill-of-stress-with-three-cars
+    alt:
+      sv: 'En kulle med tre små bilar. Den mittersta står högst upp, där kullen är grön. Till höger är kullen röd.'
+  - type: paragraph
+    title:
+      sv: 'Någon ligger tätt bakom'
+    text:
+      sv: 'Då är det lätt att köra fortare. Håll din egen fart.'
+    sources:
+      - { name: 'VTI', number: 'Rapport 458', section: 'Bil nära bakom' }
+  - type: paragraph
+    title:
+      sv: 'Arg eller ledsen?'
+    text:
+      sv: 'Kör du ändå är risken att krocka nästan tio gånger så stor.'
+    sources:
+      - { name: 'Virginia Tech', number: '2016', section: 'Känslor och krockar' }
+  - type: paragraph
+    title:
+      sv: 'Låt det lägga sig'
+    text:
+      sv: 'Ring klart, gå ett varv och andas. Kör när du är lugn.'
+    advice: true
+  - type: remember
+    points:
+      - { sv: 'För trött? Kör inte.' }
+      - { sv: 'Natten är farligast.' }
+      - { sv: 'Fryser du? Du kan vara trött.' }
+      - { sv: 'Sömn och kaffe hjälper.' }
+      - { sv: 'Arg eller ledsen? Vänta.' }
+check:
+  - id: the-first-sign
+    text:
+      sv: 'Hur märker du att du börjar bli trött?'
+    scene:
+      scene: a-long-straight-road
+      alt:
+        sv: 'Utsikten från förarplatsen. En lång, rak landsväg med en bil långt fram.'
+    options:
+      - id: a
+        text: { sv: 'Du fryser' }
+        correct: true
+      - id: b
+        text: { sv: 'Du ser skarpare' }
+      - id: c
+        text: { sv: 'Du hör bättre' }
+    explanation:
+      sv: 'Det kan vara det första tecknet.'
+    sources:
+      - { name: 'VTI', number: 'Meddelande 933', section: 'Trötthet i fokus' }
+  - id: tired-on-the-motorway
+    text:
+      sv: 'Du blir trött på motorvägen. Vad hjälper?'
+    scene:
+      scene: a-motorway-in-the-evening
+      alt:
+        sv: 'En motorväg i kvällsljus, sedd bakom en vit bil.'
+    options:
+      - id: a
+        text: { sv: 'Öppna fönstret' }
+      - id: b
+        text: { sv: 'Sova en stund' }
+        correct: true
+      - id: c
+        text: { sv: 'Höja musiken' }
+    explanation:
+      sv: 'En kvart räcker långt. Kaffe hjälper också.'
+    sources:
+      - { name: 'VTI', number: 'Meddelande 933', section: 'Trötthet i fokus' }
+      - { name: 'VTI', number: 'Rapport 688', section: 'Trötthet vid ratten' }
+  - id: the-most-dangerous-time
+    text:
+      sv: 'När är det farligast att köra?'
+    scene:
+      scene: a-clock-and-a-small-car
+      alt:
+        sv: 'En klocka och en liten leksaksbil.'
+    options:
+      - id: a
+        text: { sv: 'Mitt på dagen' }
+      - id: b
+        text: { sv: 'Tidigt på kvällen' }
+      - id: c
+        text: { sv: 'Sent på natten' }
+        correct: true
+    explanation:
+      sv: 'Då är risken att dö tredubbel.'
+    sources:
+      - { name: 'Trafikanalys', number: '2015', section: 'Vägtrafikskador' }
+  - id: a-little-stress
+    text:
+      sv: 'Vad gör lite stress med dig?'
+    scene:
+      scene: a-watch-with-a-pulse
+      alt:
+        sv: 'Ett armbandsur som visar ett hjärta och pulsen 96.'
+    options:
+      - id: a
+        text: { sv: 'Den kan skärpa dig' }
+        correct: true
+      - id: b
+        text: { sv: 'Den gör dig trött' }
+      - id: c
+        text: { sv: 'Den märks aldrig' }
+    explanation:
+      sv: 'Men för mycket gör att du kör hetsigt.'
+    sources:
+      - { name: 'Hjärnfonden', number: '2026', section: 'Stress och hjärnan' }
+      - { name: 'VTI', number: 'Rapport 458', section: 'Bil nära bakom' }
+  - id: after-a-quarrel
+    text:
+      sv: 'Du är arg efter ett gräl. Vad gör du?'
+    scene:
+      scene: a-man-beside-his-car
+      alt:
+        sv: 'En man står bredvid en blå bil.'
+    options:
+      - id: a
+        text: { sv: 'Kör bort ilskan' }
+      - id: b
+        text: { sv: 'Väntar med att köra' }
+        correct: true
+      - id: c
+        text: { sv: 'Kör med hög musik' }
+    explanation:
+      sv: 'Arg är risken nästan tio gånger så stor.'
+    sources:
+      - { name: 'Virginia Tech', number: '2016', section: 'Känslor och krockar' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '3 kap. 1 §' }
+  - { name: 'NIOSH', number: '2020', section: 'Vaken för länge' }
+  - { name: 'VTI', number: '2013', section: 'Uttröttning, vad säger lagen?' }
+  - { name: 'VTI', number: '2026', section: 'Trötthet hos förare' }
+  - { name: 'Trafikanalys', number: '2015', section: 'Vägtrafikskador' }
+  - { name: 'VTI', number: 'Rapport 498', section: 'Min trötta resa' }
+  - { name: 'VTI', number: 'Rapport 688', section: 'Trötthet vid ratten' }
+  - { name: 'VTI', number: 'Meddelande 933', section: 'Trötthet i fokus' }
+  - {
+      name: 'Europaparlamentets och rådets förordning (EU) 2019/2144 om typgodkännande av motorfordon',
+      number: 'EU 2019/2144',
+      section: 'artikel 6',
+    }
+  - { name: 'Svenska Wikipedia', number: '2026', section: 'Stoppsträcka' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '9 kap. 1 §' }
+  - { name: 'Hjärnfonden', number: '2026', section: 'Stress och hjärnan' }
+  - { name: 'VTI', number: 'Rapport 458', section: 'Bil nära bakom' }
+  - { name: 'Virginia Tech', number: '2016', section: 'Känslor och krockar' }
+origin: { work: original, ai: true }

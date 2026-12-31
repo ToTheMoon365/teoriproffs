@@ -1,0 +1,18 @@
+kind: provision
+id: trafikverket-huvudstod
+package: se-b
+name: Trafikverket
+number: '2026'
+section: Säten och huvudstöd
+wording: |-
+  Vid kollisioner där en bil kör på en annan bil bakifrån är risken stor för nackskador, så kallade pisksnärtsskador, även i låga hastigheter.
+
+  Är huvudstödet rätt utformat och inställt bör skaderisken kunna minska.
+
+  Ett bra huvudstöd ska vara så utformat att dess övre del är i jämnhöjd med hjässan, även för långa personer.
+
+  Avståndet mellan huvudets bakdel och huvudstödet ska vara så litet som möjligt.
+
+  Luta inte ryggstödet för mycket bakåt. Då kan du glida under bältet vid en krock.
+source: https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/sakerhet-i-bil/saten-och-huvudstod/
+retrieved: 2026-12-29

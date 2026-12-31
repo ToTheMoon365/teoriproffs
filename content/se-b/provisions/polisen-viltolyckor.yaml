@@ -1,0 +1,10 @@
+kind: provision
+id: polisen-viltolyckor
+package: se-b
+name: 'Polisen'
+number: '2026'
+section: 'Viltolyckor'
+wording: |-
+  Om du har råkat ut för en viltolycka med dessa djur ska du omedelbart ringa 112 och på så sätt underrätta Polismyndigheten. Du ska även markera olycksplatsen och vid behov sätta ut varningstriangel och därigenom varna andra trafikanter. Dessa åtgärder gäller även om djuret inte är synbart skadat eller ligger avlidet kvar på platsen. Markeringen bör vara på den sida av vägen där djuret försvann. […] Förfölj eller spåra inte ett skadat djur själv. Polisen kontaktar en jägare med särskild kompetens för att spåra det påkörda djuret.
+source: https://polisen.se/lagar-och-regler/trafik-och-fordon/viltolyckor/
+retrieved: 2026-12-30

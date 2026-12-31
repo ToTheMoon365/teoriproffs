@@ -1,0 +1,25 @@
+kind: provision
+id: tsfs-2012-43-14
+package: se-b
+name: 'Transportstyrelsens föreskrifter om förarprov, behörighet B'
+short: 'TSFS 2012:43'
+number: 'TSFS 2012:43'
+section: '14 §'
+wording: |-
+  Körprovet ska inledas med en säkerhetskontroll. I denna ska ett slumpmässigt urval av följande ingå:
+
+  – belysning, körriktningsvisare, reflexer och signal,
+
+  – vindrutetorkare och spolare,
+
+  – styrning,
+
+  – bromsar,
+
+  – däck och fälg,
+
+  – vätskor (till exempel spolarvätska, kylarvätska och motorolja), och
+
+  – varningssystem.
+source: https://www.transportstyrelsen.se/TSFS/TSFS%202012_43k.pdf
+retrieved: 2026-12-29

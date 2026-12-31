@@ -1,0 +1,10 @@
+kind: provision
+id: trafikverket-korprovet-manovrering
+package: se-b
+name: Trafikverket
+number: '2026'
+section: 'Backning, vändning och parkering'
+wording: |-
+  Du ska kunna parkera på olika sätt, till exempel på en parkeringsplats eller i en parkeringsficka längs med väg. […] Du kommer att få backa under körprovet. […] Förarprövaren kan be dig vända under körprovet. […] Kameran ska ses som ett komplement till den övriga uppsikten.
+source: https://www.trafikverket.se/korkort/ta-korkort/personbil-och-latt-lastbil/sa-gar-korprovet-till/
+retrieved: 2026-12-29

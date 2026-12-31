@@ -1,0 +1,12 @@
+kind: provision
+id: vi-bilagare-rondell
+package: se-b
+name: 'Vi Bilägare'
+number: '2026'
+section: 'Så kör du i en rondell'
+wording: |-
+  Börja blinka i god tid innan du ska svänga ut ur rondellen. Du ska inte blinka så tidigt att någon kan missuppfatta vilken utfart du ska välja.
+  Om du ska byta körfält inne i rondellen – blinka och titta i både backspegeln och döda vinkeln innan bytet görs. Är det inte fritt får du vänta eller åka ett varv till.
+  Väjningsplikten när du kör in i rondellen gäller för alla körfält i en större rondell. Du måste vänta på bilarna i båda körfälten innan du kör in.
+source: https://www.vibilagare.se/guide/sa-kor-du-i-en-rondell-3-enkla-knep-cirkulationsplatsen
+retrieved: 2026-12-30

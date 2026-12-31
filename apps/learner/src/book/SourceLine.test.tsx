@@ -4,11 +4,13 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import type { Provision, SourceReference } from '@teoriproffs/content-schema';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import Info from 'lucide-react-native/icons/info';
+import Scale from 'lucide-react-native/icons/scale';
 
 import { LanguageProvider } from '../i18n/LanguageProvider';
 import { clearStoredChoices, setDeviceLanguage } from '../test/device';
 
-import { SourceLine, sourceGroups } from './SourceLine';
+import { signOf, SourceLine, sourceGroups } from './SourceLine';
 
 beforeEach(() => {
   clearStoredChoices();
@@ -54,6 +56,13 @@ describe('the sources of a paragraph (SWR-APP-186)', () => {
       { name: 'Unece 121', sections: ['tabellen', 'punkt 5.4'] },
       { name: 'Trafikförordningen', sections: ['3 kap. 18 §'] },
     ]);
+  });
+
+  it('TC-APP-145 has the scale for a law or a rule, and the sign of information for any other page', () => {
+    const page = { name: 'Testverket', number: '2026', section: 'Testdäck' };
+    for (const source of [table, point, rule]) expect(signOf([source])).toBe(Scale);
+    expect(signOf([page])).toBe(Info);
+    expect(signOf([page, rule])).toBe(Scale);
   });
 
   it('TC-APP-145 makes each section a link that opens its provision, which screen readers hear in full', async () => {

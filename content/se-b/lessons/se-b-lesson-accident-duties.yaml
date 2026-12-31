@@ -1,0 +1,258 @@
+kind: lesson
+id: se-b-lesson-accident-duties
+package: se-b
+version: 1
+state: draft
+moment: se-b-moment-accident-duties
+title:
+  sv: 'Krock? Stanna kvar'
+intro:
+  sv: 'Lagen säger vad du måste göra, också när felet inte var ditt.'
+blocks:
+  - type: heading
+    text:
+      sv: 'Alla inblandade stannar'
+  - type: paragraph
+    text:
+      sv: 'Du ska stanna på platsen, oavsett vems fel det var.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - type: scene
+    scene: a-crash-in-a-street
+    alt:
+      sv: 'En gata i en stad. En gul bil har kört in i en vit bil bakifrån.'
+  - type: paragraph
+    title:
+      sv: 'Hjälp så gott du kan'
+    text:
+      sv: 'Varna andra, ring 112 och ta hand om den som är skadad.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - type: paragraph
+    title:
+      sv: 'Byt namn och adress'
+    text:
+      sv: 'Säg vem du är och vad som hände, om någon inblandad frågar.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - type: paragraph
+    title:
+      sv: 'Att smita är ett brott'
+    text:
+      sv: 'Du kan få fängelse, och du kan bli av med körkortet.'
+    sources:
+      - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '5 §' }
+      - { name: 'Körkortslagen', number: '1998:488', section: '5 kap. 3 §' }
+  - type: heading
+    text:
+      sv: 'När polisen ska veta'
+  - type: paragraph
+    text:
+      sv: 'Ofta räcker det att ni byter uppgifter. Ibland måste du också höra av dig till polisen.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - type: scene
+    scene: a-bump-in-a-row-of-cars
+    alt:
+      sv: 'En vit bil har kört in i en parkerad blå bil på en gata. Ingen syns i den blå bilen.'
+  - type: paragraph
+    title:
+      sv: 'Ägaren är inte där'
+    text:
+      sv: 'Kontakta ägaren eller polisen så snart du kan. Kör inte bara därifrån.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - type: paragraph
+    text:
+      sv: 'Hittar du inte ägaren? Ring polisen på 114 14.'
+    advice: true
+    sources:
+      - { name: 'Polisen', number: '2026', section: 'Kontakt' }
+  - type: paragraph
+    title:
+      sv: 'Kört ner en skylt?'
+    text:
+      sv: 'Ställ upp den direkt. Går det inte kontaktar du polisen eller väghållaren.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 9 §' }
+  - type: paragraph
+    title:
+      sv: 'Någon är skadad'
+    text:
+      sv: 'Kontakta polisen så snart du kan, om skadan inte är obetydlig.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - type: heading
+    text:
+      sv: 'Får bilen flyttas?'
+  - type: paragraph
+    text:
+      sv: 'Står den kvar i vägen kan den bli till fara för andra.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - type: scene
+    scene: two-cars-in-the-lane
+    alt:
+      sv: 'Två krockade bilar står kvar i körfältet på en gata.'
+  - type: paragraph
+    title:
+      sv: 'Ja, flytta den genast'
+    text:
+      sv: 'Kör den till en lämplig plats om den är till fara eller hinder.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - type: paragraph
+    title:
+      sv: 'Nej, vid svåra skador'
+    text:
+      sv: 'Då får den flyttas bara om den är en fara för andra. Rör inga spår.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - type: heading
+    text:
+      sv: 'Kört på ett djur'
+  - type: paragraph
+    text:
+      sv: 'Ring 112, även om djuret springer vidare, och märk ut platsen.'
+    sources:
+      - { name: 'Jaktförordningen', number: '1987:905', section: '40 §' }
+      - { name: 'Polisen', number: '2026', section: 'Viltolyckor' }
+  - type: scene
+    scene: a-deer-on-the-road
+    alt:
+      sv: 'En landsväg. Ett rådjur ligger på vägen framför en vit bil med varningsblinkers.'
+  - type: paragraph
+    title:
+      sv: 'De här ska du anmäla'
+    text:
+      sv: 'Mindre vilda djur, som hare och räv, står inte i lagen.'
+    rows:
+      - { name: { sv: 'Klövvilt' }, value: { sv: 'Älg, hjort, rådjur, vildsvin, mufflonfår' } }
+      - { name: { sv: 'Rovdjur' }, value: { sv: 'Björn, varg, lodjur, järv, utter' } }
+      - { name: { sv: 'Fågel' }, value: { sv: 'Örn' } }
+      - { name: { sv: 'Tamdjur' }, value: { sv: 'Ren, hund, katt, häst, ko' } }
+    sources:
+      - { name: 'Jaktförordningen', number: '1987:905', section: '40 §' }
+      - { name: 'Trafikverket', number: '2026', section: 'Se upp för vilt' }
+  - type: paragraph
+    title:
+      sv: 'Djuret ligger på vägen'
+    text:
+      sv: 'Flytta det om det går. Annars varnar du andra tills faran är borta.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 10 §' }
+  - type: remember
+    points:
+      - { sv: 'Stanna, oavsett vems fel det är.' }
+      - { sv: 'Säg namn och adress.' }
+      - { sv: 'Ägaren borta? Hör av dig ändå.' }
+      - { sv: 'Svåra skador: rör inga spår.' }
+      - { sv: 'Kört på ett djur: ring 112.' }
+check:
+  - id: not-your-fault
+    text:
+      sv: 'Felet var inte ditt. Måste du stanna?'
+    scene:
+      scene: a-crash-from-behind
+      alt:
+        sv: 'En gul bil har kört in i en vit bil bakifrån på en gata.'
+    options:
+      - id: a
+        text: { sv: 'Ja, alltid' }
+        correct: true
+      - id: b
+        text: { sv: 'Nej, bara den skyldige' }
+      - id: c
+        text: { sv: 'Bara om bilen är skadad' }
+    explanation:
+      sv: 'Alla som har haft del i olyckan ska stanna.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - id: a-parked-car
+    text:
+      sv: 'Du har kört på en parkerad bil. Ingen är där. Vad gör du?'
+    scene:
+      scene: a-bump-into-a-parked-car
+      alt:
+        sv: 'En vit bil har kört in i en parkerad blå bil på en gata.'
+    options:
+      - id: a
+        text: { sv: 'Kör vidare' }
+      - id: b
+        text: { sv: 'Väntar tio minuter' }
+      - id: c
+        text: { sv: 'Ringer ägare eller polis' }
+        correct: true
+    explanation:
+      sv: 'Den som äger bilen ska få veta det så snart som möjligt.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - id: a-hard-crash
+    text:
+      sv: 'Någon är svårt skadad. Får du flytta bilen?'
+    scene:
+      scene: two-cars-after-a-hard-crash
+      alt:
+        sv: 'Två bilar har krockat på en gata. En ambulans med blåljus står bakom dem.'
+    options:
+      - id: a
+        text: { sv: 'Ja, alltid' }
+      - id: b
+        text: { sv: 'Bara om den är en fara' }
+        correct: true
+      - id: c
+        text: { sv: 'Nej, aldrig' }
+    explanation:
+      sv: 'Annars ska den stå kvar, så att spåren finns kvar.'
+    sources:
+      - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - id: who-drives-away
+    text:
+      sv: 'Föraren smiter. Vad kan hända?'
+    scene:
+      scene: a-car-that-drives-away
+      alt:
+        sv: 'En vit bil står kvar på en gata med varningsblinkers. En gul bil kör därifrån.'
+    options:
+      - id: a
+        text: { sv: 'Körkortet återkallas' }
+        correct: true
+      - id: b
+        text: { sv: 'Bara en varning' }
+      - id: c
+        text: { sv: 'Inget, om ingen skadats' }
+    explanation:
+      sv: 'Smitning kan också ge böter eller fängelse.'
+    sources:
+      - { name: 'Körkortslagen', number: '1998:488', section: '5 kap. 3 §' }
+      - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '5 §' }
+  - id: which-animal
+    text:
+      sv: 'Vilket djur måste du anmäla?'
+    scene:
+      scene: a-road-by-a-wood
+      alt:
+        sv: 'En vit bil har stannat på en landsväg vid en skog, med varningsblinkers.'
+    options:
+      - id: a
+        text: { sv: 'Hare' }
+      - id: b
+        text: { sv: 'Räv' }
+      - id: c
+        text: { sv: 'Rådjur' }
+        correct: true
+    explanation:
+      sv: 'Älg, hjort, vildsvin och rådjur hör till dem som lagen nämner.'
+    sources:
+      - { name: 'Jaktförordningen', number: '1987:905', section: '40 §' }
+sources:
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 8 §' }
+  - { name: 'Lagen om straff för vissa trafikbrott', number: '1951:649', section: '5 §' }
+  - { name: 'Körkortslagen', number: '1998:488', section: '5 kap. 3 §' }
+  - { name: 'Polisen', number: '2026', section: 'Kontakt' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 9 §' }
+  - { name: 'Jaktförordningen', number: '1987:905', section: '40 §' }
+  - { name: 'Polisen', number: '2026', section: 'Viltolyckor' }
+  - { name: 'Trafikverket', number: '2026', section: 'Se upp för vilt' }
+  - { name: 'Trafikförordningen', number: '1998:1276', section: '2 kap. 10 §' }
+origin: { work: original, ai: true }

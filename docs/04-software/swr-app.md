@@ -4483,19 +4483,19 @@ The book shows the moments by test area (SWR-APP-047), and Din plan shows them i
 
 ### SWR-APP-159 The lesson
 
-The app shall show a moment's lesson with its text, its pictures and animated scenes, and the source references of each paragraph, from the package data on the device.
+The app shall show a moment's lesson in the order of the package data on the device: its headings, its paragraphs with their points, rows and source references, its pictures, its road signs, and what to remember.
 
 ```req
 id: SWR-APP-159
 title: The lesson
 type: functional
-status: approved
+status: implemented
 priority: must
 phase: pilot
 parents: SYS-043, SYS-215
-sources: D-146, D-152
+sources: D-152, D-241
 verification: test
-rationale: The lesson explains the moment in Teoriproffs' own words, and each paragraph shows where its facts come from. A cited provision opens its wording, as in an explanation (SWR-APP-011).
+rationale: The lesson explains the moment in Teoriproffs' own words, and each paragraph shows where its facts come from. A cited provision opens its wording, as in an explanation (SWR-APP-011). Headings, points and rows take the place of long texts, so that a tired learner finds the way back (D-241).
 ```
 
 ### SWR-APP-160 Lesson read aloud
@@ -4942,7 +4942,7 @@ rationale: The check is about the lesson, so the learner reads it to the end fir
 
 ### SWR-APP-186 Sources of a paragraph
 
-Under each paragraph of a lesson, the app shall name each source of the paragraph once, by its short name where the package data gives one and otherwise by its name, followed by the paragraph's sections of that source, each of which opens the wording of its provision.
+Under each paragraph of a lesson that has sources, the app shall name each of them once, by its short name where the package data gives one and otherwise by its name, followed by the paragraph's sections of that source, each of which opens the wording of its provision.
 
 ```req
 id: SWR-APP-186
@@ -4955,6 +4955,91 @@ parents: SYS-215
 sources: D-152, D-160
 verification: test
 rationale: The long names of laws and regulations made a lesson dense, so a short name and one quiet line per source keep the text in front (D-160). The wording that a section opens shows the full name (SWR-APP-011).
+```
+
+### SWR-APP-610 What the numbers of a picture stand for
+
+Under a picture of a lesson, the app shall show each number that the package data explains, with what it stands for.
+
+```req
+id: SWR-APP-610
+title: What the numbers of a picture stand for
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-043
+sources: D-241
+verification: test
+rationale: A picture has numbers and no words, so the same picture serves every language. The learner finds the number in the picture and reads what it is.
+```
+
+### SWR-APP-611 Advice in a lesson
+
+The app shall mark each paragraph of a lesson that the package data marks as advice with the word "Råd" in the line of its sources.
+
+```req
+id: SWR-APP-611
+title: Advice in a lesson
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-215
+sources: D-230, D-241
+verification: test
+rationale: The learner sees what the law demands and what is only wise. An examiner asks for the first, and life for both (D-230).
+```
+
+### SWR-APP-612 Road signs in a lesson
+
+The app shall show each road sign of a lesson with its picture, its name and its meaning, and open the sign's sheet in Vägmärken with one tap.
+
+```req
+id: SWR-APP-612
+title: Road signs in a lesson
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-043, SYS-041
+sources: D-241
+verification: test
+rationale: A sign means the same in the lesson as in Vägmärken, where the learner reads more about it and practises it.
+```
+
+### SWR-APP-613 Picture of a check question
+
+The app shall show the picture of a check question above the question's text.
+
+```req
+id: SWR-APP-613
+title: Picture of a check question
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-208
+sources: D-176, D-181, D-241
+verification: test
+rationale: The real test shows the picture first, and every check question has a picture of its own (SWR-CMS-102).
+```
+
+### SWR-APP-614 Picture that the app does not have
+
+In place of a picture of the book that the app does not have, the app shall show the picture's text alternative.
+
+```req
+id: SWR-APP-614
+title: Picture that the app does not have
+type: functional
+status: verified
+priority: must
+phase: pilot
+parents: SYS-043
+sources: D-241
+verification: test
+rationale: The content may be newer than the app. The text alternative says what the picture shows, so the learner misses no fact.
 ```
 
 ### SWR-APP-240 Moments understood in Teorikunskap
@@ -10887,6 +10972,7 @@ rationale: Its places stood still for a second and then leapt to where the car w
 | 1.123 | 2026-12-28 | WP-199, D-237: SWR-APP-522 to SWR-APP-529 are new, for five more situations on the country road, and are verified, because TC-APP-408 to TC-APP-410 pass and TC-APP-370, 371, 374 and 375 pass with the new drives. SWR-APP-490, 497, 500 and 504 also have the way out of the village, the lay-by, and somebody who walks along the road. |
 | 1.124 | 2026-12-29 | WP-128, D-238: section 25 with SWR-APP-543 to SWR-APP-593 is new, for the practice drives, and is verified, because TC-APP-429 to TC-APP-454 pass. |
 | 1.125 | 2026-12-29 | WP-245, D-240: SWR-APP-594 to SWR-APP-609 are new, for the changes of lanes of a practice drive, the turn signals of the car on its map, and a map that comes late. SWR-APP-543, SWR-APP-572 and SWR-APP-579 follow. They are verified, because TC-APP-432, TC-APP-439, TC-APP-441, TC-APP-443 and TC-APP-456 to TC-APP-463 pass. |
+| 1.126 | 2026-12-29 | WP-129, D-241: SWR-APP-610 to SWR-APP-614 are new, for the numbers of a picture, advice, road signs and the pictures of a lesson and its check, and are verified, because TC-APP-465 and TC-APP-466 pass. SWR-APP-159 has the headings, points and rows of a lesson and is implemented. SWR-APP-186 holds for a paragraph that has sources. |
 | 1.127 | 2026-12-30 | WP-245, D-242: SWR-APP-615 and SWR-APP-616 are new, for who gives way where they come in on a main road beside the others, and SWR-APP-555 says nothing where a main road begins or has a gap. SWR-APP-617 is new, for the slip roads as a kind of place of their own. They are verified, because TC-APP-433, TC-APP-437, TC-APP-449 and TC-APP-467 pass. SWR-APP-610 to SWR-APP-614 are kept for the digital book. |
 | 1.128 | 2026-12-30 | WP-248, D-243: SWR-APP-618 and SWR-APP-619 are new, for the lane in a roundabout with two, and are verified, because TC-APP-469 and TC-APP-470 pass. |
 | 1.129 | 2026-12-30 | WP-248, D-243: SWR-APP-620 to SWR-APP-627 are new, for the roundabouts on the map and from above, and for what the two in the car say of them. WP-250, D-244, D-245: SWR-APP-628 to SWR-APP-637 are new, for the slip roads, the end of a motorway, the signs where they stand, the small maps and the speed. SWR-APP-575 also has the signs of photographs, and SWR-APP-579 gives the film three minutes. All are verified, because their test cases pass. |

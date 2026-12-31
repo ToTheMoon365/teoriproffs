@@ -1,0 +1,12 @@
+kind: provision
+id: wikipedia-bromsbelagg
+package: se-b
+name: 'Svenska Wikipedia'
+number: '2026'
+section: 'Bromsbelägg'
+wording: |-
+  Bromsbelägget är den del som är i kontakt med bromsskivan vid inbromsning.
+
+  Vid mycket hård bromsning under lång tid, kan det bli så varmt att friktionen minskar eller helt upphör. Det är en risk vid bilkörning i långa utförslut i alptrakter. Där bör i stället s.k. motorbromsning tillgripas.
+source: https://sv.wikipedia.org/wiki/Bromsbel%C3%A4gg
+retrieved: 2026-12-30

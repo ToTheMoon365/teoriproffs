@@ -1,0 +1,16 @@
+kind: provision
+id: transportstyrelsen-betalning-av-fordonsskatt
+package: se-b
+name: 'Transportstyrelsen'
+number: '2026'
+section: 'Betalning av fordonsskatt'
+wording: |-
+  Fordonsskatten betalas normalt i förskott för ett år.
+
+  Sista siffran i fordonets registreringsnummer bestämmer i vilken månad fordonsskatten ska betalas. Skatten ska vara bokförd som betald på Transportstyrelsens konto för fordonsskatt den sista dagen i den månaden.
+
+  Om det sista tecknet på skylten är en bokstav är det näst sista tecknet som avgör, och det är alltid en siffra.
+
+  Sista siffra och huvudbetalningsmånad: 0 mars, 1 april, 2 maj, 3 juni, 4 augusti, 5 oktober, 6 november, 7 december, 8 januari, 9 februari
+source: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/skatter-och-avgifter/fordonsskatt/betalning-och-avisering-av-fordonsskatt/
+retrieved: 2026-12-30
