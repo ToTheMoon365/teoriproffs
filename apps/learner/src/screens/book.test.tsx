@@ -189,8 +189,8 @@ describe('the moments understood in Teorikunskap (SWR-APP-240)', () => {
 
   function head() {
     const standing = screen.getByTestId('book-standing');
-    const bar = screen.getByTestId('book-bar-understood', { includeHiddenElements: true });
-    const figure = screen.getByTestId('book-understood', { includeHiddenElements: true });
+    const bar = screen.getByTestId('book-standing-bar', { includeHiddenElements: true });
+    const figure = screen.getByTestId('book-standing-figure', { includeHiddenElements: true });
     return {
       standing,
       bar: StyleSheet.flatten(bar.props.style as ViewStyle | undefined)?.width,

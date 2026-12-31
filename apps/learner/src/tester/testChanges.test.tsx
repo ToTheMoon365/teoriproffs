@@ -148,9 +148,8 @@ describe('TC-APP-279 the day of the app (SWR-APP-342)', () => {
       );
     });
     const nextSign = () => {
-      const [first] = screen.getAllByTestId(/^signs-next-test-sign-/, {
-        includeHiddenElements: true,
-      });
+      // It stands in front, after the last two of the round.
+      const [, , first] = screen.getAllByTestId(/^signs-next-test-sign-/);
       return String(first?.props.testID);
     };
     await start('/signs');

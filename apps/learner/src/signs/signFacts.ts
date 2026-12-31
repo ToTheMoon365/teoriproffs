@@ -86,29 +86,23 @@ export function canPractise(signs: readonly StoredRoadSign[]): boolean {
   return new Set(signs.map(({ name }) => name.sv)).size >= signChoiceCount;
 }
 
-/** How many of the signs that come next stand as pictures on the card on top. */
-const pictures = 5;
-
-/** The card on top of S18: what the button starts, and the signs that come next. */
+/** The top of S18: what the button starts, and the signs that come next. */
 export interface SignCard {
   /** Before the first answer, with missed signs left, on the way, or with every sign known. */
   kind: 'first' | 'again' | 'next' | 'done';
   /** How many signs the learner has to practise again. */
   missed: number;
-  /** The group that most of the coming signs belong to, which the card names on the way. */
+  /** The group that most of the coming signs belong to, which the button names on the way. */
   group: SignGroup | undefined;
   known: number;
   total: number;
-  /** The signs that come first in the next round, at most five. */
+  /** The signs of the next round, in its order. */
   next: readonly StoredRoadSign[];
-  /** How many more there are: of the round, or of the signs to practise again when they are more than a round. */
-  more: number;
 }
 
 export function signCardOf({ open, groups, records }: SignFacts, now: number): SignCard {
   const counts = signCounts(open, records);
-  const round = nextSigns(open, records, now);
-  const next = round.slice(0, pictures);
+  const next = nextSigns(open, records, now);
   return {
     kind:
       records.size === 0
@@ -120,13 +114,12 @@ export function signCardOf({ open, groups, records }: SignFacts, now: number): S
             : 'next',
     missed: counts.missed,
     group: groupOfMost(
-      round.filter(({ id }) => records.get(id)?.state !== 'known'),
+      next.filter(({ id }) => records.get(id)?.state !== 'known'),
       groups,
     ),
     known: counts.known,
     total: open.length,
     next,
-    more: Math.max(counts.missed, round.length) - next.length,
   };
 }
 

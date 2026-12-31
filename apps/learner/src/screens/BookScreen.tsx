@@ -8,7 +8,7 @@ import {
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import openBook from '../../assets/chapters/book.webp';
 import { useExplainLock } from '../access/LockProvider';
@@ -17,19 +17,17 @@ import { UnlockRow } from '../access/UnlockRow';
 import { useAccess } from '../access/useAccess';
 import { bookOf, checkOutcome, readingMinutes } from '../book/book';
 import { BookChapter } from '../book/BookChapter';
-import { bookColours } from '../book/bookColours';
 import { lastLesson } from '../book/lastLesson';
 import { StateDialog } from '../book/StateDialog';
 import { useCountWord } from '../book/stateWords';
-import { AppText } from '../design/AppText';
-import { Fit, useFit } from '../design/fit';
+import { Fit } from '../design/fit';
 import { MessageScreen } from '../design/MessageScreen';
-import { meaningColours, spacing } from '../design/tokens';
+import { spacing } from '../design/tokens';
 import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { PartPage } from '../part/PartPage';
-import { ProgressMeter } from '../practice/HeroCard';
+import { Beginning, Standing } from '../part/Standing';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { useStore } from '../store/StoreProvider';
 import { useSyncRevision } from '../sync/SyncProvider';
@@ -145,9 +143,17 @@ function Book({ release }: { release: InstalledRelease }) {
                 moments: book.momentCount,
                 chapters: countWord(book.chapters.length),
               })}
+              ink={partColours.book.ink}
             />
           ) : (
-            <Understood done={understood} total={book.momentCount} />
+            <Standing
+              done={understood}
+              total={book.momentCount}
+              of={t('book.ofMoments', { count: book.momentCount })}
+              spoken={t('book.understoodSpoken', { done: understood, total: book.momentCount })}
+              ink={partColours.book.ink}
+              testID="book-standing"
+            />
           )
         }
         foot={
@@ -226,41 +232,3 @@ function Book({ release }: { release: InstalledRelease }) {
     </>
   );
 }
-
-/** Before the first moment is understood: what the book holds, and what to do. */
-function Beginning({ text }: { text: string }) {
-  const fit = useFit();
-  return <AppText style={[styles.beginning, { marginTop: spacing.m * fit }]}>{text}</AppText>;
-}
-
-/** How many moments the learner has understood, as a figure and as a bar that is full when they have understood them all (SWR-APP-240). */
-function Understood({ done, total }: { done: number; total: number }) {
-  const { t } = useTranslation();
-  const fit = useFit();
-  return (
-    <View
-      accessible
-      accessibilityLabel={t('book.understoodSpoken', { done, total })}
-      style={{ marginTop: spacing.m * fit }}
-      testID="book-standing"
-    >
-      <View style={[styles.figureRow, { gap: spacing.s * fit }]}>
-        <AppText style={[styles.figure, done >= total && styles.whole]} testID="book-understood">
-          {String(done)}
-        </AppText>
-        <AppText style={styles.of}>{t('book.ofMoments', { count: total })}</AppText>
-      </View>
-      <View style={{ marginTop: 10 * fit }}>
-        <ProgressMeter share={total === 0 ? 0 : done / total} testID="book-bar-understood" />
-      </View>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  beginning: { color: bookColours.ink },
-  figureRow: { flexDirection: 'row', alignItems: 'baseline' },
-  figure: { fontSize: 50, lineHeight: 56, fontWeight: '600', letterSpacing: -1.6 },
-  whole: { color: meaningColours.good.ink },
-  of: { color: bookColours.ink, fontSize: 17, lineHeight: 24 },
-});

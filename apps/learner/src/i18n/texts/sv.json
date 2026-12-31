@@ -889,6 +889,8 @@
       "groupCount_other": "{{word}} grupper",
       "again": "Att öva igen",
       "allKnown": "Du kan alla skyltar",
+      "ofSigns_one": "av {{count}} skylt",
+      "ofSigns_other": "av {{count}} skyltar",
       "keep": "Håll dem i minnet",
       "knownSpoken": "Du kan {{known}} av {{total}} skyltar.",
       "groups": "Grupperna",

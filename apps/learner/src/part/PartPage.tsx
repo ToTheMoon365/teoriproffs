@@ -1,8 +1,10 @@
 // The page of a part of the app, behind its sign on Home (WP-258): the colour
 // of the part from the top, under the contour lines of the app, with one
-// thing to look at and where the learner stands. A white sheet with what the
-// part holds lies over it, and the way on stands at the foot. The sign on Home
-// grows into the same colour, so that the page goes on from it.
+// thing to look at and where the learner stands: a picture beside the title,
+// or a stage of its own under it. A white sheet with what the part holds lies
+// over it, and the way on stands at the foot. The sign on Home grows into the
+// same colour, so that the page goes on from it.
+import { useRouter } from 'expo-router';
 import { createContext, useEffect, useRef, type ReactNode } from 'react';
 import { Platform, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import Animated, {
@@ -32,6 +34,7 @@ import { colours, pageMargin, spacing } from '../design/tokens';
 import { unfoldEasing } from '../design/Unfold';
 import type { PartColours } from '../home/parts';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { QuestionTop } from '../practice/QuestionTop';
 
 /** In dp at a fit of 1: the bar at the top with its soft edge, the round corners of the sheet, the picture, the fade over the foot and its button. */
 const size = { bar: 58, soft: 16, corner: 30, picture: 186, fade: 34, button: 62 } as const;
@@ -49,14 +52,18 @@ interface PartPageProps {
   /** The name of the part, in its tag. */
   name: string;
   title: string;
-  /** The thing of the part, such as the open book, with how wide it is against its height. */
-  picture: { source: ImageSourcePropType; aspect: number };
+  /** The thing of the part beside the title, such as the open book, with how wide it is against its height. */
+  picture?: { source: ImageSourcePropType; aspect: number };
   look: PartColours;
+  /** A round tool at the end of the bar, such as the search of the road signs. */
+  tool?: ReactNode;
   /** Where the learner stands, under the title. */
   standing: ReactNode;
+  /** What fills the head from edge to edge under it, such as the signs of the next round. */
+  stage?: ReactNode;
   /** The way on. */
   foot:
-    | { label: string; time: string; detail: string; onPress: () => void; testID: string }
+    | { label: string; time?: string; detail: string; onPress: () => void; testID: string }
     | undefined;
   /** What the part holds, on the sheet. */
   children: ReactNode;
@@ -68,11 +75,14 @@ export function PartPage({
   title,
   picture,
   look,
+  tool,
   standing,
+  stage,
   foot,
   children,
   testID,
 }: PartPageProps) {
+  const router = useRouter();
   const { direction } = useLanguage();
   const { top, bottom } = useSafeAreaInsets();
   const frame = useSafeAreaFrame();
@@ -154,8 +164,7 @@ export function PartPage({
           style={[
             {
               paddingTop: bar + 14 * fit,
-              paddingHorizontal: pageMargin * fit,
-              paddingBottom: (size.corner + 26) * fit,
+              paddingBottom: (size.corner + (stage === undefined ? 26 : 10)) * fit,
               experimental_backgroundImage: `linear-gradient(172deg, ${look.pill}, ${look.tint} 78%)`,
             },
           ]}
@@ -179,31 +188,42 @@ export function PartPage({
                 d={contours}
                 fill="none"
                 stroke="#ffffff"
-                strokeOpacity={0.55}
+                // Behind a stage they step back, so that what stands there is all that shows.
+                strokeOpacity={stage === undefined ? 0.55 : 0.3}
                 strokeWidth={1.2}
               />
             </Svg>
           </View>
-          <Animated.Image
-            source={picture.source}
-            fadeDuration={0}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={[
-              styles.picture,
-              {
-                top: top + 30 * fit,
-                end: 6 * fit,
-                width: wide,
-                height: wide / picture.aspect,
-              },
-              thing,
-            ]}
-          />
-          <AppText accessibilityRole="header" style={[styles.title, { maxWidth: 190 * fit }]}>
-            {title}
-          </AppText>
-          {standing}
+          {picture === undefined ? null : (
+            <Animated.Image
+              source={picture.source}
+              fadeDuration={0}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={[
+                styles.picture,
+                {
+                  top: top + 30 * fit,
+                  end: 6 * fit,
+                  width: wide,
+                  height: wide / picture.aspect,
+                },
+                thing,
+              ]}
+            />
+          )}
+          <View style={{ paddingHorizontal: pageMargin * fit }}>
+            <AppText
+              accessibilityRole="header"
+              style={[styles.title, picture !== undefined && { maxWidth: 190 * fit }]}
+            >
+              {title}
+            </AppText>
+            {standing}
+          </View>
+          {stage === undefined ? null : (
+            <Animated.View style={[{ marginTop: 14 * fit }, thing]}>{stage}</Animated.View>
+          )}
         </View>
         <Animated.View
           style={[
@@ -237,8 +257,23 @@ export function PartPage({
         ]}
       />
       <View style={styles.top} pointerEvents="box-none">
-        <BookBar kind="back" scrolled={false} clear>
-          <PartTag label={name} pill="rgba(255, 255, 255, 0.72)" ink={look.ink} />
+        <BookBar
+          kind="back"
+          scrolled={false}
+          clear
+          onPress={() => {
+            if (router.canGoBack()) router.back();
+            else router.replace('/');
+          }}
+        >
+          <QuestionTop
+            heading={
+              <View style={styles.tag}>
+                <PartTag label={name} pill="rgba(255, 255, 255, 0.72)" ink={look.ink} />
+              </View>
+            }
+            tools={tool}
+          />
         </BookBar>
       </View>
       {foot === undefined ? null : (
@@ -281,6 +316,7 @@ const styles = StyleSheet.create({
     backgroundColor: colours.surface,
   },
   picture: { position: 'absolute' },
+  tag: { alignItems: 'flex-start' },
   title: { fontSize: 26, lineHeight: 33, fontWeight: '600', letterSpacing: -0.3 },
   sheet: { flexGrow: 1, backgroundColor: colours.surface },
   top: { position: 'absolute', start: 0, end: 0, top: 0 },

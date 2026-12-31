@@ -1,163 +1,84 @@
-// The groups of road signs on S18 (D-196): each with its typical sign, whose
-// shape and colour the learner sees on the road, its name, and a bar of the
-// signs that the learner knows. In the free version, the groups that come
-// with Hela vägen have a lock on the corner of their tile (SWR-APP-267).
+// The groups of road signs on the sheet of S18 (D-196, WP-258): each with its
+// typical sign, whose shape and colour the learner sees on the road, its name,
+// and how many of its signs the learner knows, which the ring round its arrow
+// shows too. In the free version, the groups that come with Hela vägen have a
+// lock in the place of the arrow (SWR-APP-267), under the row that opens them.
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import { Fragment } from 'react';
+import Lock from 'lucide-react-native/icons/lock';
+import { Fragment, useDeferredValue, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { LockCorner } from '../access/LockCorner';
-import { AppText } from '../design/AppText';
-import { ContentText } from '../design/ContentText';
-import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
-import { Pressable } from '../design/Pressable';
-import { colours, fontSizes, meaningColours } from '../design/tokens';
-import { Hairline, RowGround, WhiteCard, whiteTrack } from '../design/WhiteCard';
-import { partColours } from '../home/parts';
+import { colours } from '../design/tokens';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { ShareRing } from '../part/ShareRing';
+import { SheetRow } from '../part/SheetRow';
 
 import type { SignGroup } from './signFacts';
 import { SignTile } from './SignPicture';
 
-const look = partColours.signs;
+/** How many groups show at most as the page opens. */
+const atFirst = 5;
 
 interface SignGroupsProps {
   groups: readonly SignGroup[];
+  /** The way to the locked groups, which stands over the first of them. */
+  unlock: ReactNode;
   onOpen: (group: SignGroup) => void;
   /** Says why a group is locked. */
   onLocked: () => void;
 }
 
-export function SignGroups({ groups, onOpen, onLocked }: SignGroupsProps) {
-  const { t } = useTranslation();
-  return (
-    <WhiteCard title={t('signs.page.groups')} testID="sign-groups">
-      {groups.map((group, index) => (
-        <Fragment key={group.category.id}>
-          {index === 0 ? null : <Hairline start={74} />}
-          <GroupRow
-            group={group}
-            onPress={() => {
-              if (group.open) onOpen(group);
-              else onLocked();
-            }}
-          />
-        </Fragment>
-      ))}
-    </WhiteCard>
-  );
-}
-
-function GroupRow({ group, onPress }: { group: SignGroup; onPress: () => void }) {
+export function SignGroups({ groups, unlock, onOpen, onLocked }: SignGroupsProps) {
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const fit = useFit();
-  const { category, face, open, counts, signs } = group;
-  const name = textIn(category.name, language);
-  const total = signs.length;
-  const count = t('signs.count', { count: total });
+  const firstLocked = groups.findIndex(({ open }) => !open);
+  // First the groups that show, and then those further down, so that the page opens at once.
+  const near = useDeferredValue(groups.length, atFirst);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={
-        open
-          ? t('signs.page.groupSpoken', { group: name.text, known: counts.known, total })
-          : t('access.lockedWholeWay', { name: `${name.text}, ${count}` })
-      }
-      onPress={onPress}
-      style={[
-        styles.row,
-        {
-          minHeight: 70 * fit,
-          paddingVertical: 8 * fit,
-          paddingStart: 12 * fit,
-          paddingEnd: 14 * fit,
-          gap: 14 * fit,
-        },
-      ]}
-      testID={`sign-group-${category.id}`}
-    >
-      {({ pressed }) => (
-        <>
-          <RowGround pressed={pressed} lines />
-          <SignTile sign={face} room={[36, 34]} height={48} width={48} radius={12}>
-            {open ? null : <LockCorner size={48 * fit} look={look} />}
-          </SignTile>
-          <View style={styles.text}>
-            <ContentText language={name.language} style={[styles.name, !open && styles.muted]}>
-              {name.text}
-            </ContentText>
-            {open ? (
-              <View style={[styles.meter, { gap: 12 * fit, marginTop: 3 * fit }]}>
-                <View style={[styles.track, { height: 8 * fit, borderRadius: 4 * fit }]}>
-                  <View
-                    style={[
-                      styles.fill,
-                      {
-                        width: `${String(Math.round((100 * counts.known) / total))}%`,
-                        borderRadius: 4 * fit,
-                      },
-                    ]}
-                    testID={`sign-group-${category.id}-known`}
-                  />
-                </View>
-                <AppText style={[styles.figure, { minWidth: 56 * fit }]}>
-                  {t('practice.page.ofCount', { done: counts.known, total })}
-                </AppText>
-              </View>
-            ) : (
-              <AppText style={[styles.count, { marginTop: 3 * fit }]}>{count}</AppText>
-            )}
-          </View>
-          {open ? <Icon icon={ChevronRight} directional colour={look.ink} size={20} /> : null}
-        </>
-      )}
-    </Pressable>
+    <View testID="sign-groups">
+      {groups.slice(0, near).map((group, index) => {
+        const { category, face, open, counts, signs } = group;
+        const name = textIn(category.name, language);
+        const total = signs.length;
+        const count = t('signs.count', { count: total });
+        return (
+          <Fragment key={category.id}>
+            {index === firstLocked ? unlock : null}
+            <SheetRow
+              art={<SignTile sign={face} room={[42, 40]} height={56} width={56} radius={16} />}
+              name={name}
+              line={
+                open && counts.known > 0
+                  ? t('signs.group.figure', { known: counts.known, count: total })
+                  : count
+              }
+              end={
+                open ? (
+                  <ShareRing share={counts.known / total}>
+                    <Icon icon={ChevronRight} directional colour={colours.text} size={20} />
+                  </ShareRing>
+                ) : (
+                  <Icon icon={Lock} colour={colours.border} size={18} />
+                )
+              }
+              spoken={
+                open
+                  ? t('signs.page.groupSpoken', { group: name.text, known: counts.known, total })
+                  : t('access.lockedWholeWay', { name: `${name.text}, ${count}` })
+              }
+              parted={index > 0 && index !== firstLocked}
+              onPress={() => {
+                if (open) onOpen(group);
+                else onLocked();
+              }}
+              testID={`sign-group-${category.id}`}
+            />
+          </Fragment>
+        );
+      })}
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  text: {
-    flex: 1,
-    minWidth: 0,
-  },
-  name: {
-    fontSize: fontSizes.body,
-    lineHeight: 22,
-    fontWeight: '600',
-  },
-  muted: {
-    color: colours.mutedText,
-  },
-  meter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  track: {
-    flex: 1,
-    overflow: 'hidden',
-    backgroundColor: whiteTrack,
-  },
-  fill: {
-    height: '100%',
-    backgroundColor: meaningColours.good.mark,
-  },
-  figure: {
-    color: colours.mutedText,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: 'right',
-  },
-  count: {
-    color: colours.mutedText,
-    fontSize: 14,
-    lineHeight: 20,
-  },
-});

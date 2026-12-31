@@ -7,7 +7,6 @@ import { use, useCallback, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated as Phone, Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import Svg, { Circle } from 'react-native-svg';
 
 import leaf from '../../assets/chapters/leaf.webp';
 import licence from '../../assets/chapters/licence.webp';
@@ -25,14 +24,15 @@ import { useSink } from '../design/useSink';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { openTime, ShowStretch } from '../part/PartPage';
+import { ringSize, ShareRing } from '../part/ShareRing';
 
 import type { BookChapter as Chapter, BookMoment } from './book';
 import { bookColours } from './bookColours';
 import { LockMark, StateSymbol } from './StateSymbol';
 import { useStateWord } from './stateWords';
 
-/** In dp at a fit of 1: the thing of a chapter, over the states of its moments, the ring round its arrow, and how far the ground of now reaches out. */
-const size = { thing: 52, gap: 14, ring: 36, out: 10 } as const;
+/** In dp at a fit of 1: the thing of a chapter, over the states of its moments, and how far the ground of now reaches out. */
+const size = { thing: 52, gap: 14, out: 10 } as const;
 
 /** The things of the chapters of car B, in one family with those on the signs of Home. */
 const things: Readonly<Record<string, ImageSourcePropType>> = {
@@ -164,10 +164,6 @@ export function BookChapter({ chapter, open, first, now, onToggle, ...actions }:
 
 /** The arrow that tells that a chapter opens, in a ring that fills with the moments understood in the green of progress. */
 function ArrowRing({ open, share }: { open: boolean; share: number }) {
-  const fit = useFit();
-  const centre = size.ring / 2;
-  const radius = centre - 2;
-  const length = 2 * Math.PI * radius;
   const turn = useAnimatedStyle(() => ({
     transform: [
       {
@@ -176,40 +172,11 @@ function ArrowRing({ open, share }: { open: boolean; share: number }) {
     ],
   }));
   return (
-    <View style={[styles.middle, { width: size.ring * fit, height: size.ring * fit }]}>
-      <Svg
-        width={size.ring * fit}
-        height={size.ring * fit}
-        viewBox={`0 0 ${String(size.ring)} ${String(size.ring)}`}
-        style={StyleSheet.absoluteFill}
-      >
-        <Circle
-          cx={centre}
-          cy={centre}
-          r={radius}
-          fill="none"
-          stroke={bookColours.ringTrack}
-          strokeWidth={3}
-        />
-        {share > 0 ? (
-          <Circle
-            cx={centre}
-            cy={centre}
-            r={radius}
-            fill="none"
-            stroke={bookColours.ring}
-            strokeWidth={3}
-            strokeLinecap="round"
-            strokeDasharray={[length, length]}
-            strokeDashoffset={length * (1 - share)}
-            transform={`rotate(-90 ${String(centre)} ${String(centre)})`}
-          />
-        ) : null}
-      </Svg>
+    <ShareRing share={share}>
       <Animated.View style={turn}>
         <Icon icon={ChevronDown} colour={colours.text} size={20} />
       </Animated.View>
-    </View>
+    </ShareRing>
   );
 }
 
@@ -362,7 +329,7 @@ function MomentRow({ item, now, onLesson, onCheck, onExplain, onLocked }: Moment
               width: minTouchSize * fit,
               height: minTouchSize * fit,
               // The icon stands under the arrow of the chapter.
-              marginEnd: ((size.ring - minTouchSize) / 2) * fit,
+              marginEnd: ((ringSize - minTouchSize) / 2) * fit,
             },
           ]}
           testID={`moment-check-${id}`}
