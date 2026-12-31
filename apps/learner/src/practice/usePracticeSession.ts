@@ -37,12 +37,14 @@ export interface PracticeSession {
   questions: readonly string[];
   /** The question on the screen, or undefined when no question is left. */
   question: StoredQuestion | undefined;
+  /** Which question of the session that is, counted from 1. */
+  number: number;
   /** The option that the learner has selected and not yet answered with. */
   selected: string | undefined;
   /** The stored answer to the question on the screen, once the learner has answered. */
   answer: StoredAnswer | undefined;
-  /** Whether no question follows the answered one, so that the end comes next. */
-  last: boolean;
+  /** The question that follows, once the learner has answered, or undefined when the end comes next. */
+  coming: StoredQuestion | undefined;
   answered: number;
   correct: number;
   select: (optionId: string) => void;
@@ -91,12 +93,13 @@ export function usePracticeSession(packageId: string, scope: PracticeScope): Pra
   const [shown, setShown] = useState(start.first);
   const [selected, setSelected] = useState<string>();
   const [answer, setAnswer] = useState<StoredAnswer>();
-  const [last, setLast] = useState(false);
+  const [next, setNext] = useState<{ id: string; turn: number }>();
+  const [number, setNumber] = useState(1);
   const questionIds = questions.map(({ id }) => id);
   const [counts, setCounts] = useState({ answered: 0, correct: 0 });
 
-  const question =
-    shown === undefined ? undefined : questionInTurn(db, packageId, shown.id, shown.turn);
+  const read = (one: { id: string; turn: number } | undefined) =>
+    one === undefined ? undefined : questionInTurn(db, packageId, one.id, one.turn);
 
   /** The question that follows after these answers, or undefined when the session has none left. */
   function following(events: readonly StoredAnswer[]): string | undefined {
@@ -125,14 +128,15 @@ export function usePracticeSession(packageId: string, scope: PracticeScope): Pra
     noteChange();
     const events = answerEvents(db, packageId);
     setCounts(sessionCounts(events, sessionId));
-    setLast(following(events) === undefined);
+    const id = following(events);
+    setNext(id === undefined ? undefined : shownNow(id, events));
     return event;
   }
 
-  function next() {
-    const events = answerEvents(db, packageId);
-    const id = following(events);
-    setShown(id === undefined ? undefined : shownNow(id, events));
+  function goOn() {
+    setShown(next);
+    setNext(undefined);
+    setNumber(number + 1);
     setSelected(undefined);
     setAnswer(undefined);
   }
@@ -150,15 +154,16 @@ export function usePracticeSession(packageId: string, scope: PracticeScope): Pra
     sessionId,
     size: questionIds.length,
     questions: questionIds,
-    question,
+    question: read(shown),
+    coming: read(next),
+    number,
     selected,
     answer,
-    last,
     answered: counts.answered,
     correct: counts.correct,
     select,
     submit,
-    next,
+    next: goOn,
     left,
   };
 }

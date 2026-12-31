@@ -34,6 +34,7 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { Foot } from '../part/Foot';
 import { groundOf } from '../part/ground';
 import { PageBar } from '../part/PageBar';
+import { Parts } from '../part/Parts';
 import { LanguageButton, useQuestionLanguage } from '../practice/QuestionLanguageSwitch';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { ReadAloudButton } from '../readAloud/ReadAloudButton';
@@ -47,11 +48,6 @@ import { useStore } from '../store/StoreProvider';
 import { useStudyActivity } from '../studyTime/StudyClockProvider';
 
 const look = partColours.signs;
-
-/** The parts at the top that are still to come. */
-const restColour = 'rgba(107, 82, 16, 0.16)';
-/** The most signs that have a part each. A longer round has one line that fills. */
-const mostParts = 16;
 
 export function SignRoundScreen() {
   const { t } = useTranslation();
@@ -224,7 +220,13 @@ function Round({
           </>
         }
       />
-      <RoundParts number={round.number} size={round.size} line={scrolled} />
+      <Parts
+        number={round.number}
+        size={round.size}
+        look={look}
+        line={scrolled}
+        testID="round-parts"
+      />
       <ScrollView
         ref={scroll}
         onScroll={(event) => {
@@ -299,76 +301,6 @@ function spokenLanguage(texts: readonly { language: Language }[], shown: Languag
   return texts[0]?.language ?? shown;
 }
 
-/** The small parts under the bar, one for each sign of a short round, which fill as the round goes on. */
-function RoundParts({ number, size, line }: { number: number; size: number; line: boolean }) {
-  const fit = useFit();
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={[
-        styles.parts,
-        line && styles.line,
-        {
-          gap: 6 * fit,
-          paddingHorizontal: pageMargin * fit,
-          paddingTop: spacing.xs * fit,
-          paddingBottom: spacing.s * fit,
-        },
-      ]}
-      testID="round-parts"
-    >
-      {size > mostParts ? (
-        <View
-          style={[
-            styles.part,
-            { height: 6 * fit, borderRadius: 3 * fit, backgroundColor: restColour },
-          ]}
-        >
-          <View
-            style={[
-              styles.gone,
-              {
-                minWidth: 6 * fit,
-                width: `${String((100 * number) / size)}%`,
-                borderRadius: 3 * fit,
-              },
-            ]}
-          />
-        </View>
-      ) : (
-        Array.from({ length: size }, (_, place) => (
-          <View
-            key={place}
-            style={[
-              styles.part,
-              {
-                height: 6 * fit,
-                borderRadius: 3 * fit,
-                backgroundColor: place < number ? look.line : restColour,
-              },
-            ]}
-          />
-        ))
-      )}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, ...groundOf(look) },
-  parts: {
-    flexDirection: 'row',
-  },
-  part: {
-    flex: 1,
-  },
-  gone: {
-    height: '100%',
-    backgroundColor: look.line,
-  },
-  line: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(107, 82, 16, 0.2)',
-  },
 });

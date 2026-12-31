@@ -8,7 +8,7 @@
 // stands last (SWR-APP-096).
 import type { InstalledRelease } from '@teoriproffs/local-store';
 import ArrowRight from 'lucide-react-native/icons/arrow-right';
-import { memo, type ReactNode } from 'react';
+import { memo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Animated,
@@ -31,6 +31,7 @@ import { colours, meaningColours, pageMargin } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 import { areaNameIn, type ShownText } from '../../i18n/contentText';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { native } from '../../part/motion';
 import { PassRing } from '../../part/PassRing';
 import { dealt } from '../../part/rising';
 import { SoftRow } from '../../part/SoftRow';
@@ -39,6 +40,7 @@ import type { PracticeScope } from '../session';
 import { areaThing, wayThings } from '../things';
 
 import { sizes, tableOf, type TablePlace } from './table';
+import type { CardTurns } from './useCardTurns';
 
 const look = partColours.practice;
 /** The room round a card for its shadow, in dp at a fit of 1. Android keeps one picture of the card with it, which is all that moves as it is dealt. */
@@ -62,10 +64,18 @@ interface TablePageProps {
   from: { x: number; y: number };
   /** How far the cards have been dealt, from 0 to 1. */
   shown: Animated.Value;
-  onStart: (scope: PracticeScope) => void;
+  /** Starts a session, whose first question is on the back of the card under the finger. */
+  turns: CardTurns;
   onCoach: () => void;
   onUnlock: () => void;
 }
+
+/** Where a card lies on the table. */
+type At = Omit<TablePlace, 'lean'>;
+/** The most cards that it can have. */
+const most = 16;
+/** A copy of a card, which only shows, has nothing to press. */
+const still = () => undefined;
 
 /** A card on the table. */
 interface OnTable {
@@ -77,7 +87,8 @@ interface OnTable {
   thing: ImageSourcePropType;
   share?: number | undefined;
   spoken?: string;
-  onPress: (() => void) | undefined;
+  /** The session that it starts, or what else it opens, or nothing yet. */
+  opens: PracticeScope | (() => void) | undefined;
 }
 
 export function TablePage({
@@ -91,7 +102,7 @@ export function TablePage({
   under,
   from,
   shown,
-  onStart,
+  turns,
   onCoach,
   onUnlock,
 }: TablePageProps) {
@@ -123,12 +134,7 @@ export function TablePage({
                 pass: Math.round(100 * pass),
               }),
             }),
-        onPress:
-          questions === 0
-            ? undefined
-            : () => {
-                onStart({ kind: 'area', testArea: id });
-              },
+        opens: questions === 0 ? undefined : { kind: 'area', testArea: id },
       };
     }),
     {
@@ -136,13 +142,11 @@ export function TablePage({
       name: own(t('practice.mistakes')),
       thing: wayThings.mistakes.small,
       ...(facts.mistakes === 0
-        ? { line: t('practice.stage.noMistakes'), onPress: undefined }
+        ? { line: t('practice.stage.noMistakes'), opens: undefined }
         : {
             line: count(facts.mistakes),
             ink: meaningColours.wrong.ink,
-            onPress: () => {
-              onStart({ kind: 'mistakes' });
-            },
+            opens: { kind: 'mistakes' },
           }),
     },
     {
@@ -150,23 +154,18 @@ export function TablePage({
       name: own(t('practice.savedScope')),
       thing: wayThings.saved.small,
       ...(facts.saved === 0
-        ? { line: t('practice.stage.nothingYet'), onPress: undefined }
-        : {
-            line: count(facts.saved),
-            onPress: () => {
-              onStart({ kind: 'saved' });
-            },
-          }),
+        ? { line: t('practice.stage.nothingYet'), opens: undefined }
+        : { line: count(facts.saved), opens: { kind: 'saved' } }),
     },
     {
       id: 'practice-coach',
       name: own(t('coach.conversations.title')),
       thing: wayThings.coach.small,
       ...(facts.conversations === 0
-        ? { line: t('practice.stage.nothingYet'), onPress: undefined }
+        ? { line: t('practice.stage.nothingYet'), opens: undefined }
         : {
             line: t('coach.conversations.count', { count: facts.conversations }),
-            onPress: onCoach,
+            opens: onCoach,
           }),
     },
   ];
@@ -178,9 +177,63 @@ export function TablePage({
     fontScale,
   );
   const places = cards.length + (mixed ? 1 : 0) + (unlock === undefined ? 0 : 1);
-  /** Where a card lies, with the room for its shadow, and how it comes there from the deck. */
   const wide = width - 2 * margin;
-  const lies = (order: number, place: Omit<TablePlace, 'lean'>) => [
+  /** Which card turns into a question: that one stays until the session has it, and all the others go out. */
+  const [chosen] = useState(() => native(-1));
+  const scrolled = useRef(0);
+  const [stay] = useState(() =>
+    Array.from({ length: most }, (_, order) =>
+      Animated.multiply(
+        turns.card,
+        Animated.add(
+          turns.round,
+          Animated.multiply(
+            chosen.interpolate({
+              inputRange: [order - 1, order, order + 1],
+              outputRange: [0, 1, 0],
+              extrapolate: 'clamp',
+            }),
+            Animated.subtract(1, turns.round),
+          ),
+        ),
+      ),
+    ),
+  );
+  const start = (order: number, place: At, scope: PracticeScope, face: ReactNode) => {
+    chosen.setValue(order);
+    turns.start(scope, {
+      face: (
+        <View
+          style={[
+            styles.at,
+            {
+              left: 1 - place.width / 2,
+              top: 1 - place.height / 2,
+              width: place.width,
+              height: place.height,
+            },
+          ]}
+        >
+          {face}
+        </View>
+      ),
+      onDeck: false,
+      width: place.width,
+      height: place.height,
+      x: margin + place.x + place.width / 2,
+      y: top + place.y + place.height / 2 - scrolled.current,
+    });
+  };
+  const dealtTo = (order: number, place: At) => {
+    const way = dealt(shown, order, places, {
+      x: from.x - margin - place.x - place.width / 2,
+      y: from.y - top - place.y - place.height / 2,
+    });
+    const stays = stay[order];
+    return stays === undefined ? way : { ...way, opacity: Animated.multiply(way.opacity, stays) };
+  };
+  /** Where a card lies, with the room for its shadow, and how it comes there from the deck. */
+  const lies = (order: number, place: At) => [
     styles.at,
     {
       left: place.x - air * fit,
@@ -189,17 +242,20 @@ export function TablePage({
       height: place.height + 2 * air * fit,
       padding: air * fit,
     },
-    dealt(shown, order, places, {
-      x: from.x - margin - place.x - place.width / 2,
-      y: from.y - top - place.y - place.height / 2,
-    }),
+    dealtTo(order, place),
   ];
   const row = sizes.row * fit * fontScale;
+  const mixedAt = { x: 0, y: sizes.over * fit, width: wide, height: sizes.mixed * fit * fontScale };
+  const mixedLine = t('practice.page.mixedLine', { count: facts.offered });
   return (
     <Animated.View style={[styles.page, { top, height }]} testID="practice-table">
       <ScrollView
         overScrollMode="never"
         showsVerticalScrollIndicator={false}
+        onScroll={({ nativeEvent }) => {
+          scrolled.current = nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={32}
         contentContainerStyle={{ height: Math.max(table.height + under, height) }}
       >
         <View style={[styles.table, { marginHorizontal: margin }]}>
@@ -207,31 +263,39 @@ export function TablePage({
             <Animated.View
               renderToHardwareTextureAndroid
               pointerEvents="box-none"
-              style={lies(0, {
-                x: 0,
-                y: sizes.over * fit,
-                width: wide,
-                height: sizes.mixed * fit * fontScale,
-              })}
+              style={lies(0, mixedAt)}
             >
               <Mixed
-                line={t('practice.page.mixedLine', { count: facts.offered })}
+                line={mixedLine}
                 onPress={() => {
-                  onStart({ kind: 'all' });
+                  start(0, mixedAt, { kind: 'all' }, <Mixed line={mixedLine} onPress={still} />);
                 }}
               />
             </Animated.View>
           ) : null}
           {cards.map((one, index) => {
             const place = table.cards[index];
+            const order = index + (mixed ? 1 : 0);
             return place === undefined ? null : (
               <Animated.View
                 key={one.id}
                 renderToHardwareTextureAndroid
                 pointerEvents="box-none"
-                style={lies(index + (mixed ? 1 : 0), place)}
+                style={lies(order, place)}
               >
-                <TableCard {...one} pass={pass} place={place} />
+                <TableCard
+                  {...one}
+                  pass={pass}
+                  place={place}
+                  onPress={() => {
+                    const { opens } = one;
+                    if (typeof opens === 'function') opens();
+                    else if (opens !== undefined) {
+                      const face = <TableCard {...one} pass={pass} place={place} onPress={still} />;
+                      start(order, place, opens, face);
+                    }
+                  }}
+                />
               </Animated.View>
             );
           })}
@@ -292,12 +356,13 @@ const TableCard = memo(function TableCard({
   thing,
   share,
   spoken,
+  opens,
   onPress,
   pass,
   place,
-}: OnTable & { pass: number; place: TablePlace }) {
+}: OnTable & { pass: number; place: TablePlace; onPress: () => void }) {
   const fit = useFit();
-  const open = onPress !== undefined;
+  const open = opens !== undefined;
   const picture = (size: number): ReactNode => (
     <Image source={thing} fadeDuration={0} style={{ width: size * fit, height: size * fit }} />
   );

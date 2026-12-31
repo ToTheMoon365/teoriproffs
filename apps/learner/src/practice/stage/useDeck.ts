@@ -21,7 +21,7 @@ export interface DeckValues {
   /** How far the row has gone, in cards. */
   at: Animated.AnimatedSubtraction;
   /** How much shows of the cards under the one in front, and of the words. */
-  others: Animated.Value;
+  others: Animated.Value | Animated.AnimatedMultiplication;
   words: Animated.Value;
   /** How far the card in front has turned from its question mark to what it practises, from 0 to 1. */
   spin: Animated.Value;
@@ -61,8 +61,8 @@ export function useDeck(count: number, reach: number, arrival: Arrival | undefin
     onSettle: setFront,
   });
   const { at, straighten } = row;
-  const values = useMemo<DeckValues>(
-    () => ({ at, others, words, spin, enter }),
+  const values = useMemo(
+    (): DeckValues => ({ at, others, words, spin, enter }),
     [at, others, words, spin, enter],
   );
 

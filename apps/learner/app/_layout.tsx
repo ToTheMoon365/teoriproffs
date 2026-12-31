@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
 const growing: ReadonlySet<string> = new Set(['progress', 'settings']);
 
 /** Whether a page was opened from another, which says so in its address. */
-function isFrom(page: 'home' | 'settings', params: object | undefined): boolean {
+function isFrom(page: 'home' | 'settings' | 'card', params: object | undefined): boolean {
   return params !== undefined && 'from' in params && params.from === page;
 }
 
@@ -119,7 +119,8 @@ function fades(name: string, params: object | undefined): boolean {
  * settings, which have the same slim bar (S26, S27), and the dark page of a
  * practice drive (S37), as the light goes out. Framsteg and the settings
  * opened from the head of Home make their own way in, because they grow out of
- * that head (C57). On Android all of these let the page below through, so that
+ * that head (C57), and so does a practice session, into whose first question a
+ * card of Övning turns (S07). On Android all of these let the page below through, so that
  * it stays drawn under them.
  */
 function Navigator() {
@@ -130,8 +131,10 @@ function Navigator() {
       <Stack
         {...(signpost === undefined ? {} : { screenLayout: signpost.pageLayout })}
         screenOptions={({ route }) => {
-          const grows = growing.has(route.name) && isFrom('home', route.params);
-          const fadesIn = fades(route.name, route.params);
+          const turns = route.name === 'practice/session' && isFrom('card', route.params);
+          const grows =
+            (growing.has(route.name) && isFrom('home', route.params)) || (turns && pageStaysUnder);
+          const fadesIn = fades(route.name, route.params) || turns;
           return {
             headerShown: false,
             presentation: (grows || fadesIn) && pageStaysUnder ? 'transparentModal' : 'card',

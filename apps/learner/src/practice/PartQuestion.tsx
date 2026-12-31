@@ -88,11 +88,7 @@ export function PartQuestion({
             language={language}
             look={look}
             state={
-              revealed || answered !== undefined
-                ? closedState(option, answered)
-                : option.id === selected
-                  ? 'chosen'
-                  : 'open'
+              revealed ? closedState(option, answered) : answerState(option, selected, answered)
             }
             onSelect={onSelect}
           />
@@ -100,6 +96,16 @@ export function PartQuestion({
       </View>
     </View>
   );
+}
+
+/** How an option stands before the learner has answered, and after it. */
+export function answerState(
+  option: AnswerOption,
+  selected: string | undefined,
+  answered: string | undefined,
+): OptionState {
+  if (answered !== undefined) return closedState(option, answered);
+  return option.id === selected ? 'chosen' : 'open';
 }
 
 /** How an option stands once the answer shows: the right one, the learner's wrong one, or closed. */
@@ -301,7 +307,6 @@ const styles = StyleSheet.create({
     minWidth: minTouchSize,
     backgroundColor: colours.surface,
     borderColor: '#e3ddd3',
-    boxShadow: '0 1px 2px rgba(30, 42, 59, 0.04)',
   },
   right: {
     borderColor: colours.correct,

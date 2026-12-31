@@ -39,6 +39,9 @@ export function bringsNew(scope: PracticeScope): boolean {
   );
 }
 
+/** Whether the learner answers a set number of questions, each until it is done, so that a session of the scope can say how far it has come. */
+export const hasEnd = ({ kind }: PracticeScope): boolean => kind === 'step' || kind === 'exam';
+
 /**
  * The questions of a new session, from the release on the device
  * (SWR-APP-002): all the package's questions, those of one test area

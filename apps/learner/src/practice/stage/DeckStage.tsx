@@ -37,6 +37,8 @@ interface DeckStageProps {
   reach: number;
   /** How much shows of the deck, which is out of sight while its picture flies here from Home. */
   stands: Animated.AnimatedInterpolation<number> | undefined;
+  /** How much shows of the card in front, which a session takes to turn it, and of those under it. */
+  shown: Animated.AnimatedInterpolation<number>;
   /** A tap on the card in front. */
   onFront: () => void;
 }
@@ -50,6 +52,7 @@ export function DeckStage({
   middle,
   reach,
   stands,
+  shown,
   onFront,
 }: DeckStageProps) {
   const { finger, values, front, turns, landed, walk } = moving;
@@ -64,7 +67,12 @@ export function DeckStage({
         importantForAccessibility="no-hide-descendants"
         style={[styles.at, { left: width / 2, top: middle }]}
       >
-        <Animated.View style={[styles.point, stands === undefined ? null : { opacity: stands }]}>
+        <Animated.View
+          style={[
+            styles.point,
+            { opacity: stands === undefined ? shown : Animated.multiply(stands, shown) },
+          ]}
+        >
           <Behind colour="navy" height={height} enter={values.enter} />
           <Behind colour="mint" height={height} enter={values.enter} />
           {cards.map((one, index) => (

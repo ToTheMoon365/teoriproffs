@@ -29,7 +29,8 @@ interface SoftRowProps {
   height?: number;
   /** What screen readers hear, when it is more than the words. */
   spoken?: string;
-  onPress: () => void;
+  /** Opens what it leads to, or undefined when there is nothing to open now. */
+  onPress: (() => void) | undefined;
   testID: string;
 }
 
@@ -50,7 +51,8 @@ export function SoftRow({
   const words = typeof title === 'string' ? { text: title, language: undefined } : title;
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={onPress === undefined ? undefined : 'button'}
+      disabled={onPress === undefined}
       accessibilityLabel={spoken ?? (line === undefined ? words.text : `${words.text}, ${line}`)}
       onPress={onPress}
       style={({ pressed }) => [
@@ -80,7 +82,7 @@ export function SoftRow({
           <AppText style={[styles.line, { color: look.ink }]}>{line}</AppText>
         )}
       </View>
-      {end === undefined ? (
+      {onPress === undefined ? null : end === undefined ? (
         <Icon icon={ChevronRight} directional colour={look.ink} size={20} />
       ) : (
         end

@@ -559,7 +559,8 @@
       "mistakes": "Frågor som du svarade fel på sist.\nSvara rätt, så försvinner de härifrån.",
       "practiseMistakes": "Öva på dina fel",
       "noMistakes": "Inga fel just nu",
-      "nothingYet": "Inga än"
+      "nothingYet": "Inga än",
+      "ofRight": "av {{total}} rätt"
     }
   },
   "provision": {

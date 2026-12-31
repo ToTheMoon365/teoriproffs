@@ -16,14 +16,19 @@ const time = { up: 540, away: 170 } as const;
  * come up.
  *
  * @param long How long it takes to come up, in ms.
+ * @param options.fromStart Whether it comes up also when it is there from the start, such as the rows of a page.
  */
-export function useRising<What>(what: What | undefined, long: number = time.up) {
+export function useRising<What>(
+  what: What | undefined,
+  long: number = time.up,
+  { fromStart = false }: { fromStart?: boolean } = {},
+) {
   const still = useReducedMotion();
   const open = what !== undefined;
-  const [shown] = useState(() => native(open ? 1 : 0));
+  const [shown] = useState(() => native(open && !fromStart ? 1 : 0));
   const [there, setThere] = useState(what);
   if (open && what !== there) setThere(what);
-  const wasOpen = useRef(open);
+  const wasOpen = useRef(open && !fromStart);
   useEffect(() => {
     if (wasOpen.current === open) return undefined;
     wasOpen.current = open;

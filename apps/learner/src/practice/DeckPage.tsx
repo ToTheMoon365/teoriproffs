@@ -44,14 +44,15 @@ import { useFresh } from '../part/useFresh';
 import { useStore } from '../store/StoreProvider';
 
 import { readPractice, type PracticeFacts } from './readPractice';
+import { CardFace } from './stage/CardFace';
 import { cardsOf, type DeckCard } from './stage/cards';
 import { CardWords } from './stage/CardWords';
 import { DeckOnSign, DeckStage, type ShownCard } from './stage/DeckStage';
 import { card as shape, deckLayout, square } from './stage/deck';
 import { TablePage } from './stage/TablePage';
+import { useCardTurns } from './stage/useCardTurns';
 import { useCardSays } from './stage/useCardSays';
 import { useDeck } from './stage/useDeck';
-import { useStartPractice } from './useStartPractice';
 
 const look = partColours.practice;
 
@@ -94,7 +95,6 @@ function Practice({
   const explainLock = useExplainLock();
   const countWord = useCountWord();
   const examStart = useExamStart(release);
-  const practise = useStartPractice(release.package);
   const fit = useFit();
   const { fontScale } = useWindowDimensions();
   const screen = useSafeAreaFrame();
@@ -110,6 +110,14 @@ function Practice({
   const moving = useDeck(cards.length, far, arrival);
   const { front, rests, values } = moving;
   const inFront = cards[front];
+
+  /** The card under the finger turns into the first question of its session. The cards under it go out with all that lies round it. */
+  const turns = useCardTurns(release.package);
+  const { round } = turns;
+  const [onPage] = useState(() => ({
+    ...values,
+    others: Animated.multiply(values.others, round),
+  }));
 
   // The three cards of the sign on Home fly to the deck, and back again.
   const { card: high, down } = layout;
@@ -163,8 +171,18 @@ function Practice({
 
   function start() {
     if (!rests || inFront === undefined) return;
-    if (inFront.start === 'exam') examStart.open();
-    else practise(inFront.start);
+    if (inFront.start === 'exam') {
+      examStart.open();
+      return;
+    }
+    turns.start(inFront.start, {
+      face: <CardFace of={inFront.of} says={says[front]?.figure} pass={pass} height={high} />,
+      onDeck: true,
+      width: high * shape.aspect,
+      height: high,
+      x: screen.width / 2,
+      y: down,
+    });
   }
 
   const top = bars.top + rooms.bar * fit;
@@ -199,7 +217,7 @@ function Practice({
             under={bars.bottom + rooms.under * fit}
             from={{ x: screen.width / 2, y: down }}
             shown={table.shown}
-            onStart={practise}
+            turns={turns}
             onCoach={() => {
               router.push({ pathname: '/coach/conversations', params: { part: 'practice' } });
             }}
@@ -229,22 +247,23 @@ function Practice({
                 says: says[index]?.figure,
                 name: says[index]?.name.text ?? '',
               }))}
-              moving={moving}
+              moving={{ ...moving, values: onPage }}
               pass={pass}
               width={screen.width}
               height={high}
               middle={layout.middle}
               reach={far}
               stands={arrival?.stands}
+              shown={turns.card}
               onFront={start}
             />
           </View>
-          <View style={[styles.dots, { height: rooms.dots * fit }]}>
+          <Animated.View style={[styles.dots, { height: rooms.dots * fit, opacity: round }]}>
             {cards.length > 1 ? (
               <Dots count={cards.length} at={values.at} shown={values.words} look={look} />
             ) : null}
-          </View>
-          <View style={{ height: layout.words }}>
+          </Animated.View>
+          <Animated.View style={{ height: layout.words, opacity: round }}>
             {cards.map(({ id }, index) => {
               const one = says[index];
               return one === undefined ? null : (
@@ -259,19 +278,20 @@ function Practice({
                 />
               );
             })}
-          </View>
+          </Animated.View>
         </ScrollView>
-        <Foot
-          look={look}
-          over
-          on
-          label={says[front]?.button ?? ''}
-          disabled={facts.offered === 0}
-          onPress={start}
-          testID={inFront?.start === 'exam' ? 'practice-exam' : 'practice-start'}
-        />
+        <Animated.View style={[styles.foot, { opacity: round }]} pointerEvents="box-none">
+          <Foot
+            look={look}
+            on
+            label={says[front]?.button ?? ''}
+            disabled={facts.offered === 0}
+            onPress={start}
+            testID={inFront?.start === 'exam' ? 'practice-exam' : 'practice-start'}
+          />
+        </Animated.View>
       </Animated.View>
-      <View style={styles.top} pointerEvents="box-none">
+      <Animated.View style={[styles.top, { opacity: round }]} pointerEvents="box-none">
         <PageBar
           look={look}
           testID="practice"
@@ -291,7 +311,7 @@ function Practice({
             )
           }
         />
-      </View>
+      </Animated.View>
       {examStart.sheet}
     </View>
   );
@@ -300,6 +320,7 @@ function Practice({
 const styles = StyleSheet.create({
   page: { flex: 1, ...groundOf(look) },
   top: { position: 'absolute', top: 0, start: 0, end: 0 },
+  foot: { position: 'absolute', bottom: 0, start: 0, end: 0 },
   // A card on its way off goes over the words.
   over: { zIndex: 1 },
   dots: { justifyContent: 'center' },

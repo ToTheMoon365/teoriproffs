@@ -1,3 +1,10 @@
+import type { QuestionMedia } from '@teoriproffs/content-schema';
+import type { StoredQuestion } from '@teoriproffs/local-store';
+
+import { exampleAspect, examplePictures } from './examplePictures';
+
+export type ImageMedia = Extract<QuestionMedia, { type: 'image' }>;
+
 /** The SVG text of each image of a release, by its path in the package folder, such as `media/sign-z1.svg`. */
 export type ReleaseImages = Readonly<Record<string, string>>;
 
@@ -31,6 +38,19 @@ export function bundledImages(): Readonly<Record<string, ReleaseImages>> {
 /** The SVG text of an image of a package, or undefined when the build does not carry it. */
 export function imageXml(packageId: string, file: string): string | undefined {
   return bundledImages()[packageId]?.[file];
+}
+
+/** The picture of a question, its own or an example of one, or undefined when it has none yet (WP-147). */
+export function pictureOf({ id, media }: StoredQuestion): ImageMedia | undefined {
+  if (media?.type === 'image') return media;
+  return id in examplePictures ? { type: 'image', file: id, neededToAnswer: false } : undefined;
+}
+
+/** The width divided by the height of an image of a package, or undefined when the build does not carry it. */
+export function aspectOf(packageId: string, file: string): number | undefined {
+  if (file in examplePictures) return exampleAspect;
+  const xml = imageXml(packageId, file);
+  return xml === undefined ? undefined : aspectRatioOf(xml);
 }
 
 /**

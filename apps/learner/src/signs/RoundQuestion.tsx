@@ -273,7 +273,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colours.surface,
     borderColor: '#e3ddd3',
-    boxShadow: '0 1px 2px rgba(30, 42, 59, 0.04)',
   },
   right: {
     borderColor: colours.correct,

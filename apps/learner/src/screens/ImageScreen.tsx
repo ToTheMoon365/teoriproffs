@@ -20,7 +20,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { BookBar } from '../book/BookBar';
 import { ContentImage } from '../content/ContentImage';
-import { aspectRatioOf, imageXml } from '../content/images';
+import { aspectOf, pictureOf } from '../content/images';
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
@@ -65,7 +65,7 @@ export function ImageScreen() {
     params.package === undefined || params.question === undefined
       ? undefined
       : storedQuestion(db, params.package, params.question);
-  const media = question?.media?.type === 'image' ? question.media : undefined;
+  const media = question === undefined ? undefined : pictureOf(question);
 
   if (question === undefined || media === undefined) {
     return <MessageScreen message={t('image.missing')} back={t('image.close')} />;
@@ -109,8 +109,7 @@ function ZoomableImage({ packageId, file, alt }: ZoomableImageProps) {
   const { t } = useTranslation();
   const fit = useFit();
   const insets = useSafeAreaInsets();
-  const xml = imageXml(packageId, file);
-  const ratio = xml === undefined ? 1 : aspectRatioOf(xml);
+  const ratio = aspectOf(packageId, file) ?? 1;
   const [view, setView] = useState({ width: 0, height: 0 });
   const [percent, setPercent] = useState(zoomPercent(minZoom));
   // The image's size at scale 1: as large as fits the view.
