@@ -45,11 +45,11 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-expo": "^1.2.1",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.15.0",
-    "knip": "^6.56.0",
+    "globals": "^17.15.1",
+    "knip": "^6.58.0",
     "prettier": "^3.10.3",
     "typescript": "catalog:",
-    "typescript-eslint": "^8.75.0",
+    "typescript-eslint": "^8.77.0",
     "vitest": "catalog:"
   }
 }
