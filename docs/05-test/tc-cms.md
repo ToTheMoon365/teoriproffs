@@ -4,8 +4,8 @@ title: Test Cases - Content System (CMS)
 type: specification
 part of: TCS-001
 status: approved
-version: 1.27
-date: 2026-12-29
+version: 1.30
+date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
 ---
@@ -14,7 +14,7 @@ approver: Product Owner
 
 Test cases for the content schema, the content checks and the content build. Unit tests run with Vitest on the test package and on fixtures that each contain one deliberate fault. The [test plan](test-plan.md) describes the test package and the environments.
 
-This file has 59 test cases: 43 unit, 9 integration, 1 system, 6 review.
+This file has 61 test cases: 45 unit, 9 integration, 1 system, 6 review.
 
 ## 1. Questions, explanations and sources
 
@@ -768,12 +768,36 @@ status: passed
 
 ### TC-CMS-061 Lanes of the roads
 
-Give the tool roads with their lanes as the open map writes them: a motorway, one with a lane that only leads off, a road for both ways with as many lanes for each and with more for one, one with a lane to turn left from, and one with an odd number that the map does not explain. Expected: the file has the lanes of each way, which of them only lead off or on to the road, and where the line of the road lies among them. It has nothing where each way has one lane, or where the map does not know.
+Give the tool roads with their lanes as the open map writes them: a motorway, one with a lane that only leads off, a road for both ways with as many lanes for each and with more for one, one with a lane to turn left from, and one with an odd number that the map does not explain. Expected: the file has the lanes of each way, which of them only lead off or on to the road, and where the line of the road lies among them. A road with one lane for each way has only a mark that says so, and one of which the map does not know has nothing.
 
 ```test
 id: TC-CMS-061
 title: Lanes of the roads
 verifies: SWR-CMS-099
+level: unit
+status: passed
+```
+
+### TC-CMS-064 Lanes of the roundabouts
+
+Give the tool roundabouts whose lanes the open map has in part: one with other pieces that agree and one whose pieces do not, a large one and a small one between streets with two lanes, and one where somebody has said the lanes of a piece. Expected: what somebody has said goes first, also where the map says something else. The other pieces get their lanes from those that agree, and then from the streets of a large one. What the map has stays as it is, and what nobody knows stays without lanes.
+
+```test
+id: TC-CMS-064
+title: Lanes of the roundabouts
+verifies: SWR-CMS-104
+level: unit
+status: passed
+```
+
+### TC-CMS-065 Signs from photographs
+
+Give the tool what Mapillary answers for an area: a limit that was photographed in three years with two numbers, the two sides of one post, a sign that no car heeds, one without a place, and a kind that turned out to be another sign in Sweden. Give it an area that is larger than one question may be. Expected: each sign is there once, as somebody last saw it, with its code, its place, the way that it faces and the month. The other three are left out. Every code is a sign of Vägmärken, and the questions cover the whole area.
+
+```test
+id: TC-CMS-065
+title: Signs from photographs
+verifies: SWR-CMS-105
 level: unit
 status: passed
 ```
@@ -810,3 +834,6 @@ status: passed
 | 1.25 | 2026-12-29 | WP-128, D-238 and D-239: section 9 with TC-CMS-059 and TC-CMS-060 is new, for the map of an area and the drives of a tester (SWR-CMS-095 to SWR-CMS-098). They pass in the Vitest tests of tools/roads. |
 | 1.26 | 2026-12-29 | WP-245, D-240: TC-CMS-061 is new, for the lanes of the roads (SWR-CMS-099). It passes in the Vitest tests of tools/roads. |
 | 1.27 | 2026-12-29 | WP-129, D-241: TC-CMS-062 and TC-CMS-063 are new, for the parts of a lesson and the pictures of the lessons of car B. They pass in the Vitest tests of packages/content-schema and tools/content. |
+| 1.28 | 2026-12-30 | WP-245, D-242: TC-CMS-061 also has the mark of a road with one lane for each way. |
+| 1.29 | 2026-12-30 | WP-248, D-243: TC-CMS-064 is new and passes, for the lanes of the roundabouts (SWR-CMS-104). TC-CMS-062 and TC-CMS-063 are kept for the digital book. |
+| 1.30 | 2026-12-30 | WP-250, D-244: TC-CMS-065 is new and passes, for the signs from photographs (SWR-CMS-105). |

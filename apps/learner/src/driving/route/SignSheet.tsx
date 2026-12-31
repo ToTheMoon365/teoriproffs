@@ -3,7 +3,11 @@
 // app does not say who should have waited before it has asked the two who were
 // there. It asks one crossroads at a time, and only where they came too fast to
 // stop for somebody from the right. The next drive there knows the answer.
-import type { Notice } from '@teoriproffs/simulator/route';
+//
+// Hade ni en egen fil här? The same holds where they came in on a main road from
+// a slip road. Whoever comes in without changing lanes does not give way
+// (section 21), and the map often has neither the sign nor the lanes.
+import type { Ask } from '@teoriproffs/simulator/route';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -13,6 +17,7 @@ import { useFit } from '../../design/fit';
 import { Sheet } from '../../design/Sheet';
 import { colours, pageMargin } from '../../design/tokens';
 
+import { comingIn } from './lessons';
 import { widest } from './pageWidth';
 import { PlaceMap } from './PlaceMap';
 import { RuleLine, Street } from './PlaceSheet';
@@ -20,6 +25,25 @@ import type { Round } from './round';
 
 /** How high the picture of the crossroads is, in dp. */
 const high = 220;
+
+/** The words of a question. The first answer is that a sign stands there, or that they had a lane of their own. */
+const words = {
+  couldNotStop: {
+    asks: 'driving.sign.asks',
+    title: 'driving.sign.title',
+    line: 'driving.sign.line',
+    yes: 'driving.sign.yes',
+    no: 'driving.sign.no',
+  },
+  cameIn: {
+    asks: 'driving.ownLane.asks',
+    title: 'driving.ownLane.title',
+    line: 'driving.ownLane.line',
+    yes: 'driving.ownLane.yes',
+    no: 'driving.ownLane.no',
+  },
+} as const;
+export const asksOf = (ask: Ask | undefined) => words[ask?.kind ?? 'couldNotStop'];
 
 export function SignSheet({
   round,
@@ -30,8 +54,8 @@ export function SignSheet({
   round: Round;
   open: boolean;
   onClose: () => void;
-  /** They say whether a sign stands at the crossroads. */
-  onSay: (notice: Notice, stands: boolean) => void;
+  /** They say whether a sign stands at the crossroads, or whether they had to give way there. */
+  onSay: (ask: Ask, stands: boolean) => void;
 }) {
   const { t } = useTranslation();
   const fit = useFit();
@@ -40,18 +64,20 @@ export function SignSheet({
   // The last question stays while the sheet goes out.
   const [kept, setKept] = useState(next);
   if (next !== undefined && next !== kept) setKept(next);
-  if (kept?.kind !== 'couldNotStop') return null;
-  const { place, speed, name } = kept;
-  const says = (stands: boolean) => {
-    onSay(kept, stands);
+  if (kept === undefined) return null;
+  const { place, name } = kept;
+  const { title, line, yes, no } = asksOf(kept);
+  const says = (isYes: boolean) => {
+    // Whoever had a lane of their own did not give way.
+    onSay(kept, kept.kind === 'cameIn' ? !isYes : isYes);
     if (others.length === 0) onClose();
   };
   return (
     <Sheet
       open={open && next !== undefined}
       onClose={onClose}
-      title={t('driving.sign.title')}
-      line={t('driving.sign.line')}
+      title={t(title)}
+      line={t(line)}
       art={
         <PlaceMap
           round={round}
@@ -62,14 +88,14 @@ export function SignSheet({
         />
       }
       action={{
-        label: t('driving.sign.yes'),
+        label: t(yes),
         onPress: () => {
           says(true);
         },
         testID: 'sign-yes',
       }}
       quiet={{
-        label: t('driving.sign.no'),
+        label: t(no),
         onPress: () => {
           says(false);
         },
@@ -88,11 +114,19 @@ export function SignSheet({
     >
       <View style={{ gap: 14 * fit, marginTop: 16 * fit, marginBottom: 6 * fit }}>
         <Street round={round} way={place.way} along={place.from} name={name} />
-        <RuleLine
-          words={t('driving.sign.why', { speed })}
-          law="traffic"
-          sections={['3 kap. 18 §']}
-        />
+        {kept.kind === 'cameIn' ? (
+          <RuleLine
+            words={t(comingIn.unknown.words)}
+            law={comingIn.unknown.law}
+            sections={comingIn.unknown.sections}
+          />
+        ) : (
+          <RuleLine
+            words={t('driving.sign.why', { speed: kept.speed })}
+            law="traffic"
+            sections={['3 kap. 18 §']}
+          />
+        )}
       </View>
     </Sheet>
   );

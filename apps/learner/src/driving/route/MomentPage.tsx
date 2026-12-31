@@ -22,15 +22,14 @@ import { DoorRow, useWaysOn } from './Doors';
 import { factOf, isAbout, streetFirst, useMomentWords } from './evaluationWords';
 import { Glow } from './Glow';
 import { groups } from './groups';
-import { momentsOf, pictureOfPlace, type DriveMoment } from './lessons';
+import { momentsOf, type DriveMoment } from './lessons';
 import { Mark } from './MomentRow';
 import { noticeWords } from './noticeWords';
 import { widest } from './pageWidth';
-import { LaneMap } from './LaneMap';
-import { PlaceMap } from './PlaceMap';
+import { PlacePicture } from './PlacePicture';
 import { PlaceSheet, type Shown } from './PlaceSheet';
 import type { Round } from './round';
-import { met, pictureOf, type Met } from './signs';
+import { met, type Met } from './signs';
 import { SignsHere } from './SignsHere';
 import { useRound } from './useRound';
 
@@ -67,7 +66,7 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
   const [foot, setFoot] = useState(0);
   const [isPast, setPast] = useState(false);
   const { lineOf } = useMomentWords();
-  const { round, denies } = useRound(drive);
+  const { round, denies, counts, takes } = useRound(drive);
   /** The type that the page is about. */
   const [kind, setKind] = useState(first);
   const [scrolled, setScrolled] = useState(false);
@@ -181,6 +180,12 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
             denies(notice);
             setShown(undefined);
           }}
+          onCount={(ring, lanes) => {
+            counts(ring, lanes);
+            // The page goes with the roundabout to its other type.
+            setKind(lanes === 2 ? 'ringTwo' : 'ring');
+          }}
+          onLane={takes}
         />
       )}
     </View>
@@ -255,23 +260,12 @@ function Places({
               testID={`${notice === undefined ? 'place' : 'notice'}-${String(index + 1)}`}
             >
               <View style={[styles.cut, { borderRadius: 26 * fit }]} pointerEvents="none">
-                {place.kind === 'changesLane' ? (
-                  <LaneMap
-                    round={round}
-                    change={place}
-                    picture={pictureOf(pictureOfPlace(kind, place))}
-                    room={[card.width, card.height]}
-                  />
-                ) : (
-                  <PlaceMap
-                    round={round}
-                    way={place.way}
-                    from={place.from}
-                    to={place.to}
-                    picture={pictureOf(pictureOfPlace(kind, place))}
-                    room={[card.width, card.height]}
-                  />
-                )}
+                <PlacePicture
+                  round={round}
+                  met={kind}
+                  place={place}
+                  room={[card.width, card.height]}
+                />
               </View>
               <View style={[styles.words, { gap: 10 * fit, padding: 14 * fit }]}>
                 <Mark

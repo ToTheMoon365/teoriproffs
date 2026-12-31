@@ -6,6 +6,8 @@ export const mapColours = {
   street: '#ffffff',
   edge: '#d2cbbd',
   middle: '#dbd5c9',
+  /** The green in the middle of a roundabout, as the parks of the large map have it. */
+  island: '#c9e8b6',
   way: '#2c66ab',
   /** A road with its lanes: the asphalt and its rim, what is painted on it, and the way there, which is lighter so that one sees it. */
   asphalt: '#7d8896',

@@ -107,12 +107,37 @@ describe('TC-APP-456 the lanes of a drive', () => {
     }
   });
 
+  /** What a phone says between high houses, where its headings are some degrees wrong to and fro. */
+  const poorly = (fixes: readonly Fix[]) =>
+    fixes.map((fix) => ({ ...fix, heading: must(fix.heading) + 5 * Math.sin(fix.at * 1.1) }));
+
   it('says that it cannot tell when the headings are poor too', () => {
-    const fixes = tripOf(bends, { ...pace, left: overtakes, wrong }).map((fix) => ({
-      ...fix,
-      heading: must(fix.heading) + 5 * Math.sin(fix.at * 1.1),
-    }));
+    const fixes = poorly(tripOf(bends, { ...pace, left: overtakes, wrong }));
     expect(followDrive(roads, fixes).changes).toBeUndefined();
+  });
+
+  it('believes a phone that lay still although its headings are poor, for the road goes as it felt', () => {
+    const trip = { ...pace, left: overtakes };
+    const fixes = poorly(tripOf(bends, { ...trip, wrong }));
+    const { changes } = followDrive(roads, fixes, feltOn(bends, trip, phone));
+    expect(changes?.map(({ side }) => side)).toEqual(['left', 'right']);
+    expect(Math.abs(must(changes?.[0]).at - 60)).toBeLessThan(2.5);
+  });
+
+  it('keeps the car on its road where the places go astray, as under a bridge', () => {
+    const trip = { ...pace, left: overtakes };
+    // Out to 45 metres beside the road and back, in fifteen seconds.
+    const astray = (at: number): [number, number] => {
+      const [east, north] = wrong(at);
+      const part = Math.min(Math.max((at - 32) / 15, 0), 1);
+      return [east, north + 45 * Math.sin(Math.PI * part)];
+    };
+    const { changes } = followDrive(
+      roads,
+      tripOf(bends, { ...trip, wrong: astray }),
+      feltOn(bends, trip, phone),
+    );
+    expect(changes?.map(({ side }) => side)).toEqual(['left', 'right']);
   });
 
   it('cannot tell from a phone whose places wander as far as a lane is wide', () => {

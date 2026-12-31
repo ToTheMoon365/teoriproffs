@@ -1,6 +1,7 @@
 // The main kinds of what a drive has, with their types under them (EP-024). One
 // has first gone through a roundabout, and then it had one lane or two (the PO,
-// 2026-12-28).
+// 2026-12-28). The ways on to a road and off it are a kind of their own, because
+// nobody looked for them under the motorway (the PO, 2026-12-30).
 import type { MomentKind, Tally } from './lessons';
 
 /** In the order of the page. */
@@ -11,7 +12,8 @@ export const groups = [
   { id: 'crossings', types: ['rightHand', 'tRight', 'giveWay', 'stop', 'signals', 'mainRoad'] },
   { id: 'turns', types: ['right', 'left'] },
   { id: 'lanes', types: ['changesLane'] },
-  { id: 'great', types: ['joins', 'motorway', 'leaves'] },
+  { id: 'slips', types: ['joins', 'leaves'] },
+  { id: 'great', types: ['motorway', 'motorwayEnds'] },
   { id: 'people', types: ['walkers', 'cyclists'] },
   { id: 'rail', types: ['rail'] },
   { id: 'along', types: ['busStop', 'hump', 'camera', 'park'] },

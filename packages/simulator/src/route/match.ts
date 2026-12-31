@@ -30,11 +30,15 @@ export interface Moment {
   readonly heard?: Spot;
 }
 
-/** A way that the drive took without a gap: its steps, and where the car was when. */
-export interface Way {
+/** Steps of the map, one after the other. */
+export interface Run {
   readonly steps: readonly number[];
   /** How far from the start each step begins, and one more for the end. */
   readonly starts: readonly number[];
+}
+
+/** A way that the drive took without a gap: its steps, and where the car was when. */
+export interface Way extends Run {
   readonly moments: readonly Moment[];
 }
 
@@ -51,15 +55,15 @@ export interface Stay {
 }
 
 /** Which step of the way a place on it is on, in metres from its start. */
-export function stepAt({ steps, starts }: Way, along: number): number {
+export function stepAt({ steps, starts }: Run, along: number): number {
   let i = steps.length - 1;
   while (i > 0 && starts[i]! > along) i -= 1;
   return steps[i]!;
 }
 
 /** Where a place on the way is, in metres. */
-export function pointOn(roads: Roads, way: Way, along: number): Spot {
-  const far = Math.min(Math.max(along, 0), way.starts.at(-1)!);
+export function pointOn(roads: Roads, way: Run, along: number): Spot {
+  const far = Math.min(Math.max(along, way.starts[0]!), way.starts.at(-1)!);
   let i = way.steps.length - 1;
   while (i > 0 && way.starts[i]! > far) i -= 1;
   const { from, to, length } = roads.steps[way.steps[i]!]!;
@@ -453,16 +457,18 @@ function momentsOf(
 ): readonly Moment[] {
   const [start, end] = [places[0]!, places.at(-1)!];
   const within = fixes.filter(({ at }) => at >= start.at && at <= end.at);
+  const speeds = speedsOf(within);
   // How far the car had come at each second by its speed alone.
   const driven = [0];
   for (let i = 1; i < within.length; i += 1) {
-    const [last, now] = [within[i - 1]!, within[i]!];
-    driven.push(driven[i - 1]! + (((last.speed ?? 0) + (now.speed ?? 0)) / 2) * (now.at - last.at));
+    const mean = ((speeds[i - 1] ?? 0) + (speeds[i] ?? 0)) / 2;
+    driven.push(driven[i - 1]! + mean * (within[i]!.at - within[i - 1]!.at));
   }
   const indexOf = new Map(within.map(({ at }, i) => [at, i]));
   const moments: Moment[] = [];
   let k = 0;
-  within.forEach(({ at, speed, north, east }, i) => {
+  within.forEach(({ at, speed: said, north, east }, i) => {
+    const speed = speeds[i];
     while (k < places.length - 2 && places[k + 1]!.at <= at) k += 1;
     const [one, other] = [places[k]!, places[k + 1] ?? end];
     const [from, to] = [driven[indexOf.get(one.at)!]!, driven[indexOf.get(other.at)!]!];
@@ -476,9 +482,26 @@ function momentsOf(
       at,
       along,
       speed: speed ?? (last === undefined ? 0 : (along - last.along) / Math.max(at - last.at, 1)),
-      guessed: speed === undefined,
+      guessed: said === undefined,
       heard: roads.placeOf(north, east),
     });
   });
   return moments;
+}
+
+/**
+ * The speed at each place of the phone. Where it missed one, the car had a speed
+ * between the one before and the one after. Its places say nothing then: they
+ * stand still for a moment, and leap to where the car is.
+ */
+function speedsOf(fixes: readonly Fix[]): readonly (number | undefined)[] {
+  return fixes.map(({ at, speed }, i) => {
+    const [before, after] = [fixes[i - 1], fixes[i + 1]];
+    if (speed !== undefined || before?.speed === undefined || after?.speed === undefined) {
+      return speed;
+    }
+    const lasted = after.at - before.at;
+    if (lasted > settings.silent) return undefined;
+    return before.speed + (after.speed - before.speed) * ((at - before.at) / lasted);
+  });
 }

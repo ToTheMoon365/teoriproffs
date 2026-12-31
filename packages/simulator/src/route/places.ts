@@ -3,10 +3,20 @@
 // car parks and what else stands along the road. The map says it, and not the
 // street: a sign may be missing on the map. So a place says whether the map is
 // sure of it, and the app counts nothing that the map only guesses (EP-024).
-import type { Change } from './changes.ts';
+import type { Change, Over } from './changes.ts';
 import { fastestOn, formApart } from './fits.ts';
 import { pointOn, stepAt, type Moment, type Stay, type Way } from './match.ts';
-import { turnBetween, type Arm, type Road, type RoadKind, type Roads, type Spot } from './pack.ts';
+import {
+  roadKinds,
+  turnBetween,
+  type Arm,
+  type Road,
+  type RoadKind,
+  type Roads,
+  type Spot,
+} from './pack.ts';
+import type { RingWay } from './ringLanes.ts';
+import { facedBy, type Passed, type Standing } from './standing.ts';
 
 /** Who has to wait at a crossroads, for the learner who comes to it. */
 type Rule =
@@ -18,6 +28,8 @@ type Rule =
   /** The learner drives on a main road, or the others have the sign, or nobody crosses from the right. */
   | 'mainRoad'
   | 'othersWait'
+  /** The learner comes in beside the others on a lane that goes on as their own, so nobody gives way. */
+  | 'ownLane'
   /** The learner comes out of a car park, a yard or a walking-speed street. */
   | 'comesOut'
   /** The map shows no sign, and somebody may come from the right. Many a sign is missing on a map. */
@@ -28,13 +40,38 @@ type Rule =
   /** The map does not say. A greater road meets a smaller one, and there one of them often has a sign. */
   | 'unknown';
 
+/** Which of the two lanes of a roundabout the car took. */
+export interface Took extends Omit<RingWay, 'share'> {
+  readonly lane: 'inner' | 'outer';
+  /** Who says so: the two in the car, the map, because the outer lane led out before, the phone, or only what most people do. */
+  readonly by: 'them' | 'map' | 'phone' | 'habit';
+}
+
+/** The lane beside a great road that one only drives in to come on to the road or to leave it, in metres of the way. */
+export interface SlipLane {
+  readonly from: number;
+  readonly to: number;
+  /**
+   * Where the car went over between it and the road, how fast it went there, in km/h, and whether the phone saw that or
+   * only most people do so. Nothing where the lane goes on with the road, so that nobody has to go over.
+   */
+  readonly over?: Over & { readonly speed: number; readonly by: 'phone' | 'habit' };
+}
+
 type Turn = 'right' | 'left' | 'straight' | 'back';
 
 /** How the roads of a crossroads lie: where one ends at another that goes on, where three meet in another way, where two cross, or nothing that one can say, such as where a road has a roadway for each way. */
 export type Form = 'tee' | 'three' | 'four' | 'other';
 
-/** What the two in the car say of a crossroads: whether a sign stands there, or nothing while they have not said it. */
+/**
+ * What the two in the car say of a crossroads: whether a sign stands there, or nothing while they have not said it. Where
+ * they came in beside the others it is whether they had to give way.
+ */
 export type Signs = (crossroads: Spot) => boolean | undefined;
+/** What they say of how many lanes a roundabout has, by its middle, or nothing while they have not said it. */
+export type SaidCount = (middle: Spot) => 1 | 2 | undefined;
+/** What they say of the lane that they took in a roundabout, or nothing while they have not said it. */
+export type SaidLane = (ring: Pick<At, 'at'>) => Took['lane'] | undefined;
 
 interface At {
   /** Which of the ways it is on, and where it begins and ends there, in metres from its start. */
@@ -52,12 +89,22 @@ export type Place =
       readonly kind: 'ring';
       readonly exit: number;
       readonly turn: Turn;
+      /** The middle of the whole roundabout, by which one knows it from every side. */
+      readonly middle: Spot;
       /** One lane or two around it, or so small that the map has it as a point. */
       readonly size: 'oneLane' | 'twoLanes' | 'small';
+      /** Who says so, the map or the two in the car. Where nobody knows, the size is a guess. */
+      readonly knownBy: 'map' | 'them' | undefined;
+      /** Where the outer lane led out of it before the car left, so that only the inner one goes on: in metres of the way. */
+      readonly outerEnds?: number | undefined;
+      /** Where there are two lanes, the one that the car took. */
+      readonly took?: Took;
     })
   | (At & {
       readonly kind: 'crossroads';
       readonly rule: Rule;
+      /** Whether the learner came in beside others who go the same way, as from a slip road, and not across them. */
+      readonly beside: boolean;
       readonly form: Form;
       readonly turn: Turn;
       /** The roads that lead there, as angles from the learner's own, for the simulator. */
@@ -75,8 +122,14 @@ export type Place =
       readonly kind: 'fastRoad';
       readonly isMotorway: boolean;
     })
-  /** The slip road on to such a road, and the one that leaves it, where they meet it. */
-  | (At & { readonly kind: 'joins' | 'leaves'; readonly isMotorway: boolean })
+  /** Where a motorway ends and they drive on along the road, so that its rules hold no longer: from its sign. */
+  | (At & { readonly kind: 'motorwayEnds' })
+  /** The slip road on to such a road, and the one that leaves it, where they meet it, with the lane beside the road where one knows of it. */
+  | (At & {
+      readonly kind: 'joins' | 'leaves';
+      readonly isMotorway: boolean;
+      readonly lane?: SlipLane;
+    })
   /** Where the car went over to the lane beside, and how fast it went there, in km/h. */
   | (At & Change & { readonly kind: 'changesLane'; readonly speed: number })
   /** A stretch of a main road that the map is sure of. */
@@ -103,10 +156,16 @@ const metres = {
   island: 18,
   /** Shorter than this, a fast road is only a piece between two crossroads. */
   fast: 300,
+  /** How far before a roundabout or a crossroads the sign stands that a motorway ends, which the map draws until there (tools/roads/README.md). */
+  ends: 60,
   /** Shorter than this, a main road is only a crossroads of one. */
   main: 150,
   /** How far from the road a speed camera stands at most. */
   beside: 25,
+  /** How wrong the place of a sign on a photograph may be, */
+  photo: 10,
+  /** and how far before the end of a motorway on the map its sign may stand. */
+  beforeEnd: 400,
   /** How far a roundabout reaches that the map draws as a point. */
   smallRing: 7,
   /** How much the line of the phone and the road may differ in their form where the car really drove, */
@@ -114,12 +173,28 @@ const metres = {
 } as const;
 /** and how fast nobody drives round a roundabout, in km/h. */
 const ringSpeed = 52;
+/**
+ * How much a slip road bends where it comes in beside another road, how much any other one-way road does, and how much
+ * the other road does at most, in radians.
+ */
+const bends = { slip: 1.2, other: 0.7, on: 0.8 };
+/**
+ * From which limit, in km/h, the lanes of the map say whether a road gets the lane of a slip road. In a town it often
+ * gets one there for a turn, and the slip road has a sign that the map lacks.
+ */
+const laned = 60;
+/** How long a gap may be in a main road that goes on, in metres, and how much the road turns there at most, in radians. */
+const gap = { long: 150, turn: 0.5 };
 /** For how long the car has to stand still to be parked, in seconds. */
 const parked = 40;
 /** Up to this speed the car stands still, in metres a second. A phone is never quite sure. */
 const still = 0.7;
 
 const yards: ReadonlySet<RoadKind> = new Set(['service', 'aisle']);
+
+/** The roads out of a point that one drives on, without the yards. */
+export const realArmsOf = (roads: Roads, point: number): readonly Arm[] =>
+  roads.arms(point).filter(({ road }) => !yards.has(roads.roads[road]!.kind));
 const greatest: ReadonlySet<RoadKind> = new Set(['motorway', 'trunk']);
 const small: ReadonlySet<RoadKind> = new Set(['residential', 'walkingSpeed']);
 
@@ -129,20 +204,51 @@ export function placesOf(
   stays: readonly Stay[] = [],
   signs: Signs = () => undefined,
   changes: readonly Change[] = [],
+  asSaid: (ring: Ring) => Ring = (ring) => ring,
+  photos: Photographed = noPhotos,
 ): readonly Place[] {
   const drivesAbout = stays.flatMap((stay) => parkOf(ways, stay) ?? []);
-  const found = ways.flatMap((_, index) => new Reader(roads, ways, index, signs).places());
+  const found = ways.flatMap((_, index) => new Reader(roads, ways, index, signs, photos).places());
   return [
     // Whoever practises in a car park often stands still there too, and that is one visit.
-    ...found.filter(
-      (place) => place.kind !== 'park' || !drivesAbout.some((about) => isOneVisit(place, about)),
-    ),
+    ...found
+      .filter(
+        (place) => place.kind !== 'park' || !drivesAbout.some((about) => isOneVisit(place, about)),
+      )
+      .map((place) => (place.kind === 'ring' ? asSaid(place) : place)),
     ...drivesAbout,
     ...changes.map((change) => changedOn(roads, ways[change.way]!, change)),
   ]
     .sort((one, other) => one.from - other.from)
     .sort((one, other) => one.at - other.at);
 }
+
+/** The signs beside the roads that somebody has photographed, and those of them that the learner drove past. */
+export interface Photographed {
+  readonly standing: readonly Standing[];
+  readonly passed: readonly Passed[];
+}
+const noPhotos: Photographed = { standing: [], passed: [] };
+
+type Crossroads = Extract<Place, { kind: 'crossroads' }>;
+export type Ring = Extract<Place, { kind: 'ring' }>;
+export type Slip = Extract<Place, { kind: 'joins' | 'leaves' }>;
+
+function centreOf(spots: readonly Spot[]): Spot {
+  const sum = spots.reduce((all, { x, y }) => ({ x: all.x + x, y: all.y + y }), { x: 0, y: 0 });
+  return { x: sum.x / spots.length, y: sum.y / spots.length };
+}
+
+/** The roundabouts that the map draws with their lanes. */
+export const ringsOn = (roads: Roads, ways: readonly Way[]): readonly Ring[] =>
+  ways.flatMap((_, index) => new Reader(roads, ways, index).rings());
+
+/** The slip roads on to the great roads and off them. */
+export const slipsOn = (roads: Roads, ways: readonly Way[]): readonly Slip[] =>
+  ways.flatMap((_, index) => new Reader(roads, ways, index).fastRoads().filter(isSlip));
+
+export const isSlip = (place: Place): place is Slip =>
+  place.kind === 'joins' || place.kind === 'leaves';
 
 /** A change of lanes as a place of the drive. */
 function changedOn(roads: Roads, way: Way, change: Change): Place {
@@ -187,12 +293,27 @@ class Reader {
   private readonly way: Way;
   private readonly index: number;
   private readonly said: Signs;
+  private readonly passed: readonly Passed[];
+  /** The steps of the map whose drivers have a sign to wait before them on a photograph. */
+  private readonly waits: ReadonlySet<number>;
 
-  constructor(roads: Roads, ways: readonly Way[], index: number, said: Signs) {
+  constructor(
+    roads: Roads,
+    ways: readonly Way[],
+    index: number,
+    said: Signs = () => undefined,
+    photos: Photographed = noPhotos,
+  ) {
     this.roads = roads;
     this.way = ways[index]!;
     this.index = index;
     this.said = said;
+    this.passed = photos.passed.filter(({ way }) => way === index);
+    this.waits = new Set(
+      photos.standing
+        .filter(({ code }) => isToWait(code))
+        .flatMap((sign) => facedBy(roads, sign).map(({ step }) => step)),
+    );
   }
 
   places(): readonly Place[] {
@@ -216,37 +337,65 @@ class Reader {
     return (formApart(this.roads, this.way, from, to) ?? 0) <= metres.form;
   }
 
-  private rings(): readonly (Place & { kind: 'ring' })[] {
+  rings(): readonly Ring[] {
     const { roads, way } = this;
-    const found: (Place & { kind: 'ring' })[] = [];
+    const found: Ring[] = [];
     for (let i = 0; i < way.steps.length; i += 1) {
       if (!this.road(i).ring) continue;
       let last = i;
       while (last + 1 < way.steps.length && this.road(last + 1).ring) last += 1;
       // Each road out of the ring that the learner passed, and the one it took.
-      let exit = 1;
-      for (let k = i; k < last; k += 1) {
-        const { to } = roads.steps[way.steps[k]!]!;
-        if (roads.arms(to).some(({ road, out }) => out && !roads.roads[road]!.ring)) exit += 1;
-      }
+      const passed = way.steps.slice(i, last).map((step) => {
+        const { to } = roads.step(step);
+        return roads.arms(to).some(({ road, out }) => out && !roads.roads[road]!.ring);
+      });
       const [from, to] = [way.starts[i]!, way.starts[last + 1]!];
       if (i > 0 && last + 1 < way.steps.length) {
         const turn = turnOf(
           turnBetween(this.bearing(from - 45, from - 15), this.bearing(to + 15, to + 45)),
         );
         const name = this.nameOf(last + 1, i - 1);
-        const size = way.steps.slice(i, last + 1).some((step) => roads.roadOf(step).twoLanes)
-          ? 'twoLanes'
-          : 'oneLane';
-        found.push({ kind: 'ring', exit, turn, size, ...this.at(from, to), name });
+        const inside = way.steps.slice(i, last + 1);
+        const points = roads.around(inside[0]!) ?? inside.map((step) => roads.step(step).from);
+        const isKnown = (is: 'oneLane' | 'twoLanes') =>
+          inside.some((step) => roads.roadOf(step)[is]);
+        const isTwo = isKnown('twoLanes') || (!isKnown('oneLane') && this.hasTwoInto(points));
+        const [exit, middle] = [
+          1 + passed.filter(Boolean).length,
+          centreOf(points.map((one) => roads.spot(one))),
+        ];
+        // The outer lane leads out where the map has two lanes before a road out, and one after it.
+        const ends = passed.findIndex((leadsOut, k) => {
+          const [before, after] = [inside[k]!, inside[k + 1]!].map((one) => roads.laneCount(one));
+          return leadsOut && before !== undefined && before > 1 && after === 1;
+        });
+        found.push({
+          ...{ kind: 'ring', exit, turn, middle },
+          size: isTwo ? 'twoLanes' : 'oneLane',
+          knownBy: isKnown('twoLanes') || isKnown('oneLane') ? 'map' : undefined,
+          outerEnds: ends < 0 ? undefined : way.starts[i + ends + 1],
+          ...this.at(from, to),
+          name,
+        });
       }
       i = last;
     }
     return found;
   }
 
+  /**
+   * Whether a street with two lanes leads into a roundabout, which then most often has two lanes too. That is right for
+   * 83 of 100 roundabouts in Sweden whose lanes the map knows (tools/roads/README.md).
+   */
+  private hasTwoInto(points: readonly number[]): boolean {
+    const { roads } = this;
+    return points.some((point) =>
+      roads.to(point).some((step) => !roads.roadOf(step).ring && (roads.laneCount(step) ?? 1) > 1),
+    );
+  }
+
   /** The roundabouts that the map draws as a point in a crossroads. */
-  private smallRings(): readonly (Place & { kind: 'ring' })[] {
+  private smallRings(): readonly Ring[] {
     const { roads, way } = this;
     return way.steps.slice(0, -1).flatMap((step, i) => {
       const { to: point, from: before } = roads.step(step);
@@ -264,7 +413,7 @@ class Reader {
           kind: 'ring' as const,
           exit: passed.length + 1,
           turn: turnOf(turned),
-          size: 'small' as const,
+          ...{ middle: roads.spot(point), size: 'small' as const, knownBy: 'map' as const },
           ...this.at(along - metres.smallRing, along + metres.smallRing),
           name: this.nameOf(i + 1, i),
         },
@@ -289,10 +438,25 @@ class Reader {
         last.push({ step: i, point, along });
       } else groups.push([{ step: i, point, along }]);
     }
-    return groups.flatMap((group) => this.crossroadsOf(group) ?? []);
+    return groups.flatMap((group) => {
+      const place = this.crossroadsOf(group);
+      return place === undefined ? [] : [this.asPhotographed(place)];
+    });
   }
 
-  private crossroadsOf(group: readonly Meeting[]): Place | undefined {
+  /** Where the map does not say who waits, a sign for the learner on a photograph does. Such a sign may be old, so the map goes before it. */
+  private asPhotographed(place: Crossroads): Crossroads {
+    if (place.rule !== 'unknown' && place.rule !== 'noSign') return place;
+    const sign = this.passed.find(
+      ({ code, along }) =>
+        isToWait(code) &&
+        along > place.from - metres.sign - metres.photo &&
+        along < place.to + metres.photo,
+    );
+    return sign === undefined ? place : { ...place, rule: sign.code === 'b2' ? 'stop' : 'giveWay' };
+  }
+
+  private crossroadsOf(group: readonly Meeting[]): Crossroads | undefined {
     const { roads } = this;
     const [first, last] = [group[0]!, group.at(-1)!];
     const [here, next] = [this.road(first.step), this.road(last.step + 1)];
@@ -311,11 +475,13 @@ class Reader {
     // Whoever leaves the road for a yard meets walkers and oncoming cars, but no rule of a crossroads.
     if (enters && turn === 'straight') return undefined;
     const place = this.at(first.along, last.along);
+    const comesIn = group.find((meeting) => this.comesBeside(meeting));
     const angles = arms.map((arm) => arm.turn);
     const form = formOf([Math.PI, turnBetween(inwards, outwards), ...angles]);
-    const of = (rule: Rule): Place => ({
+    const of = (rule: Rule): Crossroads => ({
       kind: 'crossroads',
       rule,
+      beside: comesIn !== undefined,
       form,
       turn,
       arms: angles,
@@ -332,12 +498,26 @@ class Reader {
     if (yards.has(here.kind) || (here.kind === 'walkingSpeed' && next.kind !== 'walkingSpeed')) {
       return of('comesOut');
     }
+    if (comesIn !== undefined && next.mainRoad) {
+      // The fast road has this place, with the lane to speed up in.
+      if (isFast(next)) return undefined;
+      // Whoever comes in without changing lanes gives way to nobody (3 kap. 21 §). Many a sign is missing on a map, so
+      // without its lanes only the two in the car can say how it was.
+      const gives = this.said(place) ?? (this.getsLane(comesIn) ? false : undefined);
+      return of(gives === undefined ? 'unknown' : gives ? 'giveWay' : 'ownLane');
+    }
     if (here.mainRoad) return of('mainRoad');
-    // Whoever comes on to a main road gives way, but not where their own street only becomes one (3 kap. 21 §).
-    if (next.mainRoad) return of(turn === 'straight' ? 'mainRoad' : 'giveWay');
-    if (enters) return of('othersWait');
     const others = arms.filter((arm) => arm.in);
-    if (others.some(({ road }) => roads.roads[road]!.mainRoad)) return of('giveWay');
+    const mains = others.map(({ road }) => roads.roads[road]!).filter(({ mainRoad }) => mainRoad);
+    // Whoever comes on to a main road gives way (3 kap. 21 §). But where one only begins, or where their own road may be
+    // that main road, the map does not say who does.
+    if (next.mainRoad) {
+      const isTheirs = turn !== 'straight' || mains.some(({ kind }) => isGreater(kind, here.kind));
+      const isSure = mains.length > 0 && isTheirs && !this.wasMain(first.step);
+      return of(isSure ? 'giveWay' : 'unknown');
+    }
+    if (enters) return of('othersWait');
+    if (mains.length > 0) return of(this.wasMain(first.step) ? 'unknown' : 'giveWay');
     if (others.some((arm) => this.armWaits(arm.point, arm))) return of('othersWait');
     // A road that leads on to a great road has a lane of its own to speed up in, or a sign.
     if (isGreat(next) || isLink(here.kind) || isLink(next.kind)) return undefined;
@@ -358,6 +538,56 @@ class Reader {
     const stands = this.said(place);
     if (stands === undefined) return of('noSign');
     return of(stands ? 'signed' : 'rightHand');
+  }
+
+  /**
+   * The step of the other road where the learner comes in beside it, or nothing where they come across it or are on the
+   * road that goes on. A slip road comes in on the other road. Of two roads alike it is the one that has another name
+   * than the road ahead, or else the one that clearly bends more.
+   */
+  private besideAt({ step, point }: Meeting): number | undefined {
+    const { roads, way } = this;
+    const [own, next] = [roads.step(way.steps[step]!), roads.step(way.steps[step + 1]!)];
+    const here = this.road(step);
+    const bend = Math.abs(turnBetween(own.bearing, next.bearing));
+    if (!here.oneWay || bend > (isLink(here.kind) ? bends.slip : bends.other)) return undefined;
+    for (const arm of this.realArms(point)) {
+      if (!arm.in || arm.to === own.from || arm.to === next.to) continue;
+      const comes = roads.from(arm.to).find((one) => roads.step(one).to === point);
+      if (comes === undefined) continue;
+      const its = Math.abs(turnBetween(roads.step(comes).bearing, next.bearing));
+      if (its < bends.on && comesInOn(here, roads.roadOf(comes), this.road(step + 1), bend - its)) {
+        return comes;
+      }
+    }
+    return undefined;
+  }
+
+  /** Whether the learner's own road was a main road shortly before, where it ran as it does now. The register has gaps in many a main road. */
+  private wasMain(index: number): boolean {
+    const { roads, way } = this;
+    const [end, own] = [way.starts[index + 1]!, roads.step(way.steps[index]!)];
+    for (let i = index; i >= 0 && end - way.starts[i + 1]! < gap.long; i -= 1) {
+      const { kind, mainRoad } = this.road(i);
+      const turned = Math.abs(turnBetween(roads.step(way.steps[i]!).bearing, own.bearing));
+      if (kind !== this.road(index).kind || turned > gap.turn) return false;
+      if (mainRoad) return true;
+    }
+    return false;
+  }
+
+  private comesBeside(meeting: Meeting): boolean {
+    return this.besideAt(meeting) !== undefined;
+  }
+
+  /** Whether the road has as many lanes after a slip road as the two had before it, by the lanes of the map. */
+  private getsLane(meeting: Meeting): boolean {
+    const { roads, way } = this;
+    const [own, next] = [way.steps[meeting.step]!, way.steps[meeting.step + 1]!];
+    const { town, limit = 0 } = roads.roadOf(next);
+    const [before, after] = [this.besideAt(meeting), next].map((step) => roads.laneCount(step!));
+    if (town || limit < laned || before === undefined || after === undefined) return false;
+    return after >= before + (roads.laneCount(own) ?? 1);
   }
 
   /** What stands on the learner's own road before a crossroads, and in it. */
@@ -445,6 +675,7 @@ class Reader {
     for (let i = 0; i < 6 && left > 0; i += 1) {
       const comes = roads.from(far).find((step) => roads.steps[step]!.to === near);
       if (comes === undefined) return false;
+      if (this.waits.has(comes)) return true;
       const step = roads.steps[comes]!;
       for (const mark of roads.marksAt(far)) {
         if (mark === 'giveWay' || mark === 'stop') return true;
@@ -529,8 +760,8 @@ class Reader {
     });
   }
 
-  /** Each stretch of motorway, or of a road that is built like one. */
-  private fastRoads(): readonly Place[] {
+  /** Each stretch of motorway, or of a road that is built like one, with the slip roads on to it and off it. */
+  fastRoads(): readonly Place[] {
     const { way } = this;
     const found: Place[] = [];
     for (let i = 0; i < way.steps.length; i += 1) {
@@ -538,23 +769,89 @@ class Reader {
       let last = i;
       while (last + 1 < way.steps.length && isFast(this.road(last + 1))) last += 1;
       const [from, to] = [way.starts[i]!, way.starts[last + 1]!];
-      const isMotorway = way.steps
-        .slice(i, last + 1)
-        .some((_, k) => this.road(i + k).kind === 'motorway');
       if (to - from > metres.fast) {
-        const slip = (kind: 'joins' | 'leaves', at: number, by: number): Place[] =>
-          way.steps[by] !== undefined && isLink(this.road(by).kind)
-            ? [{ kind, isMotorway, ...this.at(at, at), name: this.road(i).name }]
-            : [];
+        const slip = (kind: 'joins' | 'leaves', on: number, by: number): Place[] => {
+          if (way.steps[by] === undefined || !isLink(this.road(by).kind)) return [];
+          const at = kind === 'joins' ? from : to;
+          const isMotorway = this.isMotorway(on);
+          return [{ kind, isMotorway, ...this.at(at, at), name: this.road(on).name }];
+        };
         found.push(
-          ...slip('joins', from, i - 1),
-          { kind: 'fastRoad', isMotorway, ...this.at(from, to), name: this.road(i).name },
-          ...slip('leaves', to, last + 1),
+          ...slip('joins', i, i - 1),
+          ...this.pieces(i, last),
+          ...slip('leaves', last, last + 1),
         );
       }
       i = last;
     }
     return found;
+  }
+
+  private isMotorway(step: number): boolean {
+    return this.way.steps[step] !== undefined && this.road(step).kind === 'motorway';
+  }
+
+  /**
+   * The pieces of a fast road that are a motorway and those that are not, and where a motorway ends. It has no end where
+   * a road for motor vehicles goes on from it: that one has a sign of its own and nearly the same rules
+   * (2 kap. 12 § vägmärkesförordningen, 9 kap. 2 § trafikförordningen). Nor has it one where only they leave it.
+   */
+  private pieces(first: number, last: number): readonly Place[] {
+    const { steps, starts } = this.way;
+    const all: { isMotorway: boolean; from: number; to: number }[] = [];
+    for (let i = first; i <= last; i += 1) {
+      const [isMotorway, before] = [this.isMotorway(i), all.at(-1)];
+      if (before?.isMotorway === isMotorway) before.to = i;
+      else all.push({ isMotorway, from: i, to: i });
+    }
+    const lengthOf = ({ from, to }: { from: number; to: number }) =>
+      starts[to + 1]! - starts[from]!;
+    // A short piece of the other kind is no road of its own.
+    const long = all.filter((one) => lengthOf(one) > metres.fast);
+    const [longest] = [...all].sort((one, other) => lengthOf(other) - lengthOf(one));
+    const own: typeof all = [];
+    for (const one of long.length > 0 ? long : [{ ...longest!, from: first, to: last }]) {
+      const before = own.at(-1);
+      if (before?.isMotorway === one.isMotorway) before.to = one.to;
+      else own.push({ ...one });
+    }
+    return own.flatMap(({ isMotorway, from, to }): Place[] => {
+      const [begins, ends] = [starts[from]!, starts[to + 1]!];
+      const { name } = this.road(from);
+      const next = steps[to + 1] === undefined ? undefined : this.road(to + 1);
+      const isOver =
+        isMotorway &&
+        next !== undefined &&
+        !isLink(next.kind) &&
+        !next.motorRoad &&
+        !this.motorwayGoesOn(steps[to]!);
+      const others = this.realArms(this.roads.step(steps[to]!).to).filter(
+        ({ road }) => this.roads.roads[road]!.kind !== 'motorway',
+      );
+      const [photo] = this.passed
+        .filter(({ code, along }) => code === 'e2' && Math.abs(along - ends) < metres.beforeEnd)
+        .sort((one, other) =>
+          other.seen === one.seen ? other.along - one.along : other.seen - one.seen,
+        );
+      const sign = photo?.along ?? ends - (others.length > 1 ? metres.ends : 0);
+      return [
+        { kind: 'fastRoad', isMotorway, ...this.at(begins, ends), name },
+        ...(isOver ? [{ kind: 'motorwayEnds' as const, ...this.at(sign, sign), name }] : []),
+      ];
+    });
+  }
+
+  /** Whether a motorway goes on ahead from the end of a step. */
+  private motorwayGoesOn(step: number): boolean {
+    const { roads } = this;
+    const { to, bearing } = roads.step(step);
+    return roads
+      .from(to)
+      .some(
+        (next) =>
+          roads.roadOf(next).kind === 'motorway' &&
+          Math.abs(turnBetween(bearing, roads.step(next).bearing)) < 1,
+      );
   }
 
   /** Each stretch of a main road, also over the crossroads in it. */
@@ -611,9 +908,8 @@ class Reader {
     return name === '' ? this.road(from).name : name;
   }
 
-  /** The roads out of a point that one drives on, without the yards. */
   private realArms(point: number): readonly Arm[] {
-    return this.roads.arms(point).filter(({ road }) => !yards.has(this.roads.roads[road]!.kind));
+    return realArmsOf(this.roads, point);
   }
 
   private isOnWay(point: number, from: number, to: number): boolean {
@@ -640,6 +936,9 @@ class Reader {
     return { way: this.index, from, to, at, ...middle, name: '' };
   }
 }
+
+/** The signs of giving way and of stopping. */
+const isToWait = (code: string) => code === 'b1' || code === 'b2';
 
 function whenAt(moments: readonly Moment[], along: number): number {
   return (moments.find((moment) => moment.along >= along) ?? moments.at(-1))?.at ?? 0;
@@ -668,6 +967,19 @@ function turnOf(angle: number): Turn {
 }
 
 const isLink = (kind: RoadKind) => kind.endsWith('Link');
+const isGreater = (one: RoadKind, other: RoadKind) =>
+  roadKinds.indexOf(one) < roadKinds.indexOf(other);
+/** How much more one of two roads alike has to bend to be the one that comes in, in radians. */
+const clearly = 0.25;
+
+/** Whether a road comes in on another where they run together, and does not go on itself. */
+function comesInOn(own: Road, other: Road, next: Road, more: number): boolean {
+  if (isLink(own.kind) !== isLink(other.kind)) return isLink(own.kind);
+  const [ownGoesOn, otherGoesOn] = [own, other].map(
+    ({ name }) => name !== '' && name === next.name,
+  );
+  return ownGoesOn === otherGoesOn ? more > clearly : otherGoesOn === true;
+}
 const isGreat = ({ kind }: Road) =>
   greatest.has(kind) || kind === 'motorwayLink' || kind === 'trunkLink';
 /** A motorway, or a road with two roadways and a limit from 70. */

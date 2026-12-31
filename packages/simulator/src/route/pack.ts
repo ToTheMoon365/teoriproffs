@@ -49,9 +49,12 @@ export const marks = [
 ] as const;
 export type Mark = (typeof marks)[number];
 
-/** What a road is, as bits of one number. `town` is a road with houses along it, and `twoLanes` has two lanes or more for each way. */
+/**
+ * What a road is, as bits of one number. `town` is a road with houses along it, and `twoLanes` has two lanes or more for
+ * each way. `oneLane` has one for each way because the map says so. Many a road has neither, and then nobody knows.
+ */
 export const roadFlags = {
-  ...{ oneWay: 1, ring: 2, mainRoad: 4, town: 8, twoLanes: 16, motorRoad: 32 },
+  ...{ oneWay: 1, ring: 2, mainRoad: 4, town: 8, twoLanes: 16, motorRoad: 32, oneLane: 64 },
 } as const;
 
 /** What stands beside a road, and not on it. */
@@ -127,6 +130,7 @@ export interface Road {
   /** A road for motor vehicles (motortrafikled). */
   readonly motorRoad: boolean;
   readonly twoLanes: boolean;
+  readonly oneLane: boolean;
   /** In km/h, or nothing where the map does not say. */
   readonly limit: number | undefined;
   readonly name: string;
@@ -252,6 +256,7 @@ export class Roads {
         town: (flags & roadFlags.town) > 0,
         motorRoad: (flags & roadFlags.motorRoad) > 0,
         twoLanes: (flags & roadFlags.twoLanes) > 0,
+        oneLane: (flags & roadFlags.oneLane) > 0,
         limit: limit === 0 ? undefined : limit,
         name: pack.names[name] ?? '',
         lanes: lanes.get(each) ?? noLanes,
@@ -313,6 +318,11 @@ export class Roads {
     return this.out[point] ?? [];
   }
 
+  /** The steps that lead to a point. */
+  to(point: number): readonly number[] {
+    return this.into[point] ?? [];
+  }
+
   marksAt(point: number): readonly Mark[] {
     return this.marked.get(point) ?? [];
   }
@@ -329,6 +339,25 @@ export class Roads {
   /** The lanes for whoever drives a step, where the map says that there is more than one. */
   lanesOf(step: number): Lanes | undefined {
     return this.roadOf(step).lanes[this.steps[step]!.with ? 0 : 1];
+  }
+
+  /** How many lanes there are for whoever drives a step, or nothing where the map does not say. */
+  laneCount(step: number): number | undefined {
+    return this.lanesOf(step)?.count ?? (this.roadOf(step).oneLane ? 1 : undefined);
+  }
+
+  /** The points around the whole roundabout that a step is in, in the way that one drives, or nothing where the map does not lead around it. */
+  around(step: number): readonly number[] | undefined {
+    const points: number[] = [];
+    let next: number | undefined = step;
+    while (next !== undefined && this.step(next).from !== points[0]) {
+      const { from, to } = this.step(next);
+      // The map leads into another roundabout.
+      if (points.includes(from)) return undefined;
+      points.push(from);
+      next = this.from(to).find((one) => this.roadOf(one).ring);
+    }
+    return next === undefined ? undefined : points;
   }
 
   /** Where on the earth a place of the area is, in degrees. */

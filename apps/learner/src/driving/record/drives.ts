@@ -69,10 +69,21 @@ export function drives(): SQLiteDatabase {
       notice TEXT NOT NULL,
       PRIMARY KEY (drive, notice)
     ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS lanes (
+      drive INTEGER NOT NULL,
+      at REAL NOT NULL,
+      lane TEXT NOT NULL,
+      PRIMARY KEY (drive, at)
+    ) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS signs (
       north REAL NOT NULL,
       east REAL NOT NULL,
       stands INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS rings (
+      north REAL NOT NULL,
+      east REAL NOT NULL,
+      lanes INTEGER NOT NULL
     );
     CREATE TABLE IF NOT EXISTS results (
       drive INTEGER PRIMARY KEY,
@@ -115,7 +126,7 @@ export function keepTurns(drive: number, { ms, felt }: Row): void {
 
 /** Deletes a drive with all its places. */
 export function forget(drive: number): void {
-  for (const table of ['places', 'turns', 'rounds', 'denied', 'results', 'pictures']) {
+  for (const table of ['places', 'turns', 'rounds', 'denied', 'lanes', 'results', 'pictures']) {
     drives().runSync(`DELETE FROM ${table} WHERE drive = ?`, [drive]);
   }
 }

@@ -27,6 +27,7 @@ import { Glow } from './Glow';
 import { LastDrive } from './LastDrive';
 import { widest } from './pageWidth';
 import { exampleDrive, type Result } from './results';
+import { DrawsSmallMaps } from './SmallMap';
 import { StartWheel, useStartRoom } from './StartWheel';
 import { useDrives } from './useDrives';
 
@@ -79,6 +80,18 @@ function Page() {
   const room = useStartRoom();
 
   const [last, ...before] = drives;
+  const [all, setAll] = useState(false);
+  const listed = all ? before : before.slice(0, few);
+  /** The drive whose round map stands there. Then the web part of the small ones may begin. */
+  const [there, setThere] = useState<number>();
+  /** The small maps that have been drawn just now. */
+  const [drawn, setDrawn] = useState<ReadonlyMap<number, string>>(new Map());
+  const isRead = [last, ...listed].every((drive) => drive === undefined || found.has(drive.id));
+  const isThere = last !== undefined && (there === last.id || found.get(last.id) === undefined);
+  // The licence of the open map wants to be named beside the small ones too.
+  const credit = found.get(last?.id ?? exampleDrive)
+    ? undefined
+    : listed.map(({ id }) => found.get(id)?.credit).find((one) => one !== undefined);
   const opensDrive = (drive: number) => {
     router.push({ pathname: '/driving/round', params: { drive: String(drive) } });
   };
@@ -100,6 +113,15 @@ function Page() {
           }}
         />
       </View>
+      {isRead && isThere ? (
+        <DrawsSmallMaps
+          drives={listed}
+          found={found}
+          onMap={(drive, picture) => {
+            setDrawn((now) => new Map(now).set(drive, picture));
+          }}
+        />
+      ) : null}
       <ScrollView
         style={styles.grows}
         contentContainerStyle={[
@@ -135,6 +157,7 @@ function Page() {
               router.push('/driving/round');
             }}
             onMiddle={setMiddle}
+            onThere={stays}
             testID="example"
           />
         ) : (
@@ -150,10 +173,30 @@ function Page() {
               opensDrive(last.id);
             }}
             onMiddle={setMiddle}
+            onThere={() => {
+              setThere(last.id);
+            }}
             testID={`drive-${String(last.id)}`}
           />
         )}
-        <Before drives={before} found={found} onDrive={opensDrive} />
+        <Before
+          drives={listed}
+          count={before.length}
+          all={all}
+          found={found}
+          drawn={drawn}
+          onDrive={opensDrive}
+          onAll={
+            before.length <= few
+              ? undefined
+              : () => {
+                  setAll(true);
+                }
+          }
+        />
+        {credit === undefined ? null : (
+          <AppText style={[styles.credit, { marginTop: 8 * fit }]}>{credit}</AppText>
+        )}
         {SeeExample === undefined || last === undefined ? null : <SeeExample />}
       </ScrollView>
       <StartWheel
@@ -184,22 +227,34 @@ function Page() {
   );
 }
 
+/** Nothing waits for the map of the example. */
+const stays = () => undefined;
+
 /** The drives before the last one, and all of them month by month when they ask for them. */
 function Before({
   drives,
+  count,
+  all,
   found,
+  drawn,
   onDrive,
+  onAll,
 }: {
   drives: readonly Drive[];
+  /** How many there are, also those that do not stand there yet. */
+  count: number;
+  all: boolean;
   found: ReadonlyMap<number, Result | undefined>;
+  drawn: ReadonlyMap<number, string>;
   onDrive: (drive: number) => void;
+  /** Shows them all, when there are more. */
+  onAll: (() => void) | undefined;
 }) {
   const { t } = useTranslation();
   const fit = useFit();
   const { monthOf } = useDriveWords();
-  const [all, setAll] = useState(false);
   const months = new Map<string, readonly Drive[]>();
-  for (const drive of all ? drives : drives.slice(0, few)) {
+  for (const drive of drives) {
     const month = all ? monthOf(drive.id) : t('driving.drives.before');
     months.set(month, [...(months.get(month) ?? []), drive]);
   }
@@ -215,18 +270,17 @@ function Before({
             <DriveRow
               drive={drive}
               result={found.get(drive.id)}
+              drawn={drawn.get(drive.id)}
               onPress={() => {
                 onDrive(drive.id);
               }}
             />
           </Fragment>
         ))}
-        {all || drives.length <= few ? null : (
+        {all || onAll === undefined ? null : (
           <Pressable
             accessibilityRole="button"
-            onPress={() => {
-              setAll(true);
-            }}
+            onPress={onAll}
             style={({ pressed }) => [
               styles.more,
               { minHeight: minTouchSize * fit },
@@ -234,9 +288,7 @@ function Before({
             ]}
             testID="all-drives"
           >
-            <AppText style={styles.moreText}>
-              {t('driving.moment.all', { count: drives.length })}
-            </AppText>
+            <AppText style={styles.moreText}>{t('driving.moment.all', { count })}</AppText>
           </Pressable>
         )}
       </WhiteCard>
@@ -286,5 +338,11 @@ const styles = StyleSheet.create({
   },
   pressed: {
     backgroundColor: colours.pressed,
+  },
+  credit: {
+    color: colours.mutedText,
+    fontSize: 11,
+    lineHeight: 15,
+    textAlign: 'center',
   },
 });

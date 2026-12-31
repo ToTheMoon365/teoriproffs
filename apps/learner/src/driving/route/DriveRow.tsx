@@ -1,6 +1,5 @@
-// A drive in the list of all drives (EP-024): its way as a small picture, when
-// it was and how far, and in short how it went, with the signs of what there is
-// to practise.
+// A drive in the list of all drives (EP-024): its small map, when it was and how
+// far, and in short how it went, with the signs of what there is to practise.
 import Check from 'lucide-react-native/icons/check';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useTranslation } from 'react-i18next';
@@ -19,22 +18,27 @@ import type { Drive } from '../record/drives';
 import { useDriveWords } from './driveName';
 import type { Result } from './results';
 import { pictureOf } from './signs';
-import { SmallRoute } from './SmallRoute';
+import { SmallMap, smallWide } from './SmallMap';
 
 const { good, gap } = meaningColours;
 /** So many signs of what there is to practise stand on a row at most. */
 const most = 3;
+/** In dp: from the side of its card to the map of a row, and from that to its text. */
+const sizes = { side: 16, gap: 15 };
 /** How far from the side of its card the text of a row begins, in dp. */
-export const driveText = 98;
+export const driveText = sizes.side + smallWide + sizes.gap;
 
 export function DriveRow({
   drive,
   result,
+  drawn,
   onPress,
 }: {
   drive: Drive;
   /** What the app found on it, or nothing while the phone reads it and outside the maps. */
   result: Result | undefined;
+  /** Its small map, when it has been drawn just now. */
+  drawn: string | undefined;
   onPress: () => void;
 }) {
   const { t } = useTranslation();
@@ -56,9 +60,9 @@ export function DriveRow({
       style={[
         styles.row,
         {
-          minHeight: 94 * fit,
-          gap: 14 * fit,
-          paddingStart: 16 * fit,
+          minHeight: 98 * fit,
+          gap: sizes.gap * fit,
+          paddingStart: sizes.side * fit,
           paddingEnd: 14 * fit,
           paddingVertical: 13 * fit,
         },
@@ -68,7 +72,7 @@ export function DriveRow({
       {({ pressed }) => (
         <>
           <RowGround pressed={pressed} lines />
-          <SmallRoute shape={drive.shape} />
+          <SmallMap {...{ drive, result, drawn }} />
           <View style={styles.grows}>
             <AppText style={styles.name}>{nameOf(drive)}</AppText>
             <AppText style={styles.line}>{line}</AppText>

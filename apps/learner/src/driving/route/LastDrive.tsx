@@ -30,6 +30,7 @@ export function LastDrive({
   reads,
   onPress,
   onMiddle,
+  onThere,
   testID,
 }: {
   /** The number of the drive, or of the example. */
@@ -43,6 +44,8 @@ export function LastDrive({
   onPress: () => void;
   /** Where the middle of its map is on the page, in dp, for the light behind it. */
   onMiddle: (y: number) => void;
+  /** Its map stands there, or the phone cannot draw one. */
+  onThere: () => void;
   testID: string;
 }) {
   const { t } = useTranslation();
@@ -76,7 +79,7 @@ export function LastDrive({
       ]}
       testID={testID}
     >
-      <Globe drive={drive} shape={shape} result={result} scale={scale} />
+      <Globe {...{ drive, shape, result, scale, onThere }} />
       <AppText style={[styles.title, { marginTop: 30 * fit }]}>{title}</AppText>
       <AppText style={styles.line}>{line}</AppText>
       <View style={[styles.under, { minHeight: 34 * fit, marginTop: 12 * fit }]}>

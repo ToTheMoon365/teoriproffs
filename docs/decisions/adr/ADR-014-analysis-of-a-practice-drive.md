@@ -1,11 +1,11 @@
 ---
 id: ADR-014
 title: Analysis of a practice drive
-status: accepted; decision 5 amended by D-240
+status: accepted; decision 5 amended by D-240, decision 2 by D-244
 date: 2026-12-29
 deciders: Claude (senior systems engineer); approved by the PO's merge (D-101)
-sources: D-039, D-113, D-149, D-182, D-230, D-238 to D-240, ADR-001, ADR-002, ADR-013
-traces to: SYS-295, SYS-298, SYS-301, SYS-302, SYS-305, SYS-311, SYS-315, SYS-317 to SYS-319
+sources: D-039, D-113, D-149, D-182, D-230, D-238 to D-240, D-244, ADR-001, ADR-002, ADR-013
+traces to: SYS-295, SYS-298, SYS-301, SYS-302, SYS-305, SYS-311, SYS-314, SYS-315, SYS-317 to SYS-319
 ---
 
 # ADR-014 Analysis of a practice drive
@@ -33,7 +33,7 @@ A phone is slower than the emulator, so the times are measured again on a real d
 ## Decision
 
 1. **The phone does all the work.** The engine in `packages/simulator/src/route` is TypeScript without a user interface, as the rest of the simulator (ADR-013). It gets the places of the phone and the map of the area, and gives the way, the places on it, what went well and what to practise. The tests run the same code.
-2. **The map comes with the app as files.** `tools/roads` makes them on a developer's computer, for a whole area at a time: the register of the road authority first, and OpenStreetMap for what it lacks. Nobody is asked about the places of a drive, so nobody can learn them. A sign that is not clear is left out, and the app asks those in the car.
+2. **The map comes with the app as files.** `tools/roads` makes them on a developer's computer, for a whole area at a time: the register of the road authority first, and OpenStreetMap for what it lacks. Photographs from Mapillary say where a sign stands, in a file of their own (D-244). Nobody is asked about the places of a drive, so nobody can learn them. A sign that is not clear is left out, and the app asks those in the car.
 3. **The way is found with a hidden Markov model**, as Newson and Krumm described it in 2009. For each place it weighs how far it is from each road near it, and how well the way between two places on the roads fits the distance between them. A phone that is some metres wrong then does not jump to the street beside.
 4. **The map is drawn by MapLibre GL JS** from our own tiles in our own style, in the web view that draws the simulator (ADR-013). three draws the car on it. Where a phone cannot draw it, the app draws a simple map itself.
 5. **The app records only while it is open on the screen.** It asks for the place once a second with `expo-location`, and keeps the screen on and dark. With `expo-sensors` it feels how the car turns, and keeps one number five times a second (D-240). A phone is as wrong as a lane is wide, so the places alone do not tell a change of lanes. It needs no permission for the place in the background, which is the most sensitive one that a phone has.
@@ -71,3 +71,4 @@ A phone is slower than the emulator, so the times are measured again on a real d
 - [OSRM](https://github.com/Project-OSRM/osrm-backend) and [Valhalla](https://github.com/valhalla/valhalla)
 - [The tile usage policy of OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/), and the [Open Database License](https://opendatacommons.org/licenses/odbl/) of its data. Read on 2026-12-29.
 - NVDB, Trafikverket's register: D-239 and [tools/roads/README.md](../../../tools/roads/README.md#the-signs-come-from-trafikverket)
+- [The terms of Mapillary](https://www.mapillary.com/terms) and its [API](https://www.mapillary.com/developer/api-documentation): D-244 and [tools/roads/README.md](../../../tools/roads/README.md#where-a-sign-stands). Read on 2026-12-30.

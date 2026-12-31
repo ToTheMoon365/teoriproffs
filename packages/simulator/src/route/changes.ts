@@ -9,7 +9,7 @@
 import { Line, pathsOf, type Beside, type Woven } from './beside.ts';
 import type { Fix, Way } from './match.ts';
 import { turnBetween, type Lanes, type Road, type Roads } from './pack.ts';
-import { headingsOf, nth, turningOf, type Felt, type Turning } from './turning.ts';
+import { headingsOf, nth, turningOf, type Felt, type Heading, type Turning } from './turning.ts';
 
 /** How wide a lane is, in metres. */
 export const laneWide = 3.5;
@@ -42,10 +42,9 @@ export function changesOf(
   roads: Roads,
   ways: readonly Way[],
   fixes: readonly Fix[],
-  felt: readonly Felt[],
+  turning: Turning | undefined,
 ): readonly Change[] | undefined {
   if (ways.every((way) => piecesOf(roads, way).length === 0)) return [];
-  const turning = turningOf(fixes, felt);
   const demands = turning === undefined ? surer : sure;
   const told = ways.flatMap((way, index) =>
     stretchesOf(roads, way, turning ?? headingsOf(fixes)).map((stretch) =>
@@ -54,6 +53,32 @@ export function changesOf(
   );
   const known = told.filter((changes) => changes !== undefined);
   return known.length === 0 && told.length > 0 ? undefined : known.flat();
+}
+
+/** How the car turned over its ways, as the phone felt it, or nothing when it did not lie still in the car. */
+export const turningOn = (
+  roads: Roads,
+  ways: readonly Way[],
+  fixes: readonly Fix[],
+  felt: readonly Felt[],
+): Turning | undefined =>
+  felt.length === 0 ? undefined : turningOf(headingsOn(roads, ways, fixes), felt);
+
+/** Which way the car went at each moment of its ways, by the road and by the phone. */
+function headingsOn(roads: Roads, ways: readonly Way[], fixes: readonly Fix[]): readonly Heading[] {
+  const known = new Map(fixes.map(({ at, heading }) => [at, heading]));
+  return ways.flatMap((way) => {
+    const line = new Line(roads, way, 0, way.starts.at(-1)!);
+    return way.moments.map(({ at, speed, along }) => {
+      const heading = known.get(at);
+      return {
+        at,
+        speed,
+        road: line.bearing(along),
+        phone: heading === undefined ? undefined : (-heading * Math.PI) / 180,
+      };
+    });
+  });
 }
 
 const judged = {
@@ -281,6 +306,64 @@ function wandersOn(path: readonly Woven[]): number {
   );
 }
 
+/** Where a car went over from one lane to the next, in metres of the way. */
+export interface Over {
+  readonly from: number;
+  readonly to: number;
+}
+
+/** So near each other all the ways to have gone over have to lie that fit a path well, in metres. */
+const agree = 20;
+
+/**
+ * Where a car went over to the next lane on a path, for whoever knows that it did and between which two, as everybody
+ * does who joins a motorway. It is the mean of all the ways to have done so, by how well they fit. Nothing where the
+ * phone is too poor to say it, or where the path does not go over at all.
+ */
+export function overOn(
+  path: readonly Woven[],
+  /** How far to the left of the line the lane before and the one after lie at a place, in metres. */
+  leftsAt: (along: number) => readonly [before: number, after: number],
+  hasFelt: boolean,
+): Over | undefined {
+  const wanders = wandersOn(path);
+  const demand = (hasFelt ? sure : surer).wanders.find(({ off }) => wanders < off);
+  if (demand === undefined) return undefined;
+  const lefts = path.map(({ along }) => leftsAt(along));
+  /** How well a story fits in which the car has gone so much of the way over at each second. */
+  const told = (goneAt: (at: number) => number): number =>
+    path.reduce<Story | undefined>((story, here, i) => {
+      const [before, after] = lefts[i]!;
+      const off = here.left - before - goneAt(here.at) * (after - before);
+      return story === undefined
+        ? heard(unheard(0, 0), off)
+        : heard(goesOn(story, here.at - path[i - 1]!.at), off);
+    }, undefined)!.score;
+  const last = path.at(-1)!;
+  const all = path.flatMap((start) =>
+    usual.lasts.flatMap(([lasted, cost]) => {
+      const end = path.find(({ at }) => at >= start.at + lasted);
+      if (end === undefined) return [];
+      const score = told((at) => glide(Math.min(Math.max((at - start.at) / lasted, 0), 1)));
+      return [{ from: start.along, to: end.along, score: score - cost }];
+    }),
+  );
+  const best = Math.max(...all.map(({ score }) => score));
+  const never = Math.max(
+    told(() => 0),
+    told(() => 1),
+  );
+  if (last === path[0] || best - never < demand.worse) return undefined;
+  const shares = all.map(({ score }) => Math.exp(score - best));
+  const sum = shares.reduce((one, other) => one + other, 0);
+  const mean = (of: (one: Over) => number) =>
+    all.reduce((so, one, i) => so + (shares[i]! / sum) * of(one), 0);
+  const middle = mean(({ from, to }) => (from + to) / 2);
+  const long = mean(({ from, to }) => to - from);
+  const apart = Math.sqrt(mean(({ from, to }) => ((from + to) / 2 - middle) ** 2));
+  return apart > agree ? undefined : { from: middle - long / 2, to: middle + long / 2 };
+}
+
 /** The story that fits a path the best, or the best one with no change around a moment. */
 function bestOf(path: readonly Beside[], lanes: Lanes, except?: number): Story | undefined {
   let now: readonly Story[] = [];
@@ -322,17 +405,17 @@ function bestOf(path: readonly Beside[], lanes: Lanes, except?: number): Story |
   );
 }
 
-function begun(lanes: Lanes, lane: number, left: number): Story {
-  const story: Story = {
-    lane,
-    score: -usual.beside * Math.abs(lane - 1 - lanes.right),
-    slow: 0,
-    soon: 0,
-    unsure: [usual.start ** 2, 0, usual.quick ** 2],
-    went: undefined,
-  };
-  return heard(story, left - middleOf(lanes, lane));
-}
+const begun = (lanes: Lanes, lane: number, left: number): Story =>
+  heard(
+    unheard(lane, -usual.beside * Math.abs(lane - 1 - lanes.right)),
+    left - middleOf(lanes, lane),
+  );
+
+/** A story before its first place. */
+const unheard = (lane: number, score: number): Story => ({
+  ...{ lane, score, slow: 0, soon: 0, went: undefined },
+  unsure: [usual.start ** 2, 0, usual.quick ** 2],
+});
 
 /** Every change that a story may begin with at a second, with the second where it ends. */
 function changedFrom(
@@ -374,7 +457,7 @@ function changedFrom(
 }
 
 /** How much of the way over to the next lane a car has gone, softly in and softly out. */
-const glide = (part: number): number => part - Math.sin(2 * Math.PI * part) / (2 * Math.PI);
+export const glide = (part: number): number => part - Math.sin(2 * Math.PI * part) / (2 * Math.PI);
 
 /** Some seconds later nobody knows as well how wrong the phone is. */
 function goesOn(story: Story, lasted: number): Story {

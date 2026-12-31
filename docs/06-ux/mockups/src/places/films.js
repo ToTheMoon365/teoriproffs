@@ -31,18 +31,18 @@
       const { through } = scenes.ringTwo();
       const passes = (on, x, y, t, paint) => ({ on, paint, speed: 60, first: 60, from: nearest(on, x, y) - 57 * t });
       return {
-        time: 17.4, me: { ...me, stops: [{ ...me.stops[0], until: 7 }] },
-        cars: [{ ...cars[0], stops: [{ ...cars[0].stops[0], until: 7.1 }] }, passes(through('N', 'E', 0), 0, 92, 4.2, 'white'), passes(through('W', 'E', 1), 0, 120, 5.1, 'red')],
+        time: 16.5, me: { ...me, stops: [{ ...me.stops[0], until: 7 }] },
+        cars: [{ ...cars[0], stops: [{ ...cars[0].stops[0], until: 7.1 }] }, passes(through('N', 'E', 0), 0, 92, 4.2, 'white'), passes(through('W', 'E', 1), 0, 120, 6, 'red')],
         steps: [['ringLane', 0], ['ringWaitTwo', 3], ['changesLane', 7.2], ['ringOut', 10.4], ['ringLeave', 13.8]],
         looks: [['left', 2.8, 6.9], ['rear', 7.6, 8.4], ['leftMirror', 8.4, 9.2], ['leftBlind', 9.2, 10], ['rear', 10.8, 11.6], ['rightMirror', 11.6, 12.4], ['ahead', 14, 16]],
-        marks: [['sign', 78, 100, 0.6, 2.6], ['car', 1, 2.8, 4.8], ['car', 2, 4.8, 6.8], ['car', 0, 7.6, 10.2]],
+        marks: [['sign', 94, 133, 0.6, 2.6], ['car', 1, 2.8, 4.8], ['car', 2, 4.8, 6.8], ['car', 0, 7.6, 10.2]],
       };
     }),
     ringSmall: later('ringSmall', 2.7, () => ({
       time: 15.8,
       steps: [['ringSlow', 0], ['ringSame', 3], ['ringSoon', 7.8], ['ringLeave', 11.8]],
       looks: [['left', 2.8, 7.4], ['rear', 9.6, 10.4], ['rightMirror', 10.4, 11.2], ['ahead', 12, 14]],
-      marks: [['sign', 54, 90, 0.6, 2.6], ['car', 0, 3.2, 7.6]],
+      marks: [['sign', 68, 71, 1.7, 3.1], ['car', 0, 3.2, 7.6]],
     })),
     joins: () => {
       const scene = K.motorway('joins', true);
@@ -75,6 +75,20 @@
         steps: [['laneRight', 0], ['changesLane', 2.7], ['neverStop', 7], ['most110', 9.8]],
         looks: [...before('left', 2.8), ['ahead', 7.9, 10.6]],
         marks: [['car', 0, 8.6, 11.8]],
+      };
+    },
+    // The left lane and the middle between the roadways end. After that somebody comes close by the other way, and others wait where a small road crosses.
+    motorwayEnds: () => {
+      const scene = K.motorwayEnds(true), { cross, others } = scene, at = (y) => 2100 - y, meets = (y, t) => ({ on: others, speed: 128, first: 128, from: y + 1900 - 128 * t });
+      const right = way(line([330, cross - 7.5], [-190, cross - 7.5])), left = way(line([-190, cross + 8], [330, cross + 8]));
+      return {
+        scene, span: 290, leans: 1, time: 12.2,
+        me: { ...scene.me, from: at(560), first: 188, speed: 188, zones: [[90, 170], [-80, 150], [-250, 132], [-430, 116]].map(([y, speed]) => ({ from: at(y), to: 9e3, speed })) },
+        cars: [{ ...meets(-690, 8.4), paint: 'yellow' }, { ...meets(-800, 9.3), paint: 'white' }, { on: right, paint: 'red', speed: 46, from: 60, first: 30, late: 3.4, stops: [{ at: 330 - 61, until: 99 }] }],
+        people: [{ on: left, bike: true, speed: 34, from: 40, late: 4.4, stops: [{ at: 190 - 53, until: 99 }], coat: '#e0a12d' }],
+        steps: [['endSign', 0], ['endSlow', 2.5], ['leaveSlow', 5], ['endMeet', 7.5]],
+        looks: [['ahead', 0.5, 2.3], ['rear', 2.4, 3.3], ['ahead', 3.6, 7], ['right', 8.2, 9.3], ['left', 9.3, 10.2]],
+        marks: [['sign', 68.5, 100, 0.8, 2.4], ['car', 0, 7.3, 8.6], ['car', 2, 8.4, 9.6], ['person', 0, 9.3, 10.4]],
       };
     },
     // Out to overtake and back again. Somebody drives past in the lane beside first, so the learner looks once more before the car goes over.
@@ -218,8 +232,8 @@
         cars: [{ on: other, paint: 'yellow', speed: 56, from: 60, first: 50 }, { on: other, paint: 'white', speed: 56, from: 2, first: 50 }],
         people: [{ on: way(line([90, -166], [-90, -166])), speed: 12, from: -118, coat: '#d9534a' }],
         steps: [['ringSlow', 0], ['ringWait', 3.2], ['ringOut', 8.8], ['ringLeave', 14.3]],
-        looks: [['left', 2.7, 7.7], ['rear', 11.2, 12.2], ['rightMirror', 12.2, 13.2], ['ahead', 14.2, 18]],
-        marks: [['sign', 54, 103, 0.9, 2.9], ['car', 0, 3.5, 5.9], ['car', 1, 5.9, 7.7], ['person', 0, 14.6, 18]],
+        looks: [['left', 2.7, 7.7], ['rear', 10.9, 11.9], ['rightMirror', 11.9, 12.9], ['ahead', 14.2, 18]],
+        marks: [['sign', 68, 103, 0.9, 2.9], ['car', 0, 3.5, 5.9], ['car', 1, 5.9, 7.7], ['person', 0, 14.6, 18]],
       };
     },
   };

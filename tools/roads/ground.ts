@@ -155,7 +155,7 @@ function surfaceOf(
   if (landuse === 'residential') return { layer: 'built', from: 8, kind: 'homes' };
   if (['industrial', 'commercial', 'retail'].includes(landuse ?? ''))
     return { layer: 'built', from: 9, kind: 'work' };
-  if (landuse === 'forest' || natural === 'wood') return { layer: 'green', from: 9, kind: 'wood' };
+  if (landuse === 'forest' || natural === 'wood') return { layer: 'green', from: 7, kind: 'wood' };
   if (landuse === 'farmland' || landuse === 'meadow')
     return { layer: 'green', from: 10, kind: 'field' };
   if (

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { followDrive, laneWide } from '../src/route/index.ts';
 import { must } from './must.ts';
-import { feltOn, townOf, tripOf } from './town.ts';
+import { feltOn, numbers, townOf, tripOf } from './town.ts';
 
 /** A motorway that winds softly to the east for eight kilometres. */
 const bends = Array.from({ length: 161 }, (_, i): [number, number] => [
@@ -22,17 +22,6 @@ const roads = townOf({
     },
   ],
 });
-
-/** The same numbers from 0 to 1 for each seed. */
-function numbers(seed: number): () => number {
-  let state = seed;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
-    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 2 ** 32;
-  };
-}
 
 interface Change {
   readonly side: 'left' | 'right';

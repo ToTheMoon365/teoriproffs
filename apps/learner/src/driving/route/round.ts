@@ -8,6 +8,7 @@ import {
   numbersIn,
   paceOf,
   Roads,
+  standingIn,
   type Drive,
   type Felt,
   type Fix,
@@ -15,15 +16,15 @@ import {
   type LandPack,
   type Notice,
   type RoadPack,
-  type Signs,
+  type SignPack,
   type Slice,
   type Spot,
 } from '@teoriproffs/simulator/route';
 
-import { sameCrossroads, type Answers } from '../record/answers';
+import { isSameRing, samePlace, type Answers } from '../record/answers';
 import { feltOf, fixesOf } from '../record/drives';
 
-import { areaOf } from './areas';
+import { areaOf, dayOf, signsOf } from './areas';
 import example from './example.json';
 
 /** Where a drive went, on the map of the app. */
@@ -31,8 +32,10 @@ export interface Followable extends Followed {
   readonly roads: Roads;
   /** The file with the map of the area: the example's, that of an area, or none for a drive outside them. */
   readonly map: 'example' | { readonly area: string } | undefined;
-  /** The day of that map. */
+  /** The day of that map, and that of its signs. */
   readonly day: string;
+  /** Who found the signs beside its roads on photographs, or nothing where the app has none of those. */
+  readonly signsBy: string | undefined;
   /** Where the phone was, for a drive outside the maps that the app has. */
   readonly trace: readonly Spot[];
   /** How fast they drove, in slices of the drive that are as long as each other. */
@@ -69,8 +72,9 @@ function followed(
   map: Round['map'],
   fixes: readonly Fix[],
   felt: readonly Felt[],
+  signs?: SignPack,
 ): Followable {
-  const drive = followDrive(roads, fixes, felt);
+  const drive = followDrive(roads, fixes, felt, signs && standingIn(signs, roads));
   const from = fixes[0]?.at ?? 0;
   const lasted = (fixes.at(-1)?.at ?? 0) - from;
   const trace = traceOf(roads, fixes);
@@ -78,7 +82,8 @@ function followed(
     ...drive,
     roads,
     map,
-    day: pack.day,
+    day: dayOf(pack, signs),
+    signsBy: signs?.credit,
     trace,
     pace: paceOf(roads, drive.ways, { from, lasted }, slices),
     length:
@@ -147,14 +152,23 @@ export function follow(drive: number | undefined): Followable {
 export const nameOf = ({ kind, at }: Notice): string => `${kind}-${String(Math.round(at))}`;
 
 /** What a drive met and how it went, as the two in the car say that it was. */
-export function judged(way: Followable, { signs, denied }: Answers): Round {
-  const seen = signs.map(({ north, east, stands }) => ({
-    ...way.roads.placeOf(north, east),
-    stands,
-  }));
-  const saw: Signs = ({ x, y }) =>
-    seen.find((sign) => Math.hypot(sign.x - x, sign.y - y) < sameCrossroads)?.stands;
-  const round = { ...way, ...judgeDrive(way.roads, way, saw) };
+export function judged(way: Followable, { signs, rings, denied, lanes }: Answers): Round {
+  /** Finds what they said of a place, by where it is in the area. */
+  const saidAt = <Said extends { readonly north: number; readonly east: number }>(
+    all: readonly Said[],
+  ) => {
+    const said = all.map((one) => ({ one, ...way.roads.placeOf(one.north, one.east) }));
+    return ({ x, y }: Spot) => said.find((at) => Math.hypot(at.x - x, at.y - y) < samePlace)?.one;
+  };
+  const [sign, counted] = [saidAt(signs), saidAt(rings)];
+  const round = {
+    ...way,
+    ...judgeDrive(way.roads, way, {
+      signs: (crossroads) => sign(crossroads)?.stands,
+      ringCount: (middle) => counted(middle)?.lanes,
+      ringLane: (ring) => lanes.find((one) => isSameRing(one, ring))?.lane,
+    }),
+  };
   return believed(
     round,
     round.notices.filter((notice) => denied.includes(nameOf(notice))),
@@ -188,7 +202,8 @@ function recordedWay(drive: number): Followable {
   const area = areaOf(fixes);
   const pack = area?.pack ?? nothing;
   const map = area && { area: area.file };
-  return followed(pack, new Roads(pack, fixes), map, fixes, feltOf(drive));
+  const signs = area && signsOf(area.file);
+  return followed(pack, new Roads(pack, fixes), map, fixes, feltOf(drive), signs);
 }
 
 /** The round as the two in the car say that it was. What they deny went well. */

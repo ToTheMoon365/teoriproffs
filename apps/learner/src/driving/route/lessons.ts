@@ -51,6 +51,7 @@ const rulesAt = {
   mainRoad: [rule('driving.rules.mainRoad', '3 kap. 21 §')],
   ring: [rule('driving.rules.ring', '3 kap. 22 §')],
   ringTwo: [
+    rule('driving.rules.ringLane', '3 kap. 25 §'),
     rule('driving.rules.ring', '3 kap. 22 §'),
     rule('driving.rules.ringLanes', '3 kap. 65 §'),
   ],
@@ -74,6 +75,10 @@ const rulesAt = {
   ],
   joins: [rule('driving.rules.fastRoad', '3 kap. 23 §')],
   motorway: [rule('driving.rules.motorway', '9 kap. 1 §')],
+  motorwayEnds: [
+    rule('driving.rules.motorwayEnds', '9 kap. 1 §'),
+    rule('driving.rules.nextLimit', '3 kap. 17 §'),
+  ],
   leaves: [rule('driving.rules.leaves', '3 kap. 23 §')],
   rail: [rule('driving.rules.rail', '2 kap. 7 §')],
   hump: [rule('driving.rules.hump', '3 kap. 14 §')],
@@ -85,8 +90,22 @@ const rulesAt = {
   park: [rule('driving.rules.park', '3 kap. 21 §')],
 } as const satisfies Readonly<Record<Met, readonly Rule[]>>;
 
+/**
+ * What holds for whoever comes in on a main road beside the others: with a lane of their own, and where the map does not
+ * say that. A sign goes before the rule (2 kap. 2 §).
+ */
+export const comingIn = {
+  ownLane: rule('driving.rules.ownLane', '3 kap. 21 §', '2 kap. 2 §'),
+  unknown: rule('driving.rules.comesIn', '3 kap. 21 §', '2 kap. 2 §'),
+} as const;
+
 /** The rules at a place that they met, two at most. Where people walk over the road at the lights, green is not all. */
-export function rulesOfPlace(met: Met, place: Place) {
+export function rulesOfPlace(met: Met, place: Place): readonly Rule[] {
+  if (place.kind === 'crossroads' && place.beside) {
+    const { rule: waits } = place;
+    if (waits === 'ownLane' || waits === 'unknown')
+      return [comingIn[waits], rulesAt.changesLane[0]];
+  }
   if (met !== 'signals' || place.kind !== 'lights' || !place.walkers) return rulesAt[met];
   return [rulesAt.signals[0], rule('driving.rules.green', '3 kap. 60 §')];
 }
@@ -149,7 +168,7 @@ function ringOf({ size }: Extract<Place, { kind: 'ring' }>) {
   return ({ oneLane: 'ring', twoLanes: 'ringTwo', small: 'ringSmall' } as const)[size];
 }
 
-/** The exercise about each moment. The simulator has none yet about traffic lights, humps, buses and car parks. */
+/** The exercise about each moment. The simulator has none yet about traffic lights, humps, buses, car parks and the end of a motorway. */
 export const exerciseAt: Readonly<Partial<Record<MomentKind, string>>> = {
   rightHand: 'no-signs',
   tRight: 'no-signs',
@@ -191,6 +210,7 @@ export const theoryAt: Readonly<Record<MomentKind, string>> = {
   changesLane: 'lanes',
   joins: 'motorways',
   motorway: 'motorways',
+  motorwayEnds: 'motorways',
   leaves: 'motorways',
   rail: 'emergency-vehicles-and-railways',
   busStop: 'interaction',
@@ -218,6 +238,7 @@ export function metsOf(place: Place): readonly Met[] {
     case 'changesLane':
     case 'joins':
     case 'leaves':
+    case 'motorwayEnds':
     case 'mainRoad':
     case 'rail':
     case 'hump':

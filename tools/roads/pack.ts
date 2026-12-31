@@ -119,7 +119,8 @@ export function packOf(
         (mainRoad ? roadFlags.mainRoad : 0) +
         (town ? roadFlags.town : 0) +
         (tags.motorroad === 'yes' ? roadFlags.motorRoad : 0) +
-        (hasTwoLanes(tags, oneWay) ? roadFlags.twoLanes : 0),
+        (hasTwoLanes(tags, oneWay) ? roadFlags.twoLanes : 0) +
+        (hasOneLane(tags, oneWay) ? roadFlags.oneLane : 0),
       /^\d+$/.test(tags.maxspeed ?? '') ? Number(tags.maxspeed) : 0,
       named,
       along.length,
@@ -203,6 +204,14 @@ function kindOf(tags: Tags): RoadKind | undefined {
 function hasTwoLanes(tags: Tags, oneWay: boolean): boolean {
   const lanes = Number(tags.lanes ?? 0);
   return oneWay ? lanes >= 2 : lanes >= 4 || Number(tags['lanes:forward'] ?? 0) >= 2;
+}
+
+/** Whether the map says that a road has one lane for each way. Many a road does not say how many it has. */
+function hasOneLane(tags: Tags, oneWay: boolean): boolean {
+  const most = oneWay ? 1 : 2;
+  const [as, against] = [tags['lanes:forward'] ?? '1', tags['lanes:backward'] ?? '1'];
+  const isTold = /^[12]$/u.test(tags.lanes ?? '') && Number(tags.lanes) <= most;
+  return isTold && (oneWay || (as === '1' && against === '1'));
 }
 
 /** Every point that a cycle way runs through. One that only ends at a road does not cross it. */

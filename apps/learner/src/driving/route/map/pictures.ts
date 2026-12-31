@@ -8,6 +8,8 @@ import { meaningColours } from '../../../design/tokens';
 import { pinShape } from '../pinShape';
 import { met, metPictures, pictureOf, type Picture } from '../signs';
 
+import { platesOf, type Plates } from './stack';
+
 /** How many points a dp of a picture has. */
 const sharp = 3;
 /** How large a sign, a traffic light, a pin with the sign in it and an end are, in dp. A light is narrow, so it is higher than a sign. */
@@ -20,7 +22,8 @@ type Draws = (pen: CanvasRenderingContext2D) => void;
 function drawnOn(width: number, height: number, draws: Draws, fine: number) {
   const paper = document.createElement('canvas');
   [paper.width, paper.height] = [width * fine, height * fine];
-  const pen = paper.getContext('2d');
+  // Drawn by the processor. On the graphics card a new picture can have rests of the one before where nothing is drawn.
+  const pen = paper.getContext('2d', { willReadFrequently: true });
   if (pen === null) throw new Error('No paper to draw on.');
   pen.scale(fine, fine);
   draws(pen);
@@ -57,17 +60,30 @@ async function signOf(xml: string, size: number): Promise<ImageData> {
   });
 }
 
-/** How large the plate on a post is, in points for its picture, and the edge of one that tells what to practise. */
+/** How large the plate of a sign that stands alone on its post is, in dp, how many points a dp has, and the edge of one that tells what to practise. */
 const plate = { size: 46, fine: 6, edge: 3.4, corner: 11 };
 
-/** The sign of a post. What there is to practise has an orange edge. */
-export async function plateOf(name: Picture, practise: boolean): Promise<HTMLCanvasElement> {
+/** The signs of a post as one picture, from the top down. What there is to practise has an orange edge, and stands alone. */
+export async function postOf(
+  pictures: readonly Picture[],
+  practise: boolean,
+): Promise<{ readonly paper: HTMLCanvasElement; readonly plates: Plates }> {
   const { size, fine, edge, corner } = plate;
+  const plates = platesOf(pictures, size);
   const inside = practise ? size - 4 * edge : size - 2;
-  const { picture, width, height } = await loaded(pictureOf(name), inside, fine);
+  const signs = await Promise.all(
+    plates.each.map(async ({ picture, wide, high, middle }) => ({
+      ...(await loaded(
+        pictureOf(picture),
+        pictures.length === 1 ? inside : Math.max(wide, high),
+        fine,
+      )),
+      middle,
+    })),
+  );
   const { paper } = drawnOn(
-    size,
-    size,
+    plates.wide,
+    plates.high,
     (pen) => {
       if (practise) {
         for (const [by, colour] of [
@@ -80,12 +96,34 @@ export async function plateOf(name: Picture, practise: boolean): Promise<HTMLCan
           pen.fill();
         }
       }
-      pen.drawImage(picture, (size - width) / 2, (size - height) / 2, width, height);
+      for (const { picture, width, height, middle } of signs) {
+        pen.drawImage(picture, (plates.wide - width) / 2, middle - height / 2, width, height);
+      }
     },
     fine,
   );
-  return paper;
+  return { paper, plates };
 }
+
+/** The signs of a post on the flat map, one above another. */
+async function stackOf(pictures: readonly Picture[]): Promise<ImageData> {
+  const { wide, high, each } = platesOf(pictures, sizes.sign);
+  const signs = await Promise.all(
+    each.map(async (one) => ({
+      ...(await loaded(pictureOf(one.picture), Math.max(one.wide, one.high))),
+      middle: one.middle,
+    })),
+  );
+  return drawn(Math.ceil(wide), Math.ceil(high), (pen) => {
+    for (const { picture, width, height, middle } of signs) {
+      pen.drawImage(picture, (wide - width) / 2, middle - height / 2, width, height);
+    }
+  });
+}
+
+/** How high the signs of a post are on the flat map, in dp. */
+export const stackHigh = (pictures: readonly Picture[]): number =>
+  platesOf(pictures, sizes.sign).high;
 
 /** A sign on a white pin with an orange edge. Its point is at the lower edge of the picture. */
 async function pinOf(xml: string): Promise<ImageData> {
@@ -168,7 +206,10 @@ const stretches: Partial<StyleImageMetadata> = {
 };
 
 async function drawnFor(name: string): Promise<ImageData | undefined> {
-  if (name === 'changesLaneRight') return signOf(pictureOf(name), sizes.sign);
+  if (name.includes('+')) return stackOf(name.split('+') as Picture[]);
+  if (name === 'changesLaneRight' || /^(?:limit|sign|endsIn)-/u.test(name)) {
+    return signOf(pictureOf(name as Picture), sizes.sign);
+  }
   const sign = met.find((one) => one === name);
   if (sign !== undefined) {
     return signOf(metPictures[sign], sign === 'signals' ? sizes.light : sizes.sign);

@@ -7,6 +7,15 @@ import { StyleSheet } from 'react-native';
 
 import AreaMap, { type AreaMapHandle, type AreaMapProps } from './map/AreaMap';
 
+const nothing = () => Promise.resolve();
+/** What a map gets that stands still on a page, and that no finger lands on. */
+export const standsStill = {
+  ...{ stops: [], pins: [], few: false, covered: { top: 0, bottom: 0 } },
+  ...{ open: false, tilted: false },
+  ...{ onReady: nothing, onPlace: nothing, onNotice: nothing, onOpen: nothing },
+  ...{ onMoves: nothing, onRests: nothing, onFree: nothing },
+} satisfies Partial<AreaMapProps>;
+
 /** How long the first try may take and how long the longest, in seconds. */
 const [first, longest] = [20, 60] as const;
 

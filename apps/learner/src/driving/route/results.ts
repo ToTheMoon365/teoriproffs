@@ -5,7 +5,7 @@
 import { answersOf, noAnswers } from '../record/answers';
 import { drives, measured } from '../record/drives';
 
-import { packOf } from './areas';
+import { dayOf, packOf, signsOf } from './areas';
 import { momentsOf, toPractise, pictureOfNotice, type Tally } from './lessons';
 import type { Degrees, Track } from './map/track';
 import { trackOf } from './map/trackOf';
@@ -13,7 +13,7 @@ import { exampleDay, follow, judged, type Round } from './round';
 import type { Picture } from './signs';
 
 /** One more each time that the rules of the judging change what it can say. */
-const judging = 7;
+const judging = 13;
 /** How far a line may lie from the way on the map of all drives, in metres. */
 const thin = 7;
 
@@ -60,7 +60,8 @@ export function keptResult(drive: number): Result | undefined {
   );
   if (row === undefined) return undefined;
   const result = JSON.parse(row.found) as Result;
-  const day = result.area === exampleArea ? exampleDay : packOf(result.area)?.day;
+  const { area } = result;
+  const day = area === exampleArea ? exampleDay : dayOf(packOf(area), signsOf(area));
   return day === result.day ? result : undefined;
 }
 

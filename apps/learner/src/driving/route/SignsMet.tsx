@@ -15,7 +15,7 @@ import { useRoadSigns } from '../../signs/useRoadSigns';
 import { useMomentWords } from './evaluationWords';
 import { landSizes, OnPost, roomOf, SignLand } from './SignLand';
 import { pictureOf } from './signs';
-import { codeOf, keyOf, pictureOn, type SignOnWay } from './signsOn';
+import { keyOf, pictureOn, type SignOnWay } from './signsOn';
 
 const look = partColours.drive;
 /** In dp: the room of a sign, the air at the ends of the row, the largest that a sign is, and its upper edge. */
@@ -33,12 +33,7 @@ export function SignsMet({
 }) {
   const { t } = useTranslation();
   const fit = useFit();
-  const { signOf } = useRoadSigns();
-  // A sign that neither the package nor the app has a drawing of does not stand there.
-  const shown = signs.filter(
-    (sign) => pictureOn(sign) !== undefined || signOf(codeOf(sign)) !== undefined,
-  );
-  if (shown.length === 0) return null;
+  if (signs.length === 0) return null;
   return (
     <>
       <View style={inPage}>
@@ -47,8 +42,8 @@ export function SignsMet({
         </AppText>
         <AppText style={styles.muted}>{t('driving.signsMet.line')}</AppText>
       </View>
-      <SignLand all={shown.length * sizes.slot * fit} side={sizes.side * fit} testID="signs-met">
-        {shown.map((sign, i) => (
+      <SignLand all={signs.length * sizes.slot * fit} side={sizes.side * fit} testID="signs-met">
+        {signs.map((sign, i) => (
           <OnItsPost key={keyOf(sign)} sign={sign} lift={lifts[i % lifts.length] ?? 0} />
         ))}
       </SignLand>
@@ -61,13 +56,12 @@ function OnItsPost({ sign, lift }: { sign: SignOnWay; lift: number }) {
   const fit = useFit();
   const { signOf, opens } = useRoadSigns();
   const { farOf } = useMomentWords();
-  const { name, limit, times = 0, metres } = sign;
-  const known = signOf(codeOf(sign));
+  const { code, limit, times = 0, metres } = sign;
+  const known = signOf(code);
   // The sign of the package has only one of the limits.
   const own = limit === undefined && known ? imageXml(known.package, known.image) : undefined;
-  const other = pictureOn(sign);
-  const picture = own ?? (other === undefined ? '' : pictureOf(other));
-  const called = t(`driving.signsMet.names.${name}`, { limit });
+  const picture = own ?? pictureOf(pictureOn(sign));
+  const called = t(`driving.signsMet.names.${code}`, { limit });
   const often = metres === undefined ? t('driving.moment.times', { count: times }) : farOf(metres);
   const top = sizes.top - lift;
   const foot = top + (sizes.sign + roomOf(picture, sizes.sign)[1]) / 2;

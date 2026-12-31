@@ -3,8 +3,8 @@ id: SYRS-001
 title: System Requirements Specification
 type: specification
 status: approved
-version: 1.36
-date: 2026-12-29
+version: 1.39
+date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
 sources: STRS-001 v1.17, D-001 to D-043, D-102 to D-104, D-107, D-144 to D-156, D-165, D-166, D-203, D-204, D-206, D-207, D-209, D-218, D-238 to D-240, ADR-004, ADR-007, ADR-009, ADR-014
@@ -26,7 +26,7 @@ The requirements are split by area. Each file has its own change log.
 
 | File | Area | IDs |
 |---|---|---|
-| [sys-01-study.md](sys-01-study.md) | Practice, explanations, exam simulation, adaptive practice, misunderstandings, AI coach, study content, learner reports, traffic situations, moments, checks and the plan, and practice drives | SYS-001 to SYS-052, SYS-179 to SYS-202, SYS-205 to SYS-218, SYS-220 to SYS-225, SYS-227 to SYS-229, SYS-236 to SYS-286, SYS-290 to SYS-321 |
+| [sys-01-study.md](sys-01-study.md) | Practice, explanations, exam simulation, adaptive practice, misunderstandings, AI coach, study content, learner reports, traffic situations, moments, checks and the plan, and practice drives | SYS-001 to SYS-052, SYS-179 to SYS-202, SYS-205 to SYS-218, SYS-220 to SYS-225, SYS-227 to SYS-229, SYS-236 to SYS-286, SYS-290 to SYS-325 |
 | [sys-02-language-accessibility-offline.md](sys-02-language-accessibility-offline.md) | Languages, read-aloud, accessibility, offline use | SYS-053 to SYS-069 |
 | [sys-03-accounts-purchases.md](sys-03-accounts-purchases.md) | Sign-in without passwords, devices, guardians, settings, purchases, access given by the business owner, pass guarantee | SYS-070 to SYS-101, SYS-163 to SYS-167, SYS-173 to SYS-178, SYS-203, SYS-219, SYS-226, SYS-230 to SYS-234 |
 | [sys-04-content-packages.md](sys-04-content-packages.md) | Content management, content delivery, packages and countries | SYS-102 to SYS-117 |
@@ -120,7 +120,7 @@ A requirement applies in both modes unless it says otherwise. The `phase` attrib
 
 ## 7. Summary
 
-318 system requirements, of which SYS-070 to SYS-072, SYS-163 to SYS-168, SYS-213, SYS-221 and SYS-225 are deprecated. SYS-250 to SYS-253 are drafts, which the PO approves with the design of the learner's own road. Of the 302 in force, 244 are for the pilot, 49 for the public launch and 9 for later. 191 are must, 107 should and 4 could. Every stakeholder requirement STK-001 to STK-072 has at least one system requirement, and STK-071 is a draft too.
+322 system requirements, of which SYS-070 to SYS-072, SYS-163 to SYS-168, SYS-213, SYS-221 and SYS-225 are deprecated. SYS-250 to SYS-253 are drafts, which the PO approves with the design of the learner's own road. Of the 306 in force, 248 are for the pilot, 49 for the public launch and 9 for later. 192 are must, 110 should and 4 could. Every stakeholder requirement STK-001 to STK-072 has at least one system requirement, and STK-071 is a draft too.
 
 ## Change log
 
@@ -163,3 +163,6 @@ A requirement applies in both modes unless it says otherwise. The `phase` attrib
 | 1.34 | 2026-12-29 | Change request for D-149, D-238 and D-239: SYS-295 to SYS-317 in sys-01 are new, for the practice drives. The system context has what gives the place, the street and the signs. Section 5 defines a practice drive and a notice. The table of files and the summary count them (WP-128). |
 | 1.35 | 2026-12-29 | Change request for D-240: SYS-318 to SYS-321 in sys-01 are new, for the changes of lanes of a practice drive and the turn signals, and SYS-295 records how the car turns. The system context has the motion sensors of the phone. The table of files and the summary count them (WP-245). |
 | 1.36 | 2026-12-29 | Change request for D-241: the definition of a lesson, SYS-043 and SYS-215 follow the new form of the lessons (WP-129). |
+| 1.37 | 2026-12-30 | Change request for D-242: SYS-322 in sys-01 is new, for who gives way where they come in on a main road beside the others. The table of files and the summary count it (WP-245). |
+| 1.38 | 2026-12-30 | Change request for D-243: SYS-323 and SYS-324 in sys-01 are new, for the lane that they took in a roundabout with two. The table of files and the summary count them (WP-248). |
+| 1.39 | 2026-12-30 | Change request for D-244 and D-245: SYS-325 in sys-01 is new, for the lane of a slip road, and SYS-301 and SYS-314 are changed. The table of files and the summary count them (WP-250). |

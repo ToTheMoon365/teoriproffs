@@ -13,9 +13,19 @@ import type { TrackStop } from './map/track';
 import { degreesIn, trackOf } from './map/trackOf';
 import type { Round } from './round';
 import { RouteMap } from './RouteMap';
+import type { SignPost } from './signPosts';
 import type { Stop } from './stops';
 
 type MapProps = ComponentProps<typeof DriveMap>;
+
+/** What the two in the car have said that changes the way on the map: whether they were too fast somewhere, how many lanes a roundabout has, and which one they took. */
+const saidOf = ({ notices, asks, places }: Round): string =>
+  [
+    ...[notices.length, asks.length],
+    ...places.map((place) =>
+      place.kind === 'ring' ? place.size.charAt(0) + (place.took?.lane.charAt(0) ?? '') : '',
+    ),
+  ].join('-');
 
 export function RoundMap({
   round,
@@ -24,7 +34,9 @@ export function RoundMap({
   over,
   pinned,
   stops,
+  posts,
   onStop,
+  onSign,
   onNotice,
   ...rest
 }: Omit<
@@ -40,21 +52,24 @@ export function RoundMap({
   over: { readonly top: number; readonly bottom: number };
   /** What there is to practise, whose signs are pins on the map. */
   pinned: readonly Notice[];
-  /** The places whose signs stand along the way. */
+  /** The places whose signs stand along the way, and the signs there that stand by themselves. */
   stops: readonly Stop[];
+  posts: readonly SignPost[];
   onStop: (stop: Stop) => void;
+  onSign: (post: SignPost) => void;
   onNotice: (notice: Notice) => void;
 }) {
   const fit = useFit();
-  // Which signs the drive has can change with what the two in the car say.
-  const of = `${name}-${String(round.notices.length)}-${String(round.asks.length)}`;
-  const track = useMemo(() => trackOf(round, of), [round, of]);
+  const said = saidOf(round);
+  const track = useMemo(() => trackOf(round, name, said), [round, name, said]);
   const signs = useMemo(
     () =>
-      stops.map(({ id, picture, rank, practise, tells, calm, way, along, at }): TrackStop => ({
-        ...{ id, picture, rank, practise, tells, calm, way, along, at },
-      })),
-    [stops],
+      [...stops, ...posts].map(
+        ({ id, picture, rank, practise, tells, calm, way, along, at }): TrackStop => ({
+          ...{ id, picture, rank, practise, tells, calm, way, along, at },
+        }),
+      ),
+    [stops, posts],
   );
   const pins = useMemo(
     () =>
@@ -89,7 +104,9 @@ export function RoundMap({
       )}
       onPlace={(id) => {
         const stop = stops.find((one) => one.id === id);
+        const post = posts.find((one) => one.id === id);
         if (stop !== undefined) onStop(stop);
+        else if (post !== undefined) onSign(post);
       }}
       onNotice={(index) => {
         const notice = pinned[index];
