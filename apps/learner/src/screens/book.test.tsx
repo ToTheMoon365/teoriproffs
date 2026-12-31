@@ -133,33 +133,34 @@ describe('Boken (SWR-APP-047, SWR-APP-164)', () => {
     ).toHaveLength(3);
   });
 
-  it('puts the lesson to read next on top, which starts with the first moment of the plan', async () => {
+  it('names the lesson to read next in the button at the foot, which starts with the first moment of the plan', async () => {
     await renderRouter(routes, { initialUrl: '/book' });
 
-    const next = screen.getByTestId('book-next');
-    expect(within(next).getByText('Börja här')).toBeOnTheScreen();
-    expect(within(next).getByText(first.name.sv)).toBeOnTheScreen();
-    await press('Börja läsa');
+    const read = screen.getByTestId('book-read');
+    expect(within(read).getByText('Börja läsa')).toBeOnTheScreen();
+    expect(within(read).getByText(first.name.sv)).toBeOnTheScreen();
+    expect(read).toHaveAccessibleName(`Börja läsa, ${first.name.sv}, 1 min`);
+    await press(/^Börja läsa, /);
     expect(screen.getByRole('header', { name: lessonOf(first.id).title.sv })).toBeOnTheScreen();
   });
 
-  it('puts the lesson opened last on top, until its moment is understood', async () => {
+  it('names the lesson opened last in the button, until its moment is understood', async () => {
     const opened = momentOf('test-moment-2-3');
     await renderRouter(routes, { initialUrl: '/book' });
     await press('Kapitel 2, Testområde 2, 0 av 3 förstådda');
     await press(`${opened.name.sv}, Inte gjort`);
     await press('Tillbaka');
 
-    const next = screen.getByTestId('book-next');
-    expect(within(next).getByText('Läs härnäst')).toBeOnTheScreen();
-    expect(within(next).getByText(opened.name.sv)).toBeOnTheScreen();
+    const read = screen.getByTestId('book-read');
+    expect(within(read).getByText('Läs lektionen')).toBeOnTheScreen();
+    expect(within(read).getByText(opened.name.sv)).toBeOnTheScreen();
 
-    await press('Läs lektionen');
+    await press(/^Läs lektionen, /);
     await readLessonToEnd();
     await press('Gör kontrollen');
     await answer(opened.id, [true, true, true]);
     await press('Klar');
-    expect(within(screen.getByTestId('book-next')).getByText(first.name.sv)).toBeOnTheScreen();
+    expect(within(screen.getByTestId('book-read')).getByText(first.name.sv)).toBeOnTheScreen();
   });
 });
 
@@ -186,35 +187,36 @@ describe('the moments understood in Teorikunskap (SWR-APP-240)', () => {
     }
   }
 
-  function card() {
-    const next = screen.getByTestId('book-next');
-    const bar = screen.getByTestId('book-next-bar', { includeHiddenElements: true });
-    const figure = screen.getByTestId('book-next-figure', { includeHiddenElements: true });
+  function head() {
+    const standing = screen.getByTestId('book-standing');
+    const bar = screen.getByTestId('book-bar-understood', { includeHiddenElements: true });
+    const figure = screen.getByTestId('book-understood', { includeHiddenElements: true });
     return {
-      next,
+      standing,
       bar: StyleSheet.flatten(bar.props.style as ViewStyle | undefined)?.width,
       figure: String(figure.props.children),
       colour: StyleSheet.flatten(figure.props.style as TextStyle | undefined)?.color,
     };
   }
 
-  it('TC-APP-197 grows the bar of the card on top with each moment understood, and fills it when all are', async () => {
+  it('TC-APP-197 grows the bar in the head with each moment understood, and fills it when all are', async () => {
     await renderRouter(routes, { initialUrl: '/book' });
-    let shown = card();
-    expect(shown).toMatchObject({ bar: '0%', figure: '0 av 9', colour: colours.text });
-    expect(shown.next).toHaveAccessibleName(
-      `Börja här: ${first.name.sv}. 0 av 9 moment förstådda. Testområde 1 · läs på 1 min`,
-    );
+    // Before the first one, the head says what to do.
+    expect(screen.queryByTestId('book-standing')).toBeNull();
+    expect(
+      screen.getByText('9 moment i tre kapitel. Läs lektionen och visa sedan att du förstått.'),
+    ).toBeOnTheScreen();
 
     // The check of the first moment makes it understood.
-    await press('Börja läsa');
+    await press(/^Börja läsa, /);
     await readLessonToEnd();
     await press('Gör kontrollen');
     await answer(first.id, [true, true, true]);
     await press('Klar');
-    shown = card();
-    expect(shown).toMatchObject({ bar: '11%', figure: '1 av 9', colour: colours.text });
-    expect(within(shown.next).getByText('Läs härnäst')).toBeOnTheScreen();
+    let shown = head();
+    expect(shown).toMatchObject({ bar: '11%', figure: '1', colour: colours.text });
+    expect(shown.standing).toHaveAccessibleName('1 av 9 moment förstådda');
+    expect(within(shown.standing).getByText('av 9 moment')).toBeOnTheScreen();
 
     // Every other moment understood, the bar is full and its figure green.
     testRelease.moments
@@ -222,11 +224,11 @@ describe('the moments understood in Teorikunskap (SWR-APP-240)', () => {
       .forEach((moment, index) => {
         understand(moment.id, index + 1);
       });
-    await press('Läs lektionen');
+    await press(/^Läs lektionen, /);
     await press('Tillbaka');
-    shown = card();
-    expect(shown).toMatchObject({ bar: '100%', figure: '9 av 9', colour: meaningColours.good.ink });
-    expect(within(shown.next).getByText('Läs igen')).toBeOnTheScreen();
+    shown = head();
+    expect(shown).toMatchObject({ bar: '100%', figure: '9', colour: meaningColours.good.ink });
+    expect(screen.getByRole('button', { name: /^Läs igen, / })).toBeOnTheScreen();
   });
 });
 
@@ -324,7 +326,7 @@ describe('the check at the end of a lesson (SWR-APP-185)', () => {
 
   it('TC-APP-144 opens the check when the learner has read to the end, and fills the button until then', async () => {
     await renderRouter(routes, { initialUrl: '/book' });
-    await press('Börja läsa');
+    await press(/^Börja läsa, /);
 
     // The button waits, dimmed, says why, and does nothing.
     const waiting = screen.getByRole('button', { name: 'Gör kontrollen' });
@@ -353,7 +355,7 @@ describe('the check at the end of a lesson (SWR-APP-185)', () => {
 
   it('TC-APP-144 opens the check when the phone tells only where a fast scroll came to rest', async () => {
     await renderRouter(routes, { initialUrl: '/book' });
-    await press('Börja läsa');
+    await press(/^Börja läsa, /);
     await scrollLesson(640);
     expect(screen.getByRole('button', { name: 'Gör kontrollen' })).toBeDisabled();
     // Android leaves out the last step of a scroll that comes close after the one before.
@@ -365,7 +367,7 @@ describe('the check at the end of a lesson (SWR-APP-185)', () => {
 
   it('TC-APP-144 opens the check at once when the lesson fits on the screen', async () => {
     await renderRouter(routes, { initialUrl: '/book' });
-    await press('Börja läsa');
+    await press(/^Börja läsa, /);
     await scrollLesson(0, { view: 800, content: 500 });
     expect(screen.getByRole('button', { name: 'Gör kontrollen' })).toBeEnabled();
   });
@@ -374,7 +376,7 @@ describe('the check at the end of a lesson (SWR-APP-185)', () => {
 describe('the check of a moment (SWR-APP-161, SWR-APP-163, SWR-APP-177, SWR-APP-178)', () => {
   it('TC-APP-127 shows the feedback after each answer, and at the end the new state with the ways on', async () => {
     await renderRouter(routes, { initialUrl: '/book' });
-    await press('Börja läsa');
+    await press(/^Börja läsa, /);
     await readLessonToEnd();
     await press('Gör kontrollen');
 
@@ -409,7 +411,7 @@ describe('the check of a moment (SWR-APP-161, SWR-APP-163, SWR-APP-177, SWR-APP-
     await press('Klar');
     await press('Kapitel 1, Testområde 1, 1 av 3 förstådda');
     expect(screen.getByRole('button', { name: `${first.name.sv}, Förstått` })).toBeOnTheScreen();
-    expect(within(screen.getByTestId('book-next')).getByText('Läs härnäst')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /^Läs lektionen, / })).toBeOnTheScreen();
   });
 
   it('TC-APP-130 starts the check from the row without the lesson, and reads the lesson after a gap', async () => {

@@ -1,0 +1,247 @@
+// The page of a part of the app, behind its sign on Home (WP-258): the colour
+// of the part from the top, under the contour lines of the app, with one
+// thing to look at and where the learner stands. A white sheet with what the
+// part holds lies over it, and the way on stands at the foot. The sign on Home
+// grows into the same colour, so that the page goes on from it.
+import { useEffect, type ReactNode } from 'react';
+import { Platform, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import Animated, {
+  Easing,
+  Extrapolation,
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+
+import { BookBar, PartTag } from '../book/BookBar';
+import { AppText } from '../design/AppText';
+import { Button } from '../design/Button';
+import { contours } from '../design/contours';
+import { useFit } from '../design/fit';
+import { colours, pageMargin, spacing } from '../design/tokens';
+import type { PartColours } from '../home/parts';
+import { useLanguage } from '../i18n/LanguageProvider';
+
+/** In dp at a fit of 1: the bar at the top with its soft edge, the round corners of the sheet, the picture, the fade over the foot and its button. */
+const size = { bar: 58, soft: 16, corner: 30, picture: 186, fade: 34, button: 62 } as const;
+
+/** In ms: the sheet and the picture come to rest as the page shows. */
+const landing = { wait: 60, time: 460 } as const;
+
+interface PartPageProps {
+  /** The name of the part, in its tag. */
+  name: string;
+  title: string;
+  /** The thing of the part, such as the open book, with how wide it is against its height. */
+  picture: { source: ImageSourcePropType; aspect: number };
+  look: PartColours;
+  /** Where the learner stands, under the title. */
+  standing: ReactNode;
+  /** The way on. */
+  foot:
+    | { label: string; time: string; detail: string; onPress: () => void; testID: string }
+    | undefined;
+  /** What the part holds, on the sheet. */
+  children: ReactNode;
+  testID: string;
+}
+
+export function PartPage({
+  name,
+  title,
+  picture,
+  look,
+  standing,
+  foot,
+  children,
+  testID,
+}: PartPageProps) {
+  const { direction } = useLanguage();
+  const { top, bottom } = useSafeAreaInsets();
+  const frame = useSafeAreaFrame();
+  const fit = useFit();
+  const still = useReducedMotion();
+  const bar = top + size.bar * fit;
+  // On a small phone the picture leaves room for the title.
+  const wide = Math.min(size.picture * fit, frame.width * 0.45);
+
+  // The bar gets a ground of its own as soon as something goes under it.
+  const scrolled = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((event) => {
+    scrolled.set(event.contentOffset.y);
+  });
+  const ground = useAnimatedStyle(() => ({
+    opacity: interpolate(scrolled.get(), [0, size.soft], [0, 1], Extrapolation.CLAMP),
+  }));
+
+  const landed = useSharedValue(still ? 1 : 0);
+  useEffect(() => {
+    landed.set(
+      withDelay(
+        landing.wait,
+        withTiming(1, { duration: landing.time, easing: Easing.bezier(0.2, 0.8, 0.2, 1) }),
+      ),
+    );
+  }, [landed]);
+  const sheet = useAnimatedStyle(() => ({
+    transform: [{ translateY: (1 - landed.get()) * 40 * fit }],
+  }));
+  const thing = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: (1 - landed.get()) * 16 * fit },
+      { scale: 0.94 + 0.06 * landed.get() },
+    ],
+  }));
+
+  return (
+    <View style={[styles.page, { direction, backgroundColor: look.pill }]} testID={testID}>
+      {Platform.OS === 'ios' ? <View style={styles.lower} /> : null}
+      <Animated.ScrollView
+        contentContainerStyle={styles.whole}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+      >
+        <View
+          style={[
+            {
+              paddingTop: bar + 14 * fit,
+              paddingHorizontal: pageMargin * fit,
+              paddingBottom: (size.corner + 26) * fit,
+              experimental_backgroundImage: `linear-gradient(172deg, ${look.pill}, ${look.tint} 78%)`,
+            },
+          ]}
+        >
+          <View
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <Svg
+              width="100%"
+              height="100%"
+              viewBox="0 0 390 330"
+              preserveAspectRatio="xMidYMin slice"
+            >
+              <Path
+                d={contours}
+                fill="none"
+                stroke="#ffffff"
+                strokeOpacity={0.55}
+                strokeWidth={1.2}
+              />
+            </Svg>
+          </View>
+          <Animated.Image
+            source={picture.source}
+            fadeDuration={0}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={[
+              styles.picture,
+              {
+                top: top + 30 * fit,
+                end: 6 * fit,
+                width: wide,
+                height: wide / picture.aspect,
+              },
+              thing,
+            ]}
+          />
+          <AppText accessibilityRole="header" style={[styles.title, { maxWidth: 190 * fit }]}>
+            {title}
+          </AppText>
+          {standing}
+        </View>
+        <Animated.View
+          style={[
+            styles.sheet,
+            {
+              marginTop: -size.corner * fit,
+              borderTopStartRadius: size.corner * fit,
+              borderTopEndRadius: size.corner * fit,
+              paddingTop: spacing.s * fit,
+              paddingHorizontal: pageMargin * fit,
+              paddingBottom:
+                foot === undefined
+                  ? bottom + spacing.l * fit
+                  : bottom + (size.button + size.fade + spacing.m) * fit,
+            },
+            sheet,
+          ]}
+        >
+          {children}
+        </Animated.View>
+      </Animated.ScrollView>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.top,
+          {
+            height: bar + size.soft * fit,
+            experimental_backgroundImage: `linear-gradient(${look.pill} ${String(Math.round((100 * bar) / (bar + size.soft * fit)))}%, ${look.pill}00)`,
+          },
+          ground,
+        ]}
+      />
+      <View style={styles.top} pointerEvents="box-none">
+        <BookBar kind="back" scrolled={false} clear>
+          <PartTag label={name} pill="rgba(255, 255, 255, 0.72)" ink={look.ink} />
+        </BookBar>
+      </View>
+      {foot === undefined ? null : (
+        <View
+          pointerEvents="box-none"
+          style={[
+            styles.foot,
+            {
+              paddingTop: size.fade * fit,
+              paddingHorizontal: pageMargin * fit,
+              paddingBottom: bottom + spacing.m * fit,
+            },
+          ]}
+          testID="action-bar"
+        >
+          <View pointerEvents="none" style={styles.fade} />
+          <Button
+            label={foot.label}
+            time={foot.time}
+            detail={foot.detail}
+            onPress={foot.onPress}
+            testID={foot.testID}
+          />
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1 },
+  whole: { flexGrow: 1 },
+  // White under the sheet, where an iPhone lets the page spring past its end.
+  lower: {
+    position: 'absolute',
+    start: 0,
+    end: 0,
+    top: '50%',
+    bottom: 0,
+    backgroundColor: colours.surface,
+  },
+  picture: { position: 'absolute' },
+  title: { fontSize: 26, lineHeight: 33, fontWeight: '600', letterSpacing: -0.3 },
+  sheet: { flexGrow: 1, backgroundColor: colours.surface },
+  top: { position: 'absolute', start: 0, end: 0, top: 0 },
+  foot: { position: 'absolute', start: 0, end: 0, bottom: 0 },
+  fade: {
+    ...StyleSheet.absoluteFill,
+    experimental_backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0), #ffffff 40%)',
+  },
+});

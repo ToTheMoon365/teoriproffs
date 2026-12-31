@@ -1,11 +1,11 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from './AppText';
 import { useFit } from './fit';
 import { Icon } from './Icon';
 import { Pressable, type PressableProps } from './Pressable';
-import { colours, minTouchSize, radius, spacing } from './tokens';
+import { colours, fontSizes, minTouchSize, radius, spacing } from './tokens';
 
 interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   label: string;
@@ -30,6 +30,10 @@ interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
    * breaks, such as the name of a test area (D-200).
    */
   oneLine?: boolean;
+  /** What the button leads to, on a smaller line under its label, such as the lesson that Läs lektionen opens. */
+  detail?: string;
+  /** How long that takes, beside the label of a button with a detail. */
+  time?: string;
 }
 
 /**
@@ -42,21 +46,42 @@ export function Button({
   icon,
   half = false,
   oneLine = half,
+  detail,
+  time,
   disabled = false,
   ...props
 }: ButtonProps) {
   const fit = useFit();
   const primary = variant === 'primary';
   const colour = disabled ? colours.mutedText : primary ? colours.onAccent : colours.accent;
+  const words = (
+    <AppText
+      variant="label"
+      {...(oneLine ? { numberOfLines: 1, adjustsFontSizeToFit: true } : {})}
+      style={[
+        styles.label,
+        primary ? styles.primaryLabel : styles.secondaryLabel,
+        disabled && (variant === 'white' ? styles.whiteDisabledLabel : styles.disabledLabel),
+      ]}
+    >
+      {label}
+    </AppText>
+  );
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={
+        detail === undefined
+          ? undefined
+          : [label, detail, time].filter((said) => said !== undefined).join(', ')
+      }
       accessibilityState={{ disabled }}
       disabled={disabled}
       style={({ pressed }) => [
         styles.button,
         grownButton(fit),
         half && [styles.half, { paddingHorizontal: spacing.s * fit }],
+        detail !== undefined && { minHeight: 62 * fit, borderRadius: 18 * fit },
         styles[variant],
         pressed && (primary ? styles.primaryPressed : styles.secondaryPressed),
         disabled && (variant === 'white' ? styles.whiteDisabled : styles.disabled),
@@ -64,17 +89,26 @@ export function Button({
       {...props}
     >
       {icon !== undefined && <Icon icon={icon} colour={colour} />}
-      <AppText
-        variant="label"
-        {...(oneLine ? { numberOfLines: 1, adjustsFontSizeToFit: true } : {})}
-        style={[
-          styles.label,
-          primary ? styles.primaryLabel : styles.secondaryLabel,
-          disabled && (variant === 'white' ? styles.whiteDisabledLabel : styles.disabledLabel),
-        ]}
-      >
-        {label}
-      </AppText>
+      {detail === undefined ? (
+        words
+      ) : (
+        <View style={styles.lines}>
+          <View style={[styles.line, { gap: spacing.s * fit }]}>
+            {words}
+            {time === undefined ? null : (
+              <AppText style={[styles.detail, { color: colour }]}>{time}</AppText>
+            )}
+          </View>
+          <AppText
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            style={[styles.label, styles.detail, { color: colour }]}
+          >
+            {detail}
+          </AppText>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -143,6 +177,18 @@ const styles = StyleSheet.create({
   label: {
     flexShrink: 1,
     textAlign: 'center',
+  },
+  lines: {
+    flexShrink: 1,
+    alignItems: 'center',
+  },
+  line: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+  },
+  detail: {
+    fontSize: fontSizes.small,
+    opacity: 0.88,
   },
   primaryLabel: {
     color: colours.onAccent,

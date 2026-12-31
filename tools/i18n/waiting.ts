@@ -8,6 +8,9 @@
  */
 export const waitingForTranslation: readonly string[] = [
   'book.advice',
+  'book.chapterMoments',
+  'book.chapterUnderstood',
+  'book.ofMoments',
   'book.openSign',
   'book.readingTime',
   'book.remember',
