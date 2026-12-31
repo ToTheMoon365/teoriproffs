@@ -9,7 +9,6 @@
 import { useNavigation, usePreventRemove } from 'expo-router';
 import {
   createContext,
-  startTransition,
   use,
   useCallback,
   useEffect,
@@ -24,13 +23,13 @@ import { colours } from '../design/tokens';
 
 import { times, type Opening } from './growth';
 import {
-  cardAtRest,
   covered,
   goBack,
   homeStaysUnder,
   openingOf,
   pageGone,
   pageStands,
+  untilRest,
   type Route,
 } from './opening';
 
@@ -45,7 +44,7 @@ export function pageLayout({ route, children }: { route: Route; children: ReactE
   const opening = openingOf(route);
   if (opening === undefined || !homeStaysUnder) return children;
   return (
-    <GrownPage opening={opening} page={route.key}>
+    <GrownPage opening={opening} name={route.name} page={route.key}>
       {children}
     </GrownPage>
   );
@@ -54,35 +53,51 @@ export function pageLayout({ route, children }: { route: Route; children: ReactE
 /** Fades the page out and then closes it, or undefined on a page that did not come out of a sign. */
 const Leave = createContext<((close: () => void) => void) | undefined>(undefined);
 
+/** How long each page took to make the last time, in ms, and what the first time counts on. */
+const making = new Map<string, number>();
+const firstTime = 150;
+/** In ms: the card has begun to grow before the page is made. */
+const soonest = 16;
+
 function GrownPage({
   opening,
+  name,
   page,
   children,
 }: {
   opening: Opening;
+  /** The name of the page. */
+  name: string;
   /** The key of the page, by which its opening is known. */
   page: string | undefined;
   children: ReactElement;
 }) {
   const [shown] = useState(() => new Animated.Value(0, { useNativeDriver: true }));
   // The phone takes a while to build the views of a page, and the card would
-  // halt meanwhile. So React makes the page ready at once, and the phone gets
-  // it when the card has all but come to rest.
-  const [atRest, setAtRest] = useState<Promise<void>>();
+  // halt meanwhile. So the page is made while the card grows, to be ready when
+  // the card has all but come to rest. It is made in one go: in a transition,
+  // the navigator's own updates would make React begin the page again and again.
+  const [begun, setBegun] = useState<number>();
   const leaving = useRef(false);
 
   useEffect(() => {
     pageStands(opening);
-    startTransition(() => {
-      setAtRest(cardAtRest());
-    });
+    const wait = untilRest() - (making.get(name) ?? firstTime);
+    const begin = setTimeout(
+      () => {
+        setBegun(Date.now());
+      },
+      Math.max(soonest, wait),
+    );
     return () => {
+      clearTimeout(begin);
       pageGone(page);
     };
-  }, [opening, page]);
+  }, [opening, name, page]);
 
   useEffect(() => {
-    if (atRest === undefined) return undefined;
+    if (begun === undefined) return undefined;
+    making.set(name, Date.now() - begun);
     return afterDrawing(() => {
       if (leaving.current) return;
       Animated.timing(shown, {
@@ -93,7 +108,7 @@ function GrownPage({
         if (finished) covered.setValue(1);
       });
     });
-  }, [atRest, shown]);
+  }, [begun, name, shown]);
 
   const leave = useCallback(
     (close: () => void) => {
@@ -106,20 +121,9 @@ function GrownPage({
 
   return (
     <Animated.View style={[styles.page, { opacity: shown }]} testID="grown-page">
-      {atRest === undefined ? null : (
-        <Leave value={leave}>
-          {children}
-          <Until moment={atRest} />
-        </Leave>
-      )}
+      {begun === undefined ? null : <Leave value={leave}>{children}</Leave>}
     </Animated.View>
   );
-}
-
-/** Holds back what stands beside it until a moment has come. */
-function Until({ moment }: { moment: Promise<void> }) {
-  use(moment);
-  return null;
 }
 
 /** Calls `then` once the new page is on the screen: Android puts it up after one frame and draws it in the next. */

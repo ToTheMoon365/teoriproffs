@@ -24,8 +24,8 @@ export interface Route {
 
 let expected: { opening: Opening; until: number } | undefined;
 const pages = new Map<string, Opening | undefined>();
-/** When the card on its way has all but come to rest. */
-let atRest: Promise<void> = Promise.resolve();
+/** When the card on its way has all but come to rest, and a halt does not show. */
+let atRest = 0;
 /** Until when Home takes no touch, since its card is on the way back. */
 let backUntil = 0;
 /** The words that go with the card. */
@@ -48,9 +48,7 @@ export function openingOf({ key, name }: Route): Opening | undefined {
 }
 
 function grow({ words }: Opening): void {
-  atRest = new Promise((resolve) => {
-    setTimeout(resolve, times.there * times.restAt);
-  });
+  atRest = Date.now() + times.there * times.restAt;
   grown.setValue(0);
   if (lifted !== words) lifted?.setValue(0);
   words?.setValue(1);
@@ -63,8 +61,8 @@ function grow({ words }: Opening): void {
   }).start();
 }
 
-/** Comes when the card on its way now has all but come to rest, and a halt does not show. */
-export const cardAtRest = (): Promise<void> => atRest;
+/** How long it is until the card on its way has all but come to rest, in ms. */
+export const untilRest = (): number => atRest - Date.now();
 
 /** Whether the last page is still on its way back into its sign. */
 export const onWayBack = (): boolean => Date.now() < backUntil;
