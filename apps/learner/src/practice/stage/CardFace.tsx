@@ -8,10 +8,9 @@ import mint from '../../../assets/cards/base/mint.webp';
 import navy from '../../../assets/cards/base/navy.webp';
 import shadow from '../../../assets/cards/base/shadow.webp';
 import white from '../../../assets/cards/base/white.webp';
-import { AppText } from '../../design/AppText';
-import { Unfitted } from '../../design/fit';
 import { colours, meaningColours } from '../../design/tokens';
 import { partColours } from '../../home/parts';
+import { Drawn } from '../../part/Drawn';
 import { PassRing } from '../../part/PassRing';
 import { areaThing, wayThings, type Thing } from '../things';
 
@@ -92,30 +91,6 @@ export function CardShape({ colour, height, shade = 1, children }: CardShapeProp
         <View style={[styles.at, { left, top, width, height }]}>{children}</View>
       )}
     </>
-  );
-}
-
-/**
- * A text that belongs to the picture of a card, so it keeps its size at every
- * text size of the phone. Android keeps a picture of it, because letters that
- * lean are drawn anew at every angle.
- */
-function Drawn({ size, colour, children }: { size: number; colour: string; children: string }) {
-  return (
-    <View renderToHardwareTextureAndroid style={{ paddingHorizontal: 0.1 * size }}>
-      <Unfitted>
-        <AppText
-          allowFontScaling={false}
-          numberOfLines={1}
-          style={[
-            styles.drawn,
-            { color: colour, fontSize: size, lineHeight: size * 1.25, letterSpacing: -0.02 * size },
-          ]}
-        >
-          {children}
-        </AppText>
-      </Unfitted>
-    </View>
   );
 }
 
@@ -219,5 +194,4 @@ const styles = StyleSheet.create({
   whole: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   middle: { alignItems: 'center', justifyContent: 'center' },
   across: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  drawn: { fontWeight: '600', textAlign: 'center', includeFontPadding: false },
 });

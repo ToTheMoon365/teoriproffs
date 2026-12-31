@@ -759,6 +759,19 @@
       "allQuestions": "Alla frågor",
       "allLine": "Hela provet, rättat"
     },
+    "stage": {
+      "holds": "{{questions}} frågor på {{minutes}} minuter",
+      "passes": "Godkänt är {{passMark}} rätt av {{scored}}",
+      "passWith": "Du klarar det med {{passMark}} rätt av {{scored}}",
+      "of": "av {{scored}}",
+      "minutes": "minuter",
+      "left": "kvar",
+      "toPass_one": "{{count}} rätt till godkänt",
+      "toPass_other": "{{count}} rätt till godkänt",
+      "latest": "Senaste provet, {{day}}",
+      "running": "Provet pågår",
+      "noneYet": "Här samlas dina prov"
+    },
     "answers": {
       "wrongOf": "Fel {{number}} av {{total}}",
       "none": "Inget svar",

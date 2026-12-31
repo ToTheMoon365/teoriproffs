@@ -16,6 +16,8 @@ export interface Landing {
 }
 
 export interface Arrival {
+  /** How far the page has grown out of its sign, from 0 to 1, for a thing that changes on its way. */
+  grown: Animated.Value;
   /** How much shows of the thing of the sign in its place on the page: nothing while it is on its way there. */
   stands: Animated.AnimatedInterpolation<number>;
   /** Says how the thing lands, so that it can fly there and back. */

@@ -27,7 +27,7 @@ import { ArrivalContext, type Arrival } from '../part/arrival';
 import { afterDrawing } from '../part/motion';
 
 import { fly } from './FlightLayer';
-import { always, cardStyles, pageShown, stands, type Opening } from './growth';
+import { always, cardStyles, grown, pageShown, stands, type Opening } from './growth';
 import {
   covered,
   goBack,
@@ -86,6 +86,7 @@ function newWay(opening: Opening) {
   let landings = 0;
   const resting = new Set<() => void>();
   const arrival: Arrival = {
+    grown,
     stands: tile === undefined ? always : stands(tile.flies),
     lands: (landing) => {
       if (tile?.thing === undefined) return () => undefined;

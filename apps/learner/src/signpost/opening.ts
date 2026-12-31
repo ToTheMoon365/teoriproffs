@@ -21,7 +21,7 @@ import { grown, times, type Opening } from './growth';
 export const homeStaysUnder = Platform.OS !== 'ios';
 
 /** In ms: a page that never comes is not waited for, and an iPhone opens its page while the card grows. */
-const time = { patience: 1500, iphone: 420, iphoneRest: 700 } as const;
+const time = { patience: 3000, iphone: 420, iphoneRest: 700 } as const;
 
 /** A page as the navigator knows it. */
 export interface Route {

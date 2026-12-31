@@ -18,6 +18,7 @@ export const waitingForTranslation: readonly string[] = [
   'book.sources',
   'book.sourcesLine',
   'driving',
+  'exam.stage',
   'freeVersion.situations',
   'home.doors.simKnown',
   'home.doors.simSolved',
