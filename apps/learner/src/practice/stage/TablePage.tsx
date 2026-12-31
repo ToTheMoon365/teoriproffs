@@ -8,7 +8,7 @@
 // stands last (SWR-APP-096).
 import type { InstalledRelease } from '@teoriproffs/local-store';
 import ArrowRight from 'lucide-react-native/icons/arrow-right';
-import { memo, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Animated,
@@ -22,7 +22,6 @@ import {
 
 import deck from '../../../assets/signpost/things/practice.webp';
 import { AppText } from '../../design/AppText';
-import { ContentText } from '../../design/ContentText';
 import { useFit } from '../../design/fit';
 import { goGreen } from '../../design/GoButton';
 import { Icon } from '../../design/Icon';
@@ -32,21 +31,19 @@ import { partColours } from '../../home/parts';
 import { areaNameIn, type ShownText } from '../../i18n/contentText';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { native } from '../../part/motion';
-import { PassRing } from '../../part/PassRing';
 import { dealt } from '../../part/rising';
 import { SoftRow } from '../../part/SoftRow';
+import { sizes, tableOf, type TablePlace } from '../../part/table';
+import { cardStyles, shadowOf, ThingCard } from '../../part/ThingCard';
 import type { PracticeFacts } from '../readPractice';
 import type { PracticeScope } from '../session';
 import { areaThing, wayThings } from '../things';
 
-import { sizes, tableOf, type TablePlace } from './table';
 import type { CardTurns } from './useCardTurns';
 
 const look = partColours.practice;
 /** The room round a card for its shadow, in dp at a fit of 1. Android keeps one picture of the card with it, which is all that moves as it is dealt. */
 const air = 24;
-/** In dp at a fit of 1: the ring on a card, how thick it is, the thing in it, and a thing without a ring. */
-const ring = { size: 61, thick: 5.5, thing: 43, alone: 66 } as const;
 
 interface TablePageProps {
   release: InstalledRelease;
@@ -276,6 +273,7 @@ export function TablePage({
           {cards.map((one, index) => {
             const place = table.cards[index];
             const order = index + (mixed ? 1 : 0);
+            const { id, opens, ...says } = one;
             return place === undefined ? null : (
               <Animated.View
                 key={one.id}
@@ -283,18 +281,31 @@ export function TablePage({
                 pointerEvents="box-none"
                 style={lies(order, place)}
               >
-                <TableCard
-                  {...one}
+                <ThingCard
+                  look={look}
+                  {...says}
                   pass={pass}
-                  place={place}
+                  lean={place.lean}
+                  empty={opens === undefined}
                   onPress={() => {
-                    const { opens } = one;
                     if (typeof opens === 'function') opens();
                     else if (opens !== undefined) {
-                      const face = <TableCard {...one} pass={pass} place={place} onPress={still} />;
-                      start(order, place, opens, face);
+                      start(
+                        order,
+                        place,
+                        opens,
+                        <ThingCard
+                          look={look}
+                          {...says}
+                          pass={pass}
+                          lean={place.lean}
+                          onPress={still}
+                          testID={id}
+                        />,
+                      );
                     }
                   }}
+                  testID={id}
                 />
               </Animated.View>
             );
@@ -324,7 +335,8 @@ function Mixed({ line, onPress }: { line: string; onPress: () => void }) {
       accessibilityLabel={`${t('practice.page.mixed')}, ${line}`}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.card,
+        cardStyles.card,
+        shadowOf(look),
         styles.mixed,
         {
           borderRadius: 22 * fit,
@@ -332,7 +344,7 @@ function Mixed({ line, onPress }: { line: string; onPress: () => void }) {
           paddingStart: 14 * fit,
           paddingEnd: 16 * fit,
         },
-        pressed && styles.pressed,
+        pressed && cardStyles.pressed,
       ]}
       testID="practice-mixed"
     >
@@ -348,97 +360,14 @@ function Mixed({ line, onPress }: { line: string; onPress: () => void }) {
   );
 }
 
-const TableCard = memo(function TableCard({
-  id,
-  name,
-  line,
-  ink,
-  thing,
-  share,
-  spoken,
-  opens,
-  onPress,
-  pass,
-  place,
-}: OnTable & { pass: number; place: TablePlace; onPress: () => void }) {
-  const fit = useFit();
-  const open = opens !== undefined;
-  const picture = (size: number): ReactNode => (
-    <Image source={thing} fadeDuration={0} style={{ width: size * fit, height: size * fit }} />
-  );
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={spoken ?? `${name.text}, ${line}`}
-      accessibilityState={{ disabled: !open }}
-      disabled={!open}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        styles.small,
-        {
-          borderRadius: 22 * fit,
-          paddingHorizontal: 10 * fit,
-          transform: [
-            { rotate: pressed ? '0deg' : `${String(place.lean)}deg` },
-            { scale: pressed ? 0.97 : 1 },
-          ],
-        },
-        !open && styles.empty,
-      ]}
-      testID={id}
-    >
-      {share === undefined ? (
-        <View style={[styles.middle, { height: ring.size * fit }]}>{picture(ring.alone)}</View>
-      ) : (
-        <PassRing
-          size={ring.size * fit}
-          thick={ring.thick * fit}
-          share={share}
-          pass={pass}
-          look={look}
-        >
-          {picture(ring.thing)}
-        </PassRing>
-      )}
-      <ContentText
-        language={name.language}
-        numberOfLines={2}
-        adjustsFontSizeToFit
-        minimumFontScale={0.8}
-        style={[styles.name, { marginTop: 8 * fit }]}
-      >
-        {name.text}
-      </ContentText>
-      <AppText
-        style={[styles.line, ink === undefined ? null : [styles.says, { color: ink }]]}
-        testID={`${id}-line`}
-      >
-        {line}
-      </AppText>
-    </Pressable>
-  );
-});
-
 const styles = StyleSheet.create({
   page: { position: 'absolute', left: 0, right: 0 },
   // The cards lie in the same places in every language.
   table: { flex: 1, direction: 'ltr' },
   at: { position: 'absolute' },
   fill: { flex: 1, minWidth: 0 },
-  card: {
-    backgroundColor: '#fdfdfb',
-    experimental_backgroundImage: 'linear-gradient(165deg, #ffffff, #f7f6f2)',
-    boxShadow: '0 1.5px 0 rgba(22, 92, 102, 0.12), 0 9px 18px -8px rgba(16, 62, 72, 0.24)',
-  },
   mixed: { flex: 1, flexDirection: 'row', alignItems: 'center' },
-  small: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  middle: { alignItems: 'center', justifyContent: 'center' },
-  empty: { opacity: 0.5 },
-  pressed: { transform: [{ scale: 0.98 }] },
   mixedName: { fontSize: 19, lineHeight: 25, fontWeight: '600', letterSpacing: -0.2 },
-  name: { fontSize: 15, lineHeight: 19, fontWeight: '600', textAlign: 'center' },
   line: { color: look.ink, fontSize: 13.5, lineHeight: 18, textAlign: 'auto' },
-  says: { fontWeight: '600' },
   go: { alignItems: 'center', justifyContent: 'center', backgroundColor: goGreen.middle },
 });

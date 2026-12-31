@@ -21,6 +21,8 @@ interface SoftRowProps {
   /** The words: a text of the app, or one of the content in its language. */
   title: string | ShownText;
   line?: string;
+  /** The colour of the line, where it has a meaning. */
+  ink?: string;
   /** What stands at the end instead of the arrow, such as the mark of a sign. */
   end?: ReactNode;
   /** Whether it is all white, as on the paper of a sheet. */
@@ -40,6 +42,7 @@ export function SoftRow({
   art,
   title,
   line,
+  ink = look.ink,
   end,
   white = false,
   height,
@@ -79,7 +82,7 @@ export function SoftRow({
           </ContentText>
         )}
         {line === undefined ? null : (
-          <AppText style={[styles.line, { color: look.ink }]}>{line}</AppText>
+          <AppText style={[styles.line, { color: ink }]}>{line}</AppText>
         )}
       </View>
       {onPress === undefined ? null : end === undefined ? (

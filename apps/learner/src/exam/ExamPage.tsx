@@ -14,7 +14,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useExplainLock } from '../access/LockProvider';
@@ -27,18 +27,19 @@ import { useArrival } from '../part/arrival';
 import { BarPill } from '../part/BarPill';
 import { Foot } from '../part/Foot';
 import { groundOf } from '../part/ground';
-import { afterDrawing, move, native } from '../part/motion';
+import { move, native } from '../part/motion';
 import { PageBar } from '../part/PageBar';
-import { useRising } from '../part/rising';
 import { rooms } from '../part/rooms';
+import { useBack } from '../part/useBack';
 import { useFresh } from '../part/useFresh';
+import { useTable } from '../part/useTable';
 import { scopeParams } from '../practice/session';
 import { useStore } from '../store/StoreProvider';
 
 import { clockOf, formatClock } from './clock';
 import { examLook as look } from './examLook';
 import { readExams, type ExamFacts } from './readExams';
-import { awayTime, clearsWatch } from './stage/bareWatch';
+import { awayTime, clearsWatch, dialOfProv } from './stage/bareWatch';
 import { ExamTable } from './stage/ExamTable';
 import { useGoodToKnow } from './stage/useGoodToKnow';
 import { useWatch } from './stage/useWatch';
@@ -50,15 +51,18 @@ import { useExamStart } from './useExamStart';
 import { useRealTest } from './useRealTest';
 import { VerdictMark } from './VerdictMark';
 
-/** In ms: the watch and the foot go out as the cards are dealt, and come in again, and how long the dealing takes. */
-const time = { away: 170, back: 260, deals: 760 } as const;
+/** In ms: what stands round the watch comes in again after an exam, and how long the cards take to be dealt. */
+const time = { back: 260, deals: 760 } as const;
 
 export function ExamPage({ release, offer }: { release: InstalledRelease; offer: Offer }) {
   const { t } = useTranslation();
   const { direction, language } = useLanguage();
   const router = useRouter();
   const db = useStore();
-  const facts = useFresh(useCallback(() => readExams(db, release, offer), [db, release, offer]));
+  const facts = useFresh(
+    useCallback(() => readExams(db, release, offer), [db, release, offer]),
+    { under: true },
+  );
   const explainLock = useExplainLock();
   const openExam = useExamStart(release);
   const test = useRealTest(facts.today);
@@ -76,9 +80,9 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
   // The watch on the sign of Home flies here, and back again.
   const arrival = useArrival();
   const values = useWatch(arrival);
-  const { round, start } = useRoundWatch(openExam);
+  const { round, clears } = useRoundWatch();
   const [shown] = useState(() => ({
-    says: Animated.multiply(values.says, round),
+    says: Animated.multiply(values.says, dialOfProv),
     words: Animated.multiply(values.words, round),
   }));
   useEffect(
@@ -91,45 +95,22 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
     [arrival, side, middle, screen.width],
   );
 
-  /** Whether Dina prov lies on the table, and how much shows of the watch and its foot. */
-  const [chooses, setChooses] = useState(false);
-  const [front] = useState(() => native(1));
-  const table = useRising(chooses ? true : undefined, time.deals);
-
-  function choose() {
-    setChooses(true);
-    afterDrawing(() => {
-      move(front, 0, time.away).start();
-    });
-  }
-
-  const toWatch = useCallback(() => {
-    setChooses(false);
-    move(front, 1, time.back).start();
-  }, [front]);
+  /** Dina prov. */
+  const table = useTable(time.deals);
+  useBack(table.open ? table.close : undefined);
 
   function back() {
-    if (chooses) toWatch();
+    if (table.open) table.close();
     else if (router.canGoBack()) router.back();
     else router.replace('/');
   }
 
-  // The phone's Back goes the same way as the arrow.
-  useFocusEffect(
-    useCallback(() => {
-      if (!chooses) return undefined;
-      const listener = BackHandler.addEventListener('hardwareBackPress', () => {
-        toWatch();
-        return true;
-      });
-      return () => {
-        listener.remove();
-      };
-    }, [chooses, toWatch]),
-  );
-
-  function openResult(id: string) {
-    router.push({ pathname: '/exam/result', params: { id } });
+  function start() {
+    openExam({
+      onWatch: () => {
+        clears('dial and all');
+      },
+    });
   }
 
   const unlock = () => {
@@ -138,8 +119,8 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
   const top = bars.top + rooms.bar * fit;
   return (
     <View style={[styles.page, { direction }]} testID="exam-page">
-      {table.there === undefined ? null : (
-        <View style={StyleSheet.absoluteFill} pointerEvents={chooses ? 'box-none' : 'none'}>
+      {table.there ? (
+        <View style={StyleSheet.absoluteFill} pointerEvents={table.open ? 'box-none' : 'none'}>
           <ExamTable
             facts={facts}
             test={test}
@@ -154,25 +135,29 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
                   }
                 : undefined
             }
-            top={top}
-            width={screen.width}
-            height={screen.height - top}
-            under={bars.bottom + rooms.under * fit}
+            room={{
+              top,
+              width: screen.width,
+              height: screen.height - top,
+              under: bars.bottom + rooms.under * fit,
+            }}
             from={{ x: screen.width / 2, y: middle }}
             shown={table.shown}
-            onExam={openResult}
+            onExam={(id) => {
+              router.push({ pathname: '/exam/result', params: { id } });
+            }}
             onCoach={() => {
               router.push({ pathname: '/coach/conversations', params: { part: 'exam' } });
             }}
             onUnlock={unlock}
           />
         </View>
-      )}
+      ) : null}
       <Animated.View
-        style={[StyleSheet.absoluteFill, { opacity: front }]}
-        pointerEvents={chooses ? 'none' : 'box-none'}
-        accessibilityElementsHidden={chooses}
-        importantForAccessibility={chooses ? 'no-hide-descendants' : 'auto'}
+        style={[StyleSheet.absoluteFill, { opacity: table.front }]}
+        pointerEvents={table.open ? 'none' : 'box-none'}
+        accessibilityElementsHidden={table.open}
+        importantForAccessibility={table.open ? 'no-hide-descendants' : 'auto'}
       >
         <View
           pointerEvents="none"
@@ -190,13 +175,17 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
             </Watch>
           </Animated.View>
         </View>
-        {/* A tap on the watch opens what it says. */}
+        {/* A tap on the watch opens the exam that it shows, with the same watch in the same place. */}
         {latest === undefined || ongoing !== undefined ? null : (
           <Pressable
             accessible={false}
             importantForAccessibility="no"
             onPress={() => {
-              openResult(latest.id);
+              if (!clears('all but the dial')) return;
+              router.push({
+                pathname: '/exam/result',
+                params: { id: latest.id, from: 'watch' },
+              });
             }}
             style={[
               styles.at,
@@ -244,9 +233,9 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
         <PageBar
           look={look}
           testID="exam"
-          title={{ text: t(chooses ? 'exam.page.exams' : 'home.parts.exam'), language }}
+          title={{ text: t(table.open ? 'exam.page.exams' : 'home.parts.exam'), language }}
           line={
-            chooses
+            table.open
               ? t('exam.stage.passes', { passMark: format.passMark, scored: format.scored })
               : t('exam.stage.holds', {
                   questions: format.questions,
@@ -255,11 +244,11 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
           }
           onPress={back}
           tools={
-            chooses ? undefined : (
+            table.open ? undefined : (
               <BarPill
                 icon={LayoutGrid}
                 label={t('exam.page.exams')}
-                onPress={choose}
+                onPress={table.deal}
                 testID="exam-mine"
               />
             )
@@ -272,10 +261,11 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
 }
 
 /**
- * An exam opens over the page with the same watch in the same place: all that
- * stands round it goes out, and comes in again when the learner is back.
+ * An exam opens over the page with the same watch in the same place, and so
+ * does the result of the latest one: all that stands round it goes out, and
+ * comes in again when the learner is back.
  */
-function useRoundWatch(openExam: ReturnType<typeof useExamStart>) {
+function useRoundWatch() {
   const [round] = useState(() => native(1));
   const away = useRef(false);
   useFocusEffect(
@@ -283,20 +273,20 @@ function useRoundWatch(openExam: ReturnType<typeof useExamStart>) {
       if (!away.current) return;
       away.current = false;
       move(round, 1, time.back).start();
+      move(dialOfProv, 1, time.back).start();
     }, [round]),
   );
   return {
     /** How much shows of all that stands round the watch. */
     round,
-    start: () => {
-      if (away.current) return;
-      openExam({
-        onWatch: () => {
-          away.current = true;
-          clearsWatch();
-          move(round, 0, awayTime).start();
-        },
-      });
+    /** Lets it go out, and what the dial says too when the next page has something else there. False when it has gone already. */
+    clears: (what: 'dial and all' | 'all but the dial') => {
+      if (away.current) return false;
+      away.current = true;
+      clearsWatch();
+      move(round, 0, awayTime).start();
+      if (what === 'dial and all') move(dialOfProv, 0, awayTime).start();
+      return true;
     },
   };
 }

@@ -64,6 +64,8 @@ interface RunningExamProps {
   shown: Shown;
   /** The room of the stopwatch in the bar, in dp. */
   room: number;
+  /** The learner hands the exam in. All but the stopwatch goes out at once. */
+  onHandsIn: () => void;
   /** The exam is handed in, by the learner or as its time ran out. */
   onSubmitted: (examId: string) => void;
   /** The learner has ended it without a result. */
@@ -83,6 +85,7 @@ export function RunningExam({
   waits,
   shown,
   room,
+  onHandsIn,
   onSubmitted,
   onEnded,
 }: RunningExamProps) {
@@ -343,31 +346,35 @@ export function RunningExam({
         )}
       </Animated.View>
       <ShortNote note={note} top={barHeight} ground={look.ink} testID="mark-note" />
-      {/* The sheets go at once when the exam ends. */}
-      {done ? null : (
-        <>
-          <LeaveSheet
-            open={sheet === 'leave'}
-            onClose={() => {
-              setSheet(undefined);
-            }}
-            onLeave={() => {
-              // The time so far is kept first, and then counts as practice with the answers.
-              endStudy();
-              session.end();
-            }}
-          />
-          <SubmitSheet
-            open={sheet === 'submit'}
-            onClose={() => {
-              setSheet(undefined);
-            }}
-            onSubmit={session.submit}
-            left={total - answered}
-            endsAt={exam.endsAt}
-          />
-        </>
-      )}
+      {/* The sheets go down as the exam ends. */}
+      <LeaveSheet
+        open={sheet === 'leave' && !done}
+        onClose={() => {
+          setSheet(undefined);
+        }}
+        onLeave={() => {
+          setSheet(undefined);
+          afterDrawing(() => {
+            // The time so far is kept first, and then counts as practice with the answers.
+            endStudy();
+            session.end();
+          });
+        }}
+      />
+      <SubmitSheet
+        open={sheet === 'submit' && !done}
+        onClose={() => {
+          setSheet(undefined);
+        }}
+        onSubmit={() => {
+          // The sheet goes down first, so that nothing halts under the finger.
+          setSheet(undefined);
+          onHandsIn();
+          afterDrawing(session.submit);
+        }}
+        left={total - answered}
+        endsAt={exam.endsAt}
+      />
     </>
   );
 }

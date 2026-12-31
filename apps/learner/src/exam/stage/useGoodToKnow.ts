@@ -35,6 +35,12 @@ export function useGoodToKnow(testAreas: ContentPackage['testAreas']) {
     word: t('exam.stage.know.unsure'),
     line: t('exam.stage.know.unsureLine'),
   };
+  const mistakes: Known = {
+    id: 'mistakes',
+    thing: cross,
+    word: t('exam.stage.know.mistakes'),
+    line: t('exam.stage.know.mistakesLine'),
+  };
   return {
     /** What an exam is, for a learner who has not taken one. */
     first: ({
@@ -57,12 +63,7 @@ export function useGoodToKnow(testAreas: ContentPackage['testAreas']) {
             line: t('exam.stage.know.trialLine'),
           }
         : unsure,
-      {
-        id: 'mistakes',
-        thing: cross,
-        word: t('exam.stage.know.mistakes'),
-        line: t('exam.stage.know.mistakesLine'),
-      },
+      mistakes,
     ],
     /** What holds until it is handed in (SWR-APP-246). */
     rules: (): Known[] => [
@@ -104,19 +105,17 @@ export function useGoodToKnow(testAreas: ContentPackage['testAreas']) {
         word: t('exam.stage.know.gain', { count: gain }),
         line: t('exam.stage.know.gainLine'),
       };
+      if (apart) return [about('best', best), about('practise', weakest), gain > 0 ? gained : took];
+      const even: Known = {
+        id: 'even',
+        thing: check,
+        word: t('exam.stage.know.even'),
+        line: t('exam.stage.know.evenLine'),
+      };
       return [
-        ...(apart
-          ? [about('best', best), about('practise', weakest)]
-          : [
-              {
-                id: 'even',
-                thing: check,
-                word: t('exam.stage.know.even'),
-                line: t('exam.stage.know.evenLine'),
-              },
-              ...(gain > 0 ? [took] : []),
-            ]),
-        gain > 0 ? gained : took,
+        best === undefined || areaShare(best) === 0 ? mistakes : even,
+        ...(gain > 0 ? [gained] : []),
+        took,
       ];
     },
   };

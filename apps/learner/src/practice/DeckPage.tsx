@@ -10,18 +10,11 @@
 // Without access, the page practises the free tier's questions, with a way to
 // all of them (SWR-APP-096).
 import type { InstalledRelease } from '@teoriproffs/local-store';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Animated,
-  BackHandler,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Animated, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useExplainLock } from '../access/LockProvider';
@@ -36,11 +29,11 @@ import { BarPill } from '../part/BarPill';
 import { Dots } from '../part/Dots';
 import { Foot } from '../part/Foot';
 import { groundOf } from '../part/ground';
-import { afterDrawing, move, native } from '../part/motion';
 import { PageBar } from '../part/PageBar';
-import { useRising } from '../part/rising';
 import { rooms } from '../part/rooms';
+import { useBack } from '../part/useBack';
 import { useFresh } from '../part/useFresh';
+import { useTable } from '../part/useTable';
 import { useStore } from '../store/StoreProvider';
 
 import { readPractice, type PracticeFacts } from './readPractice';
@@ -56,8 +49,8 @@ import { useDeck } from './stage/useDeck';
 
 const look = partColours.practice;
 
-/** In ms: the deck and the foot go out as the cards are dealt, and come in again, and how long the dealing takes. */
-const time = { away: 170, back: 260, deals: 860 } as const;
+/** In ms: how long everything takes to be dealt. */
+const deals = 860;
 /** How far a finger goes from one card to the next, in widths of a card. */
 const reach = 1.2;
 
@@ -131,43 +124,15 @@ function Practice({
     [arrival, high, down, screen.width],
   );
 
-  /** Whether everything lies on the table, and how much shows of the deck and its foot. */
-  const [chooses, setChooses] = useState(false);
-  const [deck] = useState(() => native(1));
-  const table = useRising(chooses ? true : undefined, time.deals);
-
-  function choose() {
-    if (!rests) return;
-    setChooses(true);
-    afterDrawing(() => {
-      move(deck, 0, time.away).start();
-    });
-  }
-
-  const toDeck = useCallback(() => {
-    setChooses(false);
-    move(deck, 1, time.back).start();
-  }, [deck]);
+  /** Välj själv, on which everything lies. */
+  const table = useTable(deals);
+  useBack(table.open ? table.close : undefined);
 
   function back() {
-    if (chooses) toDeck();
+    if (table.open) table.close();
     else if (router.canGoBack()) router.back();
     else router.replace('/');
   }
-
-  // The phone's Back goes the same way as the arrow.
-  useFocusEffect(
-    useCallback(() => {
-      if (!chooses) return undefined;
-      const listener = BackHandler.addEventListener('hardwareBackPress', () => {
-        toDeck();
-        return true;
-      });
-      return () => {
-        listener.remove();
-      };
-    }, [chooses, toDeck]),
-  );
 
   function start() {
     if (!rests || inFront === undefined) return;
@@ -197,8 +162,8 @@ function Practice({
   });
   return (
     <View style={[styles.page, { direction }]} testID="practice">
-      {table.there === undefined ? null : (
-        <View style={StyleSheet.absoluteFill} pointerEvents={chooses ? 'box-none' : 'none'}>
+      {table.there ? (
+        <View style={StyleSheet.absoluteFill} pointerEvents={table.open ? 'box-none' : 'none'}>
           <TablePage
             release={release}
             facts={facts}
@@ -226,12 +191,12 @@ function Practice({
             }}
           />
         </View>
-      )}
+      ) : null}
       <Animated.View
-        style={[StyleSheet.absoluteFill, { opacity: deck }]}
-        pointerEvents={chooses ? 'none' : 'box-none'}
-        accessibilityElementsHidden={chooses}
-        importantForAccessibility={chooses ? 'no-hide-descendants' : 'auto'}
+        style={[StyleSheet.absoluteFill, { opacity: table.front }]}
+        pointerEvents={table.open ? 'none' : 'box-none'}
+        accessibilityElementsHidden={table.open}
+        importantForAccessibility={table.open ? 'no-hide-descendants' : 'auto'}
       >
         <ScrollView
           scrollEnabled={layout.height > screen.height + 1}
@@ -295,17 +260,24 @@ function Practice({
         <PageBar
           look={look}
           testID="practice"
-          title={{ text: t(chooses ? 'practice.stage.choose' : 'home.parts.practice'), language }}
+          title={{
+            text: t(table.open ? 'practice.stage.choose' : 'home.parts.practice'),
+            language,
+          }}
           line={
-            chooses && shares ? t('practice.stage.passes', { pass: Math.round(100 * pass) }) : holds
+            table.open && shares
+              ? t('practice.stage.passes', { pass: Math.round(100 * pass) })
+              : holds
           }
           onPress={back}
           tools={
-            chooses ? undefined : (
+            table.open ? undefined : (
               <BarPill
                 icon={LayoutGrid}
                 label={t('practice.stage.choose')}
-                onPress={choose}
+                onPress={() => {
+                  if (rests) table.deal();
+                }}
                 testID="practice-choose"
               />
             )

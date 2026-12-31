@@ -800,7 +800,10 @@
         "gainLine": "sedan förra",
         "took": "{{minutes}} minuter",
         "tookLine": "av {{limit}}"
-      }
+      },
+      "areas": "Områden",
+      "tookOf": "{{minutes}} av {{limit}} minuter",
+      "weakest": "{{percent}} % rätt. Öva här först."
     },
     "answers": {
       "wrongOf": "Fel {{number}} av {{total}}",

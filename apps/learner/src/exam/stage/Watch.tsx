@@ -235,7 +235,7 @@ export function DiscOnWay({
 }
 
 /** What stands in the ring of the dial. */
-function InRing({ side, children }: { side: number; children: ReactNode }) {
+export function InRing({ side, children }: { side: number; children: ReactNode }) {
   const size = dial.ring * side;
   return (
     <View style={[styles.at, { left: 1 - size / 2, top: 1 - size / 2, width: size, height: size }]}>
