@@ -169,6 +169,10 @@ function QuestionPage({
 }) {
   const fit = useFit();
   const still = useReducedMotion();
+  // A finger that is down as the question changes comes up on the one that goes,
+  // and its answer must not go to the one that comes.
+  const ifShown = <With extends unknown[]>(then: (...what: With) => void) =>
+    shows ? then : () => undefined;
   const [passing] = useState(() => passingOf(number, at, width));
   const { scroll, ...stands } = useAnswersInView(
     question.options.filter(({ id, correct }) => correct || id === answered),
@@ -176,64 +180,69 @@ function QuestionPage({
     still,
   );
   return (
-    <ScrollView
-      ref={scroll}
+    // The question before lies over this one, out of sight. A scroll view on Android
+    // lets a finger through to what it holds even so, but a view round it does not.
+    <View
       pointerEvents={shows ? 'auto' : 'none'}
       accessibilityElementsHidden={!shows}
       importantForAccessibility={shows ? 'auto' : 'no-hide-descendants'}
-      onScroll={({ nativeEvent }) => {
-        if (shows) onScrolled(nativeEvent.contentOffset.y > 0);
-      }}
-      scrollEventThrottle={32}
-      overScrollMode="never"
-      showsVerticalScrollIndicator={false}
       style={StyleSheet.absoluteFill}
-      contentContainerStyle={{
-        paddingBottom: fade * fit + (shows ? under : 0),
-      }}
       testID={`question-${question.id}`}
     >
-      {notice === undefined ? null : <CardNotice text={notice} />}
-      <QuestionCard
-        question={question}
-        area={areaOf(question.testArea, language)}
-        language={language}
-        passing={passing}
-        turning={turning}
-        onLies={onLies}
-        onSaved={onSaved}
-        onOpenImage={onOpenImage}
-      />
-      <Animated.View
-        onLayout={({ nativeEvent }) => {
-          stands.answersAt(nativeEvent.layout.y);
+      <ScrollView
+        ref={scroll}
+        onScroll={({ nativeEvent }) => {
+          if (shows) onScrolled(nativeEvent.contentOffset.y > 0);
         }}
-        accessibilityRole="radiogroup"
-        accessibilityLabel={textIn(question.text, language).text}
-        style={[
-          { gap: 10 * fit, paddingHorizontal: pageMargin * fit, marginTop: spacing.s * fit },
-          turning === undefined ? passing.answers : turning.answers,
-        ]}
+        scrollEventThrottle={32}
+        overScrollMode="never"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingBottom: fade * fit + (shows ? under : 0),
+        }}
       >
-        {question.options.map((option) => (
-          <View
-            key={option.id}
-            onLayout={({ nativeEvent }) => {
-              stands.optionAt(option.id, nativeEvent.layout);
-            }}
-          >
-            <AnswerCard
-              packageId={question.package}
-              option={option}
-              language={language}
-              look={look}
-              state={answerState(option, selected, answered)}
-              onSelect={onSelect}
-            />
-          </View>
-        ))}
-      </Animated.View>
-    </ScrollView>
+        {notice === undefined ? null : <CardNotice text={notice} />}
+        <QuestionCard
+          question={question}
+          area={areaOf(question.testArea, language)}
+          language={language}
+          passing={passing}
+          turning={turning}
+          onLies={onLies}
+          onSaved={ifShown(onSaved)}
+          onOpenImage={ifShown(onOpenImage)}
+        />
+        <Animated.View
+          onLayout={({ nativeEvent }) => {
+            stands.answersAt(nativeEvent.layout.y);
+          }}
+          accessibilityRole="radiogroup"
+          accessibilityLabel={textIn(question.text, language).text}
+          style={[
+            { gap: 10 * fit, paddingHorizontal: pageMargin * fit, marginTop: spacing.s * fit },
+            turning === undefined ? passing.answers : turning.answers,
+          ]}
+        >
+          {question.options.map((option) => (
+            <View
+              key={option.id}
+              onLayout={({ nativeEvent }) => {
+                stands.optionAt(option.id, nativeEvent.layout);
+              }}
+            >
+              <AnswerCard
+                packageId={question.package}
+                option={option}
+                language={language}
+                look={look}
+                state={answerState(option, selected, answered)}
+                onSelect={ifShown(onSelect)}
+              />
+            </View>
+          ))}
+        </Animated.View>
+      </ScrollView>
+    </View>
   );
 }
 
