@@ -94,6 +94,9 @@ export const meaningColours: Readonly<Record<Meaning, MeaningColours>> = {
   quiet: { mark: colours.border, ink: colours.mutedText, ground: '#eeebe5', head: '#eeebe5' },
 };
 
+/** What the arc of a dark gauge fills in: its green at or over the pass mark and its orange under it, as a ring and a bar do. */
+export const gaugeColours = { good: '#35c98f', gap: '#f2a154' } as const;
+
 /**
  * The logo of Teoriproffs (D-198): navy and the green of the road, with white lines on the road.
  * On the launch screen a brush paints the name, and its wet tip is lighter than its ink. A logo

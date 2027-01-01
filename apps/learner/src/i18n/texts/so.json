@@ -101,15 +101,8 @@
     },
     "first": {
       "title": "Halkan ayaad taagan tahay",
-      "intro": "Ka dib {{answers}}-ka su'aalood ee ugu horreeya. Sawirku wuu sii caddaanayaa su'aal kasta oo aad ka jawaabto.",
       "range": "Dhibcaha la filayo {{low}}–{{high}}",
       "passMark": "Xadka {{passMark}}",
-      "areas": "Jawaabaha saxda ah ee qayb kasta",
-      "percent": "{{percent}}%",
-      "areaSpoken": "{{area}}: {{percent}}% sax. Xadku waa {{pass}}%.",
-      "uneven": "Xeerarka aad si aan siman uga jawaabto",
-      "goal": "Hadafkaaga",
-      "goalValue": "{{minutes}} daqiiqo maalintii",
       "continue": "Sii wad"
     }
   },
@@ -312,8 +305,7 @@
     }
   },
   "common": {
-    "back": "Dib u noqo",
-    "passLine": "Xariiqdu waxay muujinaysaa xadka gudbitaanka: {{percent}}% sax."
+    "back": "Dib u noqo"
   },
   "settings": {
     "title": "Dejinta",
@@ -458,7 +450,6 @@
       "freeQuestions_one": "{{count}} su’aal waa bilaash in lagu tababaro",
       "freeQuestions_other": "{{count}} su’aalood waa bilaash in lagu tababaro",
       "areas": "Qaybahaaga",
-      "passLegend": "Gudbid {{percent}} %",
       "areaSpoken": "{{area}}: {{percent}} % sax ah. Xadku waa {{pass}} %.",
       "mixedLine_one": "{{count}} su’aal oo qayb kasta ah",
       "mixedLine_other": "{{count}} su’aalood oo qayb kasta ah",
@@ -587,7 +578,6 @@
       "practise_other": "Ku tababar {{count}}-ka khalad",
       "unlock": "Fur imtixaanka oo dhan"
     },
-    "sheet": {},
     "during": {
       "close": "Jooji imtixaanka",
       "mark": "Calaamadee su’aasha",
@@ -650,24 +640,10 @@
       "atPass": "Joogta xadka gudbitaanka",
       "provklar": "Diyaar tan iyo {{day}}"
     },
-    "chance": {
-      "today": "Maanta waxaad imtixaanka ku gudbi lahayd",
-      "less": "in ka yar 1 jeer 10kiiba.",
-      "times_one": "{{count}} jeer 10kiiba.",
-      "times_other": "{{count}} jeer 10kiiba.",
-      "more": "in ka badan 9 jeer 10kiiba.",
-      "needed_one": "Ka jawaab {{count}} su’aal oo kale",
-      "needed_other": "Ka jawaab {{count}} su’aalood oo kale",
-      "neededThen": "si aad u aragto fursaddaada.",
-      "free": "Waxaad sidoo kale arkaysaa inta jeer\nee aad imtixaanka ku gudbi lahayd."
-    },
     "first": {
       "of": "ka mid ah {{total}} jawaabood",
       "left_one": "{{count}} jawaab ilaa sawirkaaga ugu horreeya",
-      "left_other": "{{count}} jawaabood ilaa sawirkaaga ugu horreeya",
-      "minutes_one": "Qiyaastii {{count}} daqiiqo oo kale",
-      "minutes_other": "Qiyaastii {{count}} daqiiqo oo kale",
-      "then": "si aad u aragto halka aad taagan tahay."
+      "left_other": "{{count}} jawaabood ilaa sawirkaaga ugu horreeya"
     },
     "development": {
       "title": "Horumarkaaga",
@@ -685,46 +661,16 @@
       "exams": "Imtixaannadaada: {{scores}} sax ah."
     },
     "areas": {
-      "up_one": "Kor u kac {{count}} dhibic boqolley",
-      "up_other": "Kor u kac {{count}} dhibcood boqolley",
-      "down_one": "Hoos u dhac {{count}} dhibic boqolley",
-      "down_other": "Hoos u dhac {{count}} dhibcood boqolley",
-      "missing_one": "{{count}} jawaab oo kale",
-      "missing_other": "{{count}} jawaabood oo kale",
       "answers_one": "{{count}} jawaab",
-      "answers_other": "{{count}} jawaabood",
-      "right": "sax",
-      "none": "Weli jawaabo ma jiraan"
+      "answers_other": "{{count}} jawaabood"
     },
     "area": {
-      "up": "Kor uga kacay {{percent}} %",
-      "down": "Hoos uga dhacay {{percent}} %",
-      "same": "Isbeddel ma jiro",
-      "first": "Sawirkii ugu horreeyay",
-      "firstWhen": "wuxuu yimid maanta",
-      "needed": "ayaa qaybta looga baahan yahay",
-      "answered": "su’aalood oo laga jawaabay",
       "behind": "Halkan ayay khaladaadku joogaan",
       "noMistakes": "Khalad kuma harin halkan",
       "close": "Xir"
     },
-    "grow": {
-      "title": "Sida sawirku u koro",
-      "after_one": "{{count}} jawaab kadib",
-      "after_other": "{{count}} jawaabood kadib",
-      "score": "Dhibcahaaga la filayo ee imtixaanka.",
-      "daily": "Maalinba maalinta ka dambaysa",
-      "curve": "Horumarkaaga oo ah qalooc.",
-      "chance": "Fursadda aad ku gudbayso imtixaanka."
-    },
     "how": {
-      "title": "Sida aan u xisaabinno",
-      "answers": "Jawaabahaaga",
-      "answersLine": "Kuwa ugu cusub ayaa ugu culus.",
-      "examsLine": "30kii maalmood ee u dambeeyay ayaa la tiriyaa.",
-      "why": "Maxay tahay sababta 9 10kiiba?",
-      "whyLine": "Dhibcaha la filayo ee {{passMark}} waxaad imtixaanka ku gudbaysaa in yar ka badan labadii jeerba mar. Sidaas darteed waxaad diyaar tahay markaad gaarto 9 10kiiba.",
-      "note": "Sawirku wuu sii sugnaadaa jawaab kasta. Waa qiyaas, ma aha ballan."
+      "title": "Sida aan u xisaabinno"
     }
   },
   "legal": {
@@ -1106,7 +1052,6 @@
   },
   "plan": {
     "title": {
-      "provklar": "Diyaar u ah imtixaanka",
       "date": "Imtixaanka {{date}}",
       "none": "Weli taariikh imtixaan ma jirto"
     },

@@ -29,10 +29,25 @@ export function Popup({ look, thing, ...sheet }: PopupProps) {
 }
 
 /** The sentence under the title of a popup. */
-export function PopupText({ children, testID }: { children: ReactNode; testID?: string }) {
+export function PopupText({
+  children,
+  spoken,
+  testID,
+}: {
+  children: ReactNode;
+  /** What screen readers hear, when it is more than the sentence. */
+  spoken?: string;
+  testID?: string;
+}) {
   const fit = useFit();
   return (
-    <AppText style={[styles.text, { marginTop: 6 * fit }]} testID={testID}>
+    // Lines of much the same length, so that no word stands alone on the last one.
+    <AppText
+      textBreakStrategy="balanced"
+      accessibilityLabel={spoken}
+      style={[styles.text, { marginTop: 6 * fit }]}
+      testID={testID}
+    >
       {children}
     </AppText>
   );

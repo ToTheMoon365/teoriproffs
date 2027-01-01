@@ -8,7 +8,7 @@ import { useFocusEffect, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { pageStaysUnder } from '../../home/homeFrame';
+import { pageStaysUnder } from '../../part/pageStaysUnder';
 import { afterDrawing, move, native, soft, unseen } from '../../part/motion';
 
 import { awayTime, untilBare } from './bareWatch';

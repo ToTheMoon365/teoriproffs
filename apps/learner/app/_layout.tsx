@@ -1,6 +1,7 @@
 import { LocaleProvider, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import type { ComponentProps, ReactElement } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -8,9 +9,10 @@ import { LockProvider } from '../src/access/LockProvider';
 import { AccountProvider } from '../src/account/AccountProvider';
 import { useTypeface } from '../src/design/fonts';
 import { ExamPrompt } from '../src/exam/ExamPrompt';
-import { pageStaysUnder } from '../src/home/homeFrame';
 import { LanguageProvider, useLanguage } from '../src/i18n/LanguageProvider';
 import { LaunchCover } from '../src/launch/LaunchCover';
+import { FadesIn } from '../src/part/FadesBack';
+import { pageStaysUnder } from '../src/part/pageStaysUnder';
 import { StudyPackageProvider } from '../src/practice/StudyPackageProvider';
 import { StartPrompts } from '../src/prompts/StartPrompts';
 import { StoreProvider } from '../src/store/StoreProvider';
@@ -91,11 +93,10 @@ const styles = StyleSheet.create({
   },
 });
 
-/** The pages that grow out of the head of Home (C57). */
-const growing: ReadonlySet<string> = new Set(['progress']);
+type PageLayout = NonNullable<ComponentProps<typeof Stack>['screenLayout']>;
 
 /** Whether a page was opened from another, which says so in its address. */
-function isFrom(page: 'home' | 'settings' | 'card' | 'watch', params: object | undefined): boolean {
+function isFrom(page: 'settings' | 'card' | 'watch', params: object | undefined): boolean {
   return params !== undefined && 'from' in params && params.from === page;
 }
 
@@ -112,6 +113,8 @@ function fades(name: string, params: object | undefined): boolean {
   return (
     name === 'signs/search' ||
     name.startsWith('plan/') ||
+    name === 'progress' ||
+    name.startsWith('progress/') ||
     behindSettings.has(name) ||
     name === 'driving/drive' ||
     name === 'driving/round' ||
@@ -123,6 +126,23 @@ function fades(name: string, params: object | undefined): boolean {
   );
 }
 
+/** Whether a page makes its own way in and out: out of a card of Övning, or round the stopwatch of Prov. */
+function hasItsWay({ name, params }: { name: string; params?: object | undefined }): boolean {
+  return (
+    (name === 'practice/session' && isFrom('card', params)) ||
+    ((name === 'exam/session' || name === 'exam/result') && isFrom('watch', params))
+  );
+}
+
+/** What the navigator puts round each page. */
+function pageLayout(page: Parameters<PageLayout>[0]): ReactElement {
+  const { route, children } = page;
+  if (pageStaysUnder && fades(route.name, route.params) && !hasItsWay(route)) {
+    return <FadesIn value>{children}</FadesIn>;
+  }
+  return signpost?.pageLayout(page) ?? children;
+}
+
 /**
  * The screens follow the reading direction of the interface language: a new
  * screen slides in from the end edge, which is the left edge in Arabic
@@ -130,14 +150,13 @@ function fades(name: string, params: object | undefined): boolean {
  * road signs fades in, because its field takes the place of the magnifier in
  * the bar of the page below (S18), and so do the pages behind the rows of the
  * settings, which have the same bar (S26, S27, S28, S51), and the pages behind
- * the cards of Din plan (S32), and the dark page of a
+ * the cards of Din plan (S32) and of Framsteg (S16), and the dark page of a
  * practice drive (S37), as the light goes out, and the page of a drive (S55),
  * as its map comes nearer on the page below, and a round in the simulator
- * (S36), into whose world the learner goes. Framsteg opened from the head of
- * Home makes its own way in, because it grows out of that head (C57), and so
- * does a practice session, into whose first question a
- * card of Övning turns (S07), and an exam and its result, which have the
- * stopwatch of Prov in the same place (S11, S14). The other pages of an exam and
+ * (S36), into whose world the learner goes. A practice session makes its own
+ * way in, because a card of Övning turns into its first question (S07), and so
+ * do an exam and its result, which have the stopwatch of Prov in the same place
+ * (S11, S14). The other pages of an exam and
  * the other practice sessions fade in. On Android all of these let the page
  * below through, so that it stays drawn under them.
  */
@@ -147,15 +166,9 @@ function Navigator() {
     <LocaleProvider direction={direction}>
       <StatusBar style="dark" />
       <Stack
-        {...(signpost === undefined ? {} : { screenLayout: signpost.pageLayout })}
+        screenLayout={pageLayout}
         screenOptions={({ route }) => {
-          const turns = route.name === 'practice/session' && isFrom('card', route.params);
-          const onWatch =
-            (route.name === 'exam/session' || route.name === 'exam/result') &&
-            isFrom('watch', route.params);
-          const grows =
-            (growing.has(route.name) && isFrom('home', route.params)) ||
-            ((turns || onWatch) && pageStaysUnder);
+          const grows = hasItsWay(route) && pageStaysUnder;
           const fadesIn = fades(route.name, route.params);
           return {
             headerShown: false,

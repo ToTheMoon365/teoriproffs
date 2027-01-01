@@ -17,8 +17,8 @@ import { useRouter } from 'expo-router';
 import Calendar from 'lucide-react-native/icons/calendar';
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
 import { useExplainLock } from '../access/LockProvider';
 import { momentLock, progressLock } from '../access/locks';
@@ -28,33 +28,29 @@ import { StateSheet } from '../book/StateSheet';
 import { shortDayAndMonth } from '../dates';
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
-import { colours, pageMargin } from '../design/tokens';
+import { colours, meaningColours, pageMargin } from '../design/tokens';
 import { useExamStart } from '../exam/useExamStart';
-import { standingOf, type Standing } from '../home/home';
-import { planColours } from '../home/parts';
+import { standingOf } from '../home/home';
+import { planColours, type PartColours } from '../home/parts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { learnerAnswers } from '../newLearner/answers';
-import { useArrival } from '../part/arrival';
 import { BarPill } from '../part/BarPill';
-import { Dots } from '../part/Dots';
-import { Foot } from '../part/Foot';
 import { groundOf } from '../part/ground';
-import { reachOf, waysOf } from '../part/inFrontWays';
 import { PageBar } from '../part/PageBar';
-import { rooms } from '../part/rooms';
+import { PassRing } from '../part/PassRing';
+import { ringShares } from '../part/ringLayout';
+import { RingPage, type RingRow } from '../part/RingPage';
 import { useCovered } from '../part/useCovered';
 import { useReading } from '../part/useFresh';
-import { useInFront } from '../part/useInFront';
+import type { WayOn } from '../part/WaysOn';
 import { useStore } from '../store/StoreProvider';
 
 import { BookTest } from './BookTest';
 import { dayOfNumber, planOfToday, type PlanFacts } from './planFacts';
-import { headOf, roadOf, sessionOf, type SessionView } from './planView';
-import { planLayout } from './stage/planLayout';
+import { headOf, roadOf, sessionOf } from './planView';
+import { ProgressArt, WayArt, WeekArt } from './stage/planArt';
 import { beginsAt, useStepsInRow, type StepInRow, type StepToDo } from './stage/stepsInRow';
-import { StepStage } from './stage/StepStage';
-import { StepWords } from './stage/StepWords';
-import { WaysOn, type WayOn } from './stage/WaysOn';
+import { StepDisc } from './stage/StepDisc';
 import { useStartStep } from './startStep';
 import { TestDaySheet } from './TestDaySheet';
 import { useAskStep } from './useAskStep';
@@ -130,52 +126,20 @@ function NoPlan() {
   );
 }
 
-function Door(page: PageProps) {
-  const { width, height } = useSafeAreaFrame();
-  const session = sessionOf(page.facts);
-  const steps = useStepsInRow(page.facts, page.release.definition.examFormat.questions)(session);
-  return (
-    <Page
-      // The row begins anew on a screen that has turned, and with another step to come.
-      key={`${String(width)} ${String(height)} ${steps.map(({ key }) => key).join(' ')}`}
-      {...page}
-      session={session}
-      steps={steps}
-    />
-  );
-}
-
-function Page({
-  release,
-  facts,
-  week,
-  session,
-  steps,
-}: PageProps & { session: SessionView; steps: readonly StepInRow[] }) {
+function Door({ release, facts, week }: PageProps) {
   const { t } = useTranslation();
-  const { direction, language } = useLanguage();
+  const { language } = useLanguage();
   const router = useRouter();
   const db = useStore();
   const access = useAccess();
   const explainLock = useExplainLock();
-  const fit = useFit();
-  const { fontScale } = useWindowDimensions();
-  const screen = useSafeAreaFrame();
-  const bars = useSafeAreaInsets();
+  const { width, height } = useSafeAreaFrame();
   const leave = useLeave();
   const packageId = release.package;
+  const { examFormat } = release.definition;
   const look = planColours(facts.share);
-  /** A learner who is provklar without a test day may book the test (SWR-APP-196). */
-  const mayBook = facts.plan.provklar && facts.testDay === undefined;
-  const last = steps.length - 1;
-
-  const arrival = useArrival();
-  const everyStep = { from: 0, to: last };
-  const moving = useInFront(() => everyStep, beginsAt(steps), reachOf(screen.width), arrival);
-  const { values, front, there, rests, goTo } = moving;
-  const layout = planLayout(screen, bars, fit, fontScale, mayBook);
-  const [ways] = useState(() => waysOf(screen.width, layout.disc));
-  const inFront = steps[front];
+  const session = sessionOf(facts);
+  const steps = useStepsInRow(facts, examFormat.questions)(session);
   const page = useCovered(covered);
 
   const start = useStartStep(release, facts.examInProgress, useExamStart(release));
@@ -197,8 +161,8 @@ function Page({
   }
 
   /** What a press on the disc in front opens: why the step is there (D-170), or how it went. */
-  function opensOf(step: StepInRow | undefined): (() => void) | undefined {
-    if (step === undefined || step.kind === 'end') return undefined;
+  function opensOf(step: StepInRow): (() => void) | undefined {
+    if (step.kind === 'end') return undefined;
     if (step.kind === 'step') {
       const isNewExam = step.step.kind === 'exam' && facts.examInProgress === undefined;
       return () => {
@@ -227,28 +191,22 @@ function Page({
   }
 
   /** What the button does with the step in front: it starts it, and after one that is done it goes on to the next. */
-  function buttonOf(step: StepInRow | undefined): { label: string; onPress: () => void } {
-    if (step?.kind === 'step') {
+  function buttonOf(step: StepInRow, row: RingRow): { label: string; onPress: () => void } {
+    if (step.kind === 'step') {
+      const label = step.locked
+        ? 'lock.open'
+        : facts.examInProgress === undefined
+          ? 'home.start'
+          : 'exam.continue';
       return {
-        label: t(
-          step.locked
-            ? 'lock.open'
-            : facts.examInProgress === undefined
-              ? 'home.start'
-              : 'exam.continue',
-        ),
+        label: t(label),
         onPress: () => {
           start(step.step, noteOf(step));
         },
       };
     }
-    if (front === last) return { label: t('plan.session.finished'), onPress: leave };
-    return {
-      label: t(step?.kind === 'end' ? 'plan.oneMore' : 'plan.page.next'),
-      onPress: () => {
-        if (rests) goTo(front + 1);
-      },
-    };
+    if (row.isLast) return { label: t('plan.session.finished'), onPress: leave };
+    return { label: t(step.kind === 'end' ? 'plan.oneMore' : 'plan.page.next'), onPress: row.next };
   }
 
   function openMoment(moment: string, pathname: '/book/lesson' | '/book/check') {
@@ -258,121 +216,82 @@ function Page({
   }
 
   const line = useLine(facts);
-  const standing = standingOf(
-    facts.answers,
-    () => facts.plan.likely,
-    release.definition.examFormat,
-    useOffer() === 'free tier',
-  );
-  const waysOn = useWaysOn({
-    facts,
-    week,
-    standing,
-    locked: progressLock(access) !== 'open',
-    onOpen: page.opens,
-  });
+  const waysOn = useWaysOn({ release, facts, week, look, onOpen: page.opens });
   const testDay = facts.testDay === undefined ? undefined : dayOfNumber(facts.testDay);
   const explainedMoment = moments.find(({ id }) => id === explained?.moment);
   const closes = () => {
     setOpens(undefined);
   };
   return (
-    <View style={[styles.page, { direction }, page.covered && styles.covered]} testID="plan">
-      <View style={[StyleSheet.absoluteFill, groundOf(look)]} pointerEvents="none" />
-      <ScrollView
-        scrollEnabled={layout.height > screen.height + 1}
-        overScrollMode="never"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ height: layout.height, paddingTop: bars.top + rooms.bar * fit }}
-      >
-        <View style={{ height: layout.stage }}>
-          <StepStage
-            steps={steps}
-            moving={moving}
-            layout={layout}
-            width={screen.width}
-            look={look}
-            today={
-              // The test day has no goal (SWR-APP-190).
-              session.testDay
-                ? undefined
-                : {
-                    share: Math.min(1, session.studied / Math.max(1, session.goal)),
-                    words: t('plan.page.ofGoal', { minutes: session.studied, goal: session.goal }),
-                  }
-            }
-            onFront={rests ? opensOf(inFront) : undefined}
-          />
-        </View>
-        <View style={[styles.dots, { height: rooms.dots * fit }]}>
-          {steps.length > 1 ? (
-            <Dots count={steps.length} at={values.at} shown={values.words} look={look} />
-          ) : null}
-        </View>
-        <View style={{ height: layout.words }}>
-          {steps.slice(there.from, there.to + 1).map((step, index) => (
-            <StepWords
-              key={step.key}
-              step={step}
-              index={there.from + index}
-              inFront={there.from + index === front}
-              values={values}
-              ways={ways}
-              height={layout.words}
-            />
-          ))}
-        </View>
-        <Animated.View
-          style={{ height: layout.ways, paddingTop: layout.waysFrom, opacity: values.words }}
-        >
-          <WaysOn
-            look={look}
-            ways={waysOn}
-            week={week}
-            score={standing.kind === 'score' ? standing : undefined}
-          />
-        </Animated.View>
-      </ScrollView>
-      <Foot
-        over
+    <>
+      <RingPage
+        // The row begins anew on a screen that has turned, and with another step to come.
+        key={`${String(width)} ${String(height)} ${steps.map(({ key }) => key).join(' ')}`}
         look={look}
-        {...buttonOf(inFront)}
-        testID="plan-start"
-        {...(mayBook && {
-          quiet: {
-            label: t('plan.book.title'),
-            onPress: () => {
-              setOpens('book');
-            },
-            testID: 'plan-may-book',
-          },
-        })}
-      />
-      <View style={styles.top} pointerEvents="box-none">
-        <PageBar
-          look={look}
-          title={{ text: t('home.parts.plan'), language }}
-          line={line}
-          onPress={leave}
-          testID="plan"
-          tools={
-            <BarPill
-              icon={Calendar}
-              label={
-                testDay === undefined
-                  ? t('plan.page.testDay')
-                  : facts.testDay === facts.today
-                    ? t('plan.week.today')
-                    : shortDayAndMonth(testDay, language)
+        title={t('home.parts.plan')}
+        line={line}
+        tools={
+          <BarPill
+            icon={Calendar}
+            label={
+              testDay === undefined
+                ? t('plan.page.testDay')
+                : facts.testDay === facts.today
+                  ? t('plan.week.today')
+                  : shortDayAndMonth(testDay, language)
+            }
+            onPress={() => {
+              setOpens('test day');
+            }}
+            testID="plan-test-day"
+          />
+        }
+        onBack={leave}
+        things={steps}
+        begins={beginsAt(steps)}
+        draws={(step, { disc }) => <StepDisc step={step} size={disc} />}
+        still={({ ring }) => (
+          <PassRing
+            size={ring}
+            thick={ringShares.thick * ring}
+            share={session.testDay ? 0 : Math.min(1, session.studied / Math.max(1, session.goal))}
+            look={look}
+            colour={meaningColours.good.mark}
+          />
+        )}
+        pill={
+          // The test day has no goal (SWR-APP-190).
+          session.testDay
+            ? undefined
+            : t('plan.page.ofGoal', { minutes: session.studied, goal: session.goal })
+        }
+        opensOf={opensOf}
+        hintOf={(step) =>
+          t(
+            step.kind !== 'done'
+              ? 'plan.sheet.hintStep'
+              : step.done.kind === 'check'
+                ? 'plan.sheet.hintCheck'
+                : 'plan.sheet.hintExam',
+          )
+        }
+        ways={waysOn}
+        buttonOf={buttonOf}
+        quiet={
+          // A learner who is provklar without a test day may book the test (SWR-APP-196).
+          facts.plan.provklar && testDay === undefined
+            ? {
+                label: t('plan.book.title'),
+                onPress: () => {
+                  setOpens('book');
+                },
+                testID: 'plan-may-book',
               }
-              onPress={() => {
-                setOpens('test day');
-              }}
-              testID="plan-test-day"
-            />
-          }
-        />
-      </View>
+            : undefined
+        }
+        covered={page.covered}
+        testID="plan"
+      />
       <TestDaySheet open={opens === 'test day'} look={look} onClose={closes} />
       <BookTest
         open={opens === 'book'}
@@ -402,7 +321,7 @@ function Page({
           }}
         />
       )}
-    </View>
+    </>
   );
 }
 
@@ -427,43 +346,47 @@ function useLine(facts: PlanFacts): string {
 
 /** The way to the test, the week and Framsteg, each with how it stands (SWR-APP-210). */
 function useWaysOn({
+  release,
   facts,
   week,
-  standing,
-  locked,
+  look,
   onOpen,
-}: {
-  facts: PlanFacts;
-  week: Week;
-  standing: Standing;
-  /** Whether Framsteg comes with Hela vägen. */
-  locked: boolean;
+}: PageProps & {
+  look: PartColours;
   /** Runs as the page of a way comes over this one. */
   onOpen: () => void;
 }): readonly WayOn[] {
   const { t } = useTranslation();
   const router = useRouter();
+  const offer = useOffer();
   const explainLock = useExplainLock();
+  const locked = progressLock(useAccess()) !== 'open';
   const shown = useShownTime();
   const road = roadOf(facts);
+  const standing = standingOf(
+    facts.answers,
+    () => facts.plan.likely,
+    release.definition.examFormat,
+    offer === 'free tier',
+  );
+  const opens = (page: '/plan/way' | '/plan/week' | '/progress') => () => {
+    router.push(page);
+    onOpen();
+  };
   return [
     {
       id: 'way',
       name: t('plan.page.way'),
       line: t('plan.page.wayLine', { understood: road?.understood ?? 0, total: road?.total ?? 0 }),
-      onPress: () => {
-        router.push('/plan/way');
-        onOpen();
-      },
+      art: <WayArt />,
+      onPress: opens('/plan/way'),
     },
     {
       id: 'week',
       name: t('plan.page.week'),
       line: shown(week.total),
-      onPress: () => {
-        router.push('/plan/week');
-        onOpen();
-      },
+      art: <WeekArt week={week} look={look} />,
+      onPress: opens('/plan/week'),
     },
     {
       id: 'progress',
@@ -476,20 +399,19 @@ function useWaysOn({
                 count: standing.left,
               })
             : t('plan.tiles.noScore'),
+      art: <ProgressArt score={standing.kind === 'score' ? standing : undefined} />,
       locked,
-      onPress: () => {
-        if (locked) explainLock({ what: 'progress', target: { pathname: '/progress' } });
-        else router.push('/progress');
-      },
+      onPress: locked
+        ? () => {
+            explainLock({ what: 'progress', target: { pathname: '/progress' } });
+          }
+        : opens('/progress'),
     },
   ];
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colours.background },
-  covered: { opacity: 0 },
-  top: { position: 'absolute', top: 0, start: 0, end: 0 },
-  dots: { justifyContent: 'center' },
   middle: { alignItems: 'center', justifyContent: 'center' },
   centred: { textAlign: 'center' },
 });

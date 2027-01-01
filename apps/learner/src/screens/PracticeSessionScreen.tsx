@@ -22,7 +22,7 @@ import { Fit } from '../design/fit';
 import { answerHaptic } from '../design/haptics';
 import { MessageScreen } from '../design/MessageScreen';
 import { ShortNote, useShortNote } from '../design/ShortNote';
-import { pageStaysUnder } from '../home/homeFrame';
+import { pageStaysUnder } from '../part/pageStaysUnder';
 import { areaNameIn, type ShownText } from '../i18n/contentText';
 import type { Language } from '../i18n/languages';
 import { useLanguage } from '../i18n/LanguageProvider';

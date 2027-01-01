@@ -1,4 +1,4 @@
-import { situationCounts, stepMinutes, unevenRules } from '@teoriproffs/core';
+import { situationCounts, stepMinutes } from '@teoriproffs/core';
 import {
   latestChecks,
   lessonOf,
@@ -6,24 +6,12 @@ import {
   publishedMoments,
   type InstalledRelease,
 } from '@teoriproffs/local-store';
-import { useFocusEffect, useIsFocused, useNavigation, useRouter, type Href } from 'expo-router';
+import { useFocusEffect, useIsFocused, useRouter, type Href } from 'expo-router';
 import Settings from 'lucide-react-native/icons/settings';
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ComponentType,
-} from 'react';
+import { useCallback, useState, useSyncExternalStore, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, useWindowDimensions, View, type LayoutRectangle } from 'react-native';
-import Animated, {
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-} from 'react-native-reanimated';
+import { StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccessNotice } from '../access/AccessGate';
@@ -38,14 +26,12 @@ import { Button } from '../design/Button';
 import { Fit, useFit } from '../design/fit';
 import { LinkRow } from '../design/LinkRow';
 import { Screen } from '../design/Screen';
-import { colours, pageMargin, radius, spacing } from '../design/tokens';
+import { colours, pageMargin, spacing } from '../design/tokens';
 import { examOfferOf } from '../exam/examOffer';
 import { examsOf } from '../exam/exams';
 import { useExamStart } from '../exam/useExamStart';
 import { FirstResult } from '../home/FirstResult';
-import { Gone } from '../home/Gone';
 import {
-  likelyScoreFrom,
   nextStepOf,
   planShare,
   ringShare,
@@ -54,19 +40,8 @@ import {
   type NextStep as Step,
 } from '../home/home';
 import { leastHeadHeight } from '../home/headField';
-import {
-  enterHome,
-  homeGone,
-  homeOpens,
-  pageStaysUnder,
-  openInPlace,
-  sheetGone,
-  showHome,
-  wordsGone,
-  type GrownPage,
-} from '../home/homeFrame';
 import { footSheet } from '../home/HomeFoot';
-import { HomeHead, type HomeHeadOnScreen } from '../home/HomeHead';
+import { HomeHead } from '../home/HomeHead';
 import { NextStep } from '../home/NextStep';
 import { doorTarget, parts, planColours, type Part } from '../home/parts';
 import { PartRows, type PartRow } from '../home/PartRows';
@@ -154,7 +129,7 @@ function readFacts(
 ) {
   const packageId = release.package;
   const studied = readStudied(db, release);
-  const { questions, events } = studied;
+  const { events } = studied;
   const checks = latestChecks(db, packageId);
   // The plan of today, whose step of now Börja starts, as Din plan's does (D-172).
   const plan = planOfToday(db, release, answers, new Date(Date.now()), offer);
@@ -167,7 +142,7 @@ function readFacts(
     checks,
     plan,
     standing,
-    firstResult: firstDue ? { uneven: unevenRules(questions, events) } : undefined,
+    firstResult: firstDue,
     // The road signs that the learner may study, for the door of Vägmärken (SWR-APP-284).
     signs: signStanding(readSignFacts(db, release, offer)),
     // What the learner has solved in the simulator, for its door (SWR-APP-402).
@@ -192,7 +167,6 @@ function Hub({ release }: { release: InstalledRelease }) {
   const { t } = useTranslation();
   const { direction, language } = useLanguage();
   const router = useRouter();
-  const navigation = useNavigation();
   const db = useStore();
   const access = useAccess();
   const explainLock = useExplainLock();
@@ -214,15 +188,6 @@ function Hub({ release }: { release: InstalledRelease }) {
 
   const [moments] = useState(() => publishedMoments(db, packageId));
   const [withLessons] = useState(() => momentsWithLessons(db, packageId));
-  // What went out for another page comes in as Home comes into view, before it reads its figures.
-  const leaving = useRef(false);
-  useFocusEffect(
-    useCallback(() => {
-      leaving.current = false;
-      enterHome();
-    }, []),
-  );
-
   // A session, an exam or a check changes where the learner stands, so Home
   // reads it again each time it comes into view, in state and effects, not
   // while rendering, because the React Compiler may reuse a value computed
@@ -233,72 +198,6 @@ function Hub({ release }: { release: InstalledRelease }) {
       setFacts(readFacts(db, release, answers, offer));
     }, [db, release, answers, offer]),
   );
-
-  // Framsteg and the settings grow out of the head and go back into it, so Home
-  // tells how it stands, and its own words and drawings go out and come in (C57).
-  const { width } = useWindowDimensions();
-  const reduceMotion = useReducedMotion();
-  const head = useRef<HomeHeadOnScreen>(null);
-  const cards = useRef<{ plan?: LayoutRectangle; doors?: LayoutRectangle }>({});
-  const button = useRef<LayoutRectangle>(undefined);
-  useEffect(() =>
-    showHome({
-      frame: () => {
-        const stands = head.current?.frame();
-        if (stands === undefined) return undefined;
-        const { plan, doors } = cards.current;
-        const top = headHeight - scroll.get();
-        return {
-          ...stands,
-          width,
-          cards: [plan, doors]
-            .filter((card) => card !== undefined)
-            .map((card) => ({ top: top + card.y, height: card.height })),
-          foot: {
-            height: footHeight,
-            button:
-              button.current === undefined || offer === 'nothing'
-                ? undefined
-                : { top: button.current.y, height: button.current.height },
-          },
-        };
-      },
-      refresh: () => {
-        setFacts(readFacts(db, release, answers, offer));
-      },
-    }),
-  );
-  const sheetStyle = useAnimatedStyle(() => ({
-    opacity: 1 - sheetGone(homeGone.get(), homeOpens.get()),
-  }));
-  const stepStyle = useAnimatedStyle(() => ({ opacity: 1 - wordsGone(homeGone.get()) }));
-  // Framsteg has the same notice at the foot, and the settings have none.
-  const noticeStyle = useAnimatedStyle(() => ({
-    opacity: homeOpens.get() === 'settings' ? 1 - wordsGone(homeGone.get()) : 1,
-  }));
-
-  /** Opens a page that grows out of the head (C57), or as any other with reduced motion. */
-  function openFromHead(page: GrownPage) {
-    const pathname = `/${page}` as const;
-    if (reduceMotion) router.push(pathname);
-    else if (!leaving.current) {
-      // A second tap while Home goes out opens nothing more.
-      leaving.current = true;
-      const grown = { pathname, params: { from: 'home' } } as const;
-      if (pageStaysUnder) router.push(grown);
-      else {
-        openInPlace(
-          page,
-          () => {
-            router.prefetch(grown);
-          },
-          () => {
-            if (navigation.isFocused()) router.push(grown);
-          },
-        );
-      }
-    }
-  }
 
   const book = bookOf({
     testAreas: release.definition.testAreas,
@@ -470,12 +369,6 @@ function Hub({ release }: { release: InstalledRelease }) {
   }
 
   // The foot of Framsteg round the button, which stands still (footRoom).
-  const underButton = {
-    top: -spacing.s * fit,
-    left: -pageMargin * fit,
-    right: -pageMargin * fit,
-    bottom: -(insets.bottom + spacing.m * fit),
-  };
 
   const progress = progressLock(access);
   const shown = parts.filter((part) => locks[part] !== 'hidden');
@@ -533,30 +426,23 @@ function Hub({ release }: { release: InstalledRelease }) {
     ];
   });
 
+  /** The first picture of where the learner stands comes once. */
+  function seenFirst() {
+    keepFirstResultSeen(answers.account);
+    setFirstClosed(true);
+  }
   // The popups and the start of an exam lie over Home, whichever Home it is.
   const popups = (
     <>
-      {facts.firstResult !== undefined &&
-      facts.standing.kind === 'score' &&
-      facts.plan !== undefined ? (
+      {facts.firstResult && facts.standing.kind === 'score' ? (
         <FirstResult
           open={launched && focused && !firstClosed}
-          onClose={() => {
-            keepFirstResultSeen(answers.account);
-            setFirstClosed(true);
-          }}
-          answers={likelyScoreFrom}
           score={facts.standing}
-          areas={facts.plan.plan.likely.areas.map((area) => {
-            const named = release.definition.testAreas.find(({ id }) => id === area.testArea);
-            return {
-              id: area.testArea,
-              name: named === undefined ? area.testArea : textIn(named.name, language).text,
-              share: area.expectedShare,
-            };
-          })}
-          uneven={facts.firstResult.uneven}
-          goal={facts.plan.plan.goal.minutes}
+          onClose={seenFirst}
+          onMore={() => {
+            seenFirst();
+            router.push('/progress');
+          }}
         />
       ) : null}
       <FreeVersionPrompt release={release} open={launched && focused && offer === 'free tier'} />
@@ -573,39 +459,26 @@ function Hub({ release }: { release: InstalledRelease }) {
         testID="home-scroll"
       >
         <View style={{ paddingHorizontal: pageMargin * fit, gap: 12 * fit }}>
-          <UpdateNotice over={<Gone colour={colours.background} style={styles.overNotice} />} />
+          <UpdateNotice />
           {shown.includes('plan') ? (
-            <View
-              onLayout={(event) => {
-                cards.current.plan = event.nativeEvent.layout;
+            <PlanCard
+              name={t('home.parts.plan')}
+              line={planToday?.line ?? lineOf('plan')}
+              today={planToday?.today}
+              share={share}
+              green={green}
+              locked={locks.plan === 'locked'}
+              label={labelOf('plan', t('home.parts.plan'), planToday?.line ?? lineOf('plan'))}
+              onPress={() => {
+                openPart('plan');
               }}
-            >
-              <PlanCard
-                name={t('home.parts.plan')}
-                line={planToday?.line ?? lineOf('plan')}
-                today={planToday?.today}
-                share={share}
-                green={green}
-                locked={locks.plan === 'locked'}
-                label={labelOf('plan', t('home.parts.plan'), planToday?.line ?? lineOf('plan'))}
-                onPress={() => {
-                  openPart('plan');
-                }}
-              />
-            </View>
+            />
           ) : null}
-          <View
-            onLayout={(event) => {
-              cards.current.doors = event.nativeEvent.layout;
-            }}
-          >
-            <PartRows rows={rows} />
-          </View>
+          <PartRows rows={rows} />
         </View>
       </Animated.ScrollView>
       {/* The head lies over the top of Home and shrinks into a bar as the doors pass under it. */}
       <HomeHead
-        ref={head}
         name={answers.name}
         picture={answers.picture}
         test={answers.test}
@@ -620,7 +493,7 @@ function Hub({ release }: { release: InstalledRelease }) {
             : t('access.lockedAccount', { name: t('start.progress') })
         }
         onOpen={() => {
-          if (progress === 'open') openFromHead('progress');
+          if (progress === 'open') router.push('/progress');
           else explainLock({ what: 'progress', target: { pathname: '/progress' } });
         }}
         onSettings={() => {
@@ -644,35 +517,22 @@ function Hub({ release }: { release: InstalledRelease }) {
         }}
         testID="action-bar"
       >
-        <Animated.View style={[footSheet(fit), sheetStyle]} />
+        <View style={footSheet(fit)} />
         {offer === 'nothing' ? (
-          <View>
-            <Gone sheet colour={colours.background} style={underButton} />
-            <Animated.View style={noticeStyle}>
-              <AccessNotice access={access} />
-            </Animated.View>
-          </View>
+          <AccessNotice access={access} />
         ) : (
           // The next step and Börja stand at the foot, with Börja at the bottom (D-162).
           <>
-            <Animated.View style={stepStyle}>
-              <NextStep
-                label={step.label}
-                title={step.title}
-                meta={step.meta}
-                locked={step.locked}
-                why={step.why}
-                ink={green.ink}
-                bring={step.bring}
-              />
-            </Animated.View>
-            <View
-              style={{ marginTop: 14 * fit }}
-              onLayout={(event) => {
-                button.current = event.nativeEvent.layout;
-              }}
-            >
-              <Gone sheet colour={colours.background} style={underButton} />
+            <NextStep
+              label={step.label}
+              title={step.title}
+              meta={step.meta}
+              locked={step.locked}
+              why={step.why}
+              ink={green.ink}
+              bring={step.bring}
+            />
+            <View style={{ marginTop: 14 * fit }}>
               <Button
                 label={t(
                   step.locked === true
@@ -684,7 +544,6 @@ function Hub({ release }: { release: InstalledRelease }) {
                 onPress={step.start}
                 testID="start"
               />
-              <Gone colour={colours.accent} style={{ borderRadius: radius * fit }} />
             </View>
           </>
         )}
@@ -759,13 +618,6 @@ const styles = StyleSheet.create({
     start: 0,
     end: 0,
     bottom: 0,
-  },
-  /** Over the line round the offer of a new version too. */
-  overNotice: {
-    top: -1,
-    left: -1,
-    right: -1,
-    bottom: -1,
   },
   empty: {
     flex: 1,

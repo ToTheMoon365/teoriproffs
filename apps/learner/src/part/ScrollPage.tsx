@@ -31,7 +31,7 @@ export interface ScrollPageProps {
   /** What stands at the end of the bar. */
   tools?: ReactNode;
   /** What Back does, for a page that a deep link may have opened alone: it then shows this one. */
-  under: '/' | '/settings' | '/plan';
+  under: '/' | '/settings' | '/plan' | '/progress';
   /** What stands still at the foot, such as a button. */
   foot?: ReactNode;
   /** What the page scrolls, with this room round it. */

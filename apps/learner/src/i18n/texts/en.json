@@ -101,15 +101,8 @@
     },
     "first": {
       "title": "Where you stand",
-      "intro": "After your first {{answers}} questions. The picture gets sharper with every question you answer.",
       "range": "Likely score {{low}}–{{high}}",
       "passMark": "Pass mark {{passMark}}",
-      "areas": "Correct answers in each area",
-      "percent": "{{percent}}%",
-      "areaSpoken": "{{area}}: {{percent}}% correct. The pass mark is {{pass}}%.",
-      "uneven": "Rules you answer unevenly",
-      "goal": "Your goal",
-      "goalValue": "{{minutes}} min a day",
       "continue": "Continue"
     }
   },
@@ -312,8 +305,7 @@
     }
   },
   "common": {
-    "back": "Back",
-    "passLine": "The line marks the pass mark: {{percent}}% correct."
+    "back": "Back"
   },
   "settings": {
     "title": "Settings",
@@ -458,7 +450,6 @@
       "freeQuestions_one": "{{count}} question is free to practise",
       "freeQuestions_other": "{{count}} questions are free to practise",
       "areas": "Your areas",
-      "passLegend": "Pass {{percent}} %",
       "areaSpoken": "{{area}}: {{percent}} % right. The pass mark is {{pass}} %.",
       "mixedLine_one": "{{count}} question from every area",
       "mixedLine_other": "{{count}} questions from every area",
@@ -587,7 +578,6 @@
       "practise_other": "Practise the {{count}} mistakes",
       "unlock": "Unlock the whole exam"
     },
-    "sheet": {},
     "during": {
       "close": "End the exam",
       "mark": "Mark the question",
@@ -650,24 +640,10 @@
       "atPass": "Right at the pass mark",
       "provklar": "Test-ready since {{day}}"
     },
-    "chance": {
-      "today": "Today you would pass the test",
-      "less": "less than 1 time in 10.",
-      "times_one": "{{count}} time in 10.",
-      "times_other": "{{count}} times in 10.",
-      "more": "more than 9 times in 10.",
-      "needed_one": "Answer {{count}} more question",
-      "needed_other": "Answer {{count}} more questions",
-      "neededThen": "to see your chance.",
-      "free": "You also see how often\nyou would pass the test."
-    },
     "first": {
       "of": "of {{total}} answers",
       "left_one": "{{count}} answer to your first picture",
-      "left_other": "{{count}} answers to your first picture",
-      "minutes_one": "About {{count}} more minute,",
-      "minutes_other": "About {{count}} more minutes,",
-      "then": "and you see where you stand."
+      "left_other": "{{count}} answers to your first picture"
     },
     "development": {
       "title": "Your development",
@@ -685,46 +661,16 @@
       "exams": "Your exams: {{scores}} right."
     },
     "areas": {
-      "up_one": "Up {{count}} percentage point",
-      "up_other": "Up {{count}} percentage points",
-      "down_one": "Down {{count}} percentage point",
-      "down_other": "Down {{count}} percentage points",
-      "missing_one": "{{count}} more answer",
-      "missing_other": "{{count}} more answers",
       "answers_one": "{{count}} answer",
-      "answers_other": "{{count}} answers",
-      "right": "right",
-      "none": "No answers yet"
+      "answers_other": "{{count}} answers"
     },
     "area": {
-      "up": "Up from {{percent}} %",
-      "down": "Down from {{percent}} %",
-      "same": "No change",
-      "first": "The first picture",
-      "firstWhen": "came today",
-      "needed": "needed in the area",
-      "answered": "questions answered",
       "behind": "Where the mistakes are",
       "noMistakes": "No mistakes left here",
       "close": "Close"
     },
-    "grow": {
-      "title": "How the picture grows",
-      "after_one": "After {{count}} answer",
-      "after_other": "After {{count}} answers",
-      "score": "Your likely score in the test.",
-      "daily": "Day by day",
-      "curve": "Your development as a curve.",
-      "chance": "Your chance of passing the test."
-    },
     "how": {
-      "title": "How we count",
-      "answers": "Your answers",
-      "answersLine": "The latest weigh most.",
-      "examsLine": "Those of the last 30 days count.",
-      "why": "Why 9 out of 10?",
-      "whyLine": "With a likely score of {{passMark}}, you pass a little more than every second time. That is why you are test-ready only at 9 out of 10.",
-      "note": "The picture gets surer with every answer. It is an estimate and no promise."
+      "title": "How we count"
     }
   },
   "legal": {
@@ -1106,7 +1052,6 @@
   },
   "plan": {
     "title": {
-      "provklar": "Test-ready",
       "date": "Test on {{date}}",
       "none": "No test date yet"
     },

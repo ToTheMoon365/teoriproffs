@@ -18,7 +18,6 @@ import { Pressable } from '../design/Pressable';
 import { colours, fontSizes, meaningColours, partSizes } from '../design/tokens';
 import { useLanguage } from '../i18n/LanguageProvider';
 
-import { Gone } from './Gone';
 import { Car, sky } from './PartDrawing';
 import type { PartColours } from './parts';
 import { angleOn, Flag, pointOn, Road, scaled, type Curve } from './road';
@@ -140,7 +139,6 @@ export function PlanCard({
           />
         </View>
       </Pressable>
-      <Gone colour={colours.surface} style={{ borderRadius: 24 * fit }} />
     </View>
   );
 }

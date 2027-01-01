@@ -1,7 +1,15 @@
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 
-import { pageStaysUnder } from '../home/homeFrame';
+import { pageStaysUnder } from './pageStaysUnder';
+
+/** The pages that lie under another one, the last one right under the one in view. */
+const under: (() => void)[] = [];
+
+/** The page in view is on its way back, so the one below is drawn again before it shows. */
+export function uncovers(): void {
+  under.at(-1)?.();
+}
 
 /**
  * A page that opens another one over itself, which lets it through as it fades
@@ -26,9 +34,14 @@ export function useCovered(after: number) {
     const timer = setTimeout(() => {
       setCovered(true);
     }, after);
-    return () => {
+    const shows = () => {
       clearTimeout(timer);
       setCovered(false);
+    };
+    under.push(shows);
+    return () => {
+      shows();
+      under.splice(under.indexOf(shows), 1);
     };
   }, [opened, after]);
   return {

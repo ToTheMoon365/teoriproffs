@@ -1,17 +1,10 @@
-// Din utveckling on Framsteg (C59, SWR-APP-288, D-200), as curveCard in
-// progress.js in docs/06-ux/mockups/src/home draws it: how much the likely
-// score has changed, and the score from the first picture to today as one
-// curve against the green field from the pass mark up, with the learner's
-// exams as rings. It ends today and never shows what may come (D-167).
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-import { dayAndMonth, shortDayAndMonth } from '../dates';
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
-import { brandColours, colours, meaningColours, pageMargin, partSizes } from '../design/tokens';
-import { WhiteCard } from '../design/WhiteCard';
+import { brandColours, colours, meaningColours, partSizes } from '../design/tokens';
 import { useLanguage } from '../i18n/LanguageProvider';
 
 import { curveOf } from './curve';
@@ -19,9 +12,7 @@ import { progressLook as look } from './progressLook';
 import type { Development } from './progressPage';
 
 /** The height of the chart in dp at a fit of 1, and the room over it for a dot at its top. */
-const chart = { height: 132, over: 10 } as const;
-/** The padding of a white card, which the chart fills. */
-const cardPadding = 16;
+const chart = { height: 190, over: 10 } as const;
 /** White round the scores on the chart, so that the curve never runs through their figures. */
 const halo = {
   textShadowColor: colours.surface,
@@ -29,130 +20,22 @@ const halo = {
   textShadowRadius: 4,
 } as const;
 
-export function DevelopmentCard({
-  development,
-  passMark,
-  scored,
-}: {
-  development: Development;
-  passMark: number;
-  scored: number;
-}) {
-  const { t } = useTranslation();
-  const { language } = useLanguage();
-  const fit = useFit();
-  const { firstDay, points, exams, change } = development;
-  const first = Math.round(points[0]?.score ?? 0);
-  const last = Math.round(points.at(-1)?.score ?? 0);
-  const spoken = [
-    change === undefined
-      ? undefined
-      : t('progress.development.spoken', { day: dayAndMonth(firstDay, language), first, last }),
-    exams.length === 0
-      ? undefined
-      : t('progress.development.exams', {
-          scores: exams.map(({ score }) => String(Math.round(score))).join(', '),
-        }),
-  ]
-    .filter((text) => text !== undefined)
-    .join(' ');
-  return (
-    <WhiteCard
-      title={t('progress.development.title')}
-      legend={
-        exams.length === 0
-          ? undefined
-          : { text: t('exam.page.exams'), spoken: t('exam.page.exams'), mark: <ExamDot /> }
-      }
-      padded
-      testID="progress-development"
-    >
-      <Gain change={change} />
-      <View
-        accessible={spoken !== ''}
-        accessibilityLabel={spoken === '' ? undefined : spoken}
-        style={{ marginBottom: 2 * fit }}
-        testID="progress-curve"
-      >
-        <Chart development={development} passMark={passMark} scored={scored} last={last} />
-        <View style={[styles.days, { paddingTop: 6 * fit }]}>
-          <AppText style={styles.quiet}>
-            {change === undefined ? t('plan.week.today') : shortDayAndMonth(firstDay, language)}
-          </AppText>
-          {change === undefined ? null : (
-            <AppText style={styles.quiet}>{t('plan.week.today')}</AppText>
-          )}
-        </View>
-      </View>
-    </WhiteCard>
-  );
-}
-
-/** How much the likely score has changed and since when, or that the curve grows, on the first day. */
-function Gain({ change }: { change: Development['change'] }) {
-  const { t } = useTranslation();
-  const { language } = useLanguage();
-  const fit = useFit();
-  const place = { marginTop: -6 * fit };
-  if (change === undefined) {
-    return (
-      <AppText style={[styles.gain, place]} testID="progress-gain">
-        {t('progress.development.grows')}
-      </AppText>
-    );
-  }
-  const { since, score } = change;
-  const day = since === 'window' ? undefined : dayAndMonth(since.day, language);
-  if (score === 0) {
-    return (
-      <AppText style={[styles.gain, place]} testID="progress-gain">
-        {day === undefined
-          ? t('progress.development.sameWindow')
-          : t('progress.development.sameDay', { day })}
-      </AppText>
-    );
-  }
-  return (
-    <AppText style={[styles.gain, place]} testID="progress-gain">
-      <AppText style={[styles.gain, styles.strong, score > 0 && styles.more]}>
-        {t(score > 0 ? 'progress.development.up' : 'progress.development.down', {
-          count: Math.abs(score),
-        })}
-      </AppText>{' '}
-      {day === undefined
-        ? t('progress.development.sinceWindow')
-        : t('progress.development.sinceDay', { day })}
-    </AppText>
-  );
-}
-
-/** An exam on the curve, in the legend of the card. */
-function ExamDot() {
-  const size = 11 * useFit();
-  return (
-    <Svg width={size} height={size} viewBox="0 0 11 11">
-      <Circle cx={5.5} cy={5.5} r={4.4} fill="#ffffff" stroke={look.ink} strokeWidth={2.2} />
-    </Svg>
-  );
-}
-
 /** The curve with its field, its exams and its first and last scores. Screen readers hear it in one sentence. */
-function Chart({
+export function CurveChart({
   development: { points, exams },
   passMark,
   scored,
-  last,
+  width,
 }: {
   development: Development;
   passMark: number;
   scored: number;
-  last: number;
+  /** In dp of the phone. */
+  width: number;
 }) {
   const { t } = useTranslation();
   const { direction } = useLanguage();
   const fit = useFit();
-  const { width: window } = useWindowDimensions();
-  const width = window - 2 * (pageMargin + cardPadding) * fit;
   const height = chart.height * fit;
   const over = chart.over * fit;
   const mirrored = direction === 'rtl';
@@ -251,31 +134,13 @@ function Chart({
         ]}
         testID="progress-curve-last"
       >
-        {String(last)}
+        {String(Math.round(points.at(-1)?.score ?? 0))}
       </AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  gain: {
-    fontSize: partSizes.moment,
-    lineHeight: 22,
-  },
-  strong: {
-    fontWeight: '600',
-  },
-  more: {
-    color: meaningColours.good.ink,
-  },
-  days: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  quiet: {
-    color: colours.mutedText,
-    fontSize: partSizes.source,
-  },
   pass: {
     position: 'absolute',
     color: meaningColours.good.ink,

@@ -17,7 +17,6 @@ import { PressGround } from '../design/PressGround';
 import { colours, fontSizes, meaningColours, partSizes, type Meaning } from '../design/tokens';
 import { Flag } from '../plan/Flag';
 
-import { Gone } from './Gone';
 import { PartDrawing } from './PartDrawing';
 import { partColours, type Part } from './parts';
 
@@ -131,7 +130,6 @@ export function PartRows({ rows }: { rows: readonly PartRow[] }) {
           );
         })}
       </View>
-      <Gone colour={colours.surface} style={{ borderRadius: 24 * fit }} />
     </View>
   );
 }

@@ -7,6 +7,7 @@ import type { MomentState, PlanStep } from '@teoriproffs/core';
 
 import { meaningColours } from '../../design/tokens';
 import type { Part } from '../../home/parts';
+import type { RingThing } from '../../part/RingPage';
 import { meaningOfState } from '../Flag';
 import type { PlanFacts } from '../planFacts';
 import type { SessionRow, SessionView } from '../planView';
@@ -14,13 +15,8 @@ import { useStepText } from '../stepText';
 
 type Done = Extract<SessionRow, { kind: 'done' }>['done'];
 
-interface InRow {
-  key: string;
-  name: string;
-  line: string;
-}
 /** A step that the learner has not done yet. */
-export interface StepToDo extends InRow {
+export interface StepToDo extends RingThing {
   kind: 'step';
   part: Part;
   step: PlanStep;
@@ -32,17 +28,16 @@ export interface StepToDo extends InRow {
   first: boolean;
 }
 /** A step that they did today. */
-export interface StepDone extends InRow {
+export interface StepDone extends RingThing {
   kind: 'done';
   part: Part;
   done: Done;
   area: string | undefined;
-  /** What the check of a moment gave, and the colour of its words. */
+  /** What the check of a moment gave. */
   state: MomentState | undefined;
-  ink: string;
 }
 /** The end of the day, once today's steps are done. */
-export interface DayDone extends InRow {
+export interface DayDone extends RingThing {
   kind: 'end';
 }
 export type StepInRow = StepToDo | StepDone | DayDone;

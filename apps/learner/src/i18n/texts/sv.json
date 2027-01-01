@@ -103,16 +103,11 @@
     },
     "first": {
       "title": "Här står du",
-      "intro": "Efter dina första {{answers}} frågor. Bilden blir skarpare för varje fråga du svarar på.",
       "range": "Trolig poäng {{low}}–{{high}}",
       "passMark": "Godkänt {{passMark}}",
-      "areas": "Rätt svar i varje område",
-      "percent": "{{percent}} %",
-      "areaSpoken": "{{area}}: {{percent}} % rätt. Godkänt är {{pass}} %.",
-      "uneven": "Regler du svarar ojämnt på",
-      "goal": "Ditt mål",
-      "goalValue": "{{minutes}} min om dagen",
-      "continue": "Fortsätt"
+      "continue": "Fortsätt",
+      "says": "Troligen mellan {{low}} och {{high}} rätt. Godkänt är {{passMark}}. Bilden blir skarpare för varje fråga.",
+      "more": "Se dina framsteg"
     },
     "signpost": {
       "morning": "God morgon",
@@ -338,8 +333,7 @@
     }
   },
   "common": {
-    "back": "Tillbaka",
-    "passLine": "Strecket visar godkänt: {{percent}} % rätt."
+    "back": "Tillbaka"
   },
   "settings": {
     "title": "Inställningar",
@@ -496,7 +490,6 @@
       "freeQuestions_one": "{{count}} fråga är fri att öva på",
       "freeQuestions_other": "{{count}} frågor är fria att öva på",
       "areas": "Dina områden",
-      "passLegend": "Godkänt {{percent}} %",
       "areaSpoken": "{{area}}: {{percent}} % rätt. Godkänt är {{pass}} %.",
       "mixedLine_one": "{{count}} fråga från alla områden",
       "mixedLine_other": "{{count}} frågor från alla områden",
@@ -638,7 +631,6 @@
       "practise_other": "Öva på de {{count}} felen",
       "unlock": "Lås upp hela provet"
     },
-    "sheet": {},
     "during": {
       "close": "Avsluta provet",
       "mark": "Markera frågan",
@@ -755,24 +747,10 @@
       "atPass": "Precis på godkänt",
       "provklar": "Provklar sedan {{day}}"
     },
-    "chance": {
-      "today": "Idag skulle du klara provet",
-      "less": "mindre än 1 gång av 10.",
-      "times_one": "{{count}} gång av 10.",
-      "times_other": "{{count}} gånger av 10.",
-      "more": "mer än 9 gånger av 10.",
-      "needed_one": "Svara på {{count}} fråga till,",
-      "needed_other": "Svara på {{count}} frågor till,",
-      "neededThen": "så ser du din chans.",
-      "free": "Du ser också hur ofta\ndu skulle klara provet."
-    },
     "first": {
       "of": "av {{total}} svar",
       "left_one": "{{count}} svar till din första bild",
-      "left_other": "{{count}} svar till din första bild",
-      "minutes_one": "Ungefär {{count}} minut till,",
-      "minutes_other": "Ungefär {{count}} minuter till,",
-      "then": "så ser du var du står."
+      "left_other": "{{count}} svar till din första bild"
     },
     "development": {
       "title": "Din utveckling",
@@ -790,46 +768,73 @@
       "exams": "Dina prov: {{scores}} rätt."
     },
     "areas": {
-      "up_one": "Upp {{count}} procentenhet",
-      "up_other": "Upp {{count}} procentenheter",
-      "down_one": "Ner {{count}} procentenhet",
-      "down_other": "Ner {{count}} procentenheter",
-      "missing_one": "{{count}} svar till",
-      "missing_other": "{{count}} svar till",
       "answers_one": "{{count}} svar",
-      "answers_other": "{{count}} svar",
-      "right": "rätt",
-      "none": "Inga svar än"
+      "answers_other": "{{count}} svar"
     },
     "area": {
-      "up": "Upp från {{percent}} %",
-      "down": "Ner från {{percent}} %",
-      "same": "Oförändrat",
-      "first": "Första bilden",
-      "firstWhen": "kom idag",
-      "needed": "behövs i området",
-      "answered": "frågor besvarade",
       "behind": "Här sitter felen",
       "noMistakes": "Inga fel kvar här",
       "close": "Stäng"
     },
-    "grow": {
-      "title": "Så växer bilden",
-      "after_one": "Efter {{count}} svar",
-      "after_other": "Efter {{count}} svar",
-      "score": "Din troliga poäng på provet.",
-      "daily": "Dag för dag",
-      "curve": "Din utveckling som en kurva.",
-      "chance": "Din chans att klara provet."
-    },
     "how": {
       "title": "Så räknar vi",
-      "answers": "Dina svar",
-      "answersLine": "De nyaste väger mest.",
-      "examsLine": "De senaste 30 dagarna räknas med.",
-      "why": "Varför 9 av 10?",
-      "whyLine": "Med trolig poäng {{passMark}} klarar du provet drygt varannan gång. Därför är du provklar först vid 9 av 10.",
-      "note": "Bilden blir säkrare för varje svar. Den är en uppskattning och inget löfte."
+      "says": "Dina nyaste svar väger mest, och dina prov från de senaste 30 dagarna räknas med. Bilden blir säkrare för varje svar, men den är inget löfte."
+    },
+    "stage": {
+      "what": "Här ser du var du står",
+      "free": "Se din troliga poäng",
+      "freeLine": "Kommer med Hela vägen",
+      "freeRight": "Rätt på gratisfrågorna",
+      "noScore": "När alla områden har frågor",
+      "minutes_one": "Ungefär {{count}} minut",
+      "minutes_other": "Ungefär {{count}} minuter",
+      "answered": "{{answered}} av {{questions}} frågor besvarade",
+      "answeredHere": "Besvarade frågor",
+      "missing_one": "{{count}} svar till behövs här",
+      "missing_other": "{{count}} svar till behövs här",
+      "firstDay": "Första bilden kom idag",
+      "window": {
+        "up": "Upp från {{percent}} % på 30 dagar",
+        "down": "Ner från {{percent}} % på 30 dagar",
+        "same": "Samma som för 30 dagar sedan"
+      },
+      "since": {
+        "up": "Upp från {{percent}} % sedan {{day}}",
+        "down": "Ner från {{percent}} % sedan {{day}}",
+        "same": "Samma som den {{day}}"
+      },
+      "share": "{{percent}} % rätt, godkänt är {{pass}} %",
+      "passIs": "Godkänt är {{percent}} %",
+      "hintTest": "Visar hur vi räknar",
+      "areas": "Områden",
+      "curve": "Kurvan",
+      "chance": "Chansen",
+      "passed_one": "{{count}} av {{total}} godkänt",
+      "passed_other": "{{count}} av {{total}} godkända",
+      "rightOf": "{{right}} av {{total}} rätt",
+      "begins": "Börjar idag",
+      "same": "Som förut",
+      "after_one": "Efter {{count}} svar till",
+      "after_other": "Efter {{count}} svar till",
+      "points_one": "{{count}} poäng",
+      "points_other": "{{count}} poäng",
+      "yourTest": "Ditt prov",
+      "chanceOf": {
+        "less": "Under 1 av 10",
+        "times": "{{times}} av 10",
+        "more": "Över 9 av 10"
+      },
+      "chanceTitle": {
+        "less": "Mindre än 1 gång av 10",
+        "times_one": "{{count}} gång av 10",
+        "times_other": "{{count}} gånger av 10",
+        "more": "Mer än 9 gånger av 10"
+      },
+      "chanceSays": "Så ofta skulle du klara provet idag. Vid 9 av 10 är du provklar, för med precis {{passMark}} poäng klarar du det drygt varannan gång.",
+      "later": {
+        "curve": "Då ser du din troliga poäng, och kurvan växer för varje dag du övar.",
+        "chance": "Då ser du hur ofta du skulle klara provet."
+      }
     }
   },
   "legal": {
@@ -1245,7 +1250,6 @@
   },
   "plan": {
     "title": {
-      "provklar": "Provklar",
       "date": "Provet {{date}}",
       "none": "Inget provdatum än"
     },

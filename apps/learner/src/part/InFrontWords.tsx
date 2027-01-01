@@ -1,30 +1,36 @@
 import { memo } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 
-import { AppText } from '../../design/AppText';
-import { useFit } from '../../design/fit';
-import { colours, pageMargin } from '../../design/tokens';
-import type { InFrontWays } from '../../part/inFrontWays';
-import type { InFrontValues } from '../../part/useInFront';
+import { AppText } from '../design/AppText';
+import { useFit } from '../design/fit';
+import { colours, pageMargin } from '../design/tokens';
 
-import type { StepInRow } from './stepsInRow';
+import type { InFrontWays } from './inFrontWays';
+import type { InFrontValues } from './useInFront';
 
-/** What a step of today is called, and how long it takes or how it went (S32, WP-258). The words of the next one come as it comes forward. */
-export const StepWords = memo(function StepWords({
-  step,
+/** What the thing in front of a row is called, and one line on it (RingPage, WP-258). The words of the next one come as it comes forward. */
+export const InFrontWords = memo(function InFrontWords({
+  name,
+  line,
+  ink,
   index,
   inFront,
   values: { at, words, all },
   ways,
   height,
+  testID,
 }: {
-  step: StepInRow;
+  name: string;
+  line: string;
+  /** The colour of the line, where it has a meaning. */
+  ink: string | undefined;
   /** Its place in the row, and whether it is in front. */
   index: number;
   inFront: boolean;
   values: InFrontValues;
   ways: InFrontWays;
   height: number;
+  testID: string;
 }) {
   const fit = useFit();
   return (
@@ -50,18 +56,18 @@ export const StepWords = memo(function StepWords({
         adjustsFontSizeToFit
         minimumFontScale={0.7}
         style={styles.name}
-        testID={inFront ? 'plan-step-name' : undefined}
+        testID={inFront ? `${testID}-name` : undefined}
       >
-        {step.name}
+        {name}
       </AppText>
       <AppText
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
-        style={[styles.line, step.kind === 'done' && { color: step.ink, fontWeight: '600' }]}
-        testID={inFront ? 'plan-step-line' : undefined}
+        style={[styles.line, ink !== undefined && { color: ink, fontWeight: '600' }]}
+        testID={inFront ? `${testID}-line` : undefined}
       >
-        {step.line}
+        {line}
       </AppText>
     </Animated.View>
   );

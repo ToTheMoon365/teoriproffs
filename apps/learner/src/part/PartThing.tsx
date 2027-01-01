@@ -2,14 +2,15 @@
 // Teorikunskap: the one of the sign on Home, larger, with a mark at its foot.
 import Lock from 'lucide-react-native/icons/lock';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, View } from 'react-native';
-import { SvgXml } from 'react-native-svg';
+import Svg, { Path, SvgXml } from 'react-native-svg';
 
 import { dayNumbers, shortMonth } from '../dates';
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
-import { colours } from '../design/tokens';
+import { colours, gaugeColours } from '../design/tokens';
 import type { PartColours } from '../home/parts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { largeThings, type LargeThing } from '../signpost/pictures';
@@ -114,7 +115,76 @@ export function CalendarThing({ on, testID }: { on: string; testID?: string }) {
   );
 }
 
+/** Where the arc of the gauge lies in its picture of 400 by 400: its middle, how far out, how thick, and how far it goes to each side of the top, in degrees. */
+const arc = { x: 200, y: 192, out: 115.4, thick: 24.7, side: 130 } as const;
+const arcPoint = (share: number, out: number = arc.out) => {
+  const turn = ((2 * share - 1) * arc.side * Math.PI) / 180;
+  return `${String(arc.x + out * Math.sin(turn))} ${String(arc.y - out * Math.cos(turn))}`;
+};
+
+/** The gauge with a score on it, such as the likely score of the learner against the pass mark. */
+export function GaugeThing({
+  score,
+  of,
+  passMark,
+  testID,
+}: {
+  score: number;
+  /** The most points that it can be. */
+  of: number;
+  passMark: number;
+  testID?: string;
+}) {
+  const { t } = useTranslation();
+  const fit = useFit();
+  const size = drawn.progress.side * fit;
+  const share = Math.min(1, Math.max(0, score / of));
+  const radius = String(arc.out);
+  return (
+    <PartThing thing="progress" testID={testID}>
+      <Svg
+        width={size}
+        height={size}
+        viewBox="0 0 400 400"
+        style={{ position: 'absolute', alignSelf: 'center' }}
+      >
+        {share === 0 ? null : (
+          <Path
+            d={`M${arcPoint(0)}A${radius} ${radius} 0 ${2 * arc.side * share > 180 ? '1' : '0'} 1 ${arcPoint(share)}`}
+            fill="none"
+            stroke={score < passMark ? gaugeColours.gap : gaugeColours.good}
+            strokeWidth={arc.thick}
+          />
+        )}
+        <Path
+          d={`M${arcPoint(passMark / of, arc.out - 0.8 * arc.thick)}L${arcPoint(passMark / of, arc.out + 0.8 * arc.thick)}`}
+          stroke="#ffffff"
+          strokeWidth={5}
+          strokeLinecap="round"
+        />
+      </Svg>
+      <AppText
+        maxFontSizeMultiplier={1}
+        style={[styles.date, styles.score, { transform: [{ translateY: gauge.score * fit }] }]}
+      >
+        {String(score)}
+      </AppText>
+      <AppText
+        maxFontSizeMultiplier={1}
+        style={[styles.date, styles.of, { transform: [{ translateY: gauge.of * fit }] }]}
+      >
+        {t('home.scoreOf', { scored: of })}
+      </AppText>
+    </PartThing>
+  );
+}
+
+/** Where the score and what it is out of stand on the gauge, from the middle of its room, in dp at a fit of 1. */
+const gauge = { score: -7, of: 14 } as const;
+
 const styles = StyleSheet.create({
+  score: { color: '#ffffff', fontSize: 27, lineHeight: 32, letterSpacing: -0.6 },
+  of: { color: '#ffffff', fontSize: 10.5, lineHeight: 14 },
   room: { alignItems: 'center', justifyContent: 'center' },
   mark: {
     position: 'absolute',
