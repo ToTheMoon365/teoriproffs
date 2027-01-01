@@ -76,7 +76,7 @@ interface SignFaceProps extends Pick<SignPictureProps, 'sign' | 'alt' | 'testID'
 
 /** How many points wide or high a small finished picture is, and how much air every one has round it, as a share of its longest side (`pnpm signs:pictures`). */
 const small = 200;
-export const airAround = 0.01;
+const airAround = 0.01;
 
 /** The face of a road sign, with the corners of its own frame: its finished picture, or drawn from its SVG when it has none. */
 export function SignFace({ sign, width, height, corner, alt, testID }: SignFaceProps) {

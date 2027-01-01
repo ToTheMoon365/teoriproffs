@@ -30,7 +30,7 @@ import { CoachDrawing } from '../../practice/PracticeDrawings';
 import type { SignGroup } from '../signFacts';
 import { SignPicture } from '../SignPicture';
 
-import { KindSign, kindRoom } from './KindSign';
+import { KindSign } from './KindSign';
 
 const look = partColours.signs;
 
@@ -298,6 +298,3 @@ const styles = StyleSheet.create({
   inHeap: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   go: { alignItems: 'center', justifyContent: 'center', backgroundColor: goGreen.middle },
 });
-
-/** How high the sign of a kind is with its post, in dp at a fit of 1. */
-export const kindHeight = kindRoom.plate[1] + kindRoom.post;

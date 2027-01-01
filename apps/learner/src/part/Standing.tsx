@@ -4,8 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
-import { meaningColours, spacing } from '../design/tokens';
-import { ProgressMeter } from '../practice/HeroCard';
+import { colours, meaningColours, spacing } from '../design/tokens';
 
 interface StandingProps {
   done: number;
@@ -41,8 +40,22 @@ export function Standing({ done, total, of, spoken, ink, small = false, testID }
         <AppText style={[styles.of, { color: ink }]}>{of}</AppText>
       </View>
       <View style={{ marginTop: (small ? 6 : 10) * fit }}>
-        <ProgressMeter share={total === 0 ? 0 : done / total} testID={`${testID}-bar`} />
+        <Bar share={total === 0 ? 0 : done / total} testID={`${testID}-bar`} />
       </View>
+    </View>
+  );
+}
+
+/** Green on a white track. */
+function Bar({ share, testID }: { share: number; testID: string }) {
+  const fit = useFit();
+  const percent = Math.round(Math.min(1, Math.max(0, share)) * 100);
+  return (
+    <View style={[styles.track, { height: 10 * fit, borderRadius: 6 * fit }]}>
+      <View
+        style={[styles.done, { width: `${String(percent)}%`, borderRadius: 6 * fit }]}
+        testID={testID}
+      />
     </View>
   );
 }
@@ -59,4 +72,10 @@ const styles = StyleSheet.create({
   small: { fontSize: 34, lineHeight: 40, letterSpacing: -1 },
   whole: { color: meaningColours.good.ink },
   of: { fontSize: 17, lineHeight: 24 },
+  track: {
+    overflow: 'hidden',
+    backgroundColor: colours.surface,
+    boxShadow: 'inset 0 1px 2px rgba(30, 42, 59, 0.08)',
+  },
+  done: { height: '100%', backgroundColor: meaningColours.good.mark },
 });
