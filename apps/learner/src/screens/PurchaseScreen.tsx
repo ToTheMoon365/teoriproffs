@@ -24,6 +24,7 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { learnerAnswers } from '../newLearner/answers';
 import { BarePage } from '../part/BarePage';
 import { BarPill } from '../part/BarPill';
+import { ReachRing } from '../part/ReachRing';
 import { ringShares } from '../part/ringLayout';
 import { RingPage, type PillWords } from '../part/RingPage';
 import { useCovered } from '../part/useCovered';
@@ -46,8 +47,7 @@ import { reachPill, reachRing, type ShownReach } from '../purchase/reach';
 import { firstRoad, nextRoad, type Road } from '../purchase/roadState';
 import { useShop, type Outcome } from '../purchase/shop';
 import { OfferDisc } from '../purchase/stage/OfferDisc';
-import { useOfferRow, type OfferThing } from '../purchase/stage/offerRow';
-import { ReachRing } from '../purchase/stage/ReachRing';
+import { lookOf, useOfferRow, type OfferThing } from '../purchase/stage/offerRow';
 import { pageOf, tasteOf, type Told } from '../purchase/taste';
 import { UnderWay, useUnderHeight, type Under } from '../purchase/UnderWay';
 import { noteWaiting, useWaitingPurchase } from '../purchase/waitingPurchase';
@@ -224,7 +224,9 @@ function Way({ release, road: { view, opens, waiting, lastDay: had }, lastDay, o
       : t('purchase.paysOnce');
   }
 
-  function pillNow(): PillWords {
+  /** What the ring says: of the way whether it lasts until the test, and of everything else that a press tells more. */
+  function pillOf(thing: OfferThing): PillWords {
+    if (thing.kind !== 'way') return { says: t('purchase.readMore'), ink: lookOf(thing).ink };
     if (opened) return { says: t('purchase.opened.receipt'), ink: look.ink };
     if (waits) return { says: t('purchase.waits.card'), ink: meaningColours.gap.ink };
     return reachPill(t, reach);
@@ -338,16 +340,20 @@ function Way({ release, road: { view, opens, waiting, lastDay: had }, lastDay, o
             has={has}
           />
         )}
-        still={(sizes) => (
+        still={(sizes, inFront) => (
           <ReachRing
             size={sizes.ring}
             thick={ringShares.thick * sizes.ring}
-            share={ring.share}
-            colour={opened && reach.kind !== 'ends' ? meaningColours.good.mark : ring.colour}
             look={look}
+            {...(inFront === undefined || inFront.kind === 'way'
+              ? {
+                  share: ring.share,
+                  colour: opened && reach.kind !== 'ends' ? meaningColours.good.mark : ring.colour,
+                }
+              : { share: 1, colour: lookOf(inFront).line })}
           />
         )}
-        pill={pillNow()}
+        pill={pillOf}
         opensOf={opensOf}
         hintOf={({ kind }) =>
           t(

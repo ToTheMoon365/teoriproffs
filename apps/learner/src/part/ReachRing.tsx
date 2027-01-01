@@ -1,7 +1,7 @@
-// The ring round the way to the test (S28, WP-258): how much of the time until
-// the test the access lasts. All of it is green, and an access that ends before
-// the test leaves a gap and is orange. The ring grows and shrinks as the learner
-// chooses another access period.
+// A ring that fills and changes its colour softly (WP-258). Round the way to the
+// test (S28) it is how much of the time until the test an access lasts: all of it
+// is green, and an access that ends before the test leaves a gap and is orange.
+// Round the steering wheel (S37) it fills when the phone has found its place.
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -14,7 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
-import type { PartColours } from '../../home/parts';
+import type { PartColours } from '../home/parts';
 
 const MovingCircle = Animated.createAnimatedComponent(Circle);
 /** The air round the ring in its picture, in dp, which would otherwise cut its edge. */
@@ -30,7 +30,7 @@ export function ReachRing({
 }: {
   size: number;
   thick: number;
-  /** How much of the way the access lasts, from 0 to 1. */
+  /** How much of it is full, from 0 to 1. */
   share: number;
   colour: string;
   look: PartColours;

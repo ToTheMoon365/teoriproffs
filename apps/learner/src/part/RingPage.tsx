@@ -77,10 +77,10 @@ interface RingPageProps<Thing extends RingThing> {
   toFirst?: boolean;
   /** Draws a thing in the middle of its place. */
   draws: (thing: Thing, sizes: RingSizes) => ReactNode;
-  /** The ring, when it stands still round whichever is in front. */
-  still?: ((sizes: RingSizes) => ReactNode) | undefined;
-  /** What stands at the foot of a ring that stands still, such as the minutes of today. */
-  pill?: string | PillWords | undefined;
+  /** The ring, when it stands still round whichever is in front. Its colour may follow the one in front. */
+  still?: ((sizes: RingSizes, inFront: Thing | undefined) => ReactNode) | undefined;
+  /** What stands at the foot of a ring that stands still, such as the minutes of today, or what it says of the one in front. */
+  pill?: string | PillWords | ((inFront: Thing) => PillWords) | undefined;
   /** What a press on the thing in front opens, or undefined when there is nothing to open. */
   opensOf: (thing: Thing) => (() => void) | undefined;
   hintOf?: (thing: Thing) => string;
@@ -149,6 +149,7 @@ export function RingPage<Thing extends RingThing>({
   const inFront = things[front];
   const opens = inFront === undefined || !rests ? undefined : opensOf(inFront);
   const near = things.slice(there.from, there.to + 1);
+  const says = typeof pill === 'function' ? inFront && pill(inFront) : pill;
   const side = (width - ring) / 2;
   const button =
     inFront === undefined
@@ -175,7 +176,7 @@ export function RingPage<Thing extends RingThing>({
                 pointerEvents="none"
                 style={[styles.at, { left: side, top: middle - ring / 2 }]}
               >
-                {still(sizes)}
+                {still(sizes, inFront)}
               </View>
             )}
             <Animated.View
@@ -233,20 +234,20 @@ export function RingPage<Thing extends RingThing>({
                 })}
               </View>
             </GestureDetector>
-            {pill === undefined ? null : (
+            {says === undefined ? null : (
               <View
                 pointerEvents="none"
                 accessibilityLiveRegion="polite"
                 style={[styles.at, styles.foot, { top: middle + ring / 2 - 20 * fit }]}
               >
                 <SoftSwap
-                  value={typeof pill === 'string' ? { says: pill, ink: look.ink } : pill}
-                  keyOf={({ says }) => says}
+                  value={typeof says === 'string' ? { says, ink: look.ink } : says}
+                  keyOf={(words) => words.says}
                   style={styles.centred}
                 >
-                  {({ says, ink, mark }) => (
-                    <RingPill ink={ink} mark={mark} testID={`${testID}-pill`}>
-                      {says}
+                  {(words) => (
+                    <RingPill ink={words.ink} mark={words.mark} testID={`${testID}-pill`}>
+                      {words.says}
                     </RingPill>
                   )}
                 </SoftSwap>

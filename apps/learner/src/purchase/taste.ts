@@ -12,14 +12,22 @@ import {
 import type { Href } from 'expo-router';
 
 import type { HeldPart } from '../access/HeldThings';
+import { partColours, progressColours, type PartColours } from '../home/parts';
 import type { Language } from '../i18n/languages';
 import { countAnswered, practiceQuestionsOf } from '../practice/offeredQuestions';
 import { scopeParams } from '../practice/session';
+import { settingsColours } from '../settings/settingsLook';
 import { filmParams } from '../simulator/roundScope';
 import { readSituationFacts } from '../simulator/situationFacts';
 
 /** What the page tells about: a part with how much of it opens, the practice drives, or Framsteg, which says when the learner is ready. */
 export type Told = HeldPart | 'drive' | 'progress';
+
+/** The colours of each. The coach, which belongs to no part, has those of the page. */
+export function toldLook(told: Told): PartColours {
+  if (told === 'coach') return settingsColours;
+  return told === 'progress' ? progressColours : partColours[told];
+}
 
 /** The page of each part. */
 export const pageOf = {

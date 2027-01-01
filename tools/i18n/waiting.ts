@@ -41,6 +41,7 @@ export const waitingForTranslation: readonly string[] = [
   'purchase.part.sim',
   'purchase.paysOnce',
   'purchase.reaches',
+  'purchase.readMore',
   'purchase.testToday',
   'purchase.tryPart',
   'purchase.what',

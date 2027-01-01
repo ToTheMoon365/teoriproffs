@@ -5,12 +5,10 @@ import { StyleSheet } from 'react-native';
 import type { Versions } from '../access/versions';
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
-import { partColours, progressColours } from '../home/parts';
 import { GaugeThing, PartThing } from '../part/PartThing';
 import { Popup, PopupText } from '../part/Popup';
-import { settingsColours } from '../settings/settingsLook';
 
-import type { Told } from './taste';
+import { toldLook, type Told } from './taste';
 
 /** What the gauge of Framsteg shows, as it does in the ring. */
 const example = { score: 56, of: 65, passMark: 52 } as const;
@@ -41,8 +39,7 @@ export function PartSheet({
   const [told, setTold] = useState(part);
   if (part !== undefined && part !== told) setTold(part);
   if (told === undefined) return null;
-  const look =
-    told === 'coach' ? settingsColours : told === 'progress' ? progressColours : partColours[told];
+  const look = toldLook(told);
   const free = {
     book: versions.moment.free,
     signs: versions.signs.free,
