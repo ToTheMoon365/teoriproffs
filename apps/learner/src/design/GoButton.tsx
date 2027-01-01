@@ -23,7 +23,7 @@ interface GoButtonProps {
   white?: boolean;
   feel?: Feel;
   onPress: () => void;
-  testID: string;
+  testID?: string | undefined;
 }
 
 /** The one way on of a page, as the green button of Home: round, soft and alone at the foot (WP-258). */

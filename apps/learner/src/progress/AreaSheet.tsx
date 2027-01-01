@@ -72,7 +72,6 @@ export function AreaSheet({
       action={{
         label: t('practice.page.practiseArea', { area: name }),
         onPress: onPractise,
-        oneLine: true,
         testID: 'progress-area-practise',
       }}
       quiet={{ label: t('progress.area.close'), onPress: onClose, testID: 'progress-area-close' }}

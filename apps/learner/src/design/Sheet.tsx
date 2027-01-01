@@ -23,8 +23,8 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useLanguage } from '../i18n/LanguageProvider';
 
 import { AppText } from './AppText';
-import { Button } from './Button';
 import { useFit } from './fit';
+import { GoButton } from './GoButton';
 import { Pressable } from './Pressable';
 import { PressGround } from './PressGround';
 import { colours, minTouchSize, pageMargin, radius, spacing } from './tokens';
@@ -164,12 +164,11 @@ export function sheetGround(fit: number): ViewStyle {
   };
 }
 
-/** The sheet's main button, whose label never breaks with `oneLine`, but gets smaller. */
+/** The sheet's main button, the green one of a page (WP-258), whose label gets smaller rather than break. */
 interface SheetAction {
   label: string;
   onPress: () => void;
   disabled?: boolean;
-  oneLine?: boolean;
   testID?: string;
 }
 
@@ -385,11 +384,10 @@ export function Sheet({
       </ScrollView>
       <SheetFoot quiet={quiet} note={note} still={still}>
         {action === undefined ? undefined : (
-          <Button
+          <GoButton
             label={action.label}
             onPress={action.onPress}
             disabled={action.disabled}
-            oneLine={action.oneLine}
             testID={action.testID}
           />
         )}

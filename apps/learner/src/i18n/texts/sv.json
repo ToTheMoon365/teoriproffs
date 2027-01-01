@@ -804,6 +804,7 @@
       "areas": "Områden",
       "tookOf": "{{minutes}} av {{limit}} minuter",
       "weakest": "{{percent}} % rätt. Öva här först.",
+      "areaRight": "{{percent}} % rätt",
       "answers": "Dina svar",
       "rightCount_one": "{{count}} rätt",
       "rightCount_other": "{{count}} rätt",

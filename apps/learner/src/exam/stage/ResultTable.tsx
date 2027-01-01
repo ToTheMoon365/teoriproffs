@@ -232,7 +232,7 @@ function Weakest({
           {name.text}
         </ContentText>
         <AppText style={[styles.line, { color: ink }]} testID={`exam-area-${testArea}-line`}>
-          {t('exam.stage.weakest', { percent })}
+          {t(share < pass ? 'exam.stage.weakest' : 'exam.stage.areaRight', { percent })}
         </AppText>
       </View>
       {empty ? null : <Icon icon={ChevronRight} directional colour={look.ink} size={20} />}
