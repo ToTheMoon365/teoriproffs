@@ -1680,9 +1680,9 @@
     },
     "end": {
       "subtitle": "{{situations}} på {{minutes}}.",
-      "solved": "Klarade situationer",
-      "gained": "Klarade situationer, {{number}} fler än förut",
-      "practised": "Det du övade på",
+      "gained_one": "Du klarar {{count}} situation till.",
+      "gained_other": "Du klarar {{count}} situationer till.",
+      "kept": "Du klarar dem fortfarande.",
       "firstTry": "Rätt på första försöket",
       "bothTimes": "Rätt båda gångerna",
       "allTimes": "Rätt alla {{word}} gångerna",

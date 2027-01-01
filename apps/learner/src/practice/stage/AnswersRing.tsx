@@ -1,15 +1,14 @@
-// The answers of a session as a ring (S44, WP-258): a part for each of them,
-// from the top and round in the order it came, green when it was right and red
-// when it was wrong (SWR-APP-217), and in it how many were right.
+// The answers of a practice session or of a round in the simulator as a ring
+// (S44, WP-258): a part for each of them, from the top and round in the order
+// it came, green when it was right and red when it was wrong (SWR-APP-217),
+// and in it how many were right.
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
 import { meaningColours } from '../../design/tokens';
-import { partColours } from '../../home/parts';
-
-const look = partColours.practice;
+import type { PartColours } from '../../home/parts';
 
 /** In dp at a fit of 1: how wide the ring is, and how thick, as in the end of a round of road signs. */
 const wide = 158;
@@ -44,14 +43,16 @@ export function partsOf(answers: readonly boolean[], right: boolean): string {
 }
 
 interface AnswersRingProps {
+  look: PartColours;
   /** Each answer in the order given: true when it was right. */
   answers: readonly boolean[];
   right: number;
   /** How many answers there were, in words, such as av 12 rätt. */
   line: string;
+  testID: string;
 }
 
-export function AnswersRing({ answers, right, line }: AnswersRingProps) {
+export function AnswersRing({ look, answers, right, line, testID }: AnswersRingProps) {
   const fit = useFit();
   const ends = 360 / answers.length >= roundFrom ? 'round' : 'butt';
   const one = answers.length === 1;
@@ -85,10 +86,10 @@ export function AnswersRing({ answers, right, line }: AnswersRingProps) {
               />
             ))}
       </Svg>
-      <AppText style={styles.right} testID="practice-end-right">
+      <AppText style={styles.right} testID={testID}>
         {String(right)}
       </AppText>
-      <AppText style={styles.of}>{line}</AppText>
+      <AppText style={[styles.of, { color: look.ink }]}>{line}</AppText>
     </View>
   );
 }
@@ -96,5 +97,5 @@ export function AnswersRing({ answers, right, line }: AnswersRingProps) {
 const styles = StyleSheet.create({
   ring: { alignItems: 'center', justifyContent: 'center' },
   right: { fontSize: 54, lineHeight: 58, fontWeight: '600', letterSpacing: -1.8 },
-  of: { color: look.ink, fontSize: 15, lineHeight: 19, fontWeight: '600' },
+  of: { fontSize: 15, lineHeight: 19, fontWeight: '600' },
 });

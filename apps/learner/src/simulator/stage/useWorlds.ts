@@ -2,7 +2,7 @@
 // draws them past, one at a time (useRow), and the page as it comes out of its
 // sign on Home and goes back into it. The phone does all the moving by itself,
 // and JavaScript only says when.
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Animated } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
@@ -12,8 +12,16 @@ import { afterDrawing, move, native, soft, unseen } from '../../part/motion';
 import { useNear, type Near } from '../../part/useNear';
 import { useRow } from '../../part/useRow';
 
-/** In ms: the worlds beside come in and the words come, as the page has come out of its sign, and go again; and another world takes the place of the one in front. */
-const time = { others: 520, words: 300, leave: 160, out: 170, in: 300 } as const;
+/** In ms: the worlds beside come in and the words come, as the page has come out of its sign, and go again; another world takes the place of the one in front; and the one in front comes near, and goes back to its place. */
+const time = {
+  others: 520,
+  words: 300,
+  leave: 160,
+  out: 170,
+  in: 300,
+  near: 760,
+  back: 460,
+} as const;
 /** How many worlds stand on each side of the one in front: those that show, and those that are ready. */
 const beside = { shows: 1, ready: 2 } as const;
 
@@ -26,6 +34,8 @@ export interface WorldValues {
   words: Animated.Value;
   /** How much shows of them all, while another one takes the place in front. */
   all: Animated.Value;
+  /** How far the learner has gone into the world in front, from 0 to 1. */
+  near: Animated.Value;
 }
 
 /**
@@ -45,6 +55,7 @@ export function useWorlds(
   const [others] = useState(() => native(comes ? unseen : 1));
   const [words] = useState(() => native(comes ? 0 : 1));
   const [all] = useState(() => native(1));
+  const [near] = useState(() => native(0));
   const [front, setFront] = useState(start);
   /** The one that the row came to rest at, which goes back into the sign on Home. */
   const [standing, setStanding] = useState(start);
@@ -71,7 +82,10 @@ export function useWorlds(
     onTouch: touches,
   });
   const { at, straighten, walk, jump } = row;
-  const values = useMemo((): WorldValues => ({ at, others, words, all }), [at, others, words, all]);
+  const values = useMemo(
+    (): WorldValues => ({ at, others, words, all, near }),
+    [at, others, words, all, near],
+  );
 
   useEffect(
     () =>
@@ -117,7 +131,23 @@ export function useWorlds(
     });
   }
 
-  return { ...row, values, front, standing, part, there, rests, put, goTo };
+  /** The learner goes into the world in front: it comes near, and what stands round it goes out. `then` runs as it is on its way. */
+  function goIn(then: () => void) {
+    setRests(false);
+    move(words, 0, time.leave).start();
+    move(others, unseen, time.leave).start();
+    if (!still) move(near, 1, time.near, soft).start();
+    afterDrawing(then);
+  }
+  /** And out of it again. */
+  const comeOut = useCallback(() => {
+    setRests(true);
+    move(near, 0, time.back, soft).start();
+    move(words, 1, time.words, soft).start();
+    move(others, 1, time.others, soft).start();
+  }, [near, words, others]);
+
+  return { ...row, values, front, standing, part, there, rests, put, goTo, goIn, comeOut };
 }
 
 export type WorldMoves = ReturnType<typeof useWorlds>;

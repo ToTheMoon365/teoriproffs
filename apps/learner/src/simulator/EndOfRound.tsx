@@ -1,8 +1,10 @@
-// S44 The end of a round of traffic situations (D-213, D-218, SWR-APP-399), in
-// the places of the other parts: how many the learner had right at the first
-// try and how many they have solved now, what the round practised, with the
-// way to the lesson of a missed one, and Din plan with the minutes of today.
-// Klar goes back to where the round began, and the link starts the next one.
+// S44 The end of a round of traffic situations (D-213, D-218, SWR-APP-399,
+// WP-258), as the ends of the other parts: a ring says how many the learner
+// had right at the first try, and under it stands how many they have solved
+// now. Then comes what the round practised, each exercise with its world. One
+// that the learner missed leads to the lesson with its rule. Din plan has the
+// minutes of today. Klar goes back to where the round began, and the quiet way
+// under it starts the next one.
 import {
   publishedMoments,
   studiedActivities,
@@ -11,34 +13,35 @@ import {
 } from '@teoriproffs/local-store';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Fragment, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import { Animated, ScrollView, StyleSheet, View } from 'react-native';
+import Reanimated, { FadeIn } from 'react-native-reanimated';
 
 import type { Access } from '../access/access';
 import { useExplainLock } from '../access/LockProvider';
 import type { Offer } from '../access/offer';
 import { useAccess, useOffer } from '../access/useAccess';
-import { BookBar, PartTag } from '../book/BookBar';
-import { BookFooter } from '../book/BookFooter';
 import { lessonAbout, type LessonAbout } from '../book/lessonAbout';
 import { StateCorner } from '../book/StateMarks';
 import { useCountWord } from '../book/stateWords';
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
-import { rowArt, StillRow } from '../design/StillRow';
-import { colours, meaningColours, pageMargin, partSizes, spacing } from '../design/tokens';
-import { CardRow, Hairline, WhiteCard } from '../design/WhiteCard';
+import { meaningColours, pageMargin } from '../design/tokens';
 import { PartDrawing } from '../home/PartDrawing';
 import { partColours } from '../home/parts';
 import { usePlanToday } from '../home/planNext';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { learnerAnswers } from '../newLearner/answers';
+import { Foot } from '../part/Foot';
+import { groundOf } from '../part/ground';
+import { PageBar } from '../part/PageBar';
+import { comesUp, useRising } from '../part/rising';
+import { SoftRow } from '../part/SoftRow';
 import { planOfToday } from '../plan/planFacts';
 import { sessionOf } from '../plan/planView';
-import { HeroCard, ProgressMeter } from '../practice/HeroCard';
+import { AnswersRing } from '../practice/stage/AnswersRing';
 import { useStore } from '../store/StoreProvider';
 
 import { situationRoundEnd, type PractisedExercise } from './roundEnd';
@@ -48,8 +51,11 @@ import { stateSymbols } from './situationTally';
 
 const look = partColours.sim;
 
-/** How the page comes over the last scene, in milliseconds. */
-export const endComes = 280;
+/** In ms: how the page comes over the last scene, and then up, first its ring and then the rows. */
+const endComes = 280;
+const comes = 640;
+/** How wide the world of an exercise and the drawing of Din plan are in their rows, in dp at a fit of 1. */
+const art = { world: 60, plan: 42 } as const;
 
 interface EndOfRoundProps {
   release: InstalledRelease;
@@ -95,7 +101,7 @@ function readEnd(
 
 export function EndOfRound({ release, roundId, more, onDone, onGoOn, onPlan }: EndOfRoundProps) {
   const { t } = useTranslation();
-  const { direction } = useLanguage();
+  const { direction, language } = useLanguage();
   const db = useStore();
   const offer = useOffer();
   const access = useAccess();
@@ -110,87 +116,108 @@ export function EndOfRound({ release, roundId, more, onDone, onGoOn, onPlan }: E
   );
   const { end, lessons, minutes, session } = read;
   const planToday = usePlanToday(session);
-  const figure = t('practice.sessionEnd.figure', { right: end.right, total: end.met });
+  const total = end.answers.length;
   const line =
-    end.gained > 0 ? t('simulator.end.gained', { number: end.gained }) : t('simulator.end.solved');
+    end.gained > 0
+      ? t('simulator.end.gained', { count: end.gained })
+      : t(end.right < total ? 'signs.end.comeBack' : 'simulator.end.kept');
+  const figures = { solved: end.solved, total: end.total };
+  const figure = t('practice.sessionEnd.figure', { right: end.right, total });
+  const { shown } = useRising(true, comes, { fromStart: true });
 
   return (
-    <Animated.View
+    <Reanimated.View
       entering={FadeIn.duration(endComes)}
       style={[StyleSheet.absoluteFill, styles.screen, { direction }]}
       testID="situations-end"
     >
       <StatusBar style="dark" />
-      <BookBar kind="close" onPress={onDone} scrolled={false}>
-        <PartTag label={t('home.parts.sim')} pill={look.pill} ink={look.ink} />
-      </BookBar>
+      <PageBar
+        look={look}
+        testID="situations-end"
+        kind="close"
+        onPress={onDone}
+        title={{ text: t('signs.end.title'), language }}
+        line={t('simulator.end.subtitle', {
+          situations: t('simulator.count', { count: total }),
+          minutes: t('practice.sessionEnd.minutes', { count: minutes }),
+        })}
+      />
       <ScrollView
+        overScrollMode="never"
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingHorizontal: pageMargin * fit,
-          paddingTop: 14 * fit,
-          paddingBottom: spacing.l * fit,
+          paddingTop: 22 * fit,
+          paddingBottom: 24 * fit,
         }}
       >
-        <AppText accessibilityRole="header" style={styles.title}>
-          {t('signs.end.title')}
-        </AppText>
-        <AppText
-          style={[styles.subtitle, { marginTop: spacing.xs * fit }]}
-          testID="situations-end-sub"
-        >
-          {t('simulator.end.subtitle', {
-            situations: t('simulator.count', { count: end.met }),
-            minutes: t('practice.sessionEnd.minutes', { count: minutes }),
-          })}
-        </AppText>
-        <HeroCard
-          label={t('signs.end.firstTry')}
-          title={figure}
-          art={<PartDrawing part="sim" size={56 * fit} />}
-          meter={<ProgressMeter share={end.solved / end.total} testID="situations-end-solved" />}
-          figure={t('practice.page.ofCount', { done: end.solved, total: end.total })}
-          figureColour={end.solved === end.total ? meaningColours.good.ink : colours.text}
-          line={line}
-          spoken={`${t('signs.end.firstTry')}: ${figure}. ${t('simulator.page.solvedSpoken', { solved: end.solved, total: end.total })} ${line}`}
-          look={look}
+        <Animated.View
+          accessible
+          accessibilityLabel={`${t('signs.end.firstTry')}: ${figure}. ${line} ${t('simulator.page.solvedSpoken', figures)}`}
+          style={[styles.middle, comesUp(shown, 0, 3)]}
           testID="situations-end-card"
-        />
-        <WhiteCard title={t('simulator.end.practised')} testID="practised">
-          {end.exercises.map((practised, index) => (
-            <Fragment key={practised.exercise.id}>
-              {index === 0 ? null : <Hairline />}
-              <PractisedRow practised={practised} lesson={lessons.get(practised.situation.id)} />
-            </Fragment>
+        >
+          <AnswersRing
+            look={look}
+            answers={end.answers}
+            right={end.right}
+            line={t('signs.stage.of', { total })}
+            testID="situations-end-right"
+          />
+          <AppText style={[styles.quiet, { marginTop: 10 * fit }]}>
+            {t('signs.stage.firstTry')}
+          </AppText>
+          <AppText style={[styles.line, { marginTop: 12 * fit }]}>{line}</AppText>
+          <AppText
+            style={[styles.quiet, end.solved === end.total && styles.whole]}
+            testID="situations-end-solved"
+          >
+            {t('simulator.stage.ofAll', figures)}
+          </AppText>
+        </Animated.View>
+        <Animated.View style={[{ marginTop: 26 * fit, gap: 10 * fit }, comesUp(shown, 1, 3)]}>
+          {end.exercises.map((practised) => (
+            <PractisedRow
+              key={practised.exercise.id}
+              practised={practised}
+              lesson={lessons.get(practised.situation.id)}
+            />
           ))}
-        </WhiteCard>
-        {planToday === undefined ? null : (
-          <WhiteCard>
-            <CardRow
-              ink={look.ink}
+          {planToday === undefined ? null : (
+            <SoftRow
+              look={look}
               art={
-                <View style={[styles.art, { borderRadius: 12 * fit }]}>
-                  <PartDrawing part="plan" size={44 * fit} share={planToday.today?.share ?? 0} />
+                <View style={[styles.middle, { width: art.world * fit }]}>
+                  <View style={[styles.plan, { borderRadius: 12 * fit }]}>
+                    <PartDrawing
+                      part="plan"
+                      size={art.plan * fit}
+                      share={planToday.today?.share ?? 0}
+                    />
+                  </View>
                 </View>
               }
-              name={t('home.parts.plan')}
+              title={t('home.parts.plan')}
               line={planToday.line}
               onPress={onPlan}
               testID="situations-end-plan"
             />
-          </WhiteCard>
-        )}
+          )}
+        </Animated.View>
       </ScrollView>
-      <BookFooter
+      <Foot
+        look={look}
         label={t('practice.sessionEnd.done')}
         onPress={onDone}
-        link={{
+        testID="situations-done"
+        quiet={{
           label: more === undefined ? t('signs.end.again') : t('signs.end.more', { count: more }),
           onPress: onGoOn,
           testID: 'situations-go-on',
         }}
-        testID="situations-done"
       />
-    </Animated.View>
+    </Reanimated.View>
   );
 }
 
@@ -208,55 +235,57 @@ function PractisedRow({
   const explainLock = useExplainLock();
   const countWord = useCountWord();
   const fit = useFit();
-  const { text: name } = textIn(exercise.name, language);
-  const size = rowArt * fit;
-  const art = (
-    <View>
-      <SituationPicture situation={situation} style={{ width: size }} />
-      <StateCorner symbol={stateSymbols[right ? 'solved' : 'missed']} size={20} out={5} />
-    </View>
-  );
-  const testID = `practised-${exercise.id}`;
-  if (right || lesson === undefined) {
-    const line = !right
+  const reads = right ? undefined : lesson;
+  const line = right
+    ? met === 1
+      ? t('simulator.end.firstTry')
+      : met === 2
+        ? t('simulator.end.bothTimes')
+        : t('simulator.end.allTimes', { word: countWord(met) })
+    : reads === undefined
       ? t('simulator.end.comesBack')
-      : met === 1
-        ? t('simulator.end.firstTry')
-        : met === 2
-          ? t('simulator.end.bothTimes')
-          : t('simulator.end.allTimes', { word: countWord(met) });
-    return <StillRow art={art} name={name} line={line} testID={testID} />;
-  }
+      : t('simulator.end.lesson', {
+          minutes: t('practice.sessionEnd.minutes', { count: reads.minutes }),
+        });
   return (
-    <CardRow
-      ink={look.ink}
-      art={art}
-      name={name}
-      line={t('simulator.end.lesson', {
-        minutes: t('practice.sessionEnd.minutes', { count: lesson.minutes }),
-      })}
-      onPress={() => {
-        const target = { pathname: '/book/lesson', params: { moment: lesson.moment } } as const;
-        if (lesson.locked) explainLock({ what: 'moment', target });
-        else router.push(target);
-      }}
-      testID={testID}
+    <SoftRow
+      look={look}
+      art={
+        <View>
+          <SituationPicture situation={situation} style={{ width: art.world * fit }} />
+          <StateCorner symbol={stateSymbols[right ? 'solved' : 'missed']} size={20} out={2} />
+        </View>
+      }
+      title={textIn(exercise.name, language)}
+      line={line}
+      onPress={
+        reads === undefined
+          ? undefined
+          : () => {
+              const target = {
+                pathname: '/book/lesson',
+                params: { moment: reads.moment },
+              } as const;
+              if (reads.locked) explainLock({ what: 'moment', target });
+              else router.push(target);
+            }
+      }
+      testID={`practised-${exercise.id}`}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    backgroundColor: colours.background,
-  },
-  title: {
-    fontSize: partSizes.page,
+  screen: groundOf(look),
+  middle: { alignItems: 'center' },
+  quiet: { color: look.ink, fontSize: 14.5, lineHeight: 20, textAlign: 'center' },
+  line: {
+    fontSize: 20,
+    lineHeight: 27,
     fontWeight: '600',
+    letterSpacing: -0.2,
+    textAlign: 'center',
   },
-  subtitle: {
-    color: colours.mutedText,
-  },
-  art: {
-    overflow: 'hidden',
-  },
+  whole: { color: meaningColours.good.ink, fontWeight: '600' },
+  plan: { overflow: 'hidden' },
 });

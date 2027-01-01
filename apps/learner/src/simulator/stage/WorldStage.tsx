@@ -21,6 +21,8 @@ import { waysOf, type WorldWays } from './worldLayout';
 
 /** How much shows of a world that comes with Hela vägen. */
 const pale = 0.55;
+/** How many times as large a world gets as the learner goes into it. */
+const near = { inputRange: [0, 1], outputRange: [1, 1.6] };
 
 export interface ShownWorld {
   id: string;
@@ -61,16 +63,24 @@ export function WorldStage({
   const [begins] = useState(front);
   const [ways] = useState(() => waysOf(width, world));
   const side = (width - 0.66 * world) / 2;
-  const near = worlds.slice(there.from, there.to + 1);
+  const drawn = worlds.slice(there.from, there.to + 1);
   return (
     <View style={StyleSheet.absoluteFill}>
       <Animated.View
         pointerEvents="none"
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={[styles.at, { left: width / 2, top: middle, opacity: values.all }]}
+        style={[
+          styles.at,
+          {
+            left: width / 2,
+            top: middle,
+            opacity: values.all,
+            transform: [{ scale: values.near.interpolate(near) }],
+          },
+        ]}
       >
-        {near.map(({ id, face, locked }, place) => {
+        {drawn.map(({ id, face, locked }, place) => {
           const index = there.from + place;
           return (
             <WorldInRow
@@ -116,7 +126,7 @@ export function WorldStage({
         </View>
       </GestureDetector>
       {/* The sign stands on the lower rim of the world, where its stone begins. */}
-      {near.map(({ id, risk }, place) => {
+      {drawn.map(({ id, risk }, place) => {
         const index = there.from + place;
         return risk === undefined ? null : (
           <Animated.View

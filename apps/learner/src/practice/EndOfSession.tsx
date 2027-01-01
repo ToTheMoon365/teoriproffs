@@ -206,9 +206,11 @@ export function EndOfSession(props: EndOfSessionProps) {
           testID="practice-end-card"
         >
           <AnswersRing
+            look={look}
             answers={end.answers}
             right={end.right}
             line={t('practice.stage.ofRight', { total })}
+            testID="practice-end-right"
           />
           <AppText style={[styles.line, { marginTop: 18 * fit }]} testID="practice-end-said">
             {line}
