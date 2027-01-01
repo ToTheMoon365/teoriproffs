@@ -1,23 +1,24 @@
 import { useRouter } from 'expo-router';
+import Hourglass from 'lucide-react-native/icons/hourglass';
+import ReceiptText from 'lucide-react-native/icons/receipt-text';
 import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useFit } from '../design/fit';
 import { sheetLeaving } from '../design/Sheet';
-import { Hairline, WhiteCard } from '../design/WhiteCard';
 import { lastDays } from '../purchase/accessPeriods';
 import { useAskWhile } from '../purchase/waitingPurchase';
-import { WayDrawing } from '../purchase/WayDrawing';
 import { lastDayWords } from '../purchase/wayWords';
 import { ChoiceSheet } from '../settings/ChoiceSheet';
-import { ReceiptDrawing, rowArt } from '../settings/RowDrawings';
+import { Group } from '../settings/Group';
+import { SettingRow } from '../settings/SettingRow';
 import { usePurchases } from '../sync/SyncProvider';
 import { dayFromNow } from '../today';
 
 import { MadeUpPurchaseSheet } from './MadeUpPurchaseSheet';
 import { Segment } from './Segment';
 import type { TimeLeft } from './testAccounts';
-import { TestRow } from './TestRow';
+import { changed } from './testerLook';
 import { useTestAccount } from './useTestAccount';
 
 /** Says how long a time that lasts until the day lasts, or when it ended. */
@@ -25,7 +26,7 @@ const lasts = (day: string) =>
   `${day < dayFromNow(0) ? 'Tog slut' : 'Till och med'} ${lastDayWords(day, 'sv')}`;
 
 /** Kontot: the free version or a bought account, how much time is left, and a purchase that is made up (SWR-APP-336 to SWR-APP-338). */
-export function AccountCard() {
+export function AccountGroup() {
   const fit = useFit();
   const router = useRouter();
   const account = useTestAccount();
@@ -39,8 +40,8 @@ export function AccountCard() {
 
   return (
     <>
-      <WhiteCard title="Kontot" testID="tester-account">
-        <View style={{ paddingHorizontal: 14 * fit, paddingBottom: 6 * fit }}>
+      <Group title="Kontot" testID="tester-account">
+        <View style={{ padding: 12 * fit }}>
           <Segment
             label="Kontot"
             options={[
@@ -51,11 +52,11 @@ export function AccountCard() {
             onChoose={account.chooseVersion}
           />
         </View>
-        <TestRow
-          art={<WayDrawing size={rowArt * fit} open={bought !== null} />}
+        <SettingRow
+          icon={Hourglass}
           name="Tid kvar"
-          line={bought === null ? 'Bara för ett köpt konto' : lasts(bought.lastDay)}
-          changed={bought !== null && bought.timeLeft !== 'whole'}
+          value={bought === null ? 'Bara för ett köpt konto' : lasts(bought.lastDay)}
+          tone={bought !== null && bought.timeLeft !== 'whole' ? changed.line : undefined}
           onPress={
             bought === null
               ? undefined
@@ -65,17 +66,15 @@ export function AccountCard() {
           }
           testID="tester-time-left"
         />
-        <Hairline />
-        <TestRow
-          art={<ReceiptDrawing size={rowArt * fit} />}
+        <SettingRow
+          icon={ReceiptText}
           name="Simulera ett köp"
-          line="Kvitto direkt, utan pengar"
           onPress={() => {
             setOpen('purchase');
           }}
           testID="tester-purchase"
         />
-      </WhiteCard>
+      </Group>
       <ChoiceSheet<TimeLeft>
         open={open === 'time'}
         onClose={close}

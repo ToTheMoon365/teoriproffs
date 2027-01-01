@@ -1,11 +1,14 @@
+import Calendar from 'lucide-react-native/icons/calendar';
+import CloudDownload from 'lucide-react-native/icons/cloud-download';
+import Package from 'lucide-react-native/icons/package';
+import Plane from 'lucide-react-native/icons/plane';
 import { useState } from 'react';
 
 import { dayAndMonth } from '../dates';
-import { useFit } from '../design/fit';
-import { Hairline, WhiteCard } from '../design/WhiteCard';
 import { useStudyPackages } from '../practice/StudyPackageProvider';
 import { ChoiceSheet } from '../settings/ChoiceSheet';
-import { DayDrawing, rowArt } from '../settings/RowDrawings';
+import { Group } from '../settings/Group';
+import { SettingRow } from '../settings/SettingRow';
 import { useSyncNow } from '../sync/SyncProvider';
 import { useToday } from '../today';
 import { useUpdates, type UpdateAnswer } from '../updates/UpdatesProvider';
@@ -13,8 +16,7 @@ import { useUpdates, type UpdateAnswer } from '../updates/UpdatesProvider';
 import { changes, useChanges } from './changes';
 import { contents } from './contents';
 import { DaySheets } from './DaySheets';
-import { BoxDrawing, CloudDrawing, PlaneDrawing } from './TesterDrawings';
-import { TestRow } from './TestRow';
+import { changed } from './testerLook';
 
 /** What the update server answers. */
 const answers: Record<UpdateAnswer, string> = {
@@ -23,9 +25,8 @@ const answers: Record<UpdateAnswer, string> = {
   offline: 'Ingen uppkoppling',
 };
 
-/** Ändra en sak: what the tester changes one at a time (SWR-APP-342 to SWR-APP-344, SWR-APP-349). */
-export function ChangeCard() {
-  const fit = useFit();
+/** Ändra en sak: what the tester changes one at a time (SWR-APP-342 to SWR-APP-344, SWR-APP-349). What is not as in the real app stands in orange. */
+export function ChangeGroup() {
   const { packages, packageId = '', choose } = useStudyPackages();
   const { daysAhead = 0, updates = 'latest', offline = false } = useChanges();
   const { ask } = useUpdates();
@@ -35,50 +36,45 @@ export function ChangeCard() {
   const close = () => {
     setOpen(undefined);
   };
-  const size = rowArt * fit;
   const day = dayAndMonth(today, 'sv');
+  const toneOf = (isChanged: boolean) => (isChanged ? changed.line : undefined);
   return (
     <>
-      <WhiteCard title="Ändra en sak" testID="tester-change">
-        <TestRow
-          art={<DayDrawing size={size} day={today} />}
+      <Group title="Ändra en sak" testID="tester-change">
+        <SettingRow
+          icon={Calendar}
           name="Dag"
-          line={daysAhead === 0 ? `Idag, ${day}` : `${day}, inte idag`}
-          changed={daysAhead > 0}
+          value={daysAhead === 0 ? `Idag, ${day}` : `${day}, inte idag`}
+          tone={toneOf(daysAhead > 0)}
           onPress={() => {
             setOpen('day');
           }}
           testID="tester-day"
         />
-        <Hairline />
-        <TestRow
-          art={<BoxDrawing size={size} />}
+        <SettingRow
+          icon={Package}
           name="Innehåll"
-          line={contents[packageId]?.name ?? packageId}
+          value={contents[packageId]?.name ?? packageId}
           onPress={() => {
             setOpen('content');
           }}
           testID="tester-content"
         />
-        <Hairline />
-        <TestRow
-          art={<CloudDrawing size={size} />}
+        <SettingRow
+          icon={CloudDownload}
           name="Uppdatering"
-          line={answers[updates]}
-          changed={updates !== 'latest'}
+          value={answers[updates]}
+          tone={toneOf(updates !== 'latest')}
           onPress={() => {
             setOpen('updates');
           }}
           testID="tester-updates"
         />
-        <Hairline />
-        <TestRow
-          art={<PlaneDrawing size={size} />}
+        <SettingRow
+          icon={Plane}
           name="Utan uppkoppling"
-          line={offline ? 'Appen når inte servern' : 'Som i flygplansläge'}
-          changed={offline}
+          tone={toneOf(offline)}
           on={offline}
-          feel="choice"
           onPress={() => {
             changes.set({ offline: !offline });
             // What waited goes to the server as soon as the connection is back.
@@ -86,7 +82,7 @@ export function ChangeCard() {
           }}
           testID="tester-offline"
         />
-      </WhiteCard>
+      </Group>
       <DaySheets open={open === 'day'} onClose={close} />
       <ChoiceSheet
         open={open === 'content'}

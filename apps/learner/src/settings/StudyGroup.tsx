@@ -1,4 +1,7 @@
 import type { InstalledRelease } from '@teoriproffs/local-store';
+import Calendar from 'lucide-react-native/icons/calendar';
+import ChartNoAxesColumnIncreasing from 'lucide-react-native/icons/chart-no-axes-column-increasing';
+import IdCard from 'lucide-react-native/icons/id-card';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions } from 'react-native';
@@ -7,7 +10,6 @@ import { useOffer } from '../access/useAccess';
 import { useFit } from '../design/fit';
 import { Sheet } from '../design/Sheet';
 import { pageMargin, spacing } from '../design/tokens';
-import { Hairline, WhiteCard } from '../design/WhiteCard';
 import { examsOf } from '../exam/exams';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { learnerAnswers, levels, type LearnerAnswers } from '../newLearner/answers';
@@ -17,7 +19,7 @@ import { useStore } from '../store/StoreProvider';
 import { useToday } from '../today';
 
 import { ChoiceSheet } from './ChoiceSheet';
-import { DayDrawing, LevelDrawing, LicenceDrawing, rowArt } from './RowDrawings';
+import { Group } from './Group';
 import { SettingRow } from './SettingRow';
 import { testLine } from './settingsWords';
 
@@ -26,7 +28,7 @@ import { testLine } from './settingsWords';
  * Din plan goes by (SWR-APP-157), each with its sheet: the licence, the level
  * and the day of the test.
  */
-export function StudyCard({
+export function StudyGroup({
   learner,
   release,
 }: {
@@ -49,21 +51,20 @@ export function StudyCard({
   };
   return (
     <>
-      <WhiteCard title={t('settings.study')} testID="settings-study">
+      <Group title={t('settings.study')} testID="settings-study">
         <SettingRow
-          art={<LicenceDrawing size={rowArt * fit} vehicle="car" />}
+          icon={IdCard}
           name={t('settings.licence')}
-          line={t('settings.licenceB')}
+          value={t('welcome.packages.car')}
           onPress={() => {
             setOpen('licence');
           }}
           testID="settings-licence"
         />
-        <Hairline />
         <SettingRow
-          art={<LevelDrawing size={rowArt * fit} level={level} />}
+          icon={ChartNoAxesColumnIncreasing}
           name={t('settings.level')}
-          line={t(`newLearner.levels.${level}`)}
+          value={t(`newLearner.levels.${level}`)}
           onPress={() => {
             setExamTaken(
               free && release !== undefined && examsOf(db, release.package, true).length > 0,
@@ -72,17 +73,16 @@ export function StudyCard({
           }}
           testID="settings-level"
         />
-        <Hairline />
         <SettingRow
-          art={<DayDrawing size={rowArt * fit} day={learner.test} />}
+          icon={Calendar}
           name={t('newLearner.testLabel')}
-          line={testLine(t, language, learner.test, today)}
+          value={testLine(t, language, learner.test, today)}
           onPress={() => {
             setOpen('test');
           }}
           testID="settings-test-day"
         />
-      </WhiteCard>
+      </Group>
       <Sheet
         open={open === 'licence'}
         onClose={close}

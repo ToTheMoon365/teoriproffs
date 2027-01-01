@@ -27,6 +27,8 @@ export const waitingForTranslation: readonly string[] = [
   'purchase.goOn.sim',
   'purchase.part.sim',
   'related',
+  'settings.nobody',
+  'settings.way',
   'simulator.atOnce.others_walker',
   'simulator.atOnce.you_walker',
   'simulator.clues.over',

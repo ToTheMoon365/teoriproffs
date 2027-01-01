@@ -16,7 +16,8 @@ import { colours, pageMargin, partSizes, type Meaning } from '../design/tokens';
 import { f } from '../home/road';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { Flag } from '../plan/Flag';
-import { AppDrawing } from '../settings/RowDrawings';
+import { AppDrawing } from '../settings/AppDrawing';
+import { widest } from '../settings/SettingsPage';
 import { useToday } from '../today';
 
 import {
@@ -66,7 +67,7 @@ export function Receipt({ purchase }: { purchase: DevicePurchase }) {
   return (
     // The paper stands there as the page opens; only what another purchase changes on it fades in.
     <LayoutAnimationConfig skipEntering>
-      <View style={{ marginTop: 16 * fit }} testID="receipt">
+      <View style={{ marginTop: 6 * fit }} testID="receipt">
         <View
           style={[
             styles.paper,
@@ -217,7 +218,7 @@ function Dashes() {
 /** The torn lower edge of the paper, as wide as the page: a row of teeth from side to side, whole at both ends. */
 function TornEdge() {
   const fit = useFit();
-  const width = useWindowDimensions().width - 2 * pageMargin * fit;
+  const width = Math.min(widest * fit, useWindowDimensions().width - 2 * pageMargin * fit);
   const depth = tooth.depth * fit;
   const teeth = Math.max(1, Math.round(width / (tooth.width * fit)));
   const each = width / teeth;

@@ -7,12 +7,12 @@ import { Fact, Facts } from '../design/Facts';
 import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
+import { PressGround } from '../design/PressGround';
 import { Sheet, sheetLeaving } from '../design/Sheet';
 import { colours, fontSizes } from '../design/tokens';
-import { RowGround, WhiteCard } from '../design/WhiteCard';
-import { Marked } from '../home/Marked';
 import { useStudyPackage } from '../practice/useStudyPackage';
-import { settingsColours } from '../settings/settingsLook';
+import { Group } from '../settings/Group';
+import { settingsColours as look } from '../settings/settingsLook';
 import { useStore } from '../store/StoreProvider';
 
 import { useChanges } from './changes';
@@ -20,7 +20,6 @@ import { useJump } from './jump';
 import { factsAt } from './jumpFacts';
 import { moments, type Moment } from './moments';
 import { useTesterAddress } from './tester';
-import { ConeDrawing } from './TesterDrawings';
 import { changed } from './testerLook';
 import { useBought } from './useBought';
 
@@ -30,15 +29,12 @@ interface Question {
   facts: ReturnType<typeof factsAt>;
 }
 
-const artSize = 56;
-
 /**
  * Hoppa till: the moments on a learner's way, and the question before the
  * account is put at one, which says what the app will hold (SWR-APP-339,
  * SWR-APP-340).
  */
-export function JumpCard() {
-  const fit = useFit();
+export function JumpGroup() {
   const db = useStore();
   const release = useStudyPackage();
   const free = useBought() === null;
@@ -72,33 +68,25 @@ export function JumpCard() {
 
   return (
     <>
-      <WhiteCard title="Hoppa till" testID="tester-jump">
-        <View style={{ paddingTop: 2 * fit, paddingBottom: 6 * fit }}>
-          {moments.map((moment, index) => (
-            <Step
-              key={moment.id}
-              number={index + 1}
-              moment={moment}
-              now={moment.id === now}
-              last={index === moments.length - 1}
-              onPress={() => {
-                ask(moment);
-              }}
-            />
-          ))}
-        </View>
-      </WhiteCard>
+      <Group title="Hoppa till" testID="tester-jump">
+        {moments.map((moment, index) => (
+          <Step
+            key={moment.id}
+            number={index + 1}
+            moment={moment}
+            now={moment.id === now}
+            onPress={() => {
+              ask(moment);
+            }}
+          />
+        ))}
+      </Group>
       {question === undefined ? null : (
         <Sheet
           open={open}
           onClose={close}
           title={`Hoppa till ${question.moment.name}?`}
           line={`Ersätter det ${email} har gjort här.`}
-          art={
-            <Marked size={artSize * fit}>
-              <ConeDrawing size={artSize * fit} />
-            </Marked>
-          }
           action={{
             label: jumping ? 'Hoppar…' : 'Hoppa',
             onPress: () => {
@@ -121,23 +109,19 @@ export function JumpCard() {
   );
 }
 
-/** A moment on the line, with its number, which stands in orange with a mark while the account is there. */
+/** A moment with its number on the way, which stands in orange with a mark while the account is there. */
 function Step({
   number,
   moment: { id, name, line: what },
   now,
-  last,
   onPress,
 }: {
   number: number;
   moment: Moment;
   now: boolean;
-  last: boolean;
   onPress: () => void;
 }) {
   const fit = useFit();
-  // The line goes through the middle of the numbers, 4 dp from each.
-  const line = { start: (16 + 14 - 1) * fit, width: 2 * fit, height: 11 * fit };
   return (
     <Pressable
       accessibilityRole="button"
@@ -145,16 +129,13 @@ function Step({
       onPress={onPress}
       style={[
         styles.step,
-        { minHeight: 58 * fit, gap: 14 * fit, paddingStart: 16 * fit, paddingEnd: 14 * fit },
+        { minHeight: 58 * fit, gap: 12 * fit, paddingStart: 13 * fit, paddingEnd: 12 * fit },
       ]}
       testID={`jump-${id.replaceAll(' ', '-')}`}
     >
       {({ pressed }) => (
         <>
-          <RowGround pressed={pressed} />
-          {/* Each row draws the line in its own room, over the ground of its press. */}
-          {number === 1 ? null : <View style={[styles.line, styles.above, line]} />}
-          {last ? null : <View style={[styles.line, styles.below, line]} />}
+          <PressGround pressed={pressed} start={5} end={5} top={2} bottom={2} onTint />
           <View
             style={[
               styles.number,
@@ -180,7 +161,7 @@ function Step({
               {what}
             </AppText>
           </View>
-          <Icon icon={ChevronRight} directional colour={settingsColours.ink} size={20} />
+          <Icon icon={ChevronRight} directional colour={look.line} size={18} strokeWidth={2.2} />
         </>
       )}
     </Pressable>
@@ -192,20 +173,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  line: {
-    position: 'absolute',
-    backgroundColor: '#e7dfd1',
-  },
-  above: {
-    top: 0,
-  },
-  below: {
-    bottom: 0,
-  },
   number: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#7d6a4c',
+    backgroundColor: look.ink,
   },
   numberNow: {
     backgroundColor: changed.mark,

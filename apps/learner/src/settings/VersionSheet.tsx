@@ -21,7 +21,6 @@ import { Sheet } from '../design/Sheet';
 import { Switch } from '../design/Switch';
 import { colours } from '../design/tokens';
 import { VerdictMark } from '../exam/VerdictMark';
-import { Marked } from '../home/Marked';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { lastDayWords } from '../purchase/wayWords';
 import { readUpdateMode, writeUpdateMode } from '../updates/mode';
@@ -29,7 +28,7 @@ import { useUpdates } from '../updates/UpdatesProvider';
 import type { VersionSays } from '../updates/useVersionCheck';
 import { appVersion } from '../updates/version';
 
-import { AppDrawing } from './RowDrawings';
+import { AppDrawing } from './AppDrawing';
 
 /** The words of each answer, in the same place. */
 const words = {
@@ -106,11 +105,7 @@ export function VersionSheet({
       onClose={onClose}
       title={t('updates.version', { version: appVersion })}
       {...(about === undefined ? {} : { line: about })}
-      art={
-        <Marked size={artSize * fit}>
-          <AppDrawing size={artSize * fit} />
-        </Marked>
-      }
+      art={<AppDrawing size={artSize * fit} />}
       action={{ ...action, testID: 'version-action' }}
       {...(quiet === undefined ? {} : { quiet: { ...quiet, testID: 'version-other' } })}
       testID="version-sheet"

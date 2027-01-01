@@ -1,21 +1,24 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import { Fragment, memo, useCallback, useState } from 'react';
+import { memo, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { SectionList, StyleSheet, View } from 'react-native';
 
+import { AppText } from '../design/AppText';
 import { ContentText } from '../design/ContentText';
 import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
-import { colours, fontSizes } from '../design/tokens';
-import { Hairline, RowGround, WhiteCard } from '../design/WhiteCard';
+import { PressGround } from '../design/PressGround';
+import { colours } from '../design/tokens';
 // Written by `pnpm notices` from the packages that the production bundle
 // contains, and kept up to date by `pnpm check:licences` (SWR-APP-142).
 import native from '../legal/native-libraries.json';
 import notices from '../legal/open-source.json';
-import { ReadingPage, ReadingTitle } from '../settings/ReadingPage';
-import { settingsColours } from '../settings/settingsLook';
+import { softWhite } from '../part/SoftRow';
+import { ReadingIntro } from '../settings/ReadingPage';
+import { settingsColours as look } from '../settings/settingsLook';
+import { SettingsPage } from '../settings/SettingsPage';
 
 type Notice = (typeof notices)[number];
 
@@ -36,75 +39,113 @@ const nativeNotices: Notice[] = native.libraries.map((library) => ({
     .join('\n\n'),
 }));
 
+/** Two versions of a package can be in the app at once. */
+const keyOf = ({ name, version }: Notice) => `${name}@${version}`;
+
 /**
- * S27, the open-source software that the app contains: a card with the name,
- * version and licence of each package, and another with each native library of
+ * S27, the open-source software that the app contains: a row with the name,
+ * version and licence of each package, and after them of each native library of
  * the Android build. A row opens its full licence text under it, which keeps
- * its original language (SWR-APP-142).
+ * its original language (SWR-APP-142). Only the rows in view are drawn, since
+ * there are more than 200.
  */
 export function OpenSourceScreen() {
   const { t } = useTranslation();
-  return (
-    <ReadingPage testID="open-source-page">
-      <ReadingTitle
-        label={t('openSource.counts', {
-          packages: t('openSource.packages', { count: notices.length }),
-          libraries: t('openSource.libraries', { count: nativeNotices.length }),
-        })}
-        title={t('openSource.title')}
-        intro={t('openSource.intro')}
-      />
-      <Notices list={notices} />
-      <Notices title={t('openSource.nativeTitle')} list={nativeNotices} />
-    </ReadingPage>
-  );
-}
-
-/** A card with a row for each package or library. */
-function Notices({ title, list }: { title?: string; list: readonly Notice[] }) {
-  const [open, setOpen] = useState<ReadonlySet<Notice>>(new Set());
-
-  // One function for every row, so that only the row that opens or closes
-  // renders again, which matters with more than 200 rows.
-  const toggle = useCallback((notice: Notice) => {
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  // One function for every row, so that only the row that opens or closes is drawn again.
+  const toggle = useCallback((key: string) => {
     setOpen((current) => {
       const next = new Set(current);
-      if (!next.delete(notice)) next.add(notice);
+      if (!next.delete(key)) next.add(key);
       return next;
     });
   }, []);
-
   return (
-    <WhiteCard title={title}>
-      {list.map((notice, index) => (
-        // Two versions of a package can be in the app at once.
-        <Fragment key={`${notice.name}@${notice.version}`}>
-          {index === 0 ? null : <Hairline start={0} />}
-          <NoticeRow notice={notice} expanded={open.has(notice)} onToggle={toggle} />
-        </Fragment>
-      ))}
-    </WhiteCard>
+    <SettingsPage
+      title={t('openSource.title')}
+      line={t('openSource.counts', {
+        packages: t('openSource.packages', { count: notices.length }),
+        libraries: t('openSource.libraries', { count: nativeNotices.length }),
+      })}
+      testID="open-source-page"
+    >
+      {(room) => (
+        <SectionList
+          sections={[
+            { title: undefined, data: notices },
+            { title: t('openSource.nativeTitle'), data: nativeNotices },
+          ]}
+          keyExtractor={keyOf}
+          extraData={open}
+          stickySectionHeadersEnabled={false}
+          ListHeaderComponent={<ReadingIntro>{t('openSource.intro')}</ReadingIntro>}
+          renderSectionHeader={({ section: { title } }) => <GroupTitle title={title} />}
+          renderItem={({ item, index, section: { data } }) => (
+            <NoticeRow
+              notice={item}
+              first={index === 0}
+              last={index === data.length - 1}
+              expanded={open.has(keyOf(item))}
+              onToggle={toggle}
+            />
+          )}
+          scrollIndicatorInsets={{ top: room.paddingTop }}
+          contentContainerStyle={room}
+          testID="open-source-page-scroll"
+        />
+      )}
+    </SettingsPage>
+  );
+}
+
+/** The name over a group of rows, or the room over one that needs none. */
+function GroupTitle({ title }: { title: string | undefined }) {
+  const fit = useFit();
+  if (title === undefined) return <View style={{ height: 16 * fit }} />;
+  return (
+    <AppText
+      accessibilityRole="header"
+      style={[styles.title, { marginTop: 24 * fit, marginBottom: 8 * fit, marginStart: 6 * fit }]}
+    >
+      {title}
+    </AppText>
   );
 }
 
 interface NoticeRowProps {
   notice: Notice;
+  /** Whether it is the first and the last of its group, whose ground is round there. */
+  first: boolean;
+  last: boolean;
   expanded: boolean;
   /** Opens or closes the row of a package or library. */
-  onToggle: (notice: Notice) => void;
+  onToggle: (key: string) => void;
 }
 
 /**
  * One package or library. The names, versions and licence texts are in
  * English, so they are written from left to right also in Arabic, starting at
- * the start edge of the interface (SWR-APP-061). It renders again only when
- * its own props change.
+ * the start edge of the interface (SWR-APP-061).
  */
-const NoticeRow = memo(function NoticeRow({ notice, expanded, onToggle }: NoticeRowProps) {
+const NoticeRow = memo(function NoticeRow({
+  notice,
+  first,
+  last,
+  expanded,
+  onToggle,
+}: NoticeRowProps) {
   const { t } = useTranslation();
   const fit = useFit();
+  const round = 22 * fit;
   return (
-    <View>
+    <View
+      style={[
+        styles.ground,
+        first && { borderTopLeftRadius: round, borderTopRightRadius: round },
+        last && { borderBottomLeftRadius: round, borderBottomRightRadius: round },
+      ]}
+    >
+      {first ? null : <View style={[styles.line, { height: fit, marginStart: 16 * fit }]} />}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${notice.name}, ${t('openSource.versionAndLicence', {
@@ -113,7 +154,7 @@ const NoticeRow = memo(function NoticeRow({ notice, expanded, onToggle }: Notice
         })}`}
         accessibilityState={{ expanded }}
         onPress={() => {
-          onToggle(notice);
+          onToggle(keyOf(notice));
         }}
         style={[
           styles.row,
@@ -122,13 +163,13 @@ const NoticeRow = memo(function NoticeRow({ notice, expanded, onToggle }: Notice
             gap: 12 * fit,
             paddingVertical: 8 * fit,
             paddingStart: 16 * fit,
-            paddingEnd: 14 * fit,
+            paddingEnd: 12 * fit,
           },
         ]}
       >
         {({ pressed }) => (
           <>
-            <RowGround pressed={pressed} lines />
+            <PressGround pressed={pressed} start={5} end={5} top={2} bottom={2} onTint />
             <View style={styles.names}>
               <ContentText language="en" style={styles.name}>
                 {notice.name}
@@ -140,57 +181,36 @@ const NoticeRow = memo(function NoticeRow({ notice, expanded, onToggle }: Notice
             <Icon
               icon={expanded ? ChevronDown : ChevronRight}
               directional={!expanded}
-              colour={settingsColours.ink}
-              size={20}
+              colour={look.line}
+              size={18}
+              strokeWidth={2.2}
             />
           </>
         )}
       </Pressable>
       {expanded ? (
-        <View
+        <ContentText
+          language="en"
+          selectable
           style={[
             styles.licence,
-            {
-              marginHorizontal: 12 * fit,
-              marginBottom: 12 * fit,
-              paddingVertical: 12 * fit,
-              paddingHorizontal: 14 * fit,
-              borderRadius: 14 * fit,
-            },
+            { marginHorizontal: 16 * fit, marginTop: 2 * fit, marginBottom: 16 * fit },
           ]}
         >
-          <ContentText language="en" selectable style={styles.licenceText}>
-            {notice.text}
-          </ContentText>
-        </View>
+          {notice.text}
+        </ContentText>
       ) : null}
     </View>
   );
 });
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  names: {
-    flex: 1,
-  },
-  name: {
-    alignSelf: 'flex-start',
-    lineHeight: 22,
-    fontWeight: '600',
-  },
-  version: {
-    alignSelf: 'flex-start',
-    color: colours.mutedText,
-    fontSize: fontSizes.small,
-  },
-  licence: {
-    backgroundColor: '#f5f1ea',
-  },
-  licenceText: {
-    fontSize: 13,
-    lineHeight: 19,
-  },
+  title: { color: look.ink, fontSize: 14, lineHeight: 20, fontWeight: '600' },
+  ground: { backgroundColor: softWhite },
+  line: { backgroundColor: 'rgba(43, 74, 128, 0.1)' },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  names: { flex: 1 },
+  name: { alignSelf: 'flex-start', lineHeight: 22, fontWeight: '600' },
+  version: { alignSelf: 'flex-start', color: colours.mutedText, fontSize: 14, lineHeight: 20 },
+  licence: { color: colours.mutedText, fontSize: 13, lineHeight: 19 },
 });

@@ -13,9 +13,9 @@
     "testPassed": "Maalintii imtixaanka way dhaaftay",
     "noTest": "Weli imtixaan ma aadan ballansan",
     "firstPicture_one": "Sawirkaaga ugu horreeya wuxuu imanayaa {{count}} su'aal kadib.",
-    "firstPicture_other": "Sawirkaaga ugu horreeya wuxuu imanayaa {{count}}\u00a0su'aalood kadib.",
+    "firstPicture_other": "Sawirkaaga ugu horreeya wuxuu imanayaa {{count}} su'aalood kadib.",
     "firstPictureLeft_one": "Sawirkaaga ugu horreeya wuxuu imanayaa {{count}} su'aal oo kale kadib.",
-    "firstPictureLeft_other": "Sawirkaaga ugu horreeya wuxuu imanayaa {{count}}\u00a0su'aalood oo kale kadib.",
+    "firstPictureLeft_other": "Sawirkaaga ugu horreeya wuxuu imanayaa {{count}} su'aalood oo kale kadib.",
     "noScore": "Sawirkaaga ugu horreeya wuxuu iman doonaa marka qayb kasta ay leedahay su'aalo.",
     "withWholeWay": "Jidka oo dhan waxaad ku arkaysaa sida aad ugu dhowdahay inaad gudubto.",
     "scoreOf": "ka mid ah {{scored}}",
@@ -345,19 +345,8 @@
       "change": "Beddel magaca iyo sawirka",
       "noAccount": "Kaydi waxa aad samayso"
     },
-    "way": {
-      "yours": "Waxaad haysataa Jidka oo dhan",
-      "opens": "Eeg waxa ku jira Jidka oo dhan",
-      "waits": "Iibsigu wuxuu sugayaa oggolaansho",
-      "ended": "Jidka oo dhan wuxuu dhammaaday {{date}}",
-      "until": "Ilaa iyo {{date}}",
-      "left_one": "{{count}} maalin ayaa hartay, ilaa {{date}}",
-      "left_other": "{{count}} maalmood ayaa haray, ilaa {{date}}",
-      "today": "Maanta ayuu dhammaanayaa"
-    },
     "study": "Waxbarashadaada",
     "licence": "Liisanka",
-    "licenceB": "Baabuur, liisanka B",
     "licenceLater": "Liisanno kale ayaa soo socda.",
     "level": "Heerka",
     "levelHint": "Qorshahaagu isla markiiba wuu isbeddelayaa.",
@@ -388,18 +377,11 @@
       "fast": "Degdeg",
       "fastest": "Ugu dheereeya"
     },
-    "speedLine": {
-      "slow": "Xawaare gaabis ah",
-      "normal": "Xawaare caadi ah",
-      "fast": "Xawaare degdeg ah",
-      "fastest": "Xawaaraha ugu dheereeya"
-    },
     "speed075": "0.75×",
     "speed100": "1×",
     "speed125": "1.25×",
     "speed150": "1.5×",
     "haptics": "Gariirka",
-    "hapticsHint": "Marka aad jawaabto iyo marka aad kaydiso",
     "saved": "Wax walba waa la kaydiyay",
     "waiting_one": "{{count}} jawaab ayaa sugaysa",
     "waiting_other": "{{count}} jawaabood ayaa sugaya",
@@ -411,7 +393,6 @@
     },
     "app": "Abka",
     "tour": "Mar kale arag bogagga soo dhaweynta",
-    "tourHint": "Waxa aad abka ku samayn karto",
     "openSource": "Barnaamijyada il-furan",
     "card": "Kaarkaaga",
     "cardHint": "Adiga oo keliya ayaa arka."
@@ -1050,7 +1031,7 @@
     "next": "Xiga",
     "start": "Bilow",
     "page": "Bogga {{page}} ee {{count}}",
-    "provision": "Trafikförordningen 3\u00a0kap. 14\u00a0§",
+    "provision": "Trafikförordningen 3 kap. 14 §",
     "crossroads": {
       "title": "Faham taraafikada.\nGudub imtixaanka.",
       "body": "Calaamadaha waddooyinka, xeerarka iyo xaaladaha, oo lagu sharxay sharciga ka dambeeya. Si sax ah u baro tan iyo bilowga.",

@@ -1,21 +1,23 @@
 import { Redirect } from 'expo-router';
-import { Fragment, useState } from 'react';
+import ReceiptText from 'lucide-react-native/icons/receipt-text';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Linking } from 'react-native';
+import { AccessibilityInfo, Linking, StyleSheet } from 'react-native';
 
 import { useAccount } from '../account/AccountProvider';
-import { BookFooter } from '../book/BookFooter';
-import { useFit } from '../design/fit';
-import { Hairline, WhiteCard } from '../design/WhiteCard';
+import { AppText } from '../design/AppText';
+import { colours } from '../design/tokens';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { Foot } from '../part/Foot';
 import { useAskWhile } from '../purchase/waitingPurchase';
 import { keepAsPdf } from '../receipts/keepReceipt';
 import { periodWords, purchaseLine, storeOf, type Words } from '../receipts/purchaseWords';
 import { Receipt } from '../receipts/Receipt';
 import { fileName, receiptHtml } from '../receipts/receiptFile';
-import { ReadingPage, ReadingTitle } from '../settings/ReadingPage';
-import { ReceiptDrawing, rowArt } from '../settings/RowDrawings';
+import { Group } from '../settings/Group';
+import { ReadingPage } from '../settings/ReadingPage';
 import { SettingRow } from '../settings/SettingRow';
+import { settingsColours } from '../settings/settingsLook';
 import { usePurchases } from '../sync/SyncProvider';
 
 /**
@@ -28,7 +30,6 @@ import { usePurchases } from '../sync/SyncProvider';
 export function ReceiptsScreen() {
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const fit = useFit();
   const purchases = usePurchases();
   const { state } = useAccount();
   const [chosen, setChosen] = useState<string>();
@@ -62,59 +63,62 @@ export function ReceiptsScreen() {
 
   return (
     <ReadingPage
+      title={t('receipts.title')}
+      line={t('receipts.once')}
       foot={
         open.status === 'waiting' ? undefined : (
-          <BookFooter
-            label={t('receipts.keep')}
-            onPress={() => {
-              if (!making) void keep();
-            }}
-            working={{ label: t('receipts.making'), now: making }}
-            quiet={failed ? t('receipts.failed') : undefined}
-            link={
-              store === undefined || failed
-                ? undefined
-                : {
-                    label: t('receipts.inStore', { store: store.name }),
-                    onPress: () => void Linking.openURL(store.purchases),
-                    out: true,
-                    testID: 'receipt-in-store',
-                  }
-            }
-            testID="keep-receipt"
-          />
+          <>
+            {failed ? (
+              <AppText style={styles.failed} testID="receipt-failed">
+                {t('receipts.failed')}
+              </AppText>
+            ) : null}
+            <Foot
+              look={settingsColours}
+              label={t(making ? 'receipts.making' : 'receipts.keep')}
+              disabled={making}
+              onPress={() => void keep()}
+              quiet={
+                store === undefined
+                  ? undefined
+                  : {
+                      label: t('receipts.inStore', { store: store.name }),
+                      onPress: () => void Linking.openURL(store.purchases),
+                      testID: 'receipt-in-store',
+                    }
+              }
+              testID="keep-receipt"
+            />
+          </>
         )
       }
       testID="receipts"
     >
-      <ReadingTitle
-        label={t('receipts.once')}
-        title={t(purchases.length === 1 ? 'receipts.one' : 'receipts.many')}
-        intro={undefined}
-      />
       <Receipt purchase={open} />
       {others.length === 0 ? null : (
-        <WhiteCard
+        <Group
           title={t(open === latest ? 'receipts.earlier' : 'receipts.others')}
           testID="other-purchases"
         >
           {others.map((purchase, index) => (
-            <Fragment key={purchase.id}>
-              {index === 0 ? null : <Hairline />}
-              <SettingRow
-                art={<ReceiptDrawing size={rowArt * fit} />}
-                name={periodWords(words, purchase)}
-                line={purchaseLine(words, purchase)}
-                onPress={() => {
-                  setChosen(purchase.id);
-                  setFailed(false);
-                }}
-                testID={`purchase-${String(index)}`}
-              />
-            </Fragment>
+            <SettingRow
+              key={purchase.id}
+              icon={ReceiptText}
+              name={periodWords(words, purchase)}
+              value={purchaseLine(words, purchase)}
+              onPress={() => {
+                setChosen(purchase.id);
+                setFailed(false);
+              }}
+              testID={`purchase-${String(index)}`}
+            />
           ))}
-        </WhiteCard>
+        </Group>
       )}
     </ReadingPage>
   );
 }
+
+const styles = StyleSheet.create({
+  failed: { color: colours.incorrect, fontSize: 15, lineHeight: 21, textAlign: 'center' },
+});

@@ -1,16 +1,18 @@
+import Globe from 'lucide-react-native/icons/globe';
+import Languages from 'lucide-react-native/icons/languages';
+import Vibrate from 'lucide-react-native/icons/vibrate';
+import Volume2 from 'lucide-react-native/icons/volume-2';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useFit } from '../design/fit';
 import { choiceHaptic, readHaptics, writeHaptics } from '../design/haptics';
-import { Hairline, WhiteCard } from '../design/WhiteCard';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { languages, ownNames, type Language } from '../i18n/languages';
 import { readSpeed, writeSpeed, type ReadAloudSpeed } from '../readAloud/speed';
 import { markSettingsChanged } from '../sync/settings';
 
 import { ChoiceSheet } from './ChoiceSheet';
-import { BubblesDrawing, BuzzDrawing, GlobeDrawing, rowArt, SpeakerDrawing } from './RowDrawings';
+import { Group } from './Group';
 import { SettingRow } from './SettingRow';
 import { SpeedSheet, speedWords } from './SpeedSheet';
 
@@ -20,9 +22,8 @@ import { SpeedSheet, speedWords } from './SpeedSheet';
  * the app reads aloud (SWR-APP-067), and the vibrations (SWR-APP-227), whose
  * row is itself a switch.
  */
-export function SoundCard() {
+export function SoundGroup() {
   const { t } = useTranslation();
-  const fit = useFit();
   const { language, setLanguage, secondary, setSecondary } = useLanguage();
   const [open, setOpen] = useState<'language' | 'secondary' | 'speed'>();
   const [speed, setSpeed] = useState(readSpeed);
@@ -43,41 +44,37 @@ export function SoundCard() {
   }
   return (
     <>
-      <WhiteCard title={t('settings.sound')} testID="settings-sound">
+      <Group title={t('settings.sound')} testID="settings-sound">
         <SettingRow
-          art={<GlobeDrawing size={rowArt * fit} />}
+          icon={Globe}
           name={t('settings.language')}
-          line={ownNames[language]}
+          value={ownNames[language]}
           onPress={() => {
             setOpen('language');
           }}
           testID="settings-language"
         />
-        <Hairline />
         <SettingRow
-          art={<BubblesDrawing size={rowArt * fit} />}
+          icon={Languages}
           name={t('settings.secondaryLanguage')}
-          line={secondary === undefined ? t('settings.noSecondaryLanguage') : ownNames[secondary]}
+          value={secondary === undefined ? t('settings.noSecondaryLanguage') : ownNames[secondary]}
           onPress={() => {
             setOpen('secondary');
           }}
           testID="settings-secondary"
         />
-        <Hairline />
         <SettingRow
-          art={<SpeakerDrawing size={rowArt * fit} />}
+          icon={Volume2}
           name={t('settings.readAloud')}
-          line={t(`settings.speedLine.${speedWords[speed]}`)}
+          value={t(`settings.speed.${speedWords[speed]}`)}
           onPress={() => {
             setOpen('speed');
           }}
           testID="settings-speed"
         />
-        <Hairline />
         <SettingRow
-          art={<BuzzDrawing size={rowArt * fit} />}
+          icon={Vibrate}
           name={t('settings.haptics')}
-          line={t('settings.hapticsHint')}
           on={haptics}
           // The click follows the choice: it comes as the vibrations go on, and not as they go off.
           feel="none"
@@ -88,7 +85,7 @@ export function SoundCard() {
           }}
           testID="settings-haptics"
         />
-      </WhiteCard>
+      </Group>
       <ChoiceSheet
         open={open === 'language'}
         onClose={close}

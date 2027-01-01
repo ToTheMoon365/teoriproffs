@@ -35,6 +35,10 @@ const badge = {
 export const cardView = { x: 130, y: 195, width: 770, height: 570 } as const;
 /** The card's width divided by its height. */
 export const cardRatio = cardView.width / cardView.height;
+/** The card itself in that box: its corner, its size and how round it is, and the line round it. */
+const sheet = { x: 169, y: 259, width: 664, height: 418, round: 52, edge: 4 } as const;
+/** How round the corners of a straight card of this width are. It fills its box, without the line. */
+export const straightCorner = (width: number) => (sheet.round * width) / sheet.width;
 /**
  * The middle of the turned card in the box's units, round which the card
  * turns, and how far its corners reach from it. The ring beside the title
@@ -91,6 +95,7 @@ const lineShare = 1.25;
  * shows the name, the second the licence, and the third the day of the test,
  * with the licence's vehicle under them. The lines that are not answered yet
  * stay empty bars. With `check` the card's green badge comes on, from 0 to 1.
+ * It leans as in a hand, or lies `straight` at the top of the settings (S24).
  *
  * It is a picture: screen readers skip it, and its texts keep their size in
  * the picture at every system text size, while the name shrinks to fit its
@@ -104,6 +109,7 @@ export function LearnerCard({
   licence,
   test = '',
   check = 0,
+  straight = false,
 }: {
   width: number;
   name?: string;
@@ -114,16 +120,20 @@ export function LearnerCard({
   /** The day of the test, such as Prov 14 mars. */
   test?: string;
   check?: number;
+  straight?: boolean;
 }) {
   const { fontScale } = useWindowDimensions();
-  const scale = width / cardView.width;
+  const view = straight ? sheet : cardView;
+  const leans = straight ? 0 : turn;
+  const height = (width * view.height) / view.width;
+  const scale = width / view.width;
   // The texts of the picture keep their size in it, which the system text size would change.
   const size = (units: number) => (units * scale) / fontScale;
   const reach = 420 * scale;
   // A square round the middle of the card, turned as the card is, in which the texts stand.
   const plane = {
-    left: (cardMiddle.x - cardView.x) * scale - reach,
-    top: (cardMiddle.y - cardView.y) * scale - reach,
+    left: (cardMiddle.x - view.x) * scale - reach,
+    top: (cardMiddle.y - view.y) * scale - reach,
     width: 2 * reach,
     height: 2 * reach,
   };
@@ -133,7 +143,7 @@ export function LearnerCard({
   });
   return (
     <View
-      style={{ width, height: width / cardRatio }}
+      style={{ width, height }}
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
@@ -141,8 +151,8 @@ export function LearnerCard({
     >
       <Svg
         width={width}
-        height={width / cardRatio}
-        viewBox={`${String(cardView.x)} ${String(cardView.y)} ${String(cardView.width)} ${String(cardView.height)}`}
+        height={height}
+        viewBox={`${String(view.x)} ${String(view.y)} ${String(view.width)} ${String(view.height)}`}
       >
         <Defs>
           <LinearGradient id="learner-card" x1="0" y1="0" x2="0" y2="1">
@@ -150,15 +160,15 @@ export function LearnerCard({
             <Stop offset="1" stopColor={brandColours.cardShade} />
           </LinearGradient>
         </Defs>
-        <G transform={`rotate(${String(turn)} ${String(cardMiddle.x)} ${String(cardMiddle.y)})`}>
+        <G transform={`rotate(${String(leans)} ${String(cardMiddle.x)} ${String(cardMiddle.y)})`}>
           <Rect
-            transform="translate(169 259)"
-            width={664}
-            height={418}
-            rx={52}
+            transform={`translate(${String(sheet.x)} ${String(sheet.y)})`}
+            width={sheet.width}
+            height={sheet.height}
+            rx={sheet.round}
             fill="url(#learner-card)"
             stroke={brandColours.cardEdge}
-            strokeWidth={4}
+            strokeWidth={straight ? 0 : sheet.edge}
           />
           <Rect
             transform={`translate(${String(photo.x)} ${String(photo.y)})`}
@@ -206,7 +216,7 @@ export function LearnerCard({
           </G>
         ) : null}
       </Svg>
-      <View style={[styles.plane, plane, { transform: [{ rotate: `${String(turn)}deg` }] }]}>
+      <View style={[styles.plane, plane, { transform: [{ rotate: `${String(leans)}deg` }] }]}>
         {picture === '' ? null : (
           <View
             style={[

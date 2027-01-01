@@ -13,9 +13,9 @@
     "testPassed": "The test day has passed",
     "noTest": "No test booked yet",
     "firstPicture_one": "Your first picture comes after {{count}} question.",
-    "firstPicture_other": "Your first picture comes after {{count}}\u00a0questions.",
+    "firstPicture_other": "Your first picture comes after {{count}} questions.",
     "firstPictureLeft_one": "Your first picture comes after {{count}} more question.",
-    "firstPictureLeft_other": "Your first picture comes after {{count}}\u00a0more questions.",
+    "firstPictureLeft_other": "Your first picture comes after {{count}} more questions.",
     "noScore": "Your first picture comes when every area has questions.",
     "withWholeWay": "With The whole way, you see how close to a pass you are.",
     "scoreOf": "of {{scored}}",
@@ -345,19 +345,8 @@
       "change": "Change name and picture",
       "noAccount": "Save what you do"
     },
-    "way": {
-      "yours": "You have The whole way",
-      "opens": "See what The whole way includes",
-      "waits": "The purchase waits for approval",
-      "ended": "The whole way ended {{date}}",
-      "until": "Up to and including {{date}}",
-      "left_one": "{{count}} day left, to {{date}}",
-      "left_other": "{{count}} days left, to {{date}}",
-      "today": "Ends today"
-    },
     "study": "Your studies",
     "licence": "Licence",
-    "licenceB": "Car, licence B",
     "licenceLater": "More licences are on their way.",
     "level": "Level",
     "levelHint": "Your plan changes right away.",
@@ -388,18 +377,11 @@
       "fast": "Fast",
       "fastest": "Fastest"
     },
-    "speedLine": {
-      "slow": "Slow speed",
-      "normal": "Normal speed",
-      "fast": "Fast speed",
-      "fastest": "Fastest speed"
-    },
     "speed075": "0.75×",
     "speed100": "1×",
     "speed125": "1.25×",
     "speed150": "1.5×",
     "haptics": "Vibration",
-    "hapticsHint": "When you answer and save",
     "saved": "Everything is saved",
     "waiting_one": "{{count}} answer waiting",
     "waiting_other": "{{count}} answers waiting",
@@ -411,7 +393,6 @@
     },
     "app": "The app",
     "tour": "See the tour again",
-    "tourHint": "What you can do in the app",
     "openSource": "Open-source software",
     "card": "Your card",
     "cardHint": "Only you see it."
@@ -1050,10 +1031,10 @@
     "next": "Next",
     "start": "Get started",
     "page": "Page {{page}} of {{count}}",
-    "provision": "Trafikförordningen 3\u00a0kap. 14\u00a0§",
+    "provision": "Trafikförordningen 3 kap. 14 §",
     "crossroads": {
       "title": "Understand traffic.\nPass the test.",
-      "body": "Road signs, rules and situations, explained with the law behind them. Learn\u00a0it right from the start, at your own pace.",
+      "body": "Road signs, rules and situations, explained with the law behind them. Learn it right from the start, at your own pace.",
       "tag": "Driving theory",
       "image": "A crossroads with traffic lights, where a bus, a truck, a taxi, a motorcycle and a car meet."
     },
@@ -1062,7 +1043,7 @@
       "body": "You see why the answer is right and which law applies. That way you understand the rule and can use it on the road.",
       "image": "An example of a practice question, with the right answer marked in green and the law behind it.",
       "tag": "Scenario questions",
-      "question": "You are driving on a\u00a0country road in the dark and can see only a\u00a0short way ahead in your headlights. How fast may you drive?",
+      "question": "You are driving on a country road in the dark and can see only a short way ahead in your headlights. How fast may you drive?",
       "speedLimit": "As fast as the speed limit allows, because it applies whatever you can see.",
       "fullBeam": "A little below the speed limit, as long as your full beam is on.",
       "stop": "No faster than lets you stop on the part of the road that you can see ahead of you."

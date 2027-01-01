@@ -364,18 +364,15 @@
       "noAccount": "Spara det du gör"
     },
     "way": {
-      "yours": "Du har Hela vägen",
-      "opens": "Se vad som ingår i Hela vägen",
-      "waits": "Köpet väntar på godkännande",
-      "ended": "Hela vägen tog slut {{date}}",
-      "until": "Till och med {{date}}",
-      "left_one": "{{count}} dag kvar, till och med {{date}}",
-      "left_other": "{{count}} dagar kvar, till och med {{date}}",
-      "today": "Tar slut idag"
+      "free": "Gratisversionen",
+      "until": "till {{date}}",
+      "left_one": "{{count}} dag kvar",
+      "left_other": "{{count}} dagar kvar",
+      "today": "Slutar idag",
+      "ended": "Tog slut {{date}}"
     },
     "study": "Ditt plugg",
     "licence": "Körkort",
-    "licenceB": "Bil, körkort B",
     "licenceLater": "Fler körkort kommer efter hand.",
     "level": "Nivå",
     "levelHint": "Din plan ändras direkt.",
@@ -406,21 +403,15 @@
       "fast": "Snabb",
       "fastest": "Snabbast"
     },
-    "speedLine": {
-      "slow": "Långsam fart",
-      "normal": "Normal fart",
-      "fast": "Snabb fart",
-      "fastest": "Snabbaste farten"
-    },
     "speed075": "0,75×",
     "speed100": "1×",
     "speed125": "1,25×",
     "speed150": "1,5×",
     "haptics": "Vibrationer",
-    "hapticsHint": "När du svarar och sparar",
     "saved": "Allt är sparat",
     "waiting_one": "{{count}} svar väntar",
     "waiting_other": "{{count}} svar väntar",
+    "nobody": "Utan konto",
     "signOut": {
       "title": "Vill du logga ut?",
       "text": "Allt du har gjort finns kvar på ditt konto.",
@@ -429,7 +420,6 @@
     },
     "app": "Appen",
     "tour": "Se touren igen",
-    "tourHint": "Vad du kan göra i appen",
     "openSource": "Öppen källkod",
     "card": "Ditt kort",
     "cardHint": "Bara du ser det."

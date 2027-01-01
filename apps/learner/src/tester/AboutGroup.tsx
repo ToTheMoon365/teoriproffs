@@ -1,4 +1,5 @@
 import type { Database } from '@teoriproffs/local-store';
+import ShareIcon from 'lucide-react-native/icons/share-2';
 import { useSyncExternalStore } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
@@ -6,9 +7,9 @@ import { dateOf, dayAndMonth } from '../dates';
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
 import { colours } from '../design/tokens';
-import { WhiteCard } from '../design/WhiteCard';
 import { useStudyPackage } from '../practice/useStudyPackage';
-import { FootRow } from '../settings/FootRow';
+import { Group, inGroup } from '../settings/Group';
+import { SettingRow } from '../settings/SettingRow';
 import { readFirstScene, readPace } from '../simulator/choices';
 import { useStore } from '../store/StoreProvider';
 import { onStudy } from '../sync/changes';
@@ -64,7 +65,7 @@ function drawing(): { name: string; value: string; testID: string }[] {
  * phone, and Dela, which sends the same facts as text, so that a tester who
  * finds a fault can say in which build it was (SWR-APP-345).
  */
-export function AboutCard() {
+export function AboutGroup() {
   const fit = useFit();
   const db = useStore();
   const release = useStudyPackage();
@@ -86,32 +87,14 @@ export function AboutCard() {
     ...drawing(),
   ];
   return (
-    <WhiteCard
-      title="Om bygget"
-      foot={
-        <FootRow
-          label="Dela"
-          onPress={() => {
-            void Share.share({
-              message: facts.map(({ name, value }) => `${name}: ${value}`).join('\n'),
-            });
-          }}
-          testID="share-facts"
-        />
-      }
-      testID="tester-about"
-    >
-      <View style={{ paddingHorizontal: 16 * fit, paddingBottom: 6 * fit }}>
-        {facts.map(({ name, value, testID }, index) => (
+    <Group title="Om bygget" testID="tester-about">
+      <View style={{ paddingHorizontal: inGroup.side * fit, paddingVertical: 6 * fit }}>
+        {facts.map(({ name, value, testID }) => (
           <View
             key={name}
             accessible
             accessibilityLabel={`${name}, ${value}`}
-            style={[
-              styles.fact,
-              { minHeight: 40 * fit, gap: 12 * fit },
-              index > 0 && { borderTopWidth: fit },
-            ]}
+            style={[styles.fact, { minHeight: 34 * fit, gap: 12 * fit }]}
             testID={testID}
           >
             <AppText style={styles.name}>{name}</AppText>
@@ -119,7 +102,18 @@ export function AboutCard() {
           </View>
         ))}
       </View>
-    </WhiteCard>
+      <SettingRow
+        acts
+        icon={ShareIcon}
+        name="Dela"
+        onPress={() => {
+          void Share.share({
+            message: facts.map(({ name, value }) => `${name}: ${value}`).join('\n'),
+          });
+        }}
+        testID="share-facts"
+      />
+    </Group>
   );
 }
 
@@ -128,7 +122,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderTopColor: '#f0ebe3',
   },
   name: {
     flexShrink: 1,
