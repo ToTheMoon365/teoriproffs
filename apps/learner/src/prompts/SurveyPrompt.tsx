@@ -129,7 +129,7 @@ export function SurveyPrompt({
       />
       <Button
         label={t('survey.dismiss')}
-        variant="secondary"
+        variant="white"
         onPress={() => {
           onReply(null);
         }}

@@ -590,7 +590,7 @@ function CoachConversation({
             <AppText>{t(problemTexts[shownProblem])}</AppText>
             {shownProblem === 'signed-out' && (
               <Button
-                variant="secondary"
+                variant="white"
                 label={t('account.signIn')}
                 onPress={() => {
                   router.push('/sign-in');
@@ -599,7 +599,7 @@ function CoachConversation({
             )}
             {shownProblem === 'daily-limit' && access === 'none' && (
               <Button
-                variant="secondary"
+                variant="white"
                 label={t('lock.seeWholeWay')}
                 onPress={() => {
                   router.push('/purchase');

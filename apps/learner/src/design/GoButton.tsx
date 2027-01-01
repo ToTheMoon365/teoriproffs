@@ -63,8 +63,8 @@ export function GoButton({
           paddingHorizontal: (thing !== undefined ? 74 : on ? 52 : 28) * fit,
           paddingVertical: 8 * fit,
         },
-        disabled ? styles.waits : white ? styles.white : styles.goes,
-        pressed && styles.pressed,
+        disabled ? goGrounds.waits : white ? goGrounds.white : goGrounds.goes,
+        pressed && goGrounds.pressed,
       ]}
       testID={testID}
     >
@@ -96,19 +96,23 @@ export function GoButton({
   );
 }
 
-const styles = StyleSheet.create({
-  button: { alignItems: 'center', justifyContent: 'center' },
+/** The grounds of every button in the app: the green one, a white one beside or in place of it, and one that waits. */
+export const goGrounds = StyleSheet.create({
   goes: {
     backgroundColor: goGreen.middle,
     experimental_backgroundImage: `linear-gradient(180deg, ${goGreen.upper}, ${goGreen.lower})`,
     boxShadow: '0 14px 26px -10px rgba(16, 52, 78, 0.5)',
   },
-  waits: { backgroundColor: 'rgba(30, 42, 59, 0.08)' },
   white: {
     backgroundColor: colours.surface,
     boxShadow: '0 1px 2px rgba(30, 42, 59, 0.06), 0 12px 22px -12px rgba(16, 52, 78, 0.34)',
   },
+  waits: { backgroundColor: 'rgba(30, 42, 59, 0.08)' },
   pressed: { transform: [{ scale: 0.975 }] },
+});
+
+const styles = StyleSheet.create({
+  button: { alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 18, lineHeight: 24, fontWeight: '600', textAlign: 'center' },
   going: { color: colours.onAccent },
   waiting: { color: colours.mutedText },

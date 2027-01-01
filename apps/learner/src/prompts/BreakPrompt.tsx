@@ -80,7 +80,7 @@ export function BreakPrompt({
       />
       <Button
         label={t('breakReason.skip')}
-        variant="secondary"
+        variant="white"
         onPress={() => {
           onAnswer(null);
         }}

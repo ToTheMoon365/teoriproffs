@@ -3,21 +3,19 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from './AppText';
 import { useFit } from './fit';
+import { goGrounds, goHeight } from './GoButton';
 import { Icon } from './Icon';
 import { Pressable, type PressableProps } from './Pressable';
-import { colours, fontSizes, minTouchSize, radius, spacing } from './tokens';
+import { colours, fontSizes, minTouchSize, spacing } from './tokens';
 
 interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   label: string;
   /**
-   * The main action of a screen is filled, and other actions are outlined.
-   * A white one stands in the place of the main action while the way on is
-   * not the usual one, such as Hoppa över before an exam's question has an
-   * answer (S12). A soft one stands beside the main action over a scene of the
-   * simulator (S36), and a plain one does so on a sheet in the colour of an
-   * answer.
+   * The main action of a screen is green, as on Home, and another one beside or
+   * under it is white. A soft one stands beside the main action over a scene
+   * of the simulator (S36).
    */
-  variant?: 'primary' | 'secondary' | 'white' | 'soft' | 'plain';
+  variant?: 'primary' | 'white' | 'soft';
   /** An icon before the label, such as the lock of a locked function. */
   icon?: LucideIcon;
   /**
@@ -37,8 +35,8 @@ interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
 }
 
 /**
- * A button with a text label in the interface language. It is at least
- * 48 dp high, and it tells screen readers when it is disabled.
+ * A button with a text label in the interface language, as round and soft as
+ * the GoButton of a page (WP-258). It tells screen readers when it is disabled.
  */
 export function Button({
   label,
@@ -53,16 +51,13 @@ export function Button({
 }: ButtonProps) {
   const fit = useFit();
   const primary = variant === 'primary';
-  const colour = disabled ? colours.mutedText : primary ? colours.onAccent : colours.accent;
+  const colour = disabled ? colours.mutedText : primary ? colours.onAccent : colours.text;
+  const ground = variant === 'soft' ? styles.soft : goGrounds[primary ? 'goes' : 'white'];
   const words = (
     <AppText
       variant="label"
       {...(oneLine ? { numberOfLines: 1, adjustsFontSizeToFit: true } : {})}
-      style={[
-        styles.label,
-        primary ? styles.primaryLabel : styles.secondaryLabel,
-        disabled && (variant === 'white' ? styles.whiteDisabledLabel : styles.disabledLabel),
-      ]}
+      style={[styles.label, half ? styles.halfLabel : styles.wholeLabel, { color: colour }]}
     >
       {label}
     </AppText>
@@ -80,11 +75,16 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         grownButton(fit),
-        half && [styles.half, { paddingHorizontal: spacing.s * fit }],
-        detail !== undefined && { minHeight: 62 * fit, borderRadius: 18 * fit },
-        styles[variant],
-        pressed && (primary ? styles.primaryPressed : styles.secondaryPressed),
-        disabled && (variant === 'white' ? styles.whiteDisabled : styles.disabled),
+        half && [
+          styles.half,
+          {
+            minHeight: halfHeight * fit,
+            borderRadius: (halfHeight / 2) * fit,
+            paddingHorizontal: spacing.s * fit,
+          },
+        ],
+        disabled ? goGrounds.waits : ground,
+        pressed && goGrounds.pressed,
       ]}
       {...props}
     >
@@ -113,93 +113,29 @@ export function Button({
   );
 }
 
+/** How high a button is that takes half of a row, in dp at a fit of 1. */
+const halfHeight = 52;
+
 /** The button's size, grown with the screen in a Fit (D-136). The sign-in's MainButton has the same. */
 export function grownButton(fit: number) {
   return {
-    minHeight: minTouchSize * fit,
+    minHeight: goHeight * fit,
     minWidth: minTouchSize * fit,
     gap: spacing.s * fit,
-    borderRadius: radius * fit,
+    borderRadius: (goHeight / 2) * fit,
     paddingHorizontal: spacing.l * fit,
     paddingVertical: spacing.s * fit,
   };
 }
 
 const styles = StyleSheet.create({
-  button: {
-    minHeight: minTouchSize,
-    minWidth: minTouchSize,
-    flexDirection: 'row',
-    gap: spacing.s,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius,
-    paddingHorizontal: spacing.l,
-    paddingVertical: spacing.s,
-  },
-  half: {
-    flex: 1,
-  },
-  primary: {
-    backgroundColor: colours.accent,
-  },
-  primaryPressed: {
-    backgroundColor: colours.accentPressed,
-  },
-  secondary: {
-    backgroundColor: colours.background,
-    borderWidth: 1,
-    borderColor: colours.accent,
-  },
-  secondaryPressed: {
-    backgroundColor: colours.selected,
-  },
-  white: {
-    backgroundColor: colours.surface,
-    borderWidth: 1.5,
-    borderColor: '#b9cbe0',
-  },
-  soft: {
-    backgroundColor: '#eef2f7',
-  },
-  plain: {
-    backgroundColor: colours.surface,
-  },
-  disabled: {
-    backgroundColor: colours.divider,
-    borderColor: colours.divider,
-  },
-  // A white button that waits steps back instead of filling in, since it is not the way on.
-  whiteDisabled: {
-    backgroundColor: 'transparent',
-    borderColor: colours.divider,
-  },
-  label: {
-    flexShrink: 1,
-    textAlign: 'center',
-  },
-  lines: {
-    flexShrink: 1,
-    alignItems: 'center',
-  },
-  line: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-  },
-  detail: {
-    fontSize: fontSizes.small,
-    opacity: 0.88,
-  },
-  primaryLabel: {
-    color: colours.onAccent,
-  },
-  secondaryLabel: {
-    color: colours.accent,
-  },
-  disabledLabel: {
-    color: colours.mutedText,
-  },
-  whiteDisabledLabel: {
-    color: colours.border,
-  },
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  half: { flex: 1 },
+  soft: { backgroundColor: '#eef2f7' },
+  label: { flexShrink: 1, textAlign: 'center' },
+  wholeLabel: { fontSize: 18, lineHeight: 24 },
+  halfLabel: { fontSize: 17, lineHeight: 23 },
+  lines: { flexShrink: 1, alignItems: 'center' },
+  line: { flexDirection: 'row', alignItems: 'baseline' },
+  detail: { fontSize: fontSizes.small, opacity: 0.88 },
 });

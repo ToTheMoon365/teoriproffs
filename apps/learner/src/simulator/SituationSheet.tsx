@@ -160,7 +160,7 @@ export function SituationSheet({
         <Buttons row>
           <Button
             label={t('simulator.again')}
-            variant={right ? 'plain' : 'soft'}
+            variant={right ? 'white' : 'soft'}
             half
             onPress={onShow}
             testID="again"

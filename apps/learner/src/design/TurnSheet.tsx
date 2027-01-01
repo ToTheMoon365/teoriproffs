@@ -17,6 +17,7 @@ import { AppText } from './AppText';
 import { Aside, skipped } from './Aside';
 import { grownButton } from './Button';
 import { useFit } from './fit';
+import { goGrounds } from './GoButton';
 import { firstHalf, secondHalf, toPage } from './pageMotion';
 import {
   mostSheetHeight,
@@ -145,6 +146,7 @@ function Pages({ first, beside }: PagesProps) {
         <View
           style={[
             grownButton(fit),
+            goGrounds.goes,
             styles.button,
             { start: pageMargin * fit, end: pageMargin * fit },
           ]}
@@ -191,7 +193,6 @@ const styles = StyleSheet.create({
   button: {
     position: 'absolute',
     top: 0,
-    backgroundColor: colours.accent,
   },
   over: {
     ...StyleSheet.absoluteFill,

@@ -32,7 +32,7 @@ export function UpdateNotice({ over }: { over?: ReactNode }) {
         <>
           <Button label={t('updates.updateNow')} onPress={update} testID="update-now" />
           <Button
-            variant="secondary"
+            variant="white"
             label={t('updates.later')}
             onPress={later}
             testID="update-later"
