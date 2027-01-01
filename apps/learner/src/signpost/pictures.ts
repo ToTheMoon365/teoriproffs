@@ -14,6 +14,7 @@ import book from '../../assets/signpost/theory.webp';
 import openBook from '../../assets/signpost/things/book.webp';
 import stopwatch from '../../assets/signpost/things/exam.webp';
 import deck from '../../assets/signpost/things/practice.webp';
+import world from '../../assets/signpost/things/sim.webp';
 import elk from '../../assets/signpost/things/signs.webp';
 
 import type { Sign } from './layout';
@@ -33,6 +34,7 @@ export const flyingThings: Readonly<Partial<Record<Sign, ImageSourcePropType>>> 
   signs: elk,
   practice: deck,
   exam: stopwatch,
+  sim: world,
 };
 /** A white disc with a soft edge, which spreads the colour of a page over its card. */
 export const spreadPicture: ImageSourcePropType = spread;

@@ -1,9 +1,9 @@
 // I verkligheten (C90, C91, SWR-APP-530, D-231): how many died in one year at
 // places like the one that a page is about, from the official statistics in the
 // package (SWR-CMS-089). A row says it, with the most common kinds of accidents
-// as small bars, and opens a sheet with each kind, what one practises against it,
-// and the source. Under it stands what the signs of risk on the worlds mean
-// (SWR-APP-542).
+// as small bars. It opens a sheet with each kind, what one practises against it,
+// and the source, and so does the sign of a risk on a world. Under it stands what
+// these signs mean (SWR-APP-542).
 import type { LocalizedText } from '@teoriproffs/content-schema';
 import type { InstalledRelease } from '@teoriproffs/local-store';
 import { useState } from 'react';
@@ -14,10 +14,11 @@ import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
 import { Sheet } from '../design/Sheet';
 import { colours, fontSizes, partSizes } from '../design/tokens';
-import { BarRow, CardRow, WhiteCard, whiteTrack } from '../design/WhiteCard';
+import { BarRow, WhiteCard, whiteTrack } from '../design/WhiteCard';
 import { partColours } from '../home/parts';
 import { inSentence, listed, textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { SoftRow } from '../part/SoftRow';
 
 import { riskGrades, RiskTriangles } from './RiskMark';
 import type { PlaceGroup } from './situationFacts';
@@ -28,33 +29,81 @@ const look = partColours.sim;
 type Statistics = NonNullable<InstalledRelease['definition']['accidents']>;
 type Accidents = Statistics['places'][number];
 
-export function InReality({
+/** What the statistics of the package say about a place, when they say something. */
+export const accidentsAt = (
+  statistics: Statistics | undefined,
+  { id }: PlaceGroup['place'],
+): Accidents | undefined => statistics?.places.find(({ place }) => place === id);
+
+/** How many died at such places, in words. */
+function useDied(): (statistics: Statistics, accidents: Accidents) => string {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
+  return ({ year }, { killed, where }) =>
+    t('simulator.inReality.died', {
+      killed,
+      where: textIn(where, language).text,
+      // As a number it would get a space for its thousands.
+      year: String(year),
+    });
+}
+
+/** The row that says it. */
+export function RealityRow({
   statistics,
-  place,
-  places,
-  onPractise,
+  accidents,
+  onPress,
 }: {
-  statistics: Statistics | undefined;
-  /** The place that the page is about, and every place with something to practise. */
-  place: PlaceGroup['place'];
-  places: readonly PlaceGroup[];
-  /** Starts a round of the place, as the button of the page does. */
-  onPractise: () => void;
+  statistics: Statistics;
+  accidents: Accidents;
+  onPress: () => void;
 }) {
+  const { t } = useTranslation();
+  const died = useDied();
+  return (
+    <SoftRow
+      look={look}
+      white
+      art={<SmallBars accidents={accidents} />}
+      title={t('simulator.inReality.title')}
+      line={died(statistics, accidents)}
+      onPress={onPress}
+      testID="in-reality"
+    />
+  );
+}
+
+interface RealitySheetProps {
+  statistics: Statistics | undefined;
+  /** The place that it is about, or undefined while it is closed, and every place with something to practise. */
+  group: PlaceGroup | undefined;
+  places: readonly PlaceGroup[];
+  onClose: () => void;
+  /** Starts a round of the place. */
+  onPractise: (place: PlaceGroup['place']) => void;
+}
+
+export function RealitySheet({
+  statistics,
+  group,
+  places,
+  onClose: close,
+  onPractise,
+}: RealitySheetProps) {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const fit = useFit();
-  const [open, setOpen] = useState(false);
-  const accidents = statistics?.places.find((one) => one.place === place.id);
-  if (statistics === undefined || accidents === undefined) return null;
+  const says = useDied();
+  const open = group !== undefined;
+  // The sheet keeps what it shows while it goes out.
+  const [kept, setKept] = useState(group);
+  if (open && kept !== group) setKept(group);
+  const accidents = kept && accidentsAt(statistics, kept.place);
+  if (statistics === undefined || kept === undefined || accidents === undefined) return null;
+  const { place } = kept;
   const { kinds, killed } = accidents;
   const words = (text: LocalizedText): string => textIn(text, language).text;
-  const died = t('simulator.inReality.died', {
-    killed,
-    where: words(accidents.where),
-    // As a number it would get a space for its thousands.
-    year: String(statistics.year),
-  });
+  const died = says(statistics, accidents);
   const practised = places.flatMap((group) => [
     group.place,
     ...group.exercises.map(({ exercise }) => exercise),
@@ -67,113 +116,96 @@ export function InReality({
       t('simulator.and'),
     );
   };
-  const close = () => {
-    setOpen(false);
-  };
   const sources = [
     statistics.source,
     ...(accidents.source === undefined ? [] : [accidents.source]),
   ];
   return (
-    <>
-      <WhiteCard testID="in-reality-card">
-        <CardRow
-          art={<SmallBars accidents={accidents} />}
-          name={t('simulator.inReality.title')}
-          line={died}
-          ink={look.ink}
-          onPress={() => {
-            setOpen(true);
-          }}
-          testID="in-reality"
-        />
-      </WhiteCard>
-      <Sheet
-        open={open}
-        onClose={close}
-        title={died}
-        line={words(accidents.says)}
-        action={{
-          label: t('simulator.place.start', { place: inSentence(textIn(place.name, language)) }),
-          onPress: () => {
-            close();
-            onPractise();
-          },
-          testID: 'in-reality-practise',
-        }}
-        quiet={{
-          label: t('simulator.inReality.close'),
-          onPress: close,
-          testID: 'in-reality-close',
-        }}
-        testID="in-reality-sheet"
-      >
-        {kinds.length === 0 ? null : (
-          <WhiteCard
-            title={t('simulator.inReality.kindsTitle')}
-            end={<AppText style={styles.practise}>{t('simulator.inReality.practise')}</AppText>}
-            padded
-            testID="in-reality-kinds"
-          >
-            {kinds.map((one, index) => {
-              const kind = t(`simulator.inReality.kinds.${one.kind}`);
-              const names = against(one.practise);
-              const spoken = t('simulator.inReality.kindSpoken', {
-                kind,
-                killed: one.killed,
-                of: killed,
-              });
-              return (
-                <BarRow
-                  key={one.kind}
-                  name={
-                    <View style={[styles.row, { gap: 12 * fit }]}>
-                      <AppText style={styles.kind}>{kind}</AppText>
-                      {names === '' ? null : (
-                        <AppText style={styles.practise}>
-                          {names.charAt(0).toLocaleUpperCase(language) + names.slice(1)}
-                        </AppText>
-                      )}
+    <Sheet
+      open={open}
+      onClose={close}
+      title={died}
+      line={words(accidents.says)}
+      action={{
+        label: t('simulator.place.start', { place: inSentence(textIn(place.name, language)) }),
+        onPress: () => {
+          close();
+          onPractise(place);
+        },
+        testID: 'in-reality-practise',
+      }}
+      quiet={{
+        label: t('simulator.inReality.close'),
+        onPress: close,
+        testID: 'in-reality-close',
+      }}
+      testID="in-reality-sheet"
+    >
+      {kinds.length === 0 ? null : (
+        <WhiteCard
+          title={t('simulator.inReality.kindsTitle')}
+          end={<AppText style={styles.practise}>{t('simulator.inReality.practise')}</AppText>}
+          padded
+          testID="in-reality-kinds"
+        >
+          {kinds.map((one, index) => {
+            const kind = t(`simulator.inReality.kinds.${one.kind}`);
+            const names = against(one.practise);
+            const spoken = t('simulator.inReality.kindSpoken', {
+              kind,
+              killed: one.killed,
+              of: killed,
+            });
+            return (
+              <BarRow
+                key={one.kind}
+                name={
+                  <View style={[styles.row, { gap: 12 * fit }]}>
+                    <AppText style={styles.kind}>{kind}</AppText>
+                    {names === '' ? null : (
+                      <AppText style={styles.practise}>
+                        {names.charAt(0).toLocaleUpperCase(language) + names.slice(1)}
+                      </AppText>
+                    )}
+                  </View>
+                }
+                meter={
+                  <>
+                    <View style={[styles.track, { height: 10 * fit, borderRadius: 5 * fit }]}>
+                      <View
+                        style={{
+                          width: `${String((100 * one.killed) / killed)}%`,
+                          height: '100%',
+                          borderRadius: 5 * fit,
+                          backgroundColor: index === 0 ? look.ink : look.line,
+                        }}
+                      />
                     </View>
-                  }
-                  meter={
-                    <>
-                      <View style={[styles.track, { height: 10 * fit, borderRadius: 5 * fit }]}>
-                        <View
-                          style={{
-                            width: `${String((100 * one.killed) / killed)}%`,
-                            height: '100%',
-                            borderRadius: 5 * fit,
-                            backgroundColor: index === 0 ? look.ink : look.line,
-                          }}
-                        />
-                      </View>
-                      <AppText style={[styles.count, { minWidth: 24 * fit }]}>{one.killed}</AppText>
-                    </>
-                  }
-                  spoken={
-                    names === ''
-                      ? spoken
-                      : `${spoken}. ${t('simulator.inReality.practiseSpoken', { names })}`
-                  }
-                  testID={`in-reality-${one.kind}`}
-                />
-              );
-            })}
-          </WhiteCard>
-        )}
-        <View style={{ marginTop: 14 * fit }} testID="in-reality-sources">
-          {sources.map(({ name, work, part }) => (
-            <AppText key={name} style={styles.source}>
-              {t('simulator.inReality.source', { name, work, part })}
-            </AppText>
-          ))}
-        </View>
-        {places.some(({ exercises }) => exercises.some(({ risk }) => risk !== undefined)) ? (
-          <WhatRiskMeans />
-        ) : null}
-      </Sheet>
-    </>
+                    <AppText style={[styles.count, { minWidth: 24 * fit }]}>{one.killed}</AppText>
+                  </>
+                }
+                spoken={
+                  names === ''
+                    ? spoken
+                    : `${spoken}. ${t('simulator.inReality.practiseSpoken', { names })}`
+                }
+                testID={`in-reality-${one.kind}`}
+              />
+            );
+          })}
+        </WhiteCard>
+      )}
+      <View style={{ marginTop: 14 * fit }} testID="in-reality-sources">
+        {sources.map(({ name, work, part }) => (
+          <AppText key={name} style={styles.source}>
+            {t('simulator.inReality.source', { name, work, part })}
+          </AppText>
+        ))}
+      </View>
+      {places.some(({ exercises }) => exercises.some(({ risk }) => risk !== undefined)) ? (
+        <WhatRiskMeans />
+      ) : null}
+    </Sheet>
   );
 }
 

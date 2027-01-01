@@ -682,6 +682,7 @@ function SignOnPost({
         {thing === undefined ? null : (
           <Animated.Image
             source={thing}
+            resizeMode="contain"
             fadeDuration={0}
             style={[
               styles.at,

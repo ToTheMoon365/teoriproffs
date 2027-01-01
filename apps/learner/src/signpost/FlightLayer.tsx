@@ -75,6 +75,7 @@ function Flying({ opening, tile, landing }: { opening: Opening; tile: Tile; land
     >
       <Animated.Image
         source={tile.thing}
+        resizeMode="contain"
         fadeDuration={0}
         style={[
           styles.small,

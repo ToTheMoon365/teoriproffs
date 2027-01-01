@@ -9,16 +9,15 @@ import Svg, { Path } from 'react-native-svg';
 
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
+import { Pressable } from '../design/Pressable';
 import { colours } from '../design/tokens';
 import { partColours } from '../home/parts';
-
-import { worldIn } from './SituationPicture';
 
 const look = partColours.sim;
 /** The grades, the lowest first, which are as many as the triangles. */
 export const riskGrades: readonly RiskGrade[] = [1, 2, 3];
-/** How high the sign is, in dp, and how far down in the picture of a world its middle stands. */
-const sign = { high: 22, middle: `${String(100 * (worldIn.bottom - 0.03))}%` } as const;
+/** How high the sign is, in dp at a fit of 1. */
+export const riskHigh = 26;
 
 /** One, two or three filled triangles of three, as high as the letters beside them. */
 export function RiskTriangles({ grade, size = 11 }: { grade: RiskGrade; size?: number }) {
@@ -40,34 +39,40 @@ export function RiskTriangles({ grade, size = 11 }: { grade: RiskGrade; size?: n
   );
 }
 
-/** The sign of a risk on the picture of a world, in a view that is as high as the picture. A screen reader hears it with the name of the exercise. */
-export function RiskMark({ grade, testID }: { grade: RiskGrade; testID: string }) {
+/** The sign of a risk on the world in front (S34), which opens what stands behind it. */
+export function RiskSign({
+  grade,
+  onPress,
+  testID,
+}: {
+  grade: RiskGrade;
+  onPress: () => void;
+  testID?: string | undefined;
+}) {
   const { t } = useTranslation();
   const fit = useFit();
   return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      pointerEvents="none"
-      style={[styles.place, { marginTop: (-sign.high / 2) * fit }]}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('simulator.risk.spoken', { grade, of: riskGrades.length })}
+      onPress={onPress}
+      hitSlop={10 * fit}
+      style={({ pressed }) => [
+        styles.row,
+        styles.sign,
+        {
+          height: riskHigh * fit,
+          borderRadius: (riskHigh / 2) * fit,
+          paddingHorizontal: 11 * fit,
+          gap: 6 * fit,
+        },
+        pressed && styles.pressed,
+      ]}
+      testID={testID}
     >
-      <View
-        style={[
-          styles.row,
-          styles.sign,
-          {
-            height: sign.high * fit,
-            borderRadius: (sign.high / 2) * fit,
-            paddingHorizontal: 9 * fit,
-            gap: 5 * fit,
-          },
-        ]}
-        testID={testID}
-      >
-        <AppText style={styles.word}>{t('simulator.risk.name')}</AppText>
-        <RiskTriangles grade={grade} />
-      </View>
-    </View>
+      <AppText style={styles.word}>{t('simulator.risk.name')}</AppText>
+      <RiskTriangles grade={grade} />
+    </Pressable>
   );
 }
 
@@ -76,21 +81,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  place: {
-    position: 'absolute',
-    top: sign.middle,
-    start: 0,
-    end: 0,
-    alignItems: 'center',
-  },
   sign: {
     backgroundColor: colours.surface,
     boxShadow: '0 1px 3px rgba(30, 42, 59, 0.16), 0 3px 8px rgba(30, 42, 59, 0.08)',
   },
+  pressed: {
+    backgroundColor: colours.pressed,
+  },
   word: {
     color: look.ink,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 17,
     fontWeight: '600',
   },
 });

@@ -3065,6 +3065,13 @@
       "snow": "Snö",
       "fog": "Dimma",
       "done": "Klar"
+    },
+    "stage": {
+      "places": "Platser",
+      "locked": "Ingår i Hela vägen",
+      "ofAll": "{{solved}} av {{total}} klarade",
+      "again": "Kör igen",
+      "mixed": "Blandat"
     }
   },
   "driving": {
@@ -4096,5 +4103,14 @@
         "f7": "Avfart"
       }
     }
+  },
+  "related": {
+    "lesson": "Lektion",
+    "lessonSpoken": "Lektionen om det här, {{minutes}}",
+    "sign": "Skylt",
+    "signSpoken": "Skylten {{name}}",
+    "questions": "Frågor",
+    "questionsSpoken_one": "Frågor om det här, {{count}} fråga",
+    "questionsSpoken_other": "Frågor om det här, {{count}} frågor"
   }
 }
