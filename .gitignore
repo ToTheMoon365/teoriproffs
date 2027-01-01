@@ -19,6 +19,7 @@ node_modules/
 /reklam/*/ut/
 /reklam/*/prov/
 /reklam/*/utifran/
+/reklam/*/tex/html/ark.html
 /reklam/*/ljud/*.wav
 __pycache__/
 
