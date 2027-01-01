@@ -6,7 +6,7 @@ import {
   publishedMoments,
   type InstalledRelease,
 } from '@teoriproffs/local-store';
-import { useFocusEffect, useIsFocused, useNavigation, useRouter } from 'expo-router';
+import { useFocusEffect, useIsFocused, useNavigation, useRouter, type Href } from 'expo-router';
 import Settings from 'lucide-react-native/icons/settings';
 import {
   useCallback,
@@ -325,13 +325,14 @@ function Hub({ release }: { release: InstalledRelease }) {
   const [firstClosed, setFirstClosed] = useState(false);
   const examFormat = examOfferOf(release, offer).format;
 
+  /** Where a part leads. Only a development build has the practice drives (EP-024). */
+  const targetOf = (part: Part): Href =>
+    part === 'drive' && __DEV__ ? '/driving' : doorTarget(part, facts.situations.total > 0);
+
   /** Opens a part, or says in a popup why it is locked (SWR-APP-262). */
   function openPart(part: Part) {
-    if (part === 'drive' && __DEV__) {
-      // The sketch of the practice drives, which only a development build has (EP-024).
-      router.push('/driving');
-    } else if (locks[part] === 'open') {
-      router.push(doorTarget(part, facts.situations.total > 0));
+    if (locks[part] === 'open') {
+      router.push(targetOf(part));
     } else if (part === 'signs' || part === 'practice' || part === 'exam') {
       explainLock({ what: part, target: { pathname: `/${part}` } });
     } else if (part === 'sim') {
@@ -720,7 +721,12 @@ function Hub({ release }: { release: InstalledRelease }) {
       inView={launched && focused}
       open={openPart}
       prepare={(part) => {
-        router.prefetch(doorTarget(part, facts.situations.total > 0));
+        const target = targetOf(part);
+        // The page of a part that is still to come is made as one opens it.
+        if (typeof target !== 'string') return undefined;
+        return () => {
+          router.prefetch(target);
+        };
       }}
       openSettings={() => {
         router.push('/settings');

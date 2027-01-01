@@ -20,8 +20,8 @@ import { grown, times, type Opening } from './growth';
 /** Whether Home stays drawn under the page that grows out of it. */
 export const homeStaysUnder = Platform.OS !== 'ios';
 
-/** In ms: a page that never comes is not waited for, and an iPhone opens its page while the card grows. */
-const time = { patience: 3000, iphone: 420, iphoneRest: 700 } as const;
+/** In ms: a page that never comes is not waited for, nor one that is made ahead while a finger opens another, and an iPhone opens its page while the card grows. */
+const time = { patience: 3000, making: 1500, iphone: 420, iphoneRest: 700 } as const;
 
 /** A page as the navigator knows it. */
 export interface Route {
@@ -41,6 +41,9 @@ const ahead = new Map<string, Expected>();
 const pages = new Map<string, { opening: Opening; ahead: boolean } | undefined>();
 /** The things on Home whose page stands ready, with what that page grows out of. */
 const ready = new Map<string, Opening>();
+/** The things whose page is being made ahead, with until when one waits for it, and what goes on once they are there. */
+const making = new Map<string, number>();
+let whenMade: (() => void) | undefined;
 /** What waits for its page, and grows as soon as that is on the screen. */
 let waiting: Opening | undefined;
 /** Until when Home takes no touch, since its card is on the way back. */
@@ -85,12 +88,38 @@ export const madeAhead = (key: string): boolean => pages.get(key)?.ahead === tru
 /** Makes the page behind a thing on Home, which nobody sees yet: `make` asks the navigator for the page of this route. */
 export function makeAhead(opening: Opening, route: string, make: () => void): void {
   ahead.set(route, { opening, until: Date.now() + time.patience });
+  making.set(opening.thing, Date.now() + time.making);
   make();
+}
+
+/**
+ * Calls `then` once no page is on its way to be made ahead, or at once. The
+ * navigator makes such a page beside everything else. A page that a finger opens
+ * meanwhile would get another key as the two come together, which React takes for
+ * another page: the one that had just begun to grow would go away again.
+ */
+function afterMaking(then: () => void): void {
+  const now = Date.now();
+  const long = Math.max(0, ...[...making.values()].map((until) => until - now));
+  if (long === 0) {
+    then();
+    return;
+  }
+  const goesOn = () => {
+    if (whenMade !== goesOn) return;
+    whenMade = undefined;
+    clearTimeout(timer);
+    then();
+  };
+  const timer = setTimeout(goesOn, long);
+  whenMade = goesOn;
 }
 
 /** A page that was made ahead stands ready behind its thing, until it is opened or gone. */
 export function standsReady(opening: Opening): () => void {
   ready.set(opening.thing, opening);
+  making.delete(opening.thing);
+  if (making.size === 0) whenMade?.();
   return () => {
     if (ready.get(opening.thing) === opening) ready.delete(opening.thing);
   };
@@ -162,24 +191,33 @@ export const isWaiting = (): boolean => waiting !== undefined;
  */
 export function openFrom(opening: Opening, open: () => void, noPage: () => void): void {
   clearTimeout(order);
-  const waits = opening.waits === true;
-  if (homeStaysUnder || !waits) expected = { opening, until: Date.now() + time.patience };
-  if (homeStaysUnder) waiting = opening;
-  else if (!waits) {
+  const expects = () => {
+    expected = { opening, until: Date.now() + time.patience };
+  };
+  if (!homeStaysUnder) {
+    if (opening.waits === true) {
+      open();
+      return;
+    }
+    expects();
     grow(opening);
     setTimeout(open, time.iphone);
     setTimeout(rest, time.iphone + time.iphoneRest);
     return;
   }
-  open();
-  setTimeout(() => {
-    // The card never stays over Home without a page.
-    if (expected?.opening !== opening) return;
-    expected = waiting = undefined;
-    if (opening.held !== undefined) letGo(opening.held);
-    rest();
-    noPage();
-  }, time.patience);
+  waiting = opening;
+  afterMaking(() => {
+    expects();
+    open();
+    setTimeout(() => {
+      // The card never stays over Home without a page.
+      if (expected?.opening !== opening) return;
+      expected = waiting = undefined;
+      if (opening.held !== undefined) letGo(opening.held);
+      rest();
+      noPage();
+    }, time.patience);
+  });
 }
 
 /** Whether Home opens the page behind this thing now. Another page may open the same one. */

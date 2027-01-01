@@ -145,8 +145,8 @@ interface SignpostHomeProps {
   /** Whether Home is in view, with the launch screen gone. */
   inView: boolean;
   open: (part: Part) => void;
-  /** Makes the page of a part, which nobody sees yet. */
-  prepare: (part: Part) => void;
+  /** What makes the page of a part, which nobody sees yet, or undefined for a part that is still to come. */
+  prepare: (part: Part) => (() => void) | undefined;
   openSettings: () => void;
   tag?: ReactNode;
   popups: ReactNode;
@@ -256,10 +256,9 @@ function Signpost({
   const opening = aimed === undefined || still ? undefined : openingOf(aimed);
   const onTouch = usePagesAhead(here && inView && !still && homeStaysUnder, (thing, route) => {
     const from = openingOf(thing);
-    if (locks[thing] !== 'open' || isReady(from)) return false;
-    makeAhead(from, route, () => {
-      prepare(thing);
-    });
+    const make = prepare(thing);
+    if (locks[thing] !== 'open' || make === undefined || isReady(from)) return false;
+    makeAhead(from, route, make);
     return true;
   });
 
@@ -465,7 +464,7 @@ function usePagesAhead(
     const wait = (long: number) => {
       timer = setTimeout(() => {
         const { isDown, at } = touched.current;
-        const more = quiet.first - (isDown ? 0 : Date.now() - at);
+        const more = quiet.first - (isDown || isWaiting() ? 0 : Date.now() - at);
         if (more > 0) {
           wait(more);
           return;
