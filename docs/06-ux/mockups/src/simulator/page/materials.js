@@ -115,6 +115,7 @@ export function vehicle(model, colour, o = {}) {
   const g = new THREE.Group(),
     body = paint(colour, { seams: model.name === 'car', metalness: o.metalness }),
     second = o.second ? paint(o.second, { seams: false, metalness: 0.1 }) : body,
+    third = o.third ? paint(o.third, { seams: false, metalness: 0.1 }) : body,
     wheels = model.meta.wheels.map(([x, y, deep]) => {
       const w = new THREE.Group(),
         steer = new THREE.Group();
@@ -131,9 +132,11 @@ export function vehicle(model, colour, o = {}) {
         ? body
         : p.material === 'second'
           ? second
-          : p.material === 'board'
-            ? o.board || stuff.gloss
-            : (o.stuff && o.stuff[p.material]) || stuff[p.material];
+          : p.material === 'third'
+            ? third
+            : p.material === 'board'
+              ? o.board || stuff.gloss
+              : (o.stuff && o.stuff[p.material]) || stuff[p.material];
     for (const at of p.wheel
       ? wheels.filter((w) => p.deep === undefined || !!p.deep === w.userData.deep)
       : [g]) {
