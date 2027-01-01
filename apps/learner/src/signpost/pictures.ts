@@ -14,6 +14,7 @@ import book from '../../assets/signpost/theory.webp';
 import openBook from '../../assets/signpost/things/book.webp';
 import wheel from '../../assets/signpost/things/drive.webp';
 import stopwatch from '../../assets/signpost/things/exam.webp';
+import plan from '../../assets/signpost/things/plan.webp';
 import deck from '../../assets/signpost/things/practice.webp';
 import world from '../../assets/signpost/things/sim.webp';
 import elk from '../../assets/signpost/things/signs.webp';
@@ -46,6 +47,8 @@ export const flyingThings: Readonly<Record<Sign, ImageSourcePropType>> = {
   sim: world,
   drive: wheel,
 };
+/** The calendar with its check, which is Din plan wherever it stands in a small size. */
+export const planPicture: ImageSourcePropType = plan;
 /** The same in the size of a popup, and those of Din plan and Framsteg. Nothing stands on the calendar. */
 export type LargeThing = Sign | 'plan' | 'progress';
 export const largeThings: Readonly<Record<LargeThing, ImageSourcePropType>> = {

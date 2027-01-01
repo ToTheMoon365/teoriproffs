@@ -11,7 +11,6 @@
 // the colour of its page and grows until it is the page (growth.ts).
 import { useFocusEffect, useNavigation } from 'expo-router';
 import ArrowRight from 'lucide-react-native/icons/arrow-right';
-import CalendarIcon from 'lucide-react-native/icons/calendar';
 import Lock from 'lucide-react-native/icons/lock';
 import Settings from 'lucide-react-native/icons/settings';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -72,6 +71,7 @@ import {
 import {
   flyingThings,
   groundPicture,
+  planPicture,
   postPicture,
   shadePictures,
   signPictures,
@@ -215,7 +215,7 @@ function Signpost({
         from,
         round: from.height / 2,
         screen,
-        colour: colours.surface,
+        colour: planColour,
         page: planColour,
       };
     }
@@ -419,7 +419,8 @@ function Signpost({
           </View>
           <PlanButton
             at={layout.plan}
-            size={26 * scale}
+            side={planSide * scale}
+            ground={planColour}
             label={labelOf('plan', t('home.parts.plan'))}
             onPressIn={() => {
               aim('plan');
@@ -822,14 +823,18 @@ interface ButtonProps {
   onPress: () => void;
 }
 
-/** Din plan, a calendar in a white round. */
+/** How large the picture of the calendar is on its button, with its shadow, in dp of the sketch. */
+const planSide = 51;
+
+/** Din plan, a calendar with its check in a round of the green of the plan. */
 function PlanButton({
   at,
-  size,
+  side,
+  ground,
   label,
   onPressIn,
   onPress,
-}: ButtonProps & { size: number; label: string }) {
+}: ButtonProps & { side: number; ground: string; label: string }) {
   const sink = useSink();
   return (
     <Animated.View style={[styles.at, box(at), sink.style]}>
@@ -842,10 +847,15 @@ function PlanButton({
         }}
         onPressOut={sink.onPressOut}
         onPress={onPress}
-        style={[styles.fill, styles.middle, styles.plan, { borderRadius: at.height / 2 }]}
+        style={[
+          styles.fill,
+          styles.middle,
+          styles.plan,
+          { borderRadius: at.height / 2, backgroundColor: ground },
+        ]}
         testID="plan-button"
       >
-        <Icon icon={CalendarIcon} size={size} strokeWidth={1.9} />
+        <Image source={planPicture} fadeDuration={0} style={{ width: side, height: side }} />
       </Pressable>
     </Animated.View>
   );
@@ -940,10 +950,7 @@ const styles = StyleSheet.create({
   greeting: { flex: 1, fontWeight: '600', letterSpacing: -0.3 },
   gear: { height: '100%' },
   lock: { backgroundColor: colours.surface },
-  plan: {
-    backgroundColor: colours.surface,
-    boxShadow: '0 14px 26px -10px rgba(16, 52, 78, 0.45)',
-  },
+  plan: { boxShadow: '0 14px 26px -10px rgba(16, 52, 78, 0.45)' },
   start: {
     flexDirection: 'row',
     alignItems: 'center',
