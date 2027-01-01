@@ -14,8 +14,9 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
-import { Sheet } from '../../design/Sheet';
+import { Sheet, sheetGroundOf } from '../../design/Sheet';
 import { colours, pageMargin } from '../../design/tokens';
+import { partColours } from '../../home/parts';
 
 import { comingIn } from './lessons';
 import { widest } from './pageWidth';
@@ -77,6 +78,7 @@ export function SignSheet({
       open={open && next !== undefined}
       onClose={onClose}
       title={t(title)}
+      ground={sheetGroundOf(partColours.drive)}
       line={t(line)}
       art={
         <PlaceMap

@@ -1,14 +1,15 @@
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 
 import { useFit } from '../design/fit';
-import { Sheet } from '../design/Sheet';
 import { SheetNote } from '../design/SheetNote';
 import type { LearnerAnswers } from '../newLearner/answers';
 import { LearnerCard } from '../newLearner/LearnerCard';
 import { useLearnerOnCard } from '../newLearner/learnerOnCard';
+import { Popup, PopupText } from '../part/Popup';
 import { useWaitingAnswers } from '../sync/waiting';
+
+import { settingsColours as look } from './settingsLook';
 
 /**
  * The question before the learner signs out (S24, SWR-APP-323), with their
@@ -31,20 +32,17 @@ export function SignOutSheet({
   const card = useLearnerOnCard(learner);
   const waiting = useWaitingAnswers();
   return (
-    <Sheet
+    <Popup
       open={open}
       onClose={onClose}
+      look={look}
       title={t('settings.signOut.title')}
-      line={t('settings.signOut.text')}
-      art={
-        <View style={{ marginStart: -10 * fit, marginBottom: -2 * fit }}>
-          <LearnerCard width={112 * fit} {...card} />
-        </View>
-      }
+      thing={<LearnerCard width={132 * fit} {...card} />}
       action={{ label: t('account.signOut'), onPress: onSignOut, testID: 'sign-out-confirm' }}
       quiet={{ label: t('practice.cancel'), onPress: onClose, testID: 'sign-out-cancel' }}
       testID="sign-out-sheet"
     >
+      <PopupText>{t('settings.signOut.text')}</PopupText>
       {waiting === 0 ? null : (
         <SheetNote
           icon={RefreshCw}
@@ -53,6 +51,6 @@ export function SignOutSheet({
           testID="sign-out-waiting"
         />
       )}
-    </Sheet>
+    </Popup>
   );
 }

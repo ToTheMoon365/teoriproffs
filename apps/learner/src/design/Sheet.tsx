@@ -165,6 +165,14 @@ export function sheetGround(fit: number): ViewStyle {
 }
 
 /** The sheet's main button, the green one of a page (WP-258), whose label gets smaller rather than break. */
+/** The ground of a sheet in the colours of its part: strongest at the top, as on the page of the part. */
+export function sheetGroundOf({ pill, tint }: { pill: string; tint: string }): string {
+  return `linear-gradient(180deg, ${pill}, ${tint} 34%, ${colours.background} 76%)`;
+}
+
+/** That of a sheet which belongs to no part, in the blue of the settings. */
+const calmGround = sheetGroundOf({ pill: '#b9cdf5', tint: '#dfe8fa' });
+
 interface SheetAction {
   label: string;
   onPress: () => void;
@@ -281,8 +289,8 @@ export function sheetRoom(fit: number): ViewStyle {
 
 /**
  * A sheet of the app's own (C31), such as the calendar of the test day or why
- * S31 asks: it comes up from the bottom over a dimmed screen, on the milk
- * white of the screens, with a title, its content, and at the bottom its
+ * S31 asks: it comes up from the bottom over a dimmed screen, on the colour
+ * of its part, with a title, its content, and at the bottom its
  * main button and a quiet link where the screen below has its own, so that
  * the button takes the place of the screen's button and the link the place
  * and look of the screen's link. When the sheet has no link, the link's room
@@ -306,6 +314,8 @@ export function Sheet({
   note,
   still = false,
   toRead = false,
+  centred = false,
+  ground = calmGround,
   children,
   testID,
 }: {
@@ -333,6 +343,10 @@ export function Sheet({
    * selected takes the focus when the sheet opens, and Android scrolls to it.
    */
   toRead?: boolean;
+  /** Whether the drawing and the title stand in the middle, as in a popup that says one thing (Popup). */
+  centred?: boolean;
+  /** What it lies on, for one that belongs to a part (sheetGroundOf). */
+  ground?: string;
   children?: ReactNode;
   testID?: string;
 }) {
@@ -340,7 +354,11 @@ export function Sheet({
   const insets = useSafeAreaInsets();
   const fit = useFit();
   const head = (
-    <AppText variant="title" accessibilityRole="header" style={styles.title}>
+    <AppText
+      variant="title"
+      accessibilityRole="header"
+      style={[styles.title, centred && styles.middle]}
+    >
       {title}
     </AppText>
   );
@@ -348,7 +366,11 @@ export function Sheet({
     <SheetFrame
       open={open}
       onClose={onClose}
-      style={[sheetGround(fit), { maxHeight: mostSheetHeight(height, insets.top, fit) }]}
+      style={[
+        sheetGround(fit),
+        { experimental_backgroundImage: ground },
+        { maxHeight: mostSheetHeight(height, insets.top, fit) },
+      ]}
       testID={testID}
     >
       <ScrollView
@@ -360,10 +382,12 @@ export function Sheet({
         // A press on a choice counts while the keyboard is up, and the keyboard stays.
         keyboardShouldPersistTaps="handled"
       >
-        {art === undefined ? null : <View style={{ marginBottom: 14 * fit }}>{art}</View>}
+        {art === undefined ? null : (
+          <View style={[{ marginBottom: 14 * fit }, centred && styles.art]}>{art}</View>
+        )}
         {beside === undefined ? (
           <>
-            <View style={[styles.head, { gap: 12 * fit }]}>
+            <View style={[styles.head, centred && styles.alone, { gap: 12 * fit }]}>
               {head}
               {figure}
             </View>
@@ -418,6 +442,15 @@ const styles = StyleSheet.create({
   },
   title: {
     flexShrink: 1,
+  },
+  middle: {
+    textAlign: 'center',
+  },
+  alone: {
+    justifyContent: 'center',
+  },
+  art: {
+    alignItems: 'center',
   },
   beside: {
     flexDirection: 'row',

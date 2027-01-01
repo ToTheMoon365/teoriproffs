@@ -18,7 +18,7 @@ import { useAccess } from '../access/useAccess';
 import { bookOf, checkOutcome, readingMinutes } from '../book/book';
 import { BookChapter } from '../book/BookChapter';
 import { lastLesson } from '../book/lastLesson';
-import { StateDialog } from '../book/StateDialog';
+import { StateSheet } from '../book/StateSheet';
 import { useCountWord } from '../book/stateWords';
 import { Fit } from '../design/fit';
 import { MessageScreen } from '../design/MessageScreen';
@@ -214,7 +214,8 @@ function Book({ release }: { release: InstalledRelease }) {
         ))}
       </PartPage>
       {explainedItem === undefined ? null : (
-        <StateDialog
+        <StateSheet
+          key={explainedItem.moment.id}
           state={explainedItem.state}
           name={explainedItem.moment.name}
           outcome={checkOutcome(

@@ -1,14 +1,11 @@
 import { giveStopReason, replyToSurvey } from '@teoriproffs/local-store';
 import { getRandomBytes } from 'expo-crypto';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { useTranslation } from 'react-i18next';
-import { AppState, Modal, StyleSheet, View } from 'react-native';
+import { AppState } from 'react-native';
 
 import { useAccount } from '../account/AccountProvider';
-import { AppText } from '../design/AppText';
-import { Button } from '../design/Button';
-import { Screen } from '../design/Screen';
-import { spacing } from '../design/tokens';
+import { Fit } from '../design/fit';
+import { sheetLeaving } from '../design/Sheet';
 import { useWindowTurn } from '../design/windowTurn';
 import { useLaunched } from '../launch/LaunchCover';
 import { useStore } from '../store/StoreProvider';
@@ -24,6 +21,7 @@ import {
   returnToApp,
   startPrompts,
   subscribe,
+  type Prompt,
   type Reach,
 } from './prompts';
 import { SurveyPrompt } from './SurveyPrompt';
@@ -42,13 +40,13 @@ const clock = () => ({ now: Date.now(), random: getRandomBytes(idBytes) });
  * after the popup of an exam that the learner left (D-188).
  */
 export function StartPrompts() {
-  const { t } = useTranslation();
   const db = useStore();
   const { state, apiUrl } = useAccount();
   const prompt = useSyncExternalStore(subscribe, () => promptOf(db));
   const launched = useLaunched();
-  const shown = useWindowTurn(launched && prompt !== undefined);
-  const [thanks, setThanks] = useState<'survey' | 'break'>();
+  // The question whose sheet goes down, after which it is forgotten.
+  const [done, setDone] = useState<Prompt>();
+  const shown = useWindowTurn(launched && prompt !== undefined && done !== prompt);
 
   const reach: Reach =
     apiUrl === undefined || state.status === 'signed out'
@@ -83,67 +81,44 @@ export function StartPrompts() {
     noteReach(db, reach);
   }, [db, reach]);
 
-  function close() {
-    setThanks(undefined);
-    closePrompt(db);
+  useEffect(() => {
+    if (done === undefined) return undefined;
+    const timer = setTimeout(() => {
+      setDone(undefined);
+      closePrompt(db);
+    }, sheetLeaving);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [db, done]);
+  function onDone() {
+    setDone(prompt);
   }
 
-  /** The back button of Android dismisses a survey, and skips the question after a break. */
-  function back() {
-    if (thanks === undefined && prompt?.kind === 'survey') {
-      replyToSurvey(db, prompt.survey.id, null, clock());
-      noteChange();
-    }
-    close();
-  }
-
+  if (prompt === undefined) return null;
   return (
-    <Modal visible={shown} animationType="slide" onRequestClose={back}>
-      <Screen>
-        {thanks !== undefined ? (
-          <View style={styles.thanks}>
-            <AppText accessibilityRole="alert">
-              {thanks === 'survey' ? t('survey.thanks') : t('breakReason.thanks')}
-            </AppText>
-            <Button
-              label={thanks === 'survey' ? t('survey.close') : t('breakReason.close')}
-              onPress={close}
-              testID="prompt-close"
-            />
-          </View>
-        ) : prompt?.kind === 'survey' ? (
-          <SurveyPrompt
-            key={prompt.survey.id}
-            survey={prompt.survey}
-            onReply={(answers) => {
-              replyToSurvey(db, prompt.survey.id, answers, clock());
-              noteChange();
-              if (answers === null) close();
-              else setThanks('survey');
-            }}
-          />
-        ) : prompt?.kind === 'break' ? (
-          <BreakPrompt
-            onAnswer={(answer) => {
-              if (answer === null) {
-                close();
-                return;
-              }
-              giveStopReason(db, { occasion: 'break', ...answer }, clock());
-              noteChange();
-              setThanks('break');
-            }}
-          />
-        ) : null}
-      </Screen>
-    </Modal>
+    <Fit>
+      {prompt.kind === 'survey' ? (
+        <SurveyPrompt
+          key={prompt.survey.id}
+          open={shown}
+          survey={prompt.survey}
+          onReply={(answers) => {
+            replyToSurvey(db, prompt.survey.id, answers, clock());
+            noteChange();
+          }}
+          onDone={onDone}
+        />
+      ) : (
+        <BreakPrompt
+          open={shown}
+          onAnswer={(answer) => {
+            giveStopReason(db, { occasion: 'break', ...answer }, clock());
+            noteChange();
+          }}
+          onDone={onDone}
+        />
+      )}
+    </Fit>
   );
 }
-
-const styles = StyleSheet.create({
-  thanks: {
-    flex: 1,
-    justifyContent: 'center',
-    gap: spacing.l,
-  },
-});

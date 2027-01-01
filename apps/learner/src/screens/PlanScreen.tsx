@@ -17,7 +17,7 @@ import { useAccess, useOffer } from '../access/useAccess';
 import { checkOutcome, type CheckOutcome } from '../book/book';
 import { BookBar } from '../book/BookBar';
 import { BookFooter } from '../book/BookFooter';
-import { StateDialog } from '../book/StateDialog';
+import { StateSheet } from '../book/StateSheet';
 import { dayAndMonth } from '../dates';
 import { AppText } from '../design/AppText';
 import { Fit, useFit } from '../design/fit';
@@ -453,7 +453,8 @@ function Plan({ release }: { release: InstalledRelease }) {
         }}
       />
       {explained === undefined || explainedMoment === undefined ? null : (
-        <StateDialog
+        <StateSheet
+          key={explained.moment}
           state={explained.state}
           name={explainedMoment.name}
           outcome={explained.outcome}

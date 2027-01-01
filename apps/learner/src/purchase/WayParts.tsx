@@ -39,6 +39,7 @@ export function WayScroll({
   }, [says, reduceMotion]);
   return (
     <ScrollView
+      showsVerticalScrollIndicator={false}
       ref={page}
       scrollEnabled={!still}
       scrollIndicatorInsets={{ top: paddingTop }}

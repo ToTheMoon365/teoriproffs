@@ -68,6 +68,7 @@ export function SettingsScreen() {
       {(room) => (
         <>
           <ScrollView
+            showsVerticalScrollIndicator={false}
             // After a sign-out the page begins from its top again, with the way back in.
             key={nobody ? 'nobody' : 'learner'}
             scrollIndicatorInsets={{ top: room.paddingTop }}

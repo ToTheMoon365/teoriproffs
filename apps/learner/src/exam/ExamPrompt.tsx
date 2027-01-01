@@ -11,19 +11,18 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, Keyboard, View } from 'react-native';
 
-import { AppText } from '../design/AppText';
 import { Fit, useFit } from '../design/fit';
-import { Sheet } from '../design/Sheet';
-import { pageMargin } from '../design/tokens';
 import { calmMs, useCalm, useWindowTurn } from '../design/windowTurn';
 import { useLaunched } from '../launch/LaunchCover';
+import { Popup, PopupText } from '../part/Popup';
 import { useStore } from '../store/StoreProvider';
 import { noteBehindPages, noteChange } from '../sync/changes';
 
-import { ExamArt } from './ExamArt';
-import { ExamClock } from './ExamClock';
+import { examLook } from './examLook';
 import { examPageOpen, useExamPageOpen } from './examPages';
 import { useTimeLimit } from './timeLeft';
+import { ClockNow } from './ClockNow';
+import { WatchThing } from './WatchThing';
 
 interface LeftExam {
   exam: StoredExam;
@@ -134,11 +133,12 @@ export function ExamPrompt() {
   return (
     <Fit>
       {over ? null : <TimeLimit until={exam.endsAt} onEnd={handIn} />}
-      <Sheet
+      <Popup
         open={shown}
         onClose={close}
+        look={examLook}
+        thing={<WatchThing startedAt={exam.startedAt} endsAt={exam.endsAt} />}
         title={t(over ? 'exam.left.overTitle' : 'exam.left.title')}
-        art={<ExamArt />}
         action={{
           label: t(over ? 'exam.left.result' : 'exam.continue'),
           onPress: go,
@@ -151,34 +151,23 @@ export function ExamPrompt() {
         }}
         testID="left-exam"
       >
-        {over ? (
-          <Text text={t('exam.left.over', counts)} />
-        ) : (
-          <>
-            <Text text={`${t('exam.left.answered', counts)}\n${t('exam.left.runs')}`} />
-            <Clock exam={exam} />
-          </>
-        )}
-      </Sheet>
+        {over ? null : <Clock exam={exam} />}
+        <PopupText testID="left-exam-text">
+          {over
+            ? t('exam.left.over', counts)
+            : `${t('exam.left.answered', counts)}\n${t('exam.left.runs')}`}
+        </PopupText>
+      </Popup>
     </Fit>
   );
 }
 
-function Text({ text }: { text: string }) {
-  const fit = useFit();
-  return (
-    <AppText style={{ marginTop: 6 * fit }} testID="left-exam-text">
-      {text}
-    </AppText>
-  );
-}
-
-/** The exam's own clock, as wide as the text of the popup. */
+/** The time that is left, in the middle under the title. */
 function Clock({ exam }: { exam: StoredExam }) {
   const fit = useFit();
   return (
-    <View style={{ marginHorizontal: -pageMargin * fit, marginTop: 16 * fit }}>
-      <ExamClock startedAt={exam.startedAt} endsAt={exam.endsAt} />
+    <View style={{ alignItems: 'center', marginTop: 4 * fit }}>
+      <ClockNow startedAt={exam.startedAt} endsAt={exam.endsAt} size={30} />
     </View>
   );
 }

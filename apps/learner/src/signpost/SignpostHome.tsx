@@ -32,8 +32,7 @@ import { colours } from '../design/tokens';
 import { useSink } from '../design/useSink';
 import { partColours, type Part } from '../home/parts';
 import { settingsColours } from '../settings/settingsLook';
-import { UpdateNotice } from '../updates/UpdateNotice';
-import { useUpdates } from '../updates/UpdatesProvider';
+import { UpdatePrompt } from '../updates/UpdatePrompt';
 
 import { greetingAt } from './greeting';
 import {
@@ -189,7 +188,6 @@ function Signpost({
   const { width, height } = useSafeAreaFrame();
   const bars = useSafeAreaInsets();
   const still = useReducedMotion();
-  const updates = useUpdates();
   const layout = layoutOf({ width, height }, bars);
   const { scale, signScale } = layout;
   const greeting = t(`home.signpost.${greetingAt(useHour())}`);
@@ -444,17 +442,7 @@ function Signpost({
               else next.start();
             }}
           />
-          {updates.state === 'none' ? null : (
-            <View
-              style={[
-                styles.at,
-                styles.notice,
-                { left: layout.plan.x, right: layout.plan.x, bottom: height - layout.plan.y + 10 },
-              ]}
-            >
-              <UpdateNotice />
-            </View>
-          )}
+          <UpdatePrompt />
         </Animated.View>
       </Animated.View>
     </GestureDetector>
@@ -967,5 +955,4 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'baseline' },
   label: { flexShrink: 1, fontWeight: '600' },
   onGreen: { color: colours.onAccent },
-  notice: { borderRadius: 16, backgroundColor: colours.surface },
 });

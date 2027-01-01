@@ -17,16 +17,17 @@ import {
 import { useRouter } from 'expo-router';
 import { createContext, use, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, StyleSheet } from 'react-native';
+import { AppState } from 'react-native';
 
 import { useAccount } from '../account/AccountProvider';
 import { usePackageName } from '../content/packageNames';
 import { dateOf } from '../dates';
-import { AppText } from '../design/AppText';
 import { Fit } from '../design/fit';
-import { Sheet } from '../design/Sheet';
 import { useWindowTurn } from '../design/windowTurn';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { CalendarThing } from '../part/PartThing';
+import { Popup, PopupText } from '../part/Popup';
+import { settingsColours } from '../settings/settingsLook';
 import { useStore } from '../store/StoreProvider';
 
 import { noteSynced, onBehindPages, onChange } from './changes';
@@ -255,6 +256,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, [db, token, email, apiUrl, fetch]);
 
   const names = ended.map(packageName);
+  const lastDay = account.ended.find((access) => ended.includes(access.package))?.endsOn;
 
   return (
     <SyncContext
@@ -268,11 +270,13 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     >
       {children}
       <Fit>
-        <Sheet
+        <Popup
           open={endedShows}
           onClose={() => {
             setEnded([]);
           }}
+          look={settingsColours}
+          thing={lastDay === undefined ? undefined : <CalendarThing on={lastDay} />}
           title={t('sync.endedTitle')}
           action={{
             label: t('sync.ok'),
@@ -291,10 +295,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           }}
           testID="access-ended"
         >
-          <AppText style={styles.ended}>
-            {t('sync.accessEnded', { package: names.join(', ') })}
-          </AppText>
-        </Sheet>
+          <PopupText>{t('sync.accessEnded', { package: names.join(', ') })}</PopupText>
+        </Popup>
       </Fit>
     </SyncContext>
   );
@@ -332,9 +334,3 @@ export function useAccessChecked(): boolean {
 export function useSyncNow(): () => Promise<boolean> {
   return use(SyncContext).syncNow;
 }
-
-const styles = StyleSheet.create({
-  ended: {
-    marginTop: 6,
-  },
-});

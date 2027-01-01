@@ -11,6 +11,8 @@ import { colours, fontFamily, fontSizes, radius, spacing } from './tokens';
 interface TextFieldProps extends Omit<TextInputProps, 'style' | 'accessibilityLabel'> {
   /** The label above the field, which is also its name for screen readers. */
   label: string;
+  /** Whether it stands on the soft ground of a sheet, where its white shows without a line (WP-258). */
+  soft?: boolean;
   /** What is wrong with the value, in words under the field. */
   problem?: string;
   /** The field itself, so that a screen can give it the focus. */
@@ -26,7 +28,14 @@ export const fieldHeight = 52;
  * the main action while the learner writes, and the colour of a wrong answer
  * when the value is wrong. It is 52 dp high and grows with the text size.
  */
-export function TextField({ label, problem, onFocus, onBlur, ...props }: TextFieldProps) {
+export function TextField({
+  label,
+  soft = false,
+  problem,
+  onFocus,
+  onBlur,
+  ...props
+}: TextFieldProps) {
   const { direction } = useLanguage();
   const fit = useFit();
   const [focused, setFocused] = useState(false);
@@ -57,7 +66,9 @@ export function TextField({ label, problem, onFocus, onBlur, ...props }: TextFie
             writingDirection: direction,
             textAlign: direction === 'rtl' ? 'right' : 'left',
           },
-          focused && styles.focused,
+          soft && styles.soft,
+          soft && { minHeight: 56 * fit, borderRadius: 18 * fit },
+          focused && (soft ? styles.writes : styles.focused),
           problem !== undefined && styles.wrong,
         ]}
         {...props}
@@ -70,6 +81,14 @@ export function TextField({ label, problem, onFocus, onBlur, ...props }: TextFie
 const styles = StyleSheet.create({
   field: {
     gap: spacing.s,
+  },
+  soft: {
+    borderWidth: 2,
+    borderColor: 'transparent',
+    backgroundColor: colours.surface,
+  },
+  writes: {
+    borderColor: '#2b4a80',
   },
   input: {
     minHeight: fieldHeight,

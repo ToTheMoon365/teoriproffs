@@ -21,6 +21,7 @@ export function ReadingPage({
     <SettingsPage {...page}>
       {(room) => (
         <ScrollView
+          showsVerticalScrollIndicator={false}
           scrollIndicatorInsets={{ top: room.paddingTop }}
           contentContainerStyle={room}
           testID={`${page.testID}-scroll`}

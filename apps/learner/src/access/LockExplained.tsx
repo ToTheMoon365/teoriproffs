@@ -1,24 +1,21 @@
 // The parts of what explains a lock (C52, D-193), which the popup and the page
-// of a locked part share: the part's drawing with a lock as its corner mark,
-// and what the free version and Hela vägen hold, side by side as equal halves.
-import { StyleSheet, View } from 'react-native';
+// of a locked part share: the part's thing with a lock at its foot, and what
+// the free version and Hela vägen hold, side by side as equal halves.
 import { useTranslation } from 'react-i18next';
-import { Path, SvgXml } from 'react-native-svg';
+import { StyleSheet, View } from 'react-native';
 
 import type { CoachPart } from '../coach/coachPart';
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
 import { colours } from '../design/tokens';
-import { CornerMark, Marked } from '../home/Marked';
-import { PartDrawing } from '../home/PartDrawing';
 import { partColours, progressColours, type PartColours } from '../home/parts';
-import { ProgressDrawing } from '../home/ProgressDrawing';
-import { coachAvatar } from '../welcome/art';
+import { PartThing } from '../part/PartThing';
+import { softWhite } from '../part/SoftRow';
 
-import { countParts } from './countParts';
+import { CountFigure } from './CountFigure';
 import type { Locked } from './locks';
 
-/** The part whose drawing and colours a lock has. The progress and the coach have drawings of their own. */
+/** The part whose thing and colours a lock has. The progress and the coach have things of their own. */
 function partOf(what: Locked, coachPart: CoachPart) {
   switch (what) {
     case 'practice':
@@ -47,43 +44,16 @@ export function lockColours(what: Locked, coachPart: CoachPart = 'practice'): Pa
   return part === undefined ? progressColours : partColours[part];
 }
 
-/** The drawing of what is locked. What the learner has used up is not locked, so it has no lock. */
-export function LockArt({ what, coachPart = 'practice' }: { what: Locked; coachPart?: CoachPart }) {
-  const size = 56 * useFit();
-  const part = partOf(what, coachPart);
-  const coach = what === 'coach' || what === 'coachUsedUp';
+/** The thing of what is locked. What the learner has used up is not locked, so it has no lock. */
+export function LockThing({ what, coachPart }: { what: Locked; coachPart?: CoachPart }) {
   const usedUp = what === 'practiceUsedUp' || what === 'examUsedUp' || what === 'coachUsedUp';
-  const mark = usedUp ? undefined : (
-    <CornerMark size={size} fill={lockColours(what, coachPart).ink} round={coach ? 0.5 : undefined}>
-      <Path
-        d="M9.1 11h5.8a1.7 1.7 0 0 1 1.7 1.7v3.5a1.7 1.7 0 0 1-1.7 1.7H9.1a1.7 1.7 0 0 1-1.7-1.7v-3.5A1.7 1.7 0 0 1 9.1 11Z"
-        fill="#ffffff"
-      />
-      <Path d="M9.3 11V9.3a2.7 2.7 0 0 1 5.4 0V11" fill="none" stroke="#ffffff" strokeWidth={1.9} />
-    </CornerMark>
-  );
+  const coach = what === 'coach' || what === 'coachUsedUp';
   return (
-    <View
-      style={styles.art}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+    <PartThing
+      thing={coach ? 'coach' : (partOf(what, 'practice') ?? 'progress')}
+      locked={usedUp ? undefined : lockColours(what, coachPart)}
       testID={usedUp ? 'lock-art-used-up' : 'lock-art'}
-    >
-      {coach ? (
-        <>
-          <SvgXml xml={coachAvatar} width={size} height={size} />
-          {mark}
-        </>
-      ) : (
-        <Marked size={size} mark={mark}>
-          {part === undefined ? (
-            <ProgressDrawing size={size} />
-          ) : (
-            <PartDrawing part={part} size={size} />
-          )}
-        </Marked>
-      )}
-    </View>
+    />
   );
 }
 
@@ -100,73 +70,42 @@ export function TwoVersions({
   const { t } = useTranslation();
   const fit = useFit();
   return (
-    <View style={[styles.versions, { gap: 10 * fit, marginTop: 16 * fit }]} testID="lock-versions">
-      <Version name={t('lock.free')} holds={free} />
-      <Version name={t('lock.wholeWay')} holds={whole} look={look} />
-    </View>
-  );
-}
-
-function Version({ name, holds, look }: { name: string; holds: string; look?: PartColours }) {
-  const fit = useFit();
-  const ink = look?.ink ?? colours.text;
-  return (
     <View
-      accessible
-      accessibilityLabel={`${name}, ${holds}`}
       style={[
-        styles.version,
-        {
-          borderRadius: 16 * fit,
-          paddingHorizontal: 14 * fit,
-          paddingTop: 11 * fit,
-          paddingBottom: 10 * fit,
-          backgroundColor: look?.tint ?? colours.surface,
-        },
+        styles.versions,
+        { marginTop: 18 * fit, borderRadius: 22 * fit, paddingVertical: 13 * fit },
       ]}
+      testID="lock-versions"
     >
-      <AppText style={[styles.name, { color: look?.ink ?? colours.mutedText }]}>{name}</AppText>
-      <Count text={holds} colour={ink} />
+      <Version name={t('lock.free')} holds={free} ink={colours.mutedText} />
+      <View style={[styles.between, { backgroundColor: look.pill, marginVertical: 4 * fit }]} />
+      <Version name={t('lock.wholeWay')} holds={whole} ink={look.ink} strong />
     </View>
   );
 }
 
-/** A count in words, such as 2 140 frågor, whose number stands out. */
-function Count({ text, colour }: { text: string; colour: string }) {
-  const { before, number, after } = countParts(text);
-  if (number === undefined)
-    return <AppText style={[styles.count, { color: colour }]}>{text}</AppText>;
+function Version({
+  name,
+  holds,
+  ink,
+  strong = false,
+}: {
+  name: string;
+  holds: string;
+  ink: string;
+  strong?: boolean;
+}) {
   return (
-    <AppText style={[styles.count, { color: colour }]}>
-      {before}
-      <AppText style={[styles.number, { color: colour }]}>{number}</AppText>
-      {after}
-    </AppText>
+    <View accessible accessibilityLabel={`${name}, ${holds}`} style={styles.version}>
+      <AppText style={[styles.name, { color: ink }]}>{name}</AppText>
+      <CountFigure text={holds} size={27} colour={strong ? ink : colours.mutedText} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  art: {
-    alignSelf: 'flex-start',
-  },
-  versions: {
-    flexDirection: 'row',
-  },
-  version: {
-    flex: 1,
-    boxShadow: '0 1px 2px rgba(30, 42, 59, 0.05), 0 6px 16px rgba(30, 42, 59, 0.06)',
-  },
-  name: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  count: {
-    fontSize: 15,
-    lineHeight: 34,
-  },
-  number: {
-    fontSize: 26,
-    lineHeight: 34,
-    fontWeight: '600',
-  },
+  versions: { flexDirection: 'row', backgroundColor: softWhite },
+  version: { flex: 1, alignItems: 'center' },
+  between: { width: 1.5 },
+  name: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
 });

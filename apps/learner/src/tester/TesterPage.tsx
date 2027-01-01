@@ -53,6 +53,7 @@ export function TesterPage() {
       {(room) => (
         <>
           <ScrollView
+            showsVerticalScrollIndicator={false}
             scrollIndicatorInsets={{ top: room.paddingTop }}
             contentContainerStyle={room}
             testID="tester-scroll"

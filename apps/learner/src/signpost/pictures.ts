@@ -17,6 +17,14 @@ import stopwatch from '../../assets/signpost/things/exam.webp';
 import deck from '../../assets/signpost/things/practice.webp';
 import world from '../../assets/signpost/things/sim.webp';
 import elk from '../../assets/signpost/things/signs.webp';
+import largeBook from '../../assets/signpost/things/large/book.webp';
+import largeWheel from '../../assets/signpost/things/large/drive.webp';
+import largeStopwatch from '../../assets/signpost/things/large/exam.webp';
+import calendar from '../../assets/signpost/things/large/plan.webp';
+import largeDeck from '../../assets/signpost/things/large/practice.webp';
+import gauge from '../../assets/signpost/things/large/progress.webp';
+import largeElk from '../../assets/signpost/things/large/signs.webp';
+import largeWorld from '../../assets/signpost/things/large/sim.webp';
 
 import type { Sign } from './layout';
 
@@ -37,6 +45,18 @@ export const flyingThings: Readonly<Record<Sign, ImageSourcePropType>> = {
   exam: stopwatch,
   sim: world,
   drive: wheel,
+};
+/** The same in the size of a popup, and those of Din plan and Framsteg. Nothing stands on the calendar. */
+export type LargeThing = Sign | 'plan' | 'progress';
+export const largeThings: Readonly<Record<LargeThing, ImageSourcePropType>> = {
+  book: largeBook,
+  signs: largeElk,
+  practice: largeDeck,
+  exam: largeStopwatch,
+  sim: largeWorld,
+  drive: largeWheel,
+  plan: calendar,
+  progress: gauge,
 };
 /** A white disc with a soft edge, which spreads the colour of a page over its card. */
 export const spreadPicture: ImageSourcePropType = spread;

@@ -1,17 +1,16 @@
 import { maxFreeTextLength, type DeviceSurvey, type SurveyAnswer } from '@teoriproffs/local-store';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '../design/AppText';
-import { Button } from '../design/Button';
 import { Choice } from '../design/Choice';
 import { ContentText } from '../design/ContentText';
+import { useFit } from '../design/fit';
 import { FreeText } from '../design/FreeText';
-import { spacing } from '../design/tokens';
 
-/** The ratings of a rating question, from the worst to the best. */
-const ratings = [1, 2, 3, 4, 5] as const;
+import { Asks } from './Asks';
+import { RatingRow } from './RatingRow';
 
 /** The answers as the API takes them: a text without spaces at its ends, and an empty text as none. */
 function repliesOf(survey: DeviceSurvey, answers: readonly SurveyAnswer[]): SurveyAnswer[] {
@@ -30,14 +29,20 @@ function repliesOf(survey: DeviceSurvey, answers: readonly SurveyAnswer[]): Surv
  * the API with the next sync.
  */
 export function SurveyPrompt({
+  open,
   survey,
   onReply,
+  onDone,
 }: {
+  open: boolean;
   survey: DeviceSurvey;
   /** Takes the answers, or null when the learner dismissed the survey. */
   onReply: (answers: SurveyAnswer[] | null) => void;
+  /** Runs when the learner has replied. */
+  onDone: () => void;
 }) {
   const { t } = useTranslation();
+  const fit = useFit();
   const [answers, setAnswers] = useState<SurveyAnswer[]>(() => survey.questions.map(() => null));
   const replies = repliesOf(survey, answers);
 
@@ -46,64 +51,76 @@ export function SurveyPrompt({
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <AppText variant="title" accessibilityRole="header">
-        {t('survey.title')}
-      </AppText>
-      <AppText>{t('survey.intro')}</AppText>
+    <Asks
+      open={open}
+      title={t('survey.title')}
+      line={t('survey.ask')}
+      send={{
+        label: t('survey.send'),
+        sent: t('breakReason.sent'),
+        thanks: t('survey.thanks'),
+        disabled: replies.every((reply) => reply === null),
+        onSend: () => {
+          onReply(replies);
+        },
+        testID: 'survey-send',
+      }}
+      skip={{
+        label: t('survey.dismiss'),
+        onSkip: () => {
+          onReply(null);
+        },
+        testID: 'survey-dismiss',
+      }}
+      onDone={onDone}
+      testID="survey-prompt"
+    >
       {survey.questions.map((question, index) => {
         const given = answers[index] ?? null;
-        const key = `${String(index)}-${question.text}`;
+        const testID = `survey-${String(index)}`;
         return (
-          <View key={key} style={styles.question}>
-            <ContentText language="sv" style={styles.questionText}>
+          <View
+            key={`${String(index)}-${question.text}`}
+            style={{ gap: 9 * fit, marginTop: (index === 0 ? 2 : 14) * fit }}
+          >
+            <ContentText language="sv" style={styles.question}>
               {question.text}
             </ContentText>
-            {question.kind === 'single-choice' && (
+            {question.kind === 'single-choice' ? (
               <View
                 accessibilityRole="radiogroup"
                 accessibilityLabel={question.text}
-                style={styles.choices}
+                style={{ gap: 9 * fit }}
               >
                 {question.options.map((option, number) => (
                   <Choice
                     key={`${String(number)}-${option}`}
+                    inSheet
                     role="radio"
                     label={option}
                     checked={given === number}
                     onPress={() => {
                       answer(index, number);
                     }}
-                    testID={`survey-${String(index)}-option-${String(number)}`}
+                    testID={`${testID}-option-${String(number)}`}
                   />
                 ))}
               </View>
-            )}
-            {question.kind === 'rating' && (
-              <View
-                accessibilityRole="radiogroup"
-                accessibilityLabel={question.text}
-                style={styles.choices}
-              >
+            ) : question.kind === 'rating' ? (
+              <>
+                <RatingRow
+                  label={question.text}
+                  given={typeof given === 'number' ? given : undefined}
+                  onRate={(rating) => {
+                    answer(index, rating);
+                  }}
+                  testID={testID}
+                />
                 <AppText variant="muted">{t('survey.ratingHint')}</AppText>
-                {ratings.map((rating) => (
-                  <Choice
-                    key={rating}
-                    role="radio"
-                    label={String(rating)}
-                    accessibilityLabel={t('survey.rating', { value: rating })}
-                    checked={given === rating}
-                    onPress={() => {
-                      answer(index, rating);
-                    }}
-                    testID={`survey-${String(index)}-rating-${String(rating)}`}
-                  />
-                ))}
-              </View>
-            )}
-            {question.kind === 'free-text' && (
+              </>
+            ) : (
               <FreeText
-                label={question.text}
+                label={t('survey.write')}
                 value={typeof given === 'string' ? given : ''}
                 onChangeText={(text) => {
                   answer(index, text);
@@ -113,44 +130,16 @@ export function SurveyPrompt({
                   used: typeof given === 'string' ? given.length : 0,
                   max: maxFreeTextLength,
                 })}
-                testID={`survey-${String(index)}-text`}
+                testID={`${testID}-text`}
               />
             )}
           </View>
         );
       })}
-      <Button
-        label={t('survey.send')}
-        disabled={replies.every((reply) => reply === null)}
-        onPress={() => {
-          onReply(replies);
-        }}
-        testID="survey-send"
-      />
-      <Button
-        label={t('survey.dismiss')}
-        variant="white"
-        onPress={() => {
-          onReply(null);
-        }}
-        testID="survey-dismiss"
-      />
-    </ScrollView>
+    </Asks>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    gap: spacing.m,
-    paddingVertical: spacing.l,
-  },
-  question: {
-    gap: spacing.s,
-  },
-  questionText: {
-    fontWeight: '600',
-  },
-  choices: {
-    gap: spacing.s,
-  },
+  question: { fontSize: 17, lineHeight: 24, fontWeight: '600' },
 });

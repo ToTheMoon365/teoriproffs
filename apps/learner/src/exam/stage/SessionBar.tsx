@@ -1,15 +1,11 @@
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { BookBar } from '../../book/BookBar';
 import { AppText } from '../../design/AppText';
 import { QuestionTop } from '../../practice/QuestionTop';
-import { clockOf } from '../clock';
-import { ClockDigits } from '../ClockDigits';
 import { examLook as look } from '../examLook';
-import { useTimeLeft } from '../timeLeft';
-import { timeLook } from '../timeLook';
+import { ClockNow } from '../ClockNow';
 
 /** The size of the time, in dp at a fit of 1. */
 const digits = 21;
@@ -45,7 +41,7 @@ export function SessionBar({
       <QuestionTop
         heading={
           <View style={{ paddingStart: room }}>
-            <TimeLeft startedAt={startedAt} endsAt={endsAt} />
+            <ClockNow startedAt={startedAt} endsAt={endsAt} size={digits} />
             <AppText
               accessibilityRole="header"
               numberOfLines={1}
@@ -64,29 +60,6 @@ export function SessionBar({
   );
 }
 
-/** The time left. A screen reader reads it in words when the learner moves to it, and does not announce each second. */
-function TimeLeft({ startedAt, endsAt }: { startedAt: number; endsAt: number }) {
-  const { t } = useTranslation();
-  const left = useTimeLeft(endsAt);
-  const clock = clockOf(left);
-  const { ink } = timeLook(Math.min(1, left / (endsAt - startedAt)));
-  return (
-    <View
-      accessible
-      accessibilityRole="timer"
-      accessibilityLabel={t('exam.remaining', {
-        minutes: t('exam.minutes', { count: clock.minutes }),
-        seconds: t('exam.seconds', { count: clock.seconds }),
-      })}
-      style={styles.time}
-      testID="remaining-time"
-    >
-      <ClockDigits clock={clock} size={digits} colour={ink} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  time: { flexDirection: 'row' },
   line: { color: look.ink, fontSize: 13.5, lineHeight: 18 },
 });

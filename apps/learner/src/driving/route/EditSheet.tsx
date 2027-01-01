@@ -5,12 +5,16 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useFit } from '../../design/fit';
-import { Sheet } from '../../design/Sheet';
+import { Sheet, sheetGroundOf } from '../../design/Sheet';
 import { TextField } from '../../design/TextField';
+import { partColours } from '../../home/parts';
+import { PartThing } from '../../part/PartThing';
+import { Popup, PopupText } from '../../part/Popup';
 import type { Drive } from '../record/drives';
 
 import { useDriveWords } from './driveName';
 
+const look = partColours.drive;
 /** The longest name that a drive can have, which still has room on one line. */
 const longest = 28;
 
@@ -39,15 +43,18 @@ export function EditSheet({
   };
   if (asks) {
     return (
-      <Sheet
+      <Popup
         open={open}
         onClose={closes}
+        look={look}
+        thing={<PartThing thing="drive" />}
         title={t('driving.edit.sure')}
-        line={t('driving.edit.gone')}
-        action={{ label: t('driving.edit.removes'), onPress: onForget, testID: 'removes' }}
-        quiet={{ label: t('driving.edit.keeps'), onPress: closes, testID: 'keeps' }}
+        action={{ label: t('driving.edit.keeps'), onPress: closes, testID: 'keeps' }}
+        quiet={{ label: t('driving.edit.removes'), onPress: onForget, testID: 'removes' }}
         testID="edit-drive"
-      />
+      >
+        <PopupText>{t('driving.edit.gone')}</PopupText>
+      </Popup>
     );
   }
   return (
@@ -55,6 +62,7 @@ export function EditSheet({
       open={open}
       onClose={closes}
       title={t('driving.edit.title')}
+      ground={sheetGroundOf(look)}
       action={{
         label: t('driving.edit.save'),
         onPress: () => {
@@ -73,6 +81,7 @@ export function EditSheet({
     >
       <View style={{ marginTop: 14 * fit, marginBottom: 6 * fit }}>
         <TextField
+          soft
           label={t('driving.edit.name')}
           value={name}
           onChangeText={setName}

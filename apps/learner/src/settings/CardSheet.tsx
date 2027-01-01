@@ -65,6 +65,7 @@ export function CardSheet({
     >
       <View style={{ marginTop: 10 * fit }}>
         <TextField
+          soft
           label={t('newLearner.nameLabel')}
           value={name}
           onChangeText={(value) => {

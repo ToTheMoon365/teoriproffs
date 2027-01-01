@@ -4,18 +4,14 @@
 // same question and answer, so that the learner keeps their place.
 import type { Provision } from '@teoriproffs/content-schema';
 import type { StoredQuestion } from '@teoriproffs/local-store';
-import MessageCircleExclamationPoint from 'lucide-react-native/icons/message-circle-exclamation-point';
-import Scale from 'lucide-react-native/icons/scale';
-import { useState, type ComponentProps } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
-import { AppText } from '../design/AppText';
+import { Choice } from '../design/Choice';
 import { useFit } from '../design/fit';
-import { Icon } from '../design/Icon';
-import { Pressable } from '../design/Pressable';
-import { Sheet } from '../design/Sheet';
-import { colours, fontFamily, fontSizes } from '../design/tokens';
+import { FreeText } from '../design/FreeText';
+import { Sheet, sheetGroundOf } from '../design/Sheet';
 import type { PartColours } from '../home/parts';
 import type { Language } from '../i18n/languages';
 import {
@@ -27,27 +23,6 @@ import {
 import { useStore } from '../store/StoreProvider';
 
 import { ProvisionWording } from './ProvisionWording';
-
-/** The symbol of a sheet on a tile in the part's colours. */
-function SheetArt({
-  icon,
-  look,
-}: {
-  icon: ComponentProps<typeof Icon>['icon'];
-  look: PartColours;
-}) {
-  const fit = useFit();
-  return (
-    <View
-      style={[
-        styles.art,
-        { width: 56 * fit, height: 56 * fit, borderRadius: 15 * fit, backgroundColor: look.pill },
-      ]}
-    >
-      <Icon icon={icon} colour={look.ink} size={26} />
-    </View>
-  );
-}
 
 /**
  * S10: the wording of the provisions that the question cites (SWR-APP-011),
@@ -81,7 +56,7 @@ export function ProvisionSheet({
       open={provisions.length > 0}
       onClose={onClose}
       title={several ? t('practice.legalBasis') : (shown[0]?.section ?? '')}
-      art={<SheetArt icon={Scale} look={look} />}
+      ground={sheetGroundOf(look)}
       action={{
         label: back ?? t('practice.backToQuestion'),
         onPress: onClose,
@@ -126,7 +101,8 @@ export function ReportSheet({
       open={open}
       onClose={onClose}
       title={t('report.title')}
-      art={<SheetArt icon={MessageCircleExclamationPoint} look={look} />}
+      line={t('report.intro')}
+      ground={sheetGroundOf(look)}
       action={{
         label: t('report.send'),
         disabled: category === undefined,
@@ -142,111 +118,34 @@ export function ReportSheet({
       quiet={{ label: t('practice.cancel'), onPress: onClose, testID: 'cancel-report' }}
       testID="report-sheet"
     >
-      <AppText style={[styles.intro, { marginTop: 6 * fit }]}>{t('report.intro')}</AppText>
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={t('report.intro')}
-        style={{ marginTop: 12 * fit, gap: 8 * fit }}
+        style={{ marginTop: 14 * fit, gap: 8 * fit }}
       >
-        {reportCategories.map((option) => {
-          const chosen = option === category;
-          return (
-            <Pressable
-              key={option}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: chosen }}
-              onPress={() => {
-                setCategory(option);
-              }}
-              style={[
-                styles.choice,
-                {
-                  minHeight: 48 * fit,
-                  gap: 12 * fit,
-                  borderRadius: 14 * fit,
-                  paddingHorizontal: (chosen ? 13.5 : 14) * fit,
-                  borderWidth: chosen ? 2 : 1.5,
-                },
-                chosen && { borderColor: look.line, backgroundColor: look.tint },
-              ]}
-              testID={`category-${option}`}
-            >
-              <View
-                style={[
-                  styles.radio,
-                  {
-                    width: 22 * fit,
-                    height: 22 * fit,
-                    borderRadius: 11 * fit,
-                    borderWidth: (chosen ? 6.5 : 2) * fit,
-                  },
-                  chosen && { borderColor: look.ink },
-                ]}
-              />
-              <AppText style={styles.choiceText}>{t(`report.${option}`)}</AppText>
-            </Pressable>
-          );
-        })}
+        {reportCategories.map((option) => (
+          <Choice
+            key={option}
+            inSheet
+            role="radio"
+            label={t(`report.${option}`)}
+            checked={option === category}
+            look={look}
+            onPress={() => {
+              setCategory(option);
+            }}
+            testID={`category-${option}`}
+          />
+        ))}
+        <FreeText
+          label={t('report.comment')}
+          value={comment}
+          onChangeText={setComment}
+          maxLength={maxComment}
+          counter={t('report.characters', { used: comment.length, max: maxComment })}
+          testID="report-comment"
+        />
       </View>
-      <AppText style={[styles.intro, { marginTop: 14 * fit }]}>{t('report.comment')}</AppText>
-      <TextInput
-        accessibilityLabel={t('report.comment')}
-        value={comment}
-        onChangeText={setComment}
-        maxLength={maxComment}
-        multiline
-        style={[
-          styles.field,
-          {
-            marginTop: 8 * fit,
-            minHeight: 84 * fit,
-            borderRadius: 14 * fit,
-            paddingHorizontal: 14 * fit,
-            paddingVertical: 12 * fit,
-            fontSize: fontSizes.body * fit,
-          },
-        ]}
-        testID="report-comment"
-      />
-      <AppText style={[styles.count, { marginTop: 6 * fit }]} testID="report-characters">
-        {t('report.characters', { used: comment.length, max: maxComment })}
-      </AppText>
     </Sheet>
   );
 }
-
-const styles = StyleSheet.create({
-  art: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  intro: {
-    fontWeight: '600',
-  },
-  choice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colours.surface,
-    borderColor: '#e3ddd3',
-  },
-  radio: {
-    borderColor: '#b9b2a6',
-    backgroundColor: colours.surface,
-  },
-  choiceText: {
-    flex: 1,
-  },
-  field: {
-    borderWidth: 1.5,
-    borderColor: '#c9c2b6',
-    color: colours.text,
-    fontFamily,
-    textAlignVertical: 'top',
-  },
-  count: {
-    color: colours.mutedText,
-    fontSize: 13,
-    lineHeight: 18,
-    textAlign: 'right',
-  },
-});

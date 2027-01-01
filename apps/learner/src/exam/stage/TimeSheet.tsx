@@ -6,7 +6,7 @@ import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
 import { Icon } from '../../design/Icon';
 import { Pressable } from '../../design/Pressable';
-import { Sheet } from '../../design/Sheet';
+import { Sheet, sheetGroundOf } from '../../design/Sheet';
 import { colours } from '../../design/tokens';
 import { examLook as look } from '../examLook';
 
@@ -29,6 +29,7 @@ export function TimeSheet({ open, limits, time, onTime, onClose }: TimeSheetProp
       open={open}
       onClose={onClose}
       title={t('exam.timeChoice')}
+      ground={sheetGroundOf(look)}
       quiet={{ label: t('exam.done'), onPress: onClose, testID: 'exam-time-done' }}
       testID="exam-times"
     >
@@ -59,7 +60,7 @@ export function TimeSheet({ open, limits, time, onTime, onClose }: TimeSheetProp
                   paddingHorizontal: 18 * fit,
                   gap: 12 * fit,
                 },
-                chosen && { backgroundColor: look.tint, borderColor: look.line },
+                chosen && { borderColor: look.ink },
                 pressed && !chosen && styles.pressed,
               ]}
               testID={`exam-time-${String(minutes)}`}
@@ -83,7 +84,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: 'transparent',
     backgroundColor: colours.surface,
   },

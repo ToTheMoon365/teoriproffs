@@ -179,7 +179,7 @@ export function WatchOnWay({
 }
 
 /** How wide the disc of the time is, which fills the dial, in shares of the side. */
-const discSize = 0.645;
+export const discSize = 0.645;
 
 interface TimeOfExam {
   startedAt: number;

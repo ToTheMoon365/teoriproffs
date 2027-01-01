@@ -12,7 +12,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
-import { Sheet } from '../design/Sheet';
+import { Sheet, sheetGroundOf } from '../design/Sheet';
 import { colours, fontSizes, partSizes } from '../design/tokens';
 import { BarRow, WhiteCard, whiteTrack } from '../design/WhiteCard';
 import { partColours } from '../home/parts';
@@ -125,6 +125,7 @@ export function RealitySheet({
       open={open}
       onClose={close}
       title={died}
+      ground={sheetGroundOf(look)}
       line={words(accidents.says)}
       action={{
         label: t('simulator.place.start', { place: inSentence(textIn(place.name, language)) }),
