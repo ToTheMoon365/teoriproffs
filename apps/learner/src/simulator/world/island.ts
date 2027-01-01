@@ -1,8 +1,7 @@
 // A situation as a small world of its own (D-224): a round piece of its place
 // with everyone at the line, on a bowl of stone, with a house and some trees,
 // all of it as small as toys. `pnpm world:pictures` takes one of each situation
-// for the pages of Simulator (S34, S53 and S44). It also takes the learner's
-// car from every side, and a cloud, for the road that goes from world to world.
+// for the pages of Simulator (S34, S53 and S44), and the one on its sign on Home.
 // Only a development build has this file.
 /* eslint-disable @typescript-eslint/dot-notation -- the stage has no words for what only a picture needs */
 import {
@@ -24,13 +23,12 @@ import {
 } from '@teoriproffs/simulator';
 import * as THREE from 'three';
 
-import carSheet from '../carSheet.json';
+import { crossingPictures } from '../townSigns';
 
 import type { Actor } from './actors';
 import { Band } from './band';
 import { asideOf, bring, signsNear, type Nearer } from './island-country';
 import { gardenOf } from './island-garden';
-import { random } from './random';
 import { rest } from './rest';
 import { signPosts } from './signs';
 import type { Stage } from './stage';
@@ -45,8 +43,12 @@ export interface IslandLook {
   readonly ahead?: number | undefined;
   /** Who is on the piece although they are farther away in the drive. */
   readonly nearer?: Nearer | undefined;
-  /** Where in a roundabout the piece has its middle, and how large it is, when it is about a crossing for those who walk there. */
+  /** Where in a roundabout the piece has its middle, and how large it is, when it is about a crossing for those who walk there. A piece of a road has its middle at the learner's car. */
   readonly round?: Round | undefined;
+  /** How much larger than they really are its road users are, when it is not as in the other pictures. */
+  readonly cars?: number | undefined;
+  /** How much larger than usual the picture is, in points, for a world that fills a page. */
+  readonly grown?: number | undefined;
 }
 interface Round {
   readonly middle: readonly [number, number];
@@ -57,7 +59,7 @@ interface Round {
 const [aside, tilt] = [-Math.PI / 6, (38 * Math.PI) / 180];
 /** The picture, in points, and how much wider it is than its world. */
 const picture = { wide: 720, high: 640, room: 1.06 } as const;
-/** A picture with more letters than so in its data, which is about 56 kB, is drawn once more with less detail. */
+/** A picture with more letters than so in its data, which is about 56 kB, is drawn once more with less detail. A large one may have as many more as it is wider. */
 const mostLetters = 75_000;
 /** How far the world stands over the middle of its picture, in shares of the width. */
 const raised = 0.03;
@@ -68,15 +70,13 @@ const pieces = {
   motorway: { radius: 17, cars: 1.25 },
   countryRoad: { radius: 17, cars: 1.25 },
 } as const;
-/** The learner's sign is what a crossing is about, so it is larger still. */
+/** The learner's sign is what a crossing is about, so it is larger still, and its pole goes with it. */
 const signs = { B1: 2.3, B2: 2.2, B4: 1.9 } as const;
+const signsGrown = 2.5;
 /** A lorry and a bus fill their lane already. */
 const large = 1.15;
 /** The learner's way, in the colour that it has in a drive, and how far one sees it. */
 const way = { colour: '#3f97ff', strong: 0.92, metres: 19, over: 9 } as const;
-
-/** How much of the ground a picture of the car shows, in metres. */
-const carRoom = 5.7;
 
 /** Numbers that spread evenly between 0 and 1, for the soft edges of a picture. */
 function spread(number: number, base: number): number {
@@ -168,7 +168,8 @@ export class Islands {
   }
 
   /** The situation that the stage shows, as a small world. Gives a picture as WebP, in the text of its address. */
-  async island({ look, to, ahead = 0, nearer, round }: IslandLook): Promise<string> {
+  async island(shows: IslandLook): Promise<string> {
+    const { look, to, ahead = 0, nearer, round, grown = 1 } = shows;
     const { stage } = this;
     // A drive works out what it shows, and then the scene has to be drawn once.
     while (stage['act']?.works() === true) await rest(0);
@@ -177,8 +178,9 @@ export class Islands {
     if (nearer !== undefined) bring(stage, nearer, you.moment.at);
     const { place } = stage['props']!.scene;
     const long = isLongRoad(place);
-    const { cars, ...piece } = pieces[place.kind ?? 'crossing'];
+    const piece = pieces[place.kind ?? 'crossing'];
     const { radius } = round ?? piece;
+    const { cars = piece.cars } = shows;
     const { x, y, angle } = you.pose;
     // A crossing lies round its middle, and a road round the learner's car.
     const facing = long ? angle : Math.PI / 2;
@@ -214,13 +216,14 @@ export class Islands {
               },
             ];
       });
-      all.add((await signPosts(posts)).object);
+      // The same picture of the signs as the crossing has, which the scene reads for all of them.
+      all.add((await signPosts(posts, crossingPictures, signsGrown)).object);
     } else if (place.kind === 'countryRoad') all.add(await signsNear(middle, radius));
 
     return this.alone(all, () => {
       this.leaveOut(middle, radius, cars);
-      const { wide, high, room } = picture;
-      const half = radius * room;
+      const [wide, high] = [picture.wide * grown, picture.high * grown];
+      const half = radius * picture.room;
       const lens = this.lens(half, (half * high) / wide, turn, middle);
       const sides = 40;
       stage['renderer'].clippingPlanes = Array.from({ length: sides }, (_, side) => {
@@ -233,73 +236,8 @@ export class Islands {
       });
       const cut = this.cutOut(lens, wide, high, raised * wide);
       stage['renderer'].clippingPlanes = [];
-      return this.withShadow(cut, wide / (2 * half), radius);
+      return this.withShadow(cut, wide / (2 * half), radius, grown);
     });
-  }
-
-  /**
-   * The learner's car from every side that a road down a page has, in rows:
-   * straight to the right first, then by straight down to straight to the left.
-   */
-  car(): string {
-    const { across, count, size } = carSheet;
-    const { object } = this.you.figure;
-    const home = object.parent!;
-    const before = { place: object.position.clone(), turn: object.rotation.clone() };
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(40, 40),
-      new THREE.ShadowMaterial({ opacity: 0.34 }),
-    );
-    floor.receiveShadow = true;
-    const stand = new THREE.Group();
-    stand.add(floor, object);
-    object.position.set(0, 0, 0);
-    const sheet = paper(size * across, size * Math.ceil(count / across));
-    this.studio(stand, () => {
-      const lens = this.lens(carRoom / 2, carRoom / 2, 0, [0, 0], 0.45);
-      for (let one = 0; one < count; one += 1) {
-        object.rotation.set(0, 0, (-Math.PI * one) / (count - 1));
-        this.stage['renderer'].shadowMap.needsUpdate = true;
-        const cut = this.cutOut(lens, size, size);
-        sheet.drawImage(cut.canvas, (one % across) * size, Math.floor(one / across) * size);
-      }
-    });
-    home.add(object);
-    object.position.copy(before.place);
-    object.rotation.copy(before.turn);
-    return sheet.canvas.toDataURL('image/webp', 0.8);
-  }
-
-  /** A cloud of soft round puffs, white above and in its own shadow below. */
-  cloud(): string {
-    const [wide, high] = [600, 300];
-    const page = paper(wide, high);
-    const chance = random(5);
-    const puffs = Array.from({ length: 90 }, () => {
-      const across = chance() * 2 - 1;
-      // It is highest in its middle, and flat below.
-      const top = (1 - across * across) ** 0.7;
-      const size = 26 + 46 * top * (0.4 + 0.6 * chance());
-      return {
-        x: wide / 2 + across * (wide / 2 - 70),
-        y: high - 84 - chance() * top * 112,
-        size,
-      };
-    }).sort((one, other) => one.y - other.y);
-    for (const [colour, strong, lower] of [
-      ['148, 172, 204', 0.3, 13],
-      ['255, 255, 255', 0.62, 0],
-    ] as const) {
-      for (const { x, y, size } of puffs) {
-        const soft = page.createRadialGradient(x, y + lower, size * 0.1, x, y + lower, size);
-        soft.addColorStop(0, `rgba(${colour}, ${String(strong)})`);
-        soft.addColorStop(0.55, `rgba(${colour}, ${String(strong * 0.7)})`);
-        soft.addColorStop(1, `rgba(${colour}, 0)`);
-        page.fillStyle = soft;
-        page.fillRect(x - size, y + lower - size, 2 * size, 2 * size);
-      }
-    }
-    return page.canvas.toDataURL('image/webp', 0.86);
   }
 
   /** The way that the learner takes from here. */
@@ -366,17 +304,6 @@ export class Islands {
       one.scale.setScalar(cars);
       one.visible &&= Math.hypot(one.position.x - x, one.position.y - y) < radius - 0.6;
     }
-  }
-
-  /** Does something with only `more` and the light in the scene. */
-  private studio<Made>(more: THREE.Object3D, does: () => Made): Made {
-    const scene = this.stage['scene'];
-    return this.alone(more, () => {
-      for (const part of scene.children) {
-        part.visible = part === more || part instanceof THREE.Light;
-      }
-      return does();
-    });
   }
 
   /** Does something with `more` in the scene and nothing far away, and then everything is as it was. */
@@ -469,8 +396,13 @@ export class Islands {
   }
 
   /** The world over its own soft shadow on the page, as it floats there. */
-  private withShadow(cut: CanvasRenderingContext2D, scale: number, radius: number): string {
-    const { wide, high } = picture;
+  private withShadow(
+    cut: CanvasRenderingContext2D,
+    scale: number,
+    radius: number,
+    grown: number,
+  ): string {
+    const [wide, high] = [picture.wide * grown, picture.high * grown];
     const page = paper(wide, high);
     const lowest = (raised * -wide) / scale + radius * 0.55 * Math.cos(tilt) + 0.4;
     page.filter = `blur(${String(scale * 1.6)}px)`;
@@ -483,6 +415,6 @@ export class Islands {
     page.drawImage(cut.canvas, 0, 0);
     // The leaves of many trees take much more room than a street, and look the same with less.
     const drawn = page.canvas.toDataURL('image/webp', 0.84);
-    return drawn.length < mostLetters ? drawn : page.canvas.toDataURL('image/webp', 0.72);
+    return drawn.length < mostLetters * grown ? drawn : page.canvas.toDataURL('image/webp', 0.72);
   }
 }

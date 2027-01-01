@@ -125,10 +125,15 @@ export interface Signs {
   readonly picture: THREE.Texture | null;
 }
 
-/** Puts up the signs of a place, each towards who comes, and on both sides of a post that says so. */
+/**
+ * Puts up the signs of a place, each towards who comes, and on both sides of a post that says so.
+ *
+ * @param grown How much larger than on a road they are, as in a picture of a small world.
+ */
 export async function signPosts(
   posts: readonly Post<string>[],
   texts: Pictures = signPictures,
+  grown = 1,
 ): Promise<Signs> {
   const object = new THREE.Group();
   if (posts.length === 0) return { object, picture: null };
@@ -157,7 +162,9 @@ export async function signPosts(
     // A board needs two poles, which it hides the ends of.
     const widest = Math.max(...signs.map(({ wide }) => wide));
     const [feet, thick, tall] =
-      widest > boards ? [[-0.3, 0.3], 0.055, top - 0.1] : [[0], 0.03, top + 0.03];
+      widest > boards * grown
+        ? [[-0.3, 0.3], 0.055 * grown, top - 0.1]
+        : [[0], 0.03 * grown, top + 0.03];
     for (const foot of feet) {
       const stick = new THREE.CylinderGeometry(thick, thick, tall, 10)
         .rotateX(Math.PI / 2)

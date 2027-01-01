@@ -72,5 +72,5 @@ export async function signsNear(
   const near = [...own, ...otherPosts(road)].filter(
     ({ at }) => Math.hypot(at[0] - x, at[1] - y) < reach,
   );
-  return (await signPosts(near, countryPictures)).object;
+  return (await signPosts(near, countryPictures, larger.signs)).object;
 }
