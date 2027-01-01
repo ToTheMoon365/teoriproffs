@@ -25,8 +25,14 @@ export function BookText({
       language={text.language}
       // No title leaves a word alone on its last line.
       {...(as in titled && balanced)}
-      // Literata has no Arabic letters, so Arabic titles are in the app's own typeface.
-      style={[type[as], text.language === 'ar' && styles.arabic, { color: colour }, style]}
+      style={[
+        type[as],
+        as in titled && styles.tails,
+        // Literata has no Arabic letters, so Arabic titles are in the app's own typeface.
+        text.language === 'ar' && styles.arabic,
+        { color: colour },
+        style,
+      ]}
       {...props}
     >
       {text.text}
@@ -35,6 +41,10 @@ export function BookText({
 }
 
 const styles = StyleSheet.create({
+  /** The lines of a title lie close, so the tails of its last one reach below it, where a phone would cut them. */
+  tails: {
+    overflow: 'visible',
+  },
   arabic: {
     fontFamily,
     letterSpacing: 0,

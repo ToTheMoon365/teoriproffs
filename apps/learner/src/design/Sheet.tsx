@@ -366,6 +366,8 @@ export function Sheet({
   const head = (
     <AppText
       variant="title"
+      // No title in the middle leaves a word alone on its last line.
+      {...(centred && { textBreakStrategy: 'balanced', lineBreakStrategyIOS: 'push-out' })}
       accessibilityRole="header"
       style={[styles.title, centred && styles.middle]}
     >
