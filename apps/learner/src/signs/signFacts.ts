@@ -51,10 +51,19 @@ export interface SignFacts {
   records: ReadonlyMap<string, SignRecord>;
 }
 
-/** Reads the signs of the package on the device and what the learner knows of them. */
-export function readSignFacts(db: Database, release: InstalledRelease, offer: Offer): SignFacts {
+/**
+ * Reads the signs of the package on the device and what the learner knows of them.
+ *
+ * @param signs The signs of the package, when the caller has read them already.
+ */
+export function readSignFacts(
+  db: Database,
+  release: InstalledRelease,
+  offer: Offer,
+  signs = publishedRoadSigns(db, release.package),
+): SignFacts {
   const categories = release.definition.roadSignCategories;
-  const all = inSignOrder(publishedRoadSigns(db, release.package), categories);
+  const all = inSignOrder(signs, categories);
   const open = offeredSigns(all, categories, offer);
   const mayOpen = new Set(open.map(({ category }) => category));
   const answers = signAnswers(db, release.package);

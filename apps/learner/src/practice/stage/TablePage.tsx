@@ -7,7 +7,6 @@
 // holds nothing yet is faint. In the free version the way to all the questions
 // stands last (SWR-APP-096).
 import type { InstalledRelease } from '@teoriproffs/local-store';
-import ArrowRight from 'lucide-react-native/icons/arrow-right';
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -21,20 +20,17 @@ import {
 } from 'react-native';
 
 import deck from '../../../assets/signpost/things/practice.webp';
-import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
-import { goGreen } from '../../design/GoButton';
-import { Icon } from '../../design/Icon';
-import { Pressable } from '../../design/Pressable';
-import { colours, meaningColours, pageMargin } from '../../design/tokens';
+import { meaningColours, pageMargin } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 import { areaNameIn, type ShownText } from '../../i18n/contentText';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { MixedCard } from '../../part/MixedCard';
 import { native } from '../../part/motion';
 import { dealt } from '../../part/rising';
 import { SoftRow } from '../../part/SoftRow';
 import { sizes, tableOf, type TablePlace } from '../../part/table';
-import { cardStyles, shadowOf, ThingCard } from '../../part/ThingCard';
+import { ThingCard } from '../../part/ThingCard';
 import type { PracticeFacts } from '../readPractice';
 import type { PracticeScope } from '../session';
 import { areaThing, wayThings } from '../things';
@@ -330,33 +326,14 @@ function Mixed({ line, onPress }: { line: string; onPress: () => void }) {
   const { t } = useTranslation();
   const fit = useFit();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${t('practice.page.mixed')}, ${line}`}
+    <MixedCard
+      look={look}
+      art={<Image source={deck} fadeDuration={0} style={{ width: 62 * fit, height: 62 * fit }} />}
+      name={t('practice.page.mixed')}
+      line={line}
       onPress={onPress}
-      style={({ pressed }) => [
-        cardStyles.card,
-        shadowOf(look),
-        styles.mixed,
-        {
-          borderRadius: 22 * fit,
-          gap: 14 * fit,
-          paddingStart: 14 * fit,
-          paddingEnd: 16 * fit,
-        },
-        pressed && cardStyles.pressed,
-      ]}
       testID="practice-mixed"
-    >
-      <Image source={deck} fadeDuration={0} style={{ width: 62 * fit, height: 62 * fit }} />
-      <View style={styles.fill}>
-        <AppText style={styles.mixedName}>{t('practice.page.mixed')}</AppText>
-        <AppText style={styles.line}>{line}</AppText>
-      </View>
-      <View style={[styles.go, { width: 40 * fit, height: 40 * fit, borderRadius: 20 * fit }]}>
-        <Icon icon={ArrowRight} directional colour={colours.onAccent} size={21} strokeWidth={2.2} />
-      </View>
-    </Pressable>
+    />
   );
 }
 
@@ -365,9 +342,4 @@ const styles = StyleSheet.create({
   // The cards lie in the same places in every language.
   table: { flex: 1, direction: 'ltr' },
   at: { position: 'absolute' },
-  fill: { flex: 1, minWidth: 0 },
-  mixed: { flex: 1, flexDirection: 'row', alignItems: 'center' },
-  mixedName: { fontSize: 19, lineHeight: 25, fontWeight: '600', letterSpacing: -0.2 },
-  line: { color: look.ink, fontSize: 13.5, lineHeight: 18, textAlign: 'auto' },
-  go: { alignItems: 'center', justifyContent: 'center', backgroundColor: goGreen.middle },
 });

@@ -14,6 +14,8 @@ const air = 24;
 const mostDealt = 9;
 /** How high the title over the rows is, with its air, in dp at a fit of 1. */
 const heading = 44;
+/** How high the line under everything is, in dp at a fit of 1. */
+const noted = 40;
 
 interface OnTable {
   key: string;
@@ -36,13 +38,17 @@ interface CardTableProps {
   shown: Animated.Value;
   /** The wide card that lies first. */
   first?: OnTable | undefined;
-  /** Those that lie two in a row. */
+  /** Those that lie two in a row, or as many as `columns` says, and how high they are at most, in dp at a fit of 1. */
   cards: readonly { key: string; face: (place: TablePlace) => ReactNode }[];
+  columns?: number | undefined;
+  most?: number | undefined;
   /** What stands in their place when there is none. */
   none?: string;
   /** The rows that lie after them, with what stands over them. */
   rows?: readonly OnTable[];
   title?: string | undefined;
+  /** A line under everything, such as what is still to come. */
+  note?: string | undefined;
   testID: string;
 }
 
@@ -53,9 +59,12 @@ export function CardTable({
   shown,
   first,
   cards,
+  columns,
+  most,
   none,
   rows = [],
   title,
+  note,
   testID,
 }: CardTableProps) {
   const fit = useFit();
@@ -66,7 +75,7 @@ export function CardTable({
   const table = tableOf(
     cards.length,
     { width: wide, height: height - under },
-    { mixed: leads > 0, after: rows.length > 0 },
+    { mixed: leads > 0, after: rows.length > 0, columns, most },
     fit,
     fontScale,
   );
@@ -75,6 +84,8 @@ export function CardTable({
   const over = title === undefined ? 0 : heading * fit * fontScale;
   const rowsFrom = table.after + over;
   const lower = (index: number) => rowsFrom + index * (row + sizes.air * fit);
+  const end = rows.length === 0 ? table.after : lower(rows.length);
+  const lines = note === undefined ? 0 : noted * fit * fontScale;
   const lies = (order: number, place: Omit<TablePlace, 'lean'>, key: string, face: ReactNode) => (
     <Animated.View
       key={key}
@@ -104,7 +115,7 @@ export function CardTable({
         overScrollMode="never"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          height: Math.max((rows.length === 0 ? table.after : lower(rows.length)) + under, height),
+          height: Math.max(end + lines + under, height),
         }}
       >
         <View style={[styles.table, { marginHorizontal: margin }]}>
@@ -124,6 +135,15 @@ export function CardTable({
             <Animated.View style={[styles.none, { top: table.after + 14 * fit, opacity: shown }]}>
               <AppText variant="muted" style={styles.middle}>
                 {none}
+              </AppText>
+            </Animated.View>
+          )}
+          {note === undefined ? null : (
+            <Animated.View
+              style={[styles.none, styles.note, { top: end, height: lines, opacity: shown }]}
+            >
+              <AppText variant="muted" style={styles.middle}>
+                {note}
               </AppText>
             </Animated.View>
           )}
@@ -156,6 +176,7 @@ const styles = StyleSheet.create({
   table: { flex: 1, direction: 'ltr' },
   at: { position: 'absolute' },
   none: { position: 'absolute', left: 0, right: 0 },
+  note: { justifyContent: 'center' },
   middle: { textAlign: 'center' },
   title: { position: 'absolute', left: 4, right: 4, justifyContent: 'flex-end', paddingBottom: 10 },
   heading: { fontSize: 17, lineHeight: 22, fontWeight: '600', letterSpacing: -0.2 },

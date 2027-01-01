@@ -19,18 +19,22 @@ export interface LessonAbout {
   locked: boolean;
 }
 
-/** The lesson of a moment, when the release has one that the learner may see. */
+/**
+ * The lesson of a moment, when the release has one that the learner may see.
+ *
+ * @param free The moments that are open without access, when the caller knows them already.
+ */
 export function lessonAbout(
   db: Database,
   release: InstalledRelease,
   access: Access,
   moment: string | undefined,
+  free: ReadonlySet<string> = freeMoments(publishedMoments(db, release.package)),
 ): LessonAbout | undefined {
   if (moment === undefined) return undefined;
   const lesson = lessonOf(db, release.package, moment);
   if (lesson === undefined) return undefined;
-  const free = freeMoments(publishedMoments(db, release.package)).has(moment);
-  const lock = momentLock(access, free);
+  const lock = momentLock(access, free.has(moment));
   return lock === 'hidden'
     ? undefined
     : { moment, minutes: readingMinutes(lesson), locked: lock === 'locked' };
