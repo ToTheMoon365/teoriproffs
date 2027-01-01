@@ -1,5 +1,4 @@
 import ArrowRight from 'lucide-react-native/icons/arrow-right';
-import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from './AppText';
@@ -23,11 +22,7 @@ interface GoButtonProps {
   /** Whether it is white, as a way on that leaves something undone, such as Hoppa över. */
   white?: boolean;
   feel?: Feel;
-  /** What lies on its end where its words begin, round its middle, such as the steering wheel of a drive. */
-  thing?: ReactNode;
   onPress: () => void;
-  /** A finger holds it, or has let it go. */
-  onHold?: ((held: boolean) => void) | undefined;
   testID?: string | undefined;
 }
 
@@ -38,9 +33,7 @@ export function GoButton({
   disabled = false,
   white = false,
   feel,
-  thing,
   onPress,
-  onHold,
   testID,
 }: GoButtonProps) {
   const fit = useFit();
@@ -53,14 +46,12 @@ export function GoButton({
       disabled={disabled}
       feel={feel}
       onPress={onPress}
-      onPressIn={() => onHold?.(true)}
-      onPressOut={() => onHold?.(false)}
       style={({ pressed }) => [
         styles.button,
         {
           minHeight: goHeight * fit,
           borderRadius: (goHeight / 2) * fit,
-          paddingHorizontal: (thing !== undefined ? 74 : on ? 52 : 28) * fit,
+          paddingHorizontal: (on ? 52 : 28) * fit,
           paddingVertical: 8 * fit,
         },
         disabled ? goGrounds.waits : white ? goGrounds.white : goGrounds.goes,
@@ -76,11 +67,6 @@ export function GoButton({
       >
         {label}
       </AppText>
-      {thing === undefined ? null : (
-        <View pointerEvents="none" style={[styles.thing, { start: (goHeight / 2) * fit }]}>
-          {thing}
-        </View>
-      )}
       {on ? (
         <View style={[styles.arrow, { end: 20 * fit }]}>
           <Icon
@@ -118,6 +104,4 @@ const styles = StyleSheet.create({
   waiting: { color: colours.mutedText },
   calm: { color: colours.text },
   arrow: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
-  // A point in the middle of its round end.
-  thing: { position: 'absolute', top: '50%', width: 0, height: 0 },
 });

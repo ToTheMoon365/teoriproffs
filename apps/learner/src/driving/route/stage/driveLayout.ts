@@ -14,6 +14,16 @@ const needed = around.over + 1 + around.under;
 /** How much of the air on a tall phone lies over the map, and between its pictures and the words. */
 const air = { over: 0.4, under: 0.36 } as const;
 
+/**
+ * The button that starts a drive, in dp at a fit of 1: how high its arch goes
+ * over it, how high it is without it, and how wide the steering wheel in the
+ * arch is, whose middle lies so far over the edge of the button.
+ */
+export const startButton = { arch: 38, high: 58, wheel: 58, over: 1 } as const;
+/** How high that button is with its arch. A larger text gets its room. */
+export const startHigh = (fontScale: number): number =>
+  startButton.arch + startButton.high + 24 * (Math.max(1, fontScale) - 1);
+
 export interface DriveLayout {
   /** How wide the map in front is. */
   map: number;
@@ -47,7 +57,7 @@ export function driveLayout(
   const credit = high.credit * fit * fontScale;
   const rest =
     bars.top +
-    (rooms.bar + rooms.dots + rooms.over + rooms.foot + rooms.under) * fit +
+    (rooms.bar + rooms.dots + startHigh(fontScale) + rooms.under) * fit +
     words +
     least +
     credit +

@@ -151,10 +151,9 @@ function Page({ drives, found, start, drivesNow, onLook }: PageProps) {
   // The wheel on the sign of Home flies here and lies on the button, and back again.
   const { width, height } = screen;
   const { bottom } = bars;
-  const isRtl = direction === 'rtl';
   useEffect(
-    () => arrival?.lands(wheelLands({ width, height }, bottom, fit, isRtl)),
-    [arrival, width, height, bottom, fit, isRtl],
+    () => arrival?.lands(wheelLands({ width, height }, bottom, fit, fontScale)),
+    [arrival, width, height, bottom, fit, fontScale],
   );
 
   // The maps that the phone does not have yet are drawn while nothing moves, those near the front first.
