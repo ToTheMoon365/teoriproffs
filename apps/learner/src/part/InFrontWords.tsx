@@ -6,9 +6,12 @@ import { useFit } from '../design/fit';
 import { colours, pageMargin } from '../design/tokens';
 
 import type { InFrontWays } from './inFrontWays';
+import { SoftSwap } from './SoftSwap';
 import type { InFrontValues } from './useInFront';
 
-/** What the thing in front of a row is called, and one line on it (RingPage, WP-258). The words of the next one come as it comes forward. */
+const same = (text: string) => text;
+
+/** What the thing in front of a row is called, and one line on it (RingPage, WP-258). The words of the next one come as it comes forward, and words that change give way to each other. */
 export const InFrontWords = memo(function InFrontWords({
   name,
   line,
@@ -53,26 +56,34 @@ export const InFrontWords = memo(function InFrontWords({
         },
       ]}
     >
-      <AppText
-        accessibilityRole="header"
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.7}
-        style={styles.name}
-        testID={inFront ? `${testID}-name` : undefined}
-      >
-        {name}
-      </AppText>
-      <AppText
-        numberOfLines={lines}
-        adjustsFontSizeToFit
-        minimumFontScale={0.8}
-        textBreakStrategy="balanced"
-        style={[styles.line, ink !== undefined && { color: ink, fontWeight: '600' }]}
-        testID={inFront ? `${testID}-line` : undefined}
-      >
-        {line}
-      </AppText>
+      <SoftSwap value={name} keyOf={same}>
+        {(text) => (
+          <AppText
+            accessibilityRole="header"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+            style={styles.name}
+            testID={inFront ? `${testID}-name` : undefined}
+          >
+            {text}
+          </AppText>
+        )}
+      </SoftSwap>
+      <SoftSwap value={line} keyOf={same}>
+        {(text) => (
+          <AppText
+            numberOfLines={lines}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            textBreakStrategy="balanced"
+            style={[styles.line, ink !== undefined && { color: ink, fontWeight: '600' }]}
+            testID={inFront ? `${testID}-line` : undefined}
+          >
+            {text}
+          </AppText>
+        )}
+      </SoftSwap>
     </Animated.View>
   );
 });

@@ -1,7 +1,6 @@
-// The two seconds in which a purchase opens the learner's road (S49, D-204):
-// the barrier opens and the car drives on, the choice gives way to what holds
-// now, and each part gets its check. The words of the offer are gone before the
-// new ones come, so that no two stand in the same place.
+// The two seconds in which a purchase opens the learner's way (S49, D-204,
+// WP-258): the barrier goes up, the car drives to the finish, and the choice
+// gives way to how long all of it is open.
 //
 // Everything follows one value that goes evenly from 0 to 1, so that it all
 // keeps step.
@@ -20,32 +19,26 @@ import { sheetLeaving } from '../design/Sheet';
 /** A value that a drawing follows and never sets. */
 export type Followed = Readonly<Pick<SharedValue<number>, 'get'>>;
 
-/** How long the road takes to open, in ms. */
-const openingTime = 2000;
-/** How long it waits before it opens, until the sheet of the purchase has gone and the page is at its top, in ms. */
-const lead = sheetLeaving + 80;
+/** How long the way takes to open, in ms. */
+const openingTime = 2400;
+/** How long it waits before it opens, until the sheet of the purchase has gone and the way stands in the ring, in ms. */
+const lead = sheetLeaving + 260;
 
-/** From where to where of the two seconds each part of the motion goes. */
+/** From where to where of that time each part of the motion goes. */
 export const openingSteps = {
-  barrier: [0, 0.3],
-  car: [0.2, 1],
-  /** What the offer said, and what holds now. */
-  goes: [0.08, 0.26],
-  comes: [0.32, 0.5],
-  /** The check of the first part, and how much later each of the others comes. */
-  check: [0.46, 0.62],
-  checkAfter: 0.065,
+  barrier: [0, 0.34],
+  car: [0.26, 1],
 } as const;
 
-/** When the button and the bar say something new, between the words that go and those that come. */
-const wordsChange = 0.29;
+/** When the words and the button say something new. */
+const wordsChange = 0.3;
 
-/** How far the page has come: before the opening, with the new words, and with the road open. */
+/** How far the page has come: before the opening, with the new words, and with the way open. */
 export type OpeningStage = 'before' | 'words' | 'done';
 
 /**
- * Opens the road once `opens` is true. With reduced motion the opened road
- * shows at once.
+ * Opens the way once `opens` is true. With reduced motion the opened way shows
+ * at once.
  *
  * @param onStart Runs as the barrier starts to open, such as for the haptic.
  */
@@ -88,19 +81,13 @@ export function useOpening(
 }
 
 /** How far a part of the motion has gone, from 0 to 1. */
-export function stepOf(value: number, [from, to]: readonly [number, number], after = 0): number {
+export function stepOf(value: number, [from, to]: readonly [number, number]): number {
   'worklet';
-  return Math.min(1, Math.max(0, (value - after - from) / (to - from)));
+  return Math.min(1, Math.max(0, (value - from) / (to - from)));
 }
 
 /** Starts and ends slowly, for what moves or changes in place. */
 export function smooth(share: number): number {
   'worklet';
   return share * share * (3 - 2 * share);
-}
-
-/** Starts fast and settles, for what opens or comes. */
-export function settle(share: number): number {
-  'worklet';
-  return 1 - (1 - share) ** 4;
 }

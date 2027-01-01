@@ -17,7 +17,6 @@ import { useRouter } from 'expo-router';
 import Calendar from 'lucide-react-native/icons/calendar';
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
 import { useExplainLock } from '../access/LockProvider';
@@ -26,21 +25,19 @@ import { useAccess, useOffer } from '../access/useAccess';
 import { checkOutcome, type CheckOutcome } from '../book/book';
 import { StateSheet } from '../book/StateSheet';
 import { shortDayAndMonth } from '../dates';
-import { AppText } from '../design/AppText';
-import { useFit } from '../design/fit';
-import { colours, meaningColours, pageMargin } from '../design/tokens';
+import { meaningColours } from '../design/tokens';
 import { useExamStart } from '../exam/useExamStart';
 import { standingOf } from '../home/home';
 import { planColours, type PartColours } from '../home/parts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { learnerAnswers } from '../newLearner/answers';
+import { BarePage } from '../part/BarePage';
 import { BarPill } from '../part/BarPill';
-import { groundOf } from '../part/ground';
-import { PageBar } from '../part/PageBar';
 import { PassRing } from '../part/PassRing';
 import { ringShares } from '../part/ringLayout';
 import { RingPage, type RingRow } from '../part/RingPage';
 import { useCovered } from '../part/useCovered';
+import { useLeave } from '../part/useLeave';
 import { useReading } from '../part/useFresh';
 import type { WayOn } from '../part/WaysOn';
 import { useStore } from '../store/StoreProvider';
@@ -92,37 +89,18 @@ export function PlanPage({ release }: { release: InstalledRelease }) {
   return plan === undefined ? <NoPlan /> : <Door release={release} {...plan} />;
 }
 
-/** Goes back to where the page came from, or to Home. */
-function useLeave(): () => void {
-  const router = useRouter();
-  return () => {
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
-  };
-}
-
 /** What stands there while the package has no questions in some area, so that it has no plan. */
 function NoPlan() {
   const { t } = useTranslation();
-  const { direction, language } = useLanguage();
-  const fit = useFit();
   const leave = useLeave();
-  const look = planColours(0);
   return (
-    <View style={[styles.page, { direction }, groundOf(look)]} testID="plan">
-      <View style={[StyleSheet.absoluteFill, styles.middle, { padding: pageMargin * fit }]}>
-        <AppText variant="muted" style={styles.centred}>
-          {t('plan.empty')}
-        </AppText>
-      </View>
-      <PageBar
-        look={look}
-        title={{ text: t('home.parts.plan'), language }}
-        line=""
-        onPress={leave}
-        testID="plan"
-      />
-    </View>
+    <BarePage
+      look={planColours(0)}
+      title={t('home.parts.plan')}
+      says={t('plan.empty')}
+      onBack={leave}
+      testID="plan"
+    />
   );
 }
 
@@ -409,9 +387,3 @@ function useWaysOn({
     },
   ];
 }
-
-const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colours.background },
-  middle: { alignItems: 'center', justifyContent: 'center' },
-  centred: { textAlign: 'center' },
-});

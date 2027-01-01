@@ -1,10 +1,11 @@
 // A page with one thing in a ring (WP-258), such as the step of now on Din plan
-// (S32) and the likely score on Framsteg (S16). The thing stands large in the
-// middle, with the next one of its row at each side, small and faint, and a
-// finger draws that one into its place. Under it stand its name and one line,
-// three small cards that lead on, and one green button. The page does not
-// scroll, but on a phone that is too low for it, or with a large text.
-import { memo, useState, type ReactNode } from 'react';
+// (S32), the likely score on Framsteg (S16) and the way to the test on Hela
+// vägen (S28). The thing stands large in the middle, with the next one of its
+// row at each side, small and faint, and a finger draws that one into its place.
+// Under it stand its name and one line, three small cards that lead on or what
+// the learner chooses there, and one green button. The page does not scroll, but
+// on a phone that is too low for it, or with a large text.
+import { memo, useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -24,9 +25,11 @@ import { groundOf } from './ground';
 import { InFrontWords } from './InFrontWords';
 import { reachOf, waysOf, type InFrontWays } from './inFrontWays';
 import { PageBar } from './PageBar';
+import type { Quiet } from './QuietWay';
 import { ringLayout } from './ringLayout';
 import { rooms } from './rooms';
 import { RowList } from './RowList';
+import { SoftSwap } from './SoftSwap';
 import { useInFront, type InFrontValues } from './useInFront';
 import { WaysOn, type WayOn } from './WaysOn';
 
@@ -54,10 +57,11 @@ export interface RingRow {
   next: () => void;
 }
 
-interface Way {
-  label: string;
-  onPress: () => void;
-  testID: string;
+/** A few words at the foot of a ring in their own colour, with a mark such as a check. */
+export interface PillWords {
+  says: string;
+  ink: string;
+  mark?: ReactNode;
 }
 
 interface RingPageProps<Thing extends RingThing> {
@@ -69,22 +73,27 @@ interface RingPageProps<Thing extends RingThing> {
   /** The row, and the one in front as the page opens. A row that changes needs another `key` of the page. */
   things: readonly Thing[];
   begins: number;
+  /** Takes the row back to its first thing once it is true, such as the way that a purchase opens. */
+  toFirst?: boolean;
   /** Draws a thing in the middle of its place. */
   draws: (thing: Thing, sizes: RingSizes) => ReactNode;
   /** The ring, when it stands still round whichever is in front. */
   still?: ((sizes: RingSizes) => ReactNode) | undefined;
   /** What stands at the foot of a ring that stands still, such as the minutes of today. */
-  pill?: string | undefined;
+  pill?: string | PillWords | undefined;
   /** What a press on the thing in front opens, or undefined when there is nothing to open. */
   opensOf: (thing: Thing) => (() => void) | undefined;
   hintOf?: (thing: Thing) => string;
-  ways: readonly WayOn[];
+  /** The cards that lead on. */
+  ways?: readonly WayOn[];
+  /** What stands in their place, and how high it is, in dp at a fit of 1. */
+  below?: { high: number; shows: ReactNode };
   buttonOf: (
     thing: Thing,
     row: RingRow,
   ) => { label: string; onPress: () => void; disabled?: boolean; testID?: string };
   /** One quiet way under the button. */
-  quiet?: Way | undefined;
+  quiet?: Quiet | undefined;
   /** What stands at the foot in place of the button. */
   foot?: ReactNode;
   /** Whether another page lies over this one, which the phone then does not draw. */
@@ -100,12 +109,14 @@ export function RingPage<Thing extends RingThing>({
   onBack,
   things,
   begins,
+  toFirst = false,
   draws,
   still,
   pill,
   opensOf,
   hintOf,
-  ways: cards,
+  ways: cards = [],
+  below,
   buttonOf,
   quiet,
   foot,
@@ -125,7 +136,13 @@ export function RingPage<Thing extends RingThing>({
   const [start] = useState(begins);
   const moving = useInFront(() => all, start, reachOf(width), arrival);
   const { finger, values, front, there, rests, goTo } = moving;
-  const layout = ringLayout(screen, bars, fit, fontScale, quiet !== undefined);
+  const goesBack = useEffectEvent(() => {
+    goTo(0);
+  });
+  useEffect(() => {
+    if (toFirst) goesBack();
+  }, [toFirst]);
+  const layout = ringLayout(screen, bars, fit, fontScale, quiet !== undefined, below?.high);
   const { ring, disc, middle } = layout;
   const sizes = { ring, disc };
   const [ways] = useState(() => waysOf(width, disc));
@@ -219,11 +236,20 @@ export function RingPage<Thing extends RingThing>({
             {pill === undefined ? null : (
               <View
                 pointerEvents="none"
+                accessibilityLiveRegion="polite"
                 style={[styles.at, styles.foot, { top: middle + ring / 2 - 20 * fit }]}
               >
-                <RingPill ink={look.ink} testID={`${testID}-pill`}>
-                  {pill}
-                </RingPill>
+                <SoftSwap
+                  value={typeof pill === 'string' ? { says: pill, ink: look.ink } : pill}
+                  keyOf={({ says }) => says}
+                  style={styles.centred}
+                >
+                  {({ says, ink, mark }) => (
+                    <RingPill ink={ink} mark={mark} testID={`${testID}-pill`}>
+                      {says}
+                    </RingPill>
+                  )}
+                </SoftSwap>
               </View>
             )}
           </View>
@@ -252,7 +278,7 @@ export function RingPage<Thing extends RingThing>({
         <Animated.View
           style={{ height: layout.ways, paddingTop: layout.waysFrom, opacity: values.words }}
         >
-          <WaysOn look={look} ways={cards} testID={testID} />
+          {below === undefined ? <WaysOn look={look} ways={cards} testID={testID} /> : below.shows}
         </Animated.View>
       </ScrollView>
       {foot ??
@@ -337,10 +363,13 @@ const InRow = memo(function InRow({
 /** A few words in white at the foot of a ring, such as how full it is. */
 export function RingPill({
   ink,
+  mark,
   children,
   testID,
 }: {
   ink: string;
+  /** What stands before the words, such as a check. */
+  mark?: ReactNode;
   children: string;
   testID?: string;
 }) {
@@ -349,9 +378,16 @@ export function RingPill({
     <View
       style={[
         styles.pill,
-        { minHeight: 30 * fit, borderRadius: 15 * fit, paddingHorizontal: 14 * fit },
+        {
+          minHeight: 30 * fit,
+          borderRadius: 15 * fit,
+          gap: 7 * fit,
+          paddingStart: (mark === undefined ? 14 : 9) * fit,
+          paddingEnd: 14 * fit,
+        },
       ]}
     >
+      {mark}
       <AppText style={[styles.says, { color: ink }]} testID={testID}>
         {children}
       </AppText>
@@ -368,8 +404,11 @@ const styles = StyleSheet.create({
   at: { position: 'absolute' },
   middle: { alignItems: 'center', justifyContent: 'center' },
   dots: { justifyContent: 'center' },
-  foot: { start: 0, end: 0, alignItems: 'center' },
+  foot: { start: 0, end: 0 },
+  centred: { alignItems: 'center' },
   pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colours.surface,
     boxShadow: '0 2px 8px rgba(30, 42, 59, 0.14)',

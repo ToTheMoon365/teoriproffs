@@ -11,13 +11,41 @@ import { settingsColours as look } from '../settings/settingsLook';
 
 import { prices } from './accessPeriods';
 
-/** The space between two periods, in dp at a fit of 1. */
-const gap = 10;
+/** The space between two periods, in dp at a fit of 1, and where they stand one under the other. */
+const gap = { beside: 10, under: 18 } as const;
+/** How high a period is, in dp at a fit of 1, and where they stand one under the other. */
+const high = { beside: 84, under: minTouchSize + 8 } as const;
 /** The size of a period's name, and the least at which three still stand side by side. */
 const nameSize = 15;
 const leastName = 12;
 /** How wide a letter of the semibold typeface is at most, on average, against its size. */
 const letterWidth = 0.6;
+
+/** How the periods lie: side by side, or one under the other where their names would get too small. */
+export function usePeriodsLayout() {
+  const { t } = useTranslation();
+  const { width, fontScale } = useWindowDimensions();
+  const fit = useFit();
+  const longest = Math.max(
+    ...accessPeriods.map((months) => t('purchase.months', { count: months }).length),
+  );
+  const count = accessPeriods.length;
+  const column = (width / fit - 2 * pageMargin - (count - 1) * gap.beside) / count;
+  const padding = column < 104 ? 6 : 10;
+  const size = Math.min(
+    nameSize,
+    (column - 2 * padding) / (letterWidth * longest * Math.max(1, fontScale)),
+  );
+  const stacked = size < leastName;
+  return {
+    stacked,
+    padding,
+    /** How large the words are against those of a phone with room for them. */
+    grown: stacked ? 1 : size / nameSize,
+    /** How high all of them are, in dp at a fit of 1. */
+    high: stacked ? count * high.under + (count - 1) * gap.under : high.beside,
+  };
+}
 
 /**
  * The access periods of Hela vägen (C61, SWR-APP-301): three side by side as
@@ -33,24 +61,13 @@ export function Periods({
   onChoose,
 }: {
   chosen: AccessPeriod;
-  /** The period that fits the learner's test day. */
-  fits: AccessPeriod;
+  /** The period that fits the learner's test day, or undefined on that day itself. */
+  fits: AccessPeriod | undefined;
   onChoose: (months: AccessPeriod) => void;
 }) {
   const { t } = useTranslation();
-  const { width, fontScale } = useWindowDimensions();
   const fit = useFit();
-  const longest = Math.max(
-    ...accessPeriods.map((months) => t('purchase.months', { count: months }).length),
-  );
-  const column = (width / fit - 2 * pageMargin - 2 * gap) / accessPeriods.length;
-  const padding = column < 104 ? 6 : 10;
-  const size = Math.min(
-    nameSize,
-    (column - 2 * padding) / (letterWidth * longest * Math.max(1, fontScale)),
-  );
-  const stacked = size < leastName;
-  const grown = stacked ? 1 : size / nameSize;
+  const { stacked, padding, grown } = usePeriodsLayout();
   return (
     <View
       accessibilityRole="radiogroup"
@@ -58,8 +75,7 @@ export function Periods({
       style={[
         stacked ? null : styles.row,
         {
-          gap: (stacked ? 18 : gap) * fit,
-          marginTop: 24 * fit,
+          gap: (stacked ? gap.under : gap.beside) * fit,
           paddingHorizontal: pageMargin * fit,
         },
       ]}
@@ -84,8 +100,8 @@ export function Periods({
               styles.period,
               stacked ? styles.wide : styles.column,
               {
-                minHeight: (stacked ? minTouchSize + 8 : 84) * fit,
-                borderRadius: 20 * fit,
+                minHeight: (stacked ? high.under : high.beside) * fit,
+                borderRadius: 22 * fit,
                 borderWidth: 2 * fit,
                 paddingVertical: 8 * fit,
                 paddingHorizontal: (stacked ? 16 : padding) * fit,

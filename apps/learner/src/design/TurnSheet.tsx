@@ -20,17 +20,24 @@ import { useFit } from './fit';
 import { goGrounds } from './GoButton';
 import { firstHalf, secondHalf, toPage } from './pageMotion';
 import {
+  calm,
   mostSheetHeight,
   SheetFoot,
   SheetFrame,
   sheetGround,
+  sheetGroundOf,
   sheetRoom,
   type SheetLink,
 } from './Sheet';
 import { colours, pageMargin, spacing } from './tokens';
 
+/** How far down its colour goes, in dp at a fit of 1. It is gone over the foot of the lowest page, whose ground is flat. */
+const colourEnds = { light: 110, white: 250 } as const;
+
 /** A page of the sheet: its title, its content, and what stands at the foot for it. */
 export interface SheetPage {
+  /** What the page is about, over its title, such as the calendar with the last day. */
+  art?: ReactNode;
   title: string;
   content: ReactNode;
   /** The main button. */
@@ -103,6 +110,12 @@ function Pages({ first, beside }: PagesProps) {
       <Animated.View
         style={[
           sheetGround(fit),
+          {
+            experimental_backgroundImage: sheetGroundOf(calm, [
+              `${String(colourEnds.light * fit)}px`,
+              `${String(colourEnds.white * fit)}px`,
+            ]),
+          },
           { maxHeight: mostSheetHeight(window.height, insets.top, fit) },
           ground,
         ]}
@@ -116,7 +129,7 @@ function Pages({ first, beside }: PagesProps) {
             alwaysBounceVertical={false}
             overScrollMode="never"
           >
-            <Title text={first.title} />
+            <Head {...first} />
             {first.content}
           </ScrollView>
         </Aside>
@@ -130,7 +143,7 @@ function Pages({ first, beside }: PagesProps) {
                 needed.set(content);
               }}
             >
-              <Title text={last.title} />
+              <Head {...last} />
               {last.content}
             </ScrollView>
           </Aside>
@@ -167,11 +180,17 @@ function Pages({ first, beside }: PagesProps) {
   );
 }
 
-function Title({ text }: { text: string }) {
+function Head({ art, title }: Pick<SheetPage, 'art' | 'title'>) {
+  const fit = useFit();
   return (
-    <AppText variant="title" accessibilityRole="header">
-      {text}
-    </AppText>
+    <>
+      {art === undefined ? null : (
+        <View style={[styles.art, { marginBottom: 14 * fit }]}>{art}</View>
+      )}
+      <AppText variant="title" accessibilityRole="header" style={styles.title}>
+        {title}
+      </AppText>
+    </>
   );
 }
 
@@ -182,6 +201,12 @@ const styles = StyleSheet.create({
   },
   untouched: {
     pointerEvents: 'none',
+  },
+  art: {
+    alignItems: 'center',
+  },
+  title: {
+    textAlign: 'center',
   },
   foot: {
     position: 'absolute',

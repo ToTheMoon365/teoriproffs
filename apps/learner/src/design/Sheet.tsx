@@ -164,15 +164,25 @@ export function sheetGround(fit: number): ViewStyle {
   };
 }
 
-/** The sheet's main button, the green one of a page (WP-258), whose label gets smaller rather than break. */
-/** The ground of a sheet in the colours of its part: strongest at the top, as on the page of the part. */
-export function sheetGroundOf({ pill, tint }: { pill: string; tint: string }): string {
-  return `linear-gradient(180deg, ${pill}, ${tint} 34%, ${colours.background} 76%)`;
+/** The colours of a sheet which belongs to no part: the blue of the settings. */
+export const calm = { pill: '#b9cdf5', tint: '#dfe8fa' } as const;
+
+/**
+ * The ground of a sheet in the colours of its part: strongest at the top, as on
+ * the page of the part.
+ *
+ * @param to Where the light colour is, and where the milk white begins.
+ */
+export function sheetGroundOf(
+  { pill, tint }: { pill: string; tint: string },
+  to: readonly [string, string] = ['34%', '76%'],
+): string {
+  return `linear-gradient(180deg, ${pill}, ${tint} ${to[0]}, ${colours.background} ${to[1]})`;
 }
 
-/** That of a sheet which belongs to no part, in the blue of the settings. */
-const calmGround = sheetGroundOf({ pill: '#b9cdf5', tint: '#dfe8fa' });
+const calmGround = sheetGroundOf(calm);
 
+/** The sheet's main button, the green one of a page (WP-258), whose label gets smaller rather than break. */
 interface SheetAction {
   label: string;
   onPress: () => void;

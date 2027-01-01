@@ -46,5 +46,6 @@ const styles = StyleSheet.create({
     color: colours.mutedText,
     fontSize: 15,
     lineHeight: 22,
+    textAlign: 'center',
   },
 });

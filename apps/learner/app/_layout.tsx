@@ -96,13 +96,14 @@ const styles = StyleSheet.create({
 type PageLayout = NonNullable<ComponentProps<typeof Stack>['screenLayout']>;
 
 /** Whether a page was opened from another, which says so in its address. */
-function isFrom(page: 'settings' | 'card' | 'watch', params: object | undefined): boolean {
+function isFrom(page: 'card' | 'watch', params: object | undefined): boolean {
   return params !== undefined && 'from' in params && params.from === page;
 }
 
 /** The pages behind a row of the settings, which have the same sky and the same bar, and the way in, which has the sky of Home. */
 const behindSettings: ReadonlySet<string> = new Set([
   'change-email',
+  'legal',
   'open-source',
   'purchase',
   'receipts',
@@ -112,7 +113,7 @@ const behindSettings: ReadonlySet<string> = new Set([
 ]);
 
 /** Whether a page fades in over the one below, whose bar stands still in it, or whose light goes out. */
-function fades(name: string, params: object | undefined): boolean {
+function fades(name: string): boolean {
   return (
     name === 'signs/search' ||
     name.startsWith('plan/') ||
@@ -124,8 +125,7 @@ function fades(name: string, params: object | undefined): boolean {
     name === 'driving/film' ||
     name === 'practice/session' ||
     name === 'simulator/practice' ||
-    (name.startsWith('exam/') && name !== 'exam/index') ||
-    (name === 'legal' && isFrom('settings', params))
+    (name.startsWith('exam/') && name !== 'exam/index')
   );
 }
 
@@ -140,7 +140,7 @@ function hasItsWay({ name, params }: { name: string; params?: object | undefined
 /** What the navigator puts round each page. */
 function pageLayout(page: Parameters<PageLayout>[0]): ReactElement {
   const { route, children } = page;
-  if (pageStaysUnder && fades(route.name, route.params) && !hasItsWay(route)) {
+  if (pageStaysUnder && fades(route.name) && !hasItsWay(route)) {
     return <FadesIn value>{children}</FadesIn>;
   }
   return signpost?.pageLayout(page) ?? children;
@@ -172,7 +172,7 @@ function Navigator() {
         screenLayout={pageLayout}
         screenOptions={({ route }) => {
           const grows = hasItsWay(route) && pageStaysUnder;
-          const fadesIn = fades(route.name, route.params);
+          const fadesIn = fades(route.name);
           return {
             headerShown: false,
             presentation: (grows || fadesIn) && pageStaysUnder ? 'transparentModal' : 'card',

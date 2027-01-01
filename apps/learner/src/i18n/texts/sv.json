@@ -199,45 +199,36 @@
     "way": "Din väg till godkänt",
     "wayOf": "{{name}}s väg till godkänt",
     "wayOfS": "{{name}} väg till godkänt",
-    "paysOnce": "Du betalar en gång, inget förnyas",
-    "allOpen": "Allt är öppet",
+    "paysOnce": "Du betalar bara en gång",
     "holds": {
       "exam_one": "{{count}} fråga i provet",
       "exam_other": "{{count}} frågor i provet",
       "coach_one": "{{count}} svar om dagen",
       "coach_other": "{{count}} svar om dagen"
     },
-    "test": "Ditt prov",
-    "chooseTest": "Välj provdag",
     "periods": "Hur länge du vill ha Hela vägen",
     "months_one": "{{count}} månad",
     "months_other": "{{count}} månader",
     "price": "{{price}} kr",
     "fits": "Passar dig",
-    "lastsExactly": "Räcker precis till provet",
-    "lasts_one": "Räcker till provet och {{count}} dag till",
-    "lasts_other": "Räcker till provet och {{count}} dagar till",
     "ends_one": "Tar slut dagen före ditt prov",
     "ends_other": "Tar slut {{count}} dagar före ditt prov",
-    "noTest": "Välj provdag, så ser du vad som räcker",
-    "validUntil": "Gäller till och med {{date}}.",
-    "opens": "Det här öppnas",
     "part": {
       "book": "Läs eller lyssna på teorin",
       "signs": "Vad varje skylt betyder",
       "practice": "Förklaring till varje svar",
       "exam": "Precis som det riktiga",
       "sim": "Du väljer, bilarna kör",
-      "coach": "Svarar när du undrar"
+      "coach": "Svarar när du undrar",
+      "drive": "Se vad du möter, så vet du vad du ska öva på"
     },
     "ready": {
       "title": "Du vet när du är redo",
-      "plan": "Säger vad du gör idag",
-      "progress": "Visar din chans att klara provet"
+      "progress": "Framsteg visar din chans att klara provet"
     },
     "sure": {
       "title": "Provklar men inte godkänd?",
-      "text": "Då får du {{days}} dagar till, gratis.",
+      "text": "Då får du {{days}} dagar till, gratis",
       "how": "Så fungerar garantin",
       "close": "Stäng",
       "said": "Appen säger provklar",
@@ -251,39 +242,33 @@
     "know": {
       "title": "Bra att veta",
       "kept": "Dina framsteg är kvar",
-      "keptLine": "Också när tiden har tagit slut.",
+      "keptLine": "Också när tiden har tagit slut",
       "devices": "Mobil och surfplatta",
-      "devicesLine": "Du kan logga in på {{devices}} enheter.",
+      "devicesLine": "Du kan logga in på {{devices}} enheter",
       "young": "Under 18 år?",
-      "youngLine": "Fråga en förälder innan du köper."
+      "youngLine": "Fråga en förälder innan du köper"
     },
     "terms": "Villkor",
     "privacy": "Integritet",
     "restore": "Återställ köp",
     "notFound": "Vi hittar inget köp på ditt konto.",
     "restoreOffline": "Ingen uppkoppling. Försök igen.",
-    "have": "Har du redan Hela vägen? Logga in",
     "choose": "Köp {{period}} för {{price}}",
-    "soon": "Köpet öppnar när Teoriproffs lanseras.",
+    "soon": "Köpet öppnar när Teoriproffs lanseras",
     "goOnFree": "Fortsätt med det som är gratis",
-    "mine": "Det här är ditt",
-    "openUntil": "Allt är öppet till och med {{date}}.",
     "buy": {
-      "title": "Det här köper du",
-      "until": "Gäller till och med",
-      "renews": "Förnyas",
-      "never": "Aldrig",
       "guarantee": "Garanti",
       "more_one": "{{count}} dag till",
       "more_other": "{{count}} dagar till",
-      "total": "Att betala, med moms",
       "accept": "Jag vill börja direkt och vet att ångerrätten på 14 dagar då inte gäller.",
       "missing": "Kryssa i rutan för att gå vidare.",
       "pay": "Betala {{price}}",
       "paying": "Köpet görs",
       "cancelled": "Köpet avbröts. Inget har dragits.",
       "declined": "Köpet nekades. Inget har dragits.",
-      "offline": "Ingen uppkoppling. Inget har dragits."
+      "offline": "Ingen uppkoppling. Inget har dragits.",
+      "what": "{{period}} för {{price}}",
+      "facts": "Gäller till och med {{date}}. Inget förnyas, och moms ingår."
     },
     "trial": {
       "title": "Testköp",
@@ -296,15 +281,15 @@
     },
     "waits": {
       "title": "Köpet är på väg",
-      "approve": "En förälder behöver godkänna det.",
-      "then": "Sedan öppnas allt av sig självt.",
-      "added": "Sedan läggs tiden till av sig själv.",
+      "approve": "En förälder behöver godkänna det",
+      "then": "Sedan öppnas allt av sig självt",
+      "added": "Sedan läggs tiden till av sig själv",
       "card": "Väntar på godkännande"
     },
     "opened": {
       "title": "Vägen är öppen",
       "titleOf": "Vägen är öppen, {{name}}",
-      "receipt": "Du får kvittot på mejl."
+      "receipt": "Du får kvittot på mejl"
     },
     "more": {
       "title": "Lägg till mer tid",
@@ -330,7 +315,46 @@
       "kept": "Dina framsteg är kvar också efteråt.",
       "lastDay": "Sista dagen",
       "says": "Sista dagen är {{date}}. Inget förnyas, och dina framsteg är kvar."
-    }
+    },
+    "openTo": "Allt öppet till och med {{date}}",
+    "reaches": "Räcker till provet",
+    "askTest": "När är ditt prov?",
+    "cards": {
+      "more": "Mer tid",
+      "from": "Från {{price}}",
+      "receipts": "Kvitton",
+      "own": "Dina köp"
+    },
+    "what": {
+      "book": "Hela teorin i korta lektioner. Läs själv eller lyssna, och kolla sedan att du har förstått.",
+      "signs": "Varje skylt med vad den betyder och lagen bakom. Öva tills de sitter.",
+      "practice": "Frågor från alla områden på provet. Efter varje svar ser du varför det är rätt.",
+      "exam": "Ett övningsprov på tid, som det riktiga. Efteråt ser du vad du behöver öva på.",
+      "sim": "Kör själv i trafiken i 3D. Du väljer vad du gör, och bilarna runt dig följer reglerna.",
+      "coach": "Undrar du över ett svar? Coachen är en AI som förklarar det och visar lagen bakom.",
+      "progress": "Ur dina egna svar räknar appen ut hur provet skulle gå. Då vet du när det är dags.",
+      "drive": "Starta appen innan ni kör, med handledaren bredvid. Efteråt visar kartan vad ni mötte och vad du kan öva på."
+    },
+    "whatHint": "Visar vad det är",
+    "free": {
+      "book_one": "{{count}} lektion är gratis",
+      "book_other": "{{count}} lektioner är gratis",
+      "signs_one": "{{count}} skylt är gratis",
+      "signs_other": "{{count}} skyltar är gratis",
+      "practice_one": "{{count}} fråga är gratis",
+      "practice_other": "{{count}} frågor är gratis",
+      "exam_one": "Ett kort prov med {{count}} fråga är gratis",
+      "exam_other": "Ett kort prov med {{count}} frågor är gratis",
+      "sim_one": "{{count}} situation är gratis",
+      "sim_other": "{{count}} situationer är gratis",
+      "coach_one": "{{count}} svar om dagen är gratis",
+      "coach_other": "{{count}} svar om dagen är gratis",
+      "progress": "Dina områden ser du gratis",
+      "drive": "En exempelkörning är gratis"
+    },
+    "tryPart": "Prova gratis",
+    "openPart": "Öppna",
+    "testToday": "Provet är idag"
   },
   "common": {
     "back": "Tillbaka"

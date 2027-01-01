@@ -1,6 +1,6 @@
 // How a page with a ring lies (RingPage, WP-258): one thing of a row stands large
 // in it, with the next one at each side, small and faint. Under it stand its
-// words, the three ways on, and the button.
+// words, the three ways on or what else the page has there, and the button.
 import { pageMargin } from '../design/tokens';
 
 import { rooms } from './rooms';
@@ -27,7 +27,7 @@ export interface RingLayout {
   stage: number;
   middle: number;
   words: number;
-  /** The room of the ways, and how far down in it they begin. */
+  /** The room of the ways, or of what stands in their place, and how far down in it they begin. */
   ways: number;
   waysFrom: number;
   /** How high the whole page is. On a phone that is too low, or with a large text, it scrolls. */
@@ -41,9 +41,11 @@ export function ringLayout(
   fontScale: number,
   /** Whether a quiet way stands under the button. */
   quiet: boolean,
+  /** How high the ways are, or what stands in their place, in dp at a fit of 1. */
+  ways: number = high.ways,
 ): RingLayout {
   const words = high.words * fit * fontScale;
-  const least = (high.over + high.ways + high.under + 36 * (fontScale - 1)) * fit;
+  const least = (high.over + ways + high.under + 36 * (fontScale - 1)) * fit;
   const rest =
     bars.top +
     (rooms.bar + rooms.dots + rooms.over + rooms.foot + (quiet ? high.quiet : rooms.under)) * fit +

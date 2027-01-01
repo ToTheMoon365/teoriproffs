@@ -26,7 +26,7 @@ interface HeldThing {
 }
 
 /** What one of the two versions holds, without the parts of which it holds nothing. */
-function useHeld(versions: Versions, version: 'free' | 'whole'): HeldThing[] {
+export function useHeld(versions: Versions, version: 'free' | 'whole'): HeldThing[] {
   const { t } = useTranslation();
   const count = {
     book: versions.moment[version],
