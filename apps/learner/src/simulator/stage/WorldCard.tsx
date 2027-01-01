@@ -109,7 +109,7 @@ export const WorldCard = memo(function WorldCard({
         {line}
       </AppText>
       {risk === undefined ? null : (
-        <View style={[styles.risk, { top: 11 * fit, left: 11 * fit }]} testID={`${testID}-risk`}>
+        <View style={[styles.risk, { top: 11 * fit, end: 11 * fit }]} testID={`${testID}-risk`}>
           <RiskTriangles grade={risk} size={9} />
         </View>
       )}

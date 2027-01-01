@@ -15,14 +15,15 @@ import { colours, pageMargin } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 import { textIn } from '../../i18n/contentText';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import type { InFrontWays } from '../../part/inFrontWays';
+import type { InFrontValues } from '../../part/useInFront';
 import { relatedToExercise, type Related } from '../../related/related';
 import { RelatedRow, type RelatedWay } from '../../related/RelatedRow';
 import { useStore } from '../../store/StoreProvider';
 import type { ExerciseGroup } from '../situationFacts';
 import { useSpokenExercise } from '../spokenExercise';
 
-import type { WorldValues } from './useWorlds';
-import type { WorldLayout, WorldWays } from './worldLayout';
+import type { WorldLayout } from './worldLayout';
 
 const look = partColours.sim;
 
@@ -32,8 +33,8 @@ interface WorldWordsProps {
   /** Its place in the row, and whether it is in front. */
   index: number;
   inFront: boolean;
-  values: WorldValues;
-  ways: WorldWays;
+  values: InFrontValues;
+  ways: InFrontWays;
   layout: Pick<WorldLayout, 'words' | 'relatedFrom' | 'card'>;
   /** The ways to what belongs to it (useRelated). */
   waysOf: (related: Related) => RelatedWay[];

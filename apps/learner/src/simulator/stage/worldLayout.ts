@@ -2,9 +2,7 @@
 // in the middle, with the next one on each side, small and faint, and under it
 // the words, what belongs to the exercise, and the button.
 import { minTouchSize } from '../../design/tokens';
-import { eased } from '../../part/eased';
 import { rooms } from '../../part/rooms';
-import type { Way } from '../../part/turning';
 import { relatedSizes } from '../../related/RelatedRow';
 import { pictureShape, worldIn } from '../SituationPicture';
 
@@ -71,38 +69,3 @@ export function worldLayout(
     height: rest + more + stage,
   };
 }
-
-/** The world on each side of the one in front: how far to the side against the width of the page, how large, how far down against the width of a world, and how much shows of it. */
-const next = { x: 0.57, size: 0.5, y: 0.05, shown: 0.42 } as const;
-
-/** How far a finger goes from one world to the next, in dp. */
-export const reachOf = (width: number): number => next.x * width;
-
-const reach = 2;
-const steps = 12;
-const places = Array.from({ length: 2 * reach * steps + 1 }, (_, place) => place / steps - reach);
-
-/** How a world goes with how far it is from the front, in worlds, on a page of a width. They are the same for all of them. */
-export function waysOf(width: number, world: number) {
-  const way = (of: (far: number) => number): Way<number> => ({
-    inputRange: [...places],
-    outputRange: places.map(of),
-    extrapolate: 'clamp',
-  });
-  /** How much it is the one in front, from 1 there to 0 one world away. */
-  const front = (far: number) => 1 - eased(0, 1, Math.abs(far));
-  return {
-    x: way((far) => far * next.x * width),
-    y: way((far) => next.y * world * (1 - front(far))),
-    size: way((far) => next.size + (1 - next.size) * front(far)),
-    shown: way(
-      (far) => (next.shown + (1 - next.shown) * front(far)) * (1 - eased(1.1, 1.7, Math.abs(far))),
-    ),
-    front: way(front),
-    /** The others wait this far out to the sides before they come in. */
-    out: way((far) => Math.sign(far) * (1 - front(far)) * 0.16 * width),
-    /** What stands under it goes before that of the next one comes. */
-    words: way((far) => 1 - eased(0.1, 0.46, Math.abs(far))),
-  };
-}
-export type WorldWays = ReturnType<typeof waysOf>;

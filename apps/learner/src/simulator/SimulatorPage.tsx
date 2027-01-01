@@ -16,7 +16,7 @@
 // The free version has the first situation of each place, with the way to the
 // others (SWR-APP-401).
 import type { InstalledRelease } from '@teoriproffs/local-store';
-import { Redirect, useFocusEffect, useIsFocused, useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -35,13 +35,16 @@ import { useArrival } from '../part/arrival';
 import { BarPill } from '../part/BarPill';
 import { Foot } from '../part/Foot';
 import { groundOf } from '../part/ground';
+import { reachOf, waysOf } from '../part/inFrontWays';
 import { afterDrawing, move, native } from '../part/motion';
 import { PageBar } from '../part/PageBar';
 import { useRising } from '../part/rising';
 import { rooms } from '../part/rooms';
 import type { TablePlace } from '../part/table';
 import { useBack } from '../part/useBack';
+import { useCovered } from '../part/useCovered';
 import { useFresh } from '../part/useFresh';
+import { useInFront } from '../part/useInFront';
 import { useRelated } from '../related/useRelated';
 import { useStore } from '../store/StoreProvider';
 
@@ -56,8 +59,7 @@ import {
 } from './situationFacts';
 import { PlaceDots } from './stage/PlaceDots';
 import { PlacesTable, PlaceTable } from './stage/PlaceTables';
-import { useWorlds } from './stage/useWorlds';
-import { reachOf, waysOf, worldLayout } from './stage/worldLayout';
+import { worldLayout } from './stage/worldLayout';
 import { WorldOnSign, WorldStage } from './stage/WorldStage';
 import { WorldWords } from './stage/WorldWords';
 
@@ -156,8 +158,8 @@ function Simulator({ release, facts, place: opensWith }: SimulatorProps) {
     const from = worlds.findIndex(at);
     return { from, to: from + worlds.filter(at).length - 1 };
   };
-  const moving = useWorlds(partOf, starts, reachOf(screen.width), arrival);
-  const { values, front, standing, part, there, rests, put, goTo, goIn, comeOut } = moving;
+  const moving = useInFront(partOf, starts, reachOf(screen.width), arrival);
+  const { values, front, standing, part, there, rests, put, goTo, goIn } = moving;
   const [ways] = useState(() => waysOf(screen.width, layout.world));
   const inFront = worlds[front];
   const related = useRelated(release);
@@ -176,8 +178,8 @@ function Simulator({ release, facts, place: opensWith }: SimulatorProps) {
     [arrival, landing, world, down, screen.width],
   );
 
-  /** Whether the learner is in a round, which lies over the page. */
-  const [round, setRound] = useState(false);
+  /** A round lies over the page, and the phone has only its scene to draw. */
+  const round = useCovered(time.covered);
   const [shows] = useState(() => native(onWorld ? 1 : 0));
   const placesTable = useRising(view.kind === 'places' ? true : undefined, time.deals);
   const placeTable = useRising(view.kind === 'place' ? view : undefined, time.deals);
@@ -222,19 +224,10 @@ function Simulator({ release, facts, place: opensWith }: SimulatorProps) {
       pathname: '/simulator/practice',
       params: film ? filmParams(scope) : roundParams(scope),
     });
-    setRound(true);
+    round.opens();
   };
-  /** The learner goes into the world in front, whose scene then comes over the page. */
-  const goneIn = useRef(false);
-  useFocusEffect(
-    useCallback(() => {
-      setRound(false);
-      if (!goneIn.current) return;
-      goneIn.current = false;
-      comeOut();
-    }, [comeOut]),
-  );
 
+  /** The learner goes into the world in front, whose scene then comes over the page. */
   function start(film = false) {
     if (!rests || inFront === undefined) return;
     const { group } = inFront;
@@ -242,7 +235,6 @@ function Simulator({ release, facts, place: opensWith }: SimulatorProps) {
       explain();
       return;
     }
-    goneIn.current = true;
     goIn(() => {
       practise({ kind: 'exercise', exercise: group.exercise.id }, film);
     });
@@ -277,20 +269,6 @@ function Simulator({ release, facts, place: opensWith }: SimulatorProps) {
     };
   }, [facts]);
 
-  /** Whether a round lies over the page, and has covered it: then the phone has only the scene to draw. */
-  const focused = useIsFocused();
-  const [covered, setCovered] = useState(false);
-  useEffect(() => {
-    if (!round) return undefined;
-    const timer = setTimeout(() => {
-      setCovered(true);
-    }, time.covered);
-    return () => {
-      clearTimeout(timer);
-      setCovered(false);
-    };
-  }, [round]);
-
   /** The place whose accidents its sheet tells of. */
   const [reality, setReality] = useState<PlaceGroup>();
 
@@ -322,10 +300,7 @@ function Simulator({ release, facts, place: opensWith }: SimulatorProps) {
       : solvedOf(now.counts.solved, now.situations.length);
 
   return (
-    <View
-      style={[styles.page, { direction }, covered && !focused && styles.covered]}
-      testID="simulator"
-    >
+    <View style={[styles.page, { direction }, round.covered && styles.covered]} testID="simulator">
       {placesTable.there === undefined ? null : (
         <View
           style={StyleSheet.absoluteFill}

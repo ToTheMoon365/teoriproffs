@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,6 +23,8 @@ interface FootProps extends Way {
   disabled?: boolean;
   white?: boolean;
   feel?: Feel;
+  thing?: ReactNode;
+  onHold?: (held: boolean) => void;
   /** A quiet way more under the button, such as another round. One that waits only keeps its room. */
   quiet?: Way & { waits?: boolean };
   /** Whether it lies over the foot of the page. Otherwise it stands under what the page holds. */

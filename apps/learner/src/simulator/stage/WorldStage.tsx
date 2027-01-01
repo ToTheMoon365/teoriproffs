@@ -12,19 +12,18 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import { useFit } from '../../design/fit';
 import { Pressable } from '../../design/Pressable';
 import type { ShownText } from '../../i18n/contentText';
+import { waysOf, type InFrontWays } from '../../part/inFrontWays';
 import { RowList } from '../../part/RowList';
+import type { InFrontMoves, InFrontValues } from '../../part/useInFront';
 import { RiskSign, riskHigh } from '../RiskMark';
 import { pictureShape, SituationPicture, worldIn } from '../SituationPicture';
-
-import type { WorldMoves, WorldValues } from './useWorlds';
-import { waysOf, type WorldWays } from './worldLayout';
 
 /** How much shows of a world that comes with Hela vägen. */
 const pale = 0.55;
 /** How many times as large a world gets as the learner goes into it. */
 const near = { inputRange: [0, 1], outputRange: [1, 1.6] };
 
-export interface ShownWorld {
+interface ShownWorld {
   id: string;
   name: ShownText;
   /** The situation whose picture it is. */
@@ -36,7 +35,7 @@ export interface ShownWorld {
 
 interface WorldStageProps {
   worlds: readonly ShownWorld[];
-  moving: WorldMoves;
+  moving: InFrontMoves;
   /** The width of the page, that of the world in front, and how far down on the stage its middle is, in dp. */
   width: number;
   world: number;
@@ -199,8 +198,8 @@ interface WorldInRowProps {
   stands: Animated.AnimatedInterpolation<number> | undefined;
   /** How much shows of it in front. */
   strong: number;
-  values: WorldValues;
-  ways: WorldWays;
+  values: InFrontValues;
+  ways: InFrontWays;
   world: number;
 }
 
