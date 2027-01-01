@@ -92,18 +92,21 @@ const styles = StyleSheet.create({
 });
 
 /** The pages that grow out of the head of Home (C57). */
-const growing: ReadonlySet<string> = new Set(['progress', 'settings']);
+const growing: ReadonlySet<string> = new Set(['progress']);
 
 /** Whether a page was opened from another, which says so in its address. */
 function isFrom(page: 'home' | 'settings' | 'card' | 'watch', params: object | undefined): boolean {
   return params !== undefined && 'from' in params && params.from === page;
 }
 
+/** The pages behind a row of the settings, which have the same sky and the same bar. */
+const behindSettings: ReadonlySet<string> = new Set(['open-source', 'receipts', 'tester']);
+
 /** Whether a page fades in over the one below, whose bar stands still in it, or whose light goes out. */
 function fades(name: string, params: object | undefined): boolean {
   return (
     name === 'signs/search' ||
-    name === 'open-source' ||
+    behindSettings.has(name) ||
     name === 'driving/drive' ||
     name === 'driving/round' ||
     name === 'driving/film' ||
@@ -119,13 +122,13 @@ function fades(name: string, params: object | undefined): boolean {
  * screen slides in from the end edge, which is the left edge in Arabic
  * (SWR-APP-060, motion rule 10 in the tools landscape). The search of the
  * road signs fades in, because its field takes the place of the magnifier in
- * the bar of the page below (S18), and so do the texts at the foot of the
- * settings, which have the same slim bar (S26, S27), and the dark page of a
+ * the bar of the page below (S18), and so do the pages behind the rows of the
+ * settings, which have the same bar (S26, S27, S51), and the dark page of a
  * practice drive (S37), as the light goes out, and the page of a drive (S55),
  * as its map comes nearer on the page below, and a round in the simulator
- * (S36), into whose world the learner goes. Framsteg and the settings
- * opened from the head of Home make their own way in, because they grow out of
- * that head (C57), and so does a practice session, into whose first question a
+ * (S36), into whose world the learner goes. Framsteg opened from the head of
+ * Home makes its own way in, because it grows out of that head (C57), and so
+ * does a practice session, into whose first question a
  * card of Övning turns (S07), and an exam and its result, which have the
  * stopwatch of Prov in the same place (S11, S14). The other pages of an exam and
  * the other practice sessions fade in. On Android all of these let the page

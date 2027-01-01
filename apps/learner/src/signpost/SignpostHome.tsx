@@ -31,6 +31,7 @@ import { Pressable } from '../design/Pressable';
 import { colours } from '../design/tokens';
 import { useSink } from '../design/useSink';
 import { partColours, type Part } from '../home/parts';
+import { settingsColours } from '../settings/settingsLook';
 import { UpdateNotice } from '../updates/UpdateNotice';
 import { useUpdates } from '../updates/UpdatesProvider';
 
@@ -81,6 +82,8 @@ import { comingStyle, comingTime, postShown, signStyle, turnedBy } from './turni
 
 /** The blue of the signs as the light of the sketch shows it, which the card has as it comes out from under its sign. */
 const signBlue = '#205589';
+/** The sky behind the gear. */
+const skyBlue = '#98b8ed';
 /** The corner of a sign, in dp of the sketch. */
 const signRound = 5;
 /** In dp: how far a finger goes to the side before it turns the signs, and up or down before it does not. */
@@ -90,16 +93,20 @@ const back = { stiffness: 62, damping: 13, mass: 1 } as const;
 /** How far a sign gives way under the finger, in dp of the sketch. */
 const gives = 8;
 
+/** What has a page that is made ahead. */
+type Ahead = Sign | 'plan' | 'settings';
+
 /**
- * The pages that are made ahead, each behind its sign or the button of the
- * plan, with the names of their routes. A page that is made while its card
+ * The pages that are made ahead, each behind its sign, the button of the plan
+ * or the gear, with the names of their routes. A page that is made while its card
  * grows makes the card halt, for a tenth of a second at a time on a new phone.
  *
  * The navigator lays each new one before the others, and a page that opens
  * takes away those before it (`useWayFor`). So the pages that the learner opens
  * most are made last.
  */
-const pagesAhead: readonly (readonly [thing: Sign | 'plan', route: string])[] = [
+const pagesAhead: readonly (readonly [thing: Ahead, route: string])[] = [
+  ['settings', 'settings'],
   ['plan', 'plan'],
   ['drive', 'driving/index'],
   ['sim', 'simulator/index'],
@@ -121,7 +128,7 @@ const flies = perSign();
 const held = perSign();
 
 /** What a page can grow out of on Home. */
-type Thing = Sign | 'plan' | 'start';
+type Thing = Ahead | 'start';
 
 /** The next step of the plan, on the green button. */
 interface NextOnHome {
@@ -145,8 +152,8 @@ interface SignpostHomeProps {
   /** Whether Home is in view, with the launch screen gone. */
   inView: boolean;
   open: (part: Part) => void;
-  /** What makes the page of a part, which nobody sees yet, or undefined for a part that is still to come. */
-  prepare: (part: Part) => (() => void) | undefined;
+  /** What makes the page of a part or the settings, which nobody sees yet, or undefined for a part that is still to come. */
+  prepare: (thing: Ahead) => (() => void) | undefined;
   openSettings: () => void;
   tag?: ReactNode;
   popups: ReactNode;
@@ -214,6 +221,17 @@ function Signpost({
         page: planColour,
       };
     }
+    if (thing === 'settings') {
+      const from = layout.gear;
+      return {
+        thing,
+        from,
+        round: from.height / 2,
+        screen,
+        colour: skyBlue,
+        page: settingsColours.pill,
+      };
+    }
     if (thing === 'start') {
       const from = layout.start;
       return {
@@ -257,7 +275,8 @@ function Signpost({
   const onTouch = usePagesAhead(here && inView && !still && homeStaysUnder, (thing, route) => {
     const from = openingOf(thing);
     const make = prepare(thing);
-    if (locks[thing] !== 'open' || make === undefined || isReady(from)) return false;
+    const isLocked = thing !== 'settings' && locks[thing] !== 'open';
+    if (isLocked || make === undefined || isReady(from)) return false;
     makeAhead(from, route, make);
     return true;
   });
@@ -366,7 +385,10 @@ function Signpost({
               adjustsFontSizeToFit
               minimumFontScale={0.7}
               maxFontSizeMultiplier={1.15}
-              style={[styles.greeting, { marginStart: 24 * scale, fontSize: 24 * scale }]}
+              style={[
+                styles.greeting,
+                { marginStart: 24 * scale, marginEnd: 8 * scale, fontSize: 24 * scale },
+              ]}
             >
               {name === '' ? greeting : t('home.signpost.named', { greeting, name })}
             </AppText>
@@ -374,8 +396,20 @@ function Signpost({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('start.settings')}
-              onPress={openSettings}
-              style={[styles.middle, styles.gear, { marginEnd: 14 * scale, width: 48 * scale }]}
+              onPressIn={() => {
+                aim('settings');
+              }}
+              onPress={() => {
+                go('settings', openSettings);
+              }}
+              style={[
+                styles.middle,
+                styles.gear,
+                {
+                  marginEnd: layout.head.x + layout.head.width - layout.gear.x - layout.gear.width,
+                  width: layout.gear.width,
+                },
+              ]}
               testID="settings"
             >
               {({ pressed }) => (
@@ -449,7 +483,7 @@ function perSign(): Readonly<Record<Sign, Animated.Value>> {
  */
 function usePagesAhead(
   may: boolean,
-  make: (thing: Sign | 'plan', route: string) => boolean,
+  make: (thing: Ahead, route: string) => boolean,
 ): (isDown: boolean) => void {
   const touched = useRef({ isDown: false, at: 0 });
   const hasBegun = useRef(false);

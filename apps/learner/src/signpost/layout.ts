@@ -119,6 +119,8 @@ const stretch = { least: 0.92, most: 1.08 } as const;
 /** The most that the signs grow, as on a tablet. */
 const mostScale = 1.6;
 
+/** The round of the gear, and the room at its side. */
+const gear = { size: 48, side: 14 } as const;
 /** The round button of the plan, the button of the next step, and the room at their sides and between them. */
 const buttons = { side: 20, between: 14 } as const;
 
@@ -149,8 +151,9 @@ interface Layout {
   signs: Readonly<Record<Sign, SignPlace>>;
   /** How far down the screen the eyes are that see the signs. */
   eyes: number;
-  /** The row of the greeting and the settings. */
+  /** The row of the greeting, and the gear at its end, which opens the settings. */
   head: Place;
+  gear: Place;
   plan: Place;
   start: Place;
 }
@@ -245,6 +248,12 @@ export function layoutOf(
     },
     eyes: eyesAt,
     head: place(left, headTop, drawnWidth * scale, head.height * scale),
+    gear: place(
+      left + (drawnWidth - gear.side - gear.size) * scale,
+      headTop + ((head.height - gear.size) / 2) * scale,
+      gear.size * scale,
+      gear.size * scale,
+    ),
     plan: place(side, footTop, button, button),
     start: place(start, footTop, screen.width - side - start, button),
   };

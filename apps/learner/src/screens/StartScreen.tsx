@@ -624,7 +624,7 @@ function Hub({ release }: { release: InstalledRelease }) {
           else explainLock({ what: 'progress', target: { pathname: '/progress' } });
         }}
         onSettings={() => {
-          openFromHead('settings');
+          router.push('/settings');
         }}
         tag={TestTag === undefined ? undefined : <TestTag />}
       />
@@ -720,8 +720,8 @@ function Hub({ release }: { release: InstalledRelease }) {
       planColour={green.pill}
       inView={launched && focused}
       open={openPart}
-      prepare={(part) => {
-        const target = targetOf(part);
+      prepare={(thing) => {
+        const target = thing === 'settings' ? '/settings' : targetOf(thing);
         // The page of a part that is still to come is made as one opens it.
         if (typeof target !== 'string') return undefined;
         return () => {
