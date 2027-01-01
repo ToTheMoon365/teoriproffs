@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="bas.css"><style>body{width:1400px;height:2000px;background:#faf6ec}.p{position:absolute;left:110px;right:100px}i{display:block;height:20px;border-radius:10px;background:#c5ccd8;margin:0 0 52px}</style>
+<div class="p" style="top:190px"></div>
+<script>document.querySelector('.p').innerHTML=[6,7,8].map((m)=>Array.from({length:m},(_,n)=>`<i style="width:${n===m-1?[58,71,44][m-6]:[100,96,99,97][n%4]}%"></i>`).join('')+'<i style="background:none"></i>').join('')</script>

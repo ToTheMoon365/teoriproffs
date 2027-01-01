@@ -1,0 +1,6 @@
+// All 324 signs of the app on one sheet, 18 by 18: skylt-ark.html, and ark.json with the shape of each
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+const D = new URL('../../../content/se-b/media/', import.meta.url); const all = readdirSync(D).filter((f) => f.endsWith('.svg')).sort((a, b) => a.localeCompare(b, 'sv', { numeric: true }));
+const CELL = 384, PAD = 8, out = [], cells = [];
+all.forEach((f, n) => { const s = readFileSync(new URL(f, D), 'utf8').slice(0, 900); const m = /viewBox="([^"]+)"/.exec(s), v = m ? m[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 1, 1]; const a = v[2] / v[3], room = CELL - PAD * 2, w = a >= 1 ? room : room * a, h = a >= 1 ? room / a : room; out.push({ f: f.replace('.svg', ''), a, w: w / CELL, h: h / CELL }); cells.push(`<div><img src="${new URL(f, D)}" style="width:${w}px;height:${h}px"></div>`); });
+writeFileSync(new URL('../tex/html/ark.html', import.meta.url), `<!doctype html><style>html,body{margin:0;background:transparent}body{display:grid;grid-template-columns:repeat(18,${CELL}px);grid-auto-rows:${CELL}px;width:${CELL * 18}px}div{display:flex;align-items:center;justify-content:center}</style>${cells.join('')}`); writeFileSync(new URL('../tex/ark.json', import.meta.url), JSON.stringify(out)); console.log(out.length, out.filter((o) => o.a > 2 || o.a < .5).length, 'long ones');

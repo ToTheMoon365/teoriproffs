@@ -1,0 +1,4 @@
+@import url(bas.css);
+.q{position:absolute;left:100px;right:100px;font-weight:600;letter-spacing:-1px;color:#16263c}
+.o{position:absolute;left:100px;right:100px;height:280px;border-radius:84px;background:#fff;border:7px solid #dfe5ea;display:flex;align-items:center;gap:56px;padding:0 68px;font-size:104px;letter-spacing:-1px;white-space:nowrap}
+.o i{width:104px;height:104px;border-radius:60px;border:10px solid #b9c4cd;flex:none}
