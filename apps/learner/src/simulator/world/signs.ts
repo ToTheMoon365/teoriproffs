@@ -184,7 +184,7 @@ function words(): THREE.Texture {
   context.fillStyle = '#ffb02e';
   context.textBaseline = 'middle';
   context.font = '700 92px Arial, sans-serif';
-  context.fillText('4  Centrum', 40, 68);
+  context.fillText('2  Jönköping', 40, 68);
   // The dark between the lamps.
   context.globalCompositeOperation = 'destination-out';
   context.fillStyle = 'rgba(0,0,0,.45)';

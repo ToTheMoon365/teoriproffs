@@ -44,7 +44,9 @@ export interface VehicleParts {
   readonly driver: { readonly near: Model; readonly far: Model };
   readonly seat: readonly [x: number, y: number, z: number];
   readonly colour: string;
+  /** What is painted lowest down and behind, and the line over it. */
   readonly second?: string | undefined;
+  readonly third?: string | undefined;
   /** What stands on the roof: its box, and what is written on it. */
   readonly roof?: { readonly box: THREE.BufferGeometry; readonly text: THREE.Mesh } | undefined;
   /** What the mirrors on the doors show, in the car that one can sit in. */
@@ -133,9 +135,10 @@ export class Vehicle {
   }
 
   /** What a part is made of, in the colours of this vehicle. */
-  private static lookOf({ material }: Part, { near, colour, second }: VehicleParts): Look {
+  private static lookOf({ material }: Part, { near, colour, second, third }: VehicleParts): Look {
     if (material === 'paint') return paint(colour, near.name === 'car');
     if (material === 'second') return paint(second ?? colour, false, 0.1);
+    if (material === 'third') return paint(third ?? colour, false, 0.1);
     return looks[material] ?? looks.gloss!;
   }
 

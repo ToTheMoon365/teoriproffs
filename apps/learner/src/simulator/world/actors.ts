@@ -83,6 +83,8 @@ const coats = {
   tractor: '#b5301f',
   aTractor: own,
 };
+/** What is red and yellow on the white town bus, which looks as the one of the theory book. */
+const busStripes = { second: '#e0262b', third: '#ffb81f' } as const;
 /** The cars that the texts call by their colours. Where they do not, a car is white. */
 const cars: Readonly<Record<Colour, string>> = {
   white: '#dfe2e4',
@@ -302,7 +304,7 @@ export class Actors {
       driver: { near: models.driver, far: models.driverFar },
       seat: seats[looks],
       colour: paintOf(one),
-      ...(kind === 'bus' && { second: '#2f7f79' }),
+      ...(kind === 'bus' && busStripes),
       ...(kind === 'taxi' && { roof: taxiSign() }),
       ...(looks === 'aTractor' && { isSlow: true }),
       ...(isOwn && { mirrors: this.mirrors }),
