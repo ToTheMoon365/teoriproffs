@@ -3016,12 +3016,14 @@
     },
     "now": {
       "title": "Nu kör ni",
-      "line": "Telefonen är mörk och tyst tills ni är framme.",
+      "line": "Telefonen är mörk och tyst tills ni är framme",
       "size": "{{minutes}} min · {{km}} km",
       "end": "Vi är framme",
       "seeks": "Snart kör ni",
-      "seeksLine": "Telefonen letar efter er plats.",
-      "seeksLong": "Telefonen hittar er bäst utomhus. Vänta med att köra.",
+      "seeksLine": "Telefonen letar efter er plats",
+      "seeksLong": "Går bäst utomhus. Vänta med att köra.",
+      "stands": "Kör när ni är redo",
+      "standsLine": "Skärmen blir mörk när ni rullar",
       "cancel": "Avbryt",
       "settings": "Öppna inställningar",
       "again": "Försök igen",
@@ -3032,7 +3034,7 @@
         },
         "roughly": {
           "title": "Appen behöver exakt plats",
-          "line": "Slå på exakt plats i telefonens inställningar. Annars syns det inte vilken gata ni kör på."
+          "line": "Slå på exakt plats i telefonens inställningar. Då syns det vilken gata ni kör på."
         },
         "phone": {
           "title": "Platsen är avstängd",
@@ -3040,9 +3042,9 @@
         }
       },
       "ready": {
-        "holder": "Telefonen i hållaren",
-        "beside": "Handledaren bredvid, beviset med",
-        "sign": "Skylten bak"
+        "holder": "Telefon i hållare",
+        "beside": "Handledare med bevis",
+        "sign": "Skylt bak"
       }
     },
     "names": {

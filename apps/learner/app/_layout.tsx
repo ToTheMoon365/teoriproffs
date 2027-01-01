@@ -112,7 +112,7 @@ const behindSettings: ReadonlySet<string> = new Set([
   'tour',
 ]);
 
-/** Whether a page fades in over the one below, whose bar stands still in it, or whose light goes out. */
+/** Whether a page fades in over the one below, whose bar stands still in it. */
 function fades(name: string): boolean {
   return (
     name === 'signs/search' ||
@@ -153,15 +153,15 @@ function pageLayout(page: Parameters<PageLayout>[0]): ReactElement {
  * road signs fades in, because its field takes the place of the magnifier in
  * the bar of the page below (S18), and so do the pages behind the rows of the
  * settings, which have the same bar (S26, S27, S28, S51), and the pages behind
- * the cards of Din plan (S32) and of Framsteg (S16), and the dark page of a
- * practice drive (S37), as the light goes out, and the page of a drive (S55),
- * as its map comes nearer on the page below, and a round in the simulator
- * (S36), into whose world the learner goes. A practice session makes its own
- * way in, because a card of Övning turns into its first question (S07), and so
- * do an exam and its result, which have the stopwatch of Prov in the same place
- * (S11, S14). The other pages of an exam and
- * the other practice sessions fade in. On Android all of these let the page
- * below through, so that it stays drawn under them.
+ * the cards of Din plan (S32) and of Framsteg (S16), and the page while they
+ * drive (S37), into whose ring the steering wheel of the button rises, and the
+ * page of a drive (S55), as its map comes nearer on the page below, and a round
+ * in the simulator (S36), into whose world the learner goes. A practice session
+ * makes its own way in, because a card of Övning turns into its first question
+ * (S07), and so do an exam and its result, which have the stopwatch of Prov in
+ * the same place (S11, S14). The other pages of an exam and the other practice
+ * sessions fade in. On Android all of these let the page below through, so that
+ * it stays drawn under them.
  */
 function Navigator() {
   const { direction } = useLanguage();

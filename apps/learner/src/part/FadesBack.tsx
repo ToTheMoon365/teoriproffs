@@ -32,6 +32,18 @@ const time = 170;
 /** The steps of the navigator that take one page away. */
 const stepsBack: readonly string[] = ['GO_BACK', 'POP'];
 
+/** Whether the page right below this one is the next in view. */
+function goesBack({ type, payload }: Step, below: string | undefined): boolean {
+  return (
+    stepsBack.includes(type) ||
+    (type === 'POP_TO' && payload !== undefined && 'name' in payload && payload.name === below)
+  );
+}
+interface Step {
+  type: string;
+  payload?: object | undefined;
+}
+
 function FadesBack({ children }: { children: ReactElement }) {
   const navigation = useNavigation();
   const [shown] = useState(() => native(1));
@@ -48,8 +60,9 @@ function FadesBack({ children }: { children: ReactElement }) {
       setWay('gone');
       repeat();
     };
+    const state = navigation.getState();
     // A page further in may close them all, and a page may give its place to another.
-    if (!navigation.isFocused() || !stepsBack.includes(data.action.type)) {
+    if (!navigation.isFocused() || !goesBack(data.action, state?.routes[state.index - 1]?.name)) {
       close();
       return;
     }

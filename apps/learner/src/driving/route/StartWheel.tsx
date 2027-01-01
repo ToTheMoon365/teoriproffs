@@ -1,8 +1,8 @@
 // The button that starts a drive, at the foot of the door of Övningskörning
 // (EP-024, WP-258). It is green as every way on, and has an arch in its middle
-// for the steering wheel, which is the same as on the page while they drive
-// (record/Wheel.tsx). The wheel flies here from its sign on Home, and turns a
-// little under the finger.
+// for the steering wheel. The wheel flies here from its sign on Home, turns a
+// little under the finger, and rises from here into the ring of the page while
+// they drive (now/Wheel.tsx).
 import { useState } from 'react';
 import { Animated, Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,6 +40,26 @@ function wheelStyle(fit: number, x: number, y: number) {
     top: y - side / 2 - drawn.y * scale,
     width: side,
     height: side,
+  };
+}
+
+/** How far under the middle of the wheel the middle of its rim is, which is flat at its foot, against how wide it is. */
+const rimDown = 9.5 / drawn.wide;
+
+/** Where the middle of the rim is on the screen while the wheel lies on the button, and how wide it is, in dp. */
+export function wheelAt(
+  screen: { width: number; height: number },
+  bottom: number,
+  fit: number,
+  fontScale: number,
+): { x: number; y: number; wide: number } {
+  return {
+    x: screen.width / 2,
+    y:
+      screen.height -
+      bottom -
+      (rooms.under + startHigh(fontScale) - arch + over - rimDown * wide) * fit,
+    wide: wide * fit,
   };
 }
 

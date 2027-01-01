@@ -331,6 +331,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
       </View>
       <ByThePhone.ScrollView
         scrollEnabled={!full}
+        showsVerticalScrollIndicator={false}
         {...hides}
         style={StyleSheet.absoluteFill}
         contentContainerStyle={{ paddingBottom: spacing.xl * fit }}
@@ -487,7 +488,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
             </View>
           </>
         ) : null}
-        {SendDrive === undefined || id === undefined ? null : (
+        {SendDrive === undefined || id === undefined || round === undefined ? null : (
           <View style={column}>
             <SendDrive drive={id} />
           </View>

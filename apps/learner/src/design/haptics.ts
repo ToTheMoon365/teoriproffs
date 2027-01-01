@@ -74,6 +74,11 @@ export function tickHaptic(): void {
   beat(Haptics.AndroidHaptics.Clock_Tick, Haptics.ImpactFeedbackStyle.Light);
 }
 
+/** The haptic of a phone that has found its place, so that nobody has to look at it before they drive off (S37). */
+export function foundPlaceHaptic(): void {
+  notificationHaptic(Haptics.NotificationFeedbackType.Success);
+}
+
 /** The success haptic of Svara when the coach's answer has arrived in full (SWR-APP-232). */
 export function coachAnsweredHaptic(): void {
   notificationHaptic(Haptics.NotificationFeedbackType.Success);

@@ -96,7 +96,9 @@ function Rows({ rows }: { rows: readonly Row[] }) {
           </View>
           <View style={styles.words}>
             <AppText style={styles.title}>{title}</AppText>
-            <AppText style={styles.line}>{line}</AppText>
+            <AppText textBreakStrategy="balanced" style={styles.line}>
+              {line}
+            </AppText>
           </View>
         </View>
       ))}
