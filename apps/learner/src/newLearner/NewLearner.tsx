@@ -266,7 +266,7 @@ export function NewLearner({ arrive, active, goesOn = false, onReady, onDone }: 
     pages[index] === 'welcome'
       ? t('newLearner.start')
       : pages[index] === 'end' && !goesOn
-        ? t('newLearner.toHome')
+        ? t('newLearner.begins')
         : t('newLearner.next');
   const isLast = page >= testPage;
   const inPage = pages[page] ?? 'welcome';

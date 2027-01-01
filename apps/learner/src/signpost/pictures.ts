@@ -1,16 +1,34 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import drive from '../../assets/signpost/driving.webp';
-import exam from '../../assets/signpost/exam.webp';
+import driveAr from '../../assets/signpost/ar/driving.webp';
+import examAr from '../../assets/signpost/ar/exam.webp';
+import practiceAr from '../../assets/signpost/ar/practice.webp';
+import signsAr from '../../assets/signpost/ar/signs.webp';
+import simAr from '../../assets/signpost/ar/simulator.webp';
+import bookAr from '../../assets/signpost/ar/theory.webp';
+import driveEn from '../../assets/signpost/en/driving.webp';
+import examEn from '../../assets/signpost/en/exam.webp';
+import practiceEn from '../../assets/signpost/en/practice.webp';
+import signsEn from '../../assets/signpost/en/signs.webp';
+import simEn from '../../assets/signpost/en/simulator.webp';
+import bookEn from '../../assets/signpost/en/theory.webp';
 import ground from '../../assets/signpost/ground.webp';
 import post from '../../assets/signpost/post.webp';
-import practice from '../../assets/signpost/practice.webp';
 import shade from '../../assets/signpost/shade.webp';
 import shadeSide from '../../assets/signpost/shade-side.webp';
-import signs from '../../assets/signpost/signs.webp';
-import sim from '../../assets/signpost/simulator.webp';
+import driveSo from '../../assets/signpost/so/driving.webp';
+import examSo from '../../assets/signpost/so/exam.webp';
+import practiceSo from '../../assets/signpost/so/practice.webp';
+import signsSo from '../../assets/signpost/so/signs.webp';
+import simSo from '../../assets/signpost/so/simulator.webp';
+import bookSo from '../../assets/signpost/so/theory.webp';
 import spread from '../../assets/signpost/spread.webp';
-import book from '../../assets/signpost/theory.webp';
+import driveSv from '../../assets/signpost/sv/driving.webp';
+import examSv from '../../assets/signpost/sv/exam.webp';
+import practiceSv from '../../assets/signpost/sv/practice.webp';
+import signsSv from '../../assets/signpost/sv/signs.webp';
+import simSv from '../../assets/signpost/sv/simulator.webp';
+import bookSv from '../../assets/signpost/sv/theory.webp';
 import openBook from '../../assets/signpost/things/book.webp';
 import wheel from '../../assets/signpost/things/drive.webp';
 import stopwatch from '../../assets/signpost/things/exam.webp';
@@ -27,17 +45,50 @@ import gauge from '../../assets/signpost/things/large/progress.webp';
 import largeElk from '../../assets/signpost/things/large/signs.webp';
 import largeWorld from '../../assets/signpost/things/large/sim.webp';
 
+import type { Language } from '../i18n/languages';
+
 import type { Sign } from './layout';
 
-/** The signs with their words from straight in front, drawn in the sketch in 3D and in the typeface of Swedish road signs. */
-export const signPictures: Readonly<Record<Sign, ImageSourcePropType>> = {
-  book,
-  signs,
-  practice,
-  exam,
-  sim,
-  drive,
-};
+/**
+ * The signs with their words from straight in front, drawn in the sketch in 3D:
+ * in the typeface of Swedish road signs, and in that of the app in Arabic. A
+ * sign has the shortest word that says what it leads to.
+ */
+export const signPictures: Readonly<Record<Language, Readonly<Record<Sign, ImageSourcePropType>>>> =
+  {
+    sv: {
+      book: bookSv,
+      signs: signsSv,
+      practice: practiceSv,
+      exam: examSv,
+      sim: simSv,
+      drive: driveSv,
+    },
+    en: {
+      book: bookEn,
+      signs: signsEn,
+      practice: practiceEn,
+      exam: examEn,
+      sim: simEn,
+      drive: driveEn,
+    },
+    ar: {
+      book: bookAr,
+      signs: signsAr,
+      practice: practiceAr,
+      exam: examAr,
+      sim: simAr,
+      drive: driveAr,
+    },
+    so: {
+      book: bookSo,
+      signs: signsSo,
+      practice: practiceSo,
+      exam: examSo,
+      sim: simSo,
+      drive: driveSo,
+    },
+  };
 /** The things that fly from their signs to their pages. */
 export const flyingThings: Readonly<Record<Sign, ImageSourcePropType>> = {
   book: openBook,

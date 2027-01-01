@@ -103,7 +103,17 @@
       "title": "Halkan ayaad taagan tahay",
       "range": "Dhibcaha la filayo {{low}}–{{high}}",
       "passMark": "Xadka {{passMark}}",
-      "continue": "Sii wad"
+      "continue": "Sii wad",
+      "says": "Malaha inta u dhexeysa {{low}} iyo {{high}} oo sax ah. Xadku waa {{passMark}}. Sawirku wuu sii caddaanayaa su'aal kasta.",
+      "more": "Arag horumarkaaga"
+    },
+    "signpost": {
+      "morning": "Subax wanaagsan",
+      "day": "Maalin wanaagsan",
+      "evening": "Fiid wanaagsan",
+      "night": "Haye",
+      "named": "{{greeting}}, {{name}}",
+      "start": "Bilow hadda"
     }
   },
   "launch": {
@@ -168,7 +178,11 @@
     "moments_one": "{{count}} mawduuc",
     "moments_other": "{{count}} mawduuc",
     "aDay_one": "{{count}} maalintii",
-    "aDay_other": "{{count}} maalintii"
+    "aDay_other": "{{count}} maalintii",
+    "situations": {
+      "title": "Dhammaan {{number}} xaaladood",
+      "text": "Waxaad arkaysaa waxa dhaca iyo sababta."
+    }
   },
   "freeVersion": {
     "trying": "Waxaad Teoriproffs ku tijaabinaysaa bilaash",
@@ -285,6 +299,12 @@
       "today": "Jidka oo dhan maanta ayuu dhammaanayaa",
       "kept": "Horumarkaagu wuu kuu harayaa xitaa kadib.",
       "lastDay": "Maalinta ugu dambaysa"
+    },
+    "holds": {
+      "exam_one": "{{count}} su’aal oo imtixaanka ah",
+      "exam_other": "{{count}} su’aalood oo imtixaanka ah",
+      "coach_one": "{{count}} jawaab maalintii",
+      "coach_other": "{{count}} jawaabood maalintii"
     }
   },
   "common": {
@@ -866,6 +886,13 @@
     "skip": "Ka bood",
     "next": "Xiga",
     "start": "Bilow",
+    "says": {
+      "crossroads": "Calaamadaha waddooyinka, xeerarka iyo xaaladaha, oo uu la socdo sharciga ka dambeeya.",
+      "answers": "Waxaad arkaysaa sababta ay u saxan tahay iyo sharciga khuseeya.",
+      "coach": "AI wax ku sharxa sharciga ka dambeeya jawaabta.",
+      "packages": "Baabuurku hadda waa diyaar, kuwo kalena way imaan doonaan."
+    },
+    "island": "Isgoys leh calaamadda joogsiga, oo ay ku kulmaan bas, taksi iyo baabuur.",
     "page": "Bogga {{page}} ee {{count}}",
     "provision": "Trafikförordningen 3 kap. 14 §",
     "crossroads": {
@@ -904,6 +931,21 @@
   },
   "newLearner": {
     "welcomeTitle": "Waan ku faraxsanahay inaad halkan joogto.",
+    "asks": {
+      "name": "Maxaan kugu magacownaa?",
+      "picture": "Dooro sawirkaaga",
+      "licence": "Liisan noocee ah ayaad u akhrinaysaa?",
+      "level": "Intee in le'eg ayaad gaartay?",
+      "test": "Goorma ayuu yahay imtixaankaagu?"
+    },
+    "says": {
+      "welcome": "Akoonkaagu waa diyaar. Shan su'aalood oo gaagaaban, app-kuna waa kaaga.",
+      "name": "Adiga keliya ayaa arka magaca.",
+      "picture": "Waad beddeli kartaa wakhti kasta.",
+      "licence": "Baabuurku hadda waa diyaar, kuwo kalena way imaan doonaan.",
+      "level": "Markaas waxaan ognahay meesha aan ka bilaabayno.",
+      "test": "Waxaan tirinaynaa maalmaha ka hadhay."
+    },
     "start": "Bilow",
     "later": "Hadhow ka jawaab",
     "skip": "Ka bood",
@@ -946,8 +988,9 @@
     "endToday": "{{licence}}, imtixaankuna waa maanta.",
     "endNotBooked": "{{licence}}. Ballanso imtixaanka markaad diyaar u tahay.",
     "endChange": "Jawaabahaaga waxaad ka beddeli kartaa Dejinta.",
-    "toHome": "Shaashadda hore",
+    "begins": "Bilow safarkaaga",
     "whyTitle": "Sababta aan u weydiinno",
+    "whySays": "Magacaaga ayaan kuugu yeeraynaa, heerkaaga ayaan ka bilaabaynaa, waxaana tirinaynaa maalmaha ilaa imtixaankaaga.",
     "whyNote": "Waxay qaadanaysaa hal daqiiqo, jawaabahaagana waxaad ka beddeli kartaa Dejinta.",
     "answerNow": "Hadda ka jawaab"
   },
@@ -1404,6 +1447,8 @@
       "snow": "Baraf",
       "fog": "Ceeryaan",
       "done": "Dhammaad"
-    }
+    },
+    "count_one": "{{count}} xaalad",
+    "count_other": "{{count}} xaaladood"
   }
 }

@@ -551,7 +551,7 @@ function Hub({ release }: { release: InstalledRelease }) {
     </View>
   );
   // The signs have their words in Swedish, and Home without any access is not drawn for them.
-  if (SignpostHome === undefined || offer === 'nothing' || language !== 'sv') return home;
+  if (SignpostHome === undefined || offer === 'nothing') return home;
   return (
     <SignpostHome
       name={answers.name}

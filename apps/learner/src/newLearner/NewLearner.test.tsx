@@ -112,7 +112,7 @@ function phoneBack() {
 async function goOnToHome() {
   for (let pages = 0; introduction.active() && pages < 10; pages += 1) {
     // One page at a time: each press moves to the next page.
-    await press(/^(Fortsätt|Till hemskärmen)$/);
+    await press(/^(Fortsätt|Börja din resa)$/);
   }
   expect(await screen.findByTestId('settings')).toBeOnTheScreen();
 }
@@ -560,7 +560,7 @@ describe('TC-APP-121 S31 follows its design: the test day and the end (SWR-APP-1
     expect(takeHaptics()).toEqual(['soft', 'success']);
     expectAccessible();
 
-    await press('Till hemskärmen');
+    await press('Börja din resa');
     expect(await screen.findByTestId('settings')).toBeOnTheScreen();
     expect(introduction.active()).toBe(false);
   });
@@ -584,7 +584,7 @@ describe('TC-APP-121 S31 follows its design: the test day and the end (SWR-APP-1
     await press('Fortsätt');
     expect(screen.getByText(/^Körkort B, och provet är om 1 dag\./)).toBeOnTheScreen();
 
-    await press('Till hemskärmen');
+    await press('Börja din resa');
     await screen.findByTestId('settings');
   });
 

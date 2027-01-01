@@ -15,7 +15,15 @@ import Lock from 'lucide-react-native/icons/lock';
 import Settings from 'lucide-react-native/icons/settings';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, AppState, Easing, Image, StyleSheet, View } from 'react-native';
+import {
+  Animated,
+  AppState,
+  Easing,
+  Image,
+  StyleSheet,
+  View,
+  type ImageSourcePropType,
+} from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,6 +38,7 @@ import { Pressable } from '../design/Pressable';
 import { colours } from '../design/tokens';
 import { useSink } from '../design/useSink';
 import { partColours, type Part } from '../home/parts';
+import { useLanguage } from '../i18n/LanguageProvider';
 import { settingsColours } from '../settings/settingsLook';
 import { UpdatePrompt } from '../updates/UpdatePrompt';
 
@@ -188,7 +197,8 @@ function Signpost({
   const { width, height } = useSafeAreaFrame();
   const bars = useSafeAreaInsets();
   const still = useReducedMotion();
-  const layout = layoutOf({ width, height }, bars);
+  const { language, direction } = useLanguage();
+  const layout = layoutOf({ width, height }, bars, language);
   const { scale, signScale } = layout;
   const greeting = t(`home.signpost.${greetingAt(useHour())}`);
   const { come, here } = useComing(inView, still);
@@ -343,6 +353,7 @@ function Signpost({
               <SignOnPost
                 key={sign}
                 sign={sign}
+                picture={signPictures[language][sign]}
                 place={layout.signs[sign]}
                 scale={signScale}
                 index={index}
@@ -376,7 +387,10 @@ function Signpost({
           pointerEvents="box-none"
           style={[styles.fill, styles.front, { opacity: restShown }]}
         >
-          <View pointerEvents="box-none" style={[styles.at, styles.head, box(layout.head)]}>
+          <View
+            pointerEvents="box-none"
+            style={[styles.at, styles.head, box(layout.head), { direction }]}
+          >
             <AppText
               accessibilityRole="header"
               numberOfLines={1}
@@ -403,10 +417,7 @@ function Signpost({
               style={[
                 styles.middle,
                 styles.gear,
-                {
-                  marginEnd: layout.head.x + layout.head.width - layout.gear.x - layout.gear.width,
-                  width: layout.gear.width,
-                },
+                { marginEnd: layout.gearSide, width: layout.gear.width },
               ]}
               testID="settings"
             >
@@ -625,6 +636,7 @@ function useTurning(still: boolean, width: number) {
 /** One sign. It gives way a little under the finger, to the side that it points at. */
 function SignOnPost({
   sign,
+  picture: drawn,
   place,
   scale,
   index,
@@ -638,6 +650,8 @@ function SignOnPost({
   onPress,
 }: {
   sign: Sign;
+  /** The sign with its word. */
+  picture: ImageSourcePropType;
   place: SignPlace;
   scale: number;
   /** Which one it is from the top of the post. */
@@ -689,7 +703,7 @@ function SignOnPost({
         ]}
       >
         <Image
-          source={signPictures[sign]}
+          source={drawn}
           fadeDuration={0}
           style={[
             styles.at,
@@ -870,6 +884,7 @@ function StartButton({
   onPress,
 }: ButtonProps & { scale: number; next: NextOnHome }) {
   const { t } = useTranslation();
+  const { direction } = useLanguage();
   const sink = useSink();
   const line = { fontSize: 14 * scale, lineHeight: 18 * scale };
   return (
@@ -885,7 +900,12 @@ function StartButton({
         style={[
           styles.fill,
           styles.start,
-          { borderRadius: at.height / 2, paddingStart: 27 * scale, paddingEnd: 20 * scale },
+          {
+            direction,
+            borderRadius: at.height / 2,
+            paddingStart: 27 * scale,
+            paddingEnd: 20 * scale,
+          },
         ]}
         testID="start"
       >

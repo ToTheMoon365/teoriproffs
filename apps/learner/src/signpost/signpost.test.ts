@@ -21,7 +21,7 @@ const lower = ({ y, height }: Place) => y + height;
 const right = ({ x, width }: Place) => x + width;
 
 describe.each(screens)('the signpost on a screen of $width by $height', (screen) => {
-  const layout = layoutOf(screen, bars);
+  const layout = layoutOf(screen, bars, 'sv');
   const faces = signs.map((sign) => layout.signs[sign].face);
 
   it('has air between the signs, from the greeting down to the buttons', () => {

@@ -5,6 +5,7 @@
 // signs keep their shape and grow with its width, and the post stretches a
 // little, so that the signs share the room between the greeting and the foot.
 import type { Part } from '../home/parts';
+import { directionOf, type Language } from '../i18n/languages';
 
 import { eyes, seen } from './turning';
 
@@ -53,44 +54,67 @@ const place = (x: number, y: number, width: number, height: number): Place => ({
   height,
 });
 
-const drawn: Readonly<Record<Sign, Drawn>> = {
-  book: {
-    picture: place(54, 138, 326, 56),
-    face: place(55.39, 138.85, 323.23, 51.16),
-    square: { x: 84.29, y: 164.42 },
-    direction: 9,
+/** How high the face of every sign is. */
+const faceHigh = 51.16;
+/** What a sign has in every language: how far down its picture begins and how high that is, where its face begins, the middle of its square, and its direction. */
+const rows: Readonly<
+  Record<Sign, { picture: number; high: number; face: number; square: number; direction: number }>
+> = {
+  book: { picture: 138, high: 56, face: 138.85, square: 164.42, direction: 9 },
+  signs: { picture: 224, high: 55, face: 224.79, square: 250.37, direction: -12 },
+  practice: { picture: 310, high: 55, face: 310.73, square: 336.31, direction: -7 },
+  exam: { picture: 395, high: 55, face: 396.68, square: 422.26, direction: -8 },
+  sim: { picture: 481, high: 55, face: 482.62, square: 508.2, direction: 14 },
+  drive: { picture: 567, high: 54, face: 568.57, square: 594.14, direction: 9 },
+};
+/** A sign is as long as its word in the language: where its picture begins and how long that is, the same for its face, and the middle of its square. */
+const lengths: Readonly<
+  Record<Language, Readonly<Record<Sign, readonly [number, number, number, number, number]>>>
+> = {
+  sv: {
+    book: [54, 326, 55.39, 323.23, 84.29],
+    signs: [25, 287, 25.9, 284.33, 281.33],
+    practice: [107, 223, 108.66, 219.61, 137.56],
+    exam: [85, 187, 86, 184.17, 241.26],
+    sim: [88, 270, 89.75, 266.88, 118.65],
+    drive: [17, 299, 18.58, 296.53, 286.21],
   },
-  signs: {
-    picture: place(25, 224, 287, 55),
-    face: place(25.9, 224.79, 284.33, 51.16),
-    square: { x: 281.33, y: 250.37 },
-    direction: -12,
+  en: {
+    book: [109, 218, 110.12, 215.94, 139.03],
+    signs: [25, 286, 26.5, 283.33, 280.93],
+    practice: [98, 245, 99.56, 242.34, 128.47],
+    exam: [84, 188, 85.71, 184.66, 241.46],
+    sim: [88, 270, 89.75, 266.88, 118.65],
+    drive: [59, 230, 60.4, 226.83, 258.33],
   },
-  practice: {
-    picture: place(107, 310, 223, 55),
-    face: place(108.66, 310.73, 219.61, 51.16),
-    square: { x: 137.56, y: 336.31 },
-    direction: -7,
+  ar: {
+    book: [85, 278, 86.18, 275.81, 115.08],
+    signs: [42, 258, 43.33, 255.29, 269.71],
+    practice: [121, 187, 122.87, 184.08, 151.77],
+    exam: [87, 183, 88.24, 180.43, 239.77],
+    sim: [118, 196, 119.18, 193.31, 148.08],
+    drive: [13, 314, 14.38, 310.83, 296.3],
   },
-  exam: {
-    picture: place(85, 395, 187, 55),
-    face: place(86, 396.68, 184.17, 51.16),
-    square: { x: 241.26, y: 422.26 },
-    direction: -8,
-  },
-  sim: {
-    picture: place(88, 481, 270, 55),
-    face: place(89.75, 482.62, 266.88, 51.16),
-    square: { x: 118.65, y: 508.2 },
-    direction: 14,
-  },
-  drive: {
-    picture: place(17, 567, 299, 54),
-    face: place(18.58, 568.57, 296.53, 51.16),
-    square: { x: 286.21, y: 594.14 },
-    direction: 9,
+  so: {
+    book: [94, 256, 95.28, 253.04, 124.19],
+    signs: [13, 325, 14.38, 322.47, 307.95],
+    practice: [121, 187, 122.87, 184.06, 151.78],
+    exam: [47, 249, 48.6, 246.5, 266.19],
+    sim: [88, 270, 89.75, 266.88, 118.65],
+    drive: [51, 243, 52.13, 240.62, 263.85],
   },
 };
+
+function drawnIn(language: Language, sign: Sign): Drawn {
+  const { picture, high, face, square, direction } = rows[sign];
+  const [pictureFrom, pictureLong, faceFrom, faceLong, squareAt] = lengths[language][sign];
+  return {
+    picture: place(pictureFrom, picture, pictureLong, high),
+    face: place(faceFrom, face, faceLong, faceHigh),
+    square: { x: squareAt, y: square },
+    direction,
+  };
+}
 
 /** The post, whose picture goes out in the ground at its lower end. */
 const drawnPost = place(184, 117, 25, 583);
@@ -154,14 +178,21 @@ interface Layout {
   /** The row of the greeting, and the gear at its end, which opens the settings. */
   head: Place;
   gear: Place;
+  /** From the gear to the end of that row. */
+  gearSide: number;
   plan: Place;
   start: Place;
 }
 
-/** Where everything stands on a screen, between the bars of the phone. */
+/**
+ * Where everything stands on a screen, between the bars of the phone. In a
+ * language that reads from the right the buttons change sides, while the signs
+ * point as they do by the road.
+ */
 export function layoutOf(
   screen: { width: number; height: number },
   bars: { top: number; bottom: number },
+  language: Language,
 ): Layout {
   const fixed = head.over + head.height + head.under + foot.over + foot.height + foot.under;
   const room = screen.height - bars.top - bars.bottom;
@@ -179,8 +210,7 @@ export function layoutOf(
     stretch.most,
     Math.max(stretch.least, length / (drawnPost.height * scale)),
   );
-  const size =
-    scale * Math.min(1, Math.max(away.size, away.least / (drawn.book.face.height * scale)));
+  const size = scale * Math.min(1, Math.max(away.size, away.least / (faceHigh * scale)));
   const postHeight = drawnPost.height * size * taller;
   const postTop = from + Math.max(0, length - postHeight) * away.over;
   const down = (y: number) => postTop + (y - drawnPost.y) * size * taller;
@@ -188,7 +218,7 @@ export function layoutOf(
   const eyesAt = down(eyes.y);
 
   const signPlace = (sign: Sign): SignPlace => {
-    const { face, picture, square, direction: degrees } = drawn[sign];
+    const { face, picture, square, direction: degrees } = drawnIn(language, sign);
     const direction = (degrees * Math.PI) / 180;
     // The post may stretch, but a sign keeps its shape round its middle.
     const middle = face.y + face.height / 2;
@@ -234,6 +264,8 @@ export function layoutOf(
   const button = foot.height * scale;
   const side = left + buttons.side * scale;
   const start = side + button + buttons.between * scale;
+  const onItsSide = (at: Place): Place =>
+    directionOf(language) === 'rtl' ? { ...at, x: screen.width - at.x - at.width } : at;
   return {
     scale,
     signScale: size,
@@ -248,13 +280,16 @@ export function layoutOf(
     },
     eyes: eyesAt,
     head: place(left, headTop, drawnWidth * scale, head.height * scale),
-    gear: place(
-      left + (drawnWidth - gear.side - gear.size) * scale,
-      headTop + ((head.height - gear.size) / 2) * scale,
-      gear.size * scale,
-      gear.size * scale,
+    gear: onItsSide(
+      place(
+        left + (drawnWidth - gear.side - gear.size) * scale,
+        headTop + ((head.height - gear.size) / 2) * scale,
+        gear.size * scale,
+        gear.size * scale,
+      ),
     ),
-    plan: place(side, footTop, button, button),
-    start: place(start, footTop, screen.width - side - start, button),
+    gearSide: gear.side * scale,
+    plan: onItsSide(place(side, footTop, button, button)),
+    start: onItsSide(place(start, footTop, screen.width - side - start, button)),
   };
 }

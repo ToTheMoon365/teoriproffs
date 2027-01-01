@@ -103,7 +103,17 @@
       "title": "Where you stand",
       "range": "Likely score {{low}}–{{high}}",
       "passMark": "Pass mark {{passMark}}",
-      "continue": "Continue"
+      "continue": "Continue",
+      "says": "Probably between {{low}} and {{high}} right. The pass mark is {{passMark}}. The picture gets sharper with every question.",
+      "more": "See your progress"
+    },
+    "signpost": {
+      "morning": "Good morning",
+      "day": "Hello",
+      "evening": "Good evening",
+      "night": "Hi",
+      "named": "{{greeting}}, {{name}}",
+      "start": "Start here"
     }
   },
   "launch": {
@@ -168,7 +178,11 @@
     "moments_one": "{{count}} moment",
     "moments_other": "{{count}} moments",
     "aDay_one": "{{count}} a day",
-    "aDay_other": "{{count}} a day"
+    "aDay_other": "{{count}} a day",
+    "situations": {
+      "title": "All {{number}} situations",
+      "text": "You see what happens and why."
+    }
   },
   "freeVersion": {
     "trying": "You are trying Teoriproffs for free",
@@ -285,6 +299,12 @@
       "today": "The whole way ends today",
       "kept": "Your progress stays afterwards too.",
       "lastDay": "Last day"
+    },
+    "holds": {
+      "exam_one": "{{count}} question in the exam",
+      "exam_other": "{{count}} questions in the exam",
+      "coach_one": "{{count}} answer a day",
+      "coach_other": "{{count}} answers a day"
     }
   },
   "common": {
@@ -866,6 +886,13 @@
     "skip": "Skip",
     "next": "Next",
     "start": "Get started",
+    "says": {
+      "crossroads": "Signs, rules and situations, with the law behind them.",
+      "answers": "You see why it is right and which law applies.",
+      "coach": "An AI that explains with the law behind the answer.",
+      "packages": "Car is here now, and more will follow."
+    },
+    "island": "A crossroads with a stop sign, where a bus, a taxi and a car meet.",
     "page": "Page {{page}} of {{count}}",
     "provision": "Trafikförordningen 3 kap. 14 §",
     "crossroads": {
@@ -904,6 +931,21 @@
   },
   "newLearner": {
     "welcomeTitle": "Great to have you here.",
+    "asks": {
+      "name": "What shall we call you?",
+      "picture": "Choose your picture",
+      "licence": "Which licence are you studying for?",
+      "level": "How far have you come?",
+      "test": "When is your test?"
+    },
+    "says": {
+      "welcome": "Your account is ready. Five short questions make the app yours.",
+      "name": "Only you see the name.",
+      "picture": "You can change it whenever you like.",
+      "licence": "Car is here now, and more will follow.",
+      "level": "Then we know where to start.",
+      "test": "We count down to the day."
+    },
     "start": "Start",
     "later": "Answer later",
     "skip": "Skip",
@@ -946,8 +988,9 @@
     "endToday": "{{licence}}, and the test is today.",
     "endNotBooked": "{{licence}}. Book the test when you feel ready.",
     "endChange": "You can change your answers in Settings.",
-    "toHome": "To the home screen",
+    "begins": "Start your journey",
     "whyTitle": "Why we ask",
+    "whySays": "We call you by your name, start at your level and count down to your test.",
     "whyNote": "It takes a minute, and you can change your answers in Settings.",
     "answerNow": "Answer now"
   },
@@ -1404,6 +1447,8 @@
       "snow": "Snow",
       "fog": "Fog",
       "done": "Done"
-    }
+    },
+    "count_one": "{{count}} situation",
+    "count_other": "{{count}} situations"
   }
 }
