@@ -9,8 +9,7 @@ import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
 import { colours, minTouchSize } from '../design/tokens';
 import { useLanguage } from '../i18n/LanguageProvider';
-
-import type { WayLook } from './wayLook';
+import { settingsColours } from '../settings/settingsLook';
 
 /**
  * The learner's test day beside the flag of the road (C60, SWR-APP-305), or
@@ -19,12 +18,10 @@ import type { WayLook } from './wayLook';
  */
 export function TestAtFlag({
   testDay,
-  look,
   onPress,
 }: {
   /** The test day when it lies ahead, or undefined. */
   testDay: string | undefined;
-  look: WayLook;
   onPress: () => void;
 }) {
   const { t } = useTranslation();
@@ -64,8 +61,8 @@ export function TestAtFlag({
         </View>
       ) : (
         <>
-          <AppText style={[styles.label, { color: look.title }]}>{t('purchase.test')}</AppText>
-          <AppText style={[styles.day, { color: look.title }]}>{day}</AppText>
+          <AppText style={styles.label}>{t('purchase.test')}</AppText>
+          <AppText style={styles.day}>{day}</AppText>
         </>
       )}
     </Pressable>
@@ -93,9 +90,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   label: {
+    color: settingsColours.ink,
     fontSize: 13,
     lineHeight: 17,
-    opacity: 0.86,
   },
   day: {
     fontSize: 16,

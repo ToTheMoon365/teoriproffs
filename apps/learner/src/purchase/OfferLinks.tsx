@@ -13,9 +13,9 @@ import { useSyncNow } from '../sync/SyncProvider';
  * The quiet links at the end of the page of Hela vägen (S28): the terms, the
  * privacy notice and the way back to a purchase that the learner has made
  * before, on this phone or on another. A purchase belongs to an account, so
- * without one the last link and the line under them lead to the sign-in
- * (SWR-APP-308). With one the app asks the API, and the page then shows the
- * access, or the line says that the account has none.
+ * without one the last link leads to the sign-in, as the way under the button
+ * does (SWR-APP-308). With one the app asks the API, and the page then shows
+ * the access, or a line says that the account has none.
  */
 export function OfferLinks({ onSignIn }: { onSignIn: (() => void) | undefined }) {
   const { t } = useTranslation();
@@ -60,9 +60,6 @@ export function OfferLinks({ onSignIn }: { onSignIn: (() => void) | undefined })
           testID="offer-restore"
         />
       </View>
-      {onSignIn === undefined ? null : (
-        <SmallLink label={t('purchase.have')} onPress={onSignIn} testID="offer-sign-in" />
-      )}
       {found === undefined ? null : (
         <AppText style={styles.found} testID="offer-restored">
           {t(`purchase.${found}`)}

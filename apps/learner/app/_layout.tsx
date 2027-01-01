@@ -100,7 +100,12 @@ function isFrom(page: 'home' | 'settings' | 'card' | 'watch', params: object | u
 }
 
 /** The pages behind a row of the settings, which have the same sky and the same bar. */
-const behindSettings: ReadonlySet<string> = new Set(['open-source', 'receipts', 'tester']);
+const behindSettings: ReadonlySet<string> = new Set([
+  'open-source',
+  'purchase',
+  'receipts',
+  'tester',
+]);
 
 /** Whether a page fades in over the one below, whose bar stands still in it, or whose light goes out. */
 function fades(name: string, params: object | undefined): boolean {
@@ -123,7 +128,7 @@ function fades(name: string, params: object | undefined): boolean {
  * (SWR-APP-060, motion rule 10 in the tools landscape). The search of the
  * road signs fades in, because its field takes the place of the magnifier in
  * the bar of the page below (S18), and so do the pages behind the rows of the
- * settings, which have the same bar (S26, S27, S51), and the dark page of a
+ * settings, which have the same bar (S26, S27, S28, S51), and the dark page of a
  * practice drive (S37), as the light goes out, and the page of a drive (S55),
  * as its map comes nearer on the page below, and a round in the simulator
  * (S36), into whose world the learner goes. Framsteg opened from the head of

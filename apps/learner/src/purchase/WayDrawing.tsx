@@ -13,7 +13,9 @@ import {
 
 import { Tile } from '../home/PartDrawing';
 
-import { barrierColours, night } from './wayLook';
+/** The road at night, and the arm of the barrier: its white, and the yellow of its stripes. */
+const night = { tint: '#173354', pill: '#2c5b92', line: '#4674ab', ink: '#d9e6f5' } as const;
+const barrierColours = { arm: '#fffdf6', stripe: '#eaa81c' } as const;
 
 /** The marks in the middle of the road, from the horizon: where each starts and ends, and its width. */
 const marks = [
@@ -40,10 +42,7 @@ export function WayDrawing({ size, open }: { size: number; open: boolean }) {
       style={[styles.tile, { width: size, height: size, borderRadius: size * 0.27 }]}
       testID={open ? 'way-drawing-open' : 'way-drawing-closed'}
     >
-      <Tile
-        size={size}
-        colours={{ tint: night.top, pill: night.bottom, line: night.line, ink: night.ink }}
-      >
+      <Tile size={size} colours={night}>
         {(_, id) => (
           <>
             <Defs>

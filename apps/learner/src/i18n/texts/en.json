@@ -200,8 +200,6 @@
     "way": "Your way to a pass",
     "wayOf": "{{name}}'s way to a pass",
     "wayOfS": "{{name}}'s way to a pass",
-    "all": "All questions, whole exams and your own plan.",
-    "once": "You pay once and nothing renews.",
     "test": "Your test",
     "chooseTest": "Choose test day",
     "periods": "How long you want The whole way",
@@ -232,7 +230,6 @@
     "sure": {
       "title": "Test-ready but did not pass?",
       "text": "Then you get {{days}} more days, for free.",
-      "until": "It holds until you pass.",
       "how": "How the guarantee works",
       "close": "Close",
       "said": "The app says test-ready",
@@ -263,12 +260,6 @@
     "goOnFree": "Continue with what is free",
     "mine": "This is yours",
     "openUntil": "Everything is open up to and including {{date}}.",
-    "afterTest_one": "That is {{count}} day after your test.",
-    "afterTest_other": "That is {{count}} days after your test.",
-    "onTest": "That is the day of your test.",
-    "beforeTest_one": "That is {{count}} day before your test.",
-    "beforeTest_other": "That is {{count}} days before your test.",
-    "openNoTest": "Choose your test day to see if it lasts.",
     "buy": {
       "title": "This is what you buy",
       "until": "Valid up to and including",
@@ -305,14 +296,10 @@
     "opened": {
       "title": "The road is open",
       "titleOf": "The road is open, {{name}}",
-      "until": "Everything is unlocked up to and including {{date}}.",
-      "receipt": "You get the receipt by email.",
-      "yours": "This is yours now"
+      "receipt": "You get the receipt by email."
     },
     "more": {
       "title": "Add more time",
-      "have": "You already have up to and including {{date}}.",
-      "added": "The new time is added after that day.",
       "add": "Add {{period}} for {{price}}",
       "done": "Now you have more time",
       "doneOf": "Now you have more time, {{name}}"

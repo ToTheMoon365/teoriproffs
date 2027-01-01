@@ -200,8 +200,6 @@
     "way": "Jidkaaga gudbitaanka",
     "wayOf": "Jidka {{name}} ee gudbitaanka",
     "wayOfS": "Jidka {{name}} ee gudbitaanka",
-    "all": "Dhammaan su’aalaha, imtixaanno dhan iyo qorshahaaga.",
-    "once": "Hal mar ayaad bixinaysaa, waxna ma cusboonaadaan.",
     "test": "Imtixaankaaga",
     "chooseTest": "Dooro maalinta imtixaanka",
     "periods": "Muddada aad rabto Jidka oo dhan",
@@ -232,7 +230,6 @@
     "sure": {
       "title": "Diyaar baad ahayd laakiin ma gudbin?",
       "text": "Waxaad helaysaa {{days}} maalmood oo dheeraad ah, bilaash.",
-      "until": "Way shaqaynaysaa ilaa aad gudubto.",
       "how": "Sida dammaanaddu u shaqayso",
       "close": "Xir",
       "said": "Abku wuxuu sheegay inaad diyaar tahay",
@@ -263,12 +260,6 @@
     "goOnFree": "Ku sii wad waxa bilaashka ah",
     "mine": "Kani waa kaaga",
     "openUntil": "Wax walba way furan yihiin ilaa iyo {{date}}.",
-    "afterTest_one": "Taasi waa {{count}} maalin ka dib imtixaankaaga.",
-    "afterTest_other": "Taasi waa {{count}} maalmood ka dib imtixaankaaga.",
-    "onTest": "Taasi waa isla maalinta imtixaankaaga.",
-    "beforeTest_one": "Taasi waa {{count}} maalin ka hor imtixaankaaga.",
-    "beforeTest_other": "Taasi waa {{count}} maalmood ka hor imtixaankaaga.",
-    "openNoTest": "Dooro maalinta imtixaanka si aad u aragto inay ku filan tahay.",
     "buy": {
       "title": "Waxan ayaad iibsanaysaa",
       "until": "Waxay shaqaynaysaa ilaa iyo",
@@ -305,14 +296,10 @@
     "opened": {
       "title": "Jidku waa furan yahay",
       "titleOf": "Jidku waa furan yahay, {{name}}",
-      "until": "Wax walba way furan yihiin ilaa iyo {{date}}.",
-      "receipt": "Rasiidka waxaad ku helaysaa iimayl.",
-      "yours": "Hadda kani waa kaaga"
+      "receipt": "Rasiidka waxaad ku helaysaa iimayl."
     },
     "more": {
       "title": "Ku dar waqti dheeraad ah",
-      "have": "Hore ayaad u haysataa ilaa iyo {{date}}.",
-      "added": "Waqtiga cusub waxaa lagu darayaa maalintaas ka dib.",
       "add": "Ku dar {{period}}, {{price}}",
       "done": "Hadda waqti dheeraad ah ayaad haysataa",
       "doneOf": "Hadda waqti dheeraad ah ayaad haysataa, {{name}}"

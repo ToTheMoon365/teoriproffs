@@ -5,7 +5,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
-import { colours, fontSizes, meaningColours } from '../design/tokens';
+import { colours, fontSizes, meaningColours, pageMargin } from '../design/tokens';
 import { VerdictMark } from '../exam/VerdictMark';
 import { useLanguage } from '../i18n/LanguageProvider';
 
@@ -13,7 +13,7 @@ import type { Reach } from './accessPeriods';
 import { lastDayWords } from './wayWords';
 
 /** How far an access period lasts against the test day, in words (SWR-APP-304). */
-function reachText(t: TFunction, reach: Reach): string {
+export function reachText(t: TFunction, reach: Reach): string {
   switch (reach.kind) {
     case 'noTest':
       return t('purchase.noTest');
@@ -43,7 +43,7 @@ export function Lasts({ reach, lastDay }: { reach: Reach; lastDay: string }) {
       accessible
       accessibilityLabel={`${says}${/[.!?]$/u.test(says) ? '' : '.'} ${until}`}
       accessibilityLiveRegion="polite"
-      style={{ marginTop: 16 * fit, marginBottom: 4 * fit, marginStart: 2 * fit }}
+      style={[styles.lasts, { marginTop: 14 * fit, paddingHorizontal: pageMargin * fit }]}
       testID="period-lasts"
     >
       <View style={[styles.says, { gap: 8 * fit }]}>
@@ -53,7 +53,7 @@ export function Lasts({ reach, lastDay }: { reach: Reach; lastDay: string }) {
           <TooShortMark size={18 * fit} />
         ) : null}
         <AppText
-          style={styles.saysText}
+          style={[styles.saysText, reach.kind === 'noTest' && styles.alone]}
           {...(fontScale > 1.2 ? {} : { numberOfLines: 1, adjustsFontSizeToFit: true })}
           minimumFontScale={0.8}
         >
@@ -66,7 +66,7 @@ export function Lasts({ reach, lastDay }: { reach: Reach; lastDay: string }) {
 }
 
 /** An exclamation mark in the orange of a gap, for an access that ends before the test. */
-function TooShortMark({ size }: { size: number }) {
+export function TooShortMark({ size }: { size: number }) {
   return (
     <View testID="period-too-short">
       <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -85,19 +85,9 @@ function TooShortMark({ size }: { size: number }) {
 }
 
 const styles = StyleSheet.create({
-  says: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  saysText: {
-    flexShrink: 1,
-    fontSize: fontSizes.body,
-    lineHeight: 22,
-    fontWeight: '600',
-  },
-  until: {
-    color: colours.mutedText,
-    fontSize: 14,
-    lineHeight: 20,
-  },
+  lasts: { alignItems: 'center' },
+  says: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  saysText: { flexShrink: 1, fontSize: fontSizes.body, lineHeight: 22, fontWeight: '600' },
+  alone: { textAlign: 'center' },
+  until: { color: colours.mutedText, fontSize: 14, lineHeight: 20, textAlign: 'center' },
 });

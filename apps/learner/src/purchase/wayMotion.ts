@@ -1,13 +1,10 @@
-// The two seconds in which a purchase opens the learner's road (S49, D-204),
-// as opening() in docs/06-ux/mockups/src/home/way.js draws them: the barrier
-// opens, the night turns to day, and the car drives on. Meanwhile the access
-// periods fade, and the list of what opens goes up to their place, where each
-// part gets its check. The words of the offer are gone before the new ones
-// come, so that no two stand in the same place.
+// The two seconds in which a purchase opens the learner's road (S49, D-204):
+// the barrier opens and the car drives on, the choice gives way to what holds
+// now, and each part gets its check. The words of the offer are gone before the
+// new ones come, so that no two stand in the same place.
 //
 // Everything follows one value that goes evenly from 0 to 1, so that it all
-// keeps step. What React changes meanwhile, such as the word of the button,
-// changes while it is out of sight.
+// keeps step.
 import { useEffect, useEffectEvent, useState } from 'react';
 import {
   Easing,
@@ -31,28 +28,20 @@ const lead = sheetLeaving + 80;
 /** From where to where of the two seconds each part of the motion goes. */
 export const openingSteps = {
   barrier: [0, 0.3],
-  day: [0.06, 0.58],
   car: [0.2, 1],
-  /** The access periods go out, and the list goes up to their place. */
-  periods: [0.02, 0.19],
-  list: [0.08, 0.44],
-  /** The words of the head: those of the offer, and those of the opened road. */
-  offerWords: [0.08, 0.29],
-  openWords: [0.32, 0.49],
-  /** The title of the list and the word of the button go out, change, and come in. */
-  wordOut: [0.05, 0.16],
-  wordIn: [0.24, 0.36],
+  /** What the offer said, and what holds now. */
+  goes: [0.08, 0.26],
+  comes: [0.32, 0.5],
   /** The check of the first part, and how much later each of the others comes. */
-  check: [0.5, 0.66],
-  checkAfter: 0.06,
+  check: [0.46, 0.62],
+  checkAfter: 0.065,
 } as const;
 
-/** When the words change, while they are out of sight, and when the status bar gets the ink of the day. */
-const wordChange = 0.18;
-const dayBreaks = 0.32;
+/** When the button and the bar say something new, between the words that go and those that come. */
+const wordsChange = 0.29;
 
-/** How far the page has come: before the opening, with the new words, by day, and with only what the learner has now. */
-export type OpeningStage = 'before' | 'words' | 'day' | 'done';
+/** How far the page has come: before the opening, with the new words, and with the road open. */
+export type OpeningStage = 'before' | 'words' | 'done';
 
 /**
  * Opens the road once `opens` is true. With reduced motion the opened road
@@ -79,8 +68,7 @@ export function useOpening(
       }, lead),
       ...(
         [
-          [wordChange, 'words'],
-          [dayBreaks, 'day'],
+          [wordsChange, 'words'],
           [1, 'done'],
         ] as const
       ).map(([at, next]) =>
@@ -115,16 +103,4 @@ export function smooth(share: number): number {
 export function settle(share: number): number {
   'worklet';
   return 1 - (1 - share) ** 4;
-}
-
-/** How light it is, from 0 at night to 1 by day, when the opening began in the light `from`. */
-export function lightAt(value: number, from: number): number {
-  'worklet';
-  return from + (1 - from) * smooth(stepOf(value, openingSteps.day));
-}
-
-/** How much the words that change in place are covered, from 0 to 1. */
-export function wordCover(value: number): number {
-  'worklet';
-  return stepOf(value, openingSteps.wordOut) * (1 - stepOf(value, openingSteps.wordIn));
 }

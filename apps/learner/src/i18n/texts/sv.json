@@ -216,8 +216,14 @@
     "way": "Din väg till godkänt",
     "wayOf": "{{name}}s väg till godkänt",
     "wayOfS": "{{name}} väg till godkänt",
-    "all": "Alla frågor, hela prov och din egen plan.",
-    "once": "Du betalar en gång och inget förnyas.",
+    "paysOnce": "Du betalar en gång, inget förnyas",
+    "allOpen": "Allt är öppet",
+    "holds": {
+      "exam_one": "{{count}} fråga i provet",
+      "exam_other": "{{count}} frågor i provet",
+      "coach_one": "{{count}} svar om dagen",
+      "coach_other": "{{count}} svar om dagen"
+    },
     "test": "Ditt prov",
     "chooseTest": "Välj provdag",
     "periods": "Hur länge du vill ha Hela vägen",
@@ -249,7 +255,6 @@
     "sure": {
       "title": "Provklar men inte godkänd?",
       "text": "Då får du {{days}} dagar till, gratis.",
-      "until": "Det gäller tills du klarar det.",
       "how": "Så fungerar garantin",
       "close": "Stäng",
       "said": "Appen säger provklar",
@@ -280,12 +285,6 @@
     "goOnFree": "Fortsätt med det som är gratis",
     "mine": "Det här är ditt",
     "openUntil": "Allt är öppet till och med {{date}}.",
-    "afterTest_one": "Det är {{count}} dag efter ditt prov.",
-    "afterTest_other": "Det är {{count}} dagar efter ditt prov.",
-    "onTest": "Det är samma dag som ditt prov.",
-    "beforeTest_one": "Det är {{count}} dag före ditt prov.",
-    "beforeTest_other": "Det är {{count}} dagar före ditt prov.",
-    "openNoTest": "Välj provdag, så ser du om det räcker.",
     "buy": {
       "title": "Det här köper du",
       "until": "Gäller till och med",
@@ -322,14 +321,11 @@
     "opened": {
       "title": "Vägen är öppen",
       "titleOf": "Vägen är öppen, {{name}}",
-      "until": "Allt är upplåst till och med {{date}}.",
-      "receipt": "Du får kvittot på mejl.",
-      "yours": "Det här är ditt nu"
+      "receipt": "Du får kvittot på mejl."
     },
     "more": {
       "title": "Lägg till mer tid",
-      "have": "Du har redan till och med {{date}}.",
-      "added": "Den nya tiden läggs till efter den dagen.",
+      "has": "Du har till {{date}}",
       "add": "Lägg till {{period}} för {{price}}",
       "done": "Nu har du mer tid",
       "doneOf": "Nu har du mer tid, {{name}}"

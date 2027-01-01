@@ -2,46 +2,32 @@ import { describe, expect, it } from '@jest/globals';
 
 import { pointOn } from '../home/road';
 
-import {
-  fieldOver,
-  placeAt,
-  roadEnd,
-  stretchOf,
-  stretchPath,
-  turnOn,
-  wayCurve,
-  wayMeasures,
-} from './wayRoad';
+import { placeAt, roadEnd, roadPath, turnOn, wayCurve, wayMeasures } from './wayRoad';
 
-/** The head as the design draws it, 393 dp wide and 350 dp tall. */
-const curve = wayCurve(393, 350, 1);
+/** The drawing on a page 393 dp wide. */
+const curve = wayCurve(393, wayMeasures.height, 1);
 const flag = 393 - wayMeasures.flagFromEnd;
 
 describe("the learner's road (C60, SWR-APP-304)", () => {
-  it('goes along the foot of the head and rises to the end side', () => {
+  it('goes along the foot of the drawing and rises to the end side', () => {
     expect(curve).toEqual([
-      [-24, 305],
-      [146, 310],
-      [258, 247],
-      [417, 235],
+      [-24, 112],
+      [146, 120],
+      [258, 64],
+      [417, 56],
     ]);
+    expect(roadPath(curve)).toBe('M-24 112C146 120 258 64 417 56');
     const [x, y] = pointOn(curve, placeAt(curve, 200));
     expect(x).toBeCloseTo(200, 3);
-    expect(y).toBeGreaterThan(260);
+    expect(y).toBeGreaterThan(80);
     expect(turnOn(curve, placeAt(curve, 200))).toBeLessThan(0);
   });
 
-  it('takes a stretch of the road that begins and ends on it', () => {
-    const [from, , , to] = stretchOf(curve, 0.2, 0.7);
-    for (const k of [0, 1] as const) {
-      expect(from[k]).toBeCloseTo(pointOn(curve, 0.2)[k], 6);
-      expect(to[k]).toBeCloseTo(pointOn(curve, 0.7)[k], 6);
-    }
-    expect(stretchPath(curve, 0, 1)).toBe('M-24 305C146 310 258 247 417 235');
-  });
-
-  it('fills the head down to the road from side to side', () => {
-    expect(fieldOver(curve, 393)).toMatch(/^M0 0H393V[\d.]+C.* 0 [\d.]+Z$/u);
+  it('has the flag and the foot of the barrier within the drawing', () => {
+    const flagY = pointOn(curve, placeAt(curve, flag))[1];
+    const barrierY = pointOn(curve, placeAt(curve, wayMeasures.barrier))[1];
+    expect(flagY).toBeGreaterThan(58);
+    expect(barrierY + wayMeasures.road / 2 + 16).toBeLessThan(wayMeasures.height);
   });
 
   it('ends before the flag when the access does, and never on the barrier or at the flag', () => {

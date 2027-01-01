@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Fit, useFit } from '../design/fit';
-import { pageMargin } from '../design/tokens';
+import { colours, pageMargin } from '../design/tokens';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { BarGround } from '../part/BarGround';
 import { groundOf } from '../part/ground';
@@ -87,6 +87,7 @@ function Page({ title, line, tools, under = '/settings', foot, children, testID 
             setFootHeight(layout.height);
           }}
         >
+          <View pointerEvents="none" style={styles.melts} />
           {foot}
         </View>
       )}
@@ -98,4 +99,9 @@ const styles = StyleSheet.create({
   page: { flex: 1, ...groundOf(look) },
   bar: { position: 'absolute', top: 0, start: 0, end: 0 },
   foot: { position: 'absolute', start: 0, end: 0, bottom: 0 },
+  // What the page scrolls goes away under its foot as softly as under its bar.
+  melts: {
+    ...StyleSheet.absoluteFill,
+    experimental_backgroundImage: `linear-gradient(180deg, ${colours.background}00, ${colours.background} 30%)`,
+  },
 });

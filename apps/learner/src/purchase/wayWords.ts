@@ -5,8 +5,6 @@ import type { LockedFunction } from '../access/locks';
 import { writtenDate } from '../dates';
 import type { Language } from '../i18n/languages';
 
-import type { Reach } from './accessPeriods';
-
 /** The longest name that still leaves the title on one line. */
 const longestName = 12;
 
@@ -66,18 +64,4 @@ export function goOnWord(t: TFunction, target: LockedFunction | undefined): stri
 /** The last day of an access, such as 30 september 2027, which no line breaks in the middle of. */
 export function lastDayWords(day: string, language: Language): string {
   return writtenDate(day, language).replaceAll(' ', '\u00a0');
-}
-
-/** How far the learner's access lasts against the test day, in a sentence (SWR-APP-313). */
-export function accessReach(t: TFunction, reach: Reach): string {
-  switch (reach.kind) {
-    case 'noTest':
-      return t('purchase.openNoTest');
-    case 'lasts':
-      return reach.days === 0
-        ? t('purchase.onTest')
-        : t('purchase.afterTest', { count: reach.days });
-    case 'ends':
-      return t('purchase.beforeTest', { count: reach.days });
-  }
 }
