@@ -17,12 +17,15 @@ interface ExamSheetProps {
   onClose: () => void;
 }
 
-/** Whether the learner wants to end the exam without a result (SWR-APP-249). */
+/** Whether the learner wants to end the exam without a result (SWR-APP-249). It is not corrected then, and not one of the learner's exams. */
 export function LeaveSheet({
   open,
   onClose,
+  onStay = onClose,
   onLeave,
 }: ExamSheetProps & {
+  /** The way on, where that is more than closing the sheet. */
+  onStay?: () => void;
   onLeave: () => void;
 }) {
   const { t } = useTranslation();
@@ -33,11 +36,11 @@ export function LeaveSheet({
       onClose={onClose}
       title={t('exam.during.leaveTitle')}
       art={<ExamArt />}
-      action={{ label: t('exam.continue'), onPress: onClose, testID: 'stay-in-exam' }}
+      action={{ label: t('exam.continue'), onPress: onStay, testID: 'stay-in-exam' }}
       quiet={{ label: t('exam.during.leave'), onPress: onLeave, testID: 'leave-exam' }}
       testID="leave-sheet"
     >
-      <AppText style={{ marginTop: 6 * fit }}>{t('exam.during.leaveText')}</AppText>
+      <AppText style={{ marginTop: 6 * fit }}>{t('exam.stage.leaveText')}</AppText>
     </Sheet>
   );
 }

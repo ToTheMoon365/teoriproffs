@@ -32,10 +32,15 @@ function reading<Facts>(db: Database, read: () => Facts): Reading<Facts> {
  * @param read Reads it. It stays the same function for as long as it reads the same thing.
  * @param options.under Whether the page reads again also while it lies under another one, so that what it says is new before that one goes.
  */
-export function useFresh<Facts>(
+export function useFresh<Facts>(read: () => Facts, options?: { under?: boolean }): Facts {
+  return useReading(read, options).facts;
+}
+
+/** What useFresh gives, with the way to read it again at once, for a page that has written something itself. */
+export function useReading<Facts>(
   read: () => Facts,
   { under = false }: { under?: boolean } = {},
-): Facts {
+): { facts: Facts; again: () => void } {
   const db = useStore();
   const [now, setNow] = useState(() => reading(db, read));
   const again = useCallback(() => {
@@ -58,5 +63,5 @@ export function useFresh<Facts>(
       clearTimeout(timer);
     };
   }, [under, again]);
-  return now.facts;
+  return { facts: now.facts, again };
 }

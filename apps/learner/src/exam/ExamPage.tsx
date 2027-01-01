@@ -3,13 +3,15 @@
 //
 // - the stopwatch from the sign, whose dial says how the latest exam went
 //   against the pass mark (SWR-APP-241), with the button to the next one
-//   (SWR-APP-246), and the time that is left while an exam goes on;
+//   (SWR-APP-246), and the time that is left while an exam goes on, which the
+//   learner may also end here without a result (SWR-APP-249);
 // - Dina prov, with the day of the real test (SWR-APP-244) and every exam that
 //   the learner has taken (SWR-APP-242).
 //
 // Without access, the page has the free exam of the package's free tier and
 // the way to the whole one (SWR-APP-096).
-import type { InstalledRelease } from '@teoriproffs/local-store';
+import { endExamWithoutResult, type InstalledRelease } from '@teoriproffs/local-store';
+import { getRandomBytes } from 'expo-crypto';
 import { useFocusEffect, useRouter } from 'expo-router';
 import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -22,6 +24,7 @@ import type { Offer } from '../access/offer';
 import { dateOf, dayAndMonth } from '../dates';
 import { useFit } from '../design/fit';
 import { Pressable } from '../design/Pressable';
+import { sheetLeaving } from '../design/Sheet';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useArrival } from '../part/arrival';
 import { BarPill } from '../part/BarPill';
@@ -31,13 +34,15 @@ import { move, native } from '../part/motion';
 import { PageBar } from '../part/PageBar';
 import { rooms } from '../part/rooms';
 import { useBack } from '../part/useBack';
-import { useFresh } from '../part/useFresh';
+import { useReading } from '../part/useFresh';
 import { useTable } from '../part/useTable';
 import { scopeParams } from '../practice/session';
 import { useStore } from '../store/StoreProvider';
+import { noteChange } from '../sync/changes';
 
 import { clockOf, formatClock } from './clock';
 import { examLook as look } from './examLook';
+import { LeaveSheet } from './ExamSheets';
 import { readExams, type ExamFacts } from './readExams';
 import { awayTime, clearsWatch, dialOfProv } from './stage/bareWatch';
 import { ExamTable } from './stage/ExamTable';
@@ -59,7 +64,7 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
   const { direction, language } = useLanguage();
   const router = useRouter();
   const db = useStore();
-  const facts = useFresh(
+  const { facts, again } = useReading(
     useCallback(() => readExams(db, release, offer), [db, release, offer]),
     { under: true },
   );
@@ -111,6 +116,19 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
         clears('dial and all');
       },
     });
+  }
+
+  /** Whether the learner wants to end the exam in progress, which is not corrected then and never counts. */
+  const [leaves, setLeaves] = useState(false);
+  const close = () => {
+    setLeaves(false);
+  };
+  function leaveExam() {
+    close();
+    if (ongoing === undefined) return;
+    endExamWithoutResult(db, ongoing.id, { now: Date.now(), randomBytes: getRandomBytes });
+    noteChange();
+    again();
   }
 
   const unlock = () => {
@@ -209,7 +227,13 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
             onPress={start}
             quiet={
               ongoing !== undefined
-                ? undefined
+                ? {
+                    label: t('exam.during.leave'),
+                    onPress: () => {
+                      setLeaves(true);
+                    },
+                    testID: 'exam-leave',
+                  }
                 : free
                   ? { label: t('exam.page.unlock'), onPress: unlock, testID: 'exam-unlock-link' }
                   : left.length === 0
@@ -256,6 +280,15 @@ export function ExamPage({ release, offer }: { release: InstalledRelease; offer:
         />
       </Animated.View>
       {test.sheet}
+      <LeaveSheet
+        open={leaves && ongoing !== undefined}
+        onClose={close}
+        onStay={() => {
+          close();
+          setTimeout(start, sheetLeaving);
+        }}
+        onLeave={leaveExam}
+      />
     </View>
   );
 }

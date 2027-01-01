@@ -808,6 +808,7 @@
       "answers": "Dina svar",
       "rightCount_one": "{{count}} rätt",
       "rightCount_other": "{{count}} rätt",
+      "leaveText": "Provet rättas inte och räknas inte.\nDina svar sparas som övning.",
       "openIt": "Tryck på en fråga för att se förklaringen.",
       "notScored_one": "{{count}} av frågorna räknas inte.",
       "notScored_other": "{{count}} av frågorna räknas inte."
