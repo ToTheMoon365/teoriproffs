@@ -57,6 +57,7 @@ export function useRealTest(today: string): RealTest {
     sheet: (
       <TestDaySheet
         open={choosing}
+        look={examLook}
         onClose={() => {
           setChoosing(false);
         }}

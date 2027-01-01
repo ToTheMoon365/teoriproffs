@@ -1106,31 +1106,19 @@
   },
   "plan": {
     "title": {
-      "testDay": "Nasiib wacan maanta",
       "provklar": "Diyaar u ah imtixaanka",
       "date": "Imtixaanka {{date}}",
       "none": "Weli taariikh imtixaan ma jirto"
     },
-    "line": {
-      "none": "Qorshuhu wuu ku ogeysiinayaa marka aad diyaar u noqoto imtixaanka.",
-      "days_one": "{{count}} maalin kadib.",
-      "days_other": "{{count}} maalmood kadib.",
-      "sinceDays_one": "Laga bilaabo {{date}}.\nImtixaanku waa {{count}} maalin kadib.",
-      "sinceDays_other": "Laga bilaabo {{date}}.\nImtixaanku waa {{count}} maalmood kadib.",
-      "sinceNoDate": "Laga bilaabo {{date}}.\nWeli taariikh imtixaan ma jirto.",
-      "sinceTestDay": "Waxaad diyaar u ahayd imtixaanka laga bilaabo {{date}}."
-    },
     "pause": {
-      "name": "Nasasho",
-      "weekday0": "Waxaad wax baratay ugu dambeysay Axaddii.",
-      "weekday1": "Waxaad wax baratay ugu dambeysay Isniintii.",
-      "weekday2": "Waxaad wax baratay ugu dambeysay Talaadadii.",
-      "weekday3": "Waxaad wax baratay ugu dambeysay Arbacadii.",
-      "weekday4": "Waxaad wax baratay ugu dambeysay Khamiistii.",
-      "weekday5": "Waxaad wax baratay ugu dambeysay Jimcihii.",
-      "weekday6": "Waxaad wax baratay ugu dambeysay Sabtidii.",
-      "date": "Waxaad wax baratay ugu dambeysay {{date}}.",
-      "session": "Casharka maanta waa {{minutes}} daqiiqo."
+      "weekday0": "Waxaad wax baratay ugu dambeysay Axaddii",
+      "weekday1": "Waxaad wax baratay ugu dambeysay Isniintii",
+      "weekday2": "Waxaad wax baratay ugu dambeysay Talaadadii",
+      "weekday3": "Waxaad wax baratay ugu dambeysay Arbacadii",
+      "weekday4": "Waxaad wax baratay ugu dambeysay Khamiistii",
+      "weekday5": "Waxaad wax baratay ugu dambeysay Jimcihii",
+      "weekday6": "Waxaad wax baratay ugu dambeysay Sabtidii",
+      "date": "Waxaad wax baratay ugu dambeysay {{date}}"
     },
     "phase": {
       "count": "Wejiga {{number}} ee {{total}}"
@@ -1165,22 +1153,15 @@
     "session": {
       "title": "Casharka maanta",
       "done": "Maanta waad dhammaysay",
-      "ofGoal": "ee {{goal}} daqiiqo",
       "minutes": "{{minutes}} daqiiqo",
       "now": "Hadda",
       "more": "Wax dheeraad ah maanta?",
-      "examTomorrow": "Berri waxaa ku sugaya imtixaan dhan, {{minutes}} daqiiqo.",
       "bring": "Keen aqoonsi ansax ah marka aad imtixaanka u imanayso.",
       "finished": "Dhammaaday",
       "lesson": "Cashar, hubin iyo {{practice}}",
       "check": "Hubin iyo {{practice}}",
       "questions_one": "{{count}} su'aal",
       "questions_other": "{{count}} su'aalood",
-      "doneToday": "Maanta la sameeyay",
-      "steps_one": "{{count}} tallaabo",
-      "steps_other": "{{count}} tallaabo",
-      "understoodCount_one": "{{count}} la fahmay",
-      "understoodCount_other": "{{count}} la fahmay",
       "partlyCount_one": "{{count}} qayb ahaan",
       "partlyCount_other": "{{count}} qayb ahaan",
       "notCount_one": "{{count}} lama fahmin",
@@ -1210,8 +1191,6 @@
       "forward": "Toddobaadka ku xiga",
       "datesInMonth": "{{from}}–{{to}}",
       "dates": "{{from}} – {{to}}",
-      "mean": "celcelis {{minutes}} daq maalintii",
-      "meanSpoken": "celcelis {{time}} maalintii",
       "empty": "Halkan waxaad ku aragtaa inta aad wax barato maalin kasta, iyo qaybaha app-ka aad ku barato.",
       "goal": "Hadaf",
       "today": "Maanta",
@@ -1269,11 +1248,6 @@
         "repetition": "Su'aalo aad hore si sax ah uga jawaabtay, kuwa waqtigoodu yimid marka hore, si aqoontu u sii jirto ilaa imtixaanka.",
         "weak": "Maalintu waxay ku bilaabataa su'aalahaaga ugu daciifsan: kuwa aad ku khaladday ama aadan hubin."
       },
-      "questions": "Su'aalaha",
-      "questionsValue": "{{questions}}, oo {{scored}} ka mid ah la tiriyo",
-      "time": "Waqtiga",
-      "pass": "Si aad u gudubto",
-      "passValue": "{{passMark}} sax ah",
       "seeQuestions_one": "Arag su'aasha",
       "seeQuestions_other": "Arag {{count}}-da su'aalood"
     },
@@ -1301,11 +1275,7 @@
       "first_other": "Kadib {{count}} su'aalood",
       "firstLeft_one": "Kadib {{count}} su'aal oo kale",
       "firstLeft_other": "Kadib {{count}} su'aalood oo kale",
-      "score": "Dhibcaha la filayo {{expected}} ee {{scored}}",
-      "noScore": "Weli sawir ma jiro",
-      "mistakes": "Khaladaadkaaga",
-      "saved": "Su'aalaha la keydiyay",
-      "none": "Weli midna"
+      "noScore": "Weli sawir ma jiro"
     }
   },
   "receipts": {

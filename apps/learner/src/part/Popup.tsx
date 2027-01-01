@@ -9,7 +9,7 @@ import type { PartColours } from '../home/parts';
 
 interface PopupProps extends Pick<
   ComponentProps<typeof Sheet>,
-  'open' | 'onClose' | 'title' | 'action' | 'quiet' | 'testID'
+  'open' | 'onClose' | 'title' | 'action' | 'quiet' | 'note' | 'testID'
 > {
   /** The colours of the part that it is about. */
   look: PartColours;

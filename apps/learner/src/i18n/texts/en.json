@@ -1106,31 +1106,19 @@
   },
   "plan": {
     "title": {
-      "testDay": "Good luck today",
       "provklar": "Test-ready",
       "date": "Test on {{date}}",
       "none": "No test date yet"
     },
-    "line": {
-      "none": "The plan tells you when you are test-ready.",
-      "days_one": "In {{count}} day.",
-      "days_other": "In {{count}} days.",
-      "sinceDays_one": "Since {{date}}.\nThe test is in {{count}} day.",
-      "sinceDays_other": "Since {{date}}.\nThe test is in {{count}} days.",
-      "sinceNoDate": "Since {{date}}.\nNo test date yet.",
-      "sinceTestDay": "You have been test-ready since {{date}}."
-    },
     "pause": {
-      "name": "Pause",
-      "weekday0": "You last studied on Sunday.",
-      "weekday1": "You last studied on Monday.",
-      "weekday2": "You last studied on Tuesday.",
-      "weekday3": "You last studied on Wednesday.",
-      "weekday4": "You last studied on Thursday.",
-      "weekday5": "You last studied on Friday.",
-      "weekday6": "You last studied on Saturday.",
-      "date": "You last studied on {{date}}.",
-      "session": "Today's session is {{minutes}} minutes."
+      "weekday0": "You last studied on Sunday",
+      "weekday1": "You last studied on Monday",
+      "weekday2": "You last studied on Tuesday",
+      "weekday3": "You last studied on Wednesday",
+      "weekday4": "You last studied on Thursday",
+      "weekday5": "You last studied on Friday",
+      "weekday6": "You last studied on Saturday",
+      "date": "You last studied on {{date}}"
     },
     "phase": {
       "count": "Phase {{number}} of {{total}}"
@@ -1165,22 +1153,15 @@
     "session": {
       "title": "Today's session",
       "done": "Done for today",
-      "ofGoal": "of {{goal}} min",
       "minutes": "{{minutes}} min",
       "now": "Now",
       "more": "More today?",
-      "examTomorrow": "A whole exam awaits you tomorrow, {{minutes}} min.",
       "bring": "Bring valid identification to the test.",
       "finished": "Done",
       "lesson": "Lesson, check and {{practice}}",
       "check": "Check and {{practice}}",
       "questions_one": "{{count}} question",
       "questions_other": "{{count}} questions",
-      "doneToday": "Done today",
-      "steps_one": "{{count}} step",
-      "steps_other": "{{count}} steps",
-      "understoodCount_one": "{{count}} understood",
-      "understoodCount_other": "{{count}} understood",
       "partlyCount_one": "{{count}} partly",
       "partlyCount_other": "{{count}} partly",
       "notCount_one": "{{count}} not understood",
@@ -1210,8 +1191,6 @@
       "forward": "The week after",
       "datesInMonth": "{{from}}–{{to}}",
       "dates": "{{from}} – {{to}}",
-      "mean": "average {{minutes}} min a day",
-      "meanSpoken": "average {{time}} a day",
       "empty": "Here you see how long you study each day, and in which parts of the app.",
       "goal": "Goal",
       "today": "Today",
@@ -1269,11 +1248,6 @@
         "repetition": "Questions you have answered right before, those due for repetition first, so that the knowledge stays until the test.",
         "weak": "The day starts with your weakest questions: those you got wrong or are unsure of."
       },
-      "questions": "Questions",
-      "questionsValue": "{{questions}}, of which {{scored}} count",
-      "time": "Time",
-      "pass": "To pass",
-      "passValue": "{{passMark}} right",
       "seeQuestions_one": "See the question",
       "seeQuestions_other": "See the {{count}} questions"
     },
@@ -1301,11 +1275,7 @@
       "first_other": "After {{count}} questions",
       "firstLeft_one": "After {{count}} more question",
       "firstLeft_other": "After {{count}} more questions",
-      "score": "Likely score {{expected}} of {{scored}}",
-      "noScore": "No picture yet",
-      "mistakes": "Your mistakes",
-      "saved": "Saved questions",
-      "none": "None yet"
+      "noScore": "No picture yet"
     }
   },
   "receipts": {

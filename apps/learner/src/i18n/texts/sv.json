@@ -1245,31 +1245,19 @@
   },
   "plan": {
     "title": {
-      "testDay": "Lycka till idag",
       "provklar": "Provklar",
       "date": "Provet {{date}}",
       "none": "Inget provdatum än"
     },
-    "line": {
-      "none": "Planen säger till när du är provklar.",
-      "days_one": "Om {{count}} dag.",
-      "days_other": "Om {{count}} dagar.",
-      "sinceDays_one": "Sedan {{date}}.\nProvet om {{count}} dag.",
-      "sinceDays_other": "Sedan {{date}}.\nProvet om {{count}} dagar.",
-      "sinceNoDate": "Sedan {{date}}.\nInget provdatum än.",
-      "sinceTestDay": "Du är provklar sedan {{date}}."
-    },
     "pause": {
-      "name": "Paus",
-      "weekday0": "Du pluggade senast i söndags.",
-      "weekday1": "Du pluggade senast i måndags.",
-      "weekday2": "Du pluggade senast i tisdags.",
-      "weekday3": "Du pluggade senast i onsdags.",
-      "weekday4": "Du pluggade senast i torsdags.",
-      "weekday5": "Du pluggade senast i fredags.",
-      "weekday6": "Du pluggade senast i lördags.",
-      "date": "Du pluggade senast den {{date}}.",
-      "session": "Dagens pass är {{minutes}} minuter."
+      "weekday0": "Du pluggade senast i söndags",
+      "weekday1": "Du pluggade senast i måndags",
+      "weekday2": "Du pluggade senast i tisdags",
+      "weekday3": "Du pluggade senast i onsdags",
+      "weekday4": "Du pluggade senast i torsdags",
+      "weekday5": "Du pluggade senast i fredags",
+      "weekday6": "Du pluggade senast i lördags",
+      "date": "Du pluggade senast den {{date}}"
     },
     "phase": {
       "count": "Fas {{number}} av {{total}}"
@@ -1304,22 +1292,15 @@
     "session": {
       "title": "Dagens pass",
       "done": "Klart för idag",
-      "ofGoal": "av {{goal}} min",
       "minutes": "{{minutes}} min",
       "now": "Nu",
       "more": "Mer idag?",
-      "examTomorrow": "Imorgon väntar ett helt prov, {{minutes}} min.",
       "bring": "Ta med giltig legitimation till provet.",
       "finished": "Klart",
       "lesson": "Lektion, kontroll och {{practice}}",
       "check": "Kontroll och {{practice}}",
       "questions_one": "{{count}} fråga",
       "questions_other": "{{count}} frågor",
-      "doneToday": "Gjort idag",
-      "steps_one": "{{count}} steg",
-      "steps_other": "{{count}} steg",
-      "understoodCount_one": "{{count}} förstått",
-      "understoodCount_other": "{{count}} förstådda",
       "partlyCount_one": "{{count}} delvis",
       "partlyCount_other": "{{count}} delvis",
       "notCount_one": "{{count}} inte förstått",
@@ -1349,8 +1330,6 @@
       "forward": "Veckan efter",
       "datesInMonth": "{{from}}–{{to}}",
       "dates": "{{from}} – {{to}}",
-      "mean": "snitt {{minutes}} min om dagen",
-      "meanSpoken": "snitt {{time}} om dagen",
       "empty": "Här ser du hur länge du pluggar varje dag, och i vilka delar av appen.",
       "goal": "Mål",
       "today": "Idag",
@@ -1408,11 +1387,6 @@
         "repetition": "Frågor som du har svarat rätt på förut, de som är dags att repetera först, så att kunskapen sitter kvar till provet.",
         "weak": "Dagen börjar med dina svagaste frågor: de du har svarat fel på eller är osäker på."
       },
-      "questions": "Frågor",
-      "questionsValue": "{{questions}}, varav {{scored}} räknas",
-      "time": "Tid",
-      "pass": "För godkänt",
-      "passValue": "{{passMark}} rätt",
       "seeQuestions_one": "Se frågan",
       "seeQuestions_other": "Se de {{count}} frågorna"
     },
@@ -1440,11 +1414,30 @@
       "first_other": "Efter {{count}} frågor",
       "firstLeft_one": "Efter {{count}} fråga till",
       "firstLeft_other": "Efter {{count}} frågor till",
-      "score": "Trolig poäng {{expected}} av {{scored}}",
-      "noScore": "Ingen bild än",
-      "mistakes": "Dina fel",
-      "saved": "Sparade frågor",
-      "none": "Inga än"
+      "noScore": "Ingen bild än"
+    },
+    "page": {
+      "days_one": "Provet är imorgon",
+      "days_other": "Provet är om {{count}} dagar",
+      "provklar": "Provklar sedan {{date}}",
+      "goodLuck": "Lycka till! Ta med legitimation",
+      "testDay": "Provdag",
+      "ofGoal": "{{minutes}} av {{goal}} min",
+      "lesson": "Lektion och kontroll, {{minutes}} min",
+      "check": "Kontroll, {{minutes}} min",
+      "checks_one": "{{count}} kontroll, {{minutes}} min",
+      "checks_other": "{{count}} kontroller, {{minutes}} min",
+      "line": "{{what}}, {{minutes}} min",
+      "tomorrow": "Imorgon, {{minutes}} min",
+      "next": "Nästa steg",
+      "studied_one": "Du har pluggat {{count}} minut",
+      "studied_other": "Du har pluggat {{count}} minuter",
+      "way": "Vägen",
+      "wayLine": "{{understood}} av {{total}} moment",
+      "week": "Veckan",
+      "score": "{{expected}} av {{scored}} poäng",
+      "mean": "Snitt {{minutes}} min om dagen",
+      "noStudy": "Ingen pluggtid de här dagarna"
     }
   },
   "receipts": {

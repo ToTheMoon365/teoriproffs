@@ -17,7 +17,7 @@ import { f } from '../home/road';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { Flag } from '../plan/Flag';
 import { AppDrawing } from '../settings/AppDrawing';
-import { widest } from '../settings/SettingsPage';
+import { widest } from '../part/ScrollPage';
 import { useToday } from '../today';
 
 import {

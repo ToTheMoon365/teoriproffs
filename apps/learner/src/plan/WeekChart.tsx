@@ -1,19 +1,12 @@
-// Din vecka on Din plan (C39, SWR-APP-198 to SWR-APP-200), as weekCard in
-// plan.js draws it: the time of the 7 days as one large number, with the
-// dates and the minutes of a day; a bar for each day, today last, made of the
-// parts where the learner studied, each in its part's colour from light at
-// the top to deep at the foot, with a fine white gap between two parts and a
-// soft shadow; a day without study as a grey stub; today's minutes over its
-// bar, moved toward the start as far as it must to stay clear of the words at
-// the chart's end; the lines of every 30 minutes and the daily goal; and then where the
-// time went, as one bar split by part and each part in words with its
-// drawing and its minutes, the most first (SWR-APP-199). The arrows step 7
-// days back to the week of the first day of study, and forward to the last 7
-// days (SWR-APP-200); the bars, the lines and the goal move to the new week
-// together, and stand still when the system reduces motion.
+// The chart of Din vecka (C39, SWR-APP-198): a bar for each day, today last, made
+// of the parts where the learner studied, each in its part's colour from light
+// at the top to deep at the foot, with a fine white gap between two parts and a
+// soft shadow; a day without study as a grey stub; today's minutes over its bar,
+// moved toward the start as far as it must to stay clear of the words at the
+// chart's end; the lines of every 30 minutes and the daily goal. The bars, the
+// lines and the goal move to another week together, and stand still when the
+// system reduces motion.
 import type { StudyPart } from '@teoriproffs/core';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
-import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -30,13 +23,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Defs, Line, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { dayAndMonth, dayNumbers, weekdayAndDate, weekdayLetters } from '../dates';
+import { weekdayAndDate, weekdayLetters } from '../dates';
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
-import { Icon } from '../design/Icon';
-import { Pressable } from '../design/Pressable';
 import { colours } from '../design/tokens';
-import { PartDrawing } from '../home/PartDrawing';
 import { mixColours, partColours, type PartColours } from '../home/parts';
 import { useLanguage } from '../i18n/LanguageProvider';
 
@@ -50,24 +40,7 @@ import {
   type WeekChart,
   type WeekDay,
 } from './week';
-
-/** The door of Home whose colours and drawing each part of the study time has. */
-const doorOf = {
-  theory: 'book',
-  signs: 'signs',
-  practice: 'practice',
-  exam: 'exam',
-  simulator: 'sim',
-} as const satisfies Record<StudyPart, keyof typeof partColours>;
-
-/** The name of each part, as its door on Home has it. */
-const nameKeys = {
-  theory: 'home.parts.book',
-  signs: 'home.parts.signs',
-  practice: 'home.parts.practice',
-  exam: 'home.parts.exam',
-  simulator: 'home.parts.sim',
-} as const satisfies Record<StudyPart, string>;
+import { doorOf, nameKeys, useSpokenTime } from './weekWords';
 
 /** The short names of the weekdays under the bars, from Sunday as getUTCDay counts. */
 const dayKeys = [
@@ -89,6 +62,8 @@ const feet = (part: StudyPart) => {
 
 /** The width of a bar, in dp. */
 const barWidth = 24;
+/** How high a word at the end of a line is, in dp at a fit of 1. */
+const tickHigh = 18;
 /** How far over the foot of the chart the bars stand, in dp. */
 const lift = 2;
 /** The bars, the lines and the goal move to another week as a sheet rises: fast, then settling. */
@@ -96,12 +71,11 @@ const move = { duration: 320, easing: Easing.bezier(0.32, 0.72, 0, 1) } as const
 /** From this text size on, the days under the bars are their first letters, so that they keep apart. */
 const letterScale = 1.5;
 
-export function WeekCard({
+export function WeekChart({
   week,
   goal,
   today,
   goalColour,
-  onStep,
 }: {
   week: Week;
   /** The daily goal in minutes, or none on the test day. */
@@ -109,84 +83,15 @@ export function WeekCard({
   today: number;
   /** The plan's green, in which the goal stands. */
   goalColour: string;
-  /** Steps Din vecka back by 1 week, or forward by -1. */
-  onStep: (weeks: 1 | -1) => void;
 }) {
-  const { t } = useTranslation();
-  const { language } = useLanguage();
   const fit = useFit();
   const { fontScale } = useWindowDimensions();
   const textScale = Math.min(2, Math.max(1, fontScale));
   // The room at the end of the chart for the minutes of its lines and the goal.
   const gutter = (14 + 34 * textScale) * fit;
   const chart = chartOf(week, goal);
-  const spoken = useSpokenTime();
-  const shown = useShownTime();
-  const fromDay = dayOfNumber(week.from);
-  const toDay = dayOfNumber(week.to);
-  const range =
-    fromDay.slice(0, 7) === toDay.slice(0, 7)
-      ? t('plan.week.datesInMonth', {
-          from: dayNumbers(language)(fromDay),
-          to: dayAndMonth(toDay, language),
-        })
-      : t('plan.week.dates', {
-          from: dayAndMonth(fromDay, language),
-          to: dayAndMonth(toDay, language),
-        });
-  const studied = week.total > 0;
-  const line = studied ? `${range} · ${t('plan.week.mean', { minutes: week.mean })}` : range;
-  const summary = [
-    spoken(week.total),
-    range,
-    studied ? t('plan.week.meanSpoken', { time: spoken(week.mean) }) : undefined,
-  ]
-    .filter((part): part is string => part !== undefined)
-    .join(t('plan.week.separator'));
-  // Before the first study, the card says what it will show.
-  const first = !studied && !week.back && !week.forward;
-
   return (
-    <View
-      style={[
-        styles.card,
-        {
-          marginTop: 12 * fit,
-          borderRadius: 24 * fit,
-          paddingTop: 16 * fit,
-          paddingHorizontal: 16 * fit,
-          paddingBottom: 14 * fit,
-        },
-      ]}
-      testID="plan-week"
-    >
-      <View
-        style={[styles.head, { minHeight: 44 * fit, marginTop: -10 * fit, marginEnd: -4 * fit }]}
-      >
-        <AppText style={styles.title} accessibilityRole="header">
-          {t('plan.week.title')}
-        </AppText>
-        <View style={styles.arrows}>
-          <Arrow
-            kind="back"
-            enabled={week.back}
-            onPress={() => {
-              onStep(1);
-            }}
-          />
-          <Arrow
-            kind="forward"
-            enabled={week.forward}
-            onPress={() => {
-              onStep(-1);
-            }}
-          />
-        </View>
-      </View>
-      <View accessible accessibilityLabel={summary} testID="plan-week-total">
-        <BigTime minutes={week.total} />
-        <AppText style={styles.line}>{line}</AppText>
-      </View>
+    <>
       <Plot
         week={week}
         goal={goal}
@@ -197,158 +102,7 @@ export function WeekCard({
         textScale={textScale}
       />
       <DayLabels week={week} today={today} gutter={gutter} letters={fontScale >= letterScale} />
-      {studied ? (
-        <>
-          <View
-            style={[
-              styles.split,
-              { gap: 2 * fit, height: 10 * fit, borderRadius: 5 * fit, marginTop: 18 * fit },
-            ]}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            {week.byPart.map(({ part, minutes }) => (
-              <View
-                key={part}
-                style={[
-                  styles.splitPart,
-                  { flex: minutes, minWidth: 4 * fit, backgroundColor: feet(part) },
-                ]}
-              >
-                <Fill top={tops(part)} foot={feet(part)} />
-              </View>
-            ))}
-          </View>
-          <View style={{ marginTop: 6 * fit }}>
-            {week.byPart.map(({ part, minutes }, index) => (
-              <View
-                key={part}
-                style={[
-                  styles.partRow,
-                  { minHeight: 42 * fit, gap: 12 * fit, paddingVertical: 4 * fit },
-                  index > 0 && styles.partLine,
-                ]}
-                accessible
-                accessibilityLabel={`${t(nameKeys[part])}${t('plan.week.separator')}${spoken(minutes)}`}
-                testID={`plan-week-${part}`}
-              >
-                <View
-                  style={[
-                    styles.partArt,
-                    { width: 30 * fit, height: 30 * fit, borderRadius: 9 * fit },
-                  ]}
-                >
-                  <PartDrawing part={doorOf[part]} size={30 * fit} />
-                </View>
-                <AppText style={styles.partName}>{t(nameKeys[part])}</AppText>
-                <AppText style={styles.partMinutes}>{shown(minutes)}</AppText>
-              </View>
-            ))}
-          </View>
-        </>
-      ) : first ? (
-        <AppText style={[styles.empty, { marginTop: 16 * fit, paddingTop: 12 * fit }]}>
-          {t('plan.week.empty')}
-        </AppText>
-      ) : null}
-    </View>
-  );
-}
-
-/** A time as a screen reader says it, such as 1 timme och 10 minuter. */
-function useSpokenTime(): (minutes: number) => string {
-  const { t } = useTranslation();
-  return (minutes) => {
-    const hours = Math.floor(minutes / 60);
-    const rest = minutes % 60;
-    const inMinutes = t('plan.week.spokenMinutes', { count: rest });
-    if (hours === 0) return inMinutes;
-    const inHours = t('plan.week.spokenHours', { count: hours });
-    return rest === 0 ? inHours : t('plan.week.spokenBoth', { hours: inHours, minutes: inMinutes });
-  };
-}
-
-/** A time as the card writes it, such as 1 h 10 min. */
-function useShownTime(): (minutes: number) => string {
-  const { t } = useTranslation();
-  return (minutes) => {
-    const hours = Math.floor(minutes / 60);
-    const rest = minutes % 60;
-    if (hours === 0) return t('plan.week.minutes', { minutes: rest });
-    return rest === 0
-      ? t('plan.week.hours', { hours })
-      : t('plan.week.hoursMinutes', { hours, minutes: rest });
-  };
-}
-
-/** The time of the 7 days as one large number, its units small beside it, such as 2 h 47 min. */
-function BigTime({ minutes }: { minutes: number }) {
-  const { t } = useTranslation();
-  const fit = useFit();
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  const unit = (key: 'plan.week.hourUnit' | 'plan.week.minuteUnit') => (
-    <AppText style={styles.unit}>{`\u2009${t(key)}`}</AppText>
-  );
-  return (
-    <AppText style={[styles.total, { marginTop: 2 * fit }]} testID="plan-week-time">
-      {hours > 0 ? (
-        <>
-          <AppText style={styles.digits}>{String(hours)}</AppText>
-          {unit('plan.week.hourUnit')}
-        </>
-      ) : null}
-      {hours > 0 && rest > 0 ? ' ' : null}
-      {hours === 0 || rest > 0 ? (
-        <>
-          <AppText style={styles.digits}>{String(rest)}</AppText>
-          {unit('plan.week.minuteUnit')}
-        </>
-      ) : null}
-    </AppText>
-  );
-}
-
-/** A round arrow that steps Din vecka 7 days back or forward, off at the end of the way. */
-function Arrow({
-  kind,
-  enabled,
-  onPress,
-}: {
-  kind: 'back' | 'forward';
-  enabled: boolean;
-  onPress: () => void;
-}) {
-  const { t } = useTranslation();
-  const fit = useFit();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t(kind === 'back' ? 'plan.week.back' : 'plan.week.forward')}
-      accessibilityState={{ disabled: !enabled }}
-      disabled={!enabled}
-      onPress={onPress}
-      style={[styles.arrow, { width: 44 * fit, height: 44 * fit }]}
-      testID={`plan-week-${kind}`}
-    >
-      {({ pressed }) => (
-        <View
-          style={[
-            styles.circle,
-            { width: 36 * fit, height: 36 * fit, borderRadius: 18 * fit },
-            pressed && styles.pressed,
-            !enabled && styles.off,
-          ]}
-        >
-          <Icon
-            icon={kind === 'back' ? ChevronLeft : ChevronRight}
-            directional
-            size={20}
-            strokeWidth={2.4}
-          />
-        </View>
-      )}
-    </Pressable>
+    </>
   );
 }
 
@@ -470,12 +224,14 @@ function Plot({
                 accessibilityLabel={barLabel(day)}
                 testID={`plan-week-day-${String(index)}`}
               >
-                <View
-                  style={[
-                    styles.stub,
-                    { width: barWidth * fit, height: 6 * fit, borderRadius: 3 * fit },
-                  ]}
-                />
+                {day.total > 0 ? null : (
+                  <View
+                    style={[
+                      styles.stub,
+                      { width: barWidth * fit, height: 6 * fit, borderRadius: 3 * fit },
+                    ]}
+                  />
+                )}
                 {minutesToday > 0 ? (
                   <Bubble
                     text={t('plan.week.minutes', { minutes: minutesToday })}
@@ -561,17 +317,17 @@ function Tick({
 }) {
   const fit = useFit();
   const shown = useMoving(visible ? 1 : 0);
-  const style = useAnimatedStyle(() => ({
-    bottom: lift * fit + minutes * scale.get(),
-    opacity: shown.get(),
-  }));
+  const { fontScale } = useWindowDimensions();
+  const height = tickHigh * Math.max(1, fontScale) * fit;
+  const place = useAnimatedStyle(() => ({ bottom: lift * fit + minutes * scale.get() }));
+  const clear = useAnimatedStyle(() => ({ opacity: shown.get() }));
   return (
     <Animated.View
       entering={FadeIn.duration(move.duration)}
       exiting={FadeOut.duration(move.duration)}
-      style={[styles.mark, { end: 0, width }, style]}
+      style={[styles.mark, { end: 0, width, height, marginBottom: -height / 2 }, place]}
     >
-      {children}
+      <Animated.View style={clear}>{children}</Animated.View>
     </Animated.View>
   );
 }
@@ -745,62 +501,6 @@ function DayLabels({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colours.surface,
-    boxShadow: '0 1px 2px rgba(30, 42, 59, 0.05), 0 8px 22px rgba(30, 42, 59, 0.07)',
-  },
-  head: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  title: {
-    flexShrink: 1,
-    fontSize: 17,
-    fontWeight: '600',
-    color: colours.text,
-  },
-  arrows: {
-    flexDirection: 'row',
-  },
-  arrow: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  circle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#f3efe8',
-  },
-  pressed: {
-    backgroundColor: colours.pressed,
-  },
-  off: {
-    opacity: 0.35,
-  },
-  total: {
-    fontSize: 32,
-    lineHeight: 38,
-    color: colours.text,
-  },
-  digits: {
-    fontSize: 32,
-    lineHeight: 38,
-    fontWeight: '600',
-    letterSpacing: -0.5,
-    color: colours.text,
-  },
-  unit: {
-    fontSize: 17,
-    lineHeight: 38,
-    fontWeight: '600',
-    color: colours.mutedText,
-  },
-  line: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: colours.mutedText,
-  },
   plot: {
     position: 'relative',
   },
@@ -808,13 +508,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     start: 0,
     height: 1,
-    backgroundColor: '#f0ebe3',
+    backgroundColor: 'rgba(30, 42, 59, 0.06)',
   },
   base: {
     position: 'absolute',
     start: 0,
     height: 1,
-    backgroundColor: '#e3dccf',
+    backgroundColor: 'rgba(30, 42, 59, 0.14)',
   },
   mark: {
     position: 'absolute',
@@ -843,7 +543,7 @@ const styles = StyleSheet.create({
   stub: {
     position: 'absolute',
     bottom: 0,
-    backgroundColor: '#ece6dc',
+    backgroundColor: 'rgba(30, 42, 59, 0.1)',
   },
   barShadow: {
     boxShadow: '0.6px 2px 4px rgba(30, 42, 59, 0.14)',
@@ -904,39 +604,5 @@ const styles = StyleSheet.create({
   todayText: {
     fontWeight: '600',
     color: '#ffffff',
-  },
-  split: {
-    flexDirection: 'row',
-    overflow: 'hidden',
-  },
-  splitPart: {
-    overflow: 'hidden',
-  },
-  partRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  partLine: {
-    borderTopWidth: 1,
-    borderTopColor: '#f1ece4',
-  },
-  partArt: {
-    overflow: 'hidden',
-  },
-  partName: {
-    flex: 1,
-    fontSize: 15,
-    color: colours.text,
-  },
-  partMinutes: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: colours.text,
-  },
-  empty: {
-    borderTopWidth: 1,
-    borderTopColor: '#eee8de',
-    fontSize: 15,
-    color: colours.text,
   },
 });

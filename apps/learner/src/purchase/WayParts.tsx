@@ -11,7 +11,7 @@ import { useFit } from '../design/fit';
 import { pageMargin } from '../design/tokens';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { settingsColours as look } from '../settings/settingsLook';
-import { widest } from '../settings/SettingsPage';
+import { widest } from '../part/ScrollPage';
 
 import { RoadToTest } from './RoadToTest';
 import { TestAtFlag } from './TestAtFlag';

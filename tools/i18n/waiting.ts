@@ -25,6 +25,7 @@ export const waitingForTranslation: readonly string[] = [
   'home.doors.simSolved',
   'home.signpost',
   'lock.situations',
+  'plan.page',
   'purchase.allOpen',
   'purchase.goOn.sim',
   'purchase.holds',
