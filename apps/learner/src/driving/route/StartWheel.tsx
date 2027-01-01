@@ -1,133 +1,110 @@
-// The steering wheel at the foot of the page of the drives (EP-024), on a low wave
-// of the light blue of the door, so that the drives have the screen. A press turns it a little and starts a drive. It is
-// the same wheel as on the page while they drive (record/Wheel.tsx).
-import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+// The button that starts a drive, at the foot of the door of Övningskörning
+// (EP-024, WP-258). A steering wheel lies on its end, the same as on the page
+// while they drive (record/Wheel.tsx). It flies here from its sign on Home, and
+// turns a little under the finger.
+import { useState } from 'react';
+import { Animated, Image, StyleSheet } from 'react-native';
 
 import wheel from '../../../assets/driving/wheel-small.webp';
-import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
-import { Pressable } from '../../design/Pressable';
+import { goHeight } from '../../design/GoButton';
+import { pageMargin } from '../../design/tokens';
 import { partColours } from '../../home/parts';
+import type { Arrival, Landing } from '../../part/arrival';
+import { Foot } from '../../part/Foot';
+import { native } from '../../part/motion';
+import { rooms } from '../../part/rooms';
 
-const look = partColours.drive;
-/** The wave and the wheel, in dp: how high the foot is over the phone's own edge, how far under its top the wave runs beside the wheel, and how wide the wheel is. */
-const sizes = { high: 104, sides: 46, wheel: 68 };
+/** How wide the wheel is on the button, in dp at a fit of 1, a little more than the button is high. */
+const wide = 70;
+/** The wheel in its picture, which is a square of 384: how wide it is there, and how far its middle is from that of the picture. */
+const drawn = { square: 384, wide: 353, x: -0.5, y: -14.5 } as const;
+/** The picture of the wheel on its sign, which is a square of 192: how wide the wheel is there. */
+const onSign = { square: 192, wide: 167 } as const;
 
-/** How much of the page the foot covers, in dp of the phone. */
-export function useStartRoom(): number {
-  return sizes.high * useFit() + useSafeAreaInsets().bottom;
+/** The wheel with its middle so far from the corner of what it lies in, in dp. */
+function wheelStyle(fit: number, middle: number) {
+  const scale = (wide * fit) / drawn.wide;
+  const side = drawn.square * scale;
+  return {
+    left: middle - side / 2 - drawn.x * scale,
+    top: middle - side / 2 - drawn.y * scale,
+    width: side,
+    height: side,
+  };
 }
 
-export function StartWheel({ label, onPress }: { label: string; onPress: () => void }) {
+/** How the wheel of the sign lands on the button, in dp of the screen. */
+export function wheelLands(
+  screen: { width: number; height: number },
+  bottom: number,
+  fit: number,
+  isRtl: boolean,
+): Landing {
+  const x = (pageMargin + goHeight / 2) * fit;
+  return {
+    foot: {
+      x: isRtl ? screen.width - x : x,
+      y: screen.height - bottom - (rooms.under + goHeight / 2) * fit,
+    },
+    square: { x: 0, y: 0, side: (wide * fit * onSign.square) / onSign.wide },
+    // What flies is drawn round the middle of a view of 2 by 2 dp.
+    thing: <Image source={wheel} style={[styles.wheel, wheelStyle(fit, 1)]} fadeDuration={0} />,
+  };
+}
+
+interface StartFootProps {
+  label: string;
+  /** How much shows of the wheel, which is not on the button while it still flies. */
+  stands: Arrival['stands'] | undefined;
+  onPress: () => void;
+}
+
+export function StartFoot({ label, stands = always, onPress }: StartFootProps) {
   const fit = useFit();
-  const { width } = useWindowDimensions();
-  const { bottom } = useSafeAreaInsets();
-  const high = useStartRoom();
-  const turn = useSharedValue(0);
-  const turns = useAnimatedStyle(() => ({ transform: [{ rotate: `${String(turn.get())}deg` }] }));
-  const wave = waveOf(width / fit, high / fit);
-  const side = sizes.wheel * fit;
+  const [turn] = useState(() => native(0));
   return (
-    <View style={[styles.foot, { height: high }]} pointerEvents="box-none" testID="start-wheel">
-      <Svg
-        width={width}
-        height={high}
-        viewBox={`0 0 ${String(width / fit)} ${String(high / fit)}`}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      >
-        <Defs>
-          <LinearGradient id="foot" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={look.tint} />
-            <Stop offset="1" stopColor={look.pill} />
-          </LinearGradient>
-        </Defs>
-        {shades.map(([strokeWidth, strokeOpacity]) => (
-          <Path
-            key={strokeWidth}
-            d={wave}
-            fill="none"
-            stroke="#1e2a3b"
-            strokeWidth={strokeWidth}
-            strokeOpacity={strokeOpacity}
-          />
-        ))}
-        <Path d={wave} fill="url(#foot)" />
-      </Svg>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        onPressIn={() => {
-          turn.set(withSpring(-26, { damping: 14, stiffness: 160 }));
-        }}
-        onPressOut={() => {
-          turn.set(withSpring(0, { damping: 9, stiffness: 90 }));
-        }}
-        onPress={onPress}
-        style={[
-          styles.button,
-          {
-            bottom: bottom + 5 * fit,
-            minHeight: side,
-            minWidth: 2 * side,
-            paddingHorizontal: 20 * fit,
-          },
-        ]}
-        testID="drive"
-      >
-        <Animated.View style={[styles.wheel, { width: side, height: side }, turns]}>
-          <Image source={wheel} style={{ width: side, height: side }} fadeDuration={0} />
-        </Animated.View>
-        <AppText style={[styles.label, { marginTop: 1 * fit }]}>{label}</AppText>
-      </Pressable>
-    </View>
+    <Foot
+      look={partColours.drive}
+      on
+      label={label}
+      thing={
+        <Animated.Image
+          source={wheel}
+          fadeDuration={0}
+          style={[
+            styles.wheel,
+            wheelStyle(fit, 0),
+            {
+              opacity: stands,
+              transform: [
+                {
+                  rotate: turn.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['0deg', '-26deg'],
+                  }),
+                },
+              ],
+            },
+          ]}
+        />
+      }
+      onPress={onPress}
+      onHold={(held) => {
+        Animated.spring(turn, {
+          toValue: held ? 1 : 0,
+          ...(held ? { damping: 14, stiffness: 160 } : { damping: 9, stiffness: 90 }),
+          useNativeDriver: true,
+        }).start();
+      }}
+      testID="drive"
+    />
   );
 }
 
-/** The soft shadow over the edge of the wave: how wide each line of it is, and how dark. */
-const shades = [
-  [16, 0.018],
-  [9, 0.026],
-  [3, 0.04],
-] as const;
-
-/** The wave with its hill for the wheel in the middle, for a page as wide as this. */
-function waveOf(width: number, high: number): string {
-  const middle = width / 2;
-  const at = (x: number, y: number) => `${String(middle + x)} ${String(y)}`;
-  const { sides } = sizes;
-  return [
-    `M-20 ${String(sides)}L${at(-136, sides)}`,
-    `C${at(-86, sides)} ${at(-66, 44)} ${at(-48, 28)}`,
-    `C${at(-34, 15)} ${at(-20, 4)} ${at(0, 4)}`,
-    `C${at(20, 4)} ${at(34, 15)} ${at(48, 28)}`,
-    `C${at(66, 44)} ${at(86, sides)} ${at(136, sides)}`,
-    `L${String(width + 20)} ${String(sides)}V${String(high + 20)}H-20Z`,
-  ].join('');
-}
+const always = native(1).interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
 
 const styles = StyleSheet.create({
-  foot: {
-    position: 'absolute',
-    start: 0,
-    end: 0,
-    bottom: 0,
-  },
-  button: {
-    position: 'absolute',
-    alignSelf: 'center',
-    alignItems: 'center',
-  },
-  /** The mark in its hub lies a little over the middle of the picture. */
-  wheel: {
-    transformOrigin: ['50%', '48.7%', 0],
-    filter: 'drop-shadow(0 7px 9px rgba(15, 35, 64, 0.3))',
-  },
-  label: {
-    color: look.ink,
-    fontWeight: '600',
-  },
+  // The mark in its hub lies a little over the middle of the picture.
+  wheel: { position: 'absolute', transformOrigin: ['50%', '48.7%', 0] },
 });

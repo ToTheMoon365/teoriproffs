@@ -678,23 +678,21 @@ function SignOnPost({
             },
           ]}
         />
-        {thing === undefined ? null : (
-          <Animated.Image
-            source={thing}
-            resizeMode="contain"
-            fadeDuration={0}
-            style={[
-              styles.at,
-              {
-                left: reach + square.x - side / 2,
-                top: rise + square.y - side / 2,
-                width: side,
-                height: side,
-                opacity: stands(flies[sign]),
-              },
-            ]}
-          />
-        )}
+        <Animated.Image
+          source={thing}
+          resizeMode="contain"
+          fadeDuration={0}
+          style={[
+            styles.at,
+            {
+              left: reach + square.x - side / 2,
+              top: rise + square.y - side / 2,
+              width: side,
+              height: side,
+              opacity: stands(flies[sign]),
+            },
+          ]}
+        />
         {locked ? (
           <View
             style={[

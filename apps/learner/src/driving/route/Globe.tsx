@@ -1,182 +1,69 @@
-// The last drive on a round map (EP-024), with the places that it met around it.
-// Their pictures tell without a word what the drive was. Until the web part has
-// drawn the map, and where the app has none, its way stands there alone.
-import { useEffect, useMemo, useState } from 'react';
+// A drive on a round map (EP-024), as the phone keeps it: large in front on the
+// door of Övningskörning, and small on the card of the drive. Until a web part
+// has drawn the map (DrawsMaps.tsx), and where the app has none, the way of the
+// drive stands there alone.
+import { useMemo } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-  ZoomIn,
-} from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useFit } from '../../design/fit';
 import { colours } from '../../design/tokens';
 import type { Drive } from '../record/drives';
 
-import { keepMap, keptMap } from './keptMaps';
-import { Lens } from './Lens';
-import { wayAlone } from './map/trackOf';
-import { exampleArea, type Result } from './results';
-import type { Met } from './signs';
+import { keptMap } from './keptMaps';
+import type { Result } from './results';
 import { WayOf } from './SmallRoute';
-import { standsStill, WebMap } from './WebMap';
 
-/** How wide the map is, in dp, and its white edge. */
-export const mapWide = 244;
-const edge = 7;
-/** Where the pictures stand, by their middle in hundredths of the map, and how wide each is, in dp. */
-const around = [
-  { x: -3, y: 30, size: 92 },
-  { x: 92, y: 7, size: 78 },
-  { x: 86, y: 93, size: 74 },
-  { x: 30, y: -5, size: 64 },
-  { x: 106, y: 48, size: 60 },
-  { x: 4, y: 84, size: 58 },
-] as const;
-/** Which places stand there, those that say most of a drive first. */
-const telling: readonly Met[] = [
-  ...(['ring', 'ringTwo', 'joins', 'signals', 'rightHand', 'walkers', 'left', 'giveWay'] as const),
-  'changesLane',
-  ...(['tRight', 'stop', 'rail', 'leaves', 'right', 'ringSmall', 'cyclists', 'mainRoad'] as const),
-  ...(['motorwayEnds', 'motorway', 'hump', 'busStop', 'park', 'camera'] as const),
-];
+/** The two maps of a drive: the white edge, in dp at a fit of 1, and how wide the way is that stands there alone, in hundredths. */
+const looks = {
+  round: { edge: 7, way: 2.6 },
+  small: { edge: 3, way: 5.4 },
+} as const;
+export type RoundPlace = keyof typeof looks;
 
-export function Globe({
-  drive,
-  shape,
-  result,
-  scale,
-  onThere,
-}: {
-  /** The number of the drive, by which the phone keeps its map. */
-  drive: number;
-  /** Its way, which stands there until the map is drawn. */
-  shape: Drive['shape'];
-  /** What the app found on the drive, or nothing while the phone reads it and outside the maps. */
+/** How wide a small map is, in dp at a fit of 1. */
+export const smallWide = 72;
+
+interface GlobeProps {
+  drive: Pick<Drive, 'id' | 'shape'>;
   result: Result | undefined;
-  /** How much of its size it has on a narrow phone, up to 1. */
-  scale: number;
-  /** The map stands there, or the phone cannot draw one. */
-  onThere: () => void;
-}) {
-  const fit = useFit() * scale;
-  const side = mapWide * fit;
-  const kinds = new Set(result?.moments.map(({ kind }) => kind));
-  const met = telling.filter((kind) => kinds.has(kind));
+  /** The map, when it has been drawn just now. */
+  drawn: string | undefined;
+  place: RoundPlace;
+  /** How wide the map is, in dp. */
+  side: number;
+}
+
+export function Globe({ drive: { id, shape }, result, drawn, place, side }: GlobeProps) {
+  const fit = useFit();
+  const { edge, way } = looks[place];
+  const kept = useMemo(
+    () => keptMap(id, place, result, { width: side, height: side }),
+    [id, place, result, side],
+  );
   return (
-    <View style={{ width: side, height: side }}>
-      <View
-        style={[
-          styles.edge,
-          { inset: -edge * fit, borderRadius: side / 2 + edge * fit, padding: edge * fit },
-        ]}
-      >
-        <View style={[styles.map, { borderRadius: side / 2 }]}>
-          <WayOf shape={shape} wide={2.6} />
-          {result === undefined ? null : (
-            <Land key={result.area} {...{ drive, result, side, onThere }} />
-          )}
-        </View>
-      </View>
-      {around.map(({ x, y, size }, i) => {
-        const kind = met[i];
-        return kind === undefined ? null : (
-          <Animated.View
-            key={kind}
-            entering={ZoomIn.duration(300).delay(120 + 45 * i)}
-            style={[
-              styles.place,
-              {
-                left: (x * side) / 100 - (size / 2 + 3) * fit,
-                top: (y * side) / 100 - (size / 2 + 3) * fit,
-              },
-            ]}
-          >
-            <Lens met={kind} size={size * scale} />
+    <View
+      style={[
+        styles.edge,
+        { margin: -edge * fit, padding: edge * fit, borderRadius: side / 2 + edge * fit },
+      ]}
+    >
+      <View style={[styles.map, { width: side, height: side, borderRadius: side / 2 }]}>
+        {kept === undefined ? <WayOf shape={shape} wide={way} /> : null}
+        {kept !== undefined ? (
+          <Image source={{ uri: kept }} style={StyleSheet.absoluteFill} fadeDuration={0} />
+        ) : drawn !== undefined ? (
+          <Animated.View entering={FadeIn.duration(320)} style={StyleSheet.absoluteFill}>
+            <Image source={{ uri: drawn }} style={styles.fills} fadeDuration={0} />
           </Animated.View>
-        );
-      })}
+        ) : null}
+      </View>
     </View>
   );
 }
 
-/** The map itself. The first time it comes softly over the way when it is drawn. Then its picture takes its place, so that the phone has the web part no longer than it needs it. */
-function Land({
-  drive,
-  result,
-  side,
-  onThere,
-}: {
-  drive: number;
-  result: Result;
-  side: number;
-  onThere: () => void;
-}) {
-  const { area, lines } = result;
-  const size = { width: side, height: side };
-  const [kept, setKept] = useState(() => keptMap(drive, 'round', result, size));
-  /** The picture stands there, or the phone cannot draw the map. */
-  const [isDone, setDone] = useState(kept !== undefined);
-  const seen = useSharedValue(0);
-  const comes = useAnimatedStyle(() => ({ opacity: seen.get() }));
-  const card = useMemo(() => ({ width: side, height: side, isRound: true }), [side]);
-  const track = useMemo(() => wayAlone(String(drive), lines), [drive, lines]);
-  useEffect(() => {
-    if (isDone) onThere();
-    // The page is told once.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isDone]);
-  return (
-    <>
-      {isDone ? null : (
-        <Animated.View style={[StyleSheet.absoluteFill, comes]} pointerEvents="none">
-          <WebMap
-            {...standsStill}
-            area={area === exampleArea ? undefined : area}
-            track={track}
-            card={card}
-            onReady={() => {
-              seen.set(withTiming(1, { duration: 320 }));
-              return Promise.resolve();
-            }}
-            onPicture={(picture) => {
-              keepMap(drive, 'round', result, size, picture);
-              setKept(picture);
-              return Promise.resolve();
-            }}
-            onLost={() => {
-              setDone(true);
-              return Promise.resolve();
-            }}
-          />
-        </Animated.View>
-      )}
-      {kept === undefined ? null : (
-        <Image
-          source={{ uri: kept }}
-          style={StyleSheet.absoluteFill}
-          fadeDuration={0}
-          onLoadEnd={() => {
-            setDone(true);
-          }}
-        />
-      )}
-    </>
-  );
-}
-
 const styles = StyleSheet.create({
-  edge: {
-    position: 'absolute',
-    backgroundColor: colours.surface,
-    boxShadow: '0 20px 40px rgba(30, 42, 59, 0.22)',
-  },
-  map: {
-    flex: 1,
-    overflow: 'hidden',
-  },
-  place: {
-    position: 'absolute',
-  },
+  edge: { backgroundColor: colours.surface },
+  map: { overflow: 'hidden' },
+  fills: { flex: 1 },
 });

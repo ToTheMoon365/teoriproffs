@@ -12,6 +12,7 @@ import sim from '../../assets/signpost/simulator.webp';
 import spread from '../../assets/signpost/spread.webp';
 import book from '../../assets/signpost/theory.webp';
 import openBook from '../../assets/signpost/things/book.webp';
+import wheel from '../../assets/signpost/things/drive.webp';
 import stopwatch from '../../assets/signpost/things/exam.webp';
 import deck from '../../assets/signpost/things/practice.webp';
 import world from '../../assets/signpost/things/sim.webp';
@@ -28,13 +29,14 @@ export const signPictures: Readonly<Record<Sign, ImageSourcePropType>> = {
   sim,
   drive,
 };
-/** The things that fly from their signs to their pages. Every other thing is painted on its sign. */
-export const flyingThings: Readonly<Partial<Record<Sign, ImageSourcePropType>>> = {
+/** The things that fly from their signs to their pages. */
+export const flyingThings: Readonly<Record<Sign, ImageSourcePropType>> = {
   book: openBook,
   signs: elk,
   practice: deck,
   exam: stopwatch,
   sim: world,
+  drive: wheel,
 };
 /** A white disc with a soft edge, which spreads the colour of a page over its card. */
 export const spreadPicture: ImageSourcePropType = spread;

@@ -3433,7 +3433,6 @@
       "firstLine": "Kör som vanligt, så visar appen er väg, vad ni mötte och vad ni kan öva på.",
       "today": "I dag {{time}}",
       "yesterday": "I går {{time}}",
-      "example": "Se ett exempel",
       "well": "Gick bra",
       "sum_one": "{{count}} körning, {{km}} km",
       "sum_other": "{{count}} körningar, {{km}} km",
@@ -3442,7 +3441,11 @@
       "minutes_other": "{{count}} minuter",
       "hours": "{{hours}} h {{minutes}} min",
       "before": "Tidigare",
-      "short": "{{minutes}} min"
+      "short": "{{minutes}} min",
+      "example": "Se ett exempel",
+      "all": "Alla",
+      "see": "Se körningen",
+      "far": "{{km}} km"
     },
     "start": "Starta körning",
     "edit": {
@@ -3660,13 +3663,11 @@
       "all": "Visa alla {{count}}"
     },
     "doors": {
-      "theory": "Teori",
       "questions_one": "{{count}} fråga",
       "questions_other": "{{count}} frågor",
       "film": "Film",
       "how": "Så gör man",
-      "practice": "Öva",
-      "questionsName": "Frågor"
+      "practice": "Öva"
     },
     "groups": {
       "speed": "Hastighet",
