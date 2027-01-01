@@ -21,7 +21,7 @@ import { ChangeCard } from './ChangeCard';
 import { useChanges } from './changes';
 import { JumpCard } from './JumpCard';
 import { momentOf } from './moments';
-import { ResetSheet } from './ResetSheet';
+import { ResetSheet, type Reset } from './ResetSheet';
 import { useTester } from './tester';
 import { TesterHead } from './TesterHead';
 import { testerTag } from './testerLook';
@@ -56,7 +56,7 @@ function Page() {
   const room = Math.round(insets.top + leastHeadHeight * fit) - cardGap * fit;
   const heading = { top: insets.top + 62 * fit, height: 36 * fit };
   const [pressed, setPressed] = useState(false);
-  const [resetting, setResetting] = useState(false);
+  const [resets, setResets] = useState<Reset>();
   const title = momentOf(useChanges().moment)?.name ?? 'Appen idag';
 
   return (
@@ -101,14 +101,22 @@ function Page() {
               styles.links,
               {
                 marginTop: 12 * fit,
+                gap: 24 * fit,
                 paddingBottom: Math.max(44 * fit, insets.bottom + 20 * fit),
               },
             ]}
           >
             <SmallLink
+              label="Nollställ simulatorn"
+              onPress={() => {
+                setResets('simulator');
+              }}
+              testID="reset-simulator"
+            />
+            <SmallLink
               label="Nollställ appen"
               onPress={() => {
-                setResetting(true);
+                setResets('app');
               }}
               testID="reset-app"
             />
@@ -123,9 +131,9 @@ function Page() {
       </View>
       <FootFade />
       <ResetSheet
-        open={resetting}
+        what={resets}
         onClose={() => {
-          setResetting(false);
+          setResets(undefined);
         }}
       />
     </View>
