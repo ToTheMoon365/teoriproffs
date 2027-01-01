@@ -7,20 +7,24 @@ import { wasJudged, type Notice, type Place } from '@teoriproffs/simulator/route
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PartBar } from '../../book/PartBar';
 import { AppText } from '../../design/AppText';
 import { Fit, useFit } from '../../design/fit';
 import { Pressable } from '../../design/Pressable';
-import { colours, meaningColours, pageMargin, partSizes, spacing } from '../../design/tokens';
+import { colours, meaningColours, pageMargin, spacing } from '../../design/tokens';
+import { partColours } from '../../home/parts';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { BarGround } from '../../part/BarGround';
+import { evenGroundOf } from '../../part/ground';
+import { PageBar } from '../../part/PageBar';
+import { rooms } from '../../part/rooms';
 
 import { PlaceLens } from '../places/PlaceLens';
 
 import { DoorRow, useWaysOn } from './Doors';
 import { factOf, isAbout, streetFirst, useMomentWords } from './evaluationWords';
-import { Glow } from './Glow';
 import { groups } from './groups';
 import { momentsOf, type DriveMoment } from './lessons';
 import { Mark } from './MomentRow';
@@ -33,6 +37,7 @@ import { met, type Met } from './signs';
 import { SignsHere } from './SignsHere';
 import { useRound } from './useRound';
 
+const look = partColours.drive;
 /** The picture of a place where they met it, in dp. */
 const card = { width: 262, height: 164 };
 
@@ -58,10 +63,10 @@ export function MomentPage() {
 
 function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) {
   const { t } = useTranslation();
-  const { direction } = useLanguage();
+  const { direction, language } = useLanguage();
   const router = useRouter();
   const fit = useFit();
-  const { width } = useWindowDimensions();
+  const bar = useSafeAreaInsets().top + rooms.bar * fit;
   /** Where the lens ends on the page, in dp. */
   const [foot, setFoot] = useState(0);
   const [isPast, setPast] = useState(false);
@@ -69,10 +74,8 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
   const { round, denies, counts, takes } = useRound(drive);
   /** The type that the page is about. */
   const [kind, setKind] = useState(first);
-  const [scrolled, setScrolled] = useState(false);
-  const [bar, setBar] = useState(0);
   const [shown, setShown] = useState<Shown>();
-  const { film, others } = useWaysOn(kind, stays);
+  const ways = useWaysOn(kind, stays);
   const types = useMemo(() => {
     const main = groups.find(({ types: ones }) => (ones as readonly string[]).includes(first));
     const ones: readonly string[] = main?.types ?? [];
@@ -89,17 +92,21 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
   const head = [styles.head, { marginTop: 32 * fit }];
   return (
     <View style={[styles.screen, { direction }]} testID="moment">
-      <View
-        style={styles.bar}
-        pointerEvents="box-none"
-        onLayout={({ nativeEvent }) => {
-          setBar(nativeEvent.layout.height);
-        }}
-      >
-        <PartBar
-          part="drive"
-          scrolled={scrolled}
-          onBack={() => {
+      <View style={[StyleSheet.absoluteFill, evenGroundOf(look)]} pointerEvents="none" />
+      <View style={styles.bar} pointerEvents="box-none">
+        <BarGround look={look} high={bar} fit={fit} />
+        <PageBar
+          look={look}
+          testID="moment"
+          title={{ text: t(`driving.met.${kind}`), language }}
+          line={
+            moment === undefined
+              ? ''
+              : moment.judged === undefined && moment.metres === undefined
+                ? t('driving.moment.here', { count: moment.times })
+                : lineOf(moment)
+          }
+          onPress={() => {
             if (router.canGoBack()) router.back();
             else router.replace('/driving');
           }}
@@ -107,28 +114,14 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
       </View>
       <ScrollView
         style={StyleSheet.absoluteFill}
-        contentContainerStyle={{ paddingBottom: spacing.xl * fit }}
+        contentContainerStyle={{ paddingTop: bar, paddingBottom: spacing.xl * fit }}
         onScroll={({ nativeEvent }) => {
-          setScrolled(nativeEvent.contentOffset.y > 0);
           setPast(foot > 0 && nativeEvent.contentOffset.y > foot - bar);
         }}
         scrollEventThrottle={32}
       >
-        {bar === 0 ? null : <Glow bar={bar} width={width} height={bar + 560 * fit} />}
-        <View style={[column, { paddingTop: bar + 10 * fit }]}>
-          <AppText accessibilityRole="header" style={styles.title}>
-            {t(`driving.met.${kind}`)}
-          </AppText>
-          {moment === undefined ? null : (
-            <AppText style={[styles.count, { marginTop: 1 * fit }]}>
-              {moment.judged === undefined && moment.metres === undefined
-                ? t('driving.moment.here', { count: moment.times })
-                : lineOf(moment)}
-            </AppText>
-          )}
-        </View>
         <View
-          style={{ marginTop: 24 * fit }}
+          style={{ marginTop: 22 * fit }}
           onLayout={({ nativeEvent: { layout } }) => {
             setFoot(layout.y + layout.height);
           }}
@@ -144,13 +137,13 @@ function OneMoment({ drive, first }: { drive: number | undefined; first: Met }) 
         </View>
         <SignsHere of={kind} inPage={[column, { marginTop: 36 * fit }]} />
         <View style={column}>
-          {others.length === 0 ? null : (
+          {ways.length === 0 ? null : (
             <>
               <AppText accessibilityRole="header" style={head}>
                 {t('driving.about.learn')}
               </AppText>
               <View style={{ marginTop: 12 * fit }}>
-                <DoorRow ways={film === undefined ? others : [film, ...others]} />
+                <DoorRow ways={ways} />
               </View>
             </>
           )}
@@ -305,14 +298,6 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: widest * 1.2,
     alignSelf: 'center',
-  },
-  title: {
-    fontSize: partSizes.page,
-    fontWeight: '600',
-  },
-  // The muted ink of the app is too light on the light of the door.
-  count: {
-    color: '#3d5270',
   },
   head: {
     fontSize: 20,

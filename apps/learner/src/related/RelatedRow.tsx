@@ -2,7 +2,7 @@
 // the sign and the questions of an exercise: small cards beside each other,
 // each with its picture and one word.
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 
 import { LockCorner } from '../access/LockCorner';
 import { AppText } from '../design/AppText';
@@ -18,12 +18,12 @@ const art = 0.51;
 const round = 22;
 
 export interface RelatedWay {
-  id: 'lesson' | 'sign' | 'questions';
+  id: 'film' | 'lesson' | 'sign' | 'exercise' | 'questions';
   /** Its one word, and what screen readers hear. */
   word: string;
   spoken: string;
-  /** Its picture, as high as this, in dp at a fit of 1. */
-  art: (high: number) => ReactNode;
+  /** Its picture, or one that is drawn as high as this, in dp at a fit of 1. */
+  art: ImageSourcePropType | ((high: number) => ReactNode);
   /** Whether it comes with Hela vägen, so that a press says why. */
   locked: boolean;
   onPress: () => void;
@@ -34,10 +34,17 @@ interface RelatedRowProps {
   look: PartColours;
   /** How high a card is, in dp at a fit of 1. */
   height?: number;
+  /** How much room the cards share beside each other, in dp at a fit of 1, where there are many. */
+  room?: number;
 }
 
-export function RelatedRow({ ways, look, height = relatedSizes.least }: RelatedRowProps) {
+export function RelatedRow({ ways, look, height = relatedSizes.least, room }: RelatedRowProps) {
   const fit = useFit();
+  const { gap } = relatedSizes;
+  const width =
+    room === undefined
+      ? relatedSizes.width
+      : Math.min(relatedSizes.width, (room + gap) / ways.length - gap);
   return (
     // Android keeps one picture of the cards with their shadows, which comes and goes as one.
     <View
@@ -54,7 +61,7 @@ export function RelatedRow({ ways, look, height = relatedSizes.least }: RelatedR
       testID="related"
     >
       {ways.map((way) => (
-        <WayCard key={way.id} way={way} look={look} height={height} />
+        <WayCard key={way.id} way={way} look={look} width={width} height={height} />
       ))}
     </View>
   );
@@ -63,13 +70,16 @@ export function RelatedRow({ ways, look, height = relatedSizes.least }: RelatedR
 function WayCard({
   way: { id, word, spoken, art: picture, locked, onPress },
   look,
+  width,
   height,
 }: {
   way: RelatedWay;
   look: PartColours;
+  width: number;
   height: number;
 }) {
   const fit = useFit();
+  const high = art * height;
   return (
     <Pressable
       accessibilityRole="button"
@@ -80,7 +90,7 @@ function WayCard({
         shadowOf(look),
         styles.card,
         {
-          width: relatedSizes.width * fit,
+          width: width * fit,
           minHeight: height * fit,
           borderRadius: round * fit,
           gap: 5 * fit,
@@ -89,10 +99,18 @@ function WayCard({
       ]}
       testID={`related-${id}`}
     >
-      <View style={[styles.art, { height: art * height * fit }, locked && styles.pale]}>
-        {picture(art * height)}
+      <View style={[styles.art, { height: high * fit }, locked && styles.pale]}>
+        {typeof picture === 'function' ? (
+          picture(high)
+        ) : (
+          <Image
+            source={picture}
+            fadeDuration={0}
+            style={{ width: high * fit, height: high * fit }}
+          />
+        )}
       </View>
-      <AppText numberOfLines={1} style={styles.word}>
+      <AppText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={styles.word}>
         {word}
       </AppText>
       {locked ? <LockCorner size={52 * fit} look={look} round={round / 52} /> : null}

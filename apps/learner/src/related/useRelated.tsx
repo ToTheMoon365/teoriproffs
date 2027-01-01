@@ -5,13 +5,9 @@ import type { InstalledRelease, StoredRoadSign } from '@teoriproffs/local-store'
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, type ImageSourcePropType } from 'react-native';
 
-import book from '../../assets/signpost/things/book.webp';
-import deck from '../../assets/signpost/things/practice.webp';
 import { useExplainLock } from '../access/LockProvider';
 import { useOffer } from '../access/useAccess';
-import { useFit } from '../design/fit';
 import { textIn } from '../i18n/contentText';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { scopeParams } from '../practice/session';
@@ -22,6 +18,7 @@ import { useStore } from '../store/StoreProvider';
 
 import { signsOf, type Related } from './related';
 import type { RelatedWay } from './RelatedRow';
+import { relatedThings } from './relatedThings';
 
 /** How high a sign is on its card against the other pictures, which have air round them. */
 const sign = 0.86;
@@ -37,7 +34,6 @@ export function useRelated(release: InstalledRelease): {
   const db = useStore();
   const offer = useOffer();
   const explainLock = useExplainLock();
-  const fit = useFit();
   /** The sign whose sheet is open, and what the learner knows of the signs, which is read as the first one opens. */
   const [shown, setShown] = useState<{ facts: SignFacts; item: RowSign | undefined }>();
 
@@ -48,9 +44,6 @@ export function useRelated(release: InstalledRelease): {
     else explainLock({ what: 'signs', target: { pathname: '/signs' } });
   }
 
-  const thing = (source: ImageSourcePropType) => (high: number) => (
-    <Image source={source} fadeDuration={0} style={{ width: high * fit, height: high * fit }} />
-  );
   return {
     waysOf: ({ lesson, sign: about, questions }) => [
       ...(lesson === undefined
@@ -62,7 +55,7 @@ export function useRelated(release: InstalledRelease): {
               spoken: t('related.lessonSpoken', {
                 minutes: t('plan.session.minutes', { minutes: lesson.minutes }),
               }),
-              art: thing(book),
+              art: relatedThings.lesson,
               locked: lesson.locked,
               onPress: () => {
                 const target = {
@@ -97,7 +90,7 @@ export function useRelated(release: InstalledRelease): {
               id: 'questions' as const,
               word: t('related.questions'),
               spoken: t('related.questionsSpoken', { count: questions.length }),
-              art: thing(deck),
+              art: relatedThings.questions,
               locked: questions.length === 0,
               onPress: () => {
                 if (questions.length === 0) {

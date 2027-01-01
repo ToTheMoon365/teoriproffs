@@ -1,9 +1,10 @@
 // The soft edge where a picture over the whole width ends and the page begins
-// (EP-024). The page rises over the picture as a hill.
+// (EP-024). The page rises over the picture as a hill, in the colour that it has
+// at its top.
 import { StyleSheet } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { colours } from '../../design/tokens';
+import { partColours } from '../../home/parts';
 
 /** How high it is, in dp. */
 export const waveHigh = 46;
@@ -18,7 +19,7 @@ export function Wave({ fit }: { fit: number }) {
       preserveAspectRatio="none"
       pointerEvents="none"
     >
-      <Path d="M0 14C62 40 128 44 204 30S334 0 393 10V46H0Z" fill={colours.background} />
+      <Path d="M0 14C62 40 128 44 204 30S334 0 393 10V46H0Z" fill={partColours.drive.tint} />
     </Svg>
   );
 }

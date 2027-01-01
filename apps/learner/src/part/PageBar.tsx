@@ -28,6 +28,8 @@ interface PageBarProps {
   line: string;
   tools?: ReactNode;
   look: PartColours;
+  /** Whether only the buttons stand there, as over a picture that takes the whole screen. */
+  bare?: boolean;
   /** The start of the test IDs of the name and of the line. */
   testID: string;
 }
@@ -40,6 +42,7 @@ export function PageBar({
   line,
   tools,
   look,
+  bare = false,
   testID,
 }: PageBarProps) {
   // Another name comes in softly. The one that the page opens with is just there.
@@ -49,26 +52,28 @@ export function PageBar({
     <BookBar kind={kind} label={label} scrolled={false} clear onPress={onPress}>
       <QuestionTop
         heading={
-          <Heading key={title.text} soft={now.soft}>
-            <ContentText
-              language={title.language}
-              accessibilityRole="header"
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
-              style={styles.title}
-              testID={`${testID}-title`}
-            >
-              {title.text}
-            </ContentText>
-            <AppText
-              numberOfLines={1}
-              style={[styles.line, { color: look.ink }]}
-              testID={`${testID}-line`}
-            >
-              {line}
-            </AppText>
-          </Heading>
+          bare ? null : (
+            <Heading key={title.text} soft={now.soft}>
+              <ContentText
+                language={title.language}
+                accessibilityRole="header"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+                style={styles.title}
+                testID={`${testID}-title`}
+              >
+                {title.text}
+              </ContentText>
+              <AppText
+                numberOfLines={1}
+                style={[styles.line, { color: look.ink }]}
+                testID={`${testID}-line`}
+              >
+                {line}
+              </AppText>
+            </Heading>
+          )
         }
         tools={tools ?? <View />}
       />

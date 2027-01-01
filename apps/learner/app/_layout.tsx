@@ -105,6 +105,7 @@ function fades(name: string, params: object | undefined): boolean {
     name === 'signs/search' ||
     name === 'open-source' ||
     name === 'driving/drive' ||
+    name === 'driving/round' ||
     name === 'driving/film' ||
     name === 'practice/session' ||
     name === 'simulator/practice' ||
@@ -120,7 +121,8 @@ function fades(name: string, params: object | undefined): boolean {
  * road signs fades in, because its field takes the place of the magnifier in
  * the bar of the page below (S18), and so do the texts at the foot of the
  * settings, which have the same slim bar (S26, S27), and the dark page of a
- * practice drive (S37), as the light goes out, and a round in the simulator
+ * practice drive (S37), as the light goes out, and the page of a drive (S55),
+ * as its map comes nearer on the page below, and a round in the simulator
  * (S36), into whose world the learner goes. Framsteg and the settings
  * opened from the head of Home make their own way in, because they grow out of
  * that head (C57), and so does a practice session, into whose first question a
