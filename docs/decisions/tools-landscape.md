@@ -3,7 +3,7 @@ id: TOOLS
 title: Tools Landscape
 type: register
 status: living document
-version: 1.35
+version: 1.36
 date: 2026-12-30
 owner: Claude (senior systems engineer)
 approver: Product Owner
@@ -96,7 +96,7 @@ In the learner app tables, the column **Expo Go** says whether a library runs in
 | react-native-reanimated 4 | Adopt | built in | All animation | Runs on the UI thread. CSS-style transitions and keyframes for state changes, springs for gestures, and layout animations for lists and panels. Declared in the app with the Expo SDK's version, because the drawer in Expo Router needs it as a peer (process handbook, section 12). |
 | react-native-worklets | Adopt | built in | Code on the UI thread | Required by Reanimated 4. Declared in the app with the Expo SDK's version, because Reanimated needs it as a peer (process handbook, section 12). |
 | react-native-gesture-handler | Adopt | built in | Gestures and touch feedback | Native gesture recognition, for example the pinch, pan and taps of the image zoom (ADR-011), swiping between questions in review and dragging to dismiss. Declared in the app with the Expo SDK's version, because the drawer in Expo Router needs it as a peer (process handbook, section 12). |
-| @shopify/react-native-skia | Adopt | built in | Custom graphics | Readiness gauge, progress charts and celebration particles, drawn on the GPU. |
+| @shopify/react-native-skia | Adopt | built in | Custom graphics | Draws a scene with one shader on the GPU, and can draw gauges, charts and particles. In use since WP-257 for the two new Homes on trial (D-246), and only in the development build: 2.14.0, the version that Expo Go for SDK 58 holds. Its four native packages for Android and Apple take some 750 MB, so `overrides` in `pnpm-workspace.yaml` leave them out of the installation, and `expo.autolinking.exclude` leaves Skia out of our own build. Both go when a release needs it. |
 | expo-haptics | Adopt | built in | Haptic feedback | See the motion rules below. |
 | expo-notifications | Adopt | built in | Notifications on the phone | Only local notifications in the pilot, such as the coach's answer that arrives while the app is in the background (SWR-APP-234, D-179). Push from the server needs a development build (ADR-002). In the Android build it brings Google's Play services and Firebase libraries under the Android SDK License, which D-182 accepts. |
 | Native stack and form sheets | Adopt | built in | Screen transitions and bottom sheets | Expo Router's native transitions, and sheets with snap points, without an extra library. |
@@ -404,3 +404,4 @@ None at the moment. A requirement that needs a new technology decision adds a ro
 | 1.33 | 2026-12-29 | WP-128, ADR-014: `expo-location` 58.0.24, `expo-keep-awake` 58.0.4 and `maplibre-gl` 6.23 come to the learner app for the practice drives, and `@maplibre/geojson-vt` 7.1 and `@maplibre/vt-pbf` 4.3 to the tools. Section 4.6 also says what ADR-014 left out. |
 | 1.34 | 2026-12-29 | WP-245, D-240: `expo-sensors` 58.0.5 comes to the learner app, for how the car turns on a practice drive. |
 | 1.35 | 2026-12-30 | WP-250, D-244: Mapillary is in use for where the signs of a practice drive stand. |
+| 1.36 | 2026-12-30 | WP-257, D-246: `@shopify/react-native-skia` 2.14.0 comes to the learner app's development build, for the two new Homes on trial, without its native packages. |

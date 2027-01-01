@@ -76,6 +76,17 @@ describe('test content in the bundles', () => {
     ]);
   });
 
+  it('finds the new Homes on trial, which no release has (WP-257)', () => {
+    const trial = [
+      'apps/learner/src/homeTrial/HomeTrial.tsx',
+      'apps/learner/src/homeTrial/HomeChoiceCard.tsx',
+    ];
+    for (const file of trial) expect(existsSync(path.join(repoRoot, file))).toBe(true);
+    expect(
+      findTestContent([bundle('', ['apps/learner/src/home/parts.ts', ...trial])], testIds),
+    ).toEqual(trial.map((file) => `android/entry.hbc has the file ${file}`));
+  });
+
   it('finds the IDs of test items in the bundled code, where a bundled release shows', () => {
     const code = 'x\u0000question/test-q-1-01\u0000test-sign-12\u0000testforordningen-9-1\u0000y';
     expect(findTestContent([bundle(code)], testIds)).toEqual([

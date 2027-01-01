@@ -1,11 +1,11 @@
 // The synthetic test package is never shipped (test plan, section 5), and
 // neither is the preview of the car B drafts (WP-045) or what a tester has:
-// the settings of a tester and the test server (SWR-APP-335), and the sketch of
-// the practice drives with its made-up numbers (EP-024). The development
-// build of the learner app carries them all, which Metro keeps out of a
-// production build only while the app loads them in a __DEV__ branch. The
-// licence check bundles the app for production, and this finds them in those
-// bundles.
+// the settings of a tester and the test server (SWR-APP-335), the sketch of
+// the practice drives with its made-up numbers (EP-024), and the new Homes that
+// the PO tries (WP-257). The development build of the learner app carries them
+// all, which Metro keeps out of a production build only while the app loads them
+// in a __DEV__ branch. The licence check bundles the app for production, and this
+// finds them in those bundles.
 import type { TestPackage } from '@teoriproffs/test-package';
 
 /** A bundle that Expo exported, with the source paths from its source map. */
@@ -27,6 +27,8 @@ const developmentFolders = [
   '/apps/learner/src/tester/',
   // The file through which all pages of the sketch of the practice drives come.
   '/apps/learner/src/driving/pages.ts',
+  // The new Homes on trial, with the choice of them.
+  '/apps/learner/src/homeTrial/',
 ];
 
 /** The IDs of the items and provisions of the test package. No other content has them. */
