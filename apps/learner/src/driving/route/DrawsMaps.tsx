@@ -15,8 +15,8 @@ import { standsStill, WebMap } from './WebMap';
 
 /** So many times as large the web part draws a small map, so that it has the woods and the roads of a nearer map. */
 const larger = { round: 1, small: 2 } as const;
-/** How long the web part stays as it is once it has drawn its map, so that the phone's answer still reaches it, and while another page comes in over this one, in ms. */
-const stays = { drawn: 250, covered: 1_000 } as const;
+/** How long the web part stays as it is once it has drawn its map, so that the phone's answer still reaches it, and once another page lies over this one, so that it has come up and can go, in ms. */
+const stays = { drawn: 250, covered: 4_000 } as const;
 
 /** A map that the page wants: of which drive, and how wide, in dp. */
 export interface WantedMap {

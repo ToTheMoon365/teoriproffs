@@ -1,1 +1,4 @@
-export { PlanWayScreen as default } from '../../src/screens/PlanScreen';
+import { fadesBack } from '../../src/part/FadesBack';
+import { PlanWayScreen } from '../../src/screens/PlanScreen';
+
+export default fadesBack(PlanWayScreen);

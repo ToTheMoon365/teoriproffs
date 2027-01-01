@@ -1,1 +1,4 @@
-export { PurchaseScreen as default } from '../src/screens/PurchaseScreen';
+import { fadesBack } from '../src/part/FadesBack';
+import { PurchaseScreen } from '../src/screens/PurchaseScreen';
+
+export default fadesBack(PurchaseScreen);
