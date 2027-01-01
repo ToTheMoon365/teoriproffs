@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import { dateOf } from '../dates';
 import { Calendar } from '../design/Calendar';
-import { Sheet } from '../design/Sheet';
+import { Sheet, sheetGroundOf } from '../design/Sheet';
+import type { PartColours } from '../home/parts';
 import { learnerAnswers } from '../newLearner/answers';
+import { settingsColours } from '../settings/settingsLook';
 
 /**
  * The day of the real test in the app's calendar (C32, SWR-APP-049), in a
@@ -14,20 +16,19 @@ import { learnerAnswers } from '../newLearner/answers';
  */
 export function TestDaySheet({
   open,
+  look = settingsColours,
   onClose,
-  onChange,
 }: {
   open: boolean;
+  /** The colours of the page that it lies over, such as those of Prov. */
+  look?: PartColours;
   onClose: () => void;
-  /** Called after each change, for what the page reads from the day. */
-  onChange?: () => void;
 }) {
   const { t } = useTranslation();
   const { test } = useSyncExternalStore(learnerAnswers.subscribe, learnerAnswers.get);
 
   function choose(day: string) {
     learnerAnswers.set({ test: day });
-    onChange?.();
   }
 
   return (
@@ -35,6 +36,8 @@ export function TestDaySheet({
       open={open}
       onClose={onClose}
       title={t('newLearner.testLabel')}
+      centred
+      ground={sheetGroundOf(look)}
       action={{ label: t('newLearner.testDone'), onPress: onClose, testID: 'test-day-done' }}
       quiet={
         test === ''
@@ -50,7 +53,7 @@ export function TestDaySheet({
       }
       testID="test-day-sheet"
     >
-      <Calendar day={test} first={dateOf(new Date())} onDay={choose} />
+      <Calendar day={test} first={dateOf(new Date())} colour={look.ink} onDay={choose} />
     </Sheet>
   );
 }

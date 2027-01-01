@@ -23,10 +23,6 @@ export type Recording =
       /** For how long, in seconds, and how far, in metres. */
       readonly lasted: number;
       readonly metres: number;
-      /** In km/h. */
-      readonly speed: number;
-      /** How fast the car turns, in degrees a second, positive to the right. */
-      readonly turns: number;
     };
 
 const settings = {
@@ -122,7 +118,7 @@ function hear({ coords, timestamp }: Location.LocationObject): void {
     before = timestamp;
     if (isLive && accuracy <= settings.good) {
       const id = Math.round(timestamp);
-      tell({ kind: 'drives', id, lasted: 0, metres: 0, speed: 0, turns: 0 });
+      tell({ kind: 'drives', id, lasted: 0, metres: 0 });
     }
   }
   if (now.kind !== 'drives' || !Number.isFinite(accuracy)) return;
@@ -146,8 +142,6 @@ function hear({ coords, timestamp }: Location.LocationObject): void {
     id: now.id,
     lasted: heard.ms / 1000,
     metres: now.metres + (counts ? moved : 0),
-    speed: (heard.speed ?? 0) * 3.6,
-    turns: turnOf(last, heard),
   });
   last = heard;
   if (counts) counted = heard;
@@ -155,13 +149,6 @@ function hear({ coords, timestamp }: Location.LocationObject): void {
 
 /** A phone says less than zero when it does not know. */
 const known = (value: number | null) => (value === null || value < 0 ? null : value);
-
-/** How fast the car turned between two places, in degrees a second. A car that hardly moves has no heading. */
-function turnOf(one: Heard | undefined, other: Heard): number {
-  if (one?.heading == null || other.heading === null || (other.speed ?? 0) < 2) return 0;
-  const turned = ((other.heading - one.heading + 540) % 360) - 180;
-  return turned / Math.max((other.ms - one.ms) / 1000, 0.5);
-}
 
 function stopListening(): void {
   watch?.remove();

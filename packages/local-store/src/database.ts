@@ -16,3 +16,8 @@ export interface Database {
   /** Runs the task in a transaction, and rolls it back when the task throws. */
   withTransactionSync(task: () => void): void;
 }
+
+/** How many rows the app has written since it started. While it is the same, whatever a page has read still holds. */
+export function rowsWritten(db: Database): number {
+  return db.getAllSync<{ rows: number }>('SELECT total_changes() AS rows', [])[0]?.rows ?? 0;
+}

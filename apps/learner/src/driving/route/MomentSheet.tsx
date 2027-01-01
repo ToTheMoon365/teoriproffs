@@ -10,7 +10,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
 import { Pressable } from '../../design/Pressable';
-import { Sheet } from '../../design/Sheet';
+import { Sheet, sheetGroundOf } from '../../design/Sheet';
 import { colours, minTouchSize } from '../../design/tokens';
 import { Hairline, WhiteCard } from '../../design/WhiteCard';
 import { partColours } from '../../home/parts';
@@ -49,6 +49,7 @@ export function MomentSheet({
       open={open}
       onClose={onClose}
       title={t(`driving.met.${kind}`)}
+      ground={sheetGroundOf(partColours.drive)}
       line={line}
       art={art}
       quiet={{ label: t('driving.close'), onPress: onClose, testID: 'moment-close' }}

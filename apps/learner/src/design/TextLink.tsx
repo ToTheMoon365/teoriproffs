@@ -7,10 +7,7 @@ import { Pressable } from './Pressable';
 import { PressGround } from './PressGround';
 import { colours, minTouchSize, spacing } from './tokens';
 
-/**
- * A link in a text's place, such as the terms under the acceptance: its label
- * in the colour of the main action, 48 dp high. It opens another screen.
- */
+/** A link in a text's place, such as the terms under the acceptance: small, and 48 dp high. It opens another screen. */
 export function TextLink({ href, label, testID }: { href: Href; label: string; testID: string }) {
   const fit = useFit();
   return (
@@ -26,7 +23,7 @@ export function TextLink({ href, label, testID }: { href: Href; label: string; t
       >
         {({ pressed }) => (
           <>
-            <PressGround pressed={pressed} start={-spacing.m} end={-spacing.m} />
+            <PressGround pressed={pressed} start={-spacing.s} end={-spacing.s} />
             <AppText variant="label" style={styles.label}>
               {label}
             </AppText>
@@ -45,5 +42,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colours.accent,
+    fontSize: 14.5,
+    lineHeight: 20,
   },
 });

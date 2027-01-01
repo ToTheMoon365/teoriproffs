@@ -80,22 +80,17 @@ const both = (id: string): Answered[] => [
   [id, 'name-to-sign'],
 ];
 
-describe('the card on top of the road signs (SWR-APP-277)', () => {
+describe('the top of the road signs (SWR-APP-277)', () => {
   it('begins with the first group and its first signs', () => {
     expect(signCardOf(factsOf([]), now)).toMatchObject({
       kind: 'first',
       group: { category: { id: 'warning' } },
       known: 0,
       total: 10,
-      more: 5,
     });
-    expect(signCardOf(factsOf([]), now).next.map(({ id }) => id)).toEqual([
-      'a1',
-      'a2',
-      'a3',
-      'a4',
-      'a5',
-    ]);
+    expect(signCardOf(factsOf([]), now).next.map(({ id }) => id)).toEqual(
+      signs.map(({ id }) => id),
+    );
   });
 
   it('puts the signs to practise again first, with their number', () => {
@@ -119,12 +114,12 @@ describe('the card on top of the road signs (SWR-APP-277)', () => {
   it('is done when the learner knows every sign, and still shows what comes next', () => {
     const card = signCardOf(factsOf(answers(...signs.flatMap(({ id }) => both(id)))), now);
     expect(card).toMatchObject({ kind: 'done', known: 10, total: 10 });
-    expect(card.next).toHaveLength(5);
+    expect(card.next).toHaveLength(10);
   });
 
   it('counts only the signs that the learner may study', () => {
     const free = signs.filter(({ category }) => category === 'warning');
-    expect(signCardOf(factsOf([], free), now)).toMatchObject({ total: 6, more: 1 });
+    expect(signCardOf(factsOf([], free), now)).toMatchObject({ total: 6, next: free });
   });
 });
 

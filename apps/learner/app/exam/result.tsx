@@ -1,1 +1,4 @@
-export { ExamResultScreen as default } from '../../src/screens/ExamResultScreen';
+import { fadesBack } from '../../src/part/FadesBack';
+import { ExamResultScreen } from '../../src/screens/ExamResultScreen';
+
+export default fadesBack(ExamResultScreen);

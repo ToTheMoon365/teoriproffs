@@ -6,24 +6,54 @@ import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
 import { Pressable } from '../design/Pressable';
 import { colours, minTouchSize, pageMargin } from '../design/tokens';
+import { softWhite } from '../part/SoftRow';
+import { settingsColours as look } from '../settings/settingsLook';
 
 import { prices } from './accessPeriods';
 
-/** The space between two cards, in dp at a fit of 1. */
-const gap = 10;
-/** The size of a period's name, and the least at which three cards still stand side by side. */
+/** The space between two periods, in dp at a fit of 1, and where they stand one under the other. */
+const gap = { beside: 10, under: 18 } as const;
+/** How high a period is, in dp at a fit of 1, and where they stand one under the other. */
+const high = { beside: 84, under: minTouchSize + 8 } as const;
+/** The size of a period's name, and the least at which three still stand side by side. */
 const nameSize = 15;
 const leastName = 12;
 /** How wide a letter of the semibold typeface is at most, on average, against its size. */
 const letterWidth = 0.6;
 
+/** How the periods lie: side by side, or one under the other where their names would get too small. */
+export function usePeriodsLayout() {
+  const { t } = useTranslation();
+  const { width, fontScale } = useWindowDimensions();
+  const fit = useFit();
+  const longest = Math.max(
+    ...accessPeriods.map((months) => t('purchase.months', { count: months }).length),
+  );
+  const count = accessPeriods.length;
+  const column = (width / fit - 2 * pageMargin - (count - 1) * gap.beside) / count;
+  const padding = column < 104 ? 6 : 10;
+  const size = Math.min(
+    nameSize,
+    (column - 2 * padding) / (letterWidth * longest * Math.max(1, fontScale)),
+  );
+  const stacked = size < leastName;
+  return {
+    stacked,
+    padding,
+    /** How large the words are against those of a phone with room for them. */
+    grown: stacked ? 1 : size / nameSize,
+    /** How high all of them are, in dp at a fit of 1. */
+    high: stacked ? count * high.under + (count - 1) * gap.under : high.beside,
+  };
+}
+
 /**
- * The access periods of Hela vägen (C61, SWR-APP-301): three white cards side
- * by side as one choice, each with its length and its price in one figure.
- * The chosen one has a ring, and "Passar dig" stands on the edge of the one
- * that lasts until the test (SWR-APP-302). The names all have the same size,
- * smaller on a narrow phone, and where they would get too small, as at a
- * large text size, the cards stand one under the other.
+ * The access periods of Hela vägen (C61, SWR-APP-301): three side by side as
+ * one choice, each with its length and its price in one figure. The chosen one
+ * is white and comes forward while the others step back, and "Passar dig"
+ * stands on the edge of the one that lasts until the test (SWR-APP-302). Their
+ * names all have the same size, smaller on a narrow phone, and where they
+ * would get too small, as at a large text size, they stand one under the other.
  */
 export function Periods({
   chosen,
@@ -31,29 +61,24 @@ export function Periods({
   onChoose,
 }: {
   chosen: AccessPeriod;
-  /** The period that fits the learner's test day. */
-  fits: AccessPeriod;
+  /** The period that fits the learner's test day, or undefined on that day itself. */
+  fits: AccessPeriod | undefined;
   onChoose: (months: AccessPeriod) => void;
 }) {
   const { t } = useTranslation();
-  const { width, fontScale } = useWindowDimensions();
   const fit = useFit();
-  const longest = Math.max(
-    ...accessPeriods.map((months) => t('purchase.months', { count: months }).length),
-  );
-  const column = (width / fit - 2 * pageMargin - 2 * gap) / accessPeriods.length;
-  const padding = column < 104 ? 9 : 12;
-  const size = Math.min(
-    nameSize,
-    (column - 2 * padding) / (letterWidth * longest * Math.max(1, fontScale)),
-  );
-  const stacked = size < leastName;
-  const grown = stacked ? 1 : size / nameSize;
+  const { stacked, padding, grown } = usePeriodsLayout();
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={t('purchase.periods')}
-      style={[stacked ? null : styles.row, { gap: (stacked ? 16 : gap) * fit }]}
+      style={[
+        stacked ? null : styles.row,
+        {
+          gap: (stacked ? gap.under : gap.beside) * fit,
+          paddingHorizontal: pageMargin * fit,
+        },
+      ]}
       testID="periods"
     >
       {accessPeriods.map((months) => {
@@ -67,34 +92,31 @@ export function Periods({
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
             accessibilityLabel={[name, price, ...(right ? [t('purchase.fits')] : [])].join(', ')}
+            feel="choice"
             onPress={() => {
               onChoose(months);
             }}
             style={({ pressed }) => [
-              styles.card,
+              styles.period,
               stacked ? styles.wide : styles.column,
               {
-                minHeight: minTouchSize * fit,
-                borderRadius: 18 * fit,
+                minHeight: (stacked ? high.under : high.beside) * fit,
+                borderRadius: 22 * fit,
                 borderWidth: 2 * fit,
-                paddingTop: (stacked ? 12 : 16) * fit - 2 * fit,
-                paddingBottom: 10 * fit,
-                paddingHorizontal: ((stacked ? 16 : padding) - 2) * fit,
+                paddingVertical: 8 * fit,
+                paddingHorizontal: (stacked ? 16 : padding) * fit,
               },
-              on && styles.on,
+              on ? styles.on : styles.off,
               pressed && !on && styles.pressed,
             ]}
             testID={`period-${String(months)}`}
           >
             {right ? (
-              <View
-                style={[styles.edge, { top: -14 * fit }, stacked && { paddingStart: 14 * fit }]}
-              >
+              <View style={[styles.edge, { top: -14 * fit }, stacked && styles.edgeStart]}>
                 <View
                   style={[
                     styles.fits,
                     { minHeight: 24 * fit, borderRadius: 12 * fit, paddingHorizontal: 10 * fit },
-                    stacked && styles.fitsWide,
                   ]}
                 >
                   <AppText style={styles.fitsText} numberOfLines={1}>
@@ -105,12 +127,12 @@ export function Periods({
             ) : null}
             <AppText
               style={[styles.name, { fontSize: nameSize * grown, lineHeight: 20 }]}
-              numberOfLines={stacked ? undefined : 1}
+              {...(stacked ? {} : { numberOfLines: 1, adjustsFontSizeToFit: true })}
             >
               {name}
             </AppText>
             <AppText
-              style={[styles.price, { fontSize: 27 * grown, lineHeight: 34 }]}
+              style={[styles.price, { fontSize: 27 * grown, lineHeight: 33 }]}
               numberOfLines={1}
             >
               <PriceParts text={price} small={nameSize * grown} />
@@ -125,7 +147,7 @@ export function Periods({
 /** A price such as 349 kr, whose number stands out before its small unit. */
 function PriceParts({ text, small }: { text: string; small: number }) {
   const [, before = '', number = text, after = ''] = /^(\D*)([\d\s.,]*\d)(.*)$/su.exec(text) ?? [];
-  const unit = [styles.unit, { fontSize: small, lineHeight: 34 }];
+  const unit = [styles.unit, { fontSize: small, lineHeight: 33 }];
   return (
     <>
       {before === '' ? null : <AppText style={unit}>{before}</AppText>}
@@ -136,61 +158,23 @@ function PriceParts({ text, small }: { text: string; small: number }) {
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-  },
-  card: {
-    backgroundColor: colours.surface,
-    borderColor: colours.surface,
-    boxShadow: '0 1px 2px rgba(30, 42, 59, 0.05), 0 6px 16px rgba(30, 42, 59, 0.07)',
-  },
-  column: {
-    flex: 1,
-  },
-  wide: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
+  row: { flexDirection: 'row' },
+  period: { alignItems: 'center', justifyContent: 'center' },
+  column: { flex: 1 },
+  wide: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   on: {
-    borderColor: colours.accent,
-    boxShadow: '0 8px 22px rgba(41, 88, 142, 0.2)',
+    backgroundColor: colours.surface,
+    borderColor: look.ink,
+    boxShadow: '0 10px 24px rgba(43, 74, 128, 0.2)',
   },
-  pressed: {
-    backgroundColor: colours.selected,
-    borderColor: colours.selected,
-  },
-  // The pill stands on the upper edge of its card, in the middle of it.
-  edge: {
-    position: 'absolute',
-    left: -20,
-    right: -20,
-    alignItems: 'center',
-  },
-  fits: {
-    justifyContent: 'center',
-    backgroundColor: colours.accent,
-  },
-  fitsWide: {
-    alignSelf: 'flex-start',
-    marginStart: 20,
-  },
-  fitsText: {
-    color: colours.onAccent,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '600',
-  },
-  name: {
-    fontWeight: '600',
-  },
-  price: {
-    fontWeight: '600',
-    letterSpacing: -0.6,
-  },
-  unit: {
-    fontWeight: '600',
-    letterSpacing: 0,
-  },
+  off: { backgroundColor: softWhite, borderColor: 'transparent' },
+  pressed: { backgroundColor: colours.surface },
+  // The pill stands on the upper edge of its period, in the middle of it, or at its start where they stand one under the other.
+  edge: { position: 'absolute', left: -20, right: -20, alignItems: 'center' },
+  edgeStart: { alignItems: 'flex-start', paddingStart: 34 },
+  fits: { justifyContent: 'center', backgroundColor: look.ink },
+  fitsText: { color: colours.onAccent, fontSize: 13, lineHeight: 18, fontWeight: '600' },
+  name: { fontWeight: '600' },
+  price: { fontWeight: '600', letterSpacing: -0.6 },
+  unit: { fontWeight: '600', letterSpacing: 0 },
 });

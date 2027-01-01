@@ -4,3 +4,6 @@
  * a few words of their own, so that a learner who has signed in knows the way.
  */
 export type CodeJob = 'signIn' | 'changeEmail';
+
+/** The number of digits in a code (SWR-API-009). */
+export const codeLength = 6;

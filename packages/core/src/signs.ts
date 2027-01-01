@@ -196,6 +196,24 @@ function signsJustAsked(records: ReadonlyMap<string, SignRecord>, now: number): 
   return askedInSitting(asked, now);
 }
 
+/**
+ * Every sign in no order, for a mixed round (the PO, 2026-12-31). Those that
+ * the learner was just asked about come last.
+ */
+export function mixedSigns<Sign extends { id: string }>(
+  scope: readonly Sign[],
+  answers: readonly SignAnswer[],
+  now: number,
+  random: Random,
+): Sign[] {
+  const justAsked = signsJustAsked(signRecords(answers), now);
+  const mixed = shuffled(scope, random);
+  return [
+    ...mixed.filter(({ id }) => !justAsked.has(id)),
+    ...mixed.filter(({ id }) => justAsked.has(id)),
+  ];
+}
+
 /** One question of a round about a road sign. */
 export interface SignQuestion {
   /** The sign that the learner sees, or whose name the learner sees. */
@@ -217,6 +235,8 @@ export interface SignRoundRequest {
   answers: readonly SignAnswer[];
   /** The time now, in milliseconds since 1970-01-01 UTC. */
   now: number;
+  /** Whether the round asks about every sign of the scope, and not only about those that matter most. */
+  every?: boolean;
 }
 
 /**
@@ -224,13 +244,14 @@ export interface SignRoundRequest {
  * each asked the way that the learner needs next and with the wrong choices
  * that are hardest for this learner (SWR-APP-272 to SWR-APP-274). Those that
  * the learner was just asked about come last, so that a sign missed in the
- * round before has other signs in between (SWR-APP-299).
+ * round before has other signs in between (SWR-APP-299). A round over every
+ * sign asks about all of the scope in the same way.
  */
 export function signRound(request: SignRoundRequest, random: Random): SignQuestion[] {
-  const { scope, pool, answers, now } = request;
+  const { scope, pool, answers, now, every = false } = request;
   const records = signRecords(answers);
   const justAsked = signsJustAsked(records, now);
-  const round = shuffled(nextSigns(scope, records, now), random);
+  const round = shuffled(every ? scope : nextSigns(scope, records, now), random);
   const inOrder = [
     ...round.filter(({ id }) => !justAsked.has(id)),
     ...round.filter(({ id }) => justAsked.has(id)),

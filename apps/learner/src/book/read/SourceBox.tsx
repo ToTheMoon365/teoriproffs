@@ -19,7 +19,7 @@ import { useFit } from '../../design/fit';
 import { Icon } from '../../design/Icon';
 import { Pressable } from '../../design/Pressable';
 import { PressGround } from '../../design/PressGround';
-import { Sheet } from '../../design/Sheet';
+import { Sheet, sheetGroundOf } from '../../design/Sheet';
 import { colours, minTouchSize } from '../../design/tokens';
 import { provisionOf } from '../../practice/legalBasis';
 import { bookColours } from '../bookColours';
@@ -80,6 +80,7 @@ export function SourceBox({
         onClose={close}
         title={t('book.sources')}
         line={t('book.sourcesLine')}
+        ground={sheetGroundOf(bookColours)}
         quiet={{ label: t('book.meaning.close'), onPress: close, testID: 'sources-close' }}
         toRead
         testID="sources-sheet"
@@ -173,7 +174,7 @@ const styles = StyleSheet.create({
   sign: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: bookColours.tint,
+    backgroundColor: colours.surface,
   },
   names: {
     flex: 1,

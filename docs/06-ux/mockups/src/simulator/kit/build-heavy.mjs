@@ -277,13 +277,25 @@ if (!which.length || which.includes('bus')) {
   const shade = (x, y, z) => Math.min(body(x, y, z), wheelsAt(x, y, z), seats(x, y, z), z),
     open = [not(wells), not(lampF), not(lampB)],
     skin = surface(shell, lo, hi, H);
-  const stripe = (x, y, z) => Math.max(z - (0.92 + 0.1 * ss(-5, 5, x)), 0.42 - z);
+  // White, with a second colour lowest down that rises in a bow behind the rear wheels and round the
+  // back, and a line in a third colour over the bow, as on the town bus of the theory book.
+  const rise = (x) => clamp((-3.15 - x) / 2.7, 0, 1),
+    low = (x) => 0.74 + 1.3 * rise(x) ** 2.1,
+    grille = (x, y, z) => Math.max(box(y, z - 1.16, 0, 0.84, 0.27, 1, 0.05), x + 5.4),
+    skirt = (x, y, z) => Math.max(z - low(x), 0.42 - z, -grille(x, y, z)),
+    line = (x, y, z) =>
+      Math.max(
+        z - low(x) - 0.05 - 0.2 * ss(0, 1, rise(x)),
+        low(x) - z,
+        1.06 - Math.abs(y),
+      );
   m.piece('paint', shell, skin, {
-    keep: [...open, not(band), not(stripe), (x, y, z) => 0.42 - z],
+    keep: [...open, not(band), not(skirt), not(line), (x, y, z) => 0.42 - z],
     ao: shade,
     error: 0.002,
   });
-  m.piece('second', shell, skin, { keep: [...open, not(band), stripe], ao: shade, error: 0.002 });
+  m.piece('second', shell, skin, { keep: [...open, not(band), skirt], ao: shade, error: 0.002 });
+  m.piece('third', shell, skin, { keep: [...open, not(band), line], ao: shade, error: 0.002 });
   m.piece('plastic', shell, skin, {
     keep: [not(wells), not(band), (x, y, z) => z - 0.42],
     ao: shade,

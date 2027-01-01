@@ -7,6 +7,7 @@ import { hrefOf, lockedFunctionOf, offerFor } from '../access/locks';
 import { useAccess } from '../access/useAccess';
 import { Fit } from '../design/fit';
 import { SignIn } from '../signIn/SignIn';
+import { StepGround } from '../steps/StepGround';
 import { useAccessChecked } from '../sync/SyncProvider';
 
 /**
@@ -62,14 +63,16 @@ export function SignInScreen() {
 
   return (
     <Fit>
-      <SignIn
-        onBack={goBack}
-        onTryFree={goBack}
-        goesOn={fromOffer || fromSettings || target !== undefined}
-        onSignedIn={() => {
-          setSignedIn(true);
-        }}
-      />
+      <StepGround>
+        <SignIn
+          onBack={goBack}
+          onTryFree={goBack}
+          goesOn={fromOffer || fromSettings || target !== undefined}
+          onSignedIn={() => {
+            setSignedIn(true);
+          }}
+        />
+      </StepGround>
     </Fit>
   );
 }

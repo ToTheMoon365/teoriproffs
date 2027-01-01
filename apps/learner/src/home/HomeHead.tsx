@@ -12,13 +12,9 @@
 // reaches it, until the greeting alone is left in the bar (the PO,
 // 2026-12-22, D-171). The arc's low end keeps the same room over Din plan's
 // card until the head is a bar, and the doors then pass under the bar.
-//
-// Framsteg and the settings grow out of the head and go back into it (C57,
-// D-200, D-207): its words go out, but to Framsteg not the likely score, which
-// stands in both, and to the settings not the lines of the blue.
 import type { TFunction } from 'i18next';
 import Settings from 'lucide-react-native/icons/settings';
-import { useEffect, useImperativeHandle, useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import Animated, {
@@ -58,7 +54,6 @@ import {
 } from './headField';
 import { HeadRing } from './HeadRing';
 import type { Standing, TestDay } from './home';
-import { homeGone, homeOpens, wordsGone, type HeadFrame } from './homeFrame';
 
 /** The words' top under the status bar, and the room under the words, in dp at a fit of 1. */
 const wordMeasures = { top: 8, under: 72 } as const;
@@ -133,13 +128,7 @@ function lineShown(at: number, room: WordsRoom, index: number): number {
   return Math.min(1, Math.max(0, (limitOf(line, at) - bottom) / room.fade));
 }
 
-/** Says how the head stands on the screen now, for a page that grows out of it (C57). */
-export interface HomeHeadOnScreen {
-  frame: () => HeadFrame;
-}
-
 interface HomeHeadProps extends OnCard {
-  ref?: Ref<HomeHeadOnScreen>;
   testDay: TestDay;
   standing: Standing;
   /** How far the ring round the card has filled, from 0 to 1. */
@@ -162,7 +151,6 @@ interface HomeHeadProps extends OnCard {
  * Progress, and the gear opens Settings.
  */
 export function HomeHead({
-  ref,
   name,
   picture,
   test,
@@ -247,9 +235,7 @@ export function HomeHead({
   // The contour lines belong to the head at rest: they fade out as soon as it
   // shrinks, so the bar is plain blue, and they never lie outside the field.
   const contourStyle = useAnimatedStyle(() => ({
-    opacity:
-      interpolate(scroll.get(), [0, 16 * fit], [1, 0], Extrapolation.CLAMP) *
-      (homeOpens.get() === 'settings' ? 1 : 1 - wordsGone(homeGone.get())),
+    opacity: interpolate(scroll.get(), [0, 16 * fit], [1, 0], Extrapolation.CLAMP),
   }));
   const bandProps = useAnimatedProps(() => ({
     d: bandFrom(heightsAt(shrunk(scroll.get(), collapse), rest, bar), rest),
@@ -274,22 +260,18 @@ export function HomeHead({
     const { lift, scale } = wordsAt(shrunk(scroll.get(), collapse), room);
     return { transform: [{ translateY: lift }, { scale }] };
   });
-  const helloStyle = useAnimatedStyle(() => ({ opacity: 1 - wordsGone(homeGone.get()) }));
   const daysStyle = useAnimatedStyle(() => ({
-    opacity: lineShown(shrunk(scroll.get(), collapse), room, 1) * (1 - wordsGone(homeGone.get())),
+    opacity: lineShown(shrunk(scroll.get(), collapse), room, 1),
   }));
   const scoreStyle = useAnimatedStyle(() => ({
-    opacity:
-      lineShown(shrunk(scroll.get(), collapse), room, 2) *
-      (homeOpens.get() === 'settings' ? 1 - wordsGone(homeGone.get()) : 1),
+    opacity: lineShown(shrunk(scroll.get(), collapse), room, 2),
   }));
   const lastStyle = useAnimatedStyle(() => ({
-    opacity: lineShown(shrunk(scroll.get(), collapse), room, 3) * (1 - wordsGone(homeGone.get())),
+    opacity: lineShown(shrunk(scroll.get(), collapse), room, 3),
   }));
   // The gear stands in the middle of the bar, which is higher with a large text.
   const gearDown = barMiddle - (top + (headMeasures.barHeight / 2) * fit);
   const gearStyle = useAnimatedStyle(() => ({
-    opacity: 1 - wordsGone(homeGone.get()),
     transform: [{ translateY: gearDown * shrunk(scroll.get(), collapse) }],
   }));
   // The tag makes room for the ring, and has done so before the ring reaches the bar.
@@ -297,35 +279,9 @@ export function HomeHead({
   const tagStyle = useAnimatedStyle(() => {
     const at = shrunk(scroll.get(), collapse);
     return {
-      opacity: 1 - wordsGone(homeGone.get()),
       transform: [{ translateX: tagAlong * Math.min(1, 1.5 * at) }, { translateY: gearDown * at }],
     };
   });
-
-  useImperativeHandle(ref, () => ({
-    frame: () => {
-      const at = shrunk(scroll.get(), collapse);
-      const { lift, scale } = wordsAt(at, room);
-      const score = standing.kind === 'score' ? lines.score : noLine;
-      return {
-        edge: heightsAt(at, rest, bar),
-        ring: {
-          along: ringAlong * at,
-          middle: between(ringMiddle, barMiddle, at),
-          scale: between(1, ringInBar, at),
-        },
-        score:
-          score.height === 0
-            ? undefined
-            : {
-                middle: wordsTop + lift + scale * (score.y + score.height / 2),
-                scale,
-                shown: lineShown(at, room, 2),
-              },
-        lines: interpolate(scroll.get(), [0, 16 * fit], [1, 0], Extrapolation.CLAMP),
-      };
-    },
-  }));
 
   const hello = name === '' ? t('home.helloNoName') : t('home.hello', { name });
   const days = (() => {
@@ -391,11 +347,7 @@ export function HomeHead({
             }}
             testID="standing-words"
           >
-            <Animated.View
-              style={[styles.line, helloStyle]}
-              onLayout={layoutOf('hello')}
-              testID="standing-hello"
-            >
+            <Animated.View style={styles.line} onLayout={layoutOf('hello')} testID="standing-hello">
               <AppText style={styles.hello}>{hello}</AppText>
             </Animated.View>
             <Animated.View

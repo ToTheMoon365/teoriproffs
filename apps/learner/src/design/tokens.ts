@@ -29,8 +29,6 @@ export const colours = {
   border: '#7d8799',
   /** The main button, links and the selection. */
   accent: '#29588e',
-  /** The main button while the learner presses it. */
-  accentPressed: '#214a78',
   onAccent: '#ffffff',
   /** The background of a selected option. */
   selected: '#e8f0f9',
@@ -43,8 +41,6 @@ export const colours = {
   warningBackground: '#fbf1e2',
   /** Dims the screen behind a notice, in the ink of the text. */
   overlay: 'rgba(30, 42, 59, 0.5)',
-  /** The range of the likely score on its track (C44), a soft orange beside the words of the range. */
-  scoreRange: '#f2d4a6',
   /** The stretch from a share up to the pass mark (SWR-APP-255): the orange of a gap, pale, beside the share in words. */
   passGap: '#f2d2b6',
 } as const;
@@ -94,6 +90,9 @@ export const meaningColours: Readonly<Record<Meaning, MeaningColours>> = {
   quiet: { mark: colours.border, ink: colours.mutedText, ground: '#eeebe5', head: '#eeebe5' },
 };
 
+/** What the arc of a dark gauge fills in: its green at or over the pass mark and its orange under it, as a ring and a bar do. */
+export const gaugeColours = { good: '#35c98f', gap: '#f2a154' } as const;
+
 /**
  * The logo of Teoriproffs (D-198): navy and the green of the road, with white lines on the road.
  * On the launch screen a brush paints the name, and its wet tip is lighter than its ink. A logo
@@ -108,10 +107,9 @@ export const logoColours = {
 } as const;
 
 /**
- * The art of the first screens (D-130, D-131, D-140): the learner's white
- * licence card with its green check, and the soft blue wave with its contour
- * lines. The white check has 3.3:1 on the green. A thin edge sets the card
- * off a light background, and the name on it has the deep ink.
+ * The learner's white licence card (D-140) and the soft blue of the old Home
+ * with its contour lines. A thin edge sets the card off a light background,
+ * and the name on it has the deep ink.
  */
 export const brandColours = {
   card: '#ffffff',
@@ -120,21 +118,14 @@ export const brandColours = {
   photo: '#d6e5f8',
   person: '#7faeeb',
   line: '#d9e3f0',
-  badge: '#16a34a',
-  badgeRing: '#ffffff',
-  check: '#ffffff',
-  shadow: '#1e2430',
   wave: '#8db3de',
   contour: '#a9c7e8',
   name: '#1e2a3b',
-  /**
-   * The few pieces of confetti round the learner's card when the app welcomes
-   * a new learner (S31): the blues of the wave and the card's person, and
-   * a soft pink, gold and cyan that read on milk white. They are decoration,
-   * so WCAG sets no contrast for them.
-   */
-  confetti: { blue: '#a9c7e8', sky: '#7faeeb', pink: '#e9a8fb', gold: '#f2c46b', cyan: '#7fd3e0' },
 } as const;
+
+/** The soft shadow of what is white on the sky of the way in, where it has no line round it (WP-258). */
+export const skyShadow =
+  '0 1px 2px rgba(30, 42, 59, 0.07), 0 10px 20px -12px rgba(16, 52, 78, 0.34)';
 
 export const spacing = {
   xs: 4,
@@ -211,12 +202,6 @@ export function lineHeightFor(fontSize: number, direction: Direction = 'ltr'): n
  * box this wide and stands still (ADR-012).
  */
 export const widestDigit = 0.65;
-
-/**
- * The shadow of a card that stands out from the background, such as the
- * coach's answer in the welcome tour: soft and low, in the text colour.
- */
-export const raisedShadow = '0 10px 26px rgba(30, 42, 59, 0.1)';
 
 /** The margin between the content and the sides of a screen, in dp. */
 export const pageMargin = 20;

@@ -11,9 +11,12 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
-import { Sheet } from '../design/Sheet';
 import { colours, fontSizes } from '../design/tokens';
 import { partColours } from '../home/parts';
+import { PartThing } from '../part/PartThing';
+import { Popup, PopupText } from '../part/Popup';
+
+import { softWhite } from '../part/SoftRow';
 
 import { shortestDrive } from './record/recorder';
 
@@ -42,16 +45,18 @@ export function ConsentSheet({
     line: t(`driving.consent.${id}.line`),
   });
   return (
-    <Sheet
+    <Popup
       open={open}
       onClose={onClose}
+      look={look}
+      thing={<PartThing thing="drive" />}
       title={t('driving.consent.title')}
       action={{ label: t('driving.consent.yes'), onPress: onGo, testID: 'consent-yes' }}
       quiet={{ label: t('driving.consent.no'), onPress: onClose, testID: 'consent-no' }}
       testID="consent"
     >
       <Rows rows={[row('what', MapPin), row('where', Smartphone), row('gone', Trash2)]} />
-    </Sheet>
+    </Popup>
   );
 }
 
@@ -59,21 +64,29 @@ export function ConsentSheet({
 export function NoDriveSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   return (
-    <Sheet
+    <Popup
       open={open}
       onClose={onClose}
+      look={look}
+      thing={<PartThing thing="drive" />}
       title={t('driving.none.title')}
-      line={t('driving.none.line', { metres: shortestDrive })}
       action={{ label: t('sync.ok'), onPress: onClose, testID: 'no-drive-ok' }}
       testID="no-drive"
-    />
+    >
+      <PopupText>{t('driving.none.line', { metres: shortestDrive })}</PopupText>
+    </Popup>
   );
 }
 
 function Rows({ rows }: { rows: readonly Row[] }) {
   const fit = useFit();
   return (
-    <View style={{ gap: 18 * fit, marginTop: 16 * fit, marginBottom: 8 * fit }}>
+    <View
+      style={[
+        styles.rows,
+        { gap: 15 * fit, marginTop: 16 * fit, padding: 16 * fit, borderRadius: 24 * fit },
+      ]}
+    >
       {rows.map(({ icon, title, line }) => (
         <View key={title} style={[styles.row, { gap: 14 * fit }]}>
           <View
@@ -83,7 +96,9 @@ function Rows({ rows }: { rows: readonly Row[] }) {
           </View>
           <View style={styles.words}>
             <AppText style={styles.title}>{title}</AppText>
-            <AppText style={styles.line}>{line}</AppText>
+            <AppText textBreakStrategy="balanced" style={styles.line}>
+              {line}
+            </AppText>
           </View>
         </View>
       ))}
@@ -92,6 +107,9 @@ function Rows({ rows }: { rows: readonly Row[] }) {
 }
 
 const styles = StyleSheet.create({
+  rows: {
+    backgroundColor: softWhite,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -10,6 +10,7 @@ import { partColours } from '../home/parts';
 
 import { linesOfRoads } from './fromAbove';
 import { situationPictures } from './situationPictures';
+import { worldPictures } from './worldPictures';
 
 /** A picture, in points: its width and height, and the ground of its world (island.ts). */
 const picture = { wide: 720, high: 640 } as const;
@@ -39,17 +40,21 @@ const bowl = 'M20 298C20 628 700 628 700 298Z';
  */
 export function SituationPicture({
   situation,
+  large = false,
   locked = false,
   style,
   testID,
 }: {
   situation: Pick<StoredSituation, 'id' | 'place'>;
+  /** Whether it fills a page, as the one that stands for an exercise does on S34, which has a larger picture for that. */
+  large?: boolean;
   /** Whether it comes with Hela vägen, and is pale until then. */
   locked?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
-  const taken = situationPictures[situation.id];
+  const taken =
+    (large ? worldPictures[situation.id] : undefined) ?? situationPictures[situation.id];
   return (
     <View
       accessibilityElementsHidden

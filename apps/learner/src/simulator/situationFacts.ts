@@ -6,7 +6,6 @@ import {
   exerciseState,
   freeSituations,
   inPlaceOrder,
-  nextSituations,
   riskGrade,
   situationCounts,
   situationRecords,
@@ -26,6 +25,7 @@ import {
 
 import type { Offer } from '../access/offer';
 
+import { faceOf } from './face';
 import { introductionOf } from './introduction';
 
 /** A place of the simulator, such as crossings, as the package names it (SWR-CMS-076). */
@@ -40,6 +40,8 @@ export interface ExerciseGroup {
   face: StoredSituation;
   /** Whether the learner may play one of them (SWR-APP-401). */
   open: boolean;
+  /** Whether the learner has solved all of them that they may play. */
+  done: boolean;
   /** Whether the app can show how one does it (SWR-APP-476). */
   film: boolean;
   /** How many of them are in each state (SWR-APP-392). */
@@ -71,16 +73,6 @@ export interface SituationFacts {
   coming: readonly Place[];
   answers: readonly StoredSituationAnswer[];
   records: ReadonlyMap<string, SituationRecord>;
-}
-
-/** How many meet in a situation. In a drive that differs from time to time, so its picture shows the learner alone. */
-const meets = (situation: StoredSituation): number =>
-  situation.task === 'order' ? situation.roadUsers.length : 1;
-
-/** The first situation with the most road users, whose picture says most of a place or an exercise. */
-function faceOf(situations: readonly StoredSituation[]): StoredSituation | undefined {
-  const most = Math.max(...situations.map(meets));
-  return situations.find((situation) => meets(situation) === most);
 }
 
 /** The first situation that has an introduction, which shows how one does it (SWR-APP-457). */
@@ -118,6 +110,7 @@ export function readSituationFacts(
           situations,
           face,
           open: free.length > 0,
+          done: free.length > 0 && situationCounts(free, records).solved === free.length,
           film: withFilm(free) !== undefined,
           counts: situationCounts(situations, records),
           state: exerciseState(situations, records),
@@ -143,31 +136,27 @@ export function readSituationFacts(
   };
 }
 
-/** What the card on top of S34 shows: the situation that Börja begins with (SWR-APP-403). */
-export interface NextSituation {
-  /**
-   * Before the first answer, one that the learner missed, one on the way, one
-   * to keep when all are solved, or one that comes with Hela vägen when the
-   * learner has solved the free ones.
-   */
-  kind: 'first' | 'again' | 'next' | 'done' | 'locked';
-  situation: StoredSituation;
-}
-
-export function nextSituationOf(
-  { all, open, records }: Pick<SituationFacts, 'all' | 'open' | 'records'>,
-  now: number,
-): NextSituation | undefined {
-  const solved = situationCounts(open, records).solved === open.length;
-  const closed = all.filter((situation) => !open.includes(situation));
-  if (solved && closed[0] !== undefined) {
-    // The one that comes once the learner has Hela vägen.
-    const comes = nextSituations(all, records, now).find((one) => closed.includes(one));
-    return { kind: 'locked', situation: comes ?? closed[0] };
-  }
-  const [situation] = nextSituations(open, records, now);
-  if (situation === undefined) return undefined;
-  if (open.every(({ id }) => !records.has(id))) return { kind: 'first', situation };
-  if (records.get(situation.id)?.state === 'missed') return { kind: 'again', situation };
-  return { kind: solved ? 'done' : 'next', situation };
+/**
+ * The place in the row of the exercise that the learner goes on with, in the
+ * order in which one learns to drive (SWR-APP-403): the one after the exercise
+ * that they finished last, and when there is none after it, the first that they
+ * have not finished. Then come those of Hela vägen, and when they have finished
+ * everything, the one that they practised longest ago.
+ */
+export function goesOnWith(
+  groups: readonly Pick<ExerciseGroup, 'open' | 'done' | 'situations'>[],
+  records: ReadonlyMap<string, SituationRecord>,
+): number {
+  const practised = groups.map(({ situations }) =>
+    Math.max(0, ...situations.map(({ id }) => records.get(id)?.last.answeredAt ?? 0)),
+  );
+  const finished = practised.filter((_, index) => groups[index]?.done === true);
+  const latest = finished.length === 0 ? -1 : practised.indexOf(Math.max(...finished));
+  const isLeft = (_: unknown, index: number) => groups[index]?.open === true && !groups[index].done;
+  const after = groups.findIndex((group, index) => index > latest && isLeft(group, index));
+  if (after >= 0) return after;
+  const left = groups.findIndex(isLeft);
+  if (left >= 0) return left;
+  const locked = groups.findIndex(({ open }) => !open);
+  return Math.max(0, locked >= 0 ? locked : practised.indexOf(Math.min(...practised)));
 }

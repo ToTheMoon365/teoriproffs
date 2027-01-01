@@ -19,8 +19,8 @@ export interface PractisedExercise {
 export interface SituationRoundEnd {
   /** The exercises of the round, those with a mistake first, and then as the learner met them. */
   exercises: readonly PractisedExercise[];
-  /** How many situations the learner answered, and how many of them were right at the first try. */
-  met: number;
+  /** Whether each situation was right at the first try, as the learner met them, and how many were. */
+  answers: readonly boolean[];
   right: number;
   /** How many of all the situations of the package are solved now. */
   solved: number;
@@ -59,7 +59,7 @@ export function situationRoundEnd(
       ...practised.filter(({ right }) => !right),
       ...practised.filter(({ right }) => right),
     ],
-    met: first.size,
+    answers: [...first.values()],
     right: [...first.values()].filter(Boolean).length,
     solved,
     total: all.length,

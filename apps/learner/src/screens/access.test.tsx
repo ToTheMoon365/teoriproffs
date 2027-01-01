@@ -15,7 +15,6 @@ import {
   type SyncRequestBody,
   type SyncResponseBody,
 } from '@teoriproffs/local-store';
-import { within } from '@testing-library/react-native';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
 import * as config from '../account/config';
@@ -285,7 +284,8 @@ describe('TC-APP-073 the free tier without an account, and the rest locked (SWR-
 
     const says = 'Du ser vad varje skylt betyder.';
     const locks = ['Gratis, 6 skyltar', 'Hela vägen, 12 skyltar'];
-    expect(within(screen.getByTestId('signs-card')).getByText('0 av 6')).toBeOnTheScreen();
+    // The next round has only signs of the first group.
+    expect(screen.getAllByTestId(/^signs-next-test-sign-/)).toHaveLength(6);
     await press('Lås upp alla 12 skyltar, Testkategori 1 är fria att öva på');
     expectLock('Alla 12 vägmärken', says, locks);
     await press('Inte nu');
@@ -306,7 +306,7 @@ describe('TC-APP-073 the free tier without an account, and the rest locked (SWR-
     await press('Inte nu');
     await press('Tillbaka');
 
-    await press('Öva skyltar');
+    await press(/^Öva skyltar, /);
     expect(screen.getByTestId('round-progress')).toHaveTextContent('1 av 6');
   });
 

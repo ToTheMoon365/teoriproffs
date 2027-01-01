@@ -17,19 +17,19 @@ import { FactGround, Facts, factStyles } from '../design/Facts';
 import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
-import { Sheet } from '../design/Sheet';
 import { Switch } from '../design/Switch';
 import { colours } from '../design/tokens';
 import { VerdictMark } from '../exam/VerdictMark';
-import { Marked } from '../home/Marked';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { Popup, PopupText } from '../part/Popup';
 import { lastDayWords } from '../purchase/wayWords';
 import { readUpdateMode, writeUpdateMode } from '../updates/mode';
 import { useUpdates } from '../updates/UpdatesProvider';
 import type { VersionSays } from '../updates/useVersionCheck';
 import { appVersion } from '../updates/version';
 
-import { AppDrawing } from './RowDrawings';
+import { AppDrawing } from './AppDrawing';
+import { settingsColours as look } from './settingsLook';
 
 /** The words of each answer, in the same place. */
 const words = {
@@ -41,7 +41,7 @@ const words = {
 } as const satisfies Record<VersionSays, string>;
 
 /** The drawing, the rows and the mark at the start of the first row, in dp at a fit of 1. */
-const artSize = 56;
+const artSize = 84;
 const rowHeight = 56;
 const markSize = 20;
 
@@ -101,20 +101,17 @@ export function VersionSheet({
       ? undefined
       : t('updates.updated', { date: lastDayWords(dateOf(updatedAt), language) });
   return (
-    <Sheet
+    <Popup
       open={open}
       onClose={onClose}
+      look={look}
       title={t('updates.version', { version: appVersion })}
-      {...(about === undefined ? {} : { line: about })}
-      art={
-        <Marked size={artSize * fit}>
-          <AppDrawing size={artSize * fit} />
-        </Marked>
-      }
+      thing={<AppDrawing size={artSize * fit} />}
       action={{ ...action, testID: 'version-action' }}
       {...(quiet === undefined ? {} : { quiet: { ...quiet, testID: 'version-other' } })}
       testID="version-sheet"
     >
+      {about === undefined ? null : <PopupText>{about}</PopupText>}
       <Facts testID="version-facts">
         <View
           accessible
@@ -144,7 +141,7 @@ export function VersionSheet({
           )}
         </Pressable>
       </Facts>
-    </Sheet>
+    </Popup>
   );
 }
 

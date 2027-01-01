@@ -287,8 +287,10 @@ export class Actors {
       o =
         u.kind === 'bus'
           ? vehicle(M.bus, '#f1efe8', {
-              second: '#2f7f79',
-              board: busBoard(u.sign || '4  Centrum'),
+              // The town bus of the theory book.
+              second: '#e0262b',
+              third: '#ffb81f',
+              board: busBoard(u.sign || '2  Jönköping'),
             })
           : u.kind === 'truck'
             ? vehicle(M.truck, '#c4502f', { second: '#c4502f' })

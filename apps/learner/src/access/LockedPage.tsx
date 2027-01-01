@@ -7,16 +7,18 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { BookBar, PartTag } from '../book/BookBar';
-import { BookFooter } from '../book/BookFooter';
 import { AppText } from '../design/AppText';
 import { Fit, useFit } from '../design/fit';
-import { colours, pageMargin, spacing } from '../design/tokens';
+import { pageMargin, spacing } from '../design/tokens';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { Foot } from '../part/Foot';
+import { groundOf } from '../part/ground';
+import { PageBar } from '../part/PageBar';
+import { PopupText } from '../part/Popup';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { useStore } from '../store/StoreProvider';
 
-import { LockArt, lockColours, TwoVersions } from './LockExplained';
+import { lockColours, LockThing, TwoVersions } from './LockExplained';
 import { offerFor, signInFor, type AccessLock, type LockedFunction } from './locks';
 import { useLockWords } from './lockWords';
 import { useAccess } from './useAccess';
@@ -39,7 +41,7 @@ export function LockedPage(props: LockedPageProps) {
 
 function Page({ what, target }: LockedPageProps) {
   const { t } = useTranslation();
-  const { direction } = useLanguage();
+  const { direction, language } = useLanguage();
   const router = useRouter();
   const db = useStore();
   const release = useStudyPackage();
@@ -59,41 +61,46 @@ function Page({ what, target }: LockedPageProps) {
     progress: t('start.progress'),
   };
   const signsIn = access === 'signed out' && what === 'progress';
+  const checking = access === 'checking';
   return (
-    <View style={[styles.page, { direction }]} testID="locked-page">
-      <BookBar
-        kind="back"
-        scrolled={false}
+    <View style={[styles.page, groundOf(look), { direction }]} testID="locked-page">
+      <PageBar
         onPress={() => {
           if (router.canGoBack()) router.back();
           else router.replace('/');
         }}
-      >
-        <PartTag label={names[what]} pill={look.pill} ink={look.ink} />
-      </BookBar>
-      {access === 'checking' ? null : (
+        title={{ text: names[what], language }}
+        line={checking || signsIn ? '' : t('lock.comesWithWholeWay')}
+        look={look}
+        testID="locked-page"
+      />
+      {checking ? null : (
         <>
           <ScrollView
-            contentContainerStyle={{
-              paddingHorizontal: pageMargin * fit,
-              paddingTop: spacing.l * fit,
-              paddingBottom: spacing.l * fit,
-            }}
+            showsVerticalScrollIndicator={false}
+            alwaysBounceVertical={false}
+            contentContainerStyle={[
+              styles.middle,
+              { paddingHorizontal: pageMargin * fit, paddingBottom: spacing.xl * fit },
+            ]}
           >
-            <LockArt what={what} />
+            <LockThing what={what} />
             <AppText
               variant="title"
               accessibilityRole="header"
-              style={{ marginTop: spacing.m * fit }}
+              style={[styles.title, { marginTop: 16 * fit }]}
             >
               {title}
             </AppText>
-            <AppText style={{ marginTop: 6 * fit }} testID="lock-text">
-              {text}
-            </AppText>
-            {holds === undefined ? null : <TwoVersions {...holds} look={look} />}
+            <PopupText testID="lock-text">{text}</PopupText>
+            {holds === undefined ? null : (
+              <View style={styles.wide}>
+                <TwoVersions {...holds} look={look} />
+              </View>
+            )}
           </ScrollView>
-          <BookFooter
+          <Foot
+            look={look}
             label={signsIn ? t('account.signIn') : t('lock.seeWholeWay')}
             onPress={() => {
               router.push(signsIn ? signInFor(target) : offerFor(target));
@@ -107,8 +114,8 @@ function Page({ what, target }: LockedPageProps) {
 }
 
 const styles = StyleSheet.create({
-  page: {
-    flex: 1,
-    backgroundColor: colours.background,
-  },
+  page: { flex: 1 },
+  middle: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
+  title: { textAlign: 'center' },
+  wide: { alignSelf: 'stretch' },
 });

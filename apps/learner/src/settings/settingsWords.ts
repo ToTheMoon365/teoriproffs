@@ -1,14 +1,11 @@
 // What holds now in the rows of the settings (S24, SWR-APP-316), in words.
 import type { TFunction } from 'i18next';
 
-import { dayAndMonth, daysBetween, localDay, shortDayAndMonth, writtenDate } from '../dates';
+import { dayAndMonth, daysBetween, localDay, writtenDate } from '../dates';
 import { testDayOf } from '../home/home';
 import type { Language } from '../i18n/languages';
 import { lastDays } from '../purchase/accessPeriods';
 import { lastDayWords } from '../purchase/wayWords';
-
-/** The most letters that the line of a row has room for on a phone. */
-const longestLine = 36;
 
 /** After this many days the year stands in a day too, since its month may soon come again. */
 const sameYear = 300;
@@ -29,27 +26,21 @@ interface WayFacts {
  * purchase waits, when it ended, or where the learner sees what it opens
  * (SWR-APP-348).
  */
-export function wayLine(
+export function wayFact(
   t: TFunction,
   language: Language,
   { lastDay, waits, ended, today }: WayFacts,
 ): string {
   if (lastDay === undefined) {
-    if (waits) return t('settings.way.waits');
-    if (ended === undefined) return t('settings.way.opens');
-    const date = (write: typeof dayAndMonth) =>
-      t('settings.way.ended', { date: write(ended, language) });
-    if (daysBetween(ended, today) > sameYear) return date(writtenDate);
-    return date(dayAndMonth).length <= longestLine ? date(dayAndMonth) : date(shortDayAndMonth);
+    if (waits) return t('receipts.waits');
+    if (ended === undefined) return t('lock.seeWholeWay');
+    const write = daysBetween(ended, today) > sameYear ? writtenDate : dayAndMonth;
+    return t('settings.way.ended', { date: write(ended, language) });
   }
   const left = daysBetween(today, lastDay);
   if (left <= 0) return t('settings.way.today');
-  if (left > lastDays) return t('settings.way.until', { date: lastDayWords(lastDay, language) });
-  const line = t('settings.way.left', { count: left, date: dayAndMonth(lastDay, language) });
-  // A long month, such as december, stands in its short form.
-  return line.length <= longestLine
-    ? line
-    : t('settings.way.left', { count: left, date: shortDayAndMonth(lastDay, language) });
+  if (left <= lastDays) return t('settings.way.left', { count: left });
+  return t('settings.way.until', { date: lastDayWords(lastDay, language) });
 }
 
 /** The planned test day against today, such as "5 februari, om 42 dagar" (SWR-APP-049). */

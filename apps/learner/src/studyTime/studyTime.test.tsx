@@ -77,7 +77,7 @@ afterEach(() => {
 describe('the study time on the device (SWR-APP-173, SWR-APP-197)', () => {
   it('TC-APP-136 keeps the time of a lesson and of a practice session left alone, by day and part', async () => {
     await renderRouter(routes, { initialUrl: '/book' });
-    await press('Börja läsa');
+    await press(/^Börja läsa, /);
     // 5 minutes of reading, with a touch every minute.
     for (let minutes = 1; minutes <= 5; minutes += 1) {
       await wait(minute);

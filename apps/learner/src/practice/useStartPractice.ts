@@ -12,24 +12,32 @@ import { useStore } from '../store/StoreProvider';
 import { countAnswered, openQuestionsOf, practiceQuestionsOf } from './offeredQuestions';
 import { bringsNew, scopeParams, sessionQuestions, type PracticeScope } from './session';
 
+interface HowToStart {
+  /** Whether a popup that says why not comes by itself, not on a press. */
+  byItself?: boolean;
+  /** Called as the session opens out of a card of Övning, which turns into its first question. */
+  onTurn?: () => void;
+}
+
 /**
  * @param options.replace Whether the session comes in place of the page, as after another session.
- * @returns A function that starts a session of the scope, or says why it cannot. A popup that comes
- *   by itself, not on a press, says so with `byItself`.
+ * @returns A function that starts a session of the scope, or says why it cannot.
  */
 export function useStartPractice(
   packageId: string,
   { replace = false }: { replace?: boolean } = {},
-): (scope: PracticeScope, byItself?: boolean) => void {
+): (scope: PracticeScope, how?: HowToStart) => void {
   const router = useRouter();
   const db = useStore();
   const offer = useOffer();
   const explainLock = useExplainLock();
 
-  return (scope, byItself = false) => {
+  return (scope, { byItself = false, onTurn } = {}) => {
     const target = { pathname: '/practice' } as const;
     const start = () => {
-      const session = { pathname: '/practice/session', params: scopeParams(scope) } as const;
+      onTurn?.();
+      const params = { ...scopeParams(scope), ...(onTurn === undefined ? {} : { from: 'card' }) };
+      const session = { pathname: '/practice/session', params } as const;
       if (replace) router.replace(session);
       else router.push(session);
     };

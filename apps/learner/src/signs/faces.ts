@@ -1,0 +1,979 @@
+// Written by `pnpm signs:pictures`. Change the signs of the content instead.
+import seBSignA1Large from '../../assets/signs/large/se-b-sign-a1.webp';
+import seBSignA1Small from '../../assets/signs/small/se-b-sign-a1.webp';
+import seBSignA10Large from '../../assets/signs/large/se-b-sign-a10.webp';
+import seBSignA10Small from '../../assets/signs/small/se-b-sign-a10.webp';
+import seBSignA11Large from '../../assets/signs/large/se-b-sign-a11.webp';
+import seBSignA11Small from '../../assets/signs/small/se-b-sign-a11.webp';
+import seBSignA12Large from '../../assets/signs/large/se-b-sign-a12.webp';
+import seBSignA12Small from '../../assets/signs/small/se-b-sign-a12.webp';
+import seBSignA13Large from '../../assets/signs/large/se-b-sign-a13.webp';
+import seBSignA13Small from '../../assets/signs/small/se-b-sign-a13.webp';
+import seBSignA14Large from '../../assets/signs/large/se-b-sign-a14.webp';
+import seBSignA14Small from '../../assets/signs/small/se-b-sign-a14.webp';
+import seBSignA15Large from '../../assets/signs/large/se-b-sign-a15.webp';
+import seBSignA15Small from '../../assets/signs/small/se-b-sign-a15.webp';
+import seBSignA16Large from '../../assets/signs/large/se-b-sign-a16.webp';
+import seBSignA16Small from '../../assets/signs/small/se-b-sign-a16.webp';
+import seBSignA17Large from '../../assets/signs/large/se-b-sign-a17.webp';
+import seBSignA17Small from '../../assets/signs/small/se-b-sign-a17.webp';
+import seBSignA18Large from '../../assets/signs/large/se-b-sign-a18.webp';
+import seBSignA18Small from '../../assets/signs/small/se-b-sign-a18.webp';
+import seBSignA19Large from '../../assets/signs/large/se-b-sign-a19.webp';
+import seBSignA19Small from '../../assets/signs/small/se-b-sign-a19.webp';
+import seBSignA2Large from '../../assets/signs/large/se-b-sign-a2.webp';
+import seBSignA2Small from '../../assets/signs/small/se-b-sign-a2.webp';
+import seBSignA20Large from '../../assets/signs/large/se-b-sign-a20.webp';
+import seBSignA20Small from '../../assets/signs/small/se-b-sign-a20.webp';
+import seBSignA21Large from '../../assets/signs/large/se-b-sign-a21.webp';
+import seBSignA21Small from '../../assets/signs/small/se-b-sign-a21.webp';
+import seBSignA22Large from '../../assets/signs/large/se-b-sign-a22.webp';
+import seBSignA22Small from '../../assets/signs/small/se-b-sign-a22.webp';
+import seBSignA23Large from '../../assets/signs/large/se-b-sign-a23.webp';
+import seBSignA23Small from '../../assets/signs/small/se-b-sign-a23.webp';
+import seBSignA24Large from '../../assets/signs/large/se-b-sign-a24.webp';
+import seBSignA24Small from '../../assets/signs/small/se-b-sign-a24.webp';
+import seBSignA25Large from '../../assets/signs/large/se-b-sign-a25.webp';
+import seBSignA25Small from '../../assets/signs/small/se-b-sign-a25.webp';
+import seBSignA26Large from '../../assets/signs/large/se-b-sign-a26.webp';
+import seBSignA26Small from '../../assets/signs/small/se-b-sign-a26.webp';
+import seBSignA27Large from '../../assets/signs/large/se-b-sign-a27.webp';
+import seBSignA27Small from '../../assets/signs/small/se-b-sign-a27.webp';
+import seBSignA28Large from '../../assets/signs/large/se-b-sign-a28.webp';
+import seBSignA28Small from '../../assets/signs/small/se-b-sign-a28.webp';
+import seBSignA29Large from '../../assets/signs/large/se-b-sign-a29.webp';
+import seBSignA29Small from '../../assets/signs/small/se-b-sign-a29.webp';
+import seBSignA3Large from '../../assets/signs/large/se-b-sign-a3.webp';
+import seBSignA3Small from '../../assets/signs/small/se-b-sign-a3.webp';
+import seBSignA30Large from '../../assets/signs/large/se-b-sign-a30.webp';
+import seBSignA30Small from '../../assets/signs/small/se-b-sign-a30.webp';
+import seBSignA31Large from '../../assets/signs/large/se-b-sign-a31.webp';
+import seBSignA31Small from '../../assets/signs/small/se-b-sign-a31.webp';
+import seBSignA32Large from '../../assets/signs/large/se-b-sign-a32.webp';
+import seBSignA32Small from '../../assets/signs/small/se-b-sign-a32.webp';
+import seBSignA33Large from '../../assets/signs/large/se-b-sign-a33.webp';
+import seBSignA33Small from '../../assets/signs/small/se-b-sign-a33.webp';
+import seBSignA34Large from '../../assets/signs/large/se-b-sign-a34.webp';
+import seBSignA34Small from '../../assets/signs/small/se-b-sign-a34.webp';
+import seBSignA35Large from '../../assets/signs/large/se-b-sign-a35.webp';
+import seBSignA35Small from '../../assets/signs/small/se-b-sign-a35.webp';
+import seBSignA36Large from '../../assets/signs/large/se-b-sign-a36.webp';
+import seBSignA36Small from '../../assets/signs/small/se-b-sign-a36.webp';
+import seBSignA37Large from '../../assets/signs/large/se-b-sign-a37.webp';
+import seBSignA37Small from '../../assets/signs/small/se-b-sign-a37.webp';
+import seBSignA38Large from '../../assets/signs/large/se-b-sign-a38.webp';
+import seBSignA38Small from '../../assets/signs/small/se-b-sign-a38.webp';
+import seBSignA39Large from '../../assets/signs/large/se-b-sign-a39.webp';
+import seBSignA39Small from '../../assets/signs/small/se-b-sign-a39.webp';
+import seBSignA4Large from '../../assets/signs/large/se-b-sign-a4.webp';
+import seBSignA4Small from '../../assets/signs/small/se-b-sign-a4.webp';
+import seBSignA40Large from '../../assets/signs/large/se-b-sign-a40.webp';
+import seBSignA40Small from '../../assets/signs/small/se-b-sign-a40.webp';
+import seBSignA41Large from '../../assets/signs/large/se-b-sign-a41.webp';
+import seBSignA41Small from '../../assets/signs/small/se-b-sign-a41.webp';
+import seBSignA5Large from '../../assets/signs/large/se-b-sign-a5.webp';
+import seBSignA5Small from '../../assets/signs/small/se-b-sign-a5.webp';
+import seBSignA6Large from '../../assets/signs/large/se-b-sign-a6.webp';
+import seBSignA6Small from '../../assets/signs/small/se-b-sign-a6.webp';
+import seBSignA7Large from '../../assets/signs/large/se-b-sign-a7.webp';
+import seBSignA7Small from '../../assets/signs/small/se-b-sign-a7.webp';
+import seBSignA8Large from '../../assets/signs/large/se-b-sign-a8.webp';
+import seBSignA8Small from '../../assets/signs/small/se-b-sign-a8.webp';
+import seBSignA9Large from '../../assets/signs/large/se-b-sign-a9.webp';
+import seBSignA9Small from '../../assets/signs/small/se-b-sign-a9.webp';
+import seBSignB1Large from '../../assets/signs/large/se-b-sign-b1.webp';
+import seBSignB1Small from '../../assets/signs/small/se-b-sign-b1.webp';
+import seBSignB2Large from '../../assets/signs/large/se-b-sign-b2.webp';
+import seBSignB2Small from '../../assets/signs/small/se-b-sign-b2.webp';
+import seBSignB3Large from '../../assets/signs/large/se-b-sign-b3.webp';
+import seBSignB3Small from '../../assets/signs/small/se-b-sign-b3.webp';
+import seBSignB4Large from '../../assets/signs/large/se-b-sign-b4.webp';
+import seBSignB4Small from '../../assets/signs/small/se-b-sign-b4.webp';
+import seBSignB5Large from '../../assets/signs/large/se-b-sign-b5.webp';
+import seBSignB5Small from '../../assets/signs/small/se-b-sign-b5.webp';
+import seBSignB6Large from '../../assets/signs/large/se-b-sign-b6.webp';
+import seBSignB6Small from '../../assets/signs/small/se-b-sign-b6.webp';
+import seBSignB7Large from '../../assets/signs/large/se-b-sign-b7.webp';
+import seBSignB7Small from '../../assets/signs/small/se-b-sign-b7.webp';
+import seBSignB8Large from '../../assets/signs/large/se-b-sign-b8.webp';
+import seBSignB8Small from '../../assets/signs/small/se-b-sign-b8.webp';
+import seBSignC1Large from '../../assets/signs/large/se-b-sign-c1.webp';
+import seBSignC1Small from '../../assets/signs/small/se-b-sign-c1.webp';
+import seBSignC10Large from '../../assets/signs/large/se-b-sign-c10.webp';
+import seBSignC10Small from '../../assets/signs/small/se-b-sign-c10.webp';
+import seBSignC11Large from '../../assets/signs/large/se-b-sign-c11.webp';
+import seBSignC11Small from '../../assets/signs/small/se-b-sign-c11.webp';
+import seBSignC12Large from '../../assets/signs/large/se-b-sign-c12.webp';
+import seBSignC12Small from '../../assets/signs/small/se-b-sign-c12.webp';
+import seBSignC13Large from '../../assets/signs/large/se-b-sign-c13.webp';
+import seBSignC13Small from '../../assets/signs/small/se-b-sign-c13.webp';
+import seBSignC14Large from '../../assets/signs/large/se-b-sign-c14.webp';
+import seBSignC14Small from '../../assets/signs/small/se-b-sign-c14.webp';
+import seBSignC15Large from '../../assets/signs/large/se-b-sign-c15.webp';
+import seBSignC15Small from '../../assets/signs/small/se-b-sign-c15.webp';
+import seBSignC16Large from '../../assets/signs/large/se-b-sign-c16.webp';
+import seBSignC16Small from '../../assets/signs/small/se-b-sign-c16.webp';
+import seBSignC17Large from '../../assets/signs/large/se-b-sign-c17.webp';
+import seBSignC17Small from '../../assets/signs/small/se-b-sign-c17.webp';
+import seBSignC18Large from '../../assets/signs/large/se-b-sign-c18.webp';
+import seBSignC18Small from '../../assets/signs/small/se-b-sign-c18.webp';
+import seBSignC19Large from '../../assets/signs/large/se-b-sign-c19.webp';
+import seBSignC19Small from '../../assets/signs/small/se-b-sign-c19.webp';
+import seBSignC2Large from '../../assets/signs/large/se-b-sign-c2.webp';
+import seBSignC2Small from '../../assets/signs/small/se-b-sign-c2.webp';
+import seBSignC20Large from '../../assets/signs/large/se-b-sign-c20.webp';
+import seBSignC20Small from '../../assets/signs/small/se-b-sign-c20.webp';
+import seBSignC21Large from '../../assets/signs/large/se-b-sign-c21.webp';
+import seBSignC21Small from '../../assets/signs/small/se-b-sign-c21.webp';
+import seBSignC22Large from '../../assets/signs/large/se-b-sign-c22.webp';
+import seBSignC22Small from '../../assets/signs/small/se-b-sign-c22.webp';
+import seBSignC23Large from '../../assets/signs/large/se-b-sign-c23.webp';
+import seBSignC23Small from '../../assets/signs/small/se-b-sign-c23.webp';
+import seBSignC24Large from '../../assets/signs/large/se-b-sign-c24.webp';
+import seBSignC24Small from '../../assets/signs/small/se-b-sign-c24.webp';
+import seBSignC25Large from '../../assets/signs/large/se-b-sign-c25.webp';
+import seBSignC25Small from '../../assets/signs/small/se-b-sign-c25.webp';
+import seBSignC26Large from '../../assets/signs/large/se-b-sign-c26.webp';
+import seBSignC26Small from '../../assets/signs/small/se-b-sign-c26.webp';
+import seBSignC27Large from '../../assets/signs/large/se-b-sign-c27.webp';
+import seBSignC27Small from '../../assets/signs/small/se-b-sign-c27.webp';
+import seBSignC28Large from '../../assets/signs/large/se-b-sign-c28.webp';
+import seBSignC28Small from '../../assets/signs/small/se-b-sign-c28.webp';
+import seBSignC29Large from '../../assets/signs/large/se-b-sign-c29.webp';
+import seBSignC29Small from '../../assets/signs/small/se-b-sign-c29.webp';
+import seBSignC3Large from '../../assets/signs/large/se-b-sign-c3.webp';
+import seBSignC3Small from '../../assets/signs/small/se-b-sign-c3.webp';
+import seBSignC30Large from '../../assets/signs/large/se-b-sign-c30.webp';
+import seBSignC30Small from '../../assets/signs/small/se-b-sign-c30.webp';
+import seBSignC31Large from '../../assets/signs/large/se-b-sign-c31.webp';
+import seBSignC31Small from '../../assets/signs/small/se-b-sign-c31.webp';
+import seBSignC32Large from '../../assets/signs/large/se-b-sign-c32.webp';
+import seBSignC32Small from '../../assets/signs/small/se-b-sign-c32.webp';
+import seBSignC33Large from '../../assets/signs/large/se-b-sign-c33.webp';
+import seBSignC33Small from '../../assets/signs/small/se-b-sign-c33.webp';
+import seBSignC34Large from '../../assets/signs/large/se-b-sign-c34.webp';
+import seBSignC34Small from '../../assets/signs/small/se-b-sign-c34.webp';
+import seBSignC35Large from '../../assets/signs/large/se-b-sign-c35.webp';
+import seBSignC35Small from '../../assets/signs/small/se-b-sign-c35.webp';
+import seBSignC36Large from '../../assets/signs/large/se-b-sign-c36.webp';
+import seBSignC36Small from '../../assets/signs/small/se-b-sign-c36.webp';
+import seBSignC37Large from '../../assets/signs/large/se-b-sign-c37.webp';
+import seBSignC37Small from '../../assets/signs/small/se-b-sign-c37.webp';
+import seBSignC38Large from '../../assets/signs/large/se-b-sign-c38.webp';
+import seBSignC38Small from '../../assets/signs/small/se-b-sign-c38.webp';
+import seBSignC39Large from '../../assets/signs/large/se-b-sign-c39.webp';
+import seBSignC39Small from '../../assets/signs/small/se-b-sign-c39.webp';
+import seBSignC4Large from '../../assets/signs/large/se-b-sign-c4.webp';
+import seBSignC4Small from '../../assets/signs/small/se-b-sign-c4.webp';
+import seBSignC40Large from '../../assets/signs/large/se-b-sign-c40.webp';
+import seBSignC40Small from '../../assets/signs/small/se-b-sign-c40.webp';
+import seBSignC41Large from '../../assets/signs/large/se-b-sign-c41.webp';
+import seBSignC41Small from '../../assets/signs/small/se-b-sign-c41.webp';
+import seBSignC42Large from '../../assets/signs/large/se-b-sign-c42.webp';
+import seBSignC42Small from '../../assets/signs/small/se-b-sign-c42.webp';
+import seBSignC43Large from '../../assets/signs/large/se-b-sign-c43.webp';
+import seBSignC43Small from '../../assets/signs/small/se-b-sign-c43.webp';
+import seBSignC44Large from '../../assets/signs/large/se-b-sign-c44.webp';
+import seBSignC44Small from '../../assets/signs/small/se-b-sign-c44.webp';
+import seBSignC45Large from '../../assets/signs/large/se-b-sign-c45.webp';
+import seBSignC45Small from '../../assets/signs/small/se-b-sign-c45.webp';
+import seBSignC46Large from '../../assets/signs/large/se-b-sign-c46.webp';
+import seBSignC46Small from '../../assets/signs/small/se-b-sign-c46.webp';
+import seBSignC5Large from '../../assets/signs/large/se-b-sign-c5.webp';
+import seBSignC5Small from '../../assets/signs/small/se-b-sign-c5.webp';
+import seBSignC6Large from '../../assets/signs/large/se-b-sign-c6.webp';
+import seBSignC6Small from '../../assets/signs/small/se-b-sign-c6.webp';
+import seBSignC7Large from '../../assets/signs/large/se-b-sign-c7.webp';
+import seBSignC7Small from '../../assets/signs/small/se-b-sign-c7.webp';
+import seBSignC8Large from '../../assets/signs/large/se-b-sign-c8.webp';
+import seBSignC8Small from '../../assets/signs/small/se-b-sign-c8.webp';
+import seBSignC9Large from '../../assets/signs/large/se-b-sign-c9.webp';
+import seBSignC9Small from '../../assets/signs/small/se-b-sign-c9.webp';
+import seBSignD1Large from '../../assets/signs/large/se-b-sign-d1.webp';
+import seBSignD1Small from '../../assets/signs/small/se-b-sign-d1.webp';
+import seBSignD10Large from '../../assets/signs/large/se-b-sign-d10.webp';
+import seBSignD10Small from '../../assets/signs/small/se-b-sign-d10.webp';
+import seBSignD11Large from '../../assets/signs/large/se-b-sign-d11.webp';
+import seBSignD11Small from '../../assets/signs/small/se-b-sign-d11.webp';
+import seBSignD12Large from '../../assets/signs/large/se-b-sign-d12.webp';
+import seBSignD12Small from '../../assets/signs/small/se-b-sign-d12.webp';
+import seBSignD2Large from '../../assets/signs/large/se-b-sign-d2.webp';
+import seBSignD2Small from '../../assets/signs/small/se-b-sign-d2.webp';
+import seBSignD3Large from '../../assets/signs/large/se-b-sign-d3.webp';
+import seBSignD3Small from '../../assets/signs/small/se-b-sign-d3.webp';
+import seBSignD4Large from '../../assets/signs/large/se-b-sign-d4.webp';
+import seBSignD4Small from '../../assets/signs/small/se-b-sign-d4.webp';
+import seBSignD5Large from '../../assets/signs/large/se-b-sign-d5.webp';
+import seBSignD5Small from '../../assets/signs/small/se-b-sign-d5.webp';
+import seBSignD6Large from '../../assets/signs/large/se-b-sign-d6.webp';
+import seBSignD6Small from '../../assets/signs/small/se-b-sign-d6.webp';
+import seBSignD7Large from '../../assets/signs/large/se-b-sign-d7.webp';
+import seBSignD7Small from '../../assets/signs/small/se-b-sign-d7.webp';
+import seBSignD8Large from '../../assets/signs/large/se-b-sign-d8.webp';
+import seBSignD8Small from '../../assets/signs/small/se-b-sign-d8.webp';
+import seBSignD9Large from '../../assets/signs/large/se-b-sign-d9.webp';
+import seBSignD9Small from '../../assets/signs/small/se-b-sign-d9.webp';
+import seBSignE1Large from '../../assets/signs/large/se-b-sign-e1.webp';
+import seBSignE1Small from '../../assets/signs/small/se-b-sign-e1.webp';
+import seBSignE10Large from '../../assets/signs/large/se-b-sign-e10.webp';
+import seBSignE10Small from '../../assets/signs/small/se-b-sign-e10.webp';
+import seBSignE11Large from '../../assets/signs/large/se-b-sign-e11.webp';
+import seBSignE11Small from '../../assets/signs/small/se-b-sign-e11.webp';
+import seBSignE12Large from '../../assets/signs/large/se-b-sign-e12.webp';
+import seBSignE12Small from '../../assets/signs/small/se-b-sign-e12.webp';
+import seBSignE13Large from '../../assets/signs/large/se-b-sign-e13.webp';
+import seBSignE13Small from '../../assets/signs/small/se-b-sign-e13.webp';
+import seBSignE14Large from '../../assets/signs/large/se-b-sign-e14.webp';
+import seBSignE14Small from '../../assets/signs/small/se-b-sign-e14.webp';
+import seBSignE15Large from '../../assets/signs/large/se-b-sign-e15.webp';
+import seBSignE15Small from '../../assets/signs/small/se-b-sign-e15.webp';
+import seBSignE16Large from '../../assets/signs/large/se-b-sign-e16.webp';
+import seBSignE16Small from '../../assets/signs/small/se-b-sign-e16.webp';
+import seBSignE17Large from '../../assets/signs/large/se-b-sign-e17.webp';
+import seBSignE17Small from '../../assets/signs/small/se-b-sign-e17.webp';
+import seBSignE18Large from '../../assets/signs/large/se-b-sign-e18.webp';
+import seBSignE18Small from '../../assets/signs/small/se-b-sign-e18.webp';
+import seBSignE19Large from '../../assets/signs/large/se-b-sign-e19.webp';
+import seBSignE19Small from '../../assets/signs/small/se-b-sign-e19.webp';
+import seBSignE2Large from '../../assets/signs/large/se-b-sign-e2.webp';
+import seBSignE2Small from '../../assets/signs/small/se-b-sign-e2.webp';
+import seBSignE20Large from '../../assets/signs/large/se-b-sign-e20.webp';
+import seBSignE20Small from '../../assets/signs/small/se-b-sign-e20.webp';
+import seBSignE21Large from '../../assets/signs/large/se-b-sign-e21.webp';
+import seBSignE21Small from '../../assets/signs/small/se-b-sign-e21.webp';
+import seBSignE22Large from '../../assets/signs/large/se-b-sign-e22.webp';
+import seBSignE22Small from '../../assets/signs/small/se-b-sign-e22.webp';
+import seBSignE23Large from '../../assets/signs/large/se-b-sign-e23.webp';
+import seBSignE23Small from '../../assets/signs/small/se-b-sign-e23.webp';
+import seBSignE24Large from '../../assets/signs/large/se-b-sign-e24.webp';
+import seBSignE24Small from '../../assets/signs/small/se-b-sign-e24.webp';
+import seBSignE25Large from '../../assets/signs/large/se-b-sign-e25.webp';
+import seBSignE25Small from '../../assets/signs/small/se-b-sign-e25.webp';
+import seBSignE26Large from '../../assets/signs/large/se-b-sign-e26.webp';
+import seBSignE26Small from '../../assets/signs/small/se-b-sign-e26.webp';
+import seBSignE27Large from '../../assets/signs/large/se-b-sign-e27.webp';
+import seBSignE27Small from '../../assets/signs/small/se-b-sign-e27.webp';
+import seBSignE28Large from '../../assets/signs/large/se-b-sign-e28.webp';
+import seBSignE28Small from '../../assets/signs/small/se-b-sign-e28.webp';
+import seBSignE29Large from '../../assets/signs/large/se-b-sign-e29.webp';
+import seBSignE29Small from '../../assets/signs/small/se-b-sign-e29.webp';
+import seBSignE3Large from '../../assets/signs/large/se-b-sign-e3.webp';
+import seBSignE3Small from '../../assets/signs/small/se-b-sign-e3.webp';
+import seBSignE30Large from '../../assets/signs/large/se-b-sign-e30.webp';
+import seBSignE30Small from '../../assets/signs/small/se-b-sign-e30.webp';
+import seBSignE31Large from '../../assets/signs/large/se-b-sign-e31.webp';
+import seBSignE31Small from '../../assets/signs/small/se-b-sign-e31.webp';
+import seBSignE32Large from '../../assets/signs/large/se-b-sign-e32.webp';
+import seBSignE32Small from '../../assets/signs/small/se-b-sign-e32.webp';
+import seBSignE33Large from '../../assets/signs/large/se-b-sign-e33.webp';
+import seBSignE33Small from '../../assets/signs/small/se-b-sign-e33.webp';
+import seBSignE34Large from '../../assets/signs/large/se-b-sign-e34.webp';
+import seBSignE34Small from '../../assets/signs/small/se-b-sign-e34.webp';
+import seBSignE4Large from '../../assets/signs/large/se-b-sign-e4.webp';
+import seBSignE4Small from '../../assets/signs/small/se-b-sign-e4.webp';
+import seBSignE5Large from '../../assets/signs/large/se-b-sign-e5.webp';
+import seBSignE5Small from '../../assets/signs/small/se-b-sign-e5.webp';
+import seBSignE6Large from '../../assets/signs/large/se-b-sign-e6.webp';
+import seBSignE6Small from '../../assets/signs/small/se-b-sign-e6.webp';
+import seBSignE7Large from '../../assets/signs/large/se-b-sign-e7.webp';
+import seBSignE7Small from '../../assets/signs/small/se-b-sign-e7.webp';
+import seBSignE8Large from '../../assets/signs/large/se-b-sign-e8.webp';
+import seBSignE8Small from '../../assets/signs/small/se-b-sign-e8.webp';
+import seBSignE9Large from '../../assets/signs/large/se-b-sign-e9.webp';
+import seBSignE9Small from '../../assets/signs/small/se-b-sign-e9.webp';
+import seBSignF1Large from '../../assets/signs/large/se-b-sign-f1.webp';
+import seBSignF1Small from '../../assets/signs/small/se-b-sign-f1.webp';
+import seBSignF10Large from '../../assets/signs/large/se-b-sign-f10.webp';
+import seBSignF10Small from '../../assets/signs/small/se-b-sign-f10.webp';
+import seBSignF11Large from '../../assets/signs/large/se-b-sign-f11.webp';
+import seBSignF11Small from '../../assets/signs/small/se-b-sign-f11.webp';
+import seBSignF12Large from '../../assets/signs/large/se-b-sign-f12.webp';
+import seBSignF12Small from '../../assets/signs/small/se-b-sign-f12.webp';
+import seBSignF13Large from '../../assets/signs/large/se-b-sign-f13.webp';
+import seBSignF13Small from '../../assets/signs/small/se-b-sign-f13.webp';
+import seBSignF14Large from '../../assets/signs/large/se-b-sign-f14.webp';
+import seBSignF14Small from '../../assets/signs/small/se-b-sign-f14.webp';
+import seBSignF15Large from '../../assets/signs/large/se-b-sign-f15.webp';
+import seBSignF15Small from '../../assets/signs/small/se-b-sign-f15.webp';
+import seBSignF16Large from '../../assets/signs/large/se-b-sign-f16.webp';
+import seBSignF16Small from '../../assets/signs/small/se-b-sign-f16.webp';
+import seBSignF17Large from '../../assets/signs/large/se-b-sign-f17.webp';
+import seBSignF17Small from '../../assets/signs/small/se-b-sign-f17.webp';
+import seBSignF18Large from '../../assets/signs/large/se-b-sign-f18.webp';
+import seBSignF18Small from '../../assets/signs/small/se-b-sign-f18.webp';
+import seBSignF19Large from '../../assets/signs/large/se-b-sign-f19.webp';
+import seBSignF19Small from '../../assets/signs/small/se-b-sign-f19.webp';
+import seBSignF2Large from '../../assets/signs/large/se-b-sign-f2.webp';
+import seBSignF2Small from '../../assets/signs/small/se-b-sign-f2.webp';
+import seBSignF20Large from '../../assets/signs/large/se-b-sign-f20.webp';
+import seBSignF20Small from '../../assets/signs/small/se-b-sign-f20.webp';
+import seBSignF21Large from '../../assets/signs/large/se-b-sign-f21.webp';
+import seBSignF21Small from '../../assets/signs/small/se-b-sign-f21.webp';
+import seBSignF22Large from '../../assets/signs/large/se-b-sign-f22.webp';
+import seBSignF22Small from '../../assets/signs/small/se-b-sign-f22.webp';
+import seBSignF23Large from '../../assets/signs/large/se-b-sign-f23.webp';
+import seBSignF23Small from '../../assets/signs/small/se-b-sign-f23.webp';
+import seBSignF24Large from '../../assets/signs/large/se-b-sign-f24.webp';
+import seBSignF24Small from '../../assets/signs/small/se-b-sign-f24.webp';
+import seBSignF25Large from '../../assets/signs/large/se-b-sign-f25.webp';
+import seBSignF25Small from '../../assets/signs/small/se-b-sign-f25.webp';
+import seBSignF26Large from '../../assets/signs/large/se-b-sign-f26.webp';
+import seBSignF26Small from '../../assets/signs/small/se-b-sign-f26.webp';
+import seBSignF27Large from '../../assets/signs/large/se-b-sign-f27.webp';
+import seBSignF27Small from '../../assets/signs/small/se-b-sign-f27.webp';
+import seBSignF28Large from '../../assets/signs/large/se-b-sign-f28.webp';
+import seBSignF28Small from '../../assets/signs/small/se-b-sign-f28.webp';
+import seBSignF29Large from '../../assets/signs/large/se-b-sign-f29.webp';
+import seBSignF29Small from '../../assets/signs/small/se-b-sign-f29.webp';
+import seBSignF3Large from '../../assets/signs/large/se-b-sign-f3.webp';
+import seBSignF3Small from '../../assets/signs/small/se-b-sign-f3.webp';
+import seBSignF30Large from '../../assets/signs/large/se-b-sign-f30.webp';
+import seBSignF30Small from '../../assets/signs/small/se-b-sign-f30.webp';
+import seBSignF31Large from '../../assets/signs/large/se-b-sign-f31.webp';
+import seBSignF31Small from '../../assets/signs/small/se-b-sign-f31.webp';
+import seBSignF31aLarge from '../../assets/signs/large/se-b-sign-f31a.webp';
+import seBSignF31aSmall from '../../assets/signs/small/se-b-sign-f31a.webp';
+import seBSignF32Large from '../../assets/signs/large/se-b-sign-f32.webp';
+import seBSignF32Small from '../../assets/signs/small/se-b-sign-f32.webp';
+import seBSignF33Large from '../../assets/signs/large/se-b-sign-f33.webp';
+import seBSignF33Small from '../../assets/signs/small/se-b-sign-f33.webp';
+import seBSignF4Large from '../../assets/signs/large/se-b-sign-f4.webp';
+import seBSignF4Small from '../../assets/signs/small/se-b-sign-f4.webp';
+import seBSignF5Large from '../../assets/signs/large/se-b-sign-f5.webp';
+import seBSignF5Small from '../../assets/signs/small/se-b-sign-f5.webp';
+import seBSignF6Large from '../../assets/signs/large/se-b-sign-f6.webp';
+import seBSignF6Small from '../../assets/signs/small/se-b-sign-f6.webp';
+import seBSignF7Large from '../../assets/signs/large/se-b-sign-f7.webp';
+import seBSignF7Small from '../../assets/signs/small/se-b-sign-f7.webp';
+import seBSignF8Large from '../../assets/signs/large/se-b-sign-f8.webp';
+import seBSignF8Small from '../../assets/signs/small/se-b-sign-f8.webp';
+import seBSignF9Large from '../../assets/signs/large/se-b-sign-f9.webp';
+import seBSignF9Small from '../../assets/signs/small/se-b-sign-f9.webp';
+import seBSignG1Large from '../../assets/signs/large/se-b-sign-g1.webp';
+import seBSignG1Small from '../../assets/signs/small/se-b-sign-g1.webp';
+import seBSignG10Large from '../../assets/signs/large/se-b-sign-g10.webp';
+import seBSignG10Small from '../../assets/signs/small/se-b-sign-g10.webp';
+import seBSignG11Large from '../../assets/signs/large/se-b-sign-g11.webp';
+import seBSignG11Small from '../../assets/signs/small/se-b-sign-g11.webp';
+import seBSignG12Large from '../../assets/signs/large/se-b-sign-g12.webp';
+import seBSignG12Small from '../../assets/signs/small/se-b-sign-g12.webp';
+import seBSignG2Large from '../../assets/signs/large/se-b-sign-g2.webp';
+import seBSignG2Small from '../../assets/signs/small/se-b-sign-g2.webp';
+import seBSignG3Large from '../../assets/signs/large/se-b-sign-g3.webp';
+import seBSignG3Small from '../../assets/signs/small/se-b-sign-g3.webp';
+import seBSignG4Large from '../../assets/signs/large/se-b-sign-g4.webp';
+import seBSignG4Small from '../../assets/signs/small/se-b-sign-g4.webp';
+import seBSignG5Large from '../../assets/signs/large/se-b-sign-g5.webp';
+import seBSignG5Small from '../../assets/signs/small/se-b-sign-g5.webp';
+import seBSignG6Large from '../../assets/signs/large/se-b-sign-g6.webp';
+import seBSignG6Small from '../../assets/signs/small/se-b-sign-g6.webp';
+import seBSignG7Large from '../../assets/signs/large/se-b-sign-g7.webp';
+import seBSignG7Small from '../../assets/signs/small/se-b-sign-g7.webp';
+import seBSignG8Large from '../../assets/signs/large/se-b-sign-g8.webp';
+import seBSignG8Small from '../../assets/signs/small/se-b-sign-g8.webp';
+import seBSignG9Large from '../../assets/signs/large/se-b-sign-g9.webp';
+import seBSignG9Small from '../../assets/signs/small/se-b-sign-g9.webp';
+import seBSignH1Large from '../../assets/signs/large/se-b-sign-h1.webp';
+import seBSignH1Small from '../../assets/signs/small/se-b-sign-h1.webp';
+import seBSignH10Large from '../../assets/signs/large/se-b-sign-h10.webp';
+import seBSignH10Small from '../../assets/signs/small/se-b-sign-h10.webp';
+import seBSignH11Large from '../../assets/signs/large/se-b-sign-h11.webp';
+import seBSignH11Small from '../../assets/signs/small/se-b-sign-h11.webp';
+import seBSignH12Large from '../../assets/signs/large/se-b-sign-h12.webp';
+import seBSignH12Small from '../../assets/signs/small/se-b-sign-h12.webp';
+import seBSignH13Large from '../../assets/signs/large/se-b-sign-h13.webp';
+import seBSignH13Small from '../../assets/signs/small/se-b-sign-h13.webp';
+import seBSignH14Large from '../../assets/signs/large/se-b-sign-h14.webp';
+import seBSignH14Small from '../../assets/signs/small/se-b-sign-h14.webp';
+import seBSignH15Large from '../../assets/signs/large/se-b-sign-h15.webp';
+import seBSignH15Small from '../../assets/signs/small/se-b-sign-h15.webp';
+import seBSignH16Large from '../../assets/signs/large/se-b-sign-h16.webp';
+import seBSignH16Small from '../../assets/signs/small/se-b-sign-h16.webp';
+import seBSignH17Large from '../../assets/signs/large/se-b-sign-h17.webp';
+import seBSignH17Small from '../../assets/signs/small/se-b-sign-h17.webp';
+import seBSignH18Large from '../../assets/signs/large/se-b-sign-h18.webp';
+import seBSignH18Small from '../../assets/signs/small/se-b-sign-h18.webp';
+import seBSignH19Large from '../../assets/signs/large/se-b-sign-h19.webp';
+import seBSignH19Small from '../../assets/signs/small/se-b-sign-h19.webp';
+import seBSignH2Large from '../../assets/signs/large/se-b-sign-h2.webp';
+import seBSignH2Small from '../../assets/signs/small/se-b-sign-h2.webp';
+import seBSignH20Large from '../../assets/signs/large/se-b-sign-h20.webp';
+import seBSignH20Small from '../../assets/signs/small/se-b-sign-h20.webp';
+import seBSignH21Large from '../../assets/signs/large/se-b-sign-h21.webp';
+import seBSignH21Small from '../../assets/signs/small/se-b-sign-h21.webp';
+import seBSignH22Large from '../../assets/signs/large/se-b-sign-h22.webp';
+import seBSignH22Small from '../../assets/signs/small/se-b-sign-h22.webp';
+import seBSignH23Large from '../../assets/signs/large/se-b-sign-h23.webp';
+import seBSignH23Small from '../../assets/signs/small/se-b-sign-h23.webp';
+import seBSignH24Large from '../../assets/signs/large/se-b-sign-h24.webp';
+import seBSignH24Small from '../../assets/signs/small/se-b-sign-h24.webp';
+import seBSignH25Large from '../../assets/signs/large/se-b-sign-h25.webp';
+import seBSignH25Small from '../../assets/signs/small/se-b-sign-h25.webp';
+import seBSignH26Large from '../../assets/signs/large/se-b-sign-h26.webp';
+import seBSignH26Small from '../../assets/signs/small/se-b-sign-h26.webp';
+import seBSignH27Large from '../../assets/signs/large/se-b-sign-h27.webp';
+import seBSignH27Small from '../../assets/signs/small/se-b-sign-h27.webp';
+import seBSignH28Large from '../../assets/signs/large/se-b-sign-h28.webp';
+import seBSignH28Small from '../../assets/signs/small/se-b-sign-h28.webp';
+import seBSignH3Large from '../../assets/signs/large/se-b-sign-h3.webp';
+import seBSignH3Small from '../../assets/signs/small/se-b-sign-h3.webp';
+import seBSignH4Large from '../../assets/signs/large/se-b-sign-h4.webp';
+import seBSignH4Small from '../../assets/signs/small/se-b-sign-h4.webp';
+import seBSignH5Large from '../../assets/signs/large/se-b-sign-h5.webp';
+import seBSignH5Small from '../../assets/signs/small/se-b-sign-h5.webp';
+import seBSignH6Large from '../../assets/signs/large/se-b-sign-h6.webp';
+import seBSignH6Small from '../../assets/signs/small/se-b-sign-h6.webp';
+import seBSignH7Large from '../../assets/signs/large/se-b-sign-h7.webp';
+import seBSignH7Small from '../../assets/signs/small/se-b-sign-h7.webp';
+import seBSignH8Large from '../../assets/signs/large/se-b-sign-h8.webp';
+import seBSignH8Small from '../../assets/signs/small/se-b-sign-h8.webp';
+import seBSignH9Large from '../../assets/signs/large/se-b-sign-h9.webp';
+import seBSignH9Small from '../../assets/signs/small/se-b-sign-h9.webp';
+import seBSignI1Large from '../../assets/signs/large/se-b-sign-i1.webp';
+import seBSignI1Small from '../../assets/signs/small/se-b-sign-i1.webp';
+import seBSignI2Large from '../../assets/signs/large/se-b-sign-i2.webp';
+import seBSignI2Small from '../../assets/signs/small/se-b-sign-i2.webp';
+import seBSignI3Large from '../../assets/signs/large/se-b-sign-i3.webp';
+import seBSignI3Small from '../../assets/signs/small/se-b-sign-i3.webp';
+import seBSignI4Large from '../../assets/signs/large/se-b-sign-i4.webp';
+import seBSignI4Small from '../../assets/signs/small/se-b-sign-i4.webp';
+import seBSignJ2Large from '../../assets/signs/large/se-b-sign-j2.webp';
+import seBSignJ2Small from '../../assets/signs/small/se-b-sign-j2.webp';
+import seBSignJ3Large from '../../assets/signs/large/se-b-sign-j3.webp';
+import seBSignJ3Small from '../../assets/signs/small/se-b-sign-j3.webp';
+import seBSignM1Large from '../../assets/signs/large/se-b-sign-m1.webp';
+import seBSignM1Small from '../../assets/signs/small/se-b-sign-m1.webp';
+import seBSignM10Large from '../../assets/signs/large/se-b-sign-m10.webp';
+import seBSignM10Small from '../../assets/signs/small/se-b-sign-m10.webp';
+import seBSignM11Large from '../../assets/signs/large/se-b-sign-m11.webp';
+import seBSignM11Small from '../../assets/signs/small/se-b-sign-m11.webp';
+import seBSignM12Large from '../../assets/signs/large/se-b-sign-m12.webp';
+import seBSignM12Small from '../../assets/signs/small/se-b-sign-m12.webp';
+import seBSignM13Large from '../../assets/signs/large/se-b-sign-m13.webp';
+import seBSignM13Small from '../../assets/signs/small/se-b-sign-m13.webp';
+import seBSignM14Large from '../../assets/signs/large/se-b-sign-m14.webp';
+import seBSignM14Small from '../../assets/signs/small/se-b-sign-m14.webp';
+import seBSignM15Large from '../../assets/signs/large/se-b-sign-m15.webp';
+import seBSignM15Small from '../../assets/signs/small/se-b-sign-m15.webp';
+import seBSignM16Large from '../../assets/signs/large/se-b-sign-m16.webp';
+import seBSignM16Small from '../../assets/signs/small/se-b-sign-m16.webp';
+import seBSignM17Large from '../../assets/signs/large/se-b-sign-m17.webp';
+import seBSignM17Small from '../../assets/signs/small/se-b-sign-m17.webp';
+import seBSignM17aLarge from '../../assets/signs/large/se-b-sign-m17a.webp';
+import seBSignM17aSmall from '../../assets/signs/small/se-b-sign-m17a.webp';
+import seBSignM18Large from '../../assets/signs/large/se-b-sign-m18.webp';
+import seBSignM18Small from '../../assets/signs/small/se-b-sign-m18.webp';
+import seBSignM19Large from '../../assets/signs/large/se-b-sign-m19.webp';
+import seBSignM19Small from '../../assets/signs/small/se-b-sign-m19.webp';
+import seBSignM2Large from '../../assets/signs/large/se-b-sign-m2.webp';
+import seBSignM2Small from '../../assets/signs/small/se-b-sign-m2.webp';
+import seBSignM20Large from '../../assets/signs/large/se-b-sign-m20.webp';
+import seBSignM20Small from '../../assets/signs/small/se-b-sign-m20.webp';
+import seBSignM21Large from '../../assets/signs/large/se-b-sign-m21.webp';
+import seBSignM21Small from '../../assets/signs/small/se-b-sign-m21.webp';
+import seBSignM22Large from '../../assets/signs/large/se-b-sign-m22.webp';
+import seBSignM22Small from '../../assets/signs/small/se-b-sign-m22.webp';
+import seBSignM23Large from '../../assets/signs/large/se-b-sign-m23.webp';
+import seBSignM23Small from '../../assets/signs/small/se-b-sign-m23.webp';
+import seBSignM24Large from '../../assets/signs/large/se-b-sign-m24.webp';
+import seBSignM24Small from '../../assets/signs/small/se-b-sign-m24.webp';
+import seBSignM25Large from '../../assets/signs/large/se-b-sign-m25.webp';
+import seBSignM25Small from '../../assets/signs/small/se-b-sign-m25.webp';
+import seBSignM26Large from '../../assets/signs/large/se-b-sign-m26.webp';
+import seBSignM26Small from '../../assets/signs/small/se-b-sign-m26.webp';
+import seBSignM27Large from '../../assets/signs/large/se-b-sign-m27.webp';
+import seBSignM27Small from '../../assets/signs/small/se-b-sign-m27.webp';
+import seBSignM28Large from '../../assets/signs/large/se-b-sign-m28.webp';
+import seBSignM28Small from '../../assets/signs/small/se-b-sign-m28.webp';
+import seBSignM29Large from '../../assets/signs/large/se-b-sign-m29.webp';
+import seBSignM29Small from '../../assets/signs/small/se-b-sign-m29.webp';
+import seBSignM3Large from '../../assets/signs/large/se-b-sign-m3.webp';
+import seBSignM3Small from '../../assets/signs/small/se-b-sign-m3.webp';
+import seBSignM30Large from '../../assets/signs/large/se-b-sign-m30.webp';
+import seBSignM30Small from '../../assets/signs/small/se-b-sign-m30.webp';
+import seBSignM31Large from '../../assets/signs/large/se-b-sign-m31.webp';
+import seBSignM31Small from '../../assets/signs/small/se-b-sign-m31.webp';
+import seBSignM32Large from '../../assets/signs/large/se-b-sign-m32.webp';
+import seBSignM32Small from '../../assets/signs/small/se-b-sign-m32.webp';
+import seBSignM33Large from '../../assets/signs/large/se-b-sign-m33.webp';
+import seBSignM33Small from '../../assets/signs/small/se-b-sign-m33.webp';
+import seBSignM34Large from '../../assets/signs/large/se-b-sign-m34.webp';
+import seBSignM34Small from '../../assets/signs/small/se-b-sign-m34.webp';
+import seBSignM4Large from '../../assets/signs/large/se-b-sign-m4.webp';
+import seBSignM4Small from '../../assets/signs/small/se-b-sign-m4.webp';
+import seBSignM5Large from '../../assets/signs/large/se-b-sign-m5.webp';
+import seBSignM5Small from '../../assets/signs/small/se-b-sign-m5.webp';
+import seBSignM6Large from '../../assets/signs/large/se-b-sign-m6.webp';
+import seBSignM6Small from '../../assets/signs/small/se-b-sign-m6.webp';
+import seBSignM7Large from '../../assets/signs/large/se-b-sign-m7.webp';
+import seBSignM7Small from '../../assets/signs/small/se-b-sign-m7.webp';
+import seBSignM8Large from '../../assets/signs/large/se-b-sign-m8.webp';
+import seBSignM8Small from '../../assets/signs/small/se-b-sign-m8.webp';
+import seBSignM9Large from '../../assets/signs/large/se-b-sign-m9.webp';
+import seBSignM9Small from '../../assets/signs/small/se-b-sign-m9.webp';
+import seBSignP1Large from '../../assets/signs/large/se-b-sign-p1.webp';
+import seBSignP1Small from '../../assets/signs/small/se-b-sign-p1.webp';
+import seBSignP10Large from '../../assets/signs/large/se-b-sign-p10.webp';
+import seBSignP10Small from '../../assets/signs/small/se-b-sign-p10.webp';
+import seBSignP11Large from '../../assets/signs/large/se-b-sign-p11.webp';
+import seBSignP11Small from '../../assets/signs/small/se-b-sign-p11.webp';
+import seBSignP2Large from '../../assets/signs/large/se-b-sign-p2.webp';
+import seBSignP2Small from '../../assets/signs/small/se-b-sign-p2.webp';
+import seBSignP3Large from '../../assets/signs/large/se-b-sign-p3.webp';
+import seBSignP3Small from '../../assets/signs/small/se-b-sign-p3.webp';
+import seBSignP4Large from '../../assets/signs/large/se-b-sign-p4.webp';
+import seBSignP4Small from '../../assets/signs/small/se-b-sign-p4.webp';
+import seBSignP5Large from '../../assets/signs/large/se-b-sign-p5.webp';
+import seBSignP5Small from '../../assets/signs/small/se-b-sign-p5.webp';
+import seBSignP6Large from '../../assets/signs/large/se-b-sign-p6.webp';
+import seBSignP6Small from '../../assets/signs/small/se-b-sign-p6.webp';
+import seBSignP7Large from '../../assets/signs/large/se-b-sign-p7.webp';
+import seBSignP7Small from '../../assets/signs/small/se-b-sign-p7.webp';
+import seBSignP8Large from '../../assets/signs/large/se-b-sign-p8.webp';
+import seBSignP8Small from '../../assets/signs/small/se-b-sign-p8.webp';
+import seBSignP9Large from '../../assets/signs/large/se-b-sign-p9.webp';
+import seBSignP9Small from '../../assets/signs/small/se-b-sign-p9.webp';
+import seBSignSig1Large from '../../assets/signs/large/se-b-sign-sig1.webp';
+import seBSignSig1Small from '../../assets/signs/small/se-b-sign-sig1.webp';
+import seBSignSig10Large from '../../assets/signs/large/se-b-sign-sig10.webp';
+import seBSignSig10Small from '../../assets/signs/small/se-b-sign-sig10.webp';
+import seBSignSig11Large from '../../assets/signs/large/se-b-sign-sig11.webp';
+import seBSignSig11Small from '../../assets/signs/small/se-b-sign-sig11.webp';
+import seBSignSig12Large from '../../assets/signs/large/se-b-sign-sig12.webp';
+import seBSignSig12Small from '../../assets/signs/small/se-b-sign-sig12.webp';
+import seBSignSig13Large from '../../assets/signs/large/se-b-sign-sig13.webp';
+import seBSignSig13Small from '../../assets/signs/small/se-b-sign-sig13.webp';
+import seBSignSig14Large from '../../assets/signs/large/se-b-sign-sig14.webp';
+import seBSignSig14Small from '../../assets/signs/small/se-b-sign-sig14.webp';
+import seBSignSig16Large from '../../assets/signs/large/se-b-sign-sig16.webp';
+import seBSignSig16Small from '../../assets/signs/small/se-b-sign-sig16.webp';
+import seBSignSig17Large from '../../assets/signs/large/se-b-sign-sig17.webp';
+import seBSignSig17Small from '../../assets/signs/small/se-b-sign-sig17.webp';
+import seBSignSig18Large from '../../assets/signs/large/se-b-sign-sig18.webp';
+import seBSignSig18Small from '../../assets/signs/small/se-b-sign-sig18.webp';
+import seBSignSig2Large from '../../assets/signs/large/se-b-sign-sig2.webp';
+import seBSignSig2Small from '../../assets/signs/small/se-b-sign-sig2.webp';
+import seBSignSig3Large from '../../assets/signs/large/se-b-sign-sig3.webp';
+import seBSignSig3Small from '../../assets/signs/small/se-b-sign-sig3.webp';
+import seBSignSig4Large from '../../assets/signs/large/se-b-sign-sig4.webp';
+import seBSignSig4Small from '../../assets/signs/small/se-b-sign-sig4.webp';
+import seBSignSig5Large from '../../assets/signs/large/se-b-sign-sig5.webp';
+import seBSignSig5Small from '../../assets/signs/small/se-b-sign-sig5.webp';
+import seBSignSig6Large from '../../assets/signs/large/se-b-sign-sig6.webp';
+import seBSignSig6Small from '../../assets/signs/small/se-b-sign-sig6.webp';
+import seBSignSig7Large from '../../assets/signs/large/se-b-sign-sig7.webp';
+import seBSignSig7Small from '../../assets/signs/small/se-b-sign-sig7.webp';
+import seBSignSig8Large from '../../assets/signs/large/se-b-sign-sig8.webp';
+import seBSignSig8Small from '../../assets/signs/small/se-b-sign-sig8.webp';
+import seBSignSig9Large from '../../assets/signs/large/se-b-sign-sig9.webp';
+import seBSignSig9Small from '../../assets/signs/small/se-b-sign-sig9.webp';
+import seBSignT1Large from '../../assets/signs/large/se-b-sign-t1.webp';
+import seBSignT1Small from '../../assets/signs/small/se-b-sign-t1.webp';
+import seBSignT10Large from '../../assets/signs/large/se-b-sign-t10.webp';
+import seBSignT10Small from '../../assets/signs/small/se-b-sign-t10.webp';
+import seBSignT11Large from '../../assets/signs/large/se-b-sign-t11.webp';
+import seBSignT11Small from '../../assets/signs/small/se-b-sign-t11.webp';
+import seBSignT12Large from '../../assets/signs/large/se-b-sign-t12.webp';
+import seBSignT12Small from '../../assets/signs/small/se-b-sign-t12.webp';
+import seBSignT13Large from '../../assets/signs/large/se-b-sign-t13.webp';
+import seBSignT13Small from '../../assets/signs/small/se-b-sign-t13.webp';
+import seBSignT14Large from '../../assets/signs/large/se-b-sign-t14.webp';
+import seBSignT14Small from '../../assets/signs/small/se-b-sign-t14.webp';
+import seBSignT15Large from '../../assets/signs/large/se-b-sign-t15.webp';
+import seBSignT15Small from '../../assets/signs/small/se-b-sign-t15.webp';
+import seBSignT16Large from '../../assets/signs/large/se-b-sign-t16.webp';
+import seBSignT16Small from '../../assets/signs/small/se-b-sign-t16.webp';
+import seBSignT17Large from '../../assets/signs/large/se-b-sign-t17.webp';
+import seBSignT17Small from '../../assets/signs/small/se-b-sign-t17.webp';
+import seBSignT18Large from '../../assets/signs/large/se-b-sign-t18.webp';
+import seBSignT18Small from '../../assets/signs/small/se-b-sign-t18.webp';
+import seBSignT19Large from '../../assets/signs/large/se-b-sign-t19.webp';
+import seBSignT19Small from '../../assets/signs/small/se-b-sign-t19.webp';
+import seBSignT2Large from '../../assets/signs/large/se-b-sign-t2.webp';
+import seBSignT2Small from '../../assets/signs/small/se-b-sign-t2.webp';
+import seBSignT20Large from '../../assets/signs/large/se-b-sign-t20.webp';
+import seBSignT20Small from '../../assets/signs/small/se-b-sign-t20.webp';
+import seBSignT21Large from '../../assets/signs/large/se-b-sign-t21.webp';
+import seBSignT21Small from '../../assets/signs/small/se-b-sign-t21.webp';
+import seBSignT22Large from '../../assets/signs/large/se-b-sign-t22.webp';
+import seBSignT22Small from '../../assets/signs/small/se-b-sign-t22.webp';
+import seBSignT24Large from '../../assets/signs/large/se-b-sign-t24.webp';
+import seBSignT24Small from '../../assets/signs/small/se-b-sign-t24.webp';
+import seBSignT25Large from '../../assets/signs/large/se-b-sign-t25.webp';
+import seBSignT25Small from '../../assets/signs/small/se-b-sign-t25.webp';
+import seBSignT3Large from '../../assets/signs/large/se-b-sign-t3.webp';
+import seBSignT3Small from '../../assets/signs/small/se-b-sign-t3.webp';
+import seBSignT4Large from '../../assets/signs/large/se-b-sign-t4.webp';
+import seBSignT4Small from '../../assets/signs/small/se-b-sign-t4.webp';
+import seBSignT5Large from '../../assets/signs/large/se-b-sign-t5.webp';
+import seBSignT5Small from '../../assets/signs/small/se-b-sign-t5.webp';
+import seBSignT6Large from '../../assets/signs/large/se-b-sign-t6.webp';
+import seBSignT6Small from '../../assets/signs/small/se-b-sign-t6.webp';
+import seBSignT7Large from '../../assets/signs/large/se-b-sign-t7.webp';
+import seBSignT7Small from '../../assets/signs/small/se-b-sign-t7.webp';
+import seBSignT8Large from '../../assets/signs/large/se-b-sign-t8.webp';
+import seBSignT8Small from '../../assets/signs/small/se-b-sign-t8.webp';
+import seBSignT9Large from '../../assets/signs/large/se-b-sign-t9.webp';
+import seBSignT9Small from '../../assets/signs/small/se-b-sign-t9.webp';
+import seBSignV1Large from '../../assets/signs/large/se-b-sign-v1.webp';
+import seBSignV1Small from '../../assets/signs/small/se-b-sign-v1.webp';
+import seBSignV2Large from '../../assets/signs/large/se-b-sign-v2.webp';
+import seBSignV2Small from '../../assets/signs/small/se-b-sign-v2.webp';
+import seBSignV3Large from '../../assets/signs/large/se-b-sign-v3.webp';
+import seBSignV3Small from '../../assets/signs/small/se-b-sign-v3.webp';
+import seBSignX1Large from '../../assets/signs/large/se-b-sign-x1.webp';
+import seBSignX1Small from '../../assets/signs/small/se-b-sign-x1.webp';
+import seBSignX10Large from '../../assets/signs/large/se-b-sign-x10.webp';
+import seBSignX10Small from '../../assets/signs/small/se-b-sign-x10.webp';
+import seBSignX2Large from '../../assets/signs/large/se-b-sign-x2.webp';
+import seBSignX2Small from '../../assets/signs/small/se-b-sign-x2.webp';
+import seBSignX3Large from '../../assets/signs/large/se-b-sign-x3.webp';
+import seBSignX3Small from '../../assets/signs/small/se-b-sign-x3.webp';
+import seBSignX4Large from '../../assets/signs/large/se-b-sign-x4.webp';
+import seBSignX4Small from '../../assets/signs/small/se-b-sign-x4.webp';
+import seBSignX5Large from '../../assets/signs/large/se-b-sign-x5.webp';
+import seBSignX5Small from '../../assets/signs/small/se-b-sign-x5.webp';
+import seBSignX6Large from '../../assets/signs/large/se-b-sign-x6.webp';
+import seBSignX6Small from '../../assets/signs/small/se-b-sign-x6.webp';
+import seBSignX7Large from '../../assets/signs/large/se-b-sign-x7.webp';
+import seBSignX7Small from '../../assets/signs/small/se-b-sign-x7.webp';
+import seBSignX8Large from '../../assets/signs/large/se-b-sign-x8.webp';
+import seBSignX8Small from '../../assets/signs/small/se-b-sign-x8.webp';
+import seBSignX9Large from '../../assets/signs/large/se-b-sign-x9.webp';
+import seBSignX9Small from '../../assets/signs/small/se-b-sign-x9.webp';
+import seBSignY1Large from '../../assets/signs/large/se-b-sign-y1.webp';
+import seBSignY1Small from '../../assets/signs/small/se-b-sign-y1.webp';
+import seBSignY3Large from '../../assets/signs/large/se-b-sign-y3.webp';
+import seBSignY3Small from '../../assets/signs/small/se-b-sign-y3.webp';
+import seBSignY4Large from '../../assets/signs/large/se-b-sign-y4.webp';
+import seBSignY4Small from '../../assets/signs/small/se-b-sign-y4.webp';
+
+/** The finished pictures of each road sign, by its ID: the print of the SVG that they were drawn from, the large one and the small one. */
+export const drawnFaces: Readonly<
+  Partial<Record<string, readonly [print: number, large: number, small: number]>>
+> = {
+  'se-b-sign-a1': [4248265343, seBSignA1Large, seBSignA1Small],
+  'se-b-sign-a10': [1337792924, seBSignA10Large, seBSignA10Small],
+  'se-b-sign-a11': [1154577239, seBSignA11Large, seBSignA11Small],
+  'se-b-sign-a12': [4000183698, seBSignA12Large, seBSignA12Small],
+  'se-b-sign-a13': [3179195372, seBSignA13Large, seBSignA13Small],
+  'se-b-sign-a14': [1906633082, seBSignA14Large, seBSignA14Small],
+  'se-b-sign-a15': [2690158368, seBSignA15Large, seBSignA15Small],
+  'se-b-sign-a16': [4018620813, seBSignA16Large, seBSignA16Small],
+  'se-b-sign-a17': [537658476, seBSignA17Large, seBSignA17Small],
+  'se-b-sign-a18': [3622123134, seBSignA18Large, seBSignA18Small],
+  'se-b-sign-a19': [2322370744, seBSignA19Large, seBSignA19Small],
+  'se-b-sign-a2': [3492591181, seBSignA2Large, seBSignA2Small],
+  'se-b-sign-a20': [2017330116, seBSignA20Large, seBSignA20Small],
+  'se-b-sign-a21': [1258620835, seBSignA21Large, seBSignA21Small],
+  'se-b-sign-a22': [99713738, seBSignA22Large, seBSignA22Small],
+  'se-b-sign-a23': [1854115780, seBSignA23Large, seBSignA23Small],
+  'se-b-sign-a24': [4094509464, seBSignA24Large, seBSignA24Small],
+  'se-b-sign-a25': [3852387540, seBSignA25Large, seBSignA25Small],
+  'se-b-sign-a26': [2323976316, seBSignA26Large, seBSignA26Small],
+  'se-b-sign-a27': [1449541450, seBSignA27Large, seBSignA27Small],
+  'se-b-sign-a28': [3683729020, seBSignA28Large, seBSignA28Small],
+  'se-b-sign-a29': [2065763543, seBSignA29Large, seBSignA29Small],
+  'se-b-sign-a3': [2283110768, seBSignA3Large, seBSignA3Small],
+  'se-b-sign-a30': [2113890269, seBSignA30Large, seBSignA30Small],
+  'se-b-sign-a31': [856594729, seBSignA31Large, seBSignA31Small],
+  'se-b-sign-a32': [2825002021, seBSignA32Large, seBSignA32Small],
+  'se-b-sign-a33': [447710413, seBSignA33Large, seBSignA33Small],
+  'se-b-sign-a34': [2396810631, seBSignA34Large, seBSignA34Small],
+  'se-b-sign-a35': [2738016705, seBSignA35Large, seBSignA35Small],
+  'se-b-sign-a36': [2589201031, seBSignA36Large, seBSignA36Small],
+  'se-b-sign-a37': [1486457334, seBSignA37Large, seBSignA37Small],
+  'se-b-sign-a38': [1315883361, seBSignA38Large, seBSignA38Small],
+  'se-b-sign-a39': [3959541057, seBSignA39Large, seBSignA39Small],
+  'se-b-sign-a4': [1391289151, seBSignA4Large, seBSignA4Small],
+  'se-b-sign-a40': [2048671291, seBSignA40Large, seBSignA40Small],
+  'se-b-sign-a41': [3447716561, seBSignA41Large, seBSignA41Small],
+  'se-b-sign-a5': [3254041006, seBSignA5Large, seBSignA5Small],
+  'se-b-sign-a6': [2039448606, seBSignA6Large, seBSignA6Small],
+  'se-b-sign-a7': [2753197611, seBSignA7Large, seBSignA7Small],
+  'se-b-sign-a8': [1003770170, seBSignA8Large, seBSignA8Small],
+  'se-b-sign-a9': [1459758112, seBSignA9Large, seBSignA9Small],
+  'se-b-sign-b1': [156799578, seBSignB1Large, seBSignB1Small],
+  'se-b-sign-b2': [997886697, seBSignB2Large, seBSignB2Small],
+  'se-b-sign-b3': [1420921683, seBSignB3Large, seBSignB3Small],
+  'se-b-sign-b4': [3166493536, seBSignB4Large, seBSignB4Small],
+  'se-b-sign-b5': [140587619, seBSignB5Large, seBSignB5Small],
+  'se-b-sign-b6': [941883257, seBSignB6Large, seBSignB6Small],
+  'se-b-sign-b7': [1099801396, seBSignB7Large, seBSignB7Small],
+  'se-b-sign-b8': [3410613394, seBSignB8Large, seBSignB8Small],
+  'se-b-sign-c1': [3602040307, seBSignC1Large, seBSignC1Small],
+  'se-b-sign-c10': [2323918878, seBSignC10Large, seBSignC10Small],
+  'se-b-sign-c11': [2235191596, seBSignC11Large, seBSignC11Small],
+  'se-b-sign-c12': [621840173, seBSignC12Large, seBSignC12Small],
+  'se-b-sign-c13': [1292036977, seBSignC13Large, seBSignC13Small],
+  'se-b-sign-c14': [2655931879, seBSignC14Large, seBSignC14Small],
+  'se-b-sign-c15': [3446595699, seBSignC15Large, seBSignC15Small],
+  'se-b-sign-c16': [828661538, seBSignC16Large, seBSignC16Small],
+  'se-b-sign-c17': [2994322316, seBSignC17Large, seBSignC17Small],
+  'se-b-sign-c18': [1853871174, seBSignC18Large, seBSignC18Small],
+  'se-b-sign-c19': [2855544990, seBSignC19Large, seBSignC19Small],
+  'se-b-sign-c2': [4053116740, seBSignC2Large, seBSignC2Small],
+  'se-b-sign-c20': [4197408683, seBSignC20Large, seBSignC20Small],
+  'se-b-sign-c21': [1454758715, seBSignC21Large, seBSignC21Small],
+  'se-b-sign-c22': [3426971282, seBSignC22Large, seBSignC22Small],
+  'se-b-sign-c23': [3552376863, seBSignC23Large, seBSignC23Small],
+  'se-b-sign-c24': [1699965559, seBSignC24Large, seBSignC24Small],
+  'se-b-sign-c25': [2605185668, seBSignC25Large, seBSignC25Small],
+  'se-b-sign-c26': [2585675100, seBSignC26Large, seBSignC26Small],
+  'se-b-sign-c27': [822955358, seBSignC27Large, seBSignC27Small],
+  'se-b-sign-c28': [4057460394, seBSignC28Large, seBSignC28Small],
+  'se-b-sign-c29': [2519894865, seBSignC29Large, seBSignC29Small],
+  'se-b-sign-c3': [176916280, seBSignC3Large, seBSignC3Small],
+  'se-b-sign-c30': [1660895485, seBSignC30Large, seBSignC30Small],
+  'se-b-sign-c31': [2073802449, seBSignC31Large, seBSignC31Small],
+  'se-b-sign-c32': [3789450366, seBSignC32Large, seBSignC32Small],
+  'se-b-sign-c33': [2441600869, seBSignC33Large, seBSignC33Small],
+  'se-b-sign-c34': [387532641, seBSignC34Large, seBSignC34Small],
+  'se-b-sign-c35': [2414230265, seBSignC35Large, seBSignC35Small],
+  'se-b-sign-c36': [3103270736, seBSignC36Large, seBSignC36Small],
+  'se-b-sign-c37': [766996795, seBSignC37Large, seBSignC37Small],
+  'se-b-sign-c38': [264331505, seBSignC38Large, seBSignC38Small],
+  'se-b-sign-c39': [1914249660, seBSignC39Large, seBSignC39Small],
+  'se-b-sign-c4': [3421711034, seBSignC4Large, seBSignC4Small],
+  'se-b-sign-c40': [3612251419, seBSignC40Large, seBSignC40Small],
+  'se-b-sign-c41': [3689745490, seBSignC41Large, seBSignC41Small],
+  'se-b-sign-c42': [3412066742, seBSignC42Large, seBSignC42Small],
+  'se-b-sign-c43': [1990338929, seBSignC43Large, seBSignC43Small],
+  'se-b-sign-c44': [3973193501, seBSignC44Large, seBSignC44Small],
+  'se-b-sign-c45': [76015679, seBSignC45Large, seBSignC45Small],
+  'se-b-sign-c46': [2862458982, seBSignC46Large, seBSignC46Small],
+  'se-b-sign-c5': [1822206359, seBSignC5Large, seBSignC5Small],
+  'se-b-sign-c6': [1268488248, seBSignC6Large, seBSignC6Small],
+  'se-b-sign-c7': [932825741, seBSignC7Large, seBSignC7Small],
+  'se-b-sign-c8': [2278533647, seBSignC8Large, seBSignC8Small],
+  'se-b-sign-c9': [3086819454, seBSignC9Large, seBSignC9Small],
+  'se-b-sign-d1': [2051225671, seBSignD1Large, seBSignD1Small],
+  'se-b-sign-d10': [832895205, seBSignD10Large, seBSignD10Small],
+  'se-b-sign-d11': [4210141365, seBSignD11Large, seBSignD11Small],
+  'se-b-sign-d12': [845255879, seBSignD12Large, seBSignD12Small],
+  'se-b-sign-d2': [2347240175, seBSignD2Large, seBSignD2Small],
+  'se-b-sign-d3': [3766781696, seBSignD3Large, seBSignD3Small],
+  'se-b-sign-d4': [295276321, seBSignD4Large, seBSignD4Small],
+  'se-b-sign-d5': [1939154021, seBSignD5Large, seBSignD5Small],
+  'se-b-sign-d6': [3726908925, seBSignD6Large, seBSignD6Small],
+  'se-b-sign-d7': [1017746151, seBSignD7Large, seBSignD7Small],
+  'se-b-sign-d8': [145489400, seBSignD8Large, seBSignD8Small],
+  'se-b-sign-d9': [2432482656, seBSignD9Large, seBSignD9Small],
+  'se-b-sign-e1': [352644744, seBSignE1Large, seBSignE1Small],
+  'se-b-sign-e10': [558922306, seBSignE10Large, seBSignE10Small],
+  'se-b-sign-e11': [990266039, seBSignE11Large, seBSignE11Small],
+  'se-b-sign-e12': [3040885350, seBSignE12Large, seBSignE12Small],
+  'se-b-sign-e13': [543693962, seBSignE13Large, seBSignE13Small],
+  'se-b-sign-e14': [4042472934, seBSignE14Large, seBSignE14Small],
+  'se-b-sign-e15': [2711490138, seBSignE15Large, seBSignE15Small],
+  'se-b-sign-e16': [155807790, seBSignE16Large, seBSignE16Small],
+  'se-b-sign-e17': [2609670457, seBSignE17Large, seBSignE17Small],
+  'se-b-sign-e18': [322244365, seBSignE18Large, seBSignE18Small],
+  'se-b-sign-e19': [731117060, seBSignE19Large, seBSignE19Small],
+  'se-b-sign-e2': [4178127029, seBSignE2Large, seBSignE2Small],
+  'se-b-sign-e20': [2088758691, seBSignE20Large, seBSignE20Small],
+  'se-b-sign-e21': [20573274, seBSignE21Large, seBSignE21Small],
+  'se-b-sign-e22': [2459193833, seBSignE22Large, seBSignE22Small],
+  'se-b-sign-e23': [1336026012, seBSignE23Large, seBSignE23Small],
+  'se-b-sign-e24': [886114286, seBSignE24Large, seBSignE24Small],
+  'se-b-sign-e25': [1669777690, seBSignE25Large, seBSignE25Small],
+  'se-b-sign-e26': [551016463, seBSignE26Large, seBSignE26Small],
+  'se-b-sign-e27': [1179444025, seBSignE27Large, seBSignE27Small],
+  'se-b-sign-e28': [1040558578, seBSignE28Large, seBSignE28Small],
+  'se-b-sign-e29': [3094582915, seBSignE29Large, seBSignE29Small],
+  'se-b-sign-e3': [1633761227, seBSignE3Large, seBSignE3Small],
+  'se-b-sign-e30': [1001017908, seBSignE30Large, seBSignE30Small],
+  'se-b-sign-e31': [1276016630, seBSignE31Large, seBSignE31Small],
+  'se-b-sign-e32': [1510751831, seBSignE32Large, seBSignE32Small],
+  'se-b-sign-e33': [826544956, seBSignE33Large, seBSignE33Small],
+  'se-b-sign-e34': [743581755, seBSignE34Large, seBSignE34Small],
+  'se-b-sign-e4': [874430976, seBSignE4Large, seBSignE4Small],
+  'se-b-sign-e5': [1844143946, seBSignE5Large, seBSignE5Small],
+  'se-b-sign-e6': [60043394, seBSignE6Large, seBSignE6Small],
+  'se-b-sign-e7': [1989967897, seBSignE7Large, seBSignE7Small],
+  'se-b-sign-e8': [2033798621, seBSignE8Large, seBSignE8Small],
+  'se-b-sign-e9': [1387092155, seBSignE9Large, seBSignE9Small],
+  'se-b-sign-f1': [3173064673, seBSignF1Large, seBSignF1Small],
+  'se-b-sign-f10': [584330760, seBSignF10Large, seBSignF10Small],
+  'se-b-sign-f11': [699925727, seBSignF11Large, seBSignF11Small],
+  'se-b-sign-f12': [644616710, seBSignF12Large, seBSignF12Small],
+  'se-b-sign-f13': [522278223, seBSignF13Large, seBSignF13Small],
+  'se-b-sign-f14': [1457095766, seBSignF14Large, seBSignF14Small],
+  'se-b-sign-f15': [240846105, seBSignF15Large, seBSignF15Small],
+  'se-b-sign-f16': [2488455085, seBSignF16Large, seBSignF16Small],
+  'se-b-sign-f17': [3396240785, seBSignF17Large, seBSignF17Small],
+  'se-b-sign-f18': [4028366583, seBSignF18Large, seBSignF18Small],
+  'se-b-sign-f19': [1085082132, seBSignF19Large, seBSignF19Small],
+  'se-b-sign-f2': [2000049349, seBSignF2Large, seBSignF2Small],
+  'se-b-sign-f20': [2532443177, seBSignF20Large, seBSignF20Small],
+  'se-b-sign-f21': [2681434351, seBSignF21Large, seBSignF21Small],
+  'se-b-sign-f22': [52886897, seBSignF22Large, seBSignF22Small],
+  'se-b-sign-f23': [1100875340, seBSignF23Large, seBSignF23Small],
+  'se-b-sign-f24': [341636490, seBSignF24Large, seBSignF24Small],
+  'se-b-sign-f25': [3701537173, seBSignF25Large, seBSignF25Small],
+  'se-b-sign-f26': [2857681949, seBSignF26Large, seBSignF26Small],
+  'se-b-sign-f27': [264747719, seBSignF27Large, seBSignF27Small],
+  'se-b-sign-f28': [2461137542, seBSignF28Large, seBSignF28Small],
+  'se-b-sign-f29': [1599909030, seBSignF29Large, seBSignF29Small],
+  'se-b-sign-f3': [2139268671, seBSignF3Large, seBSignF3Small],
+  'se-b-sign-f30': [2371009949, seBSignF30Large, seBSignF30Small],
+  'se-b-sign-f31': [1452395392, seBSignF31Large, seBSignF31Small],
+  'se-b-sign-f31a': [1465266331, seBSignF31aLarge, seBSignF31aSmall],
+  'se-b-sign-f32': [1735257404, seBSignF32Large, seBSignF32Small],
+  'se-b-sign-f33': [2660557715, seBSignF33Large, seBSignF33Small],
+  'se-b-sign-f4': [188535607, seBSignF4Large, seBSignF4Small],
+  'se-b-sign-f5': [1399602894, seBSignF5Large, seBSignF5Small],
+  'se-b-sign-f6': [566559171, seBSignF6Large, seBSignF6Small],
+  'se-b-sign-f7': [715994532, seBSignF7Large, seBSignF7Small],
+  'se-b-sign-f8': [3371160453, seBSignF8Large, seBSignF8Small],
+  'se-b-sign-f9': [1878430757, seBSignF9Large, seBSignF9Small],
+  'se-b-sign-g1': [2858512028, seBSignG1Large, seBSignG1Small],
+  'se-b-sign-g10': [793668701, seBSignG10Large, seBSignG10Small],
+  'se-b-sign-g11': [3258956726, seBSignG11Large, seBSignG11Small],
+  'se-b-sign-g12': [5733290, seBSignG12Large, seBSignG12Small],
+  'se-b-sign-g2': [3115818702, seBSignG2Large, seBSignG2Small],
+  'se-b-sign-g3': [497874368, seBSignG3Large, seBSignG3Small],
+  'se-b-sign-g4': [3437315874, seBSignG4Large, seBSignG4Small],
+  'se-b-sign-g5': [3034906367, seBSignG5Large, seBSignG5Small],
+  'se-b-sign-g6': [1704949428, seBSignG6Large, seBSignG6Small],
+  'se-b-sign-g7': [1533753697, seBSignG7Large, seBSignG7Small],
+  'se-b-sign-g8': [3056844553, seBSignG8Large, seBSignG8Small],
+  'se-b-sign-g9': [1563301468, seBSignG9Large, seBSignG9Small],
+  'se-b-sign-h1': [2382734320, seBSignH1Large, seBSignH1Small],
+  'se-b-sign-h10': [3499408449, seBSignH10Large, seBSignH10Small],
+  'se-b-sign-h11': [333651577, seBSignH11Large, seBSignH11Small],
+  'se-b-sign-h12': [4157927009, seBSignH12Large, seBSignH12Small],
+  'se-b-sign-h13': [2040747455, seBSignH13Large, seBSignH13Small],
+  'se-b-sign-h14': [216191037, seBSignH14Large, seBSignH14Small],
+  'se-b-sign-h15': [3313719725, seBSignH15Large, seBSignH15Small],
+  'se-b-sign-h16': [2030999662, seBSignH16Large, seBSignH16Small],
+  'se-b-sign-h17': [922210555, seBSignH17Large, seBSignH17Small],
+  'se-b-sign-h18': [1568713225, seBSignH18Large, seBSignH18Small],
+  'se-b-sign-h19': [2227981781, seBSignH19Large, seBSignH19Small],
+  'se-b-sign-h2': [3199009457, seBSignH2Large, seBSignH2Small],
+  'se-b-sign-h20': [4147960198, seBSignH20Large, seBSignH20Small],
+  'se-b-sign-h21': [419655620, seBSignH21Large, seBSignH21Small],
+  'se-b-sign-h22': [394211959, seBSignH22Large, seBSignH22Small],
+  'se-b-sign-h23': [1786528600, seBSignH23Large, seBSignH23Small],
+  'se-b-sign-h24': [1865671453, seBSignH24Large, seBSignH24Small],
+  'se-b-sign-h25': [1600874968, seBSignH25Large, seBSignH25Small],
+  'se-b-sign-h26': [2290430174, seBSignH26Large, seBSignH26Small],
+  'se-b-sign-h27': [761703076, seBSignH27Large, seBSignH27Small],
+  'se-b-sign-h28': [2300046199, seBSignH28Large, seBSignH28Small],
+  'se-b-sign-h3': [1962917526, seBSignH3Large, seBSignH3Small],
+  'se-b-sign-h4': [39201092, seBSignH4Large, seBSignH4Small],
+  'se-b-sign-h5': [1332765441, seBSignH5Large, seBSignH5Small],
+  'se-b-sign-h6': [2759355264, seBSignH6Large, seBSignH6Small],
+  'se-b-sign-h7': [3232630766, seBSignH7Large, seBSignH7Small],
+  'se-b-sign-h8': [775312880, seBSignH8Large, seBSignH8Small],
+  'se-b-sign-h9': [1298694537, seBSignH9Large, seBSignH9Small],
+  'se-b-sign-i1': [1447643081, seBSignI1Large, seBSignI1Small],
+  'se-b-sign-i2': [3465033301, seBSignI2Large, seBSignI2Small],
+  'se-b-sign-i3': [53292921, seBSignI3Large, seBSignI3Small],
+  'se-b-sign-i4': [505853897, seBSignI4Large, seBSignI4Small],
+  'se-b-sign-j2': [3549102264, seBSignJ2Large, seBSignJ2Small],
+  'se-b-sign-j3': [2754616029, seBSignJ3Large, seBSignJ3Small],
+  'se-b-sign-m1': [649425284, seBSignM1Large, seBSignM1Small],
+  'se-b-sign-m10': [2517789002, seBSignM10Large, seBSignM10Small],
+  'se-b-sign-m11': [2008583982, seBSignM11Large, seBSignM11Small],
+  'se-b-sign-m12': [1135586958, seBSignM12Large, seBSignM12Small],
+  'se-b-sign-m13': [641563529, seBSignM13Large, seBSignM13Small],
+  'se-b-sign-m14': [3325944676, seBSignM14Large, seBSignM14Small],
+  'se-b-sign-m15': [4046151898, seBSignM15Large, seBSignM15Small],
+  'se-b-sign-m16': [3723156638, seBSignM16Large, seBSignM16Small],
+  'se-b-sign-m17': [2136064451, seBSignM17Large, seBSignM17Small],
+  'se-b-sign-m17a': [2329985390, seBSignM17aLarge, seBSignM17aSmall],
+  'se-b-sign-m18': [657554478, seBSignM18Large, seBSignM18Small],
+  'se-b-sign-m19': [3949526492, seBSignM19Large, seBSignM19Small],
+  'se-b-sign-m2': [5891396, seBSignM2Large, seBSignM2Small],
+  'se-b-sign-m20': [878259027, seBSignM20Large, seBSignM20Small],
+  'se-b-sign-m21': [442104892, seBSignM21Large, seBSignM21Small],
+  'se-b-sign-m22': [3491296383, seBSignM22Large, seBSignM22Small],
+  'se-b-sign-m23': [3536711476, seBSignM23Large, seBSignM23Small],
+  'se-b-sign-m24': [98736033, seBSignM24Large, seBSignM24Small],
+  'se-b-sign-m25': [1652750181, seBSignM25Large, seBSignM25Small],
+  'se-b-sign-m26': [3153337048, seBSignM26Large, seBSignM26Small],
+  'se-b-sign-m27': [936014177, seBSignM27Large, seBSignM27Small],
+  'se-b-sign-m28': [2785711103, seBSignM28Large, seBSignM28Small],
+  'se-b-sign-m29': [719211671, seBSignM29Large, seBSignM29Small],
+  'se-b-sign-m3': [3129224939, seBSignM3Large, seBSignM3Small],
+  'se-b-sign-m30': [4130004894, seBSignM30Large, seBSignM30Small],
+  'se-b-sign-m31': [2274006597, seBSignM31Large, seBSignM31Small],
+  'se-b-sign-m32': [4030436389, seBSignM32Large, seBSignM32Small],
+  'se-b-sign-m33': [1235083489, seBSignM33Large, seBSignM33Small],
+  'se-b-sign-m34': [3005316107, seBSignM34Large, seBSignM34Small],
+  'se-b-sign-m4': [2013542950, seBSignM4Large, seBSignM4Small],
+  'se-b-sign-m5': [646966015, seBSignM5Large, seBSignM5Small],
+  'se-b-sign-m6': [1124295425, seBSignM6Large, seBSignM6Small],
+  'se-b-sign-m7': [307398167, seBSignM7Large, seBSignM7Small],
+  'se-b-sign-m8': [2726605893, seBSignM8Large, seBSignM8Small],
+  'se-b-sign-m9': [4089911235, seBSignM9Large, seBSignM9Small],
+  'se-b-sign-p1': [3683499993, seBSignP1Large, seBSignP1Small],
+  'se-b-sign-p10': [2800390522, seBSignP10Large, seBSignP10Small],
+  'se-b-sign-p11': [3339514542, seBSignP11Large, seBSignP11Small],
+  'se-b-sign-p2': [737008936, seBSignP2Large, seBSignP2Small],
+  'se-b-sign-p3': [754384230, seBSignP3Large, seBSignP3Small],
+  'se-b-sign-p4': [3737364153, seBSignP4Large, seBSignP4Small],
+  'se-b-sign-p5': [1814427472, seBSignP5Large, seBSignP5Small],
+  'se-b-sign-p6': [1646408002, seBSignP6Large, seBSignP6Small],
+  'se-b-sign-p7': [1975568104, seBSignP7Large, seBSignP7Small],
+  'se-b-sign-p8': [4033919286, seBSignP8Large, seBSignP8Small],
+  'se-b-sign-p9': [1836867303, seBSignP9Large, seBSignP9Small],
+  'se-b-sign-sig1': [1735840248, seBSignSig1Large, seBSignSig1Small],
+  'se-b-sign-sig10': [964688616, seBSignSig10Large, seBSignSig10Small],
+  'se-b-sign-sig11': [1516774701, seBSignSig11Large, seBSignSig11Small],
+  'se-b-sign-sig12': [3622523503, seBSignSig12Large, seBSignSig12Small],
+  'se-b-sign-sig13': [3516879033, seBSignSig13Large, seBSignSig13Small],
+  'se-b-sign-sig14': [555952658, seBSignSig14Large, seBSignSig14Small],
+  'se-b-sign-sig16': [4203915270, seBSignSig16Large, seBSignSig16Small],
+  'se-b-sign-sig17': [1699452660, seBSignSig17Large, seBSignSig17Small],
+  'se-b-sign-sig18': [1803140392, seBSignSig18Large, seBSignSig18Small],
+  'se-b-sign-sig2': [2585502117, seBSignSig2Large, seBSignSig2Small],
+  'se-b-sign-sig3': [3761310838, seBSignSig3Large, seBSignSig3Small],
+  'se-b-sign-sig4': [2280911864, seBSignSig4Large, seBSignSig4Small],
+  'se-b-sign-sig5': [348161843, seBSignSig5Large, seBSignSig5Small],
+  'se-b-sign-sig6': [753537151, seBSignSig6Large, seBSignSig6Small],
+  'se-b-sign-sig7': [35995427, seBSignSig7Large, seBSignSig7Small],
+  'se-b-sign-sig8': [2206540732, seBSignSig8Large, seBSignSig8Small],
+  'se-b-sign-sig9': [4154888276, seBSignSig9Large, seBSignSig9Small],
+  'se-b-sign-t1': [2669529415, seBSignT1Large, seBSignT1Small],
+  'se-b-sign-t10': [79518940, seBSignT10Large, seBSignT10Small],
+  'se-b-sign-t11': [1521728990, seBSignT11Large, seBSignT11Small],
+  'se-b-sign-t12': [1853170909, seBSignT12Large, seBSignT12Small],
+  'se-b-sign-t13': [1086868831, seBSignT13Large, seBSignT13Small],
+  'se-b-sign-t14': [92365330, seBSignT14Large, seBSignT14Small],
+  'se-b-sign-t15': [2066271039, seBSignT15Large, seBSignT15Small],
+  'se-b-sign-t16': [835250473, seBSignT16Large, seBSignT16Small],
+  'se-b-sign-t17': [2674215260, seBSignT17Large, seBSignT17Small],
+  'se-b-sign-t18': [2344465639, seBSignT18Large, seBSignT18Small],
+  'se-b-sign-t19': [1924299188, seBSignT19Large, seBSignT19Small],
+  'se-b-sign-t2': [2803333132, seBSignT2Large, seBSignT2Small],
+  'se-b-sign-t20': [1444964879, seBSignT20Large, seBSignT20Small],
+  'se-b-sign-t21': [3187062665, seBSignT21Large, seBSignT21Small],
+  'se-b-sign-t22': [747762515, seBSignT22Large, seBSignT22Small],
+  'se-b-sign-t24': [4215406363, seBSignT24Large, seBSignT24Small],
+  'se-b-sign-t25': [1563468395, seBSignT25Large, seBSignT25Small],
+  'se-b-sign-t3': [1866010239, seBSignT3Large, seBSignT3Small],
+  'se-b-sign-t4': [1474725983, seBSignT4Large, seBSignT4Small],
+  'se-b-sign-t5': [853248917, seBSignT5Large, seBSignT5Small],
+  'se-b-sign-t6': [3213206029, seBSignT6Large, seBSignT6Small],
+  'se-b-sign-t7': [1548458386, seBSignT7Large, seBSignT7Small],
+  'se-b-sign-t8': [792290175, seBSignT8Large, seBSignT8Small],
+  'se-b-sign-t9': [177178090, seBSignT9Large, seBSignT9Small],
+  'se-b-sign-v1': [45296548, seBSignV1Large, seBSignV1Small],
+  'se-b-sign-v2': [2763516860, seBSignV2Large, seBSignV2Small],
+  'se-b-sign-v3': [2717017792, seBSignV3Large, seBSignV3Small],
+  'se-b-sign-x1': [776766411, seBSignX1Large, seBSignX1Small],
+  'se-b-sign-x10': [2318938024, seBSignX10Large, seBSignX10Small],
+  'se-b-sign-x2': [1844174311, seBSignX2Large, seBSignX2Small],
+  'se-b-sign-x3': [3453145650, seBSignX3Large, seBSignX3Small],
+  'se-b-sign-x4': [3525376553, seBSignX4Large, seBSignX4Small],
+  'se-b-sign-x5': [903556789, seBSignX5Large, seBSignX5Small],
+  'se-b-sign-x6': [1059539321, seBSignX6Large, seBSignX6Small],
+  'se-b-sign-x7': [2190979589, seBSignX7Large, seBSignX7Small],
+  'se-b-sign-x8': [1767165084, seBSignX8Large, seBSignX8Small],
+  'se-b-sign-x9': [3394100945, seBSignX9Large, seBSignX9Small],
+  'se-b-sign-y1': [2455059446, seBSignY1Large, seBSignY1Small],
+  'se-b-sign-y3': [3094141237, seBSignY3Large, seBSignY3Small],
+  'se-b-sign-y4': [1443590985, seBSignY4Large, seBSignY4Small],
+};

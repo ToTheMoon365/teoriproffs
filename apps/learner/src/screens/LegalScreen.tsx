@@ -5,7 +5,7 @@ import { writtenDate } from '../dates';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { controller } from '../legal/controller';
 import { legalDocument, type LegalDocumentId } from '../legal/documents';
-import { ReadingPage, ReadingText, ReadingTitle } from '../settings/ReadingPage';
+import { ReadingIntro, ReadingPage, ReadingText } from '../settings/ReadingPage';
 
 /**
  * S26, the privacy notice or the terms of use, with their version and date
@@ -22,15 +22,16 @@ export function LegalScreen() {
   const document = legalDocument(id, controller());
 
   return (
-    <ReadingPage fromSettings={params.from === 'settings'} testID="legal">
-      <ReadingTitle
-        label={t('legal.version', {
-          version: document.version,
-          date: writtenDate(document.date, language),
-        })}
-        title={t(id === 'terms' ? 'legal.termsOfUse' : 'legal.privacyNotice')}
-        intro={language === 'sv' ? undefined : t('legal.onlySwedish')}
-      />
+    <ReadingPage
+      under={params.from === 'settings' ? '/settings' : '/'}
+      title={t(id === 'terms' ? 'legal.termsOfUse' : 'legal.privacyNotice')}
+      line={t('legal.version', {
+        version: document.version,
+        date: writtenDate(document.date, language),
+      })}
+      testID="legal"
+    >
+      {language === 'sv' ? null : <ReadingIntro>{t('legal.onlySwedish')}</ReadingIntro>}
       <ReadingText sections={document.sections} />
     </ReadingPage>
   );

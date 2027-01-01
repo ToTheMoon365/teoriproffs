@@ -87,6 +87,14 @@ export function shortDayAndMonth(day: string, language: Language): string {
   return text.replace(/\.$/u, '');
 }
 
+/** The month of a day such as 2027-03-31 in capitals, as a calendar heads its leaf: MARS, or JAN for a long one. */
+export function shortMonth(day: string, language: Language): string {
+  return new Intl.DateTimeFormat(dateLocales[language], { month: 'short', timeZone: 'UTC' })
+    .format(new Date(`${day}T00:00:00Z`))
+    .replace(/\.$/u, '')
+    .toLocaleUpperCase(dateLocales[language]);
+}
+
 /** A day such as 2027-03-31 with its weekday, such as onsdag 31 mars, as a screen reader says it. */
 export function weekdayAndDate(day: string, language: Language): string {
   return new Intl.DateTimeFormat(dateLocales[language], {

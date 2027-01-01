@@ -14,6 +14,15 @@ coverage/
 node_modules/
 *.tsbuildinfo
 
+# What the studio of the promo films makes, and what it takes from others
+/reklam/*/rut/
+/reklam/*/ut/
+/reklam/*/prov/
+/reklam/*/utifran/
+/reklam/*/tex/html/ark.html
+/reklam/*/ljud/*.wav
+__pycache__/
+
 # Expo: generated types, caches, and native projects that Expo generates
 # from the app config instead of keeping them in the repository
 .expo/

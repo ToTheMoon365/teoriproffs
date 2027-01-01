@@ -5,13 +5,14 @@ import {
 } from '@teoriproffs/local-store';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { AppText } from '../design/AppText';
-import { Button } from '../design/Button';
 import { Choice } from '../design/Choice';
+import { useFit } from '../design/fit';
 import { FreeText } from '../design/FreeText';
-import { spacing } from '../design/tokens';
+import { PartThing } from '../part/PartThing';
+
+import { Asks } from './Asks';
 
 /** The interface texts of the reasons, as the UX specification proposes them in S23. */
 const reasonTexts = {
@@ -28,26 +29,45 @@ const reasonTexts = {
  * answer or skips the question. A skip sends nothing.
  */
 export function BreakPrompt({
+  open,
   onAnswer,
+  onDone,
 }: {
-  /** Takes the reasons and the text, or null when the learner skipped the question. */
-  onAnswer: (answer: { reasons: StopReasonOption[]; text: string } | null) => void;
+  open: boolean;
+  /** Takes the reasons and the text. */
+  onAnswer: (answer: { reasons: StopReasonOption[]; text: string }) => void;
+  /** Runs when the learner has answered or skipped the question. */
+  onDone: () => void;
 }) {
   const { t } = useTranslation();
+  const fit = useFit();
   const [reasons, setReasons] = useState<StopReasonOption[]>([]);
   const [text, setText] = useState('');
-
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <AppText variant="title" accessibilityRole="header">
-        {t('breakReason.title')}
-      </AppText>
-      <AppText style={styles.question}>{t('breakReason.question')}</AppText>
-      <AppText variant="muted">{t('breakReason.hint')}</AppText>
-      <View accessibilityLabel={t('breakReason.question')} style={styles.choices}>
+    <Asks
+      open={open}
+      title={t('breakReason.title')}
+      line={t('breakReason.ask')}
+      thing={<PartThing thing="drive" />}
+      send={{
+        label: t('breakReason.send'),
+        sent: t('breakReason.sent'),
+        thanks: t('breakReason.thanks'),
+        disabled: reasons.length === 0 && text.trim() === '',
+        onSend: () => {
+          onAnswer({ reasons, text });
+        },
+        testID: 'break-send',
+      }}
+      skip={{ label: t('breakReason.skip'), onSkip: () => undefined, testID: 'break-skip' }}
+      onDone={onDone}
+      testID="break-prompt"
+    >
+      <View accessibilityLabel={t('breakReason.ask')} style={{ gap: 9 * fit }}>
         {stopReasonOptions.map((option) => (
           <Choice
             key={option}
+            inSheet
             role="checkbox"
             label={t(reasonTexts[option])}
             checked={reasons.includes(option)}
@@ -70,35 +90,6 @@ export function BreakPrompt({
         counter={t('breakReason.characters', { used: text.length, max: maxFreeTextLength })}
         testID="break-text"
       />
-      <Button
-        label={t('breakReason.send')}
-        disabled={reasons.length === 0 && text.trim() === ''}
-        onPress={() => {
-          onAnswer({ reasons, text });
-        }}
-        testID="break-send"
-      />
-      <Button
-        label={t('breakReason.skip')}
-        variant="secondary"
-        onPress={() => {
-          onAnswer(null);
-        }}
-        testID="break-skip"
-      />
-    </ScrollView>
+    </Asks>
   );
 }
-
-const styles = StyleSheet.create({
-  content: {
-    gap: spacing.m,
-    paddingVertical: spacing.l,
-  },
-  question: {
-    fontWeight: '600',
-  },
-  choices: {
-    gap: spacing.s,
-  },
-});

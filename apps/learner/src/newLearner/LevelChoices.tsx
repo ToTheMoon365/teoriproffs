@@ -1,17 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Choice } from '../design/Choice';
 import { useFit } from '../design/fit';
-import { spacing } from '../design/tokens';
 
 import { levels, type Level } from './answers';
 
 /**
  * The level question of S31 (D-140): three options, each with what it means
- * for practice, as new-learner-flow-v2.png draws them. None is chosen until
- * the learner taps one, and without a choice practice starts with the basics
- * (SWR-APP-155).
+ * for practice. None is chosen until the learner taps one, and without a
+ * choice practice starts with the basics (SWR-APP-155).
  */
 export function LevelChoices({
   chosen,
@@ -23,17 +21,11 @@ export function LevelChoices({
   const { t } = useTranslation();
   const fit = useFit();
   return (
-    <View
-      accessibilityRole="radiogroup"
-      style={[
-        styles.list,
-        { gap: (spacing.s + spacing.xs) * fit, marginTop: (spacing.l + spacing.xs) * fit },
-      ]}
-      testID="level-choices"
-    >
+    <View accessibilityRole="radiogroup" style={{ gap: 10 * fit }} testID="level-choices">
       {levels.map((level) => (
         <Choice
           key={level}
+          onSky
           role="radio"
           label={t(`newLearner.levels.${level}`)}
           detail={t(`newLearner.levels.${level}Detail`)}
@@ -47,9 +39,3 @@ export function LevelChoices({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  list: {
-    flexDirection: 'column',
-  },
-});

@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import type { Drive } from '../record/drives';
 
 type Lasted = Pick<Drive, 'metres' | 'lasted'>;
+/** In ms: a day so long ago has not been this year's yet. */
+const almostAYear = 330 * 86_400_000;
 
 export function useDriveWords() {
   const { t, i18n } = useTranslation();
@@ -25,6 +27,8 @@ export function useDriveWords() {
   };
   const farOf = (metres: number): string =>
     new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(metres / 1000);
+  /** How far, such as "7,8 km". */
+  const kmOf = (metres: number): string => t('driving.drives.far', { km: farOf(metres) });
   /** How far and for how long, such as "19,7 km på 1 h 5 min". Beside its times a drive is as long as the clock says. */
   const sizeOf = ({ metres, lasted, id }: Lasted & Partial<Pick<Drive, 'id'>>): string => {
     const minuteOf = (moment: number) => Math.floor(moment / 60_000);
@@ -49,16 +53,13 @@ export function useDriveWords() {
     });
   const nameOf = (drive: Pick<Drive, 'id' | 'name' | 'lasted'>): string =>
     drive.name ?? spanOf(drive);
-  /** The month of a drive, such as "December", with its year when that is another. */
-  const monthOf = (drive: number): string => {
-    const began = new Date(drive);
-    const isNow = began.getFullYear() === new Date().getFullYear();
-    const month = new Intl.DateTimeFormat(i18n.language, {
-      month: 'long',
-      ...(isNow ? {} : { year: 'numeric' }),
-    }).format(began);
-    return month.charAt(0).toLocaleUpperCase(i18n.language) + month.slice(1);
-  };
+  /** The day of a drive on its card, such as "29 dec.", with its year when one could take it for a day of this year. */
+  const shortDayOf = (drive: number): string =>
+    new Intl.DateTimeFormat(i18n.language, {
+      day: 'numeric',
+      month: 'short',
+      ...(midnight(new Date()) - drive < almostAYear ? {} : { year: 'numeric' }),
+    }).format(drive);
   /** The day of a drive, such as "28 december 2026". */
   const dayOf = (drive: number): string =>
     new Intl.DateTimeFormat(i18n.language, {
@@ -66,7 +67,7 @@ export function useDriveWords() {
       month: 'long',
       year: 'numeric',
     }).format(drive);
-  return { spanOf, sizeOf, sumOf, nameOf, monthOf, dayOf, clockOf };
+  return { spanOf, sizeOf, sumOf, nameOf, kmOf, shortDayOf, dayOf, clockOf };
 }
 
 function midnight(moment: Date): number {

@@ -223,7 +223,9 @@ describe('TC-APP-278 jump to a moment (SWR-APP-339 to SWR-APP-341)', () => {
       await goTo('/plan');
       expect(within(screen.getByTestId('plan-phase')).getByText(phase)).toBeOnTheScreen();
       await goTo('/book');
-      expect(within(screen.getByTestId('book-next')).getByText(understood)).toBeOnTheScreen();
+      // Before the first moment is understood, the head of the page says what to do.
+      if (understood.startsWith('0 ')) expect(screen.queryByTestId('book-standing')).toBeNull();
+      else expect(rowSays('book-standing')).toBe(`${understood} moment förstådda`);
       await goTo('/practice');
       expect(rowSays('practice-mistakes')).toBe(`Dina fel, ${mistakes}`);
       await goTo('/exam');

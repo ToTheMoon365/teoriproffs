@@ -96,6 +96,7 @@ export {
   freeSignCategory,
   inSignOrder,
   nextDirection,
+  mixedSigns,
   nextSigns,
   signChoiceCount,
   signCounts,

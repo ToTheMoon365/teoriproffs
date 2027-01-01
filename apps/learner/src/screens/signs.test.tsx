@@ -90,11 +90,7 @@ afterEach(() => {
 });
 
 describe('the page of the road signs (S18)', () => {
-  const card = () => within(screen.getByTestId('signs-card'));
-  const nextSigns = () =>
-    screen
-      .getAllByTestId(/^signs-next-test-sign-/, { includeHiddenElements: true })
-      .map((picture) => String(picture.props.testID).slice('signs-next-'.length));
+  const nextSigns = () => idsOf(screen.getAllByTestId(/^signs-next-test-sign-/));
 
   it('TC-APP-232 shows the groups, the signs that come next and how many the learner knows', async () => {
     await renderRouter(appDirectory, { initialUrl: '/' });
@@ -102,13 +98,15 @@ describe('the page of the road signs (S18)', () => {
 
     expect(screen).toHavePathname('/signs');
     expect(screen.getByRole('header', { name: 'Vad skylten säger' })).toBeOnTheScreen();
-    expect(screen.getByText('Börja här')).toBeOnTheScreen();
-    expect(card().getByText('0 av 12')).toBeOnTheScreen();
-    // The card's own words say what comes next, so a screen reader skips the pictures.
-    expect(nextSigns()).toEqual(['01', '02', '03', '04', '05'].map((id) => `test-sign-${id}`));
-    expect(
-      screen.getByTestId('signs-next-more', { includeHiddenElements: true }),
-    ).toHaveTextContent('+5');
+    expect(screen.getByText(/^12 skyltar i tre grupper\./)).toBeOnTheScreen();
+    expect(screen.queryByTestId('signs-standing')).toBeNull();
+    expect(screen.getByTestId('signs-start')).toHaveAccessibleName('Öva skyltar, Testkategori 1');
+    // The first sign of the round stands in front, between the last two and those that follow it.
+    expect(nextSigns()).toEqual(
+      ['09', '10', '01', '02', '03', '04', '05', '06', '07', '08'].map(
+        (id) => `signs-next-test-sign-${id}`,
+      ),
+    );
     expect(idsOf(screen.getAllByRole('button', { name: /^Testkategori/ }))).toEqual(
       categories.map(({ id }) => `sign-group-${id}`),
     );
@@ -121,10 +119,11 @@ describe('the page of the road signs (S18)', () => {
     await tap('sign-group-sign-category-2');
     await tap('back-button');
 
-    expect(screen.getByText('Att öva igen')).toBeOnTheScreen();
-    expect(card().getByText('1 skylt')).toBeOnTheScreen();
-    expect(card().getByText('1 av 12')).toBeOnTheScreen();
-    expect(nextSigns()[0]).toBe('test-sign-08');
+    expect(screen.getByTestId('signs-start')).toHaveAccessibleName(
+      'Öva skyltar, Att öva igen: 1 skylt',
+    );
+    expect(screen.getByTestId('signs-standing')).toHaveAccessibleName('Du kan 1 av 12 skyltar.');
+    expect(nextSigns()[2]).toBe('signs-next-test-sign-08');
     expect(screen.getByRole('button', { name: 'Testkategori 1, du kan 1 av 6' })).toBeOnTheScreen();
   });
 
@@ -132,10 +131,18 @@ describe('the page of the road signs (S18)', () => {
     known(...signs.map(({ id }) => id));
     await renderRouter(appDirectory, { initialUrl: '/signs' });
 
-    expect(screen.getByText('Du kan alla skyltar')).toBeOnTheScreen();
-    expect(card().getByText('12 av 12')).toBeOnTheScreen();
-    await press('Öva skyltar');
+    expect(screen.getByTestId('signs-standing')).toHaveAccessibleName('Du kan 12 av 12 skyltar.');
+    await press('Öva skyltar, Håll dem i minnet');
     expect(screen.getByTestId('round-progress')).toHaveTextContent('1 av 10');
+  });
+
+  it('opens a sign of the next round, and goes on through the round', async () => {
+    await renderRouter(appDirectory, { initialUrl: '/signs' });
+    await press('Testmärke Z1, Ny');
+
+    expect(screen.getByRole('header', { name: 'Testmärke Z1' })).toBeOnTheScreen();
+    await tap('sign-next');
+    expect(screen.getByRole('header', { name: 'Testmärke Z2' })).toBeOnTheScreen();
   });
 });
 
@@ -263,7 +270,7 @@ describe('a round of road signs (S19)', () => {
         for (const { id } of signs) answered(id, 'sign-to-name');
       }
       await renderRouter(appDirectory, { initialUrl: '/signs' });
-      await press('Öva skyltar');
+      await press(/^Öva skyltar, /);
 
       expect(screen.getByTestId('round-progress')).toHaveTextContent('1 av 10');
       expect(options()).toHaveLength(4);
@@ -306,7 +313,7 @@ describe('a round of road signs (S19)', () => {
 
   it('TC-APP-235 brings a missed sign back until it is right, and ends with the signs and their states', async () => {
     await renderRouter(appDirectory, { initialUrl: '/signs' });
-    await press('Öva skyltar');
+    await press(/^Öva skyltar, /);
     const { id: missed } = await answer(false);
     const seen = [missed];
     while (screen.queryByTestId('round-end') === null) {
@@ -340,7 +347,9 @@ describe('a round of road signs (S19)', () => {
     expect(screen.getByTestId('round-progress')).toHaveTextContent('1 av 10');
     await tap('close-button');
     expect(screen).toHavePathname('/signs');
-    expect(screen.getByText('Att öva igen')).toBeOnTheScreen();
+    expect(screen.getByTestId('signs-start')).toHaveAccessibleName(
+      'Öva skyltar, Att öva igen: 1 skylt',
+    );
   });
 
   it('TC-APP-235 asks about the signs of a group, and shows the end when the learner closes the round', async () => {

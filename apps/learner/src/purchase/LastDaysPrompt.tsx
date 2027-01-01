@@ -11,19 +11,17 @@ import { useTranslation } from 'react-i18next';
 import { lastDayOf } from '../access/access';
 import { useAccess } from '../access/useAccess';
 import { dayAndMonth, daysBetween } from '../dates';
-import { AppText } from '../design/AppText';
-import { Fact, Facts } from '../design/Facts';
-import { useFit } from '../design/fit';
-import { Sheet } from '../design/Sheet';
 import { useCalm, useWindowTurn } from '../design/windowTurn';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { CalendarThing } from '../part/PartThing';
+import { Popup, PopupText } from '../part/Popup';
+import { settingsColours as look } from '../settings/settingsLook';
 import { useAccessChecked, useEntitlements } from '../sync/SyncProvider';
 import { useToday } from '../today';
 
 import { lastDays } from './accessPeriods';
 import { lastDaysTold } from './lastDaysTold';
 import { useShop } from './shop';
-import { WayDrawing } from './WayDrawing';
 
 export function LastDaysPrompt({
   release,
@@ -48,7 +46,6 @@ function Prompt({ lastDay, left, open }: { lastDay: string; left: number; open: 
   const { t } = useTranslation();
   const router = useRouter();
   const { language } = useLanguage();
-  const fit = useFit();
   const sells = useShop() !== undefined;
   const [closed, setClosed] = useState(() => lastDaysTold.has(lastDay));
   const shown = useWindowTurn(open && !closed);
@@ -62,13 +59,14 @@ function Prompt({ lastDay, left, open }: { lastDay: string; left: number; open: 
   }
 
   return (
-    <Sheet
+    <Popup
       open={shown}
       onClose={close}
+      look={look}
+      thing={<CalendarThing on={lastDay} testID="last-days-calendar" />}
       title={
         left === 0 ? t('purchase.lastDays.today') : t('purchase.lastDays.left', { count: left })
       }
-      art={<WayDrawing size={56 * fit} open />}
       action={
         sells
           ? {
@@ -85,11 +83,9 @@ function Prompt({ lastDay, left, open }: { lastDay: string; left: number; open: 
         : {})}
       testID="last-days"
     >
-      <AppText style={{ marginTop: 6 * fit }}>{t('purchase.lastDays.kept')}</AppText>
-      <Facts testID="last-days-facts">
-        <Fact first name={t('purchase.lastDays.lastDay')} value={dayAndMonth(lastDay, language)} />
-        <Fact name={t('purchase.buy.renews')} value={t('purchase.buy.never')} />
-      </Facts>
-    </Sheet>
+      <PopupText testID="last-days-text">
+        {t('purchase.lastDays.says', { date: dayAndMonth(lastDay, language) })}
+      </PopupText>
+    </Popup>
   );
 }

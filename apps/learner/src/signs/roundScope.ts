@@ -1,17 +1,23 @@
-// Which signs a round asks about (SWR-APP-272): every sign that the learner
-// may study, from S18, one group, from its page (S46), or the groups that a
-// moment is about, after its check (S41) and in Din plan.
+// Which signs a round asks about (SWR-APP-272): the ones that matter most among
+// every sign that the learner may study, from S18, or in one group, from its
+// poster (S46), or in the groups that a moment is about, after its check (S41)
+// and in Din plan. A mixed round asks about every sign, in no order (the PO,
+// 2026-12-31).
 import type { StoredRoadSign } from '@teoriproffs/local-store';
 
 import type { SignFacts, SignGroup } from './signFacts';
 
 export type RoundScope =
-  { kind: 'all' } | { kind: 'group'; group: string } | { kind: 'moment'; moment: string };
+  | { kind: 'all' }
+  | { kind: 'mixed' }
+  | { kind: 'group'; group: string }
+  | { kind: 'moment'; moment: string };
 
-type RoundParams = { group?: string } | { moment?: string };
+type RoundParams = { mixed?: 'yes' } | { group?: string } | { moment?: string };
 
 /** The scope in the address of a round, such as /signs/practice?group=warning. */
 export function roundScopeOf(params: Readonly<Record<string, unknown>>): RoundScope {
+  if (params.mixed !== undefined) return { kind: 'mixed' };
   if (typeof params.group === 'string') return { kind: 'group', group: params.group };
   if (typeof params.moment === 'string') return { kind: 'moment', moment: params.moment };
   return { kind: 'all' };
@@ -22,6 +28,8 @@ export function roundParams(scope: RoundScope): RoundParams {
   switch (scope.kind) {
     case 'all':
       return {};
+    case 'mixed':
+      return { mixed: 'yes' };
     case 'group':
       return { group: scope.group };
     case 'moment':
@@ -33,6 +41,7 @@ export function roundParams(scope: RoundScope): RoundParams {
 function groupsOf(scope: RoundScope, groups: readonly SignGroup[]): SignGroup[] | undefined {
   switch (scope.kind) {
     case 'all':
+    case 'mixed':
       return undefined;
     case 'group':
       return groups.filter(({ category }) => category.id === scope.group);

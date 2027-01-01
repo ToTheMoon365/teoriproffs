@@ -27,6 +27,7 @@
     "admin": "node tools/admin/cli.ts",
     "world": "node tools/world/cli.ts",
     "world:pictures": "node tools/pictures/cli.ts",
+    "signs:pictures": "node tools/pictures/signs-cli.ts",
     "roads:area": "node tools/roads/area.ts",
     "roads:example": "node tools/roads/example.ts",
     "roads:tiles": "node tools/roads/tiles.ts",

@@ -1,1 +1,4 @@
-export { DriveFilmScreen as default } from '../../src/screens/DrivingScreen';
+import { fadesBack } from '../../src/part/FadesBack';
+import { DriveFilmScreen } from '../../src/screens/DrivingScreen';
+
+export default fadesBack(DriveFilmScreen);

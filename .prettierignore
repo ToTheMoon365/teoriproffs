@@ -28,3 +28,6 @@ docs/03-system/flowcharts/
 # docs/06-ux/mockups/src/places/make.mjs.
 apps/learner/src/driving/places/films.json
 apps/learner/src/driving/places/sprites.json
+
+# The studio of the promo films is not code of the product.
+reklam/

@@ -114,6 +114,11 @@ const seen = (): readonly string[] => (Storage.getItemSync(keys.introduced) ?? '
 /** Whether the learner has seen an introduction, or gone past it. Then it comes no more by itself. */
 export const hasSeen = (introduction: Introduction): boolean => seen().includes(introduction);
 
+/** Forgets every introduction that the learner has seen, as on a new phone. */
+export function forgetSeen(): void {
+  Storage.removeItemSync(keys.introduced);
+}
+
 export function keepSeen(introduction: Introduction): void {
   if (hasSeen(introduction)) return;
   Storage.setItemSync(keys.introduced, [...seen(), introduction].join(' ').trim());

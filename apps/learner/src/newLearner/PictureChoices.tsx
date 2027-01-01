@@ -7,12 +7,14 @@ import { SvgXml } from 'react-native-svg';
 import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
-import { brandColours, colours, fontFamily, minTouchSize, spacing } from '../design/tokens';
+import { brandColours, colours, fontFamily, spacing } from '../design/tokens';
 
 import { avatars, type AvatarId } from './avatars';
 
 /** The sizes of a picture and its target, in dp at fit 1. */
 interface Sizes {
+  /** How many stand in a row. */
+  columns: number;
   /** The picture. */
   face: number;
   /** The target round it, a row of the grid. */
@@ -28,19 +30,21 @@ interface Sizes {
   top: number;
 }
 
-/** The sizes on the page of S31, as new-learner-flow-v2.png draws it, and in the sheet of the settings (S24), which is smaller. */
+/** The sizes on the page of S31, whose two rows are as low as the one thing of a step (WP-258), and in the sheet of the settings (S24). */
 const placed: Readonly<Record<'page' | 'sheet', Sizes>> = {
   page: {
-    face: 80,
-    cell: 96,
-    ring: 92,
-    badge: 26,
-    badgeOffset: 22,
-    badgeTop: 64,
-    rowGap: 12,
-    top: spacing.l,
+    columns: 5,
+    face: 60,
+    cell: 72,
+    ring: 70,
+    badge: 22,
+    badgeOffset: 15,
+    badgeTop: 47,
+    rowGap: 10,
+    top: 0,
   },
   sheet: {
+    columns: 3,
     face: 70,
     cell: 82,
     ring: 82,
@@ -61,7 +65,7 @@ const letterShare = 0.42;
 /**
  * The pictures of S31's second question (D-140): the initial of the name
  * first, or a plain person without a name, and then eight drawings in the
- * style of the coach, three to a row. The chosen one has a ring and a check.
+ * style of the coach. The chosen one has a ring and a check.
  * They are radio buttons: each says its name and whether it is chosen. No
  * photo is taken or uploaded.
  */
@@ -72,7 +76,7 @@ export function PictureChoices({
   onChoose,
   on = 'page',
 }: {
-  /** The width of the page, which takes three pictures to a row. */
+  /** The width of the page. */
   width: number;
   /** The initial of the learner's name, or an empty string without a name. */
   letter: string;
@@ -104,7 +108,7 @@ export function PictureChoices({
         <PictureOption
           key={option.id === '' ? 'initial' : option.id}
           sizes={sizes}
-          width={Math.max(minTouchSize * fit, width / 3)}
+          width={Math.floor(width / sizes.columns)}
           name={option.name}
           xml={option.xml}
           letter={letter}
@@ -228,6 +232,7 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    justifyContent: 'center',
   },
   option: {
     alignItems: 'center',

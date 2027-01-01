@@ -1,17 +1,10 @@
 // The film of an introduction on a long road in the scene: the learner's car is
 // driven by the rules, and what each step is about lies on the road as a band
 // of light, such as the gap that the car comes into, or has its name over it.
-import {
-  clamp,
-  mix,
-  RoadFilm,
-  smooth,
-  type FilmRoom,
-  type RoadIntroduction,
-} from '@teoriproffs/simulator';
+import { clamp, mix, RoadFilm, smooth, type FilmRoom } from '@teoriproffs/simulator';
 
 import { partOfFilm, type Part } from '../fromAbove';
-import type { NamedSign } from '../introduction';
+import { signsOfFilms } from '../introduction';
 
 import { Band } from './band';
 import type { DriveParts, Seen } from './drive';
@@ -25,15 +18,7 @@ const gap = { room: 7, comes: 2.4 };
 /** The words over the road stand so far ahead of the learner's car, in metres. They fade away when the car comes this near, unless they are that far beside it. */
 const wordsAhead = 21;
 const fades = { from: 13, gone: 6 };
-/** The sign that a film begins with. Its name stands so high over the ground, over all of the sign, in metres. */
-const signs: Readonly<Partial<Record<RoadIntroduction, NamedSign>>> = {
-  slowForBend: 'A1',
-  intoVillage: 'E5',
-  stopForTrain: 'A35',
-  lookForTrain: 'A36',
-  brakeForDeer: 'A19',
-  leaveMotorway: 'F4',
-};
+/** The name of the sign that a film begins with stands so high over the ground, over all of the sign, in metres. */
 const overSign = { most: 3.1, F4: 5 };
 /** That of a deer stands so high over it, as long as it is so near the middle of the road or on its way there, in metres. */
 const overDeer = 2.8;
@@ -168,7 +153,7 @@ export class RoadFilmAct extends RoadAct {
   private nameOfSign(strength: number): readonly Label[] {
     const { road } = this.drive;
     const { at } = this.now[0]!;
-    const sign = signs[this.made.introduction];
+    const sign = signsOfFilms[this.made.introduction];
     const post = road.posts.find(({ code, s }) => code === sign && s > at);
     if (sign === undefined || post === undefined) return [];
     const { x, y } = road.line.at(post.s, post.d);

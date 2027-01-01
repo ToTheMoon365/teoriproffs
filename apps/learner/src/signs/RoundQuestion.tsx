@@ -1,29 +1,37 @@
-// A question of a round of road signs (S19, D-196). A new sign shows its
-// picture with four names (SWR-APP-044), as practice shows its options. A
-// sign whose name the learner has had right shows its name with four
-// pictures (SWR-APP-045), two in a row, each a tile to press. After the
+// A question of a round of road signs (S19, D-196, WP-258). A new sign stands
+// on its post with four names under it (SWR-APP-044), as practice shows its
+// options. A sign whose name the learner has had right shows its name with
+// four pictures (SWR-APP-045), two in a row, each a tile to press. After the
 // answer, the right one stands in green and a wrong choice in red, each with
 // its symbol (SWR-APP-046).
 import type { SignQuestion } from '@teoriproffs/core';
 import type { StoredRoadSign } from '@teoriproffs/local-store';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View, type ViewStyle } from 'react-native';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
 import { RightMark, WrongMark } from '../design/AnswerMarks';
 import { AppText } from '../design/AppText';
 import { ContentText } from '../design/ContentText';
 import { useFit } from '../design/fit';
 import { Pressable } from '../design/Pressable';
-import { colours, fontSizes } from '../design/tokens';
+import { colours, fontSizes, pageMargin } from '../design/tokens';
 import { partColours } from '../home/parts';
 import { textIn } from '../i18n/contentText';
 import type { Language } from '../i18n/languages';
-import { useLanguage } from '../i18n/LanguageProvider';
-import { AnswerCard, type OptionState } from '../practice/PartQuestion';
+import { move, native } from '../part/motion';
+import { AnswerCard, type OptionState } from '../practice/AnswerCard';
 
-import { SignPicture, SignTile } from './SignPicture';
+import { SignPicture } from './SignPicture';
+import { AskedSign, turnTime } from './stage/AskedSign';
 
 const look = partColours.signs;
+
+/** How much of the page the sign has, and the least and the most, in dp at a fit of 1. */
+const room = { share: 0.31, least: 200, most: 330 } as const;
+/** In ms: the words of a question come in once its sign is on its way round. */
+const comes = { wait: turnTime * 0.4, time: 300 } as const;
 
 interface RoundQuestionProps {
   question: SignQuestion;
@@ -49,9 +57,10 @@ export function RoundQuestion({
   onSelect,
 }: RoundQuestionProps) {
   const { t } = useTranslation();
-  const { language: primary } = useLanguage();
   const fit = useFit();
+  const screen = useSafeAreaFrame();
   const name = textIn(sign.name, language);
+  const sides = { paddingHorizontal: pageMargin * fit };
 
   function stateOf(id: string): OptionState {
     if (chosen === undefined) return id === selected ? 'chosen' : 'open';
@@ -63,40 +72,44 @@ export function RoundQuestion({
     const ask = t('signs.round.whatSign');
     return (
       <View testID={`round-${sign.id}`}>
-        <SignTile
+        <AskedSign
           sign={sign}
-          room={[240, 160]}
-          height={196}
-          radius={20}
-          alt={{ text: t('signs.round.theSign'), language: primary }}
-          testID="round-picture"
+          width={screen.width}
+          height={Math.min(room.most * fit, Math.max(room.least * fit, room.share * screen.height))}
         />
-        <AppText accessibilityRole="header" style={[styles.ask, { marginTop: 18 * fit }]}>
+        <AppText
+          accessibilityRole="header"
+          style={[styles.ask, { marginTop: 16 * fit, marginBottom: 14 * fit }]}
+        >
           {ask}
         </AppText>
-        <View
-          accessibilityRole="radiogroup"
-          accessibilityLabel={ask}
-          style={{ marginTop: 18 * fit, gap: 12 * fit }}
-        >
-          {choices.map((choice) => (
-            <AnswerCard
-              key={choice.id}
-              packageId={choice.package}
-              option={{ id: choice.id, text: choice.name }}
-              language={language}
-              look={look}
-              state={stateOf(choice.id)}
-              onSelect={onSelect}
-            />
-          ))}
-        </View>
+        <ComesIn key={question.choiceIds.join()}>
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel={ask}
+            style={[sides, { gap: 10 * fit }]}
+          >
+            {choices.map((choice) => (
+              <AnswerCard
+                key={choice.id}
+                packageId={choice.package}
+                option={{ id: choice.id, text: choice.name }}
+                language={language}
+                look={look}
+                state={stateOf(choice.id)}
+                onSelect={onSelect}
+              />
+            ))}
+          </View>
+        </ComesIn>
       </View>
     );
   }
   return (
-    <View testID={`round-${sign.id}`}>
-      <AppText style={[styles.small, { color: look.ink }]}>{t('signs.round.whichSign')}</AppText>
+    <ComesIn key={question.choiceIds.join()} testID={`round-${sign.id}`} style={sides}>
+      <AppText style={[styles.small, { color: look.ink, marginTop: 20 * fit }]}>
+        {t('signs.round.whichSign')}
+      </AppText>
       <ContentText
         language={name.language}
         accessibilityRole="header"
@@ -107,7 +120,7 @@ export function RoundQuestion({
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={`${t('signs.round.whichSign')} ${name.text}`}
-        style={[styles.pictures, { marginTop: 18 * fit, gap: 12 * fit }]}
+        style={[styles.pictures, { marginTop: 24 * fit, gap: 12 * fit }]}
       >
         {[choices.slice(0, 2), choices.slice(2)].map((row, place) => (
           <View key={place} style={[styles.row, { gap: 12 * fit }]}>
@@ -124,7 +137,33 @@ export function RoundQuestion({
           </View>
         ))}
       </View>
-    </View>
+    </ComesIn>
+  );
+}
+
+/** What comes in softly as a question shows. */
+function ComesIn({
+  children,
+  style,
+  testID,
+}: {
+  children: ReactNode;
+  style?: ViewStyle;
+  testID?: string;
+}) {
+  const [shown] = useState(() => native(0));
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      move(shown, 1, comes.time).start();
+    }, comes.wait);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [shown]);
+  return (
+    <Animated.View style={[style, { opacity: shown }]} testID={testID}>
+      {children}
+    </Animated.View>
   );
 }
 
@@ -214,11 +253,13 @@ const styles = StyleSheet.create({
     lineHeight: 27,
     fontWeight: '600',
     alignSelf: 'stretch',
+    textAlign: 'center',
   },
   small: {
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 15,
+    lineHeight: 21,
     fontWeight: '600',
+    textAlign: 'center',
   },
   pictures: {
     flexDirection: 'column',
@@ -232,7 +273,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colours.surface,
     borderColor: '#e3ddd3',
-    boxShadow: '0 1px 2px rgba(30, 42, 59, 0.04)',
   },
   right: {
     borderColor: colours.correct,

@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
+  Keyboard,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   useWindowDimensions,
@@ -16,6 +18,7 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -23,8 +26,8 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useLanguage } from '../i18n/LanguageProvider';
 
 import { AppText } from './AppText';
-import { Button } from './Button';
 import { useFit } from './fit';
+import { GoButton } from './GoButton';
 import { Pressable } from './Pressable';
 import { PressGround } from './PressGround';
 import { colours, minTouchSize, pageMargin, radius, spacing } from './tokens';
@@ -64,6 +67,32 @@ function sheetMotion(open: boolean, closed: () => void): number {
   );
 }
 
+/**
+ * How much of a sheet's window the keyboard takes. A sheet has a window of its own, and Android
+ * no longer makes a window smaller for the keyboard, so the sheet goes up by itself.
+ */
+function useKeyboardUnder(shown: boolean, bottom: number): SharedValue<number> {
+  const height = useSharedValue(0);
+  useEffect(() => {
+    if (!shown || Platform.OS !== 'android') return undefined;
+    const go = (to: number) => {
+      height.set(withTiming(to, { duration: 220, reduceMotion: ReduceMotion.Never }));
+    };
+    const up = Keyboard.addListener('keyboardDidShow', ({ endCoordinates }) => {
+      go(endCoordinates.height + bottom);
+    });
+    const down = Keyboard.addListener('keyboardDidHide', () => {
+      go(0);
+    });
+    return () => {
+      up.remove();
+      down.remove();
+      height.set(0);
+    };
+  }, [shown, bottom, height]);
+  return height;
+}
+
 interface SheetFrameProps {
   open: boolean;
   /** Closes the sheet: after a tap on the dimmed screen. */
@@ -99,6 +128,12 @@ export function SheetFrame({
   useOpenWindow(shown);
   const on = useSharedValue(0);
   const sheetHeight = useSharedValue(height);
+  const { top, bottom } = useSafeAreaInsets();
+  const keyboard = useKeyboardUnder(shown, bottom);
+  const overKeyboard = useAnimatedStyle(() => ({
+    paddingTop: keyboard.get() > 0 ? top : 0,
+    paddingBottom: Math.max(0, keyboard.get() - bottom),
+  }));
 
   useEffect(() => {
     on.set(
@@ -123,7 +158,7 @@ export function SheetFrame({
       navigationBarTranslucent
       onRequestClose={onBack}
     >
-      <View style={[styles.root, { direction }]} testID={testID}>
+      <Animated.View style={[styles.root, { direction }, overKeyboard]} testID={testID}>
         <Animated.View style={[styles.scrim, scrimStyle]}>
           {/* Screen readers close the sheet with its button, Back or the escape gesture. */}
           <Pressable
@@ -135,7 +170,7 @@ export function SheetFrame({
           />
         </Animated.View>
         <Animated.View
-          style={[style, sheetStyle]}
+          style={[styles.shrinks, style, sheetStyle]}
           onLayout={(event: LayoutChangeEvent) => {
             sheetHeight.set(event.nativeEvent.layout.height);
           }}
@@ -144,7 +179,7 @@ export function SheetFrame({
         >
           {children}
         </Animated.View>
-      </View>
+      </Animated.View>
     </Modal>
   );
 }
@@ -164,12 +199,29 @@ export function sheetGround(fit: number): ViewStyle {
   };
 }
 
-/** The sheet's main button, whose label never breaks with `oneLine`, but gets smaller. */
+/** The colours of a sheet which belongs to no part: the blue of the settings. */
+export const calm = { pill: '#b9cdf5', tint: '#dfe8fa' } as const;
+
+/**
+ * The ground of a sheet in the colours of its part: strongest at the top, as on
+ * the page of the part.
+ *
+ * @param to Where the light colour is, and where the milk white begins.
+ */
+export function sheetGroundOf(
+  { pill, tint }: { pill: string; tint: string },
+  to: readonly [string, string] = ['34%', '76%'],
+): string {
+  return `linear-gradient(180deg, ${pill}, ${tint} ${to[0]}, ${colours.background} ${to[1]})`;
+}
+
+const calmGround = sheetGroundOf(calm);
+
+/** The sheet's main button, the green one of a page (WP-258), whose label gets smaller rather than break. */
 interface SheetAction {
   label: string;
   onPress: () => void;
   disabled?: boolean;
-  oneLine?: boolean;
   testID?: string;
 }
 
@@ -282,8 +334,8 @@ export function sheetRoom(fit: number): ViewStyle {
 
 /**
  * A sheet of the app's own (C31), such as the calendar of the test day or why
- * S31 asks: it comes up from the bottom over a dimmed screen, on the milk
- * white of the screens, with a title, its content, and at the bottom its
+ * S31 asks: it comes up from the bottom over a dimmed screen, on the colour
+ * of its part, with a title, its content, and at the bottom its
  * main button and a quiet link where the screen below has its own, so that
  * the button takes the place of the screen's button and the link the place
  * and look of the screen's link. When the sheet has no link, the link's room
@@ -307,6 +359,8 @@ export function Sheet({
   note,
   still = false,
   toRead = false,
+  centred = false,
+  ground = calmGround,
   children,
   testID,
 }: {
@@ -334,6 +388,10 @@ export function Sheet({
    * selected takes the focus when the sheet opens, and Android scrolls to it.
    */
   toRead?: boolean;
+  /** Whether the drawing and the title stand in the middle, as in a popup that says one thing (Popup). */
+  centred?: boolean;
+  /** What it lies on, for one that belongs to a part (sheetGroundOf). */
+  ground?: string;
   children?: ReactNode;
   testID?: string;
 }) {
@@ -341,7 +399,13 @@ export function Sheet({
   const insets = useSafeAreaInsets();
   const fit = useFit();
   const head = (
-    <AppText variant="title" accessibilityRole="header" style={styles.title}>
+    <AppText
+      variant="title"
+      // No title in the middle leaves a word alone on its last line.
+      {...(centred && { textBreakStrategy: 'balanced', lineBreakStrategyIOS: 'push-out' })}
+      accessibilityRole="header"
+      style={[styles.title, centred && styles.middle]}
+    >
       {title}
     </AppText>
   );
@@ -349,7 +413,11 @@ export function Sheet({
     <SheetFrame
       open={open}
       onClose={onClose}
-      style={[sheetGround(fit), { maxHeight: mostSheetHeight(height, insets.top, fit) }]}
+      style={[
+        sheetGround(fit),
+        { experimental_backgroundImage: ground },
+        { maxHeight: mostSheetHeight(height, insets.top, fit) },
+      ]}
       testID={testID}
     >
       <ScrollView
@@ -361,10 +429,12 @@ export function Sheet({
         // A press on a choice counts while the keyboard is up, and the keyboard stays.
         keyboardShouldPersistTaps="handled"
       >
-        {art === undefined ? null : <View style={{ marginBottom: 14 * fit }}>{art}</View>}
+        {art === undefined ? null : (
+          <View style={[{ marginBottom: 14 * fit }, centred && styles.art]}>{art}</View>
+        )}
         {beside === undefined ? (
           <>
-            <View style={[styles.head, { gap: 12 * fit }]}>
+            <View style={[styles.head, centred && styles.alone, { gap: 12 * fit }]}>
               {head}
               {figure}
             </View>
@@ -385,11 +455,10 @@ export function Sheet({
       </ScrollView>
       <SheetFoot quiet={quiet} note={note} still={still}>
         {action === undefined ? undefined : (
-          <Button
+          <GoButton
             label={action.label}
             onPress={action.onPress}
             disabled={action.disabled}
-            oneLine={action.oneLine}
             testID={action.testID}
           />
         )}
@@ -402,6 +471,9 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     justifyContent: 'flex-end',
+  },
+  shrinks: {
+    flexShrink: 1,
   },
   scrim: {
     ...StyleSheet.absoluteFill,
@@ -420,6 +492,15 @@ const styles = StyleSheet.create({
   },
   title: {
     flexShrink: 1,
+  },
+  middle: {
+    textAlign: 'center',
+  },
+  alone: {
+    justifyContent: 'center',
+  },
+  art: {
+    alignItems: 'center',
   },
   beside: {
     flexDirection: 'row',

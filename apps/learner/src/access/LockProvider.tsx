@@ -7,14 +7,14 @@ import { createContext, use, useCallback, useState, type ReactNode } from 'react
 import { useTranslation } from 'react-i18next';
 
 import type { CoachPart } from '../coach/coachPart';
-import { AppText } from '../design/AppText';
-import { Fit, useFit } from '../design/fit';
-import { Sheet, sheetLeaving } from '../design/Sheet';
+import { Fit } from '../design/fit';
+import { sheetLeaving } from '../design/Sheet';
 import { useCalm, useWindowTurn, windowShows } from '../design/windowTurn';
+import { Popup, PopupText } from '../part/Popup';
 import { useStudyPackage } from '../practice/useStudyPackage';
 import { useStore } from '../store/StoreProvider';
 
-import { LockArt, lockColours, TwoVersions } from './LockExplained';
+import { lockColours, LockThing, TwoVersions } from './LockExplained';
 import { accountOpens, offerFor, signInFor, type Locked, type LockedFunction } from './locks';
 import { useLockWords } from './lockWords';
 import { useAccess } from './useAccess';
@@ -124,7 +124,6 @@ function LockSheet({
 }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const fit = useFit();
   const access = useAccess();
   const wordsOf = useLockWords();
   const { what, target, again, coachPart, byItself = false } = request;
@@ -161,11 +160,12 @@ function LockSheet({
   }
 
   return (
-    <Sheet
+    <Popup
       open={shown}
       onClose={close}
+      look={look}
+      thing={<LockThing what={what} coachPart={coachPart} />}
       title={title}
-      art={<LockArt what={what} coachPart={coachPart} />}
       action={
         done
           ? { label: t('lock.coachUsedUp.ok'), onPress: close, testID: 'lock-ok' }
@@ -188,10 +188,8 @@ function LockSheet({
       }
       testID="lock-sheet"
     >
-      <AppText style={{ marginTop: 6 * fit }} testID="lock-text">
-        {text}
-      </AppText>
+      <PopupText testID="lock-text">{text}</PopupText>
       {holds === undefined ? null : <TwoVersions {...holds} look={look} />}
-    </Sheet>
+    </Popup>
   );
 }

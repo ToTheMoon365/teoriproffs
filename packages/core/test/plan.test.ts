@@ -687,6 +687,29 @@ describe("today's session (SWR-APP-187, SWR-APP-188)", () => {
     expect(minutes(examDay)).toBe(50);
   });
 
+  it('TC-APP-148 keeps a long first step until half the goal is done (SWR-APP-187)', () => {
+    const behind = ['m2', 'm3', 'm5', 'm6', 'm7', 'm8'];
+    const wrong = behind.flatMap((id) => [`${id}-q1`, `${id}-q2`]);
+    const exam = latestExam(
+      questions,
+      sixty,
+      examEvents(wrong, new Set(wrong), (today - 1) * dayMs),
+      new Set(['exam-1']),
+      new Map(),
+    );
+    // Six checks of a learner who takes their time are 36 minutes, which is over the goal and its 5 minutes.
+    const long = {
+      level: 'soon' as const,
+      latestExam: exam && { ...exam, unpractised: [] },
+      times: { ...defaults, check: 6 },
+    };
+    const checks = [{ kind: 'checks', moments: behind }];
+    expect(session({ ...long, studiedToday: 0 })).toEqual(checks);
+    expect(session({ ...long, studiedToday: 0.2 })).toEqual(checks);
+    expect(session({ ...long, studiedToday: 14 })).toEqual(checks);
+    expect(session({ ...long, studiedToday: 15 })).toEqual([]);
+  });
+
   it('TC-APP-264 plans the exam that the level asks for whatever its minutes (SWR-APP-319)', () => {
     const asked = { level: 'soon' as const, examAsked: true, goal: 15 };
     expect(session({ ...asked, studiedToday: 0 })).toEqual([{ kind: 'exam' }]);

@@ -15,7 +15,7 @@ import { useOffer } from '../access/useAccess';
 import { Fit } from '../design/fit';
 import { MessageScreen } from '../design/MessageScreen';
 import { useStudyPackage } from '../practice/useStudyPackage';
-import { EndOfRound, endComes } from '../simulator/EndOfRound';
+import { EndOfRound } from '../simulator/EndOfRound';
 import {
   beginsWithFilm,
   roundParams,
@@ -48,6 +48,9 @@ export function SituationRoundScreen() {
   );
 }
 
+/** In ms: how long after the round the scene goes, which the end has covered by then. */
+const sceneGoes = 1_200;
+
 interface RoundOfPackageProps {
   release: InstalledRelease;
   scope: RoundScope;
@@ -79,13 +82,13 @@ function Round({ release, scope, film, facts }: RoundOfPackageProps & { facts: S
   const { situations } = situationsOf(scope, facts);
   const round = useSituationRound(release.package, facts, situations, film);
   const [ended, setEnded] = useState(false);
-  /** The end comes over the scene, so the screen is never empty, and then the scene goes. */
+  /** The end comes over the scene, so the screen is never empty. The scene goes once nothing moves any more. */
   const [covered, setCovered] = useState(false);
   useEffect(() => {
     if (!ended) return;
     const timer = setTimeout(() => {
       setCovered(true);
-    }, endComes + 40);
+    }, sceneGoes);
     return () => {
       clearTimeout(timer);
     };

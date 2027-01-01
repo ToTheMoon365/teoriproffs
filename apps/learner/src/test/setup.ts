@@ -462,7 +462,6 @@ jest.mock('../driving/route/map/AreaMap', () => {
 });
 
 // The road ahead of the page while they drive is a film in a web view (S37).
-jest.mock('../driving/record/Road', () => ({ __esModule: true, default: () => null }));
 
 // The film of a drive draws in a web view too (EP-024). The stand-in asks for
 // all that it shows, as the web view does, and a test plays it (round.ts).

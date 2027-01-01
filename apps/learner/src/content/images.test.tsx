@@ -10,7 +10,7 @@ import { parseRelease, type ContentRelease } from '@teoriproffs/content-schema';
 import { render, screen } from '@testing-library/react-native';
 
 import { ContentImage } from './ContentImage';
-import { imageXml } from './images';
+import { frameCorner, imageXml } from './images';
 import { bundledReleases } from './releases';
 
 /** The images that a question names, for the question itself and for its answer options. */
@@ -65,5 +65,24 @@ describe('the images of the next questions (SWR-APP-129)', () => {
     expect(hostTypes(image)).toEqual(
       expect.arrayContaining(['RNSVGSvgView', 'RNSVGPath', 'RNSVGText']),
     );
+  });
+});
+
+describe('the corners of a plate', () => {
+  /** A plate of 200 by 100 with a straight ground, and over it a frame that begins with the given side. */
+  const plate = (frame: string) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><path d="M0 0h200v100h-200v-100z" fill="#005596"/><path d="${frame}" fill="#ffffff"/></svg>`;
+
+  it('are those of its white frame, whichever side the frame begins with', () => {
+    expect(frameCorner(plate('M10 0h180c5.5 0 10 4.5 10 10v80z'))).toBeCloseTo(0.1);
+    expect(frameCorner(plate('M190 100h-180c-5.5 0-10-4.5-10-10v-80z'))).toBeCloseTo(0.1);
+    expect(frameCorner(plate('M0 10v80c0 5.5 4.5 10 10 10h180z'))).toBeCloseTo(0.1);
+  });
+
+  it('are unknown when what lies on the plate is no frame round it, or there is no plate', () => {
+    expect(frameCorner(plate('M50 20h60c5.5 0 10 4.5 10 10v40z'))).toBeUndefined();
+    expect(
+      frameCorner('<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5"/></svg>'),
+    ).toBeUndefined();
   });
 });

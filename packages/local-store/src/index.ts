@@ -38,7 +38,7 @@ export {
   type StoredSituation,
   type StoredTheorySection,
 } from './content.ts';
-export type { Database, SqlValue } from './database.ts';
+export { rowsWritten, type Database, type SqlValue } from './database.ts';
 export {
   answerExamQuestion,
   endExamWithoutResult,

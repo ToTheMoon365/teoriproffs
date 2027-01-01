@@ -51,7 +51,7 @@ export function periodWords({ t }: Words, { months }: DevicePurchase): string {
   return t('purchase.months', { count: months });
 }
 
-/** What holds for a purchase, in the line of its row (SWR-APP-327). */
+/** What holds for a purchase, in its row among the others (SWR-APP-327). */
 export function purchaseLine(words: Words, purchase: DevicePurchase): string {
   const { t } = words;
   const { status, amount, orderedAt, paidAt, refundedAt } = purchase;
@@ -63,6 +63,14 @@ export function purchaseLine(words: Words, purchase: DevicePurchase): string {
     price: moneyWords(words, amount),
     date: dayWords(words, paidAt ?? orderedAt),
   });
+}
+
+/** What holds for a purchase, as short as the settings say it: what it cost, or that it waits or has been paid back. */
+export function purchaseFact(words: Words, purchase: DevicePurchase): string {
+  const state = stateOf(purchase);
+  return state === 'waiting' || state === 'refunded'
+    ? words.t(`receipts.state.${state}`)
+    : moneyWords(words, purchase.amount);
 }
 
 /** The app stores, with the page on which each shows what someone has bought (SWR-APP-333). */

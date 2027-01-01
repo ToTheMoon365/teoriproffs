@@ -23,7 +23,7 @@ export function SendDrive({ drive }: { drive: number }) {
     <View style={styles.all} testID="send-drive">
       <Button
         label="Skicka till datorn"
-        variant="secondary"
+        variant="white"
         disabled={now === 'sends'}
         onPress={() => {
           setNow('sends');

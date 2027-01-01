@@ -8,6 +8,7 @@ const NAME = process.argv[2] ?? 'car',
   COARSE = {
     paint: 0.007,
     second: 0.007,
+    third: 0.004,
     glass: 0.007,
     alloy: 0.008,
     caster: 0.03,

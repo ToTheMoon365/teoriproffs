@@ -13,12 +13,12 @@ type Page = 'door' | 'now' | 'round' | 'moment' | 'film' | 'replay';
 let pages: Readonly<Record<Page, ComponentType>> | undefined;
 if (__DEV__) {
   /* eslint-disable @typescript-eslint/no-require-imports -- an import would put the pages into every build */
-  const { DarkPage, DrivesPage, FilmPage, MomentPage, ReplayPage, RoundPage } =
+  const { DrivesPage, FilmPage, MomentPage, NowPage, ReplayPage, RoundPage } =
     require('../driving/pages') as typeof import('../driving/pages');
   /* eslint-enable @typescript-eslint/no-require-imports */
   pages = {
     door: DrivesPage,
-    now: DarkPage,
+    now: NowPage,
     round: RoundPage,
     moment: MomentPage,
     film: FilmPage,

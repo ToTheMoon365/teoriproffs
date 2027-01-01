@@ -160,7 +160,7 @@ export function DriveResult({
       <Buttons row>
         <Button
           label={t(right ? 'simulator.driving.again' : 'simulator.driving.tryAgain')}
-          variant="plain"
+          variant="white"
           half
           onPress={onAgain}
           testID="drive-again"

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -12,10 +11,8 @@ import { useUpdates } from './UpdatesProvider';
  * The offer of a new version on the start screen (C25 on S01), at each start
  * until the learner updates (SWR-APP-147). The app downloads the version
  * only when the learner presses Update now (SWR-APP-148).
- *
- * @param over What lies over the offer while the start screen gives way to Framsteg.
  */
-export function UpdateNotice({ over }: { over?: ReactNode }) {
+export function UpdateNotice() {
   const { t } = useTranslation();
   const { state, update, later } = useUpdates();
   if (state === 'none') return null;
@@ -32,14 +29,13 @@ export function UpdateNotice({ over }: { over?: ReactNode }) {
         <>
           <Button label={t('updates.updateNow')} onPress={update} testID="update-now" />
           <Button
-            variant="secondary"
+            variant="white"
             label={t('updates.later')}
             onPress={later}
             testID="update-later"
           />
         </>
       )}
-      {over}
     </View>
   );
 }

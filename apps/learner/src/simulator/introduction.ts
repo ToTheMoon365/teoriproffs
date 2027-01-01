@@ -10,6 +10,7 @@ import {
   type CitedProvision,
   type IntroductionStep,
   type OwnSign,
+  type RoadIntroduction,
 } from '@teoriproffs/simulator';
 import type { StoredSituation } from '@teoriproffs/local-store';
 import type { TFunction } from 'i18next';
@@ -37,6 +38,15 @@ export function introductionOf(situation: StoredSituation): Introduction | undef
 const inCar = ['mirror', 'side', 'blind'] as const;
 /** The signs that a film on a long road names, by their codes in Vägmärkesförordningen. */
 export type NamedSign = 'A1' | 'A19' | 'A35' | 'A36' | 'E5' | 'F4';
+/** The sign that the film of a road begins with. */
+export const signsOfFilms: Readonly<Partial<Record<RoadIntroduction, NamedSign>>> = {
+  slowForBend: 'A1',
+  intoVillage: 'E5',
+  stopForTrain: 'A35',
+  lookForTrain: 'A36',
+  brakeForDeer: 'A19',
+  leaveMotorway: 'F4',
+};
 /** The mirror, the mirror on the side, and where no mirror reaches. */
 export type InCar = (typeof inCar)[number];
 /**

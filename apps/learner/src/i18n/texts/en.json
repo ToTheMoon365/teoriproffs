@@ -13,9 +13,9 @@
     "testPassed": "The test day has passed",
     "noTest": "No test booked yet",
     "firstPicture_one": "Your first picture comes after {{count}} question.",
-    "firstPicture_other": "Your first picture comes after {{count}}\u00a0questions.",
+    "firstPicture_other": "Your first picture comes after {{count}} questions.",
     "firstPictureLeft_one": "Your first picture comes after {{count}} more question.",
-    "firstPictureLeft_other": "Your first picture comes after {{count}}\u00a0more questions.",
+    "firstPictureLeft_other": "Your first picture comes after {{count}} more questions.",
     "noScore": "Your first picture comes when every area has questions.",
     "withWholeWay": "With The whole way, you see how close to a pass you are.",
     "scoreOf": "of {{scored}}",
@@ -101,16 +101,19 @@
     },
     "first": {
       "title": "Where you stand",
-      "intro": "After your first {{answers}} questions. The picture gets sharper with every question you answer.",
       "range": "Likely score {{low}}–{{high}}",
       "passMark": "Pass mark {{passMark}}",
-      "areas": "Correct answers in each area",
-      "percent": "{{percent}}%",
-      "areaSpoken": "{{area}}: {{percent}}% correct. The pass mark is {{pass}}%.",
-      "uneven": "Rules you answer unevenly",
-      "goal": "Your goal",
-      "goalValue": "{{minutes}} min a day",
-      "continue": "Continue"
+      "continue": "Continue",
+      "says": "Probably between {{low}} and {{high}} right. The pass mark is {{passMark}}. The picture gets sharper with every question.",
+      "more": "See your progress"
+    },
+    "signpost": {
+      "morning": "Good morning",
+      "day": "Hello",
+      "evening": "Good evening",
+      "night": "Hi",
+      "named": "{{greeting}}, {{name}}",
+      "start": "Start here"
     }
   },
   "launch": {
@@ -175,22 +178,16 @@
     "moments_one": "{{count}} moment",
     "moments_other": "{{count}} moments",
     "aDay_one": "{{count}} a day",
-    "aDay_other": "{{count}} a day"
+    "aDay_other": "{{count}} a day",
+    "situations": {
+      "title": "All {{number}} situations",
+      "text": "You see what happens and why."
+    }
   },
   "freeVersion": {
     "trying": "You are trying Teoriproffs for free",
     "account": "You have the free version",
     "holds": "You get a taste of every part:",
-    "practice_one": "{{count}} practice question",
-    "practice_other": "{{count}} practice questions",
-    "exam_one": "An exam with {{count}} question",
-    "exam_other": "An exam with {{count}} questions",
-    "moments_one": "{{count}} moment of Theory",
-    "moments_other": "{{count}} moments of Theory",
-    "signs_one": "{{count}} road sign",
-    "signs_other": "{{count}} road signs",
-    "coach_one": "{{count}} question a day to the AI coach",
-    "coach_other": "{{count}} questions a day to the AI coach",
     "withAccount": "An account adds your progress and the AI coach.",
     "withWholeWay": "With The whole way, every part opens in full.",
     "goOn": "Continue"
@@ -200,23 +197,13 @@
     "way": "Your way to a pass",
     "wayOf": "{{name}}'s way to a pass",
     "wayOfS": "{{name}}'s way to a pass",
-    "all": "All questions, whole exams and your own plan.",
-    "once": "You pay once and nothing renews.",
-    "test": "Your test",
-    "chooseTest": "Choose test day",
     "periods": "How long you want The whole way",
     "months_one": "{{count}} month",
     "months_other": "{{count}} months",
     "price": "{{price}} kr",
     "fits": "Fits you",
-    "lastsExactly": "Lasts just until the test",
-    "lasts_one": "Lasts until the test and {{count}} more day",
-    "lasts_other": "Lasts until the test and {{count}} more days",
     "ends_one": "Ends the day before your test",
     "ends_other": "Ends {{count}} days before your test",
-    "noTest": "Choose your test day to see what lasts",
-    "validUntil": "Valid up to and including {{date}}.",
-    "opens": "This is what opens",
     "part": {
       "book": "Read the theory or listen to it",
       "signs": "What every sign means",
@@ -226,13 +213,11 @@
     },
     "ready": {
       "title": "You know when you are ready",
-      "plan": "Tells you what to do today",
       "progress": "Shows how often you would pass the test"
     },
     "sure": {
       "title": "Test-ready but did not pass?",
       "text": "Then you get {{days}} more days, for free.",
-      "until": "It holds until you pass.",
       "how": "How the guarantee works",
       "close": "Close",
       "said": "The app says test-ready",
@@ -257,27 +242,13 @@
     "restore": "Restore purchase",
     "notFound": "We find no purchase on your account.",
     "restoreOffline": "No connection. Try again.",
-    "have": "Do you already have The whole way? Sign in",
     "choose": "Buy {{period}} for {{price}}",
     "soon": "The purchase opens when Teoriproffs launches.",
     "goOnFree": "Continue with what is free",
-    "mine": "This is yours",
-    "openUntil": "Everything is open up to and including {{date}}.",
-    "afterTest_one": "That is {{count}} day after your test.",
-    "afterTest_other": "That is {{count}} days after your test.",
-    "onTest": "That is the day of your test.",
-    "beforeTest_one": "That is {{count}} day before your test.",
-    "beforeTest_other": "That is {{count}} days before your test.",
-    "openNoTest": "Choose your test day to see if it lasts.",
     "buy": {
-      "title": "This is what you buy",
-      "until": "Valid up to and including",
-      "renews": "Renews",
-      "never": "Never",
       "guarantee": "Guarantee",
       "more_one": "{{count}} more day",
       "more_other": "{{count}} more days",
-      "total": "To pay, with VAT",
       "accept": "I want to start at once and know that the 14-day right to withdraw then does not apply.",
       "missing": "Tick the box to go on.",
       "pay": "Pay {{price}}",
@@ -305,14 +276,10 @@
     "opened": {
       "title": "The road is open",
       "titleOf": "The road is open, {{name}}",
-      "until": "Everything is unlocked up to and including {{date}}.",
-      "receipt": "You get the receipt by email.",
-      "yours": "This is yours now"
+      "receipt": "You get the receipt by email."
     },
     "more": {
       "title": "Add more time",
-      "have": "You already have up to and including {{date}}.",
-      "added": "The new time is added after that day.",
       "add": "Add {{period}} for {{price}}",
       "done": "Now you have more time",
       "doneOf": "Now you have more time, {{name}}"
@@ -332,11 +299,16 @@
       "today": "The whole way ends today",
       "kept": "Your progress stays afterwards too.",
       "lastDay": "Last day"
+    },
+    "holds": {
+      "exam_one": "{{count}} question in the exam",
+      "exam_other": "{{count}} questions in the exam",
+      "coach_one": "{{count}} answer a day",
+      "coach_other": "{{count}} answers a day"
     }
   },
   "common": {
-    "back": "Back",
-    "passLine": "The line marks the pass mark: {{percent}}% correct."
+    "back": "Back"
   },
   "settings": {
     "title": "Settings",
@@ -345,19 +317,8 @@
       "change": "Change name and picture",
       "noAccount": "Save what you do"
     },
-    "way": {
-      "yours": "You have The whole way",
-      "opens": "See what The whole way includes",
-      "waits": "The purchase waits for approval",
-      "ended": "The whole way ended {{date}}",
-      "until": "Up to and including {{date}}",
-      "left_one": "{{count}} day left, to {{date}}",
-      "left_other": "{{count}} days left, to {{date}}",
-      "today": "Ends today"
-    },
     "study": "Your studies",
     "licence": "Licence",
-    "licenceB": "Car, licence B",
     "licenceLater": "More licences are on their way.",
     "level": "Level",
     "levelHint": "Your plan changes right away.",
@@ -388,18 +349,11 @@
       "fast": "Fast",
       "fastest": "Fastest"
     },
-    "speedLine": {
-      "slow": "Slow speed",
-      "normal": "Normal speed",
-      "fast": "Fast speed",
-      "fastest": "Fastest speed"
-    },
     "speed075": "0.75×",
     "speed100": "1×",
     "speed125": "1.25×",
     "speed150": "1.5×",
     "haptics": "Vibration",
-    "hapticsHint": "When you answer and save",
     "saved": "Everything is saved",
     "waiting_one": "{{count}} answer waiting",
     "waiting_other": "{{count}} answers waiting",
@@ -411,7 +365,6 @@
     },
     "app": "The app",
     "tour": "See the tour again",
-    "tourHint": "What you can do in the app",
     "openSource": "Open-source software",
     "card": "Your card",
     "cardHint": "Only you see it."
@@ -440,24 +393,16 @@
   "practice": {
     "mistakes": "Your mistakes",
     "examMistakes": "The mistakes from the exam",
-    "noMistakes": "No mistakes to practise right now",
     "savedScope": "Saved questions",
-    "noSaved": "No saved questions yet",
     "questionCount_one": "{{count}} question",
     "questionCount_other": "{{count}} questions",
     "end": "End",
     "sessionEnd": {
       "title": "The session is done",
       "noneLeft": "No mistakes left",
-      "ofArea": "{{questions}} in {{area}} in {{minutes}}.",
-      "ofAll": "{{questions}} from every area in {{minutes}}.",
-      "ofMistakes": "{{questions}} from Your mistakes in {{minutes}}.",
-      "ofExam": "{{questions}} from the exam in {{minutes}}.",
-      "ofSaved": "{{questions}} from your saved questions in {{minutes}}.",
       "ofStep": "{{questions}} in {{minutes}}.",
       "minutes_one": "{{count}} minute",
       "minutes_other": "{{count}} minutes",
-      "yourAnswers": "Your answers",
       "figure": "{{right}} of {{total}} right",
       "inMistakesOne": "The mistake is now in Your mistakes.",
       "inMistakesMany": "The {{word}} mistakes are now in Your mistakes.",
@@ -478,7 +423,6 @@
     "answer": "Answer",
     "next": "Next question",
     "save": "Save the question",
-    "correct": "Correct!",
     "correctOption": "Correct answer",
     "yourAnswer": "Your answer",
     "legalBasis": "Legal basis",
@@ -491,22 +435,16 @@
     "mistakesDone": "Well done! You have answered all your mistakes correctly.",
     "noQuestions": "There are no questions to practise here.",
     "page": {
-      "title": "Practise for the test",
-      "subtitle": "{{questions}} in {{areas}}.\nThe app picks the next question from your answers.",
       "areaCount_one": "{{word}} area",
       "areaCount_other": "{{word}} areas",
-      "startHere": "Start here",
-      "next": "Practise next",
       "mixed": "Mixed questions",
       "ofCount": "{{done}} of {{total}}",
       "answersSpoken": "{{done}} of {{total}} answers",
       "firstLine": "After {{number}} answers you see where you are strong and what to practise.",
       "freeTitle": "The free questions",
       "freeLine": "One question from each area.\nYou see the explanation after each answer.",
-      "answers": "{{number}} answers",
       "mixedNoEstimate": "The package does not have questions in every area yet, so the app cannot show where you stand.",
       "percent": "{{percent}} %",
-      "shareSpoken": "{{percent}} % right",
       "weakestLine": "Your weakest area.\nThe pass mark is {{pass}} %.",
       "ready": "Ready for a whole test?",
       "readySpoken": "{{done}} of {{total}} areas over the pass mark",
@@ -515,9 +453,7 @@
       "freeQuestions_one": "{{count}} question is free to practise",
       "freeQuestions_other": "{{count}} questions are free to practise",
       "areas": "Your areas",
-      "passLegend": "Pass {{percent}} %",
       "areaSpoken": "{{area}}: {{percent}} % right. The pass mark is {{pass}} %.",
-      "moreWays": "More ways to practise",
       "mixedLine_one": "{{count}} question from every area",
       "mixedLine_other": "{{count}} questions from every area",
       "practiseArea": "Practise {{area}}",
@@ -612,8 +548,6 @@
     "tooFewQuestions": "The package does not have enough questions for an exam yet.",
     "notFound": "The exam is not on the device.",
     "questionOf": "Question {{number}} of {{total}}",
-    "questionNumber": "Question {{number}}",
-    "ofTotal": "of {{total}}",
     "overview": "Overview",
     "previous": "Previous",
     "next": "Next",
@@ -630,16 +564,8 @@
     "failed": "Failed",
     "done": "Done",
     "page": {
-      "title": "Like the real test",
-      "whole": "{{questions}} questions in {{minutes}} minutes.\nYou pass with {{passMark}} right out of {{scored}}.",
-      "free": "The free exam has {{questions}} questions in {{minutes}} minutes.\nYou pass with {{passMark}} right.",
-      "latest": "Latest exam",
       "first": "Your first exam",
-      "firstLine": "Take it when you like.\nYour plan tells you when it is time.",
       "freeExam": "The free exam",
-      "freeLine": "A short exam to begin with.\nIt shows you how a whole exam goes.",
-      "scoreOf": "{{correct}} of {{scored}}",
-      "passLine": "The pass mark is {{passMark}} right.\nYou finished in {{minutes}} of {{limit}} minutes.",
       "realTest": "Your real test",
       "testNone": "Choose the day once you have booked",
       "testIn_one": "{{date}}, {{count}} day left",
@@ -647,30 +573,13 @@
       "testToday": "Today, then tell us how it went",
       "testAfter": "Tell us how it went",
       "exams": "Your exams",
-      "passLegend": "Pass {{passMark}}",
-      "passSpoken": "The line marks the pass mark: {{passMark}} right.",
       "examSpoken": "{{day}}, {{outcome}}, {{correct}} of {{scored}} right, {{minutes}}",
-      "allExams": "Show all {{number}} exams",
       "fewer": "Show fewer",
-      "how": "How it goes",
-      "howAnswer": "Answer {{questions}} questions",
-      "howAnswerLine": "Mark those you want to see again.",
-      "howSubmit": "Hand in the exam",
-      "howSubmitLine": "You see at once whether you passed.",
-      "howPractise": "Practise the mistakes",
-      "howPractiseLine": "With an explanation of each one.",
       "start": "Start a whole exam",
       "startFree": "Start the free exam",
       "practise_one": "Practise the mistake",
       "practise_other": "Practise the {{count}} mistakes",
       "unlock": "Unlock the whole exam"
-    },
-    "sheet": {
-      "why": "Like the real test.\nQuestions from all {{areas}}.",
-      "extended": "{{times}} are for extended time.\nThe app remembers your choice.",
-      "and": "{{first}} and {{second}}",
-      "timeHint": "Shows the times you can choose",
-      "rules": "You see right and wrong once you have handed in.\nThe time runs on if you leave the app."
     },
     "during": {
       "close": "End the exam",
@@ -680,19 +589,8 @@
       "skip": "Skip",
       "toOverview": "To the overview",
       "leaveTitle": "Do you want to end the exam?",
-      "leaveText": "You get no result.\nYour answers count as practice.\nThe mistakes go to Your mistakes.",
       "leave": "End without a result",
       "answeredOf": "{{answered}} of {{total}} answered",
-      "open_one": "{{count}} question has no answer",
-      "open_other": "{{count}} questions have no answer",
-      "alsoMarked_one": "{{count}} is marked",
-      "alsoMarked_other": "{{count}} are marked",
-      "openAndMarked": "{{open}}, and {{marked}}.",
-      "openOnly": "{{open}}.",
-      "onlyMarked_one": "{{count}} question is marked.",
-      "onlyMarked_other": "{{count}} questions are marked.",
-      "everyAnswer": "Every question has an answer.",
-      "goTo": "Tap a question to go to it.",
       "legendAnswered": "Answered",
       "legendOpen": "No answer",
       "legendMarked": "Marked",
@@ -716,30 +614,19 @@
       "close": "Close"
     },
     "result": {
-      "better_one": "{{count}} right more than your last exam.",
-      "better_other": "{{count}} right more than your last exam.",
       "wellDone": "Well done!",
       "timeRanOut": "The time ran out.\nThe exam was handed in with your answers.",
       "yours": "Your result",
       "rightOf": "{{correct}} of {{scored}} right",
       "allMoments": "Show all {{number}} moments",
-      "goThrough": "Go through the answers",
-      "wrongAnswers": "Wrong answers",
-      "allQuestions": "All questions",
-      "allLine": "The whole exam, corrected"
+      "goThrough": "Go through the answers"
     },
     "answers": {
       "wrongOf": "Mistake {{number}} of {{total}}",
       "none": "No answer",
       "openCount_one": "{{count}} without an answer",
       "openCount_other": "{{count}} without an answer",
-      "both": "{{wrong}}, {{open}}",
-      "allRight": "All right",
       "examOf": "The exam on {{day}}",
-      "text_one": "All {{questions}} questions, also the one that does not count.\nTap a question to see the explanation.",
-      "text_other": "All {{questions}} questions, also the {{count}} that do not count.\nTap a question to see the explanation.",
-      "textAll": "All {{questions}} questions.\nTap a question to see the explanation.",
-      "legendWrong": "Wrong",
       "right": "Question {{number}}, right",
       "wrong": "Question {{number}}, wrong",
       "open": "Question {{number}}, no answer",
@@ -756,24 +643,10 @@
       "atPass": "Right at the pass mark",
       "provklar": "Test-ready since {{day}}"
     },
-    "chance": {
-      "today": "Today you would pass the test",
-      "less": "less than 1 time in 10.",
-      "times_one": "{{count}} time in 10.",
-      "times_other": "{{count}} times in 10.",
-      "more": "more than 9 times in 10.",
-      "needed_one": "Answer {{count}} more question",
-      "needed_other": "Answer {{count}} more questions",
-      "neededThen": "to see your chance.",
-      "free": "You also see how often\nyou would pass the test."
-    },
     "first": {
       "of": "of {{total}} answers",
       "left_one": "{{count}} answer to your first picture",
-      "left_other": "{{count}} answers to your first picture",
-      "minutes_one": "About {{count}} more minute,",
-      "minutes_other": "About {{count}} more minutes,",
-      "then": "and you see where you stand."
+      "left_other": "{{count}} answers to your first picture"
     },
     "development": {
       "title": "Your development",
@@ -791,46 +664,16 @@
       "exams": "Your exams: {{scores}} right."
     },
     "areas": {
-      "up_one": "Up {{count}} percentage point",
-      "up_other": "Up {{count}} percentage points",
-      "down_one": "Down {{count}} percentage point",
-      "down_other": "Down {{count}} percentage points",
-      "missing_one": "{{count}} more answer",
-      "missing_other": "{{count}} more answers",
       "answers_one": "{{count}} answer",
-      "answers_other": "{{count}} answers",
-      "right": "right",
-      "none": "No answers yet"
+      "answers_other": "{{count}} answers"
     },
     "area": {
-      "up": "Up from {{percent}} %",
-      "down": "Down from {{percent}} %",
-      "same": "No change",
-      "first": "The first picture",
-      "firstWhen": "came today",
-      "needed": "needed in the area",
-      "answered": "questions answered",
       "behind": "Where the mistakes are",
       "noMistakes": "No mistakes left here",
       "close": "Close"
     },
-    "grow": {
-      "title": "How the picture grows",
-      "after_one": "After {{count}} answer",
-      "after_other": "After {{count}} answers",
-      "score": "Your likely score in the test.",
-      "daily": "Day by day",
-      "curve": "Your development as a curve.",
-      "chance": "Your chance of passing the test."
-    },
     "how": {
-      "title": "How we count",
-      "answers": "Your answers",
-      "answersLine": "The latest weigh most.",
-      "examsLine": "Those of the last 30 days count.",
-      "why": "Why 9 out of 10?",
-      "whyLine": "With a likely score of {{passMark}}, you pass a little more than every second time. That is why you are test-ready only at 9 out of 10.",
-      "note": "The picture gets surer with every answer. It is an estimate and no promise."
+      "title": "How we count"
     }
   },
   "legal": {
@@ -1000,8 +843,7 @@
     "codeMissing": "Enter all six digits of the code.",
     "checking": "Signing in …",
     "changeAddress": "Change address",
-    "newCode": "Send a new code",
-    "newCodeIn": "New code in {{time}}"
+    "newCode": "Send a new code"
   },
   "changeEmail": {
     "title": "Change email",
@@ -1020,19 +862,15 @@
   },
   "survey": {
     "title": "A short survey",
-    "intro": "Your answers help us make the app better. You can leave questions blank.",
     "ratingHint": "1 is the worst and 5 is the best.",
     "rating": "{{value}} of 5",
     "characters": "{{used}} of {{max}} characters",
     "send": "Send the answers",
     "dismiss": "Skip the survey",
-    "thanks": "Thank you for your answers! They are sent when the app is online.",
-    "close": "Close"
+    "thanks": "Thank you for your answers! They are sent when the app is online."
   },
   "breakReason": {
     "title": "Welcome back!",
-    "question": "You have not used the app for two weeks or more. Why did you take a break?",
-    "hint": "Choose one or more answers.",
     "passed-the-test": "I have passed the test",
     "took-a-break": "I took a break",
     "did-not-help": "The app did not help me",
@@ -1042,44 +880,38 @@
     "characters": "{{used}} of {{max}} characters",
     "send": "Send",
     "skip": "Skip",
-    "thanks": "Thank you for your answer! It is sent when the app is online.",
-    "close": "Close"
+    "thanks": "Thank you for your answer! It is sent when the app is online."
   },
   "welcome": {
     "skip": "Skip",
     "next": "Next",
     "start": "Get started",
+    "says": {
+      "crossroads": "Signs, rules and situations, with the law behind them.",
+      "answers": "You see why it is right and which law applies.",
+      "coach": "An AI that explains with the law behind the answer.",
+      "packages": "Car is here now, and more will follow."
+    },
+    "island": "A crossroads with a stop sign, where a bus, a taxi and a car meet.",
     "page": "Page {{page}} of {{count}}",
-    "provision": "Trafikförordningen 3\u00a0kap. 14\u00a0§",
+    "provision": "Trafikförordningen 3 kap. 14 §",
     "crossroads": {
-      "title": "Understand traffic.\nPass the test.",
-      "body": "Road signs, rules and situations, explained with the law behind them. Learn\u00a0it right from the start, at your own pace.",
-      "tag": "Driving theory",
-      "image": "A crossroads with traffic lights, where a bus, a truck, a taxi, a motorcycle and a car meet."
+      "title": "Understand traffic.\nPass the test."
     },
     "answers": {
       "title": "Every answer\nexplained.",
-      "body": "You see why the answer is right and which law applies. That way you understand the rule and can use it on the road.",
       "image": "An example of a practice question, with the right answer marked in green and the law behind it.",
-      "tag": "Scenario questions",
-      "question": "You are driving on a\u00a0country road in the dark and can see only a\u00a0short way ahead in your headlights. How fast may you drive?",
-      "speedLimit": "As fast as the speed limit allows, because it applies whatever you can see.",
-      "fullBeam": "A little below the speed limit, as long as your full beam is on.",
+      "question": "You are driving on a country road in the dark and can see only a short way ahead in your headlights. How fast may you drive?",
       "stop": "No faster than lets you stop on the part of the road that you can see ahead of you."
     },
     "coach": {
       "title": "Stuck?\nAsk the coach.",
-      "tag": "Personal coach",
-      "body": "The coach is an AI that explains and shows the law behind the answer. Ask in your own words when you want to know more.",
       "image": "An example: the learner asks the coach about the question, and the coach answers with the law behind it.",
       "ask": "Isn't the speed limit enough?",
-      "name": "The coach",
       "reply": "No. The limit is the highest speed allowed. You must also be able to stop within the distance that you can see."
     },
     "packages": {
       "title": "A package for\nevery licence.",
-      "tag": "All in one app",
-      "body": "Car is here now, and more licences will follow. Are you ready to start practising?",
       "image": "Six packages: car is here now, and moped, motorcycle, taxi, truck and bus are coming.",
       "now": "Here now",
       "soon": "Coming",
@@ -1099,21 +931,30 @@
   },
   "newLearner": {
     "welcomeTitle": "Great to have you here.",
-    "welcomeText": "Your account is ready. Answer five short questions, and we will make the app yours.",
+    "asks": {
+      "name": "What shall we call you?",
+      "picture": "Choose your picture",
+      "licence": "Which licence are you studying for?",
+      "level": "How far have you come?",
+      "test": "When is your test?"
+    },
+    "says": {
+      "welcome": "Your account is ready. Five short questions make the app yours.",
+      "name": "Only you see the name.",
+      "picture": "You can change it whenever you like.",
+      "licence": "Car is here now, and more will follow.",
+      "level": "Then we know where to start.",
+      "test": "We count down to the day."
+    },
     "start": "Start",
     "later": "Answer later",
     "skip": "Skip",
     "next": "Continue",
     "question": "Question {{question}} of {{count}}",
-    "nameTitle": "Your name",
-    "pictureTitle": "Your picture",
     "licenceTitle": "Your licence",
     "levelTitle": "Your level",
-    "testTitle": "Your test",
-    "nameText": "What would you like us to call you? Only you see the name.",
     "nameLabel": "First name or nickname",
     "nameHint": "For example Sam",
-    "pictureText": "Choose a picture that stands for you. You can change it whenever you like.",
     "pictures": {
       "initial": "The initial {{letter}}",
       "plain": "No picture",
@@ -1126,8 +967,6 @@
       "ponytail": "Red hair in a ponytail",
       "fade": "Short curly hair"
     },
-    "licenceText": "Which licence are you studying for? Car is here now, and more will follow.",
-    "levelText": "How far have you come with the theory? Then we know where to start.",
     "levels": {
       "begun": "I have just started",
       "begunDetail": "We start with the basics.",
@@ -1136,7 +975,6 @@
       "soon": "I take the test soon",
       "soonDetail": "We start with whole exams."
     },
-    "testText": "Have you booked the test with Trafikverket? Choose the day, and we count down to it.",
     "testLabel": "Test day",
     "testHint": "Choose a day",
     "notBooked": "I have not booked the test yet",
@@ -1150,11 +988,9 @@
     "endToday": "{{licence}}, and the test is today.",
     "endNotBooked": "{{licence}}. Book the test when you feel ready.",
     "endChange": "You can change your answers in Settings.",
-    "toHome": "To the home screen",
+    "begins": "Start your journey",
     "whyTitle": "Why we ask",
-    "whyName": "We call you by your name.",
-    "whyLevel": "Practice starts at your level.",
-    "whyTest": "We count down to your test.",
+    "whySays": "We call you by your name, start at your level and count down to your test.",
     "whyNote": "It takes a minute, and you can change your answers in Settings.",
     "answerNow": "Answer now"
   },
@@ -1171,12 +1007,7 @@
     "heading": "The theory behind the answers",
     "subtitle": "{{moments}} moments in {{chapters}} chapters.\nRead the lesson, then show that you have understood it.",
     "smallNumbers": "zero,one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve",
-    "readNext": "Read next",
-    "startHere": "Start here",
-    "understoodCount": "{{done}} of {{total}}",
     "understoodSpoken": "{{done}} of {{total}} moments understood",
-    "freeToRead": "Free to read · {{minutes}} min",
-    "readIn": "{{chapter}} · {{minutes}} min to read",
     "unlockAll": "Unlock all {{moments}} moments",
     "freeMoments": "Three moments are free to try",
     "chapterLabel": "Chapter {{number}}, {{name}}, {{understood}} of {{total}} understood",
@@ -1222,31 +1053,18 @@
   },
   "plan": {
     "title": {
-      "testDay": "Good luck today",
-      "provklar": "Test-ready",
       "date": "Test on {{date}}",
       "none": "No test date yet"
     },
-    "line": {
-      "none": "The plan tells you when you are test-ready.",
-      "days_one": "In {{count}} day.",
-      "days_other": "In {{count}} days.",
-      "sinceDays_one": "Since {{date}}.\nThe test is in {{count}} day.",
-      "sinceDays_other": "Since {{date}}.\nThe test is in {{count}} days.",
-      "sinceNoDate": "Since {{date}}.\nNo test date yet.",
-      "sinceTestDay": "You have been test-ready since {{date}}."
-    },
     "pause": {
-      "name": "Pause",
-      "weekday0": "You last studied on Sunday.",
-      "weekday1": "You last studied on Monday.",
-      "weekday2": "You last studied on Tuesday.",
-      "weekday3": "You last studied on Wednesday.",
-      "weekday4": "You last studied on Thursday.",
-      "weekday5": "You last studied on Friday.",
-      "weekday6": "You last studied on Saturday.",
-      "date": "You last studied on {{date}}.",
-      "session": "Today's session is {{minutes}} minutes."
+      "weekday0": "You last studied on Sunday",
+      "weekday1": "You last studied on Monday",
+      "weekday2": "You last studied on Tuesday",
+      "weekday3": "You last studied on Wednesday",
+      "weekday4": "You last studied on Thursday",
+      "weekday5": "You last studied on Friday",
+      "weekday6": "You last studied on Saturday",
+      "date": "You last studied on {{date}}"
     },
     "phase": {
       "count": "Phase {{number}} of {{total}}"
@@ -1281,22 +1099,15 @@
     "session": {
       "title": "Today's session",
       "done": "Done for today",
-      "ofGoal": "of {{goal}} min",
       "minutes": "{{minutes}} min",
       "now": "Now",
       "more": "More today?",
-      "examTomorrow": "A whole exam awaits you tomorrow, {{minutes}} min.",
       "bring": "Bring valid identification to the test.",
       "finished": "Done",
       "lesson": "Lesson, check and {{practice}}",
       "check": "Check and {{practice}}",
       "questions_one": "{{count}} question",
       "questions_other": "{{count}} questions",
-      "doneToday": "Done today",
-      "steps_one": "{{count}} step",
-      "steps_other": "{{count}} steps",
-      "understoodCount_one": "{{count}} understood",
-      "understoodCount_other": "{{count}} understood",
       "partlyCount_one": "{{count}} partly",
       "partlyCount_other": "{{count}} partly",
       "notCount_one": "{{count}} not understood",
@@ -1326,8 +1137,6 @@
       "forward": "The week after",
       "datesInMonth": "{{from}}–{{to}}",
       "dates": "{{from}} – {{to}}",
-      "mean": "average {{minutes}} min a day",
-      "meanSpoken": "average {{time}} a day",
       "empty": "Here you see how long you study each day, and in which parts of the app.",
       "goal": "Goal",
       "today": "Today",
@@ -1385,11 +1194,6 @@
         "repetition": "Questions you have answered right before, those due for repetition first, so that the knowledge stays until the test.",
         "weak": "The day starts with your weakest questions: those you got wrong or are unsure of."
       },
-      "questions": "Questions",
-      "questionsValue": "{{questions}}, of which {{scored}} count",
-      "time": "Time",
-      "pass": "To pass",
-      "passValue": "{{passMark}} right",
       "seeQuestions_one": "See the question",
       "seeQuestions_other": "See the {{count}} questions"
     },
@@ -1417,11 +1221,7 @@
       "first_other": "After {{count}} questions",
       "firstLeft_one": "After {{count}} more question",
       "firstLeft_other": "After {{count}} more questions",
-      "score": "Likely score {{expected}} of {{scored}}",
-      "noScore": "No picture yet",
-      "mistakes": "Your mistakes",
-      "saved": "Saved questions",
-      "none": "None yet"
+      "noScore": "No picture yet"
     }
   },
   "receipts": {
@@ -1430,8 +1230,6 @@
     "refundedOn": "Refunded {{date}}",
     "priceAndDay": "{{price}}, {{date}}",
     "once": "Paid once, nothing renews",
-    "one": "Your purchase",
-    "many": "Your purchases",
     "receipt": "Receipt",
     "state": {
       "paid": "Paid",
@@ -1649,6 +1447,8 @@
       "snow": "Snow",
       "fog": "Fog",
       "done": "Done"
-    }
+    },
+    "count_one": "{{count}} situation",
+    "count_other": "{{count}} situations"
   }
 }

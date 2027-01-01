@@ -24,7 +24,7 @@ import { PlanScreen } from './PlanScreen';
 import { PracticeScreen } from './PracticeScreen';
 import { PracticeSessionScreen } from './PracticeSessionScreen';
 import { SettingsScreen } from './SettingsScreen';
-import { SignGroupScreen } from './SignGroupScreen';
+import { SignGroupScreen } from './SignsScreen';
 import { SignRoundScreen } from './SignRoundScreen';
 import { SignSearchScreen } from './SignSearchScreen';
 import { SignsScreen } from './SignsScreen';

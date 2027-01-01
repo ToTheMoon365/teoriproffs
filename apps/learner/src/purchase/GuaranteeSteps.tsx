@@ -7,8 +7,9 @@ import { Steps } from '../design/Steps';
 import { colours } from '../design/tokens';
 import { WhiteCard } from '../design/WhiteCard';
 
+import { settingsColours } from '../settings/settingsLook';
+
 import { guaranteeDays, guaranteeWindow } from './guarantee';
-import { day } from './wayLook';
 
 /** When the guarantee holds and what the learner does to get it, in three steps (SWR-APP-307). */
 export function GuaranteeSteps() {
@@ -31,7 +32,7 @@ export function GuaranteeSteps() {
                 line: t('purchase.sure.moreLine'),
               },
             ]}
-            look={{ round: '#3b6ea8', line: day.pill }}
+            look={{ round: settingsColours.ink, line: settingsColours.pill }}
           />
         </View>
       </WhiteCard>
@@ -45,5 +46,6 @@ const styles = StyleSheet.create({
     color: colours.mutedText,
     fontSize: 15,
     lineHeight: 22,
+    textAlign: 'center',
   },
 });

@@ -4,6 +4,7 @@ import { useAccount } from '../account/AccountProvider';
 import { changeEmail, requestEmailChange } from '../account/client';
 import { Fit } from '../design/fit';
 import { CodeSteps, type CodeServer } from '../signIn/CodeSteps';
+import { StepGround } from '../steps/StepGround';
 
 /**
  * S25, the change of the account's email address (SWR-APP-088): the two steps
@@ -38,7 +39,9 @@ export function ChangeEmailScreen() {
 
   return (
     <Fit>
-      <CodeSteps job="changeEmail" server={server} current={email} onBack={toSettings} />
+      <StepGround>
+        <CodeSteps job="changeEmail" server={server} current={email} onBack={toSettings} />
+      </StepGround>
     </Fit>
   );
 }

@@ -1,0 +1,13 @@
+# Measures the music for someone who cannot hear it: hor.py <file> [<file> …]. How loud each octave is in each part, what is left on a phone, how wide it is, and its loudness.
+import sys, numpy as np, subprocess, re, wave; from scipy.signal import butter, sosfilt
+PARTS = {'kort': [(0, 92, 'bilarna'), (92, 176, 'raset'), (176, 250, 'tyst'), (256, 320, 'melodin ensam'), (320, 384, 'fallet'), (384, 416, 'landar'), (416, 480, 'boken'), (480, 544, 'skyltarna'), (544, 608, 'ratt svar'), (608, 672, 'klockan'), (672, 736, 'on'), (736, 792, 'kartan'), (792, 832, 'andas'), (832, 960, 'mobilen'), (960, 1088, 'loggan'), (1088, 1184, 'slutet')], 'musik': [(0, 92, 'bilarna'), (92, 176, 'raset'), (176, 250, 'tyst'), (256, 384, 'melodin ensam'), (384, 505, 'fallet'), (512, 640, 'landar'), (640, 896, 'boken'), (896, 1152, 'skyltarna'), (1152, 1232, 'fragan'), (1232, 1408, 'ratt svar'), (1408, 1608, 'klockan'), (1664, 1920, 'on'), (1920, 2176, 'kartan'), (2176, 2304, 'allt ihop'), (2304, 2404, 'laser'), (2404, 2432, 'andas'), (2432, 2688, 'mobilen'), (2688, 2816, 'loggan'), (2816, 3040, 'slutet')], 'forra': [(600, 840, 'the town'), (840, 1080, 'up over it'), (1080, 1320, 'the ring'), (1800, 2160, 'motorway'), (2280, 2500, 'phone'), (2640, 2750, 'logo')]}
+OCT = [(30, 60), (60, 120), (120, 250), (250, 500), (500, 1000), (1000, 2000), (2000, 4000), (4000, 8000), (8000, 16000)]
+def read(p):
+    w = wave.open(p); x = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype('f8').reshape(-1, 2) / 32768; return x[:, 0], x[:, 1]
+def db(x): return 10 * np.log10(np.mean(x * x) + 1e-12)
+for p in (sys.argv[1:] if __name__ == '__main__' else []):
+    l, r = read(p); m, s = (l + r) / 2, (l - r) / 2; b = [sosfilt(butter(2, [a, c], 'band', fs=48000, output='sos'), m) for a, c in OCT]; ph = sosfilt(butter(2, [350, 14000], 'band', fs=48000, output='sos'), m)
+    print(p); print('part'.ljust(16) + ''.join(str(a).rjust(6) for a, _ in OCT) + '   all  phone  sides   top')
+    for a, c, n in PARTS[next(k for k in ('forra', 'kort', 'musik') if k in p or k == 'musik')]:
+        i, j = int(a * 800), int(c * 800); print(n.ljust(16) + ''.join(f'{db(x[i:j]):6.0f}' for x in b) + f'{db(m[i:j]):7.1f}{db(ph[i:j]):6.1f}{db(s[i:j]):7.1f}{np.abs(np.stack([l[i:j], r[i:j]])).max():6.2f}')
+    o = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', p, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr; t = o[o.rindex('Summary'):]; print('  '.join(re.findall(r'(I:\s+\S+ LUFS|LRA:\s+\S+ LU|Peak:\s+\S+ dBFS)', t)), f'  above .85: {100 * np.mean(np.maximum(abs(l), abs(r)) > .85):.2f} %')

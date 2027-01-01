@@ -1,0 +1,4 @@
+@font-face{font-family:L;src:url(../../../../apps/learner/node_modules/@expo-google-fonts/readex-pro/400Regular/ReadexPro_400Regular.ttf);font-weight:400}
+@font-face{font-family:L;src:url(../../../../apps/learner/node_modules/@expo-google-fonts/readex-pro/600SemiBold/ReadexPro_600SemiBold.ttf);font-weight:600}
+@font-face{font-family:S;src:url(../../../../apps/learner/assets/fonts/Literata-SemiBold.ttf)}
+*{box-sizing:border-box;margin:0}html,body{background:transparent;overflow:hidden}body{font-family:L;color:#16263c;position:relative}

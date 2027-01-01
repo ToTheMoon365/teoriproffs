@@ -3,8 +3,10 @@
 // daylight and dry weather, taken in the app's own 3D world, whose development
 // build makes them (island.ts). In a drive the learner has come to the line of
 // a roundabout or to where something happens on a road (moments.ts), and the
-// others drive. See apps/learner/src/simulator/README.md.
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+// others drive. The situation that stands for an exercise has a larger picture
+// too, for the page on which its world is the one thing to look at, and the
+// sign of Simulator on Home has a small one. See apps/learner/src/simulator/README.md.
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
@@ -13,15 +15,19 @@ import { driveIn, World, type Situation } from '../world/world.ts';
 
 import { pictured } from './moments.ts';
 import {
+  facesOfCarB,
   fileOf,
   lists,
   lookOf,
+  onSign,
   pictures,
   picturesFolder,
   printOf,
-  roadPictures,
   situationsOfCarB,
   taken,
+  worldFileOf,
+  worldGrown,
+  worldsFolder,
   type Pictured,
 } from './situations.ts';
 
@@ -30,7 +36,7 @@ const help = `pnpm world:pictures, while the app's development server runs (pnpm
   Takes a picture of each situation that is new or that changed.
 
   --all         Takes all of them again, as after a change of the world, with
-                the car and the cloud of the road between them.
+                the small one on the sign of Simulator.
   --port 8081   The port of the development server.`;
 
 const { values } = parseArgs({
@@ -62,13 +68,18 @@ function asSituation(situation: Pictured): Situation {
   return { number: 0, scene, right: [], wrong: [], drive: driveIn(situation, number) };
 }
 
+/** A situation with the pictures that it needs: its own, the larger one of its exercise, and the one on the sign. */
+interface Job {
+  situation: Pictured;
+  own: boolean;
+  large: boolean;
+  small: boolean;
+}
+
 /** Takes the pictures in a world of their own, and gives the errors of its page. */
-async function take(
-  situations: readonly Pictured[],
-  withRoad: boolean,
-): Promise<readonly string[]> {
+async function take(jobs: readonly Job[]): Promise<readonly string[]> {
   let world: World | undefined;
-  for (const situation of situations) {
+  for (const { situation, own, large, small } of jobs) {
     const scene = asSituation(situation);
     if (world === undefined) {
       const port = Number(values.port);
@@ -78,12 +89,12 @@ async function take(
     if (at !== undefined) await world.drivesTo(at);
     // The world draws a still picture twice, at the pace of the screen.
     await pause(200);
-    const look = JSON.stringify({ look: lookOf(situation), ...shows });
-    await write(world, `island(${look})`, fileOf(situation.id));
+    const island = (more: object) =>
+      `island(${JSON.stringify({ look: lookOf(situation), ...shows, ...more })})`;
+    if (own) await write(world, island({}), fileOf(situation.id));
+    if (large) await write(world, island({ grown: worldGrown }), worldFileOf(situation.id));
+    if (small) await write(world, island(onSign.shows), onSign.file);
     console.log(situation.id);
-  }
-  if (withRoad && world !== undefined) {
-    for (const [name, file] of Object.entries(roadPictures)) await write(world, `${name}()`, file);
   }
   await world?.close();
   return world?.faults ?? [];
@@ -93,20 +104,29 @@ if (values.help) {
   console.log(help);
   process.exit();
 }
-const situations = situationsOfCarB();
-const [before, there] = [taken(), pictures()];
-const missing = situations.filter(
-  (it) => values.all || !there.includes(it.id) || before[it.id] !== printOf(it),
-);
-mkdirSync(picturesFolder, { recursive: true });
+const [situations, faces] = [situationsOfCarB(), facesOfCarB()];
+const [before, there, worlds] = [taken(), pictures(), pictures(worldsFolder)];
+const isFace = new Set(faces.map(({ id }) => id));
+const missing = situations
+  .map((situation): Job => {
+    const { id } = situation;
+    const changed = values.all || before[id] !== printOf(situation);
+    return {
+      situation,
+      own: changed || !there.includes(id),
+      large: isFace.has(id) && (changed || !worlds.includes(id)),
+      small: id === onSign.situation && (changed || !existsSync(onSign.file)),
+    };
+  })
+  .filter(({ own, large, small }) => own || large || small);
+for (const folder of [picturesFolder, worldsFolder]) mkdirSync(folder, { recursive: true });
 const parts = [0, 1, 2].map((part) => missing.filter((_, index) => index % 3 === part));
-const faults = (
-  await Promise.all(parts.map((part, index) => take(part, values.all && index === 0)))
-).flat();
+const faults = (await Promise.all(parts.map((part) => take(part)))).flat();
 for (const id of there) if (!situations.some((it) => it.id === id)) rmSync(fileOf(id));
-for (const { file, text } of lists(situations)) writeFileSync(file, text);
+for (const id of worlds) if (!isFace.has(id)) rmSync(worldFileOf(id));
+for (const { file, text } of lists(situations, faces)) writeFileSync(file, text);
 console.log(
-  `${String(missing.length)} new pictures of ${String(situations.length)} situations in ${path.relative(process.cwd(), picturesFolder)}.`,
+  `New pictures of ${String(missing.length)} of ${String(situations.length)} situations in ${path.relative(process.cwd(), picturesFolder)}.`,
 );
 // The errors of the page are errors of the tool, so that nobody trusts a picture that is not whole.
 if (faults.length > 0) {

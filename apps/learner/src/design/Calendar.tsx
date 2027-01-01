@@ -23,6 +23,8 @@ const weeks = 6;
 const ring = spacing.xs;
 /** The grid reaches this far into the page margin, so that a day is a full touch target on a phone of 360 dp. */
 const gridSide = spacing.m - spacing.xs;
+/** A fill that lets the ground of the sheet through. */
+const unseenFill = 'rgba(255, 255, 255, 0.01)';
 /** How long a new month fades in. */
 const monthFade = 160;
 
@@ -46,18 +48,21 @@ function cellsOf(year: number, month: number): string[] {
  * month at a time, from Monday, with the month and the arrows to the month
  * before and after above it. Days before `first` and more than a year after
  * it cannot be chosen. Today has a ring, and the chosen day is filled in the
- * accent. A tap chooses a day at once, with a light tick of the phone. A new
+ * colour of its part. A tap chooses a day at once, with a light tick of the phone. A new
  * month fades in, and with reduced motion it only changes.
  */
 export function Calendar({
   day,
   first,
+  colour = colours.accent,
   onDay,
 }: {
   /** The chosen day, such as 2027-03-14, or an empty string. */
   day: string;
   /** The first day that can be chosen, today. */
   first: string;
+  /** The colour of the chosen day and of today's ring, such as the ink of a part. */
+  colour?: string;
   onDay: (day: string) => void;
 }) {
   const { t } = useTranslation();
@@ -83,6 +88,7 @@ export function Calendar({
         <MonthArrow
           icon={ChevronLeft}
           label={t('calendar.previous')}
+          colour={colour}
           disabled={shown <= least}
           onPress={() => {
             setShown(shown - 1);
@@ -101,6 +107,7 @@ export function Calendar({
         <MonthArrow
           icon={ChevronRight}
           label={t('calendar.next')}
+          colour={colour}
           disabled={shown >= most}
           onPress={() => {
             setShown(shown + 1);
@@ -151,9 +158,9 @@ export function Calendar({
                         style={[
                           styles.mark,
                           { minWidth: mark, minHeight: mark, borderRadius: mark / 2 },
-                          cell === first && styles.today,
+                          cell === first && [styles.today, { borderColor: colour }],
                           pressed && styles.pressed,
-                          chosen && styles.chosen,
+                          chosen && { backgroundColor: colour },
                         ]}
                       >
                         <AppText
@@ -179,12 +186,14 @@ export function Calendar({
 function MonthArrow({
   icon,
   label,
+  colour,
   disabled,
   onPress,
   testID,
 }: {
   icon: LucideIcon;
   label: string;
+  colour: string;
   disabled: boolean;
   onPress: () => void;
   testID: string;
@@ -206,7 +215,7 @@ function MonthArrow({
       ]}
       testID={testID}
     >
-      <Icon icon={icon} directional colour={disabled ? colours.mutedText : colours.accent} />
+      <Icon icon={icon} directional colour={disabled ? colours.mutedText : colour} />
     </Pressable>
   );
 }
@@ -232,23 +241,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // Every mark has a fill from the start, the sheet's own colour but on the
-  // chosen and the pressed day: Android draws square a round fill that a view
-  // gets after it has been drawn.
+  // Every mark has a fill from the start, which nobody sees but on the chosen
+  // and the pressed day: Android draws square a round fill that a view gets
+  // after it has been drawn.
   mark: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colours.background,
+    backgroundColor: unseenFill,
   },
   today: {
     borderWidth: 1.5,
-    borderColor: colours.accent,
   },
   pressed: {
-    backgroundColor: colours.pressed,
-  },
-  chosen: {
-    backgroundColor: colours.accent,
+    backgroundColor: 'rgba(30, 42, 59, 0.08)',
   },
   onAccent: {
     color: colours.onAccent,
@@ -261,7 +266,7 @@ const styles = StyleSheet.create({
   arrow: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colours.background,
+    backgroundColor: unseenFill,
   },
   off: {
     opacity: 0.4,

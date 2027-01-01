@@ -75,8 +75,11 @@ export function conversationsOf(
 
 /** The coach conversations of the package from the store on the phone. */
 export function readConversations(db: Database, packageId: string): Conversation[] {
+  const conversations = coachConversations(db, packageId);
+  // Without any, the questions and the signs need not be read.
+  if (conversations.length === 0) return [];
   return conversationsOf(
-    coachConversations(db, packageId),
+    conversations,
     publishedQuestions(db, packageId),
     publishedRoadSigns(db, packageId),
   );

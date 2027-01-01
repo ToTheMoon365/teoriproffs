@@ -66,6 +66,19 @@ export function pressHaptic(): void {
   beat(Haptics.AndroidHaptics.Long_Press, Haptics.ImpactFeedbackStyle.Soft);
 }
 
+/**
+ * The haptic of a road sign that comes to the front as a finger draws the row
+ * past (S18, WP-258): one light tick for each sign, as of a wheel.
+ */
+export function tickHaptic(): void {
+  beat(Haptics.AndroidHaptics.Clock_Tick, Haptics.ImpactFeedbackStyle.Light);
+}
+
+/** The haptic of a phone that has found its place, so that nobody has to look at it before they drive off (S37). */
+export function foundPlaceHaptic(): void {
+  notificationHaptic(Haptics.NotificationFeedbackType.Success);
+}
+
 /** The success haptic of Svara when the coach's answer has arrived in full (SWR-APP-232). */
 export function coachAnsweredHaptic(): void {
   notificationHaptic(Haptics.NotificationFeedbackType.Success);

@@ -1,8 +1,9 @@
 // A round of road sign practice (S19, SWR-APP-272 to SWR-APP-276): ten signs
-// that the app chooses, each asked the way that the learner needs next. A
+// that the app chooses, or every sign in no order, each asked the way that the
+// learner needs next. A
 // missed sign comes back in the same round until the learner has it right.
 // Each answer is stored on the device before the feedback shows.
-import { askAgain, signRound, type SignQuestion } from '@teoriproffs/core';
+import { askAgain, mixedSigns, signRound, type SignQuestion } from '@teoriproffs/core';
 import {
   recordSignAnswer,
   uuidV7,
@@ -19,6 +20,8 @@ import { toRoundSign, type SignFacts } from './signFacts';
 
 /** The random bytes that a UUID version 7 needs. */
 const idBytes = 10;
+/** A mixed round may hold hundreds of signs. So many of its questions are made at a time, once so few are left. */
+const atATime = { made: 10, left: 5 } as const;
 
 interface SignRound {
   roundId: string;
@@ -47,29 +50,42 @@ interface SignRound {
 /**
  * @param facts What the learner knew when the round began.
  * @param scope The signs that the round may ask about: every sign that the learner may study, or a group.
+ * @param every Whether it asks about all of them.
  */
 export function useSignRound(
   packageId: string,
   facts: SignFacts,
   scope: readonly StoredRoadSign[],
+  every: boolean,
 ): SignRound {
   const db = useStore();
   const withoutAccount = useWithoutAccount();
-  const [start] = useState(() => {
-    const now = Date.now();
-    const questions = signRound(
+  /** The questions about these signs. */
+  const ask = (signs: readonly StoredRoadSign[], now: number) =>
+    signRound(
       {
-        scope: scope.map(toRoundSign),
+        scope: signs.map(toRoundSign),
         pool: facts.open.map(toRoundSign),
         answers: facts.answers,
         now,
+        every,
       },
       Math.random,
     );
-    return { roundId: uuidV7(now, getRandomBytes(idBytes)), questions };
+  const [start] = useState(() => {
+    const now = Date.now();
+    const signs = every ? mixedSigns(scope, facts.answers, now, Math.random) : scope;
+    const questions = ask(every ? signs.slice(0, atATime.made) : signs, now);
+    return {
+      roundId: uuidV7(now, getRandomBytes(idBytes)),
+      signs,
+      questions,
+      size: every ? signs.length : questions.length,
+    };
   });
-  /** The questions that are left, with the one on the screen first. */
+  /** The questions that are left, with the one on the screen first, and how many signs of the round have had theirs made. */
   const [left, setLeft] = useState<readonly SignQuestion[]>(start.questions);
+  const [made, setMade] = useState(start.questions.length);
   /** The signs of the round that have an answer. */
   const [asked, setAsked] = useState<ReadonlySet<string>>(new Set());
   /** The signs that the learner has missed, which come back. */
@@ -101,6 +117,11 @@ export function useSignRound(
     setAnswer(event);
     setSelected(undefined);
     setAsked(new Set([...asked, question.signId]));
+    if (made < start.size && left.length <= atATime.left) {
+      const more = start.signs.slice(made, made + atATime.made);
+      setLeft([...left, ...ask(more, Date.now())]);
+      setMade(made + more.length);
+    }
     return event;
   }
 
@@ -118,7 +139,7 @@ export function useSignRound(
 
   return {
     roundId: start.roundId,
-    size: start.questions.length,
+    size: start.size,
     number: asked.size + (answer === undefined && !again ? 1 : 0),
     again,
     question,

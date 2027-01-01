@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useReducedMotion, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import { useAccount } from '../account/AccountProvider';
 import { requestCode, signInWithCode } from '../account/client';
 import { moveLearner } from '../account/moveLearner';
-import { toPage } from '../design/pageMotion';
 import { learnerAnswers } from '../newLearner/answers';
 import { introduction } from '../newLearner/introduction';
 import { NewLearner } from '../newLearner/NewLearner';
 import { useStudyPackage } from '../practice/useStudyPackage';
+import { stepTo } from '../steps/stepMotion';
 import { useOpenStudyOf } from '../store/StoreProvider';
 
 import { CodeSteps, type CodeServer } from './CodeSteps';
@@ -45,7 +45,7 @@ export function SignIn({
   onSignedIn,
   goesOn = false,
   handOver,
-  fromLastPage,
+  tourButton,
 }: {
   /** Leaves the sign-in from its first step. */
   onBack: () => void;
@@ -61,12 +61,11 @@ export function SignIn({
   goesOn?: boolean;
   /** How far the sign-in has come in over the welcome tour, from 0 to 1. */
   handOver?: SharedValue<number>;
-  /** Whether the sign-in came from the tour's last page. */
-  fromLastPage?: boolean;
+  /** What the button of the tour said, in whose place the sign-in has its own. */
+  tourButton?: string;
 }) {
   const account = useAccount();
   const openStudyOf = useOpenStudyOf();
-  const reduceMotion = useReducedMotion();
   // Whether S31 is drawn, whether it is on its way in or here, and whether it has come in, from when
   // screen readers read it.
   const [learnerShown, setLearnerShown] = useState(false);
@@ -99,7 +98,7 @@ export function SignIn({
     state.came = true;
     setLearnerComes(true);
     toLearner.set(
-      toPage(1, reduceMotion, () => {
+      stepTo(1, () => {
         setLearnerHere(true);
       }),
     );
@@ -169,7 +168,7 @@ export function SignIn({
             onBack={onBack}
             onTryFree={freeTier || apiUrl === undefined ? onTryFree : undefined}
             handOver={handOver}
-            fromLastPage={fromLastPage}
+            tourButton={tourButton}
             greeting={greeting}
             leave={toLearner}
           />

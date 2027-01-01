@@ -39,6 +39,7 @@ export function UnlockRow({ title, line, look, onPress, testID }: UnlockRowProps
           minHeight: 60 * fit,
           marginTop: 12 * fit,
           borderRadius: 16 * fit,
+          paddingVertical: 8 * fit,
           paddingStart: 10 * fit,
           paddingEnd: 12 * fit,
           gap: 12 * fit,

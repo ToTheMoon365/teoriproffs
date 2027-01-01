@@ -1,1 +1,4 @@
-export { TourScreen as default } from '../src/screens/TourScreen';
+import { fadesBack } from '../src/part/FadesBack';
+import { TourScreen } from '../src/screens/TourScreen';
+
+export default fadesBack(TourScreen);

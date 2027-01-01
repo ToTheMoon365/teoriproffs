@@ -10,15 +10,16 @@ import Animated, {
 import { AppText } from '../design/AppText';
 import { grownButton } from '../design/Button';
 import { useFit } from '../design/fit';
+import { goGrounds } from '../design/GoButton';
 import { firstHalf, secondHalf } from '../design/pageMotion';
 import { Pressable } from '../design/Pressable';
-import { colours, minTouchSize, radius, spacing } from '../design/tokens';
+import { colours, spacing } from '../design/tokens';
 
 /** The time in which the label changes to the busy label and back: the old out, then the new in. */
 const swapTime = 160;
 
 /**
- * The main button of a step of the sign-in, filled like every main button.
+ * The main button of a step of the sign-in, green like every main button.
  * While the app waits for the server, its label changes to the busy label
  * with a spinner, and back. When the sign-in comes in over the welcome tour,
  * it stands where Get started stood: Get started's label fades out in the
@@ -39,12 +40,12 @@ export function MainButton({
   busy: boolean;
   onPress: () => void;
   /** How far the sign-in has come in over the tour, from 0 to 1, when the button stands where Get started stood. */
-  handOver?: SharedValue<number>;
+  handOver?: SharedValue<number> | undefined;
   /**
    * The label of the button in whose place this one stands at the start of
    * the way in: it shows while handOver is 0 and fades out in the first half.
    */
-  leavingLabel?: string;
+  leavingLabel?: string | undefined;
   /** What screen readers say when it differs from the label, such as while the leaving label shows (S31). */
   spokenLabel?: string;
   testID?: string;
@@ -71,7 +72,12 @@ export function MainButton({
       accessibilityLabel={busy ? busyLabel : (spokenLabel ?? label)}
       accessibilityState={{ busy }}
       onPress={busy ? undefined : onPress}
-      style={({ pressed }) => [styles.button, grownButton(fit), pressed && !busy && styles.pressed]}
+      style={({ pressed }) => [
+        styles.button,
+        grownButton(fit),
+        goGrounds.goes,
+        pressed && !busy && goGrounds.pressed,
+      ]}
       testID={testID}
     >
       <View
@@ -103,18 +109,8 @@ export function MainButton({
 }
 
 const styles = StyleSheet.create({
-  // As the main button of the design language (Button).
   button: {
-    minHeight: minTouchSize,
-    minWidth: minTouchSize,
     justifyContent: 'center',
-    borderRadius: radius,
-    paddingHorizontal: spacing.l,
-    paddingVertical: spacing.s,
-    backgroundColor: colours.accent,
-  },
-  pressed: {
-    backgroundColor: colours.accentPressed,
   },
   labels: {
     alignItems: 'center',
@@ -133,6 +129,8 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colours.onAccent,
+    fontSize: 18,
+    lineHeight: 24,
     textAlign: 'center',
   },
 });

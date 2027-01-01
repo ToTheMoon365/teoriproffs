@@ -4,11 +4,10 @@
 // submits, and says how many questions count as wrong without an answer.
 import { useTranslation } from 'react-i18next';
 
-import { AppText } from '../design/AppText';
-import { useFit } from '../design/fit';
-import { Sheet } from '../design/Sheet';
+import { PartThing } from '../part/PartThing';
+import { Popup, PopupText } from '../part/Popup';
 
-import { ExamArt } from './ExamArt';
+import { examLook as look } from './examLook';
 import { useTimeLeft } from './timeLeft';
 
 interface ExamSheetProps {
@@ -17,28 +16,31 @@ interface ExamSheetProps {
   onClose: () => void;
 }
 
-/** Whether the learner wants to end the exam without a result (SWR-APP-249). */
+/** Whether the learner wants to end the exam without a result (SWR-APP-249). It is not corrected then, and not one of the learner's exams. */
 export function LeaveSheet({
   open,
   onClose,
+  onStay = onClose,
   onLeave,
 }: ExamSheetProps & {
+  /** The way on, where that is more than closing the sheet. */
+  onStay?: () => void;
   onLeave: () => void;
 }) {
   const { t } = useTranslation();
-  const fit = useFit();
   return (
-    <Sheet
+    <Popup
       open={open}
       onClose={onClose}
+      look={look}
+      thing={<PartThing thing="exam" />}
       title={t('exam.during.leaveTitle')}
-      art={<ExamArt />}
-      action={{ label: t('exam.continue'), onPress: onClose, testID: 'stay-in-exam' }}
+      action={{ label: t('exam.continue'), onPress: onStay, testID: 'stay-in-exam' }}
       quiet={{ label: t('exam.during.leave'), onPress: onLeave, testID: 'leave-exam' }}
       testID="leave-sheet"
     >
-      <AppText style={{ marginTop: 6 * fit }}>{t('exam.during.leaveText')}</AppText>
-    </Sheet>
+      <PopupText>{t('exam.stage.leaveText')}</PopupText>
+    </Popup>
   );
 }
 
@@ -52,17 +54,18 @@ export function SubmitSheet({
 }: ExamSheetProps & { onSubmit: () => void } & SubmitTextProps) {
   const { t } = useTranslation();
   return (
-    <Sheet
+    <Popup
       open={open}
       onClose={onClose}
+      look={look}
+      thing={<PartThing thing="exam" />}
       title={t('exam.confirmTitle')}
-      art={<ExamArt />}
       action={{ label: t('exam.confirm'), onPress: onSubmit, testID: 'confirm-submit' }}
       quiet={{ label: t('exam.continue'), onPress: onClose, testID: 'back-to-overview' }}
       testID="submit-sheet"
     >
       <SubmitText left={left} endsAt={endsAt} />
-    </Sheet>
+    </Popup>
   );
 }
 
@@ -76,15 +79,14 @@ interface SubmitTextProps {
 /** The questions without an answer and the minutes left, which go on while the sheet is open. */
 function SubmitText({ left, endsAt }: SubmitTextProps) {
   const { t } = useTranslation();
-  const fit = useFit();
   const minutes = Math.floor(useTimeLeft(endsAt) / 60_000);
   return (
-    <AppText style={{ marginTop: 6 * fit }} testID="submit-sheet-text">
+    <PopupText testID="submit-sheet-text">
       {`${left === 0 ? t('exam.allAnswered') : t('exam.during.submitOpen', { count: left })}\n${
         minutes === 0
           ? t('exam.during.lastMinute')
           : t('exam.during.minutesLeft', { count: minutes })
       }`}
-    </AppText>
+    </PopupText>
   );
 }

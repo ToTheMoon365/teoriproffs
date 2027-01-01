@@ -1,32 +1,36 @@
-// The sheet of a step of today's session (C43, SWR-APP-206, SWR-APP-207,
-// D-170). A tap on a step to come opens it over Din plan: the drawing of its
-// part, its name, its kind, and why the plan has it, from the learner's data;
-// and for the mistakes of an exam their test areas, with a link to those
-// questions in the exam's review. Börja starts that step, also a later one,
-// which the note then says, and Inte nu closes the sheet. A new exam
-// simulation has a sheet of its own, the start of every exam (S11, D-184), so
-// here an exam is the one in progress.
+// The popup of a step of the plan (C43, SWR-APP-206, SWR-APP-207, D-170,
+// WP-258). A press on a step that the learner has not done opens it: the thing
+// of its part, its name, how long it takes, and why the plan has it, from the
+// learner's data. For the mistakes of an exam it has their test areas, with a
+// way to those questions in the exam's review. Börja starts the step, also a
+// later one, which the note then says. A new exam simulation has a start of its
+// own (S11, D-184), so here an exam is the one in progress.
+import type { PlanStep } from '@teoriproffs/core';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { useStateWord } from '../book/stateWords';
+import { StateSymbol } from '../book/StateSymbol';
 import { AppText } from '../design/AppText';
-import { Fact, FactGround, Facts, factStyles } from '../design/Facts';
 import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
-import { Sheet } from '../design/Sheet';
 import { colours } from '../design/tokens';
-import { PartDrawing } from '../home/PartDrawing';
+import { coloursOf } from '../home/parts';
+import { PartThing } from '../part/PartThing';
+import { Popup, PopupText } from '../part/Popup';
+import { softWhite } from '../part/SoftRow';
 
-import { Flag, meaningOfState } from './Flag';
 import type { PlanFacts } from './planFacts';
-import { reasonOf, type SessionRow, type StepReason } from './planView';
+import { reasonOf, type StepReason } from './planView';
 import { momentQuestions, useStepText } from './stepText';
 
-/** A step of today's session that the learner has not done yet. */
-export type PlannedRow = Extract<SessionRow, { kind: 'planned' }>;
+/** A step that the learner asks about, with its minutes. */
+export interface AskedStep {
+  step: PlanStep;
+  minutes: number;
+}
 
 /** The key of the text of each reason that has one of its own. */
 const reasonKeys = {
@@ -37,7 +41,7 @@ const reasonKeys = {
 } as const;
 
 export function StepSheet({
-  row,
+  asked,
   open,
   facts,
   examQuestions,
@@ -48,8 +52,8 @@ export function StepSheet({
   onQuestions,
   onClose,
 }: {
-  /** The step shown, which stays while the sheet goes out. */
-  row: PlannedRow | undefined;
+  /** The step shown, which stays while the popup goes out. */
+  asked: AskedStep | undefined;
   open: boolean;
   facts: PlanFacts;
   examQuestions: number;
@@ -68,35 +72,28 @@ export function StepSheet({
   const fit = useFit();
   const stateWord = useStateWord();
   const words = useStepText(facts, examQuestions);
-  if (row === undefined) return null;
-  const { step } = row;
-  const text = words.planned(step, row.minutes);
-  const reason = reasonOf(step, facts);
-  const minutes = t('plan.session.minutes', { minutes: row.minutes });
-  // A moment shows its state, as Boken does; another step its flag or what it holds.
+  if (asked === undefined) return null;
+  const { step } = asked;
+  const text = words.planned(step, asked.minutes);
+  const look = coloursOf(text.part, facts.share);
+  const minutes = t('plan.session.minutes', { minutes: asked.minutes });
+  // A moment says its state, as Boken does; another step what it holds.
   const state = step.kind === 'moment' ? (facts.states.get(step.moment) ?? 'not done') : undefined;
-  const flag =
-    state === undefined
-      ? text.flag
-      : { meaning: meaningOfState[state], text: stateWord(state), state };
-  const kind = [step.kind === 'moment' ? undefined : text.what, minutes]
-    .filter((part): part is string => part !== undefined)
-    .join(' · ');
-
+  const holds = state === undefined ? (text.flag?.text ?? text.what) : stateWord(state);
   return (
-    <Sheet
+    <Popup
       open={open}
       onClose={onClose}
-      title={text.name}
-      art={
-        <View
-          style={[styles.art, { width: 56 * fit, height: 56 * fit, borderRadius: 15 * fit }]}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <PartDrawing part={text.part} size={56 * fit} />
-        </View>
+      look={look}
+      thing={
+        <PartThing
+          thing={text.part}
+          marked={
+            state === undefined || state === 'not done' ? undefined : <StateSymbol state={state} />
+          }
+        />
       }
+      title={text.name}
       action={{
         label: t(step.kind === 'exam' ? 'plan.sheet.continueExam' : 'home.start'),
         onPress: onStart,
@@ -106,47 +103,52 @@ export function StepSheet({
       note={note}
       testID="step-sheet"
     >
-      <View style={[styles.kind, { gap: 8 * fit, marginTop: 4 * fit }]} testID="step-sheet-kind">
-        {flag === undefined ? null : (
-          <Flag meaning={flag.meaning} text={flag.text} state={flag.state} />
-        )}
-        <AppText style={styles.kindText}>{kind}</AppText>
-      </View>
-      <AppText style={[styles.reason, { marginTop: 6 * fit }]} testID="step-sheet-reason">
-        {reasonText(reason)}
+      <AppText
+        style={[styles.kind, { color: look.ink, marginTop: 2 * fit }]}
+        testID="step-sheet-kind"
+      >
+        {holds === undefined
+          ? minutes
+          : t('plan.page.line', { what: holds, minutes: asked.minutes })}
       </AppText>
+      <PopupText testID="step-sheet-reason">{reasonText(reasonOf(step, facts))}</PopupText>
       {step.kind === 'mistakes' && mistakes.length > 0 ? (
-        <Facts testID="step-sheet-facts">
-          {mistakes.map(({ area, count }, index) => (
-            <Fact
+        <View
+          style={[
+            styles.areas,
+            { marginTop: 16 * fit, borderRadius: 20 * fit, paddingVertical: 4 * fit },
+          ]}
+          testID="step-sheet-facts"
+        >
+          {mistakes.map(({ area, count }) => (
+            <View
               key={area}
-              first={index === 0}
-              name={areaName(area)}
-              value={t('plan.steps.mistakesFlag', { count })}
-              colour={colours.incorrect}
-            />
+              style={[styles.row, { minHeight: 40 * fit, paddingHorizontal: 16 * fit }]}
+            >
+              <AppText style={styles.area}>{areaName(area)}</AppText>
+              <AppText style={[styles.count, { color: look.ink }]}>{String(count)}</AppText>
+            </View>
           ))}
           {onQuestions === undefined ? null : (
             <Pressable
               accessibilityRole="button"
               onPress={onQuestions}
-              style={[factStyles.row, factStyles.line, { minHeight: 48 * fit, gap: 12 * fit }]}
+              style={({ pressed }) => [
+                styles.row,
+                { minHeight: 48 * fit, paddingHorizontal: 16 * fit },
+                pressed && styles.pressed,
+              ]}
               testID="step-sheet-questions"
             >
-              {({ pressed }) => (
-                <>
-                  <FactGround pressed={pressed} />
-                  <AppText style={styles.link}>
-                    {t('plan.sheet.seeQuestions', { count: step.questions.length })}
-                  </AppText>
-                  <Icon icon={ChevronRight} directional colour={colours.accent} size={20} />
-                </>
-              )}
+              <AppText style={[styles.link, { color: look.ink }]}>
+                {t('plan.sheet.seeQuestions', { count: step.questions.length })}
+              </AppText>
+              <Icon icon={ChevronRight} directional colour={look.ink} size={20} />
             </Pressable>
           )}
-        </Facts>
+        </View>
       ) : null}
-    </Sheet>
+    </Popup>
   );
 
   function reasonText(reason: StepReason): string {
@@ -214,26 +216,11 @@ export function StepSheet({
 }
 
 const styles = StyleSheet.create({
-  art: {
-    overflow: 'hidden',
-  },
-  kind: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-  },
-  kindText: {
-    fontSize: 15,
-    color: colours.mutedText,
-  },
-  reason: {
-    fontSize: 16,
-    color: colours.text,
-  },
-  link: {
-    flexShrink: 1,
-    fontSize: 15,
-    fontWeight: '600',
-    color: colours.accent,
-  },
+  kind: { fontSize: 16, lineHeight: 22, fontWeight: '600', textAlign: 'center' },
+  areas: { overflow: 'hidden', backgroundColor: softWhite },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  pressed: { backgroundColor: colours.surface },
+  area: { flex: 1, fontSize: 15, lineHeight: 21 },
+  count: { fontSize: 15, lineHeight: 21, fontWeight: '600' },
+  link: { flex: 1, fontSize: 15, lineHeight: 21, fontWeight: '600' },
 });

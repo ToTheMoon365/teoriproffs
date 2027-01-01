@@ -51,10 +51,19 @@ export interface SignFacts {
   records: ReadonlyMap<string, SignRecord>;
 }
 
-/** Reads the signs of the package on the device and what the learner knows of them. */
-export function readSignFacts(db: Database, release: InstalledRelease, offer: Offer): SignFacts {
+/**
+ * Reads the signs of the package on the device and what the learner knows of them.
+ *
+ * @param signs The signs of the package, when the caller has read them already.
+ */
+export function readSignFacts(
+  db: Database,
+  release: InstalledRelease,
+  offer: Offer,
+  signs = publishedRoadSigns(db, release.package),
+): SignFacts {
   const categories = release.definition.roadSignCategories;
-  const all = inSignOrder(publishedRoadSigns(db, release.package), categories);
+  const all = inSignOrder(signs, categories);
   const open = offeredSigns(all, categories, offer);
   const mayOpen = new Set(open.map(({ category }) => category));
   const answers = signAnswers(db, release.package);
@@ -76,6 +85,24 @@ export function readSignFacts(db: Database, release: InstalledRelease, offer: Of
   return { all, open, groups, answers, records };
 }
 
+/** A sign on the road of Vägmärken, with its group. */
+export interface RowSign {
+  sign: StoredRoadSign;
+  group: SignGroup;
+}
+
+/** These signs with their groups, such as those that a search found. */
+export function inRow(
+  signs: readonly StoredRoadSign[],
+  { groups }: Pick<SignFacts, 'groups'>,
+): RowSign[] {
+  const byId = new Map(groups.map((group) => [group.category.id, group]));
+  return signs.flatMap((sign) => {
+    const group = byId.get(sign.category);
+    return group === undefined ? [] : [{ sign, group }];
+  });
+}
+
 /** A sign as the core's rounds ask about it. The Swedish name tells which signs have the same name. */
 export function toRoundSign({ id, category, name, similar }: StoredRoadSign): RoundSign {
   return { id, category, name: name.sv, similar };
@@ -86,29 +113,23 @@ export function canPractise(signs: readonly StoredRoadSign[]): boolean {
   return new Set(signs.map(({ name }) => name.sv)).size >= signChoiceCount;
 }
 
-/** How many of the signs that come next stand as pictures on the card on top. */
-const pictures = 5;
-
-/** The card on top of S18: what the button starts, and the signs that come next. */
+/** The top of S18: what the button starts, and the signs that come next. */
 export interface SignCard {
   /** Before the first answer, with missed signs left, on the way, or with every sign known. */
   kind: 'first' | 'again' | 'next' | 'done';
   /** How many signs the learner has to practise again. */
   missed: number;
-  /** The group that most of the coming signs belong to, which the card names on the way. */
+  /** The group that most of the coming signs belong to, which the button names on the way. */
   group: SignGroup | undefined;
   known: number;
   total: number;
-  /** The signs that come first in the next round, at most five. */
+  /** The signs of the next round, in its order. */
   next: readonly StoredRoadSign[];
-  /** How many more there are: of the round, or of the signs to practise again when they are more than a round. */
-  more: number;
 }
 
 export function signCardOf({ open, groups, records }: SignFacts, now: number): SignCard {
   const counts = signCounts(open, records);
-  const round = nextSigns(open, records, now);
-  const next = round.slice(0, pictures);
+  const next = nextSigns(open, records, now);
   return {
     kind:
       records.size === 0
@@ -120,13 +141,12 @@ export function signCardOf({ open, groups, records }: SignFacts, now: number): S
             : 'next',
     missed: counts.missed,
     group: groupOfMost(
-      round.filter(({ id }) => records.get(id)?.state !== 'known'),
+      next.filter(({ id }) => records.get(id)?.state !== 'known'),
       groups,
     ),
     known: counts.known,
     total: open.length,
     next,
-    more: Math.max(counts.missed, round.length) - next.length,
   };
 }
 

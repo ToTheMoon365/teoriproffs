@@ -23,16 +23,20 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import Animated, { FadeIn, useSharedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PartBar } from '../../book/PartBar';
 import { AppText } from '../../design/AppText';
 import { Fit, useFit } from '../../design/fit';
 import { Icon } from '../../design/Icon';
 import { RoundTool } from '../../design/RoundTool';
-import { colours, pageMargin, partSizes, spacing } from '../../design/tokens';
-import { WhiteCard } from '../../design/WhiteCard';
+import { colours, pageMargin, spacing } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { BarGround } from '../../part/BarGround';
+import { evenGroundOf } from '../../part/ground';
+import { PageBar } from '../../part/PageBar';
+import { rooms } from '../../part/rooms';
+import { SoftRow } from '../../part/SoftRow';
 import { useRoadSigns } from '../../signs/useRoadSigns';
 import { forget, recordedDrives, rename, type Drive } from '../record/drives';
 
@@ -45,7 +49,7 @@ import { keepMap, keptMap } from './keptMaps';
 import { momentsOf, toPractise, type DriveMoment } from './lessons';
 import { mapColours } from './mapColours';
 import { MapTools } from './MapTools';
-import { Mark, MomentRow } from './MomentRow';
+import { Mark } from './MomentRow';
 import { PlaceSheet, type Shown } from './PlaceSheet';
 import { Player } from './Player';
 import { PlayPill } from './PlayPill';
@@ -112,7 +116,7 @@ export function RoundPage() {
 /** One drive by its number, or the example, and the second of a change of lanes that the page of the moment wants to show on the map. */
 function OneDrive({ id, see }: { id: number | undefined; see: number | undefined }) {
   const { t } = useTranslation();
-  const { direction } = useLanguage();
+  const { direction, language } = useLanguage();
   const router = useRouter();
   const fit = useFit();
   const { sizeOf, dayOf, clockOf } = useDriveWords();
@@ -122,9 +126,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
   const { round, denies, sees, counts, takes } = useRound(id);
   const number = id ?? exampleDrive;
   const film = useFilm();
-  /** Whether the page has scrolled past its map, and how far down that is. */
-  const [scrolled, setScrolled] = useState(false);
-  const past = useSharedValue(1);
+  /** How far the page has scrolled, for the map that grows out of it. */
   const down = useSharedValue(0);
   const mapTop = useSharedValue(0);
   const [journeyTop, setJourneyTop] = useState<number>();
@@ -134,9 +136,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
     ByThePhone.event<NativeScrollEvent>([{ nativeEvent: { contentOffset: { y: rolled } } }], {
       useNativeDriver: true,
       listener: ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
-        const { y } = nativeEvent.contentOffset;
-        setScrolled(y > past.get());
-        down.set(y);
+        down.set(nativeEvent.contentOffset.y);
       },
     }),
   );
@@ -162,7 +162,9 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
     setChosen(undefined);
     film.looks(undefined);
   });
-  const [heights, setHeights] = useState({ bar: 0, card: 300 });
+  const bar = useSafeAreaInsets().top + rooms.bar * fit;
+  /** How high the card at the foot of the map in full screen is. */
+  const [card, setCard] = useState(300);
   const { playsFrom } = film;
   /** Shows a change of lanes, a roundabout or a slip road on the map in full screen, and from there one goes to the others. */
   const seesOnMap = useCallback(
@@ -217,10 +219,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
   );
   const { signOf, opens: opensSign } = useRoadSigns();
   const told = useMemo(() => looked.filter((stop) => stop.tells), [looked]);
-  const covered = useMemo(
-    () => ({ top: heights.bar, bottom: heights.card }),
-    [heights.bar, heights.card],
-  );
+  const covered = useMemo(() => ({ top: bar, bottom: card }), [bar, card]);
 
   const wide = screen.width / fit;
   const high = Math.min(sizes.map, (sizes.share * screen.height) / fit);
@@ -233,6 +232,10 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
   const lasted = drive?.lasted ?? round?.lasted;
   const day = drive === undefined ? t('driving.example.line') : dayOf(drive.id);
   const name = drive === undefined ? t('driving.example.title') : drive.name;
+  const far =
+    lasted === undefined
+      ? []
+      : [sizeOf({ metres: round?.length ?? drive?.metres ?? 0, lasted, id: began })];
   const hasMap = round !== undefined && round.ways.length > 0;
   const mayPlay = (round === undefined ? kept !== undefined : hasMap) && drawn !== 'simple';
   // One sheet goes as the next one comes.
@@ -273,25 +276,29 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
   ] as const;
   return (
     <View style={[styles.screen, { direction }]} onLayout={onLayout} testID="round">
-      <View
-        style={styles.bar}
-        pointerEvents="box-none"
-        onLayout={({ nativeEvent }) => {
-          const bar = nativeEvent.layout.height;
-          past.set(high * fit - bar - (waveHigh / 2) * fit);
-          setHeights((now) => ({ ...now, bar }));
-        }}
-      >
-        <PartBar
-          part="drive"
-          scrolled={scrolled && !full}
-          clear={full}
-          onBack={() => {
+      <View style={[StyleSheet.absoluteFill, evenGroundOf(look)]} pointerEvents="none" />
+      <View style={styles.bar} pointerEvents="box-none">
+        {full ? null : (
+          <Animated.View
+            entering={FadeIn.duration(260)}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          >
+            <BarGround look={look} high={bar} fit={fit} />
+          </Animated.View>
+        )}
+        <PageBar
+          look={look}
+          testID="round"
+          title={{ text: name ?? day, language }}
+          line={[...(name === undefined ? [] : [day]), ...far].join(', ')}
+          bare={full}
+          onPress={() => {
             if (full) closes();
             else if (router.canGoBack()) router.back();
             else router.replace('/driving');
           }}
-          tool={
+          tools={
             full ? (
               <Animated.View entering={FadeIn.duration(260)}>
                 <RoundTool
@@ -311,7 +318,6 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
             ) : drive === undefined ? undefined : (
               <RoundTool
                 label={t('driving.edit.title')}
-                overPicture={!scrolled}
                 onPress={() => {
                   setOpens('edit');
                 }}
@@ -325,6 +331,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
       </View>
       <ByThePhone.ScrollView
         scrollEnabled={!full}
+        showsVerticalScrollIndicator={false}
         {...hides}
         style={StyleSheet.absoluteFill}
         contentContainerStyle={{ paddingBottom: spacing.xl * fit }}
@@ -351,7 +358,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
                 if (result !== undefined) keepMap(number, 'page', result, size, picture);
               }}
               room={[wide, high]}
-              over={{ top: heights.bar / fit + 16, bottom: 104 }}
+              over={{ top: bar / fit + 28, bottom: 104 }}
               screen={screen}
               corner={0}
               full={full}
@@ -405,19 +412,8 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
         </View>
 
         <View style={column}>
-          <AppText accessibilityRole="header" style={styles.title}>
-            {name ?? day}
-          </AppText>
-          {name === undefined ? null : <AppText style={styles.muted}>{day}</AppText>}
           {lasted === undefined ? null : (
-            <>
-              <View style={{ marginTop: 6 * fit }}>
-                <Trip began={began} lasted={lasted} goes={drawn !== undefined} />
-              </View>
-              <AppText style={[styles.muted, { marginTop: 4 * fit }]}>
-                {sizeOf({ metres: round?.length ?? drive?.metres ?? 0, lasted, id: began })}
-              </AppText>
-            </>
+            <Trip began={began} lasted={lasted} goes={drawn !== undefined} />
           )}
           {hasMap ? (
             <Animated.View entering={FadeIn.duration(220)}>
@@ -426,17 +422,19 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
               </AppText>
               <ToPractise practise={practise} held={round.held} onNotice={opensNotice} />
               {round.asks.length === 0 ? null : (
-                <WhiteCard>
-                  <MomentRow
-                    mark={<Mark of="asks" />}
-                    name={t(asksOf(round.asks[0]).asks)}
+                <View style={{ marginTop: 12 * fit }}>
+                  <SoftRow
+                    white
+                    look={look}
+                    art={<Mark of="asks" size={44} />}
+                    title={t(asksOf(round.asks[0]).asks)}
                     line={t('driving.sign.where', { count: round.asks.length })}
                     onPress={() => {
                       setOpens('signs');
                     }}
                     testID="ask-signs"
                   />
-                </WhiteCard>
+                </View>
               )}
               <AppText accessibilityRole="header" style={[styles.head, { marginTop: 36 * fit }]}>
                 {t('driving.moments')}
@@ -490,14 +488,14 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
             </View>
           </>
         ) : null}
-        {SendDrive === undefined || id === undefined ? null : (
+        {SendDrive === undefined || id === undefined || round === undefined ? null : (
           <View style={column}>
             <SendDrive drive={id} />
           </View>
         )}
       </ByThePhone.ScrollView>
       {full && hasMap ? (
-        <MapTools top={heights.bar} free={film.free} onZoom={film.zooms} onSees={film.sees} />
+        <MapTools top={bar} free={film.free} onZoom={film.zooms} onSees={film.sees} />
       ) : null}
       {full && round !== undefined && hasMap ? (
         <Player
@@ -515,9 +513,7 @@ function OneDrive({ id, see }: { id: number | undefined; see: number | undefined
             film.goes(second);
           }}
           onOpen={opensStop}
-          onHeight={(card) => {
-            setHeights((now) => ({ ...now, card }));
-          }}
+          onHeight={setCard}
         />
       ) : null}
       {round === undefined ? null : (
@@ -617,10 +613,6 @@ const styles = StyleSheet.create({
   },
   tiltOn: {
     color: '#ffffff',
-  },
-  title: {
-    fontSize: partSizes.page,
-    fontWeight: '600',
   },
   head: {
     fontSize: 20,

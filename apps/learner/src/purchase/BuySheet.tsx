@@ -1,40 +1,41 @@
-// What the learner buys, on one sheet before the payment (S28, D-204): the
-// access period, its last day, that it never renews, the guarantee with its
-// terms, the price with VAT, and the consent to immediate access
-// (SWR-APP-104, SWR-APP-105). A purchase that stops comes back here with one
-// row that says why, and that nothing has been charged (SWR-APP-310). On the
-// test server the learner chooses how the purchase ends, on a page beside
-// the facts, where a store shows its own sheet (SWR-APP-315).
+// What the learner buys, on one sheet before the payment (S28, D-204, WP-258):
+// the access period with its price, its last day, that it never renews, that
+// the price holds the VAT, the guarantee with its terms, and the consent to
+// immediate access (SWR-APP-104, SWR-APP-105). A purchase that stops comes back
+// here with one row that says why, and that nothing has been charged
+// (SWR-APP-310). On the test server the learner chooses how the purchase ends,
+// on a page beside it, where a store shows its own sheet (SWR-APP-315).
 import type { AccessPeriod } from '@teoriproffs/core';
-import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Info from 'lucide-react-native/icons/info';
 import WifiOff from 'lucide-react-native/icons/wifi-off';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Image, StyleSheet, View } from 'react-native';
 
-import { writtenDate } from '../dates';
+import shield from '../../assets/purchase/small/shield.webp';
 import { AppText } from '../design/AppText';
 import { Button } from '../design/Button';
 import { Checkbox } from '../design/Checkbox';
-import { Fact, FactGround, Facts, factStyles } from '../design/Facts';
 import { useFit } from '../design/fit';
-import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
 import { SheetNote } from '../design/SheetNote';
-import { colours } from '../design/tokens';
 import { TurnSheet, type SheetPage } from '../design/TurnSheet';
 import { Unfold } from '../design/Unfold';
 import { Hairline, RowGround, WhiteCard } from '../design/WhiteCard';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { CalendarThing } from '../part/PartThing';
+import { PopupText } from '../part/Popup';
+import { SoftRow } from '../part/SoftRow';
+import { settingsColours as look } from '../settings/settingsLook';
 import { MainButton } from '../signIn/MainButton';
 
 import { prices } from './accessPeriods';
 import { guaranteeDays } from './guarantee';
 import { GuaranteeSteps } from './GuaranteeSteps';
 import type { Outcome, Stopped } from './shop';
+import { lastDayWords } from './wayWords';
 
-/** The page beside the facts: the terms of the guarantee, or how the purchase on the test server ends. */
+/** The page beside the first one: the terms of the guarantee, or how the purchase on the test server ends. */
 type Beside = 'guarantee' | 'trial';
 
 export function BuySheet({
@@ -104,7 +105,7 @@ export function BuySheet({
       content: <GuaranteeSteps />,
       button: (
         <Button
-          label={t('practice.sessionEnd.done')}
+          label={t('common.back')}
           onPress={() => {
             setBeside(undefined);
           }}
@@ -144,9 +145,16 @@ export function BuySheet({
         else setBeside(undefined);
       }}
       first={{
-        title: t('purchase.buy.title'),
+        art: <CalendarThing on={lastDay} testID="buy-calendar" />,
+        title: t('purchase.buy.what', {
+          period: t('purchase.months', { count: months }),
+          price,
+        }),
         content: (
           <>
+            <PopupText testID="buy-facts">
+              {t('purchase.buy.facts', { date: lastDayWords(lastDay, language) })}
+            </PopupText>
             <Unfold open={told}>
               {stopped === undefined ? null : (
                 <SheetNote
@@ -156,23 +164,26 @@ export function BuySheet({
                 />
               )}
             </Unfold>
-            <Facts testID="buy-facts">
-              <Fact
-                first
-                name={t('purchase.title')}
-                value={t('purchase.months', { count: months })}
-              />
-              <Fact name={t('purchase.buy.until')} value={writtenDate(lastDay, language)} />
-              <Fact name={t('purchase.buy.renews')} value={t('purchase.buy.never')} />
-              <GuaranteeFact
+            <View style={{ marginTop: 18 * fit, gap: 18 * fit }}>
+              <SoftRow
+                white
+                look={look}
+                art={
+                  <Image
+                    source={shield}
+                    fadeDuration={0}
+                    style={{ width: 46 * fit, height: 46 * fit, marginStart: -6 * fit }}
+                  />
+                }
+                title={t('purchase.sure.title')}
+                line={t('purchase.sure.text', { days: guaranteeDays })}
                 onPress={() => {
                   setBeside('guarantee');
                 }}
+                testID="buy-guarantee"
               />
-              <Total price={price} />
-            </Facts>
-            <View style={{ marginTop: 16 * fit }}>
               <Checkbox
+                small
                 label={t('purchase.buy.accept')}
                 checked={ticked}
                 onPress={() => {
@@ -204,59 +215,6 @@ export function BuySheet({
   );
 }
 
-/** The guarantee among the facts, whose terms a tap opens beside them. */
-function GuaranteeFact({ onPress }: { onPress: () => void }) {
-  const { t } = useTranslation();
-  const fit = useFit();
-  const name = t('purchase.buy.guarantee');
-  const value = t('purchase.buy.more', { count: guaranteeDays });
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${name}, ${value}`}
-      accessibilityHint={t('purchase.sure.how')}
-      onPress={onPress}
-      style={[factStyles.row, factStyles.line, { minHeight: 48 * fit, gap: 12 * fit }]}
-      testID="buy-guarantee"
-    >
-      {({ pressed }) => (
-        <>
-          <FactGround pressed={pressed} />
-          <AppText style={factStyles.name}>{name}</AppText>
-          <View style={[styles.opens, { gap: 4 * fit }]}>
-            <AppText style={[factStyles.value, styles.accent]}>{value}</AppText>
-            <Icon
-              icon={ChevronRight}
-              directional
-              colour={colours.accent}
-              size={16}
-              strokeWidth={2.2}
-            />
-          </View>
-        </>
-      )}
-    </Pressable>
-  );
-}
-
-/** What the learner pays, with VAT, larger than the facts over it. */
-function Total({ price }: { price: string }) {
-  const { t } = useTranslation();
-  const fit = useFit();
-  const name = t('purchase.buy.total');
-  return (
-    <View
-      accessible
-      accessibilityLabel={`${name}, ${price}`}
-      style={[factStyles.row, factStyles.line, { minHeight: 54 * fit, gap: 12 * fit }]}
-      testID="buy-total"
-    >
-      <AppText style={styles.total}>{name}</AppText>
-      <AppText style={styles.price}>{price}</AppText>
-    </View>
-  );
-}
-
 /** How a purchase on the test server ends, other than paid or left by the learner. */
 const trialEnds = ['declined', 'waits', 'offline'] as const satisfies readonly Outcome[];
 
@@ -265,7 +223,7 @@ function TrialEnds({ onEnd }: { onEnd: (outcome: Outcome) => void }) {
   const fit = useFit();
   return (
     <>
-      <AppText style={{ marginTop: 6 * fit }}>{t('purchase.trial.text')}</AppText>
+      <PopupText>{t('purchase.trial.text')}</PopupText>
       <WhiteCard testID="trial-ends">
         {trialEnds.map((outcome, place) => (
           <Fragment key={outcome}>
@@ -292,25 +250,4 @@ function TrialEnds({ onEnd }: { onEnd: (outcome: Outcome) => void }) {
   );
 }
 
-const styles = StyleSheet.create({
-  opens: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  accent: {
-    color: colours.accent,
-  },
-  total: {
-    flexShrink: 1,
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  price: {
-    fontSize: 22,
-    lineHeight: 28,
-    fontWeight: '600',
-  },
-  end: {
-    justifyContent: 'center',
-  },
-});
+const styles = StyleSheet.create({ end: { justifyContent: 'center' } });

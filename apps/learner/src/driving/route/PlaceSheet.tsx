@@ -15,7 +15,7 @@ import { AppText } from '../../design/AppText';
 import { useFit } from '../../design/fit';
 import { Icon } from '../../design/Icon';
 import { Pressable } from '../../design/Pressable';
-import { Sheet } from '../../design/Sheet';
+import { Sheet, sheetGroundOf } from '../../design/Sheet';
 import { colours, minTouchSize, pageMargin } from '../../design/tokens';
 import { partColours } from '../../home/parts';
 import { provisionsOf } from '../../practice/legalBasis';
@@ -115,6 +115,7 @@ export function PlaceSheet({
       onClose={onClose}
       title={title}
       line={line}
+      ground={sheetGroundOf(look)}
       art={
         kept.kind === 'place' ? (
           <PlacePicture
@@ -277,8 +278,8 @@ function Choice({
       style={({ pressed }) => [
         styles.reason,
         {
-          minHeight: (minTouchSize + 4) * fit,
-          borderRadius: 16 * fit,
+          minHeight: (minTouchSize + 8) * fit,
+          borderRadius: 18 * fit,
           paddingHorizontal: 16 * fit,
         },
         chosen && styles.chosen,
@@ -405,13 +406,12 @@ const styles = StyleSheet.create({
   reason: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: 'transparent',
     backgroundColor: colours.surface,
   },
   chosen: {
-    borderColor: look.line,
-    backgroundColor: look.tint,
+    borderColor: look.ink,
   },
   pressed: {
     backgroundColor: colours.pressed,

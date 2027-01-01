@@ -3,8 +3,8 @@ id: TOOLS
 title: Tools Landscape
 type: register
 status: living document
-version: 1.35
-date: 2026-12-30
+version: 1.36
+date: 2027-01-01
 owner: Claude (senior systems engineer)
 approver: Product Owner
 sources: D-004, D-007, D-023, D-026, D-039, D-042, D-103, D-104, D-105, D-110, D-128, ADR-001 to ADR-014
@@ -160,6 +160,8 @@ ADR-013 decides how the simulator is drawn. ADR-014 decides how the app follows,
 | DOM components of Expo, with `@expo/dom-webview` | Adopt | built in | The page inside the app in which three draws | MIT License. The web view comes with Expo 58, and everything in it is embedded in the app, so that it works offline. Expo 58.1.0 has a patch of ours in `patches/`, because it sends the first properties before the phone has made the view, which is an uncaught error each time (expo/expo#49173). The patch goes when a version of Expo has the fix. |
 | react-native-web | Adopt | JS | What Expo needs to run a DOM component | MIT License. Declared in the app with the version that Expo SDK 58 names. Only the simulator's page holds it, with react-dom. |
 | meshoptimizer | Adopt | – | Makes the simple models of what stands far away, in `pnpm world models` | MIT License. A tool on a developer computer, and nothing of it ships. |
+| Blender | Adopt | – | Draws the scenes of the promo films in `reklam` (WP-259) | GNU General Public License. A tool on a developer computer: nothing of it ships, and its licence does not reach the pictures that it makes. |
+| ffmpeg | Adopt | – | Joins the pictures and the sound of the promo films in `reklam` (WP-259) | GNU General Public License. A tool on a developer computer: nothing of it ships, and its licence does not reach the films that it makes. |
 | react-native-webview | Hold | built in | A web view of its own | Expo's own web view does it without another dependency. |
 | expo-gl | Hold | built in | The other way to draw with three | MIT License. three would share the app's own thread. The way back if a web view is too slow or too heavy. |
 | NVDB, Trafikverket's road database | Adopt | – | The main roads, the signs and the rules of real roads, for "Övningskörning" (D-239) | CC0. Its open map service (WMS) needs no account and has no fee. `tools/roads/official.ts` reads it for a whole area on a developer computer, and the app never calls it. |
@@ -404,3 +406,4 @@ None at the moment. A requirement that needs a new technology decision adds a ro
 | 1.33 | 2026-12-29 | WP-128, ADR-014: `expo-location` 58.0.24, `expo-keep-awake` 58.0.4 and `maplibre-gl` 6.23 come to the learner app for the practice drives, and `@maplibre/geojson-vt` 7.1 and `@maplibre/vt-pbf` 4.3 to the tools. Section 4.6 also says what ADR-014 left out. |
 | 1.34 | 2026-12-29 | WP-245, D-240: `expo-sensors` 58.0.5 comes to the learner app, for how the car turns on a practice drive. |
 | 1.35 | 2026-12-30 | WP-250, D-244: Mapillary is in use for where the signs of a practice drive stand. |
+| 1.36 | 2027-01-01 | WP-259: Blender and ffmpeg make the promo films on a developer computer. Nothing of them ships. |

@@ -2,7 +2,7 @@
 // the road of Din plan (plan.js in docs/06-ux/mockups/src/home): asphalt in a
 // light black ahead of the car, green behind it where the moments understood
 // and the gaps are counted, the car at the moment of now in a white card
-// outlined in the app's blue, the next moments with their test areas, how
+// outlined in the plan's green, the next moments with their test areas, how
 // many follow, and the finish line with the flag at the test. The drawing
 // follows the rows as they are laid out, so that the road, its stops and the
 // car keep one centre line at any text size. A tap on a moment that is not
@@ -115,21 +115,10 @@ export function RoadCard({
   return (
     <View testID="plan-road">
       <View
-        style={[styles.head, { gap: 12 * fit, marginTop: 24 * fit, paddingHorizontal: 2 * fit }]}
-      >
-        <AppText accessibilityRole="header" style={styles.title}>
-          {t('plan.road.title')}
-        </AppText>
-        <AppText style={styles.count} testID="plan-road-count">
-          {t('plan.road.understood', { count: road.understood, total: road.total })}
-        </AppText>
-      </View>
-      <View
         style={[
           styles.card,
           {
             borderRadius: 24 * fit,
-            marginTop: 10 * fit,
             paddingVertical: 8 * fit,
             backgroundColor: mixColours(green.tint, '#ffffff', 0.3),
           },
@@ -205,13 +194,16 @@ export function RoadCard({
                   paddingVertical: 10 * fit,
                   paddingHorizontal: 14 * fit,
                   borderRadius: 16 * fit,
+                  borderColor: green.line,
                 },
                 pressed && styles.nowPressed,
               ]}
               testID="plan-road-now"
             >
               <View style={[styles.nowHead, { gap: 12 * fit }]}>
-                <AppText style={styles.nowLabel}>{t('plan.session.now')}</AppText>
+                <AppText style={[styles.nowLabel, { color: green.ink }]}>
+                  {t('plan.session.now')}
+                </AppText>
                 {road.now.locked ? (
                   <LockMark size={22} />
                 ) : (
@@ -416,22 +408,6 @@ function RoadDrawing({
 }
 
 const styles = StyleSheet.create({
-  head: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: colours.text,
-  },
-  count: {
-    flexShrink: 1,
-    fontSize: 14,
-    color: colours.mutedText,
-    textAlign: 'right',
-  },
   card: {
     overflow: 'hidden',
     boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(30, 42, 59, 0.04)',
@@ -466,7 +442,6 @@ const styles = StyleSheet.create({
   nowCard: {
     flex: 1,
     borderWidth: 2,
-    borderColor: colours.accent,
     backgroundColor: colours.surface,
     boxShadow: '0 1px 2px rgba(30, 42, 59, 0.06), 0 6px 16px rgba(30, 42, 59, 0.08)',
   },
@@ -481,7 +456,6 @@ const styles = StyleSheet.create({
   nowLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: colours.accent,
   },
   minutes: {
     fontSize: 14,

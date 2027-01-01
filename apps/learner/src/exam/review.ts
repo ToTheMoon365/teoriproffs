@@ -8,6 +8,7 @@ import {
   sessionAnswers,
   storedExam,
   type Database,
+  type InstalledRelease,
   type StoredAnswer,
   type StoredQuestion,
 } from '@teoriproffs/local-store';
@@ -36,8 +37,9 @@ export interface ExamReview {
   missed: ReviewItem[];
   /** How many of the questions do not count towards the result, which the exam does not say which they are. */
   notScored: number;
-  /** The wording of the provisions in the release on the device. */
+  /** The wording of the provisions in the release on the device, and its test areas. */
   provisions: readonly Provision[];
+  testAreas: InstalledRelease['definition']['testAreas'];
 }
 
 /** The review of an exam, or undefined when the device has no submitted exam with the ID. */
@@ -45,6 +47,7 @@ export function readReview(db: Database, examId: string): ExamReview | undefined
   const exam = storedExam(db, examId);
   const outcome = examOutcome(db, examId);
   if (exam?.submittedAt === undefined || outcome === undefined) return undefined;
+  const release = installedRelease(db, exam.package);
   const answers = new Map(sessionAnswers(db, examId).map((event) => [event.questionId, event]));
   const questions = examQuestionsInTurn(db, exam);
   const items = exam.questionIds.map((id, index) => ({
@@ -60,7 +63,8 @@ export function readReview(db: Database, examId: string): ExamReview | undefined
     items,
     missed: items.filter((item) => standing(item) !== 'right'),
     notScored: items.length - outcome.scored,
-    provisions: installedRelease(db, exam.package)?.provisions ?? [],
+    provisions: release?.provisions ?? [],
+    testAreas: release?.definition.testAreas ?? [],
   };
 }
 

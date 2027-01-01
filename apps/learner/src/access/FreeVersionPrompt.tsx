@@ -5,20 +5,19 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { InstalledRelease } from '@teoriproffs/local-store';
 
-import { AppText } from '../design/AppText';
 import { useFit } from '../design/fit';
-import { Sheet } from '../design/Sheet';
-import { colours } from '../design/tokens';
 import { useCalm, useWindowTurn } from '../design/windowTurn';
+import { Popup, PopupText } from '../part/Popup';
+import { settingsColours as look } from '../settings/settingsLook';
 import { useStore } from '../store/StoreProvider';
 import { useAccessChecked } from '../sync/SyncProvider';
 
 import { freeVersionTold, type FreeAccess } from './freeVersionTold';
-import { RowArt, type RowPart } from './RowArt';
+import { HeldThings } from './HeldThings';
 import { useAccess } from './useAccess';
 import { versionsOf } from './versions';
 
@@ -64,9 +63,10 @@ function Prompt({
   }
 
   return (
-    <Sheet
+    <Popup
       open={shown}
       onClose={close}
+      look={look}
       title={t(account ? 'freeVersion.account' : 'freeVersion.trying')}
       action={{ label: t('freeVersion.goOn'), onPress: close, testID: 'free-version-go-on' }}
       quiet={{
@@ -78,61 +78,17 @@ function Prompt({
       }}
       testID="free-version"
     >
-      <AppText style={{ marginTop: 6 * fit }}>{t('freeVersion.holds')}</AppText>
-      <View
-        style={[
-          styles.card,
-          { borderRadius: 20 * fit, marginTop: 12 * fit, paddingVertical: 4 * fit },
-        ]}
-      >
-        <Row part="practice" text={t('freeVersion.practice', { count: versions.practice.free })} />
-        <Row part="exam" text={t('freeVersion.exam', { count: versions.exam.free })} />
-        <Row part="book" text={t('freeVersion.moments', { count: versions.moment.free })} />
-        {versions.signs.free === 0 ? null : (
-          <Row part="signs" text={t('freeVersion.signs', { count: versions.signs.free })} />
-        )}
-        {versions.situations.free === 0 ? null : (
-          <Row part="sim" text={t('freeVersion.situations', { count: versions.situations.free })} />
-        )}
-        {account ? (
-          <Row part="coach" text={t('freeVersion.coach', { count: versions.coach.free })} />
-        ) : null}
+      <PopupText>{t('freeVersion.holds')}</PopupText>
+      <View style={{ marginTop: 20 * fit, marginBottom: 12 * fit }}>
+        <HeldThings
+          versions={versions}
+          version="free"
+          coach={account}
+          size={56}
+          testID="free-version-holds"
+        />
       </View>
-      <AppText style={[styles.more, { marginTop: 14 * fit }]}>
-        {t(account ? 'freeVersion.withWholeWay' : 'freeVersion.withAccount')}
-      </AppText>
-    </Sheet>
+      <PopupText>{t(account ? 'freeVersion.withWholeWay' : 'freeVersion.withAccount')}</PopupText>
+    </Popup>
   );
 }
-
-/** One thing that the free version holds, with the drawing of its part. */
-function Row({ part, text }: { part: RowPart; text: string }) {
-  const fit = useFit();
-  return (
-    <View
-      style={[styles.row, { minHeight: 54 * fit, gap: 12 * fit, paddingHorizontal: 12 * fit }]}
-      accessible
-    >
-      <RowArt part={part} />
-      <AppText style={styles.text}>{text}</AppText>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colours.surface,
-    boxShadow: '0 1px 2px rgba(30, 42, 59, 0.05), 0 6px 16px rgba(30, 42, 59, 0.06)',
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  text: {
-    flex: 1,
-  },
-  more: {
-    color: colours.mutedText,
-    fontSize: 15,
-  },
-});
