@@ -1,12 +1,4 @@
-import {
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
-import Animated, { type AnimatedStyle } from 'react-native-reanimated';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop, SvgXml } from 'react-native-svg';
 
 import { brandColours, colours, fontFamily } from '../design/tokens';
@@ -15,26 +7,10 @@ import { packageArt } from '../welcome/art';
 import { avatars, type AvatarId } from './avatars';
 
 /**
- * The green badge on the lower right corner of the card, and the check on it, which says that the
- * card is ready. It is small enough that the card leads and large enough to read at once.
- */
-const badge = {
-  cx: 780,
-  cy: 646,
-  r: 100,
-  /** The white ring around the badge, which sets it off the background. */
-  ringR: 109,
-  check: 'M734 647 L767 681 L830 614',
-  checkWidth: 29,
-} as const;
-
-/**
  * The part of the card's box that the card fills, turned as it is: x, y,
  * width and height in a box of 1024 by 1024.
  */
 export const cardView = { x: 130, y: 195, width: 770, height: 570 } as const;
-/** The card's width divided by its height. */
-export const cardRatio = cardView.width / cardView.height;
 /** The card itself in that box: its corner, its size and how round it is, and the line round it. */
 const sheet = { x: 169, y: 259, width: 664, height: 418, round: 52, edge: 4 } as const;
 /** How round the corners of a straight card of this width are. It fills its box, without the line. */
@@ -94,7 +70,7 @@ const lineShare = 1.25;
  * initial of the name, or a plain person without a name, the first line
  * shows the name, the second the licence, and the third the day of the test,
  * with the licence's vehicle under them. The lines that are not answered yet
- * stay empty bars. With `check` the card's green badge comes on, from 0 to 1.
+ * stay empty bars.
  * It leans as in a hand, or lies `straight` at the top of the settings (S24).
  *
  * It is a picture: screen readers skip it, and its texts keep their size in
@@ -108,7 +84,6 @@ export function LearnerCard({
   picture = '',
   licence,
   test = '',
-  check = 0,
   straight = false,
 }: {
   width: number;
@@ -119,7 +94,6 @@ export function LearnerCard({
   licence?: { mark: string; name: string; vehicle: keyof typeof packageArt };
   /** The day of the test, such as Prov 14 mars. */
   test?: string;
-  check?: number;
   straight?: boolean;
 }) {
   const { fontScale } = useWindowDimensions();
@@ -184,7 +158,7 @@ export function LearnerCard({
             </>
           ) : null}
           <Path
-            d={`${name === '' ? 'M483 357 H747 ' : ''}${licence ? '' : 'M483 423 H667 '}${test === '' ? 'M483 489 H707' : ''}`}
+            d={`${name === '' ? 'M501 357 H757 ' : ''}${licence ? '' : 'M501 423 H677 '}${test === '' ? 'M501 489 H717' : ''}`}
             stroke={brandColours.line}
             strokeWidth={36}
             strokeLinecap="round"
@@ -199,22 +173,6 @@ export function LearnerCard({
             />
           ) : null}
         </G>
-        {check > 0 ? (
-          <G
-            transform={`translate(${String(badge.cx)} ${String(badge.cy)}) scale(${String(check)}) translate(${String(-badge.cx)} ${String(-badge.cy)})`}
-          >
-            <Circle cx={badge.cx} cy={badge.cy} r={badge.ringR} fill={brandColours.badgeRing} />
-            <Circle cx={badge.cx} cy={badge.cy} r={badge.r} fill={brandColours.badge} />
-            <Path
-              d={badge.check}
-              fill="none"
-              stroke={brandColours.check}
-              strokeWidth={badge.checkWidth}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </G>
-        ) : null}
       </Svg>
       <View style={[styles.plane, plane, { transform: [{ rotate: `${String(leans)}deg` }] }]}>
         {picture === '' ? null : (
@@ -390,53 +348,3 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
 });
-
-/**
- * The green check of the card, alone, in the place where it stands on
- * a card of this width, so that the end of S31 can draw it on with the
- * success haptic over a card that is already there.
- */
-export function LearnerCardCheck({
-  width,
-  style,
-}: {
-  width: number;
-  /** How it comes on, which scales it round its own middle. */
-  style?: StyleProp<AnimatedStyle<StyleProp<ViewStyle>>>;
-}) {
-  const scale = width / cardView.width;
-  const size = 2 * badge.ringR * scale;
-  return (
-    <Animated.View
-      style={[
-        {
-          position: 'absolute',
-          left: (badge.cx - badge.ringR - cardView.x) * scale,
-          top: (badge.cy - badge.ringR - cardView.y) * scale,
-        },
-        style,
-      ]}
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      testID="learner-card-check"
-    >
-      <Svg
-        width={size}
-        height={size}
-        viewBox={`${String(badge.cx - badge.ringR)} ${String(badge.cy - badge.ringR)} ${String(2 * badge.ringR)} ${String(2 * badge.ringR)}`}
-      >
-        <Circle cx={badge.cx} cy={badge.cy} r={badge.ringR} fill={brandColours.badgeRing} />
-        <Circle cx={badge.cx} cy={badge.cy} r={badge.r} fill={brandColours.badge} />
-        <Path
-          d={badge.check}
-          fill="none"
-          stroke={brandColours.check}
-          strokeWidth={badge.checkWidth}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </Svg>
-    </Animated.View>
-  );
-}

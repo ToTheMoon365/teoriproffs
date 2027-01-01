@@ -11,9 +11,8 @@ import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
 import { colours, fontSizes, minTouchSize, spacing } from '../design/tokens';
-import { roundSize } from '../signIn/stepLayout';
 
-import { barRoom } from './barPlaces';
+import { barRoom, roundSize } from './barPlaces';
 import { bookColours } from './bookColours';
 
 interface BookBarProps {

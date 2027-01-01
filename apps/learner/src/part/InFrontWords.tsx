@@ -12,6 +12,7 @@ import type { InFrontValues } from './useInFront';
 export const InFrontWords = memo(function InFrontWords({
   name,
   line,
+  lines = 1,
   ink,
   index,
   inFront,
@@ -22,6 +23,8 @@ export const InFrontWords = memo(function InFrontWords({
 }: {
   name: string;
   line: string;
+  /** How many lines it may take. */
+  lines?: number;
   /** The colour of the line, where it has a meaning. */
   ink: string | undefined;
   /** Its place in the row, and whether it is in front. */
@@ -61,9 +64,10 @@ export const InFrontWords = memo(function InFrontWords({
         {name}
       </AppText>
       <AppText
-        numberOfLines={1}
+        numberOfLines={lines}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
+        textBreakStrategy="balanced"
         style={[styles.line, ink !== undefined && { color: ink, fontWeight: '600' }]}
         testID={inFront ? `${testID}-line` : undefined}
       >

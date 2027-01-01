@@ -840,8 +840,7 @@
     "codeMissing": "Qor dhammaan lixda tiro ee koodhka.",
     "checking": "Waa la galayaa …",
     "changeAddress": "Beddel cinwaanka",
-    "newCode": "Dir koodh cusub",
-    "newCodeIn": "Koodh cusub {{time}} kadib"
+    "newCode": "Dir koodh cusub"
   },
   "changeEmail": {
     "title": "Beddel iimaylka",
@@ -887,34 +886,22 @@
     "page": "Bogga {{page}} ee {{count}}",
     "provision": "Trafikförordningen 3 kap. 14 §",
     "crossroads": {
-      "title": "Faham taraafikada.\nGudub imtixaanka.",
-      "body": "Calaamadaha waddooyinka, xeerarka iyo xaaladaha, oo lagu sharxay sharciga ka dambeeya. Si sax ah u baro tan iyo bilowga.",
-      "tag": "Aqoonta darawalnimada",
-      "image": "Isgoys leh nalal taraafik, oo ay ku kulmaan bas, baabuur xamuul, taksi, mooto iyo baabuur."
+      "title": "Faham taraafikada.\nGudub imtixaanka."
     },
     "answers": {
       "title": "Jawaab kasta\nwaa la sharxay.",
-      "body": "Waxaad arkaysaa sababta jawaabtu u saxan tahay iyo sharciga khuseeya. Sidaas ayaad xeerka u fahmaysaa, waxaadna ku dabaqi kartaa waddada.",
       "image": "Tusaale su'aal layli ah, oo jawaabta saxda ah lagu calaamadeeyay cagaar, iyo sharciga ka dambeeya.",
-      "tag": "Su'aalo xaaladeed",
       "question": "Waxaad baabuur ku waddaa waddo miyi ah oo mugdi ah, waxaadna nalalka hore ku aragtaa masaafo gaaban oo keliya. Xawaare intee le'eg ayaad ku wadi kartaa?",
-      "speedLimit": "Inta xadka xawaaruhu oggol yahay, maxaa yeelay wuu khuseeyaa si kasta oo aad u aragto.",
-      "fullBeam": "Wax yar ka hooseeya xadka xawaaraha, haddii nalka dheer uu shidan yahay.",
       "stop": "Kama dheereyn intii aad ku joojin karto qaybta waddada ee aad hortaada ka aragto."
     },
     "coach": {
       "title": "Ma xayirantahay?\nWeydii tababaraha.",
-      "tag": "Tababare shakhsi ah",
-      "body": "Tababaruhu waa AI sharxa oo muujiya sharciga ka dambeeya jawaabta. Ku weydii erayadaada markaad rabto inaad wax badan fahanto.",
       "image": "Tusaale: ardaygu wuxuu tababaraha wax ka weydiiyaa su'aasha, tababaruhuna wuxuu ku jawaabaa sharciga ka dambeeya.",
       "ask": "Xadka xawaaruhu miyaanu ku filnayn?",
-      "name": "Tababaraha",
       "reply": "Maya. Xadku waa xawaaraha ugu sarreeya ee la oggol yahay. Waa inaad sidoo kale ku joojin kartaa masaafada aad aragto."
     },
     "packages": {
       "title": "Xirmo\nliisan kasta.",
-      "tag": "Wax walba hal app",
-      "body": "Baabuurku hadda waa diyaar, kuwo kale ayaa imanaya. Diyaar ma u tahay inaad bilowdo tababarka?",
       "image": "Lix xirmo: baabuurku hadda waa diyaar, mooto yar, mooto, taksi, baabuur xamuul iyo bas waa imanayaan.",
       "now": "Hadda diyaar",
       "soon": "Waa imanayaa",
@@ -934,21 +921,15 @@
   },
   "newLearner": {
     "welcomeTitle": "Waan ku faraxsanahay inaad halkan joogto.",
-    "welcomeText": "Akoonkaagu waa diyaar. Ka jawaab shan su'aalood oo gaagaaban, annaguna app-ka waxaan ka dhigaynaa mid adiga kuu gaar ah.",
     "start": "Bilow",
     "later": "Hadhow ka jawaab",
     "skip": "Ka bood",
     "next": "Sii wad",
     "question": "Su'aasha {{question}} ee {{count}}",
-    "nameTitle": "Magacaaga",
-    "pictureTitle": "Sawirkaaga",
     "licenceTitle": "Shatigaaga",
     "levelTitle": "Heerkaaga",
-    "testTitle": "Imtixaankaaga",
-    "nameText": "Maxaad jeceshahay inaan kugu magacowno? Adiga keliya ayaa arka magaca.",
     "nameLabel": "Magaca hore ama naanays",
     "nameHint": "Tusaale ahaan Sam",
-    "pictureText": "Dooro sawir adiga ku matalaya. Waad beddeli kartaa wakhti kasta.",
     "pictures": {
       "initial": "Xarafka hore {{letter}}",
       "plain": "Sawir ma leh",
@@ -961,8 +942,6 @@
       "ponytail": "Timo cas oo dabo faras ah",
       "fade": "Timo gaagaaban oo duuduuban"
     },
-    "licenceText": "Liisan noocee ah ayaad u akhrinaysaa? Baabuurku hadda waa diyaar, kuwo kalena way imaan doonaan.",
-    "levelText": "Intee in le'eg ayaad ka gaartay aragtida? Markaas waxaan ognahay meesha aan ka bilaabayno.",
     "levels": {
       "begun": "Hadda ayaan bilaabay",
       "begunDetail": "Waxaan ku bilaabaynaa aasaaska.",
@@ -971,7 +950,6 @@
       "soon": "Imtixaanka ayaan dhowaan galayaa",
       "soonDetail": "Waxaan ku bilaabaynaa imtixaanno dhammaystiran."
     },
-    "testText": "Ma ballansatay imtixaanka Trafikverket? Dooro maalinta, waxaanan kuu tirin doonnaa maalmaha ka hadhay.",
     "testLabel": "Maalinta imtixaanka",
     "testHint": "Dooro maalin",
     "notBooked": "Weli ma ballansan imtixaanka",
@@ -987,9 +965,6 @@
     "endChange": "Jawaabahaaga waxaad ka beddeli kartaa Dejinta.",
     "toHome": "Shaashadda hore",
     "whyTitle": "Sababta aan u weydiinno",
-    "whyName": "Magacaaga ayaan kuugu yeeraynaa.",
-    "whyLevel": "Tababarku wuxuu ka bilaabmayaa heerkaaga.",
-    "whyTest": "Waxaan tirinaynaa maalmaha ilaa imtixaankaaga.",
     "whyNote": "Waxay qaadanaysaa hal daqiiqo, jawaabahaagana waxaad ka beddeli kartaa Dejinta.",
     "answerNow": "Hadda ka jawaab"
   },

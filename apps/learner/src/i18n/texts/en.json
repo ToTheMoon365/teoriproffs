@@ -840,8 +840,7 @@
     "codeMissing": "Enter all six digits of the code.",
     "checking": "Signing in …",
     "changeAddress": "Change address",
-    "newCode": "Send a new code",
-    "newCodeIn": "New code in {{time}}"
+    "newCode": "Send a new code"
   },
   "changeEmail": {
     "title": "Change email",
@@ -887,34 +886,22 @@
     "page": "Page {{page}} of {{count}}",
     "provision": "Trafikförordningen 3 kap. 14 §",
     "crossroads": {
-      "title": "Understand traffic.\nPass the test.",
-      "body": "Road signs, rules and situations, explained with the law behind them. Learn it right from the start, at your own pace.",
-      "tag": "Driving theory",
-      "image": "A crossroads with traffic lights, where a bus, a truck, a taxi, a motorcycle and a car meet."
+      "title": "Understand traffic.\nPass the test."
     },
     "answers": {
       "title": "Every answer\nexplained.",
-      "body": "You see why the answer is right and which law applies. That way you understand the rule and can use it on the road.",
       "image": "An example of a practice question, with the right answer marked in green and the law behind it.",
-      "tag": "Scenario questions",
       "question": "You are driving on a country road in the dark and can see only a short way ahead in your headlights. How fast may you drive?",
-      "speedLimit": "As fast as the speed limit allows, because it applies whatever you can see.",
-      "fullBeam": "A little below the speed limit, as long as your full beam is on.",
       "stop": "No faster than lets you stop on the part of the road that you can see ahead of you."
     },
     "coach": {
       "title": "Stuck?\nAsk the coach.",
-      "tag": "Personal coach",
-      "body": "The coach is an AI that explains and shows the law behind the answer. Ask in your own words when you want to know more.",
       "image": "An example: the learner asks the coach about the question, and the coach answers with the law behind it.",
       "ask": "Isn't the speed limit enough?",
-      "name": "The coach",
       "reply": "No. The limit is the highest speed allowed. You must also be able to stop within the distance that you can see."
     },
     "packages": {
       "title": "A package for\nevery licence.",
-      "tag": "All in one app",
-      "body": "Car is here now, and more licences will follow. Are you ready to start practising?",
       "image": "Six packages: car is here now, and moped, motorcycle, taxi, truck and bus are coming.",
       "now": "Here now",
       "soon": "Coming",
@@ -934,21 +921,15 @@
   },
   "newLearner": {
     "welcomeTitle": "Great to have you here.",
-    "welcomeText": "Your account is ready. Answer five short questions, and we will make the app yours.",
     "start": "Start",
     "later": "Answer later",
     "skip": "Skip",
     "next": "Continue",
     "question": "Question {{question}} of {{count}}",
-    "nameTitle": "Your name",
-    "pictureTitle": "Your picture",
     "licenceTitle": "Your licence",
     "levelTitle": "Your level",
-    "testTitle": "Your test",
-    "nameText": "What would you like us to call you? Only you see the name.",
     "nameLabel": "First name or nickname",
     "nameHint": "For example Sam",
-    "pictureText": "Choose a picture that stands for you. You can change it whenever you like.",
     "pictures": {
       "initial": "The initial {{letter}}",
       "plain": "No picture",
@@ -961,8 +942,6 @@
       "ponytail": "Red hair in a ponytail",
       "fade": "Short curly hair"
     },
-    "licenceText": "Which licence are you studying for? Car is here now, and more will follow.",
-    "levelText": "How far have you come with the theory? Then we know where to start.",
     "levels": {
       "begun": "I have just started",
       "begunDetail": "We start with the basics.",
@@ -971,7 +950,6 @@
       "soon": "I take the test soon",
       "soonDetail": "We start with whole exams."
     },
-    "testText": "Have you booked the test with Trafikverket? Choose the day, and we count down to it.",
     "testLabel": "Test day",
     "testHint": "Choose a day",
     "notBooked": "I have not booked the test yet",
@@ -987,9 +965,6 @@
     "endChange": "You can change your answers in Settings.",
     "toHome": "To the home screen",
     "whyTitle": "Why we ask",
-    "whyName": "We call you by your name.",
-    "whyLevel": "Practice starts at your level.",
-    "whyTest": "We count down to your test.",
     "whyNote": "It takes a minute, and you can change your answers in Settings.",
     "answerNow": "Answer now"
   },

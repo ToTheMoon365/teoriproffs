@@ -1021,8 +1021,7 @@
     "codeMissing": "Skriv alla sex siffror i koden.",
     "checking": "Loggar in …",
     "changeAddress": "Ändra adress",
-    "newCode": "Skicka ny kod",
-    "newCodeIn": "Ny kod om {{time}}"
+    "newCode": "Skicka ny kod"
   },
   "changeEmail": {
     "title": "Byt e-post",
@@ -1069,37 +1068,32 @@
     "skip": "Hoppa över",
     "next": "Nästa",
     "start": "Kom igång",
+    "says": {
+      "crossroads": "Vägmärken, regler och situationer, med lagen bakom.",
+      "answers": "Du ser varför det är rätt och vilken lag som gäller.",
+      "coach": "En AI som förklarar med lagen bakom svaret.",
+      "packages": "Bil finns nu, och fler kommer efter hand."
+    },
+    "island": "En korsning med stoppskylt, där en buss, en taxi och en bil möts.",
     "page": "Sida {{page}} av {{count}}",
     "provision": "Trafikförordningen 3 kap. 14 §",
     "crossroads": {
-      "title": "Förstå trafiken.\nKlara provet.",
-      "body": "Vägmärken, regler och situationer, förklarade med lagen bakom. Lär dig rätt från början, i din egen takt.",
-      "tag": "Körkortsteori",
-      "image": "En korsning med trafikljus, där en buss, en lastbil, en taxi, en motorcykel och en bil möts."
+      "title": "Förstå trafiken.\nKlara provet."
     },
     "answers": {
       "title": "Varje svar\nförklarat.",
-      "body": "Du ser varför svaret är rätt och vilken lag som gäller. Så förstår du regeln och kan använda den ute på vägen.",
       "image": "Exempel på en övningsfråga, med det rätta svaret markerat i grönt och lagen bakom.",
-      "tag": "Scenariofrågor",
       "question": "Du kör på en landsväg i mörker och ser bara en kort bit framåt i strålkastarljuset. Hur fort får du köra?",
-      "speedLimit": "Så fort som hastighetsgränsen tillåter, eftersom den gäller oavsett sikt.",
-      "fullBeam": "Något under hastighetsgränsen, så länge du har helljuset på.",
       "stop": "Inte fortare än att du kan stanna på den del av vägen som du ser framför dig."
     },
     "coach": {
       "title": "Fastnat?\nFråga coachen.",
-      "tag": "Skräddarsydd coach",
-      "body": "Coachen är en AI som förklarar och visar lagen bakom svaret. Fråga med dina egna ord när du vill förstå mer.",
       "image": "Exempel: eleven frågar coachen om frågan, och coachen svarar med lagen bakom.",
       "ask": "Räcker inte hastighetsgränsen?",
-      "name": "Coachen",
       "reply": "Nej. Gränsen är den högsta tillåtna farten. Du måste också kunna stanna på den sträcka som du ser."
     },
     "packages": {
       "title": "Ett paket för\nvarje körkort.",
-      "tag": "Allt i en app",
-      "body": "Bil finns nu, och fler körkort kommer efter hand. Är du redo att börja öva?",
       "image": "Sex paket: bil finns nu, och moped, MC, taxi, lastbil och buss kommer.",
       "now": "Finns nu",
       "soon": "Kommer",
@@ -1119,21 +1113,30 @@
   },
   "newLearner": {
     "welcomeTitle": "Kul att ha dig här.",
-    "welcomeText": "Ditt konto är klart. Svara på fem korta frågor, så gör vi appen till din.",
+    "asks": {
+      "name": "Vad ska vi kalla dig?",
+      "picture": "Välj din bild",
+      "licence": "Vilket körkort tar du?",
+      "level": "Hur långt har du kommit?",
+      "test": "När är ditt prov?"
+    },
+    "says": {
+      "welcome": "Ditt konto är klart. Fem korta frågor, så blir appen din.",
+      "name": "Bara du ser namnet.",
+      "picture": "Du kan byta den när du vill.",
+      "licence": "Bil finns nu, och fler kommer efter hand.",
+      "level": "Då vet vi var vi ska börja.",
+      "test": "Vi räknar ner till dagen."
+    },
     "start": "Börja",
     "later": "Svara senare",
     "skip": "Hoppa över",
     "next": "Fortsätt",
     "question": "Fråga {{question}} av {{count}}",
-    "nameTitle": "Ditt namn",
-    "pictureTitle": "Din bild",
     "licenceTitle": "Ditt körkort",
     "levelTitle": "Din nivå",
-    "testTitle": "Ditt prov",
-    "nameText": "Vad vill du att vi kallar dig? Bara du ser namnet.",
     "nameLabel": "Förnamn eller smeknamn",
     "nameHint": "Till exempel Sam",
-    "pictureText": "Välj en bild som står för dig. Du kan byta den när du vill.",
     "pictures": {
       "initial": "Initialen {{letter}}",
       "plain": "Ingen bild",
@@ -1146,8 +1149,6 @@
       "ponytail": "Rött hår i hästsvans",
       "fade": "Kort lockigt hår"
     },
-    "licenceText": "Vilket körkort pluggar du för? Bil finns nu, och fler kommer efter hand.",
-    "levelText": "Hur långt har du kommit med teorin? Då vet vi var vi ska börja.",
     "levels": {
       "begun": "Jag har precis börjat",
       "begunDetail": "Vi börjar med grunderna.",
@@ -1156,7 +1157,6 @@
       "soon": "Jag gör provet snart",
       "soonDetail": "Vi börjar med hela prov."
     },
-    "testText": "Har du bokat provet hos Trafikverket? Välj dagen, så räknar vi ner till den.",
     "testLabel": "Provdag",
     "testHint": "Välj en dag",
     "notBooked": "Jag har inte bokat provet än",
@@ -1172,9 +1172,7 @@
     "endChange": "Du kan ändra dina svar i Inställningar.",
     "toHome": "Till hemskärmen",
     "whyTitle": "Därför frågar vi",
-    "whyName": "Vi kallar dig vid namn.",
-    "whyLevel": "Övningen börjar på din nivå.",
-    "whyTest": "Vi räknar ner till ditt prov.",
+    "whySays": "Vi kallar dig vid namn, börjar på din nivå och räknar ner till ditt prov.",
     "whyNote": "Det tar en minut, och du kan ändra svaren i Inställningar.",
     "answerNow": "Svara nu"
   },

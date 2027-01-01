@@ -1,18 +1,21 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BackHandler, Keyboard, StyleSheet, View } from 'react-native';
-import { useReducedMotion, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import type { CodeRequest } from '../account/client';
 import { isEmail } from '../account/email';
-import { toPage } from '../design/pageMotion';
+import { afterDrawing } from '../part/motion';
+import { stepTo } from '../steps/stepMotion';
 
-import type { CodeJob } from './codeJob';
-import { codeLength, CodeStep, type CodeProblem } from './CodeStep';
+import { codeLength, type CodeJob } from './codeJob';
+import { CodeStep, type CodeProblem } from './CodeStep';
 import { EmailStep, type CodeRefusal, type WrongAddress } from './EmailStep';
 
-/** How long the code step shows that the code was right before the app goes on (sign-in-flow.png). */
+/** In ms: how long the code step shows that the code was right before the app goes on (sign-in-flow.png), and how long a wrong code stays in the cells. */
 const goOnAfter = 1000;
+const wrongStays = 900;
 
 /** What sends the code, and what takes it. */
 export interface CodeServer {
@@ -28,28 +31,7 @@ export interface CodeServer {
   ) => Promise<{ goOn: () => void } | { refused: 'wrong code' | 'too many attempts' | 'offline' }>;
 }
 
-/**
- * The two steps that prove an address with a one-time code: the address
- * (EmailStep), and the code that went to it (CodeStep). The sixth digit of the
- * code gives it to the API, as the button does.
- *
- * When the code has gone out, the second step comes in over the first as the
- * tour's next page does, and its back button, Change address and the phone's
- * Back take it out again to the first, which keeps the address and the
- * acceptance. When the code is right, the second step says so for a second
- * before the app goes on.
- */
-export function CodeSteps({
-  job,
-  server,
-  current,
-  onBack,
-  onTryFree,
-  handOver,
-  fromLastPage,
-  greeting,
-  leave,
-}: {
+interface CodeStepsProps {
   job: CodeJob;
   /** Absent in a build without a server, where the button says that the sign-in is not open. */
   server: CodeServer | undefined;
@@ -58,17 +40,39 @@ export function CodeSteps({
   /** Leaves the first step. */
   onBack: () => void;
   /** Leads to the free tier from the first step; absent without one. */
-  onTryFree?: () => void;
-  /** How far the first step has come in over the welcome tour, from 0 to 1. */
-  handOver?: SharedValue<number>;
-  /** Whether the first step came from the tour's last page. */
-  fromLastPage?: boolean;
+  onTryFree?: (() => void) | undefined;
+  /** How far the first step has come in over the welcome tour, from 0 to 1, and what the tour's button says, in whose place its own stands. */
+  handOver?: SharedValue<number> | undefined;
+  tourButton?: string | undefined;
   /** The name that greets an account after the right code. */
-  greeting?: string;
+  greeting?: string | undefined;
   /** How far the second step has left for S31, from 0 to 1. */
   leave?: SharedValue<number>;
-}) {
-  const reduceMotion = useReducedMotion();
+}
+
+/**
+ * The two steps that prove an address with a one-time code: the address
+ * (EmailStep), and the code that went to it (CodeStep). The sixth digit of the
+ * code gives it to the API, as the button does.
+ *
+ * When the code has gone out, the letter of the first step opens in its place,
+ * and the keyboard stays up if it was. The round button and the phone's Back
+ * lead back to the first step, which keeps the address and the acceptance.
+ * When the code is right, the second step says so for a second before the app
+ * goes on.
+ */
+export function CodeSteps({
+  job,
+  server,
+  current,
+  onBack,
+  onTryFree,
+  handOver,
+  tourButton,
+  greeting,
+  leave,
+}: CodeStepsProps) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [wrongAddress, setWrongAddress] = useState<WrongAddress>();
   // Only a sign-in may create an account, so only a sign-in asks for the terms (SWR-APP-082).
@@ -83,6 +87,9 @@ export function CodeSteps({
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [emailShown, setEmailShown] = useState(true);
   const [codeShown, setCodeShown] = useState(false);
+  const [keyboardUp, setKeyboardUp] = useState(false);
+  // What each step waits for: the first code of the first step, and a new code or the check of one.
+  const [sending, setSending] = useState(false);
   const [busy, setBusy] = useState<'sending' | 'checking'>();
   const [right, setRight] = useState(false);
   const [sentAt, setSentAt] = useState(0);
@@ -92,11 +99,13 @@ export function CodeSteps({
   // One request at a time: a second tap while the first waits sends nothing.
   const waiting = useRef(false);
   const goingOn = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const emptying = useRef<ReturnType<typeof setTimeout>>(undefined);
   const address = email.trim().toLowerCase();
 
   useEffect(
     () => () => {
-      if (goingOn.current !== undefined) clearTimeout(goingOn.current);
+      clearTimeout(goingOn.current);
+      clearTimeout(emptying.current);
     },
     [],
   );
@@ -121,32 +130,42 @@ export function CodeSteps({
     const missing = job === 'signIn' && !accepted;
     setWrongAddress(wrong);
     setMissingAcceptance(missing);
+    setRefusal(undefined);
     if (wrong !== undefined || missing) return;
     if (server === undefined) {
       setRefusal('unavailable');
       return;
     }
-    setRefusal(undefined);
     waiting.current = true;
-    setBusy('sending');
+    setSending(true);
     const result = await server.request(address);
     waiting.current = false;
-    setBusy(undefined);
     if (result !== 'sent') {
+      setSending(false);
       setRefusal(result === 'too many' ? 'tooManyCodes' : 'offline');
       return;
     }
     newCodeIsOut();
     setRight(false);
+    setKeyboardUp(Keyboard.isVisible());
     setCodeShown(true);
     setStep('code');
-    toCode.set(
-      toPage(1, reduceMotion, () => {
-        setEmailShown(false);
-        setFocusKey((key) => key + 1);
-      }),
-    );
   }
+
+  // The second step comes once the phone has drawn it, over the first, which is still busy until then.
+  const onCode = step === 'code';
+  useEffect(() => {
+    if (!onCode) return undefined;
+    return afterDrawing(() => {
+      toCode.set(
+        stepTo(1, () => {
+          setEmailShown(false);
+          setSending(false);
+          if (!keyboardUp) setFocusKey((key) => key + 1);
+        }),
+      );
+    });
+  }, [onCode, keyboardUp, toCode]);
 
   async function submit(typed = code) {
     if (server === undefined || waiting.current || right) return;
@@ -162,21 +181,27 @@ export function CodeSteps({
     setBusy(undefined);
     if ('goOn' in result) {
       setRight(true);
-      goingOn.current = setTimeout(() => {
-        goingOn.current = undefined;
-        result.goOn();
-      }, goOnAfter);
+      goingOn.current = setTimeout(result.goOn, goOnAfter);
       return;
     }
-    Keyboard.dismiss();
     if (result.refused === 'offline') {
       setCodeProblem('offline');
       return;
     }
     // After a wrong or blocked code, a new code may go out at once.
     setFreeResend(true);
-    if (result.refused === 'too many attempts') setNeedsNewCode(true);
-    setCodeProblem(result.refused === 'wrong code' ? 'wrongCode' : 'tooManyAttempts');
+    if (result.refused === 'too many attempts') {
+      Keyboard.dismiss();
+      setNeedsNewCode(true);
+      setCodeProblem('tooManyAttempts');
+      return;
+    }
+    setCodeProblem('wrongCode');
+    // The cells are empty again for the next try, while the line still says what went wrong.
+    emptying.current = setTimeout(() => {
+      setCode((now) => (now === typed ? '' : now));
+      setFocusKey((key) => key + 1);
+    }, wrongStays);
   }
 
   async function resend() {
@@ -205,18 +230,18 @@ export function CodeSteps({
   const toEmail = useCallback(() => {
     Keyboard.dismiss();
     setEmailShown(true);
+    setSending(false);
     setStep('email');
     setCodeProblem(undefined);
     toCode.set(
-      toPage(0, reduceMotion, () => {
+      stepTo(0, () => {
         setCodeShown(false);
       }),
     );
-  }, [reduceMotion, toCode]);
+  }, [toCode]);
 
   // The phone's Back takes the second step back to the first, before the page itself closes. In the
   // second when the code was right it does nothing, since the app is about to go on.
-  const onCode = step === 'code';
   useFocusEffect(
     useCallback(() => {
       if (!onCode) return undefined;
@@ -233,7 +258,7 @@ export function CodeSteps({
   return (
     <View style={styles.steps}>
       {emailShown ? (
-        <View style={styles.step} pointerEvents={step === 'email' ? 'auto' : 'none'}>
+        <View style={styles.step} pointerEvents={step === 'email' ? 'box-none' : 'none'}>
           <EmailStep
             job={job}
             current={current}
@@ -241,6 +266,7 @@ export function CodeSteps({
             onEmail={(value) => {
               setEmail(value);
               setWrongAddress(undefined);
+              setRefusal(undefined);
             }}
             accepted={accepted}
             onAccept={() => {
@@ -250,38 +276,40 @@ export function CodeSteps({
             wrongAddress={wrongAddress}
             missingAcceptance={missingAcceptance}
             refusal={refusal}
-            busy={busy === 'sending' && step === 'email'}
+            busy={sending}
             onSend={() => {
               void sendCode();
             }}
             onBack={onBack}
             onTryFree={onTryFree}
             handOver={handOver}
-            fromLastPage={fromLastPage}
+            tourButton={tourButton}
             leave={toCode}
           />
         </View>
       ) : null}
       {codeShown ? (
-        <View style={styles.step} pointerEvents={step === 'code' ? 'auto' : 'none'}>
+        <View style={styles.step} pointerEvents={step === 'code' ? 'box-none' : 'none'}>
           <CodeStep
             job={job}
             email={address}
             code={code}
             onCode={(value) => {
+              if (busy === 'checking') return;
               setCode(value);
-              // Typing again clears what went wrong.
-              setCodeProblem(undefined);
+              // Typing again clears what went wrong. Empty cells do not.
+              if (value !== '') setCodeProblem(undefined);
               // The sixth digit goes to the API, also from autofill or a pasted code.
               if (value.length === codeLength && code.length < codeLength) void submit(value);
             }}
             problem={codeProblem}
             needsNewCode={needsNewCode}
             freeResend={freeResend}
-            busy={step === 'code' ? busy : undefined}
+            busy={busy}
             right={right}
             sentAt={sentAt}
             focusKey={focusKey}
+            keyboardUp={keyboardUp}
             onSubmit={() => {
               void submit();
             }}
@@ -290,6 +318,7 @@ export function CodeSteps({
             }}
             onExpire={expire}
             onBack={toEmail}
+            emailButton={t(onCode ? 'signIn.sending' : 'signIn.sendCode')}
             arrive={toCode}
             greeting={greeting}
             leave={leave}
@@ -301,10 +330,6 @@ export function CodeSteps({
 }
 
 const styles = StyleSheet.create({
-  steps: {
-    flex: 1,
-  },
-  step: {
-    ...StyleSheet.absoluteFill,
-  },
+  steps: { flex: 1 },
+  step: { ...StyleSheet.absoluteFill },
 });

@@ -5,33 +5,36 @@ import { useLanguage } from '../i18n/LanguageProvider';
 
 import { AppText } from './AppText';
 import { useFit } from './fit';
-import { Problem } from './Problem';
-import { colours, fontFamily, fontSizes, radius, spacing } from './tokens';
+import { colours, fontFamily, fontSizes, skyShadow, spacing } from './tokens';
 
 interface TextFieldProps extends Omit<TextInputProps, 'style' | 'accessibilityLabel'> {
   /** The label above the field, which is also its name for screen readers. */
   label: string;
-  /** Whether it stands on the soft ground of a sheet, where its white shows without a line (WP-258). */
-  soft?: boolean;
-  /** What is wrong with the value, in words under the field. */
-  problem?: string;
+  /**
+   * Whether it is the one thing to fill in on a step of the way in (WP-258),
+   * whose title says what it is for: without the label above it, with its text
+   * in the middle, and with a soft shadow on the sky.
+   */
+  alone?: boolean;
+  /** Whether the value is wrong, which the words of the page say. */
+  wrong?: boolean;
   /** The field itself, so that a screen can give it the focus. */
   ref?: Ref<ComponentRef<typeof TextInput>>;
 }
 
-/** The height of a field: a line of text with room around it, above the least height of a touch target. */
-export const fieldHeight = 52;
+/** How high a field is, and how round its corners are, in dp at a fit of 1. */
+const sizes = { high: 58, round: 18 } as const;
 
 /**
- * A text field (C24 of the UX specification): its label above it, never only
- * a hint inside it, and what is wrong under it. The edge turns the colour of
- * the main action while the learner writes, and the colour of a wrong answer
- * when the value is wrong. It is 52 dp high and grows with the text size.
+ * A text field (C24 of the UX specification): white and without a line on the
+ * soft colour of its page, with its label above it. It gets a line in the
+ * colour of the settings while the learner writes, and in that of a wrong
+ * answer when the value is wrong. It grows with the text size.
  */
 export function TextField({
   label,
-  soft = false,
-  problem,
+  alone = false,
+  wrong = false,
   onFocus,
   onBlur,
   ...props
@@ -39,12 +42,9 @@ export function TextField({
   const { direction } = useLanguage();
   const fit = useFit();
   const [focused, setFocused] = useState(false);
-  // The edge is 2 dp while the learner writes or the value is wrong, 1 dp
-  // otherwise, and the text stays where it stood.
-  const thick = focused || problem !== undefined;
   return (
-    <View style={[styles.field, { gap: spacing.s * fit }]}>
-      <AppText variant="label">{label}</AppText>
+    <View style={{ gap: spacing.s * fit }}>
+      {alone ? null : <AppText variant="label">{label}</AppText>}
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colours.mutedText}
@@ -59,55 +59,33 @@ export function TextField({
         style={[
           styles.input,
           {
-            minHeight: fieldHeight * fit,
-            paddingHorizontal: spacing.m * fit - (thick ? 1 : 0),
-            borderRadius: radius * fit,
-            fontSize: fontSizes.body * fit,
+            minHeight: sizes.high * fit,
+            paddingHorizontal: spacing.m * fit,
+            borderRadius: sizes.round * fit,
+            fontSize: (alone ? 17 : fontSizes.body) * fit,
             writingDirection: direction,
-            textAlign: direction === 'rtl' ? 'right' : 'left',
+            textAlign: alone ? 'center' : direction === 'rtl' ? 'right' : 'left',
           },
-          soft && styles.soft,
-          soft && { minHeight: 56 * fit, borderRadius: 18 * fit },
-          focused && (soft ? styles.writes : styles.focused),
-          problem !== undefined && styles.wrong,
+          alone && styles.alone,
+          focused && styles.writes,
+          wrong && styles.wrong,
         ]}
         {...props}
       />
-      {problem !== undefined && <Problem text={problem} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  field: {
-    gap: spacing.s,
-  },
-  soft: {
+  input: {
+    paddingVertical: 0,
     borderWidth: 2,
     borderColor: 'transparent',
     backgroundColor: colours.surface,
-  },
-  writes: {
-    borderColor: '#2b4a80',
-  },
-  input: {
-    minHeight: fieldHeight,
-    paddingHorizontal: spacing.m,
-    paddingVertical: 0,
-    borderRadius: radius,
-    borderWidth: 1,
-    borderColor: colours.border,
-    backgroundColor: colours.surface,
     fontFamily,
-    fontSize: fontSizes.body,
     color: colours.text,
   },
-  focused: {
-    borderWidth: 2,
-    borderColor: colours.accent,
-  },
-  wrong: {
-    borderWidth: 2,
-    borderColor: colours.incorrect,
-  },
+  alone: { boxShadow: skyShadow },
+  writes: { borderColor: '#2b4a80' },
+  wrong: { borderColor: colours.incorrect },
 });

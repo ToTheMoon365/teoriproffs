@@ -6,7 +6,7 @@ import { AppText } from './AppText';
 import { useFit } from './fit';
 import { Icon } from './Icon';
 import { Pressable } from './Pressable';
-import { colours, iconSize, minTouchSize, spacing } from './tokens';
+import { colours, iconSize, minTouchSize, skyShadow, spacing } from './tokens';
 
 interface ChoiceProps {
   label: string;
@@ -22,6 +22,8 @@ interface ChoiceProps {
   mark?: ReactNode;
   /** Whether it is one of a few in a sheet, where every option is as high and keeps the place of its check mark. */
   inSheet?: boolean;
+  /** Whether it lies on the sky of the way in, where its white needs a soft shadow. */
+  onSky?: boolean;
   /** The colours of the part that it is in, for the chosen one. */
   look?: { ink: string };
   /** What a screen reader says instead of the label, when the label alone is unclear. */
@@ -53,6 +55,7 @@ export function Choice({
   end,
   mark,
   inSheet = false,
+  onSky = false,
   look = blue,
   accessibilityLabel,
   testID,
@@ -74,6 +77,7 @@ export function Choice({
           paddingVertical: (twoLines && !inSheet ? spacing.s + spacing.xs : spacing.s) * fit,
           borderRadius: corner * fit,
         },
+        onSky && styles.onSky,
         checked && { borderColor: look.ink },
         pressed && styles.pressed,
       ]}
@@ -111,6 +115,9 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'transparent',
     backgroundColor: colours.surface,
+  },
+  onSky: {
+    boxShadow: skyShadow,
   },
   pressed: {
     backgroundColor: colours.pressed,

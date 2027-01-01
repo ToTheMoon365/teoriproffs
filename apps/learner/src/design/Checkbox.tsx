@@ -33,6 +33,8 @@ export function Checkbox({
   checked,
   onPress,
   problem,
+  wrong = problem !== undefined,
+  small = false,
   testID,
 }: {
   label: string;
@@ -42,6 +44,10 @@ export function Checkbox({
   onPress: () => void;
   /** What is wrong, in words under the text. */
   problem?: string;
+  /** Whether its edge says that it is missing, when the words of the page say so. */
+  wrong?: boolean;
+  /** Whether its text is small, as under the one thing of a page. */
+  small?: boolean;
   testID?: string;
 }) {
   const fit = useFit();
@@ -56,7 +62,7 @@ export function Checkbox({
         style={[styles.row, { gap: (spacing.m - spacing.xs) * fit, minHeight: minTouchSize * fit }]}
         testID={testID}
       >
-        <View style={[styles.box, box, problem !== undefined && styles.wrong]}>
+        <View style={[styles.box, box, wrong && styles.wrong]}>
           <Animated.View
             style={[
               styles.fill,
@@ -72,9 +78,11 @@ export function Checkbox({
             <Check color={colours.onAccent} size={checkSize * fit} strokeWidth={3} />
           </Animated.View>
         </View>
-        <AppText style={styles.text} {...evenLines}>
+        <AppText style={[styles.text, small && styles.small]} {...evenLines}>
           {label}
-          {detail === undefined ? null : <AppText style={styles.detail}>{`\n${detail}`}</AppText>}
+          {detail === undefined ? null : (
+            <AppText style={[styles.detail, small && styles.small]}>{`\n${detail}`}</AppText>
+          )}
         </AppText>
       </Pressable>
       {problem !== undefined && (
@@ -124,5 +132,9 @@ const styles = StyleSheet.create({
   },
   detail: {
     color: colours.mutedText,
+  },
+  small: {
+    fontSize: 14.5,
+    lineHeight: 20,
   },
 });

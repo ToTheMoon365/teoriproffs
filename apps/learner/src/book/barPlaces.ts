@@ -1,5 +1,8 @@
 import { minTouchSize, spacing } from '../design/tokens';
-import { roundSize, roundTop } from '../signIn/stepLayout';
+
+/** The round button of a bar: 40 dp, in a target of 48, and how far under the phone's own bar that stands. */
+export const roundSize = 40;
+export const roundTop = 6;
 
 /** The room of the bar at the top of a page (BookBar), in dp at a fit of 1: over its round button, before it, and after it. */
 export const barRoom = {

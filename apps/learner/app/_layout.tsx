@@ -100,12 +100,15 @@ function isFrom(page: 'settings' | 'card' | 'watch', params: object | undefined)
   return params !== undefined && 'from' in params && params.from === page;
 }
 
-/** The pages behind a row of the settings, which have the same sky and the same bar. */
+/** The pages behind a row of the settings, which have the same sky and the same bar, and the way in, which has the sky of Home. */
 const behindSettings: ReadonlySet<string> = new Set([
+  'change-email',
   'open-source',
   'purchase',
   'receipts',
+  'sign-in',
   'tester',
+  'tour',
 ]);
 
 /** Whether a page fades in over the one below, whose bar stands still in it, or whose light goes out. */

@@ -40,12 +40,12 @@ export function MainButton({
   busy: boolean;
   onPress: () => void;
   /** How far the sign-in has come in over the tour, from 0 to 1, when the button stands where Get started stood. */
-  handOver?: SharedValue<number>;
+  handOver?: SharedValue<number> | undefined;
   /**
    * The label of the button in whose place this one stands at the start of
    * the way in: it shows while handOver is 0 and fades out in the first half.
    */
-  leavingLabel?: string;
+  leavingLabel?: string | undefined;
   /** What screen readers say when it differs from the label, such as while the leaving label shows (S31). */
   spokenLabel?: string;
   testID?: string;

@@ -2,6 +2,7 @@ import { useNavigation, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Fit } from '../design/fit';
+import { StepGround } from '../steps/StepGround';
 import { WelcomeTour } from '../welcome/WelcomeTour';
 
 /**
@@ -21,7 +22,9 @@ export function TourScreen() {
   }
   return (
     <Fit>
-      <WelcomeTour onStart={leave} done={t('settings.done')} />
+      <StepGround>
+        <WelcomeTour onStart={leave} done={t('settings.done')} />
+      </StepGround>
     </Fit>
   );
 }

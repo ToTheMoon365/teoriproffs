@@ -4,12 +4,11 @@ import { Keyboard, StyleSheet, View, type StyleProp, type ViewStyle } from 'reac
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { roundSize, roundTop } from '../book/barPlaces';
 import { useFit } from '../design/fit';
 import { Icon } from '../design/Icon';
 import { Pressable } from '../design/Pressable';
 import { colours, minTouchSize, spacing } from '../design/tokens';
-
-import { roundSize, roundTop } from './stepLayout';
 
 /**
  * The round back button on the wave of a step of the sign-in: 40 dp in a

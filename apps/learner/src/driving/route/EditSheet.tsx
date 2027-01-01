@@ -81,7 +81,6 @@ export function EditSheet({
     >
       <View style={{ marginTop: 14 * fit, marginBottom: 6 * fit }}>
         <TextField
-          soft
           label={t('driving.edit.name')}
           value={name}
           onChangeText={setName}

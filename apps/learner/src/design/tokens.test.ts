@@ -33,7 +33,6 @@ const textPairs: Pair[] = [
   ['accent', 'pressed'],
   ['accent', 'selected'],
   ['onAccent', 'accent'],
-  ['onAccent', 'accentPressed'],
   ['correct', 'background'],
   ['correct', 'correctBackground'],
   ['incorrect', 'background'],

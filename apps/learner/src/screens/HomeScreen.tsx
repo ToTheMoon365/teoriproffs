@@ -1,20 +1,21 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
-import {
+import Animated, {
   ReduceMotion,
-  useReducedMotion,
+  useAnimatedStyle,
   useSharedValue,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useAccount } from '../account/AccountProvider';
 import { Fit } from '../design/fit';
-import { pageSpring } from '../design/pageMotion';
 import { introduction } from '../newLearner/introduction';
 import { SignIn } from '../signIn/SignIn';
+import { afterDrawing } from '../part/motion';
+import { StepGround } from '../steps/StepGround';
+import { stepTo } from '../steps/stepMotion';
 import { tourStore } from '../welcome/tourStore';
 import { WelcomeTour } from '../welcome/WelcomeTour';
 
@@ -29,80 +30,119 @@ import { StartScreen } from './StartScreen';
  * without an account (SYS-080). A new account that signs in from the tour
  * stays there while the app gets to know the learner (S31, D-140). The next
  * start shows the home screen.
+ *
+ * The way in and Home have the same sky (WP-258). So as the learner comes in,
+ * only what stands on it goes, and the signpost comes.
  */
 export function HomeScreen() {
   const account = useAccount();
   const tourSeen = useSyncExternalStore(tourStore.subscribe, tourStore.seen);
   const introducing = useSyncExternalStore(introduction.subscribe, introduction.active);
   const [welcome, setWelcome] = useState(false);
-  if (account.state.status === 'signed in' && !introducing) return <StartScreen />;
-  if (tourSeen && !welcome) return <StartScreen />;
+  const isIn = (account.state.status === 'signed in' && !introducing) || (tourSeen && !welcome);
   // Until the session is read, nothing shows, so that neither screen flashes by.
-  if (account.state.status === 'loading') return null;
+  const shows = isIn ? 'home' : account.state.status === 'loading' ? 'nothing' : 'wayIn';
+  const [wayIn, setWayIn] = useState<'away' | 'here' | 'goes'>('away');
+  if (shows === 'wayIn' && wayIn !== 'here') setWayIn('here');
+  if (shows === 'home' && wayIn === 'here') setWayIn('goes');
   return (
-    <Welcome
-      onStart={() => {
-        setWelcome(true);
-        tourStore.markSeen();
-      }}
-      onLeave={() => {
-        setWelcome(false);
-      }}
-    />
+    <View style={styles.screen}>
+      {shows === 'home' ? <StartScreen /> : null}
+      {wayIn === 'away' ? null : (
+        <Goes
+          key="wayIn"
+          going={wayIn === 'goes'}
+          onGone={() => {
+            setWayIn('away');
+          }}
+        >
+          <Welcome
+            onStart={() => {
+              setWelcome(true);
+              tourStore.markSeen();
+            }}
+            onLeave={() => {
+              setWelcome(false);
+            }}
+          />
+        </Goes>
+      )}
+    </View>
   );
 }
 
-/** How long the sign-in fades in over the tour when the system reduces motion. */
-const fadeTime = 300;
+/** In ms: the way in goes off the sky. */
+const goesIn = 320;
+
+/** What lies over Home until it goes, which it does once and softly. */
+function Goes({
+  going,
+  onGone,
+  children,
+}: {
+  going: boolean;
+  onGone: () => void;
+  children: ReactNode;
+}) {
+  const shown = useSharedValue(1);
+  useEffect(() => {
+    if (!going) return;
+    const gone = (finished?: boolean) => {
+      'worklet';
+      if (finished === true) scheduleOnRN(onGone);
+    };
+    shown.set(withTiming(0, { duration: goesIn, reduceMotion: ReduceMotion.Never }, gone));
+  }, [going, onGone, shown]);
+  const style = useAnimatedStyle(() => ({ opacity: shown.get() }));
+  return (
+    <Animated.View
+      pointerEvents={going ? 'none' : 'auto'}
+      renderToHardwareTextureAndroid={going}
+      style={[StyleSheet.absoluteFill, style]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
 
 /**
- * The welcome tour, and the sign-in that continues it in place (D-135). Skip
- * and Get started bring the sign-in in over the tour as the tour's next page,
- * and Back, on the screen or the phone, takes it out the same way. With
- * reduced motion, the two only fade.
+ * The welcome tour, and the sign-in that continues it in place (D-135). Hoppa
+ * över and Kom igång bring the sign-in in over the tour, and Back, on the
+ * screen or the phone, takes it out the same way.
  */
 function Welcome({ onStart, onLeave }: { onStart: () => void; onLeave: () => void }) {
-  const reduceMotion = useReducedMotion();
   const handOver = useSharedValue(0);
-  // The sign-in over the tour, from its start until it has gone out again.
-  const [signIn, setSignIn] = useState<{ fromLastPage: boolean }>();
+  // What the button of the tour said as the sign-in came in over it, from its start until it has gone out again.
+  const [signIn, setSignIn] = useState<{ button: string }>();
   // While the sign-in goes out, the tour below takes the touches again, so
-  // that Get started can bring the sign-in back in mid-way.
+  // that Kom igång can bring the sign-in back in mid-way.
   const [closing, setClosing] = useState(false);
 
-  const move = useCallback(
-    (to: number, done?: () => void) => {
-      const finish = (finished?: boolean) => {
-        'worklet';
-        if (finished === true && done !== undefined) scheduleOnRN(done);
-      };
-      // The fade stays when the system reduces motion; only the movement goes.
-      return reduceMotion
-        ? withTiming(to, { duration: fadeTime, reduceMotion: ReduceMotion.Never }, finish)
-        : withSpring(to, { ...pageSpring, reduceMotion: ReduceMotion.Never }, finish);
-    },
-    [reduceMotion],
-  );
-
-  function start(fromLastPage: boolean) {
+  function start(button: string) {
     onStart();
-    setSignIn({ fromLastPage });
+    setSignIn({ button });
     setClosing(false);
-    handOver.set(move(1));
   }
+  // It comes once the phone has drawn it.
+  const open = signIn !== undefined && !closing;
+  useEffect(() => {
+    if (!open) return undefined;
+    return afterDrawing(() => {
+      handOver.set(stepTo(1));
+    });
+  }, [open, handOver]);
 
   const back = useCallback(() => {
     setClosing(true);
     handOver.set(
-      move(0, () => {
+      stepTo(0, () => {
         setSignIn(undefined);
         setClosing(false);
       }),
     );
-  }, [handOver, move]);
+  }, [handOver]);
 
   // The phone's Back takes the sign-in out, while the home screen is on top.
-  const open = signIn !== undefined && !closing;
   useFocusEffect(
     useCallback(() => {
       if (!open) return undefined;
@@ -117,35 +157,26 @@ function Welcome({ onStart, onLeave }: { onStart: () => void; onLeave: () => voi
   );
 
   // The tour and the sign-in grow with the screen as one (D-136), so that
-  // Get started and the sign-in's button, which takes its place, match.
+  // Kom igång and the sign-in's button, which takes its place, match.
   return (
     <Fit>
-      <View style={styles.welcome}>
-        <WelcomeTour onStart={start} handOver={handOver} away={open} />
+      <StepGround>
+        <WelcomeTour onStart={start} handOver={handOver} away={signIn !== undefined} />
         {signIn === undefined ? null : (
-          <View style={styles.over} pointerEvents={closing ? 'none' : 'auto'}>
+          <View style={StyleSheet.absoluteFill} pointerEvents={closing ? 'none' : 'auto'}>
             <SignIn
               onBack={back}
               onTryFree={onLeave}
               handOver={handOver}
-              fromLastPage={signIn.fromLastPage}
+              tourButton={signIn.button}
             />
           </View>
         )}
-      </View>
+      </StepGround>
     </Fit>
   );
 }
 
 const styles = StyleSheet.create({
-  welcome: {
-    flex: 1,
-  },
-  over: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-  },
+  screen: { flex: 1 },
 });
