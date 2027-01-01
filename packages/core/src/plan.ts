@@ -52,6 +52,8 @@ export const planRules = {
   /** Today's session (SWR-APP-187). */
   sessionSteps: 4,
   sessionOverGoal: 5,
+  /** The share of the daily goal below which the day has hardly begun, so that its next step comes whatever its minutes. */
+  sessionBegun: 0.5,
   /** A pause: no study today or on the 3 days before (SWR-APP-193). */
   pauseDays: 3,
 } as const;
@@ -647,7 +649,10 @@ export interface SessionPlan {
  * questions have gone well. The first step of a day comes whatever its
  * minutes, and so does the exam simulation that the level asks for; a further
  * step only while the day's minutes are below the goal and it takes them at
- * most 5 minutes over. On the test day, the warm-up alone.
+ * most 5 minutes over. A learner who leaves a long step, such as the checks
+ * behind an exam, finds it again until half the goal is done, and not a day
+ * that is done. An exam waits for the next day also then. On the test day, the
+ * warm-up alone.
  * An exam simulation ends the planning, since its mistakes are not known
  * before it. Today's session is done when it is empty.
  */
@@ -669,7 +674,9 @@ export function sessionPlan(request: SessionRequest): SessionPlan {
     const step = nextStep(state);
     if (step === undefined) return { steps, following: undefined };
     const length = stepMinutes(step, times);
-    const first = steps.length === 0 && (studiedToday === 0 || request.examAsked === true);
+    const begun = studiedToday >= goal * planRules.sessionBegun || step.kind === 'exam';
+    const first =
+      steps.length === 0 && (studiedToday === 0 || !begun || request.examAsked === true);
     const fits = minutes < goal && minutes + length <= goal + planRules.sessionOverGoal;
     if (steps.length === planRules.sessionSteps || (!first && !fits)) {
       return { steps, following: step };
