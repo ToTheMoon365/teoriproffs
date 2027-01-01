@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
+  Keyboard,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   useWindowDimensions,
@@ -16,6 +18,7 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -64,6 +67,32 @@ function sheetMotion(open: boolean, closed: () => void): number {
   );
 }
 
+/**
+ * How much of a sheet's window the keyboard takes. A sheet has a window of its own, and Android
+ * no longer makes a window smaller for the keyboard, so the sheet goes up by itself.
+ */
+function useKeyboardUnder(shown: boolean, bottom: number): SharedValue<number> {
+  const height = useSharedValue(0);
+  useEffect(() => {
+    if (!shown || Platform.OS !== 'android') return undefined;
+    const go = (to: number) => {
+      height.set(withTiming(to, { duration: 220, reduceMotion: ReduceMotion.Never }));
+    };
+    const up = Keyboard.addListener('keyboardDidShow', ({ endCoordinates }) => {
+      go(endCoordinates.height + bottom);
+    });
+    const down = Keyboard.addListener('keyboardDidHide', () => {
+      go(0);
+    });
+    return () => {
+      up.remove();
+      down.remove();
+      height.set(0);
+    };
+  }, [shown, bottom, height]);
+  return height;
+}
+
 interface SheetFrameProps {
   open: boolean;
   /** Closes the sheet: after a tap on the dimmed screen. */
@@ -99,6 +128,12 @@ export function SheetFrame({
   useOpenWindow(shown);
   const on = useSharedValue(0);
   const sheetHeight = useSharedValue(height);
+  const { top, bottom } = useSafeAreaInsets();
+  const keyboard = useKeyboardUnder(shown, bottom);
+  const overKeyboard = useAnimatedStyle(() => ({
+    paddingTop: keyboard.get() > 0 ? top : 0,
+    paddingBottom: Math.max(0, keyboard.get() - bottom),
+  }));
 
   useEffect(() => {
     on.set(
@@ -123,7 +158,7 @@ export function SheetFrame({
       navigationBarTranslucent
       onRequestClose={onBack}
     >
-      <View style={[styles.root, { direction }]} testID={testID}>
+      <Animated.View style={[styles.root, { direction }, overKeyboard]} testID={testID}>
         <Animated.View style={[styles.scrim, scrimStyle]}>
           {/* Screen readers close the sheet with its button, Back or the escape gesture. */}
           <Pressable
@@ -135,7 +170,7 @@ export function SheetFrame({
           />
         </Animated.View>
         <Animated.View
-          style={[style, sheetStyle]}
+          style={[styles.shrinks, style, sheetStyle]}
           onLayout={(event: LayoutChangeEvent) => {
             sheetHeight.set(event.nativeEvent.layout.height);
           }}
@@ -144,7 +179,7 @@ export function SheetFrame({
         >
           {children}
         </Animated.View>
-      </View>
+      </Animated.View>
     </Modal>
   );
 }
@@ -436,6 +471,9 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     justifyContent: 'flex-end',
+  },
+  shrinks: {
+    flexShrink: 1,
   },
   scrim: {
     ...StyleSheet.absoluteFill,
